@@ -128,7 +128,7 @@
                     q: { en: 'How many signatures does calibration need?', el: 'Πόσες υπογραφές χρειάζεται η βαθμονόμηση;' },
                     opts: [
                         { label: { en: 'One from every role', el: 'Μία από κάθε ρόλο' }, ok: true },
-                        { label: { en: 'Just the captain’s', el: 'Μόνο του αρχηγού' }, ok: false, why: { en: '“Just the captain’s” would mean one box on the clipboard — but it has four boxes, one for every role.', el: 'το «Μόνο του αρχηγού» θα σήμαινε ένα κουτάκι στο σημειωματάριο — όμως έχει τέσσερα κουτάκια, ένα για κάθε ρόλο.' } }
+                        { label: { en: 'Just the captain’s', el: 'Μόνο του αρχηγού' }, ok: false, why: { en: '“Just the captain’s” would mean one box — but the clipboard has four, one per role.', el: 'το «Μόνο του αρχηγού» θα σήμαινε ένα κουτάκι — όμως το σημειωματάριο έχει τέσσερα, ένα ανά ρόλο.' } }
                     ]
                 },
                 note: {
@@ -140,7 +140,7 @@
                     options: [
                         { word: { en: 'signatures', el: 'υπογραφές' }, ok: true },
                         { word: { en: 'stamps', el: 'σφραγίδες' }, ok: false, why: { en: 'a stamp is the Ministry’s official mark — the boxes want each teammate’s own written name.', el: 'η σφραγίδα είναι το επίσημο σήμα του Υπουργείου — αυτά τα κουτάκια θέλουν το γραμμένο όνομα κάθε μέλους.' } },
-                        { word: { en: 'photographs', el: 'φωτογραφίες' }, ok: false, why: { en: 'a photograph is a picture — a checklist box is signed with a name, not an image.', el: 'η φωτογραφία είναι εικόνα — ένα κουτάκι λίστας υπογράφεται με όνομα, όχι με εικόνα.' } }
+                        { word: { en: 'photographs', el: 'φωτογραφίες' }, ok: false, why: { en: 'a photograph is a picture — a checklist box needs a written name, not an image.', el: 'η φωτογραφία είναι εικόνα — ένα κουτάκι λίστας υπογράφεται με όνομα, όχι με εικόνα.' } }
                     ]
                 }
             },
@@ -155,7 +155,7 @@
                     q: { en: 'State of the Bureau-Tron 3000?', el: 'Κατάσταση της Bureau-Tron 3000;' },
                     opts: [
                         { label: { en: 'Jammed with an error', el: 'Μπλοκαρισμένη με σφάλμα' }, ok: true },
-                        { label: { en: 'Working normally', el: 'Λειτουργεί κανονικά' }, ok: false, why: { en: '“Working normally” would mean a screen that reads READY — but the Bureau-Tron 3000 shows ERROR 4.4: TEAMWORK-REQUIRED.', el: 'το «Λειτουργεί κανονικά» θα σήμαινε οθόνη που γράφει ΕΤΟΙΜΗ — όμως η Bureau-Tron 3000 δείχνει ΣΦΑΛΜΑ 4.4: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ.' } }
+                        { label: { en: 'Working normally', el: 'Λειτουργεί κανονικά' }, ok: false, why: { en: '“Working normally” would mean a screen reading READY — but the Bureau-Tron shows ERROR 4.4: TEAMWORK-REQUIRED.', el: 'το «Λειτουργεί κανονικά» θα σήμαινε οθόνη που γράφει ΕΤΟΙΜΗ — όμως η Bureau-Tron δείχνει ΣΦΑΛΜΑ 4.4: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ.' } }
                     ]
                 },
                 note: {
@@ -182,7 +182,7 @@
                     q: { en: 'The empty frame is kept for…', el: 'Η άδεια κορνίζα φυλάσσεται για…' },
                     opts: [
                         { label: { en: 'The next certified team', el: 'Την επόμενη πιστοποιημένη ομάδα' }, ok: true },
-                        { label: { en: 'The Ministry director', el: 'Τον διευθυντή του Υπουργείου' }, ok: false, why: { en: '“The Ministry director” would mean a frame for one official — but the wall holds team licences, one frame for each certified team.', el: 'το «Τον διευθυντή του Υπουργείου» θα σήμαινε κορνίζα για έναν υπάλληλο — όμως ο τοίχος έχει άδειες ομάδων, μία κορνίζα για κάθε πιστοποιημένη ομάδα.' } }
+                        { label: { en: 'The Ministry director', el: 'Τον διευθυντή του Υπουργείου' }, ok: false, why: { en: '“The Ministry director” would mean one official — but the wall holds team licences.', el: 'το «Τον διευθυντή του Υπουργείου» θα σήμαινε έναν υπάλληλο — όμως ο τοίχος έχει άδειες ομάδων.' } }
                     ]
                 },
                 note: {
@@ -193,7 +193,7 @@
                     hint: { en: 'Nobody may take that spot — it is ___ for a team.', el: 'Κανείς δεν μπορεί να πάρει αυτή τη θέση — είναι ___ για μια ομάδα.' },
                     options: [
                         { word: { en: 'reserved', el: 'δεσμευμένη' }, ok: true },
-                        { word: { en: 'forgotten', el: 'ξεχασμένη' }, ok: false, why: { en: 'forgotten means nobody remembers it — but the engraving shows the Ministry is keeping it on purpose.', el: 'το «ξεχασμένη» σημαίνει ότι κανείς δεν τη θυμάται — όμως η χάραξη δείχνει ότι το Υπουργείο τη φυλά σκόπιμα.' } },
+                        { word: { en: 'forgotten', el: 'ξεχασμένη' }, ok: false, why: { en: 'forgotten means nobody remembers it — but the engraving shows it is kept on purpose.', el: 'το «ξεχασμένη» σημαίνει ότι κανείς δεν τη θυμάται — όμως η χάραξη δείχνει ότι φυλάσσεται σκόπιμα.' } },
                         { word: { en: 'sold', el: 'πουλημένη' }, ok: false, why: { en: 'sold means exchanged for money — licence plaques are earned by teams, never bought.', el: 'το «πουλημένη» σημαίνει ανταλλαγμένη με χρήματα — οι πλακέτες αδειών κερδίζονται από ομάδες, δεν αγοράζονται.' } }
                     ]
                 }
@@ -209,7 +209,7 @@
                     q: { en: 'Who waters the Ministry plant?', el: 'Ποιος ποτίζει το φυτό του Υπουργείου;' },
                     opts: [
                         { label: { en: 'The roles take turns', el: 'Οι ρόλοι εναλλάσσονται' }, ok: true },
-                        { label: { en: 'One volunteer, always', el: 'Πάντα ένας εθελοντής' }, ok: false, why: { en: '“One volunteer, always” would mean the same name every time — but the watering log carries four different signatures.', el: 'το «Πάντα ένας εθελοντής» θα σήμαινε το ίδιο όνομα κάθε φορά — όμως το ημερολόγιο ποτίσματος έχει τέσσερις διαφορετικές υπογραφές.' } }
+                        { label: { en: 'One volunteer, always', el: 'Πάντα ένας εθελοντής' }, ok: false, why: { en: '“One volunteer, always” would mean one name — but the watering log shows four names.', el: 'το «Πάντα ένας εθελοντής» θα σήμαινε ένα όνομα — όμως το ημερολόγιο ποτίσματος δείχνει τέσσερα ονόματα.' } }
                     ]
                 },
                 note: {
@@ -220,7 +220,7 @@
                     hint: { en: 'Monday Navigator, Tuesday Narrator… they take ___.', el: 'Δευτέρα Πλοηγός, Τρίτη Αφηγητής… παίρνουν ___.' },
                     options: [
                         { word: { en: 'turns', el: 'σειρές' }, ok: true },
-                        { word: { en: 'breaks', el: 'διαλείμματα' }, ok: false, why: { en: 'a break is time OFF from a task — the log shows each role doing the task, not resting.', el: 'το διάλειμμα είναι παύση ΑΠΟ μια εργασία — το ημερολόγιο δείχνει κάθε ρόλο να την κάνει, όχι να ξεκουράζεται.' } },
+                        { word: { en: 'breaks', el: 'διαλείμματα' }, ok: false, why: { en: 'a break is time off — the log shows each role doing the task, not resting.', el: 'το διάλειμμα είναι παύση από τη δουλειά — το ημερολόγιο δείχνει κάθε ρόλο να δουλεύει, όχι να ξεκουράζεται.' } },
                         { word: { en: 'notes', el: 'σημειώσεις' }, ok: false, why: { en: 'notes are written reminders — the log shows the watering itself rotating between roles.', el: 'οι σημειώσεις είναι γραπτές υπενθυμίσεις — το ημερολόγιο δείχνει το ίδιο το πότισμα να εναλλάσσεται στους ρόλους.' } }
                     ]
                 }

@@ -129,7 +129,7 @@
                     q: { en: 'Reported items on the nightstand?', el: 'Τα δηλωμένα αντικείμενα στο κομοδίνο;' },
                     opts: [
                         { label: { en: 'Not there', el: 'Δεν είναι εκεί' }, ok: true },
-                        { label: { en: 'All in place', el: 'Όλα στη θέση τους' }, ok: false, why: { en: '“All in place” would mean the necklace, the earrings and the envelope are still on the nightstand — but only a lamp, a glass and reading glasses are there.', el: 'το «Όλα στη θέση τους» θα σήμαινε ότι το κολιέ, τα σκουλαρίκια και ο φάκελος είναι ακόμη στο κομοδίνο — όμως εκεί υπάρχουν μόνο ένα φωτιστικό, ένα ποτήρι και τα γυαλιά ανάγνωσης.' } }
+                        { label: { en: 'All in place', el: 'Όλα στη θέση τους' }, ok: false, why: { en: '“All in place” would mean the items are still there — but none of them is.', el: 'το «Όλα στη θέση τους» θα σήμαινε ότι τα αντικείμενα είναι ακόμη εκεί — όμως δεν υπάρχει κανένα.' } }
                     ]
                 },
                 note: {
@@ -140,8 +140,8 @@
                     hint: { en: 'Not present where they should be — the items are ___ from the nightstand.', el: 'Δεν βρίσκονται εκεί όπου θα έπρεπε — τα αντικείμενα ___ από το κομοδίνο.' },
                     options: [
                         { word: { en: 'absent', el: 'απουσιάζουν' }, ok: true },
-                        { word: { en: 'removed', el: 'αφαιρέθηκαν' }, ok: false, why: { en: 'removed means someone took them away — but the nightstand shows only that the items are not there, not who moved them.', el: 'το «αφαιρέθηκαν» σημαίνει ότι κάποιος τα πήρε — όμως το κομοδίνο δείχνει μόνο ότι τα αντικείμενα δεν είναι εκεί, όχι ποιος τα μετακίνησε.' } },
-                        { word: { en: 'recovered', el: 'ανακτήθηκαν' }, ok: false, why: { en: 'recovered means found again — but nobody has found the items yet; the nightstand holds only a lamp, a glass and reading glasses.', el: 'το «ανακτήθηκαν» σημαίνει βρέθηκαν ξανά — όμως κανείς δεν έχει βρει ακόμη τα αντικείμενα· στο κομοδίνο υπάρχουν μόνο ένα φωτιστικό, ένα ποτήρι και τα γυαλιά ανάγνωσης.' } }
+                        { word: { en: 'removed', el: 'αφαιρέθηκαν' }, ok: false, why: { en: 'removed means someone took them away — but the nightstand shows only that they are gone.', el: 'το «αφαιρέθηκαν» σημαίνει ότι κάποιος τα πήρε — όμως το κομοδίνο δείχνει μόνο ότι λείπουν.' } },
+                        { word: { en: 'recovered', el: 'ανακτήθηκαν' }, ok: false, why: { en: 'recovered means found again — but nobody has found the items yet.', el: 'το «ανακτήθηκαν» σημαίνει βρέθηκαν ξανά — όμως κανείς δεν έχει βρει ακόμη τα αντικείμενα.' } }
                     ]
                 }
             },
@@ -157,19 +157,19 @@
                     q: { en: 'In-room safe during the clean?', el: 'Χρηματοκιβώτιο κατά την καθαριότητα;' },
                     opts: [
                         { label: { en: 'Open and empty', el: 'Ανοιχτό κι άδειο' }, ok: true },
-                        { label: { en: 'Locked, in use', el: 'Κλειδωμένο, σε χρήση' }, ok: false, why: { en: '“Locked, in use” would mean valuables were already stored in the safe while the room was cleaned — but the card records it open, with nothing inside.', el: 'το «Κλειδωμένο, σε χρήση» θα σήμαινε ότι φυλάσσονταν ήδη τιμαλφή στο χρηματοκιβώτιο την ώρα της καθαριότητας — όμως η κάρτα το καταγράφει ανοιχτό, χωρίς τίποτα μέσα.' } }
+                        { label: { en: 'Locked, in use', el: 'Κλειδωμένο, σε χρήση' }, ok: false, why: { en: '“Locked, in use” would mean it held valuables — but it stood open and empty.', el: 'το «Κλειδωμένο, σε χρήση» θα σήμαινε ότι φύλαγε τιμαλφή — όμως ήταν ανοιχτό και άδειο.' } }
                     ]
                 },
                 note: {
                     term: { en: 'unused', el: 'αχρησιμοποίητο' },
                     gloss: { en: 'not in use at the time', el: 'που δεν χρησιμοποιείται εκείνη τη στιγμή' },
                     pre: { en: 'During the 10:00–10:45 clean, the card records the in-room safe as ', el: 'Στην καθαριότητα των 10:00–10:45, η κάρτα καταγράφει το χρηματοκιβώτιο του δωματίου ως ' },
-                    post: { en: ': open, with nothing stored inside.', el: ': ανοιχτό, χωρίς τίποτα μέσα.' },
+                    post: { en: ': open and empty.', el: ': ανοιχτό, χωρίς τίποτα μέσα.' },
                     hint: { en: 'Not in use at the time — the safe was ___.', el: 'Δεν χρησιμοποιούνταν εκείνη την ώρα — το χρηματοκιβώτιο ήταν ___.' },
                     options: [
                         { word: { en: 'unused', el: 'αχρησιμοποίητο' }, ok: true },
-                        { word: { en: 'tampered', el: 'παραβιασμένο' }, ok: false, why: { en: 'tampered means interfered with to open or damage it — but the card records an ordinary open safe, with no sign of interference.', el: 'το «παραβιασμένο» σημαίνει ότι κάποιος επενέβη για να το ανοίξει ή να το χαλάσει — όμως η κάρτα καταγράφει ένα συνηθισμένο ανοιχτό χρηματοκιβώτιο, χωρίς κανένα σημάδι επέμβασης.' } },
-                        { word: { en: 'secured', el: 'ασφαλισμένο' }, ok: false, why: { en: 'secured means locked with something kept safe inside — but during the clean the safe stood open with nothing in it.', el: 'το «ασφαλισμένο» σημαίνει κλειδωμένο, με κάτι να φυλάσσεται μέσα — όμως την ώρα της καθαριότητας το χρηματοκιβώτιο ήταν ανοιχτό και δεν είχε τίποτα μέσα.' } }
+                        { word: { en: 'tampered', el: 'παραβιασμένο' }, ok: false, why: { en: 'tampered means forced open or damaged — but the card records an ordinary open safe.', el: 'το «παραβιασμένο» σημαίνει ανοιγμένο ή χαλασμένο με τη βία — όμως η κάρτα καταγράφει ένα συνηθισμένο ανοιχτό χρηματοκιβώτιο.' } },
+                        { word: { en: 'secured', el: 'ασφαλισμένο' }, ok: false, why: { en: 'secured means locked with something inside — but the safe stood open and empty.', el: 'το «ασφαλισμένο» σημαίνει κλειδωμένο, με κάτι μέσα — όμως το χρηματοκιβώτιο ήταν ανοιχτό και άδειο.' } }
                     ]
                 }
             },
@@ -184,19 +184,19 @@
                     q: { en: 'Room status at 07:00?', el: 'Κατάσταση δωματίου στις 07:00;' },
                     opts: [
                         { label: { en: 'Service requested', el: 'Ζητήθηκε καθαρισμός' }, ok: true },
-                        { label: { en: 'Do not disturb', el: 'Μην ενοχλείτε' }, ok: false, why: { en: '“Do not disturb” would mean the guests asked staff to stay out — but no sign was displayed, and the board listed the room as occupied with service requested.', el: 'το «Μην ενοχλείτε» θα σήμαινε ότι οι πελάτες ζήτησαν να μη μπει το προσωπικό — όμως δεν ήταν αναρτημένη καμία πινακίδα και ο πίνακας έδειχνε το δωμάτιο κατειλημμένο, με αίτημα για καθαρισμό.' } }
+                        { label: { en: 'Do not disturb', el: 'Μην ενοχλείτε' }, ok: false, why: { en: '“Do not disturb” would mean staff stay out — but no sign was displayed.', el: 'το «Μην ενοχλείτε» θα σήμαινε ότι το προσωπικό δεν πρέπει να μπει — όμως δεν υπήρχε πινακίδα.' } }
                     ]
                 },
                 note: {
                     term: { en: 'scheduled', el: 'προγραμματισμένο' },
                     gloss: { en: 'planned for a set time', el: 'σχεδιασμένο για συγκεκριμένη ώρα' },
-                    pre: { en: 'The 07:00 check shows that Room 318 was ', el: 'Ο έλεγχος των 07:00 δείχνει ότι το Δωμάτιο 318 ήταν ' },
-                    post: { en: ' for its daily clean later that morning.', el: ' για την καθημερινή καθαριότητα αργότερα το πρωί.' },
+                    pre: { en: 'The 07:00 check shows Room 318 was ', el: 'Ο έλεγχος των 07:00 δείχνει ότι το Δωμάτιο 318 ήταν ' },
+                    post: { en: ' for its daily clean later that morning.', el: ' για την καθημερινή καθαριότητα αργότερα.' },
                     hint: { en: 'Planned for a set time — the room was ___ for cleaning.', el: 'Σχεδιασμένο για συγκεκριμένη ώρα — το δωμάτιο ήταν ___ για καθαριότητα.' },
                     options: [
                         { word: { en: 'scheduled', el: 'προγραμματισμένο' }, ok: true },
-                        { word: { en: 'closed', el: 'κλειστό' }, ok: false, why: { en: 'closed means not open for use — but the room was occupied and on the list for daily service.', el: 'το «κλειστό» σημαίνει ότι δεν είναι διαθέσιμο για χρήση — όμως το δωμάτιο ήταν κατειλημμένο και στη λίστα για καθημερινό καθαρισμό.' } },
-                        { word: { en: 'blocked', el: 'αποκλεισμένο' }, ok: false, why: { en: 'blocked means held back so nobody may go in — but no Do Not Disturb sign was up, and the guests had asked for service.', el: 'το «αποκλεισμένο» σημαίνει ότι δεν επιτρέπεται σε κανέναν να μπει — όμως δεν ήταν αναρτημένη πινακίδα «Μην ενοχλείτε» και οι πελάτες είχαν ζητήσει καθαρισμό.' } }
+                        { word: { en: 'closed', el: 'κλειστό' }, ok: false, why: { en: 'closed means not open for use — but the room was occupied, with service requested.', el: 'το «κλειστό» σημαίνει ότι δεν είναι διαθέσιμο για χρήση — όμως το δωμάτιο ήταν κατειλημμένο, με αίτημα καθαρισμού.' } },
+                        { word: { en: 'blocked', el: 'αποκλεισμένο' }, ok: false, why: { en: 'blocked means nobody may go in — but the guests had asked for service.', el: 'το «αποκλεισμένο» σημαίνει ότι δεν επιτρέπεται να μπει κανείς — όμως οι πελάτες είχαν ζητήσει καθαρισμό.' } }
                     ]
                 }
             },
@@ -212,19 +212,19 @@
                     q: { en: 'Card used at 11:15?', el: 'Κάρτα στις 11:15;' },
                     opts: [
                         { label: { en: 'Guest card 318-B', el: 'Κάρτα πελάτη 318-B' }, ok: true },
-                        { label: { en: 'Staff master card', el: 'Κύρια κάρτα προσωπικού' }, ok: false, why: { en: '“Staff master card” would mean housekeeping went back in — but the 11:15 entry used guest card #318-B, issued to Mr. James Baxter.', el: 'το «Κύρια κάρτα προσωπικού» θα σήμαινε ότι το τμήμα ορόφων ξαναμπήκε — όμως η είσοδος στις 11:15 έγινε με την κάρτα πελάτη #318-B, που έχει εκδοθεί στον κ. James Baxter.' } }
+                        { label: { en: 'Staff master card', el: 'Κύρια κάρτα προσωπικού' }, ok: false, why: { en: '“Staff master card” would mean housekeeping came back — but the 11:15 card was 318-B.', el: 'το «Κύρια κάρτα προσωπικού» θα σήμαινε ότι ξαναμπήκε το προσωπικό — όμως στις 11:15 άνοιξε η κάρτα 318-B.' } }
                     ]
                 },
                 note: {
                     term: { en: 'contradicts', el: 'αντικρούει' },
                     gloss: { en: 'goes against, says the opposite of', el: 'έρχεται σε αντίθεση με, λέει το αντίθετο από' },
                     pre: { en: 'The 11:15 entry by card #318-B ', el: 'Η είσοδος στις 11:15 με την κάρτα #318-B ' },
-                    post: { en: ' the guest’s statement that her husband was away all day.', el: ' τη δήλωση της πελάτισσας ότι ο σύζυγός της έλειπε όλη μέρα.' },
+                    post: { en: ' the guest’s account of her husband’s day.', el: ' τη δήλωση της πελάτισσας για τον σύζυγό της.' },
                     hint: { en: 'It says the opposite of the guest’s account — the entry ___ her statement.', el: 'Λέει το αντίθετο από όσα είπε η πελάτισσα — η είσοδος ___ τη δήλωσή της.' },
                     options: [
                         { word: { en: 'contradicts', el: 'αντικρούει' }, ok: true },
-                        { word: { en: 'confirms', el: 'επιβεβαιώνει' }, ok: false, why: { en: 'confirms means shows to be true — but the statement puts Mr. Baxter at sea from 08:00, and his card opened the door at 11:15.', el: 'το «επιβεβαιώνει» σημαίνει δείχνει ότι κάτι ισχύει — όμως η δήλωση τοποθετεί τον κ. Baxter στη θάλασσα από τις 08:00, ενώ η κάρτα του άνοιξε την πόρτα στις 11:15.' } },
-                        { word: { en: 'explains', el: 'εξηγεί' }, ok: false, why: { en: 'explains means makes clear why something happened — but the log records only the time and the card, not why Mr. Baxter came back.', el: 'το «εξηγεί» σημαίνει κάνει σαφές γιατί συνέβη κάτι — όμως το αρχείο καταγράφει μόνο την ώρα και την κάρτα, όχι γιατί επέστρεψε ο κ. Baxter.' } }
+                        { word: { en: 'confirms', el: 'επιβεβαιώνει' }, ok: false, why: { en: 'confirms means shows to be true — but his 11:15 entry does not fit her account.', el: 'το «επιβεβαιώνει» σημαίνει δείχνει ότι κάτι ισχύει — όμως η είσοδος των 11:15 δεν ταιριάζει με τη δήλωση.' } },
+                        { word: { en: 'explains', el: 'εξηγεί' }, ok: false, why: { en: 'explains means makes clear why — but the log records only the time and the card.', el: 'το «εξηγεί» σημαίνει κάνει σαφές γιατί — όμως το αρχείο καταγράφει μόνο την ώρα και την κάρτα.' } }
                     ]
                 }
             },
@@ -239,19 +239,19 @@
                     q: { en: 'Who could enter, the guest says?', el: 'Ποιος μπορούσε να μπει, κατά την πελάτισσα;' },
                     opts: [
                         { label: { en: 'Only housekeeping', el: 'Μόνο το προσωπικό ορόφων' }, ok: true },
-                        { label: { en: 'Her husband too', el: 'Και ο σύζυγός της' }, ok: false, why: { en: '“Her husband too” is not what she says — her statement puts him on a sailing trip from 08:00 until the evening.', el: 'το «Και ο σύζυγός της» δεν είναι αυτό που λέει — η δήλωσή της τον τοποθετεί σε εκδρομή με ιστιοπλοϊκό από τις 08:00 μέχρι το βράδυ.' } }
+                        { label: { en: 'Her husband too', el: 'Και ο σύζυγός της' }, ok: false, why: { en: '“Her husband too” is not her answer — she says he was away from 08:00.', el: 'το «Και ο σύζυγός της» δεν είναι η απάντησή της — λέει ότι έλειπε από τις 08:00.' } }
                     ]
                 },
                 note: {
                     term: { en: 'claims', el: 'ισχυρίζεται' },
                     gloss: { en: 'says that something is true, without proof', el: 'λέει ότι κάτι ισχύει, χωρίς απόδειξη' },
                     pre: { en: 'In her statement, the guest ', el: 'Στη δήλωσή της, η πελάτισσα ' },
-                    post: { en: ' that her husband was away on a sailing trip from 08:00.', el: ' ότι ο σύζυγός της έλειπε σε εκδρομή με ιστιοπλοϊκό από τις 08:00.' },
+                    post: { en: ' that her husband was away sailing from 08:00.', el: ' ότι ο σύζυγός της έλειπε για ιστιοπλοΐα από τις 08:00.' },
                     hint: { en: 'She says it is true, without proof — the guest ___ it.', el: 'Λέει ότι ισχύει, χωρίς απόδειξη — η πελάτισσα το ___.' },
                     options: [
                         { word: { en: 'claims', el: 'ισχυρίζεται' }, ok: true },
-                        { word: { en: 'proves', el: 'αποδεικνύει' }, ok: false, why: { en: 'proves means shows beyond doubt — but a statement is only what the guest says; it still has to be checked against the records.', el: 'το «αποδεικνύει» σημαίνει δείχνει χωρίς αμφιβολία — όμως μια δήλωση είναι μόνο όσα λέει η πελάτισσα· πρέπει ακόμη να ελεγχθεί με τα αρχεία.' } },
-                        { word: { en: 'denies', el: 'αρνείται' }, ok: false, why: { en: 'denies means says something is not true — but the guest says her husband was away from 08:00.', el: 'το «αρνείται» σημαίνει λέει ότι κάτι δεν ισχύει — όμως η πελάτισσα λέει ότι ο σύζυγός της έλειπε από τις 08:00.' } }
+                        { word: { en: 'proves', el: 'αποδεικνύει' }, ok: false, why: { en: 'proves means shows beyond doubt — but a statement must still be checked against the records.', el: 'το «αποδεικνύει» σημαίνει δείχνει χωρίς αμφιβολία — όμως μια δήλωση πρέπει ακόμη να ελεγχθεί με τα αρχεία.' } },
+                        { word: { en: 'denies', el: 'αρνείται' }, ok: false, why: { en: 'denies means says something is not true — but she says her husband was away.', el: 'το «αρνείται» σημαίνει λέει ότι κάτι δεν ισχύει — όμως η πελάτισσα λέει ότι ο σύζυγός της έλειπε.' } }
                     ]
                 }
             }

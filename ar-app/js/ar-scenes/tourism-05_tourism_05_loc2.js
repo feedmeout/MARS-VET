@@ -126,7 +126,7 @@
                     q: { en: 'Partner hotel capacity?', el: 'Χωρητικότητα συνεργ. ξενοδ.;' },
                     opts: [
                         { label: { en: 'Short by 1 room', el: 'Λείπει 1 δωμάτιο' }, ok: true },
-                        { label: { en: 'Covers all 3', el: 'Καλύπτει και τα 3' }, ok: false, why: { en: '“Covers all 3” would mean a room for every party that has to move — but the partner hotel now has only 2 of the 3 rooms.', el: 'το «Καλύπτει και τα 3» θα σήμαινε δωμάτιο για κάθε κράτηση που μετακινείται — όμως το συνεργαζόμενο ξενοδοχείο έχει τώρα μόνο 2 από τα 3 δωμάτια.' } }
+                        { label: { en: 'Covers all 3', el: 'Καλύπτει και τα 3' }, ok: false, why: { en: '“Covers all 3” would mean three rooms — but the partner hotel has only 2.', el: 'το «Καλύπτει και τα 3» θα σήμαινε τρία δωμάτια — όμως το συνεργαζόμενο ξενοδοχείο έχει μόνο 2.' } }
                     ]
                 },
                 note: {
@@ -137,8 +137,8 @@
                     hint: { en: 'Provide room for — the partner can now ___ only two.', el: 'Να παρέχει χώρο για — το ξενοδοχείο μπορεί να ___ μόνο δύο.' },
                     options: [
                         { word: { en: 'accommodate', el: 'φιλοξενήσει' }, ok: true },
-                        { word: { en: 'exceed', el: 'ξεπεράσει' }, ok: false, why: { en: 'to exceed is to go beyond what is needed — but the partner hotel falls one room short.', el: 'το «ξεπεράσει» σημαίνει πάει πέρα από αυτό που χρειάζεται — όμως στο συνεργαζόμενο ξενοδοχείο λείπει ένα δωμάτιο.' } },
-                        { word: { en: 'vacate', el: 'αδειάσει' }, ok: false, why: { en: 'to vacate is to move out and leave a room empty — but the partner hotel is the one taking guests in, and it has room for only two parties.', el: 'το «αδειάσει» σημαίνει φεύγει και αφήνει ένα δωμάτιο άδειο — όμως το συνεργαζόμενο ξενοδοχείο είναι αυτό που θα δεχτεί πελάτες, και έχει χώρο μόνο για δύο κρατήσεις.' } }
+                        { word: { en: 'exceed', el: 'ξεπεράσει' }, ok: false, why: { en: 'exceed means have more than needed — but the partner hotel is one room short.', el: 'το «ξεπεράσει» σημαίνει πάει πέρα από αυτό που χρειάζεται — όμως στο συνεργαζόμενο ξενοδοχείο λείπει ένα δωμάτιο.' } },
+                        { word: { en: 'vacate', el: 'αδειάσει' }, ok: false, why: { en: 'to vacate is to move out — but the partner hotel takes guests in.', el: 'το «αδειάσει» σημαίνει φεύγει και αφήνει άδειο δωμάτιο — όμως το συνεργαζόμενο ξενοδοχείο δέχεται πελάτες.' } }
                     ]
                 }
             },
@@ -153,7 +153,7 @@
                     q: { en: 'Alternative villa location?', el: 'Τοποθεσία εναλλ. βίλας;' },
                     opts: [
                         { label: { en: '30 min off-site', el: '30 λ. μακριά' }, ok: true },
-                        { label: { en: 'On-site / nearby', el: 'Κοντά / επιτόπου' }, ok: false, why: { en: '“On-site / nearby” would mean a short walk from the hotel — but the villa is a 30-minute drive into the hills.', el: 'το «Κοντά / επιτόπου» θα σήμαινε λίγα βήματα από το ξενοδοχείο — όμως η βίλα είναι 30 λεπτά με το αυτοκίνητο, ψηλά στους λόφους.' } }
+                        { label: { en: 'On-site / nearby', el: 'Κοντά / επιτόπου' }, ok: false, why: { en: '“On-site / nearby” would mean a short walk — but the villa is a 30-minute drive.', el: 'το «Κοντά / επιτόπου» θα σήμαινε λίγα βήματα — όμως η βίλα είναι 30 λεπτά με αυτοκίνητο.' } }
                     ]
                 },
                 note: {
@@ -164,8 +164,8 @@
                     hint: { en: 'It entails a 30-minute drive — the villa ___ one.', el: 'Συνεπάγεται διαδρομή 30 λεπτών — η βίλα ___ μία.' },
                     options: [
                         { word: { en: 'involves', el: 'συνεπάγεται' }, ok: true },
-                        { word: { en: 'avoids', el: 'αποφεύγει' }, ok: false, why: { en: 'avoids means keeps away from — but getting to the villa means making the 30-minute drive, not skipping it.', el: 'το «αποφεύγει» σημαίνει μένει μακριά από κάτι — όμως για να φτάσει κανείς στη βίλα πρέπει να κάνει τη διαδρομή των 30 λεπτών, δεν την παρακάμπτει.' } },
-                        { word: { en: 'saves', el: 'εξοικονομεί' }, ok: false, why: { en: 'saves means cuts time or cost — but the villa adds a 30-minute drive away from the beach.', el: 'το «εξοικονομεί» σημαίνει γλιτώνει χρόνο ή κόστος — όμως η βίλα προσθέτει διαδρομή 30 λεπτών μακριά από την παραλία.' } }
+                        { word: { en: 'avoids', el: 'αποφεύγει' }, ok: false, why: { en: 'avoids means keeps away from — but reaching the villa takes the 30-minute drive.', el: 'το «αποφεύγει» σημαίνει μένει μακριά από κάτι — όμως για τη βίλα χρειάζεται διαδρομή 30 λεπτών.' } },
+                        { word: { en: 'saves', el: 'εξοικονομεί' }, ok: false, why: { en: 'saves means cuts time or cost — but the villa adds a 30-minute drive.', el: 'το «εξοικονομεί» σημαίνει γλιτώνει χρόνο ή κόστος — όμως η βίλα προσθέτει διαδρομή 30 λεπτών.' } }
                     ]
                 }
             },
@@ -180,7 +180,7 @@
                     q: { en: 'Step-free access at the alternatives?', el: 'Πρόσβαση ΑμΕΑ στις εναλλακτικές;' },
                     opts: [
                         { label: { en: 'Not available', el: 'Δεν υπάρχει' }, ok: true },
-                        { label: { en: 'Available', el: 'Υπάρχει' }, ok: false, why: { en: '“Available” would mean at least one alternative with step-free access — but neither of them has it.', el: 'το «Υπάρχει» θα σήμαινε τουλάχιστον μία εναλλακτική με πρόσβαση χωρίς σκαλιά — όμως καμία από τις δύο δεν έχει.' } }
+                        { label: { en: 'Available', el: 'Υπάρχει' }, ok: false, why: { en: '“Available” would mean an alternative with step-free access — but neither has it.', el: 'το «Υπάρχει» θα σήμαινε εναλλακτική με πρόσβαση χωρίς σκαλιά — όμως καμία δεν έχει.' } }
                     ]
                 },
                 note: {
@@ -191,8 +191,8 @@
                     hint: { en: 'Leaving out a guest who needs it — neither option, ___ him.', el: 'Αφήνοντας έξω έναν πελάτη που τη χρειάζεται — καμία επιλογή, ___ τον.' },
                     options: [
                         { word: { en: 'excluding', el: 'αποκλείοντας' }, ok: true },
-                        { word: { en: 'accommodating', el: 'φιλοξενώντας' }, ok: false, why: { en: 'accommodating means making room for someone’s needs — but without step-free access, a guest who relies on it cannot use either option.', el: 'το «φιλοξενώντας» σημαίνει καλύπτοντας τις ανάγκες κάποιου — όμως χωρίς πρόσβαση ΑμΕΑ, ένας πελάτης που τη χρειάζεται δεν μπορεί να χρησιμοποιήσει καμία επιλογή.' } },
-                        { word: { en: 'admitting', el: 'δεχόμενη' }, ok: false, why: { en: 'admitting means letting someone in — but steps at both alternatives keep the guest out rather than letting them in.', el: 'το «δεχόμενη» σημαίνει αφήνοντας κάποιον να μπει — όμως τα σκαλιά και στις δύο εναλλακτικές κρατούν τον πελάτη έξω αντί να τον δέχονται.' } }
+                        { word: { en: 'accommodating', el: 'φιλοξενώντας' }, ok: false, why: { en: 'accommodating means making room for someone’s needs — but neither option is step-free.', el: 'το «φιλοξενώντας» σημαίνει καλύπτοντας τις ανάγκες κάποιου — όμως καμία επιλογή δεν έχει πρόσβαση χωρίς σκαλιά.' } },
+                        { word: { en: 'admitting', el: 'δεχόμενη' }, ok: false, why: { en: 'admitting means letting someone in — but steps at both alternatives keep the guest out.', el: 'το «δεχόμενη» σημαίνει αφήνοντας κάποιον να μπει — όμως τα σκαλιά και στις δύο τον κρατούν έξω.' } }
                     ]
                 }
             },
@@ -207,7 +207,7 @@
                     q: { en: 'Cost options?', el: 'Επιλογές κόστους;' },
                     opts: [
                         { label: { en: 'None covers all 3', el: 'Καμία δεν καλύπτει 3' }, ok: true },
-                        { label: { en: 'One covers all', el: 'Μία τα καλύπτει όλα' }, ok: false, why: { en: '“One covers all” would mean a single option for all three rooms — but each option on the cost table leaves at least one room out.', el: 'το «Μία τα καλύπτει όλα» θα σήμαινε μία μόνο επιλογή και για τα τρία δωμάτια — όμως κάθε επιλογή στον πίνακα κόστους αφήνει έξω τουλάχιστον ένα δωμάτιο.' } }
+                        { label: { en: 'One covers all', el: 'Μία τα καλύπτει όλα' }, ok: false, why: { en: '“One covers all” would mean one option for all rooms — but none does.', el: 'το «Μία τα καλύπτει όλα» θα σήμαινε μία λύση για όλα — όμως καμία δεν αρκεί.' } }
                     ]
                 },
                 note: {
@@ -218,8 +218,8 @@
                     hint: { en: 'No one option deals with all three rooms — none ___ them.', el: 'Καμία επιλογή δεν αντιμετωπίζει και τα τρία — καμία δεν τα ___.' },
                     options: [
                         { word: { en: 'addresses', el: 'αντιμετωπίζει' }, ok: true },
-                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'doubles means makes twice as many — but the question is whether one option deals with all three rooms, not whether it multiplies them.', el: 'το «διπλασιάζει» σημαίνει κάνει κάτι διπλάσιο — όμως το ερώτημα είναι αν μία επιλογή λύνει και τα τρία δωμάτια, όχι αν τα πολλαπλασιάζει.' } },
-                        { word: { en: 'skips', el: 'παρακάμπτει' }, ok: false, why: { en: 'skips means leaves out — but the cost table shows which option takes care of the rooms, and none handles all three.', el: 'το «παρακάμπτει» σημαίνει αφήνει απέξω — όμως ο πίνακας κόστους δείχνει ποια επιλογή καλύπτει τα δωμάτια, και καμία δεν λύνει και τα τρία.' } }
+                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'doubles means makes twice as many — but no option deals with all three rooms.', el: 'το «διπλασιάζει» σημαίνει κάνει κάτι διπλάσιο — όμως καμία επιλογή δεν λύνει και τα τρία δωμάτια.' } },
+                        { word: { en: 'skips', el: 'παρακάμπτει' }, ok: false, why: { en: 'skips means leaves out — but no option on the cost table handles all three.', el: 'το «παρακάμπτει» σημαίνει αφήνει απέξω — όμως στον πίνακα καμία επιλογή δεν λύνει και τα τρία.' } }
                     ]
                 }
             },
@@ -234,7 +234,7 @@
                     q: { en: 'Online rating trend?', el: 'Τάση αξιολογήσεων;' },
                     opts: [
                         { label: { en: 'Near the 4.5 threshold', el: 'Κοντά στο όριο 4.5' }, ok: true },
-                        { label: { en: 'Comfortably above', el: 'Άνετα από πάνω' }, ok: false, why: { en: '“Comfortably above” would mean a rating well clear of 4.5 — but it has fallen from 4.7 and is heading toward 4.5.', el: 'το «Άνετα από πάνω» θα σήμαινε βαθμολογία αρκετά πάνω από το 4.5 — όμως έχει πέσει από το 4.7 και κατευθύνεται προς το 4.5.' } }
+                        { label: { en: 'Comfortably above', el: 'Άνετα από πάνω' }, ok: false, why: { en: '“Comfortably above” would mean well above 4.5 — but it is falling from 4.7.', el: 'το «Άνετα από πάνω» θα σήμαινε πολύ πάνω από 4,5 — όμως πέφτει από 4,7.' } }
                     ]
                 },
                 note: {
@@ -245,8 +245,8 @@
                     hint: { en: 'Gradually falling toward the threshold — the rating is ___.', el: 'Πέφτει σταδιακά προς το όριο — η βαθμολογία ___.' },
                     options: [
                         { word: { en: 'slipping', el: 'ολισθαίνει' }, ok: true },
-                        { word: { en: 'climbing', el: 'ανεβαίνει' }, ok: false, why: { en: 'climbing means going up — but the rating is moving down from 4.7 toward 4.5.', el: 'το «ανεβαίνει» σημαίνει πηγαίνει προς τα πάνω — όμως η βαθμολογία κατεβαίνει από το 4.7 προς το 4.5.' } },
-                        { word: { en: 'holding', el: 'κρατιέται' }, ok: false, why: { en: 'holding means staying steady — but the rating is moving, from 4.7 down toward 4.5.', el: 'το «κρατιέται» σημαίνει μένει σταθερή — όμως η βαθμολογία κινείται, από το 4.7 προς τα κάτω, προς το 4.5.' } }
+                        { word: { en: 'climbing', el: 'ανεβαίνει' }, ok: false, why: { en: 'climbing means going up — but the rating is moving down from 4.7 toward 4.5.', el: 'το «ανεβαίνει» σημαίνει πηγαίνει προς τα πάνω — όμως η βαθμολογία πέφτει από 4,7 προς 4,5.' } },
+                        { word: { en: 'holding', el: 'κρατιέται' }, ok: false, why: { en: 'holding means staying steady — but the rating is moving, from 4.7 down toward 4.5.', el: 'το «κρατιέται» σημαίνει μένει σταθερή — όμως η βαθμολογία πέφτει από 4,7 προς 4,5.' } }
                     ]
                 }
             }

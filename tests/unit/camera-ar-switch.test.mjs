@@ -23,7 +23,9 @@
  *   6. the camera wording lives only in the camera mode's own files — the
  *      copy linter exempts exactly those from `no-markers` and nothing else;
  *   7. the camera permission follows the task: camera=(self) on
- *      scene-viewer.html, camera=() on every other route;
+ *      scene-viewer.html and on the 3D test page (test-3d-cooler.html, which
+ *      no student page links to; 9 December 2026), camera=() on every other
+ *      route;
  *   8. the student's camera button (owner's request of 7 December 2026):
  *      available wherever the camera can run, the ordinary demo included;
  *      its choice holds for the tab; switched off, neither button nor camera.
@@ -260,7 +262,7 @@ test('the no-markers rule still covers every surface but the camera mode\'s own 
 });
 
 // ── 6. the camera permission ───────────────────────────────────────────────
-test('camera=(self) on scene-viewer.html only, camera=() everywhere else', () => {
+test('camera=(self) on scene-viewer.html and the 3D test page only, camera=() everywhere else', () => {
     const FB = JSON.parse(read('firebase.json'));
     const headersFor = (pathname) => {
         const out = {};
@@ -272,6 +274,8 @@ test('camera=(self) on scene-viewer.html only, camera=() everywhere else', () =>
     };
     const camera = (p) => /(^|,\s*)camera=(\([^)]*\))/.exec(headersFor(p)['Permissions-Policy'] || '')?.[2];
     assert.equal(camera('/scene-viewer.html'), '(self)');
+    assert.equal(camera('/test-3d-cooler.html'), '(self)');
+    assert.equal(headersFor('/test-3d-cooler.html')['Permissions-Policy'], headersFor('/scene-viewer.html')['Permissions-Policy']);
     for (const p of ['/', '/index.html', '/hub.html', '/student-login.html', '/student-progress.html', '/teacher-login.html',
         '/demo.html', '/paper-survey.html', '/research-questionnaire.html', '/teacher-dashboard/index.html',
         '/analytics/teacher-dashboard.html', '/offline.html']) {

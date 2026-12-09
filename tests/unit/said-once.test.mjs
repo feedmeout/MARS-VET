@@ -20,7 +20,10 @@
  *   1. Every role card of the catalogue, English and Greek, says its witness
  *      line once. The grey line above the clue goes where the clue or the
  *      scene line printed above already holds it (30 English and 21 Greek
- *      cards, every tourism station among them); everywhere else it stays.
+ *      cards, every tourism station among them; since the 9 Dec 2026 cut,
+ *      whose pieces open with the two frames, the four cards of Week 0's
+ *      first station in each language, whose pieces open with the torn
+ *      report); everywhere else it stays.
  *   2. The writing page's genre badge is not shown; the badge keeps its text
  *      for the language switch.
  *   3. The hints panel has no heading of its own; the list carries the name
@@ -111,7 +114,7 @@ test('1. every role card says its witness line once', () => {
         }
     }
     assert.deepEqual(twice, [], 'cards that do not say the witness line exactly once');
-    assert.deepEqual(dropped, { en: 30, el: 21 }, 'the grey line goes where the clue or the scene holds it');
+    assert.deepEqual(dropped, { en: 4, el: 4 }, 'the grey line goes where the clue or the scene holds it');
     assert.ok(kept > 100, 'and stays everywhere else: ' + kept);
 });
 

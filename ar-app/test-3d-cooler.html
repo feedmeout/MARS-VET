@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <title>3D test: the walk-in cooler card — MARS-VET</title>
+    <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <!--
+      The 3D test on the walk-in cooler card (Thanos, 9 December 2026).
+
+      A test page only. No student or teacher page links to it, it loads
+      nothing from the study's database and it saves nothing
+      (tests/unit/test-3d-cooler.test.mjs pins all three). It answers one
+      question before anything is paid for: do real 3D models make the camera
+      view true augmented reality? Five models made with Meshy's free plan
+      (Meshy 6 Lite, licensed CC BY 4.0) from the card's own pieces stand out
+      of the printed card where those pieces are drawn.
+
+      The free models come without colour, so each piece takes the card's own
+      picture on its front (a straight projection from the front, as each
+      model was made from that picture) and a plain colour on its sides.
+
+      MindAR (the image tracker the camera mode already uses, here its three.js
+      build of the same version, 1.2.5) finds the card from the station's own
+      .mind target. MindAR and three.js are self-hosted and pinned, as the
+      camera mode's tracker is (vendor/mindar/1.2.5, vendor/three/0.160.1), so
+      the page loads nothing from another site. The hosting config allows the
+      camera on this page, as on scene-viewer.html. ?preview=1 shows the same
+      models on the card's picture without the camera, turning slowly.
+
+      The camera view is steadied as the station page's is (steadyFrames
+      below): it shows the camera frame each pose was computed from, so the
+      models cannot trail the card when the phone moves.
+    -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/0.160.1/three.module.min.js",
+        "three/addons/": "./vendor/three/0.160.1/examples/jsm/",
+        "mindar-image-three": "./vendor/mindar/1.2.5/mindar-image-three.prod.js"
+      }
+    }
+    </script>
+    <style>
+        [hidden] { display: none !important; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            display: flex; flex-direction: column;
+            background: #0f1418; color: #eef2f4;
+            font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        main { flex: 1; position: relative; min-height: 0; }
+        /* MindAR puts the camera's video in #stage at z-index -2. Without a
+           stacking context of its own, #stage's black background was painted
+           over the video, and the models stood on black (9 Dec 2026). */
+        #stage { position: absolute; inset: 0; overflow: hidden; background: #000; isolation: isolate; }
+        /* The frame each pose was computed from (steadyFrames): over the live
+           video (z-index -2), under the models. */
+        #stage .cam-frame { position: absolute; z-index: -1; pointer-events: none; }
+        #intro {
+            position: absolute; inset: 0; overflow: auto;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 14px; padding: 24px; box-sizing: border-box;
+        }
+        #intro h1 { margin: 0; font-size: 21px; text-align: center; }
+        #intro p { margin: 0; max-width: 32em; text-align: justify; hyphens: auto; color: #cfd8dc; }
+        #intro .actions { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: center; }
+        #start {
+            font: inherit; font-size: 18px; font-weight: 600; padding: 12px 22px;
+            border: 0; border-radius: 10px; background: #8bc34a; color: #10161a; cursor: pointer;
+        }
+        #start:disabled { opacity: .6; cursor: default; }
+        #intro a { color: #a5d6ff; }
+        #note { color: #ffcc80; }
+        footer {
+            flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px;
+            padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #0b0f12;
+            font-size: 13px; color: #cfd8dc;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div id="stage" hidden></div>
+        <section id="intro">
+            <h1>3D test: the walk-in cooler card</h1>
+            <p>Show the walk-in cooler card on another screen or on paper, press Start and point the phone's camera at it. The door, the evaporator, the display, the control panel and the shelves then stand out of the card in 3D, with the station's markers and readings on them. Move the phone round the card to see their sides.</p>
+            <p>The models are rough on purpose. They come from Meshy's free plan, so they have no colour of their own, and each one takes the card's picture on its front.</p>
+            <div class="actions">
+                <button id="start" type="button">Start the camera</button>
+                <a href="camera-demo.html?card=hvac-refrigeration-01_walk_in_cooler" target="_blank" rel="noopener">Show the card</a>
+                <a href="?preview=1">Look without the camera</a>
+            </div>
+            <p id="note" hidden></p>
+        </section>
+    </main>
+    <footer>
+        <span id="status">Ready.</span>
+        <span>3D models made with Meshy (meshy.ai), CC BY 4.0</span>
+    </footer>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+        // The card's picture and tracker target, in the art's own units (1200 by 800).
+        const CARD = {
+            w: 1200, h: 800,
+            art: 'images/scenes/hvac-refrigeration-01_walk_in_cooler_target.svg',
+            mind: 'assets/mind/hvac-refrigeration-01_walk_in_cooler.mind',
+        };
+        // Each piece: its outline on the card (x, y, width, height), how far it
+        // stands out of the card (a share of the model's own depth) and the
+        // colour of its sides. The frost particles stay printed. The depths
+        // were halved for the shelves and the evaporator on 9 Dec 2026: the
+        // further a model stands out, the more it swings with the tracker.
+        const PIECES = [
+            { id: 'door',       box: [97.5, 237.5, 245, 450.5], depth: 0.35, side: '#8a9099' },
+            { id: 'evaporator', box: [258.5, 154.5, 243, 91],   depth: 0.45, side: '#3b434d' },
+            { id: 'display',    box: [653.5, 154.5, 133, 83],   depth: 0.3,  side: '#1d2127' },
+            { id: 'control',    box: [898.5, 168.5, 173, 133],  depth: 0.4,  side: '#2a2d33' },
+            { id: 'shelving',   box: [378, 288, 444, 404],      depth: 0.45, side: '#9c7a55' },
+        ];
+        const SHARP = 2;   // the card's picture is drawn at twice its size, so each front stays sharp
+
+        // The station's clue layer, as the station draws it over this card on
+        // a phone (9 Dec 2026; the readings come from
+        // js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js): the three
+        // numbered markers, the readings beside them and the reading on the
+        // control panel's own display (the 6.0 °C readout covers the
+        // thermometer's, as on the station). Places and sizes are in the
+        // card's units; each sits on the front of the piece named.
+        const MARKS = [
+            { n: 1, at: [731, 236], on: 'display' },
+            { n: 2, at: [351, 60],  on: 'evaporator' },
+            { n: 3, at: [997, 284], on: 'control' },
+        ];
+        const TAGS = [
+            { lines: ['6.0°C'],          look: 'readout', at: [672, 147], size: [167, 70],  on: 'display' },
+            { lines: ['TARGET', '2–4°C'], look: 'target',  at: [823, 147], size: [108, 56],  on: 'display' },
+            { lines: ['420 RPM · LOW'],  look: 'fan',     at: [451, 238], size: [225, 34],  on: 'evaporator' },
+            { lines: ['FROST on coil'],  look: 'frost',   at: [451, 308], size: [322, 57],  on: 'evaporator' },
+            { lines: ['DEFROST 8/25 min'], look: 'defrost', at: [935, 231], size: [274, 37], on: 'control' },
+        ];
+        const SCREENS = [
+            { text: 'DEFROST: 8 min', box: [910, 182, 150, 34], on: 'control' },
+        ];
+        const LOOKS = {
+            readout: { bg: '#1e1f24', fg: '#ff5b4d', edge: '#d9443a', mono: true },
+            target:  { bg: '#8fdca8', fg: '#10291a' },
+            fan:     { bg: '#a6e3f0', fg: '#0e2a33', mono: true },
+            frost:   { bg: '#14181d', fg: '#f2f5f7', bar: '#5fd4ec', mono: true },
+            defrost: { bg: '#bccbf7', fg: '#18213d', mono: true },
+        };
+
+        const PARAMS = new URLSearchParams(location.search);
+        // For checking the steadying on a computer: ?tilt=raw draws the raw
+        // tilt, and ?debug=1 keeps where a corner of the card and the top of
+        // the shelves land on the screen for each pose shown (window.__test3dTrack).
+        const RAW_TILT = PARAMS.get('tilt') === 'raw';
+        const TRACK = PARAMS.get('debug') === '1' ? (window.__test3dTrack = []) : null;
+
+        const $ = (id) => document.getElementById(id);
+        const say = (text) => { $('status').textContent = text; };
+
+        // The card's own picture, drawn at SHARP times its size.
+        async function cardPicture() {
+            const svg = (await (await fetch(CARD.art)).text())
+                .replace('<svg ', `<svg width="${CARD.w * SHARP}" height="${CARD.h * SHARP}" `);
+            const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            const c = document.createElement('canvas');
+            c.width = CARD.w * SHARP; c.height = CARD.h * SHARP;
+            c.getContext('2d').drawImage(img, 0, 0);
+            URL.revokeObjectURL(url);
+            return c;
+        }
+
+        // The five pieces, placed where the card draws them. The card is 1 wide
+        // and centred on 0 (the tracker's units), x to the right, y up and z out
+        // of the card towards the viewer.
+        async function buildPieces(picture) {
+            const loader = new GLTFLoader();
+            const group = new THREE.Group();
+            const frontZ = {};          // how far each piece's front stands out of the card
+            const k = 1 / CARD.w;
+            for (const p of PIECES) {
+                say(`Loading the ${p.id} model…`);
+                const gltf = await loader.loadAsync(`assets/models/cooler/${p.id}.glb`);
+                let geo = null;
+                gltf.scene.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
+                geo.computeVertexNormals();
+                geo.computeBoundingBox();
+                const bb = geo.boundingBox;
+                const size = bb.getSize(new THREE.Vector3());
+                const mid = bb.getCenter(new THREE.Vector3());
+
+                // The card's picture projected straight onto the front, and
+                // how much each point faces the front (1) or a side (0).
+                const pos = geo.attributes.position, nor = geo.attributes.normal;
+                const uv = new Float32Array(pos.count * 2), front = new Float32Array(pos.count);
+                for (let i = 0; i < pos.count; i++) {
+                    uv[2 * i] = (pos.getX(i) - bb.min.x) / size.x;
+                    uv[2 * i + 1] = (pos.getY(i) - bb.min.y) / size.y;
+                    front[i] = THREE.MathUtils.smoothstep(nor.getZ(i), 0.35, 0.8);
+                }
+                geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+                geo.setAttribute('front', new THREE.BufferAttribute(front, 1));
+
+                const [x, y, w, h] = p.box;
+                const crop = document.createElement('canvas');
+                crop.width = Math.round(w * SHARP); crop.height = Math.round(h * SHARP);
+                crop.getContext('2d').drawImage(picture, x * SHARP, y * SHARP, w * SHARP, h * SHARP, 0, 0, crop.width, crop.height);
+                const map = new THREE.CanvasTexture(crop);
+                map.colorSpace = THREE.SRGBColorSpace;
+                map.anisotropy = 4;
+
+                const material = new THREE.MeshStandardMaterial({ map, roughness: 0.85, metalness: 0.05, flatShading: true });
+                const sideColor = new THREE.Color(p.side);
+                material.onBeforeCompile = (shader) => {
+                    shader.uniforms.sideColor = { value: sideColor };
+                    shader.vertexShader = 'attribute float front;\nvarying float vFront;\n' + shader.vertexShader
+                        .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvFront = front;');
+                    shader.fragmentShader = 'uniform vec3 sideColor;\nvarying float vFront;\n' + shader.fragmentShader
+                        .replace('#include <map_fragment>', [
+                            '#ifdef USE_MAP',
+                            '\tvec4 texel = texture2D( map, vMapUv );',
+                            '\tdiffuseColor.rgb = mix( sideColor, texel.rgb, clamp( vFront, 0.0, 1.0 ) * texel.a );',
+                            '#endif',
+                        ].join('\n'));
+                };
+
+                const mesh = new THREE.Mesh(geo, material);
+                const sx = (w * k) / size.x, sy = (h * k) / size.y, sz = p.depth * (sx + sy) / 2;
+                mesh.scale.set(sx, sy, sz);
+                const cx = (x + w / 2) * k - 0.5, cy = (CARD.h / 2 - (y + h / 2)) * k;
+                mesh.position.set(cx - mid.x * sx, cy - mid.y * sy, -bb.min.z * sz);
+                mesh.name = p.id;
+                group.add(mesh);
+                frontZ[p.id] = size.z * sz;
+            }
+            group.userData.frontZ = frontZ;
+            addClues(group, frontZ);
+            // The calmed tilt warps the picture after projection, so the
+            // camera's usual view volume no longer says what is on the screen.
+            group.traverse((o) => { o.frustumCulled = false; });
+            return group;
+        }
+
+        // A label drawn on a canvas, four canvas pixels to each card unit.
+        function labelCanvas(lines, [w, h], look) {
+            const S = 4, c = document.createElement('canvas');
+            c.width = Math.round(w * S); c.height = Math.round(h * S);
+            const g = c.getContext('2d');
+            const r = Math.min(c.height / 2, 7 * S);
+            const box = (x, y, w, h) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+            g.fillStyle = look.bg;
+            box(0, 0, c.width, c.height); g.fill();
+            if (look.edge) { g.lineWidth = 3 * S; g.strokeStyle = look.edge; box(1.5 * S, 1.5 * S, c.width - 3 * S, c.height - 3 * S); g.stroke(); }
+            if (look.bar) { g.fillStyle = look.bar; g.fillRect(0, 0, 6 * S, c.height); }
+            const family = look.mono ? 'ui-monospace, Menlo, Consolas, monospace' : 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+            const inset = (look.bar ? 10 : 6) * S;
+            let px = (c.height / lines.length) * (lines.length > 1 ? 0.72 : 0.62);
+            g.font = `700 ${px}px ${family}`;
+            const widest = Math.max(...lines.map((t) => g.measureText(t).width));
+            if (widest > c.width - 2 * inset) { px *= (c.width - 2 * inset) / widest; g.font = `700 ${px}px ${family}`; }
+            g.fillStyle = look.fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+            const cx = look.bar ? (c.width + 6 * S) / 2 : c.width / 2;
+            lines.forEach((t, i) => g.fillText(t, cx, c.height * (i + 0.5) / lines.length));
+            return c;
+        }
+
+        function markCanvas(n) {
+            const c = document.createElement('canvas');
+            c.width = c.height = 256;
+            const g = c.getContext('2d');
+            g.fillStyle = 'rgba(120, 150, 255, 0.35)'; g.beginPath(); g.arc(128, 128, 124, 0, 2 * Math.PI); g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(128, 128, 96, 0, 2 * Math.PI); g.fill();
+            g.fillStyle = '#2b5fd0'; g.beginPath(); g.arc(128, 128, 80, 0, 2 * Math.PI); g.fill();
+            g.fillStyle = '#ffffff'; g.font = '700 104px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+            g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 128, 134);
+            return c;
+        }
+
+        function texture(canvas) {
+            const t = new THREE.CanvasTexture(canvas);
+            t.colorSpace = THREE.SRGBColorSpace;
+            t.anisotropy = 4;
+            return t;
+        }
+
+        // The markers and readings face the viewer and stay on top, as on the
+        // station; the control panel's reading lies on its display.
+        function addClues(group, frontZ) {
+            const k = 1 / CARD.w;
+            const at = ([x, y], z) => new THREE.Vector3(x * k - 0.5, (CARD.h / 2 - y) * k, z);
+            for (const s of SCREENS) {
+                const [x, y, w, h] = s.box;
+                const look = { bg: '#101215', fg: '#ff5b4d', mono: true };
+                const plane = new THREE.Mesh(new THREE.PlaneGeometry(w * k, h * k),
+                    new THREE.MeshBasicMaterial({ map: texture(labelCanvas([s.text], [w, h], look)) }));
+                plane.position.copy(at([x + w / 2, y + h / 2], frontZ[s.on] + 0.004));
+                group.add(plane);
+            }
+            for (const t of TAGS) {
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(labelCanvas(t.lines, t.size, LOOKS[t.look])), depthTest: false, depthWrite: false }));
+                sprite.scale.set(t.size[0] * k, t.size[1] * k, 1);
+                sprite.position.copy(at(t.at, frontZ[t.on] + 0.02));
+                sprite.renderOrder = 10;
+                group.add(sprite);
+            }
+            for (const m of MARKS) {
+                const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(markCanvas(m.n)), depthTest: false, depthWrite: false }));
+                sprite.scale.set(98 * k, 98 * k, 1);
+                sprite.position.copy(at(m.at, frontZ[m.on] + 0.03));
+                sprite.renderOrder = 11;
+                group.add(sprite);
+            }
+        }
+
+        function addLights(scene) {
+            scene.add(new THREE.HemisphereLight(0xffffff, 0x8a97a3, 1.8));
+            const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+            sun.position.set(0.4, 0.9, 1.4);
+            scene.add(sun);
+        }
+
+        function showStage() {
+            $('intro').hidden = true;
+            $('stage').hidden = false;
+        }
+
+        function failed(err) {
+            console.error(err);
+            $('stage').hidden = true;
+            $('intro').hidden = false;
+            $('start').disabled = false;
+            $('note').hidden = false;
+            $('note').textContent = 'The test could not start: ' + (err && err.message ? err.message : String(err)) + '.';
+            say('Stopped.');
+        }
+
+        // The steadying, as on the station page (js/camera-mode.js, "steady
+        // view"). On Thanos's phone (9 Dec 2026) the models trailed the phone
+        // and then jumped back onto the card. The tracker takes a moment per
+        // camera frame, so each pose arrived after the live video had moved on,
+        // and MindAR's default smoothing held slow movements back as well. So
+        // the poses are taken raw (filterMinCF 1, as the station takes them),
+        // and the screen shows the very frame each pose was computed from.
+        // MindAR draws each camera frame onto its input canvas, tracks it, and
+        // reports the pose before it draws the next one; a copy of that frame
+        // and the pose go on the screen together, at its next frame. Until a
+        // pose comes, and once the card is lost, the live video shows.
+        // The plane homography taking four points to four others (its last
+        // entry 1), as eight numbers, or null when the points are degenerate.
+        function homography(src, dst) {
+            const A = [], b = [];
+            for (let i = 0; i < 4; i++) {
+                const [x, y] = src[i], [u, v] = dst[i];
+                A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]); b.push(u);
+                A.push([0, 0, 0, x, y, 1, -x * v, -y * v]); b.push(v);
+            }
+            for (let c = 0; c < 8; c++) {
+                let p = c;
+                for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+                if (Math.abs(A[p][c]) < 1e-12) return null;
+                [A[c], A[p]] = [A[p], A[c]]; [b[c], b[p]] = [b[p], b[c]];
+                for (let r = 0; r < 8; r++) {
+                    if (r === c || !A[r][c]) continue;
+                    const f = A[r][c] / A[c][c];
+                    for (let j = c; j < 8; j++) A[r][j] -= f * A[c][j];
+                    b[r] -= f * b[c];
+                }
+            }
+            return b.map((x, i) => x / A[i][i]);
+        }
+
+        // The tilt, calmed. The tracker finds where the card lies on the
+        // screen well, but its tilt (how far the card leans towards or away
+        // from the camera) jumps a little from frame to frame, and a model
+        // standing out of the card swings with every jump (Thanos, 9 Dec 2026,
+        // "the boxes are shaking"). So the models are drawn with a smoothed
+        // tilt, and the drawing is then warped so that the card's outline
+        // lands exactly where the raw pose puts it: each base stays on its
+        // printed piece, and the tops stop swinging. Small turns are smoothed
+        // hard, larger ones less, and a turn of more than 25 degrees is taken
+        // at once.
+        function tiltCalmer(camera) {
+            const hh = CARD.h / CARD.w / 2;
+            const corners = [[-0.5, hh], [0.5, hh], [0.5, -hh], [-0.5, -hh]].map(([x, y]) => new THREE.Vector3(x, y, 0));
+            const pos = new THREE.Vector3(), scl = new THREE.Vector3(), q = new THREE.Quaternion(), qs = new THREE.Quaternion();
+            const PM = new THREE.Matrix4(), smooth = new THREE.Matrix4(), warp = new THREE.Matrix4(), v = new THREE.Vector3();
+            let ready = false;
+            const project = (m) => {
+                PM.multiplyMatrices(camera.projectionMatrix, m);
+                return corners.map((c) => { v.copy(c).applyMatrix4(PM); return [v.x, v.y]; });
+            };
+            const plain = () => {          // the projection as MindARThree set it
+                camera.updateProjectionMatrix();
+                camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+            };
+            return {
+                reset() { ready = false; plain(); },
+                apply(group) {
+                    plain();
+                    if (RAW_TILT) return;
+                    group.matrix.decompose(pos, q, scl);
+                    if (!ready) { qs.copy(q); ready = true; }
+                    const deg = THREE.MathUtils.radToDeg(qs.angleTo(q));
+                    if (deg > 25) qs.copy(q);
+                    else qs.slerp(q, THREE.MathUtils.clamp(0.15 + 0.85 * (deg - 2) / 18, 0.15, 1));
+                    smooth.compose(pos, qs, scl);
+                    const h = homography(project(smooth), project(group.matrix));
+                    if (!h || h.some((x) => !Number.isFinite(x))) return;
+                    group.matrix.copy(smooth);
+                    warp.set(h[0], h[1], 0, h[2], h[3], h[4], 0, h[5], 0, 0, 1, 0, h[6], h[7], 0, 1);
+                    camera.projectionMatrix.premultiply(warp);
+                    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+                },
+            };
+        }
+
+        // Where a corner of the card and the top of the shelves land on the
+        // screen (?debug=1), to measure how much the tops still swing.
+        function track(group, camera, shelfTop) {
+            const PM = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, group.matrix);
+            const at = (x, y, z) => { const p = new THREE.Vector3(x, y, z).applyMatrix4(PM); return [p.x, p.y]; };
+            TRACK.push({ t: performance.now(), base: at(-0.5, CARD.h / CARD.w / 2, 0), top: at(...shelfTop) });
+            if (TRACK.length > 5000) TRACK.shift();
+        }
+
+        function steadyFrames(mindar, anchor) {
+            const ctrl = mindar.controller, video = mindar.video;
+            const applyPose = ctrl.onUpdate;     // MindARThree's own: it moves the anchor
+            const calm = tiltCalmer(mindar.camera);
+            const frontZ = anchor.group.children[0].userData.frontZ || {};
+            const shelf = PIECES.find((p) => p.id === 'shelving').box;
+            const shelfTop = [shelf[0] / CARD.w - 0.5, (CARD.h / 2 - shelf[1]) / CARD.w, frontZ.shelving || 0];
+            // A pose goes on the screen: the anchor moves, then its tilt is calmed.
+            const showPose = (d) => {
+                applyPose(d);
+                if (!d.worldMatrix) { calm.reset(); return; }
+                calm.apply(anchor.group);
+                if (TRACK) track(anchor.group, mindar.camera, shelfTop);
+            };
+            const frame = document.createElement('canvas');
+            frame.className = 'cam-frame';
+            frame.hidden = true;
+            $('stage').appendChild(frame);
+            const pending = document.createElement('canvas');
+            let next = null;                     // the newest pose with its frame, not yet on the screen
+            // Raw poses now and then put the card at a wrong slant for one
+            // frame (seen with the card half out of view), and a model a few
+            // centimetres tall swings with it. A pose turned further than a
+            // hand turns a phone between two frames is held back once: a lone
+            // wrong pose is dropped (its frame too, so the screen keeps the
+            // last pair), and a real turn shows from its second pose.
+            const MAX_TURN = 30 * Math.PI / 180;
+            const normalOf = (m) => { const l = Math.hypot(m[8], m[9], m[10]) || 1; return [m[8] / l, m[9] / l, m[10] / l]; };
+            const turn = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
+            let lastN = null, doubtN = null;
+            const plausible = (m) => {
+                const n = normalOf(m);
+                if (!lastN || turn(n, lastN) < MAX_TURN || (doubtN && turn(n, doubtN) < MAX_TURN / 2)) {
+                    lastN = n; doubtN = null;
+                    return true;
+                }
+                doubtN = n;
+                return false;
+            };
+            ctrl.onUpdate = (d) => {
+                if (!d || d.type !== 'updateMatrix') { applyPose(d); return; }
+                // When the tracker misses a frame but has not given the card up
+                // yet, MindAR repeats the last pose it found. That pose belongs to
+                // an earlier frame, and on this one the models stood beside their
+                // pieces (seen on a moving card, 9 Dec 2026), so the screen keeps
+                // the last pair until a fresh pose comes.
+                const state = ctrl.trackingStates && ctrl.trackingStates[d.targetIndex];
+                if (d.worldMatrix && state && !state.isTracking) return;
+                const src = d.worldMatrix && ctrl.inputLoader && ctrl.inputLoader.context && ctrl.inputLoader.context.canvas;
+                // The frame is the video's own size, unless the phone turned since the start.
+                if (src && src.width === video.videoWidth && src.height === video.videoHeight) {
+                    if (!plausible(d.worldMatrix)) return;
+                    if (pending.width !== src.width || pending.height !== src.height) {
+                        pending.width = src.width; pending.height = src.height;
+                    }
+                    pending.getContext('2d').drawImage(src, 0, 0);
+                    next = d;
+                    return;
+                }
+                // Lost, or no frame to go with the pose: the live video, at once.
+                next = null;
+                lastN = doubtN = null;
+                frame.hidden = true;
+                showPose(d);
+            };
+            return function step() {
+                if (!next) return;
+                const d = next;
+                next = null;
+                if (frame.width !== pending.width || frame.height !== pending.height) {
+                    frame.width = pending.width; frame.height = pending.height;
+                }
+                frame.getContext('2d').drawImage(pending, 0, 0);
+                // Exactly over the live video, which MindARThree sizes to cover the stage.
+                for (const k of ['left', 'top', 'width', 'height']) frame.style[k] = video.style[k];
+                frame.hidden = false;
+                showPose(d);
+            };
+        }
+
+        // The camera: the models stand on the card the tracker finds.
+        async function startCamera() {
+            $('start').disabled = true;
+            $('note').hidden = true;
+            try {
+                const { MindARThree } = await import('mindar-image-three');
+                const pieces = await buildPieces(await cardPicture());
+                showStage();
+                const mindar = new MindARThree({
+                    container: $('stage'),
+                    imageTargetSrc: CARD.mind,
+                    uiLoading: 'no', uiScanning: 'no', uiError: 'no',
+                    filterMinCF: 1, filterBeta: 1000,
+                });
+                const { renderer, scene, camera } = mindar;
+                addLights(scene);
+                const anchor = mindar.addAnchor(0);
+                anchor.group.add(pieces);
+                anchor.onTargetFound = () => say('Card found. Move the phone round it to see the sides.');
+                anchor.onTargetLost = () => say('Point the camera at the walk-in cooler card.');
+                say('Starting the camera…');
+                await mindar.start();
+                const steady = steadyFrames(mindar, anchor);
+                say('Point the camera at the walk-in cooler card.');
+                renderer.setAnimationLoop(() => {
+                    steady();
+                    renderer.render(scene, camera);
+                });
+            } catch (err) {
+                failed(err);
+            }
+        }
+
+        // Without the camera: the same models on the card's picture, turning slowly.
+        async function startPreview() {
+            try {
+                const picture = await cardPicture();
+                const pieces = await buildPieces(picture);
+                showStage();
+                const stage = $('stage');
+                const renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+                stage.appendChild(renderer.domElement);
+                const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x1b2228);
+                addLights(scene);
+                const cardTex = new THREE.CanvasTexture(picture);
+                cardTex.colorSpace = THREE.SRGBColorSpace;
+                const card = new THREE.Mesh(new THREE.PlaneGeometry(1, CARD.h / CARD.w), new THREE.MeshBasicMaterial({ map: cardTex }));
+                const board = new THREE.Group();
+                board.add(card, pieces);
+                board.rotation.x = -0.55;
+                scene.add(board);
+                const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 20);
+                const fit = () => {
+                    const r = stage.getBoundingClientRect();
+                    renderer.setSize(r.width, r.height);
+                    camera.aspect = r.width / r.height;
+                    // Far enough back that the whole card fits across the screen, a phone held upright included.
+                    const d = Math.max(1.45, 0.62 / (Math.tan(THREE.MathUtils.degToRad(20)) * camera.aspect));
+                    camera.position.set(0, 0.17 * d, d);
+                    camera.lookAt(0, 0, 0);
+                    camera.updateProjectionMatrix();
+                };
+                fit();
+                window.addEventListener('resize', fit);
+                const t0 = performance.now();
+                const turn = new URLSearchParams(location.search).get('turn');
+                renderer.setAnimationLoop(() => {
+                    board.rotation.y = turn !== null ? Number(turn) : Math.sin((performance.now() - t0) / 2500) * 0.6;
+                    renderer.render(scene, camera);
+                });
+                say('Preview without the camera. The card turns slowly.');
+                window.__test3dReady = true;
+            } catch (err) {
+                failed(err);
+            }
+        }
+
+        $('start').addEventListener('click', startCamera);
+        if (new URLSearchParams(location.search).get('preview') === '1') startPreview();
+    </script>
+</body>
+</html>

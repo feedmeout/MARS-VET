@@ -107,7 +107,7 @@
                     q: { en: 'Room 105 drip tray?', el: 'Λεκάνη συμπυκν. δωμ. 105;' },
                     opts: [
                         { label: { en: 'Standing water', el: 'Λιμνάζον νερό' }, ok: true },
-                        { label: { en: 'Draining', el: 'Αποστραγγίζει' }, ok: false, why: { en: '“Draining” would mean the tray empties and stays dry — but water is standing in the room 105 tray.', el: 'το «Αποστραγγίζει» θα σήμαινε ότι η λεκάνη αδειάζει και μένει στεγνή — όμως στη λεκάνη του δωματίου 105 στέκεται νερό.' } }
+                        { label: { en: 'Draining', el: 'Αποστραγγίζει' }, ok: false, why: { en: '“Draining” would mean the tray stays dry — but water stands in the room 105 tray.', el: 'το «Αποστραγγίζει» θα σήμαινε στεγνή λεκάνη — όμως στη λεκάνη του δωματίου 105 στέκεται νερό.' } }
                     ]
                 },
                 note: {
@@ -118,8 +118,8 @@
                     hint: { en: 'The water sits still and will not drain — it is ___.', el: 'Το νερό μένει ακίνητο και δεν φεύγει — ___.' },
                     options: [
                         { word: { en: 'stagnating', el: 'λιμνάζει' }, ok: true },
-                        { word: { en: 'draining', el: 'αποστραγγίζεται' }, ok: false, why: { en: 'draining means flowing away through the outlet — but the water is sitting still in the tray, not leaving it.', el: 'το «αποστραγγίζεται» σημαίνει φεύγει μέσα από την έξοδο — όμως το νερό μένει ακίνητο στη λεκάνη, δεν φεύγει.' } },
-                        { word: { en: 'evaporating', el: 'εξατμίζεται' }, ok: false, why: { en: 'evaporating means turning to vapour and disappearing — but the water is still pooled in the tray, not vanishing.', el: 'το «εξατμίζεται» σημαίνει γίνεται ατμός και εξαφανίζεται — όμως το νερό είναι ακόμη λιμνασμένο στη λεκάνη, δεν εξαφανίζεται.' } }
+                        { word: { en: 'draining', el: 'αποστραγγίζεται' }, ok: false, why: { en: 'draining means flowing away through the outlet — but the water sits still in the tray.', el: 'το «αποστραγγίζεται» σημαίνει φεύγει από την έξοδο — όμως το νερό μένει ακίνητο στη λεκάνη.' } },
+                        { word: { en: 'evaporating', el: 'εξατμίζεται' }, ok: false, why: { en: 'evaporating means turning to vapour — but the water is still sitting in the tray.', el: 'το «εξατμίζεται» σημαίνει γίνεται ατμός — όμως το νερό είναι ακόμη μέσα στη λεκάνη.' } }
                     ]
                 }
             },
@@ -135,7 +135,7 @@
                     q: { en: 'Room 207 install?', el: 'Εγκατάσταση δωμ. 207;' },
                     opts: [
                         { label: { en: 'Incomplete', el: 'Ημιτελής' }, ok: true },
-                        { label: { en: 'Complete', el: 'Ολοκληρωμένη' }, ok: false, why: { en: '“Complete” would mean the unit is mounted and piped up — but the room 207 unit has no pipe fittings yet.', el: 'το «Ολοκληρωμένη» θα σήμαινε μονάδα τοποθετημένη και συνδεδεμένη με σωληνώσεις — όμως η μονάδα του δωματίου 207 δεν έχει ακόμη ρακόρ.' } }
+                        { label: { en: 'Complete', el: 'Ολοκληρωμένη' }, ok: false, why: { en: '“Complete” would mean fully piped up — but the room 207 unit has no fittings yet.', el: 'το «Ολοκληρωμένη» θα σήμαινε πλήρως συνδεδεμένη — όμως η μονάδα του δωματίου 207 δεν έχει ακόμη ρακόρ.' } }
                     ]
                 },
                 note: {
@@ -146,8 +146,8 @@
                     hint: { en: 'Mounted, but its fittings are missing — the unit ___ them.', el: 'Τοποθετημένη, αλλά λείπουν τα ρακόρ — η μονάδα ___ αυτά.' },
                     options: [
                         { word: { en: 'lacks', el: 'στερείται' }, ok: true },
-                        { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'to have something is to possess it — but the unit\'s fittings are missing, so it does not have them.', el: 'το «διαθέτει» σημαίνει κατέχει κάτι — όμως τα ρακόρ της μονάδας λείπουν, άρα δεν τα διαθέτει.' } },
-                        { word: { en: 'rejects', el: 'απορρίπτει' }, ok: false, why: { en: 'to reject is to refuse to accept something — but the fittings are simply not there yet, not turned away.', el: 'το «απορρίπτει» σημαίνει αρνείται να δεχτεί κάτι — όμως τα ρακόρ απλώς δεν έχουν τοποθετηθεί ακόμη, δεν απορρίπτονται.' } }
+                        { word: { en: 'has', el: 'διαθέτει' }, ok: false, why: { en: 'to have something is to possess it — but the unit\'s fittings are missing.', el: 'το «διαθέτει» σημαίνει κατέχει κάτι — όμως τα ρακόρ της μονάδας λείπουν.' } },
+                        { word: { en: 'rejects', el: 'απορρίπτει' }, ok: false, why: { en: 'to reject is to refuse something — but the fittings are simply not there yet.', el: 'το «απορρίπτει» σημαίνει αρνείται κάτι — όμως τα ρακόρ απλώς δεν έχουν τοποθετηθεί ακόμη.' } }
                     ]
                 }
             },
@@ -161,7 +161,7 @@
                 judge: {
                     q: { en: 'Floors 3–4 access?', el: 'Πρόσβαση ορόφων 3–4;' },
                     opts: [
-                        { label: { en: 'Unavailable', el: 'Μη διαθέσιμοι' }, ok: false, why: { en: '“Unavailable” would mean floors 3–4 are closed to the night shift — but the handover marks them open and cleared for work.', el: 'το «Μη διαθέσιμοι» θα σήμαινε ότι οι όροφοι 3–4 είναι κλειστοί για τη νυχτερινή βάρδια — όμως η παράδοση τους δείχνει ανοιχτούς και εγκεκριμένους για εργασία.' } },
+                        { label: { en: 'Unavailable', el: 'Μη διαθέσιμοι' }, ok: false, why: { en: '“Unavailable” would mean floors 3-4 are closed — but the handover marks them open for work.', el: 'το «Μη διαθέσιμοι» θα σήμαινε κλειστούς ορόφους 3-4 — όμως η παράδοση τους δείχνει ανοιχτούς για εργασία.' } },
                         { label: { en: 'Available', el: 'Διαθέσιμοι' }, ok: true }
                     ]
                 },
@@ -173,8 +173,8 @@
                     hint: { en: 'Freed and made available for work — the floors have been ___.', el: 'Ελεύθεροι και διαθέσιμοι για εργασία — οι όροφοι έχουν ___.' },
                     options: [
                         { word: { en: 'released', el: 'ελευθερωθεί' }, ok: true },
-                        { word: { en: 'sealed', el: 'σφραγιστεί' }, ok: false, why: { en: 'sealed means closed off and barred from entry — but floors 3 and 4 are open for the night shift to work.', el: 'το «σφραγιστεί» σημαίνει κλειστοί και απαγορευμένοι για είσοδο — όμως οι όροφοι 3 και 4 είναι ανοιχτοί για τη νυχτερινή βάρδια.' } },
-                        { word: { en: 'occupied', el: 'καταληφθεί' }, ok: false, why: { en: 'occupied means taken and in use by others — but the floors have been freed for the night shift.', el: 'το «καταληφθεί» σημαίνει πιασμένοι και σε χρήση από άλλους — όμως αυτοί οι όροφοι έχουν παραχωρηθεί στη νυχτερινή βάρδια.' } }
+                        { word: { en: 'sealed', el: 'σφραγιστεί' }, ok: false, why: { en: 'sealed means closed off and barred from entry — but floors 3 and 4 are open.', el: 'το «σφραγιστεί» σημαίνει κλειστοί και απαγορευμένοι — όμως οι όροφοι 3 και 4 είναι ανοιχτοί.' } },
+                        { word: { en: 'occupied', el: 'καταληφθεί' }, ok: false, why: { en: 'occupied means in use by others — but the floors are open for the night shift.', el: 'το «καταληφθεί» σημαίνει σε χρήση από άλλους — όμως οι όροφοι είναι ανοιχτοί για τη νυχτερινή βάρδια.' } }
                     ]
                 }
             },
@@ -188,7 +188,7 @@
                 judge: {
                     q: { en: 'Tool storage location?', el: 'Θέση φύλαξης εργαλείων;' },
                     opts: [
-                        { label: { en: 'Not noted', el: 'Μη σημειωμένη' }, ok: false, why: { en: '“Not noted” would mean nobody recorded where the tools are — but the storage point is marked and logged for the handover.', el: 'το «Μη σημειωμένη» θα σήμαινε ότι κανείς δεν κατέγραψε πού είναι τα εργαλεία — όμως το σημείο φύλαξης είναι σημαδεμένο και καταγεγραμμένο για την παράδοση.' } },
+                        { label: { en: 'Not noted', el: 'Μη σημειωμένη' }, ok: false, why: { en: '“Not noted” would mean nobody recorded the tools — but the storage point is logged.', el: 'το «Μη σημειωμένη» θα σήμαινε ότι κανείς δεν κατέγραψε τα εργαλεία — όμως το σημείο φύλαξης είναι καταγεγραμμένο.' } },
                         { label: { en: 'Logged', el: 'Καταγεγραμμένη' }, ok: true }
                     ]
                 },
@@ -200,8 +200,8 @@
                     hint: { en: 'Officially marked out and assigned a spot — it has been ___.', el: 'Έχει οριστεί και καθοριστεί επίσημα μια θέση — έχει ___.' },
                     options: [
                         { word: { en: 'designated', el: 'καθοριστεί' }, ok: true },
-                        { word: { en: 'hidden', el: 'αποκρυφτεί' }, ok: false, why: { en: 'hidden means kept out of sight — but the storage point is marked and logged for the handover, not concealed.', el: 'το «αποκρυφτεί» σημαίνει κρατημένο εκτός ορατότητας — όμως το σημείο φύλαξης είναι σημειωμένο και καταγεγραμμένο για την παράδοση, όχι κρυμμένο.' } },
-                        { word: { en: 'abandoned', el: 'εγκαταλειφθεί' }, ok: false, why: { en: 'abandoned means left behind and given up — but the storage point has been deliberately assigned and logged.', el: 'το «εγκαταλειφθεί» σημαίνει αφημένο και παρατημένο — όμως το σημείο φύλαξης έχει σκόπιμα οριστεί και καταγραφεί.' } }
+                        { word: { en: 'hidden', el: 'αποκρυφτεί' }, ok: false, why: { en: 'hidden means kept out of sight — but the storage point is marked and logged.', el: 'το «αποκρυφτεί» σημαίνει κρατημένο εκτός ορατότητας — όμως το σημείο φύλαξης είναι σημειωμένο και καταγεγραμμένο.' } },
+                        { word: { en: 'abandoned', el: 'εγκαταλειφθεί' }, ok: false, why: { en: 'abandoned means left behind and given up — but the storage point was chosen and logged.', el: 'το «εγκαταλειφθεί» σημαίνει αφημένο και παρατημένο — όμως το σημείο φύλαξης επιλέχθηκε και καταγράφηκε.' } }
                     ]
                 }
             }

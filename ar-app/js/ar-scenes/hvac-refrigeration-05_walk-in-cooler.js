@@ -122,7 +122,7 @@
                     q: { en: 'Expansion valve (TEV)?', el: 'Εκτονωτική βαλβίδα (TEV);' },
                     opts: [
                         { label: { en: 'Seized shut', el: 'Μπλοκαρισμένη' }, ok: true },
-                        { label: { en: 'Modulating', el: 'Ρυθμίζει' }, ok: false, why: { en: '“Modulating” would mean the valve opens and closes to meter refrigerant — but it is stuck shut and does not move.', el: 'το «Ρυθμίζει» θα σήμαινε ότι η βαλβίδα ανοιγοκλείνει και δοσομετρεί το ψυκτικό — όμως έχει κολλήσει κλειστή και δεν κινείται.' } }
+                        { label: { en: 'Modulating', el: 'Ρυθμίζει' }, ok: false, why: { en: '“Modulating” would mean the valve opens and closes as needed — but it is stuck shut.', el: 'το «Ρυθμίζει» θα σήμαινε ότι η βαλβίδα ανοιγοκλείνει όπως χρειάζεται — όμως έχει κολλήσει κλειστή.' } }
                     ]
                 },
                 note: {
@@ -133,8 +133,8 @@
                     hint: { en: 'Stuck fast and unable to move — the valve has ___.', el: 'Κόλλησε και δεν κινείται — η βαλβίδα έχει ___.' },
                     options: [
                         { word: { en: 'jammed', el: 'μαγκώσει' }, ok: true },
-                        { word: { en: 'opened', el: 'ανοίξει' }, ok: false, why: { en: 'opened means moved to let flow through — but the valve is stuck shut and no longer modulates.', el: 'το «ανοίξει» σημαίνει κινήθηκε για να αφήσει ροή — όμως η βαλβίδα είναι κλειστή και δεν ρυθμίζει πλέον.' } },
-                        { word: { en: 'loosened', el: 'χαλαρώσει' }, ok: false, why: { en: 'loosened means freed up and moving easily — but the valve is stuck fast, not moving at all.', el: 'το «χαλαρώσει» σημαίνει ελευθερώθηκε και κινείται εύκολα — όμως η βαλβίδα είναι κολλημένη, δεν κινείται καθόλου.' } }
+                        { word: { en: 'opened', el: 'ανοίξει' }, ok: false, why: { en: 'opened means moved to let flow through — but the valve is stuck shut.', el: 'το «ανοίξει» σημαίνει κινήθηκε για να αφήσει ροή — όμως η βαλβίδα είναι κλειστή και δεν ρυθμίζει πλέον.' } },
+                        { word: { en: 'loosened', el: 'χαλαρώσει' }, ok: false, why: { en: 'loosened means freed up and moving easily — but the valve does not move at all.', el: 'το «χαλαρώσει» σημαίνει ελευθερώθηκε και κινείται εύκολα — όμως η βαλβίδα είναι κολλημένη, δεν κινείται καθόλου.' } }
                     ]
                 }
             },
@@ -151,7 +151,7 @@
                     q: { en: 'Suction pressure?', el: 'Πίεση αναρρόφησης;' },
                     opts: [
                         { label: { en: 'Below normal', el: 'Κάτω από το φυσιολογικό' }, ok: true },
-                        { label: { en: 'Normal', el: 'Φυσιολογική' }, ok: false, why: { en: '“Normal” would mean a suction reading of 2–3 bar — but the gauge shows only 0.5 bar.', el: 'το «Φυσιολογική» θα σήμαινε πίεση αναρρόφησης 2–3 bar — όμως το μανόμετρο δείχνει μόλις 0.5 bar.' } }
+                        { label: { en: 'Normal', el: 'Φυσιολογική' }, ok: false, why: { en: '“Normal” would mean a suction reading of 2-3 bar — but the gauge shows 0.5 bar.', el: 'το «Φυσιολογική» θα σήμαινε πίεση αναρρόφησης 2-3 bar — όμως το μανόμετρο δείχνει μόλις 0.5 bar.' } }
                     ]
                 },
                 note: {
@@ -162,8 +162,8 @@
                     hint: { en: '0.5 is far below 2–3 — the pressure has ___.', el: 'Τα 0.5 είναι πολύ κάτω από τα 2–3 — η πίεση έχει ___.' },
                     options: [
                         { word: { en: 'plunged', el: 'βυθιστεί' }, ok: true },
-                        { word: { en: 'risen', el: 'ανέβει' }, ok: false, why: { en: 'risen means gone up — but 0.5 bar is far below the 2–3 bar normal, it has gone down.', el: 'το «ανέβει» σημαίνει πήγε πάνω — όμως τα 0.5 bar είναι πολύ κάτω από τα φυσιολογικά 2–3 bar, έχει πέσει.' } },
-                        { word: { en: 'held', el: 'διατηρηθεί' }, ok: false, why: { en: 'to hold is to stay steady in range — but the reading has dropped well below normal.', el: 'το «διατηρηθεί» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη έχει πέσει πολύ κάτω από το φυσιολογικό.' } }
+                        { word: { en: 'risen', el: 'ανέβει' }, ok: false, why: { en: 'risen means gone up — but 0.5 bar is far below the 2-3 bar normal.', el: 'το «ανέβει» σημαίνει πήγε πάνω — όμως τα 0.5 bar είναι πολύ κάτω από τα φυσιολογικά 2-3 bar.' } },
+                        { word: { en: 'held', el: 'διατηρηθεί' }, ok: false, why: { en: 'to hold is to stay steady in range — but the reading dropped well below normal.', el: 'το «διατηρηθεί» σημαίνει μένει σταθερή εντός ορίων — όμως η ένδειξη έχει πέσει πολύ κάτω από το φυσιολογικό.' } }
                     ]
                 }
             },
@@ -179,7 +179,7 @@
                     q: { en: 'Cooler temperature?', el: 'Θερμοκρασία θαλάμου;' },
                     opts: [
                         { label: { en: 'Above target', el: 'Πάνω από τον στόχο' }, ok: true },
-                        { label: { en: 'On target', el: 'Στον στόχο' }, ok: false, why: { en: '“On target” would mean a cooler between 0 and 4 °C — but it reads +5 °C and is still rising.', el: 'το «Στον στόχο» θα σήμαινε θάλαμο μεταξύ 0 και 4 °C — όμως η ένδειξη είναι +5 °C και συνεχίζει να ανεβαίνει.' } }
+                        { label: { en: 'On target', el: 'Στον στόχο' }, ok: false, why: { en: '“On target” would mean 0-4 °C — but the cooler reads +5 °C, still rising.', el: 'το «Στον στόχο» θα σήμαινε 0-4 °C — όμως ο θάλαμος δείχνει +5 °C και ανεβαίνει ακόμη.' } }
                     ]
                 },
                 note: {
@@ -190,7 +190,7 @@
                     hint: { en: 'Slowly and steadily rising past target — the temperature is ___.', el: 'Ανεβαίνει αργά και σταθερά πάνω από τον στόχο — η θερμοκρασία ___.' },
                     options: [
                         { word: { en: 'creeping', el: 'σκαρφαλώνει' }, ok: true },
-                        { word: { en: 'holding', el: 'σταθεροποιείται' }, ok: false, why: { en: 'holding means staying steady in range — but the temperature has risen past target to +5 °C.', el: 'το «σταθεροποιείται» σημαίνει μένει σταθερή εντός ορίων — όμως η θερμοκρασία έχει ανέβει πάνω από τον στόχο στους +5 °C.' } },
+                        { word: { en: 'holding', el: 'σταθεροποιείται' }, ok: false, why: { en: 'holding means staying steady in range — but the temperature rose past target to +5 °C.', el: 'το «σταθεροποιείται» σημαίνει μένει σταθερή εντός ορίων — όμως η θερμοκρασία ανέβηκε στους +5 °C.' } },
                         { word: { en: 'falling', el: 'πέφτει' }, ok: false, why: { en: 'falling means dropping — but the reading is climbing above the 0–4 °C target, not dropping.', el: 'το «πέφτει» σημαίνει κατεβαίνει — όμως η ένδειξη ανεβαίνει πάνω από τον στόχο 0–4 °C, δεν κατεβαίνει.' } }
                     ]
                 }
@@ -206,7 +206,7 @@
                     q: { en: 'Replacement valve in the van?', el: 'Ανταλλ. βαλβίδα στο βαν;' },
                     opts: [
                         { label: { en: 'Not an exact match', el: 'Όχι ακριβές' }, ok: true },
-                        { label: { en: 'Exact match', el: 'Ακριβές' }, ok: false, why: { en: '“Exact match” would mean the same valve model as the original — but the valve in the van is a substitute.', el: 'το «Ακριβές» θα σήμαινε το ίδιο μοντέλο βαλβίδας με την αρχική — όμως η βαλβίδα στο βαν είναι υποκατάστατο.' } }
+                        { label: { en: 'Exact match', el: 'Ακριβές' }, ok: false, why: { en: '“Exact match” would mean the same model — but the van valve is a substitute.', el: 'το «Ακριβές» θα σήμαινε το ίδιο μοντέλο με την αρχική — όμως η βαλβίδα του βαν είναι υποκατάστατο.' } }
                     ]
                 },
                 note: {
@@ -217,8 +217,8 @@
                     hint: { en: 'Close to the original but not identical — it only ___ it.', el: 'Μοιάζει με την αρχική αλλά δεν είναι ίδια — απλώς την ___.' },
                     options: [
                         { word: { en: 'approximates', el: 'προσεγγίζει' }, ok: true },
-                        { word: { en: 'matches', el: 'ταιριάζει' }, ok: false, why: { en: 'to match is to fit exactly the same — but the van valve is only close, not an exact match.', el: 'το «ταιριάζει» σημαίνει εφαρμόζει ακριβώς ίδιο — όμως η βαλβίδα στο βαν απλώς μοιάζει, δεν είναι ακριβές ταίριασμα.' } },
-                        { word: { en: 'duplicates', el: 'αναπαράγει' }, ok: false, why: { en: 'to duplicate is to be an identical copy — but the valve only resembles the original, it is not identical.', el: 'το «αναπαράγει» σημαίνει είναι πανομοιότυπο αντίγραφο — όμως αυτή η βαλβίδα απλώς μοιάζει με την αρχική, δεν είναι ίδια.' } }
+                        { word: { en: 'matches', el: 'ταιριάζει' }, ok: false, why: { en: 'to match is to be exactly the same — but the van valve is only close.', el: 'το «ταιριάζει» σημαίνει είναι ακριβώς ίδια — όμως η βαλβίδα του βαν απλώς μοιάζει.' } },
+                        { word: { en: 'duplicates', el: 'αναπαράγει' }, ok: false, why: { en: 'to duplicate is to be an identical copy — but the valve only resembles the original.', el: 'το «αναπαράγει» σημαίνει είναι πανομοιότυπο αντίγραφο — όμως η βαλβίδα απλώς μοιάζει με την αρχική.' } }
                     ]
                 }
             },
@@ -233,7 +233,7 @@
                     q: { en: 'Old valve seat?', el: 'Παλιά έδρα βαλβίδας;' },
                     opts: [
                         { label: { en: 'Prior damage', el: 'Προηγ. φθορά' }, ok: true },
-                        { label: { en: 'Clean', el: 'Καθαρή' }, ok: false, why: { en: '“Clean” would mean an undamaged valve seat — but the old seat shows wrench marks from an earlier repair.', el: 'το «Καθαρή» θα σήμαινε έδρα βαλβίδας χωρίς ζημιά — όμως η παλιά έδρα έχει σημάδια κλειδιού από παλαιότερη επισκευή.' } }
+                        { label: { en: 'Clean', el: 'Καθαρή' }, ok: false, why: { en: '“Clean” would mean an undamaged valve seat — but the old seat shows wrench marks.', el: 'το «Καθαρή» θα σήμαινε έδρα βαλβίδας χωρίς ζημιά — όμως η παλιά έδρα έχει σημάδια κλειδιού.' } }
                     ]
                 },
                 note: {
@@ -244,8 +244,8 @@
                     hint: { en: 'It carries marks on its surface — the seat ___ them.', el: 'Έχει σημάδια στην επιφάνειά της — η έδρα τα ___.' },
                     options: [
                         { word: { en: 'bears', el: 'φέρει' }, ok: true },
-                        { word: { en: 'lacks', el: 'στερείται' }, ok: false, why: { en: 'to lack is to be without them — but the old seat plainly shows wrench marks, it does not lack them.', el: 'το «στερείται» σημαίνει είναι χωρίς αυτά — όμως η παλιά έδρα δείχνει φανερά σημάδια κλειδιού, δεν τα στερείται.' } },
-                        { word: { en: 'hides', el: 'κρύβει' }, ok: false, why: { en: 'to hide is to keep them out of sight — but the wrench marks are visible on the seat, not concealed.', el: 'το «κρύβει» σημαίνει τα κρατά κρυμμένα — όμως τα σημάδια κλειδιού είναι ορατά στην έδρα, δεν είναι κρυμμένα.' } }
+                        { word: { en: 'lacks', el: 'στερείται' }, ok: false, why: { en: 'to lack is to be without them — but the old seat plainly shows wrench marks.', el: 'το «στερείται» σημαίνει είναι χωρίς αυτά — όμως η παλιά έδρα δείχνει φανερά σημάδια κλειδιού, δεν τα στερείται.' } },
+                        { word: { en: 'hides', el: 'κρύβει' }, ok: false, why: { en: 'to hide is to keep them out of sight — but the wrench marks are visible.', el: 'το «κρύβει» σημαίνει τα κρατά κρυμμένα — όμως τα σημάδια κλειδιού είναι ορατά στην έδρα, δεν είναι κρυμμένα.' } }
                     ]
                 }
             }

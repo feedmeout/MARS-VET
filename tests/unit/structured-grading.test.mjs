@@ -223,9 +223,12 @@ test('structured template WITHOUT answers falls back to filled-ratio-capped scor
 
 test("legacy plain-text path still grades on role-integration keywords (e2e contract)", () => {
     initCondenser();
-    const good = 'We found the condenser coils dirty and measured 22 bar against the normal 16-18 bar range. '
-        + 'The compressor was working harder and we explained the cleaning plan to Mr. Stavros in plain language, '
-        + 'as the checklist required.';
+    // The station's facts since the 9 Dec 2026 cut: each role's piece gives
+    // the grader its terms (the mulch's 14 days and 30 %, the 12:00 to 3:00
+    // lunch, the 3-month interval, the owner's 10-15 % on the bill).
+    const good = 'We found mulch laid 14 days ago blocking 30% of the condenser intake, so the compressor works harder. '
+        + 'We will clean the coils during the 12:00 to 3:00 lunch break, keep the 3-month service interval, '
+        + 'and explain to Mr. Stavros and the owner, Elena Dimitriou, that the high pressure adds 10-15% to her bill.';
     const r = CASES.validateInfoIntegration(1, good,
         { mode: 'plain', totalFields: 5, filledFields: 5, totalChecks: 1, checkedChecks: 1 });
     assert.ok(r.score > 0, 'plain path produces a keyword-based score');

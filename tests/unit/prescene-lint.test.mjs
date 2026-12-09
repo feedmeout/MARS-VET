@@ -27,6 +27,21 @@
  * the three terms-unique cases, the currency, exit 2) were run against the
  * lint as it stood before them: 7 of 55 fail, the other 48 pass.
  *
+ * Updated on 8 December 2026 for the limits the review of the reading cut
+ * set on 7 Dec 2026 (seam PRESCENE-TEXT-V2): a student meets at most 90
+ * words before the scene and a Symmetric brief holds at most 150, no
+ * sentence runs past 15 words (a key detail's first, which the open demo
+ * says as one line, past 20), a piece tells at most two numbers and speaks in
+ * the frames «My record shows…» and «It does not show…», and decision options
+ * are short. The good candidate was rewritten to those limits; the cases for
+ * the cap, the sentence, the clue line, the field budgets and keyInformation
+ * (now an error) moved with them; "missing" now asks only for the station
+ * line and a role's timeframe, clue and key detail (a witness, scene or job
+ * may be empty); and the cases for the frames, the numbers a piece tells, the
+ * Symmetric brief, the decision options and the key detail's first sentence
+ * are new. Against the lint as it stood on main (6ebf5ef), 15 of the 59 cases
+ * fail and the other 44 pass.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -111,49 +126,56 @@ function baseScenario() {
     };
 }
 
-/** The rewritten station that keeps every rule. */
+/**
+ * The rewritten station that keeps every rule (the limits of 7 Dec 2026,
+ * seam PRESCENE-TEXT-V2): each clue speaks in the two frames, no piece tells
+ * more than two numbers, and the Symmetric brief is 144 words in English and
+ * in Greek. Three scenes are a line of their own piece, which the card
+ * prints once (seam SAID-ONCE); the Narrator's and the Recorder's jobs are
+ * empty, as a station with no job of its own leaves them.
+ */
 function goodTexts() {
     return {
-        station: bi('Saturday night at Taverna Kyma. The cold room has stopped cooling. Your team must choose: repair now, or wait.',
-            'Σάββατο βράδυ στην Ταβέρνα Κύμα. Ο ψυκτικός θάλαμος σταμάτησε να ψύχει. Η ομάδα σου πρέπει να διαλέξει: επισκευή τώρα ή αναμονή.'),
+        station: bi('Saturday night at Taverna Kyma. The cold room has stopped cooling.',
+            'Σάββατο βράδυ στην Ταβέρνα Κύμα. Ο ψυκτικός θάλαμος σταμάτησε να ψύχει.'),
         introduction: bi('Saturday, 7:30 PM. The taverna calls: the cold room is not cooling.',
             'Σάββατο, 7:30 μ.μ. Η ταβέρνα τηλεφωνεί: ο θάλαμος δεν ψύχει.'),
         roles: {
             navigator: {
                 timeframe: bi('7:30 PM', '7:30 μ.μ.'),
-                witness: bi('You are Michalis, the senior technician. You stay calm.', 'Είσαι ο Μιχάλης, ο έμπειρος τεχνικός. Μένεις ήρεμος.'),
-                scene: bi('You arrive at the back door of the kitchen.', 'Φτάνεις στην πίσω πόρτα της κουζίνας.'),
-                clue: bi('NAVIGATOR ONLY: From the dispatch log:\nThe call came at 7:12 PM.\nYour van holds the spare valve VX42.',
-                    'ΜΟΝΟ ΠΛΟΗΓΟΣ: Από το ημερολόγιο κλήσεων:\nΗ κλήση ήρθε στις 7:12 μ.μ.\nΤο βαν σου έχει τη βαλβίδα VX42.'),
-                keyDetail: bi('Three years ago a smaller valve failed after 48 hours.', 'Πριν από τρία χρόνια μια μικρότερη βαλβίδα χάλασε μετά από 48 ώρες.'),
-                job: bi('Give each option two minutes. Stop the team from choosing too fast.', 'Δώσε σε κάθε επιλογή δύο λεπτά. Μην αφήσεις την ομάδα να βιαστεί.'),
+                witness: bi('Michalis, the technician.', 'Ο Μιχάλης, ο τεχνικός.'),
+                scene: bi('It does not show if it fits.', 'Δεν δείχνει αν ταιριάζει.'),
+                clue: bi('NAVIGATOR ONLY: My record shows the call at 7:12 PM and valve VX42.\nIt does not show if it fits.',
+                    'ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει την κλήση στις 7:12 μ.μ. και τη βαλβίδα VX42.\nΔεν δείχνει αν ταιριάζει.'),
+                keyDetail: bi('A smaller valve failed after 48 hours.', 'Μια μικρότερη βαλβίδα χάλασε μετά από 48 ώρες.'),
+                job: bi('Give each option two minutes.', 'Δώσε σε κάθε επιλογή δύο λεπτά.'),
             },
             narrator: {
                 timeframe: bi('7:45 PM', '7:45 μ.μ.'),
-                witness: bi('You are Chrysa, the owner. You are worried but firm.', 'Είσαι η Χρύσα, η ιδιοκτήτρια. Ανησυχείς αλλά μένεις σταθερή.'),
-                scene: bi('Every table is booked tonight.', 'Όλα τα τραπέζια είναι κλεισμένα απόψε.'),
-                clue: bi('NARRATOR ONLY: Your insurance pays only for approved parts.\nOn Sunday you cater a wedding at Villa Rosa.',
-                    'ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Η ασφάλεια πληρώνει μόνο για εγκεκριμένα ανταλλακτικά.\nΤην Κυριακή έχεις γάμο στη Βίλα Ρόζα.'),
+                witness: bi('Chrysa, the owner.', 'Η Χρύσα, η ιδιοκτήτρια.'),
+                scene: bi('It does not show which parts are approved.', 'Δεν δείχνει ποια ανταλλακτικά εγκρίνονται.'),
+                clue: bi('NARRATOR ONLY: My record shows a wedding on Sunday at Villa Rosa.\nIt does not show which parts are approved.',
+                    'ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει γάμο την Κυριακή στη Βίλα Ρόζα.\nΔεν δείχνει ποια ανταλλακτικά εγκρίνονται.'),
                 keyDetail: bi('You did not renew the maintenance contract.', 'Δεν ανανέωσες το συμβόλαιο συντήρησης.'),
-                job: bi('Speak for each option in turn.', 'Μίλησε για κάθε επιλογή με τη σειρά.'),
+                job: bi('', ''),
             },
             recorder: {
                 timeframe: bi('8:00 PM', '8:00 μ.μ.'),
-                witness: bi('You are Thanasis, the dispatcher. You work in order.', 'Είσαι ο Θανάσης, ο υπεύθυνος βάρδιας. Δουλεύεις με τάξη.'),
-                scene: bi('You search the parts list.', 'Ψάχνεις τη λίστα με τα ανταλλακτικά.'),
-                clue: bi('RECORDER ONLY: The correct valve, TES12, is in the warehouse.\nA courier can bring it by 22:00.',
-                    'ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Η σωστή βαλβίδα, TES12, είναι στην αποθήκη.\nΈνας κούριερ μπορεί να τη φέρει έως τις 22:00.'),
+                witness: bi('Thanasis, the dispatcher.', 'Ο Θανάσης, ο υπεύθυνος βάρδιας.'),
+                scene: bi('It does not show the van.', 'Δεν δείχνει το βαν.'),
+                clue: bi('RECORDER ONLY: My record shows valve TES12 in the warehouse, by courier at 22:00.\nIt does not show the van.',
+                    'ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει τη βαλβίδα TES12 στην αποθήκη, με κούριερ στις 22:00.\nΔεν δείχνει το βαν.'),
                 keyDetail: bi('The courier comes only if you call before 20:15.', 'Ο κούριερ έρχεται μόνο αν τηλεφωνήσεις πριν τις 20:15.'),
-                job: bi('Make a table of the options and their risks.', 'Φτιάξε έναν πίνακα με τις επιλογές και τους κινδύνους.'),
+                job: bi('', ''),
             },
             critic: {
                 timeframe: bi('8:15 PM', '8:15 μ.μ.'),
-                witness: bi('You are Vasia, the food inspector. You are strict.', 'Είσαι η Βάσια, η επιθεωρήτρια τροφίμων. Είσαι αυστηρή.'),
-                scene: bi('You walk in for a routine check.', 'Μπαίνεις για έναν τακτικό έλεγχο.'),
-                clue: bi('CRITIC ONLY: The kitchen got a warning in March.\nA second problem closes it for 3-5 days.',
-                    'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Η κουζίνα πήρε σύσταση τον Μάρτιο.\nΈνα δεύτερο πρόβλημα την κλείνει για 3-5 ημέρες.'),
-                keyDetail: bi('A false report can cost the technician his licence.', 'Μια ψευδής αναφορά μπορεί να κοστίσει στον τεχνικό την άδειά του.'),
-                job: bi('Before the vote, ask what the team does not know.', 'Πριν την ψηφοφορία, ρώτα τι δεν ξέρει η ομάδα.'),
+                witness: bi('Vasia, the food inspector.', 'Η Βάσια, η επιθεωρήτρια τροφίμων.'),
+                scene: bi('It does not show the call.', 'Δεν δείχνει την κλήση.'),
+                clue: bi('CRITIC ONLY: My record shows a March warning; a second closes the kitchen 3-5 days.\nIt does not show the call.',
+                    'ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει σύσταση τον Μάρτιο· δεύτερη κλείνει την κουζίνα 3-5 ημέρες.\nΔεν δείχνει την κλήση.'),
+                keyDetail: bi('A false report can cost a licence.', 'Μια ψευδής αναφορά μπορεί να κοστίσει μια άδεια.'),
+                job: bi('Ask what nobody knows.', 'Ρώτα τι δεν ξέρει κανείς.'),
             },
         },
     };
@@ -276,11 +298,12 @@ test('shape: keyInformation may be deleted, not rewritten', () => {
     expectError(r, 'shape', /keyInformation/);
 });
 
-test('key-info: a rewritten station that keeps its keyInformation is warned about', () => {
-    assert.ok(!lintWith(null).issues.some((i) => i.code === 'key-info'), 'deleted, as the good candidate does: no warning');
+test('key-info: a rewritten station that keeps its keyInformation is an error', () => {
+    // Its panel shows before the scene, beside the station's texts: the page
+    // the student meets would run past the cap (review of 7 Dec 2026).
+    assert.ok(!lintWith(null).issues.some((i) => i.code === 'key-info'), 'deleted, as the good candidate does');
     const kept = lintWith(() => ({ after: (sc) => { sc.locations[0].keyInformation = baseScenario().locations[0].keyInformation; } }));
-    expectWarning(kept, 'key-info', /keeps its keyInformation \(1 line\)/);
-    assert.equal(kept.errors, 0, 'a warning, not an error');
+    expectError(kept, 'key-info', /keeps keyInformation/);
 });
 
 test('shape: a scenario listed in two subjects must stay the same in both', () => {
@@ -318,37 +341,57 @@ test('character notes (keyInfo, description) may change for alignment: no budget
     expectError(name, 'address', /characters\[0\]\.name/);
 });
 
-test('missing: every role keeps all six fields in both languages', () => {
-    const r = lintWith((t) => { t.roles.narrator.scene = bi('Every table is booked tonight.', ''); });
-    expectError(r, 'missing', /narrator's scene/);
+test('missing: the station line, and a role\'s timeframe, clue and key detail, in both languages', () => {
+    const key = lintWith((t) => { t.roles.narrator.keyDetail = bi('You did not renew the maintenance contract.', ''); });
+    expectError(key, 'missing', /narrator's keyDetail/);
+    const when = lintWith((t) => { t.roles.critic.timeframe = bi('', ''); });
+    expectError(when, 'missing', /critic's timeframe/);
+    // A witness, scene or job line may be empty: the card then shows none.
+    const none = lintWith((t) => { t.roles.narrator.scene = bi('', ''); t.roles.critic.job = bi('', ''); t.roles.recorder.witness = bi('', ''); });
+    assert.ok(!none.issues.some((i) => i.code === 'missing'), JSON.stringify(none.issues.filter((i) => i.code === 'missing')));
 });
 
 // ── budgets, sentences, the clue's lines ───────────────────────────────────
 
 test('budget-field: a field over its words budget', () => {
     const r = lintWith((t) => { t.roles.navigator.witness = bi('You are Michalis, the senior technician from the north. You stay calm and you never rush a job.', t.roles.navigator.witness.el); });
-    expectError(r, 'budget-field', /budget 14/);
+    expectError(r, 'budget-field', /18 words, budget 10/);
 });
 
-test('budget-student: a page over the cap of 150 although every field is within its budget', () => {
+test('budget-student: a page over the cap of 90 although every field is within its budget', () => {
     const n = (k, w) => Array.from({ length: k }, () => Array.from({ length: w }, () => 'word').join(' ') + '.').join(' ');
     const r = lintWith((t) => {
         const R = t.roles.navigator;
-        t.station = bi(n(3, 10), t.station.el);
+        t.station = bi(n(2, 9), t.station.el);
         R.timeframe = bi('Saturday at half past seven', R.timeframe.el);
-        R.witness = bi(n(2, 7), R.witness.el);
-        R.scene = bi(n(2, 9), R.scene.el);
-        R.clue = bi('NAVIGATOR ONLY: At 7:12 PM VX42 ' + n(1, 9) + '\n' + n(1, 14) + '\n' + n(1, 14) + '\n' + n(1, 14), R.clue.el);
-        R.keyDetail = bi(n(5, 5), R.keyDetail.el);
-        R.job = bi(n(2, 8), R.job.el);
+        R.witness = bi(n(2, 5), R.witness.el);
+        R.scene = bi(n(3, 5), R.scene.el);
+        R.clue = bi('NAVIGATOR ONLY: My record shows the call at 7:12 PM and valve VX42.\n' + n(1, 9) + '\nIt does not show ' + n(1, 5), R.clue.el);
+        R.keyDetail = bi(n(4, 5), R.keyDetail.el);
+        R.job = bi(n(3, 5), R.job.el);
     });
-    expectError(r, 'budget-student', /navigator's page is 1[5-9]\d words/);
+    expectError(r, 'budget-student', /navigator's page is (9[1-9]|1\d\d) words/);
     assert.ok(!r.issues.some((i) => i.code === 'budget-field' && i.lang === 'en'), 'no field is over its own budget');
 });
 
-test('sentence-long: a sentence of more than 18 words', () => {
+test('budget-symmetric: a Symmetric brief over 150 although every page is under 90', () => {
+    // Each role gains a scene of its own (it was a line of the piece): every
+    // page stays well under 90, the four together pass 150.
+    const r = lintWith((t) => {
+        for (const R of Object.values(t.roles)) R.scene = bi('You stand in the kitchen with the owner and the cook.', 'Στέκεσαι στην κουζίνα με την ιδιοκτήτρια και τον μάγειρα.');
+    });
+    expectError(r, 'budget-symmetric', /Symmetric brief is 1[5-9]\d words/);
+    assert.ok(!r.issues.some((i) => i.code === 'budget-student'), 'no page is over its cap');
+});
+
+test('sentence-long: a sentence of more than 15 words, or a key detail\'s first sentence of more than 20', () => {
     const r = lintWith((t) => { t.station = bi('Saturday night at Taverna Kyma, where the cold room in the back of the busy kitchen has stopped cooling an hour ago.', t.station.el); });
     expectError(r, 'sentence-long', /sentence of 2\d words/);
+    // The key detail's first sentence, which the open demo says as one line, may run to 20.
+    const first = lintWith((t) => { t.roles.narrator.keyDetail = bi('You did not renew the maintenance contract with the company in the spring of last year.', 'Δεν ανανέωσες το συμβόλαιο συντήρησης με την εταιρεία την άνοιξη του περασμένου χρόνου.'); });
+    assert.ok(!first.issues.some((i) => i.code === 'sentence-long'), JSON.stringify(first.issues.filter((i) => i.code === 'sentence-long')));
+    const second = lintWith((t) => { t.roles.narrator.keyDetail = bi('You did not renew it. The company sent a warning in the spring and you never answered the letter at all.', 'Δεν το ανανέωσες. Η εταιρεία έστειλε προειδοποίηση την άνοιξη και δεν απάντησες ποτέ στο γράμμα της.'); });
+    expectError(second, 'sentence-long', /sentence of 1[6-9] words \(limit 15\)/);
 });
 
 test('sentence-mean: a page whose sentences average over 12 words', () => {
@@ -370,11 +413,45 @@ test('clue-lines: more than four fact lines', () => {
     expectError(r, 'clue-lines', /5 fact lines/);
 });
 
-test('clue-lines: a fact line over 14 words, and a heading over 8', () => {
+test('clue-lines: a fact line over 15 words, and a heading over 8', () => {
     const long = lintWith((t) => { t.roles.recorder.clue = bi('RECORDER ONLY: The correct valve, TES12, is in the warehouse beside the old harbour road to the east.\nA courier can bring it by 22:00.', t.roles.recorder.clue.el); });
-    expectError(long, 'clue-lines', /line 1 has 1[5-9] words/);
+    expectError(long, 'clue-lines', /line 1 has 1[6-9] words/);
     const head = lintWith((t) => { t.roles.recorder.clue = bi('RECORDER ONLY: What the parts list on the dispatch screen tells you:\nThe valve TES12 is in stock.\nA courier comes by 22:00.', t.roles.recorder.clue.el); });
     expectError(head, 'clue-lines', /heading line of 10 words/);
+});
+
+test('frames: a clue speaks in both frames, each opening a line of its own', () => {
+    const noNot = lintWith((t) => { t.roles.recorder.clue = bi('RECORDER ONLY: My record shows valve TES12 in the warehouse, by courier at 22:00.', t.roles.recorder.clue.el); });
+    expectError(noNot, 'frames', /"It does not show…"/);
+    assert.ok(!noNot.issues.some((i) => i.code === 'frames' && i.lang === 'el'), 'the Greek still has both');
+    const inside = lintWith((t) => { t.roles.recorder.clue = bi(t.roles.recorder.clue.en, 'ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Η βαλβίδα TES12 είναι στην αποθήκη· το αρχείο μου δείχνει κούριερ στις 22:00.\nΔεν δείχνει το βαν.'); });
+    expectError(inside, 'frames', /"Το αρχείο μου δείχνει…"/);
+    // After a heading line the frames still open the fact lines.
+    const head = lintWith((t) => { t.roles.recorder.clue = bi('RECORDER ONLY: Parts list:\nMy record shows valve TES12 in the warehouse, by courier at 22:00.\nIt does not show the van.', t.roles.recorder.clue.el); });
+    assert.ok(!head.issues.some((i) => i.code === 'frames'), JSON.stringify(head.issues.filter((i) => i.code === 'frames')));
+});
+
+test('piece-numbers: a role tells at most two numbers (a code is a name, the timeframe is the piece\'s time)', () => {
+    const three = lintWith((t) => { t.roles.navigator.keyDetail = bi('A smaller valve failed after 48 hours, 3 years ago.', 'Μια μικρότερη βαλβίδα χάλασε μετά από 48 ώρες, πριν από 3 χρόνια.'); });
+    expectError(three, 'piece-numbers', /navigator tells 3 numbers/);
+    // The good navigator tells 7:12 and 48: VX42 is a code, 7:30 PM the piece's time.
+    assert.ok(!lintWith(null).issues.some((i) => i.code === 'piece-numbers'));
+});
+
+test('option: a decision option over 15 words, or with other numbers in Greek', () => {
+    // An option is checked where it changed: the base has one, the candidate rewrites it.
+    const base = clone(BASE);
+    const opt = (en, el) => [{ id: 'dp1', prompt: bi('Repair now?', 'Επισκευή τώρα;'), options: [{ id: 'o1', text: bi(en, el), isOptimal: true }] }];
+    for (const sec of Object.values(base)) sec.scenarios[0].decisionPoints = opt('Wait for the right valve TES12, and close the cold room until the courier comes tonight at ten.', 'Περίμενε τη σωστή βαλβίδα TES12.');
+    const run = (en, el) => {
+        const sc = applyTexts(baseScenario(), goodTexts());
+        sc.decisionPoints = opt(en, el);
+        return lintCandidate(ctx, base, dataOf(sc), {});
+    };
+    expectError(run('Wait for the right valve TES12 and close the cold room until the courier comes at ten tonight.', 'Περίμενε τη βαλβίδα TES12 και κλείσε τον θάλαμο ώσπου να έρθει ο κούριερ.'), 'option', /1[6-9] words, budget 15/);
+    expectError(run('Wait for valve TES12; the courier comes by 22:00.', 'Περίμενε τη βαλβίδα TES12· ο κούριερ έρχεται έως τις 23:00.'), 'option', /differ in numbers/);
+    const ok = run('Wait for valve TES12; the courier comes by 22:00.', 'Περίμενε τη βαλβίδα TES12· ο κούριερ έρχεται έως τις 22:00.');
+    assert.ok(!ok.issues.some((i) => i.address.includes('decisionPoints')), JSON.stringify(ok.issues.filter((i) => i.address.includes('decisionPoints'))));
 });
 
 // ── the role marker ────────────────────────────────────────────────────────
@@ -732,9 +809,10 @@ test('words, sentences and numbers', () => {
     assert.deepEqual(sentenceLengths('The call came at 7:12 PM. You are alone.', 'en'), [6, 3]);
     assert.deepEqual(sentenceLengths('Κλείνει στις 9 μ.μ.\nΑνοίγει τη Δευτέρα.', 'el'), [4, 3], 'and at the end of a line');
     assert.deepEqual(numberTokens('€3,000 at 7:30, then 0.5 bar'), ['3000', '730', '05']);
-    assert.equal(budgetFor('clue', 'en'), 55);
-    assert.equal(budgetFor('clue', 'el'), 61);
-    assert.equal(budgetFor('witness', 'el'), 15);
+    assert.equal(budgetFor('clue', 'en'), 32);
+    assert.equal(budgetFor('clue', 'el'), 35);
+    assert.equal(budgetFor('witness', 'el'), 11);
+    assert.equal(budgetFor('option', 'el'), 17);
 });
 
 test('compareData names the address of every change, and the scenario once per subject', () => {

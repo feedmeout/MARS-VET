@@ -123,7 +123,7 @@
                     q: { en: 'Pipe-to-switchgear clearance?', el: 'Απόσταση σωλήνα–πίνακα;' },
                     opts: [
                         { label: { en: 'Conflict — too close', el: 'Σύγκρουση — πολύ κοντά' }, ok: true },
-                        { label: { en: 'Compliant', el: 'Συμμορφούμενη' }, ok: false, why: { en: '“Compliant” would mean the pipe keeps the IEC 60364 clearance — but it runs right over the live 2000 A switchgear.', el: 'το «Συμμορφούμενη» θα σήμαινε ότι ο σωλήνας τηρεί την απόσταση IEC 60364 — όμως περνά ακριβώς πάνω από τον πίνακα 2000 A υπό τάση.' } }
+                        { label: { en: 'Compliant', el: 'Συμμορφούμενη' }, ok: false, why: { en: '“Compliant” would mean the pipe keeps its clearance — but it runs over live switchgear.', el: 'το «Συμμορφούμενη» θα σήμαινε ότι ο σωλήνας τηρεί την απόσταση — όμως περνά πάνω από πίνακα υπό τάση.' } }
                     ]
                 },
                 note: {
@@ -134,8 +134,8 @@
                     hint: { en: 'The pipe is too close, breaking the required clearance — it ___ the standard.', el: 'Ο σωλήνας είναι πολύ κοντά και σπάει την απόσταση — ___ το πρότυπο.' },
                     options: [
                         { word: { en: 'violates', el: 'παραβαίνει' }, ok: true },
-                        { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: false, why: { en: 'to satisfy a clearance is to keep the required gap — but the pipe runs too close over the live switchgear.', el: 'το «ικανοποιεί» σημαίνει τηρεί την απαιτούμενη απόσταση — όμως ο σωλήνας περνά πολύ κοντά πάνω από τον ζωντανό πίνακα.' } },
-                        { word: { en: 'maintains', el: 'διατηρεί' }, ok: false, why: { en: 'to maintain clearance is to hold the safe distance intact — but the routing breaks it, not holds it.', el: 'το «διατηρεί» σημαίνει κρατά ανέπαφη την ασφαλή απόσταση — όμως αυτή η όδευση τη σπάει, δεν την κρατά.' } }
+                        { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: false, why: { en: 'to satisfy a clearance is to keep the gap — but the pipe runs too close.', el: 'το «ικανοποιεί» σημαίνει τηρεί την απαιτούμενη απόσταση — όμως ο σωλήνας περνά πολύ κοντά στον πίνακα.' } },
+                        { word: { en: 'maintains', el: 'διατηρεί' }, ok: false, why: { en: 'to maintain clearance is to keep a safe distance — but the routing breaks it.', el: 'το «διατηρεί» σημαίνει κρατά ασφαλή απόσταση — όμως η όδευση του σωλήνα τη σπάει.' } }
                     ]
                 }
             },
@@ -150,7 +150,7 @@
                     q: { en: 'Modelled airflow (Option A)?', el: 'Μοντελοπ. ροή (Επιλογή Α);' },
                     opts: [
                         { label: { en: 'Below full · 85%', el: 'Κάτω από πλήρη · 85%' }, ok: true },
-                        { label: { en: 'Full flow', el: 'Πλήρης ροή' }, ok: false, why: { en: '“Full flow” would mean 100% of the design airflow — but the model gives Option A only 85%.', el: 'το «Πλήρης ροή» θα σήμαινε το 100% της ροής σχεδιασμού — όμως το μοντέλο δίνει στην Επιλογή Α μόνο 85%.' } }
+                        { label: { en: 'Full flow', el: 'Πλήρης ροή' }, ok: false, why: { en: '“Full flow” would mean 100% of the design airflow — but Option A gives only 85%.', el: 'το «Πλήρης ροή» θα σήμαινε το 100% της ροής σχεδιασμού — όμως η Επιλογή Α δίνει μόνο 85%.' } }
                     ]
                 },
                 note: {
@@ -161,8 +161,8 @@
                     hint: { en: 'It regains 85% of the airflow — the option ___ it.', el: 'Κερδίζει πίσω το 85% της ροής — η επιλογή το ___.' },
                     options: [
                         { word: { en: 'recovers', el: 'ανακτά' }, ok: true },
-                        { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: false, why: { en: 'to exceed means to go above the full figure — but 85% is short of full flow, not above it.', el: 'το «ξεπερνά» σημαίνει πάει πάνω από το πλήρες — όμως το 85% είναι κάτω από την πλήρη ροή, όχι πάνω.' } },
-                        { word: { en: 'blocks', el: 'μπλοκάρει' }, ok: false, why: { en: 'to block is to stop the airflow entirely — but the option restores 85% of it, it does not stop it.', el: 'το «μπλοκάρει» σημαίνει σταματά εντελώς τη ροή — όμως η επιλογή αποκαθιστά το 85% της, δεν τη σταματά.' } }
+                        { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: false, why: { en: 'to exceed means to go above full flow — but 85% is below it.', el: 'το «ξεπερνά» σημαίνει πάει πάνω από την πλήρη ροή — όμως το 85% είναι κάτω από αυτήν.' } },
+                        { word: { en: 'blocks', el: 'μπλοκάρει' }, ok: false, why: { en: 'to block is to stop the airflow — but the option restores 85% of it.', el: 'το «μπλοκάρει» σημαίνει σταματά τη ροή — όμως η επιλογή αποκαθιστά το 85% της.' } }
                     ]
                 }
             },
@@ -177,7 +177,7 @@
                     q: { en: 'Project budget?', el: 'Προϋπολογισμός έργου;' },
                     opts: [
                         { label: { en: 'Capped · €10k', el: 'Με όριο · €10k' }, ok: true },
-                        { label: { en: 'Open-ended', el: 'Χωρίς όριο' }, ok: false, why: { en: '“Open-ended” would mean no ceiling on spending — but the approval email caps the budget at €10,000.', el: 'το «Χωρίς όριο» θα σήμαινε δαπάνες χωρίς ανώτατο ποσό — όμως το email έγκρισης βάζει πλαφόν €10.000 στον προϋπολογισμό.' } }
+                        { label: { en: 'Open-ended', el: 'Χωρίς όριο' }, ok: false, why: { en: '“Open-ended” would mean no ceiling on spending — but the email caps it at €10,000.', el: 'το «Χωρίς όριο» θα σήμαινε δαπάνες χωρίς ανώτατο ποσό — όμως το email βάζει πλαφόν €10.000.' } }
                     ]
                 },
                 note: {
@@ -188,8 +188,8 @@
                     hint: { en: 'It states the budget limit as a firm condition — the email ___ it.', el: 'Θέτει το όριο ως αυστηρό όρο — το email το ___.' },
                     options: [
                         { word: { en: 'stipulates', el: 'ορίζει' }, ok: true },
-                        { word: { en: 'waives', el: 'καταργεί' }, ok: false, why: { en: 'to waive is to lift a limit so it no longer applies — but the email sets the €10k cap, it does not remove it.', el: 'το «καταργεί» σημαίνει αίρει το όριο ώστε να μην ισχύει πια — όμως το email θέτει το όριο €10k, δεν το αφαιρεί.' } },
-                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'to double is to multiply the figure by two — but the email states a single €10k cap, it does not raise it.', el: 'το «διπλασιάζει» σημαίνει πολλαπλασιάζει το ποσό επί δύο — όμως το email αναφέρει ένα μόνο όριο €10k, δεν το ανεβάζει.' } }
+                        { word: { en: 'waives', el: 'καταργεί' }, ok: false, why: { en: 'to waive is to lift a limit — but the email sets the €10k cap.', el: 'το «καταργεί» σημαίνει αίρει ένα όριο — όμως το email θέτει όριο €10k.' } },
+                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'to double is to multiply by two — but the email states a single €10k cap.', el: 'το «διπλασιάζει» σημαίνει πολλαπλασιάζει το ποσό επί δύο — όμως το email αναφέρει ένα όριο €10k.' } }
                     ]
                 }
             },
@@ -203,7 +203,7 @@
                 judge: {
                     q: { en: 'Parallel-work schedule?', el: 'Πρόγραμμα παράλληλης εργασίας;' },
                     opts: [
-                        { label: { en: 'Not provided', el: 'Δεν δόθηκε' }, ok: false, why: { en: '“Not provided” would mean no schedule on file — but the parallel-work plan is there and gives 3.5 days in total.', el: 'το «Δεν δόθηκε» θα σήμαινε ότι δεν υπάρχει πρόγραμμα στο αρχείο — όμως το πλάνο παράλληλης εργασίας υπάρχει και δίνει 3.5 ημέρες συνολικά.' } },
+                        { label: { en: 'Not provided', el: 'Δεν δόθηκε' }, ok: false, why: { en: '“Not provided” would mean no schedule on file — but the parallel-work plan gives 3.5 days.', el: 'το «Δεν δόθηκε» θα σήμαινε ότι δεν υπάρχει πρόγραμμα — όμως το πλάνο δίνει 3.5 ημέρες συνολικά.' } },
                         { label: { en: 'Logged · 3.5 days', el: 'Καταγρ. · 3.5 ημ.' }, ok: true }
                     ]
                 },
@@ -215,8 +215,8 @@
                     hint: { en: 'It forecasts the finish time — the schedule ___ 3.5 days.', el: 'Προβλέπει τον χρόνο ολοκλήρωσης — το πρόγραμμα ___ 3.5 ημέρες.' },
                     options: [
                         { word: { en: 'projects', el: 'προβλέπει' }, ok: true },
-                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'to omit is to leave the figure out — but the schedule gives the 3.5-day completion, it does not leave it out.', el: 'το «παραλείπει» σημαίνει αφήνει έξω το στοιχείο — όμως το πρόγραμμα δίνει την ολοκλήρωση σε 3.5 ημέρες, δεν την παραλείπει.' } },
-                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'to double is to multiply the time by two — but the schedule states 3.5 days as forecast, it does not multiply it.', el: 'το «διπλασιάζει» σημαίνει πολλαπλασιάζει τον χρόνο επί δύο — όμως το πρόγραμμα ορίζει 3.5 ημέρες ως πρόβλεψη, δεν τις πολλαπλασιάζει.' } }
+                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'to omit is to leave the figure out — but the schedule gives 3.5 days.', el: 'το «παραλείπει» σημαίνει αφήνει έξω το στοιχείο — όμως το πρόγραμμα δίνει 3.5 ημέρες.' } },
+                        { word: { en: 'doubles', el: 'διπλασιάζει' }, ok: false, why: { en: 'to double is to multiply the time by two — but the schedule gives 3.5 days.', el: 'το «διπλασιάζει» σημαίνει πολλαπλασιάζει τον χρόνο επί δύο — όμως το πρόγραμμα δίνει 3.5 ημέρες.' } }
                     ]
                 }
             },
@@ -242,8 +242,8 @@
                     hint: { en: '1.41 is within the ≤ 1.42 target — the PUE ___ it.', el: 'Το 1.41 είναι εντός του στόχου ≤ 1.42 — το PUE τον ___.' },
                     options: [
                         { word: { en: 'satisfies', el: 'ικανοποιεί' }, ok: true },
-                        { word: { en: 'breaches', el: 'παραβιάζει' }, ok: false, why: { en: 'to breach a target is to break past it — but 1.41 stays within the ≤ 1.42 target, it does not break it.', el: 'το «παραβιάζει» σημαίνει σπάει τον στόχο — όμως το 1.41 μένει εντός του στόχου ≤ 1.42, δεν τον σπάει.' } },
-                        { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: false, why: { en: 'to exceed the target is to go above 1.42 — but 1.41 is below it, not above it.', el: 'το «υπερβαίνει» σημαίνει πάει πάνω από το 1.42 — όμως το 1.41 είναι κάτω από αυτό, όχι πάνω.' } }
+                        { word: { en: 'breaches', el: 'παραβιάζει' }, ok: false, why: { en: 'to breach a target is to break past it — but 1.41 stays within 1.42.', el: 'το «παραβιάζει» σημαίνει σπάει τον στόχο — όμως το 1.41 μένει εντός του ορίου 1.42.' } },
+                        { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: false, why: { en: 'to exceed the target is to go above 1.42 — but 1.41 is below it.', el: 'το «υπερβαίνει» σημαίνει πάει πάνω από το 1.42 — όμως το 1.41 είναι χαμηλότερα.' } }
                     ]
                 }
             }

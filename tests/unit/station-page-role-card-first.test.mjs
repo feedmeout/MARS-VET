@@ -283,8 +283,10 @@ function briefRenderer({ arm, phone, lang = 'en' }) {
 test('the shared brief folds nothing, on a phone or a wide screen, with or without an arm', () => {
     // Was "on a phone, without an arm, "All perspectives" and "Team tasks"
     // fold; a study class keeps them in view". Nothing folds now, in any
-    // class, on any screen: every piece and every job is in view.
-    const loc = TRAINING.locations[0];
+    // class, on any screen: every piece and every job is in view. The
+    // licensing counter, as the calibration office gives no role a job since
+    // the texts were cut (9 Dec 2026).
+    const loc = TRAINING.locations[1];
     for (const arm of [null, 'AR_SYMMETRIC']) {
         for (const phone of [true, false]) {
             const html = briefRenderer({ arm, phone }).renderSymmetricConditionContent(loc);
@@ -304,7 +306,8 @@ test('without an arm, each piece is worded for the whole team; the study arm kee
         const html = briefRenderer({ arm: null, phone: true, lang }).renderSymmetricConditionContent(loc);
         assert.ok(!/Your torn piece|Share this with your team|Μοιραστείτε το με την ομάδα σας|αναφοράς σας γράφει/.test(html), lang);
         assert.match(html, lang === 'en' ? /The torn piece of the calibration report reads:/ : /Το κομμάτι της αναφοράς γράφει:/);
-        assert.match(html, /09:00 — /, 'the piece itself is there');
+        assert.match(html, lang === 'en' ? /My record shows Inspector Pixel loading the report\./
+            : /Το αρχείο μου δείχνει τον Επιθεωρητή Pixel να φορτώνει την αναφορά\./, 'the piece itself is there');
         const study = briefRenderer({ arm: 'AR_SYMMETRIC', phone: true, lang }).renderSymmetricConditionContent(loc);
         assert.match(study, lang === 'en' ? /Your torn piece of the calibration report reads:/ : /Το κομμάτι της αναφοράς σας γράφει:/);
     }

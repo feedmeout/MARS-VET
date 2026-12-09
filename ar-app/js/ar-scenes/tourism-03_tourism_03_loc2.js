@@ -137,7 +137,7 @@
                     q: { en: 'CCTV maintenance notice?', el: 'Σημείωμα συντήρησης CCTV;' },
                     opts: [
                         { label: { en: 'Scheduled update', el: 'Προγραμματισμένη ενημέρωση' }, ok: true },
-                        { label: { en: 'Sign of tampering', el: 'Ένδειξη παραβίασης' }, ok: false, why: { en: '“Sign of tampering” would mean someone stopped the camera to hide something — but the hotel’s technical department scheduled the firmware update.', el: 'το «Ένδειξη παραβίασης» θα σήμαινε ότι κάποιος σταμάτησε την κάμερα για να κρύψει κάτι — όμως το τεχνικό τμήμα του ξενοδοχείου είχε προγραμματίσει την ενημέρωση λογισμικού.' } }
+                        { label: { en: 'Sign of tampering', el: 'Ένδειξη παραβίασης' }, ok: false, why: { en: '“Sign of tampering” would mean someone stopped the camera — but the technical department planned it.', el: 'το «Ένδειξη παραβίασης» θα σήμαινε ότι κάποιος σταμάτησε την κάμερα — όμως το είχε προγραμματίσει το τεχνικό τμήμα.' } }
                     ]
                 },
                 note: {
@@ -148,8 +148,8 @@
                     hint: { en: 'Officially approved by the department — the stop was ___.', el: 'Πήρε επίσημη έγκριση από το τμήμα — η διακοπή ___.' },
                     options: [
                         { word: { en: 'authorised', el: 'εγκρίθηκε' }, ok: true },
-                        { word: { en: 'concealed', el: 'αποκρύφτηκε' }, ok: false, why: { en: 'concealed means hidden on purpose — but the notice was posted openly on the camera for staff to see.', el: 'το «αποκρύφτηκε» σημαίνει κρύφτηκε σκόπιμα — όμως το σημείωμα ήταν αναρτημένο φανερά πάνω στην κάμερα, για να το βλέπει το προσωπικό.' } },
-                        { word: { en: 'cancelled', el: 'ακυρώθηκε' }, ok: false, why: { en: 'cancelled means called off so it never happened — but the camera did stop for the firmware update the notice announces.', el: 'το «ακυρώθηκε» σημαίνει ότι σταμάτησε πριν γίνει — όμως η κάμερα όντως σταμάτησε για την ενημέρωση λογισμικού που ανακοινώνει το σημείωμα.' } }
+                        { word: { en: 'concealed', el: 'αποκρύφτηκε' }, ok: false, why: { en: 'concealed means hidden on purpose — but the notice was posted openly on the camera.', el: 'το «αποκρύφτηκε» σημαίνει κρύφτηκε σκόπιμα — όμως το σημείωμα ήταν αναρτημένο φανερά πάνω στην κάμερα.' } },
+                        { word: { en: 'cancelled', el: 'ακυρώθηκε' }, ok: false, why: { en: 'cancelled means called off — but the camera did stop for the firmware update.', el: 'το «ακυρώθηκε» σημαίνει ότι δεν έγινε τελικά — όμως η κάμερα όντως σταμάτησε για την ενημέρωση λογισμικού.' } }
                     ]
                 }
             },
@@ -165,19 +165,19 @@
                     q: { en: 'CAM-03 from 06:00 to 08:00?', el: 'CAM-03 από τις 06:00 έως τις 08:00;' },
                     opts: [
                         { label: { en: 'No footage', el: 'Χωρίς πλάνα' }, ok: true },
-                        { label: { en: 'Shows the guests leaving', el: 'Δείχνει τους πελάτες να φεύγουν' }, ok: false, why: { en: '“Shows the guests leaving” would need recorded footage — but CAM-03 recorded nothing from 06:00 to 08:00, during the update.', el: 'το «Δείχνει τους πελάτες να φεύγουν» θα χρειαζόταν βίντεο — όμως η CAM-03 δεν κατέγραψε τίποτα από τις 06:00 έως τις 08:00, κατά την ενημέρωση.' } }
+                        { label: { en: 'Shows the guests leaving', el: 'Δείχνει τους πελάτες να φεύγουν' }, ok: false, why: { en: '“Shows the guests leaving” would need footage — but there is none from 06:00 to 08:00.', el: 'το «Δείχνει τους πελάτες να φεύγουν» θα χρειαζόταν πλάνα — όμως από 06:00 έως 08:00 δεν υπάρχουν.' } }
                     ]
                 },
                 note: {
                     term: { en: 'verify', el: 'επαληθεύσουν' },
                     gloss: { en: 'check and prove that it is true', el: 'ελέγξουν και αποδείξουν ότι κάτι ισχύει' },
                     pre: { en: 'The two-hour gap means the footage cannot ', el: 'Λόγω του δίωρου κενού, τα πλάνα δεν μπορούν να ' },
-                    post: { en: ' when Mr. Baxter left the room.', el: ' πότε έφυγε ο κ. Baxter από το δωμάτιο.' },
+                    post: { en: ' when Mr. Baxter left the room.', el: ' πότε έφυγε ο κ. Baxter.' },
                     hint: { en: 'Check and prove it — the footage cannot ___ the time he left.', el: 'Να το ελέγξουν και να το αποδείξουν — τα πλάνα δεν μπορούν να ___ την ώρα που έφυγε.' },
                     options: [
                         { word: { en: 'verify', el: 'επαληθεύσουν' }, ok: true },
-                        { word: { en: 'erase', el: 'σβήσουν' }, ok: false, why: { en: 'erase means delete a recording — but nothing was recorded from 06:00 to 08:00; there is nothing there to delete.', el: 'το «σβήσουν» σημαίνει διαγράψουν μια εγγραφή — όμως από τις 06:00 έως τις 08:00 δεν καταγράφηκε τίποτα· δεν υπάρχει κάτι να διαγραφεί.' } },
-                        { word: { en: 'predict', el: 'προβλέψουν' }, ok: false, why: { en: 'predict means say what will happen later — but the question is when Mr. Baxter left, which is already in the past.', el: 'το «προβλέψουν» σημαίνει πουν τι θα συμβεί αργότερα — όμως το ερώτημα είναι πότε έφυγε ο κ. Baxter, κάτι που έχει ήδη συμβεί.' } }
+                        { word: { en: 'erase', el: 'σβήσουν' }, ok: false, why: { en: 'erase means delete a recording — but from 06:00 to 08:00 nothing was recorded.', el: 'το «σβήσουν» σημαίνει διαγράψουν μια εγγραφή — όμως από τις 06:00 έως τις 08:00 δεν καταγράφηκε τίποτα.' } },
+                        { word: { en: 'predict', el: 'προβλέψουν' }, ok: false, why: { en: 'predict means say what will happen — but Mr. Baxter has already left.', el: 'το «προβλέψουν» σημαίνει πουν τι θα συμβεί — όμως ο κ. Baxter έχει ήδη φύγει.' } }
                     ]
                 }
             },
@@ -193,7 +193,7 @@
                     q: { en: 'Could the guest see the note?', el: 'Μπορούσε η πελάτισσα να δει το σημείωμα;' },
                     opts: [
                         { label: { en: 'No, it was hidden', el: 'Όχι, ήταν κρυμμένο' }, ok: true },
-                        { label: { en: 'Yes, in plain view', el: 'Ναι, σε κοινή θέα' }, ok: false, why: { en: '“Yes, in plain view” would mean the note lay on top of the desk — but it was found underneath the printed activity schedule.', el: 'το «Ναι, σε κοινή θέα» θα σήμαινε ότι το σημείωμα βρισκόταν πάνω στο γραφείο, σε σημείο που φαινόταν — όμως βρέθηκε κάτω από το έντυπο πρόγραμμα δραστηριοτήτων.' } }
+                        { label: { en: 'Yes, in plain view', el: 'Ναι, σε κοινή θέα' }, ok: false, why: { en: '“Yes, in plain view” would mean it was visible — but it was under the schedule.', el: 'το «Ναι, σε κοινή θέα» θα σήμαινε ότι φαινόταν — όμως ήταν κάτω από το πρόγραμμα.' } }
                     ]
                 },
                 note: {
@@ -204,8 +204,8 @@
                     hint: { en: 'It lay on top and hid the note — the schedule ___ it.', el: 'Βρισκόταν από πάνω και το έκρυβε — το πρόγραμμα το ___.' },
                     options: [
                         { word: { en: 'covered', el: 'σκέπαζε' }, ok: true },
-                        { word: { en: 'revealed', el: 'αποκάλυπτε' }, ok: false, why: { en: 'revealed means showed something hidden — but the schedule did the opposite: the note stayed out of sight until someone lifted the sheet.', el: 'το «αποκάλυπτε» σημαίνει έδειχνε κάτι κρυμμένο — όμως το πρόγραμμα έκανε το αντίθετο: το σημείωμα έμεινε αθέατο μέχρι να σηκώσει κάποιος το φύλλο.' } },
-                        { word: { en: 'replaced', el: 'αντικατέστησε' }, ok: false, why: { en: 'replaced means took the place of something that was removed — but the note was still on the desk, underneath the schedule.', el: 'το «αντικατέστησε» σημαίνει πήρε τη θέση κάποιου πράγματος που αφαιρέθηκε — όμως το σημείωμα ήταν ακόμη στο γραφείο, κάτω από το πρόγραμμα.' } }
+                        { word: { en: 'revealed', el: 'αποκάλυπτε' }, ok: false, why: { en: 'revealed means showed something hidden — but the note stayed out of sight under the schedule.', el: 'το «αποκάλυπτε» σημαίνει έδειχνε κάτι κρυμμένο — όμως το σημείωμα έμενε αθέατο κάτω από το πρόγραμμα.' } },
+                        { word: { en: 'replaced', el: 'αντικατέστησε' }, ok: false, why: { en: 'replaced means took the place of something removed — but the note was still there, underneath.', el: 'το «αντικατέστησε» σημαίνει πήρε τη θέση κάποιου πράγματος — όμως το σημείωμα ήταν ακόμη εκεί, από κάτω.' } }
                     ]
                 }
             },
@@ -221,7 +221,7 @@
                     q: { en: 'What did the 11:20 caller ask for?', el: 'Τι ζήτησε ο καλών στις 11:20;' },
                     opts: [
                         { label: { en: 'How to set a safe code', el: 'Πώς ορίζεται κωδικός χρηματοκιβωτίου' }, ok: true },
-                        { label: { en: 'To report a theft', el: 'Να αναφέρει κλοπή' }, ok: false, why: { en: '“To report a theft” would mean the caller said something was stolen — but Mr. Baxter asked how to set a new code for the in-room safe, where he was storing valuables.', el: 'το «Να αναφέρει κλοπή» θα σήμαινε ότι ο καλών δήλωσε κλοπή — όμως ο κ. Baxter ρώτησε πώς ορίζεται νέος κωδικός για το χρηματοκιβώτιο του δωματίου, όπου φύλαγε τιμαλφή.' } }
+                        { label: { en: 'To report a theft', el: 'Να αναφέρει κλοπή' }, ok: false, why: { en: '“To report a theft” would mean something was stolen — but he asked about the safe.', el: 'το «Να αναφέρει κλοπή» θα σήμαινε ότι κάτι κλάπηκε — όμως ρώτησε για το χρηματοκιβώτιο.' } }
                     ]
                 },
                 note: {
@@ -232,8 +232,8 @@
                     hint: { en: 'Stored in the records under a heading — the call was ___ there.', el: 'Καταχωρίστηκε στα αρχεία, κάτω από μια κατηγορία — η κλήση ___ εκεί.' },
                     options: [
                         { word: { en: 'filed', el: 'αρχειοθετήθηκε' }, ok: true },
-                        { word: { en: 'deleted', el: 'διαγράφηκε' }, ok: false, why: { en: 'deleted means removed from the system — but the entry is still in the records; the search found it there.', el: 'το «διαγράφηκε» σημαίνει αφαιρέθηκε από το σύστημα — όμως η καταχώριση υπάρχει ακόμη στα αρχεία· η αναζήτηση τη βρήκε εκεί.' } },
-                        { word: { en: 'flagged', el: 'επισημάνθηκε' }, ok: false, why: { en: 'flagged means marked for attention — but the morning receptionist did not mark the call as connected to the Baxters’ room.', el: 'το «επισημάνθηκε» σημαίνει σημειώθηκε για να τραβήξει την προσοχή — όμως η πρωινή υπάλληλος της ρεσεψιόν δεν σημείωσε την κλήση ως σχετική με το δωμάτιο των Baxter.' } }
+                        { word: { en: 'deleted', el: 'διαγράφηκε' }, ok: false, why: { en: 'deleted means removed from the system — but the search found the entry still there.', el: 'το «διαγράφηκε» σημαίνει αφαιρέθηκε από το σύστημα — όμως η αναζήτηση βρήκε την καταχώριση εκεί.' } },
+                        { word: { en: 'flagged', el: 'επισημάνθηκε' }, ok: false, why: { en: 'flagged means marked for attention — but nobody linked the call to the Baxters’ room.', el: 'το «επισημάνθηκε» σημαίνει σημειώθηκε ως σημαντικό — όμως κανείς δεν συνέδεσε την κλήση με το δωμάτιο των Baxter.' } }
                     ]
                 }
             },
@@ -248,19 +248,19 @@
                     q: { en: 'Sailing trip departure?', el: 'Αναχώρηση της εκδρομής;' },
                     opts: [
                         { label: { en: 'Late, at 11:45', el: 'Καθυστερημένα, στις 11:45' }, ok: true },
-                        { label: { en: 'On time, at 08:00', el: 'Στην ώρα της, στις 08:00' }, ok: false, why: { en: '“On time, at 08:00” is what the guest believed — but the booking records the boat leaving at 11:45 because of strong winds, and the lobby camera shows Mr. Baxter back at 11:08.', el: 'το «Στην ώρα της, στις 08:00» είναι αυτό που πίστευε η πελάτισσα — όμως η κράτηση καταγράφει αναχώρηση του σκάφους στις 11:45 λόγω ισχυρών ανέμων, και η κάμερα του λόμπι δείχνει τον κ. Baxter πίσω στις 11:08.' } }
+                        { label: { en: 'On time, at 08:00', el: 'Στην ώρα της, στις 08:00' }, ok: false, why: { en: '“On time, at 08:00” is what the guest believed — but the boat left at 11:45.', el: 'το «Στην ώρα της, στις 08:00» πίστευε η πελάτισσα — όμως το σκάφος έφυγε στις 11:45.' } }
                     ]
                 },
                 note: {
                     term: { en: 'corroborate', el: 'τεκμηριώνουν' },
                     gloss: { en: 'support with more evidence', el: 'στηρίζουν με περισσότερα στοιχεία' },
                     pre: { en: 'The late departure and the lobby still ', el: 'Η καθυστερημένη αναχώρηση και το στιγμιότυπο του λόμπι ' },
-                    post: { en: ' Mr. Baxter’s return to the hotel at 11:08.', el: ' την επιστροφή του κ. Baxter στο ξενοδοχείο στις 11:08.' },
+                    post: { en: ' Mr. Baxter’s return at 11:08.', el: ' την επιστροφή του κ. Baxter στις 11:08.' },
                     hint: { en: 'They support it with more evidence — the records ___ his 11:08 return.', el: 'Τη στηρίζουν με περισσότερα στοιχεία — τα αρχεία ___ την επιστροφή του στις 11:08.' },
                     options: [
                         { word: { en: 'corroborate', el: 'τεκμηριώνουν' }, ok: true },
-                        { word: { en: 'disprove', el: 'διαψεύδουν' }, ok: false, why: { en: 'disprove means show to be false — but both records point the same way: Mr. Baxter was back at the hotel before his boat left.', el: 'το «διαψεύδουν» σημαίνει δείχνουν ότι κάτι είναι ψευδές — όμως και τα δύο αρχεία δείχνουν προς την ίδια κατεύθυνση: ο κ. Baxter ήταν πίσω στο ξενοδοχείο πριν φύγει το σκάφος του.' } },
-                        { word: { en: 'excuse', el: 'δικαιολογούν' }, ok: false, why: { en: 'excuse means forgive or justify — but the records only show times; they do not judge whether his return was right or wrong.', el: 'το «δικαιολογούν» σημαίνει συγχωρούν ή βρίσκουν δικαιολογία — όμως τα αρχεία δείχνουν μόνο ώρες· δεν κρίνουν αν η επιστροφή του ήταν σωστή ή λάθος.' } }
+                        { word: { en: 'disprove', el: 'διαψεύδουν' }, ok: false, why: { en: 'disprove means show to be false — but both records agree with his return.', el: 'το «διαψεύδουν» σημαίνει αποδεικνύουν κάτι ψευδές — όμως και τα δύο αρχεία συμφωνούν με την επιστροφή του.' } },
+                        { word: { en: 'excuse', el: 'δικαιολογούν' }, ok: false, why: { en: 'excuse means forgive or justify — but the records only show times, not right or wrong.', el: 'το «δικαιολογούν» σημαίνει συγχωρούν ή βρίσκουν δικαιολογία — όμως τα αρχεία δείχνουν μόνο ώρες, όχι σωστό ή λάθος.' } }
                     ]
                 }
             }

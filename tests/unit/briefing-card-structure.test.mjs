@@ -104,7 +104,9 @@ function realm() {
     return { M: ctx.MARSVET_BriefModel, V: ctx.MarsBriefingV3, scenarios: all };
 }
 const { M, V, scenarios } = realm();
-const LOC = scenarios.find((s) => s.id === 'hvac-refrigeration-05').locations[0];
+// The condenser station of hvac-01: since the 9 Dec cut it is one of the stations
+// where every role still has a job, so the card draws every heading.
+const LOC = scenarios.find((s) => s.id === 'hvac-refrigeration-01').locations[1];
 
 /** Every fragment the station page draws, in both languages, each as one string. */
 function fragments(lang) {

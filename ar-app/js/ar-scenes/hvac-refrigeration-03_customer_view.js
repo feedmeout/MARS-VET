@@ -117,7 +117,7 @@
                     q: { en: 'Logged room temperatures?', el: 'Καταγεγρ. θερμοκρασίες;' },
                     opts: [
                         { label: { en: 'Above comfort', el: 'Πάνω από την άνεση' }, ok: true },
-                        { label: { en: 'Within comfort', el: 'Εντός άνεσης' }, ok: false, why: { en: '“Within comfort” would mean daily highs inside the comfort range — but the diary shows highs above it every day.', el: 'το «Εντός άνεσης» θα σήμαινε ημερήσια μέγιστα μέσα στο όριο άνεσης — όμως το ημερολόγιο δείχνει μέγιστα πάνω από αυτό κάθε μέρα.' } }
+                        { label: { en: 'Within comfort', el: 'Εντός άνεσης' }, ok: false, why: { en: '“Within comfort” would mean highs inside the range — but the diary shows them above it.', el: 'το «Εντός άνεσης» θα σήμαινε μέγιστα μέσα στο όριο — όμως το ημερολόγιο τα δείχνει πάνω από αυτό.' } }
                     ]
                 },
                 note: {
@@ -128,8 +128,8 @@
                     hint: { en: 'The diary records the highs in writing as evidence — it ___ them.', el: 'Το ημερολόγιο καταγράφει τα μέγιστα γραπτά ως απόδειξη — τα ___.' },
                     options: [
                         { word: { en: 'documents', el: 'καταγράφει' }, ok: true },
-                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'to omit is to leave something out — but the diary writes the highs down, it does not skip them.', el: 'το «παραλείπει» σημαίνει αφήνει κάτι έξω — όμως το ημερολόγιο γράφει τα μέγιστα, δεν τα παραλείπει.' } },
-                        { word: { en: 'disputes', el: 'αμφισβητεί' }, ok: false, why: { en: 'to dispute is to argue against something — but the diary simply records the highs, it does not challenge them.', el: 'το «αμφισβητεί» σημαίνει αντιτίθεται σε κάτι — όμως το ημερολόγιο απλώς σημειώνει τα μέγιστα, δεν τα αμφισβητεί.' } }
+                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'to omit is to leave something out — but the diary writes every high down.', el: 'το «παραλείπει» σημαίνει αφήνει κάτι έξω — όμως το ημερολόγιο γράφει τα μέγιστα, δεν τα παραλείπει.' } },
+                        { word: { en: 'disputes', el: 'αμφισβητεί' }, ok: false, why: { en: 'to dispute is to argue against something — but the diary just records the highs.', el: 'το «αμφισβητεί» σημαίνει αντιτίθεται σε κάτι — όμως το ημερολόγιο απλώς σημειώνει τα μέγιστα, δεν τα αμφισβητεί.' } }
                     ]
                 }
             },
@@ -144,7 +144,7 @@
                     q: { en: "Salesperson's cooling claim?", el: 'Ισχυρισμός πωλητή για ψύξη;' },
                     opts: [
                         { label: { en: 'In writing (binding)', el: 'Γραπτή (δεσμευτική)' }, ok: true },
-                        { label: { en: 'Verbal only', el: 'Μόνο προφορική' }, ok: false, why: { en: '“Verbal only” would mean a spoken promise with nothing on paper — but the salesperson made the cooling promise in an email.', el: 'το «Μόνο προφορική» θα σήμαινε υπόσχεση μόνο με λόγια, χωρίς τίποτα γραπτό — όμως ο πωλητής έδωσε την υπόσχεση ψύξης σε email.' } }
+                        { label: { en: 'Verbal only', el: 'Μόνο προφορική' }, ok: false, why: { en: '“Verbal only” would mean nothing in writing — but the promise is in an email.', el: 'το «Μόνο προφορική» θα σήμαινε ότι δεν υπάρχει τίποτα γραπτό — όμως η υπόσχεση είναι σε email.' } }
                     ]
                 },
                 note: {
@@ -155,8 +155,8 @@
                     hint: { en: 'A firm, binding written promise — the email ___ it.', el: 'Μια σταθερή, δεσμευτική γραπτή υπόσχεση — το email ___.' },
                     options: [
                         { word: { en: 'guarantees', el: 'εγγυάται' }, ok: true },
-                        { word: { en: 'denies', el: 'αρνείται' }, ok: false, why: { en: 'to deny is to refuse or reject something — but the email makes the cooling promise, it does not refuse it.', el: 'το «αρνείται» σημαίνει απορρίπτει ή αποποιείται κάτι — όμως το email δίνει την υπόσχεση ψύξης, δεν την αρνείται.' } },
-                        { word: { en: 'questions', el: 'αμφισβητεί' }, ok: false, why: { en: 'to question is to express doubt about something — but the email states the cooling promise firmly, it does not doubt it.', el: 'το «αμφισβητεί» σημαίνει εκφράζει αμφιβολία για κάτι — όμως το email δηλώνει σταθερά την υπόσχεση ψύξης, δεν την αμφισβητεί.' } }
+                        { word: { en: 'denies', el: 'αρνείται' }, ok: false, why: { en: 'to deny is to refuse or reject something — but the email makes the promise.', el: 'το «αρνείται» σημαίνει απορρίπτει ή αποποιείται κάτι — όμως το email δίνει την υπόσχεση ψύξης, δεν την αρνείται.' } },
+                        { word: { en: 'questions', el: 'αμφισβητεί' }, ok: false, why: { en: 'to question is to express doubt — but the email states the cooling promise firmly.', el: 'το «αμφισβητεί» σημαίνει εκφράζει αμφιβολία — όμως το email δηλώνει σταθερά την υπόσχεση ψύξης.' } }
                     ]
                 }
             },
@@ -172,7 +172,7 @@
                     q: { en: 'Does the apartment cool?', el: 'Ψύχεται το διαμέρισμα;' },
                     opts: [
                         { label: { en: "Won't cool", el: 'Δεν ψύχεται' }, ok: true },
-                        { label: { en: 'Cools fine', el: 'Ψύχεται κανονικά' }, ok: false, why: { en: '“Cools fine” would mean the flat reaches its setpoint — but with 36 °C outside it stays hot and never gets there.', el: 'το «Ψύχεται κανονικά» θα σήμαινε ότι το διαμέρισμα φτάνει το setpoint — όμως με 36 °C έξω μένει ζεστό και δεν το φτάνει ποτέ.' } }
+                        { label: { en: 'Cools fine', el: 'Ψύχεται κανονικά' }, ok: false, why: { en: '“Cools fine” would mean reaching the setpoint — but at 36 °C outside, it stays hot.', el: 'το «Ψύχεται κανονικά» θα σήμαινε ότι φτάνει το setpoint — όμως με 36 °C έξω μένει ζεστό.' } }
                     ]
                 },
                 note: {
@@ -183,7 +183,7 @@
                     hint: { en: 'It keeps staying hot — the apartment ___ hot.', el: 'Συνεχίζει να μένει ζεστό — το διαμέρισμα ___ ζεστό.' },
                     options: [
                         { word: { en: 'remains', el: 'παραμένει' }, ok: true },
-                        { word: { en: 'cools', el: 'ψύχεται' }, ok: false, why: { en: 'to cool is to drop in temperature — but the apartment stays hot and never reaches the setpoint.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως το διαμέρισμα μένει ζεστό και δεν φτάνει ποτέ το setpoint.' } },
+                        { word: { en: 'cools', el: 'ψύχεται' }, ok: false, why: { en: 'to cool is to drop in temperature — but the apartment stays hot.', el: 'το «ψύχεται» σημαίνει πέφτει η θερμοκρασία — όμως το διαμέρισμα μένει ζεστό και δεν φτάνει ποτέ το setpoint.' } },
                         { word: { en: 'chills', el: 'κρυώνει' }, ok: false, why: { en: 'to chill is to become cold — but the apartment is staying hot, not turning cold.', el: 'το «κρυώνει» σημαίνει γίνεται κρύο — όμως το διαμέρισμα μένει ζεστό, δεν κρυώνει.' } }
                     ]
                 }
@@ -199,7 +199,7 @@
                 judge: {
                     q: { en: 'Consumer-law basis?', el: 'Νομική βάση καταναλωτή;' },
                     opts: [
-                        { label: { en: 'Missing', el: 'Απουσιάζει' }, ok: false, why: { en: '“Missing” would mean no legal basis in the file — but the printout names consumer-law articles 534 and 540.', el: 'το «Απουσιάζει» θα σήμαινε ότι δεν υπάρχει νομική βάση στον φάκελο — όμως το έντυπο αναφέρει τα άρθρα 534 και 540 περί καταναλωτή.' } },
+                        { label: { en: 'Missing', el: 'Απουσιάζει' }, ok: false, why: { en: '“Missing” would mean no legal basis — but the printout names articles 534 and 540.', el: 'το «Απουσιάζει» θα σήμαινε ότι λείπει νομική βάση — όμως το έντυπο αναφέρει τα άρθρα 534 και 540.' } },
                         { label: { en: 'Documented', el: 'Τεκμηριωμένη' }, ok: true }
                     ]
                 },
@@ -211,8 +211,8 @@
                     hint: { en: 'It refers to the law articles officially in support — it ___ them.', el: 'Παραθέτει επίσημα τα άρθρα προς στήριξη — τα ___.' },
                     options: [
                         { word: { en: 'cites', el: 'επικαλείται' }, ok: true },
-                        { word: { en: 'ignores', el: 'αγνοεί' }, ok: false, why: { en: 'to ignore is to pay no attention to something — but the printout names articles 534 and 540, it does not overlook them.', el: 'το «αγνοεί» σημαίνει δεν δίνει σημασία σε κάτι — όμως το έντυπο αναφέρει τα άρθρα 534 και 540, δεν τα παραβλέπει.' } },
-                        { word: { en: 'repeals', el: 'καταργεί' }, ok: false, why: { en: 'to repeal is to cancel a law — but a printout only quotes the articles, it has no power to abolish them.', el: 'το «καταργεί» σημαίνει ακυρώνει έναν νόμο — όμως ένα έντυπο απλώς παραθέτει τα άρθρα, δεν έχει τη δύναμη να τα καταργήσει.' } }
+                        { word: { en: 'ignores', el: 'αγνοεί' }, ok: false, why: { en: 'to ignore is to pay no attention — but the printout names articles 534 and 540.', el: 'το «αγνοεί» σημαίνει δεν δίνει σημασία — όμως το έντυπο αναφέρει τα άρθρα 534 και 540.' } },
+                        { word: { en: 'repeals', el: 'καταργεί' }, ok: false, why: { en: 'to repeal is to cancel a law — but a printout only quotes the articles.', el: 'το «καταργεί» σημαίνει ακυρώνει έναν νόμο — όμως ένα έντυπο απλώς παραθέτει τα άρθρα.' } }
                     ]
                 }
             },
@@ -227,7 +227,7 @@
                     q: { en: 'Service calls?', el: 'Κλήσεις σέρβις;' },
                     opts: [
                         { label: { en: 'Unanswered', el: 'Αναπάντητες' }, ok: true },
-                        { label: { en: 'Answered', el: 'Απαντημένες' }, ok: false, why: { en: '“Answered” would mean each call got a reply — but the log shows five calls with no reply at all.', el: 'το «Απαντημένες» θα σήμαινε ότι κάθε κλήση πήρε απάντηση — όμως το αρχείο δείχνει πέντε κλήσεις χωρίς καμία απάντηση.' } }
+                        { label: { en: 'Answered', el: 'Απαντημένες' }, ok: false, why: { en: '“Answered” would mean each call got a reply — but none of the five did.', el: 'το «Απαντημένες» θα σήμαινε ότι κάθε κλήση πήρε απάντηση — όμως καμία από τις πέντε δεν πήρε.' } }
                     ]
                 },
                 note: {
@@ -239,7 +239,7 @@
                     options: [
                         { word: { en: 'unacknowledged', el: 'χωρίς ανταπόκριση' }, ok: true },
                         { word: { en: 'answered', el: 'απαντημένες' }, ok: false, why: { en: 'answered means a reply was received — but the five calls got no reply at all.', el: 'το «απαντημένες» σημαίνει ότι ελήφθη απάντηση — όμως αυτές οι πέντε κλήσεις δεν έλαβαν καμία απάντηση.' } },
-                        { word: { en: 'resolved', el: 'επιλυμένες' }, ok: false, why: { en: 'resolved means the matter was settled — but with no reply at all, nothing has been settled.', el: 'το «επιλυμένες» σημαίνει ότι το ζήτημα διευθετήθηκε — όμως χωρίς καμία απάντηση, τίποτα δεν διευθετήθηκε.' } }
+                        { word: { en: 'resolved', el: 'επιλυμένες' }, ok: false, why: { en: 'resolved means the matter was settled — but with no reply, nothing was settled.', el: 'το «επιλυμένες» σημαίνει ότι το ζήτημα διευθετήθηκε — όμως χωρίς καμία απάντηση, τίποτα δεν διευθετήθηκε.' } }
                     ]
                 }
             }

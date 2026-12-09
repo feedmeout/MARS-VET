@@ -10,16 +10,18 @@
  * device (tests/unit/share-shows-role-only.test.mjs). The built-in catalogue
  * (ar-app/scenarios-data.js, loaded in node:vm the way the pages load it)
  * carries no markup in any narrativePerspectives timeframe or keyDetail, but
- * a number of those strings hold a bare & or a double quote — the "F&B
- * DEPARTMENT — …" timeframes among them — and the briefing still prints them
- * through the same escaper, which must not change what is shown.
+ * some of those strings hold a bare & or a double quote — the "F&B
+ * department" timeframe of tourism-06 (since the 9 Dec 2026 cut the only one;
+ * before it, "F&B DEPARTMENT — …" in both languages and a number of quoted key
+ * details) — and the briefing still prints them through the same escaper,
+ * which must not change what is shown.
  *
  * Case 1 pinned that both interpolations went through _escapeHtml. REWRITTEN
  * with the role-only row: it now pins that neither field is interpolated at
  * all, and still that the catalogue's strings are text, never markup. Case 2
  * runs every HTML-significant catalogue string through the page's own
  * _escapeHtml and checks it comes back as entities that decode to the
- * original, in both languages.
+ * original.
  *
  * Fails against the tree before the role-only row: case 1. Case 2 measures
  * the catalogue and passes either way.
@@ -96,7 +98,7 @@ function perspectiveStrings() {
 const all = perspectiveStrings();
 const keyDetails = all.filter((x) => x.field === 'keyDetail').length;
 const significant = all.filter((x) => /[&<>"]/.test(x.s));
-const fbTimeframes = significant.filter((x) => x.field === 'timeframe' && x.s.startsWith('F&B DEPARTMENT'));
+const fbTimeframes = significant.filter((x) => x.field === 'timeframe' && /^F&B /i.test(x.s));
 const quotedDetails = significant.filter((x) => x.field === 'keyDetail' && x.s.includes('"'));
 const ampDetails = significant.filter((x) => x.field === 'keyDetail' && !x.s.includes('"') && x.s.includes('&'));
 
@@ -114,10 +116,10 @@ test('case 1: neither perspective field reaches the timeline, and the catalogue 
 
 test('case 2: every HTML-significant built-in string survives the escaping as the same text', () => {
     assert.ok(significant.length > 0, 'the catalogue has strings the escaping rewrites');
-    assert.ok(fbTimeframes.some((x) => x.s === 'F&B DEPARTMENT — The Staffing Budget'),
-        'the F&B timeframe the timeline escaping is exercised with is a real catalogue string');
-    assert.deepEqual([...new Set(fbTimeframes.map((x) => x.lang))].sort(), ['el', 'en'],
-        'the F&B timeframes ship in both languages');
+    assert.ok(fbTimeframes.some((x) => x.s === 'F&B department' && x.lang === 'en'),
+        'the F&B timeframe the escaping is exercised with is a real catalogue string');
+    // The Greek says «Τμήμα εστίασης» since the 9 Dec 2026 cut, so the case
+    // no longer needs a Greek F&B string.
     for (const { s } of significant) {
         const out = escapeHtml(s);
         assert.ok(!/[<>"]/.test(out) && !/&(?!(amp|lt|gt|quot|#39);)/.test(out),

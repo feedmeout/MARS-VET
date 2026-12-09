@@ -94,7 +94,7 @@
                     q: { en: 'Freezer temperature?', el: 'Θερμοκρασία καταψύκτη;' },
                     opts: [
                         { label: { en: 'Out of spec', el: 'Εκτός ορίων' }, ok: true },
-                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean a freezer at or near −18 °C — but the reading is +8 °C.', el: 'το «Εντός ορίων» θα σήμαινε καταψύκτη στους −18 °C ή κοντά σε αυτούς — όμως η ένδειξη είναι +8 °C.' } }
+                        { label: { en: 'Within spec', el: 'Εντός ορίων' }, ok: false, why: { en: '“Within spec” would mean about −18 °C — but the reading is +8 °C.', el: 'το «Εντός ορίων» θα σήμαινε περίπου −18 °C — όμως η ένδειξη είναι +8 °C.' } }
                     ]
                 },
                 note: {
@@ -105,8 +105,8 @@
                     hint: { en: '+8 is far hotter than −18 — the temperature has ___.', el: 'Οι +8 είναι πολύ πιο ζεστά από τους −18 — η θερμοκρασία έχει ___.' },
                     options: [
                         { word: { en: 'soared', el: 'εκτιναχθεί' }, ok: true },
-                        { word: { en: 'dropped', el: 'πέσει' }, ok: false, why: { en: 'to drop is to fall to a lower level — but +8 °C is far hotter than the −18 °C target, not colder.', el: 'το «πέσει» σημαίνει κατεβαίνει σε χαμηλότερο επίπεδο — όμως οι +8 °C είναι πολύ πιο ζεστά από τον στόχο των −18 °C, όχι πιο κρύα.' } },
-                        { word: { en: 'stabilised', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to stabilise is to hold steady at the right level — but the reading has gone far above target.', el: 'το «σταθεροποιηθεί» σημαίνει κρατιέται σταθερά στο σωστό επίπεδο — όμως αυτή η ένδειξη έχει ανέβει πολύ πάνω από τον στόχο.' } }
+                        { word: { en: 'dropped', el: 'πέσει' }, ok: false, why: { en: 'to drop is to fall lower — but +8 °C is far hotter than −18 °C.', el: 'το «πέσει» σημαίνει κατεβαίνει — όμως οι +8 °C είναι πολύ πιο ζεστά από τους −18 °C.' } },
+                        { word: { en: 'stabilised', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to stabilise is to hold steady — but the reading has gone far above target.', el: 'το «σταθεροποιηθεί» σημαίνει μένει σταθερή — όμως η ένδειξη έχει ανέβει πολύ πάνω από τον στόχο.' } }
                     ]
                 }
             },
@@ -121,7 +121,7 @@
                     q: { en: 'Frost on the evaporator coil?', el: 'Πάγος στον εξατμιστή;' },
                     opts: [
                         { label: { en: 'None — coil dry', el: 'Καθόλου — στεγνός' }, ok: true },
-                        { label: { en: 'Frosted', el: 'Με πάγο' }, ok: false, why: { en: '“Frosted” would mean a light layer of frost on a coil in use — but the coil is bone dry, with no frost at all.', el: 'το «Με πάγο» θα σήμαινε λεπτό στρώμα πάγου σε εξατμιστή που λειτουργεί — όμως ο εξατμιστής είναι κατάξερος, χωρίς καθόλου πάγο.' } }
+                        { label: { en: 'Frosted', el: 'Με πάγο' }, ok: false, why: { en: '“Frosted” would mean frost on a working coil — but the coil is bone dry.', el: 'το «Με πάγο» θα σήμαινε πάγο σε εξατμιστή που λειτουργεί — όμως ο εξατμιστής είναι κατάξερος.' } }
                     ]
                 },
                 note: {
@@ -132,8 +132,8 @@
                     hint: { en: 'No frost anywhere — the coil surface is ___.', el: 'Πάγος πουθενά — η επιφάνεια του εξατμιστή είναι ___.' },
                     options: [
                         { word: { en: 'bare', el: 'γυμνός' }, ok: true },
-                        { word: { en: 'frosted', el: 'παγωμένος' }, ok: false, why: { en: 'frosted means covered in a layer of frost — but the coil has no frost at all, it is bone dry.', el: 'το «παγωμένος» σημαίνει καλυμμένος με στρώμα πάγου — όμως αυτός ο εξατμιστής δεν έχει καθόλου πάγο, είναι εντελώς στεγνός.' } },
-                        { word: { en: 'blocked', el: 'φραγμένος' }, ok: false, why: { en: 'blocked means clogged so nothing can pass — but the coil surface is simply uncovered and dry, not obstructed.', el: 'το «φραγμένος» σημαίνει βουλωμένος ώστε να μην περνά τίποτα — όμως η επιφάνεια του εξατμιστή είναι απλώς ακάλυπτη και στεγνή, όχι μπλοκαρισμένη.' } }
+                        { word: { en: 'frosted', el: 'παγωμένος' }, ok: false, why: { en: 'frosted means covered in frost — but the coil has no frost at all.', el: 'το «παγωμένος» σημαίνει καλυμμένος με πάγο — όμως ο εξατμιστής δεν έχει καθόλου πάγο.' } },
+                        { word: { en: 'blocked', el: 'φραγμένος' }, ok: false, why: { en: 'blocked means clogged so nothing can pass — but the coil is simply uncovered and dry.', el: 'το «φραγμένος» σημαίνει βουλωμένος — όμως ο εξατμιστής είναι απλώς ακάλυπτος και στεγνός.' } }
                     ]
                 }
             },
@@ -148,7 +148,7 @@
                     q: { en: 'Stored product condition?', el: 'Κατάσταση αποθηκευμένου προϊόντος;' },
                     opts: [
                         { label: { en: 'Thawed', el: 'Ξεπαγωμένο' }, ok: true },
-                        { label: { en: 'Frozen', el: 'Κατεψυγμένο' }, ok: false, why: { en: '“Frozen” would mean product still frozen hard — but the stock has thawed and lost its frozen state.', el: 'το «Κατεψυγμένο» θα σήμαινε προϊόν ακόμη παγωμένο και σκληρό — όμως το εμπόρευμα έχει ξεπαγώσει.' } }
+                        { label: { en: 'Frozen', el: 'Κατεψυγμένο' }, ok: false, why: { en: '“Frozen” would mean product still frozen hard — but the stock has thawed.', el: 'το «Κατεψυγμένο» θα σήμαινε προϊόν ακόμη παγωμένο και σκληρό — όμως το εμπόρευμα έχει ξεπαγώσει.' } }
                     ]
                 },
                 note: {
@@ -159,8 +159,8 @@
                     hint: { en: 'No longer firm or solid — the product has ___.', el: 'Δεν είναι πια σφιχτό ή στερεό — το προϊόν έχει ___.' },
                     options: [
                         { word: { en: 'softened', el: 'μαλακώσει' }, ok: true },
-                        { word: { en: 'hardened', el: 'σκληρύνει' }, ok: false, why: { en: 'to harden is to become firm and solid — but the product has gone soft and lost its frozen state.', el: 'το «σκληρύνει» σημαίνει γίνεται σφιχτό και στερεό — όμως αυτό το προϊόν μαλάκωσε κι έχασε τη στερεή του κατάσταση.' } },
-                        { word: { en: 'set', el: 'πήξει' }, ok: false, why: { en: 'to set is to firm up into a solid state — but the product has gone the other way, softening and thawing.', el: 'το «πήξει» σημαίνει στερεοποιείται — όμως αυτό το προϊόν πήγε αντίθετα, μαλάκωσε και ξεπάγωσε.' } }
+                        { word: { en: 'hardened', el: 'σκληρύνει' }, ok: false, why: { en: 'to harden is to become firm and solid — but the product has gone soft.', el: 'το «σκληρύνει» σημαίνει γίνεται σφιχτό και στερεό — όμως το προϊόν ξεπάγωσε.' } },
+                        { word: { en: 'set', el: 'πήξει' }, ok: false, why: { en: 'to set is to firm up into a solid — but the product has thawed instead.', el: 'το «πήξει» σημαίνει στερεοποιείται — όμως αυτό το προϊόν πήγε αντίθετα, μαλάκωσε και ξεπάγωσε.' } }
                     ]
                 }
             },
@@ -175,7 +175,7 @@
                     q: { en: 'Freezer floor?', el: 'Δάπεδο καταψύκτη;' },
                     opts: [
                         { label: { en: 'Wet', el: 'Βρεγμένο' }, ok: true },
-                        { label: { en: 'Dry', el: 'Στεγνό' }, ok: false, why: { en: '“Dry” would mean a floor with no water on it — but meltwater is standing on the floor beneath the unit.', el: 'το «Στεγνό» θα σήμαινε δάπεδο χωρίς νερά — όμως κάτω από τη μονάδα υπάρχει νερό από λιωμένο πάγο.' } }
+                        { label: { en: 'Dry', el: 'Στεγνό' }, ok: false, why: { en: '“Dry” would mean no water on the floor — but meltwater stands beneath the unit.', el: 'το «Στεγνό» θα σήμαινε δάπεδο χωρίς νερά — όμως κάτω από τη μονάδα υπάρχει νερό από λιωμένο πάγο.' } }
                     ]
                 },
                 note: {
@@ -186,8 +186,8 @@
                     hint: { en: 'The meltwater gathered into a standing puddle — it has ___.', el: 'Ο λιωμένος πάγος μαζεύτηκε σε στάσιμη λιμνούλα — έχει ___.' },
                     options: [
                         { word: { en: 'collected', el: 'μαζευτεί' }, ok: true },
-                        { word: { en: 'evaporated', el: 'εξατμιστεί' }, ok: false, why: { en: 'to evaporate is to turn to vapour and disappear — but the meltwater is still here, pooled on the floor.', el: 'το «εξατμιστεί» σημαίνει γίνεται ατμός κι εξαφανίζεται — όμως ο λιωμένος πάγος είναι ακόμη εδώ, λιμνάζει στο δάπεδο.' } },
-                        { word: { en: 'dispersed', el: 'διασκορπιστεί' }, ok: false, why: { en: 'to disperse is to spread out and scatter away — but the water has gathered into one standing puddle.', el: 'το «διασκορπιστεί» σημαίνει απλώνεται κι εξαπλώνεται μακριά — όμως το νερό μαζεύτηκε σε μία στάσιμη λιμνούλα.' } }
+                        { word: { en: 'evaporated', el: 'εξατμιστεί' }, ok: false, why: { en: 'to evaporate is to turn to vapour — but the meltwater is still on the floor.', el: 'το «εξατμιστεί» σημαίνει γίνεται ατμός κι εξαφανίζεται — όμως ο λιωμένος πάγος είναι ακόμη εδώ, λιμνάζει στο δάπεδο.' } },
+                        { word: { en: 'dispersed', el: 'διασκορπιστεί' }, ok: false, why: { en: 'to disperse is to scatter away — but the water has gathered into one puddle.', el: 'το «διασκορπιστεί» σημαίνει απλώνεται κι εξαπλώνεται μακριά — όμως το νερό μαζεύτηκε σε μία στάσιμη λιμνούλα.' } }
                     ]
                 }
             },
@@ -202,7 +202,7 @@
                     q: { en: 'Alarm log continuity?', el: 'Συνέχεια αρχείου συναγερμών;' },
                     opts: [
                         { label: { en: '5-hour gap', el: 'Κενό 5 ωρών' }, ok: true },
-                        { label: { en: 'Unbroken', el: 'Συνεχές' }, ok: false, why: { en: '“Unbroken” would mean entries all through the night — but the log shows 5 hours with no alarm recorded.', el: 'το «Συνεχές» θα σήμαινε καταχωρίσεις όλη τη νύχτα — όμως το αρχείο δείχνει 5 ώρες χωρίς καμία καταγραφή συναγερμού.' } }
+                        { label: { en: 'Unbroken', el: 'Συνεχές' }, ok: false, why: { en: '“Unbroken” would mean entries all night — but the log shows 5 hours with none.', el: 'το «Συνεχές» θα σήμαινε καταχωρίσεις όλη τη νύχτα — όμως το αρχείο δείχνει 5 ώρες χωρίς καμία.' } }
                     ]
                 },
                 note: {
@@ -213,8 +213,8 @@
                     hint: { en: 'The log stopped part-way and recorded nothing — it was ___.', el: 'Το αρχείο σταμάτησε στη μέση και δεν κατέγραψε τίποτα — ___.' },
                     options: [
                         { word: { en: 'interrupted', el: 'διακόπηκε' }, ok: true },
-                        { word: { en: 'continuous', el: 'συνεχίστηκε' }, ok: false, why: { en: 'continuous means running without a break — but the log has a 5-hour gap where it recorded nothing.', el: 'το «συνεχίστηκε» σημαίνει τρέχει χωρίς διακοπή — όμως το αρχείο έχει κενό 5 ωρών όπου δεν κατέγραψε τίποτα.' } },
-                        { word: { en: 'updated', el: 'ενημερώθηκε' }, ok: false, why: { en: 'updated means kept current with new entries — but for 5 hours the log recorded nothing at all.', el: 'το «ενημερώθηκε» σημαίνει κρατήθηκε επίκαιρο με νέες καταχωρήσεις — όμως για 5 ώρες το αρχείο δεν κατέγραψε απολύτως τίποτα.' } }
+                        { word: { en: 'continuous', el: 'συνεχίστηκε' }, ok: false, why: { en: 'continuous means running without a break — but the log has a 5-hour gap.', el: 'το «συνεχίστηκε» σημαίνει τρέχει χωρίς διακοπή — όμως το αρχείο έχει κενό 5 ωρών.' } },
+                        { word: { en: 'updated', el: 'ενημερώθηκε' }, ok: false, why: { en: 'updated means kept current with new entries — but for 5 hours the log recorded nothing.', el: 'το «ενημερώθηκε» σημαίνει κρατήθηκε επίκαιρο με νέες καταχωρήσεις — όμως για 5 ώρες δεν κατέγραψε τίποτα.' } }
                     ]
                 }
             }

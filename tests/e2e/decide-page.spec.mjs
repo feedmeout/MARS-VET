@@ -65,6 +65,8 @@ const layout = (page) => page.evaluate(() => {
     return {
         page: { top: d.top, bottom: d.bottom, left: d.left, right: d.right },
         headBottom: h.bottom, vw: innerWidth, vh: innerHeight,
+        nameLines: Math.round(document.getElementById('location-title').getBoundingClientRect().height
+            / parseFloat(getComputedStyle(document.getElementById('location-title')).lineHeight)),
         barCovered: !!(hit && hit.closest('#decision-container')),
         inert: ['.bottom-controls', '#scene-container', '#inspection-findings', '.ar-header']
             .map((s) => [s, document.querySelector(s).hasAttribute('inert')]),
@@ -204,7 +206,12 @@ test('4. in Greek on a 360 x 640 phone the page starts at the taller header\'s e
     await page.click('#decide-btn');
     await expect(page.locator('#decision-container')).toHaveClass(/active/);
     const at = await layout(page);
-    expect(at.headBottom).toBeGreaterThan(70);   // the station's name takes two lines
+    // The station's name takes two lines, so the header is the taller one.
+    // The header's height also turns on whether the "Station 1/2 · Findings
+    // 0/3" line above the name wraps, a matter of a few pixels and of the
+    // fonts drawn by then. It wrapped in a local run (84 px) and fitted in
+    // the CI run of 9 Dec 2026 (68 px), so the name's own lines are counted.
+    expect(at.nameLines).toBe(2);
     expect(Math.abs(at.page.top - at.headBottom)).toBeLessThanOrEqual(1);
     expect(at.page.bottom).toBe(at.vh);
     expect(at.barCovered).toBe(true);

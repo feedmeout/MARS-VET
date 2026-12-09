@@ -112,7 +112,7 @@
                     q: { en: 'Who approves a €165 gesture?', el: 'Ποιος εγκρίνει χειρονομία €165;' },
                     opts: [
                         { label: { en: 'General Manager', el: 'Γενικός Διευθυντής' }, ok: true },
-                        { label: { en: 'Front Office Manager', el: 'Διευθυντής Υποδοχής' }, ok: false, why: { en: '“Front Office Manager” would mean a gesture of up to €100 — but €165 is more than that limit, so the card sends it higher.', el: 'το «Διευθυντής Υποδοχής» θα σήμαινε χειρονομία έως €100 — όμως τα €165 είναι περισσότερα από το όριο, οπότε η κάρτα τη στέλνει ψηλότερα.' } }
+                        { label: { en: 'Front Office Manager', el: 'Διευθυντής Υποδοχής' }, ok: false, why: { en: '“Front Office Manager” would mean a gesture of up to €100 — but it is €165.', el: 'το «Διευθυντής Υποδοχής» θα σήμαινε χειρονομία έως €100 — όμως η χειρονομία αξίζει €165.' } }
                     ]
                 },
                 note: {
@@ -123,8 +123,8 @@
                     hint: { en: 'It goes above the limit — a €165 gesture ___ €100.', el: 'Πηγαίνει πάνω από το όριο — μια χειρονομία €165 ___ τα €100.' },
                     options: [
                         { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: true },
-                        { word: { en: 'matches', el: 'ισούται με' }, ok: false, why: { en: 'matches means is the same as — but €165 is €65 more than the €100 limit.', el: 'το «ισούται με» σημαίνει είναι ίσο με — όμως τα €165 είναι €65 περισσότερα από το όριο των €100.' } },
-                        { word: { en: 'lowers', el: 'μειώνει' }, ok: false, why: { en: 'lowers means makes smaller — but the gesture does not change the limit; at €165 it is simply larger than €100.', el: 'το «μειώνει» σημαίνει κάνει μικρότερο — όμως η χειρονομία δεν αλλάζει το όριο· με €165 είναι απλώς μεγαλύτερη από τα €100.' } }
+                        { word: { en: 'matches', el: 'ισούται με' }, ok: false, why: { en: 'matches means is the same as — but €165 is €65 more than the €100 limit.', el: 'το «ισούται με» σημαίνει είναι ίσο με — όμως τα €165 είναι €65 πάνω από τα €100.' } },
+                        { word: { en: 'lowers', el: 'μειώνει' }, ok: false, why: { en: 'lowers means makes smaller — but the limit stays €100, and €165 is larger.', el: 'το «μειώνει» σημαίνει κάνει μικρότερο — όμως το όριο μένει €100 και τα €165 είναι περισσότερα.' } }
                     ]
                 }
             },
@@ -139,7 +139,7 @@
                     q: { en: 'Absences covered?', el: 'Καλύφθηκαν οι απουσίες;' },
                     opts: [
                         { label: { en: 'No · no agency cover', el: 'Όχι · καμία εξωτερική κάλυψη' }, ok: true },
-                        { label: { en: 'Yes · two temps booked', el: 'Ναι · κλείστηκαν δύο έκτακτες' }, ok: false, why: { en: '“Yes · two temps booked” would mean the two sick attendants were replaced — but the cover line for 12 May says none.', el: 'το «Ναι · κλείστηκαν δύο έκτακτες» θα σήμαινε ότι οι δύο άρρωστες καμαριέρες αντικαταστάθηκαν — όμως η γραμμή κάλυψης για τις 12 Μαΐου γράφει «καμία».' } }
+                        { label: { en: 'Yes · two temps booked', el: 'Ναι · κλείστηκαν δύο έκτακτες' }, ok: false, why: { en: '“Yes · two temps booked” would mean replacements — but the cover line says none.', el: 'το «Ναι · κλείστηκαν δύο έκτακτες» θα σήμαινε αντικαταστάτριες — όμως η γραμμή κάλυψης γράφει «καμία».' } }
                     ]
                 },
                 note: {
@@ -150,8 +150,8 @@
                     hint: { en: 'Fewer people than the job needs — housekeeping was ___.', el: 'Λιγότερο προσωπικό από όσο χρειάζεται — το τμήμα ορόφων ήταν ___.' },
                     options: [
                         { word: { en: 'understaffed', el: 'υποστελεχωμένο' }, ok: true },
-                        { word: { en: 'overstaffed', el: 'υπερστελεχωμένο' }, ok: false, why: { en: 'overstaffed means more people than the job needs — but two of the six attendants were missing.', el: 'το «υπερστελεχωμένο» σημαίνει με περισσότερο προσωπικό από όσο χρειάζεται — όμως έλειπαν δύο από τις έξι καμαριέρες.' } },
-                        { word: { en: 'closed', el: 'κλειστό' }, ok: false, why: { en: 'closed means not working at all — but four attendants were on duty and cleaned the rooms.', el: 'το «κλειστό» σημαίνει ότι δεν λειτουργούσε καθόλου — όμως τέσσερις καμαριέρες ήταν σε υπηρεσία και καθάρισαν τα δωμάτια.' } }
+                        { word: { en: 'overstaffed', el: 'υπερστελεχωμένο' }, ok: false, why: { en: 'overstaffed means more people than the job needs — but two of six attendants were missing.', el: 'το «υπερστελεχωμένο» σημαίνει με περισσότερο προσωπικό από όσο χρειάζεται — όμως έλειπαν δύο από τις έξι καμαριέρες.' } },
+                        { word: { en: 'closed', el: 'κλειστό' }, ok: false, why: { en: 'closed means not working at all — but four attendants were on duty.', el: 'το «κλειστό» σημαίνει ότι δεν λειτουργούσε καθόλου — όμως τέσσερις καμαριέρες ήταν σε υπηρεσία.' } }
                     ]
                 }
             },
@@ -166,7 +166,7 @@
                     q: { en: 'Refund sent to the guest?', el: 'Στάλθηκε η επιστροφή;' },
                     opts: [
                         { label: { en: 'Not yet · pending', el: 'Όχι ακόμη · εκκρεμεί' }, ok: true },
-                        { label: { en: 'Yes · paid back', el: 'Ναι · επιστράφηκε' }, ok: false, why: { en: '“Yes · paid back” would mean the money is already on its way to the guest — but the form is marked pending and nobody has signed it.', el: 'το «Ναι · επιστράφηκε» θα σήμαινε ότι τα χρήματα είναι ήδη καθ’ οδόν προς την επισκέπτρια — όμως το έντυπο γράφει «εκκρεμεί» και δεν το έχει υπογράψει κανείς.' } }
+                        { label: { en: 'Yes · paid back', el: 'Ναι · επιστράφηκε' }, ok: false, why: { en: '“Yes · paid back” would mean the refund is sent — but the form says pending.', el: 'το «Ναι · επιστράφηκε» θα σήμαινε ότι η επιστροφή στάλθηκε — όμως το έντυπο γράφει «εκκρεμεί».' } }
                     ]
                 },
                 note: {
@@ -177,8 +177,8 @@
                     hint: { en: 'Paid back into her account — the €46.00 must be ___ today.', el: 'Επιστρέφονται στον λογαριασμό της — τα €46,00 πρέπει να ___ σήμερα.' },
                     options: [
                         { word: { en: 'credited', el: 'πιστωθούν' }, ok: true },
-                        { word: { en: 'debited', el: 'χρεωθούν' }, ok: false, why: { en: 'debited means taken out of an account — but the guest is owed the €46.00, so the money goes back onto her card.', el: 'το «χρεωθούν» σημαίνει να αφαιρεθούν από έναν λογαριασμό — όμως η επισκέπτρια δικαιούται τα €46,00, οπότε τα χρήματα επιστρέφουν στην κάρτα της.' } },
-                        { word: { en: 'invoiced', el: 'τιμολογηθούν' }, ok: false, why: { en: 'invoiced means billed with a request for payment — but the guest has already paid, and the hotel owes her the money.', el: 'το «τιμολογηθούν» σημαίνει να εκδοθεί τιμολόγιο για πληρωμή — όμως η επισκέπτρια έχει ήδη πληρώσει, και το ξενοδοχείο της χρωστά τα χρήματα.' } }
+                        { word: { en: 'debited', el: 'χρεωθούν' }, ok: false, why: { en: 'debited means taken out of an account — but the €46.00 goes back onto her card.', el: 'το «χρεωθούν» σημαίνει να αφαιρεθούν από έναν λογαριασμό — όμως τα €46,00 επιστρέφουν στην κάρτα της.' } },
+                        { word: { en: 'invoiced', el: 'τιμολογηθούν' }, ok: false, why: { en: 'invoiced means billed with a request for payment — but she has already paid.', el: 'το «τιμολογηθούν» σημαίνει να εκδοθεί τιμολόγιο για πληρωμή — όμως εκείνη έχει ήδη πληρώσει.' } }
                     ]
                 }
             },
@@ -193,7 +193,7 @@
                     q: { en: 'Voucher ready to send?', el: 'Έτοιμο για αποστολή;' },
                     opts: [
                         { label: { en: 'No · needs GM sign-off', el: 'Όχι · θέλει υπογραφή ΓΔ' }, ok: true },
-                        { label: { en: 'Yes · send it today', el: 'Ναι · στείλτε το σήμερα' }, ok: false, why: { en: '“Yes · send it today” would mean the voucher is approved — but its approval line is empty, and €165 is above the Front Office Manager\'s limit.', el: 'το «Ναι · στείλτε το σήμερα» θα σήμαινε ότι το κουπόνι έχει εγκριθεί — όμως η γραμμή έγκρισης είναι κενή και τα €165 είναι πάνω από το όριο του Διευθυντή Υποδοχής.' } }
+                        { label: { en: 'Yes · send it today', el: 'Ναι · στείλτε το σήμερα' }, ok: false, why: { en: '“Yes · send it today” would mean it is approved — but the approval line is empty.', el: 'το «Ναι · στείλτε το σήμερα» θα σήμαινε έγκριση — όμως η γραμμή έγκρισης είναι κενή.' } }
                     ]
                 },
                 note: {
@@ -204,8 +204,8 @@
                     hint: { en: 'Able to be used officially — the free night is ___ for 12 months.', el: 'Μπορεί να χρησιμοποιηθεί επίσημα — η δωρεάν διανυκτέρευση ___ για 12 μήνες.' },
                     options: [
                         { word: { en: 'valid', el: 'ισχύει' }, ok: true },
-                        { word: { en: 'expired', el: 'έληξε' }, ok: false, why: { en: 'expired means no longer usable — but the voucher has not even been sent; its 12 months start on the day it goes out.', el: 'το «έληξε» σημαίνει δεν μπορεί πια να χρησιμοποιηθεί — όμως το κουπόνι δεν έχει καν σταλεί· οι 12 μήνες του αρχίζουν την ημέρα που θα φύγει.' } },
-                        { word: { en: 'refundable', el: 'επιστρέφεται' }, ok: false, why: { en: 'refundable means it can be paid back as money — but the voucher is a free night on a return stay, not cash.', el: 'το «επιστρέφεται» σημαίνει ότι δίνεται πίσω σε χρήματα — όμως το κουπόνι είναι μια δωρεάν διανυκτέρευση σε επόμενη διαμονή, όχι μετρητά.' } }
+                        { word: { en: 'expired', el: 'έληξε' }, ok: false, why: { en: 'expired means no longer usable — but the voucher has not even been sent.', el: 'το «έληξε» σημαίνει δεν μπορεί πια να χρησιμοποιηθεί — όμως το κουπόνι δεν έχει καν σταλεί.' } },
+                        { word: { en: 'refundable', el: 'επιστρέφεται' }, ok: false, why: { en: 'refundable means paid back as money — but the voucher is a free night, not cash.', el: 'το «επιστρέφεται» σημαίνει δίνεται πίσω σε χρήματα — όμως το κουπόνι είναι δωρεάν διανυκτέρευση, όχι μετρητά.' } }
                     ]
                 }
             },
@@ -220,7 +220,7 @@
                     q: { en: 'Plan complete?', el: 'Πλήρες το σχέδιο;' },
                     opts: [
                         { label: { en: 'No · one date missing', el: 'Όχι · λείπει μία ημερομηνία' }, ok: true },
-                        { label: { en: 'Yes · all set', el: 'Ναι · όλα έτοιμα' }, ok: false, why: { en: '“Yes · all set” would mean every action has an owner and a date — but the inspection action still has an empty deadline.', el: 'το «Ναι · όλα έτοιμα» θα σήμαινε ότι κάθε ενέργεια έχει υπεύθυνο και ημερομηνία — όμως η ενέργεια της επιθεώρησης έχει ακόμη κενή προθεσμία.' } }
+                        { label: { en: 'Yes · all set', el: 'Ναι · όλα έτοιμα' }, ok: false, why: { en: '“Yes · all set” would mean every action has a date — but the inspection lacks one.', el: 'το «Ναι · όλα έτοιμα» θα σήμαινε ημερομηνία σε κάθε ενέργεια — όμως η επιθεώρηση δεν έχει προθεσμία.' } }
                     ]
                 },
                 note: {
@@ -231,8 +231,8 @@
                     hint: { en: 'Given to someone as their job — each action is ___ to one manager.', el: 'Δίνεται σε κάποιον ως δουλειά του — κάθε ενέργεια ___ σε έναν διευθυντή.' },
                     options: [
                         { word: { en: 'assigned', el: 'ανατίθεται' }, ok: true },
-                        { word: { en: 'postponed', el: 'αναβάλλεται' }, ok: false, why: { en: 'postponed means moved to a later date — but the board gives each action an owner to carry it out, not a delay.', el: 'το «αναβάλλεται» σημαίνει πάει για αργότερα — όμως ο πίνακας δίνει σε κάθε ενέργεια έναν υπεύθυνο για να την εκτελέσει, όχι καθυστέρηση.' } },
-                        { word: { en: 'denied', el: 'απορρίπτεται' }, ok: false, why: { en: 'denied means refused — but each action on the board has an owner written beside it, who takes it on.', el: 'το «απορρίπτεται» σημαίνει δεν γίνεται δεκτή — όμως κάθε ενέργεια στον πίνακα έχει δίπλα της έναν υπεύθυνο που την αναλαμβάνει.' } }
+                        { word: { en: 'postponed', el: 'αναβάλλεται' }, ok: false, why: { en: 'postponed means moved to a later date — but the board gives each action an owner.', el: 'το «αναβάλλεται» σημαίνει πάει για αργότερα — όμως ο πίνακας δίνει σε κάθε ενέργεια υπεύθυνο.' } },
+                        { word: { en: 'denied', el: 'απορρίπτεται' }, ok: false, why: { en: 'denied means refused — but each action has an owner who takes it on.', el: 'το «απορρίπτεται» σημαίνει δεν γίνεται δεκτή — όμως κάθε ενέργεια έχει υπεύθυνο που την αναλαμβάνει.' } }
                     ]
                 }
             }

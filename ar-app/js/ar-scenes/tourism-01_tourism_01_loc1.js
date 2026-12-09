@@ -135,7 +135,7 @@
                     q: { en: 'Is a VIP room allocated?', el: 'Έχει εκχωρηθεί δωμάτιο VIP;' },
                     opts: [
                         { label: { en: 'No room assigned', el: 'Χωρίς δωμάτιο' }, ok: true },
-                        { label: { en: 'Room assigned', el: 'Εκχωρήθηκε' }, ok: false, why: { en: '“Room assigned” would mean a room number on the PMS screen — but the room field still shows ???.', el: 'το «Εκχωρήθηκε» θα σήμαινε αριθμό δωματίου στην οθόνη του PMS — όμως το πεδίο δωματίου δείχνει ακόμη ???.' } }
+                        { label: { en: 'Room assigned', el: 'Εκχωρήθηκε' }, ok: false, why: { en: '“Room assigned” would mean a room number on the PMS — but the field still shows ???.', el: 'το «Εκχωρήθηκε» θα σήμαινε αριθμό δωματίου στην οθόνη του PMS — όμως το πεδίο δωματίου δείχνει ακόμη ???.' } }
                     ]
                 },
                 note: {
@@ -146,8 +146,8 @@
                     hint: { en: 'No room has been assigned yet — it remains ___.', el: 'Κανένα δωμάτιο δεν έχει εκχωρηθεί ακόμη — παραμένει ___.' },
                     options: [
                         { word: { en: 'unallocated', el: 'αδιάθετο' }, ok: true },
-                        { word: { en: 'confirmed', el: 'επιβεβαιωμένο' }, ok: false, why: { en: 'confirmed means checked and settled for the guest — but the PMS shows no room number against the VIP yet.', el: 'το «επιβεβαιωμένο» σημαίνει ελεγμένο και κλεισμένο για τον πελάτη — όμως το PMS δεν δείχνει ακόμη αριθμό δωματίου για τον VIP.' } },
-                        { word: { en: 'reserved', el: 'κρατημένο' }, ok: false, why: { en: 'reserved means held for a particular guest — but no room has been put in the VIP’s name; the room field is still empty.', el: 'το «κρατημένο» σημαίνει φυλαγμένο για συγκεκριμένο πελάτη — όμως κανένα δωμάτιο δεν έχει μπει ακόμη στο όνομα του VIP· το πεδίο δωματίου είναι κενό.' } }
+                        { word: { en: 'confirmed', el: 'επιβεβαιωμένο' }, ok: false, why: { en: 'confirmed means checked and settled for the guest — but the PMS shows no room yet.', el: 'το «επιβεβαιωμένο» σημαίνει ελεγμένο και κλεισμένο για τον πελάτη — όμως το PMS δεν δείχνει ακόμη δωμάτιο.' } },
+                        { word: { en: 'reserved', el: 'κρατημένο' }, ok: false, why: { en: 'reserved means held for a particular guest — but the VIP’s room field is still empty.', el: 'το «κρατημένο» σημαίνει φυλαγμένο για συγκεκριμένο πελάτη — όμως το πεδίο δωματίου του VIP είναι ακόμη κενό.' } }
                     ]
                 }
             },
@@ -165,7 +165,7 @@
                     q: { en: 'Room recorded for the 23:15 arrival?', el: 'Καταγράφηκε δωμάτιο για την άφιξη 23:15;' },
                     opts: [
                         { label: { en: 'Not recorded', el: 'Δεν καταγράφηκε' }, ok: true },
-                        { label: { en: 'Recorded', el: 'Καταγράφηκε' }, ok: false, why: { en: '“Recorded” would mean a room number beside the 23:15 entry — but the space next to Harrington’s name is empty.', el: 'το «Καταγράφηκε» θα σήμαινε αριθμό δωματίου δίπλα στην καταχώριση των 23:15 — όμως η θέση δίπλα στο όνομα του Harrington είναι κενή.' } }
+                        { label: { en: 'Recorded', el: 'Καταγράφηκε' }, ok: false, why: { en: '“Recorded” would mean a room number beside the 23:15 entry — but the space is empty.', el: 'το «Καταγράφηκε» θα σήμαινε αριθμό δωματίου δίπλα στην καταχώριση των 23:15 — όμως η θέση είναι κενή.' } }
                     ]
                 },
                 note: {
@@ -176,8 +176,8 @@
                     hint: { en: 'It shows the arrival as an entry — the log ___ Harrington.', el: 'Εμφανίζει την άφιξη ως καταχώριση — το βιβλίο ___ τον Harrington.' },
                     options: [
                         { word: { en: 'lists', el: 'αναγράφει' }, ok: true },
-                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'omits means leaves out — but Harrington’s name is there in the log at 23:15; only the room is missing.', el: 'το «παραλείπει» σημαίνει αφήνει έξω — όμως το όνομα του Harrington υπάρχει στο βιβλίο στις 23:15· λείπει μόνο το δωμάτιο.' } },
-                        { word: { en: 'confirms', el: 'επιβεβαιώνει' }, ok: false, why: { en: 'confirms means checks and makes certain — but the log simply shows the arrival as an entry; it does not check anything.', el: 'το «επιβεβαιώνει» σημαίνει ελέγχει και βεβαιώνει — όμως το βιβλίο απλώς δείχνει την άφιξη ως καταχώριση, δεν ελέγχει τίποτα.' } }
+                        { word: { en: 'omits', el: 'παραλείπει' }, ok: false, why: { en: 'omits means leaves out — but Harrington’s name is in the log at 23:15.', el: 'το «παραλείπει» σημαίνει αφήνει έξω — όμως το όνομα του Harrington είναι στο βιβλίο στις 23:15.' } },
+                        { word: { en: 'confirms', el: 'επιβεβαιώνει' }, ok: false, why: { en: 'confirms means checks and makes certain — but the log just shows the arrival.', el: 'το «επιβεβαιώνει» σημαίνει ελέγχει και βεβαιώνει — όμως το βιβλίο απλώς δείχνει την άφιξη.' } }
                     ]
                 }
             },
@@ -192,7 +192,7 @@
                     q: { en: 'Identity verification done?', el: 'Έγινε επαλήθευση ταυτότητας;' },
                     opts: [
                         { label: { en: 'Not verified', el: 'Όχι ακόμη' }, ok: true },
-                        { label: { en: 'Verified', el: 'Επαληθεύτηκε' }, ok: false, why: { en: '“Verified” would mean the passport has already been checked — but the check has not been done, and it must come before a key is issued.', el: 'το «Επαληθεύτηκε» θα σήμαινε ότι το διαβατήριο έχει ήδη ελεγχθεί — όμως ο έλεγχος δεν έχει γίνει, και πρέπει να γίνει πριν δοθεί κλειδί.' } }
+                        { label: { en: 'Verified', el: 'Επαληθεύτηκε' }, ok: false, why: { en: '“Verified” would mean the passport was already checked — but no check has happened yet.', el: 'το «Επαληθεύτηκε» θα σήμαινε ότι το διαβατήριο έχει ήδη ελεγχθεί — όμως δεν έχει γίνει κανένας έλεγχος.' } }
                     ]
                 },
                 note: {
@@ -203,8 +203,8 @@
                     hint: { en: 'Still to be done before issuing a key — verification is ___.', el: 'Πρέπει να γίνει πριν δοθεί κλειδί — η επαλήθευση ___.' },
                     options: [
                         { word: { en: 'pending', el: 'εκκρεμεί' }, ok: true },
-                        { word: { en: 'complete', el: 'ολοκληρωμένη' }, ok: false, why: { en: 'complete means already done — but no check has been made yet, and it must happen before a key is issued.', el: 'το «ολοκληρωμένη» σημαίνει ότι έχει ήδη γίνει — όμως δεν έχει γίνει ακόμη κανένας έλεγχος, και πρέπει να γίνει πριν δοθεί κλειδί.' } },
-                        { word: { en: 'waived', el: 'παρακαμφθεί' }, ok: false, why: { en: 'waived means officially dropped as not needed — but verification is still required before a key is issued.', el: 'το «παρακαμφθεί» σημαίνει ότι παραλείφθηκε επίσημα ως περιττή — όμως η επαλήθευση εξακολουθεί να απαιτείται πριν δοθεί κλειδί.' } }
+                        { word: { en: 'complete', el: 'ολοκληρωμένη' }, ok: false, why: { en: 'complete means already done — but the check must still happen before a key is issued.', el: 'το «ολοκληρωμένη» σημαίνει ότι έχει ήδη γίνει — όμως ο έλεγχος πρέπει ακόμη να γίνει πριν δοθεί κλειδί.' } },
+                        { word: { en: 'waived', el: 'παρακαμφθεί' }, ok: false, why: { en: 'waived means officially dropped — but verification is still required before a key is issued.', el: 'το «παρακαμφθεί» σημαίνει ότι παραλείφθηκε επίσημα ως περιττή — όμως η επαλήθευση εξακολουθεί να απαιτείται πριν δοθεί κλειδί.' } }
                     ]
                 }
             },
@@ -219,7 +219,7 @@
                     q: { en: 'Key card ready for the guest?', el: 'Έτοιμη κάρτα για τον επισκέπτη;' },
                     opts: [
                         { label: { en: 'No key encoded', el: 'Καμία κάρτα' }, ok: true },
-                        { label: { en: 'Key ready', el: 'Έτοιμη κάρτα' }, ok: false, why: { en: '“Key ready” would mean a card encoded for the guest — but the dispenser shows 0 keys encoded.', el: 'το «Έτοιμη κάρτα» θα σήμαινε κάρτα κωδικοποιημένη για τον πελάτη — όμως ο διανομέας δείχνει 0 κάρτες.' } }
+                        { label: { en: 'Key ready', el: 'Έτοιμη κάρτα' }, ok: false, why: { en: '“Key ready” would mean an encoded card — but the dispenser shows 0 keys encoded.', el: 'το «Έτοιμη κάρτα» θα σήμαινε κάρτα κωδικοποιημένη για τον πελάτη — όμως ο διανομέας δείχνει 0 κάρτες.' } }
                     ]
                 },
                 note: {
@@ -230,8 +230,8 @@
                     hint: { en: 'No card has been produced for use yet — none has been ___.', el: 'Καμία κάρτα δεν έχει παραχθεί ακόμη — καμία δεν έχει ___.' },
                     options: [
                         { word: { en: 'issued', el: 'εκδοθεί' }, ok: true },
-                        { word: { en: 'returned', el: 'επιστραφεί' }, ok: false, why: { en: 'returned means handed back at the desk — but the guest has not had a card yet, so there is nothing to hand back.', el: 'το «επιστραφεί» σημαίνει ότι παραδόθηκε πίσω στη ρεσεψιόν — όμως ο πελάτης δεν έχει πάρει ακόμη κάρτα, άρα δεν υπάρχει τίποτα να δώσει πίσω.' } },
-                        { word: { en: 'duplicated', el: 'αντιγραφεί' }, ok: false, why: { en: 'duplicated means copied from a card that already exists — but no first card has been produced for the guest.', el: 'το «αντιγραφεί» σημαίνει ότι φτιάχτηκε αντίγραφο από κάρτα που ήδη υπάρχει — όμως δεν έχει φτιαχτεί ούτε η πρώτη κάρτα για τον πελάτη.' } }
+                        { word: { en: 'returned', el: 'επιστραφεί' }, ok: false, why: { en: 'returned means handed back at the desk — but the guest has had no card yet.', el: 'το «επιστραφεί» σημαίνει ότι παραδόθηκε πίσω στη ρεσεψιόν — όμως ο πελάτης δεν έχει πάρει ακόμη κάρτα.' } },
+                        { word: { en: 'duplicated', el: 'αντιγραφεί' }, ok: false, why: { en: 'duplicated means copied from an existing card — but no first card has been produced yet.', el: 'το «αντιγραφεί» σημαίνει ότι φτιάχτηκε αντίγραφο υπάρχουσας κάρτας — όμως δεν έχει φτιαχτεί ούτε η πρώτη.' } }
                     ]
                 }
             },
@@ -246,19 +246,19 @@
                     q: { en: 'Night manager escalation?', el: 'Κλιμάκωση στον υπεύθυνο;' },
                     opts: [
                         { label: { en: 'Not escalated', el: 'Καμία κλιμάκωση' }, ok: true },
-                        { label: { en: 'Escalated', el: 'Έγινε' }, ok: false, why: { en: '“Escalated” would mean the night manager has been called — but the call bell sits unused on the desk.', el: 'το «Έγινε» θα σήμαινε ότι ειδοποιήθηκε ο υπεύθυνος νύχτας — όμως το κουδούνι στη ρεσεψιόν δεν έχει χρησιμοποιηθεί.' } }
+                        { label: { en: 'Escalated', el: 'Έγινε' }, ok: false, why: { en: '“Escalated” would mean the night manager was called — but the call bell sits unused.', el: 'το «Έγινε» θα σήμαινε ότι ειδοποιήθηκε ο υπεύθυνος νύχτας — όμως το κουδούνι στη ρεσεψιόν δεν έχει χρησιμοποιηθεί.' } }
                     ]
                 },
                 note: {
                     term: { en: 'raised', el: 'τεθεί' },
                     gloss: { en: 'brought up or reported to someone in charge', el: 'τεθεί υπόψη κάποιου υπεύθυνου' },
                     pre: { en: 'The matter has not yet been ', el: 'Το ζήτημα δεν έχει ακόμη ' },
-                    post: { en: ' with the night manager — the call bell sits idle.', el: ' υπόψη του υπεύθυνου νύχτας — το κουδούνι παραμένει αδρανές.' },
+                    post: { en: ' with the night manager — the bell sits idle.', el: ' υπόψη του υπεύθυνου νύχτας — το κουδούνι παραμένει αδρανές.' },
                     hint: { en: "Not yet brought to the manager's attention — the matter has not been ___.", el: 'Δεν τέθηκε υπόψη του υπεύθυνου — το ζήτημα δεν έχει ___.' },
                     options: [
                         { word: { en: 'raised', el: 'τεθεί' }, ok: true },
-                        { word: { en: 'resolved', el: 'επιλυθεί' }, ok: false, why: { en: 'resolved means sorted out for good — but the VIP still has no room; the problem is open and nobody senior knows yet.', el: 'το «επιλυθεί» σημαίνει ότι λύθηκε οριστικά — όμως ο VIP δεν έχει ακόμη δωμάτιο· το θέμα είναι ανοιχτό και κανένας υπεύθυνος δεν το ξέρει ακόμη.' } },
-                        { word: { en: 'dismissed', el: 'απορριφθεί' }, ok: false, why: { en: 'dismissed means considered and turned down — but the night manager has not heard about the matter at all.', el: 'το «απορριφθεί» σημαίνει ότι εξετάστηκε και δεν έγινε δεκτό — όμως ο υπεύθυνος νύχτας δεν έχει ακούσει καθόλου για το θέμα.' } }
+                        { word: { en: 'resolved', el: 'επιλυθεί' }, ok: false, why: { en: 'resolved means sorted out for good — but the VIP still has no room.', el: 'το «επιλυθεί» σημαίνει ότι λύθηκε οριστικά — όμως ο VIP δεν έχει ακόμη δωμάτιο.' } },
+                        { word: { en: 'dismissed', el: 'απορριφθεί' }, ok: false, why: { en: 'dismissed means considered and turned down — but the night manager has not heard of it.', el: 'το «απορριφθεί» σημαίνει ότι εξετάστηκε και δεν έγινε δεκτό — όμως ο υπεύθυνος νύχτας δεν έχει ακούσει τίποτα.' } }
                     ]
                 }
             }

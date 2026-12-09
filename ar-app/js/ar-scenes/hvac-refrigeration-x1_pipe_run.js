@@ -91,7 +91,7 @@
                     q: { en: 'Nitrogen test after one hour?', el: 'Δοκιμή αζώτου μετά από μία ώρα;' },
                     opts: [
                         { label: { en: 'Failed — falling', el: 'Απέτυχε — πέφτει' }, ok: true },
-                        { label: { en: 'Passed — holding', el: 'Πέρασε — σταθερή' }, ok: false, why: { en: '“Passed” would mean the gauge still shows the 30 bar set at 08:00 — but it reads 27.5 bar at 09:00.', el: 'το «Πέρασε» θα σήμαινε ότι το μανόμετρο δείχνει ακόμη τα 30 bar της ρύθμισης στις 08:00 — όμως στις 09:00 δείχνει 27,5 bar.' } }
+                        { label: { en: 'Passed — holding', el: 'Πέρασε — σταθερή' }, ok: false, why: { en: '“Passed” would mean the gauge still shows 30 bar — but it reads 27.5 bar.', el: 'το «Πέρασε» θα σήμαινε ότι το μανόμετρο δείχνει ακόμη 30 bar — όμως δείχνει 27,5 bar.' } }
                     ]
                 },
                 note: {
@@ -102,8 +102,8 @@
                     hint: { en: '30 bar at 08:00, 27.5 bar at 09:00 — the pressure has ___.', el: '30 bar στις 08:00, 27,5 bar στις 09:00 — η πίεση έχει ___.' },
                     options: [
                         { word: { en: 'decayed', el: 'υποχωρήσει' }, ok: true },
-                        { word: { en: 'stabilised', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to stabilise is to settle and stop changing — but the reading kept going down for the whole hour.', el: 'το «σταθεροποιηθεί» σημαίνει ηρεμεί και δεν αλλάζει πια — όμως η ένδειξη συνέχισε να κατεβαίνει όλη την ώρα.' } },
-                        { word: { en: 'peaked', el: 'κορυφωθεί' }, ok: false, why: { en: 'to peak is to reach the highest point — but the reading moved down from the 30 bar set at 08:00, not up.', el: 'το «κορυφωθεί» σημαίνει φτάνει στο ψηλότερο σημείο — όμως η ένδειξη κατέβηκε από τα 30 bar της ρύθμισης, δεν ανέβηκε.' } }
+                        { word: { en: 'stabilised', el: 'σταθεροποιηθεί' }, ok: false, why: { en: 'to stabilise is to stop changing — but the reading kept falling all hour.', el: 'το «σταθεροποιηθεί» σημαίνει ηρεμεί και δεν αλλάζει πια — όμως η ένδειξη συνέχισε να κατεβαίνει όλη την ώρα.' } },
+                        { word: { en: 'peaked', el: 'κορυφωθεί' }, ok: false, why: { en: 'to peak is to reach the highest point — but the reading went down, not up.', el: 'το «κορυφωθεί» σημαίνει φτάνει στο ψηλότερο σημείο — όμως η ένδειξη κατέβηκε, δεν ανέβηκε.' } }
                     ]
                 }
             },
@@ -118,7 +118,7 @@
                     q: { en: 'Condition of tee J4 under the leak spray?', el: 'Κατάσταση του ταφ J4 με το σπρέι ανίχνευσης;' },
                     opts: [
                         { label: { en: 'Leaking', el: 'Διαρρέει' }, ok: true },
-                        { label: { en: 'Tight', el: 'Στεγανό' }, ok: false, why: { en: '“Tight” would mean the spray film stays smooth and clear — but foam keeps growing over tee J4.', el: 'το «Στεγανό» θα σήμαινε ότι η μεμβράνη του σπρέι μένει λεία και διάφανη — όμως αφρός συνεχίζει να μεγαλώνει πάνω στο ταφ J4.' } }
+                        { label: { en: 'Tight', el: 'Στεγανό' }, ok: false, why: { en: '“Tight” would mean the spray film stays clear — but foam keeps growing on J4.', el: 'το «Στεγανό» θα σήμαινε ότι το σπρέι μένει διάφανο — όμως αφρός μεγαλώνει πάνω στο ταφ J4.' } }
                     ]
                 },
                 note: {
@@ -129,8 +129,8 @@
                     hint: { en: 'Gas escaping through a soapy film makes it ___.', el: 'Το αέριο που διαφεύγει μέσα από σαπουνάδα την κάνει να ___.' },
                     options: [
                         { word: { en: 'bubbling', el: 'αφρίζει' }, ok: true },
-                        { word: { en: 'sweating', el: 'ιδρώνει' }, ok: false, why: { en: 'a sweating pipe collects water drops from damp air on a cold surface — but the pipes sit at corridor temperature, and the spray is foaming over the joint.', el: 'το «ιδρώνει» σημαίνει μαζεύει σταγόνες νερού από τον υγρό αέρα σε κρύα επιφάνεια — όμως οι σωλήνες είναι στη θερμοκρασία του διαδρόμου και το σπρέι γεμίζει φυσαλίδες πάνω στη σύνδεση.' } },
-                        { word: { en: 'sparking', el: 'σπινθηρίζει' }, ok: false, why: { en: 'to spark is to give off small electrical flashes — but tee J4 is a copper pipe joint with no power near it; the sign is in the spray.', el: 'το «σπινθηρίζει» σημαίνει βγάζει μικρές ηλεκτρικές λάμψεις — όμως το ταφ J4 είναι χάλκινη σύνδεση σωλήνα χωρίς ρεύμα κοντά του· η ένδειξη είναι στο σπρέι.' } }
+                        { word: { en: 'sweating', el: 'ιδρώνει' }, ok: false, why: { en: 'a sweating pipe collects water drops from damp air — but the pipes are not cold.', el: 'το «ιδρώνει» σημαίνει μαζεύει σταγόνες νερού από τον υγρό αέρα — όμως οι σωλήνες δεν είναι κρύοι.' } },
+                        { word: { en: 'sparking', el: 'σπινθηρίζει' }, ok: false, why: { en: 'to spark is to give off electric flashes — but no power reaches tee J4.', el: 'το «σπινθηρίζει» σημαίνει βγάζει ηλεκτρικές λάμψεις — όμως στο ταφ J4 δεν φτάνει ρεύμα.' } }
                     ]
                 }
             },
@@ -145,19 +145,19 @@
                     q: { en: 'Brazed joint J7?', el: 'Συγκόλληση J7;' },
                     opts: [
                         { label: { en: 'Oxidised', el: 'Οξειδωμένη' }, ok: true },
-                        { label: { en: 'Clean', el: 'Καθαρή' }, ok: false, why: { en: '“Clean” would mean bright copper and a smooth silver fillet, like the joints beside it — but J7 is black and flaking.', el: 'το «Καθαρή» θα σήμαινε λαμπερό χαλκό και λεία ασημένια ραφή, όπως στις διπλανές συγκολλήσεις — όμως η J7 είναι μαύρη και ξεφλουδίζει.' } }
+                        { label: { en: 'Clean', el: 'Καθαρή' }, ok: false, why: { en: '“Clean” would mean bright copper like its neighbours — but J7 is black and flaking.', el: 'το «Καθαρή» θα σήμαινε λαμπερό χαλκό, όπως στις διπλανές — όμως η J7 είναι μαύρη και ξεφλουδίζει.' } }
                     ]
                 },
                 note: {
                     term: { en: 'discoloured', el: 'μαυρίσει' },
                     gloss: { en: 'changed to a darker, unusual colour', el: 'πάρει σκούρο, σχεδόν μαύρο χρώμα' },
                     pre: { en: 'The copper around joint J7 is ', el: 'Ο χαλκός γύρω από τη συγκόλληση J7 έχει ' },
-                    post: { en: ' and flaking, unlike the clean joints beside it.', el: ' και ξεφλουδίζει, σε αντίθεση με τις καθαρές συγκολλήσεις δίπλα.' },
+                    post: { en: ' and flaking, unlike the clean joints beside it.', el: ' και ξεφλουδίζει, σε αντίθεση με τις διπλανές.' },
                     hint: { en: 'Bright copper elsewhere, dark copper at J7 — the joint is ___.', el: 'Λαμπερός χαλκός παντού, σκούρος στη J7 — ο χαλκός έχει ___.' },
                     options: [
                         { word: { en: 'discoloured', el: 'μαυρίσει' }, ok: true },
-                        { word: { en: 'dented', el: 'βουλιάξει' }, ok: false, why: { en: 'dented means pushed in by a knock — but the pipe at J7 keeps its round shape; what changed is the colour of the copper.', el: 'το «βουλιάξει» σημαίνει ότι πατήθηκε προς τα μέσα από χτύπημα — όμως ο σωλήνας στη J7 κρατά το στρογγυλό του σχήμα· αυτό που άλλαξε είναι το χρώμα του χαλκού.' } },
-                        { word: { en: 'insulated', el: 'μονωθεί' }, ok: false, why: { en: 'insulated means wrapped in foam so heat cannot pass — but J7 is bare copper, left open for the test.', el: 'το «μονωθεί» σημαίνει τυλίχτηκε με αφρώδες υλικό ώστε να μην περνά θερμότητα — όμως η J7 είναι γυμνός χαλκός, ανοιχτός για τη δοκιμή.' } }
+                        { word: { en: 'dented', el: 'βουλιάξει' }, ok: false, why: { en: 'dented means pushed in by a knock — but the pipe at J7 is still round.', el: 'το «βουλιάξει» σημαίνει ότι πατήθηκε από χτύπημα — όμως ο σωλήνας στη J7 μένει στρογγυλός.' } },
+                        { word: { en: 'insulated', el: 'μονωθεί' }, ok: false, why: { en: 'insulated means wrapped in foam — but J7 is bare copper, open for the test.', el: 'το «μονωθεί» σημαίνει τυλίχτηκε σε αφρώδες υλικό — όμως η J7 είναι γυμνός χαλκός, ανοιχτός για τη δοκιμή.' } }
                     ]
                 }
             },
@@ -172,7 +172,7 @@
                     q: { en: 'Support of the pipe run between the clips?', el: 'Στήριξη του δικτύου ανάμεσα στα στηρίγματα;' },
                     opts: [
                         { label: { en: 'Unsupported', el: 'Χωρίς στήριξη' }, ok: true },
-                        { label: { en: 'Supported', el: 'Στηριγμένο' }, ok: false, why: { en: '“Supported” would mean clips every 1.5 m, as drawing M-03 shows — but the run crosses 3 m with none.', el: 'το «Στηριγμένο» θα σήμαινε στηρίγματα ανά 1,5 m, όπως δείχνει το σχέδιο M-03 — όμως το δίκτυο διασχίζει 3 m χωρίς κανένα.' } }
+                        { label: { en: 'Supported', el: 'Στηριγμένο' }, ok: false, why: { en: '“Supported” would mean clips every 1.5 m — but a 3 m span has none.', el: 'το «Στηριγμένο» θα σήμαινε στηρίγματα ανά 1,5 m — όμως ένα άνοιγμα 3 m δεν έχει κανένα.' } }
                     ]
                 },
                 note: {
@@ -183,8 +183,8 @@
                     hint: { en: 'Nothing holds the middle of the run up — the pipes are ___.', el: 'Τίποτα δεν κρατά τη μέση του δικτύου — οι σωλήνες ___.' },
                     options: [
                         { word: { en: 'sagging', el: 'κάνουν κοιλιά' }, ok: true },
-                        { word: { en: 'expanding', el: 'διαστέλλονται' }, ok: false, why: { en: 'to expand is to grow longer with heat — but the corridor is at a steady 19 °C, and the run has dropped downward between the clips.', el: 'το «διαστέλλονται» σημαίνει μακραίνουν με τη ζέστη — όμως ο διάδρομος είναι σταθερά στους 19 °C, και οι σωλήνες έχουν πέσει προς τα κάτω ανάμεσα στα στηρίγματα.' } },
-                        { word: { en: 'vibrating', el: 'δονούνται' }, ok: false, why: { en: 'to vibrate is to shake quickly to and fro — but the system is not running yet; the pipes hang still and low.', el: 'το «δονούνται» σημαίνει τρέμουν γρήγορα πέρα δώθε — όμως το σύστημα δεν λειτουργεί ακόμη· οι σωλήνες κρέμονται ακίνητοι και χαμηλά.' } }
+                        { word: { en: 'expanding', el: 'διαστέλλονται' }, ok: false, why: { en: 'to expand is to grow longer with heat — but the corridor stays at 19 °C.', el: 'το «διαστέλλονται» σημαίνει μακραίνουν με τη ζέστη — όμως ο διάδρομος μένει σταθερά στους 19 °C.' } },
+                        { word: { en: 'vibrating', el: 'δονούνται' }, ok: false, why: { en: 'to vibrate is to shake quickly — but the system is not running yet.', el: 'το «δονούνται» σημαίνει τρέμουν γρήγορα πέρα δώθε — όμως το σύστημα δεν λειτουργεί ακόμη.' } }
                     ]
                 }
             },
@@ -199,7 +199,7 @@
                     q: { en: 'Wall sleeve W2 around the pipes?', el: 'Χιτώνιο διέλευσης W2 γύρω από τους σωλήνες;' },
                     opts: [
                         { label: { en: 'Gap open', el: 'Ανοιχτό κενό' }, ok: true },
-                        { label: { en: 'Sealed', el: 'Σφραγισμένο' }, ok: false, why: { en: '“Sealed” would mean the space around the pipes is filled on both faces — but an open gap runs all round them, and corridor air moves through it.', el: 'το «Σφραγισμένο» θα σήμαινε ότι ο χώρος γύρω από τους σωλήνες είναι γεμισμένος και από τις δύο πλευρές — όμως ένα ανοιχτό κενό τους περιβάλλει και ο αέρας του διαδρόμου περνά μέσα από αυτό.' } }
+                        { label: { en: 'Sealed', el: 'Σφραγισμένο' }, ok: false, why: { en: '“Sealed” would mean filled on both faces — but an open gap runs round the pipes.', el: 'το «Σφραγισμένο» θα σήμαινε γεμάτο και στις δύο πλευρές — όμως γύρω από τους σωλήνες υπάρχει κενό.' } }
                     ]
                 },
                 note: {
@@ -210,8 +210,8 @@
                     hint: { en: 'Nothing fills the space around the pipes — the sleeve is ___.', el: 'Τίποτα δεν γεμίζει τον χώρο γύρω από τους σωλήνες — το χιτώνιο είναι ___.' },
                     options: [
                         { word: { en: 'unsealed', el: 'ασφράγιστο' }, ok: true },
-                        { word: { en: 'flooded', el: 'πλημμυρισμένο' }, ok: false, why: { en: 'flooded means filled with water — but the sleeve is dry; the space around the pipes is empty.', el: 'το «πλημμυρισμένο» σημαίνει γεμάτο νερό — όμως το χιτώνιο είναι στεγνό· ο χώρος γύρω από τους σωλήνες είναι άδειος.' } },
-                        { word: { en: 'overloaded', el: 'υπερφορτωμένο' }, ok: false, why: { en: 'overloaded means carrying more weight than it should — but the sleeve carries no load; the space around the pipes is open to the corridor air.', el: 'το «υπερφορτωμένο» σημαίνει σηκώνει περισσότερο βάρος απ’ όσο πρέπει — όμως το χιτώνιο δεν σηκώνει φορτίο· ο χώρος γύρω από τους σωλήνες είναι ανοιχτός στον αέρα του διαδρόμου.' } }
+                        { word: { en: 'flooded', el: 'πλημμυρισμένο' }, ok: false, why: { en: 'flooded means filled with water — but the sleeve is dry and empty.', el: 'το «πλημμυρισμένο» σημαίνει γεμάτο νερό — όμως το χιτώνιο είναι στεγνό και άδειο.' } },
+                        { word: { en: 'overloaded', el: 'υπερφορτωμένο' }, ok: false, why: { en: 'overloaded means carrying too much weight — but the sleeve carries no load.', el: 'το «υπερφορτωμένο» σημαίνει σηκώνει περισσότερο βάρος απ’ όσο πρέπει — όμως το χιτώνιο δεν σηκώνει φορτίο.' } }
                     ]
                 }
             }

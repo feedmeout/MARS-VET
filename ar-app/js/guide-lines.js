@@ -245,8 +245,8 @@
                                      "Έλεγξες τον χρονοδιακόπτη απόψυξης. Πες στην ομάδα πόσο κράτησε ο χθεσινός κύκλος και πόσο θα έπρεπε."),
                         narrator: L("You know how the door is handled during deliveries. Tell the team; it matters more than it seems.",
                                     "Ξέρεις τι γίνεται με την πόρτα στις παραδόσεις. Πες το στην ομάδα· μετράει περισσότερο απ' όσο φαίνεται."),
-                        recorder: L("Your service record mentions the door gasket four months ago. Read the note to the team before you write.",
-                                    "Το αρχείο σέρβις που έχεις αναφέρει το λάστιχο της πόρτας πριν από τέσσερις μήνες. Διάβασε τη σημείωση στην ομάδα πριν γράψεις."),
+                        recorder: L("Your service record mentions the door gasket eight months ago. Read the note to the team before you write.",
+                                    "Το αρχείο σέρβις που έχεις αναφέρει το λάστιχο της πόρτας πριν από οκτώ μήνες. Διάβασε τη σημείωση στην ομάδα πριν γράψεις."),
                         critic: L("Your energy data shows a trend over two billing cycles. Share the figure: it shows when the fault began.",
                                   "Τα στοιχεία ενέργειας που έχεις δείχνουν μια τάση σε δύο λογαριασμούς. Πες τον αριθμό: δείχνει πότε άρχισε η βλάβη.")
                     },
@@ -272,8 +272,8 @@
                                     "Έμαθες για το παράπονο ενός γείτονα. Πες το: ο θόρυβος μπορεί να είναι σύμπτωμα, όχι απλή ενόχληση."),
                         recorder: L("Your maintenance tag gives the service interval and a warranty warning. Read both to the team.",
                                     "Η ετικέτα συντήρησης που έχεις γράφει το διάστημα σέρβις και μια προειδοποίηση για την εγγύηση. Διάβασε και τα δύο στην ομάδα."),
-                        critic: L("You can compare today's pressure with the last service. Share the difference and what it means for the bill.",
-                                  "Μπορείς να συγκρίνεις τη σημερινή πίεση με το προηγούμενο σέρβις. Πες τη διαφορά και τι σημαίνει για τον λογαριασμό ρεύματος.")
+                        critic: L("Your record shows what the higher pressure costs the owner. Share the figure before the team picks a plan.",
+                                  "Το αρχείο σου δείχνει τι κοστίζει στην ιδιοκτήτρια η υψηλότερη πίεση. Πες τον αριθμό πριν η ομάδα διαλέξει πρόγραμμα.")
                     },
                     team: L("Everyone sees the whole unit. Agree who reads the gauges and who checks the base, then report back.",
                             "Όλοι βλέπετε ολόκληρη τη μονάδα. Συμφωνήστε ποιος διαβάζει τα μανόμετρα και ποιος ελέγχει τη βάση, και μετά ενημερώστε την ομάδα.")
@@ -324,8 +324,8 @@
                           "Ελέγξτε κάθε υπόθεση με τα στοιχεία όλων των ρόλων. Ποια τα εξηγεί όλα, όχι μόνο ένα στοιχείο;")
                     ],
                     roles: {
-                        navigator: L("You know what the guard heard around midnight. Share it, and when, so the team can place it on the timeline.",
-                                     "Ξέρεις τι άκουσε ο φύλακας γύρω στα μεσάνυχτα. Πες το, και πότε, για να το βάλει η ομάδα στο χρονολόγιο."),
+                        navigator: L("You know what you heard around midnight. Share it, and when, so the team can place it on the timeline.",
+                                     "Ξέρεις τι άκουσες γύρω στα μεσάνυχτα. Πες το, και πότε, για να το τοποθετήσει η ομάδα στο χρονολόγιο."),
                         narrator: L("You know how the freezer door was found in the morning. Tell the team; it may not be the cause, but it matters.",
                                     "Ξέρεις σε τι κατάσταση βρέθηκε η πόρτα του θαλάμου το πρωί. Πες το στην ομάδα· ίσως δεν είναι η αιτία, αλλά μετράει."),
                         recorder: L("Your logger printout has the times. Read them in order so the team can rebuild the night.",
@@ -353,8 +353,8 @@
                                      "Είδες τις συνθήκες στο μηχανοστάσιο χθες βράδυ. Πες στην ομάδα για την πόρτα και τη θερμοκρασία του χώρου."),
                         narrator: L("You examined the contactor and the surge protector. Explain what you found; the team cannot see inside the panel.",
                                     "Εξέτασες το ρελέ ισχύος και την προστασία υπέρτασης. Εξήγησε τι βρήκες· η ομάδα δεν βλέπει μέσα στον πίνακα."),
-                        recorder: L("Your oil log shows when the level was last checked. Read the dates against the manufacturer's schedule.",
-                                    "Το ημερολόγιο λαδιού σου δείχνει πότε ελέγχθηκε τελευταία η στάθμη. Διάβασε τις ημερομηνίες δίπλα στο πρόγραμμα του κατασκευαστή."),
+                        recorder: L("Your oil log shows when the level was last checked. Share the date so the team can set it against the manufacturer's schedule.",
+                                    "Το ημερολόγιο λαδιού σου δείχνει πότε ελέγχθηκε τελευταία φορά η στάθμη. Πες την ημερομηνία, για να τη συγκρίνει η ομάδα με το πρόγραμμα του κατασκευαστή."),
                         critic: L("You hold the manufacturer's requirements and the policy clause. Share which checks were skipped and what that costs.",
                                   "Έχεις τις απαιτήσεις του κατασκευαστή και τον όρο του ασφαλιστηρίου. Πες ποιοι έλεγχοι παραλείφθηκαν και τι κοστίζει η παράλειψη.")
                     },
@@ -575,8 +575,8 @@
                     roles: {
                         navigator: L("You have seen the same failure before, and you kept the data. Tell the team how that repair ended.",
                                      "Έχεις ξαναδεί τέτοια βλάβη και κράτησες τα στοιχεία. Πες στην ομάδα πώς τελείωσε εκείνη η επισκευή."),
-                        narrator: L("You know why the maintenance contract was not renewed, and you have proof. Share it; responsibility may depend on it.",
-                                    "Ξέρεις γιατί δεν ανανεώθηκε το συμβόλαιο συντήρησης και έχεις απόδειξη. Πες το· μπορεί να κρίνει την ευθύνη."),
+                        narrator: L("You know what you want the service report to say about the valve. Tell the team; the technician is the one who writes it.",
+                                    "Ξέρεις τι θέλεις να γράφει η αναφορά σέρβις για τη βαλβίδα. Πες το στην ομάδα· τη γράφει ο τεχνικός."),
                         recorder: L("You know where the correct valve is and how long the courier window stays open. Say it now; the clock is running.",
                                     "Ξέρεις πού βρίσκεται η σωστή βαλβίδα και πόσο μένει ανοιχτό το περιθώριο για την ταχυμεταφορά. Πες το τώρα· ο χρόνος τρέχει."),
                         critic: L("You know the food safety rule and how fast the temperature is rising. Tell the team how much time is left.",
@@ -604,8 +604,8 @@
                                     "Ξέρεις έναν όρο του ασφαλιστηρίου που η αποψινή επισκευή ίσως παραβιάζει. Πες το στην ομάδα πριν υπογράψει κανείς."),
                         recorder: L("Your timeline shows why the correct valve was not ordered in time. Read it to the team, with the times.",
                                     "Το χρονολόγιό σου δείχνει γιατί η σωστή βαλβίδα δεν παραγγέλθηκε εγκαίρως. Διάβασέ το στην ομάδα, με τις ώρες."),
-                        critic: L("You know how close the product is to the legal threshold. Share the figure; the inspector's choice depends on it.",
-                                  "Ξέρεις πόσο κοντά στο νόμιμο όριο είναι το προϊόν. Πες τον αριθμό· από αυτόν εξαρτάται τι θα επιτρέψει η επιθεωρήτρια.")
+                        critic: L("You know what makes tonight a managed incident, not a violation. Share it; the team's answer to the inspector depends on it.",
+                                  "Ξέρεις τι κάνει τη σημερινή βραδιά διαχειρισμένο περιστατικό και όχι παράβαση. Πες το· από αυτό κρέμεται η απάντηση της ομάδας στην επιθεωρήτρια.")
                     },
                     team: L("Everyone sees the repair as it unfolds. Agree who watches the readings and who speaks for the team.",
                             "Όλοι βλέπετε την επισκευή όπως εξελίσσεται. Συμφωνήστε ποιος παρακολουθεί τις μετρήσεις και ποιος μιλά για την ομάδα.")
@@ -685,8 +685,8 @@
                                      "Η μοντελοποίηση των αεραγωγών σου δίνει μια επιλογή, τη ροή αέρα της και το κόστος της. Πες και τα τρία για να συγκρίνει η ομάδα."),
                         narrator: L("You know how much cabling can move under the floor, and at what cost. Tell the team; it changes the overhead problem.",
                                     "Ξέρεις πόση καλωδίωση μπορεί να περάσει κάτω από το πάτωμα και με τι κόστος. Πες το στην ομάδα· αλλάζει το πρόβλημα στην οροφή."),
-                        recorder: L("You have the combined cost against a single-side reroute. Share both figures before the vote.",
-                                    "Έχεις το συνδυασμένο κόστος σε σύγκριση με την αλλαγή διαδρομής από μία μόνο πλευρά. Πες και τα δύο ποσά πριν την ψηφοφορία."),
+                        recorder: L("You have the cost of both changes and of an HVAC redesign alone. Share both figures before the vote.",
+                                    "Έχεις το κόστος των δύο αλλαγών και ενός ανασχεδιασμού HVAC μόνου του. Πες και τα δύο ποσά πριν από την ψηφοφορία."),
                         critic: L("You checked the combined solution against the efficiency target. Tell the team whether it meets the contract, and by how much.",
                                   "Έλεγξες τη συνδυασμένη λύση σε σχέση με τον στόχο απόδοσης. Πες στην ομάδα αν καλύπτει τη σύμβαση και με πόση διαφορά.")
                     },
@@ -741,8 +741,8 @@
                     roles: {
                         navigator: L("Your test record says what the gauge should show and how much fall is allowed. Share both, and what the corridor temperature rules out.",
                                      "Το δελτίο δοκιμής σου λέει τι πρέπει να δείχνει το μανόμετρο και πόση πτώση επιτρέπεται. Πες και τα δύο, και τι αποκλείει η θερμοκρασία του διαδρόμου."),
-                        narrator: L("You heard what the depot manager needs and by when. Tell the team what arrives, and what happens if the room is not ready.",
-                                    "Άκουσες τι χρειάζεται ο διευθυντής της αποθήκης και μέχρι πότε. Πες στην ομάδα τι φτάνει και τι θα γίνει αν ο θάλαμος δεν είναι έτοιμος."),
+                        narrator: L("You know what your depot needs and by when. Tell the team what arrives, and what happens if the room is not ready.",
+                                    "Ξέρεις τι χρειάζεται η αποθήκη σου και ως πότε. Πες στην ομάδα τι φτάνει και τι γίνεται αν ο θάλαμος δεν είναι έτοιμος."),
                         recorder: L("Your drawing gives the spacing of the pipe clips. Compare it with the run and tell the team what you find.",
                                     "Το σχέδιό σου δίνει την απόσταση ανάμεσα στα στηρίγματα. Σύγκρινέ τη με το δίκτυο και πες στην ομάδα τι βρίσκεις."),
                         critic: L("The brazing log shows that not every joint was made the same way. Tell the team which ones differ, and why it matters.",
@@ -764,12 +764,12 @@
                           "Πριν ψηφίσετε, συγκρίνετε κάθε απάντηση με την προθεσμία που έδωσε ο πελάτης. Ποια υπόσχεση μπορεί πραγματικά να κρατήσει η ομάδα;")
                     ],
                     roles: {
-                        navigator: L("You know what happened to the pipework after the re-test passed. Tell the team what was remade, and when.",
-                                     "Ξέρεις τι έγινε στις σωληνώσεις αφού πέρασε η επαναληπτική δοκιμή. Πες στην ομάδα τι ξαναφτιάχτηκε και πότε."),
+                        navigator: L("You know what was remade after the re-test passed. Tell the team, and what it means for the vacuum.",
+                                     "Ξέρεις τι ξαναφτιάχτηκε μετά την επαναληπτική δοκιμή. Πες το στην ομάδα, και τι σημαίνει για το κενό."),
                         narrator: L("You took a call about a visit later in the week. Tell the team who is coming, and what they will ask to see.",
                                     "Δέχτηκες ένα τηλεφώνημα για μια επίσκεψη αργότερα μέσα στην εβδομάδα. Πες στην ομάδα ποιος έρχεται και τι θα ζητήσει να δει."),
-                        recorder: L("Your data plate gives the factory charge and the extra per metre. Work out the total with the team, step by step.",
-                                    "Η πινακίδα στοιχείων σου δίνει την εργοστασιακή πλήρωση και την προσθήκη ανά μέτρο. Υπολογίστε το σύνολο μαζί με την ομάδα, βήμα βήμα."),
+                        recorder: L("Your record gives the total charge for the run. Tell the team how much goes in, and how a blend is charged.",
+                                    "Το αρχείο σου δίνει τη συνολική πλήρωση για το δίκτυο. Πες στην ομάδα πόσο ψυκτικό μπαίνει και πώς γίνεται η πλήρωση ενός μείγματος."),
                         critic: L("You know where a part on your checklist is right now. Tell the team, and what it means for the start-up.",
                                   "Ξέρεις πού βρίσκεται αυτή τη στιγμή ένα εξάρτημα από τη λίστα ελέγχου σου. Πες το στην ομάδα, και τι σημαίνει για την εκκίνηση.")
                     },
@@ -851,8 +851,8 @@
                                      "Το ημερολόγιο συντήρησης που έχεις λέει πόσο θα κρατήσει η επισκευή. Πες το: κρίνει αν το 507 είναι καν εφεδρική λύση."),
                         narrator: L("Your recovery protocol says what to offer and how to say it. Share the exact wording with the team.",
                                     "Το πρωτόκολλο αποκατάστασης που έχεις λέει τι να προσφέρετε και πώς να το πείτε. Πες στην ομάδα την ακριβή διατύπωση."),
-                        recorder: L("You have the suite prices and the adjustment to record. Share the figures so the team agrees before you write.",
-                                    "Έχεις τις τιμές της σουίτας και την προσαρμογή που πρέπει να καταγραφεί. Πες τα ποσά για να συμφωνήσει η ομάδα πριν γράψεις."),
+                        recorder: L("Your room inventory shows the upgrade suite and what the hotel covers. Share both so the team agrees before you write.",
+                                    "Ο κατάλογος δωματίων σου δείχνει τη σουίτα της αναβάθμισης και τι καλύπτει το ξενοδοχείο. Πες τα στην ομάδα, για να συμφωνήσει πριν γράψεις."),
                         critic: L("Your quality audit adds a follow-up step after a late room change. Tell the team what it is and when.",
                                   "Ο έλεγχος ποιότητας που έχεις προσθέτει ένα βήμα παρακολούθησης μετά από αλλαγή δωματίου αργά το βράδυ. Πες στην ομάδα ποιο είναι και πότε.")
                     },
@@ -909,8 +909,8 @@
                                      "Τα αρχεία κράτησης και το πρόγραμμα προσωπικού που έχεις διαφωνούν σε μία υπηρεσία. Πες στην ομάδα ποια και για ποιες μέρες."),
                         narrator: L("Your shift report explains why the coffee break was late. Share the cause; it is not the kitchen's speed.",
                                     "Η αναφορά βάρδιας που έχεις εξηγεί γιατί άργησε το διάλειμμα για καφέ. Πες την αιτία· δεν είναι η ταχύτητα της κουζίνας."),
-                        recorder: L("Your equipment log shows where the backup projector was. Tell the team, with the date it left.",
-                                    "Το ημερολόγιο εξοπλισμού σου δείχνει πού ήταν ο εφεδρικός προβολέας. Πες το στην ομάδα, με την ημερομηνία που μετακινήθηκε."),
+                        recorder: L("Your equipment log shows where the backup projector was. Tell the team where it went, and when.",
+                                    "Το ημερολόγιο εξοπλισμού σου δείχνει πού ήταν ο εφεδρικός προβολέας. Πες στην ομάδα πού πήγε και πότε."),
                         critic: L("Most feedback forms mention the same problem. Share it, and what the contract actually promised.",
                                   "Τα περισσότερα έντυπα αξιολόγησης αναφέρουν το ίδιο πρόβλημα. Πες ποιο είναι και τι υποσχόταν πραγματικά η σύμβαση.")
                     },
@@ -1160,8 +1160,8 @@
                                     "Η οικονομική σου ανάλυση βρήκε ένα κρυφό κόστος στην Επιλογή Β. Εξήγησέ το, με το ποσό, πριν ψηφίσει κανείς."),
                         recorder: L("Your reputation notes include a request from the journalist. Tell the team; it raises the stakes of every option.",
                                     "Οι σημειώσεις σου για τη φήμη περιλαμβάνουν ένα αίτημα της δημοσιογράφου. Πες το στην ομάδα· ανεβάζει το διακύβευμα κάθε επιλογής."),
-                        critic: L("You know the notification rule for relocated guests. Tell the team how many hours remain to act.",
-                                  "Ξέρεις τον κανόνα ειδοποίησης για επισκέπτες που μετακινούνται. Πες στην ομάδα πόσες ώρες απομένουν για να δράσουμε.")
+                        critic: L("You know the notification rule for relocated guests. Tell the team how long the hotel has to notify them.",
+                                  "Ξέρεις τον κανόνα ειδοποίησης για τους πελάτες που μετακινούνται. Πες στην ομάδα πόσο χρόνο έχει το ξενοδοχείο για να τους ειδοποιήσει.")
                     },
                     team: L("Everyone sees the four analyses. Score each option on guests, cost, reputation and law together.",
                             "Όλοι βλέπετε τις τέσσερις αναλύσεις. Βαθμολογήστε μαζί κάθε επιλογή για επισκέπτες, κόστος, φήμη και νομικά.")
@@ -1238,13 +1238,13 @@
                     ],
                     roles: {
                         navigator: L("Ms Fontaine told you a condition about the number of chefs. Share it; it sets a floor for every plan.",
-                                     "Η κα Φοντέν σού είπε έναν όρο για τον αριθμό των σεφ. Πες τον· ορίζει ένα κατώτατο όριο για κάθε σχέδιο."),
+                                     "Η κα Fontaine σού είπε έναν όρο για τον αριθμό των σεφ. Πες τον· ορίζει ένα κατώτατο όριο για κάθε σχέδιο."),
                         narrator: L("Chef Stavros told you something about staffing that he will not compromise on. Tell the team the numbers.",
                                     "Ο σεφ Σταύρος σού είπε κάτι για το προσωπικό στο οποίο δεν θα υποχωρήσει. Πες στην ομάδα τους αριθμούς."),
                         recorder: L("You checked the sound permit process with the municipality. Share how long it takes and what that means for the festival.",
                                     "Έλεγξες με τον δήμο τη διαδικασία για την άδεια ήχου. Πες πόσο διαρκεί και τι σημαίνει για το φεστιβάλ."),
-                        critic: L("You hold a written condition from the head chef. Share it; other chefs may follow his lead.",
-                                  "Έχεις έναν γραπτό όρο του επικεφαλής σεφ. Πες τον· άλλοι σεφ μπορεί να ακολουθήσουν.")
+                        critic: L("You hold a written condition from Chef Dupont. Share it; other chefs may follow his lead.",
+                                  "Έχεις έναν γραπτό όρο του σεφ Dupont. Πες τον· άλλοι σεφ μπορεί να ακολουθήσουν.")
                     },
                     team: L("Everyone sees all four briefings. Map the constraints onto one schedule before anyone proposes a plan.",
                             "Όλοι βλέπετε και τις τέσσερις ενημερώσεις. Βάλτε τους περιορισμούς σε ένα πρόγραμμα πριν προτείνει κανείς σχέδιο.")
@@ -1263,7 +1263,7 @@
                     ],
                     roles: {
                         navigator: L("Ms Fontaine passed you an insurance rule about the pool terrace. Share the distance it requires and the planned distance.",
-                                     "Η κα Φοντέν σού μετέφερε έναν κανόνα της ασφαλιστικής εταιρείας για τη βεράντα της πισίνας. Πες την απόσταση που απαιτεί και την απόσταση στο σχέδιο."),
+                                     "Η κα Fontaine σού μετέφερε έναν κανόνα της ασφαλιστικής εταιρείας για τη βεράντα της πισίνας. Πες την απόσταση που απαιτεί και την απόσταση στο σχέδιο."),
                         narrator: L("Chef Stavros explained what a private prep area would cost in kitchen space. Tell the team the station numbers.",
                                     "Ο σεφ Σταύρος εξήγησε τι θα κόστιζε σε χώρο κουζίνας ένας ιδιωτικός χώρος προετοιμασίας. Πες στην ομάδα τους αριθμούς των σταθμών."),
                         recorder: L("Operations found a problem with the hotel's own insurance dates. Share it; it affects the whole event.",

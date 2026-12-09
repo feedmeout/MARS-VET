@@ -18,8 +18,11 @@
  *    out loud — the form needs it", "Talk your role's info through with the
  *    team", and their Greek): week0-ministry-01, both stations, all four
  *    roles; hvac-refrigeration-01, station 1, and hvac-refrigeration-x1, both
- *    stations, the Navigator, the Narrator and the Critic. Each keeps its
- *    first two steps, in English and Greek.
+ *    stations, the Navigator, the Narrator and the Critic. Each kept its
+ *    first two steps, in English and Greek, until the texts were cut to the
+ *    owner's limits (9 Dec 2026, seam PRESCENE-TEXT-V2): since then a job is
+ *    one short step or none, and the two extension scenarios keep one for
+ *    every role.
  * 3. A station's word list was on three pages: the station page's Words
  *    list, Vocabulary under More in the AR view, and the writing page's word
  *    bank, where a tap adds the word to the report. The AR view's panel and
@@ -103,11 +106,6 @@ const TELL_STEPS = [
     'Συζητήστε τις πληροφορίες του ρόλου σας με την ομάδα',
 ];
 const TOURISM = ['tourism-01', 'tourism-02', 'tourism-03', 'tourism-04', 'tourism-05', 'tourism-06'];
-const SHORTENED = {
-    'week0-ministry-01': { stations: [0, 1], roles: ROLES },
-    'hvac-refrigeration-01': { stations: [0], roles: ['navigator', 'narrator', 'critic'] },
-    'hvac-refrigeration-x1': { stations: [0, 1], roles: ['navigator', 'narrator', 'critic'] },
-};
 
 // ── 1. no general job lines ─────────────────────────────────────────────────
 
@@ -130,26 +128,27 @@ test('1. the twelve tourism stations give no role a job, and the general lines a
 
 // ── 2. no last step that only says to tell the team ─────────────────────────
 
-test('2. no job ends with a step that only says to tell the team; the 17 keep their first two steps', () => {
+test('2. no job ends with a step that only says to tell the team; since the cut a job is one step or none', () => {
     for (const step of TELL_STEPS) {
         assert.ok(!DATA.includes(step), 'scenarios-data.js still says: ' + step);
         assert.ok(!SPLIT.includes(step), 'a split file still says: ' + step);
     }
     const { M, byId } = realm();
     let jobs = 0;
-    for (const [id, { stations, roles }] of Object.entries(SHORTENED)) {
-        for (const i of stations) {
-            const loc = byId.get(id).locations[i];
-            for (const role of roles) {
+    for (const [id, sc] of byId) {
+        sc.locations.forEach((loc, i) => {
+            for (const role of ROLES) {
                 const en = M.forRole(loc, role, 'en').jobSteps;
                 const el = M.forRole(loc, role, 'el').jobSteps;
-                assert.equal(en.length, 2, `${id} #${i + 1} ${role} en: ${en.join(' | ')}`);
-                assert.equal(el.length, 2, `${id} #${i + 1} ${role} el: ${el.join(' | ')}`);
-                jobs++;
+                assert.ok(en.length <= 1, `${id} #${i + 1} ${role} en: ${en.join(' | ')}`);
+                assert.equal(el.length, en.length, `${id} #${i + 1} ${role}: the Greek job matches the English`);
+                // The extension scenarios keep a job for every role.
+                if (/-x1$/.test(id)) assert.equal(en.length, 1, `${id} #${i + 1} ${role}: an extension scenario keeps its job`);
+                jobs += en.length;
             }
-        }
+        });
     }
-    assert.equal(jobs, 17);
+    assert.ok(jobs >= 16, 'jobs left: ' + jobs);
 });
 
 // ── 3. the AR view has no word list ─────────────────────────────────────────
@@ -191,8 +190,9 @@ test('5. the AR view closes and registers four overlays, the Vocabulary panel no
 
 test('6. both seams are published, and the station rows carry reading "cut3" or a later cut', () => {
     // Each cut keeps the ones before it: "cut4" (seam ONE-LAYER, the same
-    // day) still dates this one.
-    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut[3-9]' \}/g) || []).length, 2, 'both delivery sites');
+    // day) still dates this one. The texts' version may follow it (seam
+    // PRESCENE-TEXT-V2).
+    assert.equal((APP.match(/\{ brief: 'v3', reading: 'cut[3-9]'(?:, text: this\._textVersion\(\))? \}/g) || []).length, 2, 'both delivery sites');
     const jobs = SEAMS.slice(SEAMS.indexOf("id: 'GENERIC-JOBS-GONE'"));
     assert.ok(SEAMS.includes("id: 'GENERIC-JOBS-GONE'"));
     assert.match(jobs.slice(0, 700), /affectedConditions: \['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'\]/);

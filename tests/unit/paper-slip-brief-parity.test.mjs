@@ -168,7 +168,8 @@ test('PARITY, asymmetric: each role\'s slip prints its AR card\'s strings, in or
             }
         });
     }
-    assert.ok(compared > 3000, 'strings compared: ' + compared);
+    // 2,544 since the station texts were cut (9 Dec 2026); over 3,000 before.
+    assert.ok(compared > 2400, 'strings compared: ' + compared);
 });
 
 test('PARITY, symmetric: every role\'s card prints the team brief\'s strings, its own role marked (A4 and A3)', () => {

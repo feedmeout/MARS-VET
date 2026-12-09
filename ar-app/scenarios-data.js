@@ -3,8 +3,8 @@
 // Deployed pages do not load scenarios-data.js; they load the split files generated
 // from it by scripts/build-scenarios.mjs:
 //   - scenarios-shared.js   (the CEFR content model's template and helpers)
-//   - scenarios-hvac.js     (HVAC sector, ~1.1 MB)
-//   - scenarios-tourism.js  (Tourism sector, ~1.3 MB)
+//   - scenarios-hvac.js     (HVAC sector, ~0.8 MB)
+//   - scenarios-tourism.js  (Tourism sector, ~0.9 MB)
 //
 // After editing scenarios-data.js, regenerate the split files:
 //   node scripts/build-scenarios.mjs
@@ -215,6 +215,7 @@ const SCENARIOS_DATA = {
       {
         "id": "week0-ministry-01",
         "version": "1.0.0",
+        "textVersion": 2,
         "sector": "Training",
         "specialization": "Onboarding",
         "templateType": "guided-protocol",
@@ -225,8 +226,8 @@ const SCENARIOS_DATA = {
           "el": "Το Υπουργείο Επαύξησης"
         },
         "description": {
-          "en": "A training mission with nothing to study and everything to learn: your team applies to the (entirely serious) Ministry of Augmentation for its Augmented Operations Licence. Pass the certification circuit — two stations, four roles, one shared story — and learn how the app works before the real missions begin.",
-          "el": "Μια εκπαιδευτική αποστολή χωρίς ύλη αλλά με πολλά να μάθετε: η ομάδα σας κάνει αίτηση στο (απολύτως σοβαρό) Υπουργείο Επαύξησης για την Άδεια Επαυξημένων Επιχειρήσεων. Περάστε το κύκλωμα πιστοποίησης — δύο σταθμοί, τέσσερις ρόλοι, μία κοινή ιστορία — και μάθετε πώς λειτουργεί η εφαρμογή πριν ξεκινήσουν οι πραγματικές αποστολές."
+          "en": "A training mission: nothing to study, everything to learn. Your team applies to the (entirely serious) Ministry of Augmentation for its Augmented Operations Licence. Two stations, four roles, one story.",
+          "el": "Μια εκπαιδευτική αποστολή χωρίς ύλη, αλλά με πολλά να μάθεις. Η ομάδα σου κάνει αίτηση στο (απολύτως σοβαρό) Υπουργείο Επαύξησης για την Άδεια Επαυξημένων Επιχειρήσεων. Δύο σταθμοί, τέσσερις ρόλοι, μία ιστορία."
         },
         "narrativeFlow": "linear",
         "targetLevel": "A2-B1",
@@ -484,12 +485,12 @@ const SCENARIOS_DATA = {
             "characterId": "inspector_pixel",
             "content": {
               "introduction": {
-                "en": "Welcome to the Ministry of Augmentation! Before any team is allowed on real missions, it must be CALIBRATED. Inspector Pixel was preparing your calibration report when the Bureau-Tron 3000 jammed — and the report was torn into four pieces. Each role now holds one piece — and only together do the pieces tell the whole story.",
-                "el": "Καλώς ήρθατε στο Υπουργείο Επαύξησης! Πριν επιτραπεί σε οποιαδήποτε ομάδα να βγει σε πραγματικές αποστολές, πρέπει να ΒΑΘΜΟΝΟΜΗΘΕΙ. Ο Επιθεωρητής Pixel ετοίμαζε την αναφορά βαθμονόμησής σας όταν η Bureau-Tron 3000 μπλόκαρε — και η αναφορά σκίστηκε σε τέσσερα κομμάτια. Κάθε ρόλος κρατά τώρα ένα κομμάτι — και μόνο μαζί τα κομμάτια λένε ολόκληρη την ιστορία."
+                "en": "Welcome to the Ministry of Augmentation! Before real missions, every team must be calibrated. Inspector Pixel was preparing your calibration report when the Bureau-Tron 3000 jammed. The report tore into four pieces, one per role. Only together do the pieces tell the whole story.",
+                "el": "Καλώς ήρθες στο Υπουργείο Επαύξησης! Πριν από τις πραγματικές αποστολές, κάθε ομάδα πρέπει να βαθμονομηθεί. Ο Επιθεωρητής Pixel ετοίμαζε την αναφορά βαθμονόμησης της ομάδας σου όταν μπλόκαρε η Bureau-Tron 3000. Η αναφορά σκίστηκε σε τέσσερα κομμάτια, ένα για κάθε ρόλο. Μόνο μαζί τα κομμάτια λένε ολόκληρη την ιστορία."
               },
               "scenario": {
-                "en": "You are in the Calibration Office. Open the AR view, find the marked spots, and record what you observe. Then read your role's report piece and tell your teammates what it says — the calibration needs all four pieces.",
-                "el": "Βρίσκεστε στο Γραφείο Βαθμονόμησης. Ανοίξτε την προβολή AR, εντοπίστε τα σημεία και καταγράψτε ό,τι παρατηρείτε. Μετά διαβάστε το κομμάτι της αναφοράς του ρόλου σας και πείτε στην ομάδα τι γράφει — η βαθμονόμηση χρειάζεται και τα τέσσερα κομμάτια."
+                "en": "Calibration Office: the jammed Bureau-Tron tore your report.",
+                "el": "Γραφείο Βαθμονόμησης: η Bureau-Tron μπλόκαρε κι έσκισε την αναφορά σου."
               },
               "arContent": [
                 {
@@ -695,57 +696,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
+                  "en": "",
+                  "el": ""
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
+                  "en": "",
+                  "el": ""
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
+                  "en": "",
+                  "el": ""
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Your torn piece of the calibration report reads:\n\"09:00 — Inspector Pixel loaded the report into the Bureau-Tron. The machine asked for FOUR signatures. Only one had been collected.\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:00 — Ο Επιθεωρητής Pixel φόρτωσε την αναφορά στην Bureau-Tron. Η μηχανή ζήτησε ΤΕΣΣΕΡΙΣ υπογραφές. Είχε συλλεχθεί μόνο μία.»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "NAVIGATOR ONLY: Your torn piece of the calibration report reads:\nMy record shows Inspector Pixel loading the report.\nIt does not show what followed.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει τον Επιθεωρητή Pixel να φορτώνει την αναφορά.\nΔεν δείχνει τι ακολούθησε.\n\nΜοιραστείτε το με την ομάδα σας."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Your torn piece of the calibration report reads:\n\"09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές. Κανείς δεν άκουσε. Έκανε μπιπ λιγότερο ευγενικά.»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "NARRATOR ONLY: Your torn piece of the calibration report reads:\nMy record shows the Bureau-Tron beeping politely.\nIt does not show why.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει την Bureau-Tron να κάνει ευγενικά μπιπ.\nΔεν δείχνει γιατί.\n\nΜοιραστείτε το με την ομάδα σας."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Your torn piece of the calibration report reads:\n\"09:10 — Error TEAMWORK-REQUIRED appeared. The manual says this error cannot be fixed by one person. It has never been fixed by one person.\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:10 — Εμφανίστηκε το σφάλμα ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Το εγχειρίδιο λέει ότι αυτό το σφάλμα δεν διορθώνεται από ένα άτομο. Δεν έχει διορθωθεί ποτέ από ένα άτομο.»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "RECORDER ONLY: Your torn piece of the calibration report reads:\nMy record shows ERROR 4.4: TEAMWORK-REQUIRED at 09:10.\nIt does not show the fix.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει ΣΦΑΛΜΑ 4.4: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ στις 09:10.\nΔεν δείχνει τη λύση.\n\nΜοιραστείτε το με την ομάδα σας."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Your torn piece of the calibration report reads:\n\"09:15 — Inspector Pixel filed Form 4-4: 'Certification may proceed when each role has spoken and the others have listened.'\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:15 — Ο Επιθεωρητής Pixel κατέθεσε το Έντυπο 4-4: “Η πιστοποίηση προχωρά όταν κάθε ρόλος έχει μιλήσει και οι υπόλοιποι έχουν ακούσει.”»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "CRITIC ONLY: Your torn piece of the calibration report reads:\nMy record shows Form 4-4 filed at 09:15.\nIt does not show how many signed.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει ότι κατατέθηκε το Έντυπο 4-4 στις 09:15.\nΔεν δείχνει πόσοι υπέγραψαν.\n\nΜοιραστείτε το με την ομάδα σας."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "09:00 — The Loading",
-                    "el": "09:00 — Η Φόρτωση"
+                    "en": "09:00",
+                    "el": "09:00"
                   },
                   "witness": {
-                    "en": "You, holding the first piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το πρώτο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "At nine o'clock exactly, Inspector Pixel loaded your team's calibration report into the Bureau-Tron 3000. The machine hummed, extended a small mechanical arm, and asked for four signatures.",
-                    "el": "Στις εννέα ακριβώς, ο Επιθεωρητής Pixel φόρτωσε την αναφορά βαθμονόμησης της ομάδας σας στην Bureau-Tron 3000. Η μηχανή βούιξε, άπλωσε ένα μικρό μηχανικό χέρι και ζήτησε τέσσερις υπογραφές."
+                    "en": "My record shows Inspector Pixel loading the report.",
+                    "el": "Το αρχείο μου δείχνει τον Επιθεωρητή Pixel να φορτώνει την αναφορά."
                   },
                   "keyDetail": {
-                    "en": "The machine asked for FOUR signatures — only one had been collected.",
-                    "el": "Η μηχανή ζήτησε ΤΕΣΣΕΡΙΣ υπογραφές — είχε συλλεχθεί μόνο μία."
+                    "en": "Four signatures were needed; only one was collected.",
+                    "el": "Χρειάζονταν τέσσερις υπογραφές· υπήρχε μόνο μία."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -763,20 +764,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "09:05 — The Beeping",
-                    "el": "09:05 — Τα Μπιπ"
+                    "en": "09:05",
+                    "el": "09:05"
                   },
                   "witness": {
-                    "en": "You, holding the second piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το δεύτερο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "Five minutes later the Bureau-Tron beeped politely, three times, the way machines do when they are trying very hard to be patient. Nobody in the office listened.",
-                    "el": "Πέντε λεπτά αργότερα η Bureau-Tron έκανε ευγενικά μπιπ, τρεις φορές, όπως κάνουν οι μηχανές όταν προσπαθούν πολύ να είναι υπομονετικές. Κανείς στο γραφείο δεν άκουσε."
+                    "en": "My record shows the Bureau-Tron beeping politely.",
+                    "el": "Το αρχείο μου δείχνει την Bureau-Tron να κάνει ευγενικά μπιπ."
                   },
                   "keyDetail": {
-                    "en": "Three polite beeps were ignored — then the beeping became less polite.",
-                    "el": "Τρία ευγενικά μπιπ αγνοήθηκαν — μετά τα μπιπ έγιναν λιγότερο ευγενικά."
+                    "en": "Nobody listened, so it beeped less politely.",
+                    "el": "Κανείς δεν άκουσε· τα μπιπ έγιναν λιγότερο ευγενικά."
                   },
                   "emotionalTone": "curious",
                   "arVisuals": {
@@ -794,20 +795,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "09:10 — The Error",
-                    "el": "09:10 — Το Σφάλμα"
+                    "en": "09:10",
+                    "el": "09:10"
                   },
                   "witness": {
-                    "en": "You, holding the third piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το τρίτο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "At ten past nine the display lit up red: TEAMWORK-REQUIRED. The manual fell open on the desk, as if by itself, to page 44.",
-                    "el": "Στις εννέα και δέκα η οθόνη άναψε κόκκινη: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Το εγχειρίδιο άνοιξε στο γραφείο, σαν από μόνο του, στη σελίδα 44."
+                    "en": "My record shows ERROR 4.4: TEAMWORK-REQUIRED at 09:10.",
+                    "el": "Το αρχείο μου δείχνει ΣΦΑΛΜΑ 4.4: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ στις 09:10."
                   },
                   "keyDetail": {
-                    "en": "The manual says this error has NEVER been fixed by one person working alone.",
-                    "el": "Το εγχειρίδιο λέει ότι αυτό το σφάλμα δεν έχει διορθωθεί ΠΟΤΕ από ένα άτομο που δουλεύει μόνο του."
+                    "en": "The manual says nobody fixes it alone.",
+                    "el": "Το εγχειρίδιο λέει: κανείς δεν το διορθώνει μόνος του."
                   },
                   "emotionalTone": "focused",
                   "arVisuals": {
@@ -825,20 +826,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "09:15 — The Regulation",
-                    "el": "09:15 — Ο Κανονισμός"
+                    "en": "09:15",
+                    "el": "09:15"
                   },
                   "witness": {
-                    "en": "You, holding the fourth piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το τέταρτο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "At quarter past nine, Inspector Pixel hovered to the filing cabinet and stamped Form 4-4 with unusual ceremony. The form describes the only known fix.",
-                    "el": "Στις εννέα και τέταρτο, ο Επιθεωρητής Pixel αιωρήθηκε ως το αρχείο και σφράγισε το Έντυπο 4-4 με ασυνήθιστη επισημότητα. Το έντυπο περιγράφει την μόνη γνωστή λύση."
+                    "en": "My record shows Form 4-4 filed at 09:15.",
+                    "el": "Το αρχείο μου δείχνει ότι κατατέθηκε το Έντυπο 4-4 στις 09:15."
                   },
                   "keyDetail": {
-                    "en": "Form 4-4: certification proceeds when each role has spoken and the others have listened.",
-                    "el": "Έντυπο 4-4: η πιστοποίηση προχωρά όταν κάθε ρόλος έχει μιλήσει και οι υπόλοιποι έχουν ακούσει."
+                    "en": "Form 4-4: each role speaks, the others listen.",
+                    "el": "Έντυπο 4-4: κάθε ρόλος μιλά, οι άλλοι ακούν."
                   },
                   "emotionalTone": "formal",
                   "arVisuals": {
@@ -856,20 +857,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "Each role has its OWN report piece and its own job. The calibration completes only when every role has contributed.",
-                "el": "Κάθε ρόλος έχει το ΔΙΚΟ του κομμάτι της αναφοράς και τη δική του δουλειά. Η βαθμονόμηση ολοκληρώνεται μόνο όταν συνεισφέρει κάθε ρόλος."
-              },
-              {
-                "en": "After you tell the team what your report piece says, make sure every role gets a turn — the calibration needs all four voices.",
-                "el": "Αφού πείτε στην ομάδα τι γράφει το κομμάτι σας, βεβαιωθείτε ότι μιλούν όλοι οι ρόλοι — η βαθμονόμηση χρειάζεται και τις τέσσερις φωνές."
-              },
-              {
-                "en": "The DECIDE button asks the whole team one question. Talk first, then answer together.",
-                "el": "Το κουμπί ΑΠΟΦΑΣΗ κάνει σε όλη την ομάδα μία ερώτηση. Πρώτα συζητήστε, μετά απαντήστε μαζί."
-              }
-            ],
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Calibration slip",
@@ -984,12 +971,12 @@ const SCENARIOS_DATA = {
             "characterId": "clerk_stavroula",
             "content": {
               "introduction": {
-                "en": "Your team is calibrated — now it must be LICENSED. Clerk Stavroula slides the application form across the counter. 'Complete forms are approved,' she says. 'Incomplete forms are... remembered.' Each role holds one piece of information the form requires.",
-                "el": "Η ομάδα σας βαθμονομήθηκε — τώρα πρέπει να πάρει ΑΔΕΙΑ. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... τις θυμόμαστε.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
+                "en": "Your team is calibrated — now it must be licensed. Clerk Stavroula slides the application form across the counter. 'Complete forms are approved,' she says. 'Incomplete forms are... remembered.' Each role holds one piece of information the form requires.",
+                "el": "Η ομάδα σου βαθμονομήθηκε — τώρα πρέπει να πάρει άδεια. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... μένουν αξέχαστες.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
               },
               "scenario": {
-                "en": "Explore the counter in the AR view and mark what you find. Share your exclusive information — the form cannot be completed without all four pieces. Then write the application together and submit it. Stavroula's stamp is watching.",
-                "el": "Εξερευνήστε το γκισέ στην προβολή AR και σημειώστε ό,τι βρείτε. Μοιραστείτε την αποκλειστική σας πληροφορία — η αίτηση δεν συμπληρώνεται χωρίς και τα τέσσερα κομμάτια. Μετά γράψτε μαζί την αίτηση και υποβάλετέ την. Η σφραγίδα της Σταυρούλας παρακολουθεί."
+                "en": "Licensing Counter: your team fills in the licence form.",
+                "el": "Γκισέ Αδειών: η ομάδα σου συμπληρώνει την αίτηση άδειας."
               },
               "arContent": [
                 {
@@ -1195,57 +1182,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
+                  "en": "Watch the clock.",
+                  "el": "Πρόσεχε το ρολόι."
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
+                  "en": "Read the finished form aloud.",
+                  "el": "Διάβασε δυνατά την έτοιμη αίτηση."
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
+                  "en": "Type one section at a time.",
+                  "el": "Πληκτρολόγησε μία ενότητα τη φορά."
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
+                  "en": "Approve only a complete form.",
+                  "el": "Έγκρινε μόνο πλήρη αίτηση."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: The official route code for your certification circuit is MA-45. The application form asks for it — your teammates are waiting for you to share it.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Ο επίσημος κωδικός διαδρομής του κυκλώματος πιστοποίησής σας είναι MA-45. Η αίτηση τον ζητά — η ομάδα περιμένει να τον μοιραστείτε."
+                  "en": "NAVIGATOR ONLY: My record shows our route code: MA-45.\nIt does not show the Narrator's motto.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει τον κωδικό διαδρομής μας: MA-45.\nΔεν δείχνει το σύνθημα του Αφηγητή."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: The Ministry motto, which must be copied onto the form EXACTLY, is:\n\"Four voices, one story.\"",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το σύνθημα του Υπουργείου, που πρέπει να αντιγραφεί στην αίτηση ΑΚΡΙΒΩΣ, είναι:\n«Τέσσερις φωνές, μία ιστορία.»"
+                  "en": "NARRATOR ONLY: My record shows the Ministry motto: “Four voices, one story.”\nIt does not show the Navigator's code.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»\nΔεν δείχνει τον κωδικό του Πλοηγού."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Stavroula's formatting rules: sections must be completed IN ORDER, names spelled fully, and nothing submitted before the Critic approves.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Οι κανόνες μορφοποίησης της Σταυρούλας: οι ενότητες συμπληρώνονται ΜΕ ΤΗ ΣΕΙΡΑ, τα ονόματα γράφονται ολόκληρα, και τίποτα δεν υποβάλλεται πριν εγκρίνει ο Κριτικός."
+                  "en": "RECORDER ONLY: Formatting card, 10:10:\nMy record shows the Critic approves before we submit.\nIt does not show what gets rejected.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Κάρτα μορφοποίησης, 10:10:\nΤο αρχείο μου δείχνει ότι ο Κριτικός εγκρίνει πριν την υποβολή.\nΔεν δείχνει τι απορρίπτεται."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: The three reasons Stavroula rejects forms:\n1. An empty field\n2. A missing role contribution\n3. A motto copied incorrectly\nCheck all three before approval.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Οι τρεις λόγοι που η Σταυρούλα απορρίπτει αιτήσεις:\n1. Κενό πεδίο\n2. Λείπει συνεισφορά ρόλου\n3. Σύνθημα αντιγραμμένο λάθος\nΕλέγξτε και τα τρία πριν την έγκριση."
+                  "en": "CRITIC ONLY: My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.\nIt does not show the exact motto.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα.\nΔεν δείχνει το ακριβές σύνθημα."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "10:00 — The Ticket",
-                    "el": "10:00 — Το Εισιτήριο"
+                    "en": "10:00",
+                    "el": "10:00"
                   },
                   "witness": {
                     "en": "You, first in the queue.",
-                    "el": "Εσείς, πρώτοι στην ουρά."
+                    "el": "Εσύ, στην αρχή της ουράς."
                   },
                   "scene": {
-                    "en": "The dispenser whirred and produced ticket number 4 — although the office was empty. Stavroula explained, without looking up, that the number refers to voices, not people in line.",
-                    "el": "Το μηχάνημα βούιξε και έβγαλε το εισιτήριο νούμερο 4 — αν και το γραφείο ήταν άδειο. Η Σταυρούλα εξήγησε, χωρίς να σηκώσει το βλέμμα, ότι ο αριθμός αναφέρεται σε φωνές, όχι σε άτομα στην ουρά."
+                    "en": "My record shows our route code: MA-45.",
+                    "el": "Το αρχείο μου δείχνει τον κωδικό διαδρομής μας: MA-45."
                   },
                   "keyDetail": {
-                    "en": "Ticket 4: teams are served when four perspectives have been heard.",
-                    "el": "Εισιτήριο 4: οι ομάδες εξυπηρετούνται όταν έχουν ακουστεί τέσσερις οπτικές."
+                    "en": "Our route code is MA-45.",
+                    "el": "Ο κωδικός διαδρομής μας είναι MA-45."
                   },
                   "emotionalTone": "curious",
                   "arVisuals": {
@@ -1263,20 +1250,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:05 — The Motto",
-                    "el": "10:05 — Το Σύνθημα"
+                    "en": "10:05",
+                    "el": "10:05"
                   },
                   "witness": {
-                    "en": "You, reading the plaque above the counter.",
-                    "el": "Εσείς, διαβάζοντας την πλακέτα πάνω από το γκισέ."
+                    "en": "You, reading the plaque.",
+                    "el": "Εσύ, διαβάζοντας την πλακέτα."
                   },
                   "scene": {
-                    "en": "Above the counter hangs the Ministry's founding plaque. The letters are polished daily. Stavroula recites it with her eyes closed when she thinks nobody is watching.",
-                    "el": "Πάνω από το γκισέ κρέμεται η ιδρυτική πλακέτα του Υπουργείου. Τα γράμματα γυαλίζονται καθημερινά. Η Σταυρούλα την απαγγέλλει με κλειστά μάτια όταν νομίζει ότι δεν την βλέπει κανείς."
+                    "en": "My record shows the Ministry motto: “Four voices, one story.”",
+                    "el": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»"
                   },
                   "keyDetail": {
-                    "en": "The motto must be copied exactly: 'Four voices, one story.'",
-                    "el": "Το σύνθημα πρέπει να αντιγραφεί ακριβώς: «Τέσσερις φωνές, μία ιστορία.»"
+                    "en": "The motto must be copied exactly.",
+                    "el": "Το σύνθημα αντιγράφεται ακριβώς."
                   },
                   "emotionalTone": "warm",
                   "arVisuals": {
@@ -1294,20 +1281,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "10:10 — The Rules",
-                    "el": "10:10 — Οι Κανόνες"
+                    "en": "10:10",
+                    "el": "10:10"
                   },
                   "witness": {
                     "en": "You, receiving the formatting rules.",
-                    "el": "Εσείς, παραλαμβάνοντας τους κανόνες μορφοποίησης."
+                    "el": "Εσύ, παραλαμβάνοντας τους κανόνες."
                   },
                   "scene": {
-                    "en": "Stavroula slid a laminated card across the counter: the formatting rules. Sections in order. Names in full. Nothing submitted before approval. She tapped the card twice, meaningfully.",
-                    "el": "Η Σταυρούλα έσπρωξε μια πλαστικοποιημένη κάρτα στο γκισέ: οι κανόνες μορφοποίησης. Ενότητες με τη σειρά. Ονόματα ολόκληρα. Καμία υποβολή πριν την έγκριση. Χτύπησε την κάρτα δύο φορές, με νόημα."
+                    "en": "My record shows the Critic approves before we submit.",
+                    "el": "Το αρχείο μου δείχνει ότι ο Κριτικός εγκρίνει πριν την υποβολή."
                   },
                   "keyDetail": {
-                    "en": "Sections in order, names in full, Critic approves before submission.",
-                    "el": "Ενότητες με τη σειρά, ονόματα ολόκληρα, ο Κριτικός εγκρίνει πριν την υποβολή."
+                    "en": "Sections in order, names in full.",
+                    "el": "Ενότητες με τη σειρά, ονόματα ολόκληρα."
                   },
                   "emotionalTone": "focused",
                   "arVisuals": {
@@ -1325,20 +1312,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "10:15 — The Stamp",
-                    "el": "10:15 — Η Σφραγίδα"
+                    "en": "10:15",
+                    "el": "10:15"
                   },
                   "witness": {
                     "en": "You, allowed one look at the stamp.",
-                    "el": "Εσείς, με άδεια για μία ματιά στη σφραγίδα."
+                    "el": "Εσύ, με άδεια για μία ματιά στη σφραγίδα."
                   },
                   "scene": {
-                    "en": "Stavroula lifted the velvet cushion an inch, just for you. The brass handle caught the light: APPROVED — pending checklist. 'It knows,' she whispered, 'when a field is empty.'",
-                    "el": "Η Σταυρούλα ανασήκωσε λίγο το βελούδινο μαξιλαράκι, μόνο για εσάς. Η μπρούτζινη λαβή έλαμψε: ΕΓΚΡΙΝΕΤΑΙ — εκκρεμεί λίστα ελέγχου. «Ξέρει», ψιθύρισε, «πότε ένα πεδίο είναι κενό.»"
+                    "en": "My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.",
+                    "el": "Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα."
                   },
                   "keyDetail": {
-                    "en": "The stamp descends only after the Critic's checklist: no empty fields, all roles contributed, motto exact.",
-                    "el": "Η σφραγίδα κατεβαίνει μόνο μετά τη λίστα του Κριτικού: κανένα κενό πεδίο, συνεισφορές από όλους τους ρόλους, σύνθημα ακριβές."
+                    "en": "No empty field, every role in, motto exact.",
+                    "el": "Κανένα κενό πεδίο, όλοι οι ρόλοι μέσα, σύνθημα ακριβές."
                   },
                   "emotionalTone": "formal",
                   "arVisuals": {
@@ -1356,20 +1343,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "The application needs one piece of information from EVERY role — if a section is empty, ask which role hasn't spoken yet.",
-                "el": "Η αίτηση χρειάζεται μία πληροφορία από ΚΑΘΕ ρόλο — αν λείπει κάποια ενότητα, ρωτήστε ποιος ρόλος δεν έχει μιλήσει ακόμη."
-              },
-              {
-                "en": "The Recorder types, but the words belong to the whole team. Speak your section out loud before it is written.",
-                "el": "Ο Καταγραφέας πληκτρολογεί, αλλά οι λέξεις ανήκουν σε όλη την ομάδα. Πείτε την ενότητά σας δυνατά πριν γραφτεί."
-              },
-              {
-                "en": "After submitting, your team is certified — real missions start in Week 1 (training doesn't count for the leaderboard).",
-                "el": "Μετά την υποβολή, η ομάδα σας πιστοποιείται — οι πραγματικές αποστολές ξεκινούν την Εβδομάδα 1 (η εκπαίδευση δεν μετράει στην κατάταξη)."
-              }
-            ],
             "writingTask": {
               "type": "professional_document",
               "genre": "Licence application (formal form)",
@@ -1469,8 +1442,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_press_buttons",
                 "text": {
-                  "en": "Press all the buttons until something happens",
-                  "el": "Πατάμε όλα τα κουμπιά μέχρι να συμβεί κάτι"
+                  "en": "Push every button on the Bureau-Tron until something happens",
+                  "el": "Πατάμε όλα τα κουμπιά της Bureau-Tron μέχρι να γίνει κάτι"
                 },
                 "consequence": {
                   "en": "The Bureau-Tron files a complaint about you",
@@ -1587,6 +1560,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-01",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Mechanical Engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "guided-protocol",
@@ -1595,8 +1569,8 @@ const SCENARIOS_DATA = {
           "el": "Ο Τακτικός Έλεγχος: Συντήρηση Εμπορικής Ψύξης"
         },
         "description": {
-          "en": "Follow a systematic maintenance protocol on a commercial refrigeration unit at Athena's Kitchen restaurant. You will inspect the walk-in cooler, check the condenser unit, and complete professional service documentation. This guided scenario introduces you to standard maintenance procedures and technical communication.",
-          "el": "Ακολουθήστε συστηματικό πρωτόκολλο συντήρησης σε μονάδα εμπορικής ψύξης στο εστιατόριο Athena's Kitchen. Θα επιθεωρήσετε τον θάλαμο ψύξης, θα ελέγξετε τη μονάδα συμπυκνωτή και θα συμπληρώσετε επαγγελματική τεκμηρίωση σέρβις. Αυτό το καθοδηγούμενο σενάριο σας εισάγει στις τυπικές διαδικασίες συντήρησης και στην τεχνική επικοινωνία."
+          "en": "Carry out a routine maintenance check on a commercial refrigeration unit at Athena's Kitchen. Inspect the walk-in cooler and the condenser unit, then write professional service notes.",
+          "el": "Κάνε τακτικό έλεγχο συντήρησης σε μονάδα εμπορικής ψύξης στο Athena's Kitchen. Επιθεώρησε τον θάλαμο ψύξης και τη μονάδα συμπυκνωτή και γράψε επαγγελματικές σημειώσεις σέρβις."
         },
         "narrativeFlow": "linear",
         "targetLevel": "B1-B2",
@@ -1889,12 +1863,12 @@ const SCENARIOS_DATA = {
             "characterId": "tech_maria",
             "content": {
               "introduction": {
-                "en": "Welcome to Athena's Kitchen restaurant. You are here for a scheduled maintenance check on their walk-in cooler. Restaurant manager Nikos Stavros mentioned that the cooler seems to be working harder than usual and temperatures have been slightly higher than normal. Your supervisor Maria wants you to follow the standard inspection protocol carefully.",
-                "el": "Καλώς ήρθατε στο εστιατόριο Athena's Kitchen. Είστε εδώ για προγραμματισμένο έλεγχο συντήρησης στον θάλαμο ψύξης τους. Ο διευθυντής Νίκος Σταύρου ανέφερε ότι ο θάλαμος φαίνεται να δουλεύει σκληρότερα από το συνηθισμένο και οι θερμοκρασίες ήταν ελαφρώς υψηλότερες από το κανονικό. Η επόπτριά σας, η Μαρία, θέλει να ακολουθήσετε προσεκτικά το τυπικό πρωτόκολλο επιθεώρησης."
+                "en": "Welcome to Athena's Kitchen. You are here for a routine check of the walk-in cooler. Manager Nikos Stavros says it works harder than usual. It also runs slightly warm. Senior technician Maria Papadopoulos leads the check.",
+                "el": "Καλώς ήρθες στο Athena's Kitchen. Είσαι εδώ για τον τακτικό έλεγχο του θαλάμου ψύξης. Ο διευθυντής Νίκος Σταύρου λέει ότι ο θάλαμος δουλεύει πιο σκληρά από το συνηθισμένο. Είναι επίσης λίγο πιο ζεστός. Τον έλεγχο οδηγεί η ανώτερη τεχνικός Μαρία Παπαδοπούλου."
               },
               "scenario": {
-                "en": "You are inside the walk-in cooler. Temperatures are running higher than normal and the manager reports the cooler 'works harder than usual.' Use AR view to inspect the equipment, mark what you observe, and complete your inspection report.",
-                "el": "Βρίσκεστε μέσα στον θάλαμο ψύξης. Οι θερμοκρασίες είναι υψηλότερες από το κανονικό και ο διευθυντής αναφέρει ότι ο θάλαμος «δουλεύει σκληρότερα από το συνηθισμένο». Χρησιμοποιήστε την προβολή AR για να επιθεωρήσετε τον εξοπλισμό, να σημειώσετε ό,τι παρατηρείτε, και να συμπληρώσετε την αναφορά επιθεώρησης."
+                "en": "At Athena's Kitchen, the walk-in cooler is running warm.",
+                "el": "Στο Athena's Kitchen, ο θάλαμος ψύξης δεν κρυώνει αρκετά."
               },
               "arContent": [
                 {
@@ -2113,57 +2087,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Guide team through checklist\n2. Monitor time",
-                  "el": "1. Καθοδηγήστε την ομάδα στη λίστα ελέγχου\n2. Παρακολουθήστε τον χρόνο"
+                  "en": "Watch the time.",
+                  "el": "Πρόσεχε την ώρα."
                 },
                 "narrator": {
-                  "en": "1. Read scenario aloud\n2. Describe what you observe",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε τι παρατηρείτε"
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "1. Fill in the template\n2. Ask team to clarify values\n3. Double-check before submitting",
-                  "el": "1. Συμπληρώστε το πρότυπο\n2. Ζητήστε από την ομάδα διευκρινίσεις για τις τιμές\n3. Ελέγξτε ξανά πριν από την υποβολή"
+                  "en": "Double-check each value.",
+                  "el": "Έλεγξε ξανά κάθε τιμή."
                 },
                 "critic": {
-                  "en": "1. Check all fields are complete\n2. Verify logic and accuracy",
-                  "el": "1. Ελέγξτε ότι όλα τα πεδία είναι συμπληρωμένα\n2. Επαληθεύστε τη λογική και την ακρίβεια"
+                  "en": "Check the diagnosis.",
+                  "el": "Έλεγξε τη διάγνωση."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Inspection sequence and time allocation:\n1. Temperature check (3 min) - Start here\n2. Evaporator inspection (5 min) - Look up at ceiling unit\n3. Door seal check (4 min) - Check all edges, especially bottom\n4. Discussion and diagnosis (5 min)\nTotal time: 17 minutes. Signal team to move to condenser after.",
-              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Αλληλουχία επιθεώρησης και κατανομή χρόνου:\n1. Έλεγχος θερμοκρασίας (3 λεπτά) - Ξεκινήστε εδώ\n2. Επιθεώρηση εξατμιστή (5 λεπτά) - Κοιτάξτε τη μονάδα οροφής\n3. Έλεγχος λάστιχου πόρτας (4 λεπτά) - Ελέγξτε όλες τις άκρες, ειδικά την κάτω\n4. Συζήτηση και διάγνωση (5 λεπτά)\nΣυνολικός χρόνος: 17 λεπτά. Δώστε σήμα στην ομάδα να μετακινηθεί στον συμπυκνωτή μετά."
+                  "en": "NAVIGATOR ONLY: My record shows an 8-minute defrost last night, not 25.\nIt does not show what lets moisture in.",
+              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει νυχτερινή απόψυξη 8 λεπτών, όχι 25.\nΔεν δείχνει από πού μπαίνει η υγρασία."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Customer's exact complaint to share with team:\n\"The cooler seems to be running constantly, and some of our dairy products felt warmer than usual this morning. We cannot afford food spoilage - lunch service starts at noon.\"\n\nKey vocabulary to use: infiltration, condensation, gasket degradation, thermal load",
-              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το ακριβές παράπονο του πελάτη, για να το μοιραστείτε με την ομάδα:\n\"Ο θάλαμος φαίνεται να λειτουργεί συνεχώς, και κάποια από τα γαλακτοκομικά μας ήταν πιο ζεστά από το συνηθισμένο σήμερα το πρωί. Δεν έχουμε την πολυτέλεια να χαλάσουν τρόφιμα - το σερβίρισμα του μεσημεριού ξεκινά στις 12.\"\n\nΛεξιλόγιο που θα χρησιμοποιήσετε: διείσδυση, συμπύκνωση, φθορά λάστιχου, θερμικό φορτίο"
+                  "en": "NARRATOR ONLY: My record shows the door propped open 10 to 15 minutes daily.\nIt does not show the door seal.",
+              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει την πόρτα ανοιχτή 10 με 15 λεπτά κάθε μέρα.\nΔεν δείχνει το λάστιχο της πόρτας."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Required documentation fields:\n✓ All temperature readings must include units (°C)\n✓ Equipment conditions need descriptors (worn, damaged, normal)\n✓ Diagnosis must connect symptoms to causes\n✓ Use past tense for observations, present for current state\n\nForm must be complete before leaving this location.",
-              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Απαιτούμενα πεδία τεκμηρίωσης:\n✓ Όλες οι ενδείξεις θερμοκρασίας πρέπει να περιλαμβάνουν μονάδες (°C)\n✓ Οι καταστάσεις του εξοπλισμού χρειάζονται χαρακτηρισμούς (φθαρμένο, κατεστραμμένο, κανονικό)\n✓ Η διάγνωση πρέπει να συνδέει τα συμπτώματα με τα αίτια\n✓ Χρησιμοποιήστε παρελθόντα χρόνο για τις παρατηρήσεις, ενεστώτα για την τρέχουσα κατάσταση\n\nΗ φόρμα πρέπει να είναι πλήρης πριν φύγετε από αυτή τη θέση."
+                  "en": "RECORDER ONLY: My record shows 6°C, over the 5°C food-safety limit.\nIt does not show why ice forms.",
+              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει 6°C, ενώ το όριο ασφάλειας τροφίμων είναι 5°C.\nΔεν δείχνει γιατί σχηματίζεται πάγος."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Quality checklist for this location:\n□ Temperature recorded with correct units?\n□ All four components inspected?\n□ Diagnosis logically connects symptoms?\n□ No spelling errors in technical terms?\n□ Food safety concern mentioned?\n\nCommon errors: Forgetting to check door seal bottom edge, not connecting ice buildup to warm air infiltration.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Λίστα ποιοτικού ελέγχου για αυτή τη θέση:\n□ Καταγράφηκε η θερμοκρασία με σωστές μονάδες;\n□ Επιθεωρήθηκαν και τα τέσσερα στοιχεία;\n□ Συνδέει λογικά η διάγνωση τα συμπτώματα;\n□ Κανένα ορθογραφικό λάθος στους τεχνικούς όρους;\n□ Αναφέρθηκε το ζήτημα ασφάλειας τροφίμων;\n\nΣυχνά λάθη: Παράλειψη ελέγχου της κάτω άκρης του λάστιχου, μη σύνδεση της συσσώρευσης πάγου με τη διείσδυση θερμού αέρα."
+                  "en": "CRITIC ONLY: My record shows compressor runtime up 40%, nearly nonstop for 14 days.\nIt does not show the cause.",
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τον συμπιεστή να δουλεύει 40% περισσότερο, σχεδόν ασταμάτητα 14 μέρες.\nΔεν δείχνει την αιτία."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:00 AM — The Morning Check",
-                    "el": "7:00 π.μ. — Ο Πρωινός Έλεγχος"
+                    "en": "7:00 AM",
+                    "el": "7:00 π.μ."
                   },
                   "witness": {
-                    "en": "Maria Papadopoulos, senior HVAC technician, arriving at Athena's Kitchen for a routine maintenance check.",
-                    "el": "Η Μαρία Παπαδοπούλου, ανώτερη τεχνικός HVAC, που φτάνει στο Athena's Kitchen για τον τακτικό έλεγχο συντήρησης."
+                    "en": "Maria Papadopoulos, senior HVAC technician.",
+                    "el": "Μαρία Παπαδοπούλου, ανώτερη τεχνικός HVAC."
                   },
                   "scene": {
-                    "en": "The walk-in cooler hums steadily as you step inside. Your breath fogs slightly — unusual for a properly running unit. The digital thermometer reads 6°C, two degrees above the safe range. You run your hand along the evaporator coils and feel the unmistakable ridge of ice buildup beneath your fingertips.",
-                    "el": "Ο θάλαμος ψύξης βουίζει σταθερά καθώς μπαίνετε μέσα. Η ανάσα σας αχνίζει ελαφρά — ασυνήθιστο για μια μονάδα που λειτουργεί σωστά. Το ψηφιακό θερμόμετρο δείχνει 6°C, δύο βαθμούς πάνω από το ασφαλές εύρος. Περνάτε το χέρι σας κατά μήκος των πηνίων εξατμιστή και νιώθετε κάτω από τα δάχτυλά σας τα χαρακτηριστικά εξογκώματα του πάγου που έχει συσσωρευτεί."
+                    "en": "My record shows an 8-minute defrost last night, not 25.",
+                    "el": "Το αρχείο μου δείχνει νυχτερινή απόψυξη 8 λεπτών, όχι 25."
                   },
                   "keyDetail": {
-                    "en": "The defrost timer panel shows the last automatic defrost cycle at 3:00 AM failed to complete — it shut off after only 8 minutes instead of the required 25-minute cycle. Without a complete defrost, ice accumulates on the coils each night.",
-                    "el": "Ο πίνακας χρονοδιακόπτη απόψυξης δείχνει ότι ο τελευταίος αυτόματος κύκλος απόψυξης στις 3:00 π.μ. δεν ολοκληρώθηκε — σταμάτησε μετά από μόλις 8 λεπτά αντί για τον απαιτούμενο κύκλο 25 λεπτών. Χωρίς πλήρη απόψυξη, ο πάγος συσσωρεύεται στα πηνία κάθε βράδυ."
+                    "en": "Without a full defrost, ice builds up every night.",
+                    "el": "Χωρίς πλήρη απόψυξη, μαζεύεται πάγος κάθε νύχτα."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -2185,20 +2159,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "12:15 PM — The Customer Complaint",
-                    "el": "12:15 μ.μ. — Το Παράπονο του Πελάτη"
+                    "en": "12:15 PM",
+                    "el": "12:15 μ.μ."
                   },
                   "witness": {
-                    "en": "Nikos Stavros, the restaurant manager, calling CoolTech Services during the lunch rush after a cook reports warm dairy products.",
-                    "el": "Ο Νίκος Σταύρου, ο διευθυντής του εστιατορίου, που καλεί την CoolTech Services κατά τη διάρκεια του μεσημεριανού σερβιρίσματος αφού ένας μάγειρας του ανέφερε ότι τα γαλακτοκομικά είναι ζεστά."
+                    "en": "Nikos Stavros, restaurant manager.",
+                    "el": "Νίκος Σταύρου, διευθυντής εστιατορίου."
                   },
                   "scene": {
-                    "en": "The kitchen is in full swing. A line cook has just told you that the yogurt felt warm when he reached into the cooler. You open the walk-in door yourself and immediately notice condensation beading on the plastic-wrapped trays. A small puddle of water sits near the door threshold — you have seen it before but assumed it was from foot traffic.",
-                    "el": "Η κουζίνα είναι σε πλήρη λειτουργία. Ένας μάγειρας μόλις σας είπε ότι το γιαούρτι ήταν ζεστό όταν το πήρε από τον θάλαμο. Ανοίγετε εσείς την πόρτα του θαλάμου και αμέσως παρατηρείτε σταγόνες συμπύκνωσης πάνω στους δίσκους που είναι τυλιγμένοι με μεμβράνη. Μια μικρή λιμνούλα νερού βρίσκεται κοντά στο κατώφλι της πόρτας — το έχετε ξαναδεί αλλά νομίζατε ότι ήταν από το πήγαινε-έλα."
+                    "en": "My record shows the door propped open 10 to 15 minutes daily.",
+                    "el": "Το αρχείο μου δείχνει την πόρτα ανοιχτή 10 με 15 λεπτά κάθε μέρα."
                   },
                   "keyDetail": {
-                    "en": "You have been propping the cooler door open with a crate for 10-15 minutes during morning deliveries every day for the past month to speed up unloading. You did not think it would matter because the unit 'always recovers quickly.'",
-                    "el": "Κρατούσατε την πόρτα του θαλάμου ανοιχτή με ένα κιβώτιο για 10-15 λεπτά κατά τις πρωινές παραδόσεις κάθε μέρα τον τελευταίο μήνα για να επιταχύνετε την εκφόρτωση. Δεν νομίζατε ότι θα είχε σημασία γιατί η μονάδα 'επανέρχεται πάντα γρήγορα.'"
+                    "en": "I prop it open with a crate for deliveries.",
+                    "el": "Τη στηρίζω ανοιχτή με ένα κιβώτιο στις παραδόσεις."
                   },
                   "emotionalTone": "concerned_urgent",
                   "arVisuals": {
@@ -2221,20 +2195,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "2:30 PM — The Inspection Log",
-                    "el": "2:30 μ.μ. — Το Αρχείο Επιθεώρησης"
+                    "en": "2:30 PM",
+                    "el": "2:30 μ.μ."
                   },
                   "witness": {
-                    "en": "The junior technician documenting the service call, working through the formal inspection checklist with clipboard in hand.",
-                    "el": "Ο νεότερος τεχνικός που τεκμηριώνει την κλήση σέρβις, ακολουθώντας την επίσημη λίστα επιθεώρησης με το σημειωματάριο στο χέρι."
+                    "en": "The junior technician.",
+                    "el": "Ο νεότερος τεχνικός."
                   },
                   "scene": {
-                    "en": "You methodically work through each item on the checklist. The evaporator coils are coated in a thick frost layer, and the fan blades spin sluggishly through the restricted airspace. You kneel to check the door gasket and find a 15-centimeter section on the bottom seal that is cracked and no longer makes contact with the frame.",
-                    "el": "Περνάτε μεθοδικά ένα ένα τα σημεία της λίστας ελέγχου. Τα πηνία εξατμιστή είναι καλυμμένα με παχύ στρώμα πάγου και τα πτερύγια του ανεμιστήρα περιστρέφονται αργά μέσα στον περιορισμένο χώρο αέρα. Γονατίζετε για να ελέγξετε το λάστιχο πόρτας και βρίσκετε ένα τμήμα 15 εκατοστών στο κάτω μέρος που είναι ραγισμένο και δεν εφάπτεται πλέον στο πλαίσιο."
+                    "en": "My record shows 6°C, over the 5°C food-safety limit.",
+                    "el": "Το αρχείο μου δείχνει 6°C, ενώ το όριο ασφάλειας τροφίμων είναι 5°C."
                   },
                   "keyDetail": {
-                    "en": "The previous service record from eight months ago flagged the door gasket as 'showing early wear — monitor at next visit.' The recommended replacement was never scheduled or actioned by the restaurant.",
-                    "el": "Στο αρχείο του προηγούμενου σέρβις, πριν από οκτώ μήνες, για το λάστιχο πόρτας είχε σημειωθεί: 'εμφανίζει πρώιμη φθορά — παρακολούθηση στην επόμενη επίσκεψη.' Η συνιστώμενη αντικατάσταση δεν προγραμματίστηκε ούτε έγινε ποτέ από το εστιατόριο."
+                    "en": "Eight months ago, we flagged early gasket wear.",
+                    "el": "Πριν οκτώ μήνες σημειώσαμε πρώιμη φθορά στο λάστιχο."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -2256,20 +2230,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "4:45 PM — The Quality Review",
-                    "el": "4:45 μ.μ. — Η Επισκόπηση Ποιότητας"
+                    "en": "4:45 PM",
+                    "el": "4:45 μ.μ."
                   },
                   "witness": {
-                    "en": "You are reviewing the day's findings against the system's performance history before writing the final report.",
-                    "el": "Εξετάζετε τα ευρήματα της ημέρας σε σχέση με το ιστορικό απόδοσης του συστήματος πριν γράψετε την τελική αναφορά."
+                    "en": "The quality reviewer.",
+                    "el": "Ο ελεγκτής ποιότητας."
                   },
                   "scene": {
-                    "en": "Spread before you are three months of temperature logs downloaded from the cooler's data recorder. The trend is clear: average temperature has crept upward from 3.1°C to 4.8°C to today's 6°C over successive months. The compressor runtime graph shows it running almost continuously for the last two weeks, a clear sign of progressive system strain.",
-                    "el": "Μπροστά σας απλώνονται τα αρχεία θερμοκρασίας τριών μηνών, που κατεβάσατε από τον καταγραφέα δεδομένων του θαλάμου. Η τάση είναι ξεκάθαρη: η μέση θερμοκρασία αυξήθηκε σταδιακά από 3,1°C σε 4,8°C και στους σημερινούς 6°C σε διαδοχικούς μήνες. Το γράφημα χρόνου λειτουργίας συμπιεστή δείχνει ότι λειτουργεί σχεδόν συνεχώς τις τελευταίες δύο εβδομάδες, σαφές σημάδι προοδευτικής καταπόνησης του συστήματος."
+                    "en": "My record shows compressor runtime up 40%, nearly nonstop for 14 days.",
+                    "el": "Το αρχείο μου δείχνει τον συμπιεστή να δουλεύει 40% περισσότερο, σχεδόν ασταμάτητα 14 μέρες."
                   },
                   "keyDetail": {
-                    "en": "Energy consumption data shows a 40% increase in compressor runtime over the past two billing cycles. This pattern of gradual degradation proves the problem did not appear overnight — it was a slow-building failure that earlier intervention could have prevented.",
-                    "el": "Τα δεδομένα κατανάλωσης ενέργειας δείχνουν αύξηση 40% στον χρόνο λειτουργίας του συμπιεστή τους τελευταίους δύο κύκλους τιμολόγησης. Αυτό το μοτίβο σταδιακής υποβάθμισης αποδεικνύει ότι το πρόβλημα δεν εμφανίστηκε από τη μια μέρα στην άλλη — ήταν μια αστοχία που εξελισσόταν σιγά σιγά και που θα είχε προληφθεί με έγκαιρη παρέμβαση."
+                    "en": "The fault built up over two billing cycles.",
+                    "el": "Η βλάβη μεγάλωνε σε διάστημα δύο λογαριασμών ρεύματος."
                   },
                   "emotionalTone": "analytical_concerned",
                   "arVisuals": {
@@ -2291,20 +2265,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "Target temperature for walk-in coolers: 2-4°C. Temperatures above 5°C are a food safety concern.",
-                "el": "Στόχος θερμοκρασίας για θαλάμους ψύξης: 2-4°C. Θερμοκρασίες πάνω από 5°C προκαλούν ανησυχία για την ασφάλεια τροφίμων."
-              },
-              {
-                "en": "Ice on evaporator coils + high temperature = likely warm air infiltration (check door seals).",
-                "el": "Πάγος στα πηνία εξατμιστή + υψηλή θερμοκρασία = πιθανή διείσδυση θερμού αέρα (ελέγξτε τα λάστιχα πόρτας)."
-              },
-              {
-                "en": "Door gaskets should be checked along ALL edges, especially the bottom where wear is most common.",
-                "el": "Τα λάστιχα πόρτας πρέπει να ελέγχονται σε ΟΛΕΣ τις άκρες, ιδιαίτερα στο κάτω μέρος όπου η φθορά είναι πιο συχνή."
-              }
-            ],
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Technical inspection report",
@@ -2377,12 +2337,12 @@ const SCENARIOS_DATA = {
             "characterId": "tech_maria",
             "content": {
               "introduction": {
-                "en": "After inspecting the walk-in cooler interior, you need to check the outdoor condenser unit. Maria reminds you that condenser problems often contribute to cooling issues inside. The unit is a 3-year-old model that should still be performing well.",
-                "el": "Μετά την επιθεώρηση του εσωτερικού του θαλάμου ψύξης, πρέπει να ελέγξετε την εξωτερική μονάδα συμπυκνωτή. Η Μαρία σας υπενθυμίζει ότι τα προβλήματα συμπυκνωτή συχνά συμβάλλουν σε προβλήματα ψύξης στο εσωτερικό. Η μονάδα είναι τριών ετών και θα έπρεπε να αποδίδει ακόμη καλά."
+                "en": "Next, you check the outdoor condenser unit. It releases the heat taken out of the cooler. Dirty coils make the compressor work harder. The unit is only 3 years old. Then you write to the manager, Nikos Stavros, and advise the owner, Elena Dimitriou.",
+                "el": "Μετά ελέγχεις την εξωτερική μονάδα συμπυκνωτή. Αυτή αποβάλλει τη θερμότητα που βγαίνει από τον θάλαμο. Τα βρώμικα πηνία κάνουν τον συμπιεστή να δουλεύει πιο σκληρά. Η μονάδα είναι μόνο 3 ετών. Ύστερα γράφεις στον διευθυντή, τον Νίκο Σταύρου, και συμβουλεύεις την ιδιοκτήτρια, την Έλενα Δημητρίου."
               },
               "scenario": {
-                "en": "You are now at the outdoor condenser unit. Your indoor findings suggest part of the cooling problem may originate here, so the unit needs a thorough check. Use AR view to inspect the coils, pressure readings, and surrounding airflow, then continue your report.",
-                "el": "Βρίσκεστε τώρα στην εξωτερική μονάδα συμπυκνωτή. Τα ευρήματα από τον εσωτερικό έλεγχο υποδεικνύουν ότι μέρος του προβλήματος ψύξης μπορεί να ξεκινάει εδώ, οπότε η μονάδα χρειάζεται εμπεριστατωμένο έλεγχο. Χρησιμοποιήστε την προβολή AR για να επιθεωρήσετε τα πηνία, τις ενδείξεις πίεσης και τη ροή αέρα στον γύρω χώρο, και έπειτα συνεχίστε την αναφορά σας."
+                "en": "Outside, the condenser may add to the problem.",
+                "el": "Έξω, η μονάδα συμπυκνωτή ίσως επιβαρύνει το πρόβλημα."
               },
               "arContent": [
                 {
@@ -2601,57 +2561,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide the team through the condenser inspection: 1) Visual inspection of coils, 2) Check for obstructions, 3) Check the compressor's condition, 4) Record pressure readings. Confirm all findings are noted.",
-                  "el": "Καθοδηγήστε την ομάδα στην επιθεώρηση του συμπυκνωτή: 1) Οπτική επιθεώρηση πηνίων, 2) Έλεγχος για εμπόδια, 3) Έλεγχος κατάστασης συμπιεστή, 4) Καταγραφή ενδείξεων πίεσης. Βεβαιωθείτε ότι έχουν σημειωθεί όλα τα ευρήματα."
+                  "en": "Lead the inspection.",
+                  "el": "Οδήγησε την επιθεώρηση."
                 },
                 "narrator": {
-                  "en": "Explain how the condenser connects to what you found inside. Help the team understand why high pressure is a problem. Use phrases like 'This dirty condenser is causing...'",
-                  "el": "Εξηγήστε πώς ο συμπυκνωτής συνδέεται με αυτό που βρήκατε μέσα. Βοηθήστε την ομάδα να καταλάβει γιατί η υψηλή πίεση είναι πρόβλημα. Χρησιμοποιήστε φράσεις όπως 'Αυτός ο βρώμικος συμπυκνωτής προκαλεί...'"
+                  "en": "Explain why high pressure matters.",
+                  "el": "Εξήγησε γιατί μετράει η υψηλή πίεση."
                 },
                 "recorder": {
-                  "en": "Document: coil cleanliness, obstructions found, pressure readings, compressor condition. Complete the section explaining to the restaurant manager what needs cleaning and why.",
-                  "el": "Τεκμηριώστε: καθαριότητα πηνίων, εμπόδια που βρέθηκαν, ενδείξεις πίεσης, κατάσταση συμπιεστή. Συμπληρώστε την ενότητα που εξηγεί στον διευθυντή τι χρειάζεται καθαρισμό και γιατί."
+                  "en": "Address Mr. Stavros by name.",
+                  "el": "Απευθύνσου στον κ. Σταύρου ονομαστικά."
                 },
                 "critic": {
-                  "en": "Review: Does the explanation connect indoor and outdoor findings? Are pressure readings compared to normal values? Is the language appropriate for explaining to the manager?",
-                  "el": "Ελέγξτε: Η εξήγηση συνδέει τα εσωτερικά και εξωτερικά ευρήματα; Συγκρίνονται οι ενδείξεις πίεσης με τις κανονικές τιμές; Είναι η γλώσσα κατάλληλη για εξήγηση στον διευθυντή;"
+                  "en": "Check for jargon.",
+                  "el": "Πρόσεξε την ορολογία."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Condenser inspection sequence:\n1. Visual coil inspection (3 min)\n2. Base debris check (2 min)\n3. Pressure gauge reading (2 min)\n4. Compressor listening (2 min)\n5. Customer explanation drafting (6 min)\nRemember: We need to explain findings to the manager in plain language!",
-              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Αλληλουχία επιθεώρησης συμπυκνωτή:\n1. Οπτική επιθεώρηση πηνίων (3 λεπτά)\n2. Έλεγχος υπολειμμάτων στη βάση (2 λεπτά)\n3. Ένδειξη μανομέτρου πίεσης (2 λεπτά)\n4. Ακρόαση συμπιεστή (2 λεπτά)\n5. Σύνταξη εξήγησης για τον πελάτη (6 λεπτά)\nΘυμηθείτε: Πρέπει να εξηγήσουμε τα ευρήματα στον διευθυντή σε απλή γλώσσα!"
+                  "en": "NAVIGATOR ONLY: My record shows mulch, laid 14 days ago, blocking 30% of the intake.\nIt does not show service dates.",
+              "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει φλοιό 14 ημερών που φράζει το 30% της εισόδου αέρα.\nΔεν δείχνει ημερομηνίες σέρβις."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Key phrases for customer explanation:\n• \"The outdoor unit releases heat from inside your cooler\"\n• \"When coils are dirty, the system works harder\"\n• \"Higher pressure means more electricity used\"\n• \"This connects to the indoor ice buildup because...\"\n\nAvoid jargon - use comparisons: \"Think of it like a car radiator\"",
-              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Βασικές φράσεις για εξήγηση στον πελάτη:\n• \"Η εξωτερική μονάδα απελευθερώνει θερμότητα από το εσωτερικό του θαλάμου σας\"\n• \"Όταν τα πηνία είναι βρώμικα, το σύστημα δουλεύει πιο σκληρά\"\n• \"Υψηλότερη πίεση σημαίνει περισσότερη κατανάλωση ρεύματος\"\n• \"Αυτό συνδέεται με τη συσσώρευση πάγου στο εσωτερικό επειδή...\"\n\nΑποφύγετε την ορολογία - χρησιμοποιήστε συγκρίσεις: \"Σκεφτείτε το σαν το ψυγείο ενός αυτοκινήτου\""
+                  "en": "NARRATOR ONLY: My record shows lunch service, 12:00 to 3:00 PM, cannot stop.\nIt does not show what makes the noise.",
+              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει μεσημεριανό σερβίρισμα 12:00 με 3:00 μ.μ., που δεν διακόπτεται.\nΔεν δείχνει τι προκαλεί τον θόρυβο."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Customer letter requirements:\n✓ Address customer by name (Mr. Stavros)\n✓ List ALL findings with specifics\n✓ Connect outdoor findings to indoor problem\n✓ Include pressure reading with normal range\n✓ Provide clear recommendations\n✓ End with offer to answer questions",
-              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Απαιτήσεις επιστολής πελάτη:\n✓ Απευθυνθείτε στον πελάτη ονομαστικά (κ. Σταύρου)\n✓ Παραθέστε ΟΛΑ τα ευρήματα με λεπτομέρειες\n✓ Συνδέστε τα εξωτερικά ευρήματα με το εσωτερικό πρόβλημα\n✓ Συμπεριλάβετε την ένδειξη πίεσης με το φυσιολογικό εύρος\n✓ Δώστε σαφείς συστάσεις\n✓ Κλείστε με προσφορά να απαντήσετε ερωτήσεις"
+                  "en": "RECORDER ONLY: My record shows a 3-month service interval and an 8-month gap.\nIt does not show the energy cost.",
+              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει σέρβις κάθε 3 μήνες, αλλά κενό 8 μηνών.\nΔεν δείχνει το ενεργειακό κόστος."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Customer communication checklist:\n□ Is language non-technical enough?\n□ Did we explain WHY dirty coils matter?\n□ Are indoor and outdoor problems connected?\n□ Is the tone professional but friendly?\n□ Are benefits of cleaning mentioned?\n\nCommon errors: Using too much jargon, not explaining the connection to electricity costs.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Λίστα ελέγχου επικοινωνίας πελάτη:\n□ Είναι η γλώσσα αρκετά απλή για μη ειδικούς;\n□ Εξηγήσαμε ΓΙΑΤΙ τα βρώμικα πηνία έχουν σημασία;\n□ Συνδέονται τα εσωτερικά και εξωτερικά προβλήματα;\n□ Είναι ο τόνος επαγγελματικός αλλά φιλικός;\n□ Αναφέρονται τα οφέλη του καθαρισμού;\n\nΣυχνά λάθη: Υπερβολική ορολογία, μη εξήγηση της σύνδεσης με το κόστος ρεύματος."
+                  "en": "CRITIC ONLY: My record shows owner Elena Dimitriou paying 10-15% extra for electricity.\nIt does not show the cause.",
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει την ιδιοκτήτρια Έλενα Δημητρίου να πληρώνει 10-15% παραπάνω στο ρεύμα.\nΔεν δείχνει την αιτία."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:30 AM — The Exterior Inspection",
-                    "el": "7:30 π.μ. — Η Εξωτερική Επιθεώρηση"
+                    "en": "7:30 AM",
+                    "el": "7:30 π.μ."
                   },
                   "witness": {
-                    "en": "Maria, stepping outside to the building's rear wall to begin the exterior inspection as part of the maintenance visit.",
-                    "el": "Η Μαρία, που βγαίνει έξω στον πίσω τοίχο του κτιρίου για να ξεκινήσει την εξωτερική επιθεώρηση στο πλαίσιο της επίσκεψης συντήρησης."
+                    "en": "Maria Papadopoulos, senior HVAC technician.",
+                    "el": "Μαρία Παπαδοπούλου, ανώτερη τεχνικός HVAC."
                   },
                   "scene": {
-                    "en": "The morning sun hits the condenser unit and you immediately see the problem. A thick layer of dust and pollen coats the condenser coils like a grey blanket. Fresh landscaping bark mulch has been piled against the base of the unit, blocking the lower air intake. The compressor hums with a strained, higher-pitched note that tells your experienced ear it is working too hard.",
-                    "el": "Ο πρωινός ήλιος φωτίζει τη μονάδα συμπυκνωτή και βλέπετε αμέσως το πρόβλημα. Ένα παχύ στρώμα σκόνης και γύρης καλύπτει τα πηνία του συμπυκνωτή σαν γκρίζα κουβέρτα. Φρέσκος φλοιός εδαφοκάλυψης έχει στοιβαχτεί στη βάση της μονάδας, μπλοκάροντας την κάτω είσοδο αέρα. Ο συμπιεστής βουίζει με έναν καταπονημένο, πιο οξύ τόνο που λέει στο έμπειρο αυτί σας ότι δουλεύει υπερβολικά σκληρά."
+                    "en": "My record shows mulch, laid 14 days ago, blocking 30% of the intake.",
+                    "el": "Το αρχείο μου δείχνει φλοιό 14 ημερών που φράζει το 30% της εισόδου αέρα."
                   },
                   "keyDetail": {
-                    "en": "Fresh landscaping mulch has been piled directly against the condenser base within the last two weeks, blocking approximately 30% of the lower air intake. The restaurant had the rear area landscaped without consulting anyone about the clearance requirements for the refrigeration unit.",
-                    "el": "Φρέσκος φλοιός εδαφοκάλυψης έχει στοιβαχτεί απευθείας στη βάση του συμπυκνωτή τις τελευταίες δύο εβδομάδες, μπλοκάροντας περίπου το 30% της κάτω εισόδου αέρα. Το εστιατόριο έκανε διαμόρφωση του πίσω χώρου χωρίς να συμβουλευτεί κανέναν για τις απαιτήσεις ελεύθερου χώρου της μονάδας ψύξης."
+                    "en": "No one checked the clearance first.",
+                    "el": "Κανείς δεν έλεγξε πρώτα τον ελεύθερο χώρο."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -2673,20 +2633,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "12:45 PM — The Manager's Discovery",
-                    "el": "12:45 μ.μ. — Η Ανακάλυψη του Διευθυντή"
+                    "en": "12:45 PM",
+                    "el": "12:45 μ.μ."
                   },
                   "witness": {
-                    "en": "Nikos Stavros, standing outside with the technician during a break in the lunch service, seeing your condenser unit through a technician's eyes for the first time.",
-                    "el": "Ο Νίκος Σταύρου, που στέκεται έξω με τον τεχνικό κατά τη διάρκεια ενός διαλείμματος από το μεσημεριανό σερβίρισμα, βλέποντας τη μονάδα συμπυκνωτή του μέσα από τα μάτια ενός τεχνικού για πρώτη φορά."
+                    "en": "Nikos Stavros, restaurant manager.",
+                    "el": "Νίκος Σταύρου, διευθυντής εστιατορίου."
                   },
                   "scene": {
-                    "en": "You never really looked at the outdoor unit before — it was just a metal box making noise. Now the technician is pointing out the thick dust coating and you can see the condenser fins are barely visible beneath it. The hum of the compressor sounds louder than you remember, almost a whine. The unit is warm to the touch, much warmer than the surrounding air.",
-                    "el": "Δεν είχατε κοιτάξει ποτέ πραγματικά την εξωτερική μονάδα πριν — ήταν απλά ένα μεταλλικό κουτί που έκανε θόρυβο. Τώρα ο τεχνικός δείχνει το παχύ στρώμα σκόνης και βλέπετε ότι τα πτερύγια του συμπυκνωτή είναι μόλις ορατά κάτω από αυτό. Ο βόμβος του συμπιεστή ακούγεται πιο δυνατά απ' ό,τι θυμάστε, σχεδόν σαν σφύριγμα. Η μονάδα είναι ζεστή στο άγγιγμα, πολύ πιο ζεστή από τον περιβάλλοντα αέρα."
+                    "en": "My record shows lunch service, 12:00 to 3:00 PM, cannot stop.",
+                    "el": "Το αρχείο μου δείχνει μεσημεριανό σερβίρισμα 12:00 με 3:00 μ.μ., που δεν διακόπτεται."
                   },
                   "keyDetail": {
-                    "en": "The neighboring bakery owner complained about excessive noise from the unit two weeks ago. You dismissed it as normal, but the increased noise level was actually a symptom of the compressor struggling against high head pressure caused by the dirty condenser.",
-                    "el": "Ο ιδιοκτήτης του διπλανού αρτοποιείου παραπονέθηκε για υπερβολικό θόρυβο από τη μονάδα πριν από δύο εβδομάδες. Το προσπεράσατε θεωρώντας το φυσιολογικό, αλλά το αυξημένο επίπεδο θορύβου ήταν στην πραγματικότητα σύμπτωμα του συμπιεστή που πάλευε με την υψηλή πίεση συμπύκνωσης λόγω του βρώμικου συμπυκνωτή."
+                    "en": "The bakery next door complained about the noise.",
+                    "el": "Το διπλανό αρτοποιείο παραπονέθηκε για τον θόρυβο."
                   },
                   "emotionalTone": "surprised_concerned",
                   "arVisuals": {
@@ -2709,20 +2669,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "3:00 PM — The Formal Measurements",
-                    "el": "3:00 μ.μ. — Οι Επίσημες Μετρήσεις"
+                    "en": "3:00 PM",
+                    "el": "3:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You are connecting the manifold gauges to the service ports and taking formal pressure and temperature readings for the inspection record.",
-                    "el": "Συνδέετε τη γέφυρα μανομέτρων στις βαλβίδες σέρβις και λαμβάνετε επίσημες μετρήσεις πίεσης και θερμοκρασίας για το αρχείο επιθεώρησης."
+                    "en": "The junior technician.",
+                    "el": "Ο νεότερος τεχνικός."
                   },
                   "scene": {
-                    "en": "The gauge needles tell the story in numbers. High-side pressure reads 22 bar against a normal range of 16-18 bar. You check the manufacturer's data plate and note the unit model and serial number. The service sticker on the side panel shows the last professional cleaning was eight months ago — well past the recommended interval for a restaurant environment.",
-                    "el": "Οι βελόνες των μανομέτρων αφηγούνται την ιστορία σε αριθμούς. Το μανόμετρο υψηλής πίεσης δείχνει 22 bar έναντι κανονικού εύρους 16-18 bar. Ελέγχετε την πινακίδα δεδομένων του κατασκευαστή και σημειώνετε το μοντέλο και τον σειριακό αριθμό. Το αυτοκόλλητο σέρβις στο πλαϊνό πάνελ δείχνει ότι ο τελευταίος επαγγελματικός καθαρισμός ήταν πριν από οκτώ μήνες — πολύ πέρα από το συνιστώμενο διάστημα για περιβάλλον εστιατορίου."
+                    "en": "My record shows a 3-month service interval and an 8-month gap.",
+                    "el": "Το αρχείο μου δείχνει σέρβις κάθε 3 μήνες, αλλά κενό 8 μηνών."
                   },
                   "keyDetail": {
-                    "en": "The manufacturer's maintenance tag specifies a 3-month service interval for commercial kitchen environments due to grease-laden air. The unit has gone 8 months without service — more than double the recommended interval. The warranty documentation notes that failure to follow maintenance schedules may void compressor coverage.",
-                    "el": "Η ετικέτα συντήρησης του κατασκευαστή καθορίζει διάστημα σέρβις 3 μηνών για περιβάλλοντα εμπορικής κουζίνας λόγω αέρα με λιπαρά. Η μονάδα έχει περάσει 8 μήνες χωρίς σέρβις — υπερδιπλάσιο του συνιστώμενου διαστήματος. Η τεκμηρίωση εγγύησης σημειώνει ότι η μη τήρηση των προγραμμάτων συντήρησης μπορεί να ακυρώσει την κάλυψη του συμπιεστή."
+                    "en": "Skipped service may void the compressor warranty.",
+                    "el": "Έτσι ίσως χαθεί η εγγύηση του συμπιεστή."
                   },
                   "emotionalTone": "methodical_precise",
                   "arVisuals": {
@@ -2744,20 +2704,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "5:00 PM — The Final Assessment",
-                    "el": "5:00 μ.μ. — Η Τελική Αξιολόγηση"
+                    "en": "5:00 PM",
+                    "el": "5:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You are compiling the complete picture, connecting the outdoor condenser findings with the indoor walk-in cooler issues to write the final assessment.",
-                    "el": "Συντάσσετε τη συνολική εικόνα, συνδέοντας τα ευρήματα του εξωτερικού συμπυκνωτή με τα εσωτερικά προβλήματα του θαλάμου ψύξης για να γράψετε την τελική αξιολόγηση."
+                    "en": "The quality reviewer.",
+                    "el": "Ο ελεγκτής ποιότητας."
                   },
                   "scene": {
-                    "en": "Back at the service vehicle, you compare today's pressure reading of 22 bar against the last recorded reading of 17 bar from eight months ago. You calculate the efficiency loss and project the energy cost impact. The complete picture emerges: a chain of connected failures — dirty condenser, blocked airflow, high head pressure — all feeding back to worsen the indoor cooling problems.",
-                    "el": "Πίσω στο όχημα σέρβις, συγκρίνετε τη σημερινή ένδειξη πίεσης 22 bar με την τελευταία καταγεγραμμένη ένδειξη 17 bar πριν από οκτώ μήνες. Υπολογίζετε την απώλεια απόδοσης και εκτιμάτε τον αντίκτυπο στο ενεργειακό κόστος. Η πλήρης εικόνα αναδύεται: μια αλυσίδα συνδεδεμένων αστοχιών — βρώμικος συμπυκνωτής, μπλοκαρισμένη ροή αέρα, υψηλή πίεση συμπύκνωσης — όλα ανατροφοδοτούν και επιδεινώνουν τα εσωτερικά προβλήματα ψύξης."
+                    "en": "My record shows owner Elena Dimitriou paying 10-15% extra for electricity.",
+                    "el": "Το αρχείο μου δείχνει την ιδιοκτήτρια Έλενα Δημητρίου να πληρώνει 10-15% παραπάνω στο ρεύμα."
                   },
                   "keyDetail": {
-                    "en": "Comparing today's high-side pressure of 22 bar with the previous service record of 17 bar reveals a 29% increase over eight months. Industry data indicates that for every 1 bar above normal operating pressure, energy consumption rises approximately 2-3%, meaning this restaurant is paying roughly 10-15% more on refrigeration electricity than necessary.",
-                    "el": "Η σύγκριση της σημερινής υψηλής πίεσης των 22 bar με το προηγούμενο αρχείο σέρβις 17 bar αποκαλύπτει αύξηση 29% σε οκτώ μήνες. Τα δεδομένα του κλάδου δείχνουν ότι για κάθε 1 bar πάνω από την κανονική πίεση λειτουργίας, η κατανάλωση ενέργειας αυξάνεται περίπου 2-3%, πράγμα που σημαίνει ότι αυτό το εστιατόριο πληρώνει περίπου 10-15% περισσότερο σε ρεύμα για την ψύξη από ό,τι χρειάζεται."
+                    "en": "Pressure is up since the last service.",
+                    "el": "Από το τελευταίο σέρβις, η πίεση αυξήθηκε."
                   },
                   "emotionalTone": "analytical_conclusive",
                   "arVisuals": {
@@ -2779,20 +2739,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "Normal condenser pressure: 16-18 bar. Readings above 20 bar indicate heat rejection problems.",
-                "el": "Κανονική πίεση συμπυκνωτή: 16-18 bar. Ενδείξεις πάνω από 20 bar υποδεικνύουν προβλήματα απόρριψης θερμότητας."
-              },
-              {
-                "en": "Dirty condenser coils → reduced heat rejection → high pressure → compressor overwork → higher electricity bills.",
-                "el": "Βρώμικα πηνία συμπυκνωτή → μειωμένη απόρριψη θερμότητας → υψηλή πίεση → καταπόνηση συμπιεστή → υψηλότεροι λογαριασμοί ρεύματος."
-              },
-              {
-                "en": "When explaining to customers: avoid technical jargon, use everyday comparisons (like a car radiator).",
-                "el": "Όταν εξηγείτε σε πελάτες: αποφύγετε τεχνική ορολογία, χρησιμοποιήστε καθημερινές συγκρίσεις (όπως ψυγείο αυτοκινήτου)."
-              }
-            ],
             "writingTask": {
               "type": "customer_communication",
               "genre": "Professional explanation for customer",
@@ -2918,8 +2864,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_temperature",
                 "text": {
-                  "en": "The elevated temperature (6°C)",
-                  "el": "Η αυξημένη θερμοκρασία (6°C)"
+                  "en": "The high cooler temperature (6°C)",
+                  "el": "Η υψηλή θερμοκρασία του θαλάμου (6°C)"
                 },
                 "consequence": {
                   "en": "Temperature is a symptom, not the root cause",
@@ -2929,8 +2875,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt2_ice_buildup",
                 "text": {
-                  "en": "The ice buildup on evaporator coils",
-                  "el": "Η συσσώρευση πάγου στα πηνία εξατμιστή"
+                  "en": "The ice on the evaporator coils",
+                  "el": "Ο πάγος στα πηνία του εξατμιστή"
                 },
                 "consequence": {
                   "en": "Good choice - ice restricts airflow and must be addressed",
@@ -2940,8 +2886,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt3_door_gasket",
                 "text": {
-                  "en": "The worn door gasket",
-                  "el": "Το φθαρμένο λάστιχο πόρτας"
+                  "en": "The worn gasket on the door",
+                  "el": "Το φθαρμένο λάστιχο της πόρτας"
                 },
                 "consequence": {
                   "en": "A root cause of the ice buildup lies here",
@@ -2980,8 +2926,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_monthly",
                 "text": {
-                  "en": "Monthly professional service",
-                  "el": "Μηνιαία επαγγελματική συντήρηση"
+                  "en": "Professional service visits every month",
+                  "el": "Επαγγελματικές επισκέψεις σέρβις κάθε μήνα"
                 },
                 "consequence": {
                   "en": "May be excessive for this equipment - cost vs benefit",
@@ -2991,8 +2937,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt2_quarterly",
                 "text": {
-                  "en": "Quarterly professional service with monthly self-checks",
-                  "el": "Τριμηνιαία επαγγελματική συντήρηση με μηνιαίους αυτοελέγχους"
+                  "en": "Quarterly professional service, monthly self-checks",
+                  "el": "Επαγγελματικό σέρβις ανά τρίμηνο, μηνιαίοι αυτοέλεγχοι"
                 },
                 "consequence": {
                   "en": "Balanced approach - professional oversight with owner involvement",
@@ -3002,8 +2948,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt3_annual",
                 "text": {
-                  "en": "Annual service only",
-                  "el": "Μόνο ετήσια συντήρηση"
+                  "en": "Only one professional service a year",
+                  "el": "Μόνο ένα επαγγελματικό σέρβις τον χρόνο"
                 },
                 "consequence": {
                   "en": "Too infrequent for commercial restaurant use - risk of breakdowns",
@@ -3036,6 +2982,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-02",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Mechanical Engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "reconstruction",
@@ -3044,8 +2991,8 @@ const SCENARIOS_DATA = {
           "el": "Τα Παγωμένα Στοιχεία: Διερεύνηση Αστοχίας Θαλάμου Κατάψυξης"
         },
         "description": {
-          "en": "Investigate why the walk-in freezer at Metro Supermarket failed overnight, causing €15,000 in spoiled inventory. Work backward from the damage to reconstruct what happened, gather evidence, and write an insurance investigation report. This forensic scenario develops deductive reasoning and past-tense reporting skills.",
-          "el": "Διερευνήστε γιατί ο θάλαμος κατάψυξης στο Metro Supermarket χάλασε κατά τη διάρκεια της νύχτας, προκαλώντας ζημιά €15.000 σε αποθέματα. Ξεκινήστε από τη ζημιά και πηγαίνετε αντίστροφα για να ανασυνθέσετε τι συνέβη, συλλέξτε στοιχεία και γράψτε αναφορά διερεύνησης για την ασφαλιστική. Αυτό το σενάριο πραγματογνωμοσύνης αναπτύσσει την παραγωγική συλλογιστική και τις δεξιότητες σύνταξης αναφορών σε παρελθοντικό χρόνο."
+          "en": "Metro Supermarket's walk-in freezer failed overnight, spoiling €15,000 of stock. Work backward to find why, then write an insurance report in the past tense.",
+          "el": "Ο θάλαμος κατάψυξης του Metro Supermarket χάλασε τη νύχτα, με ζημιά €15.000 σε αποθέματα. Δούλεψε αντίστροφα για να βρεις γιατί και γράψε αναφορά για την ασφαλιστική σε αόριστο."
         },
         "narrativeFlow": "reverse-forensic",
         "targetLevel": "B1-B2",
@@ -3293,12 +3240,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-02_freezer_interior.svg",
             "content": {
               "introduction": {
-                "en": "It is 9 AM. You arrive at Metro Supermarket to investigate a freezer failure that was discovered at 6 AM. Store Manager Anna Georgiadis shows you the walk-in freezer. The scene tells a story of what happened overnight. Your task is to examine the evidence, reconstruct the timeline, and determine the root cause.",
-                "el": "Είναι 9 π.μ. Φτάνετε στο Metro Supermarket για να διερευνήσετε μια αστοχία ψύκτη που ανακαλύφθηκε στις 6 π.μ. Η διευθύντρια του καταστήματος, Άννα Γεωργιάδη, σας δείχνει τον θάλαμο κατάψυξης. Η σκηνή αφηγείται μια ιστορία για το τι συνέβη κατά τη διάρκεια της νύχτας. Αποστολή σας είναι να εξετάσετε τα στοιχεία, να ανασυνθέσετε το χρονολόγιο και να προσδιορίσετε τη βασική αιτία."
+                "en": "It is 9 AM. Store manager Anna Georgiadis found the freezer failure at 6 AM. She shows you the walk-in freezer. Examine the evidence, rebuild the timeline and find the root cause.",
+                "el": "Είναι 9 π.μ. Η διευθύντρια Άννα Γεωργιάδη βρήκε τη βλάβη του θαλάμου στις 6 π.μ. Σου δείχνει τον θάλαμο κατάψυξης. Εξέτασε τα στοιχεία, ανασύνθεσε το χρονολόγιο και βρες τη βασική αιτία."
               },
               "scenario": {
-                "en": "You arrive at Metro Supermarket at 9 AM. The walk-in freezer failed overnight and the manager wants answers. Use AR view to examine the scene, gather evidence, and start reconstructing what happened.",
-                "el": "Φτάνετε στο Metro Supermarket στις 9 π.μ. Ο θάλαμος κατάψυξης χάλασε κατά τη διάρκεια της νύχτας και η διευθύντρια θέλει απαντήσεις. Χρησιμοποιήστε την προβολή AR για να εξετάσετε τη σκηνή, να συγκεντρώσετε στοιχεία και να αρχίσετε να ανασυνθέτετε τι συνέβη."
+                "en": "Metro Supermarket's walk-in freezer failed overnight.",
+                "el": "Ο θάλαμος κατάψυξης του Metro Supermarket χάλασε τη νύχτα."
               },
               "arContent": [
                 {
@@ -3517,57 +3464,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide your team through the investigation: First examine the temperature evidence, then the physical signs, then witness statements. Form a hypothesis: What could cause a complete temperature rise from -17°C to +8°C in about 8 hours?",
-                  "el": "Καθοδηγήστε την ομάδα σας στην έρευνα: Πρώτα εξετάστε τα στοιχεία θερμοκρασίας, μετά τα φυσικά σημάδια, μετά τις μαρτυρίες. Διατυπώστε μια υπόθεση: Τι θα μπορούσε να προκαλέσει πλήρη άνοδο θερμοκρασίας από -17°C σε +8°C σε περίπου 8 ώρες;"
+                  "en": "Guide the team to a hypothesis.",
+                  "el": "Καθοδήγησε την επιλογή υπόθεσης."
                 },
                 "narrator": {
-                  "en": "Read the evidence descriptions aloud to your team. Examine each piece: the dry evaporator (no frost), the temperature readings, the bulging ice cream. Explain what each piece of evidence tells us about what happened.",
-                  "el": "Διαβάστε τις περιγραφές στοιχείων δυνατά στην ομάδα σας. Εξετάστε κάθε στοιχείο: τον ξηρό εξατμιστή (χωρίς πάγο), τις ενδείξεις θερμοκρασίας, το φουσκωμένο παγωτό. Εξηγήστε τι μας λέει κάθε στοιχείο για το τι συνέβη."
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "Begin documenting: Use past tense ('The failure occurred...', 'Evidence showed...'). Record the current state, witness statements, and initial observations systematically.",
-                  "el": "Ξεκινήστε την τεκμηρίωση: Χρησιμοποιήστε αόριστο ('Η αστοχία συνέβη...', 'Τα στοιχεία έδειξαν...'). Καταγράψτε την τρέχουσα κατάσταση, τις μαρτυρίες και τις αρχικές παρατηρήσεις συστηματικά."
+                  "en": "Use the past tense.",
+                  "el": "Γράψε σε αόριστο."
                 },
                 "critic": {
-                  "en": "Build a timeline starting from what we know: 9:45 PM normal, 2:47 AM alarm, 6 AM discovered. Work backward - when did the actual failure start? What happened in between? Identify gaps that need investigation.",
-                  "el": "Φτιάξτε χρονολόγιο ξεκινώντας από αυτό που γνωρίζουμε: 9:45 μμ κανονικό, 2:47 πμ συναγερμός, 6 πμ ανακαλύφθηκε. Δουλέψτε προς τα πίσω - πότε ξεκίνησε η πραγματική αστοχία; Τι συνέβη στο μεταξύ; Εντοπίστε κενά που χρειάζονται διερεύνηση."
+                  "en": "Work backward.",
+                  "el": "Δούλεψε αντίστροφα."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Alarm system timeline data:\nThe building management system (BMS) log shows the following sequence:\n• 9:45 PM — Last confirmed normal reading: -17.2°C\n• 11:12 PM — First anomaly: temperature rose to -14.8°C (within normal fluctuation range, no alarm)\n• 11:47 PM — Compressor current draw spiked to 18A (normal: 12A) for 6 minutes, then dropped to 0A\n• 00:23 AM — Error code E07 logged (Overload Protection Tripped)\n• 2:47 AM — High-temperature alarm triggered at -5°C threshold\nThe 2-hour gap between compressor stop and alarm is due to thermal mass — the frozen inventory kept the space cold temporarily.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Χρονολογικά δεδομένα συστήματος συναγερμού:\nΤο σύστημα διαχείρισης κτιρίου (BMS) δείχνει:\n• 9:45 μμ — Τελευταία κανονική ένδειξη: -17,2°C\n• 11:12 μμ — Πρώτη ανωμαλία: θερμοκρασία ανέβηκε στους -14,8°C (εντός κανονικής διακύμανσης, χωρίς συναγερμό)\n• 11:47 μμ — Ρεύμα συμπιεστή εκτινάχθηκε στα 18A (κανονικό: 12A) για 6 λεπτά, μετά έπεσε στα 0A\n• 00:23 πμ — Καταγραφή κωδικού σφάλματος E07 (Ενεργοποιήθηκε Προστασία Υπερφόρτωσης)\n• 2:47 πμ — Συναγερμός υψηλής θερμοκρασίας στο όριο -5°C\nΤο κενό 2 ωρών μεταξύ διακοπής συμπιεστή και συναγερμού οφείλεται στη θερμική μάζα — το κατεψυγμένο απόθεμα κράτησε προσωρινά τον χώρο κρύο."
+                  "en": "NAVIGATOR ONLY: My record shows an 18 A compressor spike at 11:47 PM.\nIt does not show who answered the alarm.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει αιχμή ρεύματος 18 A στον συμπιεστή στις 11:47 μ.μ.\nΔεν δείχνει ποιος απάντησε στον συναγερμό."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Night security guard's verbal statement:\n\"I was on my rounds at about 11 PM and heard the freezer compressor making a strange rattling noise — louder than usual, almost like grinding. It lasted maybe 5-10 minutes, then everything went quiet. I assumed it cycled off normally. I did not check inside because the door was locked and I do not have the key to the food storage area. I only have the alarm panel key. When the alarm went off at 2:47 AM, I called the manager's mobile but got voicemail. I left a message and called again at 3:15 AM. She called back at 5:50 AM.\"\n\nKey detail: The guard heard the failure happening but had no training to recognize it.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Προφορική κατάθεση νυχτερινού φύλακα:\n\"Ήμουν στον γύρο μου γύρω στις 11 μμ και άκουσα τον συμπιεστή του ψυγείου να κάνει ένα περίεργο κροτάλισμα — πιο δυνατό από το συνηθισμένο, σχεδόν σαν τρίξιμο. Κράτησε ίσως 5-10 λεπτά, μετά όλα σίγησαν. Υπέθεσα ότι σταμάτησε κανονικά. Δεν έλεγξα μέσα γιατί η πόρτα ήταν κλειδωμένη και δεν έχω το κλειδί για τον χώρο αποθήκευσης τροφίμων. Έχω μόνο το κλειδί του πίνακα συναγερμού. Όταν χτύπησε ο συναγερμός στις 2:47 πμ, πήρα τη διευθύντρια στο κινητό, αλλά έπεσα στον τηλεφωνητή. Άφησα μήνυμα και ξαναπήρα στις 3:15 πμ. Εκείνη με πήρε πίσω στις 5:50 πμ.\"\n\nΒασική λεπτομέρεια: Ο φύλακας άκουσε τη βλάβη αλλά δεν είχε εκπαίδευση να την αναγνωρίσει."
+                  "en": "NARRATOR ONLY: My record shows the guard called at 2:47 AM; I called back at 5:50.\nIt does not show the temperature.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει κλήση του φύλακα στις 2:47 π.μ.· τον πήρα πίσω στις 5:50.\nΔεν δείχνει τη θερμοκρασία."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Temperature data logger printout (Unit: FRZ-01):\nDate: Previous night\n21:00 — -17.3°C (normal)\n22:00 — -17.1°C (normal)\n23:00 — -15.2°C (rising — compressor struggling)\n00:00 — -12.8°C (rapid rise — no refrigeration)\n01:00 — -9.4°C (thermal mass slowing rise)\n02:00 — -6.1°C (approaching alarm threshold)\n02:47 — -4.8°C (ALARM TRIGGERED)\n03:00 — -3.2°C\n04:00 — +0.5°C (ABOVE FREEZING)\n05:00 — +4.2°C\n06:00 — +7.8°C (discovered)\n\nRate of temperature rise: approximately 2.5°C per hour after compressor failure. Product core temperatures would lag behind air temperature by 1-2 hours.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Εκτύπωση καταγραφέα θερμοκρασίας (Μονάδα: FRZ-01):\nΗμερομηνία: Προηγούμενη νύχτα\n21:00 — -17,3°C (κανονικό)\n22:00 — -17,1°C (κανονικό)\n23:00 — -15,2°C (ανοδικά — συμπιεστής δυσκολεύεται)\n00:00 — -12,8°C (ταχεία άνοδος — χωρίς ψύξη)\n01:00 — -9,4°C (η θερμική μάζα επιβραδύνει την άνοδο)\n02:00 — -6,1°C (πλησιάζει όριο συναγερμού)\n02:47 — -4,8°C (ΣΥΝΑΓΕΡΜΟΣ)\n03:00 — -3,2°C\n04:00 — +0,5°C (ΠΑΝΩ ΑΠΟ ΤΟ ΜΗΔΕΝ)\n05:00 — +4,2°C\n06:00 — +7,8°C (ανακαλύφθηκε)\n\nΡυθμός ανόδου: περίπου 2,5°C ανά ώρα μετά τη βλάβη του συμπιεστή. Η θερμοκρασία στον πυρήνα των προϊόντων θα ακολουθούσε τη θερμοκρασία του αέρα με καθυστέρηση 1-2 ωρών."
+                  "en": "RECORDER ONLY: My record shows the air warming from 23:00, above freezing by 04:00.\nIt does not show what failed.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει άνοδο θερμοκρασίας από τις 23:00, πάνω από το μηδέν στις 04:00.\nΔεν δείχνει τι χάλασε."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Insurance investigation requirements:\nThe insurance company requires ALL of the following for a valid claim:\n□ Proof that alarm system was operational and tested within 90 days\n□ Evidence of regular maintenance (minimum every 6 months)\n□ Temperature log data showing exact failure timeline\n□ Inventory list with purchase receipts (not estimates)\n□ Proof that staff responded to alarm within 30 minutes\n\nRed flags found: Last maintenance was 14 months ago (policy requires 6-month intervals). The alarm response took over 3 hours. Previous inspection report (4 months ago) noted 'equipment showing wear' — was this addressed? These gaps may reduce or void the insurance payout.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Απαιτήσεις ασφαλιστικής έρευνας:\nΓια να είναι έγκυρη η απαίτηση, η ασφαλιστική εταιρεία απαιτεί ΟΛΑ τα παρακάτω:\n□ Απόδειξη ότι το σύστημα συναγερμού ήταν λειτουργικό και δοκιμασμένο εντός 90 ημερών\n□ Στοιχεία τακτικής συντήρησης (τουλάχιστον κάθε 6 μήνες)\n□ Δεδομένα θερμοκρασίας που δείχνουν ακριβές χρονολόγιο της βλάβης\n□ Λίστα αποθέματος με αποδείξεις αγοράς (όχι εκτιμήσεις)\n□ Απόδειξη ότι το προσωπικό ανταποκρίθηκε στον συναγερμό εντός 30 λεπτών\n\nΠροβληματικά σημεία: Τελευταία συντήρηση πριν 14 μήνες (το ασφαλιστήριο απαιτεί συντήρηση ανά 6 μήνες). Η ανταπόκριση στον συναγερμό πήρε πάνω από 3 ώρες. Η προηγούμενη έκθεση επιθεώρησης (πριν 4 μήνες) σημείωνε «ο εξοπλισμός παρουσιάζει φθορά» — αντιμετωπίστηκε; Αυτά τα κενά μπορεί να μειώσουν ή να ακυρώσουν την ασφαλιστική αποζημίωση."
+                  "en": "CRITIC ONLY: My record shows the policy terms: 6-month servicing, 30-minute alarm response.\nIt does not show when staff responded.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τους όρους: σέρβις ανά 6 μήνες, απόκριση συναγερμού σε 30 λεπτά.\nΔεν δείχνει πότε απάντησε το προσωπικό."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:00 AM — The Night Guard's Account",
-                    "el": "7:00 π.μ. — Η Αφήγηση του Νυχτοφύλακα"
+                    "en": "7:00 AM",
+                    "el": "7:00 π.μ."
                   },
                   "witness": {
-                    "en": "Yiannis Alexiou, the night security guard, still on duty when the first investigators arrive. You were alone in the building when things went wrong.",
-                    "el": "Ο Γιάννης Αλεξίου, ο νυχτερινός φύλακας, ακόμα σε βάρδια όταν φτάνουν οι πρώτοι ερευνητές. Ήσασταν μόνοι στο κτίριο όταν τα πράγματα πήγαν στραβά."
+                    "en": "Yiannis Alexiou, night guard.",
+                    "el": "Γιάννης Αλεξίου, νυχτερινός φύλακας."
                   },
                   "scene": {
-                    "en": "You stand at the entrance of the walk-in freezer, exhausted after your overnight shift. The puddle of water seeping under the freezer door was the first thing you noticed when you started your 6 AM rounds. But your mind keeps going back to midnight. You were sitting at the security desk when you heard a loud bang from the direction of the mechanical room. You almost went to check, but then a garbage truck pulled into the loading dock and you assumed the noise came from outside. Now, looking at the devastation inside the freezer — thawed meat, collapsed ice cream containers, water everywhere — you realize that bang may have been the moment everything went wrong.",
-                    "el": "Στέκεστε στην είσοδο του θαλάμου κατάψυξης, εξαντλημένοι μετά τη νυχτερινή βάρδια. Η λιμνούλα νερού που κυλούσε κάτω από την πόρτα του ψύκτη ήταν το πρώτο πράγμα που παρατηρήσατε όταν ξεκινήσατε τον γύρο ελέγχου των 6 π.μ. Αλλά ο νους σας γυρνάει συνεχώς στα μεσάνυχτα. Καθόσασταν στο γραφείο ασφαλείας όταν ακούσατε έναν δυνατό κρότο από την κατεύθυνση του μηχανοστασίου. Παραλίγο να πάτε να ελέγξετε, αλλά τότε ένα απορριμματοφόρο μπήκε στη ράμπα φόρτωσης και υποθέσατε ότι ο θόρυβος ήρθε απ' έξω. Τώρα, βλέποντας την καταστροφή μέσα στον ψύκτη — ξεπαγωμένο κρέας, βουλιαγμένα δοχεία παγωτού, νερό παντού — συνειδητοποιείτε ότι εκείνος ο κρότος μπορεί να ήταν η στιγμή που όλα πήγαν στραβά."
+                    "en": "My record shows an 18 A compressor spike at 11:47 PM.",
+                    "el": "Το αρχείο μου δείχνει αιχμή ρεύματος 18 A στον συμπιεστή στις 11:47 μ.μ."
                   },
                   "keyDetail": {
-                    "en": "Around midnight, Yiannis heard an unusual loud 'bang' from the mechanical room but did not investigate because a garbage truck arrived at the loading dock at the same time and he assumed the noise came from outside. This bang likely corresponds to the compressor seizing or the overload protection tripping — the E07 error was logged at 00:23 AM, just minutes after the reported sound.",
-                    "el": "Γύρω στα μεσάνυχτα, ο Γιάννης άκουσε έναν ασυνήθιστο δυνατό κρότο από το μηχανοστάσιο αλλά δεν ερεύνησε επειδή ένα απορριμματοφόρο έφτασε στη ράμπα φόρτωσης την ίδια στιγμή και ο ίδιος υπέθεσε ότι ο θόρυβος ήρθε απ' έξω. Αυτός ο κρότος πιθανότατα αντιστοιχεί στο μπλοκάρισμα του συμπιεστή ή την ενεργοποίηση της προστασίας υπερφόρτωσης — το σφάλμα E07 καταγράφηκε στις 00:23 π.μ., μόλις λεπτά μετά τον αναφερόμενο ήχο."
+                    "en": "Around midnight I heard a loud bang, but did not check.",
+                    "el": "Γύρω στα μεσάνυχτα άκουσα δυνατό κρότο, αλλά δεν έλεγξα."
                   },
                   "emotionalTone": "nervous_regretful",
                   "arVisuals": {
@@ -3589,20 +3536,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:30 AM — The Manager's Discovery",
-                    "el": "10:30 π.μ. — Η Ανακάλυψη της Διευθύντριας"
+                    "en": "10:30 AM",
+                    "el": "10:30 π.μ."
                   },
                   "witness": {
-                    "en": "Anna Georgiadis, Metro Supermarket store manager, who discovered the disaster when you arrived for your morning shift and now must face the full extent of the damage.",
-                    "el": "Η Άννα Γεωργιάδη, διευθύντρια του Metro Supermarket, που ανακαλύψατε την καταστροφή όταν φτάσατε για την πρωινή βάρδια και τώρα πρέπει να αντιμετωπίσετε ολόκληρη την έκταση της ζημιάς."
+                    "en": "Anna Georgiadis, store manager.",
+                    "el": "Άννα Γεωργιάδη, διευθύντρια καταστήματος."
                   },
                   "scene": {
-                    "en": "You walk the investigators through the freezer, pointing out the full scale of the loss. Your voice is tight with stress as you catalogue the damage: €6,500 in premium cuts of meat, €4,200 in seafood, €2,800 in ice cream — all destroyed. But something else bothers you. You pull the investigators to the freezer door and demonstrate: the auto-closing mechanism is stiff, requiring extra force to engage. 'My delivery staff have been complaining about this door for months,' you admit. 'They said it was too heavy, that it did not close properly by itself. I kept meaning to get it fixed but never did.'",
-                    "el": "Ξεναγείτε τους ερευνητές μέσα στον ψύκτη, δείχνοντας όλο το μέγεθος της απώλειας. Η φωνή σας είναι σφιγμένη από το άγχος καθώς καταγράφετε τη ζημιά: €6.500 σε εκλεκτά κομμάτια κρέατος, €4.200 σε θαλασσινά, €2.800 σε παγωτό — όλα κατεστραμμένα. Αλλά κάτι άλλο σας ενοχλεί. Τραβάτε τους ερευνητές στην πόρτα του ψύκτη και τους δείχνετε: ο μηχανισμός αυτόματου κλεισίματος είναι σκληρός, απαιτώντας επιπλέον δύναμη για να κλείσει. 'Οι υπάλληλοί μου στις παραδόσεις παραπονιούνται για αυτή την πόρτα εδώ και μήνες,' παραδέχεστε. 'Έλεγαν ότι ήταν πολύ βαριά, ότι δεν έκλεινε σωστά μόνη της. Σκόπευα να τη φτιάξω αλλά δεν το έκανα ποτέ.'"
+                    "en": "My record shows the guard called at 2:47 AM; I called back at 5:50.",
+                    "el": "Το αρχείο μου δείχνει κλήση του φύλακα στις 2:47 π.μ.· τον πήρα πίσω στις 5:50."
                   },
                   "keyDetail": {
-                    "en": "The freezer door was found slightly ajar when Anna arrived at 6 AM. The auto-closing mechanism has been too stiff for months, and delivery staff had repeatedly complained that the door did not seal properly on its own. While the door issue was not the primary cause of the compressor failure, an improperly sealed door would have accelerated the temperature rise after the compressor stopped, worsening the total damage and reducing the time before the alarm threshold was reached.",
-                    "el": "Η πόρτα του ψύκτη βρέθηκε ελαφρώς ανοιχτή όταν η Άννα έφτασε στις 6 π.μ. Ο μηχανισμός αυτόματου κλεισίματος ήταν πολύ σκληρός εδώ και μήνες, και το προσωπικό παραδόσεων είχε παραπονεθεί επανειλημμένα ότι η πόρτα δεν σφράγιζε σωστά μόνη της. Αν και το πρόβλημα της πόρτας δεν ήταν η κύρια αιτία της αστοχίας του συμπιεστή, μια ανεπαρκώς σφραγισμένη πόρτα θα είχε επιταχύνει την άνοδο θερμοκρασίας μετά τη διακοπή του συμπιεστή, επιδεινώνοντας τη συνολική ζημιά και μειώνοντας τον χρόνο πριν η θερμοκρασία φτάσει το όριο συναγερμού."
+                    "en": "I found the freezer door slightly open.",
+                    "el": "Βρήκα την πόρτα του θαλάμου μισάνοιχτη."
                   },
                   "emotionalTone": "stressed_guilty",
                   "arVisuals": {
@@ -3625,20 +3572,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "12:00 PM — The Systematic Documentation",
-                    "el": "12:00 μ.μ. — Η Συστηματική Τεκμηρίωση"
+                    "en": "12:00 PM",
+                    "el": "12:00 μ.μ."
                   },
                   "witness": {
-                    "en": "The junior technician, systematically documenting every piece of evidence in the freezer with your inspection checklist and temperature data logger.",
-                    "el": "Ο νεότερος τεχνικός, που τεκμηριώνετε συστηματικά κάθε στοιχείο στον ψύκτη με τη λίστα επιθεώρησης και τον καταγραφέα δεδομένων θερμοκρασίας."
+                    "en": "The junior technician.",
+                    "el": "Ο νεότερος τεχνικός."
                   },
                   "scene": {
-                    "en": "You move through the freezer with clinical precision, recording temperatures at multiple points, photographing the damage, and downloading data from the temperature logging system. The digital records paint a precise picture of the failure progression. You note the evaporator coils — completely dry, no ice whatsoever — and mark it as significant evidence. The fans spin normally, which confirms electrical power to the evaporator section was never lost. The failure is compressor-side, not an electrical outage.",
-                    "el": "Κινείστε μέσα στον ψύκτη με κλινική ακρίβεια, καταγράφοντας θερμοκρασίες σε πολλαπλά σημεία, φωτογραφίζοντας τη ζημιά και κατεβάζοντας δεδομένα από το σύστημα καταγραφής θερμοκρασίας. Τα ψηφιακά αρχεία δίνουν μια ακριβή εικόνα της εξέλιξης της αστοχίας. Παρατηρείτε τα πηνία εξατμιστή — εντελώς στεγνά, χωρίς καθόλου πάγο — και το σημειώνετε ως σημαντικό στοιχείο. Οι ανεμιστήρες περιστρέφονται κανονικά, γεγονός που επιβεβαιώνει ότι η ηλεκτρική τροφοδοσία στο τμήμα εξατμιστή δεν χάθηκε ποτέ. Πρόκειται για αστοχία στην πλευρά του συμπιεστή, όχι διακοπή ρεύματος."
+                    "en": "My record shows the air warming from 23:00, above freezing by 04:00.",
+                    "el": "Το αρχείο μου δείχνει άνοδο θερμοκρασίας από τις 23:00, πάνω από το μηδέν στις 04:00."
                   },
                   "keyDetail": {
-                    "en": "The temperature logger data reveals a critical timeline: the temperature was still normal at -17°C at 10:15 PM, held steady until approximately 11:45 PM, then the logging interval switched from standard 15-minute readings to rapid-alarm mode (every 2 minutes) at 2:47 AM when the temperature crossed the -5°C alarm threshold. The data shows the temperature rose gradually from 11:45 PM to 2:47 AM — a 3-hour thermal lag caused by the frozen mass of inventory acting as a cold reservoir.",
-                    "el": "Τα δεδομένα του καταγραφέα θερμοκρασίας αποκαλύπτουν ένα κρίσιμο χρονολόγιο: η θερμοκρασία ήταν ακόμα κανονική στους -17°C στις 10:15 μ.μ., παρέμεινε σταθερή μέχρι περίπου τις 11:45 μ.μ., στη συνέχεια το διάστημα καταγραφής άλλαξε από τυπικές μετρήσεις κάθε 15 λεπτά σε λειτουργία ταχέος συναγερμού (κάθε 2 λεπτά) στις 2:47 π.μ. όταν η θερμοκρασία ξεπέρασε το όριο συναγερμού των -5°C. Τα δεδομένα δείχνουν ότι η θερμοκρασία αυξήθηκε σταδιακά από τις 11:45 μ.μ. μέχρι τις 2:47 π.μ. — μια θερμική υστέρηση 3 ωρών που προκλήθηκε από την κατεψυγμένη μάζα αποθέματος που λειτούργησε ως ψυχρή δεξαμενή."
+                    "en": "The fans still spin: no power failure.",
+                    "el": "Οι ανεμιστήρες γυρίζουν ακόμα: δεν κόπηκε το ρεύμα."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -3660,20 +3607,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "3:00 PM — The Insurance Assessment",
-                    "el": "3:00 μ.μ. — Η Ασφαλιστική Εκτίμηση"
+                    "en": "3:00 PM",
+                    "el": "3:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Kostas Papadimitriou, insurance adjuster, reviewing the damage documentation and cross-referencing it against the maintenance records and policy terms.",
-                    "el": "Ο Κώστας Παπαδημητρίου, πραγματογνώμονας της ασφαλιστικής, που εξετάζετε την τεκμηρίωση ζημιάς και την αντιπαραβάλλετε με τα αρχεία συντήρησης και τους όρους του ασφαλιστηρίου."
+                    "en": "Kostas Papadimitriou, insurance adjuster.",
+                    "el": "Κώστας Παπαδημητρίου, πραγματογνώμονας."
                   },
                   "scene": {
-                    "en": "You walk slowly through the freezer with your clipboard, verifying the damage inventory against the store's stock records. The financial loss is substantial and well-documented. But your trained eye spots the details that complicate the claim. You note the stiff door mechanism, the lapsed maintenance contract date on the compressor nameplate sticker, and the security guard's admission about the uninvestigated noise. You dictate into your recorder: 'Multiple contributing factors identified. Primary cause appears mechanical, but maintenance compliance issues present.'",
-                    "el": "Περπατάτε αργά μέσα στον ψύκτη με το μπλοκ σημειώσεών σας, επαληθεύοντας τη λίστα των κατεστραμμένων προϊόντων με βάση τα αρχεία αποθέματος του καταστήματος. Η οικονομική απώλεια είναι σημαντική και καλά τεκμηριωμένη. Αλλά το εκπαιδευμένο μάτι σας εντοπίζει τις λεπτομέρειες που περιπλέκουν την απαίτηση. Σημειώνετε τον σκληρό μηχανισμό πόρτας, την ημερομηνία λήξης του συμβολαίου συντήρησης στο αυτοκόλλητο της πινακίδας του συμπιεστή, και την παραδοχή του φύλακα για τον θόρυβο που δεν διερευνήθηκε. Υπαγορεύετε στο καταγραφικό σας: 'Εντοπίστηκαν πολλαπλοί συμβάλλοντες παράγοντες. Η κύρια αιτία φαίνεται μηχανική, αλλά υπάρχουν ζητήματα συμμόρφωσης συντήρησης.'"
+                    "en": "My record shows the policy terms: 6-month servicing, 30-minute alarm response.",
+                    "el": "Το αρχείο μου δείχνει τους όρους: σέρβις ανά 6 μήνες, απόκριση συναγερμού σε 30 λεπτά."
                   },
                   "keyDetail": {
-                    "en": "The maintenance contract lapsed 6 months ago when the supermarket switched to a cheaper provider who never actually started service. The last scheduled professional inspection was missed entirely. Under the insurance policy's maintenance compliance clause, this gap in professional oversight may reduce the claim payout by up to 60%. Kostas notes that if the store can demonstrate the failure would have occurred regardless of maintenance — for example, due to the electrical storms — the full claim might still be partially recoverable.",
-                    "el": "Το συμβόλαιο συντήρησης έληξε πριν 6 μήνες όταν το σούπερ μάρκετ άλλαξε σε φθηνότερο πάροχο που δεν ξεκίνησε ποτέ πραγματικά το σέρβις. Η τελευταία προγραμματισμένη επαγγελματική επιθεώρηση δεν έγινε καθόλου. Σύμφωνα με τη ρήτρα συμμόρφωσης συντήρησης του ασφαλιστηρίου, αυτό το κενό στην επαγγελματική επίβλεψη μπορεί να μειώσει την αποζημίωση της απαίτησης έως και 60%. Ο Κώστας σημειώνει ότι αν το κατάστημα μπορεί να αποδείξει ότι η αστοχία θα είχε συμβεί ανεξάρτητα από τη συντήρηση — για παράδειγμα, λόγω των ηλεκτρικών καταιγίδων — η πλήρης απαίτηση μπορεί να είναι ακόμα μερικώς ανακτήσιμη."
+                    "en": "The lapsed maintenance contract may cut the payout.",
+                    "el": "Το ληγμένο συμβόλαιο συντήρησης ίσως μειώσει την αποζημίωση."
                   },
                   "emotionalTone": "analytical_skeptical",
                   "arVisuals": {
@@ -3774,12 +3721,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-02_compressor_unit.svg",
             "content": {
               "introduction": {
-                "en": "Senior technician Dimitris leads you to the compressor room. He says: 'The real evidence is always here. The freezer tells us the result, but the compressor room tells us the cause. Look for what does not belong - burn marks, oil stains, unusual sounds, or error codes.'",
-                "el": "Ο ανώτερος τεχνικός Δημήτρης σας οδηγεί στο μηχανοστάσιο. Λέει: 'Τα πραγματικά στοιχεία είναι πάντα εδώ. Ο ψύκτης μας λέει το αποτέλεσμα, αλλά το μηχανοστάσιο μας λέει την αιτία. Ψάξτε για ό,τι δεν ταιριάζει - σημάδια καψίματος, λεκέδες λαδιού, ασυνήθιστους ήχους ή κωδικούς σφάλματος.'"
+                "en": "Dimitris, the senior engineer, leads you to the machinery room. He says: 'The freezer tells us the result; the machinery room tells us the cause. Look for what does not belong: burn marks, oil stains, unusual sounds, error codes.'",
+                "el": "Ο Δημήτρης, ο ανώτερος μηχανικός, σε οδηγεί στο μηχανοστάσιο. Λέει: 'Ο θάλαμος μάς λέει το αποτέλεσμα· το μηχανοστάσιο μάς λέει την αιτία. Ψάξε ό,τι δεν ταιριάζει: σημάδια καψίματος, λεκέδες λαδιού, ασυνήθιστους ήχους, κωδικούς σφάλματος.'"
               },
               "scenario": {
-                "en": "You move to the compressor room with senior technician Dimitris. The freezer told you the result; here you look for the cause. Use AR view to inspect the machinery, control panel, and maintenance records, then connect the evidence to your theory.",
-                "el": "Μετακινείστε στο μηχανοστάσιο με τον ανώτερο τεχνικό Δημήτρη. Ο ψύκτης σάς έδειξε το αποτέλεσμα· εδώ ψάχνετε την αιτία. Χρησιμοποιήστε την προβολή AR για να επιθεωρήσετε τον εξοπλισμό, τον πίνακα ελέγχου και το αρχείο συντήρησης, και έπειτα συνδέστε τα στοιχεία με τη θεωρία σας."
+                "en": "In the machinery room, you look for the cause.",
+                "el": "Στο μηχανοστάσιο ψάχνεις την αιτία."
               },
               "arContent": [
                 {
@@ -3998,57 +3945,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide your team through analyzing this new evidence. Lead the team in understanding the chain of events: low oil → overheating → overcurrent → tripped protection → failure. Was this preventable?",
-                  "el": "Καθοδηγήστε την ομάδα σας στην ανάλυση αυτών των νέων στοιχείων. Οδηγήστε την ομάδα να κατανοήσει την αλυσίδα γεγονότων: χαμηλό λάδι → υπερθέρμανση → υπερένταση → ενεργοποίηση προστασίας → αστοχία. Θα μπορούσε να είχε αποτραπεί;"
+                  "en": "Trace the chain of events.",
+                  "el": "Ακολούθησε την αλυσίδα των γεγονότων."
                 },
                 "narrator": {
-                  "en": "Read and explain the physical evidence to your team: burnt contactor (shows overcurrent), low oil level (shows neglect), hot compressor body (shows recent operation). Each piece tells part of the story.",
-                  "el": "Διαβάστε και εξηγήστε τα φυσικά στοιχεία στην ομάδα σας: καμένος διακόπτης (δείχνει υπερένταση), χαμηλό επίπεδο λαδιού (δείχνει αμέλεια), ζεστό σώμα συμπιεστή (δείχνει πρόσφατη λειτουργία). Κάθε στοιχείο λέει ένα κομμάτι της ιστορίας."
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "Document the technical findings: error codes, timestamps, maintenance history, physical condition. Use phrases like 'The evidence indicated...' and 'Records showed that...'",
-                  "el": "Τεκμηριώστε τα τεχνικά ευρήματα: κωδικούς σφάλματος, χρονικές σημάνσεις, ιστορικό συντήρησης, φυσική κατάσταση. Χρησιμοποιήστε φράσεις όπως 'Τα στοιχεία υπέδειξαν...' και 'Τα αρχεία έδειξαν ότι...'"
+                  "en": "Link causes to effects.",
+                  "el": "Σύνδεσε αιτίες και αποτελέσματα."
                 },
                 "critic": {
-                  "en": "Critical update! The error code logged at 00:23 AM but the alarm triggered at 2:47 AM. Why the gap? Check the timeline - the freezer maintained temperature for a while after the compressor stopped. Verify this makes sense.",
-                  "el": "Κρίσιμη ενημέρωση! Ο κωδικός σφάλματος καταγράφηκε στις 00:23 πμ αλλά ο συναγερμός ενεργοποιήθηκε στις 2:47 πμ. Γιατί το κενό; Ελέγξτε το χρονολόγιο - ο ψύκτης διατήρησε θερμοκρασία για λίγο μετά τη διακοπή του συμπιεστή. Επαληθεύστε ότι αυτό στέκει."
+                  "en": "",
+                  "el": ""
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Error code sequence from the compressor controller:\n• E03 — High discharge temperature (logged 22:48 — 3 occurrences before shutdown)\n• E05 — Low oil pressure warning (logged 23:15 — compressor oil level critically low)\n• E07 — Overload protection tripped (logged 00:23 — final shutdown)\nThe sequence tells a story: the compressor overheated because oil was low, causing excessive friction and heat. It tried to restart 3 times (E03 repeats) before the overload protector permanently tripped.\n\nInvestigation sequence: Check oil sight glass → Check for leaks → Check electrical contacts → Document error history.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Ακολουθία κωδικών σφάλματος από τον ελεγκτή συμπιεστή:\n• E03 — Υψηλή θερμοκρασία κατάθλιψης (22:48 — 3 φορές πριν τη διακοπή)\n• E05 — Προειδοποίηση χαμηλής πίεσης λαδιού (23:15 — κρίσιμα χαμηλό επίπεδο)\n• E07 — Ενεργοποίηση προστασίας υπερφόρτωσης (00:23 — τελική διακοπή)\nΗ ακολουθία λέει μια ιστορία: ο συμπιεστής υπερθερμάνθηκε επειδή το λάδι ήταν χαμηλό, πράγμα που προκάλεσε υπερβολική τριβή και θερμότητα. Προσπάθησε να επανεκκινήσει 3 φορές (επαναλήψεις του E03) πριν πέσει οριστικά η προστασία υπερφόρτωσης.\n\nΣειρά διερεύνησης: Έλεγχος δείκτη λαδιού → Έλεγχος διαρροών → Έλεγχος ηλεκτρικών επαφών → Τεκμηρίωση ιστορικού σφαλμάτων."
+                  "en": "NAVIGATOR ONLY: My record shows E03 high temperature at 22:48, then E05 low oil.\nIt does not show oil checks.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει υψηλή θερμοκρασία E03 στις 22:48, μετά χαμηλό λάδι E05.\nΔεν δείχνει ελέγχους λαδιού."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Phone conversation with refrigerant supplier (from earlier that month):\nThe supplier mentioned that several businesses in the area experienced compressor oil degradation issues this summer due to a batch of refrigerant oil (POE type) with moisture contamination. Quote: \"We have had three compressors fail in commercial freezers this month. The contaminated oil causes acid formation inside the compressor, eating away at bearings and seals. If your unit has not had an oil change in over a year, it is at high risk.\"\n\nThis information was passed to the store manager but no action was taken. The supplier has records of the warning call.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Τηλεφωνική συνομιλία με προμηθευτή ψυκτικών (νωρίτερα εκείνο τον μήνα):\nΟ προμηθευτής ανέφερε ότι αρκετές επιχειρήσεις στην περιοχή αντιμετώπισαν φέτος το καλοκαίρι προβλήματα υποβάθμισης λαδιού συμπιεστή, λόγω μιας παρτίδας λαδιού ψυκτικών (τύπου POE) με επιμόλυνση από υγρασία. «Είχαμε τρεις βλάβες συμπιεστή σε εμπορικούς ψύκτες αυτόν τον μήνα. Το μολυσμένο λάδι προκαλεί σχηματισμό οξέος μέσα στον συμπιεστή, που διαβρώνει ρουλεμάν και τσιμούχες. Αν η μονάδα σας έχει πάνω από ένα χρόνο να κάνει αλλαγή λαδιού, διατρέχει υψηλό κίνδυνο.»\n\nΗ πληροφορία μεταφέρθηκε στη διευθύντρια του καταστήματος, αλλά δεν έγινε καμία ενέργεια. Ο προμηθευτής έχει καταγραφή της προειδοποιητικής κλήσης."
+                  "en": "NARRATOR ONLY: My record shows frozen goods held the cold from 00:23 to 2:47 AM.\nIt does not show why the compressor stopped.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ότι τα κατεψυγμένα κράτησαν το κρύο από 00:23 ως 2:47 π.μ.\nΔεν δείχνει γιατί σταμάτησε ο συμπιεστής."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Complete maintenance log extract (Unit FRZ-01):\n• 14 months ago — Full service by TechCool Ltd. Notes: \"All parameters normal. Oil level good. Recommend next service in 6 months.\"\n• 10 months ago — Service DUE but not performed. No record of scheduling.\n• 8 months ago — Brief visit by different company. Notes: \"Compressor running hot. Recommend oil analysis and change. Customer declined due to cost (€280).\"\n• 4 months ago — Routine check by original company. Notes: \"Oil level lower than expected. Slight discoloration (darkening). URGENT: Schedule oil change within 30 days.\" Status: \"Customer notified verbally. Work order #WO-4471 created but never approved.\"\n• Since then — NO maintenance performed.\n\nThe paper trail shows the failure was predicted and preventable.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Πλήρες απόσπασμα αρχείου συντήρησης (Μονάδα FRZ-01):\n• Πριν 14 μήνες — Πλήρες σέρβις από την TechCool Ltd. Σημειώσεις: «Όλες οι παράμετροι κανονικές. Στάθμη λαδιού καλή. Συνιστάται επόμενο σέρβις σε 6 μήνες.»\n• Πριν 10 μήνες — Σέρβις ΟΦΕΙΛΟΜΕΝΟ αλλά δεν εκτελέστηκε. Δεν υπάρχει καταγραφή προγραμματισμού.\n• Πριν 8 μήνες — Σύντομη επίσκεψη από άλλη εταιρεία. Σημειώσεις: «Ο συμπιεστής δουλεύει ζεστός. Συνιστάται ανάλυση και αλλαγή λαδιού. Ο πελάτης αρνήθηκε λόγω κόστους (280€).»\n• Πριν 4 μήνες — Τακτικός έλεγχος από την αρχική εταιρεία. Σημειώσεις: «Στάθμη λαδιού χαμηλότερη από το αναμενόμενο. Ελαφρύς αποχρωματισμός (σκούρεμα). ΕΠΕΙΓΟΝ: Αλλαγή λαδιού εντός 30 ημερών.» Κατάσταση: «Ο πελάτης ενημερώθηκε προφορικά. Εντολή εργασίας #WO-4471 δημιουργήθηκε αλλά δεν εγκρίθηκε ποτέ.»\n• Από τότε — ΔΕΝ έγινε καμία συντήρηση.\n\nΤο αρχείο δείχνει ότι η βλάβη είχε προβλεφθεί και ήταν αποτρέψιμη."
+                  "en": "RECORDER ONLY: My record shows service 14 months ago; oil order WO-4471 never approved.\nIt does not show what it costs.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή λαδιού WO-4471 δεν εγκρίθηκε.\nΔεν δείχνει τι κοστίζει."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Warranty and liability analysis:\nManufacturer warranty terms (Section 7.3): \"Warranty coverage requires documented professional maintenance at intervals not exceeding 6 months for commercial applications. Failure to maintain records of oil changes, filter replacements, and electrical inspections shall void compressor warranty.\"\n\nCurrent status: 14 months since last full service (required: 6 months). Oil change recommended 8 months ago was declined. Urgent oil change ordered 4 months ago was never completed.\n\nLiability implications:\n□ Warranty is almost certainly VOID due to maintenance neglect\n□ Insurance may reduce payout — 'contributory negligence' by the store\n□ The bypassed surge protector (jumper wires found) removes electrical protection — this is a code violation\n□ The propped-open machinery room door allowed 40°C+ ambient air, accelerating the failure",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Ανάλυση εγγύησης και ευθύνης:\nΌροι εγγύησης κατασκευαστή (Ενότητα 7.3): «Η κάλυψη εγγύησης απαιτεί τεκμηριωμένη επαγγελματική συντήρηση σε διαστήματα που δεν υπερβαίνουν τους 6 μήνες για εμπορικές εφαρμογές. Η μη τήρηση αρχείων για αλλαγές λαδιού, αντικαταστάσεις φίλτρων και ηλεκτρικούς ελέγχους ακυρώνει την εγγύηση του συμπιεστή.»\n\nΤρέχουσα κατάσταση: 14 μήνες από το τελευταίο πλήρες σέρβις (απαιτούμενο: 6 μήνες). Αλλαγή λαδιού που συστήθηκε πριν 8 μήνες απορρίφθηκε. Επείγουσα αλλαγή πριν 4 μήνες δεν ολοκληρώθηκε.\n\nΕπιπτώσεις ευθύνης:\n□ Η εγγύηση είναι σχεδόν σίγουρα ΑΚΥΡΗ λόγω αμέλειας συντήρησης\n□ Η ασφάλεια μπορεί να μειώσει αποζημίωση — «συνυπαιτιότητα» του καταστήματος\n□ Το γεφυρωμένο αντιυπερτασικό (βρέθηκαν καλώδια γεφύρωσης) καταργεί την ηλεκτρική προστασία — αποτελεί παράβαση κανονισμών\n□ Η ανοιχτή πόρτα μηχανοστασίου άφησε να μπει αέρας 40°C+, επιταχύνοντας τη βλάβη"
+                  "en": "CRITIC ONLY: My record shows up to 60% less payout without 6-month servicing.\nIt does not show service dates.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει έως 60% λιγότερη αποζημίωση χωρίς σέρβις ανά 6 μήνες.\nΔεν δείχνει ημερομηνίες σέρβις."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:15 AM — The Mechanical Room Approach",
-                    "el": "7:15 π.μ. — Η Προσέγγιση στο Μηχανοστάσιο"
+                    "en": "7:15 AM",
+                    "el": "7:15 π.μ."
                   },
                   "witness": {
-                    "en": "Yiannis Alexiou, the night security guard, approaching the mechanical room at the end of your shift to show the investigation team where you heard the strange noise.",
-                    "el": "Ο Γιάννης Αλεξίου, ο νυχτερινός φύλακας, που πλησιάζετε το μηχανοστάσιο στο τέλος της βάρδιάς σας για να δείξετε στην ομάδα διερεύνησης πού ακούσατε τον παράξενο θόρυβο."
+                    "en": "Yiannis Alexiou, night guard.",
+                    "el": "Γιάννης Αλεξίου, νυχτερινός φύλακας."
                   },
                   "scene": {
-                    "en": "You lead the investigators down the corridor to the mechanical room. The door is still propped open with a wooden wedge — the maintenance staff left it that way last week because of the summer heat. As you approach, you remember the heavy bang you heard around midnight. You point to the compressor: 'That is the machine. It was making strange noises before the bang, like a grinding sound. After the bang, everything went quiet.'",
-                    "el": "Οδηγείτε τους ερευνητές στον διάδρομο προς το μηχανοστάσιο. Η πόρτα είναι ακόμα ανοιχτή με μια ξύλινη σφήνα — το προσωπικό συντήρησης την άφησε έτσι την προηγούμενη εβδομάδα λόγω της καλοκαιρινής ζέστης. Καθώς πλησιάζετε, θυμάστε τον δυνατό κρότο που ακούσατε γύρω στα μεσάνυχτα. Δείχνετε τον συμπιεστή: 'Αυτό είναι το μηχάνημα. Έκανε παράξενους θορύβους πριν τον κρότο, σαν τρίξιμο. Μετά τον κρότο, όλα σίγησαν.'"
+                    "en": "My record shows E03 high temperature at 22:48, then E05 low oil.",
+                    "el": "Το αρχείο μου δείχνει υψηλή θερμοκρασία E03 στις 22:48, μετά χαμηλό λάδι E05."
                   },
                   "keyDetail": {
-                    "en": "The mechanical room door was propped open for ventilation because of the summer heat. The ambient temperature in the room reached over 40°C according to the room thermometer. This elevated temperature forced the compressor to work much harder to reject heat, significantly increasing its operating temperature and accelerating wear on already-compromised components.",
-                    "el": "Η πόρτα του μηχανοστασίου ήταν ανοιχτή για εξαερισμό λόγω της καλοκαιρινής ζέστης. Η θερμοκρασία περιβάλλοντος στον χώρο έφτασε πάνω από 40°C σύμφωνα με το θερμόμετρο χώρου. Αυτή η αυξημένη θερμοκρασία ανάγκασε τον συμπιεστή να δουλέψει πολύ σκληρότερα για να αποβάλει θερμότητα, αυξάνοντας σημαντικά τη θερμοκρασία λειτουργίας του και επιταχύνοντας τη φθορά σε ήδη επιβαρυμένα εξαρτήματα."
+                    "en": "The room passed 40°C, door propped open.",
+                    "el": "Ο χώρος ξεπέρασε τους 40°C, με την πόρτα ανοιχτή."
                   },
                   "emotionalTone": "nervous_helpful",
                   "arVisuals": {
@@ -4070,20 +4017,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:00 AM — The Senior Technician's Diagnosis",
-                    "el": "11:00 π.μ. — Η Διάγνωση του Ανώτερου Τεχνικού"
+                    "en": "11:00 AM",
+                    "el": "11:00 π.μ."
                   },
                   "witness": {
-                    "en": "Dimitris Konstantinidis, senior refrigeration engineer, explaining your diagnosis of the compressor failure to store manager Anna Georgiadis.",
-                    "el": "Ο Δημήτρης Κωνσταντινίδης, ανώτερος μηχανικός ψύξης, που εξηγείτε τη διάγνωσή σας για την αστοχία του συμπιεστή στη διευθύντρια Άννα Γεωργιάδη."
+                    "en": "Dimitris Konstantinidis, senior refrigeration engineer.",
+                    "el": "Δημήτρης Κωνσταντινίδης, ανώτερος μηχανικός ψύξης."
                   },
                   "scene": {
-                    "en": "You stand beside the silent compressor, pointing out evidence to Anna. The burnt contactor tells a clear story to your experienced eyes. You unscrew the electrical panel cover and show her the melted contact surfaces. 'See these pitted marks? This contactor has been arcing for weeks, maybe months. Each time it engaged, the damaged contacts drew more current, creating more heat, causing more damage. It was a vicious cycle heading toward exactly this outcome.'",
-                    "el": "Στέκεστε δίπλα στον σιωπηλό συμπιεστή, δείχνοντας στοιχεία στην Άννα. Ο καμένος διακόπτης αφηγείται μια ξεκάθαρη ιστορία στα έμπειρα μάτια σας. Ξεβιδώνετε το κάλυμμα του ηλεκτρικού πίνακα και της δείχνετε τις λιωμένες επιφάνειες επαφών. 'Βλέπετε αυτά τα φαγώματα; Αυτός ο διακόπτης δημιουργούσε ηλεκτρικό τόξο εδώ και εβδομάδες, ίσως μήνες. Κάθε φορά που ενεργοποιούνταν, οι κατεστραμμένες επαφές τραβούσαν περισσότερο ρεύμα, δημιουργώντας περισσότερη θερμότητα, προκαλώντας μεγαλύτερη ζημιά. Ήταν ένας φαύλος κύκλος που οδηγούσε ακριβώς σε αυτό το αποτέλεσμα.'"
+                    "en": "My record shows frozen goods held the cold from 00:23 to 2:47 AM.",
+                    "el": "Το αρχείο μου δείχνει ότι τα κατεψυγμένα κράτησαν το κρύο από 00:23 ως 2:47 π.μ."
                   },
                   "keyDetail": {
-                    "en": "The compressor contactor is burned out, and the pitting pattern on the contacts indicates repeated electrical arcing over an extended period. The surge protector that should have protected against power spikes was found bypassed — jumper wires were installed during previous maintenance to work around a faulty surge protector that was never replaced. Last week's electrical storms likely delivered the final damaging surges through this unprotected circuit.",
-                    "el": "Ο διακόπτης του συμπιεστή είναι καμένος και το μοτίβο φθοράς στις επαφές υποδεικνύει επαναλαμβανόμενο ηλεκτρικό τόξο για παρατεταμένη περίοδο. Το αντιυπερτασικό που έπρεπε να προστατεύει από αιχμές τάσης βρέθηκε γεφυρωμένο — σε προηγούμενη συντήρηση είχαν τοποθετηθεί καλώδια γεφύρωσης για να παρακαμφθεί ένα ελαττωματικό αντιυπερτασικό που δεν αντικαταστάθηκε ποτέ. Οι ηλεκτρικές καταιγίδες της προηγούμενης εβδομάδας πιθανότατα προκάλεσαν τις τελικές καταστροφικές αιχμές μέσω αυτού του απροστάτευτου κυκλώματος."
+                    "en": "Contactor K2 is burnt and the surge protector bypassed.",
+                    "el": "Το ρελέ ισχύος K2 είναι καμένο και το αντιυπερτασικό γεφυρωμένο."
                   },
                   "emotionalTone": "authoritative_explanatory",
                   "arVisuals": {
@@ -4106,20 +4053,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "1:00 PM — The Compressor Room Documentation",
-                    "el": "1:00 μ.μ. — Η Τεκμηρίωση του Μηχανοστασίου"
+                    "en": "1:00 PM",
+                    "el": "1:00 μ.μ."
                   },
                   "witness": {
-                    "en": "The junior technician, systematically documenting every piece of evidence in the compressor room with your inspection checklist and camera.",
-                    "el": "Ο νεότερος τεχνικός, που τεκμηριώνετε συστηματικά κάθε στοιχείο στο μηχανοστάσιο με τη λίστα επιθεώρησης και τη φωτογραφική μηχανή σας."
+                    "en": "The junior technician.",
+                    "el": "Ο νεότερος τεχνικός."
                   },
                   "scene": {
-                    "en": "You work through the compressor room methodically, photographing and measuring everything. The control panel error log confirms E07 at 00:23 AM. You check the oil sight glass and the level is critically low — barely visible in the bottom of the glass. You photograph the maintenance log on the wall: last service 14 months ago, with a handwritten note 'compressor running hot, recommend oil change' that was clearly never followed up. The oil log book hangs from a hook nearby, its pages dusty.",
-                    "el": "Δουλεύετε μεθοδικά στο μηχανοστάσιο, φωτογραφίζοντας και μετρώντας τα πάντα. Το αρχείο σφαλμάτων του πίνακα ελέγχου επιβεβαιώνει E07 στις 00:23 π.μ. Ελέγχετε τον δείκτη λαδιού και η στάθμη είναι κρίσιμα χαμηλή — μόλις ορατή στο κάτω μέρος του δείκτη. Φωτογραφίζετε το αρχείο συντήρησης στον τοίχο: τελευταία συντήρηση 14 μήνες πριν, με χειρόγραφη σημείωση 'ο συμπιεστής δουλεύει ζεστός, συνιστάται αλλαγή λαδιού' που σαφώς δεν ακολουθήθηκε ποτέ. Το βιβλίο καταγραφής λαδιού κρέμεται από έναν γάντζο κοντά, με σκονισμένες σελίδες."
+                    "en": "My record shows service 14 months ago; oil order WO-4471 never approved.",
+                    "el": "Το αρχείο μου δείχνει σέρβις πριν 14 μήνες· η εντολή λαδιού WO-4471 δεν εγκρίθηκε."
                   },
                   "keyDetail": {
-                    "en": "The compressor oil level is critically low — barely visible in the sight glass. The oil log book shows the last oil level check was 8 months ago, and no oil has been added since the last full service 14 months ago. The manufacturer specifies monthly oil checks and a full oil change every 6 months for this compressor model. The chronic lack of lubrication directly caused excessive friction, overheating, and the eventual motor burnout.",
-                    "el": "Η στάθμη λαδιού του συμπιεστή είναι κρίσιμα χαμηλή — μόλις ορατή στον δείκτη. Το βιβλίο καταγραφής λαδιού δείχνει ότι ο τελευταίος έλεγχος στάθμης λαδιού ήταν πριν 8 μήνες, και δεν έχει προστεθεί λάδι από την τελευταία πλήρη συντήρηση πριν 14 μήνες. Ο κατασκευαστής καθορίζει ελέγχους λαδιού κάθε μήνα και πλήρη αλλαγή λαδιού κάθε 6 μήνες για αυτό το μοντέλο συμπιεστή. Η χρόνια έλλειψη λίπανσης προκάλεσε άμεσα υπερβολική τριβή, υπερθέρμανση και τελικά κάψιμο του κινητήρα."
+                    "en": "Oil was last checked 8 months ago.",
+                    "el": "Το λάδι ελέγχθηκε τελευταία φορά πριν 8 μήνες."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -4141,20 +4088,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "4:00 PM — The Insurance Review",
-                    "el": "4:00 μ.μ. — Η Ασφαλιστική Επισκόπηση"
+                    "en": "4:00 PM",
+                    "el": "4:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Kostas Papadimitriou, insurance adjuster, comparing the maintenance records against manufacturer requirements to determine liability and claim validity.",
-                    "el": "Ο Κώστας Παπαδημητρίου, πραγματογνώμονας της ασφαλιστικής, που συγκρίνετε τα αρχεία συντήρησης με τις απαιτήσεις του κατασκευαστή για να προσδιορίσετε την ευθύνη και την εγκυρότητα της απαίτησης."
+                    "en": "Kostas Papadimitriou, insurance adjuster.",
+                    "el": "Κώστας Παπαδημητρίου, πραγματογνώμονας."
                   },
                   "scene": {
-                    "en": "You sit at the manager's desk with the maintenance records, manufacturer specifications, and the insurance policy spread before you. The picture is damning: the manufacturer's maintenance schedule is crystal clear, and the supermarket's compliance is virtually non-existent. You cross-reference each requirement against the actual service history, marking each gap with a red pen. Anna watches nervously from across the desk.",
-                    "el": "Κάθεστε στο γραφείο της διευθύντριας με τα αρχεία συντήρησης, τις προδιαγραφές κατασκευαστή και το ασφαλιστήριο απλωμένα μπροστά σας. Η εικόνα είναι επιβαρυντική: το πρόγραμμα συντήρησης του κατασκευαστή είναι ξεκάθαρο, και η συμμόρφωση του σούπερ μάρκετ είναι ουσιαστικά ανύπαρκτη. Αντιπαραβάλλετε κάθε απαίτηση με το πραγματικό ιστορικό σέρβις, σημειώνοντας κάθε κενό με κόκκινο στυλό. Η Άννα παρακολουθεί νευρικά από την απέναντι πλευρά του γραφείου."
+                    "en": "My record shows up to 60% less payout without 6-month servicing.",
+                    "el": "Το αρχείο μου δείχνει έως 60% λιγότερη αποζημίωση χωρίς σέρβις ανά 6 μήνες."
                   },
                   "keyDetail": {
-                    "en": "The manufacturer specifies monthly oil level checks and quarterly contactor inspections — neither was performed. The maintenance contract lapsed 6 months ago due to budget cuts, and the last scheduled inspection was missed entirely. The insurance policy contains a maintenance compliance clause: failure to follow manufacturer-recommended maintenance schedules may reduce the claim by up to 60%. This negligence pattern will significantly impact the insurance payout.",
-                    "el": "Ο κατασκευαστής καθορίζει μηνιαίους ελέγχους στάθμης λαδιού και τριμηνιαίες επιθεωρήσεις διακόπτη — δεν εκτελέστηκε κανένα από τα δύο. Το συμβόλαιο συντήρησης έληξε πριν 6 μήνες λόγω περικοπών προϋπολογισμού, και η τελευταία προγραμματισμένη επιθεώρηση δεν έγινε καθόλου. Το ασφαλιστήριο περιέχει ρήτρα συμμόρφωσης συντήρησης: η μη τήρηση των συνιστώμενων από τον κατασκευαστή προγραμμάτων συντήρησης μπορεί να μειώσει την απαίτηση έως και 60%. Αυτό το μοτίβο αμέλειας θα επηρεάσει σημαντικά την ασφαλιστική αποζημίωση."
+                    "en": "Monthly oil and quarterly contactor checks were skipped.",
+                    "el": "Οι μηνιαίοι έλεγχοι λαδιού και οι τριμηνιαίοι του ρελέ ισχύος παραλείφθηκαν."
                   },
                   "emotionalTone": "analytical_stern",
                   "arVisuals": {
@@ -4317,8 +4264,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_compressor_failure",
                 "text": {
-                  "en": "Compressor failure - The dry evaporator coils suggest refrigerant stopped flowing, indicating a compressor or refrigerant system problem.",
-                  "el": "Αστοχία συμπιεστή - Τα ξηρά πηνία εξατμιστή υποδεικνύουν ότι σταμάτησε η ροή ψυκτικού, υποδεικνύοντας πρόβλημα συμπιεστή ή συστήματος ψυκτικού."
+                  "en": "Compressor failure: the dry evaporator coils suggest the refrigerant stopped flowing.",
+                  "el": "Αστοχία συμπιεστή: τα ξηρά πηνία εξατμιστή δείχνουν ότι σταμάτησε η ροή ψυκτικού."
                 },
                 "consequence": {
                   "en": "This hypothesis is supported by evidence. Proceeding to the compressor room will likely confirm or refine this theory.",
@@ -4329,8 +4276,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_power_failure",
                 "text": {
-                  "en": "Power failure - The system may have lost electrical power during the night, causing the complete shutdown.",
-                  "el": "Διακοπή ρεύματος - Το σύστημα μπορεί να έχασε ηλεκτρική ισχύ κατά τη διάρκεια της νύχτας, προκαλώντας πλήρη διακοπή λειτουργίας."
+                  "en": "Power failure: the system may have lost electrical power during the night.",
+                  "el": "Διακοπή ρεύματος: το σύστημα μπορεί να έχασε ηλεκτρική τροφοδοσία μέσα στη νύχτα."
                 },
                 "consequence": {
                   "en": "Evidence contradicts this: the evaporator fans are running normally, suggesting power is available. This hypothesis will need revision.",
@@ -4341,8 +4288,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_door_seal",
                 "text": {
-                  "en": "Door seal failure - Warm air may have leaked into the freezer through a damaged door seal.",
-                  "el": "Αστοχία στεγανοποίησης πόρτας - Ζεστός αέρας μπορεί να διέρρευσε στον ψύκτη μέσω κατεστραμμένης στεγανοποίησης πόρτας."
+                  "en": "Door seal failure: warm air may have leaked in through a damaged door seal.",
+                  "el": "Αστοχία στεγανοποίησης πόρτας: ζεστός αέρας μπορεί να μπήκε από φθαρμένη στεγανοποίηση."
                 },
                 "consequence": {
                   "en": "Evidence contradicts this: the door seal appears intact and closes properly. Also, a door seal issue would not cause dry evaporator coils. This hypothesis will need revision.",
@@ -4390,8 +4337,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_fully_preventable",
                 "text": {
-                  "en": "Fully preventable through proper maintenance - The evidence clearly shows maintenance neglect as the primary cause. The store owner bears primary responsibility.",
-                  "el": "Πλήρως αποτρέψιμη μέσω σωστής συντήρησης - Τα στοιχεία δείχνουν σαφώς την αμέλεια συντήρησης ως την κύρια αιτία. Ο ιδιοκτήτης του καταστήματος φέρει την κύρια ευθύνη."
+                  "en": "Fully preventable: maintenance neglect was the main cause. The store owner bears primary responsibility.",
+                  "el": "Πλήρως αποτρέψιμη: κύρια αιτία ήταν η αμέλεια συντήρησης. Την κύρια ευθύνη φέρει ο ιδιοκτήτης."
                 },
                 "consequence": {
                   "en": "This accurate but incomplete assessment may result in claim denial. Consider all contributing factors for a balanced report.",
@@ -4402,8 +4349,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_shared_responsibility",
                 "text": {
-                  "en": "Preventable with shared responsibility - Maintenance neglect was the root cause, but the failed emergency response system and untrained guard contributed to the extent of damage.",
-                  "el": "Αποτρέψιμη με κοινή ευθύνη - Η αμέλεια συντήρησης ήταν η βασική αιτία, αλλά το αποτυχημένο σύστημα απόκρισης έκτακτης ανάγκης και ο μη εκπαιδευμένος φύλακας συνέβαλαν στην έκταση της ζημιάς."
+                  "en": "Preventable, shared responsibility: neglect caused it. A failed emergency response and untrained guard worsened it.",
+                  "el": "Αποτρέψιμη, κοινή ευθύνη: αιτία η αμέλεια. Η αποτυχημένη απόκριση και ο ανεκπαίδευτος φύλακας επιδείνωσαν τη ζημιά."
                 },
                 "consequence": {
                   "en": "This balanced, evidence-based assessment acknowledges all factors and provides the insurance company with complete information to process the claim fairly.",
@@ -4414,8 +4361,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_not_preventable",
                 "text": {
-                  "en": "Not reasonably preventable - Equipment failures happen; the alarm system worked correctly and the store did what it could.",
-                  "el": "Όχι εύλογα αποτρέψιμη - Οι αστοχίες εξοπλισμού συμβαίνουν· το σύστημα συναγερμού λειτούργησε σωστά και το κατάστημα έκανε ό,τι μπορούσε."
+                  "en": "Not reasonably preventable: equipment failures happen. The alarm worked and the store did its best.",
+                  "el": "Όχι εύλογα αποτρέψιμη: οι αστοχίες συμβαίνουν. Ο συναγερμός λειτούργησε και το κατάστημα έκανε ό,τι μπορούσε."
                 },
                 "consequence": {
                   "en": "This assessment ignores the clear evidence of maintenance neglect and the ignored technician warning. It lacks objectivity and may damage your credibility as investigators.",
@@ -4448,6 +4395,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-03",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Mechanical Engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "parallel-worlds",
@@ -4456,8 +4404,8 @@ const SCENARIOS_DATA = {
           "el": "Τρεις Πλευρές της Ιστορίας: Η Καταγγελία για το Κλιματιστικό"
         },
         "description": {
-          "en": "A customer has filed a formal complaint about an AC installation that 'never worked properly.' Explore the same situation from three different viewpoints: the technician who did the work, the frustrated customer, and the company manager who must resolve the dispute. Practice reported speech, diplomatic language, and reconciling different perspectives.",
-          "el": "Ένας πελάτης έχει υποβάλει επίσημη καταγγελία για εγκατάσταση κλιματιστικού που 'δεν λειτούργησε ποτέ σωστά.' Εξερευνήστε την ίδια κατάσταση από τρεις διαφορετικές οπτικές γωνίες: τον τεχνικό που έκανε τη δουλειά, τον απογοητευμένο πελάτη και τον διευθυντή της εταιρείας που πρέπει να επιλύσει τη διαφορά. Εξασκηθείτε στον πλάγιο λόγο, στη διπλωματική γλώσσα και στη συμφιλίωση διαφορετικών οπτικών."
+          "en": "A customer says her new AC 'never worked properly.' Hear the technician, the customer and the company. Practise reported speech and diplomatic language.",
+          "el": "Μια πελάτισσα λέει ότι το νέο της κλιματιστικό «δεν λειτούργησε ποτέ σωστά». Άκου τον τεχνικό, την πελάτισσα και την εταιρεία. Εξασκήσου στον πλάγιο λόγο και στη διπλωματική γλώσσα."
         },
         "narrativeFlow": "multi-perspective",
         "targetLevel": "B1-B2",
@@ -4705,12 +4653,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-03_technician_view.svg",
             "content": {
               "introduction": {
-                "en": "Andreas Vlachos, the installation technician, shares his perspective. He has his work records, photos from the installation, and technical measurements to support his account.",
-                "el": "Ο Ανδρέας Βλάχος, ο τεχνικός εγκατάστασης, μοιράζεται την οπτική του. Έχει τα αρχεία εργασίας του, φωτογραφίες από την εγκατάσταση και τεχνικές μετρήσεις για να υποστηρίξει την αφήγησή του."
+                "en": "Andreas Vlachos, the installation technician, gives his side. He has his work records, installation photos and measurements. He says he warned Sofia about very hot days.",
+                "el": "Ο Ανδρέας Βλάχος, ο τεχνικός εγκατάστασης, λέει τη δική του πλευρά. Έχει τα αρχεία εργασίας του, φωτογραφίες της εγκατάστασης και μετρήσεις. Λέει ότι προειδοποίησε τη Σοφία για τις πολύ ζεστές μέρες."
               },
               "scenario": {
-                "en": "ANDREAS'S ACCOUNT:\n\n'I installed the 3.5kW split system on March 15th. The apartment is 45m² with large south-facing windows - right on the limit for this unit size. I told Mrs. Michailidou at the time that this unit would struggle on very hot days, but she said the budget was fixed.\n\nDuring installation, I found the only possible outdoor unit location was on a wall that gets direct afternoon sun. I mentioned this would reduce efficiency. I also noted the apartment has poor insulation - I could feel drafts around the windows.\n\nI tested the system after installation: it cooled from 32°C to 24°C in about 40 minutes - completely normal for the unit size and conditions. I showed her the temperature on the remote and she signed the completion form.\n\nWhen she called two weeks later saying it was not cooling, I came back for free. The system was working perfectly - 8°C difference between inlet and outlet air. But she was running it with windows open and setting it to 18°C, which is unrealistic.\n\nI tried to explain that you cannot cool an apartment with windows open, but she got upset and said I was blaming her. I suggested she close the curtains in the afternoon and keep windows closed, but she said she needs fresh air.\n\nThis unit is working exactly as designed. The problem is the apartment conditions and how she uses it, not my installation.'",
-              "el": "Η ΑΦΗΓΗΣΗ ΤΟΥ ΑΝΔΡΕΑ:\n\n'Εγκατέστησα το split system 3,5kW στις 15 Μαρτίου. Το διαμέρισμα είναι 45m² με μεγάλα νότια παράθυρα - ακριβώς στο όριο για αυτό το μέγεθος μονάδας. Είπα στην κα Μιχαηλίδου τότε ότι αυτή η μονάδα θα δυσκολευόταν τις πολύ ζεστές μέρες, αλλά είπε ότι ο προϋπολογισμός της δεν άλλαζε.\n\nΚατά την εγκατάσταση, βρήκα ότι η μόνη δυνατή θέση για την εξωτερική μονάδα ήταν σε τοίχο που δέχεται απευθείας απογευματινό ήλιο. Ανέφερα ότι αυτό θα μείωνε την απόδοση. Σημείωσα επίσης ότι το διαμέρισμα έχει κακή μόνωση - ένιωθα ρεύματα γύρω από τα παράθυρα.\n\nΔοκίμασα το σύστημα μετά την εγκατάσταση: έψυξε από 32°C σε 24°C σε περίπου 40 λεπτά - απολύτως φυσιολογικό για το μέγεθος της μονάδας και τις συνθήκες. Της έδειξα τη θερμοκρασία στο τηλεχειριστήριο και υπέγραψε τη φόρμα ολοκλήρωσης.\n\nΌταν τηλεφώνησε δύο εβδομάδες αργότερα λέγοντας ότι δεν ψύχει, επέστρεψα δωρεάν. Το σύστημα λειτουργούσε τέλεια - 8°C διαφορά μεταξύ εισερχόμενου και εξερχόμενου αέρα. Αλλά το λειτουργούσε με ανοιχτά παράθυρα και ρυθμισμένο στους 18°C, που είναι μη ρεαλιστικό.\n\nΠροσπάθησα να εξηγήσω ότι δεν μπορείς να ψύξεις διαμέρισμα με ανοιχτά παράθυρα, αλλά αναστατώθηκε και είπε ότι την κατηγορούσα. Της πρότεινα να κλείνει τις κουρτίνες το απόγευμα και τα παράθυρα, αλλά είπε ότι χρειάζεται φρέσκο αέρα.\n\nΑυτή η μονάδα λειτουργεί ακριβώς όπως σχεδιάστηκε. Το πρόβλημα είναι οι συνθήκες του διαμερίσματος και ο τρόπος που το χρησιμοποιεί, όχι η εγκατάστασή μου.'"
+                "en": "At Sofia's 45 m² apartment, Andreas answers her complaint.",
+              "el": "Στο διαμέρισμα 45 m² της Σοφίας, ο Ανδρέας απαντά στην καταγγελία της."
               },
               "arContent": [
                 {
@@ -4929,57 +4877,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide your team through presenting the technician's case. Note the objective facts: test results, customer signature, follow-up visit. Also note: technician gave verbal warnings but did not document them.",
-                  "el": "Καθοδηγήστε την ομάδα σας στην παρουσίαση της υπόθεσης του τεχνικού. Σημειώστε τα αντικειμενικά γεγονότα: αποτελέσματα δοκιμών, υπογραφή της πελάτισσας, επανεπίσκεψη. Σημειώστε επίσης: ο τεχνικός έδωσε προφορικές προειδοποιήσεις αλλά δεν τις κατέγραψε."
+                  "en": "Sort facts from claims.",
+                  "el": "Ξεχώρισε τα γεγονότα από τους ισχυρισμούς."
                 },
                 "narrator": {
-                  "en": "Read aloud the technician's version of events. Explain what he claims happened: proper testing, customer signed off, technical limitations communicated. Help team understand his perspective.",
-                  "el": "Διαβάστε δυνατά την εκδοχή των γεγονότων του τεχνικού. Εξηγήστε τι ισχυρίζεται ότι συνέβη: σωστή δοκιμή, υπογραφή πελάτη, ενημέρωση για τους τεχνικούς περιορισμούς. Βοηθήστε την ομάδα να καταλάβει την οπτική του."
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "Begin documenting the technician's perspective using reported speech: 'Andreas stated that...', 'According to his records...', 'He claimed that...'. Note facts separately from opinions.",
-                  "el": "Αρχίστε να τεκμηριώνετε την οπτική του τεχνικού χρησιμοποιώντας πλάγιο λόγο: 'Ο Ανδρέας δήλωσε ότι...', 'Σύμφωνα με τα αρχεία του...', 'Ισχυρίστηκε ότι...'. Σημειώστε γεγονότα ξεχωριστά από απόψεις."
+                  "en": "Use reported speech.",
+                  "el": "Γράψε σε πλάγιο λόγο."
                 },
                 "critic": {
-                  "en": "Identify both valid points and weaknesses in the technician's case. Does his account seem fair? Note that he gave verbal warnings but did not document them - this is a process gap. What might the customer say in response?",
-                  "el": "Εντοπίστε τα έγκυρα σημεία και τις αδυναμίες στην υπόθεση του τεχνικού. Φαίνεται δίκαιη η αφήγησή του; Σημειώστε ότι έδωσε προφορικές προειδοποιήσεις αλλά δεν τις τεκμηρίωσε - αυτό είναι κενό διαδικασίας. Τι θα μπορούσε να απαντήσει η πελάτισσα;"
+                  "en": "Weigh Andreas's case fairly.",
+                  "el": "Ζύγισε δίκαια την υπόθεση του Ανδρέα."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Technician Andreas's original site survey notes (pre-installation):\n• Room dimensions: 45m² with 3.2m ceiling height = 144m³ volume\n• Heat load calculation: South-facing windows (12m² glass area) + 4th floor (roof heat) + open-plan kitchen = estimated 5.2kW cooling load\n• Unit selected: 3.5kW (12,000 BTU) — NOTE: Andreas wrote in margin: \"Customer insisted on cheaper 3.5kW unit despite my recommendation for 5kW. Verbal agreement that performance may be limited on hottest days (>38°C).\"\n• No written record of this verbal agreement exists — only these personal notes.\n\nThis is critical: the technician knew the unit was undersized but the customer chose to save money.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Σημειώσεις αρχικής αυτοψίας του τεχνικού Ανδρέα (πριν από την εγκατάσταση):\n• Διαστάσεις: 45m² με ύψος 3,2m = 144m³\n• Υπολογισμός θερμικού φορτίου: Νότια παράθυρα (12m² γυαλί) + 4ος όροφος (θερμότητα οροφής) + ανοιχτή κουζίνα = εκτιμώμενο ψυκτικό φορτίο 5,2kW\n• Επιλεγμένη μονάδα: 3,5kW (12.000 BTU) — ΣΗΜΕΙΩΣΗ του Ανδρέα στο περιθώριο: «Η πελάτισσα επέμεινε στη φθηνότερη μονάδα 3,5kW παρά τη σύστασή μου για 5kW. Προφορική συμφωνία ότι η απόδοση μπορεί να είναι περιορισμένη τις πιο ζεστές μέρες (>38°C).»\n• Δεν υπάρχει γραπτό αρχείο αυτής της προφορικής συμφωνίας — μόνο αυτές οι προσωπικές σημειώσεις.\n\nΚρίσιμο: ο τεχνικός ήξερε ότι η μονάδα ήταν υποδιαστασιολογημένη αλλά η πελάτισσα επέλεξε εξοικονόμηση."
+                  "en": "NAVIGATOR ONLY: My record shows 60 cm clearance on 15 March.\nIt does not show today's room temperature.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει απόσταση 60 cm στις 15 Μαρτίου.\nΔεν δείχνει τη σημερινή θερμοκρασία δωματίου."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Exact phone conversation between technician and customer (2 weeks after installation, recorded by company phone system):\nCustomer: \"The AC does not cool my apartment properly. It is 35°C outside and inside it barely reaches 27°C.\"\nTechnician: \"Mrs. Michailidou, the unit is working correctly. On very hot days, a 3.5kW unit in a 45-square-meter space with south-facing windows will struggle to reach below 26-27°C. We discussed this during installation.\"\nCustomer: \"You never said that! The salesperson told me this unit would cool my whole apartment perfectly.\"\nTechnician: \"I did mention the limitations verbally. I can come check the unit if you like, but I believe it is performing within its capacity.\"\nCustomer: \"I paid €1,800 for a system that does not work! I want it fixed or my money back.\"\n\nKey detail: The salesperson made promises the technician could not keep.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Τηλεφωνική συνομιλία μεταξύ τεχνικού και πελάτισσας (2 εβδομάδες μετά την εγκατάσταση, ηχογραφημένη από το τηλεφωνικό σύστημα της εταιρείας):\nΠελάτισσα: «Το κλιματιστικό δεν δροσίζει σωστά το διαμέρισμά μου. Έξω είναι 35°C και μέσα μόλις φτάνει 27°C.»\nΤεχνικός: «Κυρία Μιχαηλίδου, η μονάδα λειτουργεί σωστά. Σε πολύ ζεστές μέρες, μια μονάδα 3,5kW σε 45m² με νότια παράθυρα θα δυσκολευτεί να πέσει κάτω από 26-27°C. Το συζητήσαμε κατά την εγκατάσταση.»\nΠελάτισσα: «Δεν μου το είπατε ποτέ! Ο πωλητής μου είπε ότι αυτή η μονάδα θα δρόσιζε τέλεια όλο το διαμέρισμά μου!»\nΤεχνικός: «Ανέφερα τους περιορισμούς προφορικά. Μπορώ να έρθω να ελέγξω τη μονάδα αν θέλετε, αλλά πιστεύω ότι αποδίδει σύμφωνα με την ισχύ της.»\nΠελάτισσα: «Πλήρωσα 1.800€ για σύστημα που δεν δουλεύει! Θέλω να το διορθώσετε ή να μου επιστρέψετε τα χρήματα.»\n\nΒασική λεπτομέρεια: ο πωλητής έδωσε υποσχέσεις που ο τεχνικός δεν μπορούσε να τηρήσει."
+                  "en": "NARRATOR ONLY: My record shows three calls; Andreas came on 29 March.\nIt does not show why my home stays warm.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει τρεις κλήσεις· ο Ανδρέας ήρθε στις 29 Μαρτίου.\nΔεν δείχνει γιατί το σπίτι μου μένει ζεστό."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Installation commissioning report (signed by technician):\nDate: [Installation date]\nUnit: Mitsubishi MSZ-AP35VGK (3.5kW / 12,000 BTU)\nInstallation checklist:\n✓ Indoor unit mounted at 2.5m height — PASS\n✓ Outdoor unit on balcony bracket — PASS (note: south-facing, direct afternoon sun)\n✓ Refrigerant line length: 4m — within limits\n✓ Vacuum test: held 500 microns for 30 min — PASS\n✓ Test run cooling mode: inlet 32°C, outlet 14°C, delta-T = 18°C — PASS (manufacturer spec: >15°C)\n✓ Drainage: condensate flowing freely — PASS\n\nCustomer signature: Sofia Michailidou ✓\nSection 'Customer informed of limitations': LEFT BLANK (not filled in)\nSection 'Recommended additional measures': LEFT BLANK\n\nThe commissioning form has spaces for documenting limitations but they were not used.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Πρωτόκολλο θέσης σε λειτουργία (υπογεγραμμένο από τον τεχνικό):\nΗμερομηνία: [Ημερομηνία εγκατάστασης]\nΜονάδα: Mitsubishi MSZ-AP35VGK (3,5kW / 12.000 BTU)\nΛίστα ελέγχου εγκατάστασης:\n✓ Εσωτερική μονάδα τοποθετημένη σε ύψος 2,5m — ΕΠΙΤΥΧΕΣ\n✓ Εξωτερική μονάδα σε βραχίονα μπαλκονιού — ΕΠΙΤΥΧΕΣ (σημ.: νότιος, άμεσος απογευματινός ήλιος)\n✓ Μήκος σωλήνα ψυκτικού: 4m — εντός ορίων\n✓ Δοκιμή κενού: 500 microns για 30 λεπτά — ΕΠΙΤΥΧΕΣ\n✓ Δοκιμή ψύξης: είσοδος 32°C, έξοδος 14°C, delta-T = 18°C — ΕΠΙΤΥΧΕΣ (προδιαγραφή κατασκευαστή: >15°C)\n✓ Αποστράγγιση: τα συμπυκνώματα ρέουν ελεύθερα — ΕΠΙΤΥΧΕΣ\n\nΥπογραφή πελάτη: Σοφία Μιχαηλίδου ✓\nΕνότητα 'Ενημέρωση πελάτη για περιορισμούς': ΚΕΝΟ (δεν συμπληρώθηκε)\nΕνότητα 'Συνιστώμενα πρόσθετα μέτρα': ΚΕΝΟ\n\nΤο πρωτόκολλο έχει χώρο για τεκμηρίωση περιορισμών αλλά δεν συμπληρώθηκε."
+                  "en": "RECORDER ONLY: My record shows set point 18°C, room temperature 26°C.\nIt does not show what changed outside.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ρύθμιση στους 18°C, θερμοκρασία δωματίου 26°C.\nΔεν δείχνει τι άλλαξε έξω."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Industry standards and regulatory reference:\n• ASHRAE guideline: For rooms with high solar gain (south-facing, minimal shading), cooling capacity should be 150-200W per m². For 45m²: 6.75-9.0kW recommended. The installed 3.5kW is at HALF the minimum recommendation.\n• EU Directive 2010/31 (Energy Performance of Buildings): Installers must inform customers of system limitations in writing.\n• Greek Consumer Protection Law (Article 534): Products must be 'fit for purpose as described by the seller.' If the salesperson promised full apartment cooling, this is a legally binding representation.\n• Professional standards (ASHRAE 62.1): The outdoor unit placement in direct south sun reduces efficiency by 10-15% on hot days.\n\nVerdict questions: Who is legally responsible — the technician who installed correctly but did not document warnings, or the salesperson who over-promised?",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Πρότυπα βιομηχανίας και κανονιστικές αναφορές:\n• Οδηγία ASHRAE: Για δωμάτια με υψηλό ηλιακό φορτίο (νότιος προσανατολισμός, ελάχιστη σκίαση), η ψυκτική ισχύς πρέπει να είναι 150-200W ανά m². Για 45m² συνιστώνται 6,75-9,0kW. Η εγκατεστημένη μονάδα 3,5kW είναι στο ΜΙΣΟ της ελάχιστης σύστασης.\n• Οδηγία ΕΕ 2010/31 (Ενεργειακή απόδοση κτιρίων): Οι εγκαταστάτες πρέπει να ενημερώνουν εγγράφως για περιορισμούς.\n• Ελληνικός Νόμος Προστασίας Καταναλωτή (Άρθρο 534): Τα προϊόντα πρέπει να είναι «κατάλληλα για τον σκοπό όπως τον περιέγραψε ο πωλητής.» Αν ο πωλητής υποσχέθηκε ψύξη για όλο το διαμέρισμα, αυτό αποτελεί νομικά δεσμευτική δήλωση.\n• Επαγγελματικά πρότυπα (ASHRAE 62.1): η τοποθέτηση της εξωτερικής μονάδας σε άμεσο νότιο ήλιο μειώνει την απόδοση κατά 10-15% τις ζεστές μέρες.\n\nΕρωτήματα για την ετυμηγορία: Ποιος ευθύνεται νομικά — ο τεχνικός που εγκατέστησε σωστά αλλά δεν τεκμηρίωσε, ή ο πωλητής που έδωσε υπερβολικές υποσχέσεις;"
+                  "en": "CRITIC ONLY: Commissioning Form:\nMy record shows a blank Limitations Checklist.\nIt does not show the follow-up visit.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έντυπο Παράδοσης:\nΤο αρχείο μου δείχνει κενή τη Λίστα Περιορισμών.\nΔεν δείχνει την επανεπίσκεψη."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "8:30 AM — The Re-Inspection",
-                    "el": "8:30 π.μ. — Η Επανεπιθεώρηση"
+                    "en": "8:30 AM",
+                    "el": "8:30 π.μ."
                   },
                   "witness": {
-                    "en": "Andreas Vlachos, the original installation technician, returning to the customer's residence for a re-inspection of the split AC system you installed one year ago.",
-                    "el": "Ο Ανδρέας Βλάχος, ο αρχικός τεχνικός εγκατάστασης, που επιστρέφει στην κατοικία της πελάτισσας για επανεπιθεώρηση του split AC που εγκαταστήσατε πριν από ένα χρόνο."
+                    "en": "Andreas Vlachos, installation technician.",
+                    "el": "Ανδρέας Βλάχος, τεχνικός εγκατάστασης."
                   },
                   "scene": {
-                    "en": "You step out of the service van with your toolbox and tablet, pulling up photos from the original installation on your screen. The building looks different — there is new construction on the balcony wall. As you walk around to the outdoor unit, you stop dead. A wall extension has been built just 20 centimeters from the condenser, creating a narrow pocket that traps hot exhaust air. You hold up your tablet, comparing today's view with your installation photo. The difference is unmistakable.",
-                    "el": "Βγαίνετε από το βαν σέρβις με την εργαλειοθήκη και το tablet σας, ανοίγοντας φωτογραφίες από την αρχική εγκατάσταση στην οθόνη σας. Το κτίριο φαίνεται διαφορετικό — υπάρχει νέα κατασκευή στον τοίχο του μπαλκονιού. Καθώς περπατάτε προς την εξωτερική μονάδα, σταματάτε απότομα. Μια επέκταση τοίχου έχει χτιστεί μόλις 20 εκατοστά από τον συμπυκνωτή, δημιουργώντας μια στενή τσέπη που παγιδεύει τον θερμό αέρα εξαγωγής. Σηκώνετε το tablet σας, συγκρίνοντας τη σημερινή εικόνα με τη φωτογραφία εγκατάστασης. Η διαφορά είναι αδιαμφισβήτητη."
+                    "en": "My record shows 60 cm clearance on 15 March.",
+                    "el": "Το αρχείο μου δείχνει απόσταση 60 cm στις 15 Μαρτίου."
                   },
                   "keyDetail": {
-                    "en": "The customer had a wall extension built AFTER the installation, partially blocking the outdoor unit's airflow. Andreas has timestamped photos from the original installation proving the condenser unit was completely unobstructed with over 60 centimeters of clearance on all sides. The wall extension has reduced this to just 20 centimeters, causing hot air recirculation and severely degrading cooling performance.",
-                    "el": "Η πελάτισσα έχτισε επέκταση τοίχου ΜΕΤΑ την εγκατάσταση, μπλοκάροντας μερικώς τη ροή αέρα της εξωτερικής μονάδας. Ο Ανδρέας έχει φωτογραφίες με χρονοσφραγίδα από την αρχική εγκατάσταση που αποδεικνύουν ότι η μονάδα συμπυκνωτή ήταν εντελώς ανεμπόδιστη με πάνω από 60 εκατοστά ελεύθερου χώρου σε όλες τις πλευρές. Η επέκταση τοίχου μείωσε αυτό σε μόλις 20 εκατοστά, προκαλώντας ανακυκλοφορία θερμού αέρα και σοβαρή υποβάθμιση της ψυκτικής απόδοσης."
+                    "en": "A wall built later now blocks the outdoor unit.",
+                    "el": "Ένας τοίχος που χτίστηκε αργότερα φράζει τώρα την εξωτερική μονάδα."
                   },
                   "emotionalTone": "vindicated_professional",
                   "arVisuals": {
@@ -5002,20 +4950,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:00 AM — The Customer's Frustration",
-                    "el": "11:00 π.μ. — Η Απογοήτευση της Πελάτισσας"
+                    "en": "11:00 AM",
+                    "el": "11:00 π.μ."
                   },
                   "witness": {
-                    "en": "Sofia Michailidou, the frustrated homeowner, describing your year-long ordeal with the AC system to the second assessment technician who has come to inspect the unit.",
-                    "el": "Η Σοφία Μιχαηλίδου, η απογοητευμένη ιδιοκτήτρια, που περιγράφει τη χρονιά δοκιμασιών με το σύστημα κλιματισμού στον δεύτερο τεχνικό αξιολόγησης που ήρθε να επιθεωρήσει τη μονάδα."
+                    "en": "Sofia Michailidou, customer.",
+                    "el": "Σοφία Μιχαηλίδου, πελάτισσα."
                   },
                   "scene": {
-                    "en": "You stand in your living room, arms crossed, the AC humming on the wall above. Despite running all morning, the room still feels warm and stuffy. You pull out your phone and show the technician your call log — three calls to CoolTech highlighted in yellow. Your voice tightens as you recount each attempt to get help. The first time, you waited two days and nobody came. The second time, the same thing. The third time, a technician finally showed up, listened to the loud rattling noise from the indoor unit, shrugged, and said it was normal.",
-                    "el": "Στέκεστε στο σαλόνι σας, με σταυρωμένα χέρια, ενώ το κλιματιστικό βουίζει στον τοίχο από πάνω. Παρόλο που λειτουργεί όλο το πρωί, το δωμάτιο εξακολουθεί να είναι ζεστό και αποπνικτικό. Βγάζετε το τηλέφωνό σας και δείχνετε στον τεχνικό το αρχείο κλήσεων — τρεις κλήσεις στη CoolTech μαρκαρισμένες με κίτρινο. Η φωνή σας σφίγγεται καθώς αφηγείστε κάθε προσπάθεια να λάβετε βοήθεια. Την πρώτη φορά, περιμένατε δύο μέρες και δεν ήρθε κανείς. Τη δεύτερη φορά, το ίδιο. Την τρίτη φορά, ένας τεχνικός τελικά εμφανίστηκε, άκουσε το δυνατό κροτάλισμα από την εσωτερική μονάδα, ανασήκωσε τους ώμους και είπε ότι ήταν φυσιολογικό."
+                    "en": "My record shows three calls; Andreas came on 29 March.",
+                    "el": "Το αρχείο μου δείχνει τρεις κλήσεις· ο Ανδρέας ήρθε στις 29 Μαρτίου."
                   },
                   "keyDetail": {
-                    "en": "The system was noisy from the very first week after installation and Sofia called CoolTech three times. The first two times, nobody came. The third time, a technician arrived but dismissed the loud rattling noise from the indoor unit as 'normal for new units.' Sofia has phone records proving all three calls, but CoolTech's system only logged the third visit.",
-                    "el": "Το σύστημα ήταν θορυβώδες από την πρώτη κιόλας εβδομάδα μετά την εγκατάσταση και η Σοφία κάλεσε τη CoolTech τρεις φορές. Τις δύο πρώτες φορές, δεν ήρθε κανείς. Την τρίτη φορά, ένας τεχνικός ήρθε αλλά απέρριψε το δυνατό κροτάλισμα από την εσωτερική μονάδα ως 'φυσιολογικό για καινούργιες μονάδες.' Η Σοφία έχει αρχεία τηλεφώνου που αποδεικνύουν και τις τρεις κλήσεις, αλλά το σύστημα της CoolTech κατέγραψε μόνο την τρίτη επίσκεψη."
+                    "en": "He told me to keep the windows closed.",
+                    "el": "Μου είπε να κρατάω τα παράθυρα κλειστά."
                   },
                   "emotionalTone": "frustrated_desperate",
                   "arVisuals": {
@@ -5039,20 +4987,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "1:30 PM — The Technical Assessment",
-                    "el": "1:30 μ.μ. — Η Τεχνική Αξιολόγηση"
+                    "en": "1:30 PM",
+                    "el": "1:30 μ.μ."
                   },
                   "witness": {
-                    "en": "Petros Nikolaou, the assessment technician, documenting the current state of the AC installation with your diagnostic instruments and inspection checklist.",
-                    "el": "Ο Πέτρος Νικολάου, ο τεχνικός αξιολόγησης, που τεκμηριώνει την τρέχουσα κατάσταση της εγκατάστασης κλιματισμού με τα διαγνωστικά σας όργανα και τη λίστα ελέγχου επιθεώρησης."
+                    "en": "Petros Nikolaou, service manager.",
+                    "el": "Πέτρος Νικολάου, υπεύθυνος σέρβις."
                   },
                   "scene": {
-                    "en": "You work methodically through the split system, instruments in hand. The thermostat display shows a set point of 18°C, but your handheld thermometer reads 26°C at the return air grille — an 8-degree gap that tells a story of serious underperformance. You pull open the front panel of the indoor unit and immediately see the problem: the air filter is caked in a thick layer of grey dust, almost completely blocked. You photograph it with a scale ruler for documentation. When you ask the customer when she last cleaned the filter, she looks confused. Nobody told her about filter maintenance.",
-                    "el": "Δουλεύετε μεθοδικά στο split σύστημα, με τα όργανα στο χέρι. Η οθόνη του θερμοστάτη δείχνει ρύθμιση 18°C, αλλά το φορητό σας θερμόμετρο μετράει 26°C στη σχάρα αέρα επιστροφής — μια διαφορά 8 βαθμών που μαρτυρά σοβαρή υποαπόδοση. Ανοίγετε τον μπροστινό πίνακα της εσωτερικής μονάδας και αμέσως βλέπετε το πρόβλημα: το φίλτρο αέρα είναι καλυμμένο με ένα παχύ στρώμα γκρίζας σκόνης, σχεδόν εντελώς φραγμένο. Το φωτογραφίζετε με χάρακα κλίμακας για τεκμηρίωση. Όταν ρωτάτε την πελάτισσα πότε καθάρισε τελευταία φορά το φίλτρο, σας κοιτάζει μπερδεμένα. Κανείς δεν της είπε για τη συντήρηση φίλτρου."
+                    "en": "My record shows set point 18°C, room temperature 26°C.",
+                    "el": "Το αρχείο μου δείχνει ρύθμιση στους 18°C, θερμοκρασία δωματίου 26°C."
                   },
                   "keyDetail": {
-                    "en": "The thermostat is set to 18°C but the indoor temperature reads 26°C. The air filter has not been cleaned in the entire year since installation — it is almost completely blocked with dust. The customer was never informed about routine maintenance requirements. No maintenance guide or filter cleaning instructions were provided at the time of installation.",
-                    "el": "Ο θερμοστάτης είναι ρυθμισμένος στους 18°C αλλά η εσωτερική θερμοκρασία μετράει 26°C. Το φίλτρο αέρα δεν έχει καθαριστεί σε ολόκληρο τον χρόνο από την εγκατάσταση — είναι σχεδόν εντελώς φραγμένο από σκόνη. Η πελάτισσα δεν ενημερώθηκε ποτέ για τις απαιτήσεις τακτικής συντήρησης. Δεν παρασχέθηκε οδηγός συντήρησης ή οδηγίες καθαρισμού φίλτρου κατά την εγκατάσταση."
+                    "en": "The filter is almost blocked.",
+                    "el": "Το φίλτρο είναι σχεδόν φραγμένο."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -5075,20 +5023,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "4:00 PM — The Documentation Review",
-                    "el": "4:00 μ.μ. — Η Επισκόπηση Τεκμηρίωσης"
+                    "en": "4:00 PM",
+                    "el": "4:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Eirini Christodoulou, the quality assurance manager, reviewing the original installation documentation and commissioning records at the customer's residence.",
-                    "el": "Η Ειρήνη Χριστοδούλου, η υπεύθυνη διασφάλισης ποιότητας, που εξετάζει την αρχική τεκμηρίωση εγκατάστασης και τα αρχεία θέσης σε λειτουργία στην κατοικία της πελάτισσας."
+                    "en": "Eirini Christodoulou, customer relations specialist.",
+                    "el": "Ειρήνη Χριστοδούλου, υπεύθυνη σχέσεων με πελάτες."
                   },
                   "scene": {
-                    "en": "You sit at the kitchen table with the installation file spread before you, cross-referencing each document against the company's mandatory checklist. The installation report has the customer signature, the unit serial number, and the basic connection details. But as you flip through the pages, you notice a conspicuous absence. The commissioning checklist — the form that records the mandatory post-installation performance test — is missing entirely. There is no record of refrigerant pressure readings, airflow measurements, or temperature differential verification. The technician signed the completion certificate without completing the performance validation.",
-                    "el": "Κάθεστε στο τραπέζι της κουζίνας με τον φάκελο εγκατάστασης απλωμένο μπροστά σας, αντιπαραβάλλοντας κάθε έγγραφο με την υποχρεωτική λίστα ελέγχου της εταιρείας. Η αναφορά εγκατάστασης έχει την υπογραφή πελάτη, τον αριθμό σειράς μονάδας και τα βασικά στοιχεία σύνδεσης. Αλλά καθώς ξεφυλλίζετε τις σελίδες, παρατηρείτε μια εμφανή απουσία. Η λίστα ελέγχου θέσης σε λειτουργία — το έντυπο που καταγράφει τον υποχρεωτικό έλεγχο απόδοσης μετά την εγκατάσταση — λείπει εντελώς. Δεν υπάρχει αρχείο μετρήσεων πίεσης ψυκτικού, μετρήσεων ροής αέρα ή επαλήθευσης διαφοράς θερμοκρασίας. Ο τεχνικός υπέγραψε το πιστοποιητικό ολοκλήρωσης χωρίς να ολοκληρώσει την επικύρωση απόδοσης."
+                    "en": "My record shows a blank Limitations Checklist.",
+                    "el": "Το αρχείο μου δείχνει κενή τη Λίστα Περιορισμών."
                   },
                   "keyDetail": {
-                    "en": "The installation report is missing the commissioning checklist — the technician signed off on the installation without completing the mandatory performance test. Skipping the test violates company policy. The commissioning checklist requires refrigerant pressure verification, airflow measurement across the evaporator, temperature differential test, and electrical current draw check. None of these were recorded, meaning there is no baseline data to compare against current performance.",
-                    "el": "Η αναφορά εγκατάστασης δεν περιλαμβάνει τη λίστα ελέγχου θέσης σε λειτουργία — ο τεχνικός υπέγραψε την εγκατάσταση χωρίς να ολοκληρώσει τον υποχρεωτικό έλεγχο απόδοσης. Αυτό αποτελεί παραβίαση πολιτικής της εταιρείας. Η λίστα ελέγχου θέσης σε λειτουργία απαιτεί επαλήθευση πίεσης ψυκτικού, μέτρηση ροής αέρα στον εξατμιστή, δοκιμή διαφοράς θερμοκρασίας και έλεγχο κατανάλωσης ηλεκτρικού ρεύματος. Τίποτα από αυτά δεν καταγράφηκε, που σημαίνει ότι δεν υπάρχουν δεδομένα βάσης για σύγκριση με την τρέχουσα απόδοση."
+                    "en": "The mandatory written warning on limits is missing.",
+                    "el": "Λείπει η υποχρεωτική γραπτή ενημέρωση για τα όρια."
                   },
                   "emotionalTone": "stern_investigative",
                   "arVisuals": {
@@ -5187,12 +5135,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-03_customer_view.svg",
             "content": {
               "introduction": {
-                "en": "Sofia Michailidou, the customer, shares her perspective. She is frustrated after spending €1,800 on a system that, in her experience, has never worked properly.",
-                "el": "Η Σοφία Μιχαηλίδου, η πελάτης, μοιράζεται την οπτική της. Είναι απογοητευμένη αφού ξόδεψε €1.800 σε ένα σύστημα που, κατά την εμπειρία της, δεν λειτούργησε ποτέ σωστά."
+                "en": "Sofia Michailidou, the customer, gives her side. She paid €1,800 for a system that, she says, never worked properly.",
+                "el": "Η Σοφία Μιχαηλίδου, η πελάτισσα, λέει τη δική της πλευρά. Πλήρωσε 1.800 € για ένα σύστημα που, όπως λέει, δεν λειτούργησε ποτέ σωστά."
               },
               "scenario": {
-                "en": "SOFIA'S ACCOUNT:\n\n'I paid €1,800 for what I was told would solve my cooling problem. I specifically told the salesperson my apartment is 45m² with south-facing windows, and they said the 3.5kW unit would be 'perfect.'\n\nWhen the technician came to install it, yes, he mentioned something about 'hot days' but I thought he meant extreme heat waves, not regular summer weather. He definitely did not say it would not work properly. If he had, I would have asked for a bigger unit.\n\nAfter installation, he showed me the temperature on the remote - but showing me the remote works does not mean my apartment is cool! It was still uncomfortable.\n\nWhen I called two weeks later because my apartment was 28°C inside while the AC was on, they sent the same technician. He tested it and said it was 'fine' but my apartment was NOT fine - I was sweating! Then he basically blamed me for wanting fresh air. I have to open windows sometimes - I cannot live in a sealed box.\n\nI have called three more times. Each time they say the system is 'working correctly' but my apartment is never comfortable on hot days. How is that acceptable for €1,800?\n\nI am not an AC expert. I trusted CoolTech to recommend the right system. They took my money for something that does not do its job. I want either a refund or a system that actually works.'",
-              "el": "Η ΑΦΗΓΗΣΗ ΤΗΣ ΣΟΦΙΑΣ:\n\n'Πλήρωσα €1.800 για αυτό που μου είπαν ότι θα έλυνε το πρόβλημα ψύξης μου. Είπα συγκεκριμένα στον πωλητή ότι το διαμέρισμά μου είναι 45m² με νότια παράθυρα, και μου είπαν ότι η μονάδα 3,5kW θα ήταν 'τέλεια.'\n\nΌταν ήρθε ο τεχνικός να την εγκαταστήσει, ναι, ανέφερε κάτι για 'ζεστές μέρες' αλλά νόμιζα ότι εννοούσε ακραίους καύσωνες, όχι το κανονικό καλοκαίρι. Σίγουρα δεν είπε ότι δεν θα λειτουργούσε σωστά. Αν το είχε πει, θα ζητούσα μεγαλύτερη μονάδα.\n\nΜετά την εγκατάσταση, μου έδειξε τη θερμοκρασία στο τηλεχειριστήριο - αλλά το να μου δείχνει ότι το τηλεχειριστήριο δουλεύει δεν σημαίνει ότι το διαμέρισμά μου είναι δροσερό! Ήταν ακόμα δυσάρεστο.\n\nΌταν τηλεφώνησα δύο εβδομάδες αργότερα επειδή το διαμέρισμά μου ήταν 28°C ενώ το AC λειτουργούσε, έστειλαν τον ίδιο τεχνικό. Το δοκίμασε και είπε ότι ήταν 'εντάξει' αλλά το διαμέρισμά μου ΔΕΝ ήταν εντάξει - ίδρωνα! Μετά ουσιαστικά με κατηγόρησε που ήθελα φρέσκο αέρα. Πρέπει να ανοίγω παράθυρα μερικές φορές - δεν μπορώ να ζω σε σφραγισμένο κουτί.\n\nΈχω τηλεφωνήσει άλλες τρεις φορές. Κάθε φορά λένε ότι το σύστημα 'λειτουργεί σωστά' αλλά το διαμέρισμά μου δεν είναι ποτέ άνετο τις ζεστές μέρες. Πώς είναι αυτό αποδεκτό για €1.800;\n\nΔεν είμαι ειδικός στα κλιματιστικά. Εμπιστεύτηκα την CoolTech να μου προτείνει το σωστό σύστημα. Πήραν τα χρήματά μου για κάτι που δεν κάνει τη δουλειά του. Θέλω είτε επιστροφή χρημάτων είτε σύστημα που πραγματικά λειτουργεί.'"
+                "en": "Sofia paid €1,800 to cool her whole apartment.",
+              "el": "Η Σοφία πλήρωσε 1.800 € για να δροσίζεται όλο το διαμέρισμα."
               },
               "arContent": [
                 {
@@ -5411,57 +5359,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide your team through the customer's perspective. Note the key points: the salesperson's role (not Andreas), the communication gap, the customer's reasonable expectation of a 'solution'. What does the company owe this customer?",
-                  "el": "Καθοδηγήστε την ομάδα σας στην οπτική της πελάτισσας. Σημειώστε τα βασικά σημεία: ο ρόλος του πωλητή (όχι του Ανδρέα), το κενό επικοινωνίας, η εύλογη προσδοκία της πελάτισσας για μια 'λύση'. Τι οφείλει η εταιρεία σε αυτή την πελάτισσα;"
+                  "en": "Ask what Sofia is owed.",
+                  "el": "Ρώτα τι δικαιούται η Σοφία."
                 },
                 "narrator": {
-                  "en": "Read aloud Sofia's case fully. She paid for a solution to her problem. The salesperson set expectations. She was not given written information about limitations. Her experience has been frustrating.",
-                  "el": "Διαβάστε δυνατά ολόκληρη την υπόθεση της Σοφίας. Πλήρωσε για μια λύση στο πρόβλημά της. Ο πωλητής έθεσε προσδοκίες. Δεν της δόθηκαν γραπτές πληροφορίες για περιορισμούς. Η εμπειρία της ήταν απογοητευτική."
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "Document Sofia's perspective using reported speech. Note where her account conflicts with Andreas's. Identify the role of the salesperson - this is a third party in the dispute.",
-                  "el": "Τεκμηριώστε την οπτική της Σοφίας χρησιμοποιώντας πλάγιο λόγο. Σημειώστε πού η αφήγησή της συγκρούεται με του Ανδρέα. Εντοπίστε τον ρόλο του πωλητή - αυτός είναι τρίτο μέρος στη διαφορά."
+                  "en": "Compare the two accounts.",
+                  "el": "Σύγκρινε τις δύο εκδοχές."
                 },
                 "critic": {
-                  "en": "How might the technician respond to Sofia's account? Where does his version conflict with hers? Try to be fair - where might he acknowledge her points? Check for bias in either account.",
-                  "el": "Πώς μπορεί να απαντήσει ο τεχνικός στην αφήγηση της Σοφίας; Πού συγκρούεται η δική του εκδοχή με τη δική της; Προσπαθήστε να είστε δίκαιοι - πού μπορεί να αναγνωρίσει τα σημεία της; Ελέγξτε αν υπάρχει μεροληψία σε κάποια από τις δύο εκδοχές."
+                  "en": "Check for bias.",
+                  "el": "Έλεγξε για μεροληψία."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Original sales brochure given to Sofia by the salesperson:\nThe brochure states: \"Our premium split AC systems provide complete comfort for spaces up to 50m². Enjoy perfect cooling even on the hottest Greek summer days. Professional installation included.\"\nThere is NO asterisk, footnote, or disclaimer about heat load, window orientation, or insulation requirements. The salesperson (Dimitris Katsaros) works on commission (8% of sale price) and is not a licensed HVAC technician.\n\nKey question for mediation: The brochure is a marketing document, not a technical specification. But Sofia relied on it when making her purchase decision.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Αρχικό διαφημιστικό φυλλάδιο που δόθηκε στη Σοφία:\nΤο φυλλάδιο αναφέρει: «Τα premium split κλιματιστικά μας παρέχουν πλήρη άνεση για χώρους έως 50m². Απολαύστε τέλεια ψύξη ακόμα και τις πιο ζεστές μέρες του ελληνικού καλοκαιριού. Περιλαμβάνεται επαγγελματική εγκατάσταση.»\nΔΕΝ υπάρχει αστερίσκος, υποσημείωση ή αποποίηση ευθύνης για το θερμικό φορτίο, τον προσανατολισμό των παραθύρων ή τη μόνωση. Ο πωλητής (Δημήτρης Κατσαρός) εργάζεται με προμήθεια (8% της τιμής πώλησης) και δεν είναι αδειούχος τεχνικός ψύξης-κλιματισμού.\n\nΒασικό ερώτημα για τη διαμεσολάβηση: Το φυλλάδιο είναι διαφημιστικό υλικό, όχι τεχνική προδιαγραφή. Όμως η Σοφία βασίστηκε σε αυτό όταν αποφάσισε την αγορά."
+                  "en": "NAVIGATOR ONLY: My record shows I advised 18,000 BTU; Sofia chose 12,000.\nIt does not show the unit today.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι πρότεινα 18.000 BTU· η Σοφία διάλεξε 12.000.\nΔεν δείχνει τη μονάδα σήμερα."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Sofia's complaint emails to the company (exact text):\nEmail 1 (2 weeks after install): \"Dear Sir, the AC you installed does not cool my apartment. On hot days it barely makes a difference. Please send someone to fix it.\"\nEmail 2 (1 month after install): \"I have called three times and each time I am told 'the unit is working correctly.' If it works correctly, why is my apartment still 28°C when it is 36°C outside? I paid €1,800 for nothing.\"\nEmail 3 (6 weeks after install): \"This is my final attempt before contacting consumer protection. Your salesperson PROMISED this unit would cool my entire apartment. Your technician says it is 'working within capacity.' Either fix the problem or refund my money.\"\n\nThe company responded to Email 1 (scheduling a visit) but never responded to Emails 2 or 3 in writing.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Τα email καταγγελίας της Σοφίας προς την εταιρεία (ακριβές κείμενο):\nEmail 1 (2 εβδομάδες μετά την εγκατάσταση): «Αξιότιμε κύριε, το κλιματιστικό που εγκαταστήσατε δεν δροσίζει το διαμέρισμά μου. Τις ζεστές μέρες μόλις που κάνει διαφορά. Παρακαλώ στείλτε κάποιον να το διορθώσει.»\nEmail 2 (1 μήνα μετά την εγκατάσταση): «Έχω τηλεφωνήσει τρεις φορές και κάθε φορά μου λένε ότι 'η μονάδα λειτουργεί σωστά.' Αν λειτουργεί σωστά, γιατί το διαμέρισμά μου είναι ακόμη στους 28°C όταν έξω έχει 36°C; Πλήρωσα 1.800€ για το τίποτα.»\nEmail 3 (6 εβδομάδες μετά την εγκατάσταση): «Αυτή είναι η τελευταία μου προσπάθεια πριν απευθυνθώ στην προστασία του καταναλωτή. Ο πωλητής σας ΥΠΟΣΧΕΘΗΚΕ ότι η μονάδα θα δρόσιζε όλο το διαμέρισμά μου. Ο τεχνικός σας λέει ότι 'λειτουργεί εντός των δυνατοτήτων της.' Είτε διορθώστε το πρόβλημα είτε επιστρέψτε μου τα χρήματα.»\n\nΗ εταιρεία απάντησε στο Email 1 (κλείνοντας ραντεβού για επίσκεψη), αλλά δεν απάντησε ποτέ γραπτώς στα Email 2 και 3."
+                  "en": "NARRATOR ONLY: My record shows 28°C inside, 36°C outside.\nIt does not show the cause.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 28°C μέσα, 36°C έξω.\nΔεν δείχνει την αιτία."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Energy bill comparison and follow-up technical data:\nElectricity bills BEFORE AC installation:\n• June: €85 | July: €82 | August: €88\nElectricity bills AFTER AC installation:\n• June: €145 | July: €168 | August: €172\n\nAverage increase: €77/month (almost doubled)\n\nFollow-up technician visit measurements:\n• Refrigerant charge: 15% below specification (slow leak suspected from flare connection)\n• Air filter: heavily clogged with dust (customer was never informed about monthly cleaning requirement)\n• Outdoor unit fins: partially blocked by balcony railing proximity (only 15cm clearance vs. 30cm minimum)\n\nThe unit IS underperforming, but partly due to maintenance issues the customer was not told about.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Σύγκριση λογαριασμών ρεύματος και τεχνικά δεδομένα της επανεπίσκεψης:\nΛογαριασμοί ρεύματος ΠΡΙΝ από την εγκατάσταση του κλιματιστικού:\n• Ιούνιος: 85€ | Ιούλιος: 82€ | Αύγουστος: 88€\nΛογαριασμοί ρεύματος ΜΕΤΑ την εγκατάσταση του κλιματιστικού:\n• Ιούνιος: 145€ | Ιούλιος: 168€ | Αύγουστος: 172€\n\nΜέση αύξηση: 77€/μήνα (σχεδόν διπλάσιοι λογαριασμοί)\n\nΜετρήσεις του τεχνικού στην επανεπίσκεψη:\n• Πλήρωση ψυκτικού: 15% κάτω από την προδιαγραφή (πιθανή αργή διαρροή από σύνδεση ρακόρ)\n• Φίλτρο αέρα: πολύ βουλωμένο από σκόνη (η πελάτισσα δεν ενημερώθηκε ποτέ ότι χρειάζεται καθαρισμό κάθε μήνα)\n• Πτερύγια εξωτερικής μονάδας: μερικώς φραγμένα λόγω του κιγκλιδώματος του μπαλκονιού (μόνο 15cm ελεύθερος χώρος, έναντι ελάχιστου 30cm)\n\nΗ μονάδα πράγματι υπολειτουργεί, αλλά εν μέρει λόγω θεμάτων συντήρησης που η πελάτισσα δεν γνώριζε."
+                  "en": "RECORDER ONLY: My record shows refrigerant charge 15% below Mitsubishi's specification.\nIt does not show the advised size.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει πλήρωση ψυκτικού 15% κάτω από την προδιαγραφή της Mitsubishi.\nΔεν δείχνει ποιο μέγεθος προτάθηκε."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Consumer protection and dispute resolution framework:\n• Greek Law 2251/1994 (Consumer Protection), Article 5: The seller is responsible for ensuring the product matches the description given at the point of sale. If the salesperson described the unit as suitable for 'complete cooling of a 45m² apartment,' this creates a binding expectation.\n• EU Directive 1999/44/EC: Goods must be 'fit for the purpose which the consumer has made known to the seller at the time of contract.'\n• Resolution options available:\n  1. Partial refund (30-50% of purchase price) for misleading sales representation\n  2. Free upgrade to correct-sized unit (company absorbs cost difference)\n  3. Free remediation measures: add window film, relocate outdoor unit, top up refrigerant\n  4. Full refund (unlikely unless total system replacement agreed)\n\nThe strongest case is against the salesperson and company, NOT the technician.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Πλαίσιο προστασίας καταναλωτή και επίλυσης διαφορών:\n• Ν. 2251/1994 (Προστασία Καταναλωτή), Άρθρο 5: Ο πωλητής ευθύνεται ώστε το προϊόν να αντιστοιχεί στην περιγραφή που δόθηκε κατά την πώληση. Αν ο πωλητής περιέγραψε τη μονάδα ως κατάλληλη για «πλήρη ψύξη διαμερίσματος 45m²», αυτό δημιουργεί δεσμευτική προσδοκία.\n• Οδηγία ΕΕ 1999/44: Τα αγαθά πρέπει να είναι «κατάλληλα για τον σκοπό που ο καταναλωτής γνωστοποίησε στον πωλητή κατά τη σύναψη της σύμβασης.»\n• Διαθέσιμες λύσεις:\n  1. Μερική επιστροφή (30-50% της τιμής αγοράς) για παραπλανητική παρουσίαση κατά την πώληση\n  2. Δωρεάν αναβάθμιση σε μονάδα σωστού μεγέθους (τη διαφορά κόστους την αναλαμβάνει η εταιρεία)\n  3. Δωρεάν μέτρα αποκατάστασης: μεμβράνη στα παράθυρα, μετακίνηση της εξωτερικής μονάδας, συμπλήρωση ψυκτικού\n  4. Πλήρης επιστροφή (απίθανη, εκτός αν συμφωνηθεί αντικατάσταση όλου του συστήματος)\n\nΗ ισχυρότερη υπόθεση είναι κατά του πωλητή και της εταιρείας, ΟΧΙ του τεχνικού."
+                  "en": "CRITIC ONLY: Complaint History:\nMy record shows three similar complaints about Andreas: incomplete checklists.\nIt does not show Sofia's temperatures.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Ιστορικό Καταγγελιών:\nΤο αρχείο μου δείχνει τρεις παρόμοιες καταγγελίες για τον Ανδρέα: ελλιπείς λίστες ελέγχου.\nΔεν δείχνει τις θερμοκρασίες της Σοφίας."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "9:00 AM — The Work Order Review",
-                    "el": "9:00 π.μ. — Η Επισκόπηση Εντολής Εργασίας"
+                    "en": "9:00 AM",
+                    "el": "9:00 π.μ."
                   },
                   "witness": {
-                    "en": "Andreas Vlachos, the installation technician, sitting at a desk in the CoolTech Services office reviewing the original work order before the mediation meeting with the customer.",
-                    "el": "Ο Ανδρέας Βλάχος, ο τεχνικός εγκατάστασης, που κάθεται σε ένα γραφείο στα γραφεία της CoolTech Services εξετάζοντας την αρχική εντολή εργασίας πριν τη συνάντηση διαμεσολάβησης με την πελάτισσα."
+                    "en": "Andreas Vlachos, installation technician.",
+                    "el": "Ανδρέας Βλάχος, τεχνικός εγκατάστασης."
                   },
                   "scene": {
-                    "en": "The CoolTech office is quiet this early in the morning. You sit at the conference room table with the original work order file open before you, a cup of coffee growing cold beside it. You flip through the pages — the sales order, the site assessment form, your installation notes. Your finger stops on the line where the unit specification is recorded. You remember this conversation clearly. The sales team had specified an 18,000 BTU unit based on the room size and orientation, but the customer pushed back hard on the price. You pull out your handwritten field notes from the installation day, where you documented the discussion.",
-                    "el": "Τα γραφεία της CoolTech είναι ήσυχα τόσο νωρίς το πρωί. Κάθεστε στο τραπέζι της αίθουσας συνεδριάσεων με τον φάκελο της αρχικής εντολής εργασίας ανοιχτό μπροστά σας, ένα φλιτζάνι καφέ που κρυώνει δίπλα. Ξεφυλλίζετε τις σελίδες — η παραγγελία πώλησης, το έντυπο αξιολόγησης χώρου, οι σημειώσεις εγκατάστασής σας. Το δάχτυλό σας σταματά στη γραμμή όπου καταγράφεται η προδιαγραφή μονάδας. Θυμάστε αυτή τη συζήτηση καθαρά. Η ομάδα πωλήσεων είχε προδιαγράψει μονάδα 18.000 BTU βάσει του μεγέθους και του προσανατολισμού του δωματίου, αλλά η πελάτισσα αντέδρασε έντονα στην τιμή. Βγάζετε τις χειρόγραφες σημειώσεις πεδίου από την ημέρα εγκατάστασης, όπου τεκμηριώσατε τη συζήτηση."
+                    "en": "My record shows I advised 18,000 BTU; Sofia chose 12,000.",
+                    "el": "Το αρχείο μου δείχνει ότι πρότεινα 18.000 BTU· η Σοφία διάλεξε 12.000."
                   },
                   "keyDetail": {
-                    "en": "The customer requested a unit smaller than recommended to save money. Andreas's handwritten field notes show he recommended an 18,000 BTU unit but the customer insisted on the 12,000 BTU model for cost reasons, saving approximately €400. The downsize request was noted in Andreas's personal field notes but was never formally acknowledged by the customer in writing — no signed document records her decision to downsize the unit against technical advice.",
-                    "el": "Η πελάτισσα ζήτησε μονάδα μικρότερη από τη συνιστώμενη για εξοικονόμηση χρημάτων. Οι χειρόγραφες σημειώσεις πεδίου του Ανδρέα δείχνουν ότι σύστησε μονάδα 18.000 BTU αλλά η πελάτισσα επέμεινε στο μοντέλο 12.000 BTU για λόγους κόστους, εξοικονομώντας περίπου €400. Αυτό σημειώθηκε στις προσωπικές σημειώσεις πεδίου του Ανδρέα αλλά δεν αναγνωρίστηκε ποτέ επίσημα από την πελάτισσα γραπτώς — κανένα υπογεγραμμένο έγγραφο δεν καταγράφει την απόφασή της να μειώσει το μέγεθος μονάδας παρά την τεχνική σύσταση."
+                    "en": "She saved money, with no signed record.",
+                    "el": "Γλίτωσε χρήματα, χωρίς υπογεγραμμένο έγγραφο."
                   },
                   "emotionalTone": "anxious_defensive",
                   "arVisuals": {
@@ -5484,20 +5432,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:30 AM — The Mediation Meeting",
-                    "el": "11:30 π.μ. — Η Συνάντηση Διαμεσολάβησης"
+                    "en": "11:30 AM",
+                    "el": "11:30 π.μ."
                   },
                   "witness": {
-                    "en": "Sofia Michailidou, the frustrated customer, presenting your complaint at the mediation meeting in the CoolTech Services conference room.",
-                    "el": "Η Σοφία Μιχαηλίδου, η απογοητευμένη πελάτισσα, που παρουσιάζει την καταγγελία της στη συνάντηση διαμεσολάβησης στην αίθουσα συνεδριάσεων της CoolTech Services."
+                    "en": "Sofia Michailidou, customer.",
+                    "el": "Σοφία Μιχαηλίδου, πελάτισσα."
                   },
                   "scene": {
-                    "en": "You sit across the conference table from the CoolTech team, your complaint folder in front of you. The quality assurance manager has asked you to describe your experience from the beginning. As you speak, your frustration builds. You recount the failed service calls, the dismissive technician, the hot summer nights. Then you pause and share something that has been weighing on you. Last month, you were standing on your balcony when a CoolTech van pulled up at your neighbor's building. You overheard the technician talking to your neighbor, gesturing at the outdoor units and saying clearly enough for you to hear: 'These cheap installations always have problems.'",
-                    "el": "Κάθεστε απέναντι από την ομάδα της CoolTech στο τραπέζι συνεδριάσεων, με τον φάκελο καταγγελίας σας μπροστά σας. Η υπεύθυνη διασφάλισης ποιότητας σας ζήτησε να περιγράψετε την εμπειρία σας από την αρχή. Καθώς μιλάτε, η απογοήτευσή σας αυξάνεται. Αφηγείστε τις αποτυχημένες κλήσεις σέρβις, τον αδιάφορο τεχνικό, τις ζεστές καλοκαιρινές νύχτες. Μετά σταματάτε και μοιράζεστε κάτι που σας βαραίνει. Τον περασμένο μήνα, στεκόσασταν στο μπαλκόνι σας όταν ένα βαν της CoolTech σταμάτησε στο κτίριο του γείτονά σας. Ακούσατε τον τεχνικό να μιλάει στον γείτονά σας, δείχνοντας τις εξωτερικές μονάδες και λέγοντας αρκετά καθαρά για να ακούσετε: 'Αυτές οι φτηνές εγκαταστάσεις πάντα έχουν προβλήματα.'"
+                    "en": "My record shows 28°C inside, 36°C outside.",
+                    "el": "Το αρχείο μου δείχνει 28°C μέσα, 36°C έξω."
                   },
                   "keyDetail": {
-                    "en": "Sofia overheard a CoolTech technician tell a neighbor that 'these cheap installations always have problems.' She interpreted this as confirmation that her own unit was poorly installed. This remark — whether it referred to her installation or not — solidified her belief that CoolTech knowingly sold her an inadequate system and reinforced her demand for a full refund.",
-                    "el": "Η Σοφία άκουσε έναν τεχνικό της CoolTech να λέει σε γείτονα ότι 'αυτές οι φτηνές εγκαταστάσεις πάντα έχουν προβλήματα.' Το ερμήνευσε ως επιβεβαίωση ότι η δική της μονάδα εγκαταστάθηκε κακώς. Αυτό το σχόλιο — είτε αφορούσε τη δική της εγκατάσταση είτε όχι — εδραίωσε την πεποίθησή της ότι η CoolTech της πούλησε συνειδητά ένα ανεπαρκές σύστημα και ενίσχυσε το αίτημά της για πλήρη επιστροφή χρημάτων."
+                    "en": "I felt cheated when I overheard a CoolTech technician: 'Cheap installations always have problems.'",
+                    "el": "Ένιωσα εξαπατημένη όταν άκουσα τεχνικό της CoolTech να λέει: «Οι φτηνές εγκαταστάσεις έχουν πάντα προβλήματα»."
                   },
                   "emotionalTone": "emotional_confrontational",
                   "arVisuals": {
@@ -5522,20 +5470,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "2:00 PM — The Technical Assessment Report",
-                    "el": "2:00 μ.μ. — Η Αναφορά Τεχνικής Αξιολόγησης"
+                    "en": "2:00 PM",
+                    "el": "2:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Petros Nikolaou, the assessment technician, preparing the formal technical assessment report at your desk in the CoolTech office after completing the site inspection.",
-                    "el": "Ο Πέτρος Νικολάου, ο τεχνικός αξιολόγησης, που ετοιμάζει την επίσημη αναφορά τεχνικής αξιολόγησης στο γραφείο του στα γραφεία της CoolTech μετά την ολοκλήρωση της επιθεώρησης χώρου."
+                    "en": "Petros Nikolaou, service manager.",
+                    "el": "Πέτρος Νικολάου, υπεύθυνος σέρβις."
                   },
                   "scene": {
-                    "en": "Your desk is covered with diagnostic printouts, site photographs, and the manufacturer's specification sheet for the 12,000 BTU unit. You are compiling the technical assessment into a formal report for the mediation file. You enter the refrigerant pressure readings from your gauges into the report template. The numbers confirm what you suspected during the site visit — the system is running 15% below the manufacturer's specified refrigerant charge. You cross-reference the installation date and the current readings, calculating the discrepancy. Either the unit was undercharged during the original installation, or a slow refrigerant leak has developed over the past year at one of the flare connections.",
-                    "el": "Το γραφείο σας είναι καλυμμένο με διαγνωστικές εκτυπώσεις, φωτογραφίες χώρου και το φύλλο προδιαγραφών του κατασκευαστή για τη μονάδα 12.000 BTU. Συγκεντρώνετε την τεχνική αξιολόγηση σε επίσημη αναφορά για τον φάκελο διαμεσολάβησης. Εισάγετε τις μετρήσεις πίεσης ψυκτικού από τα μανόμετρά σας στο πρότυπο αναφοράς. Οι αριθμοί επιβεβαιώνουν αυτό που υποψιαζόσασταν κατά την επίσκεψη στο χώρο — το σύστημα λειτουργεί 15% κάτω από την ψυκτική πλήρωση που προδιαγράφει ο κατασκευαστής. Αντιπαραβάλλετε την ημερομηνία εγκατάστασης με τις τρέχουσες μετρήσεις, υπολογίζοντας την απόκλιση. Είτε η πλήρωση ψυκτικού ήταν ανεπαρκής κατά την αρχική εγκατάσταση, είτε μια αργή διαρροή ψυκτικού αναπτύχθηκε τον τελευταίο χρόνο σε μία από τις συνδέσεις κωνικού ρακόρ."
+                    "en": "My record shows refrigerant charge 15% below Mitsubishi's specification.",
+                    "el": "Το αρχείο μου δείχνει πλήρωση ψυκτικού 15% κάτω από την προδιαγραφή της Mitsubishi."
                   },
                   "keyDetail": {
-                    "en": "The refrigerant charge is 15% below the manufacturer's specification, indicating either undercharging at the time of installation or a slow leak that developed over time at a flare fitting connection. Either scenario points to a problem that should have been caught during the commissioning check — which was never completed. Without baseline refrigerant pressure data from a proper commissioning, it is impossible to determine whether the undercharge is original or developed later.",
-                    "el": "Η πλήρωση ψυκτικού είναι 15% κάτω από τις προδιαγραφές του κατασκευαστή, υποδεικνύοντας είτε ανεπαρκή πλήρωση κατά τη στιγμή της εγκατάστασης είτε αργή διαρροή που αναπτύχθηκε με τον χρόνο σε σύνδεση κωνικού ρακόρ. Και τα δύο σενάρια δείχνουν πρόβλημα που θα έπρεπε να είχε εντοπιστεί κατά τον έλεγχο θέσης σε λειτουργία — ο οποίος δεν ολοκληρώθηκε ποτέ. Χωρίς δεδομένα βάσης πίεσης ψυκτικού από σωστή θέση σε λειτουργία, είναι αδύνατο να προσδιοριστεί εάν η ανεπαρκής πλήρωση είναι αρχική ή αναπτύχθηκε αργότερα."
+                    "en": "Undercharged at installation, or a slow leak.",
+                    "el": "Ελλιπής πλήρωση στην εγκατάσταση ή αργή διαρροή."
                   },
                   "emotionalTone": "precise_objective",
                   "arVisuals": {
@@ -5558,20 +5506,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "4:30 PM — The Company Response",
-                    "el": "4:30 μ.μ. — Η Απάντηση της Εταιρείας"
+                    "en": "4:30 PM",
+                    "el": "4:30 μ.μ."
                   },
                   "witness": {
-                    "en": "Eirini Christodoulou, the quality assurance manager, preparing the company's formal response to the customer complaint in her office at CoolTech Services.",
-                    "el": "Η Ειρήνη Χριστοδούλου, η υπεύθυνη διασφάλισης ποιότητας, που ετοιμάζει την επίσημη απάντηση της εταιρείας στην καταγγελία πελάτη στο γραφείο της στη CoolTech Services."
+                    "en": "Eirini Christodoulou, customer relations specialist.",
+                    "el": "Ειρήνη Χριστοδούλου, υπεύθυνη σχέσεων με πελάτες."
                   },
                   "scene": {
-                    "en": "Your office door is closed. On your screen, you have the company's complaint database open, and you have just run a filtered search for all complaints assigned to Andreas Vlachos over the past eighteen months. The results make your stomach tighten. Three other customer files appear on screen, each flagged with similar issues. You open each one methodically, reading the complaint summaries and cross-checking the installation documentation. The pattern is unmistakable. In each case, the commissioning checklist is either missing or incomplete. You print the summary and add it to the response file, knowing this changes the nature of the company's position entirely.",
-                    "el": "Η πόρτα του γραφείου σας είναι κλειστή. Στην οθόνη σας, έχετε ανοιχτή τη βάση δεδομένων καταγγελιών της εταιρείας και μόλις εκτελέσατε φιλτραρισμένη αναζήτηση για όλες τις καταγγελίες που αφορούν τον Ανδρέα Βλάχο τους τελευταίους δεκαοκτώ μήνες. Τα αποτελέσματα σας ανησυχούν. Τρεις ακόμα φάκελοι πελατών εμφανίζονται στην οθόνη, ο καθένας σημαδεμένος με παρόμοια ζητήματα. Ανοίγετε τον καθένα μεθοδικά, διαβάζοντας τις περιλήψεις καταγγελιών και αντιπαραβάλλοντας την τεκμηρίωση εγκατάστασης. Το μοτίβο είναι αδιαμφισβήτητο. Σε κάθε περίπτωση, η λίστα ελέγχου θέσης σε λειτουργία είτε λείπει είτε είναι ελλιπής. Εκτυπώνετε τη σύνοψη και την προσθέτετε στον φάκελο απάντησης, γνωρίζοντας ότι αυτό αλλάζει εντελώς τη φύση της θέσης της εταιρείας."
+                    "en": "My record shows three similar complaints about Andreas: incomplete checklists.",
+                    "el": "Το αρχείο μου δείχνει τρεις παρόμοιες καταγγελίες για τον Ανδρέα: ελλιπείς λίστες ελέγχου."
                   },
                   "keyDetail": {
-                    "en": "Eirini finds three similar complaints from other customers about the same technician, Andreas Vlachos — all involving skipped or incomplete commissioning checklists. The complaint history reveals a pattern of procedural non-compliance, not an isolated incident. The systemic nature of the problem shifts responsibility from a single disputed installation to a company-wide quality control failure that allowed a technician to repeatedly bypass mandatory performance verification.",
-                    "el": "Η Ειρήνη βρίσκει τρεις παρόμοιες καταγγελίες από άλλους πελάτες για τον ίδιο τεχνικό, τον Ανδρέα Βλάχο — όλες σχετίζονται με παραλειφθείσες ή ελλιπείς λίστες ελέγχου θέσης σε λειτουργία. Αυτό αποκαλύπτει ένα μοτίβο μη συμμόρφωσης διαδικασιών, όχι ένα μεμονωμένο περιστατικό. Η συστημική φύση του προβλήματος μετατοπίζει την ευθύνη από μια μεμονωμένη αμφισβητούμενη εγκατάσταση σε αποτυχία ελέγχου ποιότητας σε εταιρικό επίπεδο που επέτρεψε σε έναν τεχνικό να παρακάμπτει επανειλημμένα την υποχρεωτική επαλήθευση απόδοσης."
+                    "en": "It points to a process, not one person.",
+                    "el": "Δείχνει πρόβλημα διαδικασίας, όχι ενός ατόμου."
                   },
                   "emotionalTone": "grave_resolute",
                   "arVisuals": {
@@ -5906,6 +5854,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-04",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Mechanical Engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "inheritance",
@@ -5914,8 +5863,8 @@ const SCENARIOS_DATA = {
           "el": "Η Παράδοση: Πολυήμερη Εγκατάσταση VRF"
         },
         "description": {
-          "en": "A large VRF system installation at the Aegean Hotel is taking three days. Day shift Team A must hand over their work to night shift Team B so they can continue without problems. Practice clear handover documentation, status reporting, and ensuring work continuity across teams.",
-          "el": "Μια μεγάλη εγκατάσταση συστήματος VRF στο Aegean Hotel διαρκεί τρεις ημέρες. Η ημερήσια βάρδια, η Ομάδα Α, πρέπει να παραδώσει τη δουλειά της στη νυχτερινή βάρδια, την Ομάδα Β, ώστε εκείνη να συνεχίσει χωρίς προβλήματα. Εξασκηθείτε στη σαφή τεκμηρίωση παράδοσης, στην αναφορά κατάστασης και στη συνέχεια της εργασίας από ομάδα σε ομάδα."
+          "en": "At the Aegean Hotel, a VRF installation takes three days. Team A (day shift) hands over to Team B (night shift). Practice clear handover notes and status reports.",
+          "el": "Στο Aegean Hotel, μια εγκατάσταση VRF διαρκεί τρεις ημέρες. Η Ομάδα Α (ημερήσια βάρδια) παραδίδει στην Ομάδα Β (νυχτερινή βάρδια). Εξασκήσου σε σαφείς σημειώσεις παράδοσης και αναφορές κατάστασης."
         },
         "narrativeFlow": "async-handover",
         "targetLevel": "B1-B2",
@@ -6163,12 +6112,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-04_outdoor_unit_area.svg",
             "content": {
               "introduction": {
-                "en": "It is 5:30 PM. Day shift Team A has 30 minutes before the night shift arrives. Giorgos needs to document the status of the three outdoor VRF units and the refrigerant piping work. Clear documentation is essential - the night team should not have to guess what state things are in.",
-                "el": "Είναι 5:30 μμ. Η ημερήσια βάρδια Ομάδα Α έχει 30 λεπτά πριν φτάσει η νυχτερινή βάρδια. Ο Γιώργος πρέπει να τεκμηριώσει την κατάσταση των τριών εξωτερικών μονάδων VRF και της εργασίας στις σωληνώσεις ψυκτικού. Η σαφής τεκμηρίωση είναι απαραίτητη — η νυχτερινή ομάδα δεν πρέπει να χρειαστεί να μαντέψει σε τι κατάσταση βρίσκονται τα πράγματα."
+                "en": "It is 5:30 PM. Day shift Team A has 30 minutes before the night shift arrives. Giorgos must record the state of the three outdoor units and the piping. The night team should not have to guess.",
+                "el": "Είναι 5:30 μ.μ. Η ημερήσια βάρδια, η Ομάδα Α, έχει 30 λεπτά πριν έρθει η νυχτερινή. Ο Γιώργος πρέπει να καταγράψει την κατάσταση των τριών εξωτερικών μονάδων και των σωληνώσεων. Η νυχτερινή ομάδα δεν πρέπει να μαντεύει."
               },
               "scenario": {
-                "en": "It is 5:30 PM at the hotel rooftop. You have 30 minutes before the night shift takes over the three outdoor VRF units and refrigerant piping. Use AR view to inspect each unit's status — installation, electrical, piping, wiring, materials on hand — then write a handover clear enough that the night team does not have to guess.",
-                "el": "Είναι 5:30 μμ στην ταράτσα του ξενοδοχείου. Έχετε 30 λεπτά πριν η νυχτερινή βάρδια παραλάβει τις τρεις εξωτερικές μονάδες VRF και τις σωληνώσεις ψυκτικού. Χρησιμοποιήστε την προβολή AR για να επιθεωρήσετε την κατάσταση κάθε μονάδας — εγκατάσταση, ηλεκτρολογικά, σωληνώσεις, καλωδίωση, διαθέσιμα υλικά — και έπειτα γράψτε μια παράδοση αρκετά σαφή ώστε η νυχτερινή ομάδα να μη χρειαστεί να μαντέψει."
+                "en": "Handover on the rooftop.",
+                "el": "Παράδοση στην ταράτσα."
               },
               "arContent": [
                 {
@@ -6364,57 +6313,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide your team through creating the outdoor unit status. Include: what is done, what is in progress, what is blocked, and priorities. Mention the breaker delivery time and the tight bend warning.",
-                  "el": "Καθοδηγήστε την ομάδα σας στη δημιουργία της κατάστασης εξωτερικών μονάδων. Συμπεριλάβετε: τι έχει γίνει, τι είναι σε εξέλιξη, τι είναι μπλοκαρισμένο και τις προτεραιότητες. Αναφέρετε την ώρα παράδοσης του διακόπτη και την προειδοποίηση για τη στενή καμπύλη."
+                  "en": "Set priorities.",
+                  "el": "Όρισε προτεραιότητες."
                 },
                 "narrator": {
-                  "en": "Explain the current status of each outdoor unit to the team. Share the context: what problems were encountered, what solutions were tried, and why things are in their current state.",
-                  "el": "Εξηγήστε την τρέχουσα κατάσταση κάθε εξωτερικής μονάδας στην ομάδα. Μοιραστείτε το πλαίσιο: τι προβλήματα αντιμετωπίστηκαν, τι λύσεις δοκιμάστηκαν και γιατί τα πράγματα βρίσκονται στη σημερινή τους κατάσταση."
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "Document the materials status in detail. What is available, what is running low, and what might the night team need to request? Be specific about quantities.",
-                  "el": "Τεκμηριώστε την κατάσταση υλικών λεπτομερώς. Τι είναι διαθέσιμο, τι εξαντλείται και τι μπορεί να χρειαστεί να ζητήσει η νυχτερινή ομάδα; Να είστε συγκεκριμένοι για ποσότητες."
+                  "en": "Give exact quantities.",
+                  "el": "Γράψε ακριβείς ποσότητες."
                 },
                 "critic": {
-                  "en": "Review the handover as if you are receiving it. Is anything unclear? Are tool locations mentioned? Are there safety warnings? Can someone continue work without guessing?",
-                  "el": "Ελέγξτε την παράδοση σαν να τη λαμβάνετε. Είναι κάτι ασαφές; Αναφέρονται οι θέσεις εργαλείων; Υπάρχουν προειδοποιήσεις ασφαλείας; Μπορεί κάποιος να συνεχίσει χωρίς να μαντέψει;"
+                  "en": "Find the gaps.",
+                  "el": "Βρες τα κενά."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: ODU-1 pressure test protocol (critical for night shift):\nThe pressure test on ODU-1 MUST follow this exact sequence:\n1. Connect nitrogen to service port (high side ONLY)\n2. Pressurize to 28 bar — hold for 15 minutes\n3. Check ALL flare connections with leak detection spray\n4. If pressure drops >0.5 bar in 15 min → there is a leak, do NOT proceed\n5. Release pressure to 0 bar before connecting refrigerant lines\n\n⚠️ SAFETY: The rooftop has no edge protection on the south side. Night shift must use harnesses if working near ODU-1 (within 2m of edge). The safety anchor points are at columns C3 and C4. Harnesses are in the site safety box (rooftop stairwell, code: 4477).",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Πρωτόκολλο δοκιμής πίεσης ODU-1 (κρίσιμο για νυχτερινή βάρδια):\nΗ δοκιμή πίεσης στην ODU-1 ΠΡΕΠΕΙ να γίνει με αυτή ακριβώς τη σειρά:\n1. Σύνδεση αζώτου στη θύρα σέρβις (ΜΟΝΟ στην πλευρά υψηλής πίεσης)\n2. Πίεση στα 28 bar — κράτημα 15 λεπτά\n3. Έλεγχος ΟΛΩΝ των συνδέσεων flare με σπρέι ανίχνευσης\n4. Αν η πίεση πέσει >0,5 bar σε 15 λεπτά → υπάρχει διαρροή, ΜΗΝ προχωρήσετε\n5. Εκτόνωση της πίεσης στα 0 bar πριν από τη σύνδεση των γραμμών ψυκτικού\n\n⚠️ ΑΣΦΑΛΕΙΑ: Η ταράτσα δεν έχει προστασία ακμής στη νότια πλευρά. Η νυχτερινή βάρδια πρέπει να φορά ζώνες ασφαλείας αν δουλεύει κοντά στην ODU-1 (σε απόσταση έως 2m από την άκρη). Τα σημεία αγκύρωσης είναι στις κολόνες C3 και C4. Οι ζώνες είναι στο κουτί ασφαλείας του εργοταξίου (κλιμακοστάσιο της ταράτσας, κωδικός: 4477)."
+                  "en": "NAVIGATOR ONLY: My record shows an unguarded edge by ODU-1; harness anchors C3, C4.\nIt does not show where the pipes run.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό στην ODU-1· σημεία αγκύρωσης C3, C4.\nΔεν δείχνει πού πάνε οι σωλήνες."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Conversation with electrical supplier about the 63A breaker:\nThe supplier called at 4:45 PM with an update: \"The 63A breaker for ODU-2 is on the delivery truck but the driver is running late. Originally expected at 8 PM, now estimated 9:30-10:00 PM. However, I should warn you — we only have ONE in stock. If this one is the wrong type (check: it is a 3-pole MCB, not an MCCB), you will not get a replacement until Monday morning.\"\n\nAlso important: The hotel electrical panel on the 6th floor has been showing intermittent tripping on the 40A circuit. The hotel electrician suspects it might be undersized for the VRF load but has not confirmed. Night shift should be aware — if they power up ODU-2 and the 40A trips, they need to check the panel FIRST before assuming a VRF fault.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Συνομιλία με προμηθευτή για τον αυτόματο 63A:\nΟ προμηθευτής τηλεφώνησε στις 4:45 μμ με νέα: «Ο αυτόματος 63A για την ODU-2 είναι στο φορτηγό, αλλά ο οδηγός έχει καθυστέρηση. Τον περιμέναμε αρχικά στις 8 μμ· τώρα υπολογίζουμε 9:30-10:00 μμ. Πρέπει όμως να σας προειδοποιήσω: έχουμε ΜΟΝΟ ΕΝΑΝ σε απόθεμα. Αν είναι λάθος τύπος (ελέγξτε: τριπολικός MCB, όχι MCCB), δεν θα πάρετε αντικατάσταση πριν από τη Δευτέρα το πρωί.»\n\nΕπίσης: Ο ηλεκτρικός πίνακας του ξενοδοχείου στον 6ο όροφο παρουσιάζει περιστασιακά πεσίματα του αυτόματου στο κύκλωμα 40A. Ο ηλεκτρολόγος του ξενοδοχείου υποψιάζεται ότι το κύκλωμα είναι υποδιαστασιολογημένο για το φορτίο του VRF, αλλά δεν το έχει επιβεβαιώσει. Η νυχτερινή βάρδια πρέπει να το γνωρίζει: αν ενεργοποιήσει την ODU-2 και πέσει το κύκλωμα των 40A, πρέπει ΠΡΩΤΑ να ελέγξει τον πίνακα πριν υποθέσει βλάβη στο VRF."
+                  "en": "NARRATOR ONLY: My record shows ODU-2's temporary breaker tripping every 45 minutes.\nIt does not show if Giorgos logged it.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ότι ο προσωρινός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά.\nΔεν δείχνει αν το κατέγραψε ο Γιώργος."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Detailed materials inventory for night shift:\nNitrogen supply:\n• Cylinder 1: ~40% remaining (enough for ODU-1 pressure test only)\n• Cylinder 2: FULL (reserve — use for ODU-3 lines)\n• Regulator on Cylinder 1 showing slight gauge drift — recalibrate before test\n\nCopper pipe stock:\n• 3/8\" (liquid line): 18m remaining (need 12m for ODU-3 lines 3 & 4)\n• 5/8\" (suction line): 7m remaining (need 14m — SHORTAGE, 7m more needed)\n• Pipe stored on rooftop rack, covered with tarp (north side)\n\nFlare fittings: 6× 3/8\" nuts, 4× 5/8\" nuts, 2× reducing couplings\nBrazing rods: ~15 rods remaining (sufficient)\nInsulation: 2 rolls remaining\n\n⚠️ The 5/8\" pipe shortage must be communicated — night shift cannot complete ODU-3 without additional stock.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Λεπτομερής απογραφή υλικών για τη νυχτερινή βάρδια:\nΆζωτο:\n• Φιάλη 1: απομένει ~40% (αρκεί μόνο για τη δοκιμή πίεσης της ODU-1)\n• Φιάλη 2: ΓΕΜΑΤΗ (εφεδρεία — για τις γραμμές της ODU-3)\n• Το μανόμετρο του ρυθμιστή της φιάλης 1 δείχνει μικρή απόκλιση — βαθμονομήστε το πριν από τη δοκιμή\n\nΧάλκινοι σωλήνες:\n• 3/8\" (γραμμή υγρού): απομένουν 18m (χρειάζονται 12m για τις γραμμές 3 και 4 της ODU-3)\n• 5/8\" (γραμμή αναρρόφησης): απομένουν 7m (χρειάζονται 14m — ΕΛΛΕΙΨΗ, λείπουν 7m)\n• Οι σωλήνες είναι στη σχάρα της ταράτσας, σκεπασμένοι με μουσαμά (βόρεια πλευρά)\n\nΡακόρ flare: 6× παξιμάδια 3/8\", 4× παξιμάδια 5/8\", 2× μειωτικοί σύνδεσμοι\nΡάβδοι συγκόλλησης: απομένουν ~15 (επαρκούν)\nΜόνωση: απομένουν 2 ρολά\n\n⚠️ Η έλλειψη σωλήνα 5/8\" πρέπει να αναφερθεί — η νυχτερινή βάρδια δεν μπορεί να ολοκληρώσει την ODU-3 χωρίς επιπλέον απόθεμα."
+                  "en": "RECORDER ONLY: My record shows 18m of liquid-line pipe; suction is 7m short.\nIt does not show why ODU-3 is taped.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει 18m σωλήνα υγρού· στην αναρρόφηση λείπουν 7m.\nΔεν δείχνει γιατί έχει ταινία η ODU-3."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Quality concerns and risk assessment for night shift:\n1. ODU-3 Line 3 warning: Katerina (day shift technician) mentioned a \"tight bend\" on the third refrigerant line. Specifically: the bend radius is approximately 35mm, while the minimum for 5/8\" copper is 50mm. A bend this tight risks kinking, which would restrict refrigerant flow and cause the compressor to overwork. Night shift should inspect this bend with a mirror and flashlight BEFORE continuing. If kinked, the section must be re-done.\n\n2. The crane operator confirmed he will NOT be available after 9 PM (union rules). Any lifting needed for ODU-3 (the unit weighs 185kg) must be completed before 9 PM or postponed to tomorrow.\n\n3. Building management restrictions: No hammer drilling or loud work after 10 PM (hotel guests). Night shift must plan pipe routing brackets before 10 PM and switch to manual work only after that.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Προβλήματα ποιότητας και αξιολόγηση κινδύνων για τη νυχτερινή βάρδια:\n1. Προειδοποίηση για τη γραμμή 3 της ODU-3: Η Κατερίνα (τεχνικός της ημερήσιας βάρδιας) ανέφερε «στενή καμπή» στην τρίτη γραμμή ψυκτικού. Συγκεκριμένα, η ακτίνα κάμψης είναι περίπου 35mm, ενώ το ελάχιστο για χαλκό 5/8\" είναι 50mm. Τόσο στενή καμπή μπορεί να τσακίσει, κάτι που θα περιορίσει τη ροή του ψυκτικού και θα υπερφορτώσει τον συμπιεστή. Η νυχτερινή βάρδια πρέπει να ελέγξει την καμπή με καθρέφτη και φακό ΠΡΙΝ συνεχίσει. Αν έχει τσακίσει, το τμήμα πρέπει να ξαναγίνει.\n\n2. Ο χειριστής γερανού ΔΕΝ θα είναι διαθέσιμος μετά τις 9 μμ (κανόνες συνδικάτου). Όποια ανύψωση χρειαστεί για την ODU-3 (η μονάδα ζυγίζει 185kg) πρέπει να γίνει πριν τις 9 μμ ή να μεταφερθεί για αύριο.\n\n3. Περιορισμοί από τη διαχείριση του κτιρίου: απαγορεύονται το κρουστικό τρυπάνι και οι θορυβώδεις εργασίες μετά τις 10 μμ (λόγω των πελατών του ξενοδοχείου). Η νυχτερινή βάρδια πρέπει να ολοκληρώσει τα στηρίγματα της όδευσης των σωληνώσεων πριν τις 10 μμ και μετά να κάνει μόνο χειρωνακτικές εργασίες."
+                  "en": "CRITIC ONLY: My record shows a 35 mm bend radius on ODU-3; minimum 50 mm.\nIt does not show spare pipe.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ακτίνα καμπύλης 35 mm στην ODU-3· ελάχιστο 50 mm.\nΔεν δείχνει πόσος σωλήνας περισσεύει."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:00 AM — Morning Site Assessment",
-                    "el": "7:00 π.μ. — Πρωινή Αξιολόγηση Εργοταξίου"
+                    "en": "7:00 AM",
+                    "el": "7:00 π.μ."
                   },
                   "witness": {
-                    "en": "Giorgos Antonopoulos, the outgoing day shift lead, arriving on the hotel rooftop for the morning briefing on VRF installation progress.",
-                    "el": "Ο Γιώργος Αντωνόπουλος, ο επικεφαλής της ημερήσιας βάρδιας που παραδίδει, φτάνοντας στην ταράτσα του ξενοδοχείου για την πρωινή ενημέρωση σχετικά με την πρόοδο της εγκατάστασης VRF."
+                    "en": "Giorgos Antonopoulos, day shift lead.",
+                    "el": "Γιώργος Αντωνόπουλος, επικεφαλής ημερήσιας βάρδιας."
                   },
                   "scene": {
-                    "en": "The rooftop is bathed in early morning light. Three VRF outdoor units sit in various states of completion. You walk past ODU-1, fully connected and ready. ODU-2 waits for its breaker. At ODU-3, you notice something that makes you pause — a piece of yellow hazard tape you tied around a flare connection yesterday evening. You meant to pressure test that joint before leaving, but time ran out.",
-                    "el": "Η ταράτσα λούζεται στο πρωινό φως. Τρεις εξωτερικές μονάδες VRF βρίσκονται σε διάφορα στάδια ολοκλήρωσης. Περνάτε δίπλα από την ODU-1, πλήρως συνδεδεμένη και έτοιμη. Η ODU-2 περιμένει τον διακόπτη. Στην ODU-3, παρατηρείτε κάτι που σας κάνει να σταματήσετε — ένα κομμάτι κίτρινης ταινίας κινδύνου που δέσατε γύρω από μια σύνδεση flare χθες βράδυ. Σκοπεύατε να κάνετε δοκιμή πίεσης σε εκείνη τη σύνδεση πριν φύγετε, αλλά δεν προλάβατε."
+                    "en": "My record shows an unguarded edge by ODU-1; harness anchors C3, C4.",
+                    "el": "Το αρχείο μου δείχνει άκρη χωρίς προστατευτικό στην ODU-1· σημεία αγκύρωσης C3, C4."
                   },
                   "keyDetail": {
-                    "en": "ODU-3 has a suspected refrigerant leak at the flare connection that you noticed at end of shift yesterday but did not have time to pressure test. You tagged it with yellow tape but did NOT log it in the written handover document. If the night team does not notice the tape and pressurizes the system, the leak could release refrigerant.",
-                    "el": "Η ODU-3 έχει ύποπτη διαρροή ψυκτικού στη σύνδεση flare που παρατηρήσατε στο τέλος της βάρδιας χθες αλλά δεν προλάβατε να κάνετε δοκιμή πίεσης. Τη σημάνατε με κίτρινη ταινία αλλά ΔΕΝ την καταγράψατε στο γραπτό έγγραφο παράδοσης. Αν η νυχτερινή ομάδα δεν προσέξει την ταινία και βάλει το σύστημα υπό πίεση, η διαρροή μπορεί να απελευθερώσει ψυκτικό."
+                    "en": "My tape on ODU-3 marks a suspected leak.",
+                    "el": "Η ταινία μου στην ODU-3 σημαδεύει πιθανή διαρροή."
                   },
                   "emotionalTone": "concerned_professional",
                   "arVisuals": {
@@ -6435,20 +6384,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "12:00 PM — The Day's Work Explained",
-                    "el": "12:00 μ.μ. — Η Εξήγηση της Εργασίας"
+                    "en": "12:00 PM",
+                    "el": "12:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Katerina Maniatis, the outgoing support technician, explaining the day's progress to the incoming night shift team during the midday overlap.",
-                    "el": "Η Κατερίνα Μανιάτη, η υποστηρικτική τεχνικός εξερχόμενης βάρδιας, εξηγώντας την πρόοδο της ημέρας στην ομάδα της νυχτερινής βάρδιας κατά τη μεσημεριανή επικάλυψη των βαρδιών."
+                    "en": "Katerina Maniatis, day shift technician.",
+                    "el": "Κατερίνα Μανιάτη, τεχνικός ημερήσιας βάρδιας."
                   },
                   "scene": {
-                    "en": "The sun beats down on the rooftop as you walk the incoming team through each unit. ODU-2's electrical panel is open, breaker slot empty. You have been resetting the temporary breaker all morning — it trips every 45 minutes. You mentioned it to Giorgos at lunch, but he shrugged it off as heat-related.",
-                    "el": "Ο ήλιος χτυπά στην ταράτσα καθώς ξεναγείτε την εισερχόμενη ομάδα σε κάθε μονάδα. Ο ηλεκτρικός πίνακας της ODU-2 είναι ανοιχτός, η θέση του διακόπτη άδεια. Επαναφέρατε τον προσωρινό διακόπτη όλο το πρωί — πέφτει κάθε 45 λεπτά. Το αναφέρατε στον Γιώργο στο μεσημεριανό, αλλά εκείνος το απέδωσε στη ζέστη."
+                    "en": "My record shows ODU-2's temporary breaker tripping every 45 minutes.",
+                    "el": "Το αρχείο μου δείχνει ότι ο προσωρινός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά."
                   },
                   "keyDetail": {
-                    "en": "The electrical breaker for ODU-2 keeps tripping every 45 minutes. You have been resetting it all day but suspect the wiring is undersized for the unit's startup current. You told Giorgos, but he dismissed it as 'probably just the heat' and instructed you to keep resetting it. None of it was documented anywhere.",
-                    "el": "Ο ηλεκτρικός διακόπτης της ODU-2 πέφτει κάθε 45 λεπτά. Τον επαναφέρατε όλη μέρα αλλά υποψιάζεστε ότι η καλωδίωση είναι υποδιαστασιολογημένη για το ρεύμα εκκίνησης της μονάδας. Το είπατε στον Γιώργο, αλλά εκείνος το απέρριψε ως 'πιθανώς η ζέστη' και σας είπε να συνεχίσετε να τον επαναφέρετε. Δεν καταγράφηκε πουθενά."
+                    "en": "I suspect undersized wiring, not the heat.",
+                    "el": "Υποψιάζομαι πολύ λεπτά καλώδια, όχι τη ζέστη."
                   },
                   "emotionalTone": "frustrated_honest",
                   "arVisuals": {
@@ -6470,20 +6419,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "5:30 PM — The Written Record Review",
-                    "el": "5:30 μ.μ. — Η Επισκόπηση Γραπτών Αρχείων"
+                    "en": "5:30 PM",
+                    "el": "5:30 μ.μ."
                   },
                   "witness": {
-                    "en": "Stavros Economou, the incoming night shift lead, reviewing the written handover documents that Giorgos left in the site office.",
-                    "el": "Ο Σταύρος Οικονόμου, ο επικεφαλής εισερχόμενης νυχτερινής βάρδιας, ελέγχοντας τα γραπτά έγγραφα παράδοσης που άφησε ο Γιώργος στο γραφείο του εργοταξίου."
+                    "en": "Stavros Economou, night shift lead.",
+                    "el": "Σταύρος Οικονόμου, επικεφαλής νυχτερινής βάρδιας."
                   },
                   "scene": {
-                    "en": "You sit in the site office, handover form in front of you. It reads: 'All ODUs installed and operational. ODU-1 ready for pressure test. ODU-2 awaiting breaker (8 PM delivery). ODU-3 piping 50% complete.' Neat, clear, professional. Then you walk up to the rooftop to verify — and what you find does not match.",
-                    "el": "Κάθεστε στο γραφείο εργοταξίου, με το έντυπο παράδοσης μπροστά σας. Γράφει: 'Όλες οι εξωτερικές μονάδες εγκατεστημένες και λειτουργικές. ODU-1 έτοιμη για δοκιμή πίεσης. ODU-2 σε αναμονή διακόπτη (παράδοση 8 μμ). Σωληνώσεις ODU-3 ολοκληρωμένες κατά 50%.' Τακτοποιημένο, σαφές, επαγγελματικό. Μετά ανεβαίνετε στην ταράτσα για να επαληθεύσετε — και αυτό που βρίσκετε δεν ταιριάζει."
+                    "en": "My record shows 18m of liquid-line pipe; suction is 7m short.",
+                    "el": "Το αρχείο μου δείχνει 18m σωλήνα υγρού· στην αναρρόφηση λείπουν 7m."
                   },
                   "keyDetail": {
-                    "en": "The handover form says 'all ODUs installed and operational' but on the rooftop, ODU-3 has a yellow warning tag that is not mentioned in the document, and ODU-2's breaker is off with scorch marks on the contacts. The written record does not match the physical reality — critical safety information is missing from the official documentation.",
-                    "el": "Το έντυπο παράδοσης λέει 'όλες οι μονάδες εγκατεστημένες και λειτουργικές' αλλά στην ταράτσα, η ODU-3 έχει κίτρινη ετικέτα προειδοποίησης που δεν αναφέρεται, και ο διακόπτης της ODU-2 είναι κατεβασμένος, με σημάδια καψίματος στις επαφές. Το γραπτό αρχείο δεν ταιριάζει με την πραγματικότητα — κρίσιμες πληροφορίες ασφάλειας λείπουν από την επίσημη τεκμηρίωση."
+                    "en": "The form says all units are operational.",
+                    "el": "Το έντυπο γράφει: όλες οι μονάδες λειτουργούν."
                   },
                   "emotionalTone": "methodical_alarmed",
                   "arVisuals": {
@@ -6505,20 +6454,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "9:00 PM — The Evening Walk-Through",
-                    "el": "9:00 μ.μ. — Η Βραδινή Επιθεώρηση"
+                    "en": "9:00 PM",
+                    "el": "9:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Eleni Theodorou, the incoming support technician, doing your detailed evening inspection of all outdoor unit connections before the night shift begins work.",
-                    "el": "Η Ελένη Θεοδώρου, η υποστηρικτική τεχνικός εισερχόμενης βάρδιας, κάνοντας λεπτομερή βραδινή επιθεώρηση όλων των συνδέσεων των εξωτερικών μονάδων πριν ξεκινήσει η δουλειά της νυχτερινής βάρδιας."
+                    "en": "Eleni Theodorou, night shift technician.",
+                    "el": "Ελένη Θεοδώρου, τεχνικός νυχτερινής βάρδιας."
                   },
                   "scene": {
-                    "en": "Under work lights on the rooftop, you trace every refrigerant line with your torch. ODU-1 looks good — clean connections, proper insulation. But when you reach the branch circuit header, something catches your eye. The pipe labels read 'ODU-1 → Branch A' but the physical routing goes to Branch C. You check the installation drawing. The labels are wrong — or the pipes are connected to the wrong circuits entirely.",
-                    "el": "Κάτω από τα φώτα εργασίας στην ταράτσα, ακολουθείτε κάθε γραμμή ψυκτικού με τον φακό σας. Η ODU-1 φαίνεται καλή — καθαρές συνδέσεις, σωστή μόνωση. Αλλά όταν φτάνετε στον συλλέκτη διανομής (header) των κλάδων, κάτι τραβά το μάτι σας. Οι ετικέτες γράφουν 'ODU-1 → Κλάδος A' αλλά η πραγματική διαδρομή πάει στον Κλάδο C. Ελέγχετε το σχέδιο εγκατάστασης. Οι ετικέτες είναι λάθος — ή οι σωλήνες είναι συνδεδεμένοι σε εντελώς λάθος κλάδους."
+                    "en": "My record shows a 35 mm bend radius on ODU-3; minimum 50 mm.",
+                    "el": "Το αρχείο μου δείχνει ακτίνα καμπύλης 35 mm στην ODU-3· ελάχιστο 50 mm."
                   },
                   "keyDetail": {
-                    "en": "The refrigerant piping for ODU-1 is connected to the wrong branch circuit. The labels on the pipes do not match the installation drawing — ODU-1 feeds Branch C instead of Branch A. As routed, floors 1-3 would receive refrigerant meant for floors 7-9. When commissioned, the VRF system would malfunction with severe capacity imbalances. The error was not caught during the day shift's work.",
-                    "el": "Η σωλήνωση ψυκτικού της ODU-1 είναι συνδεδεμένη σε λάθος κλάδο. Οι ετικέτες δεν ταιριάζουν με το σχέδιο — η ODU-1 τροφοδοτεί τον Κλάδο C αντί του A. Αυτό σημαίνει ότι οι όροφοι 1-3 θα λάμβαναν ψυκτικό προορισμένο για τους ορόφους 7-9. Στη θέση σε λειτουργία, το σύστημα VRF θα δυσλειτουργούσε με σοβαρές ανισορροπίες ισχύος. Το λάθος δεν εντοπίστηκε στη διάρκεια της ημερήσιας βάρδιας."
+                    "en": "ODU-1's pipes say Branch A but go to Branch C.",
+                    "el": "Οι σωλήνες της ODU-1 γράφουν Κλάδο A, αλλά πάνε στον C."
                   },
                   "emotionalTone": "analytical_alarmed",
                   "arVisuals": {
@@ -6616,12 +6565,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-04_indoor_units_area.svg",
             "content": {
               "introduction": {
-                "en": "Katerina has installed indoor units in 18 rooms today. She needs to create a detailed status report showing exactly which rooms are complete, which have problems, and what the night team needs to continue.",
-                "el": "Η Κατερίνα έχει εγκαταστήσει εσωτερικές μονάδες σε 18 δωμάτια σήμερα. Πρέπει να δημιουργήσει λεπτομερή αναφορά κατάστασης που δείχνει ακριβώς ποια δωμάτια είναι ολοκληρωμένα, ποια έχουν προβλήματα και τι χρειάζεται η νυχτερινή ομάδα."
+                "en": "Katerina worked on indoor units on floors 1-4 today. Her report must show which rooms are done and which have problems. Room 105's temporary drip tray will overflow in 8-10 hours.",
+                "el": "Η Κατερίνα δούλεψε σήμερα σε εσωτερικές μονάδες στους ορόφους 1-4. Η αναφορά της πρέπει να δείχνει ποια δωμάτια είναι έτοιμα και ποια έχουν προβλήματα. Ο προσωρινός δίσκος στο Δωμάτιο 105 θα ξεχειλίσει σε 8-10 ώρες."
               },
               "scenario": {
-                "en": "Katerina worked through indoor units in 18 hotel rooms today across floors 1-4. The night team needs to know exactly which rooms are done, which have problems, and where to pick up. Use AR view to inspect each floor and the tools left on site, then draft the handover report.",
-                "el": "Η Κατερίνα δούλεψε σε εσωτερικές μονάδες σε 18 δωμάτια ξενοδοχείου σήμερα, στους ορόφους 1-4. Η νυχτερινή ομάδα πρέπει να ξέρει ακριβώς ποια δωμάτια είναι έτοιμα, ποια έχουν προβλήματα και από πού πρέπει να συνεχίσει. Χρησιμοποιήστε την προβολή AR για να επιθεωρήσετε κάθε όροφο και τα εργαλεία που έμειναν στον χώρο, και έπειτα συντάξτε την αναφορά παράδοσης."
+                "en": "Handover on the hotel floors.",
+                "el": "Παράδοση στους ορόφους του ξενοδοχείου."
               },
               "arContent": [
                 {
@@ -6817,57 +6766,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "Guide the team through reviewing the indoor unit status. Identify which issues need to be highlighted for the night team. Make sure tool locations and problem rooms are clearly flagged.",
-                  "el": "Καθοδηγήστε την ομάδα στην επανεξέταση της κατάστασης εσωτερικών μονάδων. Εντοπίστε ποια ζητήματα πρέπει να επισημανθούν για τη νυχτερινή ομάδα. Βεβαιωθείτε ότι οι θέσεις των εργαλείων και τα προβληματικά δωμάτια επισημαίνονται καθαρά."
+                  "en": "Flag problem rooms.",
+                  "el": "Σημείωσε τα προβληματικά δωμάτια."
                 },
                 "narrator": {
-                  "en": "Explain the room-by-room status to the team. Share details about the temporary fix for 105 and the missing fittings for 207. Help team understand the current state.",
-                  "el": "Εξηγήστε την κατάσταση δωμάτιο-δωμάτιο στην ομάδα. Μοιραστείτε λεπτομέρειες για την προσωρινή επιδιόρθωση του 105 και τα εξαρτήματα που λείπουν για το 207. Βοηθήστε την ομάδα να καταλάβει την τρέχουσα κατάσταση."
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "Create a room-by-room status document that is easy to scan. Use clear categories. Document tool locations and any incomplete work.",
-                  "el": "Δημιουργήστε έγγραφο κατάστασης δωμάτιο-δωμάτιο που διαβάζεται εύκολα με μια ματιά. Χρησιμοποιήστε σαφείς κατηγορίες. Καταγράψτε τις θέσεις των εργαλείων και κάθε ημιτελή εργασία."
+                  "en": "List each room's status.",
+                  "el": "Γράψε την κατάσταση κάθε δωματίου."
                 },
                 "critic": {
-                  "en": "Review: Would someone know exactly where to start with this information? What is missing? Is the status clear for each room? Is the problem in Room 105 explained well enough?",
-                  "el": "Ελέγξτε: Θα ξέρει κάποιος ακριβώς από πού να ξεκινήσει με αυτές τις πληροφορίες; Τι λείπει; Είναι η κατάσταση σαφής για κάθε δωμάτιο; Εξηγείται καλά το πρόβλημα του 105;"
+                  "en": "Find what is missing.",
+                  "el": "Βρες τι λείπει."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Hotel manager's room access schedule (critical for planning):\n• Room 208 (Floor 2): VIP guest checking out at 11:00 AM tomorrow — access available from 11:30 AM after housekeeping\n• Room 408 (Floor 4): Booked for a conference group arriving Thursday — ALL Floor 4 rooms must be completed by Wednesday 6 PM\n• Reception has master keycards but ONLY available during front desk manager's shift (7 AM - 3 PM and 3 PM - 11 PM). Night shift must collect ALL needed keycards BEFORE 11 PM or wait until 7 AM.\n• The hotel manager specifically requested: \"Rooms 301-303 are priority — a tour group arrives Friday and these rooms must have functioning AC by then.\"\n\nPriority order for night shift: Floor 3 rooms (301-308) → Room 208 (if accessible) → Floor 4",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Πρόγραμμα πρόσβασης στα δωμάτια από τον διευθυντή του ξενοδοχείου (κρίσιμο για τον προγραμματισμό):\n• Δωμάτιο 208 (2ος όροφος): ο VIP επισκέπτης αναχωρεί αύριο στις 11:00 πμ — πρόσβαση από τις 11:30 πμ, μετά την καθαριότητα\n• Δωμάτιο 408 (4ος όροφος): κρατημένο για γκρουπ συνεδρίου που φτάνει την Πέμπτη — ΟΛΑ τα δωμάτια του 4ου ορόφου πρέπει να ολοκληρωθούν μέχρι την Τετάρτη στις 6 μμ\n• Η ρεσεψιόν έχει τις master κάρτες, αλλά τις δίνει ΜΟΝΟ στη διάρκεια της βάρδιας του προϊσταμένου υποδοχής (7 πμ - 3 μμ και 3 μμ - 11 μμ). Η νυχτερινή βάρδια πρέπει να πάρει ΟΛΕΣ τις κάρτες που χρειάζεται ΠΡΙΝ τις 11 μμ, αλλιώς θα περιμένει μέχρι τις 7 πμ.\n• Ο διευθυντής του ξενοδοχείου ζήτησε ρητά: «Τα δωμάτια 301-303 είναι προτεραιότητα — ένα γκρουπ τουριστών φτάνει την Παρασκευή και τα δωμάτια αυτά πρέπει να έχουν κλιματισμό που λειτουργεί μέχρι τότε.»\n\nΣειρά προτεραιότητας για τη νυχτερινή βάρδια: δωμάτια 3ου ορόφου (301-308) → Δωμάτιο 208 (αν είναι προσβάσιμο) → 4ος όροφος"
+                  "en": "NAVIGATOR ONLY: My record shows keycards at reception until 11 PM; Room 208 is occupied.\nIt does not show problem rooms.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει κάρτες στη ρεσεψιόν ως τις 11 μ.μ.· το 208 είναι πιασμένο.\nΔεν δείχνει τα προβληματικά δωμάτια."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Room 105 condensate drain problem — full details:\nThe condensate drain pipe in Room 105 has a negative slope (runs uphill for approximately 20cm due to a structural beam). Katerina installed a temporary drip tray underneath, but this is a TEMPORARY fix that will overflow in 8-10 hours of continuous operation.\n\nThe proper fix requires: drilling through the wall to create a new drain path that avoids the beam. The reroute needs a core drill (10mm bit) which is NOT on site — it is in the company van.\n\nAdditional concern: Rooms 104 and 106 share the same drain header. If 105's temporary tray overflows, water could back up into the ceiling space and potentially damage the rooms below (Ground floor lobby). The night shift MUST empty the tray at least once during their shift or turn off Room 105's unit.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Πρόβλημα αποχέτευσης συμπυκνωμάτων στο Δωμάτιο 105 — όλες οι λεπτομέρειες:\nΟ σωλήνας αποχέτευσης συμπυκνωμάτων στο Δωμάτιο 105 έχει αρνητική κλίση (ανηφορίζει περίπου 20cm λόγω δομικής δοκού). Η Κατερίνα τοποθέτησε από κάτω έναν προσωρινό δίσκο συλλογής, αλλά αυτή είναι ΠΡΟΣΩΡΙΝΗ λύση: ο δίσκος θα υπερχειλίσει μετά από 8-10 ώρες συνεχούς λειτουργίας.\n\nΗ σωστή επισκευή απαιτεί διάτρηση του τοίχου για νέα διαδρομή αποχέτευσης που να παρακάμπτει τη δοκό. Για την αλλαγή διαδρομής χρειάζεται καροτιέρα (κοπτικό 10mm), που ΔΕΝ είναι στο εργοτάξιο — είναι στο βαν της εταιρείας.\n\nΕπιπλέον ανησυχία: τα δωμάτια 104 και 106 μοιράζονται τον ίδιο συλλέκτη αποχέτευσης. Αν ο προσωρινός δίσκος του 105 υπερχειλίσει, το νερό μπορεί να γυρίσει πίσω στην ψευδοροφή και να προκαλέσει ζημιά στους χώρους από κάτω (λόμπι του ισογείου). Η νυχτερινή βάρδια ΠΡΕΠΕΙ να αδειάσει τον δίσκο τουλάχιστον μία φορά στη διάρκεια της βάρδιας ή να σβήσει τη μονάδα του 105."
+                  "en": "NARRATOR ONLY: My record shows Room 105's uphill drain; its tray will overflow.\nIt does not show what Giorgos agreed.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ανηφορική αποχέτευση στο 105· ο δίσκος θα ξεχειλίσει.\nΔεν δείχνει τι συμφώνησε ο Γιώργος."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Detailed parts inventory and tool locations:\nFloor 3 corridor storage:\n• Pipe bender (3/8\" and 5/8\" dies) — next to Room 303 door\n• Flaring tool kit — on top of pipe bender\n• Vacuum pump — plugged into corridor outlet near Room 305\n• Vacuum pump oil level: LOW — needs topping up before next use (oil bottle in toolkit)\n\nFloor 4 storage room (Room 400, unlocked):\n• Brazing equipment (torch, nitrogen regulator, flux)\n• ⚠️ Brazing gas cylinder: approximately 30% remaining — enough for ~6 joints only\n• Spare indoor unit brackets: 4 sets\n• Condensate drain fittings: 12× elbows, 8× straight couplings, 3× P-traps\n\nMISSING PARTS:\n• 1/4\" flare fittings for Room 207: ZERO in stock. Must be brought from warehouse (opens 7 AM)\n• 5/8\" copper pipe: see rooftop inventory note (shortage)\n• Core drill for Room 105 fix: in company van (van key with Katerina)",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Αναλυτική απογραφή ανταλλακτικών και θέσεις εργαλείων:\nΔιάδρομος 3ου ορόφου:\n• Κουρμπαδόρος (3/8\" και 5/8\") — δίπλα στην πόρτα 303\n• Σετ φλαντζαδόρου — πάνω στον κουρμπαδόρο\n• Αντλία κενού — στην πρίζα του διαδρόμου κοντά στο 305\n• Στάθμη λαδιού αντλίας κενού: ΧΑΜΗΛΗ — χρειάζεται συμπλήρωση πριν από την επόμενη χρήση (το μπουκάλι λαδιού είναι στην εργαλειοθήκη)\n\nΑποθήκη 4ου ορόφου (Δωμάτιο 400, ξεκλείδωτο):\n• Εξοπλισμός συγκόλλησης (φλόγιστρο, ρυθμιστής αζώτου, πάστα κόλλησης)\n• ⚠️ Φιάλη αερίου συγκόλλησης: απομένει περίπου 30% — αρκεί για ~6 κολλήσεις μόνο\n• Εφεδρικές βάσεις εσωτερικών μονάδων: 4 σετ\n• Εξαρτήματα αποχέτευσης συμπυκνωμάτων: 12× γωνίες, 8× ευθείς σύνδεσμοι, 3× σιφόνια\n\nΕΛΛΕΙΨΕΙΣ:\n• Ρακόρ flare 1/4\" για το Δωμάτιο 207: ΜΗΔΕΝ απόθεμα. Πρέπει να έρθουν από την αποθήκη (ανοίγει 7 πμ)\n• Σωλήνας χαλκού 5/8\": δείτε το σημείωμα απογραφής της ταράτσας (έλλειψη)\n• Καροτιέρα για την επισκευή στο 105: στο βαν της εταιρείας (το κλειδί του βαν το έχει η Κατερίνα)"
+                  "en": "RECORDER ONLY: My record shows 1.5mm² cable on the first floor, not 2.5mm².\nIt does not show the controller wiring.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει καλώδιο 1,5mm² στον πρώτο όροφο, όχι 2,5mm².\nΔεν δείχνει την καλωδίωση του ελεγκτή."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Quality inspection failures and wiring issues:\nThe building inspector visited at 3 PM today and checked 3 completed rooms. Results:\n• Room 101: PASSED\n• Room 102: PASSED\n• Room 103: FAILED — cable routing through ceiling void does not meet fire separation requirements. Cable must be in fire-rated conduit where it passes through the partition wall. The requirement affects ALL rooms on ALL floors — every cable penetration through partition walls needs conduit.\n\nWiring configuration concern: Rooms 201-204 are wired in a daisy-chain configuration (unit to unit) instead of star configuration (each unit to distribution board). Daisy-chaining means if one connection fails, all downstream units lose power. The VRF manufacturer's installation guide specifically states: \"Individual dedicated circuits recommended for each indoor unit.\" Night shift should NOT continue the daisy-chain pattern on remaining rooms.\n\nEstimated rework: 2-3 hours per room already wired in daisy-chain (Rooms 201-204).",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Αποτυχίες ελέγχου ποιότητας και ζητήματα καλωδίωσης:\nΟ επιθεωρητής του κτιρίου ήρθε σήμερα στις 3 μμ και έλεγξε 3 ολοκληρωμένα δωμάτια. Αποτελέσματα:\n• Δωμάτιο 101: ΕΠΙΤΥΧΕΣ\n• Δωμάτιο 102: ΕΠΙΤΥΧΕΣ\n• Δωμάτιο 103: ΑΠΟΤΥΧΙΑ — η όδευση του καλωδίου μέσα από την ψευδοροφή δεν πληροί τις απαιτήσεις πυροδιαχωρισμού. Το καλώδιο πρέπει να περνά μέσα σε πυράντοχο σωλήνα εκεί που διαπερνά τον διαχωριστικό τοίχο. Η απαίτηση αφορά ΟΛΑ τα δωμάτια σε ΟΛΟΥΣ τους ορόφους — κάθε διέλευση καλωδίου από διαχωριστικό τοίχο χρειάζεται σωλήνα.\n\nΑνησυχία για τη συνδεσμολογία: τα δωμάτια 201-204 είναι καλωδιωμένα σε αλυσίδα (daisy-chain, από μονάδα σε μονάδα) αντί για αστέρα (κάθε μονάδα στον πίνακα διανομής). Με τη σύνδεση σε αλυσίδα, αν αποτύχει μία σύνδεση, όλες οι μονάδες που ακολουθούν μένουν χωρίς ρεύμα. Ο οδηγός εγκατάστασης του κατασκευαστή VRF αναφέρει ρητά: «Συνιστάται ξεχωριστό κύκλωμα για κάθε εσωτερική μονάδα.» Η νυχτερινή βάρδια ΔΕΝ πρέπει να συνεχίσει τη σύνδεση σε αλυσίδα στα υπόλοιπα δωμάτια.\n\nΕκτιμώμενη επανεργασία: 2-3 ώρες για κάθε δωμάτιο που έχει ήδη καλωδιωθεί σε αλυσίδα (Δωμάτια 201-204)."
+                  "en": "CRITIC ONLY: My record shows rooms 201 to 204 chained, not star-wired.\nIt does not show the power cable size.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει αλυσίδα στα δωμάτια 201 έως 204, όχι αστέρα.\nΔεν δείχνει τη διατομή των καλωδίων ρεύματος."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:30 AM — Morning Floor Inspection",
-                    "el": "7:30 π.μ. — Πρωινή Επιθεώρηση Ορόφων"
+                    "en": "7:30 AM",
+                    "el": "7:30 π.μ."
                   },
                   "witness": {
-                    "en": "Giorgos Antonopoulos, walking the hotel floors to check indoor unit installation progress before the day's work begins.",
-                    "el": "Ο Γιώργος Αντωνόπουλος, περπατώντας στους ορόφους του ξενοδοχείου για να ελέγξει την πρόοδο της εγκατάστασης των εσωτερικών μονάδων πριν ξεκινήσει η δουλειά της ημέρας."
+                    "en": "Giorgos Antonopoulos, day shift lead.",
+                    "el": "Γιώργος Αντωνόπουλος, επικεφαλής ημερήσιας βάρδιας."
                   },
                   "scene": {
-                    "en": "You stride through the hotel corridors, clipboard in hand. Floors 1 and 2 look good — indoor units mounted, piped, and wired. But on floor 3, you stop. The ceiling grid has been removed by the hotel's renovation contractor and plastic sheeting covers the corridor. The hotel manager agreed verbally to skip floor 3 today and prioritize floor 4 instead. You made the decision to change the work sequence on the spot.",
-              "el": "Περπατάτε στους διαδρόμους του ξενοδοχείου με σημειωματάριο στο χέρι. Οι όροφοι 1 και 2 φαίνονται καλά — οι εσωτερικές μονάδες τοποθετημένες, σωληνωμένες και καλωδιωμένες. Αλλά στον όροφο 3, σταματάτε. Η ψευδοροφή έχει αφαιρεθεί από τον εργολάβο ανακαίνισης του ξενοδοχείου και πλαστικό φύλλο καλύπτει τον διάδρομο. Ο διευθυντής του ξενοδοχείου συμφώνησε προφορικά να παραλείψετε τον όροφο 3 σήμερα και να δώσετε προτεραιότητα στον όροφο 4. Πήρατε την απόφαση να αλλάξετε τη σειρά των εργασιών επιτόπου."
+                    "en": "My record shows keycards at reception until 11 PM; Room 208 is occupied.",
+              "el": "Το αρχείο μου δείχνει κάρτες στη ρεσεψιόν ως τις 11 μ.μ.· το 208 είναι πιασμένο."
                   },
                   "keyDetail": {
-                    "en": "Floor 3's ceiling grid was removed by the hotel contractor and has not been replaced, making it impossible to mount indoor units. You agreed verbally with the hotel manager to skip floor 3 and work on floor 4 instead, but you did NOT document this schedule change. The night team's work plan assumes floor 3 is next in sequence.",
-                    "el": "Η ψευδοροφή του 3ου ορόφου αφαιρέθηκε από τον εργολάβο του ξενοδοχείου και δεν έχει επανατοποθετηθεί, οπότε είναι αδύνατο να τοποθετηθούν εσωτερικές μονάδες. Συμφωνήσατε προφορικά με τον διευθυντή να παρακάμψετε τον 3ο όροφο και να δουλέψετε στον 4ο, αλλά ΔΕΝ τεκμηριώσατε αυτή την αλλαγή προγράμματος. Το πλάνο εργασίας της νυχτερινής βάρδιας υποθέτει ότι ο 3ος όροφος είναι ο επόμενος."
+                    "en": "I agreed, not on paper: third floor first.",
+                    "el": "Συμφώνησα, όχι γραπτώς: πρώτα ο τρίτος όροφος."
                   },
                   "emotionalTone": "pragmatic_rushed",
                   "arVisuals": {
@@ -6888,20 +6837,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "1:00 PM — The Installation Workaround",
-                    "el": "1:00 μ.μ. — Η Αυτοσχέδια Λύση στην Εγκατάσταση"
+                    "en": "1:00 PM",
+                    "el": "1:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Katerina Maniatis, completing indoor unit connections on floor 2 during the afternoon work session.",
-                    "el": "Η Κατερίνα Μανιάτη, ολοκληρώνοντας συνδέσεις εσωτερικών μονάδων στον 2ο όροφο, στη διάρκεια της απογευματινής εργασίας."
+                    "en": "Katerina Maniatis, day shift technician.",
+                    "el": "Κατερίνα Μανιάτη, τεχνικός ημερήσιας βάρδιας."
                   },
                   "scene": {
-                    "en": "Room 204. You are on your knees, connecting the condensate drain line. The drain stub coming out of the wall is 5mm higher than it should be — a common construction tolerance issue. Water pools in the pipe instead of flowing to the main drain. You improvise: extra elbows and a short vertical drop to create the necessary fall. It works, but it is not per specification. You tighten the last fitting and move on to room 205.",
-                    "el": "Δωμάτιο 204. Είστε στα γόνατα, συνδέοντας τη γραμμή αποστράγγισης συμπυκνώματος. Το στόμιο αποστράγγισης από τον τοίχο είναι 5mm ψηλότερα απ' ό,τι πρέπει — συνηθισμένο θέμα κατασκευαστικής ανοχής. Το νερό λιμνάζει μέσα στον σωλήνα αντί να ρέει προς την κεντρική αποχέτευση. Αυτοσχεδιάζετε: επιπλέον γωνίες και μια μικρή κάθετη πτώση για να δημιουργηθεί η απαραίτητη κλίση. Λειτουργεί, αλλά δεν είναι σύμφωνα με τις προδιαγραφές. Σφίγγετε το τελευταίο εξάρτημα και προχωράτε στο δωμάτιο 205."
+                    "en": "My record shows Room 105's uphill drain; its tray will overflow.",
+                    "el": "Το αρχείο μου δείχνει ανηφορική αποχέτευση στο 105· ο δίσκος θα ξεχειλίσει."
                   },
                   "keyDetail": {
-                    "en": "The condensate drain on room 204 does not have proper fall — water pools instead of draining. You improvised a fix with extra pipe fittings, but it is not per specification and may cause blockages over time. You planned to mention it at handover but forgot in the rush to finish floor 2 before shift end.",
-                    "el": "Η αποστράγγιση συμπυκνώματος του δωματίου 204 δεν έχει σωστή κλίση — το νερό λιμνάζει αντί να αποστραγγίζεται. Αυτοσχεδιάσατε μια λύση με επιπλέον εξαρτήματα, αλλά δεν είναι σύμφωνα με τις προδιαγραφές και με τον καιρό μπορεί να προκαλέσει φράξιμο. Σκοπεύατε να το αναφέρετε στην παράδοση, αλλά το ξεχάσατε στη βιασύνη να τελειώσετε τον 2ο όροφο πριν από το τέλος της βάρδιας."
+                    "en": "My Room 204 drain fix is improvised, not to spec.",
+                    "el": "Στο 204 έφτιαξα την αποχέτευση πρόχειρα, εκτός προδιαγραφών."
                   },
                   "emotionalTone": "practical_honest",
                   "arVisuals": {
@@ -6923,20 +6872,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "6:00 PM — The Checklist Verification",
-                    "el": "6:00 μ.μ. — Η Επαλήθευση Λίστας Ελέγχου"
+                    "en": "6:00 PM",
+                    "el": "6:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Stavros Economou, checking each indoor unit against the installation checklist room by room on floors 1 and 2.",
-                    "el": "Ο Σταύρος Οικονόμου, ελέγχοντας κάθε εσωτερική μονάδα σύμφωνα με τη λίστα εγκατάστασης, δωμάτιο-δωμάτιο, στους ορόφους 1 και 2."
+                    "en": "Stavros Economou, night shift lead.",
+                    "el": "Σταύρος Οικονόμου, επικεφαλής νυχτερινής βάρδιας."
                   },
                   "scene": {
-                    "en": "You work methodically through each room on floor 1, ticking items off the checklist. Mount — check. Piping — check. Wiring — you pull out the junction box cover in room 103 and pause. The electrical connections use 1.5mm² cable, clearly marked on the insulation. You pull out the specification sheet: 2.5mm² minimum. You check room 104, 105, 106 — all the same. The entire floor is wired with undersized cable.",
-                    "el": "Δουλεύετε μεθοδικά σε κάθε δωμάτιο του 1ου ορόφου και τσεκάρετε τη λίστα ελέγχου. Τοποθέτηση — εντάξει. Σωληνώσεις — εντάξει. Καλωδίωση — ανοίγετε το καπάκι του κουτιού διακλάδωσης στο δωμάτιο 103 και σταματάτε. Οι ηλεκτρικές συνδέσεις έχουν γίνει με καλώδιο 1,5mm², όπως γράφει καθαρά η μόνωσή του. Βγάζετε το φύλλο προδιαγραφών: 2,5mm² ελάχιστο. Ελέγχετε τα δωμάτια 104, 105, 106 — το ίδιο παντού. Όλος ο όροφος είναι καλωδιωμένος με καλώδιο μικρότερης διατομής."
+                    "en": "My record shows 1.5mm² cable on the first floor, not 2.5mm².",
+                    "el": "Το αρχείο μου δείχνει καλώδιο 1,5mm² στον πρώτο όροφο, όχι 2,5mm²."
                   },
                   "keyDetail": {
-                    "en": "The electrical connections on all floor 1 indoor units use 1.5mm² cable instead of the specified 2.5mm². The 1.5mm² run is undersized and poses a fire risk under full cooling load. It is unclear whether this was a supply error (wrong cable delivered) or a deliberate substitution by the day shift. Either way, all floor 1 units need rewiring before commissioning.",
-                    "el": "Οι ηλεκτρικές συνδέσεις σε όλες τις μονάδες του 1ου ορόφου χρησιμοποιούν καλώδιο 1,5mm² αντί του προδιαγραφόμενου 2,5mm². Πρόκειται για υποδιαστασιολογημένο καλώδιο που αποτελεί κίνδυνο πυρκαγιάς υπό πλήρες φορτίο ψύξης. Δεν είναι σαφές αν πρόκειται για λάθος παράδοσης (ήρθε λάθος καλώδιο) ή για σκόπιμη αντικατάσταση από την ημερήσια βάρδια. Σε κάθε περίπτωση, όλες οι μονάδες του 1ου ορόφου χρειάζονται νέα καλωδίωση πριν από τη θέση σε λειτουργία."
+                    "en": "The thin cable is a fire risk.",
+                    "el": "Το λεπτό καλώδιο είναι κίνδυνος φωτιάς."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -6958,20 +6907,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "10:00 PM — The Communication Test",
-                    "el": "10:00 μ.μ. — Ο Έλεγχος Επικοινωνίας"
+                    "en": "10:00 PM",
+                    "el": "10:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Eleni Theodorou, testing the communication wiring between indoor units and the central VRF controller late in the evening.",
-                    "el": "Η Ελένη Θεοδώρου, ελέγχοντας την καλωδίωση επικοινωνίας μεταξύ εσωτερικών μονάδων και κεντρικού ελεγκτή VRF αργά το βράδυ."
+                    "en": "Eleni Theodorou, night shift technician.",
+                    "el": "Ελένη Θεοδώρου, τεχνικός νυχτερινής βάρδιας."
                   },
                   "scene": {
-                    "en": "The hotel is quiet now. You connect your communication tester to the VRF controller port and start polling each indoor unit. Rooms 101-108 respond. Rooms 201-204 respond. Then silence. You trace the communication cable from the controller through the ceiling void. At room 201, instead of the star-wired configuration shown in the drawings, you find a daisy-chain — each unit's communication cable loops to the next in series.",
-              "el": "Το ξενοδοχείο είναι ήσυχο τώρα. Συνδέετε το όργανο ελέγχου επικοινωνίας στη θύρα του ελεγκτή VRF και αρχίζετε να ελέγχετε κάθε εσωτερική μονάδα. Τα δωμάτια 101-108 απαντούν. Τα δωμάτια 201-204 απαντούν. Μετά σιωπή. Ιχνηλατείτε το καλώδιο επικοινωνίας από τον ελεγκτή μέσα από την ψευδοροφή. Στο δωμάτιο 201, αντί για την αστεροειδή συνδεσμολογία που δείχνουν τα σχέδια, βρίσκετε αλυσιδωτή σύνδεση — το καλώδιο κάθε μονάδας συνδέεται εν σειρά με την επόμενη."
+                    "en": "My record shows rooms 201 to 204 chained, not star-wired.",
+              "el": "Το αρχείο μου δείχνει αλυσίδα στα δωμάτια 201 έως 204, όχι αστέρα."
                   },
                   "keyDetail": {
-                    "en": "Rooms 201-204 are daisy-chained instead of star-wired as the VRF manufacturer specifies. Daisy-chaining works initially but will cause communication timeouts and dropouts when all units operate simultaneously during peak cooling demand. Under full load on a hot summer day, rooms will randomly lose control — exactly when cooling is most needed. This wiring method was likely chosen to save cable, but it violates the manufacturer's installation requirements.",
-              "el": "Τα δωμάτια 201-204 είναι αλυσιδωτά συνδεδεμένα αντί για αστεροειδώς, όπως προδιαγράφει ο κατασκευαστής VRF. Η αλυσιδωτή σύνδεση λειτουργεί αρχικά αλλά θα προκαλέσει χρονικές υπερβάσεις και διακοπές επικοινωνίας όταν όλες οι μονάδες λειτουργούν ταυτόχρονα σε αιχμή ζήτησης ψύξης. Υπό πλήρες φορτίο μια ζεστή καλοκαιρινή μέρα, τα δωμάτια θα χάνουν τυχαία τον έλεγχο — ακριβώς όταν η ψύξη είναι πιο αναγκαία. Αυτή η μέθοδος καλωδίωσης επιλέχθηκε πιθανώς για εξοικονόμηση καλωδίου, αλλά παραβιάζει τις απαιτήσεις εγκατάστασης του κατασκευαστή."
+                    "en": "At full load, the chain loses communication.",
+              "el": "Σε πλήρες φορτίο, η αλυσίδα χάνει επικοινωνία."
                   },
                   "emotionalTone": "analytical_critical",
                   "arVisuals": {
@@ -7133,8 +7082,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "pressure_test_first",
                 "text": {
-                  "en": "Start with ODU-1 pressure test immediately - it is ready and will confirm the piping quality",
-                  "el": "Ξεκινήστε αμέσως με τη δοκιμή πίεσης ODU-1 - είναι έτοιμη και θα επιβεβαιώσει την ποιότητα σωληνώσεων"
+                  "en": "Pressure-test ODU-1 now: it is ready and will confirm the piping.",
+                  "el": "Κάνε τώρα τη δοκιμή πίεσης στην ODU-1: είναι έτοιμη και θα επιβεβαιώσει τις σωληνώσεις."
                 },
                 "consequence": {
                   "en": "Good choice - completing a ready task first builds momentum and validates the day team's work",
@@ -7145,8 +7094,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "continue_odu3",
                 "text": {
-                  "en": "Continue ODU-3 piping work - more progress means better position for tomorrow",
-                  "el": "Συνεχίστε τις σωληνώσεις ODU-3 - περισσότερη πρόοδος σημαίνει καλύτερη θέση για αύριο"
+                  "en": "Continue ODU-3 piping: more progress puts us ahead for tomorrow.",
+                  "el": "Συνέχισε τις σωληνώσεις της ODU-3: περισσότερη πρόοδος σημαίνει καλύτερη θέση για αύριο."
                 },
                 "consequence": {
                   "en": "Reasonable but risky - completing tasks in progress before validating finished work could lead to rework if issues are found later",
@@ -7157,8 +7106,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "wait_for_breaker",
                 "text": {
-                  "en": "Wait for the 8 PM breaker delivery and complete ODU-2 electrical first",
-                  "el": "Περιμένετε την παράδοση του διακόπτη στις 8 μμ και ολοκληρώστε πρώτα τα ηλεκτρικά ODU-2"
+                  "en": "Wait for the 8 PM breaker and finish ODU-2's electrics first.",
+                  "el": "Περίμενε τον διακόπτη στις 8 μ.μ. και τελείωσε πρώτα τα ηλεκτρικά της ODU-2."
                 },
                 "consequence": {
                   "en": "Inefficient - wasting 2 hours waiting when other productive work is available",
@@ -7208,8 +7157,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "dedicated_safety_section",
                 "text": {
-                  "en": "Create a dedicated, highlighted safety section in the handover document with verbal emphasis during the meeting",
-                  "el": "Δημιουργήστε ειδική, επισημασμένη ενότητα ασφαλείας στο έγγραφο παράδοσης με προφορική έμφαση κατά τη συνάντηση"
+                  "en": "Put a boxed safety section in the handover and stress it aloud.",
+                  "el": "Βάλε ξεχωριστή, πλαισιωμένη ενότητα ασφαλείας στην παράδοση και τόνισέ την προφορικά."
                 },
                 "consequence": {
                   "en": "Excellent - safety information stands out and is reinforced through multiple channels (written and verbal)",
@@ -7220,8 +7169,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "inline_mentions",
                 "text": {
-                  "en": "Include safety notes inline with each relevant section of the status report",
-                  "el": "Συμπεριλάβετε σημειώσεις ασφαλείας ενσωματωμένες σε κάθε σχετική ενότητα της αναφοράς κατάστασης"
+                  "en": "Put safety notes inside each matching section of the status report.",
+                  "el": "Βάλε σημειώσεις ασφαλείας μέσα σε κάθε σχετική ενότητα της αναφοράς."
                 },
                 "consequence": {
                   "en": "Acceptable but risky - safety information may be overlooked when mixed with general status updates",
@@ -7232,8 +7181,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "verbal_only",
                 "text": {
-                  "en": "Mention safety points verbally during the meeting - they will remember the important things",
-                  "el": "Αναφέρετε τα σημεία ασφαλείας προφορικά κατά τη συνάντηση - θα θυμούνται τα σημαντικά"
+                  "en": "Mention safety points aloud at the meeting: they will remember what matters.",
+                  "el": "Πες τα θέματα ασφαλείας προφορικά στη συνάντηση: θα θυμούνται τα σημαντικά."
                 },
                 "consequence": {
                   "en": "Dangerous - verbal-only safety communication has no record and can be forgotten or misremembered",
@@ -7272,6 +7221,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-05",
         "version": "1.0.0",
+        "textVersion": 2,
         "sector": "mechanical-engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "branching-consequences",
@@ -7280,8 +7230,8 @@ const SCENARIOS_DATA = {
           "el": "Ο Κυματισμός: Αποφάσεις Επείγουσας Επισκευής"
         },
         "description": {
-          "en": "Navigate critical decision points during an emergency HVAC repair at a restaurant. Each choice you make ripples forward, affecting equipment, customer relations, costs, and outcomes. Experience how technical decisions under pressure create chains of consequences.",
-          "el": "Πλοηγηθείτε σε κρίσιμα σημεία απόφασης κατά τη διάρκεια μιας επείγουσας επισκευής HVAC σε εστιατόριο. Κάθε επιλογή που κάνετε δημιουργεί κυματισμούς, επηρεάζοντας τον εξοπλισμό, τις σχέσεις με τους πελάτες, τα κόστη και τα αποτελέσματα. Δείτε πώς οι τεχνικές αποφάσεις υπό πίεση δημιουργούν αλυσίδες συνεπειών."
+          "en": "Make critical decisions in an emergency HVAC repair at a restaurant. Each choice ripples forward, affecting the equipment, customer relations, costs and outcomes.",
+          "el": "Πάρε κρίσιμες αποφάσεις σε μια επείγουσα επισκευή HVAC σε εστιατόριο. Κάθε επιλογή σου φέρνει κυματισμούς: στον εξοπλισμό, στους πελάτες, στο κόστος, στα αποτελέσματα."
         },
         "characters": [
           {
@@ -7510,12 +7460,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-05_walk-in-cooler.svg",
             "content": {
               "introduction": {
-                "en": "Saturday night, 7:30 PM. Your phone rings - emergency call from Taverna Thalassa. Their walk-in cooler has stopped cooling. The owner is panicking: the restaurant is fully booked and she has 3,000 EUR of fresh seafood that will spoil if you cannot fix this. You grab your tools and race across town. When you arrive, you find the compressor running but not cooling. Your diagnosis: the expansion valve has failed. You have a similar valve in your van - not exact, but it might work. Or you can order the correct part, arriving Monday morning. The clock is ticking, the temperature is rising, and you must decide.",
-              "el": "Σάββατο βράδυ, 7:30 μ.μ. Το τηλέφωνό σας χτυπάει - επείγουσα κλήση από την Ταβέρνα Θάλασσα. Ο ψυκτικός τους θάλαμος σταμάτησε να ψύχει. Η ιδιοκτήτρια πανικοβάλλεται: το εστιατόριο είναι πλήρως κρατημένο και έχει θαλασσινά αξίας 3.000 EUR που θα χαλάσουν αν δεν το φτιάξετε. Αρπάζετε τα εργαλεία σας και τρέχετε στην άλλη άκρη της πόλης. Όταν φτάνετε, βρίσκετε τον συμπιεστή να λειτουργεί αλλά να μην ψύχει. Η διάγνωσή σας: η εκτονωτική βαλβίδα έχει αστοχήσει. Έχετε παρόμοια βαλβίδα στο βαν σας - όχι ακριβώς ίδια, αλλά μπορεί να δουλέψει. Ή μπορείτε να παραγγείλετε το σωστό ανταλλακτικό, που θα φτάσει Δευτέρα πρωί. Ο χρόνος μετράει, η θερμοκρασία ανεβαίνει, και πρέπει να αποφασίσετε."
+                "en": "Chrysa, the owner, has a full house and €3000 of seafood inside. The compressor runs, but the expansion valve has failed. Your van holds a similar valve, not an exact match. A capillary bypass risks liquid slugging. The correct part could come on Monday morning.",
+              "el": "Η Χρύσα, η ιδιοκτήτρια, έχει γεμάτο μαγαζί και θαλασσινά 3.000 € μέσα. Ο συμπιεστής δουλεύει, αλλά η εκτονωτική βαλβίδα χάλασε. Στο βαν σου έχεις παρόμοια βαλβίδα, όχι ακριβώς ίδια. Μια παράκαμψη με τριχοειδή σωλήνα έχει κίνδυνο υγρού πλήγματος. Το σωστό ανταλλακτικό μπορεί να έρθει Δευτέρα πρωί."
               },
               "scenario": {
-                "en": "It is Saturday night. You arrive at Taverna Thalassa to find the walk-in cooler dead and 3,000 EUR of seafood at risk. The restaurant is fully booked. Use AR view to confirm the failure, weigh your repair options against the cost of waiting, and reach Decision Point 1.",
-                "el": "Σάββατο βράδυ. Φτάνετε στην Ταβέρνα Θάλασσα και βρίσκετε τον ψυκτικό θάλαμο εκτός λειτουργίας και θαλασσινά αξίας 3.000 EUR σε κίνδυνο. Το εστιατόριο είναι γεμάτο. Χρησιμοποιήστε την προβολή AR για να επιβεβαιώσετε τη βλάβη, να σταθμίσετε τις επιλογές επισκευής σε σχέση με το κόστος αναμονής και να φτάσετε στο Σημείο Απόφασης 1."
+                "en": "Saturday night: Taverna Thalassa's walk-in cooler has failed.",
+                "el": "Σάββατο βράδυ: χάλασε ο ψυκτικός θάλαμος της Ταβέρνας Θάλασσα."
               },
               "arContent": [
                 {
@@ -7664,39 +7614,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Emergency dispatch log and resource constraints:\nCall received: 7:12 PM Saturday\nDispatch log entry: \"Taverna Thalassa — walk-in cooler failure, owner reports rising temperatures. Seafood inventory at risk (~€3,000 value). Assigned: single technician (you — only available tonight). Next available backup: Monday 8 AM.\"\n\nParts availability (checked with warehouse before leaving):\n• Exact replacement TEV (Danfoss TEN5-5, R404A): NOT in stock. Lead time: 2-3 business days (arrives Tuesday/Wednesday)\n• Compatible substitute TEV (Sporlan SVE-4, R404A): 1 unit in stock at central warehouse (30-minute drive each way)\n• Universal adjustable TEV: Available on the van — but rated for R134a systems, NOT R404A (would require re-calibration and may cause liquid slugging)\n\nYou are the ONLY person who knows the exact parts situation. The team needs this information to make an informed decision.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Αρχείο έκτακτων κλήσεων και περιορισμοί πόρων:\nΚλήση: 7:12 μμ, Σάββατο\nΚαταχώριση στο αρχείο: «Ταβέρνα Θάλασσα — βλάβη ψυκτικού θαλάμου, η ιδιοκτήτρια αναφέρει ότι η θερμοκρασία ανεβαίνει. Απόθεμα θαλασσινών σε κίνδυνο (αξίας ~3.000€). Ανατέθηκε: ένας τεχνικός (εσείς — ο μόνος διαθέσιμος απόψε). Επόμενη διαθέσιμη ενίσχυση: Δευτέρα 8 πμ.»\n\nΔιαθεσιμότητα ανταλλακτικών (έλεγχος με την αποθήκη πριν φύγετε):\n• Ακριβής ανταλλακτική TEV (Danfoss TEN5-5, R404A): ΔΕΝ υπάρχει σε απόθεμα. Χρόνος παράδοσης: 2-3 εργάσιμες (φτάνει Τρίτη/Τετάρτη)\n• Συμβατή υποκατάστατη TEV (Sporlan SVE-4, R404A): 1 τεμάχιο στην κεντρική αποθήκη (30 λεπτά οδήγηση για κάθε διαδρομή)\n• Καθολική ρυθμιζόμενη TEV: υπάρχει στο βαν — αλλά είναι για συστήματα R134a, ΟΧΙ R404A (θα χρειαζόταν νέα ρύθμιση και μπορεί να προκαλέσει liquid slugging)\n\nΕίστε ο ΜΟΝΟΣ που γνωρίζει την ακριβή κατάσταση με τα ανταλλακτικά. Η ομάδα χρειάζεται αυτή την πληροφορία για να πάρει τεκμηριωμένη απόφαση."
+                  "en": "NAVIGATOR ONLY: My record shows a hotel case: 48 hours, then €4200 damage.\nIt does not show what is in stock.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει περιστατικό σε ξενοδοχείο: 48 ώρες, μετά ζημιά 4.200 €.\nΔεν δείχνει τι υπάρχει σε απόθεμα."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Restaurant owner Chrysa's private conversation with you:\nBefore the team arrived, Chrysa pulled you aside: \"Listen, I need to be honest with you. My insurance policy has a clause — if the repair is not done by a 'qualified professional using manufacturer-approved parts,' they will not cover the spoiled inventory. I need you to write on the service report that you used the correct part, even if you use a substitute. I will pay extra for your... discretion.\"\n\nAlso revealed: Chrysa has a €8,000 catering contract for a wedding reception TOMORROW (Sunday). The seafood for the wedding is IN the walk-in cooler right now. If it spoils, she loses both the inventory AND the contract. She is desperate.\n\nThis creates an ethical dilemma: the owner is asking you to falsify documentation. The team needs to know about the financial pressure but should discuss the ethics of falsifying service records.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Ιδιωτική συνομιλία της ιδιοκτήτριας Χρύσας μαζί σας:\nΠριν φτάσει η ομάδα, η Χρύσα σας τράβηξε στην άκρη: «Ακούστε, πρέπει να είμαι ειλικρινής μαζί σας. Το ασφαλιστήριό μου έχει έναν όρο — αν η επισκευή δεν γίνει από 'πιστοποιημένο επαγγελματία με ανταλλακτικά εγκεκριμένα από τον κατασκευαστή', δεν θα καλύψουν το χαλασμένο απόθεμα. Θέλω να γράψετε στην αναφορά σέρβις ότι χρησιμοποιήσατε το σωστό ανταλλακτικό, ακόμα κι αν βάλετε υποκατάστατο. Θα πληρώσω παραπάνω για τη... διακριτικότητά σας.»\n\nΕπίσης: η Χρύσα έχει συμβόλαιο catering 8.000€ για δεξίωση γάμου ΑΥΡΙΟ (Κυριακή). Τα θαλασσινά για τον γάμο ΕΙΝΑΙ αυτή τη στιγμή μέσα στον ψυκτικό θάλαμο. Αν χαλάσουν, χάνει και το απόθεμα ΚΑΙ το συμβόλαιο. Είναι απελπισμένη.\n\nΑυτό δημιουργεί ηθικό δίλημμα: η ιδιοκτήτρια σας ζητά να παραποιήσετε την τεκμηρίωση. Η ομάδα πρέπει να μάθει για την οικονομική πίεση, αλλά και να συζητήσει την ηθική της παραποίησης αρχείων σέρβις."
+                  "en": "NARRATOR ONLY: My record shows an €8000 wedding on Sunday, using the seafood.\nIt does not show a smaller valve's risk.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει γάμο 8.000 € την Κυριακή, με τα θαλασσινά.\nΔεν δείχνει τον κίνδυνο μιας μικρότερης βαλβίδας."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Technical specification sheet for the failed TEV and substitutes:\nFailed part: Danfoss TEN5-5 Thermostatic Expansion Valve\n• Refrigerant: R404A\n• Capacity: 5.4kW at -10°C evaporating / +38°C condensing\n• Orifice size: #3\n• MOP (Maximum Operating Pressure): 19.5 bar\n• Superheat setting: 5K (factory set)\n\nSubstitute option A (Sporlan SVE-4):\n• Refrigerant: R404A compatible ✓\n• Capacity: 4.8kW (-10%) — slightly undersized but functional\n• Orifice: #3 ✓\n• MOP: 21 bar ✓\n• Superheat: 6K — may need adjustment to match system\n• Risk: Slight compressor hunting at low loads due to capacity mismatch\n\nSubstitute option B (Universal adjustable on van):\n• Refrigerant: R134a ONLY ❌ — NOT rated for R404A operating pressures\n• Using with R404A risks: valve seat damage, liquid slugging, compressor failure within 2-4 weeks\n• This is technically a code violation if used on an R404A system\n\nThe team needs to understand these specifications to make a proper decision.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Φύλλο τεχνικών προδιαγραφών για την TEV που χάλασε και τα υποκατάστατα:\nΑνταλλακτικό που χάλασε: θερμοστατική εκτονωτική βαλβίδα Danfoss TEN5-5\n• Ψυκτικό: R404A\n• Ισχύς: 5,4kW σε εξάτμιση -10°C / συμπύκνωση +38°C\n• Μέγεθος ακροφυσίου: #3\n• MOP (μέγιστη πίεση λειτουργίας): 19,5 bar\n• Ρύθμιση υπερθέρμανσης: 5K (εργοστασιακή)\n\nΥποκατάστατο Α (Sporlan SVE-4):\n• Συμβατό με R404A ✓\n• Ισχύς: 4,8kW (-10%) — ελαφρώς μικρότερη αλλά λειτουργική\n• Ακροφύσιο: #3 ✓\n• MOP: 21 bar ✓\n• Υπερθέρμανση: 6K — μπορεί να χρειαστεί ρύθμιση για να ταιριάξει στο σύστημα\n• Κίνδυνος: ελαφρύ hunting του συμπιεστή σε χαμηλά φορτία, λόγω της διαφοράς ισχύος\n\nΥποκατάστατο Β (καθολική ρυθμιζόμενη στο βαν):\n• Ψυκτικό: ΜΟΝΟ R134a ❌ — ΔΕΝ είναι για τις πιέσεις λειτουργίας του R404A\n• Κίνδυνοι χρήσης με R404A: βλάβη στην έδρα της βαλβίδας, liquid slugging, αστοχία του συμπιεστή μέσα σε 2-4 εβδομάδες\n• Η χρήση της σε σύστημα R404A αποτελεί τυπικά παράβαση κανονισμών\n\nΗ ομάδα πρέπει να καταλάβει αυτές τις προδιαγραφές για να πάρει σωστή απόφαση."
+                  "en": "RECORDER ONLY: My record shows the correct valve, TES-12, in stock: at the taverna by 10 PM.\nIt does not show the seafood's time left.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει τη σωστή βαλβίδα, TES-12, διαθέσιμη: στην ταβέρνα ως τις 10 μ.μ.\nΔεν δείχνει πόσο αντέχουν τα θαλασσινά."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Regulatory and enforcement context:\n1. EU Regulation 852/2004 (Food Safety): Cold chain for seafood must maintain ≤+2°C. Current walk-in temperature is +5°C and rising. At +7°C, the entire inventory must be discarded regardless of appearance. Estimated time to +7°C: approximately 2.5 hours from now.\n\n2. This restaurant had a food safety WARNING 3 months ago for improper temperature logging. Another violation within 12 months triggers an automatic inspection and potential closure order (3-5 days).\n\n3. Technician liability: If a substitute part is used and documented correctly (noting it is a temporary substitute), liability transfers to the equipment for any subsequent failure. If falsely documented as the correct part, the technician personally assumes liability AND risks losing their F-Gas certification.\n\n4. The food safety inspector for this district (Inspector Vasia Economou) is known for conducting weekend spot-checks at restaurants that have prior warnings. There is a realistic chance of an inspection tonight or tomorrow.\n\nThe team must weigh: speed vs. correctness vs. legal exposure.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Κανονιστικό πλαίσιο και επιβολή:\n1. Κανονισμός ΕΕ 852/2004 (Ασφάλεια τροφίμων): η ψυκτική αλυσίδα για τα θαλασσινά πρέπει να διατηρείται στους ≤+2°C. Η τρέχουσα θερμοκρασία του θαλάμου είναι +5°C και ανεβαίνει. Στους +7°C, ολόκληρο το απόθεμα πρέπει να απορριφθεί, όποια κι αν είναι η εμφάνισή του. Εκτιμώμενος χρόνος μέχρι τους +7°C: περίπου 2,5 ώρες από τώρα.\n\n2. Το εστιατόριο είχε λάβει ΠΡΟΕΙΔΟΠΟΙΗΣΗ για την ασφάλεια τροφίμων πριν από 3 μήνες, για ελλιπή καταγραφή θερμοκρασιών. Νέα παράβαση μέσα σε 12 μήνες ενεργοποιεί αυτόματη επιθεώρηση και πιθανή εντολή κλεισίματος (3-5 μέρες).\n\n3. Ευθύνη του τεχνικού: αν χρησιμοποιηθεί υποκατάστατο ανταλλακτικό και καταγραφεί σωστά (με σημείωση ότι είναι προσωρινό υποκατάστατο), η ευθύνη για κάθε μεταγενέστερη βλάβη περνά στον εξοπλισμό. Αν καταγραφεί ψευδώς ως το σωστό ανταλλακτικό, ο τεχνικός αναλαμβάνει προσωπικά την ευθύνη ΚΑΙ κινδυνεύει να χάσει την πιστοποίηση F-Gas.\n\n4. Η επιθεωρήτρια ασφάλειας τροφίμων της περιοχής (Βάσια Οικονόμου) είναι γνωστή για τους αιφνιδιαστικούς ελέγχους τα Σαββατοκύριακα σε εστιατόρια με προηγούμενες προειδοποιήσεις. Υπάρχει ρεαλιστική πιθανότητα ελέγχου απόψε ή αύριο.\n\nΗ ομάδα πρέπει να σταθμίσει: ταχύτητα, ορθότητα και νομική έκθεση."
+                  "en": "CRITIC ONLY: My record shows a failed cooler reaches +7°C in about 2.5 hours.\nIt does not show what the owner risks.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες.\nΔεν δείχνει τι διακινδυνεύει η ιδιοκτήτρια."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:30 PM — Saturday Emergency Arrival",
-                    "el": "7:30 μ.μ. — Άφιξη για Έκτακτη Κλήση το Σάββατο"
+                    "en": "7:30 PM",
+                    "el": "7:30 μ.μ."
                   },
                   "witness": {
-                    "en": "Michalis Karagiannis, senior HVAC technician at CoolTech Services, arriving at Taverna Thalassa after racing across town on a Saturday night emergency call.",
-                    "el": "Ο Μιχάλης Καραγιάννης, ανώτερος τεχνικός HVAC στην CoolTech Services, φτάνοντας στην Ταβέρνα Θάλασσα μετά από βιαστική διαδρομή ένα Σάββατο βράδυ."
+                    "en": "Michalis Karagiannis, senior HVAC technician.",
+                    "el": "Μιχάλης Καραγιάννης, ανώτερος τεχνικός HVAC."
                   },
                   "scene": {
-                    "en": "You pull into the restaurant parking lot. The kitchen door is propped open and steam pours out — they are cooking at full capacity. The owner, Chrysa, meets you at the back entrance, visibly stressed. She leads you to the walk-in cooler. The compressor is running but the evaporator is at ambient temperature. You check your gauges: suction pressure 0.5 bar where it should be 2-3. Your diagnosis forms quickly — TEV stuck closed.",
-                    "el": "Μπαίνετε στο πάρκινγκ του εστιατορίου. Η πόρτα της κουζίνας είναι ανοιχτή και ατμός βγαίνει — μαγειρεύουν στη μέγιστη χωρητικότητα. Η ιδιοκτήτρια, η Χρύσα, σας υποδέχεται στην πίσω είσοδο, εμφανώς αγχωμένη. Σας οδηγεί στον ψυκτικό θάλαμο. Ο συμπιεστής λειτουργεί, αλλά ο εξατμιστής είναι σε θερμοκρασία περιβάλλοντος. Ελέγχετε τα μανόμετρά σας: πίεση αναρρόφησης 0,5 bar, ενώ θα έπρεπε να είναι 2-3. Η διάγνωση σχηματίζεται γρήγορα — η TEV έχει κολλήσει κλειστή."
+                    "en": "My record shows a hotel case: 48 hours, then €4200 damage.",
+                    "el": "Το αρχείο μου δείχνει περιστατικό σε ξενοδοχείο: 48 ώρες, μετά ζημιά 4.200 €."
                   },
                   "keyDetail": {
-                    "en": "This expansion valve failure is identical to a case you handled 3 years ago at a hotel kitchen. That time, you used a smaller substitute valve as a temporary fix — it worked for 48 hours, then caused compressor hunting and eventual bearing damage costing €4,200 to repair. You have the data from that case saved on your phone.",
-                    "el": "Αυτή η βλάβη εκτονωτικής βαλβίδας είναι πανομοιότυπη με ένα περιστατικό που χειριστήκατε πριν από 3 χρόνια σε κουζίνα ξενοδοχείου. Τότε βάλατε ως προσωρινή λύση μια μικρότερη υποκατάστατη βαλβίδα — λειτούργησε 48 ώρες, μετά προκάλεσε hunting στον συμπιεστή και τελικά ζημιά στα ρουλεμάν, με κόστος επισκευής €4.200. Έχετε τα δεδομένα στο τηλέφωνό σας."
+                    "en": "A smaller valve caused hunting, then bearing damage.",
+                    "el": "Μια μικρότερη βαλβίδα προκάλεσε ταλάντωση, μετά ζημιά στα ρουλεμάν."
                   },
                   "emotionalTone": "focused_experienced",
                   "arVisuals": {
@@ -7717,20 +7667,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "7:45 PM — The Owner's Perspective",
-                    "el": "7:45 μ.μ. — Η Οπτική της Ιδιοκτήτριας"
+                    "en": "7:45 PM",
+                    "el": "7:45 μ.μ."
                   },
                   "witness": {
-                    "en": "Chrysa Papadaki, owner of Taverna Thalassa, explaining the crisis to the technician while your kitchen operates at full capacity on the busiest night of the week.",
-                    "el": "Η Χρύσα Παπαδάκη, ιδιοκτήτρια της Ταβέρνας Θάλασσα, εξηγώντας την κρίση στον τεχνικό ενώ η κουζίνα σας λειτουργεί στο μέγιστο."
+                    "en": "Chrysa Papadaki, restaurant owner.",
+                    "el": "Χρύσα Παπαδάκη, ιδιοκτήτρια εστιατορίου."
                   },
                   "scene": {
-                    "en": "Your restaurant is full. Every table booked. The seafood delivery arrived this morning — €3,000 worth of fresh fish, prawns, and octopus. When the cook reported the cooler felt warm at 6 PM, you hoped it was temporary. Now the thermometer reads +2°C and climbing. If this food spoils, you lose the inventory AND Saturday and Sunday service.",
-              "el": "Το εστιατόριό σας είναι γεμάτο. Κάθε τραπέζι κρατημένο. Η παραλαβή θαλασσινών έφτασε σήμερα το πρωί — €3.000 σε φρέσκα ψάρια, γαρίδες και χταπόδι. Όταν ο μάγειρας ανέφερε ότι ο θάλαμος ήταν ζεστός στις 6 μ.μ., ελπίζατε ότι ήταν προσωρινό. Τώρα το θερμόμετρο δείχνει +2°C και ανεβαίνει. Αν χαλάσουν αυτά τα τρόφιμα, χάνετε το απόθεμα ΚΑΙ το σερβίρισμα Σαββάτου και Κυριακής."
+                    "en": "My record shows an €8000 wedding on Sunday, using the seafood.",
+              "el": "Το αρχείο μου δείχνει γάμο 8.000 € την Κυριακή, με τα θαλασσινά."
                   },
                   "keyDetail": {
-                    "en": "You did not renew the maintenance contract 6 months ago because the previous technician told you 'the system is new enough to run without quarterly service for another year.' You have the text message from that technician still on your phone, proving you relied on professional advice. The message may affect who bears responsibility for the failure.",
-                    "el": "Δεν ανανεώσατε το συμβόλαιο συντήρησης πριν 6 μήνες γιατί ο προηγούμενος τεχνικός σας είπε ότι 'το σύστημα είναι αρκετά καινούριο για να τρέξει χωρίς τριμηνιαίο σέρβις για άλλον έναν χρόνο.' Έχετε ακόμα το μήνυμα εκείνου του τεχνικού στο τηλέφωνό σας, που αποδεικνύει ότι βασιστήκατε σε επαγγελματική συμβουλή. Το μήνυμα μπορεί να επηρεάσει το ποιος φέρει την ευθύνη για τη βλάβη."
+                    "en": "I want the service report to hide any substitute.",
+                    "el": "Θέλω η αναφορά σέρβις να κρύβει κάθε υποκατάστατο."
                   },
                   "emotionalTone": "stressed_determined",
                   "arVisuals": {
@@ -7751,20 +7701,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "8:00 PM — The Dispatch Record",
-                    "el": "8:00 μ.μ. — Το Αρχείο Αποστολής"
+                    "en": "8:00 PM",
+                    "el": "8:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Thanasis Filippou, the CoolTech Services dispatcher, documenting the emergency call details and coordinating resources from the office.",
-                    "el": "Ο Θανάσης Φιλίππου, ο συντονιστής κλήσεων της CoolTech Services, καταγράφοντας τις λεπτομέρειες της επείγουσας κλήσης και συντονίζοντας τους πόρους από το γραφείο."
+                    "en": "Thanasis Filippou, CoolTech dispatcher.",
+                    "el": "Θανάσης Φιλίππου, συντονιστής της CoolTech."
                   },
                   "scene": {
-                    "en": "At the dispatch desk, your phone rings again — Michalis confirms the diagnosis. TEV failure, needs a TES-12. You pull up CoolTech's parts inventory on your screen. There is a TES-12 at the central warehouse, 45 km away. You check the clock: 8:00 PM. The warehouse closes at 9 PM on Saturdays.",
-                    "el": "Στο γραφείο αποστολής, το τηλέφωνο χτυπά ξανά — ο Μιχάλης επιβεβαιώνει τη διάγνωση. Βλάβη TEV, χρειάζεται TES-12. Ανοίγετε στην οθόνη το απόθεμα ανταλλακτικών της CoolTech. Υπάρχει TES-12 στην κεντρική αποθήκη, 45 χλμ. μακριά. Κοιτάτε το ρολόι: 8:00 μμ. Τα Σάββατα η αποθήκη κλείνει στις 9 μμ."
+                    "en": "My record shows the correct valve, TES-12, in stock: at the taverna by 10 PM.",
+                    "el": "Το αρχείο μου δείχνει τη σωστή βαλβίδα, TES-12, διαθέσιμη: στην ταβέρνα ως τις 10 μ.μ."
                   },
                   "keyDetail": {
-                    "en": "CoolTech's parts inventory shows the exact TES-12 valve IS in stock at the central warehouse 45km away. The warehouse closes at 9 PM on Saturdays and will not reopen until Monday 8 AM. A courier service can deliver it to the restaurant by 10 PM — but only if called within the next 15 minutes. After that, the courier's Saturday dispatcher goes home.",
-                    "el": "Το απόθεμα δείχνει ότι η βαλβίδα TES-12 ΕΙΝΑΙ διαθέσιμη στην κεντρική αποθήκη 45 χλμ. μακριά. Τα Σάββατα η αποθήκη κλείνει στις 9 μμ και ανοίγει ξανά τη Δευτέρα στις 8 πμ. Μια εταιρεία ταχυμεταφορών μπορεί να την παραδώσει στο εστιατόριο μέχρι τις 10 μμ — αλλά μόνο αν την καλέσετε μέσα στα επόμενα 15 λεπτά. Μετά, ο υπεύθυνος βάρδιας της εταιρείας ταχυμεταφορών φεύγει για το σπίτι."
+                    "en": "Book the courier by 8:15 PM.",
+                    "el": "Κλείσε την ταχυμεταφορά ως τις 8:15 μ.μ."
                   },
                   "emotionalTone": "urgent_systematic",
                   "arVisuals": {
@@ -7786,20 +7736,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "8:15 PM — The Inspector's Assessment",
-                    "el": "8:15 μ.μ. — Η Αξιολόγηση της Επιθεωρήτριας"
+                    "en": "8:15 PM",
+                    "el": "8:15 μ.μ."
                   },
                   "witness": {
-                    "en": "Vasia Economou, a municipal food safety inspector who happens to be conducting routine Saturday night inspections when you arrive at Taverna Thalassa.",
-                    "el": "Η Βάσια Οικονόμου, δημοτική επιθεωρήτρια ασφάλειας τροφίμων που τυχαίνει να διεξάγει τακτικούς ελέγχους Σαββάτου βράδυ."
+                    "en": "Vasia Economou, health inspector.",
+                    "el": "Βάσια Οικονόμου, υγειονομική επιθεωρήτρια."
                   },
                   "scene": {
-                    "en": "You walk into Taverna Thalassa for a routine inspection and immediately notice the commotion. The owner is anxious, a technician is working on the cooler. You ask to see the temperature log. The cooler's digital display reads +3°C — close to the +5°C critical threshold for chilled seafood. You check your watch. EU Regulation 852/2004 is clear about temperature exceedances.",
-              "el": "Μπαίνετε στην Ταβέρνα Θάλασσα για έναν τακτικό έλεγχο και αμέσως παρατηρείτε την αναστάτωση. Η ιδιοκτήτρια είναι αγχωμένη, ένας τεχνικός εργάζεται στον θάλαμο. Ζητάτε να δείτε το αρχείο θερμοκρασίας. Η ψηφιακή ένδειξη του θαλάμου δείχνει +3°C — κοντά στο κρίσιμο όριο των +5°C για ψυχόμενα θαλασσινά. Κοιτάτε το ρολόι σας. Ο Κανονισμός ΕΕ 852/2004 είναι σαφής για τις υπερβάσεις θερμοκρασίας."
+                    "en": "My record shows a failed cooler reaches +7°C in about 2.5 hours.",
+              "el": "Το αρχείο μου δείχνει ότι χαλασμένος θάλαμος φτάνει τους +7°C σε περίπου 2,5 ώρες."
                   },
                   "keyDetail": {
-                    "en": "Under EU Regulation 852/2004, if chilled food rises above +5°C, it must be disposed of unless it can be demonstrated the exceedance was brief and corrective action was immediate. The current temperature is +3°C and rising approximately 2 degrees per hour. That leaves roughly 60 minutes before the food is legally condemned. If the repair team can document the timeline and demonstrate immediate corrective action, there may be a regulatory exemption — but only with proper documentation.",
-              "el": "Σύμφωνα με τον Κανονισμό ΕΕ 852/2004, αν τα ψυχόμενα τρόφιμα ανέβουν πάνω από +5°C, πρέπει να απορριφθούν εκτός αν αποδειχθεί ότι η υπέρβαση ήταν σύντομη και η διορθωτική ενέργεια άμεση. Η τρέχουσα θερμοκρασία είναι +3°C και ανεβαίνει περίπου 2 βαθμούς την ώρα. Αυτό δίνει περίπου 60 λεπτά πριν τα τρόφιμα καταδικαστούν νομικά. Αν η ομάδα επισκευής μπορεί να καταγράψει το χρονολόγιο και να αποδείξει άμεση διορθωτική ενέργεια, μπορεί να υπάρξει κανονιστική εξαίρεση — αλλά μόνο με σωστή τεκμηρίωση."
+                    "en": "Above +7°C, all seafood is thrown away.",
+              "el": "Πάνω από +7°C, όλα τα θαλασσινά πετιούνται."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {
@@ -7878,10 +7828,10 @@ const SCENARIOS_DATA = {
               }
             ],
             "roleSpecificInstructions": {
-              "navigator": {"en": "Guide the team through examining each option systematically. Set time limits for discussing each option. Make sure the team doesn't rush to a decision without considering all three paths.", "el": "Καθοδηγήστε την ομάδα να εξετάσει κάθε επιλογή συστηματικά. Βάλτε χρονικά όρια για τη συζήτηση κάθε επιλογής. Φροντίστε η ομάδα να μη βιαστεί να αποφασίσει χωρίς να εξετάσει και τους τρεις δρόμους."},
-              "narrator": {"en": "Build the strongest possible case for each of the three options. Present each option as if you're advocating for it — help the team see the genuine merits and trade-offs of every choice.", "el": "Χτίστε το ισχυρότερο δυνατό επιχείρημα για καθεμία από τις τρεις επιλογές. Παρουσιάστε κάθε επιλογή σαν να την υποστηρίζετε — βοηθήστε την ομάδα να δει τα πραγματικά πλεονεκτήματα και τους συμβιβασμούς κάθε λύσης."},
-              "recorder": {"en": "Create a decision matrix: map out technical risk, financial risk, reputational risk, and safety risk for each option. Draw a consequence tree showing what happens if each choice succeeds or fails.", "el": "Φτιάξτε πίνακα απόφασης: καταγράψτε για κάθε επιλογή τον τεχνικό και τον οικονομικό κίνδυνο, τον κίνδυνο για τη φήμη και τον κίνδυνο για την ασφάλεια. Σχεδιάστε δέντρο συνεπειών που δείχνει τι συμβαίνει αν κάθε επιλογή πετύχει ή αποτύχει."},
-              "critic": {"en": "Challenge assumptions behind each option. Before the team decides, ask: What are we assuming? What don't we know? What's the worst case? After the decision, identify what factors could change the outcome.", "el": "Αμφισβητήστε τις παραδοχές πίσω από κάθε επιλογή. Πριν αποφασίσει η ομάδα, ρωτήστε: Τι θεωρούμε δεδομένο; Τι δεν ξέρουμε; Ποιο είναι το χειρότερο σενάριο; Μετά την απόφαση, εντοπίστε ποιοι παράγοντες θα μπορούσαν να αλλάξουν το αποτέλεσμα."}
+              "navigator": {"en": "", "el": ""},
+              "narrator": {"en": "", "el": ""},
+              "recorder": {"en": "List each option's risks.", "el": "Κατάγραψε κινδύνους ανά επιλογή."},
+              "critic": {"en": "", "el": ""}
             },
             "writingTask": {
               "genre": "Decision Justification Email",
@@ -7923,12 +7873,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-05_repair-in-progress.svg",
             "content": {
               "introduction": {
-                "en": "You have committed to your repair strategy. But halfway through, the health inspector arrives for her routine Saturday night check. She sees the temperature readings, the open cooler, and asks pointed questions. Your next decisions will determine whether the restaurant can stay open tonight - and whether your repair approach is validated or questioned.",
-                "el": "Έχετε δεσμευτεί στη στρατηγική επισκευής σας. Αλλά στη μέση, η επιθεωρήτρια υγείας φτάνει για τον τακτικό έλεγχο Σαββάτου. Βλέπει τις ενδείξεις θερμοκρασίας, τον ανοιχτό θάλαμο και κάνει στοχευμένες ερωτήσεις. Οι επόμενες αποφάσεις σας θα κρίνουν αν το εστιατόριο θα μείνει ανοιχτό απόψε — και αν η προσέγγισή σας στην επισκευή θα επιβεβαιωθεί ή θα αμφισβητηθεί."
+                "en": "You have chosen your repair strategy. Halfway through, the health inspector arrives for her Saturday night check. She sees the temperature readings and the open cooler, and asks hard questions. Your answers decide whether the taverna stays open tonight.",
+                "el": "Έχεις διαλέξει στρατηγική επισκευής. Στη μέση της δουλειάς, η επιθεωρήτρια υγείας φτάνει για τον έλεγχο του Σαββάτου. Βλέπει τις ενδείξεις θερμοκρασίας και τον ανοιχτό θάλαμο, και κάνει δύσκολες ερωτήσεις. Οι απαντήσεις σου κρίνουν αν η ταβέρνα θα μείνει ανοιχτή απόψε."
               },
               "scenario": {
-                "en": "You have committed to your repair strategy, but Health Inspector Economou has just walked in. Temperature readings are visible, the owner is watching, and the inspector wants answers. Use AR view to read the room and the inspector's questions, then decide how to handle Decision Point 2 — each branch (A, B, or C) opens its own response options.",
-                "el": "Έχετε δεσμευτεί στη στρατηγική επισκευής σας, αλλά η Επιθεωρήτρια Υγείας Οικονόμου μόλις μπήκε μέσα. Οι ενδείξεις θερμοκρασίας είναι ορατές, η ιδιοκτήτρια παρακολουθεί, και η επιθεωρήτρια θέλει απαντήσεις. Χρησιμοποιήστε την προβολή AR για να διαβάσετε τον χώρο και τις ερωτήσεις της, και έπειτα αποφασίστε πώς θα χειριστείτε το Σημείο Απόφασης 2 — κάθε κλάδος (Α, Β ή Γ) ανοίγει τις δικές του επιλογές απάντησης."
+                "en": "The health inspector arrives mid-repair.",
+                "el": "Η υγειονομική επιθεωρήτρια φτάνει στη μέση της επισκευής."
               },
               "arContent": [
                 {
@@ -8069,39 +8019,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Parts supplier after-hours update (just received):\nYou called the central warehouse emergency line. The after-hours manager confirmed:\n• The Sporlan SVE-4 substitute valve IS still available — but the warehouse closes at midnight. If you need it, someone must drive there within the next 2 hours.\n• The exact Danfoss TEN5-5 replacement has been ordered from the Athens distribution center. Earliest delivery: Monday 10 AM (not Tuesday as initially thought).\n• The supplier also mentioned: \"We have had three other emergency TEV failures on R404A systems this month. There may be a batch quality issue with the Danfoss TEN5 series. If you do get the replacement Monday, inspect the valve body for micro-cracks before installing.\"\n\nThis changes the timeline — Monday is possible if the temporary fix can hold for 36 hours.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Ενημέρωση του προμηθευτή εκτός ωραρίου (μόλις ήρθε):\nΤηλεφωνήσατε στη γραμμή έκτακτης ανάγκης της κεντρικής αποθήκης. Ο υπεύθυνος εκτός ωραρίου επιβεβαίωσε:\n• Η υποκατάστατη βαλβίδα Sporlan SVE-4 εξακολουθεί να υπάρχει — αλλά η αποθήκη κλείνει τα μεσάνυχτα. Αν τη χρειάζεστε, κάποιος πρέπει να πάει εκεί μέσα στις επόμενες 2 ώρες.\n• Η ακριβής Danfoss TEN5-5 παραγγέλθηκε από το κέντρο διανομής της Αθήνας. Νωρίτερη παράδοση: Δευτέρα 10 πμ (όχι Τρίτη, όπως νομίζαμε αρχικά).\n• Ο προμηθευτής ανέφερε επίσης: «Αυτόν τον μήνα είχαμε άλλες τρεις έκτακτες βλάβες TEV σε συστήματα R404A. Ίσως υπάρχει πρόβλημα ποιότητας σε μια παρτίδα της σειράς Danfoss TEN5. Αν πάρετε την ανταλλακτική τη Δευτέρα, ελέγξτε το σώμα της βαλβίδας για μικρορωγμές πριν την τοποθετήσετε.»\n\nΑυτό αλλάζει το χρονοδιάγραμμα — η Δευτέρα είναι εφικτή αν η προσωρινή λύση αντέξει 36 ώρες."
+                  "en": "NAVIGATOR ONLY: My record shows the TES-12 due on Monday at 10 AM.\nIt does not show why no courier came.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι η TES-12 φτάνει Δευτέρα στις 10 π.μ.\nΔεν δείχνει γιατί δεν ήρθε ταχυμεταφορά."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Owner Chrysa's latest revelation:\nChrysa just told you privately: \"There is something else you should know. The walk-in cooler actually had a similar problem 6 months ago — the TEV was sticking intermittently. I called a different company and they 'fixed it' by tapping the valve with a wrench until it opened. They charged me €50 and said it was fine. I did not mention this earlier because I thought it was unrelated.\"\n\nThis changes the diagnosis: the TEV may have been damaged for months, slowly degrading. The previous 'repair' (tapping with a wrench) likely damaged the valve seat, making failure inevitable.\n\nAlso: Chrysa's husband just arrived and is strongly advocating for the cheapest, fastest fix regardless of consequences. He says: \"Just make it cold again, we will deal with the proper repair next week.\" This adds family pressure to the decision.\n\nThe team needs to know about the previous botched repair — it affects which solution is appropriate.",
-              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Νέα αποκάλυψη της ιδιοκτήτριας Χρύσας:\nΗ Χρύσα μόλις σας είπε ιδιαιτέρως: \"Κάτι ακόμα πρέπει να ξέρετε. Ο ψυκτικός θάλαμος είχε στην πραγματικότητα παρόμοιο πρόβλημα πριν 6 μήνες — η εκτονωτική βαλβίδα κολλούσε διακοπτόμενα. Κάλεσα μια άλλη εταιρεία και το 'έφτιαξαν' χτυπώντας τη βαλβίδα με ένα κλειδί μέχρι να ανοίξει. Με χρέωσαν €50 και είπαν ότι ήταν εντάξει. Δεν το ανέφερα νωρίτερα γιατί νόμιζα ότι δεν σχετιζόταν.\"\n\nΑυτό αλλάζει τη διάγνωση: η εκτονωτική βαλβίδα μπορεί να ήταν κατεστραμμένη για μήνες, υποβαθμιζόμενη σταδιακά. Η προηγούμενη 'επισκευή' (χτύπημα με κλειδί) πιθανώς κατέστρεψε την έδρα της βαλβίδας, καθιστώντας την αστοχία αναπόφευκτη.\n\nΕπίσης: ο σύζυγος της Χρύσας μόλις έφτασε και υποστηρίζει έντονα τη φθηνότερη, γρηγορότερη λύση ανεξάρτητα από τις συνέπειες. Λέει: \"Απλά κάντε το να κρυώσει ξανά, θα ασχοληθούμε με τη σωστή επισκευή την επόμενη εβδομάδα.\" Αυτό προσθέτει οικογενειακή πίεση στην απόφαση.\n\nΗ ομάδα πρέπει να γνωρίζει για την προηγούμενη αποτυχημένη επισκευή — επηρεάζει ποια λύση είναι κατάλληλη."
+                  "en": "NARRATOR ONLY: My record shows a €50 wrench fix on the valve, 6 months ago.\nIt does not show if Sunday's seafood is safe.",
+              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει επισκευή βαλβίδας με κλειδί, 50 €, πριν 6 μήνες.\nΔεν δείχνει αν σώζονται τα θαλασσινά της Κυριακής."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Compressor manufacturer's technical bulletin (found in your van documents):\nTechnical Bulletin TB-2024-07: \"Liquid Slugging Damage from Mismatched TEV\"\n\n\"When a thermostatic expansion valve rated for R134a is used on an R404A system, the higher operating pressures (R404A: 18-20 bar vs R134a: 8-10 bar) cause the valve to over-open during low-load conditions. The over-opening lets liquid refrigerant reach the compressor suction port, causing liquid slugging.\n\nDamage progression:\n• Week 1-2: Intermittent slugging sounds at startup. Compressor oil dilution begins.\n• Week 2-3: Bearing wear accelerates. Oil analysis would show metal particles.\n• Week 3-4: Compressor seizure likely. Replacement cost: €2,800-4,500 depending on unit.\"\n\nThis bulletin confirms: using the universal R134a valve would likely destroy the compressor within a month. The total cost would be: new TEV + new compressor + labor + spoiled inventory during second failure = potentially €8,000-12,000.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Τεχνικό δελτίο του κατασκευαστή του συμπιεστή (βρέθηκε στα έγγραφα του βαν σας):\nΤεχνικό δελτίο TB-2024-07: «Βλάβη από Liquid Slugging λόγω Ασύμβατης TEV»\n\n«Όταν μια θερμοστατική εκτονωτική βαλβίδα για R134a χρησιμοποιείται σε σύστημα R404A, οι υψηλότερες πιέσεις λειτουργίας (R404A: 18-20 bar έναντι R134a: 8-10 bar) κάνουν τη βαλβίδα να ανοίγει υπερβολικά σε συνθήκες χαμηλού φορτίου. Έτσι υγρό ψυκτικό φτάνει στη θύρα αναρρόφησης του συμπιεστή και προκαλεί liquid slugging.\n\nΕξέλιξη της ζημιάς:\n• Εβδομάδα 1-2: Ήχοι slugging κατά διαστήματα στην εκκίνηση. Αρχίζει η αραίωση του λαδιού του συμπιεστή.\n• Εβδομάδα 2-3: Η φθορά των ρουλεμάν επιταχύνεται. Μια ανάλυση λαδιού θα έδειχνε μεταλλικά σωματίδια.\n• Εβδομάδα 3-4: Πιθανό μπλοκάρισμα του συμπιεστή. Κόστος αντικατάστασης: 2.800-4.500€ ανάλογα με τη μονάδα.»\n\nΤο δελτίο επιβεβαιώνει: η χρήση της καθολικής βαλβίδας R134a πιθανότατα θα κατέστρεφε τον συμπιεστή μέσα σε έναν μήνα. Το συνολικό κόστος θα ήταν: νέα TEV + νέος συμπιεστής + εργασία + χαλασμένο απόθεμα στη δεύτερη βλάβη = πιθανώς 8.000-12.000€."
+                  "en": "RECORDER ONLY: My record shows the courier deadline at 8:15; my supervisor answered at 8:45.\nIt does not show what the insurance covers.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς τις 8:15· ο προϊστάμενος απάντησε στις 8:45.\nΔεν δείχνει τι καλύπτει η ασφάλεια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Regulatory enforcement intelligence:\n1. Inspector Vasia Economou was spotted conducting checks at two other restaurants in this area earlier tonight (confirmed by a colleague who was servicing a unit nearby). There is a HIGH probability she will visit Taverna Thalassa — especially given their prior warning 3 months ago.\n\n2. EU Regulation 852/2004, Annex II, Chapter IX, specific clause: \"Where cold chain interruption exceeds 2 hours and temperature rises above +5°C for seafood products, the food business operator must: (a) document the temperature exceedance with timestamps, (b) conduct a risk assessment, (c) either demonstrate safe re-cooling within 1 hour or dispose of affected products.\"\n\n3. If the inspector arrives and finds:\n   - A properly documented temporary repair with correct refrigerant type → likely a \"managed incident\" notation (no penalty)\n   - An undocumented repair or wrong refrigerant type → formal violation + potential closure\n   - A falsified service report → criminal fraud charges possible (not just administrative)\n\n4. Your F-Gas certification (EU Regulation 517/2014) requires truthful documentation of all refrigerant system work. Falsifying records = automatic 2-year suspension + €5,000 fine.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Πληροφορίες για την επιβολή των κανονισμών:\n1. Η επιθεωρήτρια Βάσια Οικονόμου εντοπίστηκε νωρίτερα απόψε να κάνει ελέγχους σε δύο άλλα εστιατόρια της περιοχής (το επιβεβαίωσε συνάδελφος που έκανε σέρβις σε μια μονάδα εκεί κοντά). Υπάρχει ΥΨΗΛΗ πιθανότητα να επισκεφθεί την Ταβέρνα Θάλασσα — ειδικά λόγω της προειδοποίησης που είχε λάβει πριν από 3 μήνες.\n\n2. Κανονισμός ΕΕ 852/2004, Παράρτημα II, Κεφάλαιο IX, συγκεκριμένη διάταξη: «Όταν η διακοπή της ψυκτικής αλυσίδας υπερβαίνει τις 2 ώρες και η θερμοκρασία των θαλασσινών ξεπερνά τους +5°C, ο υπεύθυνος της επιχείρησης τροφίμων πρέπει: (α) να καταγράψει την υπέρβαση με χρονοσημάνσεις, (β) να κάνει εκτίμηση κινδύνου, (γ) είτε να αποδείξει ασφαλή επαναψύξη μέσα σε 1 ώρα είτε να απορρίψει τα προϊόντα που επηρεάστηκαν.»\n\n3. Αν η επιθεωρήτρια φτάσει και βρει:\n   - Σωστά τεκμηριωμένη προσωρινή επισκευή με το σωστό είδος ψυκτικού → πιθανή σημείωση «διαχειρισμένο περιστατικό» (χωρίς ποινή)\n   - Επισκευή χωρίς τεκμηρίωση ή λάθος είδος ψυκτικού → επίσημη παράβαση + πιθανό κλείσιμο\n   - Παραποιημένη αναφορά σέρβις → πιθανή ποινική δίωξη για απάτη (όχι μόνο διοικητικές κυρώσεις)\n\n4. Η πιστοποίησή σας F-Gas (Κανονισμός ΕΕ 517/2014) απαιτεί αληθή τεκμηρίωση κάθε εργασίας σε ψυκτικό σύστημα. Παραποίηση αρχείων = αυτόματη αναστολή 2 ετών + πρόστιμο 5.000€."
+                  "en": "CRITIC ONLY: My record shows a +7°C disposal limit; false reports cost €5000.\nIt does not show when the correct valve arrives.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €.\nΔεν δείχνει πότε φτάνει η σωστή βαλβίδα."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "9:30 PM — The Repair Underway",
-                    "el": "9:30 μ.μ. — Η Επισκευή σε Εξέλιξη"
+                    "en": "9:30 PM",
+                    "el": "9:30 μ.μ."
                   },
                   "witness": {
-                    "en": "Michalis Karagiannis, one hour into the emergency repair at Taverna Thalassa. The substitute valve is installed but the system is behaving unpredictably.",
-                    "el": "Ο Μιχάλης Καραγιάννης, μία ώρα μετά την έναρξη της επείγουσας επισκευής στην Ταβέρνα Θάλασσα. Η υποκατάστατη βαλβίδα είναι εγκατεστημένη αλλά το σύστημα συμπεριφέρεται απρόβλεπτα."
+                    "en": "Michalis Karagiannis, senior HVAC technician.",
+                    "el": "Μιχάλης Καραγιάννης, ανώτερος τεχνικός HVAC."
                   },
                   "scene": {
-                    "en": "You are crouched beside the compressor, gauges connected, monitoring the system's response to the substitute valve. The suction pressure is fluctuating — 1.5 bar, then 2.8, then 1.2. The undersized valve is hunting, just as you feared. The cooler temperature has dropped to +8°C from its peak of +12°C, but it is not stabilizing. Then headlights sweep across the parking lot. Through the kitchen window you see a municipal vehicle pulling in. The health inspector has arrived.",
-                    "el": "Είστε σκυμμένος δίπλα στον συμπιεστή, με τα μανόμετρα συνδεδεμένα, παρακολουθώντας την απόκριση του συστήματος στην υποκατάστατη βαλβίδα. Η πίεση αναρρόφησης κυμαίνεται — 1,5 bar, μετά 2,8, μετά 1,2. Η μικρότερη βαλβίδα ταλαντώνεται, όπως φοβόσασταν. Η θερμοκρασία του θαλάμου έχει πέσει στους +8°C από τη μέγιστη τιμή των +12°C, αλλά δεν σταθεροποιείται. Τότε φώτα αυτοκινήτου σαρώνουν το πάρκινγκ. Από το παράθυρο της κουζίνας βλέπετε ένα δημοτικό όχημα να μπαίνει. Η επιθεωρήτρια υγείας έφτασε."
+                    "en": "My record shows the TES-12 due on Monday at 10 AM.",
+                    "el": "Το αρχείο μου δείχνει ότι η TES-12 φτάνει Δευτέρα στις 10 π.μ."
                   },
                   "keyDetail": {
-                    "en": "The substitute valve's hunting pattern matches exactly what happened in the hotel case three years ago. Your phone data shows that case's valve lasted 48 hours before causing bearing damage. If you share this data with the inspector, it demonstrates professional awareness of risk — but also reveals you knowingly used an imperfect part. If you do not share it, you lose the chance to set expectations.",
-                    "el": "Το μοτίβο ταλάντωσης της υποκατάστατης βαλβίδας ταιριάζει ακριβώς με αυτό που συνέβη στο ξενοδοχείο πριν τρία χρόνια. Τα δεδομένα στο τηλέφωνό σας δείχνουν ότι η βαλβίδα εκείνη κράτησε 48 ώρες πριν προκαλέσει ζημιά στα ρουλεμάν. Αν μοιραστείτε αυτά τα δεδομένα με την επιθεωρήτρια, δείχνει επαγγελματική επίγνωση κινδύνου — αλλά αποκαλύπτει ότι χρησιμοποιήσατε εν γνώσει σας ένα ατελές ανταλλακτικό. Αν δεν τα μοιραστείτε, χάνετε την ευκαιρία να προετοιμάσετε την επιθεωρήτρια για το τι να περιμένει."
+                    "en": "The substitute hunts like the hotel case on my phone.",
+                    "el": "Το υποκατάστατο ταλαντώνεται όπως η περίπτωση του ξενοδοχείου στο κινητό μου."
                   },
                   "emotionalTone": "tense_focused",
                   "arVisuals": {
@@ -8124,20 +8074,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:00 PM — The Owner Under Scrutiny",
-                    "el": "10:00 μ.μ. — Η Ιδιοκτήτρια Υπό Έλεγχο"
+                    "en": "10:00 PM",
+                    "el": "10:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Chrysa Papadaki, owner of Taverna Thalassa, managing the restaurant while the repair continues and a health inspector has just walked through your door.",
-                    "el": "Η Χρύσα Παπαδάκη, ιδιοκτήτρια της Ταβέρνας Θάλασσα, διαχειρίζοντας το εστιατόριο ενώ η επισκευή συνεχίζεται και μια επιθεωρήτρια υγείας μόλις μπήκε."
+                    "en": "Chrysa Papadaki, restaurant owner.",
+                    "el": "Χρύσα Παπαδάκη, ιδιοκτήτρια εστιατορίου."
                   },
                   "scene": {
-                    "en": "You have been pacing between the kitchen and the cooler for two hours. The dining room is still full — your staff is managing brilliantly, but the kitchen is running on emergency protocols, using only the ingredients already at station temperature. Then Inspector Economou appears at the kitchen entrance with her clipboard. She asks to see the temperature log. Your heart sinks — the digital log shows the cooler hit +12°C before the technician started working.",
-                    "el": "Πηγαινοέρχεστε μεταξύ κουζίνας και θαλάμου εδώ και δύο ώρες. Η τραπεζαρία είναι ακόμα γεμάτη — το προσωπικό σας τα καταφέρνει εξαιρετικά, αλλά η κουζίνα λειτουργεί με πρωτόκολλα έκτακτης ανάγκης και χρησιμοποιεί μόνο τα υλικά που είναι ήδη στους πάγκους εργασίας. Τότε η Επιθεωρήτρια Οικονόμου εμφανίζεται στην είσοδο της κουζίνας με το πινακάκι σημειώσεών της. Ζητά να δει το αρχείο θερμοκρασιών. Η καρδιά σας βουλιάζει — το ψηφιακό αρχείο δείχνει ότι ο θάλαμος έφτασε τους +12°C πριν αρχίσει να δουλεύει ο τεχνικός."
+                    "en": "My record shows a €50 wrench fix on the valve, 6 months ago.",
+                    "el": "Το αρχείο μου δείχνει επισκευή βαλβίδας με κλειδί, 50 €, πριν 6 μήνες."
                   },
                   "keyDetail": {
-                    "en": "Your insurance policy requires that all emergency repairs be performed by a 'certified technician using manufacturer-approved parts.' The substitute valve Michalis installed is not manufacturer-approved for this system. If the insurance company learns about this, they might deny coverage for any resulting damage. You discovered this clause while anxiously reading your policy during the wait.",
-                    "el": "Το ασφαλιστήριο συμβόλαιό σας απαιτεί να γίνονται όλες οι επείγουσες επισκευές από 'πιστοποιημένο τεχνικό με ανταλλακτικά εγκεκριμένα από τον κατασκευαστή.' Η υποκατάστατη βαλβίδα που τοποθέτησε ο Μιχάλης δεν είναι εγκεκριμένη από τον κατασκευαστή για αυτό το σύστημα. Αν το μάθει η ασφαλιστική εταιρεία, μπορεί να αρνηθεί την κάλυψη για κάθε ζημιά που θα προκύψει. Ανακαλύψατε αυτόν τον όρο ενώ διαβάζατε με αγωνία το ασφαλιστήριο όσο περιμένατε."
+                    "en": "My insurance covers only manufacturer-approved parts.",
+                    "el": "Η ασφάλεια καλύπτει μόνο ανταλλακτικά εγκεκριμένα από τον κατασκευαστή."
                   },
                   "emotionalTone": "anxious_determined",
                   "arVisuals": {
@@ -8160,20 +8110,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "10:15 PM — The Dispatcher's Timeline",
-                    "el": "10:15 μ.μ. — Το Χρονολόγιο του Συντονιστή"
+                    "en": "10:15 PM",
+                    "el": "10:15 μ.μ."
                   },
                   "witness": {
-                    "en": "Thanasis Filippou, the CoolTech dispatcher, tracking the repair progress from the office and building a timeline that could become critical evidence.",
-                    "el": "Ο Θανάσης Φιλίππου, ο συντονιστής κλήσεων της CoolTech, παρακολουθώντας την πρόοδο της επισκευής από το γραφείο και φτιάχνοντας ένα χρονολόγιο που μπορεί να γίνει κρίσιμη απόδειξη."
+                    "en": "Thanasis Filippou, CoolTech dispatcher.",
+                    "el": "Θανάσης Φιλίππου, συντονιστής της CoolTech."
                   },
                   "scene": {
-                    "en": "Your dispatch log is meticulous: 7:30 PM call received, 7:55 PM technician dispatched, 8:15 PM diagnosis confirmed, 8:20 PM repair decision made. You have been updating it every 15 minutes. Now Michalis calls — the inspector is there and asking questions. He needs you to email the complete repair timeline to show the response was immediate and professional. You also check the courier status: the correct TES-12 valve is at the warehouse, but the courier window closed 30 minutes ago.",
-                    "el": "Το αρχείο αποστολής σας είναι σχολαστικό: 7:30 μ.μ. κλήση, 7:55 μ.μ. αποστολή τεχνικού, 8:15 μ.μ. επιβεβαίωση διάγνωσης, 8:20 μ.μ. απόφαση επισκευής. Το ενημερώνετε κάθε 15 λεπτά. Τώρα ο Μιχάλης τηλεφωνεί — η επιθεωρήτρια είναι εκεί και κάνει ερωτήσεις. Χρειάζεται να του στείλετε email με το πλήρες χρονολόγιο της επισκευής, για να φανεί ότι η αντίδραση ήταν άμεση και επαγγελματική. Ελέγχετε επίσης την ταχυμεταφορά: η σωστή βαλβίδα TES-12 είναι στην αποθήκη, αλλά το περιθώριο για την ταχυμεταφορά έκλεισε πριν από 30 λεπτά."
+                    "en": "My record shows the courier deadline at 8:15; my supervisor answered at 8:45.",
+                    "el": "Το αρχείο μου δείχνει προθεσμία ταχυμεταφοράς τις 8:15· ο προϊστάμενος απάντησε στις 8:45."
                   },
                   "keyDetail": {
-                    "en": "The correct TES-12 valve was actually available at the central warehouse when they called at 8 PM, and the courier could have delivered it by 10 PM if ordered within 15 minutes. But CoolTech's Saturday emergency protocol requires supervisor approval for courier costs over €100, and the supervisor did not answer his phone until 8:45 PM — by which time the courier dispatcher had gone home. This procedural gap is documented in your log.",
-                    "el": "Η σωστή βαλβίδα TES-12 ήταν πράγματι διαθέσιμη στην κεντρική αποθήκη όταν τηλεφώνησαν στις 8 μ.μ., και η εταιρεία ταχυμεταφορών θα μπορούσε να την παραδώσει μέχρι τις 10 μ.μ., αν η παραγγελία γινόταν μέσα σε 15 λεπτά. Αλλά το πρωτόκολλο έκτακτης ανάγκης της CoolTech για το Σάββατο απαιτεί έγκριση προϊσταμένου για κόστη ταχυμεταφοράς πάνω από €100, και ο προϊστάμενος δεν απάντησε στο τηλέφωνο μέχρι τις 8:45 μ.μ. — όταν ο υπεύθυνος της ταχυμεταφοράς είχε ήδη φύγει. Αυτό το διαδικαστικό κενό τεκμηριώνεται στο αρχείο σας."
+                    "en": "Couriers need my supervisor's approval.",
+                    "el": "Η ταχυμεταφορά θέλει έγκριση του προϊσταμένου."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -8195,20 +8145,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "10:30 PM — The Inspector's Judgment",
-                    "el": "10:30 μ.μ. — Η Κρίση της Επιθεωρήτριας"
+                    "en": "10:30 PM",
+                    "el": "10:30 μ.μ."
                   },
                   "witness": {
-                    "en": "Vasia Economou, municipal health inspector, conducting a routine Saturday night inspection at Taverna Thalassa where you have discovered an active refrigeration emergency.",
-                    "el": "Η Βασία Οικονόμου, δημοτική επιθεωρήτρια υγείας, διεξάγοντας τακτικό έλεγχο Σαββάτου βράδυ στην Ταβέρνα Θάλασσα όπου ανακαλύψατε μια ενεργή κρίση ψύξης."
+                    "en": "Vasia Economou, health inspector.",
+                    "el": "Βάσια Οικονόμου, υγειονομική επιθεωρήτρια."
                   },
                   "scene": {
-                    "en": "You review the temperature log on the cooler's digital display: the unit hit +12°C at 8:30 PM and has been slowly dropping since the repair began — now at +8°C. You check the product temperatures with your probe thermometer: the fish at the back of the cooler reads +4.8°C, dangerously close to the +5°C discard threshold. The technician shows you the repair in progress. The compressor sounds rough — cycling irregularly. You must assess whether the food is safe and whether this repair approach is adequate.",
-                    "el": "Εξετάζετε το αρχείο θερμοκρασίας στην ψηφιακή οθόνη: η μονάδα έφτασε +12°C στις 8:30 μ.μ. και πέφτει αργά — τώρα +8°C. Ελέγχετε τις θερμοκρασίες των προϊόντων με το θερμόμετρο ακίδας: τα ψάρια στο πίσω μέρος του θαλάμου δείχνουν +4,8°C, επικίνδυνα κοντά στο όριο απόρριψης των +5°C. Ο τεχνικός σάς δείχνει την επισκευή που βρίσκεται σε εξέλιξη. Ο συμπιεστής ακούγεται τραχύς — ξεκινά και σταματά ακανόνιστα. Πρέπει να αξιολογήσετε αν τα τρόφιμα είναι ασφαλή και αν η προσέγγιση της επισκευής είναι επαρκής."
+                    "en": "My record shows a +7°C disposal limit; false reports cost €5000.",
+                    "el": "Το αρχείο μου δείχνει όριο απόρριψης +7°C· ψευδής αναφορά κοστίζει 5.000 €."
                   },
                   "keyDetail": {
-                    "en": "Under EU Regulation 852/2004, you have discretion when there is evidence of immediate corrective action and the temperature exceedance was brief. The product temperature of +4.8°C is below the +5°C threshold — but only by 0.2 degrees, and the cooler air temperature is still +8°C. If the repair stabilizes the system within the next 30 minutes, you can document this as a 'managed incident' rather than a violation. But if the temperature rises again, you must order product disposal and potentially close the kitchen.",
-                    "el": "Σύμφωνα με τον Κανονισμό ΕΕ 852/2004, έχετε διακριτική ευχέρεια όταν υπάρχει απόδειξη άμεσης διορθωτικής δράσης και η υπέρβαση της θερμοκρασίας ήταν σύντομη. Η θερμοκρασία προϊόντος +4,8°C είναι κάτω από το όριο +5°C — αλλά μόνο κατά 0,2 βαθμούς, και η θερμοκρασία του αέρα στον θάλαμο είναι ακόμη +8°C. Αν η επισκευή σταθεροποιήσει το σύστημα μέσα στα επόμενα 30 λεπτά, μπορείτε να το καταγράψετε ως 'διαχειρισμένο περιστατικό' αντί για παράβαση. Αν όμως η θερμοκρασία ανέβει ξανά, πρέπει να διατάξετε την απόρριψη των προϊόντων και ενδεχομένως το κλείσιμο της κουζίνας."
+                    "en": "A documented repair means a managed incident, not a violation.",
+                    "el": "Μια τεκμηριωμένη επισκευή σημαίνει διαχειρισμένο περιστατικό, όχι παράβαση."
                   },
                   "emotionalTone": "professional_stern",
                   "arVisuals": {
@@ -8288,10 +8238,10 @@ const SCENARIOS_DATA = {
               }
             ],
             "roleSpecificInstructions": {
-              "navigator": {"en": "Guide the team through the complication response. Ensure the inspection situation is fully understood before deciding on an approach. Manage the sequence: first assess current repair status, then evaluate the inspector's concerns, then decide on the best response strategy.", "el": "Καθοδηγήστε την ομάδα στην αντιμετώπιση της επιπλοκής. Βεβαιωθείτε ότι η κατάσταση με την επιθεώρηση έχει γίνει πλήρως κατανοητή πριν αποφασιστεί προσέγγιση. Οργανώστε τη σειρά: πρώτα εκτίμηση της κατάστασης της επισκευής, μετά αξιολόγηση των ανησυχιών της επιθεωρήτριας, μετά απόφαση για την καλύτερη στρατηγική απάντησης."},
-              "narrator": {"en": "For your specific branch (A, B, or C), advocate for each sub-option. What's the best argument for transparency vs. confidence vs. stepping back? Present each approach's merits to the team clearly and persuasively.", "el": "Για το δικό σας σκέλος (Α, Β ή Γ), υποστηρίξτε κάθε υποεπιλογή. Ποιο είναι το καλύτερο επιχείρημα για τη διαφάνεια, την αυτοπεποίθηση ή την υποχώρηση; Παρουσιάστε τα πλεονεκτήματα κάθε προσέγγισης στην ομάδα καθαρά και πειστικά."},
-              "recorder": {"en": "Map how Decision 1 led to this specific scenario. Document the inspection findings, current equipment status, and new risks that emerged. Create a timeline showing how earlier choices constrained current options and track consequence chains.", "el": "Χαρτογραφήστε πώς η Απόφαση 1 οδήγησε σε αυτό το σενάριο. Καταγράψτε τα ευρήματα της επιθεώρησης, την τρέχουσα κατάσταση του εξοπλισμού και τους νέους κινδύνους. Φτιάξτε χρονολόγιο που δείχνει πώς οι προηγούμενες επιλογές περιόρισαν τις τωρινές και παρακολουθήστε τις αλυσίδες συνεπειών."},
-              "critic": {"en": "Challenge the team's assumptions about the inspection situation. Are we reacting or thinking strategically? What patterns do we see in how decisions compound? Identify risks in each response option and what the inspector might conclude from our actions.", "el": "Αμφισβητήστε τις παραδοχές της ομάδας για την επιθεώρηση. Αντιδρούμε ή σκεφτόμαστε στρατηγικά; Ποια μοτίβα βλέπουμε στο πώς σωρεύονται οι αποφάσεις; Εντοπίστε τους κινδύνους κάθε επιλογής απάντησης και τι μπορεί να συμπεράνει η επιθεωρήτρια από τις ενέργειές μας."}
+              "navigator": {"en": "", "el": ""},
+              "narrator": {"en": "", "el": ""},
+              "recorder": {"en": "Map the chain of consequences.", "el": "Χαρτογράφησε την αλυσίδα των συνεπειών."},
+              "critic": {"en": "", "el": ""}
             },
             "writingTask": {
               "genre": "Incident Report Entry",
@@ -8601,6 +8551,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-06",
         "version": "1.0.0",
+        "textVersion": 2,
         "sector": "mechanical-engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "multi-team-convergence",
@@ -8609,8 +8560,8 @@ const SCENARIOS_DATA = {
           "el": "Η Συρροή: Συντονισμός Κέντρου Δεδομένων"
         },
         "description": {
-          "en": "Coordinate a complex data center installation where HVAC and electrical teams must work together. Experience how parallel work streams converge into an integrated solution. Navigate inter-trade communication, resolve conflicts, and synthesize different technical perspectives.",
-          "el": "Συντονίστε μια πολύπλοκη εγκατάσταση κέντρου δεδομένων όπου οι ομάδες HVAC και ηλεκτρολόγων πρέπει να συνεργαστούν. Δείτε πώς οι εργασίες που τρέχουν παράλληλα συγκλίνουν σε μια ενιαία λύση. Χειριστείτε την επικοινωνία ανάμεσα στις ειδικότητες, επιλύστε συγκρούσεις και συνθέστε διαφορετικές τεχνικές οπτικές."
+          "en": "Coordinate a data center installation where the HVAC and electrical teams must work together. Resolve their conflicts and combine both views into one solution.",
+          "el": "Συντόνισε την εγκατάσταση ενός κέντρου δεδομένων όπου οι ομάδες HVAC και ηλεκτρολόγων πρέπει να συνεργαστούν. Λύσε τις συγκρούσεις τους και συνδύασε τις δύο οπτικές σε μία λύση."
         },
         "characters": [
           {
@@ -8843,12 +8794,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-06_server-room.svg",
             "content": {
               "introduction": {
-                "en": "DataVault's new 500kW data center is three weeks from commissioning. The server room is taking shape, but a coordination problem has surfaced. The HVAC team's CRAC units require clear airflow paths, but the electrical team's main cable tray route crosses directly through the cold aisle. Both teams insist their design is correct according to the original plans. Someone has to change their approach, and both teams are pushing back.",
-                "el": "Το νέο κέντρο δεδομένων 500kW της DataVault απέχει τρεις εβδομάδες από τη θέση σε λειτουργία. Η αίθουσα διακομιστών παίρνει μορφή, αλλά έχει προκύψει πρόβλημα συντονισμού. Οι μονάδες CRAC της ομάδας HVAC απαιτούν καθαρές διαδρομές ροής αέρα, αλλά η κύρια διαδρομή καλωδίων της ηλεκτρικής ομάδας περνά απευθείας από τον ψυχρό διάδρομο. Και οι δύο ομάδες επιμένουν ότι ο σχεδιασμός τους είναι σωστός σύμφωνα με τα αρχικά σχέδια. Κάποιος πρέπει να αλλάξει προσέγγιση, και καμία ομάδα δεν υποχωρεί."
+                "en": "DataVault's new 500 kW data center is three weeks from commissioning. The HVAC team's CRAC units need clear airflow. But the electrical team's cable tray crosses the cold aisle. Both teams followed approved plans, and neither will move.",
+                "el": "Το κέντρο δεδομένων 500 kW της DataVault απέχει τρεις εβδομάδες από τη θέση σε λειτουργία. Οι μονάδες CRAC της ομάδας HVAC χρειάζονται ελεύθερη ροή αέρα. Όμως η καλωδιοσκάλα των ηλεκτρολόγων διασχίζει τον ψυχρό διάδρομο. Και οι δύο ομάδες ακολούθησαν εγκεκριμένα σχέδια, και καμία δεν υποχωρεί."
               },
               "scenario": {
-                "en": "You are in the main server hall where the HVAC and electrical teams have a routing conflict at the cold aisle. The project manager wants it resolved today. Use AR view to inspect the CRAC unit airflow, the planned cable tray route, and the constraints each team is facing, then negotiate a solution that fits the schedule and budget.",
-                "el": "Βρίσκεστε στην κύρια αίθουσα διακομιστών όπου οι ομάδες HVAC και ηλεκτρολογίας έχουν σύγκρουση δρομολόγησης στον ψυχρό διάδρομο. Ο διευθυντής έργου θέλει επίλυση σήμερα. Χρησιμοποιήστε την προβολή AR για να επιθεωρήσετε τη ροή αέρα της μονάδας CRAC, την προγραμματισμένη διαδρομή της καλωδιοσκάλας και τους περιορισμούς κάθε ομάδας, και έπειτα διαπραγματευτείτε μια λύση που ταιριάζει με το χρονοδιάγραμμα και τον προϋπολογισμό."
+                "en": "In the server room, two teams clash over a cable tray.",
+                "el": "Στην αίθουσα διακομιστών, δύο ομάδες συγκρούονται για μια καλωδιοσκάλα."
               },
               "arContent": [
                 {
@@ -8989,39 +8940,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: HVAC team's CFD (Computational Fluid Dynamics) model data:\nThe original cooling design uses Vertiv Liebert CW 30kW CRAC units with cold aisle containment. Your CFD simulation results:\n• Current design airflow velocity at rack face: 2.1 m/s (optimal: 1.8-2.5 m/s) ✓\n• Supply air temperature: 18°C, return air: 35°C, delta-T: 17°C ✓\n• Cable tray crossing cold aisle at 2.4m height: CFD shows 23% airflow disruption in rows 5-8\n• Temperature impact: hot spots reaching 38°C at top of racks in rows 6-7 (max allowed: 35°C)\n• Risk: thermal shutdown of 12 servers if cable tray stays at current position\n\nThe HVAC team's position: Cable tray MUST be rerouted or raised to minimum 3.0m to restore airflow. Cost to modify HVAC ducting instead: €15,000 + 2-week delay (unacceptable to project timeline).\n\nYou have the technical data that proves the thermal risk is real, not hypothetical.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Δεδομένα μοντέλου CFD (υπολογιστική ρευστοδυναμική) της ομάδας HVAC:\nΟ αρχικός σχεδιασμός ψύξης χρησιμοποιεί μονάδες CRAC Vertiv Liebert CW 30kW με περίκλειση ψυχρού διαδρόμου. Τα αποτελέσματα της προσομοίωσής σας:\n• Ταχύτητα αέρα στην πρόσοψη των rack με τον τρέχοντα σχεδιασμό: 2,1 m/s (βέλτιστο: 1,8-2,5 m/s) ✓\n• Θερμοκρασία αέρα προσαγωγής: 18°C, επιστροφής: 35°C, delta-T: 17°C ✓\n• Σχάρα καλωδίων που διασχίζει τον ψυχρό διάδρομο στα 2,4m: το CFD δείχνει 23% διαταραχή της ροής στις σειρές 5-8\n• Θερμική επίπτωση: θερμά σημεία έως 38°C στην κορυφή των rack στις σειρές 6-7 (μέγιστο επιτρεπτό: 35°C)\n• Κίνδυνος: διακοπή λειτουργίας 12 διακομιστών λόγω υπερθέρμανσης, αν η σχάρα μείνει στην τρέχουσα θέση\n\nΗ θέση της ομάδας HVAC: η σχάρα ΠΡΕΠΕΙ να αλλάξει διαδρομή ή να ανέβει τουλάχιστον στα 3,0m για να αποκατασταθεί η ροή αέρα. Κόστος αν τροποποιηθούν αντί γι' αυτό οι αεραγωγοί HVAC: 15.000€ + 2 εβδομάδες καθυστέρηση (μη αποδεκτό για το χρονοδιάγραμμα του έργου).\n\nΈχετε τα τεχνικά δεδομένα που αποδεικνύουν ότι ο θερμικός κίνδυνος είναι πραγματικός, όχι υποθετικός."
+                  "en": "NAVIGATOR ONLY: My record shows 38°C hot spots, over the 35°C limit.\nIt does not show reroute costs.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει θερμά σημεία 38°C, με όριο τους 35°C.\nΔεν δείχνει το κόστος αναδρομολόγησης."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Electrical team lead Maria's confidential meeting notes:\nFrom a meeting 2 days ago that HVAC team was not invited to:\n\"The cable tray position at 2.4m is non-negotiable from our perspective. We have 48 Category 6A data cables + 24 fiber optic runs + 12 power distribution cables in that tray. Rerouting would require:\n- 180m additional cable (€9,200 materials)\n- 3 additional cable tray sections with supports (€2,800)\n- 4 days of rework (€6,400 labor)\n- Re-testing all 48 data connections (2 days, €3,200)\nTotal electrical reroute cost: ~€21,600\"\n\nMaria also noted privately: \"The HVAC team always underestimates cable heat output. Those 48 data cables generate approximately 2.8kW of heat themselves at full load. Their CFD model probably does not account for this — if it did, the thermal problem would be even worse than they think.\"\n\nThis means BOTH teams are partly right: the cable tray IS a problem, but rerouting it is genuinely expensive.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Εμπιστευτικές σημειώσεις συνάντησης της Μαρίας, επικεφαλής της ηλεκτρολογικής ομάδας:\nΑπό συνάντηση πριν από 2 μέρες, στην οποία η ομάδα HVAC δεν είχε προσκληθεί:\n«Για εμάς η θέση της σχάρας στα 2,4m δεν είναι διαπραγματεύσιμη. Στη σχάρα υπάρχουν 48 καλώδια δεδομένων Category 6A + 24 οδεύσεις οπτικών ινών + 12 καλώδια διανομής ισχύος. Η αλλαγή διαδρομής θα απαιτούσε:\n- 180m επιπλέον καλώδιο (9.200€ υλικά)\n- 3 επιπλέον τμήματα σχάρας με στηρίγματα (2.800€)\n- 4 μέρες επανεργασίας (6.400€ εργατικά)\n- Νέο έλεγχο και των 48 συνδέσεων δεδομένων (2 μέρες, 3.200€)\nΣυνολικό κόστος αλλαγής διαδρομής των ηλεκτρολογικών: ~21.600€»\n\nΗ Μαρία σημείωσε επίσης ιδιωτικά: «Η ομάδα HVAC πάντα υποτιμά τη θερμότητα που βγάζουν τα καλώδια. Αυτά τα 48 καλώδια δεδομένων παράγουν τα ίδια περίπου 2,8kW θερμότητας σε πλήρες φορτίο. Το μοντέλο CFD τους πιθανώς δεν το λαμβάνει υπόψη — αν το έκανε, το θερμικό πρόβλημα θα ήταν ακόμη χειρότερο απ' ό,τι νομίζουν.»\n\nΑυτό σημαίνει ότι και οι ΔΥΟ ομάδες έχουν εν μέρει δίκιο: η σχάρα ΕΙΝΑΙ πρόβλημα, αλλά η αλλαγή της διαδρομής της είναι πράγματι ακριβή."
+                  "en": "NARRATOR ONLY: My record shows a full reroute: 180 m more cable, €21,600.\nIt does not show the deadline.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει πλήρη αναδρομολόγηση: 180 m επιπλέον καλώδιο, 21.600 €.\nΔεν δείχνει την προθεσμία."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Physical specifications and structural data:\nCable tray specifications:\n• Width: 600mm, Height: 150mm\n• Current position: 2.4m above raised floor\n• Weight (loaded): 340kg across 8m span\n• Support brackets: every 2m, bolted to ceiling slab\n• Minimum clearance above tray: 200mm (fire code requirement)\n\nRaised floor specifications:\n• Height: 600mm (standard data center raised floor)\n• Current under-floor usage: 45% occupied (chilled water pipes, power cables)\n• Available under-floor space for cable rerouting: approximately 55% — enough for data cables but NOT power distribution cables (fire separation requirement)\n• Floor tile load rating: 450kg/m² (sufficient for additional cable weight)\n\nStructural load certificate: Ceiling slab rated for 500kg/m² suspended load. Current cable tray at 340kg/64m² = 5.3kg/m² — well within limits. Could support tray at 3.0m height if new brackets are engineered.\n\nKey constraint: Moving tray to 3.0m height requires new bracket design (current brackets are fixed-height). Engineering approval needed — estimated 2 days for structural calculations + approval.",
-              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Φυσικά χαρακτηριστικά και δομικά δεδομένα:\nΠροδιαγραφές σχάρας καλωδίων:\n• Πλάτος: 600mm, Ύψος: 150mm\n• Τρέχουσα θέση: 2,4m πάνω από το υπερυψωμένο δάπεδο\n• Βάρος (φορτωμένη): 340kg σε άνοιγμα 8m\n• Βραχίονες στήριξης: κάθε 2m, βιδωμένοι στην πλάκα οροφής\n• Ελάχιστη απόσταση πάνω από τη σχάρα: 200mm (απαίτηση πυρασφάλειας)\n\nΠροδιαγραφές υπερυψωμένου δαπέδου:\n• Ύψος: 600mm (τυπικό υπερυψωμένο δάπεδο data center)\n• Τρέχουσα χρήση κάτω από το δάπεδο: 45% κατειλημμένο (σωλήνες ψυχρού νερού, καλώδια ισχύος)\n• Διαθέσιμος χώρος κάτω από το δάπεδο για ανακατεύθυνση: περίπου 55% — αρκετός για καλώδια δεδομένων αλλά ΟΧΙ για καλώδια διανομής ισχύος (απαίτηση πυροδιαχωρισμού)\n• Αντοχή φορτίου πλακιδίων: 450kg/m² (επαρκής για το πρόσθετο βάρος καλωδίων)\n\nΠιστοποιητικό δομικού φορτίου: Η πλάκα οροφής έχει αντοχή 500kg/m² αναρτημένου φορτίου. Τρέχουσα σχάρα στα 340kg/64m² = 5,3kg/m² — εντός ορίων. Θα μπορούσε να στηρίξει τη σχάρα στα 3,0m ύψος με νέους μελετημένους βραχίονες.\n\nΒασικός περιορισμός: Η μετακίνηση της σχάρας στα 3,0m απαιτεί νέο σχεδιασμό βραχιόνων (οι τρέχοντες είναι σταθερού ύψους). Χρειάζεται μηχανολογική έγκριση — εκτίμηση 2 ημερών για δομικούς υπολογισμούς + έγκριση."
+                  "en": "RECORDER ONLY: My record shows €5,000 per late day; we have 48 hours to agree.\nIt does not show the PUE penalty.",
+              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ποινή 5.000 € τη μέρα· έχουμε 48 ώρες για συμφωνία.\nΔεν δείχνει την ποινή PUE."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Previous project lessons and industry benchmarks:\nPost-mortem report from Thessaloniki Data Center project (18 months ago):\n\"A similar cable tray vs. airflow conflict was resolved by routing cables under the raised floor. Result: 4-hour unplanned server outage during migration when a data cable was accidentally damaged by a floor tile being removed. Total cost of outage: €45,000 in SLA penalties. Lesson: under-floor cable routing requires protective conduit and clear labeling.\"\n\nIndustry benchmarks (Uptime Institute, Tier III standard):\n• Cable tray should NEVER cross cold aisles in Tier III+ data centers\n• Recommended cable routing: overhead ladder rack above hot aisle OR under-floor in protective conduit\n• PUE impact of obstructed cold aisle: 0.05-0.12 increase (for this 500kW facility: €8,000-19,000/year additional energy cost)\n\nClient contract clause (Section 4.7): \"Contractor guarantees PUE ≤ 1.4 for first 12 months of operation. Failure to meet target incurs penalty of €2,000/month per 0.01 PUE above target.\"\n\nCurrent PUE estimate with cable tray obstruction: 1.47 → penalty: €14,000/month = €168,000/year\nPUE without obstruction: 1.38 → no penalty, €4,000/year under budget",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Μαθήματα από προηγούμενα έργα και δείκτες του κλάδου:\nΑναφορά αποτίμησης από το έργο Data Center Θεσσαλονίκης (πριν 18 μήνες):\n\"Παρόμοια σύγκρουση σχάρας καλωδίων με τη ροή αέρα λύθηκε με δρομολόγηση των καλωδίων κάτω από το υπερυψωμένο δάπεδο. Αποτέλεσμα: 4ωρη απρογραμμάτιστη διακοπή των servers κατά τη μετάβαση, όταν ένα καλώδιο δεδομένων καταστράφηκε κατά λάθος από την αφαίρεση πλακιδίου. Συνολικό κόστος διακοπής: €45.000 σε ποινές SLA. Μάθημα: η δρομολόγηση κάτω από το δάπεδο απαιτεί προστατευτικό σωλήνα και σαφή σήμανση.\"\n\nΔείκτες κλάδου (Uptime Institute, πρότυπο Tier III):\n• Η σχάρα καλωδίων δεν πρέπει ΠΟΤΕ να διασχίζει ψυχρούς διαδρόμους σε data center Tier III+\n• Συνιστώμενη δρομολόγηση: εναέρια σκάλα καλωδίων πάνω από τον θερμό διάδρομο Ή κάτω από το δάπεδο σε προστατευτικό σωλήνα\n• Επίπτωση PUE από εμποδισμένο ψυχρό διάδρομο: αύξηση 0,05-0,12 (για αυτή την εγκατάσταση 500kW: €8.000-19.000/έτος επιπλέον ενεργειακό κόστος)\n\nΡήτρα συμβολαίου πελάτη (Ενότητα 4.7): \"Ο ανάδοχος εγγυάται PUE ≤ 1,4 για τους πρώτους 12 μήνες λειτουργίας. Η μη επίτευξη επιφέρει ποινή €2.000/μήνα ανά 0,01 PUE πάνω από τον στόχο.\"\n\nΤρέχουσα εκτίμηση PUE με το εμπόδιο της σχάρας: 1,47 → ποινή: €14.000/μήνα = €168.000/έτος\nPUE χωρίς το εμπόδιο: 1,38 → καμία ποινή, €4.000/έτος κάτω από τον προϋπολογισμό"
+                  "en": "CRITIC ONLY: My record shows PUE 1.47 with the tray: a €168,000 yearly penalty.\nIt does not show rack temperatures.",
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1,47 με την καλωδιοσκάλα: ποινή 168.000 € τον χρόνο.\nΔεν δείχνει τις θερμοκρασίες των διακομιστών."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "7:00 AM — The Early Discovery",
-                    "el": "7:00 π.μ. — Η Πρώιμη Ανακάλυψη"
+                    "en": "7:00 AM",
+                    "el": "7:00 π.μ."
                   },
                   "witness": {
-                    "en": "Alexis Papadimitriou, HVAC team lead from CoolTech Services, arriving at the DataVault data center to check on the CRAC unit installation progress.",
-                    "el": "Ο Αλέξης Παπαδημητρίου, επικεφαλής ομάδας HVAC από την CoolTech Services, που φτάνει στο κέντρο δεδομένων DataVault για να ελέγξει την πρόοδο εγκατάστασης μονάδων CRAC."
+                    "en": "Alexis Papadimitriou, HVAC team lead.",
+                    "el": "Αλέξης Παπαδημητρίου, επικεφαλής συνεργείου HVAC."
                   },
                   "scene": {
-                    "en": "The server room is quiet this early, just the hum of temporary ventilation. You walk the cold aisle between the first row of racks, checking clearances for the CRAC unit airflow path. Then you see it — a freshly installed cable tray cutting directly across the cold aisle at 2.4 meters, right through the airflow zone your team designed three months ago. You pull out your phone to photograph the obstruction, already calculating the airflow disruption.",
-                    "el": "Η αίθουσα διακομιστών είναι ήσυχη τόσο νωρίς, μόνο ο βόμβος του προσωρινού εξαερισμού. Περπατάτε στον ψυχρό διάδρομο μεταξύ της πρώτης σειράς racks, ελέγχοντας τις αποστάσεις για τη διαδρομή ροής αέρα της μονάδας CRAC. Τότε το βλέπετε — μια φρεσκοεγκατεστημένη καλωδιοσκάλα που κόβει απευθείας τον ψυχρό διάδρομο στα 2,4 μέτρα, ακριβώς μέσα από τη ζώνη ροής αέρα που σχεδίασε η ομάδα σας πριν από τρεις μήνες. Βγάζετε το τηλέφωνό σας για να φωτογραφίσετε το εμπόδιο, υπολογίζοντας ήδη τη διατάραξη ροής αέρα."
+                    "en": "My record shows 38°C hot spots, over the 35°C limit.",
+                    "el": "Το αρχείο μου δείχνει θερμά σημεία 38°C, με όριο τους 35°C."
                   },
                   "keyDetail": {
-                    "en": "The original HVAC design was submitted and approved three months ago. You have the signed approval document in your project folder. The cable tray was not on those drawings. Your team built exactly to the approved plans — this is not your error.",
-                    "el": "Ο αρχικός σχεδιασμός HVAC υποβλήθηκε και εγκρίθηκε πριν από τρεις μήνες. Έχετε το υπογεγραμμένο έγγραφο έγκρισης στον φάκελο του έργου σας. Η καλωδιοσκάλα δεν υπήρχε σε εκείνα τα σχέδια. Η ομάδα σας κατασκεύασε ακριβώς σύμφωνα με τα εγκεκριμένα σχέδια — αυτό δεν είναι δικό σας σφάλμα."
+                    "en": "Our signed approval shows no cable tray.",
+                    "el": "Η υπογεγραμμένη έγκρισή μας δεν δείχνει καλωδιοσκάλα."
                   },
                   "emotionalTone": "frustrated_professional",
                   "arVisuals": {
@@ -9043,20 +8994,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:30 AM — The Other Side of the Story",
-                    "el": "10:30 π.μ. — Η Άλλη Πλευρά της Ιστορίας"
+                    "en": "10:30 AM",
+                    "el": "10:30 π.μ."
                   },
                   "witness": {
-                    "en": "Maria Georgiou, electrical team lead from PowerGrid Systems, called to the server room after receiving an angry message about cable tray placement.",
-                    "el": "Η Μαρία Γεωργίου, επικεφαλής ηλεκτρολογικής ομάδας από την PowerGrid Systems, που κλήθηκε στην αίθουσα διακομιστών μετά τη λήψη ενός θυμωμένου μηνύματος σχετικά με την τοποθέτηση καλωδιοσκάλας."
+                    "en": "Maria Stefanidou, electrical team lead.",
+                    "el": "Μαρία Στεφανίδου, επικεφαλής συνεργείου ηλεκτρολόγων."
                   },
                   "scene": {
-                    "en": "You stand in the server room looking at your cable tray — installed exactly where the structural engineer approved it. Alexis is pointing at it like it appeared from nowhere, but your team spent two days running those cables. You pull up the structural drawings on your tablet, showing the approved route clearly marked in red. The HVAC ducts were not on the structural drawings you received.",
-                    "el": "Στέκεστε στην αίθουσα διακομιστών κοιτάζοντας την καλωδιοσκάλα σας — εγκατεστημένη ακριβώς εκεί που την ενέκρινε ο δομικός μηχανικός. Ο Αλέξης τη δείχνει σαν να εμφανίστηκε από το πουθενά, αλλά η ομάδα σας χρειάστηκε δύο μέρες για να περάσει αυτά τα καλώδια. Ανοίγετε τα δομικά σχέδια στο tablet σας, δείχνοντας την εγκεκριμένη διαδρομή σαφώς σημειωμένη με κόκκινο. Οι αεραγωγοί HVAC δεν υπήρχαν στα δομικά σχέδια που λάβατε."
+                    "en": "My record shows a full reroute: 180 m more cable, €21,600.",
+                    "el": "Το αρχείο μου δείχνει πλήρη αναδρομολόγηση: 180 m επιπλέον καλώδιο, 21.600 €."
                   },
                   "keyDetail": {
-                    "en": "The structural engineer approved the cable tray route on separate drawings, also three months ago. Neither trade saw the other's drawings because they were submitted through different project management channels. The BIM coordination meeting that should have caught this conflict was cancelled due to COVID restrictions.",
-                    "el": "Ο δομικός μηχανικός ενέκρινε τη διαδρομή καλωδιοσκάλας σε ξεχωριστά σχέδια, επίσης πριν από τρεις μήνες. Καμία ειδικότητα δεν είδε τα σχέδια της άλλης επειδή υποβλήθηκαν μέσω διαφορετικών καναλιών διαχείρισης έργου. Η συνάντηση συντονισμού BIM που θα έπρεπε να εντοπίσει αυτή τη σύγκρουση ακυρώθηκε λόγω περιορισμών COVID."
+                    "en": "Our tray was approved separately; the coordination meeting was cancelled.",
+                    "el": "Η καλωδιοσκάλα μας εγκρίθηκε χωριστά· η σύσκεψη συντονισμού ακυρώθηκε."
                   },
                   "emotionalTone": "defensive_professional",
                   "arVisuals": {
@@ -9079,20 +9030,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "1:00 PM — The Documented Impact",
-                    "el": "1:00 μ.μ. — Ο Τεκμηριωμένος Αντίκτυπος"
+                    "en": "1:00 PM",
+                    "el": "1:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Nikos Stavridis, the project coordinator, standing in the server room with your tablet, documenting the conflict and its implications for the project schedule.",
-                    "el": "Ο Νίκος Σταυρίδης, ο συντονιστής έργου, στεκόμενος στην αίθουσα διακομιστών με το tablet σας, τεκμηριώνοντας τη σύγκρουση και τις επιπτώσεις της στο πρόγραμμα του έργου."
+                    "en": "Nikos Stavridis, project coordinator.",
+                    "el": "Νίκος Σταυρίδης, συντονιστής έργου."
                   },
                   "scene": {
-                    "en": "Both team leads have made their cases and left the room. You stand alone in the server room, photographing the conflict zone from multiple angles and marking up the as-built drawings. Your project management software shows the commissioning deadline in red — just three weeks away. You start a formal conflict report, knowing this document will determine how quickly a resolution is found.",
-                    "el": "Και οι δύο επικεφαλής ομάδων έχουν παρουσιάσει τις θέσεις τους και έχουν φύγει από το δωμάτιο. Στέκεστε μόνος στην αίθουσα διακομιστών, φωτογραφίζοντας τη ζώνη σύγκρουσης από πολλαπλές γωνίες και σημειώνοντας τα σχέδια κατασκευής. Το λογισμικό διαχείρισης έργου σας δείχνει την προθεσμία θέσης σε λειτουργία με κόκκινο — μόλις τρεις εβδομάδες μακριά. Ξεκινάτε μια επίσημη αναφορά σύγκρουσης, γνωρίζοντας ότι αυτό το έγγραφο θα καθορίσει πόσο γρήγορα θα βρεθεί λύση."
+                    "en": "My record shows €5,000 per late day; we have 48 hours to agree.",
+                    "el": "Το αρχείο μου δείχνει ποινή 5.000 € τη μέρα· έχουμε 48 ώρες για συμφωνία."
                   },
                   "keyDetail": {
-                    "en": "The commissioning deadline is in three weeks and cannot move — the client has already signed server migration contracts with their customers. Any delay past the deadline triggers penalty clauses of five thousand euros per day. This conflict must be resolved within 48 hours to keep the schedule on track.",
-                    "el": "Η προθεσμία θέσης σε λειτουργία είναι σε τρεις εβδομάδες και δεν μπορεί να μετακινηθεί — ο πελάτης έχει ήδη υπογράψει συμβόλαια μετεγκατάστασης διακομιστών με τους πελάτες του. Οποιαδήποτε καθυστέρηση μετά την προθεσμία ενεργοποιεί ρήτρες ποινής πέντε χιλιάδων ευρώ ημερησίως. Αυτή η σύγκρουση πρέπει να επιλυθεί εντός 48 ωρών για να παραμείνει το πρόγραμμα σε τροχιά."
+                    "en": "The commissioning deadline cannot move.",
+                    "el": "Η προθεσμία θέσης σε λειτουργία δεν μετακινείται."
                   },
                   "emotionalTone": "methodical_urgent",
                   "arVisuals": {
@@ -9114,20 +9065,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "3:30 PM — The Technical Review",
-                    "el": "3:30 μ.μ. — Η Τεχνική Ανασκόπηση"
+                    "en": "3:30 PM",
+                    "el": "3:30 μ.μ."
                   },
                   "witness": {
-                    "en": "The Technical Director, reviewing the conflict documentation in the server room before tomorrow's coordination meeting.",
-                    "el": "Η Τεχνική Διευθύντρια, εξετάζοντας την τεκμηρίωση σύγκρουσης στην αίθουσα διακομιστών πριν από την αυριανή συνάντηση συντονισμού."
+                    "en": "Ioanna Nikolaou, client technical director.",
+                    "el": "Ιωάννα Νικολάου, τεχνική διευθύντρια του πελάτη."
                   },
                   "scene": {
-                    "en": "You walk the server room slowly, conflict report in hand, comparing what you see to both sets of approved drawings on your tablet. Both teams followed their approved plans perfectly — this is a coordination failure, not an execution failure. You stand at the exact point where the cable tray crosses the cold aisle and look up, mentally calculating clearances and alternatives.",
-                    "el": "Περπατάτε αργά στην αίθουσα διακομιστών, με την αναφορά σύγκρουσης στο χέρι, συγκρίνοντας αυτό που βλέπετε με και τα δύο σετ εγκεκριμένων σχεδίων στο tablet σας. Και οι δύο ομάδες ακολούθησαν τα εγκεκριμένα σχέδιά τους τέλεια — αυτή είναι αστοχία συντονισμού, όχι αστοχία εκτέλεσης. Στέκεστε στο ακριβές σημείο όπου η καλωδιοσκάλα διασταυρώνει τον ψυχρό διάδρομο και κοιτάτε ψηλά, υπολογίζοντας νοερά αποστάσεις και εναλλακτικές."
+                    "en": "My record shows PUE 1.47 with the tray: a €168,000 yearly penalty.",
+                    "el": "Το αρχείο μου δείχνει PUE 1,47 με την καλωδιοσκάλα: ποινή 168.000 € τον χρόνο."
                   },
                   "keyDetail": {
-                    "en": "You have seen this exact problem on two previous data center projects. In both cases, the teams that tried to force one side to completely reroute ended up with six-week delays and bitter trade relationships. The only projects that finished on time were those where both teams modified their approach — a genuine compromise where each side gives something.",
-                    "el": "Έχετε δει αυτό ακριβώς το πρόβλημα σε δύο προηγούμενα έργα κέντρων δεδομένων. Και στις δύο περιπτώσεις, οι ομάδες που προσπάθησαν να αναγκάσουν τη μία πλευρά να αναδρομολογήσει πλήρως κατέληξαν με καθυστερήσεις έξι εβδομάδων και πικρές σχέσεις μεταξύ ειδικοτήτων. Τα μόνα έργα που ολοκληρώθηκαν έγκαιρα ήταν εκείνα όπου και οι δύο ομάδες τροποποίησαν την προσέγγισή τους — ένας γνήσιος συμβιβασμός όπου κάθε πλευρά δίνει κάτι."
+                    "en": "Earlier projects met deadlines only through two-way compromise.",
+                    "el": "Παλιότερα έργα πρόλαβαν την προθεσμία μόνο με αμοιβαίο συμβιβασμό."
                   },
                   "emotionalTone": "analytical_experienced",
                   "arVisuals": {
@@ -9206,10 +9157,10 @@ const SCENARIOS_DATA = {
               }
             ],
             "roleSpecificInstructions": {
-              "navigator": {"en": "Guide the team through the conflict discovery process. Ensure both the HVAC and electrical teams' positions are fully understood before moving to solutions. Manage the sequence: first understand the HVAC position, then the electrical position, then identify possible options. Signal when the team is ready to move to the next phase.", "el": "Καθοδηγήστε την ομάδα στη διερεύνηση της σύγκρουσης. Βεβαιωθείτε ότι οι θέσεις και της ομάδας HVAC και της ηλεκτρολογικής έχουν γίνει πλήρως κατανοητές πριν περάσετε σε λύσεις. Οργανώστε τη σειρά: πρώτα η θέση της HVAC, μετά της ηλεκτρολογικής, μετά οι πιθανές επιλογές. Δώστε σήμα όταν η ομάδα είναι έτοιμη για την επόμενη φάση."},
-              "narrator": {"en": "Read the conflict descriptions aloud for both teams. Present each team's position clearly and without bias — the HVAC team's airflow concerns and the electrical team's cable routing constraints. Facilitate cross-team discussion by asking clarifying questions and ensuring both perspectives are heard.", "el": "Διαβάστε δυνατά τις περιγραφές της σύγκρουσης και για τις δύο ομάδες. Παρουσιάστε τη θέση κάθε ομάδας καθαρά και αμερόληπτα — τις ανησυχίες της HVAC για τη ροή αέρα και τους περιορισμούς της ηλεκτρολογικής για την όδευση καλωδίων. Διευκολύνετε τη συζήτηση με διευκρινιστικές ερωτήσεις, ώστε να ακουστούν και οι δύο οπτικές."},
-              "recorder": {"en": "Document each team's technical requirements, constraints, and positions. Create a clear summary of the conflict including the specific measurements, costs, and schedule impacts cited by each side. Note any areas of potential flexibility or overlap that could lead to solutions.", "el": "Καταγράψτε τις τεχνικές απαιτήσεις, τους περιορισμούς και τις θέσεις κάθε ομάδας. Φτιάξτε σαφή σύνοψη της σύγκρουσης με τις συγκεκριμένες μετρήσεις, τα κόστη και τις επιπτώσεις στο χρονοδιάγραμμα που επικαλείται κάθε πλευρά. Σημειώστε σημεία ευελιξίας ή επικάλυψης που μπορεί να οδηγήσουν σε λύσεις."},
-              "critic": {"en": "Challenge both teams' claims for accuracy and completeness. Are the airflow disruption concerns backed by data? Are the cable rerouting costs realistic? Identify any assumptions that need verification and ensure the team has a complete picture before moving to solution development.", "el": "Αμφισβητήστε τους ισχυρισμούς και των δύο ομάδων ως προς την ακρίβεια και την πληρότητα. Στηρίζονται σε δεδομένα οι ανησυχίες για τη ροή αέρα; Είναι ρεαλιστικά τα κόστη μετατόπισης των καλωδίων; Εντοπίστε παραδοχές που χρειάζονται επαλήθευση, ώστε η ομάδα να έχει πλήρη εικόνα πριν αναπτύξει λύσεις."}
+              "navigator": {"en": "Hear both sides first.", "el": "Άκου πρώτα τις δύο πλευρές."},
+              "narrator": {"en": "", "el": ""},
+              "recorder": {"en": "Note every figure.", "el": "Σημείωσε κάθε νούμερο."},
+              "critic": {"en": "Test every claim.", "el": "Έλεγξε κάθε ισχυρισμό."}
             },
             "writingTask": {
               "genre": "Technical Coordination Email",
@@ -9252,12 +9203,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/hvac-refrigeration-06_electrical-room.svg",
             "content": {
               "introduction": {
-                "en": "Having worked through the server room conflict, you now face a second integration challenge. The precision cooling system requires chilled water supply from the roof-mounted chiller. The most direct pipe route passes through the main electrical room - but this creates safety and code compliance concerns. The electrical team is citing regulations; the HVAC team is citing schedule impact of alternative routes.",
-                "el": "Αφού εξετάσατε τη σύγκρουση στην αίθουσα διακομιστών, τώρα αντιμετωπίζετε μια δεύτερη πρόκληση ολοκλήρωσης. Το σύστημα ψύξης ακριβείας απαιτεί παροχή ψυχρού νερού από τον ψύκτη στην οροφή. Η πιο άμεση διαδρομή σωλήνων περνά από την κύρια ηλεκτρική αίθουσα — αυτό όμως δημιουργεί ζητήματα ασφάλειας και συμμόρφωσης με τους κανονισμούς. Η ηλεκτρολογική ομάδα επικαλείται τους κανονισμούς· η ομάδα HVAC επικαλείται την επίπτωση των εναλλακτικών διαδρομών στο χρονοδιάγραμμα."
+                "en": "The precision cooling needs chilled water from the roof chiller. The most direct pipe route crosses the main electrical room. The electrical team cites IEC 60364; the HVAC team cites the delay of other routes.",
+                "el": "Η ψύξη ακριβείας χρειάζεται ψυχρό νερό από τον ψύκτη στην οροφή. Η πιο άμεση διαδρομή του σωλήνα περνά από την κύρια ηλεκτρική αίθουσα. Οι ηλεκτρολόγοι επικαλούνται το IEC 60364· η ομάδα HVAC, την καθυστέρηση των άλλων διαδρομών."
               },
               "scenario": {
-                "en": "You move to the electrical room with the cable-tray conflict still unresolved. Now the chilled-water piping needs to cross the same room, raising new IEC 60364 safety concerns. Use AR view to compare the three solution paths — full reroute, protected transit, or hybrid — then present a recommendation both teams can sign off on for Technical Director Ioanna.",
-                "el": "Μετακινείστε στην ηλεκτρική αίθουσα με τη σύγκρουση της καλωδιοσκάλας να παραμένει άλυτη. Τώρα οι σωλήνες ψυχρού νερού πρέπει να διασχίσουν την ίδια αίθουσα, εγείροντας νέες ανησυχίες ασφαλείας κατά IEC 60364. Χρησιμοποιήστε την προβολή AR για να συγκρίνετε τις τρεις λύσεις — πλήρης ανακατεύθυνση, προστατευμένη διέλευση ή υβριδική — και έπειτα παρουσιάστε μια σύσταση που μπορούν να εγκρίνουν και οι δύο ομάδες για την Τεχνική Διευθύντρια Ιωάννα."
+                "en": "In the electrical room, both teams bring revised plans.",
+                "el": "Στην ηλεκτρική αίθουσα, οι δύο ομάδες φέρνουν αναθεωρημένα σχέδια."
               },
               "arContent": [
                 {
@@ -9416,39 +9367,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Revised CFD simulation results (run overnight):\nThree duct modification scenarios were modeled:\n\nOption A — Raise CRAC supply ducts by 300mm:\n• Airflow efficiency: 85% of original design (acceptable)\n• Hot spot reduction: rows 6-7 drop from 38°C to 33°C ✓\n• Cost: €3,000 (duct extensions + turning vanes)\n• Schedule impact: 1 day\n• Risk: Slight turbulence at duct bends — turning vanes mitigate this\n\nOption B — Add supplementary floor-mounted cooling fans:\n• Airflow efficiency: 78% (marginal)\n• Hot spot reduction: 38°C → 35°C (exactly at limit — no safety margin)\n• Cost: €5,500 (4 fans + power connections)\n• Schedule impact: 0.5 days\n• Risk: Fan noise may exceed data center specification (45dB limit)\n\nOption C — Full HVAC redesign with overhead ducting:\n• Airflow efficiency: 95% (best)\n• Hot spot reduction: 38°C → 29°C (excellent)\n• Cost: €15,000\n• Schedule impact: 2 weeks (unacceptable)\n\nRecommendation: Option A provides the best cost/performance balance.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Αναθεωρημένα αποτελέσματα CFD (η προσομοίωση έτρεξε τη νύχτα):\nΜοντελοποιήθηκαν τρία σενάρια τροποποίησης των αεραγωγών:\n\nΕπιλογή Α — Ανύψωση των αεραγωγών προσαγωγής CRAC κατά 300mm:\n• Απόδοση ροής αέρα: 85% του αρχικού σχεδιασμού (αποδεκτή)\n• Μείωση θερμών σημείων: οι σειρές 6-7 πέφτουν από 38°C σε 33°C ✓\n• Κόστος: 3.000€ (προεκτάσεις αεραγωγών + πτερύγια στροφής)\n• Επίπτωση στο χρονοδιάγραμμα: 1 μέρα\n• Κίνδυνος: ελαφρύς στροβιλισμός στις καμπύλες των αεραγωγών — τα πτερύγια στροφής τον περιορίζουν\n\nΕπιλογή Β — Πρόσθετοι ανεμιστήρες ψύξης στο δάπεδο:\n• Απόδοση ροής αέρα: 78% (οριακή)\n• Μείωση θερμών σημείων: 38°C → 35°C (ακριβώς στο όριο — χωρίς περιθώριο ασφάλειας)\n• Κόστος: 5.500€ (4 ανεμιστήρες + ηλεκτρικές συνδέσεις)\n• Επίπτωση στο χρονοδιάγραμμα: 0,5 μέρα\n• Κίνδυνος: ο θόρυβος των ανεμιστήρων μπορεί να ξεπεράσει την προδιαγραφή του κέντρου δεδομένων (όριο 45dB)\n\nΕπιλογή Γ — Πλήρης ανασχεδιασμός του HVAC με εναέριους αεραγωγούς:\n• Απόδοση ροής αέρα: 95% (βέλτιστη)\n• Μείωση θερμών σημείων: 38°C → 29°C (εξαιρετική)\n• Κόστος: 15.000€\n• Επίπτωση στο χρονοδιάγραμμα: 2 εβδομάδες (μη αποδεκτό)\n\nΣύσταση: η Επιλογή Α προσφέρει την καλύτερη ισορροπία κόστους και απόδοσης."
+                  "en": "NAVIGATOR ONLY: My record shows Option A, raising the ducts: 85% airflow, €3,000.\nIt does not show the electrical plan.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει: Επιλογή Α, ανύψωση αεραγωγών, 85% ροή, 3.000 €.\nΔεν δείχνει το σχέδιο των ηλεκτρολόγων."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Budget approval email chain from the project manager:\nFrom: Project Manager Christos Angelopoulos\nTo: Technical Director\nCC: HVAC Lead (Alexis), Electrical Lead (Maria)\n\n\"The project contingency budget has €10,000 remaining. Any modification exceeding this amount requires client approval, which will take 5-7 business days minimum.\n\nI have spoken with the client (DataVault Systems) informally. Their position:\n- They will NOT approve delays exceeding 4 days\n- They will NOT approve costs exceeding €10,000 without a formal change order\n- They ARE willing to accept a solution that maintains PUE ≤ 1.42 (slightly relaxed from the contractual 1.40) IF the cost stays under €8,000\n- Their CTO said: 'I would rather have a slightly less efficient cooling system that is delivered on time than a perfect one that is two weeks late.'\"\n\nThis means: the combined HVAC + electrical modification budget is capped at €10,000, and ideally under €8,000.",
-              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Αλυσίδα emails έγκρισης προϋπολογισμού από τον διευθυντή έργου:\nΑπό: Διευθυντής Έργου Χρήστος Αγγελόπουλος\nΠρος: Τεχνική Διευθύντρια\nΚοιν.: Υπεύθυνος HVAC (Αλέξης), Υπεύθυνη Ηλεκτρολογικών (Μαρία)\n\n\"Ο εφεδρικός προϋπολογισμός του έργου έχει €10.000 υπόλοιπο. Οποιαδήποτε τροποποίηση που υπερβαίνει αυτό το ποσό απαιτεί έγκριση πελάτη, που θα πάρει τουλάχιστον 5-7 εργάσιμες μέρες.\n\nΜίλησα ανεπίσημα με τον πελάτη (DataVault Systems). Η θέση τους:\n- ΔΕΝ θα εγκρίνουν καθυστερήσεις πάνω από 4 μέρες\n- ΔΕΝ θα εγκρίνουν κόστος πάνω από €10.000 χωρίς επίσημη εντολή αλλαγής\n- ΕΙΝΑΙ διατεθειμένοι να δεχτούν λύση που διατηρεί PUE ≤ 1,42 (ελαφρώς χαλαρωμένο από το συμβατικό 1,40) ΑΝ το κόστος μείνει κάτω από €8.000\n- Ο CTO τους είπε: 'Προτιμώ ένα ελαφρώς λιγότερο αποδοτικό σύστημα ψύξης που παραδίδεται εγκαίρως παρά ένα τέλειο που παραδίδεται με δύο εβδομάδες καθυστέρηση.'\"\n\nΑυτό σημαίνει: ο συνδυασμένος προϋπολογισμός τροποποίησης HVAC + ηλεκτρολογικών έχει πλαφόν €10.000, και ιδανικά κάτω από €8.000."
+                  "en": "NARRATOR ONLY: My record shows €4,500 moves 60% of the cables under the floor.\nIt does not show the total cost.",
+              "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: με 4.500 €, το 60% των καλωδίων περνά κάτω από το δάπεδο.\nΔεν δείχνει το συνολικό κόστος."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Detailed project timeline showing parallel vs. sequential work:\nCurrent project status: Day 18 of 28 (10 days remaining)\n\nModification timeline analysis:\n\nIF done SEQUENTIALLY (one trade at a time):\n• Day 1-2: HVAC duct modification (raise 300mm, add turning vanes)\n• Day 3-4: Electrical cable rerouting (60% under floor, 40% stay in tray)\n• Day 5: Joint testing and commissioning\n• Total: 5 days → leaves only 5 days for remaining work (TIGHT but feasible)\n\nIF done IN PARALLEL:\n• Day 1: HVAC starts duct work + Electrical starts under-floor cable prep\n• Day 2: HVAC finishes ducts + Electrical finishes cable migration\n• Day 3: Joint testing and commissioning\n• Total: 3 days → leaves 7 days remaining (COMFORTABLE)\n\nBUT parallel work has constraints:\n• Both teams need access to the same ceiling void — physical conflict\n• Under-floor work requires opening floor tiles — CRAC units lose plenum pressure\n• Fire watch required when both teams work simultaneously (additional €800/day)\n\nCompromise: Semi-parallel — HVAC works overhead Day 1 while Electrical preps under-floor. Day 2 they swap. Day 3 joint testing.\nTotal: 3.5 days, cost: +€400 fire watch for half-day overlap",
-              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Λεπτομερές χρονοδιάγραμμα παράλληλης vs διαδοχικής εργασίας:\nΤρέχουσα κατάσταση έργου: Μέρα 18 από 28 (10 μέρες απομένουν)\n\nΑνάλυση χρονοδιαγράμματος τροποποίησης:\n\nΑΝ γίνει ΔΙΑΔΟΧΙΚΑ (μία ειδικότητα κάθε φορά):\n• Μέρα 1-2: Τροποποίηση αγωγών HVAC (ανύψωση 300mm, προσθήκη πτερυγίων στροφής)\n• Μέρα 3-4: Ανακατεύθυνση καλωδίων (60% κάτω από το δάπεδο, 40% παραμένουν στη σχάρα)\n• Μέρα 5: Κοινές δοκιμές και θέση σε λειτουργία\n• Σύνολο: 5 μέρες → αφήνει μόνο 5 μέρες για την υπόλοιπη εργασία (ΣΤΕΝΑ αλλά εφικτό)\n\nΑΝ γίνει ΠΑΡΑΛΛΗΛΑ:\n• Μέρα 1: Το HVAC ξεκινά τους αγωγούς + τα Ηλεκτρολογικά ξεκινούν την προετοιμασία των καλωδίων κάτω από το δάπεδο\n• Μέρα 2: Το HVAC τελειώνει τους αγωγούς + τα Ηλεκτρολογικά τη μετάβαση καλωδίων\n• Μέρα 3: Κοινές δοκιμές και θέση σε λειτουργία\n• Σύνολο: 3 μέρες → αφήνει 7 μέρες (ΑΝΕΤΑ)\n\nΑΛΛΑ η παράλληλη εργασία έχει περιορισμούς:\n• Και οι δύο ομάδες χρειάζονται πρόσβαση στο ίδιο κενό της ψευδοροφής — φυσική σύγκρουση\n• Η εργασία κάτω από το δάπεδο απαιτεί άνοιγμα πλακιδίων — οι μονάδες CRAC χάνουν την πίεση στο κενό του δαπέδου (plenum)\n• Απαιτείται επιτήρηση πυρκαγιάς όταν εργάζονται ταυτόχρονα και οι δύο ομάδες (επιπλέον €800/μέρα)\n\nΣυμβιβασμός: Ημι-παράλληλα — το HVAC εργάζεται από πάνω τη Μέρα 1 ενώ τα Ηλεκτρολογικά προετοιμάζουν τον χώρο κάτω από το δάπεδο. Τη Μέρα 2 εναλλάσσονται. Μέρα 3 κοινές δοκιμές.\nΣύνολο: 3,5 μέρες, κόστος: +€400 επιτήρηση πυρκαγιάς για την επικάλυψη μισής μέρας."
+                  "en": "RECORDER ONLY: My record shows both changes cost €7,500; an HVAC redesign alone costs €15,000.\nIt does not show the PUE.",
+              "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: οι δύο αλλαγές κοστίζουν 7.500 €, ένας ανασχεδιασμός HVAC μόνος του 15.000 €.\nΔεν δείχνει το PUE."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: PUE benchmarks and contractual analysis:\nComparable data center PUE benchmarks (Uptime Institute 2025 report):\n• Industry average (Tier III): PUE 1.45\n• Best practice (Tier III): PUE 1.25-1.35\n• Client contract target: PUE ≤ 1.40\n• Current design PUE (without obstruction): 1.38\n• PUE with cable tray obstruction (unmodified): 1.47\n\nContractual penalty analysis:\n• PUE 1.47 → 7 points above 1.40 target → €14,000/month penalty\n• PUE 1.42 (client's relaxed threshold) → 2 points above → €4,000/month\n• PUE 1.40 (meets contract) → €0 penalty\n• PUE 1.38 (original design) → €0 penalty + potential performance bonus clause\n\nThe hybrid solution (HVAC duct raise + partial under-floor cable reroute) is projected to achieve PUE 1.39-1.41:\n• HVAC duct modification: -0.04 PUE improvement\n• Under-floor cable routing (60%): -0.03 PUE improvement\n• Remaining cable tray (40%, the power cables): +0.01 residual impact\n• Net PUE: 1.47 - 0.04 - 0.03 + 0.01 = ~1.41\n\nCombined cost: €3,000 (HVAC) + €4,500 (Electrical) = €7,500\nThis is UNDER the €8,000 client preference AND the €10,000 contingency cap.\n\nVerdict: The hybrid solution is technically sound, financially viable, and meets the relaxed PUE target.",
-              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Δείκτες PUE και συμβατική ανάλυση:\nΣυγκριτικοί δείκτες PUE data center (αναφορά Uptime Institute 2025):\n• Μέσος όρος κλάδου (Tier III): PUE 1,45\n• Βέλτιστη πρακτική (Tier III): PUE 1,25-1,35\n• Συμβατικός στόχος πελάτη: PUE ≤ 1,40\n• Τρέχον PUE σχεδιασμού (χωρίς εμπόδιο): 1,38\n• PUE με το εμπόδιο της σχάρας (χωρίς τροποποίηση): 1,47\n\nΑνάλυση συμβατικών ποινών:\n• PUE 1,47 → 7 μονάδες πάνω από τον στόχο 1,40 → ποινή €14.000/μήνα\n• PUE 1,42 (χαλαρωμένο όριο πελάτη) → 2 μονάδες πάνω → €4.000/μήνα\n• PUE 1,40 (πληροί το συμβόλαιο) → ποινή €0\n• PUE 1,38 (αρχικός σχεδιασμός) → ποινή €0 + πιθανή ρήτρα μπόνους απόδοσης\n\nΗ υβριδική λύση (ανύψωση αγωγού HVAC + μερική ανακατεύθυνση καλωδίων κάτω από το δάπεδο) προβλέπεται να επιτύχει PUE 1,39-1,41:\n• Τροποποίηση αγωγού HVAC: βελτίωση -0,04 PUE\n• Δρομολόγηση καλωδίων κάτω από το δάπεδο (60%): βελτίωση -0,03 PUE\n• Υπόλοιπη σχάρα καλωδίων (40%, τα καλώδια ισχύος): +0,01 υπολειπόμενη επίπτωση\n• Καθαρό PUE: 1,47 - 0,04 - 0,03 + 0,01 = ~1,41\n\nΣυνδυασμένο κόστος: €3.000 (HVAC) + €4.500 (Ηλεκτρολογικά) = €7.500\nΑυτό είναι ΚΑΤΩ από την προτίμηση των €8.000 του πελάτη ΚΑΙ το πλαφόν εφεδρικού κονδυλίου των €10.000.\n\nΕτυμηγορία: Η υβριδική λύση είναι τεχνικά άρτια, οικονομικά βιώσιμη, και πληροί τον χαλαρωμένο στόχο PUE."
+                  "en": "CRITIC ONLY: My record shows PUE 1.41 against a 1.42 target.\nIt does not show the airflow.",
+              "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42.\nΔεν δείχνει τη ροή αέρα."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "8:00 AM Next Day — The Modified Proposal",
-                    "el": "8:00 π.μ. Επόμενη Μέρα — Η Τροποποιημένη Πρόταση"
+                    "en": "8:00 AM, next day",
+                    "el": "8:00 π.μ., επόμενη μέρα"
                   },
                   "witness": {
-                    "en": "Alexis Papadimitriou, HVAC team lead, walking through the electrical room where the main distribution boards are located, developing your modified ductwork proposal.",
-                    "el": "Ο Αλέξης Παπαδημητρίου, επικεφαλής ομάδας HVAC, περπατώντας στην ηλεκτρική αίθουσα όπου βρίσκονται οι κύριοι πίνακες διανομής, αναπτύσσοντας την τροποποιημένη πρότασή σας για αεραγωγούς."
+                    "en": "Alexis Papadimitriou, HVAC team lead.",
+                    "el": "Αλέξης Παπαδημητρίου, επικεφαλής συνεργείου HVAC."
                   },
                   "scene": {
-                    "en": "You spent last night running CFD simulations on your laptop. The results surprised you — there is a workable compromise. You walk the electrical room measuring clearances, sketching modifications on your tablet. The CRAC unit supply ducts can be raised, and with the right turning vanes, you can maintain most of your designed airflow efficiency.",
-                    "el": "Περάσατε χτες βράδυ τρέχοντας προσομοιώσεις CFD στον φορητό σας υπολογιστή. Τα αποτελέσματα σας εξέπληξαν — υπάρχει ένας βιώσιμος συμβιβασμός. Περπατάτε στην ηλεκτρική αίθουσα μετρώντας αποστάσεις, σχεδιάζοντας τροποποιήσεις στο tablet σας. Οι αεραγωγοί τροφοδοσίας της μονάδας CRAC μπορούν να ανυψωθούν, και με τα σωστά πτερύγια στροφής, μπορείτε να διατηρήσετε το μεγαλύτερο μέρος της σχεδιασμένης απόδοσης ροής αέρα."
+                    "en": "My record shows Option A, raising the ducts: 85% airflow, €3,000.",
+                    "el": "Το αρχείο μου δείχνει: Επιλογή Α, ανύψωση αεραγωγών, 85% ροή, 3.000 €."
                   },
                   "keyDetail": {
-                    "en": "By raising the CRAC unit supply ducts by 300mm and adding turning vanes, you can maintain 85% of the original airflow efficiency while clearing the cable tray. It costs three thousand euros in ductwork modifications but saves the project schedule entirely.",
-                    "el": "Ανυψώνοντας τους αεραγωγούς τροφοδοσίας της μονάδας CRAC κατά 300mm και προσθέτοντας πτερύγια στροφής, μπορείτε να διατηρήσετε το 85% της αρχικής απόδοσης ροής αέρα αφήνοντας ελεύθερο χώρο για την καλωδιοσκάλα. Κοστίζει τρεις χιλιάδες ευρώ σε τροποποιήσεις αεραγωγών αλλά σώζει εντελώς το πρόγραμμα του έργου."
+                    "en": "The raised ducts clear the cable tray.",
+                    "el": "Οι ανυψωμένοι αεραγωγοί αφήνουν ελεύθερη την καλωδιοσκάλα."
                   },
                   "emotionalTone": "hopeful_collaborative",
                   "arVisuals": {
@@ -9470,20 +9421,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:00 AM — The Counter-Proposal",
-                    "el": "11:00 π.μ. — Η Αντιπρόταση"
+                    "en": "11:00 AM",
+                    "el": "11:00 π.μ."
                   },
                   "witness": {
-                    "en": "Maria Georgiou, electrical team lead, presenting your modified cable routing proposal that uses under-floor cable trays to reduce the overhead obstruction.",
-                    "el": "Η Μαρία Γεωργίου, επικεφαλής ηλεκτρολογικής ομάδας, παρουσιάζοντας την τροποποιημένη πρότασή σας δρομολόγησης καλωδίων που χρησιμοποιεί υποδαπέδιες καλωδιοσκάλες για να μειωθεί το εναέριο εμπόδιο."
+                    "en": "Maria Stefanidou, electrical team lead.",
+                    "el": "Μαρία Στεφανίδου, επικεφαλής συνεργείου ηλεκτρολόγων."
                   },
                   "scene": {
-                    "en": "You pull up the under-floor plans on the conference room screen. The fiber optic cable trays are already partially installed beneath the raised floor — and they have unused capacity. You trace the route with your laser pointer, showing how sixty percent of your cables can be rerouted below the floor, leaving only the high-voltage feeds overhead where they must remain for code compliance.",
-                    "el": "Ανοίγετε τα σχέδια υποδαπέδιου χώρου στην οθόνη της αίθουσας συσκέψεων. Οι καλωδιοσκάλες οπτικών ινών είναι ήδη μερικώς εγκατεστημένες κάτω από το ανυψωμένο δάπεδο — και έχουν αχρησιμοποίητη χωρητικότητα. Ιχνηλατείτε τη διαδρομή με τον δείκτη λέιζερ, δείχνοντας πώς το εξήντα τοις εκατό των καλωδίων σας μπορεί να αναδρομολογηθεί κάτω από το δάπεδο, αφήνοντας μόνο τις τροφοδοσίες υψηλής τάσης στην εναέρια σχάρα, όπου πρέπει να παραμείνουν για λόγους συμμόρφωσης με τους κανονισμούς."
+                    "en": "My record shows €4,500 moves 60% of the cables under the floor.",
+                    "el": "Το αρχείο μου δείχνει: με 4.500 €, το 60% των καλωδίων περνά κάτω από το δάπεδο."
                   },
                   "keyDetail": {
-                    "en": "She can reroute sixty percent of the cables through under-floor cable trays already partially installed for fiber optics, keeping only the high-voltage feeds overhead. The reroute cuts the overhead obstruction from 300mm to 100mm but requires four thousand five hundred euros in additional under-floor tray installation.",
-                    "el": "Μπορεί να αναδρομολογήσει το εξήντα τοις εκατό των καλωδίων μέσω υποδαπέδιων καλωδιοσκάλων ήδη μερικώς εγκατεστημένων για οπτικές ίνες, κρατώντας μόνο τις τροφοδοσίες υψηλής τάσης στην εναέρια σχάρα. Αυτό μειώνει το εναέριο εμπόδιο από 300mm σε 100mm αλλά απαιτεί τέσσερις χιλιάδες πεντακόσια ευρώ σε πρόσθετη εγκατάσταση υποδαπέδιων καλωδιοσκάλων."
+                    "en": "Only the high-voltage feeds stay overhead.",
+                    "el": "Μόνο οι τροφοδοσίες υψηλής τάσης μένουν ψηλά."
                   },
                   "emotionalTone": "confident_constructive",
                   "arVisuals": {
@@ -9507,20 +9458,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "2:00 PM — The Combined Solution",
-                    "el": "2:00 μ.μ. — Η Συνδυασμένη Λύση"
+                    "en": "2:00 PM",
+                    "el": "2:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Nikos Stavridis, the project coordinator, documenting the combined solution during the coordination meeting as both teams present their integrated approach.",
-                    "el": "Ο Νίκος Σταυρίδης, ο συντονιστής έργου, τεκμηριώνοντας τη συνδυασμένη λύση κατά τη συνάντηση συντονισμού καθώς και οι δύο ομάδες παρουσιάζουν την ολοκληρωμένη προσέγγισή τους."
+                    "en": "Nikos Stavridis, project coordinator.",
+                    "el": "Νίκος Σταυρίδης, συντονιστής έργου."
                   },
                   "scene": {
-                    "en": "The coordination meeting room is full — both team leads, the project manager, and the Technical Director. On the whiteboard, you have drawn the combined solution diagram showing Alexis's raised ducts and Maria's under-floor rerouting working together. You type the formal coordination protocol as decisions are made in real time, capturing every commitment and deadline.",
-                    "el": "Η αίθουσα συνάντησης συντονισμού είναι γεμάτη — και οι δύο επικεφαλής ομάδων, ο διευθυντής έργου και η Τεχνική Διευθύντρια. Στον πίνακα, έχετε σχεδιάσει το διάγραμμα συνδυασμένης λύσης που δείχνει τους ανυψωμένους αεραγωγούς του Αλέξη και την υποδαπέδια αναδρομολόγηση της Μαρίας να συνεργάζονται. Πληκτρολογείτε το επίσημο πρωτόκολλο συντονισμού καθώς λαμβάνονται αποφάσεις σε πραγματικό χρόνο, καταγράφοντας κάθε δέσμευση και προθεσμία."
+                    "en": "My record shows both changes cost €7,500; an HVAC redesign alone costs €15,000.",
+                    "el": "Το αρχείο μου δείχνει: οι δύο αλλαγές κοστίζουν 7.500 €, ένας ανασχεδιασμός HVAC μόνος του 15.000 €."
                   },
                   "keyDetail": {
-                    "en": "When both modifications are combined, the total cost is seven thousand five hundred euros — significantly less than the fifteen thousand euros that a single-side reroute would cost, and it eliminates the schedule risk entirely. He creates a coordination protocol that specifies this collaborative approach as a template for future conflicts on the project.",
-                    "el": "Όταν και οι δύο τροποποιήσεις συνδυαστούν, το συνολικό κόστος είναι επτά χιλιάδες πεντακόσια ευρώ — σημαντικά λιγότερο από τις δεκαπέντε χιλιάδες ευρώ που θα κόστιζε μια μονομερής αναδρομολόγηση, και εξαλείφει εντελώς τον κίνδυνο για το πρόγραμμα. Δημιουργεί ένα πρωτόκολλο συντονισμού που καθορίζει αυτή τη συνεργατική προσέγγιση ως πρότυπο για μελλοντικές συγκρούσεις στο έργο."
+                    "en": "No schedule risk remains.",
+                    "el": "Δεν μένει κίνδυνος για το πρόγραμμα."
                   },
                   "emotionalTone": "efficient_optimistic",
                   "arVisuals": {
@@ -9545,20 +9496,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "4:30 PM — The Final Evaluation",
-                    "el": "4:30 μ.μ. — Η Τελική Αξιολόγηση"
+                    "en": "4:30 PM",
+                    "el": "4:30 μ.μ."
                   },
                   "witness": {
-                    "en": "The Technical Director, evaluating the final combined proposal before giving approval for work to proceed.",
-                    "el": "Η Τεχνική Διευθύντρια, αξιολογώντας την τελική συνδυασμένη πρόταση πριν δώσετε έγκριση για να προχωρήσει η εργασία."
+                    "en": "Ioanna Nikolaou, client technical director.",
+                    "el": "Ιωάννα Νικολάου, τεχνική διευθύντρια του πελάτη."
                   },
                   "scene": {
-                    "en": "You sit at the head of the table, the combined proposal spread before you. Both team leads are watching you expectantly. You review the numbers one more time — the cost analysis, the schedule impact, the performance projections. Then you notice something in the thermal modeling data that makes you pause. You run the PUE calculation again, comparing the original design to the modified proposal.",
-                    "el": "Κάθεστε στην κεφαλή του τραπεζιού, η συνδυασμένη πρόταση απλωμένη μπροστά σας. Και οι δύο επικεφαλής ομάδων σας παρακολουθούν με προσδοκία. Εξετάζετε τους αριθμούς μια ακόμη φορά — την ανάλυση κόστους, τον αντίκτυπο στο πρόγραμμα, τις προβλέψεις απόδοσης. Τότε παρατηρείτε κάτι στα δεδομένα θερμικής μοντελοποίησης που σας κάνει να σταματήσετε. Εκτελείτε ξανά τον υπολογισμό PUE, συγκρίνοντας τον αρχικό σχεδιασμό με την τροποποιημένη πρόταση."
+                    "en": "My record shows PUE 1.41 against a 1.42 target.",
+                    "el": "Το αρχείο μου δείχνει PUE 1,41, με στόχο 1,42."
                   },
                   "keyDetail": {
-                    "en": "The combined solution actually improves the PUE (Power Usage Effectiveness) by 0.05 compared to the original design, because the under-floor cable routing provides better cable cooling and reduces heat load in the overhead space. What started as a conflict produced a measurably better result than either original plan alone.",
-                    "el": "Η συνδυασμένη λύση στην πραγματικότητα βελτιώνει το PUE (Αποτελεσματικότητα Χρήσης Ενέργειας) κατά 0,05 σε σύγκριση με τον αρχικό σχεδιασμό, επειδή η υποδαπέδια δρομολόγηση καλωδίων παρέχει καλύτερη ψύξη καλωδίων και μειώνει το θερμικό φορτίο στον χώρο πάνω από τα rack. Αυτό που ξεκίνησε ως σύγκρουση παρήγαγε ένα μετρήσιμα καλύτερο αποτέλεσμα από οποιοδήποτε αρχικό σχέδιο μόνο του."
+                    "en": "The combined solution meets the target narrowly.",
+                    "el": "Η συνδυασμένη λύση πιάνει τον στόχο οριακά."
                   },
                   "emotionalTone": "impressed_approving",
                   "arVisuals": {
@@ -9639,10 +9590,10 @@ const SCENARIOS_DATA = {
               }
             ],
             "roleSpecificInstructions": {
-              "navigator": {"en": "Guide the team through the solution development and presentation process. Ensure both HVAC and electrical teams present their modified proposals in sequence. Manage the coordination meeting flow, ensuring the Technical Director's questions are addressed systematically. Signal when to move from solution development to formal presentation.", "el": "Καθοδηγήστε την ομάδα στην ανάπτυξη και παρουσίαση λύσεων. Φροντίστε και η HVAC και η ηλεκτρολογική ομάδα να παρουσιάσουν με τη σειρά τις τροποποιημένες προτάσεις τους. Συντονίστε τη ροή της σύσκεψης, ώστε οι ερωτήσεις της Τεχνικής Διευθύντριας να απαντώνται συστηματικά. Δώστε σήμα πότε περνάτε από την ανάπτυξη λύσεων στην επίσημη παρουσίαση."},
-              "narrator": {"en": "Present each team's modified technical proposals clearly. Read through the pipe routing options and cable tray modifications aloud. Facilitate cross-team discussion during solution development. During the coordination meeting, articulate the combined solution and its benefits to the Technical Director.", "el": "Παρουσιάστε καθαρά τις τροποποιημένες τεχνικές προτάσεις κάθε ομάδας. Διαβάστε δυνατά τις επιλογές όδευσης σωληνώσεων και τις τροποποιήσεις της σχάρας καλωδίων. Διευκολύνετε τη συζήτηση κατά την ανάπτυξη λύσεων. Στη σύσκεψη συντονισμού, διατυπώστε τη συνδυασμένη λύση και τα οφέλη της στην Τεχνική Διευθύντρια."},
-              "recorder": {"en": "Document the modified proposals from both teams, creating a decision matrix comparing all options. Record the agreed combined solution, cost breakdowns, and schedule impacts. During the coordination meeting, capture all commitments, approval decisions, and action items in the formal coordination protocol.", "el": "Καταγράψτε τις τροποποιημένες προτάσεις και των δύο ομάδων, φτιάχνοντας πίνακα απόφασης που συγκρίνει όλες τις επιλογές. Σημειώστε τη συμφωνημένη λύση, την ανάλυση κόστους και τις επιπτώσεις στο χρονοδιάγραμμα. Στη σύσκεψη συντονισμού, αποτυπώστε δεσμεύσεις, εγκρίσεις και εκκρεμείς ενέργειες στο επίσημο πρωτόκολλο."},
-              "critic": {"en": "Challenge both teams' modified proposals for completeness and feasibility. Verify that the combined solution genuinely addresses all safety and performance concerns. During the coordination meeting, check that all Technical Director questions are answered satisfactorily and that documentation is complete before sign-off.", "el": "Αμφισβητήστε τις τροποποιημένες προτάσεις και των δύο ομάδων ως προς την πληρότητα και την εφικτότητα. Επαληθεύστε ότι η συνδυασμένη λύση αντιμετωπίζει πραγματικά όλα τα θέματα ασφάλειας και απόδοσης. Στη σύσκεψη, ελέγξτε ότι όλες οι ερωτήσεις της Τεχνικής Διευθύντριας απαντήθηκαν ικανοποιητικά και ότι η τεκμηρίωση είναι πλήρης πριν την υπογραφή."}
+              "navigator": {"en": "", "el": ""},
+              "narrator": {"en": "Present the combined solution.", "el": "Παρουσίασε τη συνδυασμένη λύση."},
+              "recorder": {"en": "Record every action item.", "el": "Κατάγραψε κάθε εκκρεμότητα."},
+              "critic": {"en": "Check safety before sign-off.", "el": "Έλεγξε την ασφάλεια πριν υπογράψεις."}
             },
             "writingTask": {
               "genre": "Joint Technical Recommendation and Meeting Summary",
@@ -9738,8 +9689,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "raise-cable-tray",
                 "text": {
-                  "en": "Raise cable tray above 2.6m to clear airflow zone",
-                  "el": "Ανύψωση καλωδιοσκάλας πάνω από 2,6m ώστε να ελευθερωθεί η ζώνη ροής αέρα"
+                  "en": "Raise the cable tray above 2.6 m to clear the airflow zone.",
+                  "el": "Ανύψωση της καλωδιοσκάλας πάνω από 2,6 m, έξω από τη ζώνη ροής αέρα."
                 },
                 "consequences": {
                   "en": "Minimal airflow impact, moderate cost for tray modification, requires ceiling clearance verification",
@@ -9749,8 +9700,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "ceiling-plenum-route",
                 "text": {
-                  "en": "Route cables through ceiling plenum with fire suppression coordination",
-                  "el": "Δρομολόγηση καλωδίων μέσα από το κενό της ψευδοροφής με συντονισμό πυρόσβεσης"
+                  "en": "Route the cables through the ceiling plenum, with fire suppression coordination.",
+                  "el": "Όδευση των καλωδίων μέσα από την ψευδοροφή, με συντονισμό της πυρόσβεσης."
                 },
                 "consequences": {
                   "en": "Adds only 12m cable run, requires fire suppression team coordination, additional approval needed",
@@ -9760,8 +9711,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "split-cable-routes",
                 "text": {
-                  "en": "Split cable runs to minimize cold aisle crossing impact",
-                  "el": "Διαχωρισμός διαδρομών καλωδίων ώστε να περιοριστεί η επίδραση εκεί που διασχίζουν τον ψυχρό διάδρομο"
+                  "en": "Split the cable runs to reduce the impact on the cold aisle.",
+                  "el": "Διαχωρισμός των διαδρομών καλωδίων, για μικρότερη επίδραση στον ψυχρό διάδρομο."
                 },
                 "consequences": {
                   "en": "More complex installation, moderate additional cost, preserves some airflow while meeting electrical needs",
@@ -9805,8 +9756,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "full-reroute",
                 "text": {
-                  "en": "Full perimeter reroute avoiding electrical room entirely",
-                  "el": "Πλήρης αναδρομολόγηση περιμέτρου αποφεύγοντας εντελώς την ηλεκτρική αίθουσα"
+                  "en": "Reroute the pipes around the perimeter, avoiding the electrical room entirely.",
+                  "el": "Αναδρομολόγηση των σωλήνων περιμετρικά, εντελώς έξω από την ηλεκτρική αίθουσα."
                 },
                 "consequences": {
                   "en": "+36,000 EUR total, +4 days schedule, zero electrical room risk, larger pumps needed",
@@ -9816,8 +9767,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "protected-transit",
                 "text": {
-                  "en": "Protected transit through electrical room with safety systems",
-                  "el": "Προστατευμένη διέλευση μέσω ηλεκτρικής αίθουσας με συστήματα ασφαλείας"
+                  "en": "Run the pipes through the electrical room, protected by safety systems.",
+                  "el": "Διέλευση των σωλήνων από την ηλεκτρική αίθουσα, με προστασία από συστήματα ασφαλείας."
                 },
                 "consequences": {
                   "en": "+6,000 EUR protection, +1 day schedule, requires inspector approval, ongoing monitoring commitment",
@@ -9827,8 +9778,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "hybrid-approach",
                 "text": {
-                  "en": "Hybrid approach with partial reroute and minimal protected section",
-                  "el": "Υβριδική προσέγγιση με μερική αναδρομολόγηση και ελάχιστο προστατευμένο τμήμα"
+                  "en": "Partly reroute the pipes, with a short protected section in the room.",
+                  "el": "Μερική αναδρομολόγηση των σωλήνων, με ένα μικρό προστατευμένο τμήμα μέσα στην αίθουσα."
                 },
                 "consequences": {
                   "en": "+18,000 EUR, +2 days schedule, reduced risk exposure, balanced compromise",
@@ -9872,8 +9823,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "request-full-fund",
                 "text": {
-                  "en": "Request full contingency fund with joint team justification",
-                  "el": "Αίτηση πλήρους αποθεματικού ταμείου με κοινή αιτιολόγηση ομάδων"
+                  "en": "Request the full contingency fund, with one joint team justification.",
+                  "el": "Αίτηση για όλο το αποθεματικό ταμείο, με κοινή αιτιολόγηση των ομάδων."
                 },
                 "consequences": {
                   "en": "Maximum flexibility for solutions, requires strong justification document, may affect future contingency requests",
@@ -9883,8 +9834,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "request-partial-fund",
                 "text": {
-                  "en": "Request partial fund (15,000 EUR) for critical integration costs only",
-                  "el": "Αίτηση μερικού ταμείου (15.000 EUR) μόνο για κρίσιμα κόστη ολοκλήρωσης"
+                  "en": "Request part of the fund (15,000 EUR) for critical integration costs only.",
+                  "el": "Αίτηση για μέρος του ταμείου (15.000 EUR), μόνο για κρίσιμα κόστη ενοποίησης."
                 },
                 "consequences": {
                   "en": "Demonstrates fiscal responsibility, covers essential costs, preserves remainder for unforeseen issues",
@@ -9894,8 +9845,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "no-fund-request",
                 "text": {
-                  "en": "Absorb costs within existing team budgets through value engineering",
-                  "el": "Απορρόφηση κόστους εντός υφιστάμενων προϋπολογισμών ομάδων μέσω τεχνικοοικονομικής βελτιστοποίησης (value engineering)"
+                  "en": "Absorb the costs within the teams' existing budgets through value engineering.",
+                  "el": "Απορρόφηση του κόστους στους υπάρχοντες προϋπολογισμούς των ομάδων, με τεχνικοοικονομική βελτιστοποίηση."
                 },
                 "consequences": {
                   "en": "Builds management trust, may require trade-offs in solution quality, demonstrates team problem-solving",
@@ -9950,6 +9901,7 @@ const SCENARIOS_DATA = {
       {
         "id": "hvac-refrigeration-x1",
         "version": "1.0.0",
+        "textVersion": 2,
         "sector": "Mechanical Engineering",
         "specialization": "HVAC & Refrigeration",
         "templateType": "guided-protocol",
@@ -9959,8 +9911,8 @@ const SCENARIOS_DATA = {
           "el": "Η Θέση σε Λειτουργία: Εγκατάσταση Νέου Ψυκτικού Θαλάμου"
         },
         "description": {
-          "en": "A new cold room at the Galini Foods depot in Larissa must be ready before the first dairy delivery. Your team checks the nitrogen pressure test, the brazed joints and the pipe supports, then the evacuation, the charging set-up and the commissioning sheet, and reports to the client.",
-          "el": "Ένας νέος ψυκτικός θάλαμος στην αποθήκη της Galini Foods στη Λάρισα πρέπει να είναι έτοιμος πριν από την πρώτη παράδοση γαλακτοκομικών. Η ομάδα σας ελέγχει τη δοκιμή πίεσης με άζωτο, τις συγκολλήσεις και τα στηρίγματα των σωλήνων και στη συνέχεια την εκκένωση (κενό), τη διάταξη πλήρωσης και το φύλλο θέσης σε λειτουργία, και ενημερώνει τον πελάτη."
+          "en": "Galini Foods in Larissa needs its new cold room before the first dairy delivery. Your team checks the pipework and the start-up, and reports to the client.",
+          "el": "Η Galini Foods στη Λάρισα χρειάζεται τον νέο ψυκτικό θάλαμο πριν φτάσουν τα πρώτα γαλακτοκομικά. Η ομάδα σου ελέγχει τις σωληνώσεις και την εκκίνηση και ενημερώνει τον πελάτη."
         },
         "narrativeFlow": "linear",
         "targetLevel": "B1-B2",
@@ -10250,12 +10202,12 @@ const SCENARIOS_DATA = {
             "characterId": "eng_kostas",
             "content": {
               "introduction": {
-                "en": "Welcome to the Galini Foods depot in Larissa. CoolTech Services is installing a new cold room, CR-2, for dairy products. Yesterday the crew brazed the pipework; at 08:00 today the commissioning engineer, Kostas Raptis, filled the pipe run with nitrogen for the pressure test. Your team reads the test and inspects the run before any other work can start.",
-                "el": "Καλώς ήρθατε στην αποθήκη της Galini Foods στη Λάρισα. Η CoolTech Services εγκαθιστά έναν νέο ψυκτικό θάλαμο, τον CR-2, για γαλακτοκομικά προϊόντα. Χθες το συνεργείο έκανε τις συγκολλήσεις των σωληνώσεων· σήμερα στις 08:00 ο μηχανικός θέσης σε λειτουργία, Κώστας Ράπτης, γέμισε το δίκτυο με άζωτο για τη δοκιμή πίεσης. Η ομάδα σας ελέγχει τις ενδείξεις της δοκιμής και επιθεωρεί το δίκτυο πριν ξεκινήσει οποιαδήποτε άλλη εργασία."
+                "en": "Welcome to the Galini Foods depot in Larissa. CoolTech Services is installing cold room CR-2 for dairy. Yesterday the crew brazed the pipework. At 08:00, Kostas Raptis filled the run with nitrogen for the pressure test. Check the test and the run first.",
+                "el": "Καλώς ήρθες στην αποθήκη της Galini Foods στη Λάρισα. Η CoolTech Services εγκαθιστά τον ψυκτικό θάλαμο CR-2 για γαλακτοκομικά. Χθες το συνεργείο έκανε τις συγκολλήσεις. Στις 08:00 ο Κώστας Ράπτης γέμισε το δίκτυο με άζωτο για τη δοκιμή πίεσης. Έλεγξε πρώτα τη δοκιμή και το δίκτυο."
               },
               "scenario": {
-                "en": "You are in the service corridor at 09:00, one hour into the nitrogen pressure test. Use AR view to read the test gauge, inspect the joints, the pipe supports and the wall sleeve, mark what you observe, and complete the test record.",
-                "el": "Βρίσκεστε στον διάδρομο εξυπηρέτησης στις 09:00, μία ώρα μετά την έναρξη της δοκιμής πίεσης με άζωτο. Χρησιμοποιήστε την προβολή AR για να διαβάσετε το μανόμετρο της δοκιμής, να επιθεωρήσετε τις συγκολλήσεις, τα στηρίγματα και το χιτώνιο διέλευσης, να σημειώσετε ό,τι παρατηρείτε, και να συμπληρώσετε το δελτίο δοκιμής."
+                "en": "The nitrogen test has run for an hour.",
+                "el": "Η δοκιμή αζώτου κλείνει μία ώρα."
               },
               "arContent": [
                 {
@@ -10531,57 +10483,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the inspection along the run, from the test gauge to wall sleeve W2\n2. Keep the team to 15 minutes",
-                  "el": "1. Καθοδηγήστε την επιθεώρηση κατά μήκος του δικτύου, από το μανόμετρο της δοκιμής ως το χιτώνιο W2\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
+                  "en": "Lead the inspection.",
+                  "el": "Καθοδήγησε την επιθεώρηση."
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Describe what each joint and support looks like",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Περιγράψτε πώς φαίνεται κάθε συγκόλληση και κάθε στήριγμα"
+                  "en": "Describe each joint.",
+                  "el": "Περίγραψε κάθε σύνδεση."
                 },
                 "recorder": {
-                  "en": "1. Fill in the test record\n2. Ask the team for every reading with its time and unit\n3. Double-check before submitting",
-                  "el": "1. Συμπληρώστε το δελτίο δοκιμής\n2. Ζητήστε από την ομάδα κάθε ένδειξη με την ώρα και τη μονάδα της\n3. Ελέγξτε ξανά πριν την υποβολή"
+                  "en": "Fill in the record.",
+                  "el": "Συμπλήρωσε το δελτίο."
                 },
                 "critic": {
-                  "en": "1. Check every field of the record is complete\n2. Check the result matches the readings",
-                  "el": "1. Ελέγξτε ότι κάθε πεδίο του δελτίου είναι συμπληρωμένο\n2. Ελέγξτε ότι το αποτέλεσμα συμφωνεί με τις ενδείξεις"
+                  "en": "Check the record.",
+                  "el": "Έλεγξε το δελτίο."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Test record TR-114 for cold room CR-2:\n1. Test gas: oxygen-free nitrogen (OFN), never compressed air or oxygen\n2. Test pressure: 30 bar, set at 08:00\n3. Hold time: 60 minutes; allowed fall: 0 bar\n4. Inspection order: gauge, joints with leak spray, pipe clips, wall sleeve W2\nAllow 15 minutes here, then lead the team to condensing unit CU-1.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Δελτίο δοκιμής TR-114 για τον θάλαμο CR-2:\n1. Αέριο δοκιμής: άζωτο χωρίς οξυγόνο (OFN), ποτέ πεπιεσμένος αέρας ή οξυγόνο\n2. Πίεση δοκιμής: 30 bar, ρύθμιση στις 08:00\n3. Χρόνος διατήρησης: 60 λεπτά· επιτρεπτή πτώση: 0 bar\n4. Σειρά επιθεώρησης: μανόμετρο, συνδέσεις με σπρέι ανίχνευσης, στηρίγματα, χιτώνιο W2\nΔιαθέστε εδώ 15 λεπτά και μετά οδηγήστε την ομάδα στη μονάδα συμπύκνωσης CU-1."
+                  "en": "NAVIGATOR ONLY: My record shows TR-114: 30 bar, 60 minutes, no fall allowed.\nIt does not show the client’s deadline.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει TR-114: 30 bar, 60 λεπτά, χωρίς επιτρεπτή πτώση.\nΔεν δείχνει την προθεσμία του πελάτη."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: What the depot manager, Andreas Petridis, told the team at 08:40:\n\"The first dairy delivery arrives on Thursday at 06:00: 2,400 litres of milk and yoghurt. The room has to hold +2 °C by Wednesday night. Can your team promise me that?\"\n\nKey vocabulary to use: pressure test, leak, deadline, delivery",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Τι είπε στην ομάδα ο διευθυντής της αποθήκης, Ανδρέας Πετρίδης, στις 08:40:\n«Η πρώτη παράδοση γαλακτοκομικών φτάνει την Πέμπτη στις 06:00: 2.400 λίτρα γάλα και γιαούρτι. Ο θάλαμος πρέπει να κρατά +2 °C ως την Τετάρτη το βράδυ. Μπορεί η ομάδα σας να μου το υποσχεθεί;»\n\nΛεξιλόγιο που θα χρησιμοποιήσετε: δοκιμή πίεσης, διαρροή, προθεσμία, παράδοση"
+                  "en": "NARRATOR ONLY: My record shows the first dairy delivery: Thursday, 06:00.\nIt does not show if the test passed.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει την πρώτη παράδοση γαλακτοκομικών: Πέμπτη, 06:00.\nΔεν δείχνει αν πέρασε η δοκιμή."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Installation drawing M-03:\n✓ Liquid line 9.5 mm, suction line 22 mm\n✓ Pipe run length: 18 m\n✓ Pipe clips every 1.5 m on horizontal runs\n✓ Brazed joints J1 to J9, all brazed with nitrogen flowing\n✓ Wall sleeve W2 sealed on both faces\nRecord every measurement with its unit (bar, m, mm) and every reading with its time.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Σχέδιο εγκατάστασης M-03:\n✓ Γραμμή υγρού 9,5 mm, γραμμή αναρρόφησης 22 mm\n✓ Μήκος δικτύου: 18 m\n✓ Στηρίγματα ανά 1,5 m στα οριζόντια τμήματα\n✓ Συγκολλήσεις J1 έως J9, όλες με ροή αζώτου\n✓ Χιτώνιο W2 σφραγισμένο και από τις δύο πλευρές\nΚαταγράψτε κάθε μέτρηση με τη μονάδα της (bar, m, mm) και κάθε ένδειξη με την ώρα της."
+                  "en": "RECORDER ONLY: My record shows drawing M-03: a clip every 1.5 m.\nIt does not show how joints were brazed.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει το σχέδιο M-03: στήριγμα ανά 1,5 m.\nΔεν δείχνει πώς έγιναν οι συγκολλήσεις."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Quality checklist before the pipework is accepted:\n□ Test pressure and reading recorded with times (08:00 and 09:00)?\n□ Every joint sprayed, and any leak marked with tape?\n□ Joint J4, the tee by wall sleeve W2, checked twice?\n□ No section of pipe left without clips?\n□ Wall sleeve W2 sealed?\nCommon errors: topping up the nitrogen and recording a pass; testing with compressed air.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Λίστα ελέγχου ποιότητας πριν γίνουν δεκτές οι σωληνώσεις:\n□ Καταγράφηκαν η πίεση δοκιμής και η ένδειξη με τις ώρες (08:00 και 09:00);\n□ Ψεκάστηκε κάθε σύνδεση και σημαδεύτηκε κάθε διαρροή με ταινία;\n□ Ελέγχθηκε δύο φορές η σύνδεση J4, το ταφ δίπλα στο χιτώνιο W2;\n□ Δεν έμεινε κανένα τμήμα σωλήνα χωρίς στηρίγματα;\n□ Σφραγίστηκε το χιτώνιο W2;\nΣυχνά λάθη: συμπλήρωση αζώτου και καταγραφή της δοκιμής ως επιτυχούς· δοκιμή με πεπιεσμένο αέρα."
+                  "en": "CRITIC ONLY: My record shows J7 to J9 brazed without nitrogen.\nIt does not show the clip spacing.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τις συγκολλήσεις J7 έως J9 χωρίς άζωτο.\nΔεν δείχνει την απόσταση των στηριγμάτων."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "08:00 — Setting the Test",
-                    "el": "08:00 — Η Ρύθμιση της Δοκιμής"
+                    "en": "08:00",
+                    "el": "Στις 08:00"
                   },
                   "witness": {
-                    "en": "Kostas Raptis, the commissioning engineer, opening the nitrogen cylinder to pressurise the new pipe run for its standing pressure test.",
-                    "el": "Ο Κώστας Ράπτης, ο μηχανικός θέσης σε λειτουργία, που ανοίγει τη φιάλη αζώτου για να βάλει υπό πίεση το νέο δίκτυο για τη δοκιμή διατήρησης πίεσης."
+                    "en": "Kostas Raptis, engineer.",
+                    "el": "Κώστας Ράπτης, μηχανικός."
                   },
                   "scene": {
-                    "en": "You turn the regulator slowly and watch the needle climb to 30 bar. You close the cylinder, note the time on test record TR-114 and walk the run once, end to end. The corridor is quiet; only the hum of the lights. Everything depends on the needle staying where it is.",
-                    "el": "Γυρίζετε αργά τον ρυθμιστή και βλέπετε τη βελόνα να ανεβαίνει στα 30 bar. Κλείνετε τη φιάλη, σημειώνετε την ώρα στο δελτίο δοκιμής TR-114 και περπατάτε μία φορά κατά μήκος του δικτύου, από άκρη σε άκρη. Ο διάδρομος είναι ήσυχος· ακούγεται μόνο το βουητό των φώτων. Όλα εξαρτώνται από το αν η βελόνα θα μείνει εκεί που είναι."
+                    "en": "My record shows TR-114: 30 bar, 60 minutes, no fall allowed.",
+                    "el": "Το αρχείο μου δείχνει TR-114: 30 bar, 60 λεπτά, χωρίς επιτρεπτή πτώση."
                   },
                   "keyDetail": {
-                    "en": "At 08:00 the gauge read exactly 30 bar. At 09:00 it reads 27.5 bar, and the corridor has stayed at 19 °C the whole time, so the fall cannot come from the pipework cooling down.",
-                    "el": "Στις 08:00 το μανόμετρο έδειχνε ακριβώς 30 bar. Στις 09:00 δείχνει 27,5 bar, και ο διάδρομος έμεινε στους 19 °C όλη την ώρα, άρα η πτώση δεν μπορεί να οφείλεται σε ψύξη των σωληνώσεων."
+                    "en": "The steady corridor temperature rules out cooling: any fall is a leak.",
+                    "el": "Η σταθερή θερμοκρασία του διαδρόμου αποκλείει την ψύξη: κάθε πτώση είναι διαρροή."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -10603,20 +10555,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "08:40 — The Client's Deadline",
-                    "el": "08:40 — Η Προθεσμία του Πελάτη"
+                    "en": "08:40",
+                    "el": "Στις 08:40"
                   },
                   "witness": {
-                    "en": "Andreas Petridis, the depot manager, walking the service corridor with his phone in his hand while the delivery schedule fills up.",
-                    "el": "Ο Ανδρέας Πετρίδης, ο διευθυντής της αποθήκης, που περπατά στον διάδρομο εξυπηρέτησης με το τηλέφωνο στο χέρι ενώ το πρόγραμμα παραδόσεων γεμίζει."
+                    "en": "Andreas Petridis, depot manager.",
+                    "el": "Ανδρέας Πετρίδης, διευθυντής αποθήκης."
                   },
                   "scene": {
-                    "en": "You have never seen a cold room built before. Copper pipes, a grey cylinder, a dial with a red needle. A technician sprays something soapy on the pipes near your new room and frowns. You can feel a draught from the hole where the pipes go through the wall.",
-                    "el": "Δεν έχετε ξαναδεί να κατασκευάζεται ψυκτικός θάλαμος. Χάλκινοι σωλήνες, μια γκρίζα φιάλη, ένα καντράν με κόκκινη βελόνα. Ένας τεχνικός ψεκάζει κάτι σαπουνώδες στους σωλήνες κοντά στον νέο σας θάλαμο και συνοφρυώνεται. Νιώθετε ένα ρεύμα αέρα από την τρύπα όπου οι σωλήνες περνούν μέσα από τον τοίχο."
+                    "en": "My record shows the first dairy delivery: Thursday, 06:00.",
+                    "el": "Το αρχείο μου δείχνει την πρώτη παράδοση γαλακτοκομικών: Πέμπτη, 06:00."
                   },
                   "keyDetail": {
-                    "en": "The supplier has already confirmed the first delivery for Thursday at 06:00. A late start means 2,400 litres of dairy with nowhere cold to go.",
-                    "el": "Ο προμηθευτής έχει ήδη επιβεβαιώσει την πρώτη παράδοση για την Πέμπτη στις 06:00. Αν ο θάλαμος δεν είναι έτοιμος εγκαίρως, 2.400 λίτρα γαλακτοκομικών δεν θα έχουν πού να μπουν σε ψύξη."
+                    "en": "If the room is late, 2,400 litres of dairy will spoil.",
+                    "el": "Αν ο θάλαμος αργήσει, θα χαλάσουν 2.400 λίτρα γαλακτοκομικά."
                   },
                   "emotionalTone": "concerned_urgent",
                   "arVisuals": {
@@ -10639,20 +10591,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "09:10 — The Joint Survey",
-                    "el": "09:10 — Η Επιθεώρηση των Συνδέσεων"
+                    "en": "09:10",
+                    "el": "Στις 09:10"
                   },
                   "witness": {
-                    "en": "The apprentice technician, walking the run with drawing M-03 in one hand and a bottle of leak-detection spray in the other.",
-                    "el": "Ο μαθητευόμενος τεχνικός, που περπατά κατά μήκος του δικτύου με το σχέδιο M-03 στο ένα χέρι και ένα μπουκάλι σπρέι ανίχνευσης διαρροών στο άλλο."
+                    "en": "The apprentice technician.",
+                    "el": "Ο μαθητευόμενος τεχνικός."
                   },
                   "scene": {
-                    "en": "You spray every joint in order and wait ten seconds at each one. Most stay clear. At the tee by the cold-room wall, the film turns white and grows. Further along, you count the clips against the drawing and come up two short in the middle of the run.",
-                    "el": "Ψεκάζετε κάθε σύνδεση με τη σειρά και περιμένετε δέκα δευτερόλεπτα σε καθεμία. Οι περισσότερες μένουν καθαρές. Στο ταφ δίπλα στον τοίχο του θαλάμου, ο αφρός ασπρίζει και φουσκώνει. Πιο πέρα, μετράτε τα στηρίγματα με βάση το σχέδιο και βρίσκετε δύο λιγότερα στη μέση του δικτύου."
+                    "en": "My record shows drawing M-03: a clip every 1.5 m.",
+                    "el": "Το αρχείο μου δείχνει το σχέδιο M-03: στήριγμα ανά 1,5 m."
                   },
                   "keyDetail": {
-                    "en": "The leak is at tee J4 on the liquid line. Drawing M-03 shows a clip every 1.5 m, but between 3.5 m and 6.5 m along the run there is none.",
-                    "el": "Η διαρροή είναι στο ταφ J4 της γραμμής υγρού. Το σχέδιο M-03 δείχνει στήριγμα ανά 1,5 m, όμως ανάμεσα στα 3,5 m και στα 6,5 m του δικτύου δεν υπάρχει κανένα."
+                    "en": "Wall sleeve W2 must be sealed on both faces.",
+                    "el": "Το χιτώνιο W2 πρέπει να σφραγιστεί και στις δύο πλευρές."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -10674,20 +10626,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "09:30 — The Brazing Log",
-                    "el": "09:30 — Το Ημερολόγιο Συγκολλήσεων"
+                    "en": "09:30",
+                    "el": "Στις 09:30"
                   },
                   "witness": {
-                    "en": "Eleni Markou, the installation team leader, checking the brazing log and the run before anything is accepted.",
-                    "el": "Η Ελένη Μάρκου, η επικεφαλής του συνεργείου εγκατάστασης, που ελέγχει το ημερολόγιο συγκολλήσεων και το δίκτυο πριν γίνει οτιδήποτε δεκτό."
+                    "en": "Eleni Markou, team leader.",
+                    "el": "Ελένη Μάρκου, επικεφαλής συνεργείου."
                   },
                   "scene": {
-                    "en": "You run a finger along the log. Most joints have a tick in the nitrogen column. Then you look up at the joints near the ceiling drop: one of them is black and flaky where the others shine. You know at once what the colour means.",
-                    "el": "Περνάτε το δάχτυλο κατά μήκος του ημερολογίου. Οι περισσότερες συνδέσεις έχουν σημάδι στη στήλη του αζώτου. Μετά κοιτάτε ψηλά τις συνδέσεις κοντά στην κάθοδο από την οροφή: μία είναι μαύρη και ξεφλουδίζει, ενώ οι άλλες γυαλίζουν. Καταλαβαίνετε αμέσως τι σημαίνει το χρώμα."
+                    "en": "My record shows J7 to J9 brazed without nitrogen.",
+                    "el": "Το αρχείο μου δείχνει τις συγκολλήσεις J7 έως J9 χωρίς άζωτο."
                   },
                   "keyDetail": {
-                    "en": "The brazing log shows J1 to J6 brazed on Monday with nitrogen flowing. J7 to J9 were brazed late on Monday afternoon, after the nitrogen hose had been moved to the second cylinder.",
-                    "el": "Το ημερολόγιο συγκολλήσεων δείχνει ότι οι J1 έως J6 κολλήθηκαν τη Δευτέρα με ροή αζώτου. Οι J7 έως J9 κολλήθηκαν αργά το απόγευμα της Δευτέρας, αφού ο εύκαμπτος σωλήνας του αζώτου είχε μεταφερθεί στη δεύτερη φιάλη."
+                    "en": "Oxide scale inside can block the expansion valve.",
+                    "el": "Τα εσωτερικά οξείδια μπορεί να φράξουν την εκτονωτική βαλβίδα."
                   },
                   "emotionalTone": "analytical_concerned",
                   "arVisuals": {
@@ -10709,20 +10661,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "A standing pressure test uses oxygen-free nitrogen, never compressed air or oxygen. The reading must not fall during the hold time.",
-                "el": "Η δοκιμή διατήρησης πίεσης γίνεται με άζωτο χωρίς οξυγόνο, ποτέ με πεπιεσμένο αέρα ή οξυγόνο. Η ένδειξη δεν πρέπει να πέσει κατά τον χρόνο διατήρησης."
-              },
-              {
-                "en": "A fall in pressure while the room temperature stays steady means a leak. Find it with leak-detection spray, repair it, and repeat the whole test.",
-                "el": "Πτώση της πίεσης ενώ η θερμοκρασία του χώρου μένει σταθερή σημαίνει διαρροή. Εντοπίστε τη με σπρέι ανίχνευσης διαρροών, επισκευάστε την και επαναλάβετε όλη τη δοκιμή."
-              },
-              {
-                "en": "Braze with nitrogen flowing through the pipe; without it, black oxide scale forms inside the copper.",
-                "el": "Κάνετε τη σκληροσυγκόλληση με άζωτο να ρέει μέσα στον σωλήνα· χωρίς αυτό, σχηματίζονται μαύρα οξείδια μέσα στον χαλκό."
-              }
-            ],
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Pressure test record and snag list",
@@ -10954,12 +10892,12 @@ const SCENARIOS_DATA = {
             "characterId": "eng_kostas",
             "content": {
               "introduction": {
-                "en": "After the repair at tee J4, the pipe run held 30 bar for a full hour. The unit was then moved 20 cm on its plinth, and Kostas started the evacuation at 11:30. The team now checks the vacuum, the charging set-up and the paperwork before the system can be charged and started.",
-                "el": "Μετά την επισκευή στο ταφ J4, το δίκτυο κράτησε τα 30 bar για μία ολόκληρη ώρα. Στη συνέχεια η μονάδα μετακινήθηκε 20 cm πάνω στη βάση της, και ο Κώστας ξεκίνησε το κενό στις 11:30. Η ομάδα ελέγχει τώρα το κενό, τη διάταξη πλήρωσης και τα έγγραφα πριν το σύστημα γεμίσει με ψυκτικό και ξεκινήσει."
+                "en": "After the repair at tee J4, the run held 30 bar for an hour. Kostas Raptis started the evacuation at 11:30. Check the vacuum, the charging set-up and the paperwork before charging.",
+                "el": "Μετά την επισκευή στο ταφ J4, το δίκτυο κράτησε τα 30 bar για μία ώρα. Ο Κώστας Ράπτης ξεκίνησε το κενό στις 11:30. Έλεγξε το κενό, τη διάταξη πλήρωσης και τα έγγραφα πριν από την πλήρωση."
               },
               "scenario": {
-                "en": "You are at condensing unit CU-1 at 13:00. The pump has been isolated for ten minutes. Use AR view to read the micron gauge, inspect the valves, the cylinder, the unit's feet and the commissioning sheet, mark what you observe, and write to the client.",
-                "el": "Βρίσκεστε στη μονάδα συμπύκνωσης CU-1 στις 13:00. Η αντλία είναι απομονωμένη εδώ και δέκα λεπτά. Χρησιμοποιήστε την προβολή AR για να διαβάσετε τον μετρητή κενού, να επιθεωρήσετε τις βάνες, τη φιάλη, τα πόδια της μονάδας και το φύλλο θέσης σε λειτουργία, να σημειώσετε ό,τι παρατηρείτε, και να γράψετε στον πελάτη."
+                "en": "The vacuum pump was isolated ten minutes ago.",
+                "el": "Η αντλία κενού απομονώθηκε πριν από δέκα λεπτά."
               },
               "arContent": [
                 {
@@ -11245,57 +11183,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the checks in order: vacuum, valves, cylinder, mounting, sheet\n2. Keep the team to 15 minutes",
-                  "el": "1. Καθοδηγήστε τους ελέγχους με τη σειρά: κενό, βάνες, φιάλη, στήριξη, φύλλο\n2. Φροντίστε η ομάδα να μην ξεπεράσει τα 15 λεπτά"
+                  "en": "Lead the checks.",
+                  "el": "Καθοδήγησε τους ελέγχους."
                 },
                 "narrator": {
-                  "en": "1. Read the scenario aloud\n2. Explain each finding in words the client understands",
-                  "el": "1. Διαβάστε το σενάριο δυνατά\n2. Εξηγήστε κάθε εύρημα με λόγια που καταλαβαίνει ο πελάτης"
+                  "en": "Explain each finding.",
+                  "el": "Εξήγησε κάθε εύρημα."
                 },
                 "recorder": {
-                  "en": "1. Write the message to the client\n2. Check every number with the team: microns, kg, times\n3. Read the message back before submitting",
-                  "el": "1. Γράψτε το μήνυμα προς τον πελάτη\n2. Ελέγξτε κάθε αριθμό με την ομάδα: microns, kg, ώρες\n3. Διαβάστε ξανά το μήνυμα πριν την υποβολή"
+                  "en": "Write the message.",
+                  "el": "Γράψε το μήνυμα."
                 },
                 "critic": {
-                  "en": "1. Check the plan is realistic for the Thursday delivery\n2. Check the tone is clear and polite",
-                  "el": "1. Ελέγξτε ότι το σχέδιο είναι ρεαλιστικό για την παράδοση της Πέμπτης\n2. Ελέγξτε ότι ο τόνος είναι σαφής και ευγενικός"
+                  "en": "Check the plan.",
+                  "el": "Έλεγξε το σχέδιο."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: CoolTech start-up procedure, form CP-7:\n1. Evacuate to below 300 microns\n2. Isolate the pump and wait 10 minutes: the reading must stay below 500 microns\n3. Charge R-448A as liquid, by weight\n4. Start up and record superheat (target 5 to 8 K) and subcooling\n5. Sign the sheet and fix the F-gas label\nThe start-up has to be finished by 16:00.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Διαδικασία εκκίνησης CoolTech, έντυπο CP-7:\n1. Κενό κάτω από 300 microns\n2. Απομόνωση αντλίας και αναμονή 10 λεπτών: η ένδειξη πρέπει να μείνει κάτω από 500 microns\n3. Πλήρωση R-448A σε υγρή φάση, με ζύγισμα\n4. Εκκίνηση και καταγραφή υπερθέρμανσης (στόχος 5 έως 8 K) και υπόψυξης\n5. Υπογραφή του φύλλου και τοποθέτηση της ετικέτας F-gas\nΗ εκκίνηση πρέπει να ολοκληρωθεί ως τις 16:00."
+                  "en": "NAVIGATOR ONLY: My record shows CP-7: vacuum under 500 microns, start-up by 16:00.\nIt does not show the refrigerant charge.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει CP-7: κενό κάτω από 500 microns, εκκίνηση έως 16:00.\nΔεν δείχνει την ποσότητα ψυκτικού."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Phone call from Andreas Petridis at 13:20:\n\"Our quality auditor, Mrs Nikolaou, visits on Friday at 10:00. She will ask for the commissioning sheet and the F-gas label on the unit. Without them, we cannot store food in the new room.\"\n\nKey vocabulary to use: commissioning, label, charge, deadline",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Τηλεφώνημα του Ανδρέα Πετρίδη στις 13:20:\n«Η ελέγκτρια ποιότητας, η κα Νικολάου, έρχεται την Παρασκευή στις 10:00. Θα ζητήσει το φύλλο θέσης σε λειτουργία και την ετικέτα F-gas πάνω στη μονάδα. Χωρίς αυτά, δεν μπορούμε να αποθηκεύσουμε τρόφιμα στον νέο θάλαμο.»\n\nΛεξιλόγιο που θα χρησιμοποιήσετε: θέση σε λειτουργία, ετικέτα, πλήρωση, προθεσμία"
+                  "en": "NARRATOR ONLY: My record shows the delivery: Thursday, 06:00.\nIt does not show if charging can start.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει την παράδοση: Πέμπτη, 06:00.\nΔεν δείχνει αν ξεκινά η πλήρωση."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Data plate of condensing unit CU-1:\n✓ Refrigerant: R-448A, a blend\n✓ Factory charge: 3.6 kg for up to 7.5 m of pipe\n✓ Extra charge: 60 g for every metre above 7.5 m\n✓ Pipe run: 18 m, so 10.5 m extra and 630 g more\n✓ Total charge: 4.2 kg\nWrite the total charge on the commissioning sheet and on the F-gas label.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Πινακίδα στοιχείων της μονάδας συμπύκνωσης CU-1:\n✓ Ψυκτικό: R-448A, μείγμα\n✓ Εργοστασιακή πλήρωση: 3,6 kg για σωληνώσεις έως 7,5 m\n✓ Πρόσθετη πλήρωση: 60 g για κάθε μέτρο πάνω από τα 7,5 m\n✓ Δίκτυο: 18 m, άρα 10,5 m επιπλέον και 630 g ακόμη\n✓ Συνολική πλήρωση: 4,2 kg\nΓράψτε τη συνολική πλήρωση στο φύλλο θέσης σε λειτουργία και στην ετικέτα F-gas."
+                  "en": "RECORDER ONLY: My record shows 4.2 kg of refrigerant for 18 m.\nIt does not show what the auditor needs.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει 4,2 kg ψυκτικού για 18 m.\nΔεν δείχνει τι χρειάζεται η ελέγκτρια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Commissioning check for CU-1:\n□ Vacuum reading after 10 minutes recorded?\n□ Charge written in kg, and charged as liquid?\n□ Superheat and subcooling recorded?\n□ Engineer's signature and date on the sheet?\n□ F-gas label on the unit: refrigerant, kg, CO2 equivalent?\nCommon errors: charging a blend as vapour; leaving the sheet without a signature; skipping the anti-vibration mounts.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έλεγχος θέσης σε λειτουργία για τη CU-1:\n□ Καταγράφηκε η ένδειξη κενού μετά από 10 λεπτά;\n□ Γράφτηκε η πλήρωση σε kg, και έγινε σε υγρή φάση;\n□ Καταγράφηκαν η υπερθέρμανση και η υπόψυξη;\n□ Υπάρχουν η υπογραφή και η ημερομηνία του μηχανικού στο φύλλο;\n□ Υπάρχει ετικέτα F-gas στη μονάδα: ψυκτικό, kg, ισοδύναμο CO2;\nΣυχνά λάθη: πλήρωση μείγματος σε αέρια φάση· φύλλο χωρίς υπογραφή· παράλειψη των αντικραδασμικών."
+                  "en": "CRITIC ONLY: My record shows CU-1 moved 20 cm at 11:00.\nIt does not show what was remade.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι η CU-1 μετακινήθηκε 20 cm στις 11:00.\nΔεν δείχνει τι ξαναφτιάχτηκε."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "13:00 — The Vacuum Test",
-                    "el": "13:00 — Η Δοκιμή Κενού"
+                    "en": "13:00",
+                    "el": "Στις 13:00"
                   },
                   "witness": {
-                    "en": "Kostas Raptis, at the service valves of condensing unit CU-1 with the vacuum pump and the micron gauge.",
-                    "el": "Ο Κώστας Ράπτης, στις βάνες σέρβις της μονάδας συμπύκνωσης CU-1 με την αντλία κενού και τον μετρητή κενού."
+                    "en": "Kostas Raptis, engineer.",
+                    "el": "Κώστας Ράπτης, μηχανικός."
                   },
                   "scene": {
-                    "en": "The pump has run for eighty minutes and the micron gauge reached 280. You close the valve to the pump and watch the display. The number moves: 400, 600, 800. Ten minutes later it reads 920, and it has not stopped.",
-                    "el": "Η αντλία δούλεψε ογδόντα λεπτά και ο μετρητής κενού έφτασε στα 280. Κλείνετε τη βάνα προς την αντλία και παρακολουθείτε την οθόνη. Ο αριθμός κινείται: 400, 600, 800. Δέκα λεπτά αργότερα δείχνει 920, και δεν έχει σταματήσει."
+                    "en": "My record shows CP-7: vacuum under 500 microns, start-up by 16:00.",
+                    "el": "Το αρχείο μου δείχνει CP-7: κενό κάτω από 500 microns, εκκίνηση έως 16:00."
                   },
                   "keyDetail": {
-                    "en": "The re-test after the J4 repair held 30 bar from 10:00 to 11:00. At 11:15 the liquid-line flare at the service valve was made again, because the unit had been moved 20 cm on its plinth.",
-                    "el": "Η επαναληπτική δοκιμή μετά την επισκευή του J4 κράτησε τα 30 bar από τις 10:00 ως τις 11:00. Στις 11:15 το φλάντζωμα της γραμμής υγρού στη βάνα σέρβις ξαναφτιάχτηκε, επειδή η μονάδα είχε μετακινηθεί 20 cm πάνω στη βάση της."
+                    "en": "After the re-test, the liquid-line flare was remade.",
+                    "el": "Μετά την επαναληπτική δοκιμή, ξαναφτιάχτηκε το φλάντζωμα υγρού."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -11317,20 +11255,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "13:20 — The Auditor's Visit",
-                    "el": "13:20 — Η Επίσκεψη της Ελέγκτριας"
+                    "en": "13:20",
+                    "el": "Στις 13:20"
                   },
                   "witness": {
-                    "en": "Andreas Petridis, the depot manager, coming out to the yard after a call from head office.",
-                    "el": "Ο Ανδρέας Πετρίδης, ο διευθυντής της αποθήκης, που βγαίνει στην αυλή μετά από ένα τηλεφώνημα από τα κεντρικά."
+                    "en": "Andreas Petridis, depot manager.",
+                    "el": "Ανδρέας Πετρίδης, διευθυντής αποθήκης."
                   },
                   "scene": {
-                    "en": "Head office has just confirmed the quality audit. In the yard you see hoses everywhere, a pump on the ground and a cylinder on a scale. You ask the question you have asked all day: when will the room be cold? Then you notice the new unit sits right on the concrete, and you remember the noise complaints about the old unit on the roof.",
-                    "el": "Τα κεντρικά μόλις επιβεβαίωσαν τον έλεγχο ποιότητας. Στην αυλή βλέπετε σωλήνες παντού, μια αντλία στο έδαφος και μια φιάλη πάνω σε ζυγαριά. Κάνετε την ερώτηση που κάνετε όλη μέρα: πότε θα κρυώσει ο θάλαμος; Μετά παρατηρείτε ότι η νέα μονάδα κάθεται κατευθείαν πάνω στο τσιμέντο, και θυμάστε τα παράπονα για τον θόρυβο της παλιάς μονάδας στην ταράτσα."
+                    "en": "My record shows the delivery: Thursday, 06:00.",
+                    "el": "Το αρχείο μου δείχνει την παράδοση: Πέμπτη, 06:00."
                   },
                   "keyDetail": {
-                    "en": "Mrs Nikolaou, the quality auditor, visits on Friday at 10:00. She will not approve the room without a complete commissioning sheet and an F-gas label on the unit.",
-                    "el": "Η κα Νικολάου, η ελέγκτρια ποιότητας, έρχεται την Παρασκευή στις 10:00. Δεν θα εγκρίνει τον θάλαμο χωρίς πλήρες φύλλο θέσης σε λειτουργία και ετικέτα F-gas στη μονάδα."
+                    "en": "On Friday at 10:00, auditor Mrs Nikolaou checks the commissioning sheet and F-gas label.",
+                    "el": "Την Παρασκευή στις 10:00 η ελέγκτρια κα Νικολάου ελέγχει φύλλο θέσης σε λειτουργία και ετικέτα F-gas."
                   },
                   "emotionalTone": "concerned_urgent",
                   "arVisuals": {
@@ -11352,20 +11290,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "14:00 — The Charge Calculation",
-                    "el": "14:00 — Ο Υπολογισμός της Πλήρωσης"
+                    "en": "14:00",
+                    "el": "Στις 14:00"
                   },
                   "witness": {
-                    "en": "The apprentice technician at the charging scale, copying the data plate of CU-1 onto the commissioning sheet.",
-                    "el": "Ο μαθητευόμενος τεχνικός στη ζυγαριά πλήρωσης, που αντιγράφει την πινακίδα στοιχείων της CU-1 στο φύλλο θέσης σε λειτουργία."
+                    "en": "The apprentice technician.",
+                    "el": "Ο μαθητευόμενος τεχνικός."
                   },
                   "scene": {
-                    "en": "You copy the data plate line by line: R-448A, 3.6 kg for 7.5 m of pipe, 60 g for every extra metre. The run is 18 m. You work the sum out twice and get the same answer both times. Next to you, the spray on the liquid-valve nut is still foaming.",
-                    "el": "Αντιγράφετε την πινακίδα γραμμή γραμμή: R-448A, 3,6 kg για 7,5 m σωλήνα, 60 g για κάθε επιπλέον μέτρο. Το δίκτυο είναι 18 m. Κάνετε τον λογαριασμό δύο φορές και βρίσκετε το ίδιο αποτέλεσμα και τις δύο. Δίπλα σας, το σπρέι στο ρακόρ της βάνας υγρού ακόμη αφρίζει."
+                    "en": "My record shows 4.2 kg of refrigerant for 18 m.",
+                    "el": "Το αρχείο μου δείχνει 4,2 kg ψυκτικού για 18 m."
                   },
                   "keyDetail": {
-                    "en": "Extra pipe: 18 − 7.5 = 10.5 m. Extra charge: 10.5 × 60 g = 630 g. Total charge: 3.6 + 0.63 = 4.23 kg, written as 4.2 kg on the sheet.",
-                    "el": "Επιπλέον σωλήνας: 18 − 7,5 = 10,5 m. Πρόσθετη πλήρωση: 10,5 × 60 g = 630 g. Συνολική πλήρωση: 3,6 + 0,63 = 4,23 kg, που γράφεται 4,2 kg στο φύλλο."
+                    "en": "R-448A is a blend: charge it as liquid, by weight.",
+                    "el": "Το R-448A είναι μείγμα: πλήρωση σε υγρή φάση, με ζύγισμα."
                   },
                   "emotionalTone": "methodical_precise",
                   "arVisuals": {
@@ -11387,20 +11325,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "15:30 — Before the Signature",
-                    "el": "15:30 — Πριν από την Υπογραφή"
+                    "en": "15:30",
+                    "el": "Στις 15:30"
                   },
                   "witness": {
-                    "en": "Eleni Markou, the installation team leader, reviewing the commissioning sheet and the yard before the end of the day.",
-                    "el": "Η Ελένη Μάρκου, η επικεφαλής του συνεργείου εγκατάστασης, που ελέγχει το φύλλο θέσης σε λειτουργία και την αυλή πριν το τέλος της ημέρας."
+                    "en": "Eleni Markou, team leader.",
+                    "el": "Ελένη Μάρκου, επικεφαλής συνεργείου."
                   },
                   "scene": {
-                    "en": "The sheet on the wall has the vacuum line filled in, but the superheat, subcooling and signature boxes are empty. You check the cylinder on the scale and frown: R-448A, one valve, standing on its base. Then you look down at the feet of the unit.",
-                    "el": "Το φύλλο στον τοίχο έχει συμπληρωμένη τη γραμμή του κενού, όμως τα πεδία υπερθέρμανσης, υπόψυξης και υπογραφής είναι κενά. Ελέγχετε τη φιάλη στη ζυγαριά και συνοφρυώνεστε: R-448A, μία βάνα, στέκεται στη βάση της. Μετά κοιτάτε κάτω, στα πόδια της μονάδας."
+                    "en": "My record shows CU-1 moved 20 cm at 11:00.",
+                    "el": "Το αρχείο μου δείχνει ότι η CU-1 μετακινήθηκε 20 cm στις 11:00."
                   },
                   "keyDetail": {
-                    "en": "The anti-vibration mounts for CU-1 are still in their box in the van. The unit was bolted straight onto the plinth after it was moved at 11:00.",
-                    "el": "Τα αντικραδασμικά της CU-1 είναι ακόμη στο κουτί τους μέσα στο βαν. Η μονάδα βιδώθηκε κατευθείαν στη βάση αφού μετακινήθηκε στις 11:00."
+                    "en": "The anti-vibration mounts are still in the van: no start-up yet.",
+                    "el": "Τα αντικραδασμικά έμειναν στο βαν· καμία εκκίνηση ακόμη."
                   },
                   "emotionalTone": "analytical_concerned",
                   "arVisuals": {
@@ -11422,20 +11360,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "Evacuate below 300 microns, then isolate the pump: a reading that keeps rising means a leak; a reading that rises and then stops means moisture.",
-                "el": "Κάντε κενό κάτω από 300 microns και μετά απομονώστε την αντλία: μια ένδειξη που ανεβαίνει συνέχεια σημαίνει διαρροή· μια ένδειξη που ανεβαίνει και μετά σταματά σημαίνει υγρασία."
-              },
-              {
-                "en": "Blends such as R-448A are charged as liquid and by weight, never as vapour.",
-                "el": "Τα μείγματα όπως το R-448A μπαίνουν στο σύστημα σε υγρή φάση και με ζύγισμα, ποτέ σε αέρια φάση."
-              },
-              {
-                "en": "The commissioning sheet records the vacuum, the charge, the superheat and the subcooling, and carries the engineer's signature. The unit also needs an F-gas label.",
-                "el": "Το φύλλο θέσης σε λειτουργία καταγράφει το κενό, την πλήρωση, την υπερθέρμανση και την υπόψυξη, και φέρει την υπογραφή του μηχανικού. Η μονάδα χρειάζεται επίσης ετικέτα F-gas."
-              }
-            ],
             "writingTask": {
               "type": "customer_communication",
               "genre": "Commissioning status message for the client",
@@ -11774,8 +11698,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt2_honest_plan",
                 "text": {
-                  "en": "Explain the leak, give a repair and evacuation plan, and promise a cold room by Wednesday night",
-                  "el": "Εξήγηση της διαρροής, σχέδιο επισκευής και κενού, και υπόσχεση για κρύο θάλαμο ως την Τετάρτη το βράδυ"
+                  "en": "Explain the leak, plan the repair, and promise a cold room by Wednesday night",
+                  "el": "Εξήγηση της διαρροής, σχέδιο επισκευής και υπόσχεση για κρύο θάλαμο ως την Τετάρτη το βράδυ"
                 },
                 "consequence": {
                   "en": "Honest and realistic, and the delivery is still protected",
@@ -11824,6 +11748,7 @@ const SCENARIOS_DATA = {
       {
         "id": "week0-ministry-01",
         "version": "1.0.0",
+        "textVersion": 2,
         "sector": "Training",
         "specialization": "Onboarding",
         "templateType": "guided-protocol",
@@ -11834,8 +11759,8 @@ const SCENARIOS_DATA = {
           "el": "Το Υπουργείο Επαύξησης"
         },
         "description": {
-          "en": "A training mission with nothing to study and everything to learn: your team applies to the (entirely serious) Ministry of Augmentation for its Augmented Operations Licence. Pass the certification circuit — two stations, four roles, one shared story — and learn how the app works before the real missions begin.",
-          "el": "Μια εκπαιδευτική αποστολή χωρίς ύλη αλλά με πολλά να μάθετε: η ομάδα σας κάνει αίτηση στο (απολύτως σοβαρό) Υπουργείο Επαύξησης για την Άδεια Επαυξημένων Επιχειρήσεων. Περάστε το κύκλωμα πιστοποίησης — δύο σταθμοί, τέσσερις ρόλοι, μία κοινή ιστορία — και μάθετε πώς λειτουργεί η εφαρμογή πριν ξεκινήσουν οι πραγματικές αποστολές."
+          "en": "A training mission: nothing to study, everything to learn. Your team applies to the (entirely serious) Ministry of Augmentation for its Augmented Operations Licence. Two stations, four roles, one story.",
+          "el": "Μια εκπαιδευτική αποστολή χωρίς ύλη, αλλά με πολλά να μάθεις. Η ομάδα σου κάνει αίτηση στο (απολύτως σοβαρό) Υπουργείο Επαύξησης για την Άδεια Επαυξημένων Επιχειρήσεων. Δύο σταθμοί, τέσσερις ρόλοι, μία ιστορία."
         },
         "narrativeFlow": "linear",
         "targetLevel": "A2-B1",
@@ -12093,12 +12018,12 @@ const SCENARIOS_DATA = {
             "characterId": "inspector_pixel",
             "content": {
               "introduction": {
-                "en": "Welcome to the Ministry of Augmentation! Before any team is allowed on real missions, it must be CALIBRATED. Inspector Pixel was preparing your calibration report when the Bureau-Tron 3000 jammed — and the report was torn into four pieces. Each role now holds one piece — and only together do the pieces tell the whole story.",
-                "el": "Καλώς ήρθατε στο Υπουργείο Επαύξησης! Πριν επιτραπεί σε οποιαδήποτε ομάδα να βγει σε πραγματικές αποστολές, πρέπει να ΒΑΘΜΟΝΟΜΗΘΕΙ. Ο Επιθεωρητής Pixel ετοίμαζε την αναφορά βαθμονόμησής σας όταν η Bureau-Tron 3000 μπλόκαρε — και η αναφορά σκίστηκε σε τέσσερα κομμάτια. Κάθε ρόλος κρατά τώρα ένα κομμάτι — και μόνο μαζί τα κομμάτια λένε ολόκληρη την ιστορία."
+                "en": "Welcome to the Ministry of Augmentation! Before real missions, every team must be calibrated. Inspector Pixel was preparing your calibration report when the Bureau-Tron 3000 jammed. The report tore into four pieces, one per role. Only together do the pieces tell the whole story.",
+                "el": "Καλώς ήρθες στο Υπουργείο Επαύξησης! Πριν από τις πραγματικές αποστολές, κάθε ομάδα πρέπει να βαθμονομηθεί. Ο Επιθεωρητής Pixel ετοίμαζε την αναφορά βαθμονόμησης της ομάδας σου όταν μπλόκαρε η Bureau-Tron 3000. Η αναφορά σκίστηκε σε τέσσερα κομμάτια, ένα για κάθε ρόλο. Μόνο μαζί τα κομμάτια λένε ολόκληρη την ιστορία."
               },
               "scenario": {
-                "en": "You are in the Calibration Office. Open the AR view, find the marked spots, and record what you observe. Then read your role's report piece and tell your teammates what it says — the calibration needs all four pieces.",
-                "el": "Βρίσκεστε στο Γραφείο Βαθμονόμησης. Ανοίξτε την προβολή AR, εντοπίστε τα σημεία και καταγράψτε ό,τι παρατηρείτε. Μετά διαβάστε το κομμάτι της αναφοράς του ρόλου σας και πείτε στην ομάδα τι γράφει — η βαθμονόμηση χρειάζεται και τα τέσσερα κομμάτια."
+                "en": "Calibration Office: the jammed Bureau-Tron tore your report.",
+                "el": "Γραφείο Βαθμονόμησης: η Bureau-Tron μπλόκαρε κι έσκισε την αναφορά σου."
               },
               "arContent": [
                 {
@@ -12304,57 +12229,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Open the AR view and find all marked spots\n2. Watch the clock — 20 minutes per station",
-                  "el": "1. Ανοίξτε την προβολή AR και βρείτε όλα τα σημεία\n2. Προσέχετε το ρολόι — 20 λεπτά ανά σταθμό"
+                  "en": "",
+                  "el": ""
                 },
                 "narrator": {
-                  "en": "1. Read the station text aloud to the team\n2. Describe what you see in the AR view",
-                  "el": "1. Διαβάστε το κείμενο του σταθμού δυνατά\n2. Περιγράψτε τι βλέπετε στην προβολή AR"
+                  "en": "",
+                  "el": ""
                 },
                 "recorder": {
-                  "en": "1. Type the team's answers into the calibration slip\n2. Ask teammates to repeat anything unclear",
-                  "el": "1. Πληκτρολογήστε τις απαντήσεις της ομάδας στο δελτίο βαθμονόμησης\n2. Ζητήστε να επαναλάβουν ό,τι δεν είναι σαφές"
+                  "en": "",
+                  "el": ""
                 },
                 "critic": {
-                  "en": "1. Check every field before the team moves on\n2. Challenge one answer — ask 'are we sure?'",
-                  "el": "1. Ελέγξτε κάθε πεδίο πριν προχωρήσει η ομάδα\n2. Αμφισβητήστε μία απάντηση — ρωτήστε «είμαστε σίγουροι;»"
+                  "en": "",
+                  "el": ""
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: Your torn piece of the calibration report reads:\n\"09:00 — Inspector Pixel loaded the report into the Bureau-Tron. The machine asked for FOUR signatures. Only one had been collected.\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:00 — Ο Επιθεωρητής Pixel φόρτωσε την αναφορά στην Bureau-Tron. Η μηχανή ζήτησε ΤΕΣΣΕΡΙΣ υπογραφές. Είχε συλλεχθεί μόνο μία.»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "NAVIGATOR ONLY: Your torn piece of the calibration report reads:\nMy record shows Inspector Pixel loading the report.\nIt does not show what followed.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει τον Επιθεωρητή Pixel να φορτώνει την αναφορά.\nΔεν δείχνει τι ακολούθησε.\n\nΜοιραστείτε το με την ομάδα σας."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: Your torn piece of the calibration report reads:\n\"09:05 — The machine beeped politely three times. Nobody listened. It beeped less politely.\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:05 — Η μηχανή έκανε ευγενικά μπιπ τρεις φορές. Κανείς δεν άκουσε. Έκανε μπιπ λιγότερο ευγενικά.»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "NARRATOR ONLY: Your torn piece of the calibration report reads:\nMy record shows the Bureau-Tron beeping politely.\nIt does not show why.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει την Bureau-Tron να κάνει ευγενικά μπιπ.\nΔεν δείχνει γιατί.\n\nΜοιραστείτε το με την ομάδα σας."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Your torn piece of the calibration report reads:\n\"09:10 — Error TEAMWORK-REQUIRED appeared. The manual says this error cannot be fixed by one person. It has never been fixed by one person.\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:10 — Εμφανίστηκε το σφάλμα ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Το εγχειρίδιο λέει ότι αυτό το σφάλμα δεν διορθώνεται από ένα άτομο. Δεν έχει διορθωθεί ποτέ από ένα άτομο.»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "RECORDER ONLY: Your torn piece of the calibration report reads:\nMy record shows ERROR 4.4: TEAMWORK-REQUIRED at 09:10.\nIt does not show the fix.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει ΣΦΑΛΜΑ 4.4: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ στις 09:10.\nΔεν δείχνει τη λύση.\n\nΜοιραστείτε το με την ομάδα σας."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: Your torn piece of the calibration report reads:\n\"09:15 — Inspector Pixel filed Form 4-4: 'Certification may proceed when each role has spoken and the others have listened.'\"\n\nShare this with your team.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το κομμάτι της αναφοράς σας γράφει:\n«09:15 — Ο Επιθεωρητής Pixel κατέθεσε το Έντυπο 4-4: “Η πιστοποίηση προχωρά όταν κάθε ρόλος έχει μιλήσει και οι υπόλοιποι έχουν ακούσει.”»\n\nΜοιραστείτε το με την ομάδα σας."
+                  "en": "CRITIC ONLY: Your torn piece of the calibration report reads:\nMy record shows Form 4-4 filed at 09:15.\nIt does not show how many signed.\n\nShare this with your team.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το κομμάτι της αναφοράς σας γράφει:\nΤο αρχείο μου δείχνει ότι κατατέθηκε το Έντυπο 4-4 στις 09:15.\nΔεν δείχνει πόσοι υπέγραψαν.\n\nΜοιραστείτε το με την ομάδα σας."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "09:00 — The Loading",
-                    "el": "09:00 — Η Φόρτωση"
+                    "en": "09:00",
+                    "el": "09:00"
                   },
                   "witness": {
-                    "en": "You, holding the first piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το πρώτο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "At nine o'clock exactly, Inspector Pixel loaded your team's calibration report into the Bureau-Tron 3000. The machine hummed, extended a small mechanical arm, and asked for four signatures.",
-                    "el": "Στις εννέα ακριβώς, ο Επιθεωρητής Pixel φόρτωσε την αναφορά βαθμονόμησης της ομάδας σας στην Bureau-Tron 3000. Η μηχανή βούιξε, άπλωσε ένα μικρό μηχανικό χέρι και ζήτησε τέσσερις υπογραφές."
+                    "en": "My record shows Inspector Pixel loading the report.",
+                    "el": "Το αρχείο μου δείχνει τον Επιθεωρητή Pixel να φορτώνει την αναφορά."
                   },
                   "keyDetail": {
-                    "en": "The machine asked for FOUR signatures — only one had been collected.",
-                    "el": "Η μηχανή ζήτησε ΤΕΣΣΕΡΙΣ υπογραφές — είχε συλλεχθεί μόνο μία."
+                    "en": "Four signatures were needed; only one was collected.",
+                    "el": "Χρειάζονταν τέσσερις υπογραφές· υπήρχε μόνο μία."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -12372,20 +12297,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "09:05 — The Beeping",
-                    "el": "09:05 — Τα Μπιπ"
+                    "en": "09:05",
+                    "el": "09:05"
                   },
                   "witness": {
-                    "en": "You, holding the second piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το δεύτερο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "Five minutes later the Bureau-Tron beeped politely, three times, the way machines do when they are trying very hard to be patient. Nobody in the office listened.",
-                    "el": "Πέντε λεπτά αργότερα η Bureau-Tron έκανε ευγενικά μπιπ, τρεις φορές, όπως κάνουν οι μηχανές όταν προσπαθούν πολύ να είναι υπομονετικές. Κανείς στο γραφείο δεν άκουσε."
+                    "en": "My record shows the Bureau-Tron beeping politely.",
+                    "el": "Το αρχείο μου δείχνει την Bureau-Tron να κάνει ευγενικά μπιπ."
                   },
                   "keyDetail": {
-                    "en": "Three polite beeps were ignored — then the beeping became less polite.",
-                    "el": "Τρία ευγενικά μπιπ αγνοήθηκαν — μετά τα μπιπ έγιναν λιγότερο ευγενικά."
+                    "en": "Nobody listened, so it beeped less politely.",
+                    "el": "Κανείς δεν άκουσε· τα μπιπ έγιναν λιγότερο ευγενικά."
                   },
                   "emotionalTone": "curious",
                   "arVisuals": {
@@ -12403,20 +12328,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "09:10 — The Error",
-                    "el": "09:10 — Το Σφάλμα"
+                    "en": "09:10",
+                    "el": "09:10"
                   },
                   "witness": {
-                    "en": "You, holding the third piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το τρίτο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "At ten past nine the display lit up red: TEAMWORK-REQUIRED. The manual fell open on the desk, as if by itself, to page 44.",
-                    "el": "Στις εννέα και δέκα η οθόνη άναψε κόκκινη: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ. Το εγχειρίδιο άνοιξε στο γραφείο, σαν από μόνο του, στη σελίδα 44."
+                    "en": "My record shows ERROR 4.4: TEAMWORK-REQUIRED at 09:10.",
+                    "el": "Το αρχείο μου δείχνει ΣΦΑΛΜΑ 4.4: ΑΠΑΙΤΕΙΤΑΙ-ΟΜΑΔΙΚΟΤΗΤΑ στις 09:10."
                   },
                   "keyDetail": {
-                    "en": "The manual says this error has NEVER been fixed by one person working alone.",
-                    "el": "Το εγχειρίδιο λέει ότι αυτό το σφάλμα δεν έχει διορθωθεί ΠΟΤΕ από ένα άτομο που δουλεύει μόνο του."
+                    "en": "The manual says nobody fixes it alone.",
+                    "el": "Το εγχειρίδιο λέει: κανείς δεν το διορθώνει μόνος του."
                   },
                   "emotionalTone": "focused",
                   "arVisuals": {
@@ -12434,20 +12359,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "09:15 — The Regulation",
-                    "el": "09:15 — Ο Κανονισμός"
+                    "en": "09:15",
+                    "el": "09:15"
                   },
                   "witness": {
-                    "en": "You, holding the fourth piece of the torn report.",
-                    "el": "Εσείς, κρατώντας το τέταρτο κομμάτι της σκισμένης αναφοράς."
+                    "en": "Torn piece of the calibration report",
+                    "el": "Κομμάτι της αναφοράς"
                   },
                   "scene": {
-                    "en": "At quarter past nine, Inspector Pixel hovered to the filing cabinet and stamped Form 4-4 with unusual ceremony. The form describes the only known fix.",
-                    "el": "Στις εννέα και τέταρτο, ο Επιθεωρητής Pixel αιωρήθηκε ως το αρχείο και σφράγισε το Έντυπο 4-4 με ασυνήθιστη επισημότητα. Το έντυπο περιγράφει την μόνη γνωστή λύση."
+                    "en": "My record shows Form 4-4 filed at 09:15.",
+                    "el": "Το αρχείο μου δείχνει ότι κατατέθηκε το Έντυπο 4-4 στις 09:15."
                   },
                   "keyDetail": {
-                    "en": "Form 4-4: certification proceeds when each role has spoken and the others have listened.",
-                    "el": "Έντυπο 4-4: η πιστοποίηση προχωρά όταν κάθε ρόλος έχει μιλήσει και οι υπόλοιποι έχουν ακούσει."
+                    "en": "Form 4-4: each role speaks, the others listen.",
+                    "el": "Έντυπο 4-4: κάθε ρόλος μιλά, οι άλλοι ακούν."
                   },
                   "emotionalTone": "formal",
                   "arVisuals": {
@@ -12465,20 +12390,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "Each role has its OWN report piece and its own job. The calibration completes only when every role has contributed.",
-                "el": "Κάθε ρόλος έχει το ΔΙΚΟ του κομμάτι της αναφοράς και τη δική του δουλειά. Η βαθμονόμηση ολοκληρώνεται μόνο όταν συνεισφέρει κάθε ρόλος."
-              },
-              {
-                "en": "After you tell the team what your report piece says, make sure every role gets a turn — the calibration needs all four voices.",
-                "el": "Αφού πείτε στην ομάδα τι γράφει το κομμάτι σας, βεβαιωθείτε ότι μιλούν όλοι οι ρόλοι — η βαθμονόμηση χρειάζεται και τις τέσσερις φωνές."
-              },
-              {
-                "en": "The DECIDE button asks the whole team one question. Talk first, then answer together.",
-                "el": "Το κουμπί ΑΠΟΦΑΣΗ κάνει σε όλη την ομάδα μία ερώτηση. Πρώτα συζητήστε, μετά απαντήστε μαζί."
-              }
-            ],
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Calibration slip",
@@ -12593,12 +12504,12 @@ const SCENARIOS_DATA = {
             "characterId": "clerk_stavroula",
             "content": {
               "introduction": {
-                "en": "Your team is calibrated — now it must be LICENSED. Clerk Stavroula slides the application form across the counter. 'Complete forms are approved,' she says. 'Incomplete forms are... remembered.' Each role holds one piece of information the form requires.",
-                "el": "Η ομάδα σας βαθμονομήθηκε — τώρα πρέπει να πάρει ΑΔΕΙΑ. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... τις θυμόμαστε.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
+                "en": "Your team is calibrated — now it must be licensed. Clerk Stavroula slides the application form across the counter. 'Complete forms are approved,' she says. 'Incomplete forms are... remembered.' Each role holds one piece of information the form requires.",
+                "el": "Η ομάδα σου βαθμονομήθηκε — τώρα πρέπει να πάρει άδεια. Η Υπάλληλος Σταυρούλα σπρώχνει την αίτηση στο γκισέ. «Οι πλήρεις αιτήσεις εγκρίνονται», λέει. «Οι ελλιπείς... μένουν αξέχαστες.» Κάθε ρόλος κρατά μία πληροφορία που χρειάζεται η αίτηση."
               },
               "scenario": {
-                "en": "Explore the counter in the AR view and mark what you find. Share your exclusive information — the form cannot be completed without all four pieces. Then write the application together and submit it. Stavroula's stamp is watching.",
-                "el": "Εξερευνήστε το γκισέ στην προβολή AR και σημειώστε ό,τι βρείτε. Μοιραστείτε την αποκλειστική σας πληροφορία — η αίτηση δεν συμπληρώνεται χωρίς και τα τέσσερα κομμάτια. Μετά γράψτε μαζί την αίτηση και υποβάλετέ την. Η σφραγίδα της Σταυρούλας παρακολουθεί."
+                "en": "Licensing Counter: your team fills in the licence form.",
+                "el": "Γκισέ Αδειών: η ομάδα σου συμπληρώνει την αίτηση άδειας."
               },
               "arContent": [
                 {
@@ -12804,57 +12715,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Find all marked spots at the counter\n2. Keep an eye on the session clock",
-                  "el": "1. Βρείτε όλα τα σημεία στο γκισέ\n2. Προσέχετε το ρολόι της συνεδρίας"
+                  "en": "Watch the clock.",
+                  "el": "Πρόσεχε το ρολόι."
                 },
                 "narrator": {
-                  "en": "1. Read Stavroula's instructions aloud\n2. Read the finished application aloud before submitting",
-                  "el": "1. Διαβάστε δυνατά τις οδηγίες της Σταυρούλας\n2. Διαβάστε δυνατά την έτοιμη αίτηση πριν την υποβολή"
+                  "en": "Read the finished form aloud.",
+                  "el": "Διάβασε δυνατά την έτοιμη αίτηση."
                 },
                 "recorder": {
-                  "en": "1. Type the application — one section at a time\n2. Ask each teammate for their section's information",
-                  "el": "1. Πληκτρολογήστε την αίτηση — μία ενότητα τη φορά\n2. Ζητήστε από κάθε μέλος την πληροφορία της ενότητάς του"
+                  "en": "Type one section at a time.",
+                  "el": "Πληκτρολόγησε μία ενότητα τη φορά."
                 },
                 "critic": {
-                  "en": "1. Check every section against your checklist\n2. Approve the form ONLY when complete",
-                  "el": "1. Ελέγξτε κάθε ενότητα με τη λίστα σας\n2. Εγκρίνετε την αίτηση ΜΟΝΟ όταν είναι πλήρης"
+                  "en": "Approve only a complete form.",
+                  "el": "Έγκρινε μόνο πλήρη αίτηση."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: The official route code for your certification circuit is MA-45. The application form asks for it — your teammates are waiting for you to share it.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Ο επίσημος κωδικός διαδρομής του κυκλώματος πιστοποίησής σας είναι MA-45. Η αίτηση τον ζητά — η ομάδα περιμένει να τον μοιραστείτε."
+                  "en": "NAVIGATOR ONLY: My record shows our route code: MA-45.\nIt does not show the Narrator's motto.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει τον κωδικό διαδρομής μας: MA-45.\nΔεν δείχνει το σύνθημα του Αφηγητή."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: The Ministry motto, which must be copied onto the form EXACTLY, is:\n\"Four voices, one story.\"",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το σύνθημα του Υπουργείου, που πρέπει να αντιγραφεί στην αίτηση ΑΚΡΙΒΩΣ, είναι:\n«Τέσσερις φωνές, μία ιστορία.»"
+                  "en": "NARRATOR ONLY: My record shows the Ministry motto: “Four voices, one story.”\nIt does not show the Navigator's code.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»\nΔεν δείχνει τον κωδικό του Πλοηγού."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: Stavroula's formatting rules: sections must be completed IN ORDER, names spelled fully, and nothing submitted before the Critic approves.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Οι κανόνες μορφοποίησης της Σταυρούλας: οι ενότητες συμπληρώνονται ΜΕ ΤΗ ΣΕΙΡΑ, τα ονόματα γράφονται ολόκληρα, και τίποτα δεν υποβάλλεται πριν εγκρίνει ο Κριτικός."
+                  "en": "RECORDER ONLY: Formatting card, 10:10:\nMy record shows the Critic approves before we submit.\nIt does not show what gets rejected.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Κάρτα μορφοποίησης, 10:10:\nΤο αρχείο μου δείχνει ότι ο Κριτικός εγκρίνει πριν την υποβολή.\nΔεν δείχνει τι απορρίπτεται."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: The three reasons Stavroula rejects forms:\n1. An empty field\n2. A missing role contribution\n3. A motto copied incorrectly\nCheck all three before approval.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Οι τρεις λόγοι που η Σταυρούλα απορρίπτει αιτήσεις:\n1. Κενό πεδίο\n2. Λείπει συνεισφορά ρόλου\n3. Σύνθημα αντιγραμμένο λάθος\nΕλέγξτε και τα τρία πριν την έγκριση."
+                  "en": "CRITIC ONLY: My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.\nIt does not show the exact motto.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα.\nΔεν δείχνει το ακριβές σύνθημα."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "10:00 — The Ticket",
-                    "el": "10:00 — Το Εισιτήριο"
+                    "en": "10:00",
+                    "el": "10:00"
                   },
                   "witness": {
                     "en": "You, first in the queue.",
-                    "el": "Εσείς, πρώτοι στην ουρά."
+                    "el": "Εσύ, στην αρχή της ουράς."
                   },
                   "scene": {
-                    "en": "The dispenser whirred and produced ticket number 4 — although the office was empty. Stavroula explained, without looking up, that the number refers to voices, not people in line.",
-                    "el": "Το μηχάνημα βούιξε και έβγαλε το εισιτήριο νούμερο 4 — αν και το γραφείο ήταν άδειο. Η Σταυρούλα εξήγησε, χωρίς να σηκώσει το βλέμμα, ότι ο αριθμός αναφέρεται σε φωνές, όχι σε άτομα στην ουρά."
+                    "en": "My record shows our route code: MA-45.",
+                    "el": "Το αρχείο μου δείχνει τον κωδικό διαδρομής μας: MA-45."
                   },
                   "keyDetail": {
-                    "en": "Ticket 4: teams are served when four perspectives have been heard.",
-                    "el": "Εισιτήριο 4: οι ομάδες εξυπηρετούνται όταν έχουν ακουστεί τέσσερις οπτικές."
+                    "en": "Our route code is MA-45.",
+                    "el": "Ο κωδικός διαδρομής μας είναι MA-45."
                   },
                   "emotionalTone": "curious",
                   "arVisuals": {
@@ -12872,20 +12783,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:05 — The Motto",
-                    "el": "10:05 — Το Σύνθημα"
+                    "en": "10:05",
+                    "el": "10:05"
                   },
                   "witness": {
-                    "en": "You, reading the plaque above the counter.",
-                    "el": "Εσείς, διαβάζοντας την πλακέτα πάνω από το γκισέ."
+                    "en": "You, reading the plaque.",
+                    "el": "Εσύ, διαβάζοντας την πλακέτα."
                   },
                   "scene": {
-                    "en": "Above the counter hangs the Ministry's founding plaque. The letters are polished daily. Stavroula recites it with her eyes closed when she thinks nobody is watching.",
-                    "el": "Πάνω από το γκισέ κρέμεται η ιδρυτική πλακέτα του Υπουργείου. Τα γράμματα γυαλίζονται καθημερινά. Η Σταυρούλα την απαγγέλλει με κλειστά μάτια όταν νομίζει ότι δεν την βλέπει κανείς."
+                    "en": "My record shows the Ministry motto: “Four voices, one story.”",
+                    "el": "Το αρχείο μου δείχνει το σύνθημα του Υπουργείου: «Τέσσερις φωνές, μία ιστορία.»"
                   },
                   "keyDetail": {
-                    "en": "The motto must be copied exactly: 'Four voices, one story.'",
-                    "el": "Το σύνθημα πρέπει να αντιγραφεί ακριβώς: «Τέσσερις φωνές, μία ιστορία.»"
+                    "en": "The motto must be copied exactly.",
+                    "el": "Το σύνθημα αντιγράφεται ακριβώς."
                   },
                   "emotionalTone": "warm",
                   "arVisuals": {
@@ -12903,20 +12814,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "10:10 — The Rules",
-                    "el": "10:10 — Οι Κανόνες"
+                    "en": "10:10",
+                    "el": "10:10"
                   },
                   "witness": {
                     "en": "You, receiving the formatting rules.",
-                    "el": "Εσείς, παραλαμβάνοντας τους κανόνες μορφοποίησης."
+                    "el": "Εσύ, παραλαμβάνοντας τους κανόνες."
                   },
                   "scene": {
-                    "en": "Stavroula slid a laminated card across the counter: the formatting rules. Sections in order. Names in full. Nothing submitted before approval. She tapped the card twice, meaningfully.",
-                    "el": "Η Σταυρούλα έσπρωξε μια πλαστικοποιημένη κάρτα στο γκισέ: οι κανόνες μορφοποίησης. Ενότητες με τη σειρά. Ονόματα ολόκληρα. Καμία υποβολή πριν την έγκριση. Χτύπησε την κάρτα δύο φορές, με νόημα."
+                    "en": "My record shows the Critic approves before we submit.",
+                    "el": "Το αρχείο μου δείχνει ότι ο Κριτικός εγκρίνει πριν την υποβολή."
                   },
                   "keyDetail": {
-                    "en": "Sections in order, names in full, Critic approves before submission.",
-                    "el": "Ενότητες με τη σειρά, ονόματα ολόκληρα, ο Κριτικός εγκρίνει πριν την υποβολή."
+                    "en": "Sections in order, names in full.",
+                    "el": "Ενότητες με τη σειρά, ονόματα ολόκληρα."
                   },
                   "emotionalTone": "focused",
                   "arVisuals": {
@@ -12934,20 +12845,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "10:15 — The Stamp",
-                    "el": "10:15 — Η Σφραγίδα"
+                    "en": "10:15",
+                    "el": "10:15"
                   },
                   "witness": {
                     "en": "You, allowed one look at the stamp.",
-                    "el": "Εσείς, με άδεια για μία ματιά στη σφραγίδα."
+                    "el": "Εσύ, με άδεια για μία ματιά στη σφραγίδα."
                   },
                   "scene": {
-                    "en": "Stavroula lifted the velvet cushion an inch, just for you. The brass handle caught the light: APPROVED — pending checklist. 'It knows,' she whispered, 'when a field is empty.'",
-                    "el": "Η Σταυρούλα ανασήκωσε λίγο το βελούδινο μαξιλαράκι, μόνο για εσάς. Η μπρούτζινη λαβή έλαμψε: ΕΓΚΡΙΝΕΤΑΙ — εκκρεμεί λίστα ελέγχου. «Ξέρει», ψιθύρισε, «πότε ένα πεδίο είναι κενό.»"
+                    "en": "My record shows Clerk Stavroula rejects empty fields, missing roles and a wrong motto.",
+                    "el": "Το αρχείο μου δείχνει ότι η Σταυρούλα απορρίπτει κενά πεδία, ρόλους που λείπουν, λάθος σύνθημα."
                   },
                   "keyDetail": {
-                    "en": "The stamp descends only after the Critic's checklist: no empty fields, all roles contributed, motto exact.",
-                    "el": "Η σφραγίδα κατεβαίνει μόνο μετά τη λίστα του Κριτικού: κανένα κενό πεδίο, συνεισφορές από όλους τους ρόλους, σύνθημα ακριβές."
+                    "en": "No empty field, every role in, motto exact.",
+                    "el": "Κανένα κενό πεδίο, όλοι οι ρόλοι μέσα, σύνθημα ακριβές."
                   },
                   "emotionalTone": "formal",
                   "arVisuals": {
@@ -12965,20 +12876,6 @@ const SCENARIOS_DATA = {
                 }
               }
             },
-            "keyInformation": [
-              {
-                "en": "The application needs one piece of information from EVERY role — if a section is empty, ask which role hasn't spoken yet.",
-                "el": "Η αίτηση χρειάζεται μία πληροφορία από ΚΑΘΕ ρόλο — αν λείπει κάποια ενότητα, ρωτήστε ποιος ρόλος δεν έχει μιλήσει ακόμη."
-              },
-              {
-                "en": "The Recorder types, but the words belong to the whole team. Speak your section out loud before it is written.",
-                "el": "Ο Καταγραφέας πληκτρολογεί, αλλά οι λέξεις ανήκουν σε όλη την ομάδα. Πείτε την ενότητά σας δυνατά πριν γραφτεί."
-              },
-              {
-                "en": "After submitting, your team is certified — real missions start in Week 1 (training doesn't count for the leaderboard).",
-                "el": "Μετά την υποβολή, η ομάδα σας πιστοποιείται — οι πραγματικές αποστολές ξεκινούν την Εβδομάδα 1 (η εκπαίδευση δεν μετράει στην κατάταξη)."
-              }
-            ],
             "writingTask": {
               "type": "professional_document",
               "genre": "Licence application (formal form)",
@@ -13078,8 +12975,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_press_buttons",
                 "text": {
-                  "en": "Press all the buttons until something happens",
-                  "el": "Πατάμε όλα τα κουμπιά μέχρι να συμβεί κάτι"
+                  "en": "Push every button on the Bureau-Tron until something happens",
+                  "el": "Πατάμε όλα τα κουμπιά της Bureau-Tron μέχρι να γίνει κάτι"
                 },
                 "consequence": {
                   "en": "The Bureau-Tron files a complaint about you",
@@ -13196,6 +13093,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-01",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "guided-protocol",
@@ -13204,8 +13102,8 @@ const SCENARIOS_DATA = {
           "el": "Το VIP Check-In: Πρωτόκολλο Άφιξης Πελάτη Ξενοδοχείου"
         },
         "description": {
-          "en": "A VIP guest arrives late at night for check-in at a 4-star resort hotel on a Greek island. The front desk team must process the reservation, handle special requests, resolve an unexpected room problem, and complete the guest's orientation to hotel services. Students follow the full check-in procedure step by step.",
-          "el": "Ένας VIP πελάτης φτάνει αργά το βράδυ για check-in σε ξενοδοχείο 4 αστέρων σε ελληνικό νησί. Η ομάδα της ρεσεψιόν πρέπει να διεκπεραιώσει την κράτηση, να χειριστεί ειδικά αιτήματα, να επιλύσει ένα απρόσμενο πρόβλημα δωματίου και να ολοκληρώσει την ενημέρωση του πελάτη για τις υπηρεσίες του ξενοδοχείου. Οι μαθητές ακολουθούν βήμα βήμα ολόκληρη τη διαδικασία check-in."
+          "en": "A VIP guest arrives late at Hotel Poseidon, a 4-star resort on a Greek island. The front desk must meet his requests and solve a room problem.",
+          "el": "Ένας πελάτης VIP φτάνει αργά το βράδυ στο ξενοδοχείο 4 αστέρων Poseidon, σε ελληνικό νησί. Η ρεσεψιόν πρέπει να καλύψει τα αιτήματά του και να λύσει ένα πρόβλημα δωματίου."
         },
         "narrativeFlow": "linear",
         "targetLevel": "B1-B2",
@@ -13494,12 +13392,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-01_tourism_01_loc1.svg",
             "content": {
               "introduction": {
-                "en": "The first point of contact at the front desk. A VIP guest, Mr. David Harrington, arrives at 23:15 for a late check-in.",
-                "el": "Το πρώτο σημείο επαφής στη ρεσεψιόν. Ένας πελάτης VIP, ο κ. David Harrington, φτάνει στις 23:15 για καθυστερημένο check-in."
+                "en": "Mr. David Harrington, a VIP guest, checks in late at Hotel Poseidon at 23:15.",
+                "el": "Ο κ. David Harrington, πελάτης VIP, φτάνει στο ξενοδοχείο Poseidon στις 23:15, αργά το βράδυ."
               },
               "scenario": {
-                "en": "You are at the front desk preparing for a VIP late-arrival check-in. Between you, your team holds the full picture — booking notes, hotel policies, room availability, housekeeping status. Use AR view to gather what your role is responsible for, then meet your team to combine the picture.",
-                "el": "Βρίσκεστε στη ρεσεψιόν και προετοιμάζεστε για το καθυστερημένο check-in ενός πελάτη VIP. Όλοι μαζί έχετε την πλήρη εικόνα — σημειώσεις κράτησης, πολιτικές ξενοδοχείου, διαθεσιμότητα δωματίων, κατάσταση τμήματος ορόφων. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε ό,τι αφορά τον ρόλο σας, και έπειτα συναντηθείτε με την ομάδα σας για να συνθέσετε την εικόνα."
+                "en": "At the front desk, you prepare a VIP guest's late check-in.",
+                "el": "Στη ρεσεψιόν, ετοιμάζεις την καθυστερημένη άφιξη ενός VIP."
               },
               "arContent": [
                 {
@@ -13708,39 +13606,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You are the first point of contact at the front desk. A VIP guest, Mr. David Harrington, arrives at 23:15 for a late check-in. His booking confirmation (Reference: HRG-20247891) shows a 5-night stay in a Superior Sea-View Room. He has three special requests on file: guaranteed late check-in after 23:00, a room on an upper floor with an unobstructed sea view, and a note about dietary requirements. The guest looks tired from travelling and expects a smooth, fast process.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Είστε το πρώτο σημείο επαφής στη ρεσεψιόν. Ένας πελάτης VIP, ο κ. David Harrington, φτάνει στις 23:15 για καθυστερημένο check-in. Η επιβεβαίωση της κράτησής του (Κωδικός: HRG-20247891) δείχνει διαμονή 5 διανυκτερεύσεων σε Superior Sea-View δωμάτιο. Έχει καταχωρίσει τρία ειδικά αιτήματα: εγγυημένο καθυστερημένο check-in μετά τις 23:00, δωμάτιο σε ψηλό όροφο με ανεμπόδιστη θέα στη θάλασσα και σημείωση σχετικά με διατροφικές ιδιαιτερότητες. Ο πελάτης δείχνει κουρασμένος από το ταξίδι και περιμένει μια ομαλή και γρήγορη διαδικασία."
+                  "en": "NAVIGATOR ONLY: My record shows a 5-night booking: upper floor, full sea view, check-in after 23:00.\nIt does not show the room checks.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει κράτηση 5 νυχτών: ψηλός όροφος, πλήρης θέα θάλασσας. Άφιξη μετά τις 23:00.\nΔεν δείχνει τους ελέγχους δωματίου."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the front desk check-in protocol for late arrivals. When the guest approaches, greet them by name: \"Good evening, Mr. Harrington. Welcome to the Aegean Breeze Resort. We have been expecting you.\" Next, politely request a valid passport or national ID card for identity verification and scan it into the Property Management System. After verifying the guest's identity, programme a key card for the assigned room, making sure the card activates both the room door and the elevator access to the guest's floor. Inform the guest about the 24-hour reception service and the breakfast hours.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε το πρωτόκολλο check-in της ρεσεψιόν για καθυστερημένες αφίξεις. Όταν ο πελάτης πλησιάζει, τον χαιρετάτε με το όνομά του: «Good evening, Mr. Harrington. Welcome to the Aegean Breeze Resort. We have been expecting you.» Στη συνέχεια, ζητάτε ευγενικά ένα έγκυρο διαβατήριο ή δελτίο ταυτότητας για επαλήθευση στοιχείων και το σκανάρετε στο Property Management System. Αφού επαληθεύσετε την ταυτότητα του πελάτη, προγραμματίζετε μια κάρτα-κλειδί για το δωμάτιο που του αντιστοιχεί, φροντίζοντας η κάρτα να ενεργοποιεί τόσο την πόρτα του δωματίου όσο και την πρόσβαση στον ανελκυστήρα για τον όροφό του. Ενημερώνετε τον πελάτη για την 24ωρη εξυπηρέτηση της ρεσεψιόν και για τις ώρες πρωινού."
+                  "en": "NARRATOR ONLY: My record shows the concierge closes at 22:00. The night manager has extension 501.\nIt does not show his special requests.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ότι το κονσιέρζ κλείνει στις 22:00. Ο υπεύθυνος νύχτας έχει εσωτερικό 501.\nΔεν δείχνει τα ειδικά αιτήματά του."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You have the room assignment chart for tonight. The hotel has 120 rooms across 5 floors. For tonight, three Superior Sea-View rooms are technically available: Room 401 (4th floor, partial sea view, recently renovated), Room 507 (5th floor, full sea view, king bed), and Room 312 (3rd floor, full sea view, twin beds). The guest's booking specifies a king bed configuration. You must record the final room assignment, the key card number issued, and the guest's estimated breakfast time on the daily arrivals log.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε τον πίνακα κατανομής δωματίων για απόψε. Το ξενοδοχείο διαθέτει 120 δωμάτια σε 5 ορόφους. Για απόψε, τρία Superior Sea-View δωμάτια είναι θεωρητικά διαθέσιμα: το Δωμάτιο 401 (4ος όροφος, μερική θέα στη θάλασσα, πρόσφατα ανακαινισμένο), το Δωμάτιο 507 (5ος όροφος, πλήρης θέα στη θάλασσα, king bed) και το Δωμάτιο 312 (3ος όροφος, πλήρης θέα στη θάλασσα, δύο μονά κρεβάτια). Η κράτηση του πελάτη ορίζει διαμόρφωση με king bed. Πρέπει να καταγράψετε στο ημερήσιο αρχείο αφίξεων την τελική ανάθεση δωματίου, τον αριθμό της κάρτας-κλειδιού που εκδόθηκε και την εκτιμώμενη ώρα πρωινού του πελάτη."
+                  "en": "RECORDER ONLY: My record shows three Superior Sea-View rooms; 312 has no king bed.\nIt does not show who to call.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει τρία δωμάτια Superior Sea-View· το 312 δεν έχει υπέρδιπλο κρεβάτι.\nΔεν δείχνει ποιον να καλέσεις."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the pre-arrival quality checklist that must be completed before any VIP guest receives their key card. The checklist has five mandatory items: the minibar must be stocked with the VIP welcome selection (still water, sparkling water, local wine, fresh fruit juice), the air conditioning must be set to 24°C and confirmed working, a welcome amenity (a basket of local products) must be placed on the desk, fresh flowers must be in the room, and all bathroom amenities must be the premium brand set. Housekeeping confirmed these preparations at 18:00, but you must verify that no issues have arisen since then.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τη λίστα ελέγχου ποιότητας πριν την άφιξη, που πρέπει να ολοκληρωθεί πριν λάβει την κάρτα-κλειδί οποιοσδήποτε πελάτης VIP. Η λίστα περιλαμβάνει πέντε υποχρεωτικά σημεία: το minibar πρέπει να είναι εφοδιασμένο με την επιλογή καλωσορίσματος VIP (φυσικό νερό, ανθρακούχο νερό, τοπικό κρασί, φρέσκος φρουτοχυμός), το air condition πρέπει να είναι ρυθμισμένο στους 24°C και να έχει επιβεβαιωθεί ότι λειτουργεί, ένα δώρο καλωσορίσματος (καλάθι με τοπικά προϊόντα) πρέπει να είναι τοποθετημένο στο γραφείο, πρέπει να υπάρχουν φρέσκα λουλούδια στο δωμάτιο και όλα τα αναλώσιμα του μπάνιου πρέπει να είναι από τη σειρά premium. Το τμήμα ορόφων επιβεβαίωσε αυτές τις προετοιμασίες στις 18:00, αλλά πρέπει να επαληθεύσετε ότι δεν έχει προκύψει κανένα πρόβλημα από τότε."
+                  "en": "CRITIC ONLY: My record shows Room 507 without its welcome basket: a “Do Not Disturb” error.\nIt does not show which room he gets.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει το Δωμάτιο 507 χωρίς καλάθι καλωσορίσματος: σφάλμα «Do Not Disturb».\nΔεν δείχνει ποιο δωμάτιο θα πάρει."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "10:45 PM — The Booking Review",
-                    "el": "10:45 μ.μ. — Ο Έλεγχος Κράτησης"
+                    "en": "10:45 PM",
+                    "el": "10:45 μ.μ."
                   },
                   "witness": {
-                    "en": "The first point of contact at the front desk. A VIP guest, Mr. David Harrington, arrives at 23:15 for a late check-in.",
-                    "el": "Το πρώτο σημείο επαφής στη ρεσεψιόν. Ένας πελάτης VIP, ο κ. David Harrington, φτάνει στις 23:15 για καθυστερημένο check-in."
+                    "en": "Booking confirmation.",
+                    "el": "Επιβεβαίωση κράτησης."
                   },
                   "scene": {
-                    "en": "The first point of contact at the front desk. A VIP guest, Mr. David Harrington, arrives at 23:15 for a late check-in. His booking confirmation (Reference: HRG-20247891) shows a 5-night stay in a Superior Sea-View Room. He has three special requests on file: guaranteed late check-in after 23:00, a room on an upper floor with an unobstructed sea view, and a note about dietary requirements. The guest looks tired from travelling and expects a smooth, fast process.",
-                    "el": "Το πρώτο σημείο επαφής στη ρεσεψιόν. Ένας πελάτης VIP, ο κ. David Harrington, φτάνει στις 23:15 για καθυστερημένο check-in. Η επιβεβαίωση της κράτησής του (Κωδικός: HRG-20247891) δείχνει διαμονή 5 διανυκτερεύσεων σε Superior Sea-View δωμάτιο. Έχει καταχωρίσει τρία ειδικά αιτήματα: εγγυημένο καθυστερημένο check-in μετά τις 23:00, δωμάτιο σε ψηλό όροφο με ανεμπόδιστη θέα στη θάλασσα και σημείωση σχετικά με διατροφικές ιδιαιτερότητες. Ο πελάτης δείχνει κουρασμένος από το ταξίδι και περιμένει μια ομαλή και γρήγορη διαδικασία."
+                    "en": "My record shows a 5-night booking: upper floor, full sea view, check-in after 23:00.",
+                    "el": "Το αρχείο μου δείχνει κράτηση 5 νυχτών: ψηλός όροφος, πλήρης θέα θάλασσας. Άφιξη μετά τις 23:00."
                   },
                   "keyDetail": {
-                    "en": "The booking confirmation includes a dietary alert — the guest has a severe shellfish allergy, and the hotel restaurant and room service must be notified before breakfast service begins at 07:00.",
-                    "el": "Η επιβεβαίωση της κράτησης περιλαμβάνει προειδοποίηση για διατροφικό θέμα — ο πελάτης έχει σοβαρή αλλεργία στα οστρακοειδή, και το εστιατόριο του ξενοδοχείου και το room service πρέπει να ενημερωθούν πριν ξεκινήσει το σερβίρισμα πρωινού στις 07:00."
+                    "en": "Severe shellfish allergy: warn the restaurant and room service before breakfast.",
+                    "el": "Σοβαρή αλλεργία στα οστρακοειδή: ειδοποίησε εστιατόριο και υπηρεσία δωματίων πριν το πρωινό."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -13756,20 +13654,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:15 PM — The Late Arrival",
-                    "el": "11:15 μ.μ. — Η Καθυστερημένη Άφιξη"
+                    "en": "11:15 PM",
+                    "el": "11:15 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the front desk check-in protocol for late arrivals. When the guest approaches, greet them by name: \"Good evening, Mr. Harrington. Welcome to the Aegean Breeze Resort. We have been expecting you.\"",
-                    "el": "Έχετε το πρωτόκολλο check-in της ρεσεψιόν για καθυστερημένες αφίξεις. Όταν ο πελάτης πλησιάζει, τον χαιρετάτε με το όνομά του: «Good evening, Mr. Harrington. Welcome to the Aegean Breeze Resort. We have been expecting you.»"
+                    "en": "Check-in protocol.",
+                    "el": "Πρωτόκολλο υποδοχής."
                   },
                   "scene": {
-                    "en": "You hold the front desk check-in protocol for late arrivals. When the guest approaches, greet them by name: \"Good evening, Mr. Harrington. Welcome to the Aegean Breeze Resort. We have been expecting you.\" Next, politely request a valid passport or national ID card for identity verification and scan it into the Property Management System. After verifying the guest's identity, programme a key card for the assigned room, making sure the card activates both the room door and the elevator access to the guest's floor. Inform the guest about the 24-hour reception service and the breakfast hours.",
-                    "el": "Έχετε το πρωτόκολλο check-in της ρεσεψιόν για καθυστερημένες αφίξεις. Όταν ο πελάτης πλησιάζει, τον χαιρετάτε με το όνομά του: «Good evening, Mr. Harrington. Welcome to the Aegean Breeze Resort. We have been expecting you.» Στη συνέχεια, ζητάτε ευγενικά ένα έγκυρο διαβατήριο ή δελτίο ταυτότητας για επαλήθευση στοιχείων και το σκανάρετε στο Property Management System. Αφού επαληθεύσετε την ταυτότητα του πελάτη, προγραμματίζετε μια κάρτα-κλειδί για το δωμάτιο που του αντιστοιχεί, φροντίζοντας η κάρτα να ενεργοποιεί τόσο την πόρτα του δωματίου όσο και την πρόσβαση στον ανελκυστήρα για τον όροφό του. Ενημερώνετε τον πελάτη για την 24ωρη εξυπηρέτηση της ρεσεψιόν και για τις ώρες πρωινού."
+                    "en": "My record shows the concierge closes at 22:00. The night manager has extension 501.",
+                    "el": "Το αρχείο μου δείχνει ότι το κονσιέρζ κλείνει στις 22:00. Ο υπεύθυνος νύχτας έχει εσωτερικό 501."
                   },
                   "keyDetail": {
-                    "en": "Hotel policy for late check-in requires that the front desk agent also provides a direct phone number for the night manager (ext. 501), because the concierge desk closes at 22:00.",
-                    "el": "Η πολιτική του ξενοδοχείου για καθυστερημένο check-in απαιτεί ο υπάλληλος της ρεσεψιόν να παρέχει επίσης έναν απευθείας αριθμό τηλεφώνου για τον νυχτερινό διευθυντή (εσωτ. 501), επειδή το concierge desk κλείνει στις 22:00."
+                    "en": "So give the guest extension 501 tonight.",
+                    "el": "Άρα δώσε στον πελάτη το 501 απόψε."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -13785,20 +13683,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "11:30 PM — The Room Match",
-                    "el": "11:30 μ.μ. — Η Αντιστοίχιση Δωματίου"
+                    "en": "11:30 PM",
+                    "el": "11:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You have the room assignment chart for tonight. The hotel has 120 rooms across 5 floors.",
-                    "el": "Έχετε τον πίνακα κατανομής δωματίων για απόψε. Το ξενοδοχείο διαθέτει 120 δωμάτια σε 5 ορόφους."
+                    "en": "Room chart.",
+                    "el": "Πίνακας δωματίων."
                   },
                   "scene": {
-                    "en": "You have the room assignment chart for tonight. The hotel has 120 rooms across 5 floors. For tonight, three Superior Sea-View rooms are technically available: Room 401 (4th floor, partial sea view, recently renovated), Room 507 (5th floor, full sea view, king bed), and Room 312 (3rd floor, full sea view, twin beds). The guest's booking specifies a king bed configuration. You must record the final room assignment, the key card number issued, and the guest's estimated breakfast time on the daily arrivals log.",
-                    "el": "Έχετε τον πίνακα κατανομής δωματίων για απόψε. Το ξενοδοχείο διαθέτει 120 δωμάτια σε 5 ορόφους. Για απόψε, τρία Superior Sea-View δωμάτια είναι θεωρητικά διαθέσιμα: το Δωμάτιο 401 (4ος όροφος, μερική θέα στη θάλασσα, πρόσφατα ανακαινισμένο), το Δωμάτιο 507 (5ος όροφος, πλήρης θέα στη θάλασσα, king bed) και το Δωμάτιο 312 (3ος όροφος, πλήρης θέα στη θάλασσα, δύο μονά κρεβάτια). Η κράτηση του πελάτη ορίζει διαμόρφωση με king bed. Πρέπει να καταγράψετε στο ημερήσιο αρχείο αφίξεων την τελική ανάθεση δωματίου, τον αριθμό της κάρτας-κλειδιού που εκδόθηκε και την εκτιμώμενη ώρα πρωινού του πελάτη."
+                    "en": "My record shows three Superior Sea-View rooms; 312 has no king bed.",
+                    "el": "Το αρχείο μου δείχνει τρία δωμάτια Superior Sea-View· το 312 δεν έχει υπέρδιπλο κρεβάτι."
                   },
                   "keyDetail": {
-                    "en": "Room 507 is the only available room that matches all of the guest's requirements — upper floor, unobstructed sea view, and king bed — but the system shows it was pre-blocked for a tour operator group arriving tomorrow, so it requires a manager override to assign.",
-                    "el": "Το Δωμάτιο 507 είναι το μοναδικό διαθέσιμο δωμάτιο που καλύπτει όλες τις απαιτήσεις του πελάτη — ψηλός όροφος, ανεμπόδιστη θέα στη θάλασσα και king bed — αλλά το σύστημα δείχνει ότι είχε προδεσμευτεί για γκρουπ tour operator που φτάνει αύριο, οπότε χρειάζεται έγκριση διευθυντή (manager override) για να ανατεθεί."
+                    "en": "Only 507 fits, but a tour group pre-blocked it: manager override needed.",
+                    "el": "Μόνο το 507 ταιριάζει, αλλά είναι προδεσμευμένο για γκρουπ: θέλει έγκριση διευθυντή."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -13814,20 +13712,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "11:45 PM — The Readiness Check",
-                    "el": "11:45 μ.μ. — Ο Έλεγχος Ετοιμότητας"
+                    "en": "11:45 PM",
+                    "el": "11:45 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the pre-arrival quality checklist that must be completed before any VIP guest receives their key card. The checklist has five mandatory items: the minibar must be stocked with the VIP welcome selection (still water, sparkling water, local wine, fresh fruit juice), the air conditioning must be set to 24°C and confirmed working, a welcome amenity (a basket of local products) must be placed on the desk, fresh flowers must be in the room, and all bathroom amenities must be the premium brand set.",
-                    "el": "Έχετε τη λίστα ελέγχου ποιότητας πριν την άφιξη, που πρέπει να ολοκληρωθεί πριν λάβει την κάρτα-κλειδί οποιοσδήποτε πελάτης VIP. Η λίστα περιλαμβάνει πέντε υποχρεωτικά σημεία: το minibar πρέπει να είναι εφοδιασμένο με την επιλογή καλωσορίσματος VIP (φυσικό νερό, ανθρακούχο νερό, τοπικό κρασί, φρέσκος φρουτοχυμός), το air condition πρέπει να είναι ρυθμισμένο στους 24°C και να έχει επιβεβαιωθεί ότι λειτουργεί, ένα δώρο καλωσορίσματος (καλάθι με τοπικά προϊόντα) πρέπει να είναι τοποθετημένο στο γραφείο, πρέπει να υπάρχουν φρέσκα λουλούδια στο δωμάτιο και όλα τα αναλώσιμα του μπάνιου πρέπει να είναι από τη σειρά premium."
+                    "en": "Pre-arrival checklist.",
+                    "el": "Λίστα ελέγχου άφιξης."
                   },
                   "scene": {
-                    "en": "You hold the pre-arrival quality checklist that must be completed before any VIP guest receives their key card. The checklist has five mandatory items: the minibar must be stocked with the VIP welcome selection (still water, sparkling water, local wine, fresh fruit juice), the air conditioning must be set to 24°C and confirmed working, a welcome amenity (a basket of local products) must be placed on the desk, fresh flowers must be in the room, and all bathroom amenities must be the premium brand set. Housekeeping confirmed these preparations at 18:00, but you must verify that no issues have arisen since then.",
-                    "el": "Έχετε τη λίστα ελέγχου ποιότητας πριν την άφιξη, που πρέπει να ολοκληρωθεί πριν λάβει την κάρτα-κλειδί οποιοσδήποτε πελάτης VIP. Η λίστα περιλαμβάνει πέντε υποχρεωτικά σημεία: το minibar πρέπει να είναι εφοδιασμένο με την επιλογή καλωσορίσματος VIP (φυσικό νερό, ανθρακούχο νερό, τοπικό κρασί, φρέσκος φρουτοχυμός), το air condition πρέπει να είναι ρυθμισμένο στους 24°C και να έχει επιβεβαιωθεί ότι λειτουργεί, ένα δώρο καλωσορίσματος (καλάθι με τοπικά προϊόντα) πρέπει να είναι τοποθετημένο στο γραφείο, πρέπει να υπάρχουν φρέσκα λουλούδια στο δωμάτιο και όλα τα αναλώσιμα του μπάνιου πρέπει να είναι από τη σειρά premium. Το τμήμα ορόφων επιβεβαίωσε αυτές τις προετοιμασίες στις 18:00, αλλά πρέπει να επαληθεύσετε ότι δεν έχει προκύψει κανένα πρόβλημα από τότε."
+                    "en": "My record shows Room 507 without its welcome basket: a “Do Not Disturb” error.",
+                    "el": "Το αρχείο μου δείχνει το Δωμάτιο 507 χωρίς καλάθι καλωσορίσματος: σφάλμα «Do Not Disturb»."
                   },
                   "keyDetail": {
-                    "en": "The housekeeping evening report shows that the welcome amenity baskets were delivered to all prepared VIP rooms except one — the basket for Room 507 was not placed because housekeeping could not access the room due to a \"Do Not Disturb\" sign error in the system.",
-                    "el": "Η βραδινή αναφορά του τμήματος ορόφων δείχνει ότι τα καλάθια καλωσορίσματος παραδόθηκαν σε όλα τα προετοιμασμένα δωμάτια VIP εκτός από ένα — το καλάθι για το Δωμάτιο 507 δεν τοποθετήθηκε, επειδή το τμήμα ορόφων δεν μπόρεσε να μπει στο δωμάτιο λόγω σφάλματος στην ένδειξη «Do Not Disturb» στο σύστημα."
+                    "en": "A system error kept housekeeping out of 507.",
+                    "el": "Λόγω σφάλματος συστήματος, το τμήμα ορόφων δεν μπήκε στο 507."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -13920,12 +13818,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-01_tourism_01_loc2.svg",
             "content": {
               "introduction": {
-                "en": "You identify the problem that disrupts the check-in procedure. When the team attempts to assign Room 507 to Mr. Harrington, the Property Management System generates a maintenance alert.\n\nYou begin the guest orientation process. Now that Mr. Harrington is checked into Suite 502, you walk him through the hotel information folder in the room.",
-                "el": "Εντοπίζετε το πρόβλημα που διακόπτει τη διαδικασία check-in. Όταν η ομάδα επιχειρεί να αναθέσει το Δωμάτιο 507 στον κ. Harrington, το Property Management System εμφανίζει ειδοποίηση συντήρησης.\n\nΞεκινάτε τη διαδικασία ενημέρωσης του πελάτη για το ξενοδοχείο. Τώρα που ο κ. Harrington έχει κάνει check-in στη Suite 502, του παρουσιάζετε αναλυτικά τον φάκελο πληροφοριών του ξενοδοχείου που βρίσκεται στο δωμάτιο."
+                "en": "When the team tries to assign Room 507 to Mr. Harrington, a maintenance alert appears. The hotel offers three restaurants, a spa, two pools and a private beach.",
+                "el": "Όταν η ομάδα προσπαθεί να δώσει το Δωμάτιο 507 στον κ. Harrington, εμφανίζεται ειδοποίηση συντήρησης. Το ξενοδοχείο έχει τρία εστιατόρια, σπα, δύο πισίνες και ιδιωτική παραλία."
               },
               "scenario": {
-                "en": "The VIP's reserved room has a problem and you need to recover the booking gracefully. Each role holds part of the operational picture — maintenance status, recovery protocols, upgrade pricing, follow-up requirements. Use AR view to gather your piece, then negotiate the resolution with your team.",
-                "el": "Το δεσμευμένο δωμάτιο του VIP έχει πρόβλημα και πρέπει να διασώσετε την κράτηση με λεπτότητα. Κάθε ρόλος κατέχει ένα μέρος της λειτουργικής εικόνας — κατάσταση συντήρησης, πρωτόκολλα αποκατάστασης, τιμές αναβάθμισης, απαιτήσεις παρακολούθησης. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε το κομμάτι σας, και έπειτα διαπραγματευτείτε τη λύση με την ομάδα σας."
+                "en": "After midnight, at the front desk, the VIP's room has a problem.",
+                "el": "Μετά τα μεσάνυχτα, στη ρεσεψιόν, το δωμάτιο του VIP έχει πρόβλημα."
               },
               "arContent": [
                 {
@@ -14128,39 +14026,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You identify the problem that disrupts the check-in procedure. When the team attempts to assign Room 507 to Mr. Harrington, the Property Management System generates a maintenance alert. The alert states: \"Room 507 — bathroom water leak reported at 21:30. Maintenance team dispatched. Status: In Progress.\" This means the room cannot be occupied tonight. You must inform the team about the problem and start the resolution process by checking what alternative options exist without downgrading the guest's experience.\n\nNAVIGATOR ONLY: You begin the guest orientation process. Now that Mr. Harrington is checked into Suite 502, you walk him through the hotel information folder in the room. The folder includes a resort map, restaurant menus, spa brochure, and an activities schedule. The hotel offers three restaurants (a buffet restaurant for breakfast, a Mediterranean à la carte restaurant, and a rooftop cocktail bar with light bites), a full-service spa, two swimming pools, and a private beach. You must present these services in a logical order and highlight what is included in the room rate versus what costs extra.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Εντοπίζετε το πρόβλημα που διακόπτει τη διαδικασία check-in. Όταν η ομάδα επιχειρεί να αναθέσει το Δωμάτιο 507 στον κ. Harrington, το Property Management System εμφανίζει ειδοποίηση συντήρησης. Η ειδοποίηση αναφέρει: «Room 507 — bathroom water leak reported at 21:30. Maintenance team dispatched. Status: In Progress.» Αυτό σημαίνει ότι το δωμάτιο δεν μπορεί να χρησιμοποιηθεί απόψε. Πρέπει να ενημερώσετε την ομάδα για το πρόβλημα και να ξεκινήσετε τη διαδικασία επίλυσης, ελέγχοντας ποιες εναλλακτικές επιλογές υπάρχουν χωρίς να υποβαθμιστεί η εμπειρία του πελάτη.\n\nΜΟΝΟ ΠΛΟΗΓΟΣ: Ξεκινάτε τη διαδικασία ενημέρωσης του πελάτη για το ξενοδοχείο. Τώρα που ο κ. Harrington έχει κάνει check-in στη Suite 502, του παρουσιάζετε αναλυτικά τον φάκελο πληροφοριών του ξενοδοχείου που βρίσκεται στο δωμάτιο. Ο φάκελος περιλαμβάνει χάρτη του resort, μενού εστιατορίων, έντυπο spa και πρόγραμμα δραστηριοτήτων. Το ξενοδοχείο διαθέτει τρία εστιατόρια (ένα buffet εστιατόριο για πρωινό, ένα à la carte εστιατόριο μεσογειακής κουζίνας και ένα rooftop cocktail bar με ελαφρύ φαγητό), πλήρες spa, δύο πισίνες και ιδιωτική παραλία. Πρέπει να παρουσιάσετε αυτές τις υπηρεσίες με λογική σειρά και να επισημάνετε τι περιλαμβάνεται στην τιμή του δωματίου και τι χρεώνεται επιπλέον."
+                  "en": "NAVIGATOR ONLY: My record shows a leak in Room 507, under repair until at least 14:00.\nIt does not show a free room.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 507, με επισκευή τουλάχιστον ως τις 14:00.\nΔεν δείχνει ελεύθερο δωμάτιο."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the communication protocol for handling room problems with VIP guests. The procedure requires that you never say a room is \"broken\" or \"damaged.\" Instead, use professional language: \"Mr. Harrington, we would like to offer you a complimentary upgrade as a gesture of our appreciation for your loyalty.\" You must present the situation as an opportunity, not a problem. Offer the guest a choice between the available alternatives and explain the benefits of each option clearly. Always apologise briefly, then redirect the conversation towards the positive solution.\n\nNARRATOR ONLY: You hold the upselling script for premium hotel experiences. After presenting the basic services, you should recommend personalised options based on what you know about the guest. The script suggests: \"Since you are staying in one of our suites with a private balcony, you might enjoy our Sunset Dinner Experience — a private 3-course meal served on your balcony at sunset, prepared by our head chef.\" You should also mention the spa signature treatment and the private sailing excursion to nearby islands. Always present upgrades as experiences, not expenses, and connect them to the guest's interests.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε το πρωτόκολλο επικοινωνίας για τη διαχείριση προβλημάτων δωματίου με πελάτες VIP. Η διαδικασία απαιτεί να μην πείτε ποτέ ότι ένα δωμάτιο είναι «broken» ή «damaged». Αντ' αυτού, χρησιμοποιείτε επαγγελματική γλώσσα: «Mr. Harrington, we would like to offer you a complimentary upgrade as a gesture of our appreciation for your loyalty.» Πρέπει να παρουσιάσετε την κατάσταση ως ευκαιρία, όχι ως πρόβλημα. Προσφέρετε στον πελάτη τη δυνατότητα επιλογής ανάμεσα στις διαθέσιμες εναλλακτικές και εξηγείτε καθαρά τα οφέλη κάθε επιλογής. Ζητάτε πάντα σύντομα συγγνώμη και στη συνέχεια κατευθύνετε τη συζήτηση προς τη θετική λύση.\n\nΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε το σενάριο upselling για premium εμπειρίες του ξενοδοχείου. Αφού παρουσιάσετε τις βασικές υπηρεσίες, πρέπει να προτείνετε εξατομικευμένες επιλογές, βασισμένες σε αυτά που γνωρίζετε για τον πελάτη. Το σενάριο προτείνει: «Since you are staying in one of our suites with a private balcony, you might enjoy our Sunset Dinner Experience — a private 3-course meal served on your balcony at sunset, prepared by our head chef.» Πρέπει επίσης να αναφέρετε το signature treatment του spa και την ιδιωτική εκδρομή με ιστιοπλοϊκό σε κοντινά νησιά. Πάντα παρουσιάζετε τις αναβαθμίσεις ως εμπειρίες και όχι ως έξοδα, και τις συνδέετε με τα ενδιαφέροντα του πελάτη."
+                  "en": "NARRATOR ONLY: My record shows a Sunset Dinner Experience upsell: a 3-course meal on a suite balcony.\nIt does not show the room problem.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει πρόταση για Sunset Dinner Experience: δείπνο 3 πιάτων σε μπαλκόνι σουίτας.\nΔεν δείχνει τι πρόβλημα έχει το δωμάτιο."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You have the full room inventory and must find the best alternative for Mr. Harrington. The only category above Superior Sea-View is the Junior Suite, and there are two available tonight: Suite 502 (5th floor, panoramic sea view, king bed, private balcony with jacuzzi, 45 m²) and Suite 405 (4th floor, side sea view, king bed, larger living area, 52 m²). You must document the room change in the system: original booking, reason for change, new room assigned, and any compensation offered. This record is needed for the morning shift handover and for billing accuracy.\n\nRECORDER ONLY: You must document which services the guest shows interest in and create a guest preference profile. Record the following: any services the guest books tonight, preferred dining times, interest level in spa or excursion services (confirmed, interested, or declined), and any additional requests. This information goes into the Guest Profile in the PMS and is shared with the concierge team, the restaurant, and the spa reception for the duration of the stay. A well-completed profile helps all departments deliver personalised service.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε την πλήρη διαθεσιμότητα δωματίων και πρέπει να βρείτε την καλύτερη εναλλακτική για τον κ. Harrington. Η μόνη κατηγορία πάνω από το Superior Sea-View είναι η Junior Suite, και υπάρχουν δύο διαθέσιμες απόψε: η Suite 502 (5ος όροφος, πανοραμική θέα στη θάλασσα, king bed, ιδιωτικό μπαλκόνι με jacuzzi, 45 τ.μ.) και η Suite 405 (4ος όροφος, πλαϊνή θέα στη θάλασσα, king bed, μεγαλύτερος καθιστικός χώρος, 52 τ.μ.). Πρέπει να τεκμηριώσετε την αλλαγή δωματίου στο σύστημα: αρχική κράτηση, λόγος αλλαγής, νέο δωμάτιο που ανατέθηκε και τυχόν αποζημίωση που προσφέρθηκε. Αυτό το αρχείο χρειάζεται για την παράδοση στην πρωινή βάρδια και για την ακρίβεια της χρέωσης.\n\nΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Πρέπει να καταγράψετε ποιες υπηρεσίες ενδιαφέρουν τον πελάτη και να δημιουργήσετε προφίλ προτιμήσεων πελάτη. Καταγράψτε τα εξής: όσες υπηρεσίες κλείνει ο πελάτης απόψε, προτιμώμενες ώρες γεύματος, επίπεδο ενδιαφέροντος για υπηρεσίες spa ή εκδρομές (επιβεβαιωμένο, ενδιαφέρεται ή απέρριψε) και τυχόν πρόσθετα αιτήματα. Αυτές οι πληροφορίες καταχωρούνται στο Guest Profile του PMS και κοινοποιούνται στο τμήμα concierge, στο εστιατόριο και στη ρεσεψιόν του spa για όλη τη διάρκεια της διαμονής. Ένα σωστά συμπληρωμένο προφίλ βοηθά όλα τα τμήματα να προσφέρουν εξατομικευμένη εξυπηρέτηση."
+                  "en": "RECORDER ONLY: My record shows the upgrade: Junior Suite 502, with sea view and balcony.\nIt does not show any follow-up step.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 502, με θέα στη θάλασσα και μπαλκόνι.\nΔεν δείχνει κανένα επόμενο βήμα."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You must verify that the problem resolution meets hotel standards before it is finalised. Check the following: the new room must match or exceed all original special requests (sea view, upper floor, king bed). The compensation package must follow the Guest Recovery Protocol. The room change must be logged correctly in the system. The guest's dietary alert must be transferred to the new room number so that room service and the restaurant have the correct information. Finally, the welcome amenity and VIP preparations must be arranged for the new room before the guest arrives there.\n\nCRITIC ONLY: You perform the final quality review of the entire check-in experience. Verify that every element has been completed: the guest is in the correct upgraded room with all VIP preparations in place, the dietary allergy has been communicated to all food service areas, the compensation (complimentary upgrade and free dinner) has been properly recorded, the follow-up courtesy call is scheduled for 09:00, and any services the guest booked during orientation are confirmed in the system. Before the team closes the check-in file, ensure that no step has been missed and that the guest's first impression of the hotel is excellent.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Πρέπει να επαληθεύσετε ότι η λύση του προβλήματος πληροί τα πρότυπα του ξενοδοχείου πριν οριστικοποιηθεί. Ελέγξτε τα ακόλουθα: το νέο δωμάτιο πρέπει να καλύπτει ή να υπερκαλύπτει όλα τα αρχικά ειδικά αιτήματα (θέα στη θάλασσα, ψηλός όροφος, king bed). Το πακέτο αποζημίωσης πρέπει να ακολουθεί το Guest Recovery Protocol. Η αλλαγή δωματίου πρέπει να καταγραφεί σωστά στο σύστημα. Η προειδοποίηση για τη διατροφή του πελάτη πρέπει να μεταφερθεί στον νέο αριθμό δωματίου, ώστε το room service και το εστιατόριο να έχουν τις σωστές πληροφορίες. Τέλος, το δώρο καλωσορίσματος και οι προετοιμασίες VIP πρέπει να κανονιστούν για το νέο δωμάτιο πριν φτάσει εκεί ο πελάτης.\n\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Εκτελείτε τον τελικό ποιοτικό έλεγχο για όλη την εμπειρία check-in. Επαληθεύστε ότι έχει ολοκληρωθεί κάθε στοιχείο: ο πελάτης βρίσκεται στο σωστό αναβαθμισμένο δωμάτιο με όλες τις προετοιμασίες VIP σε ισχύ, η τροφική αλλεργία έχει κοινοποιηθεί σε όλους τους χώρους σερβιρίσματος, η αποζημίωση (δωρεάν αναβάθμιση και δωρεάν δείπνο) έχει καταγραφεί σωστά, η τηλεφωνική κλήση φιλοφρόνησης έχει προγραμματιστεί για τις 09:00 και τυχόν υπηρεσίες που έκλεισε ο πελάτης κατά την ενημέρωση είναι επιβεβαιωμένες στο σύστημα. Πριν η ομάδα κλείσει τον φάκελο check-in, βεβαιωθείτε ότι δεν έχει παραλειφθεί κανένα βήμα και ότι η πρώτη εντύπωση του πελάτη για το ξενοδοχείο είναι άριστη."
+                  "en": "CRITIC ONLY: My record shows a room change after 22:00 needs a courtesy call at 09:00.\nIt does not show the recovery offer.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι αλλαγή δωματίου μετά τις 22:00 θέλει κλήση φιλοφρόνησης στις 09:00.\nΔεν δείχνει την προσφορά αποκατάστασης."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "12:05 AM — The Maintenance Setback",
-                    "el": "12:05 π.μ. — Το Πρόβλημα Συντήρησης"
+                    "en": "12:05 AM",
+                    "el": "12:05 π.μ."
                   },
                   "witness": {
-                    "en": "You identify the problem that disrupts the check-in procedure. When the team attempts to assign Room 507 to Mr. Harrington, the Property Management System generates a maintenance alert.\n\nYou begin the guest orientation process. Now that Mr. Harrington is checked into Suite 502, you walk him through the hotel information folder in the room.",
-                    "el": "Εντοπίζετε το πρόβλημα που διακόπτει τη διαδικασία check-in. Όταν η ομάδα επιχειρεί να αναθέσει το Δωμάτιο 507 στον κ. Harrington, το Property Management System εμφανίζει ειδοποίηση συντήρησης.\n\nΞεκινάτε τη διαδικασία ενημέρωσης του πελάτη για το ξενοδοχείο. Τώρα που ο κ. Harrington έχει κάνει check-in στη Suite 502, του παρουσιάζετε αναλυτικά τον φάκελο πληροφοριών του ξενοδοχείου που βρίσκεται στο δωμάτιο."
+                    "en": "Maintenance log.",
+                    "el": "Μητρώο συντήρησης."
                   },
                   "scene": {
-                    "en": "You identify the problem that disrupts the check-in procedure. When the team attempts to assign Room 507 to Mr. Harrington, the Property Management System generates a maintenance alert. The alert states: \"Room 507 — bathroom water leak reported at 21:30. Maintenance team dispatched. Status: In Progress.\" This means the room cannot be occupied tonight. You must inform the team about the problem and start the resolution process by checking what alternative options exist without downgrading the guest's experience.\n\nYou begin the guest orientation process. Now that Mr. Harrington is checked into Suite 502, you walk him through the hotel information folder in the room. The folder includes a resort map, restaurant menus, spa brochure, and an activities schedule. The hotel offers three restaurants (a buffet restaurant for breakfast, a Mediterranean à la carte restaurant, and a rooftop cocktail bar with light bites), a full-service spa, two swimming pools, and a private beach. You must present these services in a logical order and highlight what is included in the room rate versus what costs extra.",
-                    "el": "Εντοπίζετε το πρόβλημα που διακόπτει τη διαδικασία check-in. Όταν η ομάδα επιχειρεί να αναθέσει το Δωμάτιο 507 στον κ. Harrington, το Property Management System εμφανίζει ειδοποίηση συντήρησης. Η ειδοποίηση αναφέρει: «Room 507 — bathroom water leak reported at 21:30. Maintenance team dispatched. Status: In Progress.» Αυτό σημαίνει ότι το δωμάτιο δεν μπορεί να χρησιμοποιηθεί απόψε. Πρέπει να ενημερώσετε την ομάδα για το πρόβλημα και να ξεκινήσετε τη διαδικασία επίλυσης, ελέγχοντας ποιες εναλλακτικές επιλογές υπάρχουν χωρίς να υποβαθμιστεί η εμπειρία του πελάτη.\n\nΞεκινάτε τη διαδικασία ενημέρωσης του πελάτη για το ξενοδοχείο. Τώρα που ο κ. Harrington έχει κάνει check-in στη Suite 502, του παρουσιάζετε αναλυτικά τον φάκελο πληροφοριών του ξενοδοχείου που βρίσκεται στο δωμάτιο. Ο φάκελος περιλαμβάνει χάρτη του resort, μενού εστιατορίων, έντυπο spa και πρόγραμμα δραστηριοτήτων. Το ξενοδοχείο διαθέτει τρία εστιατόρια (ένα buffet εστιατόριο για πρωινό, ένα à la carte εστιατόριο μεσογειακής κουζίνας και ένα rooftop cocktail bar με ελαφρύ φαγητό), πλήρες spa, δύο πισίνες και ιδιωτική παραλία. Πρέπει να παρουσιάσετε αυτές τις υπηρεσίες με λογική σειρά και να επισημάνετε τι περιλαμβάνεται στην τιμή του δωματίου και τι χρεώνεται επιπλέον."
+                    "en": "My record shows a leak in Room 507, under repair until at least 14:00.",
+                    "el": "Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 507, με επισκευή τουλάχιστον ως τις 14:00."
                   },
                   "keyDetail": {
-                    "en": "The maintenance log shows that the plumber estimated the repair for Room 507 will take until at least 14:00 tomorrow, so the room cannot be used as a backup plan for a same-night room move either.\n\nThe all-inclusive drink package (€65 per person per day) is currently on a promotional offer at €45 per day if purchased on the night of check-in — this offer is not available after the first morning, and the guest has not been told about it yet.",
-                    "el": "Το μητρώο συντήρησης δείχνει ότι ο υδραυλικός εκτιμά πως η επισκευή του Δωματίου 507 θα διαρκέσει τουλάχιστον μέχρι τις 14:00 αύριο, οπότε το δωμάτιο δεν μπορεί να χρησιμοποιηθεί ούτε ως εναλλακτικό για μια μετακίνηση την ίδια νύχτα.\n\nΤο all-inclusive πακέτο ποτών (65€ ανά άτομο ανά ημέρα) βρίσκεται αυτή τη στιγμή σε προσφορά στα 45€ ανά ημέρα, αν αγοραστεί το βράδυ του check-in — η προσφορά αυτή δεν είναι διαθέσιμη μετά το πρώτο πρωί και ο πελάτης δεν έχει ενημερωθεί ακόμη γι' αυτήν."
+                    "en": "So 507 is no backup tonight.",
+                    "el": "Άρα το 507 δεν είναι εφεδρική λύση απόψε."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14176,20 +14074,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "12:15 AM — The Recovery Protocol",
-                    "el": "12:15 π.μ. — Το Πρωτόκολλο Αποκατάστασης"
+                    "en": "12:15 AM",
+                    "el": "12:15 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the communication protocol for handling room problems with VIP guests. The procedure requires that you never say a room is \"broken\" or \"damaged.\n\nYou hold the upselling script for premium hotel experiences. After presenting the basic services, you should recommend personalised options based on what you know about the guest.",
-                    "el": "Έχετε το πρωτόκολλο επικοινωνίας για τη διαχείριση προβλημάτων δωματίου με πελάτες VIP. Η διαδικασία απαιτεί να μην πείτε ποτέ ότι ένα δωμάτιο είναι «broken» ή «damaged.\n\nΈχετε το σενάριο upselling για premium εμπειρίες του ξενοδοχείου. Αφού παρουσιάσετε τις βασικές υπηρεσίες, πρέπει να προτείνετε εξατομικευμένες επιλογές, βασισμένες σε αυτά που γνωρίζετε για τον πελάτη."
+                    "en": "Recovery and upsell scripts.",
+                    "el": "Σενάρια αποκατάστασης και πωλήσεων."
                   },
                   "scene": {
-                    "en": "You hold the communication protocol for handling room problems with VIP guests. The procedure requires that you never say a room is \"broken\" or \"damaged.\" Instead, use professional language: \"Mr. Harrington, we would like to offer you a complimentary upgrade as a gesture of our appreciation for your loyalty.\" You must present the situation as an opportunity, not a problem. Offer the guest a choice between the available alternatives and explain the benefits of each option clearly. Always apologise briefly, then redirect the conversation towards the positive solution.\n\nYou hold the upselling script for premium hotel experiences. After presenting the basic services, you should recommend personalised options based on what you know about the guest. The script suggests: \"Since you are staying in one of our suites with a private balcony, you might enjoy our Sunset Dinner Experience — a private 3-course meal served on your balcony at sunset, prepared by our head chef.\" You should also mention the spa signature treatment and the private sailing excursion to nearby islands. Always present upgrades as experiences, not expenses, and connect them to the guest's interests.",
-                    "el": "Έχετε το πρωτόκολλο επικοινωνίας για τη διαχείριση προβλημάτων δωματίου με πελάτες VIP. Η διαδικασία απαιτεί να μην πείτε ποτέ ότι ένα δωμάτιο είναι «broken» ή «damaged». Αντ' αυτού, χρησιμοποιείτε επαγγελματική γλώσσα: «Mr. Harrington, we would like to offer you a complimentary upgrade as a gesture of our appreciation for your loyalty.» Πρέπει να παρουσιάσετε την κατάσταση ως ευκαιρία, όχι ως πρόβλημα. Προσφέρετε στον πελάτη τη δυνατότητα επιλογής ανάμεσα στις διαθέσιμες εναλλακτικές και εξηγείτε καθαρά τα οφέλη κάθε επιλογής. Ζητάτε πάντα σύντομα συγγνώμη και στη συνέχεια κατευθύνετε τη συζήτηση προς τη θετική λύση.\n\nΈχετε το σενάριο upselling για premium εμπειρίες του ξενοδοχείου. Αφού παρουσιάσετε τις βασικές υπηρεσίες, πρέπει να προτείνετε εξατομικευμένες επιλογές, βασισμένες σε αυτά που γνωρίζετε για τον πελάτη. Το σενάριο προτείνει: «Since you are staying in one of our suites with a private balcony, you might enjoy our Sunset Dinner Experience — a private 3-course meal served on your balcony at sunset, prepared by our head chef.» Πρέπει επίσης να αναφέρετε το signature treatment του spa και την ιδιωτική εκδρομή με ιστιοπλοϊκό σε κοντινά νησιά. Πάντα παρουσιάζετε τις αναβαθμίσεις ως εμπειρίες και όχι ως έξοδα, και τις συνδέετε με τα ενδιαφέροντα του πελάτη."
+                    "en": "My record shows a Sunset Dinner Experience upsell: a 3-course meal on a suite balcony.",
+                    "el": "Το αρχείο μου δείχνει πρόταση για Sunset Dinner Experience: δείπνο 3 πιάτων σε μπαλκόνι σουίτας."
                   },
                   "keyDetail": {
-                    "en": "The hotel's Guest Recovery Protocol states that when a reserved room is unavailable due to a maintenance issue, the front desk must offer a complimentary room upgrade of at least one category AND a free dinner at the hotel restaurant — both must be mentioned in the same sentence to the guest.\n\nThe Sunset Dinner Experience must be booked at least 24 hours in advance with the restaurant manager (ext. 305), and tomorrow evening is already fully booked — so if the guest wants it during this stay, the earliest available date is the day after tomorrow.",
-                    "el": "Το Guest Recovery Protocol του ξενοδοχείου ορίζει ότι όταν ένα δεσμευμένο δωμάτιο δεν είναι διαθέσιμο λόγω θέματος συντήρησης, η ρεσεψιόν πρέπει να προσφέρει δωρεάν αναβάθμιση δωματίου τουλάχιστον μίας κατηγορίας ΚΑΙ δωρεάν δείπνο στο εστιατόριο του ξενοδοχείου — και τα δύο πρέπει να αναφερθούν στην ίδια πρόταση προς τον πελάτη.\n\nΤο Sunset Dinner Experience πρέπει να κλείνεται τουλάχιστον 24 ώρες νωρίτερα μέσω του υπεύθυνου του εστιατορίου (εσωτ. 305), και αύριο το βράδυ είναι ήδη πλήρως κλεισμένο — οπότε αν ο πελάτης το θέλει κατά τη διάρκεια της διαμονής του, η νωρίτερη διαθέσιμη ημερομηνία είναι μεθαύριο."
+                    "en": "Offer “a complimentary upgrade and a free dinner” in one sentence.",
+                    "el": "Πρόσφερε «δωρεάν αναβάθμιση και δωρεάν δείπνο» σε μία πρόταση."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14205,20 +14103,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "12:25 AM — The Upgrade Option",
-                    "el": "12:25 π.μ. — Η Επιλογή Αναβάθμισης"
+                    "en": "12:25 AM",
+                    "el": "12:25 π.μ."
                   },
                   "witness": {
-                    "en": "You have the full room inventory and must find the best alternative for Mr. Harrington.\n\nYou must document which services the guest shows interest in and create a guest preference profile. Record the following: any services the guest books tonight, preferred dining times, interest level in spa or excursion services (confirmed, interested, or declined), and any additional requests.",
-                    "el": "Έχετε την πλήρη διαθεσιμότητα δωματίων και πρέπει να βρείτε την καλύτερη εναλλακτική για τον κ. Harrington.\n\nΠρέπει να καταγράψετε ποιες υπηρεσίες ενδιαφέρουν τον πελάτη και να δημιουργήσετε προφίλ προτιμήσεων πελάτη. Καταγράψτε τα εξής: όσες υπηρεσίες κλείνει ο πελάτης απόψε, προτιμώμενες ώρες γεύματος, επίπεδο ενδιαφέροντος για υπηρεσίες spa ή εκδρομές (επιβεβαιωμένο, ενδιαφέρεται ή απέρριψε) και τυχόν πρόσθετα αιτήματα."
+                    "en": "Room inventory.",
+                    "el": "Κατάλογος δωματίων."
                   },
                   "scene": {
-                    "en": "You have the full room inventory and must find the best alternative for Mr. Harrington. The only category above Superior Sea-View is the Junior Suite, and there are two available tonight: Suite 502 (5th floor, panoramic sea view, king bed, private balcony with jacuzzi, 45 m²) and Suite 405 (4th floor, side sea view, king bed, larger living area, 52 m²). You must document the room change in the system: original booking, reason for change, new room assigned, and any compensation offered. This record is needed for the morning shift handover and for billing accuracy.\n\nYou must document which services the guest shows interest in and create a guest preference profile. Record the following: any services the guest books tonight, preferred dining times, interest level in spa or excursion services (confirmed, interested, or declined), and any additional requests. This information goes into the Guest Profile in the PMS and is shared with the concierge team, the restaurant, and the spa reception for the duration of the stay. A well-completed profile helps all departments deliver personalised service.",
-                    "el": "Έχετε την πλήρη διαθεσιμότητα δωματίων και πρέπει να βρείτε την καλύτερη εναλλακτική για τον κ. Harrington. Η μόνη κατηγορία πάνω από το Superior Sea-View είναι η Junior Suite, και υπάρχουν δύο διαθέσιμες απόψε: η Suite 502 (5ος όροφος, πανοραμική θέα στη θάλασσα, king bed, ιδιωτικό μπαλκόνι με jacuzzi, 45 τ.μ.) και η Suite 405 (4ος όροφος, πλαϊνή θέα στη θάλασσα, king bed, μεγαλύτερος καθιστικός χώρος, 52 τ.μ.). Πρέπει να τεκμηριώσετε την αλλαγή δωματίου στο σύστημα: αρχική κράτηση, λόγος αλλαγής, νέο δωμάτιο που ανατέθηκε και τυχόν αποζημίωση που προσφέρθηκε. Αυτό το αρχείο χρειάζεται για την παράδοση στην πρωινή βάρδια και για την ακρίβεια της χρέωσης.\n\nΠρέπει να καταγράψετε ποιες υπηρεσίες ενδιαφέρουν τον πελάτη και να δημιουργήσετε προφίλ προτιμήσεων πελάτη. Καταγράψτε τα εξής: όσες υπηρεσίες κλείνει ο πελάτης απόψε, προτιμώμενες ώρες γεύματος, επίπεδο ενδιαφέροντος για υπηρεσίες spa ή εκδρομές (επιβεβαιωμένο, ενδιαφέρεται ή απέρριψε) και τυχόν πρόσθετα αιτήματα. Αυτές οι πληροφορίες καταχωρούνται στο Guest Profile του PMS και κοινοποιούνται στο τμήμα concierge, στο εστιατόριο και στη ρεσεψιόν του spa για όλη τη διάρκεια της διαμονής. Ένα σωστά συμπληρωμένο προφίλ βοηθά όλα τα τμήματα να προσφέρουν εξατομικευμένη εξυπηρέτηση."
+                    "en": "My record shows the upgrade: Junior Suite 502, with sea view and balcony.",
+                    "el": "Το αρχείο μου δείχνει την αναβάθμιση: Junior Suite 502, με θέα στη θάλασσα και μπαλκόνι."
                   },
                   "keyDetail": {
-                    "en": "Suite 502 is priced at €380 per night (compared to the guest's original booking at €210 per night), and the hotel will absorb the full price difference for all 5 nights — this must be recorded as a management-authorised revenue adjustment of €850 total.\n\nThe guest mentions during the conversation that he is celebrating his wedding anniversary on the third night of his stay and wants to plan something special — this must be flagged as a \"Special Occasion Alert\" in the guest profile so that all departments can prepare accordingly.",
-                    "el": "Η Suite 502 έχει τιμή 380€ ανά βραδιά (σε σύγκριση με την αρχική κράτηση του πελάτη στα 210€ ανά βραδιά), και το ξενοδοχείο θα απορροφήσει πλήρως τη διαφορά τιμής για τις 5 βραδιές — αυτό πρέπει να καταγραφεί ως αναπροσαρμογή εσόδων εγκεκριμένη από τη διεύθυνση, συνολικού ύψους 850€.\n\nΟ πελάτης αναφέρει κατά τη διάρκεια της συζήτησης ότι γιορτάζει την επέτειο του γάμου του την τρίτη βραδιά της διαμονής του και θέλει να οργανώσει κάτι ιδιαίτερο — αυτό πρέπει να επισημανθεί ως «Special Occasion Alert» στο προφίλ πελάτη, ώστε όλα τα τμήματα να προετοιμαστούν ανάλογα."
+                    "en": "The hotel covers the whole difference, €850 in total.",
+                    "el": "Το ξενοδοχείο καλύπτει όλη τη διαφορά, 850 € συνολικά."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14234,20 +14132,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "12:40 AM — The Courtesy Follow-Up",
-                    "el": "12:40 π.μ. — Η Τηλεφωνική Παρακολούθηση"
+                    "en": "12:40 AM",
+                    "el": "12:40 π.μ."
                   },
                   "witness": {
-                    "en": "You must verify that the problem resolution meets hotel standards before it is finalised. Check the following: the new room must match or exceed all original special requests (sea view, upper floor, king bed).\n\nYou perform the final quality review of the entire check-in experience. Verify that every element has been completed: the guest is in the correct upgraded room with all VIP preparations in place, the dietary allergy has been communicated to all food service areas, the compensation (complimentary upgrade and free dinner) has been properly recorded, the follow-up courtesy call is scheduled for 09:00, and any services the guest booked during orientation are confirmed in the system.",
-                    "el": "Πρέπει να επαληθεύσετε ότι η λύση του προβλήματος πληροί τα πρότυπα του ξενοδοχείου πριν οριστικοποιηθεί. Ελέγξτε τα ακόλουθα: το νέο δωμάτιο πρέπει να καλύπτει ή να υπερκαλύπτει όλα τα αρχικά ειδικά αιτήματα (θέα στη θάλασσα, ψηλός όροφος, king bed).\n\nΕκτελείτε τον τελικό ποιοτικό έλεγχο για όλη την εμπειρία check-in. Επαληθεύστε ότι έχει ολοκληρωθεί κάθε στοιχείο: ο πελάτης βρίσκεται στο σωστό αναβαθμισμένο δωμάτιο με όλες τις προετοιμασίες VIP σε ισχύ, η τροφική αλλεργία έχει κοινοποιηθεί σε όλους τους χώρους σερβιρίσματος, η αποζημίωση (δωρεάν αναβάθμιση και δωρεάν δείπνο) έχει καταγραφεί σωστά, η τηλεφωνική κλήση φιλοφρόνησης έχει προγραμματιστεί για τις 09:00 και τυχόν υπηρεσίες που έκλεισε ο πελάτης κατά την ενημέρωση είναι επιβεβαιωμένες στο σύστημα."
+                    "en": "Quality audit.",
+                    "el": "Ποιοτικός έλεγχος."
                   },
                   "scene": {
-                    "en": "You must verify that the problem resolution meets hotel standards before it is finalised. Check the following: the new room must match or exceed all original special requests (sea view, upper floor, king bed). The compensation package must follow the Guest Recovery Protocol. The room change must be logged correctly in the system. The guest's dietary alert must be transferred to the new room number so that room service and the restaurant have the correct information. Finally, the welcome amenity and VIP preparations must be arranged for the new room before the guest arrives there.\n\nYou perform the final quality review of the entire check-in experience. Verify that every element has been completed: the guest is in the correct upgraded room with all VIP preparations in place, the dietary allergy has been communicated to all food service areas, the compensation (complimentary upgrade and free dinner) has been properly recorded, the follow-up courtesy call is scheduled for 09:00, and any services the guest booked during orientation are confirmed in the system. Before the team closes the check-in file, ensure that no step has been missed and that the guest's first impression of the hotel is excellent.",
-                    "el": "Πρέπει να επαληθεύσετε ότι η λύση του προβλήματος πληροί τα πρότυπα του ξενοδοχείου πριν οριστικοποιηθεί. Ελέγξτε τα ακόλουθα: το νέο δωμάτιο πρέπει να καλύπτει ή να υπερκαλύπτει όλα τα αρχικά ειδικά αιτήματα (θέα στη θάλασσα, ψηλός όροφος, king bed). Το πακέτο αποζημίωσης πρέπει να ακολουθεί το Guest Recovery Protocol. Η αλλαγή δωματίου πρέπει να καταγραφεί σωστά στο σύστημα. Η προειδοποίηση για τη διατροφή του πελάτη πρέπει να μεταφερθεί στον νέο αριθμό δωματίου, ώστε το room service και το εστιατόριο να έχουν τις σωστές πληροφορίες. Τέλος, το δώρο καλωσορίσματος και οι προετοιμασίες VIP πρέπει να κανονιστούν για το νέο δωμάτιο πριν φτάσει εκεί ο πελάτης.\n\nΕκτελείτε τον τελικό ποιοτικό έλεγχο για όλη την εμπειρία check-in. Επαληθεύστε ότι έχει ολοκληρωθεί κάθε στοιχείο: ο πελάτης βρίσκεται στο σωστό αναβαθμισμένο δωμάτιο με όλες τις προετοιμασίες VIP σε ισχύ, η τροφική αλλεργία έχει κοινοποιηθεί σε όλους τους χώρους σερβιρίσματος, η αποζημίωση (δωρεάν αναβάθμιση και δωρεάν δείπνο) έχει καταγραφεί σωστά, η τηλεφωνική κλήση φιλοφρόνησης έχει προγραμματιστεί για τις 09:00 και τυχόν υπηρεσίες που έκλεισε ο πελάτης κατά την ενημέρωση είναι επιβεβαιωμένες στο σύστημα. Πριν η ομάδα κλείσει τον φάκελο check-in, βεβαιωθείτε ότι δεν έχει παραλειφθεί κανένα βήμα και ότι η πρώτη εντύπωση του πελάτη για το ξενοδοχείο είναι άριστη."
+                    "en": "My record shows a room change after 22:00 needs a courtesy call at 09:00.",
+                    "el": "Το αρχείο μου δείχνει ότι αλλαγή δωματίου μετά τις 22:00 θέλει κλήση φιλοφρόνησης στις 09:00."
                   },
                   "keyDetail": {
-                    "en": "The quality audit requires that when a room change happens after 22:00, a follow-up courtesy call must be scheduled for 09:00 the next morning to confirm the guest's satisfaction — this must be entered in the wake-up call system under \"courtesy follow-up.\"\n\nThe hotel's Guest Satisfaction Index requires that the check-in experience score is recorded internally — the team must rate their own performance on a scale of 1 to 5 across three criteria (speed, problem resolution, personalisation) and submit the self-assessment to the duty manager before the end of the shift.",
-                    "el": "Ο ποιοτικός έλεγχος ορίζει ότι, όταν πραγματοποιείται αλλαγή δωματίου μετά τις 22:00, πρέπει να προγραμματιστεί τηλεφωνική κλήση φιλοφρόνησης για τις 09:00 το επόμενο πρωί, ώστε να επιβεβαιωθεί η ικανοποίηση του πελάτη — αυτή πρέπει να καταχωριστεί στο σύστημα κλήσεων αφύπνισης στην κατηγορία «courtesy follow-up».\n\nΟ Δείκτης Ικανοποίησης Πελατών (Guest Satisfaction Index) του ξενοδοχείου απαιτεί η βαθμολογία της εμπειρίας check-in να καταγράφεται εσωτερικά — η ομάδα πρέπει να αξιολογήσει τη δική της απόδοση σε κλίμακα από 1 έως 5 σε τρία κριτήρια (ταχύτητα, επίλυση προβλημάτων, εξατομίκευση) και να υποβάλει την αυτοαξιολόγηση στον υπεύθυνο βάρδιας πριν το τέλος της βάρδιας."
+                    "en": "Log it in the wake-up call system.",
+                    "el": "Πέρασέ την στο σύστημα κλήσεων αφύπνισης."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -14390,8 +14288,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_room401",
                 "text": {
-                  "en": "Room 401 (4th floor, partial sea view, recently renovated)",
-                  "el": "Δωμάτιο 401 (4ος όροφος, μερική θέα θάλασσα, πρόσφατα ανακαινισμένο)"
+                  "en": "Room 401: 4th floor, partial sea view, recently renovated",
+                  "el": "Δωμάτιο 401: 4ος όροφος, μερική θέα στη θάλασσα, πρόσφατα ανακαινισμένο"
                 },
                 "consequence": {
                   "en": "Does not meet the guest's request for an unobstructed sea view",
@@ -14401,8 +14299,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt2_room507",
                 "text": {
-                  "en": "Room 507 (5th floor, full sea view, king bed) — requires manager override",
-                  "el": "Δωμάτιο 507 (5ος όροφος, πλήρης θέα θάλασσα, king bed) — απαιτεί έγκριση διευθυντή"
+                  "en": "Room 507: 5th floor, full sea view, king bed, pre-blocked",
+                  "el": "Δωμάτιο 507: 5ος όροφος, πλήρης θέα στη θάλασσα, υπέρδιπλο κρεβάτι, προδεσμευμένο"
                 },
                 "consequence": {
                   "en": "Meets all requirements but is pre-blocked for a tour operator group — needs manager authorisation",
@@ -14412,8 +14310,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt3_room312",
                 "text": {
-                  "en": "Room 312 (3rd floor, full sea view, twin beds)",
-                  "el": "Δωμάτιο 312 (3ος όροφος, πλήρης θέα θάλασσα, δύο μονά κρεβάτια)"
+                  "en": "Room 312: 3rd floor, full sea view, twin beds",
+                  "el": "Δωμάτιο 312: 3ος όροφος, πλήρης θέα στη θάλασσα, δύο μονά κρεβάτια"
                 },
                 "consequence": {
                   "en": "Does not meet the guest's requirement for a king bed or upper floor",
@@ -14452,7 +14350,7 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt1_upgrade_only",
                 "text": {
-                  "en": "Complimentary room upgrade only",
+                  "en": "A complimentary room upgrade only",
                   "el": "Μόνο δωρεάν αναβάθμιση δωματίου"
                 },
                 "consequence": {
@@ -14463,8 +14361,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt2_upgrade_and_dinner",
                 "text": {
-                  "en": "Complimentary room upgrade AND free dinner at the hotel restaurant",
-                  "el": "Δωρεάν αναβάθμιση δωματίου ΚΑΙ δωρεάν δείπνο στο εστιατόριο του ξενοδοχείου"
+                  "en": "A complimentary room upgrade and a free dinner",
+                  "el": "Δωρεάν αναβάθμιση δωματίου και δωρεάν δείπνο"
                 },
                 "consequence": {
                   "en": "Follows the Guest Recovery Protocol exactly — both must be mentioned in the same sentence",
@@ -14474,8 +14372,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt3_discount",
                 "text": {
-                  "en": "10% discount on the entire stay",
-                  "el": "10% έκπτωση σε όλη τη διαμονή"
+                  "en": "A 10% discount on the whole stay",
+                  "el": "Έκπτωση 10% σε όλη τη διαμονή"
                 },
                 "consequence": {
                   "en": "Not aligned with hotel policy — the Guest Recovery Protocol specifies upgrade and dinner, not discounts",
@@ -14508,6 +14406,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-02",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "reconstruction",
@@ -14516,8 +14415,8 @@ const SCENARIOS_DATA = {
           "el": "Η Καταστροφή του Συνεδρίου: Ανασύνθεση μιας Αποτυχίας Εξυπηρέτησης"
         },
         "description": {
-          "en": "A major corporate client posted a devastating TripAdvisor review calling their 3-day conference at the hotel \"a complete disaster.\" Work backward from the complaint, examining evidence from different sources, to identify the full causal chain that led to the failure.",
-          "el": "Ένας μεγάλος εταιρικός πελάτης δημοσίευσε μια καταστροφική κριτική στο TripAdvisor αποκαλώντας το 3ήμερο συνέδριό του στο ξενοδοχείο «πλήρη καταστροφή». Ξεκινήστε από το παράπονο και πηγαίνετε προς τα πίσω, εξετάζοντας στοιχεία από διαφορετικές πηγές, για να εντοπίσετε ολόκληρη την αλυσίδα αιτιών που οδήγησε στην αποτυχία."
+          "en": "A corporate client called its three-day conference at the hotel \"a complete disaster\" on TripAdvisor. Work back from the complaint to find the whole chain of causes.",
+          "el": "Ένας εταιρικός πελάτης χαρακτήρισε στο TripAdvisor το τριήμερο συνέδριό του στο ξενοδοχείο «πλήρη καταστροφή». Ξεκίνα από το παράπονο, πήγαινε προς τα πίσω και βρες όλη την αλυσίδα των αιτιών."
         },
         "narrativeFlow": "reverse-forensic",
         "targetLevel": "B1-B2",
@@ -14774,12 +14673,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-02_tourism_02_loc1.svg",
             "content": {
               "introduction": {
-                "en": "You hold the original event booking records for the Aegean Finance Group conference. The contract was signed four months before the event. It included the Panorama Conference Hall for all plenary sessions, two breakout rooms (Olympus Room and Athena Room) for workshops, full AV equipment with sound system, and a detailed schedule of three daily coffee breaks.",
-                "el": "Έχετε τα αρχικά αρχεία κράτησης εκδήλωσης για το συνέδριο της Aegean Finance Group. Το συμβόλαιο υπογράφηκε τέσσερις μήνες πριν από την εκδήλωση. Περιλάμβανε την Αίθουσα Συνεδρίων Panorama για όλες τις συνεδρίες ολομέλειας, δύο breakout rooms (Olympus Room και Athena Room) για τα εργαστήρια, πλήρη AV εξοπλισμό με ηχητικό σύστημα και αναλυτικό πρόγραμμα με τρία καθημερινά διαλείμματα για καφέ."
+                "en": "The booking records hold the original contract, signed four months before the event. It promised the Panorama Conference Hall and two breakout rooms, Olympus and Athena. It also promised full AV equipment with sound and three coffee breaks a day.",
+                "el": "Τα αρχεία κράτησης έχουν το αρχικό συμβόλαιο, υπογεγραμμένο τέσσερις μήνες πριν από την εκδήλωση. Προέβλεπε την Αίθουσα Συνεδρίων Panorama και δύο αίθουσες εργαστηρίων, την Olympus και την Athena. Προέβλεπε επίσης πλήρη εξοπλισμό AV με ήχο και τρία διαλείμματα για καφέ την ημέρα."
               },
               "scenario": {
-                "en": "You hold the original booking records for the Aegean Finance Group conference, which ended with a formal complaint. Each role brings a different piece of the evidence — contract terms, complaint details, service records, audit perspective. Use AR view to gather your piece, then meet your team to reconstruct what went wrong.",
-                "el": "Έχετε τα αρχικά αρχεία κράτησης για το συνέδριο της Aegean Finance Group, που έληξε με επίσημο παράπονο. Κάθε ρόλος φέρνει διαφορετικό κομμάτι των στοιχείων — όρους συμβολαίου, λεπτομέρειες παραπόνου, αρχεία υπηρεσίας, ελεγκτική οπτική. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε το κομμάτι σας, και έπειτα συναντηθείτε με την ομάδα σας για να ανασυνθέσετε τι πήγε στραβά."
+                "en": "At the hotel, a client's three-day conference ended in a formal complaint.",
+                "el": "Στο ξενοδοχείο, το τριήμερο συνέδριο ενός πελάτη έληξε με επίσημο παράπονο."
               },
               "arContent": [
                 {
@@ -14982,39 +14881,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the original event booking records for the Aegean Finance Group conference. The contract was signed four months before the event. It included the Panorama Conference Hall for all plenary sessions, two breakout rooms (Olympus Room and Athena Room) for workshops, full AV equipment with sound system, and a detailed schedule of three daily coffee breaks. The total package was priced at €18,500 for the 3-day event, which the client considered a premium rate.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε τα αρχικά αρχεία κράτησης εκδήλωσης για το συνέδριο της Aegean Finance Group. Το συμβόλαιο υπογράφηκε τέσσερις μήνες πριν από την εκδήλωση. Περιλάμβανε την Αίθουσα Συνεδρίων Panorama για όλες τις συνεδρίες ολομέλειας, δύο breakout rooms (Olympus Room και Athena Room) για τα εργαστήρια, πλήρη AV εξοπλισμό με ηχητικό σύστημα και αναλυτικό πρόγραμμα με τρία καθημερινά διαλείμματα για καφέ. Το συνολικό πακέτο είχε τιμή 18.500€ για την 3ήμερη εκδήλωση, ποσό που ο πελάτης θεωρούσε τιμή premium."
+                  "en": "NAVIGATOR ONLY: My record shows Aegean Finance Group's €18,500 contract with a dedicated AV technician.\nIt does not show what failed at the keynote.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει συμβόλαιο €18.500 της Aegean Finance Group με αποκλειστικό τεχνικό AV.\nΔεν δείχνει τι χάλασε στην κεντρική ομιλία."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the Food & Beverage department's shift report from Day 1 of the conference. The report describes a difficult morning. The banquet setup team arrived at 08:30 to prepare the first coffee break, which was scheduled for 09:00. The pastry items and coffee urns were not ready on time because the kitchen had received the setup order late. The morning coffee service was eventually delivered at 09:45. Lunch service also had problems — two of the four main course options had to be substituted because of missing ingredients.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε την αναφορά βάρδιας του τμήματος Food & Beverage από την Ημέρα 1 του συνεδρίου. Η αναφορά περιγράφει ένα δύσκολο πρωινό. Το προσωπικό στησίματος του banquet έφτασε στις 08:30 για να προετοιμάσει το πρώτο διάλειμμα καφέ, που ήταν προγραμματισμένο για τις 09:00. Τα αρτοποιήματα και οι θερμοί του καφέ δεν ήταν έτοιμοι εγκαίρως, γιατί η κουζίνα είχε λάβει την εντολή στησίματος με καθυστέρηση. Ο πρωινός καφές σερβιρίστηκε τελικά στις 09:45. Και το γεύμα είχε προβλήματα — δύο από τις τέσσερις επιλογές κυρίως πιάτου χρειάστηκε να αντικατασταθούν λόγω έλλειψης υλικών."
+                  "en": "NARRATOR ONLY: My record shows coffee came 45 minutes late; the order arrived at 08:30.\nIt does not show what guests wrote.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει καφέ με 45 λεπτά καθυστέρηση· η εντολή ήρθε στις 08:30.\nΔεν δείχνει τι έγραψαν οι συμμετέχοντες."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the technical team's equipment log from the conference. The log begins at 08:00 on Day 1. At 08:15, the technician tested the main projector, the screen, and the lapel microphones in the Panorama Hall — all systems were working. At 09:15, during the CEO's keynote speech, the main projector suddenly failed. The technician checked the backup storage room but could not find a replacement. The room temperature log also shows that the Panorama Hall reached 28°C by 10:00 despite the scheduled cooling setting of 22°C.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε το ημερολόγιο εξοπλισμού του τεχνικού τμήματος από το συνέδριο. Το ημερολόγιο ξεκινά στις 08:00 την Ημέρα 1. Στις 08:15, ο τεχνικός δοκίμασε τον κύριο προβολέα, την οθόνη και τα μικρόφωνα πέτου στην Αίθουσα Panorama — όλα τα συστήματα λειτουργούσαν. Στις 09:15, κατά τη διάρκεια της κεντρικής ομιλίας του CEO, ο κύριος προβολέας ξαφνικά σταμάτησε να λειτουργεί. Ο τεχνικός έλεγξε την αποθήκη εφεδρικού εξοπλισμού, αλλά δεν βρήκε προβολέα για αντικατάσταση. Το ημερολόγιο θερμοκρασίας της αίθουσας δείχνει επίσης ότι η Αίθουσα Panorama έφτασε τους 28°C μέχρι τις 10:00, παρά την προγραμματισμένη ρύθμιση ψύξης στους 22°C."
+                  "en": "RECORDER ONLY: My record shows the projector failed at 09:15; the hall reached 28°C.\nIt does not show what the contract promised.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει βλάβη του προβολέα στις 09:15 και αίθουσα στους 28°C.\nΔεν δείχνει τι υποσχόταν το συμβόλαιο."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the feedback forms collected from individual conference attendees at the end of Day 1. Out of 120 attendees, 87 returned forms. The overall satisfaction score was 2.1 out of 10. The most common complaints were about technology problems, late food service, and the heat in the conference hall. Many attendees also wrote that staff members seemed unaware that a major conference was taking place and could not answer basic questions about the event schedule.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τα έντυπα αξιολόγησης που συγκεντρώθηκαν από μεμονωμένους συμμετέχοντες στο συνέδριο στο τέλος της Ημέρας 1. Από τους 120 συμμετέχοντες, οι 87 επέστρεψαν έντυπα. Η συνολική βαθμολογία ικανοποίησης ήταν 2,1 στα 10. Τα πιο συχνά παράπονα αφορούσαν τα τεχνολογικά προβλήματα, το καθυστερημένο σερβίρισμα φαγητού και τη ζέστη στην αίθουσα του συνεδρίου. Πολλοί συμμετέχοντες έγραψαν επίσης ότι το προσωπικό φαινόταν να αγνοεί ότι πραγματοποιούνταν μεγάλο συνέδριο και δεν μπορούσε να απαντήσει σε βασικές ερωτήσεις για το πρόγραμμα της εκδήλωσης."
+                  "en": "CRITIC ONLY: My record shows a 2.1/10 score; most forms name the Wi-Fi.\nIt does not show why coffee was late.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει βαθμολογία 2,1/10· τα περισσότερα έντυπα αναφέρουν το Wi-Fi.\nΔεν δείχνει γιατί άργησε ο καφές."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "08:00 AM — The Staffing Gap",
-                    "el": "08:00 π.μ. — Το Κενό Στελέχωσης"
+                    "en": "08:00 AM",
+                    "el": "08:00 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the original event booking records for the Aegean Finance Group conference. The contract was signed four months before the event.",
-                    "el": "Έχετε τα αρχικά αρχεία κράτησης εκδήλωσης για το συνέδριο της Aegean Finance Group. Το συμβόλαιο υπογράφηκε τέσσερις μήνες πριν από την εκδήλωση."
+                    "en": "Booking records.",
+                    "el": "Αρχεία κράτησης."
                   },
                   "scene": {
-                    "en": "You hold the original event booking records for the Aegean Finance Group conference. The contract was signed four months before the event. It included the Panorama Conference Hall for all plenary sessions, two breakout rooms (Olympus Room and Athena Room) for workshops, full AV equipment with sound system, and a detailed schedule of three daily coffee breaks. The total package was priced at €18,500 for the 3-day event, which the client considered a premium rate.",
-                    "el": "Έχετε τα αρχικά αρχεία κράτησης εκδήλωσης για το συνέδριο της Aegean Finance Group. Το συμβόλαιο υπογράφηκε τέσσερις μήνες πριν από την εκδήλωση. Περιλάμβανε την Αίθουσα Συνεδρίων Panorama για όλες τις συνεδρίες ολομέλειας, δύο breakout rooms (Olympus Room και Athena Room) για τα εργαστήρια, πλήρη AV εξοπλισμό με ηχητικό σύστημα και αναλυτικό πρόγραμμα με τρία καθημερινά διαλείμματα για καφέ. Το συνολικό πακέτο είχε τιμή 18.500€ για την 3ήμερη εκδήλωση, ποσό που ο πελάτης θεωρούσε τιμή premium."
+                    "en": "My record shows Aegean Finance Group's €18,500 contract with a dedicated AV technician.",
+                    "el": "Το αρχείο μου δείχνει συμβόλαιο €18.500 της Aegean Finance Group με αποκλειστικό τεχνικό AV."
                   },
                   "keyDetail": {
-                    "en": "The contract specified a dedicated AV technician on-site for all three days of the conference, but the final staffing schedule shows a technician was assigned only for Day 1 — Days 2 and 3 were listed as \"on-call AV support\" with an estimated response time of 45 minutes.",
-                    "el": "Το συμβόλαιο όριζε αποκλειστικό AV τεχνικό επί τόπου και για τις τρεις ημέρες του συνεδρίου, αλλά το τελικό πρόγραμμα στελέχωσης δείχνει ότι τεχνικός ανατέθηκε μόνο για την Ημέρα 1 — οι Ημέρες 2 και 3 καταγράφηκαν ως «on-call AV support» με εκτιμώμενο χρόνο απόκρισης 45 λεπτών."
+                    "en": "After Day 1, the technician was only on call.",
+                    "el": "Μετά την Ημέρα 1, ο τεχνικός ήταν μόνο σε ετοιμότητα."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15030,20 +14929,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:30 AM — The Delayed Break",
-                    "el": "10:30 π.μ. — Το Καθυστερημένο Διάλειμμα"
+                    "en": "10:30 AM",
+                    "el": "10:30 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the Food & Beverage department's shift report from Day 1 of the conference. The report describes a difficult morning.",
-                    "el": "Έχετε την αναφορά βάρδιας του τμήματος Food & Beverage από την Ημέρα 1 του συνεδρίου. Η αναφορά περιγράφει ένα δύσκολο πρωινό."
+                    "en": "F&B shift report.",
+                    "el": "Αναφορά βάρδιας εστίασης."
                   },
                   "scene": {
-                    "en": "You hold the Food & Beverage department's shift report from Day 1 of the conference. The report describes a difficult morning. The banquet setup team arrived at 08:30 to prepare the first coffee break, which was scheduled for 09:00. The pastry items and coffee urns were not ready on time because the kitchen had received the setup order late. The morning coffee service was eventually delivered at 09:45. Lunch service also had problems — two of the four main course options had to be substituted because of missing ingredients.",
-                    "el": "Έχετε την αναφορά βάρδιας του τμήματος Food & Beverage από την Ημέρα 1 του συνεδρίου. Η αναφορά περιγράφει ένα δύσκολο πρωινό. Το προσωπικό στησίματος του banquet έφτασε στις 08:30 για να προετοιμάσει το πρώτο διάλειμμα καφέ, που ήταν προγραμματισμένο για τις 09:00. Τα αρτοποιήματα και οι θερμοί του καφέ δεν ήταν έτοιμοι εγκαίρως, γιατί η κουζίνα είχε λάβει την εντολή στησίματος με καθυστέρηση. Ο πρωινός καφές σερβιρίστηκε τελικά στις 09:45. Και το γεύμα είχε προβλήματα — δύο από τις τέσσερις επιλογές κυρίως πιάτου χρειάστηκε να αντικατασταθούν λόγω έλλειψης υλικών."
+                    "en": "My record shows coffee came 45 minutes late; the order arrived at 08:30.",
+                    "el": "Το αρχείο μου δείχνει καφέ με 45 λεπτά καθυστέρηση· η εντολή ήρθε στις 08:30."
                   },
                   "keyDetail": {
-                    "en": "The morning coffee break was delayed by 45 minutes because the banquet kitchen received the setup order at 08:30 instead of 07:00 — the shift handover document had been placed in the restaurant team's mailbox instead of the banquet team's mailbox.",
-                    "el": "Το πρωινό διάλειμμα για καφέ καθυστέρησε κατά 45 λεπτά, επειδή η κουζίνα του banquet έλαβε την εντολή στησίματος στις 08:30 αντί για τις 07:00 — το έγγραφο παράδοσης βάρδιας είχε τοποθετηθεί στη θυρίδα του εστιατορίου αντί για τη θυρίδα του banquet."
+                    "en": "The shift handover paper went to the wrong mailbox.",
+                    "el": "Το χαρτί της παράδοσης βάρδιας μπήκε σε λάθος θυρίδα."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15059,20 +14958,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "11:45 AM — The Missing Backup",
-                    "el": "11:45 π.μ. — Ο Εφεδρικός που Έλειπε"
+                    "en": "11:45 AM",
+                    "el": "11:45 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the technical team's equipment log from the conference. The log begins at 08:00 on Day 1.",
-                    "el": "Έχετε το ημερολόγιο εξοπλισμού του τεχνικού τμήματος από το συνέδριο. Το ημερολόγιο ξεκινά στις 08:00 την Ημέρα 1."
+                    "en": "Equipment log.",
+                    "el": "Ημερολόγιο εξοπλισμού."
                   },
                   "scene": {
-                    "en": "You hold the technical team's equipment log from the conference. The log begins at 08:00 on Day 1. At 08:15, the technician tested the main projector, the screen, and the lapel microphones in the Panorama Hall — all systems were working. At 09:15, during the CEO's keynote speech, the main projector suddenly failed. The technician checked the backup storage room but could not find a replacement. The room temperature log also shows that the Panorama Hall reached 28°C by 10:00 despite the scheduled cooling setting of 22°C.",
-                    "el": "Έχετε το ημερολόγιο εξοπλισμού του τεχνικού τμήματος από το συνέδριο. Το ημερολόγιο ξεκινά στις 08:00 την Ημέρα 1. Στις 08:15, ο τεχνικός δοκίμασε τον κύριο προβολέα, την οθόνη και τα μικρόφωνα πέτου στην Αίθουσα Panorama — όλα τα συστήματα λειτουργούσαν. Στις 09:15, κατά τη διάρκεια της κεντρικής ομιλίας του CEO, ο κύριος προβολέας ξαφνικά σταμάτησε να λειτουργεί. Ο τεχνικός έλεγξε την αποθήκη εφεδρικού εξοπλισμού, αλλά δεν βρήκε προβολέα για αντικατάσταση. Το ημερολόγιο θερμοκρασίας της αίθουσας δείχνει επίσης ότι η Αίθουσα Panorama έφτασε τους 28°C μέχρι τις 10:00, παρά την προγραμματισμένη ρύθμιση ψύξης στους 22°C."
+                    "en": "My record shows the projector failed at 09:15; the hall reached 28°C.",
+                    "el": "Το αρχείο μου δείχνει βλάβη του προβολέα στις 09:15 και αίθουσα στους 28°C."
                   },
                   "keyDetail": {
-                    "en": "The backup projector had been removed from the storage room two weeks before the conference because of the east wing renovation — it was taken to the renovation area for contractor presentations and was never returned.",
-                    "el": "Ο εφεδρικός προβολέας είχε απομακρυνθεί από τον αποθηκευτικό χώρο δύο εβδομάδες πριν από το συνέδριο λόγω της ανακαίνισης της ανατολικής πτέρυγας — είχε μεταφερθεί στον χώρο της ανακαίνισης για παρουσιάσεις προς τους εργολάβους και δεν επιστράφηκε ποτέ."
+                    "en": "The backup projector went to the renovation two weeks earlier.",
+                    "el": "Ο εφεδρικός προβολέας είχε πάει στην ανακαίνιση δύο εβδομάδες νωρίτερα."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15088,20 +14987,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "5:00 PM — The Feedback Review",
-                    "el": "5:00 μ.μ. — Η Αξιολόγηση Σχολίων"
+                    "en": "5:00 PM",
+                    "el": "5:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the feedback forms collected from individual conference attendees at the end of Day 1. Out of 120 attendees, 87 returned forms.",
-                    "el": "Έχετε τα έντυπα αξιολόγησης που συγκεντρώθηκαν από μεμονωμένους συμμετέχοντες στο συνέδριο στο τέλος της Ημέρας 1. Από τους 120 συμμετέχοντες, οι 87 επέστρεψαν έντυπα."
+                    "en": "Feedback forms.",
+                    "el": "Έντυπα αξιολόγησης."
                   },
                   "scene": {
-                    "en": "You hold the feedback forms collected from individual conference attendees at the end of Day 1. Out of 120 attendees, 87 returned forms. The overall satisfaction score was 2.1 out of 10. The most common complaints were about technology problems, late food service, and the heat in the conference hall. Many attendees also wrote that staff members seemed unaware that a major conference was taking place and could not answer basic questions about the event schedule.",
-                    "el": "Έχετε τα έντυπα αξιολόγησης που συγκεντρώθηκαν από μεμονωμένους συμμετέχοντες στο συνέδριο στο τέλος της Ημέρας 1. Από τους 120 συμμετέχοντες, οι 87 επέστρεψαν έντυπα. Η συνολική βαθμολογία ικανοποίησης ήταν 2,1 στα 10. Τα πιο συχνά παράπονα αφορούσαν τα τεχνολογικά προβλήματα, το καθυστερημένο σερβίρισμα φαγητού και τη ζέστη στην αίθουσα του συνεδρίου. Πολλοί συμμετέχοντες έγραψαν επίσης ότι το προσωπικό φαινόταν να αγνοεί ότι πραγματοποιούνταν μεγάλο συνέδριο και δεν μπορούσε να απαντήσει σε βασικές ερωτήσεις για το πρόγραμμα της εκδήλωσης."
+                    "en": "My record shows a 2.1/10 score; most forms name the Wi-Fi.",
+                    "el": "Το αρχείο μου δείχνει βαθμολογία 2,1/10· τα περισσότερα έντυπα αναφέρουν το Wi-Fi."
                   },
                   "keyDetail": {
-                    "en": "73% of the feedback forms mentioned the same internet problem — the Wi-Fi password given to attendees was for the general guest network (limited to 5 Mbps shared among all hotel guests), not the dedicated conference network (50 Mbps) that was included in the event contract.",
-                    "el": "Το 73% των εντύπων αξιολόγησης ανέφερε το ίδιο πρόβλημα με το internet — ο κωδικός Wi-Fi που δόθηκε στους συμμετέχοντες ήταν για το γενικό δίκτυο επισκεπτών (με όριο στα 5 Mbps, μοιρασμένο σε όλους τους πελάτες του ξενοδοχείου), όχι για το αποκλειστικό δίκτυο του συνεδρίου (50 Mbps) που περιλαμβανόταν στο συμβόλαιο της εκδήλωσης."
+                    "en": "Attendees got the guest network, not the contracted conference Wi-Fi.",
+                    "el": "Δόθηκε το δίκτυο επισκεπτών, όχι το Wi-Fi συνεδρίου του συμβολαίου."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15193,12 +15092,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-02_tourism_02_loc2.svg",
             "content": {
               "introduction": {
-                "en": "You hold the events coordinator's personal timeline from Day 1 of the conference. The coordinator, Elena, arrived at 07:00 to supervise the setup. She noticed immediately that the banquet team had not started preparations for the coffee break.\n\nYou hold a detailed comparison between the original contract and what was actually delivered during the conference. The comparison document lists 12 specific items from the contract alongside the actual delivery. Several major discrepancies are visible: the dedicated AV technician was reduced to on-call support, the conference Wi-Fi network was not activated, and one of the two promised breakout rooms was not available.",
-                "el": "Έχετε το προσωπικό χρονοδιάγραμμα της συντονίστριας εκδηλώσεων από την Ημέρα 1 του συνεδρίου. Η συντονίστρια, η Έλενα, έφτασε στις 07:00 για να επιβλέψει το στήσιμο. Παρατήρησε αμέσως ότι το τμήμα banquet δεν είχε ξεκινήσει τις προετοιμασίες για το διάλειμμα καφέ.\n\nΈχετε μια αναλυτική σύγκριση ανάμεσα στο αρχικό συμβόλαιο και σε ό,τι τελικά παραδόθηκε κατά τη διάρκεια του συνεδρίου. Το έγγραφο σύγκρισης απαριθμεί 12 συγκεκριμένα σημεία του συμβολαίου παράλληλα με την πραγματική παράδοση. Είναι εμφανείς αρκετές σημαντικές αποκλίσεις: ο αποκλειστικός AV τεχνικός περιορίστηκε σε on-call υποστήριξη, το δίκτυο Wi-Fi του συνεδρίου δεν ενεργοποιήθηκε και ένα από τα δύο υποσχεμένα breakout rooms δεν ήταν διαθέσιμο."
+                "en": "Elena, the events coordinator, arrived at 07:00 to supervise the setup. The banquet team had not started preparing the coffee break. A comparison sheet shows on-call AV, no conference Wi-Fi and a missing breakout room. Any change needed the client's written approval.",
+                "el": "Η Έλενα, η συντονίστρια εκδηλώσεων, έφτασε στις 07:00 για να επιβλέψει το στήσιμο. Η ομάδα δεξιώσεων δεν είχε ξεκινήσει την προετοιμασία για το διάλειμμα καφέ. Ένα φύλλο σύγκρισης δείχνει AV σε ετοιμότητα, χωρίς Wi-Fi συνεδρίου, και μία αίθουσα λιγότερη. Κάθε αλλαγή ήθελε γραπτή έγκριση του πελάτη."
               },
               "scenario": {
-                "en": "You move to interview the staff who worked the event. Each role hears a different account — sales, operations, AV technical, kitchen — and the contradictions matter as much as the agreement. Use AR view to take in your assigned account, then bring it back to the team to find the root cause.",
-                "el": "Μετακινείστε για να πάρετε συνεντεύξεις από το προσωπικό που δούλεψε στην εκδήλωση. Κάθε ρόλος ακούει μια διαφορετική αφήγηση — πωλήσεις, λειτουργίες, τεχνικό τμήμα AV, κουζίνα — και οι αντιφάσεις μετράνε όσο και τα σημεία όπου συμφωνούν. Χρησιμοποιήστε την προβολή AR για να ακούσετε την ανατεθειμένη αφήγησή σας, και έπειτα φέρτε την πίσω στην ομάδα για να βρείτε τη βασική αιτία."
+                "en": "You turn to the staff's own accounts of the event.",
+                "el": "Περνάς στις καταθέσεις του προσωπικού για την εκδήλωση."
               },
               "arContent": [
                 {
@@ -15401,39 +15300,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the events coordinator's personal timeline from Day 1 of the conference. The coordinator, Elena, arrived at 07:00 to supervise the setup. She noticed immediately that the banquet team had not started preparations for the coffee break. At 07:15 she called the banquet kitchen but no one answered. At 09:20, after the projector failure, she sent an urgent email to the General Manager requesting emergency technical support and permission to call an external AV company. She made several decisions throughout the morning to keep the event running, including borrowing a projector from the business centre.\n\nNAVIGATOR ONLY: You hold a detailed comparison between the original contract and what was actually delivered during the conference. The comparison document lists 12 specific items from the contract alongside the actual delivery. Several major discrepancies are visible: the dedicated AV technician was reduced to on-call support, the conference Wi-Fi network was not activated, and one of the two promised breakout rooms was not available. The contract clearly states that any changes to the agreed services require written approval from the client.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε το προσωπικό χρονοδιάγραμμα της συντονίστριας εκδηλώσεων από την Ημέρα 1 του συνεδρίου. Η συντονίστρια, η Έλενα, έφτασε στις 07:00 για να επιβλέψει το στήσιμο. Παρατήρησε αμέσως ότι το τμήμα banquet δεν είχε ξεκινήσει τις προετοιμασίες για το διάλειμμα καφέ. Στις 07:15 κάλεσε την κουζίνα του banquet αλλά κανείς δεν απάντησε. Στις 09:20, μετά την αστοχία του προβολέα, έστειλε επείγον email στη γενική διευθύντρια ζητώντας άμεση τεχνική υποστήριξη και άδεια να καλέσει εξωτερική εταιρεία AV. Πήρε πολλές αποφάσεις κατά τη διάρκεια του πρωινού για να κρατήσει την εκδήλωση σε λειτουργία, μεταξύ άλλων δανειζόμενη έναν προβολέα από το business centre.\n\nΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε μια αναλυτική σύγκριση ανάμεσα στο αρχικό συμβόλαιο και σε ό,τι τελικά παραδόθηκε κατά τη διάρκεια του συνεδρίου. Το έγγραφο σύγκρισης απαριθμεί 12 συγκεκριμένα σημεία του συμβολαίου παράλληλα με την πραγματική παράδοση. Είναι εμφανείς αρκετές σημαντικές αποκλίσεις: ο αποκλειστικός AV τεχνικός περιορίστηκε σε on-call υποστήριξη, το δίκτυο Wi-Fi του συνεδρίου δεν ενεργοποιήθηκε και ένα από τα δύο υποσχεμένα breakout rooms δεν ήταν διαθέσιμο. Το συμβόλαιο αναφέρει σαφώς ότι οποιαδήποτε αλλαγή στις συμφωνημένες υπηρεσίες απαιτεί γραπτή έγκριση από τον πελάτη."
+                  "en": "NAVIGATOR ONLY: My record shows Elena's urgent email to the General Manager at 09:20.\nIt does not show what the kitchen changed.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει το επείγον μήνυμα της Έλενας στη γενική διευθύντρια στις 09:20.\nΔεν δείχνει τι άλλαξε η κουζίνα."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the kitchen team's internal records from the days before and during the conference. The head chef had planned a special menu featuring local Aegean cuisine, as requested by the client. Three days before the event, the hotel's regular seafood supplier informed the kitchen that fresh local prawns were unavailable due to bad weather. The purchasing department ordered a replacement from an alternative supplier on the mainland. On the morning of the gala dinner (Day 2), the delivery arrived — but the products were not what the chef expected.\n\nNARRATOR ONLY: You hold a selection of internal emails and messages exchanged between hotel departments in the three weeks before the conference. The correspondence shows growing concern from the events coordinator about the event's preparation. Elena sent multiple emails to the operations manager requesting additional staff, a second AV technician, and confirmation that both breakout rooms would be available. The operations manager responded to each request, but the tone of the replies was dismissive.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε τα εσωτερικά αρχεία της κουζίνας από τις ημέρες πριν και κατά τη διάρκεια του συνεδρίου. Ο executive chef είχε σχεδιάσει ένα ειδικό μενού με τοπική αιγαιοπελαγίτικη κουζίνα, όπως είχε ζητήσει ο πελάτης. Τρεις ημέρες πριν από την εκδήλωση, ο τακτικός προμηθευτής θαλασσινών του ξενοδοχείου ενημέρωσε την κουζίνα ότι δεν υπήρχαν διαθέσιμες φρέσκες ντόπιες γαρίδες λόγω κακοκαιρίας. Το τμήμα προμηθειών παρήγγειλε αντικατάσταση από εναλλακτικό προμηθευτή στην ηπειρωτική χώρα. Το πρωί του επίσημου δείπνου (gala dinner, Ημέρα 2), η παράδοση έφτασε — αλλά τα προϊόντα δεν ήταν αυτά που περίμενε ο σεφ.\n\nΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε μια επιλογή εσωτερικών email και μηνυμάτων που ανταλλάχθηκαν μεταξύ τμημάτων του ξενοδοχείου κατά τις τρεις εβδομάδες πριν από το συνέδριο. Η αλληλογραφία δείχνει αυξανόμενη ανησυχία της συντονίστριας εκδηλώσεων για την προετοιμασία της εκδήλωσης. Η Έλενα έστειλε πολλαπλά email στον διευθυντή λειτουργιών ζητώντας επιπλέον προσωπικό, έναν δεύτερο AV τεχνικό και επιβεβαίωση ότι και τα δύο breakout rooms θα ήταν διαθέσιμα. Ο διευθυντής λειτουργιών απαντούσε σε κάθε αίτημα, αλλά ο τόνος των απαντήσεων ήταν απορριπτικός."
+                  "en": "NARRATOR ONLY: My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.\nIt does not show the staff cuts.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά λόγω κακοκαιρίας.\nΔεν δείχνει τις περικοπές προσωπικού."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the housekeeping and facilities team's shift notes from Day 1. The morning shift supervisor, Dimitris, arrived at 06:00 for pre-event preparation checks. He inspected the Panorama Conference Hall at 06:30 and found two problems. First, the chairs were still arranged in banquet style from a wedding the night before — they needed to be rearranged into theatre style for the conference. Second, he noticed that the air conditioning system was still set to heating mode from the previous evening's event. He submitted a maintenance request for the air conditioning at 06:35.\n\nRECORDER ONLY: You hold post-event reports from two previous large events held at the hotel in the past six months. The first report is from a medical conference (85 attendees, held three months ago). The second is from a product launch event (60 attendees, held five months ago). Both reports were prepared by the events coordinator and submitted to the hotel management. Each report includes a \"Lessons Learned\" section with specific recommendations for improvement. The reports were filed in the hotel's quality management system.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε τις σημειώσεις βάρδιας του τμήματος ορόφων και εγκαταστάσεων από την Ημέρα 1. Ο υπεύθυνος πρωινής βάρδιας, ο Δημήτρης, έφτασε στις 06:00 για τους ελέγχους προετοιμασίας πριν από την εκδήλωση. Επιθεώρησε την Αίθουσα Συνεδρίων Panorama στις 06:30 και βρήκε δύο προβλήματα. Πρώτον, οι καρέκλες ήταν ακόμη τοποθετημένες σε διάταξη banquet από έναν γάμο του προηγούμενου βραδιού — χρειαζόταν να αναδιαταχθούν σε διάταξη theatre για το συνέδριο. Δεύτερον, παρατήρησε ότι το σύστημα air condition ήταν ακόμη ρυθμισμένο σε λειτουργία θέρμανσης από την εκδήλωση του προηγούμενου βραδιού. Υπέβαλε αίτημα συντήρησης για το air condition στις 06:35.\n\nΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε αναφορές μετά την εκδήλωση από δύο προηγούμενες μεγάλες εκδηλώσεις που πραγματοποιήθηκαν στο ξενοδοχείο τους τελευταίους έξι μήνες. Η πρώτη αναφορά είναι από ένα ιατρικό συνέδριο (85 συμμετέχοντες, πριν από τρεις μήνες). Η δεύτερη είναι από μια εκδήλωση παρουσίασης προϊόντος (60 συμμετέχοντες, πριν από πέντε μήνες). Και οι δύο αναφορές ετοιμάστηκαν από τη συντονίστρια εκδηλώσεων και υποβλήθηκαν στη διεύθυνση του ξενοδοχείου. Κάθε αναφορά περιλαμβάνει ενότητα «Lessons Learned» με συγκεκριμένες συστάσεις βελτίωσης. Οι αναφορές αρχειοθετήθηκαν στο σύστημα διαχείρισης ποιότητας του ξενοδοχείου."
+                  "en": "RECORDER ONLY: My record shows Dimitris reported the AC on heating at 06:35.\nIt does not show where the GM was.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο Δημήτρης ανέφερε στις 06:35 το κλιματιστικό σε θέρμανση.\nΔεν δείχνει πού ήταν η γενική διευθύντρια."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the front desk communication logs from Day 1 of the conference. The morning shift receptionist, Nikos, started his shift at 07:00. He had not received any briefing about the corporate conference because the night shift team forgot to include it in the handover notes. From 09:30 onwards, conference attendees began approaching the front desk with complaints — about the heat, the Wi-Fi, the late coffee, and the projector problem. By 13:00, the front desk had received 14 formal complaints from different attendees.\n\nCRITIC ONLY: You hold confidential management documents from the last quarter. These include the hotel's budget revision report, staffing decisions, and the booking approval record for the Aegean Finance Group conference. At the start of the tourist season, the hotel's ownership group instructed all department heads to reduce operational costs. The events department was directly affected by these cuts. Additionally, the hotel had started a renovation of the east wing two months before the conference, which was still ongoing during the event.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τα αρχεία επικοινωνίας της ρεσεψιόν από την Ημέρα 1 του συνεδρίου. Ο υπάλληλος ρεσεψιόν πρωινής βάρδιας, ο Νίκος, ξεκίνησε τη βάρδιά του στις 07:00. Δεν είχε λάβει κανένα briefing για το εταιρικό συνέδριο, γιατί η νυχτερινή βάρδια ξέχασε να το συμπεριλάβει στις σημειώσεις παράδοσης. Από τις 09:30 και μετά, οι συμμετέχοντες στο συνέδριο άρχισαν να απευθύνονται στη ρεσεψιόν με παράπονα — για τη ζέστη, το Wi-Fi, τον καθυστερημένο καφέ και το πρόβλημα με τον προβολέα. Μέχρι τις 13:00, η ρεσεψιόν είχε λάβει 14 επίσημα παράπονα από διαφορετικούς συμμετέχοντες.\n\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε εμπιστευτικά διοικητικά έγγραφα από το τελευταίο τρίμηνο. Περιλαμβάνουν την αναφορά αναθεώρησης του προϋπολογισμού του ξενοδοχείου, αποφάσεις στελέχωσης και το αρχείο έγκρισης της κράτησης για το συνέδριο της Aegean Finance Group. Στην αρχή της τουριστικής σεζόν, το ιδιοκτησιακό σχήμα του ξενοδοχείου έδωσε οδηγίες σε όλους τους υπεύθυνους τμημάτων να μειώσουν τα λειτουργικά έξοδα. Το τμήμα εκδηλώσεων επηρεάστηκε άμεσα από αυτές τις περικοπές. Επιπλέον, το ξενοδοχείο είχε ξεκινήσει την ανακαίνιση της ανατολικής πτέρυγας δύο μήνες πριν από το συνέδριο, η οποία ήταν ακόμη σε εξέλιξη κατά τη διάρκεια της εκδήλωσης."
+                  "en": "CRITIC ONLY: My record shows a 30% staff cut and 14 complaints at reception.\nIt does not show why the hall overheated.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν.\nΔεν δείχνει γιατί ζεστάθηκε τόσο η αίθουσα."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "9:00 AM — The Absent Manager",
-                    "el": "9:00 π.μ. — Η Απούσα Διευθύντρια"
+                    "en": "9:00 AM",
+                    "el": "9:00 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the events coordinator's personal timeline from Day 1 of the conference. The coordinator, Elena, arrived at 07:00 to supervise the setup.\n\nYou hold a detailed comparison between the original contract and what was actually delivered during the conference. The comparison document lists 12 specific items from the contract alongside the actual delivery.",
-                    "el": "Έχετε το προσωπικό χρονοδιάγραμμα της συντονίστριας εκδηλώσεων από την Ημέρα 1 του συνεδρίου. Η συντονίστρια, η Έλενα, έφτασε στις 07:00 για να επιβλέψει το στήσιμο.\n\nΈχετε μια αναλυτική σύγκριση ανάμεσα στο αρχικό συμβόλαιο και σε ό,τι τελικά παραδόθηκε κατά τη διάρκεια του συνεδρίου. Το έγγραφο σύγκρισης απαριθμεί 12 συγκεκριμένα σημεία του συμβολαίου παράλληλα με την πραγματική παράδοση."
+                    "en": "Elena's timeline.",
+                    "el": "Χρονολόγιο της Έλενας."
                   },
                   "scene": {
-                    "en": "You hold the events coordinator's personal timeline from Day 1 of the conference. The coordinator, Elena, arrived at 07:00 to supervise the setup. She noticed immediately that the banquet team had not started preparations for the coffee break. At 07:15 she called the banquet kitchen but no one answered. At 09:20, after the projector failure, she sent an urgent email to the General Manager requesting emergency technical support and permission to call an external AV company. She made several decisions throughout the morning to keep the event running, including borrowing a projector from the business centre.\n\nYou hold a detailed comparison between the original contract and what was actually delivered during the conference. The comparison document lists 12 specific items from the contract alongside the actual delivery. Several major discrepancies are visible: the dedicated AV technician was reduced to on-call support, the conference Wi-Fi network was not activated, and one of the two promised breakout rooms was not available. The contract clearly states that any changes to the agreed services require written approval from the client.",
-                    "el": "Έχετε το προσωπικό χρονοδιάγραμμα της συντονίστριας εκδηλώσεων από την Ημέρα 1 του συνεδρίου. Η συντονίστρια, η Έλενα, έφτασε στις 07:00 για να επιβλέψει το στήσιμο. Παρατήρησε αμέσως ότι το τμήμα banquet δεν είχε ξεκινήσει τις προετοιμασίες για το διάλειμμα καφέ. Στις 07:15 κάλεσε την κουζίνα του banquet αλλά κανείς δεν απάντησε. Στις 09:20, μετά την αστοχία του προβολέα, έστειλε επείγον email στη γενική διευθύντρια ζητώντας άμεση τεχνική υποστήριξη και άδεια να καλέσει εξωτερική εταιρεία AV. Πήρε πολλές αποφάσεις κατά τη διάρκεια του πρωινού για να κρατήσει την εκδήλωση σε λειτουργία, μεταξύ άλλων δανειζόμενη έναν προβολέα από το business centre.\n\nΈχετε μια αναλυτική σύγκριση ανάμεσα στο αρχικό συμβόλαιο και σε ό,τι τελικά παραδόθηκε κατά τη διάρκεια του συνεδρίου. Το έγγραφο σύγκρισης απαριθμεί 12 συγκεκριμένα σημεία του συμβολαίου παράλληλα με την πραγματική παράδοση. Είναι εμφανείς αρκετές σημαντικές αποκλίσεις: ο αποκλειστικός AV τεχνικός περιορίστηκε σε on-call υποστήριξη, το δίκτυο Wi-Fi του συνεδρίου δεν ενεργοποιήθηκε και ένα από τα δύο υποσχεμένα breakout rooms δεν ήταν διαθέσιμο. Το συμβόλαιο αναφέρει σαφώς ότι οποιαδήποτε αλλαγή στις συμφωνημένες υπηρεσίες απαιτεί γραπτή έγκριση από τον πελάτη."
+                    "en": "My record shows Elena's urgent email to the General Manager at 09:20.",
+                    "el": "Το αρχείο μου δείχνει το επείγον μήνυμα της Έλενας στη γενική διευθύντρια στις 09:20."
                   },
                   "keyDetail": {
-                    "en": "The General Manager was off-site at a regional tourism board meeting and did not read Elena's urgent email until 14:00 — by that time, the CEO's keynote had been delivered without any visual presentation, and the client had already made a formal verbal complaint.\n\nThe Athena breakout room was reassigned to a wedding reception group that booked two weeks after the conference contract was signed — this decision was made by the sales department to secure additional revenue, and the events coordinator was not informed until the day before the conference.",
-                    "el": "Η γενική διευθύντρια βρισκόταν εκτός ξενοδοχείου σε συνάντηση του περιφερειακού τουριστικού συμβουλίου και δεν διάβασε το επείγον email της Έλενας παρά στις 14:00 — μέχρι εκείνη τη στιγμή, η κεντρική ομιλία του CEO είχε ήδη πραγματοποιηθεί χωρίς καμία οπτική παρουσίαση και ο πελάτης είχε ήδη υποβάλει επίσημο προφορικό παράπονο.\n\nΤο breakout room Athena εκχωρήθηκε σε γκρουπ δεξίωσης γάμου που έκανε κράτηση δύο εβδομάδες μετά την υπογραφή του συμβολαίου του συνεδρίου — η απόφαση αυτή πάρθηκε από το τμήμα πωλήσεων για την εξασφάλιση επιπλέον εσόδων, και η συντονίστρια εκδηλώσεων δεν ενημερώθηκε παρά την ημέρα πριν από το συνέδριο."
+                    "en": "Sofia Alexiou was off-site and read it only at 14:00.",
+                    "el": "Η Σοφία Αλεξίου έλειπε και το διάβασε μόλις στις 14:00."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15449,20 +15348,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:00 AM — The Substitution",
-                    "el": "11:00 π.μ. — Η Υποκατάσταση"
+                    "en": "11:00 AM",
+                    "el": "11:00 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the kitchen team's internal records from the days before and during the conference. The head chef had planned a special menu featuring local Aegean cuisine, as requested by the client.\n\nYou hold a selection of internal emails and messages exchanged between hotel departments in the three weeks before the conference. The correspondence shows growing concern from the events coordinator about the event's preparation.",
-                    "el": "Έχετε τα εσωτερικά αρχεία της κουζίνας από τις ημέρες πριν και κατά τη διάρκεια του συνεδρίου. Ο executive chef είχε σχεδιάσει ένα ειδικό μενού με τοπική αιγαιοπελαγίτικη κουζίνα, όπως είχε ζητήσει ο πελάτης.\n\nΈχετε μια επιλογή εσωτερικών email και μηνυμάτων που ανταλλάχθηκαν μεταξύ τμημάτων του ξενοδοχείου κατά τις τρεις εβδομάδες πριν από το συνέδριο. Η αλληλογραφία δείχνει αυξανόμενη ανησυχία της συντονίστριας εκδηλώσεων για την προετοιμασία της εκδήλωσης."
+                    "en": "Kitchen records.",
+                    "el": "Αρχεία κουζίνας."
                   },
                   "scene": {
-                    "en": "You hold the kitchen team's internal records from the days before and during the conference. The head chef had planned a special menu featuring local Aegean cuisine, as requested by the client. Three days before the event, the hotel's regular seafood supplier informed the kitchen that fresh local prawns were unavailable due to bad weather. The purchasing department ordered a replacement from an alternative supplier on the mainland. On the morning of the gala dinner (Day 2), the delivery arrived — but the products were not what the chef expected.\n\nYou hold a selection of internal emails and messages exchanged between hotel departments in the three weeks before the conference. The correspondence shows growing concern from the events coordinator about the event's preparation. Elena sent multiple emails to the operations manager requesting additional staff, a second AV technician, and confirmation that both breakout rooms would be available. The operations manager responded to each request, but the tone of the replies was dismissive.",
-                    "el": "Έχετε τα εσωτερικά αρχεία της κουζίνας από τις ημέρες πριν και κατά τη διάρκεια του συνεδρίου. Ο executive chef είχε σχεδιάσει ένα ειδικό μενού με τοπική αιγαιοπελαγίτικη κουζίνα, όπως είχε ζητήσει ο πελάτης. Τρεις ημέρες πριν από την εκδήλωση, ο τακτικός προμηθευτής θαλασσινών του ξενοδοχείου ενημέρωσε την κουζίνα ότι δεν υπήρχαν διαθέσιμες φρέσκες ντόπιες γαρίδες λόγω κακοκαιρίας. Το τμήμα προμηθειών παρήγγειλε αντικατάσταση από εναλλακτικό προμηθευτή στην ηπειρωτική χώρα. Το πρωί του επίσημου δείπνου (gala dinner, Ημέρα 2), η παράδοση έφτασε — αλλά τα προϊόντα δεν ήταν αυτά που περίμενε ο σεφ.\n\nΈχετε μια επιλογή εσωτερικών email και μηνυμάτων που ανταλλάχθηκαν μεταξύ τμημάτων του ξενοδοχείου κατά τις τρεις εβδομάδες πριν από το συνέδριο. Η αλληλογραφία δείχνει αυξανόμενη ανησυχία της συντονίστριας εκδηλώσεων για την προετοιμασία της εκδήλωσης. Η Έλενα έστειλε πολλαπλά email στον διευθυντή λειτουργιών ζητώντας επιπλέον προσωπικό, έναν δεύτερο AV τεχνικό και επιβεβαίωση ότι και τα δύο breakout rooms θα ήταν διαθέσιμα. Ο διευθυντής λειτουργιών απαντούσε σε κάθε αίτημα, αλλά ο τόνος των απαντήσεων ήταν απορριπτικός."
+                    "en": "My record shows bad weather stopped fresh Aegean prawns for the Gala Dinner.",
+                    "el": "Το αρχείο μου δείχνει έλλειψη φρέσκων γαρίδων Αιγαίου για το γκαλά λόγω κακοκαιρίας."
                   },
                   "keyDetail": {
-                    "en": "The alternative supplier delivered frozen imported shrimp instead of the fresh local prawns specified in the gala dinner menu, and the head chef decided to use them as a substitute without informing the events coordinator or the client about the change.\n\nIn an email sent three weeks before the conference, Elena wrote: \"I want to formally flag that this event is under-resourced and at serious risk of failure\" — the operations manager replied: \"We will manage with current staff levels. No additional budget has been approved. Please do your best with what we have.\"",
-                    "el": "Ο εναλλακτικός προμηθευτής παρέδωσε κατεψυγμένες εισαγόμενες γαρίδες αντί για τις φρέσκες ντόπιες γαρίδες που καθόριζε το μενού του επίσημου δείπνου (gala dinner), και ο executive chef αποφάσισε να τις χρησιμοποιήσει ως υποκατάστατο, χωρίς να ενημερώσει τη συντονίστρια εκδηλώσεων ή τον πελάτη για την αλλαγή.\n\nΣε email που στάλθηκε τρεις εβδομάδες πριν από το συνέδριο, η Έλενα έγραψε: «Θέλω να επισημάνω επίσημα ότι η εκδήλωση δεν έχει επαρκείς πόρους και κινδυνεύει σοβαρά να αποτύχει» — ο διευθυντής λειτουργιών απάντησε: «Θα τα βγάλουμε πέρα με το υπάρχον προσωπικό. Δεν έχει εγκριθεί επιπλέον προϋπολογισμός. Παρακαλώ κάντε ό,τι καλύτερο μπορείτε με όσα έχουμε.»"
+                    "en": "The chef used frozen imported shrimp and told no one.",
+                    "el": "Ο σεφ έβαλε κατεψυγμένες εισαγόμενες γαρίδες και δεν ενημέρωσε κανέναν."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15478,20 +15377,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "1:30 PM — The Misrouted Request",
-                    "el": "1:30 μ.μ. — Το Αίτημα που Δρομολογήθηκε Λάθος"
+                    "en": "1:30 PM",
+                    "el": "1:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the housekeeping and facilities team's shift notes from Day 1. The morning shift supervisor, Dimitris, arrived at 06:00 for pre-event preparation checks.\n\nYou hold post-event reports from two previous large events held at the hotel in the past six months. The first report is from a medical conference (85 attendees, held three months ago).",
-                    "el": "Έχετε τις σημειώσεις βάρδιας του τμήματος ορόφων και εγκαταστάσεων από την Ημέρα 1. Ο υπεύθυνος πρωινής βάρδιας, ο Δημήτρης, έφτασε στις 06:00 για τους ελέγχους προετοιμασίας πριν από την εκδήλωση.\n\nΈχετε αναφορές μετά την εκδήλωση από δύο προηγούμενες μεγάλες εκδηλώσεις που πραγματοποιήθηκαν στο ξενοδοχείο τους τελευταίους έξι μήνες. Η πρώτη αναφορά είναι από ένα ιατρικό συνέδριο (85 συμμετέχοντες, πριν από τρεις μήνες)."
+                    "en": "Facilities notes.",
+                    "el": "Σημειώσεις εγκαταστάσεων."
                   },
                   "scene": {
-                    "en": "You hold the housekeeping and facilities team's shift notes from Day 1. The morning shift supervisor, Dimitris, arrived at 06:00 for pre-event preparation checks. He inspected the Panorama Conference Hall at 06:30 and found two problems. First, the chairs were still arranged in banquet style from a wedding the night before — they needed to be rearranged into theatre style for the conference. Second, he noticed that the air conditioning system was still set to heating mode from the previous evening's event. He submitted a maintenance request for the air conditioning at 06:35.\n\nYou hold post-event reports from two previous large events held at the hotel in the past six months. The first report is from a medical conference (85 attendees, held three months ago). The second is from a product launch event (60 attendees, held five months ago). Both reports were prepared by the events coordinator and submitted to the hotel management. Each report includes a \"Lessons Learned\" section with specific recommendations for improvement. The reports were filed in the hotel's quality management system.",
-                    "el": "Έχετε τις σημειώσεις βάρδιας του τμήματος ορόφων και εγκαταστάσεων από την Ημέρα 1. Ο υπεύθυνος πρωινής βάρδιας, ο Δημήτρης, έφτασε στις 06:00 για τους ελέγχους προετοιμασίας πριν από την εκδήλωση. Επιθεώρησε την Αίθουσα Συνεδρίων Panorama στις 06:30 και βρήκε δύο προβλήματα. Πρώτον, οι καρέκλες ήταν ακόμη τοποθετημένες σε διάταξη banquet από έναν γάμο του προηγούμενου βραδιού — χρειαζόταν να αναδιαταχθούν σε διάταξη theatre για το συνέδριο. Δεύτερον, παρατήρησε ότι το σύστημα air condition ήταν ακόμη ρυθμισμένο σε λειτουργία θέρμανσης από την εκδήλωση του προηγούμενου βραδιού. Υπέβαλε αίτημα συντήρησης για το air condition στις 06:35.\n\nΈχετε αναφορές μετά την εκδήλωση από δύο προηγούμενες μεγάλες εκδηλώσεις που πραγματοποιήθηκαν στο ξενοδοχείο τους τελευταίους έξι μήνες. Η πρώτη αναφορά είναι από ένα ιατρικό συνέδριο (85 συμμετέχοντες, πριν από τρεις μήνες). Η δεύτερη είναι από μια εκδήλωση παρουσίασης προϊόντος (60 συμμετέχοντες, πριν από πέντε μήνες). Και οι δύο αναφορές ετοιμάστηκαν από τη συντονίστρια εκδηλώσεων και υποβλήθηκαν στη διεύθυνση του ξενοδοχείου. Κάθε αναφορά περιλαμβάνει ενότητα «Lessons Learned» με συγκεκριμένες συστάσεις βελτίωσης. Οι αναφορές αρχειοθετήθηκαν στο σύστημα διαχείρισης ποιότητας του ξενοδοχείου."
+                    "en": "My record shows Dimitris reported the AC on heating at 06:35.",
+                    "el": "Το αρχείο μου δείχνει ότι ο Δημήτρης ανέφερε στις 06:35 το κλιματιστικό σε θέρμανση."
                   },
                   "keyDetail": {
-                    "en": "The maintenance request for the air conditioning was automatically categorised by the system as \"low priority\" because it was filed under \"temperature adjustment\" instead of \"event preparation urgent\" — as a result, no technician was sent until 11:00, and the hall remained at 28°C throughout the morning sessions.\n\nThe medical conference post-event report listed the same three problems that occurred during the Aegean Finance Group event — AV equipment failure, catering delays, and poor interdepartmental communication — with specific corrective actions recommended, but none of the recommendations were implemented.",
-                    "el": "Το αίτημα συντήρησης για το air condition κατηγοριοποιήθηκε αυτόματα από το σύστημα ως «low priority», επειδή είχε υποβληθεί στην κατηγορία «temperature adjustment» αντί για «event preparation urgent» — ως αποτέλεσμα, δεν στάλθηκε τεχνικός παρά στις 11:00, και η αίθουσα παρέμεινε στους 28°C καθ' όλη τη διάρκεια των πρωινών συνεδριών.\n\nΗ αναφορά μετά την εκδήλωση για το ιατρικό συνέδριο απαριθμούσε τα ίδια τρία προβλήματα που σημειώθηκαν κατά την εκδήλωση της Aegean Finance Group — αστοχία AV εξοπλισμού, καθυστερήσεις catering και κακή επικοινωνία μεταξύ τμημάτων — με συγκεκριμένες προτεινόμενες διορθωτικές ενέργειες, καμία όμως από τις συστάσεις δεν εφαρμόστηκε."
+                    "en": "The request was classified low priority; no technician came until 11:00.",
+                    "el": "Το αίτημα χαρακτηρίστηκε χαμηλής προτεραιότητας· τεχνικός ήρθε μόλις στις 11:00."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15507,20 +15406,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "5:30 PM — The Briefing Breakdown",
-                    "el": "5:30 μ.μ. — Η Αποτυχία Ενημέρωσης"
+                    "en": "5:30 PM",
+                    "el": "5:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the front desk communication logs from Day 1 of the conference. The morning shift receptionist, Nikos, started his shift at 07:00.\n\nYou hold confidential management documents from the last quarter. These include the hotel's budget revision report, staffing decisions, and the booking approval record for the Aegean Finance Group conference.",
-                    "el": "Έχετε τα αρχεία επικοινωνίας της ρεσεψιόν από την Ημέρα 1 του συνεδρίου. Ο υπάλληλος ρεσεψιόν πρωινής βάρδιας, ο Νίκος, ξεκίνησε τη βάρδιά του στις 07:00.\n\nΈχετε εμπιστευτικά διοικητικά έγγραφα από το τελευταίο τρίμηνο. Περιλαμβάνουν την αναφορά αναθεώρησης του προϋπολογισμού του ξενοδοχείου, αποφάσεις στελέχωσης και το αρχείο έγκρισης της κράτησης για το συνέδριο της Aegean Finance Group."
+                    "en": "Reception and budget records.",
+                    "el": "Αρχεία ρεσεψιόν και προϋπολογισμού."
                   },
                   "scene": {
-                    "en": "You hold the front desk communication logs from Day 1 of the conference. The morning shift receptionist, Nikos, started his shift at 07:00. He had not received any briefing about the corporate conference because the night shift team forgot to include it in the handover notes. From 09:30 onwards, conference attendees began approaching the front desk with complaints — about the heat, the Wi-Fi, the late coffee, and the projector problem. By 13:00, the front desk had received 14 formal complaints from different attendees.\n\nYou hold confidential management documents from the last quarter. These include the hotel's budget revision report, staffing decisions, and the booking approval record for the Aegean Finance Group conference. At the start of the tourist season, the hotel's ownership group instructed all department heads to reduce operational costs. The events department was directly affected by these cuts. Additionally, the hotel had started a renovation of the east wing two months before the conference, which was still ongoing during the event.",
-                    "el": "Έχετε τα αρχεία επικοινωνίας της ρεσεψιόν από την Ημέρα 1 του συνεδρίου. Ο υπάλληλος ρεσεψιόν πρωινής βάρδιας, ο Νίκος, ξεκίνησε τη βάρδιά του στις 07:00. Δεν είχε λάβει κανένα briefing για το εταιρικό συνέδριο, γιατί η νυχτερινή βάρδια ξέχασε να το συμπεριλάβει στις σημειώσεις παράδοσης. Από τις 09:30 και μετά, οι συμμετέχοντες στο συνέδριο άρχισαν να απευθύνονται στη ρεσεψιόν με παράπονα — για τη ζέστη, το Wi-Fi, τον καθυστερημένο καφέ και το πρόβλημα με τον προβολέα. Μέχρι τις 13:00, η ρεσεψιόν είχε λάβει 14 επίσημα παράπονα από διαφορετικούς συμμετέχοντες.\n\nΈχετε εμπιστευτικά διοικητικά έγγραφα από το τελευταίο τρίμηνο. Περιλαμβάνουν την αναφορά αναθεώρησης του προϋπολογισμού του ξενοδοχείου, αποφάσεις στελέχωσης και το αρχείο έγκρισης της κράτησης για το συνέδριο της Aegean Finance Group. Στην αρχή της τουριστικής σεζόν, το ιδιοκτησιακό σχήμα του ξενοδοχείου έδωσε οδηγίες σε όλους τους υπεύθυνους τμημάτων να μειώσουν τα λειτουργικά έξοδα. Το τμήμα εκδηλώσεων επηρεάστηκε άμεσα από αυτές τις περικοπές. Επιπλέον, το ξενοδοχείο είχε ξεκινήσει την ανακαίνιση της ανατολικής πτέρυγας δύο μήνες πριν από το συνέδριο, η οποία ήταν ακόμη σε εξέλιξη κατά τη διάρκεια της εκδήλωσης."
+                    "en": "My record shows a 30% staff cut and 14 complaints at reception.",
+                    "el": "Το αρχείο μου δείχνει περικοπή προσωπικού 30% και 14 παράπονα στη ρεσεψιόν."
                   },
                   "keyDetail": {
-                    "en": "Because the morning receptionist was not briefed about the conference, all 14 complaints were logged in the system under \"general guest feedback\" instead of \"event-related issue\" — this meant the events department never received automatic notifications about the complaints, and no one from the events team saw them until the next day.\n\nHotel management reduced the events department staffing budget by 30% at the start of the season, cutting two permanent event support positions, and approved the Aegean Finance Group booking despite knowing that the east wing renovation would take equipment out of the backup AV storage room.",
-                    "el": "Επειδή ο πρωινός υπάλληλος ρεσεψιόν δεν είχε ενημερωθεί για το συνέδριο, και τα 14 παράπονα καταχωρίστηκαν στο σύστημα στην κατηγορία «general guest feedback» αντί για «event-related issue» — αυτό σήμαινε ότι το τμήμα εκδηλώσεων δεν έλαβε ποτέ αυτόματες ειδοποιήσεις για τα παράπονα, και κανείς από το τμήμα εκδηλώσεων δεν τα είδε παρά την επόμενη ημέρα.\n\nΗ διεύθυνση του ξενοδοχείου μείωσε τον προϋπολογισμό στελέχωσης του τμήματος εκδηλώσεων κατά 30% στην αρχή της σεζόν, καταργώντας δύο μόνιμες θέσεις υποστήριξης εκδηλώσεων, και ενέκρινε την κράτηση της Aegean Finance Group παρόλο που γνώριζε ότι η ανακαίνιση της ανατολικής πτέρυγας θα αφαιρούσε εξοπλισμό από την αποθήκη εφεδρικού εξοπλισμού AV."
+                    "en": "Reception, never briefed, logged the complaints as general feedback.",
+                    "el": "Η ρεσεψιόν, χωρίς ενημέρωση, πέρασε τα παράπονα ως γενικά σχόλια."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -15672,8 +15571,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_av_failure",
                 "text": {
-                  "en": "The AV/technical failures - The projector failure during the CEO's keynote was the most visible and damaging moment, and the lack of a dedicated technician on Days 2-3 violated the contract.",
-                  "el": "Οι τεχνικές αστοχίες AV - Η αστοχία του προβολέα κατά την κεντρική ομιλία του CEO ήταν η πιο ορατή και ζημιογόνα στιγμή, και η έλλειψη αποκλειστικού τεχνικού τις Ημέρες 2-3 παραβίαζε τη σύμβαση."
+                  "en": "The AV failures: the keynote projector failed, and Days 2-3 had no dedicated technician.",
+                  "el": "Οι αστοχίες AV: χάλασε ο προβολέας της ομιλίας, χωρίς αποκλειστικό τεχνικό τις Ημέρες 2-3."
                 },
                 "consequence": {
                   "en": "The assessment is partially correct but focuses on symptoms. The AV failure was highly visible but investigating staff accounts will reveal deeper systemic causes.",
@@ -15684,8 +15583,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_communication_breakdown",
                 "text": {
-                  "en": "The interdepartmental communication breakdown - Multiple failures (late coffee, wrong Wi-Fi, unbriefed staff, lost breakout room) all point to a systemic communication problem across departments.",
-                  "el": "Η κατάρρευση της επικοινωνίας μεταξύ τμημάτων - Πολλαπλές αποτυχίες (καθυστερημένος καφές, λάθος Wi-Fi, μη ενημερωμένο προσωπικό, χαμένη αίθουσα) δείχνουν συστημικό πρόβλημα επικοινωνίας."
+                  "en": "Poor communication between departments: late coffee, wrong Wi-Fi, unbriefed staff, a lost breakout room.",
+                  "el": "Κακή επικοινωνία μεταξύ τμημάτων: καθυστερημένος καφές, λάθος Wi-Fi, ανενημέρωτο προσωπικό, χαμένη αίθουσα."
                 },
                 "consequence": {
                   "en": "This balanced assessment correctly identifies the systemic pattern. Proceeding to staff accounts will confirm and deepen this hypothesis.",
@@ -15696,8 +15595,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_food_quality",
                 "text": {
-                  "en": "The food and beverage failures - The frozen imported seafood at the gala dinner and the 45-minute late coffee breaks were the most damaging to the hotel's reputation for quality.",
-                  "el": "Οι αποτυχίες στο F&B - Τα κατεψυγμένα εισαγόμενα θαλασσινά στο γκαλά δείπνο και οι καθυστερήσεις 45 λεπτών στα διαλείμματα καφέ ήταν τα πιο ζημιογόνα για τη φήμη ποιότητας του ξενοδοχείου."
+                  "en": "The food failures: frozen imported seafood at the Gala Dinner and coffee 45 minutes late.",
+                  "el": "Οι αστοχίες στο φαγητό: κατεψυγμένα εισαγόμενα θαλασσινά στο γκαλά δείπνο και καφές 45 λεπτά αργότερα."
                 },
                 "consequence": {
                   "en": "The assessment covers one category of failure and misses the bigger pattern. While food issues were serious, they were symptoms of the same systemic problems affecting all departments.",
@@ -15745,8 +15644,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_individual_failures",
                 "text": {
-                  "en": "Individual staff failures - Specific employees made mistakes: the night shift forgot the handover, the chef substituted without informing, the receptionist miscategorised complaints.",
-                  "el": "Ατομικά λάθη προσωπικού - Συγκεκριμένοι εργαζόμενοι έκαναν λάθη: η νυχτερινή βάρδια παρέλειψε την ενημέρωση στην παράδοση βάρδιας, ο σεφ έκανε αντικατάσταση χωρίς να ενημερώσει, ο υπάλληλος ρεσεψιόν καταχώρισε τα παράπονα σε λάθος κατηγορία."
+                  "en": "Individual staff mistakes: a forgotten handover, an unannounced menu change, misfiled complaints.",
+                  "el": "Ατομικά λάθη προσωπικού: ξεχασμένη ενημέρωση βάρδιας, αλλαγή μενού χωρίς ενημέρωση, λάθος καταχώριση παραπόνων."
                 },
                 "consequence": {
                   "en": "This accurate but incomplete assessment focuses on symptoms rather than systemic causes. It may satisfy the client short-term but will not prevent recurrence.",
@@ -15757,8 +15656,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_systemic_management",
                 "text": {
-                  "en": "Systemic management failure - Budget cuts, ignored warnings, understaffing, and poor interdepartmental communication created conditions where failure was inevitable. Individual mistakes were symptoms, not causes.",
-                  "el": "Συστημική αποτυχία διοίκησης - Περικοπές, αγνοημένες προειδοποιήσεις, υποστελέχωση και κακή διατμηματική επικοινωνία δημιούργησαν συνθήκες όπου η αποτυχία ήταν αναπόφευκτη. Τα ατομικά λάθη ήταν συμπτώματα, όχι αιτίες."
+                  "en": "Systemic management failure: cuts, ignored warnings, understaffing and poor communication made mistakes inevitable.",
+                  "el": "Συστημική αποτυχία διοίκησης: περικοπές, αγνοημένες προειδοποιήσεις, υποστελέχωση και κακή επικοινωνία έκαναν τα λάθη αναπόφευκτα."
                 },
                 "consequence": {
                   "en": "This balanced, evidence-based assessment identifies the root causes and provides actionable recommendations for preventing recurrence.",
@@ -15769,8 +15668,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_external_factors",
                 "text": {
-                  "en": "Unavoidable external factors - Bad weather affected the seafood supply, the east wing renovation was necessary, and budget constraints were imposed by ownership. The hotel did its best under difficult circumstances.",
-                  "el": "Αναπόφευκτοι εξωτερικοί παράγοντες - Ο κακός καιρός επηρέασε την προμήθεια θαλασσινών, η ανακαίνιση της ανατολικής πτέρυγας ήταν αναγκαία και οι περιορισμοί στον προϋπολογισμό επιβλήθηκαν από τους ιδιοκτήτες. Το ξενοδοχείο έκανε ό,τι καλύτερο μπορούσε υπό δύσκολες συνθήκες."
+                  "en": "Unavoidable external factors: bad weather, a needed renovation and budget limits set by the owners.",
+                  "el": "Αναπόφευκτοι εξωτερικοί παράγοντες: κακοκαιρία, αναγκαία ανακαίνιση και όρια προϋπολογισμού από τους ιδιοκτήτες."
                 },
                 "consequence": {
                   "en": "This assessment ignores the clear evidence of management negligence — Elena's warning was dismissed, the contract was violated, and known risks were accepted without mitigation.",
@@ -15803,6 +15702,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-03",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "parallel-worlds",
@@ -15811,8 +15711,8 @@ const SCENARIOS_DATA = {
           "el": "Τα Εξαφανισμένα Τιμαλφή: Μια Ξενοδοχειακή Έρευνα Μυστηρίου"
         },
         "description": {
-          "en": "A guest at a 4-star hotel on a Greek island reports valuable personal belongings missing from her room after housekeeping. The hotel launches an internal investigation, interviewing staff across different shifts. Each team member witnessed a different part of the day from a different perspective. As the four timelines are layered together, what initially appears to be a clear case of theft is gradually revealed to be an extraordinary chain of miscommunication — but this truth can only emerge when all four perspectives are combined.",
-          "el": "Μια πελάτισσα σε ξενοδοχείο 4 αστέρων σε ελληνικό νησί αναφέρει εξαφάνιση πολύτιμων προσωπικών αντικειμένων από το δωμάτιό της μετά τον καθαρισμό. Το ξενοδοχείο ξεκινά εσωτερική έρευνα, παίρνοντας συνεντεύξεις από το προσωπικό σε διαφορετικές βάρδιες. Κάθε μέλος της ομάδας είδε διαφορετικό κομμάτι της ημέρας από διαφορετική οπτική γωνία. Καθώς τα τέσσερα χρονολόγια συνδυάζονται, αυτό που αρχικά μοιάζει με σαφή περίπτωση κλοπής αποδεικνύεται σταδιακά μια απίστευτη αλυσίδα παρεξηγήσεων — αλλά αυτή η αλήθεια μπορεί να αναδυθεί μόνο όταν συνδυαστούν και οι τέσσερις οπτικές."
+          "en": "A guest at a Greek island hotel reports valuables missing from her room. Staff from different shifts each saw part of the day.",
+          "el": "Μια πελάτισσα ξενοδοχείου σε ελληνικό νησί δηλώνει ότι λείπουν τιμαλφή από το δωμάτιό της. Υπάλληλοι από διαφορετικές βάρδιες είδαν ο καθένας ένα κομμάτι της μέρας."
         },
         "narrativeFlow": "multi-perspective",
         "targetLevel": "B1-B2",
@@ -16139,12 +16039,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-03_tourism_03_loc1.svg",
             "content": {
               "introduction": {
-                "en": "You are the morning shift housekeeping supervisor at the Poseidon Bay Resort. Every day at 07:00, you conduct a room status inspection of all VIP-designated rooms before the day shift begins. This morning, you checked Room 318, assigned to Mr. and Mrs. Baxter, from the corridor.",
-                "el": "Είστε ο υπεύθυνος του τμήματος ορόφων για την πρωινή βάρδια στο Poseidon Bay Resort. Κάθε ημέρα στις 07:00 διενεργείτε έλεγχο κατάστασης σε όλα τα δωμάτια που έχουν χαρακτηριστεί VIP πριν ξεκινήσει η πρωινή βάρδια. Σήμερα το πρωί ελέγξατε από τον διάδρομο το Δωμάτιο 318, που έχει παραχωρηθεί στον κ. και την κα Baxter."
+                "en": "Room 318, Poseidon Bay Resort. Mr. and Mrs. Baxter, from the United Kingdom, are staying seven nights. At 14:00 Mrs. Baxter reported a pearl necklace, diamond earrings and €2,000 in cash missing. The hotel opens an internal investigation.",
+                "el": "Δωμάτιο 318, Poseidon Bay Resort. Ο κ. και η κα Baxter, από το Ηνωμένο Βασίλειο, μένουν επτά νύχτες. Στις 14:00 η κα Baxter δήλωσε ότι λείπουν μαργαριταρένιο κολιέ, διαμαντένια σκουλαρίκια και €2.000 μετρητά. Το ξενοδοχείο ξεκινά εσωτερική έρευνα."
               },
               "scenario": {
-                "en": "You are the morning housekeeping supervisor at Poseidon Bay Resort. A VIP guest's valuables appear to be missing from Room 318 and Mrs. Baxter is upset. Each role holds part of the timeline — your inspection notes, the guest's statement, key card logs, witness accounts. Use AR view to gather your piece, then meet your team to reconstruct what happened this morning.",
-                "el": "Είστε ο υπεύθυνος του τμήματος ορόφων για την πρωινή βάρδια στο Poseidon Bay Resort. Πολύτιμα αντικείμενα ενός πελάτη VIP φαίνονται να λείπουν από το Δωμάτιο 318 και η κα Baxter είναι αναστατωμένη. Κάθε ρόλος κατέχει ένα κομμάτι του χρονολογίου — τις σημειώσεις ελέγχου σας, τη δήλωση της πελάτισσας, αρχεία πρόσβασης καρτών, μαρτυρίες. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε το κομμάτι σας, και έπειτα συναντηθείτε με την ομάδα σας για να ανασυνθέσετε τι συνέβη το πρωί."
+                "en": "A guest's valuables are missing from Room 318.",
+                "el": "Λείπουν τα τιμαλφή μιας πελάτισσας από το Δωμάτιο 318."
               },
               "arContent": [
                 {
@@ -16347,39 +16247,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You are the morning shift housekeeping supervisor at the Poseidon Bay Resort. Every day at 07:00, you conduct a room status inspection of all VIP-designated rooms before the day shift begins. This morning, you checked Room 318, assigned to Mr. and Mrs. Baxter, a couple from the United Kingdom staying for seven nights. The room was quiet and the guests were still inside, so you did not enter. You followed the standard inspection protocol: you checked the corridor outside the room, confirmed that no \"Do Not Disturb\" sign was displayed, and verified the room status on the housekeeping management system. Room 318 was listed as \"occupied — service requested\" for the day, meaning the guests wanted daily cleaning.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Είστε ο υπεύθυνος του τμήματος ορόφων για την πρωινή βάρδια στο Poseidon Bay Resort. Κάθε ημέρα στις 07:00 διενεργείτε έλεγχο κατάστασης σε όλα τα δωμάτια που έχουν χαρακτηριστεί VIP πριν ξεκινήσει η πρωινή βάρδια. Σήμερα το πρωί ελέγξατε το Δωμάτιο 318, που έχει παραχωρηθεί στον κ. και την κα Baxter, ένα ζευγάρι από το Ηνωμένο Βασίλειο που διαμένει για επτά βράδια. Το δωμάτιο ήταν ήσυχο και οι πελάτες βρίσκονταν ακόμη μέσα, γι' αυτό δεν μπήκατε. Ακολουθήσατε το τυπικό πρωτόκολλο επιθεώρησης: ελέγξατε τον διάδρομο έξω από το δωμάτιο, επιβεβαιώσατε ότι δεν ήταν αναρτημένη η πινακίδα «Μην ενοχλείτε» και επαληθεύσατε την κατάσταση του δωματίου στο σύστημα διαχείρισης τμήματος ορόφων. Το Δωμάτιο 318 εμφανιζόταν ως «κατειλημμένο — ζητήθηκε εξυπηρέτηση» για την ημέρα, που σημαίνει ότι οι πελάτες είχαν ζητήσει καθημερινό καθαρισμό."
+                  "en": "NAVIGATOR ONLY: My record shows no Do Not Disturb sign at 07:00.\nIt does not show what was inside.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι στις 07:00 δεν υπήρχε πινακίδα «Μην ενοχλείτε».\nΔεν δείχνει τι υπήρχε μέσα."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You are the room attendant who cleaned Room 318 this morning. You began your shift at 08:00 and reached Room 318 at approximately 10:00. You knocked three times and announced \"Housekeeping!\" before entering with your master key card. The room was empty — the guests had already left. You followed the standard room cleaning procedure: changed the bed linens, cleaned the bathroom, replaced towels, restocked the minibar, and wiped all surfaces. The electronic safe in the wardrobe stood open and empty, as an unused safe is normally left. On the nightstand, you noticed a small velvet jewelry box and a thick white envelope. To clean the nightstand surface, you carefully moved both items to the left side of the writing desk near the window. The printed daily activity schedule lay on the right side of the desk. You completed the room by 10:45 and moved on to Room 320.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Είστε η καμαριέρα που καθάρισε το Δωμάτιο 318 σήμερα το πρωί. Ξεκινήσατε τη βάρδιά σας στις 08:00 και φτάσατε στο Δωμάτιο 318 γύρω στις 10:00. Χτυπήσατε την πόρτα τρεις φορές και ανακοινώσατε «Housekeeping!» πριν μπείτε με την κύρια κάρτα-κλειδί σας. Το δωμάτιο ήταν άδειο — οι πελάτες είχαν ήδη φύγει. Ακολουθήσατε την τυπική διαδικασία καθαρισμού δωματίου: αλλάξατε τα σεντόνια, καθαρίσατε το μπάνιο, αντικαταστήσατε τις πετσέτες, ανανεώσατε το minibar και σκουπίσατε όλες τις επιφάνειες. Το ηλεκτρονικό χρηματοκιβώτιο στην ντουλάπα ήταν ανοιχτό και άδειο, όπως αφήνεται συνήθως όταν δεν χρησιμοποιείται. Πάνω στο κομοδίνο, προσέξατε ένα μικρό βελούδινο κουτί κοσμημάτων και έναν χοντρό λευκό φάκελο. Για να καθαρίσετε την επιφάνεια του κομοδίνου, μεταφέρατε προσεκτικά και τα δύο αντικείμενα στην αριστερή πλευρά του γραφείου κοντά στο παράθυρο. Το έντυπο ημερήσιο πρόγραμμα δραστηριοτήτων βρισκόταν στη δεξιά πλευρά του γραφείου. Ολοκληρώσατε το δωμάτιο έως τις 10:45 και προχωρήσατε στο Δωμάτιο 320."
+                  "en": "NARRATOR ONLY: My record shows the room cleaned from 10:00 to 10:45.\nIt does not show who came in later.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει καθαρισμό από τις 10:00 έως τις 10:45.\nΔεν δείχνει ποιος μπήκε μετά."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You are the front desk manager on the afternoon shift. At 14:00, a visibly upset guest approaches the reception desk. Mrs. Caroline Baxter from Room 318 reports that valuable personal items are missing from her room: a pearl necklace that is a family heirloom with an estimated value of €15,000, a pair of diamond earrings worth approximately €3,000, and a white envelope containing €2,000 in cash. She states that she left all items on the nightstand when she went to the hotel swimming pool at 09:30 this morning. She returned to the room at 13:45 and discovered that the items were gone and that the electronic safe in the wardrobe was closed and locked with a code she does not know. You activate the hotel's incident report protocol and begin documenting her statement.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Είστε ο υπεύθυνος της ρεσεψιόν για την απογευματινή βάρδια. Στις 14:00, μια εμφανώς αναστατωμένη πελάτισσα πλησιάζει τη ρεσεψιόν. Η κα Caroline Baxter από το Δωμάτιο 318 αναφέρει ότι λείπουν πολύτιμα προσωπικά αντικείμενα από το δωμάτιό της: ένα μαργαριταρένιο κολιέ, οικογενειακό κειμήλιο, με εκτιμώμενη αξία 15.000€, ένα ζευγάρι διαμαντένια σκουλαρίκια αξίας περίπου 3.000€ και ένας λευκός φάκελος που περιέχει 2.000€ σε μετρητά. Δηλώνει ότι άφησε όλα τα αντικείμενα πάνω στο κομοδίνο όταν πήγε στην πισίνα του ξενοδοχείου στις 09:30 το πρωί. Επέστρεψε στο δωμάτιο στις 13:45 και διαπίστωσε ότι τα αντικείμενα είχαν εξαφανιστεί και ότι το ηλεκτρονικό χρηματοκιβώτιο στην ντουλάπα ήταν κλειστό και κλειδωμένο με κωδικό που εκείνη δεν γνωρίζει. Ενεργοποιείτε το πρωτόκολλο αναφοράς περιστατικών του ξενοδοχείου και αρχίζετε να καταγράφετε τη δήλωσή της."
+                  "en": "RECORDER ONLY: My record shows the valuables left on the nightstand at 09:30.\nIt does not show if James really left at 08:00.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει τα τιμαλφή αφημένα στο κομοδίνο στις 09:30.\nΔεν δείχνει αν ο James έφυγε πράγματι στις 08:00."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You are part of the hotel security team conducting an initial review at 17:00. The front desk has forwarded the incident report about missing valuables from Room 318. You begin by checking two primary sources: the CCTV corridor footage and the electronic key card access log. The key card system records every entry to every room with the exact time and the card number used. You also check the hotel's previous incident database for any similar reports in the past six months. The corridor camera on the third floor provides a clear view of the area outside Room 318.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Ανήκετε στην ομάδα ασφαλείας του ξενοδοχείου και διενεργείτε αρχικό έλεγχο στις 17:00. Η ρεσεψιόν έχει διαβιβάσει την αναφορά του περιστατικού σχετικά με τα τιμαλφή που λείπουν από το Δωμάτιο 318. Ξεκινάτε ελέγχοντας δύο βασικές πηγές: τα πλάνα CCTV του διαδρόμου και το ηλεκτρονικό αρχείο πρόσβασης με κάρτα-κλειδί. Το σύστημα καρτών-κλειδιών καταγράφει κάθε είσοδο σε κάθε δωμάτιο με την ακριβή ώρα και τον αριθμό της κάρτας που χρησιμοποιήθηκε. Ελέγχετε επίσης τη βάση δεδομένων προηγούμενων περιστατικών του ξενοδοχείου για τυχόν παρόμοιες αναφορές τους τελευταίους έξι μήνες. Η κάμερα του διαδρόμου στον τρίτο όροφο προσφέρει καθαρή εικόνα της περιοχής έξω από το Δωμάτιο 318."
+                  "en": "CRITIC ONLY: My record shows card 318-B used at 11:15.\nIt does not show what the guest reported.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει χρήση της κάρτας 318-B στις 11:15.\nΔεν δείχνει τι δήλωσε η πελάτισσα."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "07:00 AM — Morning Room Inspection",
-                    "el": "07:00 π.μ. — Πρωινός Έλεγχος Δωματίου"
+                    "en": "07:00 AM",
+                    "el": "07:00 π.μ."
                   },
                   "witness": {
-                    "en": "The morning shift housekeeping supervisor at the Poseidon Bay Resort. Every day at 07:00, you conduct a room status inspection of all VIP-designated rooms before the day shift begins.",
-                    "el": "Ο/η προϊστάμενος/η ορόφων πρωινής βάρδιας στο Poseidon Bay Resort. Κάθε μέρα στις 07:00, διενεργείτε έλεγχο κατάστασης δωματίων σε όλα τα δωμάτια VIP πριν ξεκινήσει η πρωινή βάρδια."
+                    "en": "Housekeeping supervisor.",
+                    "el": "Προϊστάμενος ορόφων."
                   },
                   "scene": {
-                    "en": "The morning shift housekeeping supervisor at the Poseidon Bay Resort. Every day at 07:00, you conduct a room status inspection of all VIP-designated rooms before the day shift begins. This morning, you checked Room 318, assigned to Mr. and Mrs. Baxter, a couple from the United Kingdom staying for seven nights. The room was quiet and the guests were still inside, so you did not enter. You followed the standard inspection protocol: you checked the corridor outside the room, confirmed that no \"Do Not Disturb\" sign was displayed, and verified the room status on the housekeeping management system. Room 318 was listed as \"occupied — service requested\" for the day, meaning the guests wanted daily cleaning.",
-                    "el": "Ο/η προϊστάμενος/η ορόφων πρωινής βάρδιας στο Poseidon Bay Resort. Κάθε μέρα στις 07:00, διενεργείτε έλεγχο κατάστασης δωματίων VIP πριν ξεκινήσει η πρωινή βάρδια. Σήμερα το πρωί, ελέγξατε το Δωμάτιο 318, που έχει παραχωρηθεί στον κ. και την κα Baxter, ένα ζευγάρι από το Ηνωμένο Βασίλειο που μένει για επτά νύχτες. Το δωμάτιο ήταν ήσυχο και οι πελάτες βρίσκονταν ακόμη μέσα, γι' αυτό δεν μπήκατε. Ακολουθήσατε το τυπικό πρωτόκολλο ελέγχου: ελέγξατε τον διάδρομο έξω από το δωμάτιο, επιβεβαιώσατε ότι δεν υπήρχε πινακίδα «Μην ενοχλείτε» και επαληθεύσατε την κατάσταση του δωματίου στο σύστημα διαχείρισης του τμήματος ορόφων. Το Δωμάτιο 318 ήταν καταχωρημένο για την ημέρα ως «κατειλημμένο — ζητήθηκε εξυπηρέτηση», που σημαίνει ότι οι πελάτες ήθελαν καθημερινό καθαρισμό."
+                    "en": "My record shows no Do Not Disturb sign at 07:00.",
+                    "el": "Το αρχείο μου δείχνει ότι στις 07:00 δεν υπήρχε πινακίδα «Μην ενοχλείτε»."
                   },
                   "keyDetail": {
-                    "en": "Your 07:00 checklist records that Room 318 had no \"Do Not Disturb\" sign and was listed as \"occupied — service requested\", so the room attendant was expected to go in and clean it later that morning. You checked from the corridor and the room status board only — you did not enter, so you cannot say what was inside the room.",
-                    "el": "Η λίστα ελέγχου των 07:00 καταγράφει ότι στο Δωμάτιο 318 δεν υπήρχε πινακίδα «Μην ενοχλείτε» και ότι ήταν καταχωρημένο ως «κατειλημμένο — ζητήθηκε εξυπηρέτηση», άρα αναμενόταν η καμαριέρα να μπει και να το καθαρίσει αργότερα το πρωί. Ελέγξατε μόνο από τον διάδρομο και από τον πίνακα κατάστασης των δωματίων — δεν μπήκατε, οπότε δεν μπορείτε να πείτε τι υπήρχε μέσα στο δωμάτιο."
+                    "en": "Service was requested, but I could not see inside.",
+                    "el": "Είχε ζητηθεί καθαρισμός, αλλά δεν μπορούσα να δω μέσα."
                   },
                   "emotionalTone": "methodical_dutiful",
                   "arVisuals": {
@@ -16402,20 +16302,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:00 AM — The Room Cleaning",
-                    "el": "10:00 π.μ. — Ο Καθαρισμός Δωματίου"
+                    "en": "10:00 AM",
+                    "el": "10:00 π.μ."
                   },
                   "witness": {
-                    "en": "The room attendant who cleaned Room 318 this morning. You began your shift at 08:00 and reached Room 318 at approximately 10:00.",
-                    "el": "Η καμαριέρα που καθάρισε το Δωμάτιο 318 σήμερα το πρωί. Ξεκινήσατε τη βάρδια σας στις 08:00 και φτάσατε στο Δωμάτιο 318 περίπου στις 10:00."
+                    "en": "Room attendant.",
+                    "el": "Καμαριέρα."
                   },
                   "scene": {
-                    "en": "The room attendant who cleaned Room 318 this morning. You began your shift at 08:00 and reached Room 318 at approximately 10:00. You knocked three times and announced \"Housekeeping!\" before entering with your master key card. The room was empty — the guests had already left. You followed the standard room cleaning procedure: changed the bed linens, cleaned the bathroom, replaced towels, restocked the minibar, and wiped all surfaces. The electronic safe in the wardrobe stood open and empty, as an unused safe is normally left. On the nightstand, you noticed a small velvet jewelry box and a thick white envelope. To clean the nightstand surface, you carefully moved both items to the left side of the writing desk near the window. The printed daily activity schedule lay on the right side of the desk. You completed the room by 10:45 and moved on to Room 320.",
-                    "el": "Η καμαριέρα που καθάρισε το Δωμάτιο 318 σήμερα το πρωί. Ξεκινήσατε τη βάρδια σας στις 08:00 και φτάσατε στο Δωμάτιο 318 περίπου στις 10:00. Χτυπήσατε τρεις φορές και φωνάξατε «Housekeeping!» πριν μπείτε με την κύρια κάρτα-κλειδί σας. Το δωμάτιο ήταν άδειο — οι πελάτες είχαν ήδη φύγει. Ακολουθήσατε την τυπική διαδικασία καθαρισμού δωματίου: αλλάξατε τα σεντόνια, καθαρίσατε το μπάνιο, αντικαταστήσατε τις πετσέτες, ανανεώσατε το μίνι μπαρ και σκουπίσατε όλες τις επιφάνειες. Το ηλεκτρονικό χρηματοκιβώτιο στην ντουλάπα ήταν ανοιχτό και άδειο, όπως αφήνεται συνήθως όταν δεν χρησιμοποιείται. Πάνω στο κομοδίνο, προσέξατε ένα μικρό βελούδινο κουτί κοσμημάτων και έναν χοντρό λευκό φάκελο. Για να καθαρίσετε την επιφάνεια του κομοδίνου, μεταφέρατε προσεκτικά και τα δύο αντικείμενα στην αριστερή πλευρά του γραφείου κοντά στο παράθυρο. Το έντυπο ημερήσιο πρόγραμμα δραστηριοτήτων βρισκόταν στη δεξιά πλευρά του γραφείου. Ολοκληρώσατε το δωμάτιο έως τις 10:45 και προχωρήσατε στο Δωμάτιο 320."
+                    "en": "My record shows the room cleaned from 10:00 to 10:45.",
+                    "el": "Το αρχείο μου δείχνει καθαρισμό από τις 10:00 έως τις 10:45."
                   },
                   "keyDetail": {
-                    "en": "When you moved the jewelry box and envelope from the nightstand to the writing desk, you placed them on the left side of the desk — you did not open the jewelry box or the envelope at any point, and you remember the exact position because you placed them next to a hotel pen.",
-                    "el": "Όταν μετακινήσατε το κουτί κοσμημάτων και τον φάκελο από το κομοδίνο στο γραφείο, τα τοποθετήσατε στην αριστερή πλευρά — δεν ανοίξατε ούτε το κουτί ούτε τον φάκελο σε κανένα σημείο, και θυμάστε την ακριβή θέση γιατί τα τοποθετήσατε δίπλα σε ένα στυλό του ξενοδοχείου."
+                    "en": "I moved the jewelry box and envelope from the nightstand to the desk’s left, unopened.",
+                    "el": "Μετέφερα το κουτί κοσμημάτων και τον φάκελο από το κομοδίνο αριστερά στο γραφείο. Δεν τα άνοιξα."
                   },
                   "emotionalTone": "routine_careful",
                   "arVisuals": {
@@ -16438,20 +16338,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "2:00 PM — The Guest Complaint",
-                    "el": "2:00 μ.μ. — Η Καταγγελία Πελάτη"
+                    "en": "2:00 PM",
+                    "el": "2:00 μ.μ."
                   },
                   "witness": {
-                    "en": "The front desk manager on the afternoon shift. At 14:00, a visibly upset guest approaches the reception desk.",
-                    "el": "Ο/η διευθυντής/ρια ρεσεψιόν στην απογευματινή βάρδια. Στις 14:00, μια εμφανώς αναστατωμένη πελάτισσα πλησιάζει το γραφείο υποδοχής."
+                    "en": "Front desk manager.",
+                    "el": "Υπεύθυνος ρεσεψιόν."
                   },
                   "scene": {
-                    "en": "The front desk manager on the afternoon shift. At 14:00, a visibly upset guest approaches the reception desk. Mrs. Caroline Baxter from Room 318 reports that valuable personal items are missing from her room: a pearl necklace that is a family heirloom with an estimated value of €15,000, a pair of diamond earrings worth approximately €3,000, and a white envelope containing €2,000 in cash. She states that she left all items on the nightstand when she went to the hotel swimming pool at 09:30 this morning. She returned to the room at 13:45 and discovered that the items were gone and that the electronic safe in the wardrobe was closed and locked with a code she does not know. You activate the hotel's incident report protocol and begin documenting her statement.",
-                    "el": "Ο/η διευθυντής/ρια ρεσεψιόν στην απογευματινή βάρδια. Στις 14:00, μια εμφανώς αναστατωμένη πελάτισσα πλησιάζει τη ρεσεψιόν. Η κα Caroline Baxter από το Δωμάτιο 318 αναφέρει ότι από το δωμάτιό της λείπουν πολύτιμα προσωπικά αντικείμενα: ένα μαργαριταρένιο κολιέ, οικογενειακό κειμήλιο με εκτιμώμενη αξία €15.000, ένα ζευγάρι διαμαντένια σκουλαρίκια αξίας περίπου €3.000 και ένας λευκός φάκελος με €2.000 σε μετρητά. Δηλώνει ότι άφησε όλα τα αντικείμενα πάνω στο κομοδίνο όταν πήγε στην πισίνα του ξενοδοχείου στις 09:30 το πρωί. Επέστρεψε στο δωμάτιο στις 13:45 και διαπίστωσε ότι τα αντικείμενα είχαν εξαφανιστεί και ότι το ηλεκτρονικό χρηματοκιβώτιο στην ντουλάπα ήταν κλειστό και κλειδωμένο με κωδικό που εκείνη δεν γνωρίζει. Ενεργοποιείτε το πρωτόκολλο αναφοράς περιστατικών του ξενοδοχείου και αρχίζετε να καταγράφετε τη δήλωσή της."
+                    "en": "My record shows the valuables left on the nightstand at 09:30.",
+                    "el": "Το αρχείο μου δείχνει τα τιμαλφή αφημένα στο κομοδίνο στις 09:30."
                   },
                   "keyDetail": {
-                    "en": "Mrs. Baxter states firmly that her husband, Mr. James Baxter, left the hotel at 08:00 for a full-day private sailing excursion to the nearby island of Delos and will not return until the evening — she insists that no one except housekeeping staff could have entered the room.",
-                    "el": "Η κα Baxter δηλώνει κατηγορηματικά ότι ο σύζυγός της, ο κ. James Baxter, αναχώρησε από το ξενοδοχείο στις 08:00 για ολοήμερη ιδιωτική εκδρομή με ιστιοπλοϊκό στη Δήλο και δεν θα επιστρέψει μέχρι το βράδυ — επιμένει ότι κανείς εκτός από το προσωπικό ορόφων δεν μπορούσε να μπει στο δωμάτιο."
+                    "en": "She says her husband James left at 08:00 to sail until evening.",
+                    "el": "Λέει ότι ο σύζυγός της James έφυγε στις 08:00 για ιστιοπλοΐα ως το βράδυ."
                   },
                   "emotionalTone": "empathetic_procedural",
                   "arVisuals": {
@@ -16475,20 +16375,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "5:00 PM — The Security Review",
-                    "el": "5:00 μ.μ. — Η Αξιολόγηση Ασφαλείας"
+                    "en": "5:00 PM",
+                    "el": "5:00 μ.μ."
                   },
                   "witness": {
-                    "en": "Part of the hotel security team conducting an initial review at 17:00. The front desk has forwarded the incident report about missing valuables from Room 318.",
-                    "el": "Μέλος της ομάδας ασφαλείας του ξενοδοχείου που διεξάγει αρχική αξιολόγηση στις 17:00. Η ρεσεψιόν έχει προωθήσει την αναφορά περιστατικού για εξαφανισμένα τιμαλφή από το Δωμάτιο 318."
+                    "en": "Petros Lambrou, security officer.",
+                    "el": "Πέτρος Λάμπρου, υπεύθυνος ασφαλείας."
                   },
                   "scene": {
-                    "en": "Part of the hotel security team conducting an initial review at 17:00. The front desk has forwarded the incident report about missing valuables from Room 318. You begin by checking two primary sources: the CCTV corridor footage and the electronic key card access log. The key card system records every entry to every room with the exact time and the card number used. You also check the hotel's previous incident database for any similar reports in the past six months. The corridor camera on the third floor provides a clear view of the area outside Room 318.",
-                    "el": "Μέλος της ομάδας ασφαλείας του ξενοδοχείου που διεξάγει αρχική αξιολόγηση στις 17:00. Η ρεσεψιόν έχει προωθήσει την αναφορά περιστατικού για τα τιμαλφή που λείπουν από το Δωμάτιο 318. Ξεκινάτε ελέγχοντας δύο βασικές πηγές: τα πλάνα CCTV του διαδρόμου και το ηλεκτρονικό αρχείο πρόσβασης με κάρτα-κλειδί. Το σύστημα καρτών-κλειδιών καταγράφει κάθε είσοδο σε κάθε δωμάτιο με την ακριβή ώρα και τον αριθμό της κάρτας που χρησιμοποιήθηκε. Ελέγχετε επίσης τη βάση δεδομένων προηγούμενων περιστατικών του ξενοδοχείου για τυχόν παρόμοιες αναφορές τους τελευταίους έξι μήνες. Η κάμερα του διαδρόμου στον τρίτο όροφο δίνει καθαρή εικόνα της περιοχής έξω από το Δωμάτιο 318."
+                    "en": "My record shows card 318-B used at 11:15.",
+                    "el": "Το αρχείο μου δείχνει χρήση της κάρτας 318-B στις 11:15."
                   },
                   "keyDetail": {
-                    "en": "The key card access log shows three entries today: the room attendant's master card at 10:00; Card #318-B, issued to Mr. James Baxter, at 11:15, thirty minutes after the room attendant finished cleaning; and Card #318-A, Mrs. Baxter's, at 13:45. The 11:15 entry contradicts Mrs. Baxter's statement that her husband left for a sailing excursion at 08:00 and would not return until evening.",
-                    "el": "Το αρχείο πρόσβασης με κάρτα δείχνει τρεις εισόδους σήμερα: την κύρια κάρτα της καμαριέρας στις 10:00· την Κάρτα #318-B, που είχε εκδοθεί στον κ. James Baxter, στις 11:15, τριάντα λεπτά αφότου η καμαριέρα ολοκλήρωσε τον καθαρισμό· και την Κάρτα #318-A, της κας Baxter, στις 13:45. Η είσοδος στις 11:15 αντιφάσκει με τη δήλωση της κας Baxter ότι ο σύζυγός της αναχώρησε στις 08:00 για εκδρομή με ιστιοπλοϊκό και δεν θα επέστρεφε μέχρι το βράδυ."
+                    "en": "Mr. Baxter’s card, 318-B, opened the door at 11:15.",
+                    "el": "Η κάρτα 318-B του κ. Baxter άνοιξε την πόρτα στις 11:15."
                   },
                   "emotionalTone": "analytical_suspicious",
                   "arVisuals": {
@@ -16586,12 +16486,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-03_tourism_03_loc2.svg",
             "content": {
               "introduction": {
-                "en": "You now share additional information from the morning inspection that you did not initially think was important. During your 07:00 round, you also noticed that the corridor CCTV camera on the third floor had a small maintenance notice attached to it. You recorded this in your logbook as routine.\n\nAt 19:30, the sailing excursion returns to the hotel marina. The security team and the front desk manager meet Mr. Baxter in the lobby to discuss the situation.",
-                "el": "Τώρα μοιράζεστε πρόσθετες πληροφορίες από τον πρωινό έλεγχο, τις οποίες αρχικά δεν θεωρήσατε σημαντικές. Κατά τον γύρο σας στις 07:00 παρατηρήσατε επίσης ότι η κάμερα CCTV του διαδρόμου στον τρίτο όροφο είχε ένα μικρό σημείωμα συντήρησης επικολλημένο πάνω της. Το καταγράψατε στο ημερολόγιο βάρδιάς σας ως συνήθη παρατήρηση.\n\nΣτις 19:30, η εκδρομή με ιστιοπλοϊκό επιστρέφει στη μαρίνα του ξενοδοχείου. Η ομάδα ασφαλείας και ο υπεύθυνος της ρεσεψιόν συναντούν τον κ. Baxter στο λόμπι για να συζητήσουν το περιστατικό."
+                "en": "In the security back office, screens show the lobby, corridor, lift and entrance. Beside them lie the front desk call log and the excursion booking. A tray holds the papers from the Room 318 desk.",
+                "el": "Στο γραφείο ασφαλείας, οι οθόνες δείχνουν λόμπι, διάδρομο, ασανσέρ και είσοδο. Δίπλα τους βρίσκονται το αρχείο κλήσεων της ρεσεψιόν και η κράτηση της εκδρομής. Ένας δίσκος έχει τα χαρτιά από το γραφείο του Δωματίου 318."
               },
               "scenario": {
-                "en": "The investigation expands. New evidence is emerging — CCTV gaps, a missed note, a phone call to reception. Each role uncovers a different piece. Use AR view to study what your role finds, then meet your team to resolve what really happened and what the hotel should change.",
-                "el": "Η έρευνα επεκτείνεται. Εμφανίζονται νέα στοιχεία — κενά CCTV, ένα σημείωμα που δεν είδαν, μια τηλεφωνική κλήση στη ρεσεψιόν. Κάθε ρόλος αποκαλύπτει διαφορετικό κομμάτι. Χρησιμοποιήστε την προβολή AR για να μελετήσετε ό,τι βρίσκει ο ρόλος σας, και έπειτα συναντηθείτε με την ομάδα σας για να επιλύσετε τι πραγματικά συνέβη και τι πρέπει να αλλάξει το ξενοδοχείο."
+                "en": "New evidence reaches the security office.",
+                "el": "Νέα στοιχεία φτάνουν στο γραφείο ασφαλείας."
               },
               "arContent": [
                 {
@@ -16794,39 +16694,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You now share additional information from the morning inspection that you did not initially think was important. During your 07:00 round, you also noticed that the corridor CCTV camera on the third floor had a small maintenance notice attached to it. You recorded this in your logbook as routine. The hotel's technical department had scheduled a firmware update for the third-floor camera system. Additionally, a guest from Room 320, two doors down from the Baxters, had called the night desk at 06:30 to complain about noise in the corridor early that morning.\n\nNAVIGATOR ONLY: At 19:30, the sailing excursion returns to the hotel marina. The security team and the front desk manager meet Mr. Baxter in the lobby to discuss the situation. Mr. Baxter is surprised and concerned to learn about the missing items report. He explains that the sailing trip was delayed by bad weather, and his mobile phone lost signal as soon as the boat left the harbour. He had no idea his wife had reported the items missing. He cooperates fully with the investigation and is willing to explain his movements during the morning.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Τώρα μοιράζεστε πρόσθετες πληροφορίες από τον πρωινό έλεγχο, τις οποίες αρχικά δεν θεωρήσατε σημαντικές. Κατά τον γύρο σας στις 07:00 παρατηρήσατε επίσης ότι η κάμερα CCTV του διαδρόμου στον τρίτο όροφο είχε ένα μικρό σημείωμα συντήρησης επικολλημένο πάνω της. Το καταγράψατε στο ημερολόγιο βάρδιάς σας ως συνήθη παρατήρηση. Το τεχνικό τμήμα του ξενοδοχείου είχε προγραμματίσει αναβάθμιση firmware για το σύστημα καμερών του τρίτου ορόφου. Επιπλέον, ένας πελάτης από το Δωμάτιο 320, δύο πόρτες πιο κάτω από το δωμάτιο των Baxter, είχε καλέσει τη νυχτερινή ρεσεψιόν στις 06:30 για να παραπονεθεί για θόρυβο στον διάδρομο νωρίς εκείνο το πρωί.\n\nΜΟΝΟ ΠΛΟΗΓΟΣ: Στις 19:30, η εκδρομή με ιστιοπλοϊκό επιστρέφει στη μαρίνα του ξενοδοχείου. Η ομάδα ασφαλείας και ο υπεύθυνος της ρεσεψιόν συναντούν τον κ. Baxter στο λόμπι για να συζητήσουν το περιστατικό. Ο κ. Baxter ξαφνιάζεται και ανησυχεί όταν πληροφορείται την αναφορά για τα αντικείμενα που λείπουν. Εξηγεί ότι η εκδρομή με το ιστιοπλοϊκό καθυστέρησε λόγω κακοκαιρίας και το κινητό του έχασε το σήμα μόλις το σκάφος απομακρύνθηκε από το λιμάνι. Δεν είχε ιδέα ότι η σύζυγός του είχε αναφέρει τα αντικείμενα ως απολεσθέντα. Συνεργάζεται πλήρως με την έρευνα και είναι πρόθυμος να εξηγήσει τις κινήσεις του κατά τη διάρκεια του πρωινού."
+                  "en": "NAVIGATOR ONLY: My record shows the corridor camera off from 06:00 to 08:00.\nIt does not show when Mr. Baxter left.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει την κάμερα του διαδρόμου εκτός λειτουργίας από 06:00 έως 08:00.\nΔεν δείχνει πότε έφυγε ο κ. Baxter."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You now share something you did not think was important in your first statement: you remember exactly how you left the writing desk in Room 318 when you finished at 10:45. The jewelry box and the white envelope were on the left side, next to the hotel pen. The printed daily activity schedule lay on the right side, where you place it every day. There was nothing else on the desk — no handwritten note and no other papers.\n\nNARRATOR ONLY: The room attendant is asked to return to Room 318 with the security team to help reconstruct the sequence of events. You walk the team through your exact cleaning routine. You show where the jewelry box and envelope were originally on the nightstand, and where you moved them on the writing desk. You explain the standard procedure for placing the daily activity schedule on the right side of the desk. The security officer then lifts the printed schedule and finds a handwritten note on hotel stationery underneath it — a note that was not there when you left the room.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Τώρα μοιράζεστε κάτι που δεν θεωρήσατε σημαντικό στην πρώτη σας κατάθεση: θυμάστε ακριβώς πώς αφήσατε το γραφείο στο Δωμάτιο 318 όταν τελειώσατε στις 10:45. Το κουτί με τα κοσμήματα και ο λευκός φάκελος βρίσκονταν στην αριστερή πλευρά, δίπλα στο στυλό του ξενοδοχείου. Το έντυπο ημερήσιο πρόγραμμα δραστηριοτήτων βρισκόταν στη δεξιά πλευρά, εκεί όπου το αφήνετε κάθε μέρα. Δεν υπήρχε τίποτε άλλο πάνω στο γραφείο — ούτε χειρόγραφο σημείωμα ούτε άλλα χαρτιά.\n\nΜΟΝΟ ΑΦΗΓΗΤΗΣ: Ζητείται από την καμαριέρα να επιστρέψει στο Δωμάτιο 318 μαζί με την ομάδα ασφαλείας, ώστε να βοηθήσει στην ανασύνθεση της σειράς των γεγονότων. Καθοδηγείτε την ομάδα βήμα προς βήμα στη διαδικασία καθαρισμού που ακολουθήσατε. Δείχνετε πού βρίσκονταν αρχικά το κουτί με τα κοσμήματα και ο φάκελος πάνω στο κομοδίνο, και πού τα μεταφέρατε στο γραφείο. Εξηγείτε την τυπική διαδικασία τοποθέτησης του ημερήσιου προγράμματος δραστηριοτήτων στη δεξιά πλευρά του γραφείου. Στη συνέχεια, ο υπεύθυνος ασφαλείας σηκώνει το έντυπο πρόγραμμα και βρίσκει από κάτω ένα χειρόγραφο σημείωμα σε επιστολόχαρτο του ξενοδοχείου — ένα σημείωμα που δεν υπήρχε όταν φύγατε από το δωμάτιο."
+                  "en": "NARRATOR ONLY: My record shows no note on the Room 318 desk at 10:45.\nIt does not show who wrote ‘Moved everything to the safe — J’.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ότι στις 10:45 το γραφείο του Δωματίου 318 δεν είχε σημείωμα.\nΔεν δείχνει ποιος έγραψε «Τα μετέφερα όλα στο χρηματοκιβώτιο — J»."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: After filing the initial incident report, you review the front desk system records more carefully. You search for any activity related to Room 318 earlier in the day. The Property Management System logs all phone calls from guest rooms to reception, all service requests, and all safe-related enquiries. You discover an entry that was not immediately obvious because it was logged under \"technical assistance\" rather than under Room 318's guest profile. The morning receptionist handled the call but did not flag it as connected to the Baxters' room.\n\nRECORDER ONLY: You accompany Mrs. Baxter and the security team to Room 318. Mr. Baxter provides the new combination that he set for the electronic safe earlier that morning. Mrs. Baxter opens the safe. You document the contents as they are removed. The investigation is formally closed, and you prepare the final incident resolution report. Mrs. Baxter is visibly relieved. She apologises for the alarm, and Mr. Baxter apologises for not communicating with her before placing the items in the safe.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Μετά την υποβολή της αρχικής αναφοράς περιστατικού, εξετάζετε με μεγαλύτερη προσοχή τα αρχεία του συστήματος της ρεσεψιόν. Αναζητάτε οποιαδήποτε δραστηριότητα σχετική με το Δωμάτιο 318 νωρίτερα την ίδια ημέρα. Το PMS (Property Management System) καταγράφει όλες τις τηλεφωνικές κλήσεις από τα δωμάτια των πελατών προς την υποδοχή, όλα τα αιτήματα εξυπηρέτησης και όλα τα ερωτήματα σχετικά με το χρηματοκιβώτιο. Εντοπίζετε μια καταχώριση που δεν ήταν άμεσα εμφανής, γιατί είχε αρχειοθετηθεί στην κατηγορία «τεχνική βοήθεια» και όχι στο προφίλ πελάτη του Δωματίου 318. Η πρωινή υπάλληλος της ρεσεψιόν χειρίστηκε την κλήση, αλλά δεν την επισήμανε ως σχετική με το δωμάτιο των Baxter.\n\nΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Συνοδεύετε την κα Baxter και την ομάδα ασφαλείας στο Δωμάτιο 318. Ο κ. Baxter δίνει τον νέο συνδυασμό που είχε ορίσει για το ηλεκτρονικό χρηματοκιβώτιο νωρίτερα εκείνο το πρωί. Η κα Baxter ανοίγει το χρηματοκιβώτιο. Καταγράφετε το περιεχόμενο καθώς αφαιρείται. Η έρευνα κλείνει επισήμως και ετοιμάζετε την τελική αναφορά επίλυσης του περιστατικού. Η κα Baxter είναι εμφανώς ανακουφισμένη. Ζητά συγγνώμη για τον συναγερμό, και ο κ. Baxter ζητά συγγνώμη που δεν επικοινώνησε μαζί της πριν τοποθετήσει τα αντικείμενα στο χρηματοκιβώτιο."
+                  "en": "RECORDER ONLY: My record shows James Baxter’s 11:20 call, logged as technical assistance.\nIt does not show where the valuables went.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει την κλήση του James Baxter στις 11:20, καταχωρισμένη ως «τεχνική βοήθεια».\nΔεν δείχνει πού πήγαν τα τιμαλφή."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You now examine the CCTV footage more carefully, looking beyond the third-floor corridor. You review the hotel lobby cameras, the elevator cameras, and the main entrance cameras for the full morning period. You cross-reference the footage with the key card log and the front desk call record. The timeline you are building does not match Mrs. Baxter's account of her husband's movements. You also check with the concierge team about the sailing excursion booking to verify departure and return times.\n\nCRITIC ONLY: You complete the final security review of the entire incident. The investigation has confirmed that no theft occurred. However, the case has exposed a gap in hotel procedures. The security team prepares a report with recommendations for the general manager. The report highlights that the entire incident lasted over five hours and caused significant stress to the guests, the room attendant, and the front desk team — all of which could have been avoided with one simple procedural change.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Τώρα εξετάζετε τα πλάνα CCTV πιο προσεκτικά, πέρα από τον διάδρομο του τρίτου ορόφου. Μελετάτε τις κάμερες του λόμπι του ξενοδοχείου, τις κάμερες των ανελκυστήρων και τις κάμερες της κεντρικής εισόδου για ολόκληρο το πρωινό. Διασταυρώνετε τα πλάνα με το αρχείο της κάρτας-κλειδιού και τα αρχεία κλήσεων της ρεσεψιόν. Το χρονολόγιο που συνθέτετε δεν συμφωνεί με την αφήγηση της κας Baxter για τις κινήσεις του συζύγου της. Επικοινωνείτε επίσης με την ομάδα του concierge σχετικά με την κράτηση της εκδρομής με ιστιοπλοϊκό, για να επαληθεύσετε τις ώρες αναχώρησης και επιστροφής.\n\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Ολοκληρώνετε την τελική εξέταση ασφαλείας για ολόκληρο το περιστατικό. Η έρευνα επιβεβαίωσε ότι δεν έγινε κλοπή. Ωστόσο, η υπόθεση αποκάλυψε ένα κενό στις διαδικασίες του ξενοδοχείου. Η ομάδα ασφαλείας ετοιμάζει αναφορά με συστάσεις προς τον γενικό διευθυντή. Η αναφορά επισημαίνει ότι ολόκληρο το περιστατικό διήρκεσε πάνω από πέντε ώρες και προκάλεσε σημαντικό άγχος στους πελάτες, στην καμαριέρα και στην ομάδα της ρεσεψιόν — όλα αυτά θα μπορούσαν να είχαν αποφευχθεί με μία απλή διαδικαστική αλλαγή."
+                  "en": "CRITIC ONLY: My record shows Mr. Baxter in the lobby at 11:08 and 11:30.\nIt does not show what he did upstairs.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει τον κ. Baxter στο λόμπι στις 11:08 και στις 11:30.\nΔεν δείχνει τι έκανε στον όροφο."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "07:00 AM — The Overlooked Details",
-                    "el": "07:00 π.μ. — Οι Παραβλεπόμενες Λεπτομέρειες"
+                    "en": "07:00 AM",
+                    "el": "07:00 π.μ."
                   },
                   "witness": {
-                    "en": "You now share additional information from the morning inspection that you did not initially think was important. During your 07:00 round, you also noticed that the corridor CCTV camera on the third floor had a small maintenance notice attached to it.\n\nAt 19:30, the sailing excursion returns to the hotel marina. The security team and the front desk manager meet Mr. Baxter in the lobby to discuss the situation.",
-                    "el": "Τώρα μοιράζεστε πρόσθετες πληροφορίες από τον πρωινό έλεγχο που αρχικά δεν θεωρήσατε σημαντικές. Κατά τον γύρο στις 07:00, παρατηρήσατε επίσης ότι η κάμερα κλειστού κυκλώματος στον τρίτο όροφο είχε μια μικρή ειδοποίηση συντήρησης.\n\nΣτις 19:30, η εκδρομή με ιστιοπλοϊκό επιστρέφει στη μαρίνα του ξενοδοχείου. Η ομάδα ασφαλείας και ο διευθυντής ρεσεψιόν συναντούν τον κ. Baxter στο λόμπι για να συζητήσουν την κατάσταση."
+                    "en": "Housekeeping supervisor.",
+                    "el": "Προϊστάμενος ορόφων."
                   },
                   "scene": {
-                    "en": "You now share additional information from the morning inspection that you did not initially think was important. During your 07:00 round, you also noticed that the corridor CCTV camera on the third floor had a small maintenance notice attached to it. You recorded this in your logbook as routine. The hotel's technical department had scheduled a firmware update for the third-floor camera system. Additionally, a guest from Room 320, two doors down from the Baxters, had called the night desk at 06:30 to complain about noise in the corridor early that morning.\n\nAt 19:30, the sailing excursion returns to the hotel marina. The security team and the front desk manager meet Mr. Baxter in the lobby to discuss the situation. Mr. Baxter is surprised and concerned to learn about the missing items report. He explains that the sailing trip was delayed by bad weather, and his mobile phone lost signal as soon as the boat left the harbour. He had no idea his wife had reported the items missing. He cooperates fully with the investigation and is willing to explain his movements during the morning.",
-                    "el": "Τώρα μοιράζεστε πρόσθετες πληροφορίες από τον πρωινό έλεγχο, τις οποίες αρχικά δεν θεωρήσατε σημαντικές. Κατά τον γύρο σας στις 07:00 παρατηρήσατε επίσης ότι η κάμερα κλειστού κυκλώματος του διαδρόμου στον τρίτο όροφο είχε μια μικρή ειδοποίηση συντήρησης κολλημένη πάνω της. Το καταγράψατε στο ημερολόγιό σας ως ρουτίνα. Το τεχνικό τμήμα του ξενοδοχείου είχε προγραμματίσει ενημέρωση λογισμικού (firmware) για το σύστημα καμερών του τρίτου ορόφου. Επιπλέον, ένας πελάτης από το Δωμάτιο 320, δύο πόρτες πιο κάτω από το δωμάτιο των Baxter, είχε καλέσει τη νυχτερινή ρεσεψιόν στις 06:30 για να παραπονεθεί για θόρυβο στον διάδρομο νωρίς εκείνο το πρωί.\n\nΣτις 19:30, η εκδρομή με το ιστιοπλοϊκό επιστρέφει στη μαρίνα του ξενοδοχείου. Η ομάδα ασφαλείας και ο διευθυντής της ρεσεψιόν συναντούν τον κ. Baxter στο λόμπι για να συζητήσουν την κατάσταση. Ο κ. Baxter ξαφνιάζεται και ανησυχεί όταν μαθαίνει για την αναφορά για τα αντικείμενα που λείπουν. Εξηγεί ότι η εκδρομή καθυστέρησε λόγω κακοκαιρίας και ότι το κινητό του έχασε το σήμα μόλις το σκάφος απομακρύνθηκε από το λιμάνι. Δεν είχε ιδέα ότι η σύζυγός του είχε δηλώσει τα αντικείμενα ως χαμένα. Συνεργάζεται πλήρως με την έρευνα και είναι πρόθυμος να εξηγήσει τις κινήσεις του κατά τη διάρκεια του πρωινού."
+                    "en": "My record shows the corridor camera off from 06:00 to 08:00.",
+                    "el": "Το αρχείο μου δείχνει την κάμερα του διαδρόμου εκτός λειτουργίας από 06:00 έως 08:00."
                   },
                   "keyDetail": {
-                    "en": "Your logbook confirms that the third-floor corridor CCTV camera was offline for a scheduled firmware update between 06:00 and 08:00 — there is no video footage of anyone entering or leaving Room 318 during that two-hour window, including Mr. Baxter leaving for the marina around 08:00.\n\nMr. Baxter confirms that he returned to Room 318 at approximately 11:15 because he forgot his sunscreen and sunglasses. When he entered the room, he noticed the jewelry box and the cash envelope sitting on the writing desk, not on the nightstand where his wife usually kept them. Concerned that the items were left in the open after housekeeping, he locked everything in the in-room safe with a new code.",
-                    "el": "Το ημερολόγιό σας επιβεβαιώνει ότι η κάμερα κλειστού κυκλώματος του τρίτου ορόφου ήταν εκτός λειτουργίας για προγραμματισμένη ενημέρωση λογισμικού μεταξύ 06:00 και 08:00 — δεν υπάρχει βιντεοσκοπημένο υλικό κανενός που μπήκε ή βγήκε από το Δωμάτιο 318 σε εκείνο το δίωρο, ούτε και τη στιγμή που ο κ. Baxter έφυγε για τη μαρίνα γύρω στις 08:00.\n\nΟ κ. Baxter επιβεβαιώνει ότι επέστρεψε στο Δωμάτιο 318 περίπου στις 11:15 γιατί ξέχασε το αντηλιακό και τα γυαλιά ηλίου. Όταν μπήκε, παρατήρησε το κουτί κοσμημάτων και τον φάκελο στο γραφείο, όχι στο κομοδίνο όπου συνήθως τα φύλαγε η γυναίκα του. Ανησυχώντας ότι τα αντικείμενα ήταν εκτεθειμένα μετά τον καθαρισμό, τα κλείδωσε όλα στο χρηματοκιβώτιο του δωματίου με νέο κωδικό."
+                    "en": "A scheduled firmware update ran from 06:00 to 08:00.",
+                    "el": "Από 06:00 έως 08:00 γινόταν προγραμματισμένη ενημέρωση λογισμικού."
                   },
                   "emotionalTone": "reflective_concerned",
                   "arVisuals": {
@@ -16857,20 +16757,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:45 AM — How You Left the Desk",
-                    "el": "10:45 π.μ. — Πώς Αφήσατε το Γραφείο"
+                    "en": "10:45 AM",
+                    "el": "10:45 π.μ."
                   },
                   "witness": {
-                    "en": "You now share something you did not think was important in your first statement: you remember exactly how you left the writing desk in Room 318 when you finished at 10:45.\n\nThe room attendant is asked to return to Room 318 with the security team to help reconstruct the sequence of events. You walk the team through your exact cleaning routine.",
-                    "el": "Τώρα μοιράζεστε κάτι που δεν θεωρήσατε σημαντικό στην πρώτη σας κατάθεση: θυμάστε ακριβώς πώς αφήσατε το γραφείο στο Δωμάτιο 318 όταν τελειώσατε στις 10:45.\n\nΖητείται από την καμαριέρα να επιστρέψει στο Δωμάτιο 318 με την ομάδα ασφαλείας για να βοηθήσει στην ανασύνθεση της σειράς των γεγονότων. Περιγράφετε ακριβώς τη ρουτίνα καθαρισμού σας."
+                    "en": "Room attendant.",
+                    "el": "Καμαριέρα."
                   },
                   "scene": {
-                    "en": "You now share something you did not think was important in your first statement: you remember exactly how you left the writing desk in Room 318 when you finished at 10:45. The jewelry box and the white envelope were on the left side, next to the hotel pen. The printed daily activity schedule lay on the right side, where you place it every day. There was nothing else on the desk — no handwritten note and no other papers.\n\nThe room attendant is asked to return to Room 318 with the security team to help reconstruct the sequence of events. You walk the team through your exact cleaning routine. You show where the jewelry box and envelope were originally on the nightstand, and where you moved them on the writing desk. You explain the standard procedure for placing the daily activity schedule on the right side of the desk. The security officer then lifts the printed schedule and finds a handwritten note on hotel stationery underneath it — a note that was not there when you left the room.",
-                    "el": "Τώρα μοιράζεστε κάτι που δεν θεωρήσατε σημαντικό στην πρώτη σας κατάθεση: θυμάστε ακριβώς πώς αφήσατε το γραφείο στο Δωμάτιο 318 όταν τελειώσατε στις 10:45. Το κουτί με τα κοσμήματα και ο λευκός φάκελος βρίσκονταν στην αριστερή πλευρά, δίπλα στο στυλό του ξενοδοχείου. Το έντυπο ημερήσιο πρόγραμμα δραστηριοτήτων βρισκόταν στη δεξιά πλευρά, εκεί όπου το αφήνετε κάθε μέρα. Δεν υπήρχε τίποτε άλλο πάνω στο γραφείο — ούτε χειρόγραφο σημείωμα ούτε άλλα χαρτιά.\n\nΖητείται από την καμαριέρα να επιστρέψει στο Δωμάτιο 318 μαζί με την ομάδα ασφαλείας, ώστε να βοηθήσει στην ανασύνθεση της σειράς των γεγονότων. Καθοδηγείτε την ομάδα βήμα προς βήμα στη διαδικασία καθαρισμού που ακολουθήσατε. Δείχνετε πού βρίσκονταν αρχικά το κουτί με τα κοσμήματα και ο φάκελος πάνω στο κομοδίνο, και πού τα μεταφέρατε στο γραφείο. Εξηγείτε την τυπική διαδικασία τοποθέτησης του ημερήσιου προγράμματος δραστηριοτήτων στη δεξιά πλευρά του γραφείου. Στη συνέχεια, ο υπεύθυνος ασφαλείας σηκώνει το έντυπο πρόγραμμα και βρίσκει από κάτω ένα χειρόγραφο σημείωμα σε επιστολόχαρτο του ξενοδοχείου — ένα σημείωμα που δεν υπήρχε όταν φύγατε από το δωμάτιο."
+                    "en": "My record shows no note on the Room 318 desk at 10:45.",
+                    "el": "Το αρχείο μου δείχνει ότι στις 10:45 το γραφείο του Δωματίου 318 δεν είχε σημείωμα."
                   },
                   "keyDetail": {
-                    "en": "When you left Room 318 at 10:45, the desk held only the jewelry box and the envelope on the left, beside the hotel pen, and the printed schedule on the right — there was no note. Any note found on the desk later was written after you left.\n\nWhen the printed daily activity schedule is lifted from the desk, a note reading \"Moved everything to the safe — J\" is found directly underneath — it was written after 10:45, and when Mrs. Baxter returned at 13:45 she could not see it, so she noticed only that her valuables were not on the nightstand where she had left them.",
-                    "el": "Όταν φύγατε από το Δωμάτιο 318 στις 10:45, πάνω στο γραφείο υπήρχαν μόνο το κουτί με τα κοσμήματα και ο φάκελος στα αριστερά, δίπλα στο στυλό του ξενοδοχείου, και το έντυπο πρόγραμμα στα δεξιά — δεν υπήρχε κανένα σημείωμα. Όποιο σημείωμα βρεθεί αργότερα στο γραφείο γράφτηκε αφού φύγατε.\n\nΌταν σηκώνεται το ημερήσιο πρόγραμμα δραστηριοτήτων από το γραφείο, βρίσκεται ακριβώς από κάτω ένα σημείωμα που γράφει «Moved everything to the safe — J» — γράφτηκε μετά τις 10:45, και όταν η κα Baxter επέστρεψε στις 13:45 δεν μπορούσε να το δει, οπότε πρόσεξε μόνο ότι τα τιμαλφή της δεν ήταν στο κομοδίνο όπου τα είχε αφήσει."
+                    "en": "Box and envelope on the left, schedule on the right.",
+                    "el": "Κουτί και φάκελος αριστερά, πρόγραμμα δεξιά."
                   },
                   "emotionalTone": "honest_precise",
                   "arVisuals": {
@@ -16899,20 +16799,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "2:30 PM — The System Records",
-                    "el": "2:30 μ.μ. — Τα Αρχεία Συστήματος"
+                    "en": "2:30 PM",
+                    "el": "2:30 μ.μ."
                   },
                   "witness": {
-                    "en": "After filing the initial incident report, you review the front desk system records more carefully. You search for any activity related to Room 318 earlier in the day.\n\nYou accompany Mrs. Baxter and the security team to Room 318. Mr. Baxter provides the new combination for the electronic safe.",
-                    "el": "Μετά την υποβολή της αρχικής αναφοράς, εξετάζετε πιο προσεκτικά τα αρχεία συστήματος της ρεσεψιόν. Αναζητάτε οποιαδήποτε δραστηριότητα σχετική με το Δωμάτιο 318 νωρίτερα μέσα στη μέρα.\n\nΣυνοδεύετε την κα Baxter και την ομάδα ασφαλείας στο Δωμάτιο 318. Ο κ. Baxter δίνει τον νέο συνδυασμό του χρηματοκιβωτίου."
+                    "en": "Front desk manager.",
+                    "el": "Υπεύθυνος ρεσεψιόν."
                   },
                   "scene": {
-                    "en": "After filing the initial incident report, you review the front desk system records more carefully. You search for any activity related to Room 318 earlier in the day. The Property Management System logs all phone calls from guest rooms to reception, all service requests, and all safe-related enquiries. You discover an entry that was not immediately obvious because it was logged under \"technical assistance\" rather than under Room 318's guest profile. The morning receptionist handled the call but did not flag it as connected to the Baxters' room.\n\nYou accompany Mrs. Baxter and the security team to Room 318. Mr. Baxter provides the new combination that he set for the electronic safe earlier that morning. Mrs. Baxter opens the safe. You document the contents as they are removed. The investigation is formally closed, and you prepare the final incident resolution report. Mrs. Baxter is visibly relieved. She apologises for the alarm, and Mr. Baxter apologises for not communicating with her before placing the items in the safe.",
-                    "el": "Μετά την υποβολή της αρχικής αναφοράς περιστατικού, εξετάζετε με μεγαλύτερη προσοχή τα αρχεία του συστήματος της ρεσεψιόν. Αναζητάτε οποιαδήποτε δραστηριότητα σχετική με το Δωμάτιο 318 νωρίτερα μέσα στη μέρα. Το σύστημα διαχείρισης ξενοδοχείου (PMS) καταγράφει όλες τις τηλεφωνικές κλήσεις από τα δωμάτια προς την υποδοχή, όλα τα αιτήματα εξυπηρέτησης και όλα τα ερωτήματα σχετικά με το χρηματοκιβώτιο. Εντοπίζετε μια καταχώριση που δεν ήταν αμέσως εμφανής, γιατί είχε καταγραφεί στην κατηγορία «τεχνική βοήθεια» και όχι στο προφίλ πελάτη του Δωματίου 318. Η πρωινή υπάλληλος της ρεσεψιόν χειρίστηκε την κλήση, αλλά δεν την επισήμανε ως σχετική με το δωμάτιο των Baxter.\n\nΣυνοδεύετε την κα Baxter και την ομάδα ασφαλείας στο Δωμάτιο 318. Ο κ. Baxter δίνει τον νέο συνδυασμό που είχε ορίσει για το ηλεκτρονικό χρηματοκιβώτιο νωρίτερα εκείνο το πρωί. Η κα Baxter ανοίγει το χρηματοκιβώτιο. Καταγράφετε το περιεχόμενο καθώς αφαιρείται. Η έρευνα κλείνει επισήμως και ετοιμάζετε την τελική αναφορά επίλυσης του περιστατικού. Η κα Baxter είναι εμφανώς ανακουφισμένη. Ζητά συγγνώμη για την αναστάτωση, και ο κ. Baxter ζητά συγγνώμη που δεν επικοινώνησε μαζί της πριν τοποθετήσει τα αντικείμενα στο χρηματοκιβώτιο."
+                    "en": "My record shows James Baxter’s 11:20 call, logged as technical assistance.",
+                    "el": "Το αρχείο μου δείχνει την κλήση του James Baxter στις 11:20, καταχωρισμένη ως «τεχνική βοήθεια»."
                   },
                   "keyDetail": {
-                    "en": "The front desk records show that Mr. James Baxter called reception from the Room 318 phone at 11:20 and asked how to set a new combination for the in-room electronic safe, saying he was storing some valuables securely — five minutes after his key card opened the door at 11:15.\n\nWhen the in-room safe is opened, all reported items are found inside exactly as described: the pearl necklace in its velvet box, the diamond earrings, and the white envelope containing €2,000 in cash — the incident is reclassified from \"suspected theft\" to \"guest miscommunication\" in the hotel's records.",
-                    "el": "Τα αρχεία ρεσεψιόν δείχνουν ότι ο κ. James Baxter κάλεσε τη ρεσεψιόν από το τηλέφωνο του Δωματίου 318 στις 11:20 και ρώτησε πώς ορίζεται νέος συνδυασμός για το ηλεκτρονικό χρηματοκιβώτιο του δωματίου, λέγοντας ότι φύλαγε τιμαλφή με ασφάλεια — πέντε λεπτά αφότου η κάρτα του άνοιξε την πόρτα στις 11:15.\n\nΌταν ανοίγεται το χρηματοκιβώτιο, όλα τα δηλωμένα αντικείμενα βρίσκονται μέσα ακριβώς όπως περιγράφηκαν: το μαργαριταρένιο κολιέ στο βελούδινο κουτί του, τα διαμαντένια σκουλαρίκια και ο λευκός φάκελος με €2.000 σε μετρητά — το περιστατικό ανακατατάσσεται από «ύποπτη κλοπή» σε «παρανόηση μεταξύ πελατών» στα αρχεία του ξενοδοχείου."
+                    "en": "At 11:20, James Baxter asked how to set a new safe code.",
+                    "el": "Στις 11:20 ο James Baxter ρώτησε πώς ορίζεται νέος κωδικός χρηματοκιβωτίου."
                   },
                   "emotionalTone": "focused_investigative",
                   "arVisuals": {
@@ -16942,20 +16842,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "5:30 PM — The CCTV Deep Analysis",
-                    "el": "5:30 μ.μ. — Η Ανάλυση CCTV σε Βάθος"
+                    "en": "5:30 PM",
+                    "el": "5:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You now examine the CCTV footage more carefully, looking beyond the third-floor corridor. You review the hotel lobby cameras, the elevator cameras, and the main entrance cameras for the full morning period.\n\nYou complete the final security review of the entire incident. The investigation has confirmed that no theft occurred.",
-                    "el": "Τώρα εξετάζετε τα πλάνα κλειστού κυκλώματος πιο προσεκτικά, κοιτώντας πέρα από τον διάδρομο του τρίτου ορόφου. Ελέγχετε τις κάμερες λόμπι, ασανσέρ και κύριας εισόδου για ολόκληρο το πρωί.\n\nΟλοκληρώνετε την τελική αξιολόγηση ασφαλείας ολόκληρου του περιστατικού. Η έρευνα επιβεβαίωσε ότι δεν συνέβη κλοπή."
+                    "en": "Petros Lambrou, security officer.",
+                    "el": "Πέτρος Λάμπρου, υπεύθυνος ασφαλείας."
                   },
                   "scene": {
-                    "en": "You now examine the CCTV footage more carefully, looking beyond the third-floor corridor. You review the hotel lobby cameras, the elevator cameras, and the main entrance cameras for the full morning period. You cross-reference the footage with the key card log and the front desk call record. The timeline you are building does not match Mrs. Baxter's account of her husband's movements. You also check with the concierge team about the sailing excursion booking to verify departure and return times.\n\nYou complete the final security review of the entire incident. The investigation has confirmed that no theft occurred. However, the case has exposed a gap in hotel procedures. The security team prepares a report with recommendations for the general manager. The report highlights that the entire incident lasted over five hours and caused significant stress to the guests, the room attendant, and the front desk team — all of which could have been avoided with one simple procedural change.",
-                    "el": "Τώρα εξετάζετε τα πλάνα CCTV πιο προσεκτικά, πέρα από τον διάδρομο του τρίτου ορόφου. Ελέγχετε τις κάμερες του λόμπι, των ανελκυστήρων και της κεντρικής εισόδου για ολόκληρο το πρωινό. Διασταυρώνετε τα πλάνα με το αρχείο καρτών-κλειδιών και το αρχείο κλήσεων της ρεσεψιόν. Το χρονολόγιο που συνθέτετε δεν συμφωνεί με την αφήγηση της κας Baxter για τις κινήσεις του συζύγου της. Επικοινωνείτε επίσης με τον θυρωρό σχετικά με την κράτηση της εκδρομής με ιστιοπλοϊκό, για να επαληθεύσετε τις ώρες αναχώρησης και επιστροφής.\n\nΟλοκληρώνετε την τελική αξιολόγηση ασφαλείας για ολόκληρο το περιστατικό. Η έρευνα επιβεβαίωσε ότι δεν υπήρξε κλοπή. Ωστόσο, η υπόθεση αποκάλυψε ένα κενό στις διαδικασίες του ξενοδοχείου. Η ομάδα ασφαλείας ετοιμάζει αναφορά με συστάσεις προς τον γενικό διευθυντή. Η αναφορά τονίζει ότι ολόκληρο το περιστατικό διήρκεσε πάνω από πέντε ώρες και προκάλεσε σημαντικό άγχος στους πελάτες, στην καμαριέρα και στην ομάδα της ρεσεψιόν — όλα αυτά θα μπορούσαν να είχαν αποφευχθεί με μία απλή διαδικαστική αλλαγή."
+                    "en": "My record shows Mr. Baxter in the lobby at 11:08 and 11:30.",
+                    "el": "Το αρχείο μου δείχνει τον κ. Baxter στο λόμπι στις 11:08 και στις 11:30."
                   },
                   "keyDetail": {
-                    "en": "The lobby CCTV footage clearly shows Mr. Baxter returning to the hotel from the marina direction at 11:08 this morning, entering the elevator at 11:12, and then reappearing in the lobby at 11:30 carrying a small backpack before leaving again through the main entrance — the concierge confirms the private sailing excursion departed late, at 11:45 instead of 08:00, due to strong morning winds.\n\nThe security review concludes that the hotel has no standard protocol for notifying both registered guests in a room when the in-room safe combination is reset — if the front desk had sent an automatic notification or a courtesy message to Mrs. Baxter's mobile phone when Mr. Baxter called about the new safe code at 11:20, the entire five-hour misunderstanding would have been prevented.",
-                    "el": "Τα πλάνα λόμπι δείχνουν καθαρά τον κ. Baxter να επιστρέφει στο ξενοδοχείο από τη μαρίνα στις 11:08, να μπαίνει στο ασανσέρ στις 11:12, και να εμφανίζεται ξανά στο λόμπι στις 11:30 με ένα μικρό σακίδιο, πριν φύγει ξανά από την κεντρική είσοδο — ο θυρωρός επιβεβαιώνει ότι η ιδιωτική εκδρομή με ιστιοπλοϊκό αναχώρησε καθυστερημένα, στις 11:45 αντί 08:00, λόγω ισχυρών πρωινών ανέμων.\n\nΗ αξιολόγηση ασφαλείας καταλήγει ότι το ξενοδοχείο δεν έχει τυποποιημένο πρωτόκολλο για την ειδοποίηση και των δύο εγγεγραμμένων πελατών ενός δωματίου όταν επαναφέρεται ο συνδυασμός του χρηματοκιβωτίου — αν η ρεσεψιόν είχε στείλει αυτόματη ειδοποίηση ή ένα μήνυμα ενημέρωσης στο κινητό της κας Baxter όταν ο κ. Baxter τηλεφώνησε για τον νέο κωδικό στις 11:20, ολόκληρη η πεντάωρη παρεξήγηση θα είχε αποτραπεί."
+                    "en": "Back from the marina at 11:08, he left at 11:30.",
+                    "el": "Γύρισε από τη μαρίνα στις 11:08 και έφυγε στις 11:30."
                   },
                   "emotionalTone": "determined_methodical",
                   "arVisuals": {
@@ -17293,6 +17193,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-04",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "inheritance",
@@ -17301,8 +17202,8 @@ const SCENARIOS_DATA = {
           "el": "Η Παράδοση Σεζόν: Μετάβαση από Καλοκαίρι σε Χειμώνα"
         },
         "description": {
-          "en": "It is late September on a Greek island. The busy summer season at a 120-room resort is ending. The summer team must hand over all responsibilities to a small winter skeleton crew. Students must read partial handover records and identify what has been done, what still needs to happen, and what could go wrong.",
-          "el": "Είναι τέλη Σεπτεμβρίου σε ελληνικό νησί. Η γεμάτη καλοκαιρινή σεζόν ενός θέρετρου 120 δωματίων τελειώνει. Η καλοκαιρινή ομάδα πρέπει να παραδώσει όλες τις αρμοδιότητες σε ένα μικρό χειμερινό προσωπικό. Οι μαθητές πρέπει να διαβάσουν ελλιπή αρχεία παράδοσης και να εντοπίσουν τι έχει γίνει, τι πρέπει ακόμη να γίνει και τι θα μπορούσε να πάει στραβά."
+          "en": "A 120-room Greek island resort is closing its summer season. The summer team hands over to a small winter crew. Find what is done, still open or at risk.",
+          "el": "Ένα θέρετρο 120 δωματίων σε ελληνικό νησί κλείνει την καλοκαιρινή του σεζόν. Η θερινή ομάδα παραδίδει τα καθήκοντά της σε μικρό χειμερινό προσωπικό. Βρες τι έχει γίνει, τι εκκρεμεί και τι κινδυνεύει."
         },
         "narrativeFlow": "handover-documentation",
         "targetLevel": "B1-B2",
@@ -17634,12 +17535,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-04_tourism_04_loc1.svg",
             "content": {
               "introduction": {
-                "en": "You hold the shift log entry for the Front Desk department. The summer reservations system is still active, but booking volume has dropped significantly since September began. There are two important off-season group bookings currently in the system: a wedding party of 45 guests arriving on 18 October and a corporate retreat for 30 people scheduled for 15–17 November.",
-                "el": "Έχετε την καταχώριση ημερολογίου βάρδιας του τμήματος ρεσεψιόν. Το σύστημα κρατήσεων για την καλοκαιρινή περίοδο εξακολουθεί να είναι ενεργό, αλλά ο όγκος των κρατήσεων έχει μειωθεί σημαντικά από τότε που ξεκίνησε ο Σεπτέμβριος. Υπάρχουν δύο σημαντικές ομαδικές κρατήσεις της off-season περιόδου ήδη καταχωρισμένες στο σύστημα: μία γαμήλια εκδήλωση με 45 άτομα που φτάνουν στις 18 Οκτωβρίου και ένα εταιρικό retreat για 30 άτομα, προγραμματισμένο για τις 15–17 Νοεμβρίου."
+                "en": "A small winter crew is taking over the front desk and reservations. The summer reservation system is still active, but bookings have dropped since September. Two off-season group bookings are in the system. One is a 45-guest wedding, the other a 30-person corporate retreat.",
+                "el": "Ένα μικρό χειμερινό προσωπικό αναλαμβάνει τη ρεσεψιόν και τις κρατήσεις. Το καλοκαιρινό σύστημα κρατήσεων είναι ακόμη ενεργό, αλλά οι κρατήσεις μειώθηκαν από τον Σεπτέμβριο. Στο σύστημα υπάρχουν δύο ομαδικές κρατήσεις εκτός σεζόν. Η μία είναι γάμος 45 ατόμων και η άλλη εταιρικό ταξίδι 30 ατόμων."
               },
               "scenario": {
-                "en": "The summer season is closing and you are handing over the front desk and reservations to the winter team. Each role is responsible for a different part of the handover — verbal promises missing from the system, repair-part orders, contract signings, disputed invoices. Use AR view to gather your piece, then meet your team to assemble a handover the winter staff can actually follow.",
-                "el": "Η καλοκαιρινή σεζόν κλείνει και παραδίδετε τη ρεσεψιόν και τις κρατήσεις στη χειμερινή ομάδα. Κάθε ρόλος είναι υπεύθυνος για διαφορετικό κομμάτι της παράδοσης — προφορικές υποσχέσεις που λείπουν από το σύστημα, παραγγελίες ανταλλακτικών, υπογραφές συμβολαίων, αμφισβητούμενα τιμολόγια. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε το κομμάτι σας, και έπειτα συναντηθείτε με την ομάδα σας για να συνθέσετε μια παράδοση που το χειμερινό προσωπικό μπορεί όντως να ακολουθήσει."
+                "en": "You hand over the front desk to the winter team.",
+                "el": "Παραδίδεις τη ρεσεψιόν στη χειμερινή ομάδα."
               },
               "arContent": [
                 {
@@ -17819,39 +17720,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the shift log entry for the Front Desk department. The summer reservations system is still active, but booking volume has dropped significantly since September began. There are two important off-season group bookings currently in the system: a wedding party of 45 guests arriving on 18 October and a corporate retreat for 30 people scheduled for 15–17 November. Both bookings were made through different channels — the wedding was booked directly by the family, and the corporate retreat came through an Athens-based travel agency. The system also shows 14 individual loyalty programme members who have flagged issues with their points during the summer that remain unresolved.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε την καταχώριση ημερολογίου βάρδιας του τμήματος ρεσεψιόν. Το σύστημα κρατήσεων για την καλοκαιρινή περίοδο εξακολουθεί να είναι ενεργό, αλλά ο όγκος των κρατήσεων έχει μειωθεί σημαντικά από τότε που ξεκίνησε ο Σεπτέμβριος. Υπάρχουν δύο σημαντικές ομαδικές κρατήσεις της off-season περιόδου ήδη καταχωρισμένες στο σύστημα: μία γαμήλια εκδήλωση με 45 άτομα που φτάνουν στις 18 Οκτωβρίου και ένα εταιρικό retreat για 30 άτομα, προγραμματισμένο για τις 15–17 Νοεμβρίου. Και οι δύο κρατήσεις έγιναν μέσω διαφορετικών καναλιών — ο γάμος κλείστηκε απευθείας από την οικογένεια, ενώ το εταιρικό retreat ήρθε μέσω ενός ταξιδιωτικού γραφείου με έδρα την Αθήνα. Το σύστημα εμφανίζει επίσης 14 μεμονωμένα μέλη του προγράμματος πιστότητας (loyalty programme) που έχουν επισημάνει ζητήματα με τους πόντους τους κατά το καλοκαίρι και παραμένουν ανεπίλυτα."
+                  "en": "NAVIGATOR ONLY: My record shows the 18 October wedding and 15 November retreat.\nIt does not show when the summer manager leaves.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει γάμο στις 18 Οκτωβρίου και εταιρικό ταξίδι στις 15 Νοεμβρίου.\nΔεν δείχνει πότε φεύγει ο θερινός διευθυντής."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the facilities status report for the hotel's public areas. The lobby is scheduled for a partial renovation beginning 1 November, which includes new flooring and repainting of the reception wall. The air conditioning system, which runs throughout the summer, must be switched to heating mode before October — the technician from the mainland has been contacted but has not yet confirmed a date. The outdoor swimming pool needs to be winterised by mid-October at the latest, including draining, chemical treatment, and covering. The guest elevator has been showing intermittent error codes since August, and the maintenance log shows it is overdue for its annual service by six weeks.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε την αναφορά κατάστασης εγκαταστάσεων για τους κοινόχρηστους χώρους του ξενοδοχείου. Το λόμπι είναι προγραμματισμένο για μερική ανακαίνιση που ξεκινά την 1η Νοεμβρίου, η οποία περιλαμβάνει νέα δαπέδωση και εκ νέου βάψιμο του τοίχου της υποδοχής. Το σύστημα air condition, που λειτουργεί καθ' όλη τη διάρκεια του καλοκαιριού, πρέπει να αλλάξει σε λειτουργία θέρμανσης πριν από τον Οκτώβριο — ο τεχνικός από την ηπειρωτική χώρα έχει ειδοποιηθεί, αλλά δεν έχει επιβεβαιώσει ακόμη ημερομηνία. Η εξωτερική πισίνα πρέπει να προετοιμαστεί για τον χειμώνα το αργότερο μέχρι τα μέσα Οκτωβρίου, με εκκένωση, χημική επεξεργασία και κάλυψη. Ο ανελκυστήρας πελατών εμφανίζει κατά διαστήματα κωδικούς βλάβης από τον Αύγουστο, και το μητρώο συντήρησης δείχνει ότι η ετήσια συντήρησή του έχει καθυστερήσει κατά έξι εβδομάδες."
+                  "en": "NARRATOR ONLY: My record shows the lift (elevator) part from Germany takes 12 weeks if ordered late.\nIt does not show when the corporate retreat starts.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει ανταλλακτικό ανελκυστήρα από τη Γερμανία: με καθυστερημένη παραγγελία, θέλει 12 εβδομάδες.\nΔεν δείχνει πότε αρχίζει το εταιρικό ταξίδι."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the staffing documentation for the Front Desk handover. Out of the 12 seasonal front desk staff employed this summer, three have been offered winter contracts: two experienced receptionists and one night auditor. Training records for the two new permanent hires show that both have completed fire safety training and Property Management System certification, but neither has completed the advanced complaint-handling module. The key contact handover list includes local emergency services, the hotel's legal representative in Athens, the main linen supplier on the mainland, and the regional tourism board officer. All seasonal staff must return their uniforms and ID badges by 30 September.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε την τεκμηρίωση στελέχωσης για την παράδοση της ρεσεψιόν. Από τους 12 εποχικούς υπαλλήλους της ρεσεψιόν που απασχολήθηκαν αυτό το καλοκαίρι, τρεις έχουν λάβει προσφορά για χειμερινό συμβόλαιο: δύο έμπειροι υπάλληλοι ρεσεψιόν και ένας night auditor. Τα αρχεία εκπαίδευσης των δύο νέων μόνιμων προσλήψεων δείχνουν ότι και οι δύο έχουν ολοκληρώσει την εκπαίδευση πυρασφάλειας και την πιστοποίηση στο Property Management System, αλλά κανείς από τους δύο δεν έχει ολοκληρώσει το προχωρημένο module διαχείρισης παραπόνων. Η λίστα παράδοσης βασικών επαφών περιλαμβάνει τις τοπικές υπηρεσίες έκτακτης ανάγκης, τον νομικό εκπρόσωπο του ξενοδοχείου στην Αθήνα, τον κύριο προμηθευτή λευκών ειδών στην ηπειρωτική χώρα και τον υπάλληλο του περιφερειακού τουριστικού συμβουλίου. Όλο το εποχικό προσωπικό πρέπει να επιστρέψει τις στολές και τις κάρτες αναγνώρισής του έως τις 30 Σεπτεμβρίου."
+                  "en": "RECORDER ONLY: My record shows night auditor Nikos Papadopoulos has not signed his winter contract.\nIt does not show the upcoming group bookings.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο νυχτερινός ελεγκτής Νίκος Παπαδόπουλος δεν υπέγραψε τη χειμερινή σύμβαση.\nΔεν δείχνει τις επόμενες ομαδικές κρατήσεις."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the financial and inventory summary for the Front Desk handover period. Three summer suppliers have outstanding invoices totalling €8,400: the local florist (€1,200 overdue since July), the airport transfer company (€4,700 from August), and the water sports activity partner (€2,500 from September). The minibar stock across all rooms needs a full audit — preliminary checks suggest that approximately 15% of items are past or approaching their expiry dates. The linen inventory count from last week shows 340 bath towel sets against a minimum order threshold of 400, meaning a reorder is needed before the October wedding. The winter maintenance budget has been approved at €35,000, but €12,000 of that is already earmarked for the lobby renovation.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τη σύνοψη οικονομικών και αποθεμάτων για την περίοδο παράδοσης της ρεσεψιόν. Τρεις καλοκαιρινοί προμηθευτές έχουν εκκρεμή τιμολόγια συνολικής αξίας 8.400€: ο τοπικός ανθοπώλης (1.200€ σε υπερημερία από τον Ιούλιο), η εταιρεία μεταφοράς από/προς το αεροδρόμιο (4.700€ από τον Αύγουστο) και ο συνεργάτης δραστηριοτήτων θαλάσσιων σπορ (2.500€ από τον Σεπτέμβριο). Το απόθεμα του minibar σε όλα τα δωμάτια χρειάζεται πλήρη απογραφή — οι αρχικοί έλεγχοι δείχνουν ότι περίπου το 15% των προϊόντων έχει ξεπεράσει ή πλησιάζει την ημερομηνία λήξης του. Η απογραφή λευκών ειδών της περασμένης εβδομάδας δείχνει 340 σετ πετσετών μπάνιου έναντι του ελάχιστου ορίου παραγγελίας των 400, πράγμα που σημαίνει ότι απαιτείται νέα παραγγελία πριν από τον γάμο του Οκτωβρίου. Ο προϋπολογισμός χειμερινής συντήρησης έχει εγκριθεί στα 35.000€, αλλά 12.000€ από αυτά έχουν ήδη δεσμευτεί για την ανακαίνιση του λόμπι."
+                  "en": "CRITIC ONLY: My record shows a disputed €4,700 airport transfer invoice from August.\nIt does not show which parts need ordering.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου 4.700€ από τον Αύγουστο.\nΔεν δείχνει ποια ανταλλακτικά πρέπει να παραγγελθούν."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "9:00 AM — The Wedding Clause",
-                    "el": "9:00 π.μ. — Η Ρήτρα του Γάμου"
+                    "en": "9:00 AM",
+                    "el": "9:00 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the shift log entry for the Front Desk department. The summer reservations system is still active, but booking volume has dropped significantly since September began.",
-                    "el": "Έχετε την καταχώριση ημερολογίου βάρδιας του τμήματος ρεσεψιόν. Το σύστημα κρατήσεων για την καλοκαιρινή περίοδο εξακολουθεί να είναι ενεργό, αλλά ο όγκος των κρατήσεων έχει μειωθεί σημαντικά από τότε που ξεκίνησε ο Σεπτέμβριος."
+                    "en": "Shift log.",
+                    "el": "Ημερολόγιο βάρδιας."
                   },
                   "scene": {
-                    "en": "You hold the shift log entry for the Front Desk department. The summer reservations system is still active, but booking volume has dropped significantly since September began. There are two important off-season group bookings currently in the system: a wedding party of 45 guests arriving on 18 October and a corporate retreat for 30 people scheduled for 15–17 November. Both bookings were made through different channels — the wedding was booked directly by the family, and the corporate retreat came through an Athens-based travel agency. The system also shows 14 individual loyalty programme members who have flagged issues with their points during the summer that remain unresolved.",
-                    "el": "Έχετε την καταχώριση ημερολογίου βάρδιας του τμήματος ρεσεψιόν. Το σύστημα κρατήσεων για την καλοκαιρινή περίοδο εξακολουθεί να είναι ενεργό, αλλά ο όγκος των κρατήσεων έχει μειωθεί σημαντικά από τότε που ξεκίνησε ο Σεπτέμβριος. Υπάρχουν δύο σημαντικές ομαδικές κρατήσεις της off-season περιόδου ήδη καταχωρισμένες στο σύστημα: μία γαμήλια εκδήλωση με 45 άτομα που φτάνουν στις 18 Οκτωβρίου και ένα εταιρικό retreat για 30 άτομα, προγραμματισμένο για τις 15–17 Νοεμβρίου. Και οι δύο κρατήσεις έγιναν μέσω διαφορετικών καναλιών — ο γάμος κλείστηκε απευθείας από την οικογένεια, ενώ το εταιρικό retreat ήρθε μέσω ενός ταξιδιωτικού γραφείου με έδρα την Αθήνα. Το σύστημα εμφανίζει επίσης 14 μεμονωμένα μέλη του προγράμματος πιστότητας (loyalty programme) που έχουν επισημάνει ζητήματα με τους πόντους τους κατά το καλοκαίρι και παραμένουν ανεπίλυτα."
+                    "en": "My record shows the 18 October wedding and 15 November retreat.",
+                    "el": "Το αρχείο μου δείχνει γάμο στις 18 Οκτωβρίου και εταιρικό ταξίδι στις 15 Νοεμβρίου."
                   },
                   "keyDetail": {
-                    "en": "The wedding group booking for 18 October has a special clause in the contract — a complimentary upgrade to the presidential suite for the bride and groom — but this clause was agreed verbally by the outgoing summer manager and has never been entered into the reservation system. If the winter team does not know about this promise, they may assign the suite to another guest.",
-                    "el": "Η ομαδική κράτηση για τον γάμο της 18ης Οκτωβρίου περιλαμβάνει ειδική ρήτρα στο συμβόλαιο — δωρεάν αναβάθμιση στην προεδρική σουίτα για τους νεόνυμφους — αλλά η ρήτρα αυτή συμφωνήθηκε προφορικά από τον αποχωρούντα διευθυντή της καλοκαιρινής περιόδου και δεν έχει καταχωρηθεί ποτέ στο σύστημα κρατήσεων. Αν η χειμερινή ομάδα δεν γνωρίζει αυτή την υπόσχεση, ενδέχεται να δώσει τη σουίτα σε άλλον πελάτη."
+                    "en": "The summer manager verbally promised the couple a free suite upgrade.",
+                    "el": "Ο θερινός διευθυντής υποσχέθηκε προφορικά στο ζευγάρι δωρεάν αναβάθμιση σε σουίτα."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -17867,20 +17768,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "10:30 AM — The Elevator Delay",
-                    "el": "10:30 π.μ. — Η Καθυστέρηση Ανελκυστήρα"
+                    "en": "10:30 AM",
+                    "el": "10:30 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the facilities status report for the hotel's public areas. The lobby is scheduled for a partial renovation beginning 1 November, which includes new flooring and repainting of the reception wall.",
-                    "el": "Έχετε την αναφορά κατάστασης εγκαταστάσεων για τους κοινόχρηστους χώρους του ξενοδοχείου. Το λόμπι είναι προγραμματισμένο για μερική ανακαίνιση που ξεκινά την 1η Νοεμβρίου, η οποία περιλαμβάνει νέα δαπέδωση και εκ νέου βάψιμο του τοίχου της υποδοχής."
+                    "en": "Facilities report.",
+                    "el": "Αναφορά εγκαταστάσεων."
                   },
                   "scene": {
-                    "en": "You hold the facilities status report for the hotel's public areas. The lobby is scheduled for a partial renovation beginning 1 November, which includes new flooring and repainting of the reception wall. The air conditioning system, which runs throughout the summer, must be switched to heating mode before October — the technician from the mainland has been contacted but has not yet confirmed a date. The outdoor swimming pool needs to be winterised by mid-October at the latest, including draining, chemical treatment, and covering. The guest elevator has been showing intermittent error codes since August, and the maintenance log shows it is overdue for its annual service by six weeks.",
-                    "el": "Έχετε την αναφορά κατάστασης εγκαταστάσεων για τους κοινόχρηστους χώρους του ξενοδοχείου. Το λόμπι είναι προγραμματισμένο για μερική ανακαίνιση που ξεκινά την 1η Νοεμβρίου, η οποία περιλαμβάνει νέα δαπέδωση και εκ νέου βάψιμο του τοίχου της υποδοχής. Το σύστημα air condition, που λειτουργεί καθ' όλη τη διάρκεια του καλοκαιριού, πρέπει να αλλάξει σε λειτουργία θέρμανσης πριν από τον Οκτώβριο — ο τεχνικός από την ηπειρωτική χώρα έχει ειδοποιηθεί, αλλά δεν έχει επιβεβαιώσει ακόμη ημερομηνία. Η εξωτερική πισίνα πρέπει να προετοιμαστεί για τον χειμώνα το αργότερο μέχρι τα μέσα Οκτωβρίου, με εκκένωση, χημική επεξεργασία και κάλυψη. Ο ανελκυστήρας πελατών εμφανίζει κατά διαστήματα κωδικούς βλάβης από τον Αύγουστο, και το μητρώο συντήρησης δείχνει ότι η ετήσια συντήρησή του έχει καθυστερήσει κατά έξι εβδομάδες."
+                    "en": "My record shows the lift (elevator) part from Germany takes 12 weeks if ordered late.",
+                    "el": "Το αρχείο μου δείχνει ανταλλακτικό ανελκυστήρα από τη Γερμανία: με καθυστερημένη παραγγελία, θέλει 12 εβδομάδες."
                   },
                   "keyDetail": {
-                    "en": "The elevator maintenance company has informed the hotel that the replacement part needed for the elevator repair is no longer manufactured and must be sourced from a specialist supplier in Germany — if the order is not placed before the end of October, the estimated delivery time extends to 12 weeks, meaning the elevator could be out of service during the November corporate retreat.",
-                    "el": "Η εταιρεία συντήρησης ανελκυστήρων έχει ενημερώσει το ξενοδοχείο ότι το ανταλλακτικό που απαιτείται για την επισκευή του ανελκυστήρα δεν κατασκευάζεται πλέον και πρέπει να παραγγελθεί από εξειδικευμένο προμηθευτή στη Γερμανία — αν η παραγγελία δεν δοθεί πριν από το τέλος Οκτωβρίου, ο εκτιμώμενος χρόνος παράδοσης επεκτείνεται στις 12 εβδομάδες, πράγμα που σημαίνει ότι ο ανελκυστήρας θα μπορούσε να είναι εκτός λειτουργίας κατά τη διάρκεια του εταιρικού retreat του Νοεμβρίου."
+                    "en": "The order deadline is the end of October.",
+                    "el": "Η προθεσμία παραγγελίας είναι το τέλος Οκτωβρίου."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -17896,20 +17797,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "11:30 AM — The Unsigned Contract",
-                    "el": "11:30 π.μ. — Το Ανυπόγραφο Συμβόλαιο"
+                    "en": "11:30 AM",
+                    "el": "11:30 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the staffing documentation for the Front Desk handover. Out of the 12 seasonal front desk staff employed this summer, three have been offered winter contracts: two experienced receptionists and one night auditor.",
-                    "el": "Έχετε την τεκμηρίωση στελέχωσης για την παράδοση της ρεσεψιόν. Από τους 12 εποχικούς υπαλλήλους της ρεσεψιόν που απασχολήθηκαν αυτό το καλοκαίρι, τρεις έχουν λάβει προσφορά για χειμερινό συμβόλαιο: δύο έμπειροι υπάλληλοι ρεσεψιόν και ένας night auditor."
+                    "en": "Staffing file.",
+                    "el": "Φάκελος προσωπικού."
                   },
                   "scene": {
-                    "en": "You hold the staffing documentation for the Front Desk handover. Out of the 12 seasonal front desk staff employed this summer, three have been offered winter contracts: two experienced receptionists and one night auditor. Training records for the two new permanent hires show that both have completed fire safety training and Property Management System certification, but neither has completed the advanced complaint-handling module. The key contact handover list includes local emergency services, the hotel's legal representative in Athens, the main linen supplier on the mainland, and the regional tourism board officer. All seasonal staff must return their uniforms and ID badges by 30 September.",
-                    "el": "Έχετε την τεκμηρίωση στελέχωσης για την παράδοση της ρεσεψιόν. Από τους 12 εποχικούς υπαλλήλους της ρεσεψιόν που απασχολήθηκαν αυτό το καλοκαίρι, τρεις έχουν λάβει προσφορά για χειμερινό συμβόλαιο: δύο έμπειροι υπάλληλοι ρεσεψιόν και ένας night auditor. Τα αρχεία εκπαίδευσης των δύο νέων μόνιμων προσλήψεων δείχνουν ότι και οι δύο έχουν ολοκληρώσει την εκπαίδευση πυρασφάλειας και την πιστοποίηση στο Property Management System, αλλά κανείς από τους δύο δεν έχει ολοκληρώσει το προχωρημένο module διαχείρισης παραπόνων. Η λίστα παράδοσης βασικών επαφών περιλαμβάνει τις τοπικές υπηρεσίες έκτακτης ανάγκης, τον νομικό εκπρόσωπο του ξενοδοχείου στην Αθήνα, τον κύριο προμηθευτή λευκών ειδών στην ηπειρωτική χώρα και τον υπάλληλο του περιφερειακού τουριστικού συμβουλίου. Όλο το εποχικό προσωπικό πρέπει να επιστρέψει τις στολές και τις κάρτες αναγνώρισής του έως τις 30 Σεπτεμβρίου."
+                    "en": "My record shows night auditor Nikos Papadopoulos has not signed his winter contract.",
+                    "el": "Το αρχείο μου δείχνει ότι ο νυχτερινός ελεγκτής Νίκος Παπαδόπουλος δεν υπέγραψε τη χειμερινή σύμβαση."
                   },
                   "keyDetail": {
-                    "en": "The night auditor offered a winter contract, Nikos Papadopoulos, has verbally accepted but has not yet signed his new employment agreement — human resources has flagged that if his contract is not signed by 5 October, the hotel will have no qualified night auditor for the off-season, and Greek labour regulations require a minimum two-week notice period for new hires.",
-                    "el": "Ο night auditor που έλαβε προσφορά για χειμερινό συμβόλαιο, ο Νίκος Παπαδόπουλος, έχει αποδεχθεί προφορικά, αλλά δεν έχει υπογράψει ακόμη τη νέα σύμβαση εργασίας του — το τμήμα ανθρώπινου δυναμικού έχει επισημάνει ότι αν η σύμβασή του δεν υπογραφεί έως τις 5 Οκτωβρίου, το ξενοδοχείο δεν θα έχει διαθέσιμο εξειδικευμένο night auditor για την off-season περίοδο, ενώ η ελληνική εργατική νομοθεσία απαιτεί ελάχιστη προθεσμία ειδοποίησης δύο εβδομάδων για νέες προσλήψεις."
+                    "en": "Nikos must sign by 5 October.",
+                    "el": "Ο Νίκος πρέπει να υπογράψει έως τις 5 Οκτωβρίου."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -17925,20 +17826,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "2:30 PM — The Disputed Invoice",
-                    "el": "2:30 μ.μ. — Το Αμφισβητούμενο Τιμολόγιο"
+                    "en": "2:30 PM",
+                    "el": "2:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the financial and inventory summary for the Front Desk handover period. Three summer suppliers have outstanding invoices totalling €8,400: the local florist (€1,200 overdue since July), the airport transfer company (€4,700 from August), and the water sports activity partner (€2,500 from September).",
-                    "el": "Έχετε τη σύνοψη οικονομικών και αποθεμάτων για την περίοδο παράδοσης της ρεσεψιόν. Τρεις καλοκαιρινοί προμηθευτές έχουν εκκρεμή τιμολόγια συνολικής αξίας 8.400€: ο τοπικός ανθοπώλης (1.200€ σε υπερημερία από τον Ιούλιο), η εταιρεία μεταφοράς από/προς το αεροδρόμιο (4.700€ από τον Αύγουστο) και ο συνεργάτης δραστηριοτήτων θαλάσσιων σπορ (2.500€ από τον Σεπτέμβριο)."
+                    "en": "Financial summary.",
+                    "el": "Οικονομική σύνοψη."
                   },
                   "scene": {
-                    "en": "You hold the financial and inventory summary for the Front Desk handover period. Three summer suppliers have outstanding invoices totalling €8,400: the local florist (€1,200 overdue since July), the airport transfer company (€4,700 from August), and the water sports activity partner (€2,500 from September). The minibar stock across all rooms needs a full audit — preliminary checks suggest that approximately 15% of items are past or approaching their expiry dates. The linen inventory count from last week shows 340 bath towel sets against a minimum order threshold of 400, meaning a reorder is needed before the October wedding. The winter maintenance budget has been approved at €35,000, but €12,000 of that is already earmarked for the lobby renovation.",
-                    "el": "Έχετε τη σύνοψη οικονομικών και αποθεμάτων για την περίοδο παράδοσης της ρεσεψιόν. Τρεις καλοκαιρινοί προμηθευτές έχουν εκκρεμή τιμολόγια συνολικής αξίας 8.400€: ο τοπικός ανθοπώλης (1.200€ σε υπερημερία από τον Ιούλιο), η εταιρεία μεταφοράς από/προς το αεροδρόμιο (4.700€ από τον Αύγουστο) και ο συνεργάτης δραστηριοτήτων θαλάσσιων σπορ (2.500€ από τον Σεπτέμβριο). Το απόθεμα του minibar σε όλα τα δωμάτια χρειάζεται πλήρη απογραφή — οι αρχικοί έλεγχοι δείχνουν ότι περίπου το 15% των προϊόντων έχει ξεπεράσει ή πλησιάζει την ημερομηνία λήξης του. Η απογραφή λευκών ειδών της περασμένης εβδομάδας δείχνει 340 σετ πετσετών μπάνιου έναντι του ελάχιστου ορίου παραγγελίας των 400, πράγμα που σημαίνει ότι απαιτείται νέα παραγγελία πριν από τον γάμο του Οκτωβρίου. Ο προϋπολογισμός χειμερινής συντήρησης έχει εγκριθεί στα 35.000€, αλλά 12.000€ από αυτά έχουν ήδη δεσμευτεί για την ανακαίνιση του λόμπι."
+                    "en": "My record shows a disputed €4,700 airport transfer invoice from August.",
+                    "el": "Το αρχείο μου δείχνει αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου 4.700€ από τον Αύγουστο."
                   },
                   "keyDetail": {
-                    "en": "The airport transfer company's outstanding invoice of €4,700 includes a disputed charge of €1,800 for six VIP transfers that the summer manager claims were never provided — if this dispute is not resolved before the summer manager leaves on 3 October, there will be no one available who can verify the actual transfer records, and the hotel may have to pay the full amount.",
-                    "el": "Το εκκρεμές τιμολόγιο της εταιρείας μεταφοράς από/προς το αεροδρόμιο, συνολικής αξίας 4.700€, περιλαμβάνει μία αμφισβητούμενη χρέωση 1.800€ για έξι μεταφορές VIP που, κατά τον καλοκαιρινό διευθυντή, δεν παρασχέθηκαν ποτέ — αν η διαφορά αυτή δεν επιλυθεί πριν αποχωρήσει ο καλοκαιρινός διευθυντής στις 3 Οκτωβρίου, δεν θα υπάρχει κανένας διαθέσιμος για να επαληθεύσει τα πραγματικά αρχεία μεταφορών, και το ξενοδοχείο ενδέχεται να χρειαστεί να πληρώσει ολόκληρο το ποσό."
+                    "en": "The summer manager, who can check it, leaves on 3 October.",
+                    "el": "Ο θερινός διευθυντής, που μπορεί να το ελέγξει, φεύγει στις 3 Οκτωβρίου."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -17971,7 +17872,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["loyalty","vip","training","arrivals"],"el":["πιστοτητ","vip","loyalty","εκπαιδευσ","αφιξε"]},"hint":{"en":"Which guest records are flagged as ready to hand to the winter crew?","el":"Ποια αρχεία πελατών επισημαίνονται ως έτοιμα για παράδοση στη χειμερινή ομάδα;"}},
                     {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
                     {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβόλαια, εκπαίδευση, επιστροφές;"}},
-                    {"accept":{"en":["8,400","8.400","8400","invoice","florist","transfer","4,700","2,500","1,200"],"el":["8.400","8,400","8400","τιμολογι","ανθοπωλ","4.700","2.500","1.200"]},"hint":{"en":"Three suppliers are owed money — what is the total outstanding?","el":"Τρεις προμηθευτές έχουν απλήρωτα τιμολόγια — ποιο είναι το συνολικό υπόλοιπο;"}},
+                    {"accept":{"en":["8,400","8.400","8400","invoice","florist","transfer","4,700","2,500","1,200"],"el":["8.400","8,400","8400","τιμολογι","ανθοπωλ","4.700","2.500","1.200"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"Pick a hard date from the records — uniforms, wedding, retreat or renovation.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — στολές, γάμος, retreat ή ανακαίνιση."}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
@@ -18028,12 +17929,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-04_tourism_04_loc2.svg",
             "content": {
               "introduction": {
-                "en": "You hold the room-by-room status report for the housekeeping handover. Of the hotel's 120 rooms, 85 are now vacant and have received a standard end-of-season cleaning. However, 18 rooms have been flagged for additional attention.\n\nYou hold the restaurant and bar operations handover documentation. The hotel's main restaurant, Taverna Thalassa, will switch from its full summer menu to a reduced off-season menu from 15 October. The head chef has prepared a proposed winter menu, but it has not yet been approved by management.",
-                "el": "Έχετε την αναφορά κατάστασης δωμάτιο προς δωμάτιο για την παράδοση του τμήματος ορόφων. Από τα 120 δωμάτια του ξενοδοχείου, τα 85 είναι πλέον κενά και έχουν λάβει τυπικό καθαρισμό τέλους σεζόν. Ωστόσο, 18 δωμάτια έχουν επισημανθεί ότι χρειάζονται επιπλέον προσοχή.\n\nΈχετε την τεκμηρίωση παράδοσης της λειτουργίας εστιατορίου και μπαρ. Το κύριο εστιατόριο του ξενοδοχείου, Taverna Thalassa, θα αλλάξει από το πλήρες καλοκαιρινό μενού σε μειωμένο μενού off-season από τις 15 Οκτωβρίου. Ο επικεφαλής σεφ έχει ετοιμάσει πρόταση χειμερινού μενού, αλλά δεν έχει ακόμη εγκριθεί από τη διεύθυνση."
+                "en": "Of the hotel's 120 rooms, 85 are now empty and cleaned. But 18 rooms are flagged for extra work. From 15 October, the Taverna Thalassa restaurant serves a reduced off-season menu. The head chef's winter menu is not yet approved.",
+                "el": "Από τα 120 δωμάτια του ξενοδοχείου, τα 85 είναι πια άδεια και καθαρά. Όμως 18 δωμάτια έχουν σημειωθεί για επιπλέον εργασία. Από τις 15 Οκτωβρίου, το εστιατόριο Taverna Thalassa περνά σε μειωμένο μενού εκτός σεζόν. Το χειμερινό μενού του σεφ δεν έχει εγκριθεί ακόμη."
               },
               "scenario": {
-                "en": "You move to housekeeping, maintenance, and F&B/events for the second half of the handover. Pre-existing damage, legal renewals, supplier permits, and audit-flagged numbers all need to cross to the winter team without dropping. Use AR view to gather your role's part, then meet your team to consolidate.",
-                "el": "Μετακινείστε στο τμήμα ορόφων, στη συντήρηση και στο F&B/εκδηλώσεις για το δεύτερο μέρος της παράδοσης. Προϋπάρχουσες ζημιές, νομικές ανανεώσεις, άδειες προμηθευτών και στοιχεία που επισημάνθηκαν σε έλεγχο πρέπει να φτάσουν στη χειμερινή ομάδα χωρίς να χαθεί τίποτα. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε το κομμάτι του ρόλου σας, και έπειτα συναντηθείτε με την ομάδα σας για να ενοποιήσετε τα ευρήματά σας."
+                "en": "You continue the handover: housekeeping, maintenance, restaurant, events.",
+                "el": "Συνεχίζεις την παράδοση: όροφοι, συντήρηση, εστιατόριο, εκδηλώσεις."
               },
               "arContent": [
                 {
@@ -18213,39 +18114,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the room-by-room status report for the housekeeping handover. Of the hotel's 120 rooms, 85 are now vacant and have received a standard end-of-season cleaning. However, 18 rooms have been flagged for additional attention. Room 205 on the second floor has visible water damage on the ceiling from a leaking pipe above — this was reported by guests twice during August but was only temporarily patched. Room 312 has a broken in-room electronic safe that has been out of order since July. Six ground-floor rooms need deep carpet cleaning due to sand accumulation over the summer. The priority refurbishment list for winter includes repainting 15 rooms and replacing bathroom fixtures in the east wing.\n\nNAVIGATOR ONLY: You hold the restaurant and bar operations handover documentation. The hotel's main restaurant, Taverna Thalassa, will switch from its full summer menu to a reduced off-season menu from 15 October. The head chef has prepared a proposed winter menu, but it has not yet been approved by management. Three key supplier contracts are expiring at the end of October: the fresh fish supplier from the local port, the organic vegetable farm on the mainland, and the artisan bread bakery. All three need to be renegotiated for reduced winter volumes. The hotel's alcohol licence is valid until 31 March next year, but the renewal application must be submitted 60 days before expiry. The kitchen's commercial dishwasher is due for service, and the pizza oven needs a new thermostat.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε την αναφορά κατάστασης δωμάτιο προς δωμάτιο για την παράδοση του τμήματος ορόφων. Από τα 120 δωμάτια του ξενοδοχείου, τα 85 είναι πλέον κενά και έχουν λάβει τυπικό καθαρισμό τέλους σεζόν. Ωστόσο, 18 δωμάτια έχουν επισημανθεί ότι χρειάζονται επιπλέον προσοχή. Το Δωμάτιο 205 στον δεύτερο όροφο έχει εμφανείς ζημιές από νερό στην οροφή, από σωλήνα που έχει διαρροή στον πάνω όροφο — αυτό αναφέρθηκε από πελάτες δύο φορές μέσα στον Αύγουστο, αλλά επισκευάστηκε μόνο προσωρινά. Το Δωμάτιο 312 έχει χαλασμένο ηλεκτρονικό χρηματοκιβώτιο που δεν λειτουργεί από τον Ιούλιο. Έξι δωμάτια στο ισόγειο χρειάζονται βαθύ καθαρισμό μοκέτας λόγω συσσώρευσης άμμου κατά τη διάρκεια του καλοκαιριού. Η λίστα ανακαίνισης προτεραιότητας για τον χειμώνα περιλαμβάνει εκ νέου βάψιμο 15 δωματίων και αντικατάσταση εξοπλισμού μπάνιου στην ανατολική πτέρυγα.\n\nΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε την τεκμηρίωση παράδοσης της λειτουργίας εστιατορίου και μπαρ. Το κύριο εστιατόριο του ξενοδοχείου, Taverna Thalassa, θα αλλάξει από το πλήρες καλοκαιρινό μενού σε μειωμένο μενού off-season από τις 15 Οκτωβρίου. Ο επικεφαλής σεφ έχει ετοιμάσει πρόταση χειμερινού μενού, αλλά δεν έχει ακόμη εγκριθεί από τη διεύθυνση. Τρία βασικά συμβόλαια προμηθευτών λήγουν στο τέλος Οκτωβρίου: ο προμηθευτής φρέσκου ψαριού από το τοπικό λιμάνι, η φάρμα βιολογικών λαχανικών στην ηπειρωτική χώρα και το αρτοποιείο χειροποίητου ψωμιού. Και τα τρία πρέπει να επαναδιαπραγματευθούν για μειωμένους χειμερινούς όγκους. Η άδεια οινοπνευματωδών του ξενοδοχείου ισχύει μέχρι τις 31 Μαρτίου του επόμενου έτους, αλλά η αίτηση ανανέωσης πρέπει να υποβληθεί 60 ημέρες πριν από τη λήξη. Το επαγγελματικό πλυντήριο πιάτων της κουζίνας χρειάζεται service και ο φούρνος της πίτσας χρειάζεται νέο θερμοστάτη."
+                  "en": "NAVIGATOR ONLY: My record shows Room 412's leak needs fixing before the October rains.\nIt does not show the fire inspection date.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412: θέλει επισκευή πριν τις βροχές του Οκτωβρίου.\nΔεν δείχνει πότε είναι ο έλεγχος πυρασφάλειας."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the equipment and supplies status report for housekeeping. The hotel operates two industrial laundry machines. Machine A was serviced in June and is functioning normally, but Machine B has been making unusual noises since late August and is scheduled for a technician visit on 8 October. The cleaning product storeroom has sufficient stock for approximately six weeks of reduced winter operations. The uniform inventory shows that 22 summer staff uniforms have been returned, but 5 are still outstanding — these belong to staff who finished their contracts early and left the island. The lost and found storage currently holds 34 items, including three passports, a laptop, and two expensive watches. All guests with lost items have been contacted, and 12 items have confirmed collection dates.\n\nNARRATOR ONLY: You hold the events pipeline documentation for the autumn and winter period. The October wedding (18 October, 45 guests) is the largest confirmed event. The wedding requires a beach ceremony setup, a reception dinner in the Poseidon Ballroom, a DJ and sound system, and special dietary menus for 8 vegetarian and 3 gluten-free guests. A deposit of €3,500 has been received, with the remaining balance of €8,200 due by 5 October. The second confirmed event is a New Year's Eve dinner for hotel guests and outside visitors, with an expected capacity of 80 people. A deposit of €1,000 has been received for this event from the local cultural association co-hosting it. No other events are currently confirmed, but there are two tentative enquiries for December.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε την αναφορά κατάστασης εξοπλισμού και αναλώσιμων του τμήματος ορόφων. Το ξενοδοχείο διαθέτει δύο βιομηχανικά πλυντήρια. Το μηχάνημα A έλαβε service τον Ιούνιο και λειτουργεί κανονικά, αλλά το μηχάνημα B κάνει ασυνήθιστους θορύβους από τα τέλη Αυγούστου και είναι προγραμματισμένο για επίσκεψη τεχνικού στις 8 Οκτωβρίου. Η αποθήκη προϊόντων καθαρισμού έχει επαρκές απόθεμα για περίπου έξι εβδομάδες μειωμένης χειμερινής λειτουργίας. Η απογραφή στολών δείχνει ότι 22 καλοκαιρινές στολές προσωπικού έχουν επιστραφεί, αλλά 5 εκκρεμούν ακόμη — αυτές ανήκουν σε προσωπικό που ολοκλήρωσε τη σύμβασή του νωρίτερα και έφυγε από το νησί. Η αποθήκη απολεσθέντων και ευρεθέντων περιέχει αυτή τη στιγμή 34 αντικείμενα, ανάμεσα στα οποία τρία διαβατήρια, ένα laptop και δύο ακριβά ρολόγια. Όλοι οι πελάτες με χαμένα αντικείμενα έχουν ειδοποιηθεί και 12 αντικείμενα έχουν επιβεβαιωμένες ημερομηνίες παραλαβής.\n\nΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε την τεκμηρίωση για το pipeline εκδηλώσεων της φθινοπωρινής και χειμερινής περιόδου. Ο γάμος του Οκτωβρίου (18 Οκτωβρίου, 45 άτομα) είναι η μεγαλύτερη επιβεβαιωμένη εκδήλωση. Ο γάμος απαιτεί στήσιμο τελετής στην παραλία, δείπνο δεξίωσης στο Poseidon Ballroom, DJ και ηχητικό σύστημα, καθώς και ειδικά διατροφικά μενού για 8 vegetarian και 3 gluten-free προσκεκλημένους. Έχει ληφθεί προκαταβολή 3.500€, με το υπόλοιπο ποσό των 8.200€ να πρέπει να καταβληθεί έως τις 5 Οκτωβρίου. Η δεύτερη επιβεβαιωμένη εκδήλωση είναι ένα δείπνο Παραμονής Πρωτοχρονιάς για πελάτες του ξενοδοχείου και εξωτερικούς επισκέπτες, με αναμενόμενη χωρητικότητα 80 ατόμων. Έχει ληφθεί προκαταβολή 1.000€ για αυτή την εκδήλωση από τον τοπικό πολιτιστικό σύλλογο που τη συνδιοργανώνει. Δεν έχουν επιβεβαιωθεί άλλες εκδηλώσεις αυτή τη στιγμή, αλλά υπάρχουν δύο μη δεσμευτικά αιτήματα για τον Δεκέμβριο."
+                  "en": "NARRATOR ONLY: My record shows 34 items, including Mr. Tanaka's passport.\nIt does not show any deadline before the passport pickup.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 34 αντικείμενα, ανάμεσά τους το διαβατήριο του κ. Tanaka.\nΔεν δείχνει προθεσμία πριν την παραλαβή του διαβατηρίου."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the maintenance schedule documentation for the winter period. Several contractor appointments have already been confirmed: the fire safety inspection is booked for 15 November with the certified company SafetyFirst Hellas, and the quarterly pest control treatment is scheduled for 12 October. The swimming pool maintenance company will visit on 20 October for the winterisation procedure. Two important warranties are expiring soon: the kitchen's commercial refrigerator warranty ends on 30 November, and the new air conditioning units installed in the east wing are covered until 31 December. Recurring tasks include monthly generator testing and weekly checks of the fire alarm system.\n\nRECORDER ONLY: You hold the stock and ordering documentation for the F&B department. With the restaurant moving to reduced winter operations, several actions are required. The walk-in cold storage currently holds approximately €2,800 worth of perishable goods, including fresh seafood, dairy products, and seasonal fruits. Items that cannot be used before the menu transition on 15 October should be donated to the local community food bank, as the hotel has done in previous years. The wine cellar holds 420 bottles with a total estimated value of €14,500 — a full inventory was completed on 20 September. Four standing orders with daily delivery suppliers (milk, bread, fresh herbs, and ice) need to be cancelled or reduced by 10 October. The dry goods storage is well stocked and requires no immediate action.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε την τεκμηρίωση του προγράμματος συντήρησης για τη χειμερινή περίοδο. Αρκετά ραντεβού με εξωτερικά συνεργεία έχουν ήδη επιβεβαιωθεί: ο έλεγχος πυρασφάλειας έχει κλειστεί για τις 15 Νοεμβρίου με την πιστοποιημένη εταιρεία SafetyFirst Hellas, και η τριμηνιαία απεντόμωση είναι προγραμματισμένη για τις 12 Οκτωβρίου. Η εταιρεία συντήρησης της πισίνας θα επισκεφθεί το ξενοδοχείο στις 20 Οκτωβρίου για τη διαδικασία χειμερινής προετοιμασίας. Δύο σημαντικές εγγυήσεις λήγουν σύντομα: η εγγύηση του επαγγελματικού ψυγείου της κουζίνας λήγει στις 30 Νοεμβρίου, ενώ οι νέες μονάδες air condition που εγκαταστάθηκαν στην ανατολική πτέρυγα καλύπτονται μέχρι τις 31 Δεκεμβρίου. Στις επαναλαμβανόμενες εργασίες περιλαμβάνονται ο μηνιαίος έλεγχος γεννήτριας και ο εβδομαδιαίος έλεγχος του συστήματος πυρασφάλειας.\n\nΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε την τεκμηρίωση αποθεμάτων και παραγγελιών του τμήματος F&B. Καθώς το εστιατόριο μεταβαίνει σε μειωμένη χειμερινή λειτουργία, απαιτούνται αρκετές ενέργειες. Ο ψυκτικός θάλαμος (walk-in) περιέχει αυτή τη στιγμή περίπου 2.800€ σε ευπαθή αγαθά, όπως φρέσκα θαλασσινά, γαλακτοκομικά και εποχικά φρούτα. Τα είδη που δεν μπορούν να χρησιμοποιηθούν πριν από τη μετάβαση του μενού στις 15 Οκτωβρίου θα πρέπει να δωρηθούν στην τοπική τράπεζα τροφίμων της κοινότητας, όπως έχει κάνει το ξενοδοχείο και σε προηγούμενα έτη. Η κάβα κρασιών διαθέτει 420 φιάλες με συνολική εκτιμώμενη αξία 14.500€ — πλήρης απογραφή ολοκληρώθηκε στις 20 Σεπτεμβρίου. Τέσσερις πάγιες παραγγελίες με προμηθευτές καθημερινής παράδοσης (γάλα, ψωμί, φρέσκα βότανα και πάγος) πρέπει να ακυρωθούν ή να μειωθούν έως τις 10 Οκτωβρίου. Η αποθήκη ξηρών τροφίμων είναι επαρκώς εφοδιασμένη και δεν απαιτεί άμεση ενέργεια."
+                  "en": "RECORDER ONLY: My record shows the fire safety inspection with SafetyFirst Hellas on 15 November.\nIt does not show the open repairs.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει τον έλεγχο πυρασφάλειας με τη SafetyFirst Hellas στις 15 Νοεμβρίου.\nΔεν δείχνει τις επισκευές που εκκρεμούν."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the incident log and follow-up summary for housekeeping during the summer season. Guest complaints related to maintenance totalled 47 this summer, a 30% increase from last year. The most frequent complaint was about hot water supply issues in the east wing (18 complaints), followed by air conditioning noise in rooms 401–410 (12 complaints), and slow Wi-Fi connectivity throughout the hotel (9 complaints). Housekeeping staff reported repeat problems with mould appearing in bathrooms on the ground floor despite regular cleaning — this was flagged three times by the lead housekeeper. There are currently two insurance claims in progress: one for a guest who slipped on a wet pool deck in July (claim value €6,000) and one for storm damage to the rooftop terrace furniture in August (claim value €3,200).\n\nCRITIC ONLY: You hold the summer performance review for the F&B department. Total F&B revenue for the summer season (May–September) was €285,000 against a target of €310,000, resulting in a shortfall of €25,000 (8% below target). Guest satisfaction scores for dining averaged 7.2 out of 10, down from 7.8 last year. The most common complaint in dining reviews was slow service during peak dinner hours (19:00–21:00), mentioned in 23 guest reviews on online platforms. The breakfast buffet received consistently high ratings (8.5/10). Staff performance reviews highlight two standout employees — the sous chef and the senior bartender — both recommended for promotion. The bar revenue exceeded its individual target by 12%, largely due to the introduction of a signature cocktail menu in July.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε το ημερολόγιο περιστατικών και τη σύνοψη follow-up του τμήματος ορόφων για την καλοκαιρινή σεζόν. Τα παράπονα πελατών σχετικά με θέματα συντήρησης ανήλθαν σε 47 αυτό το καλοκαίρι, με αύξηση 30% σε σχέση με πέρυσι. Το πιο συχνό παράπονο αφορούσε προβλήματα παροχής ζεστού νερού στην ανατολική πτέρυγα (18 παράπονα), ακολουθούμενο από θόρυβο στο air condition στα δωμάτια 401–410 (12 παράπονα) και αργή σύνδεση Wi-Fi σε όλο το ξενοδοχείο (9 παράπονα). Το προσωπικό του τμήματος ορόφων ανέφερε επαναλαμβανόμενα προβλήματα με μούχλα στα μπάνια του ισογείου παρά τον τακτικό καθαρισμό — αυτό επισημάνθηκε τρεις φορές από την επικεφαλής καμαριέρα. Βρίσκονται σε εξέλιξη δύο ασφαλιστικές απαιτήσεις: μία για πελάτη που γλίστρησε σε βρεγμένο deck πισίνας τον Ιούλιο (αξία απαίτησης 6.000€) και μία για ζημιές από καταιγίδα στα έπιπλα της rooftop terrace τον Αύγουστο (αξία απαίτησης 3.200€).\n\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τη σύνοψη επιδόσεων του καλοκαιριού για το τμήμα F&B. Τα συνολικά έσοδα F&B για την καλοκαιρινή σεζόν (Μάιος–Σεπτέμβριος) ήταν 285.000€ έναντι στόχου 310.000€, με αποτέλεσμα υστέρηση 25.000€ (8% κάτω από τον στόχο). Οι βαθμολογίες ικανοποίησης πελατών για τη γευστική εμπειρία κατά μέσο όρο ήταν 7,2 στα 10, πτώση από το 7,8 πέρυσι. Το πιο συχνό παράπονο στις αξιολογήσεις εστίασης αφορούσε την αργή εξυπηρέτηση κατά τις ώρες αιχμής του δείπνου (19:00–21:00), και αναφέρθηκε σε 23 αξιολογήσεις πελατών σε online πλατφόρμες. Το πρωινό σε μορφή buffet έλαβε σταθερά υψηλές βαθμολογίες (8,5/10). Οι αξιολογήσεις απόδοσης προσωπικού αναδεικνύουν δύο ξεχωριστούς εργαζομένους — τον sous chef και τον senior bartender — και οι δύο προτείνονται για προαγωγή. Τα έσοδα του μπαρ ξεπέρασαν τον δικό τους στόχο κατά 12%, κυρίως χάρη στην εισαγωγή ενός signature cocktail μενού τον Ιούλιο."
+                  "en": "CRITIC ONLY: My record shows a €6,000 insurance claim needs a statement before 30 September.\nIt does not show the other deadlines.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ασφαλιστική απαίτηση 6.000€ που θέλει κατάθεση πριν τις 30 Σεπτεμβρίου.\nΔεν δείχνει τις άλλες προθεσμίες."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "9:30 AM — The Water Damage",
-                    "el": "9:30 π.μ. — Η Ζημιά από Νερό"
+                    "en": "9:30 AM",
+                    "el": "9:30 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the room-by-room status report for the housekeeping handover. Of the hotel's 120 rooms, 85 are now vacant and have received a standard end-of-season cleaning.\n\nYou hold the restaurant and bar operations handover documentation. The hotel's main restaurant, Taverna Thalassa, will switch from its full summer menu to a reduced off-season menu from 15 October.",
-                    "el": "Έχετε την αναφορά κατάστασης δωμάτιο προς δωμάτιο για την παράδοση του τμήματος ορόφων. Από τα 120 δωμάτια του ξενοδοχείου, τα 85 είναι πλέον κενά και έχουν λάβει τυπικό καθαρισμό τέλους σεζόν.\n\nΈχετε την τεκμηρίωση παράδοσης της λειτουργίας εστιατορίου και μπαρ. Το κύριο εστιατόριο του ξενοδοχείου, Taverna Thalassa, θα αλλάξει από το πλήρες καλοκαιρινό μενού σε μειωμένο μενού off-season από τις 15 Οκτωβρίου."
+                    "en": "Room status report.",
+                    "el": "Αναφορά κατάστασης δωματίων."
                   },
                   "scene": {
-                    "en": "You hold the room-by-room status report for the housekeeping handover. Of the hotel's 120 rooms, 85 are now vacant and have received a standard end-of-season cleaning. However, 18 rooms have been flagged for additional attention. Room 205 on the second floor has visible water damage on the ceiling from a leaking pipe above — this was reported by guests twice during August but was only temporarily patched. Room 312 has a broken in-room electronic safe that has been out of order since July. Six ground-floor rooms need deep carpet cleaning due to sand accumulation over the summer. The priority refurbishment list for winter includes repainting 15 rooms and replacing bathroom fixtures in the east wing.\n\nYou hold the restaurant and bar operations handover documentation. The hotel's main restaurant, Taverna Thalassa, will switch from its full summer menu to a reduced off-season menu from 15 October. The head chef has prepared a proposed winter menu, but it has not yet been approved by management. Three key supplier contracts are expiring at the end of October: the fresh fish supplier from the local port, the organic vegetable farm on the mainland, and the artisan bread bakery. All three need to be renegotiated for reduced winter volumes. The hotel's alcohol licence is valid until 31 March next year, but the renewal application must be submitted 60 days before expiry. The kitchen's commercial dishwasher is due for service, and the pizza oven needs a new thermostat.",
-                    "el": "Έχετε την αναφορά κατάστασης δωμάτιο προς δωμάτιο για την παράδοση του τμήματος ορόφων. Από τα 120 δωμάτια του ξενοδοχείου, τα 85 είναι πλέον κενά και έχουν λάβει τυπικό καθαρισμό τέλους σεζόν. Ωστόσο, 18 δωμάτια έχουν επισημανθεί ότι χρειάζονται επιπλέον προσοχή. Το Δωμάτιο 205 στον δεύτερο όροφο έχει εμφανείς ζημιές από νερό στην οροφή, από σωλήνα που έχει διαρροή στον πάνω όροφο — αυτό αναφέρθηκε από πελάτες δύο φορές μέσα στον Αύγουστο, αλλά επισκευάστηκε μόνο προσωρινά. Το Δωμάτιο 312 έχει χαλασμένο ηλεκτρονικό χρηματοκιβώτιο που δεν λειτουργεί από τον Ιούλιο. Έξι δωμάτια στο ισόγειο χρειάζονται βαθύ καθαρισμό μοκέτας λόγω συσσώρευσης άμμου κατά τη διάρκεια του καλοκαιριού. Η λίστα ανακαίνισης προτεραιότητας για τον χειμώνα περιλαμβάνει εκ νέου βάψιμο 15 δωματίων και αντικατάσταση εξοπλισμού μπάνιου στην ανατολική πτέρυγα.\n\nΈχετε την τεκμηρίωση παράδοσης της λειτουργίας εστιατορίου και μπαρ. Το κύριο εστιατόριο του ξενοδοχείου, Taverna Thalassa, θα αλλάξει από το πλήρες καλοκαιρινό μενού σε μειωμένο μενού off-season από τις 15 Οκτωβρίου. Ο επικεφαλής σεφ έχει ετοιμάσει πρόταση χειμερινού μενού, αλλά δεν έχει ακόμη εγκριθεί από τη διεύθυνση. Τρία βασικά συμβόλαια προμηθευτών λήγουν στο τέλος Οκτωβρίου: ο προμηθευτής φρέσκου ψαριού από το τοπικό λιμάνι, η φάρμα βιολογικών λαχανικών στην ηπειρωτική χώρα και το αρτοποιείο χειροποίητου ψωμιού. Και τα τρία πρέπει να επαναδιαπραγματευθούν για μειωμένους χειμερινούς όγκους. Η άδεια οινοπνευματωδών του ξενοδοχείου ισχύει μέχρι τις 31 Μαρτίου του επόμενου έτους, αλλά η αίτηση ανανέωσης πρέπει να υποβληθεί 60 ημέρες πριν από τη λήξη. Το επαγγελματικό πλυντήριο πιάτων της κουζίνας χρειάζεται service και ο φούρνος της πίτσας χρειάζεται νέο θερμοστάτη."
+                    "en": "My record shows Room 412's leak needs fixing before the October rains.",
+                    "el": "Το αρχείο μου δείχνει διαρροή στο Δωμάτιο 412: θέλει επισκευή πριν τις βροχές του Οκτωβρίου."
                   },
                   "keyDetail": {
-                    "en": "Room 205's water damage is directly above a section of the electrical wiring for the second floor — the hotel's electrician noted in a report dated 20 August that if the pipe is not properly repaired before the autumn rains begin in October, there is a serious risk of water reaching the electrical panel, which could cause a short circuit affecting the entire second-floor corridor.\n\nThe alcohol licence renewal application must be submitted by 30 January at the latest, but the local licensing authority on the island only operates on Tuesdays and Thursdays during the winter months — the previous winter manager forgot to submit the renewal on time two years ago, and the hotel had to operate without alcohol service for three weeks during Easter, losing an estimated €15,000 in revenue.",
-                    "el": "Η ζημιά από νερό στο Δωμάτιο 205 βρίσκεται ακριβώς πάνω από ένα τμήμα της ηλεκτρικής καλωδίωσης του δεύτερου ορόφου — ο ηλεκτρολόγος του ξενοδοχείου σημείωσε σε αναφορά με ημερομηνία 20 Αυγούστου ότι, αν ο σωλήνας δεν επισκευαστεί σωστά πριν ξεκινήσουν οι φθινοπωρινές βροχές τον Οκτώβριο, υπάρχει σοβαρός κίνδυνος το νερό να φτάσει στον ηλεκτρικό πίνακα, κάτι που θα μπορούσε να προκαλέσει βραχυκύκλωμα και να επηρεάσει ολόκληρο τον διάδρομο του δεύτερου ορόφου.\n\nΗ αίτηση ανανέωσης της άδειας οινοπνευματωδών πρέπει να υποβληθεί το αργότερο έως τις 30 Ιανουαρίου, αλλά η τοπική αδειοδοτούσα αρχή στο νησί λειτουργεί μόνο Τρίτες και Πέμπτες κατά τη διάρκεια των χειμερινών μηνών — ο προηγούμενος χειμερινός διευθυντής ξέχασε να υποβάλει την ανανέωση εγκαίρως πριν από δύο χρόνια, και το ξενοδοχείο αναγκάστηκε να λειτουργήσει χωρίς σερβίρισμα αλκοόλ για τρεις εβδομάδες την περίοδο του Πάσχα, χάνοντας εκτιμώμενα έσοδα 15.000€."
+                    "en": "The leak is above electrical wiring: a short-circuit risk.",
+                    "el": "Η διαρροή είναι πάνω από ηλεκτρική καλωδίωση: κίνδυνος βραχυκυκλώματος."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -18261,20 +18162,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "11:00 AM — The Lost Passport",
-                    "el": "11:00 π.μ. — Το Χαμένο Διαβατήριο"
+                    "en": "11:00 AM",
+                    "el": "11:00 π.μ."
                   },
                   "witness": {
-                    "en": "You hold the equipment and supplies status report for housekeeping. The hotel operates two industrial laundry machines.\n\nYou hold the events pipeline documentation for the autumn and winter period. The October wedding (18 October, 45 guests) is the largest confirmed event.",
-                    "el": "Έχετε την αναφορά κατάστασης εξοπλισμού και αναλώσιμων του τμήματος ορόφων. Το ξενοδοχείο διαθέτει δύο βιομηχανικά πλυντήρια.\n\nΈχετε την τεκμηρίωση για το pipeline εκδηλώσεων της φθινοπωρινής και χειμερινής περιόδου. Ο γάμος του Οκτωβρίου (18 Οκτωβρίου, 45 άτομα) είναι η μεγαλύτερη επιβεβαιωμένη εκδήλωση."
+                    "en": "Lost-and-found log.",
+                    "el": "Βιβλίο απολεσθέντων."
                   },
                   "scene": {
-                    "en": "You hold the equipment and supplies status report for housekeeping. The hotel operates two industrial laundry machines. Machine A was serviced in June and is functioning normally, but Machine B has been making unusual noises since late August and is scheduled for a technician visit on 8 October. The cleaning product storeroom has sufficient stock for approximately six weeks of reduced winter operations. The uniform inventory shows that 22 summer staff uniforms have been returned, but 5 are still outstanding — these belong to staff who finished their contracts early and left the island. The lost and found storage currently holds 34 items, including three passports, a laptop, and two expensive watches. All guests with lost items have been contacted, and 12 items have confirmed collection dates.\n\nYou hold the events pipeline documentation for the autumn and winter period. The October wedding (18 October, 45 guests) is the largest confirmed event. The wedding requires a beach ceremony setup, a reception dinner in the Poseidon Ballroom, a DJ and sound system, and special dietary menus for 8 vegetarian and 3 gluten-free guests. A deposit of €3,500 has been received, with the remaining balance of €8,200 due by 5 October. The second confirmed event is a New Year's Eve dinner for hotel guests and outside visitors, with an expected capacity of 80 people. A deposit of €1,000 has been received for this event from the local cultural association co-hosting it. No other events are currently confirmed, but there are two tentative enquiries for December.",
-                    "el": "Έχετε την αναφορά κατάστασης εξοπλισμού και αναλώσιμων του τμήματος ορόφων. Το ξενοδοχείο διαθέτει δύο βιομηχανικά πλυντήρια. Το μηχάνημα A έλαβε service τον Ιούνιο και λειτουργεί κανονικά, αλλά το μηχάνημα B κάνει ασυνήθιστους θορύβους από τα τέλη Αυγούστου και είναι προγραμματισμένο για επίσκεψη τεχνικού στις 8 Οκτωβρίου. Η αποθήκη προϊόντων καθαρισμού έχει επαρκές απόθεμα για περίπου έξι εβδομάδες μειωμένης χειμερινής λειτουργίας. Η απογραφή στολών δείχνει ότι 22 καλοκαιρινές στολές προσωπικού έχουν επιστραφεί, αλλά 5 εκκρεμούν ακόμη — αυτές ανήκουν σε προσωπικό που ολοκλήρωσε τη σύμβασή του νωρίτερα και έφυγε από το νησί. Η αποθήκη απολεσθέντων και ευρεθέντων περιέχει αυτή τη στιγμή 34 αντικείμενα, ανάμεσα στα οποία τρία διαβατήρια, ένα laptop και δύο ακριβά ρολόγια. Όλοι οι πελάτες με χαμένα αντικείμενα έχουν ειδοποιηθεί και 12 αντικείμενα έχουν επιβεβαιωμένες ημερομηνίες παραλαβής.\n\nΈχετε την τεκμηρίωση για το pipeline εκδηλώσεων της φθινοπωρινής και χειμερινής περιόδου. Ο γάμος του Οκτωβρίου (18 Οκτωβρίου, 45 άτομα) είναι η μεγαλύτερη επιβεβαιωμένη εκδήλωση. Ο γάμος απαιτεί στήσιμο τελετής στην παραλία, δείπνο δεξίωσης στο Poseidon Ballroom, DJ και ηχητικό σύστημα, καθώς και ειδικά διατροφικά μενού για 8 vegetarian και 3 gluten-free προσκεκλημένους. Έχει ληφθεί προκαταβολή 3.500€, με το υπόλοιπο ποσό των 8.200€ να πρέπει να καταβληθεί έως τις 5 Οκτωβρίου. Η δεύτερη επιβεβαιωμένη εκδήλωση είναι ένα δείπνο Παραμονής Πρωτοχρονιάς για πελάτες του ξενοδοχείου και εξωτερικούς επισκέπτες, με αναμενόμενη χωρητικότητα 80 ατόμων. Έχει ληφθεί προκαταβολή 1.000€ για αυτή την εκδήλωση από τον τοπικό πολιτιστικό σύλλογο που τη συνδιοργανώνει. Δεν έχουν επιβεβαιωθεί άλλες εκδηλώσεις αυτή τη στιγμή, αλλά υπάρχουν δύο μη δεσμευτικά αιτήματα για τον Δεκέμβριο."
+                    "en": "My record shows 34 items, including Mr. Tanaka's passport.",
+                    "el": "Το αρχείο μου δείχνει 34 αντικείμενα, ανάμεσά τους το διαβατήριο του κ. Tanaka."
                   },
                   "keyDetail": {
-                    "en": "One of the three passports in lost and found belongs to a Japanese guest, Mr. Tanaka, whose embassy in Athens has been contacted — the embassy has informed the hotel that Mr. Tanaka will send a representative to collect the passport by 10 October, but the passport must be handed over only to someone presenting official embassy identification, not to any other person.\n\nThe wedding couple has requested a fireworks display at midnight on the beach after the reception — the outgoing events coordinator applied for the required local municipality permit in August, but the permit has not yet been approved. If the permit is not confirmed by 10 October, the fireworks cannot legally take place, and the couple has stated they will request a €2,000 reduction in the final payment as compensation.",
-                    "el": "Ένα από τα τρία διαβατήρια στην αποθήκη απολεσθέντων και ευρεθέντων ανήκει σε έναν Ιάπωνα πελάτη, τον κ. Tanaka, του οποίου η πρεσβεία στην Αθήνα έχει ειδοποιηθεί — η πρεσβεία έχει ενημερώσει το ξενοδοχείο ότι ο κ. Tanaka θα στείλει εκπρόσωπο για να παραλάβει το διαβατήριο έως τις 10 Οκτωβρίου, αλλά το διαβατήριο πρέπει να παραδοθεί μόνο σε άτομο που παρουσιάζει επίσημη ταυτότητα της πρεσβείας, σε κανέναν άλλο.\n\nΤο ζεύγος του γάμου έχει ζητήσει πυροτεχνήματα στα μεσάνυχτα στην παραλία μετά τη δεξίωση — ο αποχωρών συντονιστής εκδηλώσεων υπέβαλε αίτηση για την απαιτούμενη άδεια του τοπικού δήμου τον Αύγουστο, αλλά η άδεια δεν έχει εγκριθεί ακόμη. Αν η άδεια δεν επιβεβαιωθεί έως τις 10 Οκτωβρίου, τα πυροτεχνήματα δεν θα μπορούν νομίμως να πραγματοποιηθούν, και το ζεύγος έχει δηλώσει ότι θα ζητήσει μείωση 2.000€ στην τελική πληρωμή ως αποζημίωση."
+                    "en": "Only an embassy representative with official ID may collect it, by 10 October.",
+                    "el": "Ως τις 10 Οκτωβρίου, το παραλαμβάνει μόνο εκπρόσωπος της πρεσβείας με επίσημη ταυτότητα."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -18290,20 +18191,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "1:00 PM — The Safety Inspection",
-                    "el": "1:00 μ.μ. — Η Επιθεώρηση Ασφαλείας"
+                    "en": "1:00 PM",
+                    "el": "1:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the maintenance schedule documentation for the winter period. Several contractor appointments have already been confirmed: the fire safety inspection is booked for 15 November with the certified company SafetyFirst Hellas, and the quarterly pest control treatment is scheduled for 12 October.\n\nYou hold the stock and ordering documentation for the F&B department. With the restaurant moving to reduced winter operations, several actions are required.",
-                    "el": "Έχετε την τεκμηρίωση του προγράμματος συντήρησης για τη χειμερινή περίοδο. Αρκετά ραντεβού με εξωτερικά συνεργεία έχουν ήδη επιβεβαιωθεί: ο έλεγχος πυρασφάλειας έχει κλειστεί για τις 15 Νοεμβρίου με την πιστοποιημένη εταιρεία SafetyFirst Hellas, και η τριμηνιαία απεντόμωση είναι προγραμματισμένη για τις 12 Οκτωβρίου.\n\nΈχετε την τεκμηρίωση αποθεμάτων και παραγγελιών του τμήματος F&B. Καθώς το εστιατόριο μεταβαίνει σε μειωμένη χειμερινή λειτουργία, απαιτούνται αρκετές ενέργειες."
+                    "en": "Maintenance schedule.",
+                    "el": "Πρόγραμμα συντήρησης."
                   },
                   "scene": {
-                    "en": "You hold the maintenance schedule documentation for the winter period. Several contractor appointments have already been confirmed: the fire safety inspection is booked for 15 November with the certified company SafetyFirst Hellas, and the quarterly pest control treatment is scheduled for 12 October. The swimming pool maintenance company will visit on 20 October for the winterisation procedure. Two important warranties are expiring soon: the kitchen's commercial refrigerator warranty ends on 30 November, and the new air conditioning units installed in the east wing are covered until 31 December. Recurring tasks include monthly generator testing and weekly checks of the fire alarm system.\n\nYou hold the stock and ordering documentation for the F&B department. With the restaurant moving to reduced winter operations, several actions are required. The walk-in cold storage currently holds approximately €2,800 worth of perishable goods, including fresh seafood, dairy products, and seasonal fruits. Items that cannot be used before the menu transition on 15 October should be donated to the local community food bank, as the hotel has done in previous years. The wine cellar holds 420 bottles with a total estimated value of €14,500 — a full inventory was completed on 20 September. Four standing orders with daily delivery suppliers (milk, bread, fresh herbs, and ice) need to be cancelled or reduced by 10 October. The dry goods storage is well stocked and requires no immediate action.",
-                    "el": "Έχετε την τεκμηρίωση του προγράμματος συντήρησης για τη χειμερινή περίοδο. Αρκετά ραντεβού με εξωτερικά συνεργεία έχουν ήδη επιβεβαιωθεί: ο έλεγχος πυρασφάλειας έχει κλειστεί για τις 15 Νοεμβρίου με την πιστοποιημένη εταιρεία SafetyFirst Hellas, και η τριμηνιαία απεντόμωση είναι προγραμματισμένη για τις 12 Οκτωβρίου. Η εταιρεία συντήρησης της πισίνας θα επισκεφθεί το ξενοδοχείο στις 20 Οκτωβρίου για τη διαδικασία χειμερινής προετοιμασίας. Δύο σημαντικές εγγυήσεις λήγουν σύντομα: η εγγύηση του επαγγελματικού ψυγείου της κουζίνας λήγει στις 30 Νοεμβρίου, ενώ οι νέες μονάδες air condition που εγκαταστάθηκαν στην ανατολική πτέρυγα καλύπτονται μέχρι τις 31 Δεκεμβρίου. Στις επαναλαμβανόμενες εργασίες περιλαμβάνονται ο μηνιαίος έλεγχος γεννήτριας και ο εβδομαδιαίος έλεγχος του συστήματος πυρασφάλειας.\n\nΈχετε την τεκμηρίωση αποθεμάτων και παραγγελιών του τμήματος F&B. Καθώς το εστιατόριο μεταβαίνει σε μειωμένη χειμερινή λειτουργία, απαιτούνται αρκετές ενέργειες. Ο ψυκτικός θάλαμος (walk-in) περιέχει αυτή τη στιγμή περίπου 2.800€ σε ευπαθή αγαθά, όπως φρέσκα θαλασσινά, γαλακτοκομικά και εποχικά φρούτα. Τα είδη που δεν μπορούν να χρησιμοποιηθούν πριν από τη μετάβαση του μενού στις 15 Οκτωβρίου θα πρέπει να δωρηθούν στην τοπική τράπεζα τροφίμων της κοινότητας, όπως έχει κάνει το ξενοδοχείο και σε προηγούμενα έτη. Η κάβα κρασιών διαθέτει 420 φιάλες με συνολική εκτιμώμενη αξία 14.500€ — πλήρης απογραφή ολοκληρώθηκε στις 20 Σεπτεμβρίου. Τέσσερις πάγιες παραγγελίες με προμηθευτές καθημερινής παράδοσης (γάλα, ψωμί, φρέσκα βότανα και πάγος) πρέπει να ακυρωθούν ή να μειωθούν έως τις 10 Οκτωβρίου. Η αποθήκη ξηρών τροφίμων είναι επαρκώς εφοδιασμένη και δεν απαιτεί άμεση ενέργεια."
+                    "en": "My record shows the fire safety inspection with SafetyFirst Hellas on 15 November.",
+                    "el": "Το αρχείο μου δείχνει τον έλεγχο πυρασφάλειας με τη SafetyFirst Hellas στις 15 Νοεμβρίου."
                   },
                   "keyDetail": {
-                    "en": "The fire safety inspection on 15 November is not a routine check — it is the mandatory annual inspection required by Greek law for the hotel's operating licence renewal. If the hotel fails this inspection or misses the appointment, the operating licence cannot be renewed for the following year, and the hotel will not be legally permitted to open for the next summer season.\n\nThe wine cellar inventory includes 24 bottles of a premium local Assyrtiko wine (valued at €120 per bottle, €2,880 total) that was specifically ordered and reserved for the October wedding — these bottles are stored in a separate section but are not labelled or marked as reserved. If the winter team does not know they are set aside, they may be served to regular restaurant guests or included in the New Year's Eve dinner.",
-                    "el": "Ο έλεγχος πυρασφάλειας της 15ης Νοεμβρίου δεν είναι ένας συνήθης έλεγχος — πρόκειται για τον υποχρεωτικό ετήσιο έλεγχο που απαιτείται από την ελληνική νομοθεσία για την ανανέωση της άδειας λειτουργίας του ξενοδοχείου. Αν το ξενοδοχείο δεν περάσει τον έλεγχο ή αν χάσει το ραντεβού, η άδεια λειτουργίας δεν θα μπορεί να ανανεωθεί για το επόμενο έτος, και το ξενοδοχείο δεν θα έχει νόμιμη άδεια να ανοίξει για την επόμενη καλοκαιρινή σεζόν.\n\nΗ απογραφή της κάβας περιλαμβάνει 24 φιάλες από ένα premium τοπικό Ασύρτικο κρασί (αξίας 120€ ανά φιάλη, συνολικά 2.880€) που παραγγέλθηκε και δεσμεύτηκε ειδικά για τον γάμο του Οκτωβρίου — οι φιάλες αυτές αποθηκεύονται σε ξεχωριστό τμήμα, αλλά δεν φέρουν ετικέτα ή επισήμανση ως δεσμευμένες. Αν η χειμερινή ομάδα δεν γνωρίζει ότι έχουν παραμεριστεί, ενδέχεται να σερβιριστούν σε τακτικούς πελάτες του εστιατορίου ή να περιληφθούν στο δείπνο Παραμονής Πρωτοχρονιάς."
+                    "en": "The operating licence cannot be renewed without it.",
+                    "el": "Χωρίς αυτόν δεν ανανεώνεται η άδεια λειτουργίας."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -18319,20 +18220,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "3:30 PM — The Insurance Claim",
-                    "el": "3:30 μ.μ. — Η Ασφαλιστική Απαίτηση"
+                    "en": "3:30 PM",
+                    "el": "3:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the incident log and follow-up summary for housekeeping during the summer season. Guest complaints related to maintenance totalled 47 this summer, a 30% increase from last year.\n\nYou hold the summer performance review for the F&B department. Total F&B revenue for the summer season (May–September) was €285,000 against a target of €310,000, resulting in a shortfall of €25,000 (8% below target).",
-                    "el": "Έχετε το ημερολόγιο περιστατικών και τη σύνοψη follow-up του τμήματος ορόφων για την καλοκαιρινή σεζόν. Τα παράπονα πελατών σχετικά με θέματα συντήρησης ανήλθαν σε 47 αυτό το καλοκαίρι, με αύξηση 30% σε σχέση με πέρυσι.\n\nΈχετε τη σύνοψη επιδόσεων του καλοκαιριού για το τμήμα F&B. Τα συνολικά έσοδα F&B για την καλοκαιρινή σεζόν (Μάιος–Σεπτέμβριος) ήταν 285.000€ έναντι στόχου 310.000€, με αποτέλεσμα υστέρηση 25.000€ (8% κάτω από τον στόχο)."
+                    "en": "Claims file.",
+                    "el": "Φάκελος απαιτήσεων."
                   },
                   "scene": {
-                    "en": "You hold the incident log and follow-up summary for housekeeping during the summer season. Guest complaints related to maintenance totalled 47 this summer, a 30% increase from last year. The most frequent complaint was about hot water supply issues in the east wing (18 complaints), followed by air conditioning noise in rooms 401–410 (12 complaints), and slow Wi-Fi connectivity throughout the hotel (9 complaints). Housekeeping staff reported repeat problems with mould appearing in bathrooms on the ground floor despite regular cleaning — this was flagged three times by the lead housekeeper. There are currently two insurance claims in progress: one for a guest who slipped on a wet pool deck in July (claim value €6,000) and one for storm damage to the rooftop terrace furniture in August (claim value €3,200).\n\nYou hold the summer performance review for the F&B department. Total F&B revenue for the summer season (May–September) was €285,000 against a target of €310,000, resulting in a shortfall of €25,000 (8% below target). Guest satisfaction scores for dining averaged 7.2 out of 10, down from 7.8 last year. The most common complaint in dining reviews was slow service during peak dinner hours (19:00–21:00), mentioned in 23 guest reviews on online platforms. The breakfast buffet received consistently high ratings (8.5/10). Staff performance reviews highlight two standout employees — the sous chef and the senior bartender — both recommended for promotion. The bar revenue exceeded its individual target by 12%, largely due to the introduction of a signature cocktail menu in July.",
-                    "el": "Έχετε το ημερολόγιο περιστατικών και τη σύνοψη follow-up του τμήματος ορόφων για την καλοκαιρινή σεζόν. Τα παράπονα πελατών σχετικά με θέματα συντήρησης ανήλθαν σε 47 αυτό το καλοκαίρι, με αύξηση 30% σε σχέση με πέρυσι. Το πιο συχνό παράπονο αφορούσε προβλήματα παροχής ζεστού νερού στην ανατολική πτέρυγα (18 παράπονα), ακολουθούμενο από θόρυβο στο air condition στα δωμάτια 401–410 (12 παράπονα) και αργή σύνδεση Wi-Fi σε όλο το ξενοδοχείο (9 παράπονα). Το προσωπικό του τμήματος ορόφων ανέφερε επαναλαμβανόμενα προβλήματα με μούχλα στα μπάνια του ισογείου παρά τον τακτικό καθαρισμό — αυτό επισημάνθηκε τρεις φορές από την επικεφαλής καμαριέρα. Βρίσκονται σε εξέλιξη δύο ασφαλιστικές απαιτήσεις: μία για πελάτη που γλίστρησε σε βρεγμένο deck πισίνας τον Ιούλιο (αξία απαίτησης 6.000€) και μία για ζημιές από καταιγίδα στα έπιπλα της rooftop terrace τον Αύγουστο (αξία απαίτησης 3.200€).\n\nΈχετε τη σύνοψη επιδόσεων του καλοκαιριού για το τμήμα F&B. Τα συνολικά έσοδα F&B για την καλοκαιρινή σεζόν (Μάιος–Σεπτέμβριος) ήταν 285.000€ έναντι στόχου 310.000€, με αποτέλεσμα υστέρηση 25.000€ (8% κάτω από τον στόχο). Οι βαθμολογίες ικανοποίησης πελατών για τη γευστική εμπειρία κατά μέσο όρο ήταν 7,2 στα 10, πτώση από το 7,8 πέρυσι. Το πιο συχνό παράπονο στις αξιολογήσεις εστίασης αφορούσε την αργή εξυπηρέτηση κατά τις ώρες αιχμής του δείπνου (19:00–21:00), και αναφέρθηκε σε 23 αξιολογήσεις πελατών σε online πλατφόρμες. Το πρωινό σε μορφή buffet έλαβε σταθερά υψηλές βαθμολογίες (8,5/10). Οι αξιολογήσεις απόδοσης προσωπικού αναδεικνύουν δύο ξεχωριστούς εργαζομένους — τον sous chef και τον senior bartender — και οι δύο προτείνονται για προαγωγή. Τα έσοδα του μπαρ ξεπέρασαν τον δικό τους στόχο κατά 12%, κυρίως χάρη στην εισαγωγή ενός signature cocktail μενού τον Ιούλιο."
+                    "en": "My record shows a €6,000 insurance claim needs a statement before 30 September.",
+                    "el": "Το αρχείο μου δείχνει ασφαλιστική απαίτηση 6.000€ που θέλει κατάθεση πριν τις 30 Σεπτεμβρίου."
                   },
                   "keyDetail": {
-                    "en": "The insurance claim for the guest who slipped on the pool deck requires a written witness statement from the pool attendant on duty that day, Maria Konstantinou — Maria's seasonal contract ends on 30 September, and she is returning to her home island of Lesvos. If her statement is not obtained before she leaves, the insurance company has warned that the claim may be denied due to insufficient evidence.\n\nThe performance review reveals that the €25,000 revenue shortfall is largely attributable to a single cause — the hotel restaurant was forced to close for four days in August due to a kitchen hygiene inspection failure by the local health authority. The re-inspection passed, but the closure has not yet been reported to the hotel's parent company. The outgoing F&B manager has noted this in the handover file but flagged it as \"to be discussed with general manager before reporting.\"",
-                    "el": "Η ασφαλιστική απαίτηση για τον πελάτη που γλίστρησε στο deck της πισίνας απαιτεί γραπτή κατάθεση μάρτυρα από την υπάλληλο πισίνας που ήταν σε βάρδια εκείνη την ημέρα, τη Μαρία Κωνσταντίνου — το εποχικό συμβόλαιο της Μαρίας λήγει στις 30 Σεπτεμβρίου και η ίδια επιστρέφει στο νησί της, τη Λέσβο. Αν η κατάθεσή της δεν ληφθεί πριν φύγει, η ασφαλιστική εταιρεία έχει προειδοποιήσει ότι η απαίτηση ενδέχεται να απορριφθεί λόγω ανεπαρκών αποδεικτικών στοιχείων.\n\nΗ σύνοψη επιδόσεων αποκαλύπτει ότι η υστέρηση εσόδων των 25.000€ οφείλεται κυρίως σε έναν μόνο παράγοντα — το εστιατόριο του ξενοδοχείου αναγκάστηκε να κλείσει για τέσσερις ημέρες τον Αύγουστο, λόγω αποτυχίας σε έλεγχο υγιεινής κουζίνας από την τοπική υγειονομική αρχή. Ο επανέλεγχος ήταν επιτυχής, αλλά το κλείσιμο δεν έχει αναφερθεί ακόμη στη μητρική εταιρεία του ξενοδοχείου. Ο αποχωρών υπεύθυνος F&B το έχει σημειώσει στον φάκελο παράδοσης, αλλά το έχει επισημάνει ως «προς συζήτηση με τη γενική διεύθυνση πριν την αναφορά»."
+                    "en": "The only witness, pool attendant Maria Konstantinou, leaves on 30 September.",
+                    "el": "Η μόνη μάρτυρας, η υπάλληλος πισίνας Μαρία Κωνσταντίνου, φεύγει στις 30 Σεπτεμβρίου."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -18439,8 +18340,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "document_immediately",
                 "text": {
-                  "en": "Document the verbal agreement in the system immediately and get written confirmation from the summer manager before they leave",
-                  "el": "Καταγράψτε αμέσως την προφορική συμφωνία στο σύστημα και λάβετε γραπτή επιβεβαίωση από τον θερινό διευθυντή πριν φύγει"
+                  "en": "Record the verbal agreement now and get it in writing before the manager leaves.",
+                  "el": "Κατάγραψε τώρα την προφορική συμφωνία και πάρε γραπτή επιβεβαίωση πριν φύγει ο διευθυντής."
                 },
                 "consequence": {
                   "en": "Excellent - creates a written record, prevents the suite from being double-booked, and protects the hotel's reputation with the wedding party",
@@ -18451,8 +18352,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "wait_for_confirmation",
                 "text": {
-                  "en": "Wait until the wedding party contacts the hotel to confirm their arrangements closer to the date",
-                  "el": "Περιμένετε μέχρι το ζευγάρι να επικοινωνήσει για επιβεβαίωση πιο κοντά στην ημερομηνία"
+                  "en": "Wait for the wedding party to contact the hotel closer to the date.",
+                  "el": "Περίμενε να επικοινωνήσει το ζευγάρι του γάμου πιο κοντά στην ημερομηνία."
                 },
                 "consequence": {
                   "en": "Risky - by then the summer manager will have left, the suite may be assigned to another guest, and there will be no proof of the agreement",
@@ -18463,8 +18364,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "deny_agreement",
                 "text": {
-                  "en": "Since there is no written record, treat it as if the agreement never happened",
-                  "el": "Αφού δεν υπάρχει γραπτό αρχείο, αντιμετωπίστε το σαν να μην έγινε ποτέ η συμφωνία"
+                  "en": "There is no written record, so treat the agreement as if it never happened.",
+                  "el": "Δεν υπάρχει γραπτό αρχείο, οπότε αντιμετώπισε τη συμφωνία σαν να μην έγινε ποτέ."
                 },
                 "consequence": {
                   "en": "Dangerous - could result in a serious complaint, damage the hotel's reputation, and potentially a legal dispute if the wedding couple has any evidence",
@@ -18514,8 +18415,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "earliest_deadline_first",
                 "text": {
-                  "en": "Address the earliest deadline first — get Maria's witness statement before 30 September since she is leaving the island",
-                  "el": "Αντιμετωπίστε πρώτα την πιο κοντινή προθεσμία — λάβετε την κατάθεση της Μαρίας πριν τις 30 Σεπτεμβρίου αφού φεύγει από το νησί"
+                  "en": "Earliest deadline first: get Maria's witness statement before she leaves on 30 September.",
+                  "el": "Πρώτα η πιο κοντινή προθεσμία: πάρε την κατάθεση της Μαρίας πριν φύγει στις 30 Σεπτεμβρίου."
                 },
                 "consequence": {
                   "en": "Correct - this is the most time-sensitive item with an irreversible consequence if missed. Maria cannot provide the statement remotely, and the insurance claim may be denied",
@@ -18526,8 +18427,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "highest_impact_first",
                 "text": {
-                  "en": "Focus on the fire safety inspection first — losing the operating licence would shut down the entire hotel",
-                  "el": "Εστιάστε πρώτα στον έλεγχο πυρασφάλειας — η απώλεια άδειας λειτουργίας θα έκλεινε ολόκληρο το ξενοδοχείο"
+                  "en": "Highest impact first: focus on the fire inspection; losing the licence closes the hotel.",
+                  "el": "Πρώτα η μεγαλύτερη επίπτωση: εστίασε στον έλεγχο πυρασφάλειας, γιατί χωρίς άδεια κλείνει το ξενοδοχείο."
                 },
                 "consequence": {
                   "en": "The fire inspection has the highest impact, but it is not until 15 November — there is time to prepare. Meanwhile, the 30 September deadline will pass and the witness statement will be lost forever",
@@ -18538,8 +18439,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "financial_priority",
                 "text": {
-                  "en": "Resolve the disputed €4,700 airport transfer invoice first — it involves the largest immediate financial amount",
-                  "el": "Επιλύστε πρώτα το αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου των €4.700 — αφορά το μεγαλύτερο άμεσο χρηματικό ποσό"
+                  "en": "Largest amount first: settle the disputed €4,700 airport transfer invoice right away.",
+                  "el": "Πρώτα το μεγαλύτερο ποσό: λύσε άμεσα το αμφισβητούμενο τιμολόγιο μεταφορών αεροδρομίου των 4.700€."
                 },
                 "consequence": {
                   "en": "While financially significant, this dispute can potentially be resolved through documentation review even after the summer manager leaves — other deadlines are more irreversible",
@@ -18589,8 +18490,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "report_transparently",
                 "text": {
-                  "en": "Report the closure to the parent company immediately with full documentation — transparency protects everyone",
-                  "el": "Αναφέρετε αμέσως το κλείσιμο στη μητρική εταιρεία με πλήρη τεκμηρίωση — η διαφάνεια προστατεύει όλους"
+                  "en": "Report the closure to the parent company now, with full documentation: transparency protects everyone.",
+                  "el": "Ανάφερε αμέσως το κλείσιμο στη μητρική εταιρεία με πλήρη τεκμηρίωση: η διαφάνεια προστατεύει όλους."
                 },
                 "consequence": {
                   "en": "Correct approach — delaying the report could create a bigger problem if the parent company discovers the concealment. The re-inspection passed, so reporting shows professionalism and accountability",
@@ -18601,8 +18502,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "follow_outgoing_instruction",
                 "text": {
-                  "en": "Follow the outgoing manager's note — discuss with the general manager first before making any report",
-                  "el": "Ακολουθήστε τη σημείωση του φεύγοντος διευθυντή — συζητήστε πρώτα με τη γενική διεύθυνση πριν κάνετε οποιαδήποτε αναφορά"
+                  "en": "Follow the outgoing manager's note: the general manager first, then any report.",
+                  "el": "Ακολούθησε τη σημείωση του διευθυντή που φεύγει: πρώτα η γενική διευθύντρια, μετά η αναφορά."
                 },
                 "consequence": {
                   "en": "Partly reasonable — consulting the GM shows respect for hierarchy, but the winter team should not become complicit in concealing the information indefinitely",
@@ -18613,8 +18514,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "ignore_issue",
                 "text": {
-                  "en": "The incident happened during the summer season — it is not the winter team's responsibility to report it",
-                  "el": "Αυτό συνέβη κατά τη θερινή σεζόν — δεν είναι ευθύνη της χειμερινής ομάδας να το αναφέρει"
+                  "en": "The closure happened in summer, so reporting it is not the winter team's job.",
+                  "el": "Το κλείσιμο έγινε το καλοκαίρι, άρα η αναφορά του δεν είναι δουλειά της χειμερινής ομάδας."
                 },
                 "consequence": {
                   "en": "Dangerous — the winter team now has knowledge of the unreported closure. If discovered later, they could be held responsible for the continued concealment",
@@ -18691,6 +18592,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-05",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "branching-consequences",
@@ -18699,8 +18601,8 @@ const SCENARIOS_DATA = {
           "el": "Η Κρίση Διπλής Κράτησης: Απόφαση Υπό Πίεση"
         },
         "description": {
-          "en": "A system error has caused 3 rooms to be double-booked at a fully booked boutique hotel during peak season. Six guests are arriving tomorrow expecting rooms. The management team must evaluate three possible solutions, each carrying different risks across guest impact, financial cost, reputation, and legal exposure.",
-          "el": "Ένα σφάλμα συστήματος προκάλεσε διπλή κράτηση 3 δωματίων σε πλήρως κατειλημμένο boutique ξενοδοχείο κατά την υψηλή σεζόν. Έξι πελάτες φτάνουν αύριο και περιμένουν να βρουν δωμάτιο. Η ομάδα διοίκησης πρέπει να αξιολογήσει τρεις πιθανές λύσεις, καθεμία με διαφορετικούς κινδύνους για τους πελάτες, το οικονομικό κόστος, τη φήμη και τη νομική έκθεση του ξενοδοχείου."
+          "en": "A system error has double-booked 3 rooms at a full hotel in peak season. Six guests arrive tomorrow. The team weighs three options with guest, cost, reputation and legal risks.",
+          "el": "Ένα σφάλμα συστήματος προκάλεσε διπλή κράτηση 3 δωματίων σε γεμάτο ξενοδοχείο, στην υψηλή σεζόν. Έξι πελάτες φτάνουν αύριο. Η ομάδα ζυγίζει τρεις επιλογές με κινδύνους για πελάτες, κόστος, φήμη και νομική θέση."
         },
         "narrativeFlow": "branching-decision",
         "targetLevel": "B1-B2",
@@ -19026,12 +18928,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-05_tourism_05_loc1.svg",
             "content": {
               "introduction": {
-                "en": "You hold the GUEST IMPACT analysis for the double-booking crisis. Three rooms have been double-booked, affecting six guest parties. The first double-booked room involves a honeymoon couple, Mr. and Mrs. Andreou.",
-                "el": "Έχετε την ανάλυση ΕΠΙΠΤΩΣΗΣ ΣΤΟΥΣ ΠΕΛΑΤΕΣ για την κρίση διπλής κράτησης. Τρία δωμάτια έχουν κλειστεί διπλά, επηρεάζοντας έξι ομάδες πελατών. Η πρώτη διπλά κρατημένη διαμονή αφορά ένα ζευγάρι σε μήνα του μέλιτος, τον κ. και την κα Ανδρέου."
+                "en": "It is peak season, and the Meltemi Beach Hotel is fully booked. A system error has double-booked three rooms, affecting six guest parties. They arrive tomorrow. The duty manager, Yannis Marinos, needs your situation assessment before the decision meeting.",
+                "el": "Είναι υψηλή σεζόν και το Meltemi Beach Hotel είναι πλήρως κλεισμένο. Ένα σφάλμα συστήματος προκάλεσε διπλή κράτηση σε τρία δωμάτια και επηρεάζει έξι ομάδες πελατών. Φτάνουν αύριο. Ο υπεύθυνος βάρδιας, Γιάννης Μαρίνος, περιμένει την αξιολόγηση της κατάστασης πριν από τη σύσκεψη απόφασης."
               },
               "scenario": {
-                "en": "An overbooking error has been discovered — three guests are arriving tomorrow into rooms that do not exist for them. Each role brings a different lens on the choice: guest profiles and packages, financial impact, PR risk, legal compliance. Use AR view to gather your piece, then meet your team to assess the options before time runs out.",
-                "el": "Εντοπίστηκε σφάλμα overbooking — τρεις πελάτες φτάνουν αύριο σε δωμάτια που δεν υπάρχουν διαθέσιμα γι' αυτούς. Κάθε ρόλος φέρνει διαφορετική οπτική στην επιλογή: προφίλ πελατών και πακέτα, οικονομικός αντίκτυπος, ρίσκο δημοσίων σχέσεων, νομική συμμόρφωση. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε το κομμάτι σας, και έπειτα συναντηθείτε με την ομάδα σας για να αξιολογήσετε τις επιλογές πριν τελειώσει ο χρόνος."
+                "en": "At the hotel, three rooms are double-booked for tomorrow.",
+                "el": "Στο ξενοδοχείο, τρία δωμάτια έχουν διπλή κράτηση για αύριο."
               },
               "arContent": [
                 {
@@ -19234,39 +19136,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the GUEST IMPACT analysis for the double-booking crisis. Three rooms have been double-booked, affecting six guest parties. The first double-booked room involves a honeymoon couple, Mr. and Mrs. Andreou, who chose the Meltemi Beach Hotel specifically because of its private beach access and romantic sea-view rooms — their booking was made six months in advance. The second room involves Elena Maris, a well-known travel journalist on a professional assignment to review boutique hotels in the Greek islands for a major travel magazine. The third room belongs to Mr. Dimitris Katsaros, a loyal returning guest who has stayed at the hotel nine times over the past six years and is celebrating his 40th wedding anniversary with his wife this weekend.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε την ανάλυση ΕΠΙΠΤΩΣΗΣ ΣΤΟΥΣ ΠΕΛΑΤΕΣ για την κρίση διπλής κράτησης. Τρία δωμάτια έχουν κλειστεί διπλά, επηρεάζοντας έξι ομάδες πελατών. Η πρώτη διπλά κρατημένη διαμονή αφορά ένα ζευγάρι σε μήνα του μέλιτος, τον κ. και την κα Ανδρέου, που επέλεξαν το Meltemi Beach Hotel ειδικά για την πρόσβαση σε ιδιωτική παραλία και τα ρομαντικά δωμάτια με θέα στη θάλασσα — η κράτησή τους είχε γίνει έξι μήνες νωρίτερα. Η δεύτερη διαμονή αφορά την Έλενα Μάρις, μια γνωστή δημοσιογράφο ταξιδιωτικού ρεπορτάζ που έχει επαγγελματική αποστολή να αξιολογήσει boutique ξενοδοχεία στα ελληνικά νησιά για ένα μεγάλο ταξιδιωτικό περιοδικό. Η τρίτη διαμονή ανήκει στον κ. Δημήτρη Κατσαρό, έναν πιστό επαναλαμβανόμενο πελάτη που έχει διαμείνει στο ξενοδοχείο εννέα φορές τα τελευταία έξι χρόνια και γιορτάζει την 40ή επέτειο γάμου του με τη σύζυγό του αυτό το Σαββατοκύριακο."
+                  "en": "NAVIGATOR ONLY: My record shows the affected guests: the Andreou honeymooners, Elena Maris, Mr Katsaros.\nIt does not show the hidden costs.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει τους πελάτες που επηρεάζονται: νεόνυμφοι Ανδρέου, Έλενα Μάρις, κ. Κατσαρός.\nΔεν δείχνει τα κρυφά κόστη."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the FINANCIAL analysis for the double-booking crisis. You have calculated the cost of each option. Option A (walking guests to partner hotel) would cost approximately €2,100: this includes €600 for transport and luggage handling across three bookings, €900 for the rate difference between the Meltemi's room rate and the Poseidon Palace's higher weekend rate, and €600 in compensation vouchers for future stays. Option B (suite upgrades) would cost approximately €3,400: the hotel loses €1,800 in revenue from displacing three existing suite guests who are paying premium rates, plus €1,000 for transporting and compensating those displaced suite guests, plus €600 for the upgrade cost difference. Option C (refund + villa) would cost approximately €4,600: this includes €2,400 in full room refunds for three bookings, €1,200 for a three-night villa rental, and €1,000 as the estimated future liability of three free peak-season stays next year.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε τη ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΗ ανάλυση για την κρίση διπλής κράτησης. Έχετε υπολογίσει το κόστος κάθε επιλογής. Η Επιλογή Α (μεταφορά πελατών σε συνεργαζόμενο ξενοδοχείο) θα κόστιζε περίπου 2.100€: περιλαμβάνει 600€ για μεταφορά και χειρισμό αποσκευών για τις τρεις κρατήσεις, 900€ για τη διαφορά τιμής μεταξύ του Meltemi και της υψηλότερης τιμής Σαββατοκύριακου του Poseidon Palace, και 600€ σε κουπόνια αποζημίωσης για μελλοντικές διαμονές. Η Επιλογή Β (αναβαθμίσεις σε σουίτες) θα κόστιζε περίπου 3.400€: το ξενοδοχείο χάνει 1.800€ σε έσοδα από την εκτόπιση τριών υπαρχόντων πελατών σε σουίτες που πληρώνουν υψηλές τιμές, συν 1.000€ για τη μεταφορά και αποζημίωση αυτών των εκτοπισμένων πελατών, συν 600€ για τη διαφορά κόστους αναβάθμισης. Η Επιλογή Γ (επιστροφή χρημάτων + βίλα) θα κόστιζε περίπου 4.600€: περιλαμβάνει 2.400€ σε πλήρεις επιστροφές χρημάτων για τις τρεις κρατήσεις, 1.200€ για τριήμερη ενοικίαση βίλας και 1.000€ ως εκτιμώμενη μελλοντική υποχρέωση για τρεις δωρεάν διαμονές σε σεζόν αιχμής του επόμενου έτους."
+                  "en": "NARRATOR ONLY: My record shows Option B risks a €22,000 contract; C loses €1,080 later.\nIt does not show the review risk.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο 22.000€, η Γ χάνει 1.080€ αργότερα.\nΔεν δείχνει τον κίνδυνο κριτικών."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the REPUTATION analysis for the double-booking crisis. You have assessed the social media and online review risk of each option. The travel journalist, Elena Maris, will write about her experience at the hotel regardless of the outcome — her reviews reach an estimated readership of 120,000 across her magazine column and social media platforms. Research into TripAdvisor review patterns shows that guests who are \"walked\" to another hotel leave negative reviews 78% of the time, even when the alternative hotel is of equal or higher quality. The loyal guest, Mr. Katsaros, has written five positive reviews for the Meltemi Beach Hotel on Google Reviews and TripAdvisor over the past six years, and his reviews are among the most-read for the property. Under Option A, there is a high probability that at least two of the three relocated guests would leave negative public reviews.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε την ανάλυση ΦΗΜΗΣ για την κρίση διπλής κράτησης. Έχετε αξιολογήσει τον κίνδυνο για τα social media και τις online κριτικές σε κάθε επιλογή. Η δημοσιογράφος ταξιδιωτικού ρεπορτάζ, Έλενα Μάρις, θα γράψει για την εμπειρία της στο ξενοδοχείο ανεξάρτητα από την έκβαση — οι κριτικές της φτάνουν σε εκτιμώμενο αναγνωστικό κοινό 120.000 ατόμων μέσω της στήλης στο περιοδικό και των social media της. Έρευνα σε μοτίβα κριτικών του TripAdvisor δείχνει ότι οι πελάτες που μεταφέρονται («walked») σε άλλο ξενοδοχείο αφήνουν αρνητικές κριτικές στο 78% των περιπτώσεων, ακόμα και όταν το εναλλακτικό ξενοδοχείο είναι ίδιας ή υψηλότερης ποιότητας. Ο πιστός πελάτης, κ. Κατσαρός, έχει γράψει πέντε θετικές κριτικές για το Meltemi Beach Hotel σε Google Reviews και TripAdvisor τα τελευταία έξι χρόνια, και οι κριτικές του είναι ανάμεσα στις πιο διαβασμένες για το κατάλυμα. Στην Επιλογή Α, υπάρχει υψηλή πιθανότητα τουλάχιστον δύο από τους τρεις μεταφερόμενους πελάτες να αφήσουν αρνητικές δημόσιες κριτικές."
+                  "en": "RECORDER ONLY: My record shows 78% of moved guests leave bad reviews.\nJournalist Elena Maris reaches 120,000 readers.\nIt does not show the deadline.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι το 78% όσων μετακινούνται αφήνει αρνητικές κριτικές.\nΗ δημοσιογράφος Έλενα Μάρις έχει 120.000 αναγνώστες.\nΔεν δείχνει την προθεσμία."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the LEGAL/POLICY analysis for the double-booking crisis. Under Greek consumer protection law (Law 2251/1994), hotels that fail to honour confirmed reservations must provide alternative accommodation of equal or higher standard, cover all additional costs, and offer reasonable compensation. The hotel's own overbooking policy, included in the terms and conditions on its website, states that guests will be relocated to a \"comparable or superior property\" in the event of an overbooking — this is legally binding. The hotel's insurance policy covers guest relocation costs only when the relocation is to a partner hotel under a formal partnership agreement, which applies only to Option A. The last double-booking incident occurred two years ago, and the hotel resolved it with Option A — but one of those guests filed a formal complaint with the Greek Tourism Authority, which resulted in a written warning.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τη ΝΟΜΙΚΗ/ΠΟΛΙΤΙΚΗ ανάλυση για την κρίση διπλής κράτησης. Σύμφωνα με τον ελληνικό νόμο προστασίας καταναλωτή (Ν. 2251/1994), ξενοδοχεία που αδυνατούν να τιμήσουν επιβεβαιωμένες κρατήσεις πρέπει να παρέχουν εναλλακτικό κατάλυμα ίδιας ή ανώτερης κατηγορίας, να καλύπτουν όλα τα επιπλέον έξοδα και να προσφέρουν εύλογη αποζημίωση. Η πολιτική overbooking του ίδιου του ξενοδοχείου, που περιλαμβάνεται στους όρους και προϋποθέσεις της ιστοσελίδας του, αναφέρει ότι οι πελάτες θα μετεγκαθίστανται σε «συγκρίσιμο ή ανώτερο κατάλυμα» σε περίπτωση overbooking — αυτό είναι νομικά δεσμευτικό. Η ασφαλιστική πολιτική του ξενοδοχείου καλύπτει τα έξοδα μετεγκατάστασης πελατών μόνο όταν η μετεγκατάσταση γίνεται σε συνεργαζόμενο ξενοδοχείο βάσει επίσημης συμφωνίας συνεργασίας, κάτι που ισχύει μόνο για την Επιλογή Α. Το τελευταίο περιστατικό διπλής κράτησης συνέβη πριν από δύο χρόνια, και το ξενοδοχείο το επίλυσε με την Επιλογή Α — αλλά ένας από εκείνους τους πελάτες υπέβαλε επίσημη καταγγελία στον Ελληνικό Οργανισμό Τουρισμού, με αποτέλεσμα να εκδοθεί γραπτή προειδοποίηση."
+                  "en": "CRITIC ONLY: My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.\nIt does not show who is affected.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη.\nΔεν δείχνει ποιοι επηρεάζονται."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "6:00 PM — The Honeymoon Booking",
-                    "el": "6:00 μ.μ. — Η Κράτηση Μήνα του Μέλιτος"
+                    "en": "6:00 PM",
+                    "el": "6:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the GUEST IMPACT analysis for the double-booking crisis. Three rooms have been double-booked, affecting six guest parties.",
-                    "el": "Έχετε την ανάλυση ΕΠΙΠΤΩΣΗΣ ΣΤΟΥΣ ΠΕΛΑΤΕΣ για την κρίση διπλής κράτησης. Τρία δωμάτια έχουν κλειστεί διπλά, επηρεάζοντας έξι ομάδες πελατών."
+                    "en": "Guest profiles.",
+                    "el": "Προφίλ πελατών."
                   },
                   "scene": {
-                    "en": "You hold the GUEST IMPACT analysis for the double-booking crisis. Three rooms have been double-booked, affecting six guest parties. The first double-booked room involves a honeymoon couple, Mr. and Mrs. Andreou, who chose the Meltemi Beach Hotel specifically because of its private beach access and romantic sea-view rooms — their booking was made six months in advance. The second room involves Elena Maris, a well-known travel journalist on a professional assignment to review boutique hotels in the Greek islands for a major travel magazine. The third room belongs to Mr. Dimitris Katsaros, a loyal returning guest who has stayed at the hotel nine times over the past six years and is celebrating his 40th wedding anniversary with his wife this weekend.",
-                    "el": "Έχετε την ανάλυση ΕΠΙΠΤΩΣΗΣ ΣΤΟΥΣ ΠΕΛΑΤΕΣ για την κρίση διπλής κράτησης. Τρία δωμάτια έχουν κλειστεί διπλά, επηρεάζοντας έξι ομάδες πελατών. Η πρώτη διπλά κρατημένη διαμονή αφορά ένα ζευγάρι σε μήνα του μέλιτος, τον κ. και την κα Ανδρέου, που επέλεξαν το Meltemi Beach Hotel ειδικά για την πρόσβαση σε ιδιωτική παραλία και τα ρομαντικά δωμάτια με θέα στη θάλασσα — η κράτησή τους είχε γίνει έξι μήνες νωρίτερα. Η δεύτερη διαμονή αφορά την Έλενα Μάρις, μια γνωστή δημοσιογράφο ταξιδιωτικού ρεπορτάζ που έχει επαγγελματική αποστολή να αξιολογήσει boutique ξενοδοχεία στα ελληνικά νησιά για ένα μεγάλο ταξιδιωτικό περιοδικό. Η τρίτη διαμονή ανήκει στον κ. Δημήτρη Κατσαρό, έναν πιστό επαναλαμβανόμενο πελάτη που έχει διαμείνει στο ξενοδοχείο εννέα φορές τα τελευταία έξι χρόνια και γιορτάζει την 40ή επέτειο γάμου του με τη σύζυγό του αυτό το Σαββατοκύριακο."
+                    "en": "My record shows the affected guests: the Andreou honeymooners, Elena Maris, Mr Katsaros.",
+                    "el": "Το αρχείο μου δείχνει τους πελάτες που επηρεάζονται: νεόνυμφοι Ανδρέου, Έλενα Μάρις, κ. Κατσαρός."
                   },
                   "keyDetail": {
-                    "en": "The honeymoon couple, Mr. and Mrs. Andreou, booked through a premium honeymoon package that includes a private sunset dinner on the beach, couples' spa treatment, and a room decorated with flowers — under Option A, walking them to the partner hotel would mean cancelling all these pre-arranged experiences, which cannot be replicated at the partner property because it has no private beach or spa facility.",
-                    "el": "Το ζευγάρι του μήνα του μέλιτος, ο κ. και η κα Ανδρέου, έκαναν την κράτηση μέσω ενός premium πακέτου honeymoon που περιλαμβάνει ιδιωτικό δείπνο στο ηλιοβασίλεμα στην παραλία, θεραπεία spa για ζευγάρια και δωμάτιο διακοσμημένο με λουλούδια — στην Επιλογή Α, η μεταφορά τους στο συνεργαζόμενο ξενοδοχείο θα σήμαινε την ακύρωση όλων αυτών των προ-κανονισμένων εμπειριών, οι οποίες δεν μπορούν να αναπαραχθούν στο συνεργαζόμενο κατάλυμα, επειδή εκείνο δεν διαθέτει ιδιωτική παραλία ούτε εγκαταστάσεις spa."
+                    "en": "Option A cancels the honeymoon couple's private beach package.",
+                    "el": "Η Επιλογή Α ακυρώνει το πακέτο ιδιωτικής παραλίας των νεόνυμφων."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19282,20 +19184,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "6:30 PM — The Cost Analysis",
-                    "el": "6:30 μ.μ. — Η Ανάλυση Κόστους"
+                    "en": "6:30 PM",
+                    "el": "6:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the FINANCIAL analysis for the double-booking crisis. You have calculated the cost of each option.",
-                    "el": "Έχετε τη ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΗ ανάλυση για την κρίση διπλής κράτησης. Έχετε υπολογίσει το κόστος κάθε επιλογής."
+                    "en": "Cost analysis.",
+                    "el": "Ανάλυση κόστους."
                   },
                   "scene": {
-                    "en": "You hold the FINANCIAL analysis for the double-booking crisis. You have calculated the cost of each option. Option A (walking guests to partner hotel) would cost approximately €2,100: this includes €600 for transport and luggage handling across three bookings, €900 for the rate difference between the Meltemi's room rate and the Poseidon Palace's higher weekend rate, and €600 in compensation vouchers for future stays. Option B (suite upgrades) would cost approximately €3,400: the hotel loses €1,800 in revenue from displacing three existing suite guests who are paying premium rates, plus €1,000 for transporting and compensating those displaced suite guests, plus €600 for the upgrade cost difference. Option C (refund + villa) would cost approximately €4,600: this includes €2,400 in full room refunds for three bookings, €1,200 for a three-night villa rental, and €1,000 as the estimated future liability of three free peak-season stays next year.",
-                    "el": "Έχετε τη ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΗ ανάλυση για την κρίση διπλής κράτησης. Έχετε υπολογίσει το κόστος κάθε επιλογής. Η Επιλογή Α (μεταφορά πελατών σε συνεργαζόμενο ξενοδοχείο) θα κόστιζε περίπου 2.100€: περιλαμβάνει 600€ για μεταφορά και χειρισμό αποσκευών για τις τρεις κρατήσεις, 900€ για τη διαφορά τιμής μεταξύ του Meltemi και της υψηλότερης τιμής Σαββατοκύριακου του Poseidon Palace, και 600€ σε κουπόνια αποζημίωσης για μελλοντικές διαμονές. Η Επιλογή Β (αναβαθμίσεις σε σουίτες) θα κόστιζε περίπου 3.400€: το ξενοδοχείο χάνει 1.800€ σε έσοδα από την εκτόπιση τριών υπαρχόντων πελατών σε σουίτες που πληρώνουν υψηλές τιμές, συν 1.000€ για τη μεταφορά και αποζημίωση αυτών των εκτοπισμένων πελατών, συν 600€ για τη διαφορά κόστους αναβάθμισης. Η Επιλογή Γ (επιστροφή χρημάτων + βίλα) θα κόστιζε περίπου 4.600€: περιλαμβάνει 2.400€ σε πλήρεις επιστροφές χρημάτων για τις τρεις κρατήσεις, 1.200€ για τριήμερη ενοικίαση βίλας και 1.000€ ως εκτιμώμενη μελλοντική υποχρέωση για τρεις δωρεάν διαμονές σε σεζόν αιχμής του επόμενου έτους."
+                    "en": "My record shows Option B risks a €22,000 contract; C loses €1,080 later.",
+                    "el": "Το αρχείο μου δείχνει: η Επιλογή Β ρισκάρει συμβόλαιο 22.000€, η Γ χάνει 1.080€ αργότερα."
                   },
                   "keyDetail": {
-                    "en": "Although Option C appears to be the most expensive in the short term, the Narrator's calculations show that Option B has a hidden cost — two of the three existing suite guests are corporate clients who have a year-round contract worth €22,000 annually with the hotel for executive retreats, and displacing them could put the entire annual contract at risk.",
-                    "el": "Αν και η Επιλογή Γ φαίνεται να είναι η ακριβότερη σε βραχυπρόθεσμο ορίζοντα, οι υπολογισμοί του Αφηγητή δείχνουν ότι η Επιλογή Β έχει ένα κρυφό κόστος — δύο από τους τρεις υπάρχοντες πελάτες σουιτών είναι εταιρικοί πελάτες που διατηρούν ετήσιο συμβόλαιο αξίας 22.000€ με το ξενοδοχείο για executive retreats, και η εκτόπισή τους θα μπορούσε να θέσει σε κίνδυνο ολόκληρο το ετήσιο συμβόλαιο."
+                    "en": "Option B moves two corporate clients with a €22,000 yearly contract.",
+                    "el": "Η Επιλογή Β μετακινεί δύο εταιρικούς πελάτες με ετήσιο συμβόλαιο 22.000€."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19311,20 +19213,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "7:00 PM — The Press Inquiry",
-                    "el": "7:00 μ.μ. — Το Δημοσιογραφικό Ερώτημα"
+                    "en": "7:00 PM",
+                    "el": "7:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the REPUTATION analysis for the double-booking crisis. You have assessed the social media and online review risk of each option.",
-                    "el": "Έχετε την ανάλυση ΦΗΜΗΣ για την κρίση διπλής κράτησης. Έχετε αξιολογήσει τον κίνδυνο για τα social media και τις online κριτικές σε κάθε επιλογή."
+                    "en": "Reputation notes.",
+                    "el": "Σημειώσεις φήμης."
                   },
                   "scene": {
-                    "en": "You hold the REPUTATION analysis for the double-booking crisis. You have assessed the social media and online review risk of each option. The travel journalist, Elena Maris, will write about her experience at the hotel regardless of the outcome — her reviews reach an estimated readership of 120,000 across her magazine column and social media platforms. Research into TripAdvisor review patterns shows that guests who are \"walked\" to another hotel leave negative reviews 78% of the time, even when the alternative hotel is of equal or higher quality. The loyal guest, Mr. Katsaros, has written five positive reviews for the Meltemi Beach Hotel on Google Reviews and TripAdvisor over the past six years, and his reviews are among the most-read for the property. Under Option A, there is a high probability that at least two of the three relocated guests would leave negative public reviews.",
-                    "el": "Έχετε την ανάλυση ΦΗΜΗΣ για την κρίση διπλής κράτησης. Έχετε αξιολογήσει τον κίνδυνο για τα social media και τις online κριτικές σε κάθε επιλογή. Η δημοσιογράφος ταξιδιωτικού ρεπορτάζ, Έλενα Μάρις, θα γράψει για την εμπειρία της στο ξενοδοχείο ανεξάρτητα από την έκβαση — οι κριτικές της φτάνουν σε εκτιμώμενο αναγνωστικό κοινό 120.000 ατόμων μέσω της στήλης στο περιοδικό και των social media της. Έρευνα σε μοτίβα κριτικών του TripAdvisor δείχνει ότι οι πελάτες που μεταφέρονται («walked») σε άλλο ξενοδοχείο αφήνουν αρνητικές κριτικές στο 78% των περιπτώσεων, ακόμα και όταν το εναλλακτικό ξενοδοχείο είναι ίδιας ή υψηλότερης ποιότητας. Ο πιστός πελάτης, κ. Κατσαρός, έχει γράψει πέντε θετικές κριτικές για το Meltemi Beach Hotel σε Google Reviews και TripAdvisor τα τελευταία έξι χρόνια, και οι κριτικές του είναι ανάμεσα στις πιο διαβασμένες για το κατάλυμα. Στην Επιλογή Α, υπάρχει υψηλή πιθανότητα τουλάχιστον δύο από τους τρεις μεταφερόμενους πελάτες να αφήσουν αρνητικές δημόσιες κριτικές."
+                    "en": "My record shows 78% of moved guests leave bad reviews.",
+                    "el": "Το αρχείο μου δείχνει ότι το 78% όσων μετακινούνται αφήνει αρνητικές κριτικές."
                   },
                   "keyDetail": {
-                    "en": "Elena Maris, the travel journalist, has contacted the hotel in advance to request a brief interview with the manager about how the hotel handles peak-season challenges — this means that any crisis mismanagement will not just appear as a guest review but could become a published case study in her magazine article, reaching 120,000 readers. However, if the crisis is handled exceptionally well, she has indicated she would feature it as a positive example of guest recovery.",
-                    "el": "Η Έλενα Μάρις, η δημοσιογράφος ταξιδιωτικού ρεπορτάζ, έχει επικοινωνήσει εκ των προτέρων με το ξενοδοχείο ζητώντας μια σύντομη συνέντευξη με τον διευθυντή σχετικά με τον τρόπο που το ξενοδοχείο διαχειρίζεται τις προκλήσεις της σεζόν αιχμής — αυτό σημαίνει ότι οποιαδήποτε κακοδιαχείριση της κρίσης δεν θα εμφανιστεί απλώς ως κριτική πελάτη, αλλά ενδέχεται να γίνει δημοσιευμένη μελέτη περίπτωσης στο άρθρο της στο περιοδικό, που φτάνει σε 120.000 αναγνώστες. Ωστόσο, αν ο χειρισμός της κρίσης είναι εξαιρετικός, έχει δηλώσει ότι θα την παρουσιάσει ως θετικό παράδειγμα guest recovery."
+                    "en": "Elena Maris asked to interview our manager.",
+                    "el": "Η Έλενα Μάρις ζήτησε συνέντευξη από τον διευθυντή μας."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19340,20 +19242,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "7:30 PM — The Regulatory Check",
-                    "el": "7:30 μ.μ. — Ο Κανονιστικός Έλεγχος"
+                    "en": "7:30 PM",
+                    "el": "7:30 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold the LEGAL/POLICY analysis for the double-booking crisis. Under Greek consumer protection law (Law 2251/1994), hotels that fail to honour confirmed reservations must provide alternative accommodation of equal or higher standard, cover all additional costs, and offer reasonable compensation.",
-                    "el": "Έχετε τη ΝΟΜΙΚΗ/ΠΟΛΙΤΙΚΗ ανάλυση για την κρίση διπλής κράτησης. Σύμφωνα με τον ελληνικό νόμο προστασίας καταναλωτή (Ν. 2251/1994), ξενοδοχεία που αδυνατούν να τιμήσουν επιβεβαιωμένες κρατήσεις πρέπει να παρέχουν εναλλακτικό κατάλυμα ίδιας ή ανώτερης κατηγορίας, να καλύπτουν όλα τα επιπλέον έξοδα και να προσφέρουν εύλογη αποζημίωση."
+                    "en": "Legal check.",
+                    "el": "Νομικός έλεγχος."
                   },
                   "scene": {
-                    "en": "You hold the LEGAL/POLICY analysis for the double-booking crisis. Under Greek consumer protection law (Law 2251/1994), hotels that fail to honour confirmed reservations must provide alternative accommodation of equal or higher standard, cover all additional costs, and offer reasonable compensation. The hotel's own overbooking policy, included in the terms and conditions on its website, states that guests will be relocated to a \"comparable or superior property\" in the event of an overbooking — this is legally binding. The hotel's insurance policy covers guest relocation costs only when the relocation is to a partner hotel under a formal partnership agreement, which applies only to Option A. The last double-booking incident occurred two years ago, and the hotel resolved it with Option A — but one of those guests filed a formal complaint with the Greek Tourism Authority, which resulted in a written warning.",
-                    "el": "Έχετε τη ΝΟΜΙΚΗ/ΠΟΛΙΤΙΚΗ ανάλυση για την κρίση διπλής κράτησης. Σύμφωνα με τον ελληνικό νόμο προστασίας καταναλωτή (Ν. 2251/1994), ξενοδοχεία που αδυνατούν να τιμήσουν επιβεβαιωμένες κρατήσεις πρέπει να παρέχουν εναλλακτικό κατάλυμα ίδιας ή ανώτερης κατηγορίας, να καλύπτουν όλα τα επιπλέον έξοδα και να προσφέρουν εύλογη αποζημίωση. Η πολιτική overbooking του ίδιου του ξενοδοχείου, που περιλαμβάνεται στους όρους και προϋποθέσεις της ιστοσελίδας του, αναφέρει ότι οι πελάτες θα μετεγκαθίστανται σε «συγκρίσιμο ή ανώτερο κατάλυμα» σε περίπτωση overbooking — αυτό είναι νομικά δεσμευτικό. Η ασφαλιστική πολιτική του ξενοδοχείου καλύπτει τα έξοδα μετεγκατάστασης πελατών μόνο όταν η μετεγκατάσταση γίνεται σε συνεργαζόμενο ξενοδοχείο βάσει επίσημης συμφωνίας συνεργασίας, κάτι που ισχύει μόνο για την Επιλογή Α. Το τελευταίο περιστατικό διπλής κράτησης συνέβη πριν από δύο χρόνια, και το ξενοδοχείο το επίλυσε με την Επιλογή Α — αλλά ένας από εκείνους τους πελάτες υπέβαλε επίσημη καταγγελία στον Ελληνικό Οργανισμό Τουρισμού, με αποτέλεσμα να εκδοθεί γραπτή προειδοποίηση."
+                    "en": "My record shows the Greek Tourism Authority wants 12 hours' notice before arrival.",
+                    "el": "Το αρχείο μου δείχνει: ο Ελληνικός Οργανισμός Τουρισμού θέλει ειδοποίηση 12 ώρες πριν την άφιξη."
                   },
                   "keyDetail": {
-                    "en": "Greek Tourism Authority regulations require that any guest being relocated due to an overbooking must be notified at least 12 hours before their scheduled check-in time — since the error was only discovered this morning and guests arrive tomorrow, the hotel has a maximum of 14 hours to notify affected guests. If notification is delayed beyond this window, the hotel may face an administrative fine of up to €5,000 per guest under the tourism authority's enforcement guidelines.",
-                    "el": "Οι κανονισμοί του Ελληνικού Οργανισμού Τουρισμού απαιτούν κάθε πελάτης που πρόκειται να μετεγκατασταθεί λόγω overbooking να ειδοποιείται τουλάχιστον 12 ώρες πριν από την προγραμματισμένη ώρα check-in — δεδομένου ότι το σφάλμα εντοπίστηκε μόλις σήμερα το πρωί και οι πελάτες φτάνουν αύριο, το ξενοδοχείο έχει στη διάθεσή του το πολύ 14 ώρες για να ειδοποιήσει τους επηρεαζόμενους πελάτες. Αν η ειδοποίηση καθυστερήσει πέρα από αυτό το χρονικό πλαίσιο, το ξενοδοχείο ενδέχεται να αντιμετωπίσει διοικητικό πρόστιμο έως 5.000€ ανά πελάτη, βάσει των κατευθυντήριων γραμμών επιβολής του τουριστικού οργανισμού."
+                    "en": "From the morning, the hotel had a 14-hour window to notify guests.",
+                    "el": "Από το πρωί, το ξενοδοχείο είχε περιθώριο 14 ωρών για ειδοποίηση."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19441,12 +19343,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-05_tourism_05_loc2.svg",
             "content": {
               "introduction": {
-                "en": "You hold updated GUEST IMPACT information with new complications. The Poseidon Palace, the partner hotel, has just called to inform the team that due to their own high occupancy, they can only accommodate 2 rooms, not 3 — this means Option A cannot fully work as originally planned unless a third alternative is found. The villa rental option under Option C also has a new problem: the available villa is located in the hills, approximately 30 minutes by car from the town centre and the beach, with limited public transport.\n\nYou hold the final GUEST IMPACT projections with all complications factored in. Under Option A (walk to partner hotel): Only 2 guests can go to the Poseidon Palace, not 3 — and Mr. Katsaros cannot be one of them due to his mobility issue.",
-                "el": "Έχετε ενημερωμένες πληροφορίες για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με νέες επιπλοκές. Το Poseidon Palace, το συνεργαζόμενο ξενοδοχείο, μόλις τηλεφώνησε για να ενημερώσει την ομάδα ότι λόγω της δικής του υψηλής πληρότητας μπορεί να φιλοξενήσει μόνο 2 δωμάτια, όχι 3 — αυτό σημαίνει ότι η Επιλογή Α δεν μπορεί να υλοποιηθεί πλήρως όπως είχε αρχικά σχεδιαστεί, εκτός αν βρεθεί μια τρίτη εναλλακτική. Η επιλογή ενοικίασης βίλας στην Επιλογή Γ έχει επίσης νέο πρόβλημα: η διαθέσιμη βίλα βρίσκεται στα ορεινά, περίπου 30 λεπτά με αυτοκίνητο από το κέντρο της πόλης και την παραλία, με περιορισμένα μέσα μαζικής μεταφοράς.\n\nΈχετε τις τελικές προβλέψεις για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Στην Επιλογή Α (μεταφορά στο συνεργαζόμενο ξενοδοχείο): Μόνο 2 πελάτες μπορούν να πάνε στο Poseidon Palace, όχι 3 — και ο κ. Κατσαρός δεν μπορεί να είναι ένας από αυτούς λόγω του ζητήματος κινητικότητάς του."
+                "en": "It is evening at the Meltemi Beach Hotel. The partner hotel, the Poseidon Palace, has called. It can now take only 2 of the 3 rooms. Your team must adapt the plan and agree on a final strategy.",
+                "el": "Βράδυ στο Meltemi Beach Hotel. Το συνεργαζόμενο ξενοδοχείο, το Poseidon Palace, τηλεφώνησε. Μπορεί πλέον να δεχτεί μόνο 2 από τα 3 δωμάτια. Η ομάδα σου πρέπει να προσαρμόσει το σχέδιο και να συμφωνήσει σε τελική στρατηγική."
               },
               "scenario": {
-                "en": "New complications are surfacing — a mobility issue, a discounted-rate paradox, a journalist with prior history, an insurance fine-print clause. Each role uncovers part of the picture that changes the calculus. Use AR view to gather your role's findings, then meet your team to make the decision and execute it.",
-                "el": "Εμφανίζονται νέες επιπλοκές — ζήτημα κινητικότητας, παράδοξο εκπτωτικής τιμής, δημοσιογράφος με προηγούμενο ιστορικό, ρήτρα στα ψιλά γράμματα της ασφάλισης. Κάθε ρόλος αποκαλύπτει κομμάτι της εικόνας που αλλάζει τον υπολογισμό. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε τα ευρήματα του ρόλου σας, και έπειτα συναντηθείτε με την ομάδα σας για να πάρετε την απόφαση και να την εκτελέσετε."
+                "en": "That evening, new complications change all three options.",
+                "el": "Το βράδυ, νέες επιπλοκές αλλάζουν τις τρεις επιλογές."
               },
               "arContent": [
                 {
@@ -19649,39 +19551,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold updated GUEST IMPACT information with new complications. The Poseidon Palace, the partner hotel, has just called to inform the team that due to their own high occupancy, they can only accommodate 2 rooms, not 3 — this means Option A cannot fully work as originally planned unless a third alternative is found. The villa rental option under Option C also has a new problem: the available villa is located in the hills, approximately 30 minutes by car from the town centre and the beach, with limited public transport. Additionally, the honeymoon couple specifically chose the Meltemi Beach Hotel because Mr. Andreou proposed to his wife on this same beach two years ago — this stay has deep personal significance beyond a standard honeymoon trip, and walking them would cause serious emotional distress.\n\nNAVIGATOR ONLY: You hold the final GUEST IMPACT projections with all complications factored in. Under Option A (walk to partner hotel): Only 2 guests can go to the Poseidon Palace, not 3 — and Mr. Katsaros cannot be one of them due to his mobility issue. So Option A alone cannot solve the crisis; it must be combined with another solution for the third guest. Best case: the two guests at the partner hotel have a comfortable stay and receive generous compensation. Worst case: the honeymoon couple is walked and their once-in-a-lifetime trip is ruined, creating lasting negative feelings. Under Option B (suite upgrades): The three affected guests stay at the Meltemi and receive a superior room experience, but three existing suite guests are displaced. Best case: affected guests feel valued by the upgrade and existing suite guests accept relocation gracefully. Worst case: the displaced suite guests, including the corporate clients, feel punished for someone else's error and refuse to return.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε ενημερωμένες πληροφορίες για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με νέες επιπλοκές. Το Poseidon Palace, το συνεργαζόμενο ξενοδοχείο, μόλις τηλεφώνησε για να ενημερώσει την ομάδα ότι λόγω της δικής του υψηλής πληρότητας μπορεί να φιλοξενήσει μόνο 2 δωμάτια, όχι 3 — αυτό σημαίνει ότι η Επιλογή Α δεν μπορεί να υλοποιηθεί πλήρως όπως είχε αρχικά σχεδιαστεί, εκτός αν βρεθεί μια τρίτη εναλλακτική. Η επιλογή ενοικίασης βίλας στην Επιλογή Γ έχει επίσης νέο πρόβλημα: η διαθέσιμη βίλα βρίσκεται στα ορεινά, περίπου 30 λεπτά με αυτοκίνητο από το κέντρο της πόλης και την παραλία, με περιορισμένα μέσα μαζικής μεταφοράς. Επιπλέον, το ζευγάρι του μήνα του μέλιτος επέλεξε ειδικά το Meltemi Beach Hotel γιατί ο κ. Ανδρέου είχε κάνει πρόταση γάμου στη σύζυγό του σε αυτήν ακριβώς την παραλία πριν από δύο χρόνια — η διαμονή αυτή έχει βαθιά προσωπική σημασία πέρα από ένα τυπικό ταξίδι honeymoon, και η μεταφορά τους θα προκαλούσε σοβαρή συναισθηματική αναστάτωση.\n\nΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε τις τελικές προβλέψεις για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Στην Επιλογή Α (μεταφορά στο συνεργαζόμενο ξενοδοχείο): Μόνο 2 πελάτες μπορούν να πάνε στο Poseidon Palace, όχι 3 — και ο κ. Κατσαρός δεν μπορεί να είναι ένας από αυτούς λόγω του ζητήματος κινητικότητάς του. Αυτό σημαίνει ότι η Επιλογή Α από μόνη της δεν μπορεί να λύσει την κρίση· πρέπει να συνδυαστεί με άλλη λύση για τον τρίτο πελάτη. Καλύτερο σενάριο: οι δύο πελάτες στο συνεργαζόμενο ξενοδοχείο έχουν άνετη διαμονή και λαμβάνουν γενναιόδωρη αποζημίωση. Χειρότερο σενάριο: το ζευγάρι του μήνα του μέλιτος μεταφέρεται και το μοναδικό ταξίδι της ζωής τους καταστρέφεται, προκαλώντας διαρκή αρνητικά αισθήματα. Στην Επιλογή Β (αναβαθμίσεις σε σουίτες): Οι τρεις επηρεαζόμενοι πελάτες παραμένουν στο Meltemi και λαμβάνουν ανώτερη εμπειρία δωματίου, αλλά τρεις υπάρχοντες πελάτες σουιτών εκτοπίζονται. Καλύτερο σενάριο: οι επηρεαζόμενοι πελάτες αισθάνονται ότι τους εκτιμούν χάρη στην αναβάθμιση και οι υπάρχοντες πελάτες σουιτών αποδέχονται τη μετακίνηση με κατανόηση. Χειρότερο σενάριο: οι εκτοπισμένοι πελάτες σουιτών, συμπεριλαμβανομένων των εταιρικών πελατών, αισθάνονται ότι τιμωρούνται για το λάθος κάποιου άλλου και αρνούνται να επιστρέψουν."
+                  "en": "NAVIGATOR ONLY: My record shows Mr Andreou proposed marriage on our beach.\nIt does not show the refund.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει: ο κ. Ανδρέου έκανε πρόταση γάμου στην παραλία μας.\nΔεν δείχνει το ποσό επιστροφής."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold updated FINANCIAL information with new complications. The hotel is already €8,500 over budget for the current quarter, and the owner, Mr. Papadimitriou, sent an email this morning asking management to \"control costs immediately.\" This means any option requiring significant upfront spending will face additional scrutiny from ownership. The free future stay offered under Option C would fall during next year's peak season, when room rates are €180 per night — three complimentary stays of even two nights each would represent €1,080 in lost future revenue at the hotel's busiest and most profitable time. However, the financial team has also estimated that a positive feature article by the travel journalist could generate between €8,000 and €15,000 in new booking revenue over the following six months, based on industry benchmarks for media coverage of boutique hotels.\n\nNARRATOR ONLY: You hold the final FINANCIAL projections with all complications factored in. The revised cost comparison is as follows. Option A now costs approximately €2,100 but can only cover 2 of 3 guests, so it must be combined with another option — combined cost depends on the secondary solution chosen. Option B costs approximately €3,400 in immediate costs, but risks the €22,000 annual corporate contract if the displaced suite guests react badly. Option C costs approximately €4,600 upfront plus €1,080 in future peak-season revenue loss. In the short term (this week), Option A is cheapest. In the long term (next 12 months), the travel journalist's potential positive coverage under any well-handled option could generate €8,000–€15,000 in new revenue, while a negative article could cost €20,000+ in lost bookings based on the competitor's experience.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε ενημερωμένες ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΕΣ πληροφορίες με νέες επιπλοκές. Το ξενοδοχείο είναι ήδη 8.500€ πάνω από τον προϋπολογισμό για το τρέχον τρίμηνο, και ο ιδιοκτήτης, ο κ. Παπαδημητρίου, έστειλε σήμερα το πρωί email ζητώντας από τη διεύθυνση «άμεσο έλεγχο του κόστους». Αυτό σημαίνει ότι οποιαδήποτε επιλογή απαιτεί σημαντική άμεση δαπάνη θα αντιμετωπίσει πρόσθετο έλεγχο από την ιδιοκτησία. Η δωρεάν μελλοντική διαμονή που προσφέρεται στην Επιλογή Γ θα έπεφτε μέσα στη σεζόν αιχμής του επόμενου έτους, όταν οι τιμές δωματίων είναι 180€ ανά βραδιά — τρεις δωρεάν διαμονές έστω και των δύο βραδιών η καθεμία αντιπροσωπεύουν 1.080€ σε χαμένα μελλοντικά έσοδα στην πιο πολυάσχολη και κερδοφόρα περίοδο του ξενοδοχείου. Ωστόσο, η οικονομική ομάδα έχει επίσης εκτιμήσει ότι ένα θετικό άρθρο παρουσίασης από τη δημοσιογράφο ταξιδιωτικού ρεπορτάζ θα μπορούσε να δημιουργήσει έσοδα μεταξύ 8.000€ και 15.000€ από νέες κρατήσεις τους επόμενους έξι μήνες, βάσει των benchmark του κλάδου για δημοσιογραφική κάλυψη boutique ξενοδοχείων.\n\nΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε τις τελικές ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΕΣ προβλέψεις με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η αναθεωρημένη σύγκριση κόστους έχει ως εξής. Η Επιλογή Α τώρα κοστίζει περίπου 2.100€ αλλά μπορεί να καλύψει μόνο 2 από τους 3 πελάτες, οπότε πρέπει να συνδυαστεί με άλλη επιλογή — το συνολικό κόστος εξαρτάται από τη δευτερεύουσα λύση που θα επιλεγεί. Η Επιλογή Β κοστίζει περίπου 3.400€ σε άμεσα κόστη, αλλά θέτει σε κίνδυνο το ετήσιο εταιρικό συμβόλαιο των 22.000€ αν οι εκτοπισμένοι πελάτες σουιτών αντιδράσουν αρνητικά. Η Επιλογή Γ κοστίζει περίπου 4.600€ άμεσα συν 1.080€ σε απώλεια μελλοντικών εσόδων της σεζόν αιχμής. Βραχυπρόθεσμα (αυτή την εβδομάδα), η Επιλογή Α είναι η φθηνότερη. Μακροπρόθεσμα (επόμενοι 12 μήνες), η πιθανή θετική κάλυψη από τη δημοσιογράφο σε οποιαδήποτε καλά χειρισμένη επιλογή θα μπορούσε να δημιουργήσει έσοδα 8.000€–15.000€ από νέες κρατήσεις, ενώ ένα αρνητικό άρθρο θα μπορούσε να κοστίσει πάνω από 20.000€ σε χαμένες κρατήσεις, βάσει της εμπειρίας του ανταγωνιστή."
+                  "en": "NARRATOR ONLY: My record shows Mr Katsaros used a promo code: refund €252, not €360.\nIt does not show where he can stay.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: ο κ. Κατσαρός είχε κωδικό προσφοράς· επιστροφή 252€, όχι 360€.\nΔεν δείχνει πού μπορεί να μείνει."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold updated REPUTATION information with new complications. A competitor hotel on the island, the Azure Bay Resort, had a similar overbooking crisis last month and handled it very badly — they sent guests to a low-quality apartment without warning, and the resulting complaint video posted by a guest on social media has gone viral with over 50,000 views. The Meltemi Beach Hotel's social media manager has flagged that any overbooking story from the island right now will attract extra attention because of this recent viral incident. The social media manager needs a decision within 2 hours to prepare a proactive communication strategy before the evening news cycle. Additionally, Mr. Katsaros, the loyal guest, follows the hotel on Instagram and has 15,000 followers — he regularly tags the hotel in positive posts about his visits.\n\nRECORDER ONLY: You hold the final REPUTATION projections with all complications factored in. The scenario modelling for online reputation shows the following. In 1 week: Under Option A, expect 1–2 negative reviews mentioning overbooking. Under Option B, the displaced suite guests may complain but are less likely to mention overbooking specifically. Under Option C, the villa guests may post mixed reviews — appreciating the refund but noting the distance from town. In 1 month: Under Option A, the journalist's article will be published — tone depends entirely on her personal experience. Under Option B, corporate clients will have made a decision about the annual contract. Under Option C, if handled with genuine care, the story could become a positive case study. In 6 months: Under Option A, the negative reviews will have reduced the hotel's average rating by an estimated 0.2 points. Under Option B, the financial impact of a lost corporate contract will be visible. Under Option C, the free return stays create an opportunity for new positive reviews.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε ενημερωμένες πληροφορίες για τη ΦΗΜΗ με νέες επιπλοκές. Ένα ανταγωνιστικό ξενοδοχείο στο νησί, το Azure Bay Resort, είχε παρόμοια κρίση overbooking τον περασμένο μήνα και τη χειρίστηκε πολύ άσχημα — έστειλαν πελάτες σε ένα διαμέρισμα χαμηλής ποιότητας χωρίς προειδοποίηση, και το βίντεο παραπόνου που ανέβασε ένας πελάτης στα social media έχει γίνει viral με πάνω από 50.000 προβολές. Ο social media manager του Meltemi Beach Hotel έχει επισημάνει ότι οποιαδήποτε ιστορία overbooking από το νησί αυτή τη στιγμή θα τραβήξει επιπλέον προσοχή λόγω αυτού του πρόσφατου viral περιστατικού. Ο social media manager χρειάζεται απόφαση εντός 2 ωρών ώστε να ετοιμάσει μια προδραστική στρατηγική επικοινωνίας πριν από το βραδινό ειδησεογραφικό κύκλο. Επιπλέον, ο κ. Κατσαρός, ο πιστός πελάτης, ακολουθεί το ξενοδοχείο στο Instagram και έχει 15.000 followers — τακτικά κάνει tag το ξενοδοχείο σε θετικά posts για τις επισκέψεις του.\n\nΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε τις τελικές προβλέψεις για τη ΦΗΜΗ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η μοντελοποίηση σεναρίων για την online φήμη δείχνει τα ακόλουθα. Σε 1 εβδομάδα: Στην Επιλογή Α, αναμένονται 1–2 αρνητικές κριτικές που θα αναφέρουν το overbooking. Στην Επιλογή Β, οι εκτοπισμένοι πελάτες σουιτών ενδέχεται να παραπονεθούν, αλλά είναι λιγότερο πιθανό να αναφέρουν ειδικά το overbooking. Στην Επιλογή Γ, οι πελάτες της βίλας ενδέχεται να δημοσιεύσουν ανάμεικτες κριτικές — εκτιμώντας την επιστροφή χρημάτων αλλά επισημαίνοντας την απόσταση από την πόλη. Σε 1 μήνα: Στην Επιλογή Α, θα δημοσιευτεί το άρθρο της δημοσιογράφου — ο τόνος εξαρτάται αποκλειστικά από την προσωπική εμπειρία της. Στην Επιλογή Β, οι εταιρικοί πελάτες θα έχουν πάρει απόφαση για το ετήσιο συμβόλαιο. Στην Επιλογή Γ, αν ο χειρισμός γίνει με γνήσια φροντίδα, η ιστορία θα μπορούσε να γίνει θετική μελέτη περίπτωσης. Σε 6 μήνες: Στην Επιλογή Α, οι αρνητικές κριτικές θα έχουν μειώσει τη μέση βαθμολογία του ξενοδοχείου κατά εκτιμώμενες 0,2 μονάδες. Στην Επιλογή Β, ο οικονομικός αντίκτυπος της απώλειας εταιρικού συμβολαίου θα είναι ορατός. Στην Επιλογή Γ, οι δωρεάν επαναλαμβανόμενες διαμονές δημιουργούν ευκαιρία για νέες θετικές κριτικές."
+                  "en": "RECORDER ONLY: My record shows Azure Bay Resort's overbooking video reached 50,000 views.\nIt does not show the insurance rules.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει 50.000 προβολές στο βίντεο υπερκράτησης του Azure Bay Resort.\nΔεν δείχνει την ασφάλιση."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold updated LEGAL/POLICY information with new complications. Greek Tourism Authority regulations require that guests being relocated must receive written notification explaining the reason, the alternative arrangement, and their rights — this notification must be sent before check-in. One of the three double-booked reservations, the travel journalist Elena Maris's booking, was made through Booking.com, a third-party platform. Booking.com has its own overbooking policy that requires the hotel to provide accommodation of equal or higher standard within 1 kilometre of the original property — the villa under Option C is 12 kilometres away and would violate this policy, potentially resulting in penalties from the platform. The hotel's insurance provider has confirmed that relocation costs are covered only under Option A (partner hotel transfer), not under Options B or C.\n\nCRITIC ONLY: You hold the final LEGAL/POLICY risk assessment with all complications factored in. Option A is the safest legal choice because it is the only option covered by insurance, uses a qualified partner hotel, and follows the standard overbooking protocol — but it can only cover 2 guests, not 3. Option B is legally acceptable because guests remain within the hotel's property, but the displaced suite guests may have grounds to claim compensation under consumer protection law since they are being moved against their wishes despite having a confirmed booking. Option C carries the highest legal risk because the villa is not covered by insurance, the third-party platform booking (Elena Maris via Booking.com) cannot be relocated beyond 1 kilometre without platform penalties, and the villa does not have the same safety certifications as a licensed hotel. Regardless of which option is chosen, the Critic recommends documenting every communication, decision, and guest interaction in writing from this moment forward.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε ενημερωμένες ΝΟΜΙΚΕΣ/ΠΟΛΙΤΙΚΕΣ πληροφορίες με νέες επιπλοκές. Οι κανονισμοί του Ελληνικού Οργανισμού Τουρισμού απαιτούν οι πελάτες που πρόκειται να μετεγκατασταθούν να λαμβάνουν γραπτή ειδοποίηση που εξηγεί τον λόγο, την εναλλακτική ρύθμιση και τα δικαιώματά τους — αυτή η ειδοποίηση πρέπει να αποσταλεί πριν από το check-in. Μία από τις τρεις διπλά κρατημένες κρατήσεις, η κράτηση της δημοσιογράφου Έλενας Μάρις, έγινε μέσω της Booking.com, μιας πλατφόρμας τρίτου. Η Booking.com έχει τη δική της πολιτική overbooking που απαιτεί από το ξενοδοχείο να παρέχει κατάλυμα ίδιας ή ανώτερης κατηγορίας εντός 1 χιλιομέτρου από το αρχικό κατάλυμα — η βίλα στην Επιλογή Γ είναι 12 χιλιόμετρα μακριά και θα παραβίαζε αυτή την πολιτική, με πιθανές κυρώσεις από την πλατφόρμα. Ο ασφαλιστικός πάροχος του ξενοδοχείου έχει επιβεβαιώσει ότι τα κόστη μετεγκατάστασης καλύπτονται μόνο στην Επιλογή Α (μεταφορά στο συνεργαζόμενο ξενοδοχείο), όχι στις Επιλογές Β ή Γ.\n\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε την τελική αξιολόγηση ΝΟΜΙΚΟΥ/ΠΟΛΙΤΙΚΟΥ κινδύνου με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η Επιλογή Α είναι η ασφαλέστερη νομικά επιλογή γιατί είναι η μόνη που καλύπτεται από ασφάλιση, χρησιμοποιεί ένα πιστοποιημένο συνεργαζόμενο ξενοδοχείο και ακολουθεί το τυπικό πρωτόκολλο overbooking — αλλά μπορεί να καλύψει μόνο 2 πελάτες, όχι 3. Η Επιλογή Β είναι νομικά αποδεκτή, επειδή οι πελάτες παραμένουν εντός του ξενοδοχείου, αλλά οι εκτοπισμένοι πελάτες σουιτών ενδέχεται να έχουν έρεισμα να αξιώσουν αποζημίωση βάσει του νόμου προστασίας καταναλωτή, αφού μετακινούνται παρά τη θέλησή τους ενώ έχουν επιβεβαιωμένη κράτηση. Η Επιλογή Γ ενέχει τον μεγαλύτερο νομικό κίνδυνο, επειδή η βίλα δεν καλύπτεται από ασφάλιση, η κράτηση μέσω πλατφόρμας τρίτου (Έλενα Μάρις μέσω Booking.com) δεν μπορεί να μετακινηθεί πέραν του 1 χιλιομέτρου χωρίς κυρώσεις από την πλατφόρμα, και η βίλα δεν διαθέτει τις ίδιες πιστοποιήσεις ασφαλείας με ένα αδειοδοτημένο ξενοδοχείο. Ανεξάρτητα από την επιλογή που θα γίνει, ο Κριτικός συνιστά να τεκμηριώνεται κάθε επικοινωνία, απόφαση και αλληλεπίδραση με τον πελάτη γραπτώς από αυτή τη στιγμή και μετά."
+                  "en": "CRITIC ONLY: My record shows Elena Maris booked via Booking.com: no move beyond 1km.\nIt does not show the press risk.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com, όριο μετακίνησης 1 χιλιόμετρο.\nΔεν δείχνει τον κίνδυνο φήμης."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "8:00 PM — The Accessibility Issue",
-                    "el": "8:00 μ.μ. — Το Ζήτημα Προσβασιμότητας"
+                    "en": "8:00 PM",
+                    "el": "8:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold updated GUEST IMPACT information with new complications. The Poseidon Palace, the partner hotel, has just called to inform the team that due to their own high occupancy, they can only accommodate 2 rooms, not 3 — this means Option A cannot fully work as originally planned unless a third alternative is found.\n\nYou hold the final GUEST IMPACT projections with all complications factored in. Under Option A (walk to partner hotel): Only 2 guests can go to the Poseidon Palace, not 3 — and Mr. Katsaros has already made clear he will not accept being moved to another hotel on his anniversary weekend.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με νέες επιπλοκές. Το Poseidon Palace, το συνεργαζόμενο ξενοδοχείο, μόλις τηλεφώνησε για να ενημερώσει την ομάδα ότι λόγω της δικής του υψηλής πληρότητας μπορεί να φιλοξενήσει μόνο 2 δωμάτια, όχι 3 — αυτό σημαίνει ότι η Επιλογή Α δεν μπορεί να υλοποιηθεί πλήρως όπως είχε αρχικά σχεδιαστεί, εκτός αν βρεθεί μια τρίτη εναλλακτική.\n\nΈχετε τις τελικές προβλέψεις για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Στην Επιλογή Α (μεταφορά στο συνεργαζόμενο ξενοδοχείο): Μόνο 2 πελάτες μπορούν να πάνε στο Poseidon Palace, όχι 3 — και ο κ. Κατσαρός έχει ήδη ξεκαθαρίσει ότι δεν δέχεται μετακίνηση σε άλλο ξενοδοχείο το Σαββατοκύριακο της επετείου του."
+                    "en": "Guest notes.",
+                    "el": "Σημειώσεις πελατών."
                   },
                   "scene": {
-                    "en": "You hold updated GUEST IMPACT information with new complications. The Poseidon Palace, the partner hotel, has just called to inform the team that due to their own high occupancy, they can only accommodate 2 rooms, not 3 — this means Option A cannot fully work as originally planned unless a third alternative is found. The villa rental option under Option C also has a new problem: the available villa is located in the hills, approximately 30 minutes by car from the town centre and the beach, with limited public transport. Additionally, the honeymoon couple specifically chose the Meltemi Beach Hotel because Mr. Andreou proposed to his wife on this same beach two years ago — this stay has deep personal significance beyond a standard honeymoon trip, and walking them would cause serious emotional distress.\n\nYou hold the final GUEST IMPACT projections with all complications factored in. Under Option A (walk to partner hotel): Only 2 guests can go to the Poseidon Palace, not 3 — and Mr. Katsaros cannot be one of them due to his mobility issue. So Option A alone cannot solve the crisis; it must be combined with another solution for the third guest. Best case: the two guests at the partner hotel have a comfortable stay and receive generous compensation. Worst case: the honeymoon couple is walked and their once-in-a-lifetime trip is ruined, creating lasting negative feelings. Under Option B (suite upgrades): The three affected guests stay at the Meltemi and receive a superior room experience, but three existing suite guests are displaced. Best case: affected guests feel valued by the upgrade and existing suite guests accept relocation gracefully. Worst case: the displaced suite guests, including the corporate clients, feel punished for someone else's error and refuse to return.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με νέες επιπλοκές. Το Poseidon Palace, το συνεργαζόμενο ξενοδοχείο, μόλις τηλεφώνησε για να ενημερώσει την ομάδα ότι λόγω της δικής του υψηλής πληρότητας μπορεί να φιλοξενήσει μόνο 2 δωμάτια, όχι 3 — αυτό σημαίνει ότι η Επιλογή Α δεν μπορεί να υλοποιηθεί πλήρως όπως είχε αρχικά σχεδιαστεί, εκτός αν βρεθεί μια τρίτη εναλλακτική. Η επιλογή ενοικίασης βίλας στην Επιλογή Γ έχει επίσης νέο πρόβλημα: η διαθέσιμη βίλα βρίσκεται στα ορεινά, περίπου 30 λεπτά με αυτοκίνητο από το κέντρο της πόλης και την παραλία, με περιορισμένα μέσα μαζικής μεταφοράς. Επιπλέον, το ζευγάρι του μήνα του μέλιτος επέλεξε ειδικά το Meltemi Beach Hotel γιατί ο κ. Ανδρέου είχε κάνει πρόταση γάμου στη σύζυγό του σε αυτήν ακριβώς την παραλία πριν από δύο χρόνια — η διαμονή αυτή έχει βαθιά προσωπική σημασία πέρα από ένα τυπικό ταξίδι honeymoon, και η μεταφορά τους θα προκαλούσε σοβαρή συναισθηματική αναστάτωση.\n\nΈχετε τις τελικές προβλέψεις για την ΕΠΙΠΤΩΣΗ ΣΤΟΥΣ ΠΕΛΑΤΕΣ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Στην Επιλογή Α (μεταφορά στο συνεργαζόμενο ξενοδοχείο): Μόνο 2 πελάτες μπορούν να πάνε στο Poseidon Palace, όχι 3 — και ο κ. Κατσαρός δεν μπορεί να είναι ένας από αυτούς λόγω του ζητήματος κινητικότητάς του. Αυτό σημαίνει ότι η Επιλογή Α από μόνη της δεν μπορεί να λύσει την κρίση· πρέπει να συνδυαστεί με άλλη λύση για τον τρίτο πελάτη. Καλύτερο σενάριο: οι δύο πελάτες στο συνεργαζόμενο ξενοδοχείο έχουν άνετη διαμονή και λαμβάνουν γενναιόδωρη αποζημίωση. Χειρότερο σενάριο: το ζευγάρι του μήνα του μέλιτος μεταφέρεται και το μοναδικό ταξίδι της ζωής τους καταστρέφεται, προκαλώντας διαρκή αρνητικά αισθήματα. Στην Επιλογή Β (αναβαθμίσεις σε σουίτες): Οι τρεις επηρεαζόμενοι πελάτες παραμένουν στο Meltemi και λαμβάνουν ανώτερη εμπειρία δωματίου, αλλά τρεις υπάρχοντες πελάτες σουιτών εκτοπίζονται. Καλύτερο σενάριο: οι επηρεαζόμενοι πελάτες αισθάνονται ότι τους εκτιμούν χάρη στην αναβάθμιση και οι υπάρχοντες πελάτες σουιτών αποδέχονται τη μετακίνηση με κατανόηση. Χειρότερο σενάριο: οι εκτοπισμένοι πελάτες σουιτών, συμπεριλαμβανομένων των εταιρικών πελατών, αισθάνονται ότι τιμωρούνται για το λάθος κάποιου άλλου και αρνούνται να επιστρέψουν."
+                    "en": "My record shows Mr Andreou proposed marriage on our beach.",
+                    "el": "Το αρχείο μου δείχνει: ο κ. Ανδρέου έκανε πρόταση γάμου στην παραλία μας."
                   },
                   "keyDetail": {
-                    "en": "The Navigator has just learned that Mr. Katsaros, the loyal returning guest, has a mobility issue — he uses a walking stick and has difficulty with stairs. The Poseidon Palace partner hotel does not have a lift, and all available rooms there are on the second or third floor. In practice, Mr. Katsaros physically cannot be walked to the partner hotel under Option A, and would need to be one of the guests handled through Option B or C instead.\n\nThe Navigator's final assessment reveals that a hybrid approach is possible but complex — if the honeymoon couple receives a suite upgrade (Option B), Mr. Katsaros receives the villa with a personal driver and full anniversary package (modified Option C), and the journalist is walked to the partner hotel with VIP treatment (Option A), each guest's specific needs could be addressed. However, this mixed approach requires coordinating three different solutions simultaneously and increases the risk of operational errors.",
-                    "el": "Ο Πλοηγός μόλις έμαθε ότι ο κ. Κατσαρός, ο πιστός επαναλαμβανόμενος πελάτης, αντιμετωπίζει ζήτημα κινητικότητας — χρησιμοποιεί μπαστούνι και δυσκολεύεται στις σκάλες. Το συνεργαζόμενο ξενοδοχείο Poseidon Palace δεν διαθέτει ασανσέρ, και όλα τα διαθέσιμα δωμάτια εκεί βρίσκονται στον δεύτερο ή τρίτο όροφο. Αυτό σημαίνει ότι ο κ. Κατσαρός δεν μπορεί φυσικά να μεταφερθεί στο συνεργαζόμενο ξενοδοχείο στο πλαίσιο της Επιλογής Α, και θα πρέπει να είναι ένας από τους πελάτες που θα εξυπηρετηθούν μέσω της Επιλογής Β ή Γ.\n\nΗ τελική αξιολόγηση του Πλοηγού αποκαλύπτει ότι μια υβριδική προσέγγιση είναι εφικτή αλλά σύνθετη — αν το ζευγάρι του μήνα του μέλιτος λάβει αναβάθμιση σε σουίτα (Επιλογή Β), ο κ. Κατσαρός λάβει τη βίλα με προσωπικό οδηγό και πλήρες πακέτο επετείου (τροποποιημένη Επιλογή Γ), και η δημοσιογράφος μεταφερθεί στο συνεργαζόμενο ξενοδοχείο με VIP μεταχείριση (Επιλογή Α), θα μπορούσαν να αντιμετωπιστούν οι συγκεκριμένες ανάγκες κάθε πελάτη. Ωστόσο, αυτή η μικτή προσέγγιση απαιτεί τον ταυτόχρονο συντονισμό τριών διαφορετικών λύσεων και αυξάνει τον κίνδυνο λειτουργικών σφαλμάτων."
+                    "en": "Mr Katsaros cannot use stairs, and the Poseidon Palace has no lift.",
+                    "el": "Ο κ. Κατσαρός δεν ανεβαίνει σκάλες και το Poseidon Palace δεν έχει ανελκυστήρα."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19697,20 +19599,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "8:20 PM — The Anniversary Conflict",
-                    "el": "8:20 μ.μ. — Η Σύγκρουση Επετείου"
+                    "en": "8:20 PM",
+                    "el": "8:20 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold updated FINANCIAL information with new complications. The hotel is already €8,500 over budget for the current quarter, and the owner, Mr. Papadimitriou, wants costs controlled immediately.\n\nYou hold the final FINANCIAL projections with all complications factored in. The revised cost comparison is as follows.",
-                    "el": "Έχετε ενημερωμένες ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΕΣ πληροφορίες με νέες επιπλοκές. Το ξενοδοχείο είναι ήδη 8.500€ πάνω από τον προϋπολογισμό για το τρέχον τρίμηνο, και ο ιδιοκτήτης, ο κ. Παπαδημητρίου, ζητά άμεσο έλεγχο του κόστους.\n\nΈχετε τις τελικές ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΕΣ προβλέψεις με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η αναθεωρημένη σύγκριση κόστους έχει ως εξής."
+                    "en": "Payment records.",
+                    "el": "Αρχεία πληρωμών."
                   },
                   "scene": {
-                    "en": "You hold updated FINANCIAL information with new complications. The hotel is already €8,500 over budget for the current quarter, and the owner, Mr. Papadimitriou, sent an email this morning asking management to \"control costs immediately.\" This means any option requiring significant upfront spending will face additional scrutiny from ownership. The free future stay offered under Option C would fall during next year's peak season, when room rates are €180 per night — three complimentary stays of even two nights each would represent €1,080 in lost future revenue at the hotel's busiest and most profitable time. However, the financial team has also estimated that a positive feature article by the travel journalist could generate between €8,000 and €15,000 in new booking revenue over the following six months, based on industry benchmarks for media coverage of boutique hotels.\n\nYou hold the final FINANCIAL projections with all complications factored in. The revised cost comparison is as follows. Option A now costs approximately €2,100 but can only cover 2 of 3 guests, so it must be combined with another option — combined cost depends on the secondary solution chosen. Option B costs approximately €3,400 in immediate costs, but risks the €22,000 annual corporate contract if the displaced suite guests react badly. Option C costs approximately €4,600 upfront plus €1,080 in future peak-season revenue loss. In the short term (this week), Option A is cheapest. In the long term (next 12 months), the travel journalist's potential positive coverage under any well-handled option could generate €8,000–€15,000 in new revenue, while a negative article could cost €20,000+ in lost bookings based on the competitor's experience.",
-                    "el": "Έχετε ενημερωμένες ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΕΣ πληροφορίες με νέες επιπλοκές. Το ξενοδοχείο είναι ήδη 8.500€ πάνω από τον προϋπολογισμό για το τρέχον τρίμηνο, και ο ιδιοκτήτης, ο κ. Παπαδημητρίου, έστειλε σήμερα το πρωί email ζητώντας από τη διεύθυνση «άμεσο έλεγχο του κόστους». Αυτό σημαίνει ότι οποιαδήποτε επιλογή απαιτεί σημαντική άμεση δαπάνη θα αντιμετωπίσει πρόσθετο έλεγχο από την ιδιοκτησία. Η δωρεάν μελλοντική διαμονή που προσφέρεται στην Επιλογή Γ θα έπεφτε μέσα στη σεζόν αιχμής του επόμενου έτους, όταν οι τιμές δωματίων είναι 180€ ανά βραδιά — τρεις δωρεάν διαμονές έστω και των δύο βραδιών η καθεμία αντιπροσωπεύουν 1.080€ σε χαμένα μελλοντικά έσοδα στην πιο πολυάσχολη και κερδοφόρα περίοδο του ξενοδοχείου. Ωστόσο, η οικονομική ομάδα έχει επίσης εκτιμήσει ότι ένα θετικό άρθρο παρουσίασης από τη δημοσιογράφο ταξιδιωτικού ρεπορτάζ θα μπορούσε να δημιουργήσει έσοδα μεταξύ 8.000€ και 15.000€ από νέες κρατήσεις τους επόμενους έξι μήνες, βάσει των benchmark του κλάδου για δημοσιογραφική κάλυψη boutique ξενοδοχείων.\n\nΈχετε τις τελικές ΧΡΗΜΑΤΟΟΙΚΟΝΟΜΙΚΕΣ προβλέψεις με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η αναθεωρημένη σύγκριση κόστους έχει ως εξής. Η Επιλογή Α τώρα κοστίζει περίπου 2.100€ αλλά μπορεί να καλύψει μόνο 2 από τους 3 πελάτες, οπότε πρέπει να συνδυαστεί με άλλη επιλογή — το συνολικό κόστος εξαρτάται από τη δευτερεύουσα λύση που θα επιλεγεί. Η Επιλογή Β κοστίζει περίπου 3.400€ σε άμεσα κόστη, αλλά θέτει σε κίνδυνο το ετήσιο εταιρικό συμβόλαιο των 22.000€ αν οι εκτοπισμένοι πελάτες σουιτών αντιδράσουν αρνητικά. Η Επιλογή Γ κοστίζει περίπου 4.600€ άμεσα συν 1.080€ σε απώλεια μελλοντικών εσόδων της σεζόν αιχμής. Βραχυπρόθεσμα (αυτή την εβδομάδα), η Επιλογή Α είναι η φθηνότερη. Μακροπρόθεσμα (επόμενοι 12 μήνες), η πιθανή θετική κάλυψη από τη δημοσιογράφο σε οποιαδήποτε καλά χειρισμένη επιλογή θα μπορούσε να δημιουργήσει έσοδα 8.000€–15.000€ από νέες κρατήσεις, ενώ ένα αρνητικό άρθρο θα μπορούσε να κοστίσει πάνω από 20.000€ σε χαμένες κρατήσεις, βάσει της εμπειρίας του ανταγωνιστή."
+                    "en": "My record shows Mr Katsaros used a promo code: refund €252, not €360.",
+                    "el": "Το αρχείο μου δείχνει: ο κ. Κατσαρός είχε κωδικό προσφοράς· επιστροφή 252€, όχι 360€."
                   },
                   "keyDetail": {
-                    "en": "The Narrator has discovered that one of the double-booked reservations — Mr. Katsaros's anniversary booking — was originally made using a promotional code that gives a 30% discount. If Mr. Katsaros is offered the villa under Option C with a full refund, the refund amount would only be €252 (the discounted rate), not the standard rate of €360. However, offering such a loyal guest a refund based on a discounted rate during an anniversary celebration could be seen as insulting and damage the relationship permanently.\n\nThe Narrator's final calculation shows that the total financial risk of Option B — including the potential loss of the €22,000 corporate contract — makes it the most financially dangerous option despite its moderate upfront cost. Conversely, Option C, while the most expensive upfront at €4,600, has the highest potential return if the journalist writes a positive recovery story, making its net financial impact potentially positive within six months.",
-                    "el": "Ο Αφηγητής ανακάλυψε ότι μία από τις διπλά κρατημένες κρατήσεις — η κράτηση επετείου του κ. Κατσαρού — είχε γίνει αρχικά με χρήση ενός promotional code που δίνει έκπτωση 30%. Αν προσφερθεί στον κ. Κατσαρό η βίλα στο πλαίσιο της Επιλογής Γ με πλήρη επιστροφή χρημάτων, το ποσό επιστροφής θα ήταν μόλις 252€ (η μειωμένη τιμή), και όχι η κανονική τιμή των 360€. Ωστόσο, η προσφορά επιστροφής χρημάτων βάσει εκπτωτικής τιμής σε έναν τόσο πιστό πελάτη κατά τη διάρκεια εορτασμού επετείου θα μπορούσε να εκληφθεί ως προσβλητική και να βλάψει τη σχέση μόνιμα.\n\nΟ τελικός υπολογισμός του Αφηγητή δείχνει ότι ο συνολικός οικονομικός κίνδυνος της Επιλογής Β — συμπεριλαμβανομένης της πιθανής απώλειας του εταιρικού συμβολαίου των 22.000€ — την καθιστά την πιο οικονομικά επικίνδυνη επιλογή, παρά το μέτριο άμεσο κόστος της. Αντιθέτως, η Επιλογή Γ, αν και η ακριβότερη άμεσα στα 4.600€, έχει τη μεγαλύτερη πιθανή απόδοση αν η δημοσιογράφος γράψει μια θετική ιστορία guest recovery, πράγμα που καθιστά τον καθαρό οικονομικό της αντίκτυπο δυνητικά θετικό μέσα σε έξι μήνες."
+                    "en": "A promo-code refund of only €252 could insult our loyal guest.",
+                    "el": "Επιστροφή μόνο 252€ λόγω προσφοράς ίσως προσβάλει τον πιστό πελάτη."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19726,20 +19628,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "8:40 PM — The Published Article",
-                    "el": "8:40 μ.μ. — Το Δημοσιευμένο Άρθρο"
+                    "en": "8:40 PM",
+                    "el": "8:40 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold updated REPUTATION information with new complications. A competitor hotel on the island, the Azure Bay Resort, had a similar overbooking crisis last month and handled it very badly — they sent guests to a low-quality apartment without warning, and the resulting complaint video posted by a guest on social media has gone viral with over 50,000 views.\n\nYou hold the final REPUTATION projections with all complications factored in. The scenario modelling for online reputation shows the following.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες για τη ΦΗΜΗ με νέες επιπλοκές. Ένα ανταγωνιστικό ξενοδοχείο στο νησί, το Azure Bay Resort, είχε παρόμοια κρίση overbooking τον περασμένο μήνα και τη χειρίστηκε πολύ άσχημα — έστειλαν πελάτες σε ένα διαμέρισμα χαμηλής ποιότητας χωρίς προειδοποίηση, και το βίντεο παραπόνου που ανέβασε ένας πελάτης στα social media έχει γίνει viral με πάνω από 50.000 προβολές.\n\nΈχετε τις τελικές προβλέψεις για τη ΦΗΜΗ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η μοντελοποίηση σεναρίων για την online φήμη δείχνει τα ακόλουθα."
+                    "en": "Press notes.",
+                    "el": "Σημειώσεις Τύπου."
                   },
                   "scene": {
-                    "en": "You hold updated REPUTATION information with new complications. A competitor hotel on the island, the Azure Bay Resort, had a similar overbooking crisis last month and handled it very badly — they sent guests to a low-quality apartment without warning, and the resulting complaint video posted by a guest on social media has gone viral with over 50,000 views. The Meltemi Beach Hotel's social media manager has flagged that any overbooking story from the island right now will attract extra attention because of this recent viral incident. The social media manager needs a decision within 2 hours to prepare a proactive communication strategy before the evening news cycle. Additionally, Mr. Katsaros, the loyal guest, follows the hotel on Instagram and has 15,000 followers — he regularly tags the hotel in positive posts about his visits.\n\nYou hold the final REPUTATION projections with all complications factored in. The scenario modelling for online reputation shows the following. In 1 week: Under Option A, expect 1–2 negative reviews mentioning overbooking. Under Option B, the displaced suite guests may complain but are less likely to mention overbooking specifically. Under Option C, the villa guests may post mixed reviews — appreciating the refund but noting the distance from town. In 1 month: Under Option A, the journalist's article will be published — tone depends entirely on her personal experience. Under Option B, corporate clients will have made a decision about the annual contract. Under Option C, if handled with genuine care, the story could become a positive case study. In 6 months: Under Option A, the negative reviews will have reduced the hotel's average rating by an estimated 0.2 points. Under Option B, the financial impact of a lost corporate contract will be visible. Under Option C, the free return stays create an opportunity for new positive reviews.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες για τη ΦΗΜΗ με νέες επιπλοκές. Ένα ανταγωνιστικό ξενοδοχείο στο νησί, το Azure Bay Resort, είχε παρόμοια κρίση overbooking τον περασμένο μήνα και τη χειρίστηκε πολύ άσχημα — έστειλαν πελάτες σε ένα διαμέρισμα χαμηλής ποιότητας χωρίς προειδοποίηση, και το βίντεο παραπόνου που ανέβασε ένας πελάτης στα social media έχει γίνει viral με πάνω από 50.000 προβολές. Ο social media manager του Meltemi Beach Hotel έχει επισημάνει ότι οποιαδήποτε ιστορία overbooking από το νησί αυτή τη στιγμή θα τραβήξει επιπλέον προσοχή λόγω αυτού του πρόσφατου viral περιστατικού. Ο social media manager χρειάζεται απόφαση εντός 2 ωρών ώστε να ετοιμάσει μια προδραστική στρατηγική επικοινωνίας πριν από το βραδινό ειδησεογραφικό κύκλο. Επιπλέον, ο κ. Κατσαρός, ο πιστός πελάτης, ακολουθεί το ξενοδοχείο στο Instagram και έχει 15.000 followers — τακτικά κάνει tag το ξενοδοχείο σε θετικά posts για τις επισκέψεις του.\n\nΈχετε τις τελικές προβλέψεις για τη ΦΗΜΗ με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η μοντελοποίηση σεναρίων για την online φήμη δείχνει τα ακόλουθα. Σε 1 εβδομάδα: Στην Επιλογή Α, αναμένονται 1–2 αρνητικές κριτικές που θα αναφέρουν το overbooking. Στην Επιλογή Β, οι εκτοπισμένοι πελάτες σουιτών ενδέχεται να παραπονεθούν, αλλά είναι λιγότερο πιθανό να αναφέρουν ειδικά το overbooking. Στην Επιλογή Γ, οι πελάτες της βίλας ενδέχεται να δημοσιεύσουν ανάμεικτες κριτικές — εκτιμώντας την επιστροφή χρημάτων αλλά επισημαίνοντας την απόσταση από την πόλη. Σε 1 μήνα: Στην Επιλογή Α, θα δημοσιευτεί το άρθρο της δημοσιογράφου — ο τόνος εξαρτάται αποκλειστικά από την προσωπική εμπειρία της. Στην Επιλογή Β, οι εταιρικοί πελάτες θα έχουν πάρει απόφαση για το ετήσιο συμβόλαιο. Στην Επιλογή Γ, αν ο χειρισμός γίνει με γνήσια φροντίδα, η ιστορία θα μπορούσε να γίνει θετική μελέτη περίπτωσης. Σε 6 μήνες: Στην Επιλογή Α, οι αρνητικές κριτικές θα έχουν μειώσει τη μέση βαθμολογία του ξενοδοχείου κατά εκτιμώμενες 0,2 μονάδες. Στην Επιλογή Β, ο οικονομικός αντίκτυπος της απώλειας εταιρικού συμβολαίου θα είναι ορατός. Στην Επιλογή Γ, οι δωρεάν επαναλαμβανόμενες διαμονές δημιουργούν ευκαιρία για νέες θετικές κριτικές."
+                    "en": "My record shows Azure Bay Resort's overbooking video reached 50,000 views.",
+                    "el": "Το αρχείο μου δείχνει 50.000 προβολές στο βίντεο υπερκράτησης του Azure Bay Resort."
                   },
                   "keyDetail": {
-                    "en": "The Recorder has found that the travel journalist, Elena Maris, published an article about the Azure Bay Resort's overbooking disaster just two weeks ago — the article was highly critical and caused an estimated 35% drop in the competitor's online bookings for August. Elena, in other words, is already focused on the topic of overbooking in Greek island hotels, and any mishandling at the Meltemi Beach Hotel would likely become a direct follow-up story, comparing the two hotels.\n\nThe Recorder's final model shows that the single most important factor for long-term reputation is the journalist's article — regardless of which option is chosen, if Elena Maris personally has a positive experience, the hotel's online reputation will improve. The Recorder recommends that whichever option is selected, Elena Maris should NOT be the guest who is walked or moved to the villa, because her published experience will influence thousands of potential future guests.",
-                    "el": "Ο Καταγραφέας εντόπισε ότι η δημοσιογράφος ταξιδιωτικού ρεπορτάζ, Έλενα Μάρις, δημοσίευσε άρθρο για την καταστροφή overbooking του Azure Bay Resort μόλις πριν από δύο εβδομάδες — το άρθρο ήταν εξαιρετικά επικριτικό και προκάλεσε εκτιμώμενη πτώση 35% στις online κρατήσεις του ανταγωνιστή για τον Αύγουστο. Αυτό σημαίνει ότι η Έλενα είναι ήδη εστιασμένη στο θέμα του overbooking στα ξενοδοχεία των ελληνικών νησιών, και οποιοσδήποτε κακός χειρισμός στο Meltemi Beach Hotel πιθανότατα θα γίνει άμεση ιστορία follow-up, συγκρίνοντας τα δύο ξενοδοχεία.\n\nΤο τελικό μοντέλο του Καταγραφέα δείχνει ότι ο μοναδικός πιο σημαντικός παράγοντας για τη μακροπρόθεσμη φήμη είναι το άρθρο της δημοσιογράφου — ανεξάρτητα από το ποια επιλογή θα επιλεγεί, αν η Έλενα Μάρις προσωπικά ζήσει θετική εμπειρία, η online φήμη του ξενοδοχείου θα βελτιωθεί. Ο Καταγραφέας συνιστά ότι, όποια επιλογή κι αν επιλεγεί, η Έλενα Μάρις ΔΕΝ θα πρέπει να είναι η πελάτισσα που θα μεταφερθεί ή θα μετακινηθεί στη βίλα, επειδή η δημοσιευμένη εμπειρία της θα επηρεάσει χιλιάδες πιθανούς μελλοντικούς πελάτες."
+                    "en": "Elena Maris's article on Azure Bay's overbooking cut its bookings by 35%.",
+                    "el": "Η Έλενα Μάρις έγραψε για την υπερκράτηση του Azure Bay: οι κρατήσεις του έπεσαν 35%."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19755,20 +19657,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "9:00 PM — The Policy Clause",
-                    "el": "9:00 μ.μ. — Η Ρήτρα Ασφαλιστηρίου"
+                    "en": "9:00 PM",
+                    "el": "9:00 μ.μ."
                   },
                   "witness": {
-                    "en": "You hold updated LEGAL/POLICY information with new complications. Greek Tourism Authority regulations require that guests being relocated must receive written notification explaining the reason, the alternative arrangement, and their rights — this notification must be sent before check-in.\n\nYou hold the final LEGAL/POLICY risk assessment with all complications factored in. Option A is the safest legal choice because it is the only option covered by insurance, uses a qualified partner hotel, and follows the standard overbooking protocol — but it can only cover 2 guests, not 3.",
-                    "el": "Έχετε ενημερωμένες ΝΟΜΙΚΕΣ/ΠΟΛΙΤΙΚΕΣ πληροφορίες με νέες επιπλοκές. Οι κανονισμοί του Ελληνικού Οργανισμού Τουρισμού απαιτούν οι πελάτες που πρόκειται να μετεγκατασταθούν να λαμβάνουν γραπτή ειδοποίηση που εξηγεί τον λόγο, την εναλλακτική ρύθμιση και τα δικαιώματά τους — αυτή η ειδοποίηση πρέπει να αποσταλεί πριν από το check-in.\n\nΈχετε την τελική αξιολόγηση ΝΟΜΙΚΟΥ/ΠΟΛΙΤΙΚΟΥ κινδύνου με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η Επιλογή Α είναι η ασφαλέστερη νομικά επιλογή γιατί είναι η μόνη που καλύπτεται από ασφάλιση, χρησιμοποιεί ένα πιστοποιημένο συνεργαζόμενο ξενοδοχείο και ακολουθεί το τυπικό πρωτόκολλο overbooking — αλλά μπορεί να καλύψει μόνο 2 πελάτες, όχι 3."
+                    "en": "Insurance policy.",
+                    "el": "Ασφαλιστήριο."
                   },
                   "scene": {
-                    "en": "You hold updated LEGAL/POLICY information with new complications. Greek Tourism Authority regulations require that guests being relocated must receive written notification explaining the reason, the alternative arrangement, and their rights — this notification must be sent before check-in. One of the three double-booked reservations, the travel journalist Elena Maris's booking, was made through Booking.com, a third-party platform. Booking.com has its own overbooking policy that requires the hotel to provide accommodation of equal or higher standard within 1 kilometre of the original property — the villa under Option C is 12 kilometres away and would violate this policy, potentially resulting in penalties from the platform. The hotel's insurance provider has confirmed that relocation costs are covered only under Option A (partner hotel transfer), not under Options B or C.\n\nYou hold the final LEGAL/POLICY risk assessment with all complications factored in. Option A is the safest legal choice because it is the only option covered by insurance, uses a qualified partner hotel, and follows the standard overbooking protocol — but it can only cover 2 guests, not 3. Option B is legally acceptable because guests remain within the hotel's property, but the displaced suite guests may have grounds to claim compensation under consumer protection law since they are being moved against their wishes despite having a confirmed booking. Option C carries the highest legal risk because the villa is not covered by insurance, the third-party platform booking (Elena Maris via Booking.com) cannot be relocated beyond 1 kilometre without platform penalties, and the villa does not have the same safety certifications as a licensed hotel. Regardless of which option is chosen, the Critic recommends documenting every communication, decision, and guest interaction in writing from this moment forward.",
-                    "el": "Έχετε ενημερωμένες ΝΟΜΙΚΕΣ/ΠΟΛΙΤΙΚΕΣ πληροφορίες με νέες επιπλοκές. Οι κανονισμοί του Ελληνικού Οργανισμού Τουρισμού απαιτούν οι πελάτες που πρόκειται να μετεγκατασταθούν να λαμβάνουν γραπτή ειδοποίηση που εξηγεί τον λόγο, την εναλλακτική ρύθμιση και τα δικαιώματά τους — αυτή η ειδοποίηση πρέπει να αποσταλεί πριν από το check-in. Μία από τις τρεις διπλά κρατημένες κρατήσεις, η κράτηση της δημοσιογράφου Έλενας Μάρις, έγινε μέσω της Booking.com, μιας πλατφόρμας τρίτου. Η Booking.com έχει τη δική της πολιτική overbooking που απαιτεί από το ξενοδοχείο να παρέχει κατάλυμα ίδιας ή ανώτερης κατηγορίας εντός 1 χιλιομέτρου από το αρχικό κατάλυμα — η βίλα στην Επιλογή Γ είναι 12 χιλιόμετρα μακριά και θα παραβίαζε αυτή την πολιτική, με πιθανές κυρώσεις από την πλατφόρμα. Ο ασφαλιστικός πάροχος του ξενοδοχείου έχει επιβεβαιώσει ότι τα κόστη μετεγκατάστασης καλύπτονται μόνο στην Επιλογή Α (μεταφορά στο συνεργαζόμενο ξενοδοχείο), όχι στις Επιλογές Β ή Γ.\n\nΈχετε την τελική αξιολόγηση ΝΟΜΙΚΟΥ/ΠΟΛΙΤΙΚΟΥ κινδύνου με όλες τις επιπλοκές να έχουν συνυπολογιστεί. Η Επιλογή Α είναι η ασφαλέστερη νομικά επιλογή γιατί είναι η μόνη που καλύπτεται από ασφάλιση, χρησιμοποιεί ένα πιστοποιημένο συνεργαζόμενο ξενοδοχείο και ακολουθεί το τυπικό πρωτόκολλο overbooking — αλλά μπορεί να καλύψει μόνο 2 πελάτες, όχι 3. Η Επιλογή Β είναι νομικά αποδεκτή, επειδή οι πελάτες παραμένουν εντός του ξενοδοχείου, αλλά οι εκτοπισμένοι πελάτες σουιτών ενδέχεται να έχουν έρεισμα να αξιώσουν αποζημίωση βάσει του νόμου προστασίας καταναλωτή, αφού μετακινούνται παρά τη θέλησή τους ενώ έχουν επιβεβαιωμένη κράτηση. Η Επιλογή Γ ενέχει τον μεγαλύτερο νομικό κίνδυνο, επειδή η βίλα δεν καλύπτεται από ασφάλιση, η κράτηση μέσω πλατφόρμας τρίτου (Έλενα Μάρις μέσω Booking.com) δεν μπορεί να μετακινηθεί πέραν του 1 χιλιομέτρου χωρίς κυρώσεις από την πλατφόρμα, και η βίλα δεν διαθέτει τις ίδιες πιστοποιήσεις ασφαλείας με ένα αδειοδοτημένο ξενοδοχείο. Ανεξάρτητα από την επιλογή που θα γίνει, ο Κριτικός συνιστά να τεκμηριώνεται κάθε επικοινωνία, απόφαση και αλληλεπίδραση με τον πελάτη γραπτώς από αυτή τη στιγμή και μετά."
+                    "en": "My record shows Elena Maris booked via Booking.com: no move beyond 1km.",
+                    "el": "Το αρχείο μου δείχνει: η Έλενα Μάρις έκλεισε μέσω Booking.com, όριο μετακίνησης 1 χιλιόμετρο."
                   },
                   "keyDetail": {
-                    "en": "The Critic has reviewed the hotel's insurance policy in detail and found an important clause: the insurance coverage under Option A applies only if the partner hotel is within 1 kilometre and holds a minimum 4-star classification. The Poseidon Palace is 800 metres away and holds a 4-star rating, so it qualifies. However, if the hotel uses any accommodation outside these parameters — including the villa under Option C — the insurance will not cover any costs, and any guest injury or complaint at the alternative property would be the Meltemi's full legal liability.\n\nThe Critic's final legal recommendation is that the hotel must send a formal written notification to all affected guests within the next 3 hours to meet the 12-hour pre-check-in requirement — and this notification must include the specific alternative being offered, not just a general message. The team therefore cannot delay the decision: they must choose an option now, because the legal notification clock is already running and failure to notify on time would add up to €15,000 in potential fines (€5,000 per guest) on top of all other costs.",
-                    "el": "Ο Κριτικός έχει εξετάσει αναλυτικά το ασφαλιστήριο συμβόλαιο του ξενοδοχείου και εντόπισε μια σημαντική ρήτρα: η ασφαλιστική κάλυψη στην Επιλογή Α ισχύει μόνο αν το συνεργαζόμενο ξενοδοχείο είναι σε απόσταση έως 1 χιλιομέτρου και διαθέτει κατηγοριοποίηση τουλάχιστον 4 αστέρων. Το Poseidon Palace βρίσκεται σε απόσταση 800 μέτρων και έχει 4 αστέρια, οπότε πληροί τα κριτήρια. Ωστόσο, αν το ξενοδοχείο χρησιμοποιήσει οποιοδήποτε κατάλυμα εκτός αυτών των παραμέτρων — συμπεριλαμβανομένης της βίλας στην Επιλογή Γ — η ασφάλιση δεν θα καλύψει κανένα κόστος, και τυχόν τραυματισμός πελάτη ή παράπονο στο εναλλακτικό κατάλυμα θα αποτελούσαν πλήρη νομική ευθύνη του Meltemi.\n\nΗ τελική νομική σύσταση του Κριτικού είναι ότι το ξενοδοχείο πρέπει να στείλει επίσημη γραπτή ειδοποίηση σε όλους τους επηρεαζόμενους πελάτες εντός των επόμενων 3 ωρών, ώστε να πληρούται η απαίτηση των 12 ωρών πριν από το check-in — και αυτή η ειδοποίηση πρέπει να περιλαμβάνει τη συγκεκριμένη εναλλακτική που προσφέρεται, όχι απλώς ένα γενικό μήνυμα. Αυτό σημαίνει ότι η ομάδα δεν μπορεί να καθυστερήσει την απόφαση: πρέπει να επιλέξει μια λύση τώρα, επειδή το χρονόμετρο για τη νομική ειδοποίηση ήδη μετρά, και η αποτυχία έγκαιρης ειδοποίησης θα προσέθετε έως και 15.000€ σε πιθανά πρόστιμα (5.000€ ανά πελάτη) πάνω από όλα τα άλλα κόστη."
+                    "en": "Insurance needs a partner within 1km with 4 stars: the Poseidon Palace qualifies.",
+                    "el": "Η ασφάλιση θέλει έως 1 χιλιόμετρο και 4 αστέρια: το Poseidon Palace τα έχει."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -19913,8 +19815,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "option_a_walk_guests",
                 "text": {
-                  "en": "Option A — Walk the 3 later-booking guests to the Poseidon Palace partner hotel (cost: ~€2,100, insurance-covered, legally safest)",
-                  "el": "Επιλογή Α — Μεταφορά των 3 πελατών με τις μεταγενέστερες κρατήσεις στο συνεργαζόμενο ξενοδοχείο Poseidon Palace (κόστος: ~€2.100, καλύπτεται από την ασφάλιση, νομικά ασφαλέστερη)"
+                  "en": "Option A: walk the 3 later-booking guests to the Poseidon Palace (~€2,100, insured, legally safest).",
+                  "el": "Επιλογή Α: μεταφορά των 3 που έκλεισαν τελευταίοι στο Poseidon Palace (~€2.100, ασφαλισμένη, νομικά ασφαλέστερη)."
                 },
                 "consequence": {
                   "en": "Cheapest and legally safest option. However, 78% of walked guests leave negative reviews. The honeymoon couple's premium package cannot be replicated at the partner hotel. The travel journalist's negative article could cost €20,000+ in lost bookings.",
@@ -19925,8 +19827,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "option_b_suite_upgrades",
                 "text": {
-                  "en": "Option B — Upgrade 3 affected guests to premium suites, displacing 3 existing suite guests to the partner hotel (cost: ~€3,400)",
-                  "el": "Επιλογή Β — Αναβάθμιση 3 πληγέντων πελατών σε σουίτες, μετακινώντας 3 υπάρχοντες πελάτες σουίτας στο συνεργαζόμενο ξενοδοχείο (κόστος: ~€3.400)"
+                  "en": "Option B: upgrade the 3 guests to suites; walk 3 suite guests instead (~€3,400).",
+                  "el": "Επιλογή Β: αναβάθμιση των 3 σε σουίτες, μεταφορά 3 πελατών σουίτας (~€3.400)."
                 },
                 "consequence": {
                   "en": "Affected guests feel valued, but two displaced suite guests are corporate clients with a €22,000 annual contract. Displacing them risks the entire corporate relationship — making this the most financially dangerous option despite moderate upfront cost.",
@@ -19937,8 +19839,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "option_c_refund_villa",
                 "text": {
-                  "en": "Option C — Full refund + free future stay + villa rental for 3 later-booking guests (cost: ~€4,600 + €1,080 future revenue loss)",
-                  "el": "Επιλογή Γ — Πλήρης επιστροφή + δωρεάν μελλοντική διαμονή + ενοικίαση βίλας για τους 3 πελάτες με τις μεταγενέστερες κρατήσεις (κόστος: ~€4.600 + €1.080 απώλεια μελλοντικών εσόδων)"
+                  "en": "Option C: refund, villa and free future stay for the 3 (~€4,600 + €1,080 lost revenue).",
+                  "el": "Επιλογή Γ: για τους 3, επιστροφή χρημάτων, βίλα και δωρεάν μελλοντική διαμονή (~€4.600 + €1.080 απώλεια)."
                 },
                 "consequence": {
                   "en": "Most expensive upfront, but highest potential return if journalist writes a positive recovery story (€8,000-€15,000 new revenue). However, villa is not covered by insurance, and Booking.com policy prohibits relocating beyond 1km — the villa is 12km away.",
@@ -19988,8 +19890,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "modified_option_a",
                 "text": {
-                  "en": "Proceed with Option A for 2 guests only and find a separate solution for the third guest",
-                  "el": "Προχωρήστε με την Επιλογή Α μόνο για 2 πελάτες και βρείτε ξεχωριστή λύση για τον τρίτο"
+                  "en": "Use Option A for 2 guests only and find another solution for the third.",
+                  "el": "Εφάρμοσε την Επιλογή Α μόνο για 2 πελάτες και βρες άλλη λύση για τον τρίτο."
                 },
                 "consequence": {
                   "en": "Acknowledges the constraint but still requires a secondary plan. The third guest cannot be Mr. Katsaros (mobility issue) and should not be the journalist (reputation risk). Little flexibility remains.",
@@ -20000,8 +19902,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "hybrid_approach",
                 "text": {
-                  "en": "Develop a hybrid approach — tailor a different solution for each guest based on their specific needs and constraints",
-                  "el": "Αναπτύξτε υβριδική προσέγγιση — προσαρμόστε διαφορετική λύση για κάθε πελάτη βάσει αναγκών και περιορισμών"
+                  "en": "Develop a hybrid approach: tailor a different solution to each guest's needs and limits.",
+                  "el": "Ανάπτυξε υβριδική προσέγγιση: διαφορετική λύση για κάθε πελάτη, ανάλογα με ανάγκες και περιορισμούς."
                 },
                 "consequence": {
                   "en": "Most responsive to individual needs but requires coordinating three different solutions simultaneously, increasing operational complexity and risk of errors. The 12-hour legal notification deadline adds time pressure.",
@@ -20012,8 +19914,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "escalate_to_ownership",
                 "text": {
-                  "en": "Escalate to the hotel owner Mr. Papadimitriou for budget approval before deciding, given the €8,500 budget overrun",
-                  "el": "Κλιμακώστε στον ιδιοκτήτη κ. Παπαδημητρίου για έγκριση προϋπολογισμού πριν αποφασίσετε, δεδομένης της υπέρβασης €8.500"
+                  "en": "Ask owner Mr Papadimitriou to approve the budget before deciding, given the €8,500 overrun.",
+                  "el": "Ζήτα έγκριση προϋπολογισμού από τον ιδιοκτήτη κ. Παπαδημητρίου πριν αποφασίσεις, λόγω της υπέρβασης €8.500."
                 },
                 "consequence": {
                   "en": "Responsible financially, but waiting for ownership approval consumes precious hours from the 14-hour notification window. Failure to notify guests on time could result in €15,000 in fines — far exceeding any option's cost.",
@@ -20063,8 +19965,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "tailored_hybrid",
                 "text": {
-                  "en": "Hybrid approach: Honeymoon couple gets suite upgrade (Option B), Mr. Katsaros gets villa with personal driver and full anniversary package (modified Option C), journalist goes to partner hotel with VIP treatment (Option A)",
-                  "el": "Υβριδική προσέγγιση: Ζευγάρι μήνα του μέλιτος λαμβάνει αναβάθμιση σε σουίτα (Β), κ. Κατσαρός λαμβάνει βίλα με προσωπικό οδηγό και πακέτο επετείου (τροποποιημένη Γ), δημοσιογράφος πηγαίνει στο συνεργαζόμενο ξενοδοχείο με VIP μεταχείριση (Α)"
+                  "en": "Suite for the honeymooners, villa with driver for Mr Katsaros, partner hotel for the journalist.",
+                  "el": "Σουίτα στους νεόνυμφους, βίλα με οδηγό στον κ. Κατσαρό, συνεργαζόμενο ξενοδοχείο στη δημοσιογράφο."
                 },
                 "consequence": {
                   "en": "Addresses each guest's specific needs and constraints. The journalist stays within insurance and platform parameters. Honeymoon couple keeps their special experiences. Katsaros gets personal attention despite the villa distance. However, coordinating three solutions simultaneously is operationally complex and risks errors under time pressure.",
@@ -20075,8 +19977,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "safe_option_a_plus",
                 "text": {
-                  "en": "Enhanced Option A: Walk 2 guests to partner hotel (not Katsaros, not journalist), keep journalist in original room by finding alternative solution for one original booking",
-                  "el": "Ενισχυμένη Επιλογή Α: Μεταφορά 2 πελατών στο συνεργαζόμενο ξενοδοχείο (όχι Κατσαρός, όχι δημοσιογράφος), κρατήστε τη δημοσιογράφο στο αρχικό της δωμάτιο βρίσκοντας εναλλακτική λύση για μία από τις αρχικές κρατήσεις"
+                  "en": "Enhanced A: walk 2 guests, not Mr Katsaros or the journalist. She keeps her room.",
+                  "el": "Ενισχυμένη Α: μεταφέρονται 2 πελάτες, όχι ο κ. Κατσαρός ούτε η δημοσιογράφος. Εκείνη κρατά το δωμάτιό της."
                 },
                 "consequence": {
                   "en": "Protects the journalist relationship and stays within insurance coverage. But requires finding an alternative for Mr. Katsaros that addresses his mobility needs, and the honeymoon couple's premium package would still be lost.",
@@ -20087,8 +19989,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "cost_minimization",
                 "text": {
-                  "en": "Minimize costs: Walk honeymoon couple and journalist to partner hotel (Option A for 2), offer Katsaros a discounted-rate refund and villa (Option C for 1)",
-                  "el": "Ελαχιστοποίηση κόστους: Μεταφορά ζευγαριού και δημοσιογράφου στο συνεργαζόμενο ξενοδοχείο (Α για 2), προσφορά στον κ. Κατσαρό επιστροφής χρημάτων με βάση τη μειωμένη τιμή και βίλας (Γ για 1)"
+                  "en": "Lowest cost: walk the honeymooners and journalist; Mr Katsaros gets a discounted refund and villa.",
+                  "el": "Ελάχιστο κόστος: μεταφορά νεόνυμφων και δημοσιογράφου· στον κ. Κατσαρό επιστροφή στη μειωμένη τιμή και βίλα."
                 },
                 "consequence": {
                   "en": "Cheapest approach but highest long-term risk. Walking the journalist virtually guarantees a negative article reaching 120,000 readers — especially since she is already focused on overbooking failures. The honeymoon couple's once-in-a-lifetime experience is destroyed. The discounted refund to loyal Mr. Katsaros may be seen as insulting.",
@@ -20129,6 +20031,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-06",
         "version": "2.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "multi-team-convergence",
@@ -20137,8 +20040,8 @@ const SCENARIOS_DATA = {
           "el": "Το Φεστιβάλ Aegean Flavours: Συντονισμός Πολλαπλών Φορέων"
         },
         "description": {
-          "en": "The hotel has been selected to host a major international food festival in 3 weeks — 12 international chefs, 500 expected guests, live cooking demonstrations, and a formal gala dinner. Four departments must coordinate planning while managing competing priorities and genuine conflicts.",
-          "el": "Το ξενοδοχείο επιλέχθηκε να φιλοξενήσει ένα μεγάλο διεθνές φεστιβάλ γαστρονομίας σε 3 εβδομάδες — 12 διεθνείς σεφ, 500 αναμενόμενοι καλεσμένοι, ζωντανές επιδείξεις μαγειρικής και επίσημο γκαλά δείπνο. Τέσσερα τμήματα πρέπει να συντονίσουν τον σχεδιασμό, διαχειριζόμενα αντικρουόμενες προτεραιότητες και πραγματικές συγκρούσεις."
+          "en": "The hotel will host a major food festival with 12 international chefs and 500 guests. Four departments must plan it together, but their needs clash.",
+          "el": "Το ξενοδοχείο θα φιλοξενήσει ένα μεγάλο φεστιβάλ γαστρονομίας με 12 διεθνείς σεφ και 500 καλεσμένους. Τέσσερα τμήματα πρέπει να το σχεδιάσουν μαζί, αλλά οι ανάγκες τους δεν συμβαδίζουν."
         },
         "narrativeFlow": "multi-stakeholder-negotiation",
         "targetLevel": "B1-B2",
@@ -20461,12 +20364,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-06_tourism_06_loc1.svg",
             "content": {
               "introduction": {
-                "en": "You hold the EVENT COORDINATOR briefing for the \"Aegean Flavours\" festival. The festival organiser, Ms. Fontaine from the International Culinary Arts Network, wants outdoor cooking stations set up on the pool terrace, a celebrity chef welcome reception on the rooftop bar, live music during the wine tastings, and a seated gala dinner for 200 guests in the main ballroom.",
-                "el": "Έχετε το briefing του EVENT COORDINATOR για το φεστιβάλ «Aegean Flavours». Η διοργανώτρια του φεστιβάλ, η κα Fontaine από το International Culinary Arts Network, θέλει υπαίθριους σταθμούς μαγειρικής στο pool terrace, δεξίωση καλωσορίσματος με celebrity chef στο rooftop bar, ζωντανή μουσική κατά τις wine tastings και καθιστό επίσημο δείπνο (gala dinner) για 200 καλεσμένους στην κεντρική αίθουσα δεξιώσεων (ballroom)."
+                "en": "Ms. Fontaine, the festival organiser, wants cooking stations on the pool terrace. She also wants a rooftop welcome reception, live music and a seated gala for 200. At the opening, the Japanese delegation wants no alcohol; the Lebanese plan an arak toast.",
+                "el": "Η κα Fontaine, η διοργανώτρια, θέλει σταθμούς μαγειρικής στη βεράντα της πισίνας. Θέλει επίσης δεξίωση στο μπαρ της ταράτσας, ζωντανή μουσική και καθιστό γκαλά δείπνο για 200. Στην έναρξη, η ιαπωνική αντιπροσωπεία δεν θέλει αλκοόλ· η λιβανέζικη ετοιμάζει πρόποση με αράκ."
               },
               "scenario": {
-                "en": "You are coordinating the Aegean Flavours Festival, which has just gone live as a problem. Each stakeholder has set their own conditions — sponsor demands, kitchen staffing thresholds, permit timelines, headline chef ultimatums. Use AR view to gather your role's briefing, then meet your team to align the picture before commitments start hardening.",
-                "el": "Συντονίζετε το Aegean Flavours Festival, που μόλις άρχισε να γίνεται πρόβλημα. Κάθε ενδιαφερόμενος έχει θέσει τους δικούς του όρους — απαιτήσεις χορηγών, όρια στελέχωσης κουζίνας, χρονοδιαγράμματα αδειών, τελεσίγραφα από τον επικεφαλής σεφ. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε τη δική σας ενημέρωση, και έπειτα συναντηθείτε με την ομάδα σας για να ευθυγραμμίσετε την εικόνα πριν παγιωθούν οι δεσμεύσεις."
+                "en": "Each department brings its own limits to the first meeting.",
+                "el": "Κάθε τμήμα φέρνει τα δικά του όρια στην πρώτη σύσκεψη."
               },
               "arContent": [
                 {
@@ -20669,39 +20572,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the EVENT COORDINATOR briefing for the \"Aegean Flavours\" festival. The festival organiser, Ms. Fontaine from the International Culinary Arts Network, wants outdoor cooking stations set up on the pool terrace, a celebrity chef welcome reception on the rooftop bar, live music during the wine tastings, and a seated gala dinner for 200 guests in the main ballroom. International guests include official delegations from 8 countries — Japan, Mexico, France, Italy, Lebanon, India, Morocco, and Sweden — each with specific cultural protocols and dietary requirements. The festival timeline is extremely tight: full setup must begin in exactly 2 weeks, with a final rehearsal day before the public opening.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε το briefing του EVENT COORDINATOR για το φεστιβάλ «Aegean Flavours». Η διοργανώτρια του φεστιβάλ, η κα Fontaine από το International Culinary Arts Network, θέλει υπαίθριους σταθμούς μαγειρικής στο pool terrace, δεξίωση καλωσορίσματος με celebrity chef στο rooftop bar, ζωντανή μουσική κατά τις wine tastings και καθιστό επίσημο δείπνο (gala dinner) για 200 καλεσμένους στην κεντρική αίθουσα δεξιώσεων (ballroom). Στους διεθνείς προσκεκλημένους περιλαμβάνονται επίσημες αντιπροσωπείες από 8 χώρες — Ιαπωνία, Μεξικό, Γαλλία, Ιταλία, Λίβανο, Ινδία, Μαρόκο και Σουηδία — η καθεμία με συγκεκριμένα πολιτιστικά πρωτόκολλα και διατροφικές απαιτήσεις. Το χρονοδιάγραμμα του φεστιβάλ είναι εξαιρετικά σφιχτό: το πλήρες στήσιμο πρέπει να ξεκινήσει σε ακριβώς 2 εβδομάδες, με μία ημέρα τελικής πρόβας πριν από την επίσημη έναρξη."
+                  "en": "NAVIGATOR ONLY: My record shows the sponsor gives €25,000 only with at least 10 chefs.\nIt does not show the kitchen's limit.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ότι ο χορηγός δίνει 25.000 € μόνο με τουλάχιστον 10 σεφ.\nΔεν δείχνει το όριο της κουζίνας."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the F&B DEPARTMENT briefing for the \"Aegean Flavours\" festival. The executive chef, Chef Stavros, has assessed the hotel's kitchen capacity and confirmed that the kitchen can support a maximum of 4 cooking stations operating simultaneously — not 12. Local suppliers on the island can provide most of the fresh ingredients, but 3 specialty items required by the international chefs — Japanese wagyu beef, Mexican dried chilies, and Lebanese za'atar blend — must be imported, and the shipping lead time is 10 working days. Allergen management for over 500 guests requires a completely separate preparation area to avoid cross-contamination. The kitchen team is already working at full capacity with regular hotel service for the 75 occupied rooms, and Chef Stavros needs a minimum of 6 temporary staff to handle the festival without compromising the hotel's standard dining operations.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε το briefing του F&B DEPARTMENT για το φεστιβάλ «Aegean Flavours». Ο executive chef, ο Chef Σταύρος, έχει αξιολογήσει τη δυναμικότητα της κουζίνας του ξενοδοχείου και έχει επιβεβαιώσει ότι η κουζίνα μπορεί να υποστηρίξει κατά μέγιστο 4 σταθμούς μαγειρικής ταυτόχρονα — όχι 12. Οι τοπικοί προμηθευτές στο νησί μπορούν να προσφέρουν τα περισσότερα φρέσκα υλικά, αλλά 3 specialty είδη που απαιτούνται από τους διεθνείς chefs — ιαπωνικό wagyu, μεξικάνικες αποξηραμένες πιπεριές και λιβανέζικο μείγμα za'atar — πρέπει να εισαχθούν, και ο χρόνος αποστολής είναι 10 εργάσιμες ημέρες. Η διαχείριση αλλεργιογόνων για πάνω από 500 καλεσμένους απαιτεί εντελώς ξεχωριστό χώρο προετοιμασίας για την αποφυγή διασταυρούμενης μόλυνσης. Η ομάδα της κουζίνας εργάζεται ήδη στο μέγιστο της δυναμικότητάς της για την καθημερινή εξυπηρέτηση των 75 κατειλημμένων δωματίων, και ο Chef Σταύρος χρειάζεται τουλάχιστον 6 έκτακτα άτομα για να αντεπεξέλθει στο φεστιβάλ χωρίς να διακυβευτεί η τυπική λειτουργία εστίασης του ξενοδοχείου."
+                  "en": "NARRATOR ONLY: My record shows Chef Stavros's kitchen runs only 4 stations at once.\nIt does not show the sponsor's chef minimum.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς μαζί.\nΔεν δείχνει πόσους σεφ θέλει ο χορηγός."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the OPERATIONS briefing for the \"Aegean Flavours\" festival. The pool terrace has been measured and can hold a maximum of 8 cooking stations under fire safety regulations — not 12 as the organiser requested. Electrical capacity for outdoor cooking equipment requires a temporary generator rental because the hotel's electrical system cannot support more than 3 high-power cooking stations outdoors. Parking for 500 festival guests far exceeds the hotel's 40-space car park, so a shuttle bus service from the town centre is essential. A sound permit for live music is required from the municipality, and the application must be submitted at least 2 weeks in advance — which means the deadline is tomorrow. Hotel guests who are not attending the festival must not be disturbed by noise, smells, or restricted access to hotel facilities.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε το briefing του OPERATIONS για το φεστιβάλ «Aegean Flavours». Το pool terrace έχει μετρηθεί και μπορεί να υποστηρίξει έως 8 σταθμούς μαγειρικής βάσει των κανονισμών πυρασφάλειας — όχι 12, όπως ζήτησε η διοργανώτρια. Η ηλεκτρολογική χωρητικότητα για εξωτερικό εξοπλισμό μαγειρικής απαιτεί ενοικίαση προσωρινής γεννήτριας, επειδή το ηλεκτρικό σύστημα του ξενοδοχείου δεν μπορεί να υποστηρίξει πάνω από 3 σταθμούς μαγειρικής υψηλής ισχύος σε εξωτερικό χώρο. Η στάθμευση για 500 καλεσμένους του φεστιβάλ ξεπερνά κατά πολύ το πάρκινγκ 40 θέσεων του ξενοδοχείου, οπότε είναι απαραίτητη υπηρεσία shuttle bus από το κέντρο της πόλης. Απαιτείται άδεια ήχου για τη ζωντανή μουσική από τον δήμο, και η αίτηση πρέπει να υποβληθεί τουλάχιστον 2 εβδομάδες πριν — που σημαίνει ότι η προθεσμία είναι αύριο. Οι πελάτες του ξενοδοχείου που δεν συμμετέχουν στο φεστιβάλ δεν πρέπει να ενοχληθούν από θόρυβο, μυρωδιές ή περιορισμένη πρόσβαση στις εγκαταστάσεις του ξενοδοχείου."
+                  "en": "RECORDER ONLY: My record shows the sound permit deadline is tomorrow, 15 October.\nIt does not show who could help.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι η άδεια ήχου έχει προθεσμία αύριο, 15 Οκτωβρίου.\nΔεν δείχνει ποιος μπορεί να βοηθήσει."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the MARKETING/PR briefing for the \"Aegean Flavours\" festival. Media coverage has been confirmed from 3 international food magazines and 2 television channels, and the hotel's social media campaign has already generated over 10,000 engagements in the first week. Two major sponsors — Naxos Gold olive oil and Ktima Voyatzi winery — have signed contracts with specific brand placement requirements: Naxos Gold wants their banner displayed at every cooking station, and Ktima Voyatzi wants exclusive pouring rights at all wine tastings. The VIP guest list includes the Regional Tourism Director, Mrs. Papadaki, and a confirmed Michelin guide inspector. The hotel's international reputation as a culinary destination depends on this event's success.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε το briefing του MARKETING/PR για το φεστιβάλ «Aegean Flavours». Έχει επιβεβαιωθεί η δημοσιογραφική κάλυψη από 3 διεθνή food περιοδικά και 2 τηλεοπτικά κανάλια, και η καμπάνια social media του ξενοδοχείου έχει ήδη παράξει πάνω από 10.000 engagements την πρώτη εβδομάδα. Δύο μεγάλοι χορηγοί — το ελαιόλαδο Naxos Gold και το κτήμα Βογιατζή (Ktima Voyatzi) — έχουν υπογράψει συμβόλαια με συγκεκριμένες απαιτήσεις τοποθέτησης brand: η Naxos Gold θέλει το banner της σε κάθε σταθμό μαγειρικής, και το Ktima Voyatzi θέλει αποκλειστικότητα στις wine tastings. Στη λίστα VIP προσκεκλημένων περιλαμβάνονται η Περιφερειακή Διευθύντρια Τουρισμού, η κα Παπαδάκη, και ένας επιβεβαιωμένος inspector του οδηγού Michelin. Η διεθνής φήμη του ξενοδοχείου ως γαστρονομικού προορισμού εξαρτάται από την επιτυχία αυτής της εκδήλωσης."
+                  "en": "CRITIC ONLY: My record shows Mrs. Papadaki, Regional Tourism Director, is a VIP guest.\nIt does not show the permit deadline.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει την κα Παπαδάκη, Περιφερειακή Διευθύντρια Τουρισμού, ως καλεσμένη VIP.\nΔεν δείχνει την προθεσμία της άδειας."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "EVENT COORDINATOR — The Sponsor Brief",
-                    "el": "EVENT COORDINATOR — Η Ενημέρωση Χορηγού"
+                    "en": "Event coordinator",
+                    "el": "Συντονισμός εκδήλωσης"
                   },
                   "witness": {
-                    "en": "You hold the EVENT COORDINATOR briefing for the \"Aegean Flavours\" festival. The festival organiser, Ms. Fontaine from the International Culinary Arts Network, has set out her requests.",
-                    "el": "Έχετε το briefing του EVENT COORDINATOR για το φεστιβάλ «Aegean Flavours». Η διοργανώτρια του φεστιβάλ, η κα Fontaine από το International Culinary Arts Network, έχει διατυπώσει τα αιτήματά της."
+                    "en": "Sponsor brief.",
+                    "el": "Ενημέρωση χορηγού."
                   },
                   "scene": {
-                    "en": "You hold the EVENT COORDINATOR briefing for the \"Aegean Flavours\" festival. The festival organiser, Ms. Fontaine from the International Culinary Arts Network, wants outdoor cooking stations set up on the pool terrace, a celebrity chef welcome reception on the rooftop bar, live music during the wine tastings, and a seated gala dinner for 200 guests in the main ballroom. International guests include official delegations from 8 countries — Japan, Mexico, France, Italy, Lebanon, India, Morocco, and Sweden — each with specific cultural protocols and dietary requirements. The festival timeline is extremely tight: full setup must begin in exactly 2 weeks, with a final rehearsal day before the public opening.",
-                    "el": "Έχετε το briefing του EVENT COORDINATOR για το φεστιβάλ «Aegean Flavours». Η διοργανώτρια του φεστιβάλ, η κα Fontaine από το International Culinary Arts Network, θέλει υπαίθριους σταθμούς μαγειρικής στο pool terrace, δεξίωση καλωσορίσματος με celebrity chef στο rooftop bar, ζωντανή μουσική κατά τις wine tastings και καθιστό επίσημο δείπνο (gala dinner) για 200 καλεσμένους στην κεντρική αίθουσα δεξιώσεων (ballroom). Στους διεθνείς προσκεκλημένους περιλαμβάνονται επίσημες αντιπροσωπείες από 8 χώρες — Ιαπωνία, Μεξικό, Γαλλία, Ιταλία, Λίβανο, Ινδία, Μαρόκο και Σουηδία — η καθεμία με συγκεκριμένα πολιτιστικά πρωτόκολλα και διατροφικές απαιτήσεις. Το χρονοδιάγραμμα του φεστιβάλ είναι εξαιρετικά σφιχτό: το πλήρες στήσιμο πρέπει να ξεκινήσει σε ακριβώς 2 εβδομάδες, με μία ημέρα τελικής πρόβας πριν από την επίσημη έναρξη."
+                    "en": "My record shows the sponsor gives €25,000 only with at least 10 chefs.",
+                    "el": "Το αρχείο μου δείχνει ότι ο χορηγός δίνει 25.000 € μόνο με τουλάχιστον 10 σεφ."
                   },
                   "keyDetail": {
-                    "en": "Ms. Fontaine has informed you confidentially that the festival's main sponsor, an international tourism board, will cancel their €25,000 funding contribution if fewer than 10 chefs participate — meaning any reduction in the number of chefs below 10 would leave a serious gap in the festival budget that the hotel would need to cover.",
-                    "el": "Η κα Fontaine σας έχει ενημερώσει εμπιστευτικά ότι ο κύριος χορηγός του φεστιβάλ, ένας διεθνής τουριστικός οργανισμός, θα ακυρώσει τη χρηματοδοτική του συνεισφορά των 25.000€ αν συμμετάσχουν λιγότεροι από 10 chefs — πράγμα που σημαίνει ότι οποιαδήποτε μείωση του αριθμού των chefs κάτω από τους 10 θα άφηνε ένα σοβαρό κενό στον προϋπολογισμό του φεστιβάλ, το οποίο το ξενοδοχείο θα έπρεπε να καλύψει."
+                    "en": "Below 10 chefs, the hotel must cover €25,000 itself.",
+                    "el": "Κάτω από 10 σεφ, το ξενοδοχείο πληρώνει μόνο του 25.000 €."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -20717,20 +20620,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "F&B DEPARTMENT — The Staffing Budget",
-                    "el": "F&B DEPARTMENT — Ο Προϋπολογισμός Στελέχωσης"
+                    "en": "F&B department",
+                    "el": "Τμήμα εστίασης"
                   },
                   "witness": {
-                    "en": "You hold the F&B DEPARTMENT briefing for the \"Aegean Flavours\" festival. The executive chef, Chef Stavros, has assessed the hotel's kitchen capacity and confirmed that the kitchen can support a maximum of 4 cooking stations operating simultaneously — not 12.",
-                    "el": "Έχετε το briefing του F&B DEPARTMENT για το φεστιβάλ «Aegean Flavours». Ο executive chef, ο Chef Σταύρος, έχει αξιολογήσει τη δυναμικότητα της κουζίνας του ξενοδοχείου και έχει επιβεβαιώσει ότι η κουζίνα μπορεί να υποστηρίξει κατά μέγιστο 4 σταθμούς μαγειρικής ταυτόχρονα — όχι 12."
+                    "en": "Kitchen check.",
+                    "el": "Έλεγχος κουζίνας."
                   },
                   "scene": {
-                    "en": "You hold the F&B DEPARTMENT briefing for the \"Aegean Flavours\" festival. The executive chef, Chef Stavros, has assessed the hotel's kitchen capacity and confirmed that the kitchen can support a maximum of 4 cooking stations operating simultaneously — not 12. Local suppliers on the island can provide most of the fresh ingredients, but 3 specialty items required by the international chefs — Japanese wagyu beef, Mexican dried chilies, and Lebanese za'atar blend — must be imported, and the shipping lead time is 10 working days. Allergen management for over 500 guests requires a completely separate preparation area to avoid cross-contamination. The kitchen team is already working at full capacity with regular hotel service for the 75 occupied rooms, and Chef Stavros needs a minimum of 6 temporary staff to handle the festival without compromising the hotel's standard dining operations.",
-                    "el": "Έχετε το briefing του F&B DEPARTMENT για το φεστιβάλ «Aegean Flavours». Ο executive chef, ο Chef Σταύρος, έχει αξιολογήσει τη δυναμικότητα της κουζίνας του ξενοδοχείου και έχει επιβεβαιώσει ότι η κουζίνα μπορεί να υποστηρίξει κατά μέγιστο 4 σταθμούς μαγειρικής ταυτόχρονα — όχι 12. Οι τοπικοί προμηθευτές στο νησί μπορούν να προσφέρουν τα περισσότερα φρέσκα υλικά, αλλά 3 specialty είδη που απαιτούνται από τους διεθνείς chefs — ιαπωνικό wagyu, μεξικάνικες αποξηραμένες πιπεριές και λιβανέζικο μείγμα za'atar — πρέπει να εισαχθούν, και ο χρόνος αποστολής είναι 10 εργάσιμες ημέρες. Η διαχείριση αλλεργιογόνων για πάνω από 500 καλεσμένους απαιτεί εντελώς ξεχωριστό χώρο προετοιμασίας για την αποφυγή διασταυρούμενης μόλυνσης. Η ομάδα της κουζίνας εργάζεται ήδη στο μέγιστο της δυναμικότητάς της για την καθημερινή εξυπηρέτηση των 75 κατειλημμένων δωματίων, και ο Chef Σταύρος χρειάζεται τουλάχιστον 6 έκτακτα άτομα για να αντεπεξέλθει στο φεστιβάλ χωρίς να διακυβευτεί η τυπική λειτουργία εστίασης του ξενοδοχείου."
+                    "en": "My record shows Chef Stavros's kitchen runs only 4 stations at once.",
+                    "el": "Το αρχείο μου δείχνει: η κουζίνα του σεφ Σταύρου αντέχει μόνο 4 σταθμούς μαζί."
                   },
                   "keyDetail": {
-                    "en": "Chef Stavros has told you privately that the temporary staff budget approved by hotel management covers only 4 additional workers, not 6 — and he will refuse to take responsibility for food safety during the festival if he does not receive the full 6 temporary staff, because operating with fewer workers creates an unacceptable risk of allergen cross-contamination in a 500-guest event.",
-                    "el": "Ο Chef Σταύρος σας έχει πει εμπιστευτικά ότι ο προϋπολογισμός προσωρινού προσωπικού που έχει εγκρίνει η διεύθυνση του ξενοδοχείου καλύπτει μόνο 4 επιπλέον εργαζομένους, όχι 6 — και ότι θα αρνηθεί να αναλάβει την ευθύνη για την ασφάλεια τροφίμων κατά τη διάρκεια του φεστιβάλ αν δεν λάβει και τα 6 έκτακτα άτομα, επειδή η λειτουργία με λιγότερους εργαζομένους δημιουργεί απαράδεκτο κίνδυνο διασταυρούμενης μόλυνσης από αλλεργιογόνα σε εκδήλωση 500 ατόμων."
+                    "en": "He needs 6 temporary staff; the budget covers only 4.",
+                    "el": "Θέλει 6 έκτακτους υπαλλήλους· ο προϋπολογισμός καλύπτει μόνο 4."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -20746,20 +20649,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "OPERATIONS — The Permit Check",
-                    "el": "OPERATIONS — Ο Έλεγχος Άδειας"
+                    "en": "Operations",
+                    "el": "Λειτουργίες"
                   },
                   "witness": {
-                    "en": "You hold the OPERATIONS briefing for the \"Aegean Flavours\" festival. The pool terrace has been measured and can hold a maximum of 8 cooking stations under fire safety regulations — not 12 as the organiser requested.",
-                    "el": "Έχετε το briefing του OPERATIONS για το φεστιβάλ «Aegean Flavours». Το pool terrace έχει μετρηθεί και μπορεί να υποστηρίξει έως 8 σταθμούς μαγειρικής βάσει των κανονισμών πυρασφάλειας — όχι 12, όπως ζήτησε η διοργανώτρια."
+                    "en": "Permit check.",
+                    "el": "Έλεγχος άδειας."
                   },
                   "scene": {
-                    "en": "You hold the OPERATIONS briefing for the \"Aegean Flavours\" festival. The pool terrace has been measured and can hold a maximum of 8 cooking stations under fire safety regulations — not 12 as the organiser requested. Electrical capacity for outdoor cooking equipment requires a temporary generator rental because the hotel's electrical system cannot support more than 3 high-power cooking stations outdoors. Parking for 500 festival guests far exceeds the hotel's 40-space car park, so a shuttle bus service from the town centre is essential. A sound permit for live music is required from the municipality, and the application must be submitted at least 2 weeks in advance — which means the deadline is tomorrow. Hotel guests who are not attending the festival must not be disturbed by noise, smells, or restricted access to hotel facilities.",
-                    "el": "Έχετε το briefing του OPERATIONS για το φεστιβάλ «Aegean Flavours». Το pool terrace έχει μετρηθεί και μπορεί να υποστηρίξει έως 8 σταθμούς μαγειρικής βάσει των κανονισμών πυρασφάλειας — όχι 12, όπως ζήτησε η διοργανώτρια. Η ηλεκτρολογική χωρητικότητα για εξωτερικό εξοπλισμό μαγειρικής απαιτεί ενοικίαση προσωρινής γεννήτριας, επειδή το ηλεκτρικό σύστημα του ξενοδοχείου δεν μπορεί να υποστηρίξει πάνω από 3 σταθμούς μαγειρικής υψηλής ισχύος σε εξωτερικό χώρο. Η στάθμευση για 500 καλεσμένους του φεστιβάλ ξεπερνά κατά πολύ το πάρκινγκ 40 θέσεων του ξενοδοχείου, οπότε είναι απαραίτητη υπηρεσία shuttle bus από το κέντρο της πόλης. Απαιτείται άδεια ήχου για τη ζωντανή μουσική από τον δήμο, και η αίτηση πρέπει να υποβληθεί τουλάχιστον 2 εβδομάδες πριν — που σημαίνει ότι η προθεσμία είναι αύριο. Οι πελάτες του ξενοδοχείου που δεν συμμετέχουν στο φεστιβάλ δεν πρέπει να ενοχληθούν από θόρυβο, μυρωδιές ή περιορισμένη πρόσβαση στις εγκαταστάσεις του ξενοδοχείου."
+                    "en": "My record shows the sound permit deadline is tomorrow, 15 October.",
+                    "el": "Το αρχείο μου δείχνει ότι η άδεια ήχου έχει προθεσμία αύριο, 15 Οκτωβρίου."
                   },
                   "keyDetail": {
-                    "en": "You have checked with the municipality and learned that the sound permit application requires a noise impact assessment certified by a licensed engineer, which takes a minimum of 5 working days to complete — this means it is already impossible to obtain the sound permit in time for the festival through the normal process, and without it, all live music and amplified sound at the event will be illegal.",
-                    "el": "Έχετε ελέγξει με τον δήμο και ενημερωθήκατε ότι η αίτηση άδειας ήχου απαιτεί μελέτη ηχητικής επίπτωσης πιστοποιημένη από αδειοδοτημένο μηχανικό, η οποία χρειάζεται τουλάχιστον 5 εργάσιμες ημέρες για να ολοκληρωθεί — αυτό σημαίνει ότι είναι ήδη αδύνατο να αποκτηθεί η άδεια ήχου έγκαιρα για το φεστιβάλ μέσω της κανονικής διαδικασίας, και χωρίς αυτήν, κάθε ζωντανή μουσική και ενισχυμένος ήχος στην εκδήλωση θα είναι παράνομα."
+                    "en": "A noise study takes 5 working days: too late.",
+                    "el": "Η μελέτη θορύβου θέλει 5 εργάσιμες, άρα δεν προλαβαίνουμε."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -20775,20 +20678,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "MARKETING/PR — The Celebrity Chef",
-                    "el": "MARKETING/PR — Ο Διάσημος Σεφ"
+                    "en": "Marketing/PR",
+                    "el": "Μάρκετινγκ/Δημόσιες Σχέσεις"
                   },
                   "witness": {
-                    "en": "You hold the MARKETING/PR briefing for the \"Aegean Flavours\" festival. Media coverage has been confirmed from 3 international food magazines and 2 television channels, and the hotel's social media campaign has already generated over 10,000 engagements in the first week.",
-                    "el": "Έχετε το briefing του MARKETING/PR για το φεστιβάλ «Aegean Flavours». Έχει επιβεβαιωθεί η δημοσιογραφική κάλυψη από 3 διεθνή food περιοδικά και 2 τηλεοπτικά κανάλια, και η καμπάνια social media του ξενοδοχείου έχει ήδη παράξει πάνω από 10.000 engagements την πρώτη εβδομάδα."
+                    "en": "VIP list.",
+                    "el": "Λίστα VIP."
                   },
                   "scene": {
-                    "en": "You hold the MARKETING/PR briefing for the \"Aegean Flavours\" festival. Media coverage has been confirmed from 3 international food magazines and 2 television channels, and the hotel's social media campaign has already generated over 10,000 engagements in the first week. Two major sponsors — Naxos Gold olive oil and Ktima Voyatzi winery — have signed contracts with specific brand placement requirements: Naxos Gold wants their banner displayed at every cooking station, and Ktima Voyatzi wants exclusive pouring rights at all wine tastings. The VIP guest list includes the Regional Tourism Director, Mrs. Papadaki, and a confirmed Michelin guide inspector. The hotel's international reputation as a culinary destination depends on this event's success.",
-                    "el": "Έχετε το briefing του MARKETING/PR για το φεστιβάλ «Aegean Flavours». Έχει επιβεβαιωθεί η δημοσιογραφική κάλυψη από 3 διεθνή food περιοδικά και 2 τηλεοπτικά κανάλια, και η καμπάνια social media του ξενοδοχείου έχει ήδη παράξει πάνω από 10.000 engagements την πρώτη εβδομάδα. Δύο μεγάλοι χορηγοί — το ελαιόλαδο Naxos Gold και το κτήμα Βογιατζή (Ktima Voyatzi) — έχουν υπογράψει συμβόλαια με συγκεκριμένες απαιτήσεις τοποθέτησης brand: η Naxos Gold θέλει το banner της σε κάθε σταθμό μαγειρικής, και το Ktima Voyatzi θέλει αποκλειστικότητα στις wine tastings. Στη λίστα VIP προσκεκλημένων περιλαμβάνονται η Περιφερειακή Διευθύντρια Τουρισμού, η κα Παπαδάκη, και ένας επιβεβαιωμένος inspector του οδηγού Michelin. Η διεθνής φήμη του ξενοδοχείου ως γαστρονομικού προορισμού εξαρτάται από την επιτυχία αυτής της εκδήλωσης."
+                    "en": "My record shows Mrs. Papadaki, Regional Tourism Director, is a VIP guest.",
+                    "el": "Το αρχείο μου δείχνει την κα Παπαδάκη, Περιφερειακή Διευθύντρια Τουρισμού, ως καλεσμένη VIP."
                   },
                   "keyDetail": {
-                    "en": "The head chef of the festival, Chef Laurent Dupont (a 2-Michelin-star chef from Lyon), has stated in writing that he will withdraw from the event if any commercial sponsor branding is visible at or near the cooking stations — he considers it \"an insult to culinary artistry.\" If Chef Dupont withdraws, three other French and Italian chefs who are part of his network will also leave, reducing the chef count from 12 to 8.",
-                    "el": "Ο head chef του φεστιβάλ, ο Chef Laurent Dupont (chef με 2 αστέρια Michelin από τη Λυών), έχει δηλώσει εγγράφως ότι θα αποχωρήσει από την εκδήλωση αν τυχόν εμπορικό branding χορηγού είναι ορατό στους σταθμούς μαγειρικής ή κοντά σε αυτούς — το θεωρεί «προσβολή προς τη γαστρονομική τέχνη». Αν ο Chef Dupont αποχωρήσει, τρεις ακόμη Γάλλοι και Ιταλοί chefs που ανήκουν στο δίκτυό του θα φύγουν επίσης, μειώνοντας τον αριθμό των chefs από 12 σε 8."
+                    "en": "Chef Dupont and three friends leave if branding is near the stations.",
+                    "el": "Ο σεφ Dupont και τρεις φίλοι φεύγουν αν δουν διαφήμιση κοντά στους σταθμούς."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -20876,12 +20779,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-06_tourism_06_loc2.svg",
             "content": {
               "introduction": {
-                "en": "You hold updated EVENT COORDINATOR information with new conflicts. The celebrity chef for the rooftop welcome reception, Chef Dupont, has just announced that he is bringing his own film crew — 5 people with professional camera and lighting equipment — and they require exclusive use of the rooftop bar for 3 hours to film a segment for a French television programme. As a result, the rooftop cannot be used for other festival activities during this time, and regular hotel guests would lose access to the rooftop bar for the entire evening.\n\nYou hold the EVENT COORDINATOR negotiation position with areas of flexibility. Ms. Fontaine has reviewed all the constraints and is willing to make specific compromises.",
-                "el": "Έχετε ενημερωμένες πληροφορίες EVENT COORDINATOR με νέες συγκρούσεις. Ο celebrity chef της δεξίωσης καλωσορίσματος στο rooftop, ο Chef Dupont, μόλις ανακοίνωσε ότι φέρνει το δικό του συνεργείο λήψης — 5 άτομα με επαγγελματικό εξοπλισμό κάμερας και φωτισμού — και χρειάζονται αποκλειστική χρήση του rooftop bar για 3 ώρες για να γυρίσουν τμήμα γαλλικού τηλεοπτικού προγράμματος. Αυτό σημαίνει ότι το rooftop δεν μπορεί να χρησιμοποιηθεί για άλλες δραστηριότητες του φεστιβάλ κατά τη διάρκεια αυτού του χρόνου, και οι τακτικοί πελάτες του ξενοδοχείου θα έχαναν την πρόσβαση στο rooftop bar για όλο το βράδυ.\n\nΈχετε τη θέση διαπραγμάτευσης του EVENT COORDINATOR με τα περιθώρια ευελιξίας. Η κα Fontaine έχει εξετάσει όλους τους περιορισμούς και είναι διατεθειμένη να κάνει συγκεκριμένους συμβιβασμούς."
+                "en": "Ms. Fontaine accepts 8 active chefs instead of 12, but no fewer. Chef Dupont can film for 90 minutes if he gets a VIP meet-and-greet. Sponsor Naxos Gold wants banners at every station; Marketing offers the entrance instead. The seated gala for 200 cannot change.",
+                "el": "Η κα Fontaine δέχεται 8 ενεργούς σεφ αντί για 12, όχι λιγότερους. Ο σεφ Dupont δέχεται γύρισμα 90 λεπτών, αν έχει συνάντηση με τους VIP. Ο χορηγός Naxos Gold θέλει πανό σε κάθε σταθμό· το μάρκετινγκ προτείνει την είσοδο. Το καθιστό γκαλά δείπνο για 200 δεν αλλάζει."
               },
               "scenario": {
-                "en": "The conflicts surface. Insurance distance rules, double-booked private dining space, expiring policies, Michelin-inspector wine politics, hardline gala conditions — each role has learned a piece that constrains the others. Use AR view to gather your role's intel, then meet your team to negotiate a plan that survives every stakeholder.",
-                "el": "Οι συγκρούσεις βγαίνουν στην επιφάνεια. Κανόνες απόστασης από την ασφάλιση, διπλά κρατημένος ιδιωτικός χώρος εστίασης, ασφαλιστήριο που λήγει, πολιτικές κρασιού του inspector Michelin, σκληρές απαιτήσεις για το gala — κάθε ρόλος έχει μάθει ένα κομμάτι που περιορίζει τους υπόλοιπους. Χρησιμοποιήστε την προβολή AR για να συγκεντρώσετε τα στοιχεία σας, και έπειτα συναντηθείτε με την ομάδα σας για να διαπραγματευτείτε ένα σχέδιο που αντέχει κάθε ενδιαφερόμενο."
+                "en": "New conflicts surface, all linked.",
+                "el": "Προκύπτουν νέες, αλληλένδετες συγκρούσεις."
               },
               "arContent": [
                 {
@@ -21084,39 +20987,39 @@ const SCENARIOS_DATA = {
               ],
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold updated EVENT COORDINATOR information with new conflicts. The celebrity chef for the rooftop welcome reception, Chef Dupont, has just announced that he is bringing his own film crew — 5 people with professional camera and lighting equipment — and they require exclusive use of the rooftop bar for 3 hours to film a segment for a French television programme. As a result, the rooftop cannot be used for other festival activities during this time, and regular hotel guests would lose access to the rooftop bar for the entire evening. The organiser, Ms. Fontaine, also wants to add a children's cooking workshop to the programme to attract families, but there is no obvious space or time slot available. Additionally, the Japanese and Lebanese delegations have conflicting requirements for the welcome ceremony: the Japanese delegation expects a formal, quiet reception with no alcohol served during the opening speech, while the Lebanese delegation has planned a traditional toast with arak as part of their cultural greeting.\n\nNAVIGATOR ONLY: You hold the EVENT COORDINATOR negotiation position with areas of flexibility. Ms. Fontaine has reviewed all the constraints and is willing to make specific compromises. She can reduce the chef count from 12 to 8 active chefs if the quality and variety of cuisines remain strong — but going below 8 would damage the festival's international reputation. She is flexible on the rooftop reception timing: Chef Dupont's filming can be reduced from 3 hours to 90 minutes if he receives a dedicated space for a private meet-and-greet with VIP guests. The children's workshop can be moved to the hotel garden area on the morning of Day 2, avoiding conflict with main festival activities. For the cultural conflict, she proposes two separate welcome moments — a formal Japanese-style opening followed by a Mediterranean-style toast 20 minutes later.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε ενημερωμένες πληροφορίες EVENT COORDINATOR με νέες συγκρούσεις. Ο celebrity chef της δεξίωσης καλωσορίσματος στο rooftop, ο Chef Dupont, μόλις ανακοίνωσε ότι φέρνει το δικό του συνεργείο λήψης — 5 άτομα με επαγγελματικό εξοπλισμό κάμερας και φωτισμού — και χρειάζονται αποκλειστική χρήση του rooftop bar για 3 ώρες για να γυρίσουν τμήμα γαλλικού τηλεοπτικού προγράμματος. Αυτό σημαίνει ότι το rooftop δεν μπορεί να χρησιμοποιηθεί για άλλες δραστηριότητες του φεστιβάλ κατά τη διάρκεια αυτού του χρόνου, και οι τακτικοί πελάτες του ξενοδοχείου θα έχαναν την πρόσβαση στο rooftop bar για όλο το βράδυ. Η διοργανώτρια, κα Fontaine, θέλει επίσης να προσθέσει ένα εργαστήριο μαγειρικής για παιδιά στο πρόγραμμα για να προσελκύσει οικογένειες, αλλά δεν υπάρχει προφανής διαθέσιμος χώρος ή χρονική θυρίδα. Επιπλέον, η ιαπωνική και η λιβανέζικη αντιπροσωπεία έχουν αντικρουόμενες απαιτήσεις για την τελετή καλωσορίσματος: η ιαπωνική αντιπροσωπεία αναμένει μια επίσημη, ήσυχη δεξίωση χωρίς σερβίρισμα αλκοόλ κατά την εναρκτήρια ομιλία, ενώ η λιβανέζικη αντιπροσωπεία έχει προγραμματίσει παραδοσιακή πρόποση με arak ως μέρος του πολιτισμικού της χαιρετισμού.\n\nΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε τη θέση διαπραγμάτευσης του EVENT COORDINATOR με τα περιθώρια ευελιξίας. Η κα Fontaine έχει εξετάσει όλους τους περιορισμούς και είναι διατεθειμένη να κάνει συγκεκριμένους συμβιβασμούς. Μπορεί να μειώσει τον αριθμό των chefs από 12 σε 8 ενεργούς chefs αν η ποιότητα και η ποικιλία των κουζινών παραμείνει ισχυρή — αλλά κάτω από τους 8 θα έπληττε τη διεθνή φήμη του φεστιβάλ. Είναι ευέλικτη ως προς τον χρόνο της δεξίωσης στο rooftop: η λήψη του Chef Dupont μπορεί να μειωθεί από 3 ώρες σε 90 λεπτά αν του παραχωρηθεί αποκλειστικός χώρος για ιδιωτικό meet-and-greet με τους VIP καλεσμένους. Το παιδικό εργαστήριο μπορεί να μεταφερθεί στον κήπο του ξενοδοχείου το πρωί της Ημέρας 2, αποφεύγοντας τη σύγκρουση με τις κύριες δραστηριότητες του φεστιβάλ. Για την πολιτισμική σύγκρουση, προτείνει δύο ξεχωριστές στιγμές καλωσορίσματος — μια επίσημη ιαπωνικού τύπου εναρκτήρια ακολουθούμενη από μια μεσογειακή πρόποση 20 λεπτά αργότερα."
+                  "en": "NAVIGATOR ONLY: My record shows Ms. Fontaine's insurance rule: open flames 15 m from the pool.\nIt does not show the hotel's insurance.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει ασφαλιστικό όρο της κας Fontaine: φλόγα 15 μέτρα από την πισίνα.\nΔεν δείχνει την ασφάλιση του ξενοδοχείου."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold updated F&B DEPARTMENT information with new conflicts. The 3 specialty imported ingredients — wagyu beef, dried chilies, and za'atar — are stuck in customs at Piraeus port due to a paperwork error, and the customs broker estimates a minimum 5-day delay for clearance. As a result, the ingredients may not arrive in time, and a backup plan using local alternatives is needed — but 3 of the international chefs have stated that substitutions are unacceptable for their signature dishes. Chef Kenji Yamamoto, the Japanese chef, has demanded a completely separate kitchen prep area because his restaurant holds a Michelin star and he cannot risk any cross-contamination that could damage his brand. The wine tasting programme requires temperature-controlled storage at exactly 14°C for 200 bottles, but the hotel's wine cellar can hold only 80 bottles — a temporary climate-controlled unit would cost €3,000 to rent. Meanwhile, regular hotel guests have already been promised their usual à la carte dining experience, and the restaurant cannot close during the festival.\n\nNARRATOR ONLY: You hold the F&B DEPARTMENT negotiation position with proposed solutions. Chef Stavros acknowledges the kitchen capacity limits as hard constraints that cannot be changed, but he has developed creative solutions. He proposes partnering with 2 respected local restaurants — Taverna Thalassa and Ouzeri Paradosi — to host satellite cooking stations off their premises, which would allow 4 additional chefs to prepare dishes outside the hotel kitchen. The menu can be adapted to use locally available ingredients for chefs whose specialty imports are delayed, with the imported items added to Day 2 menus if customs clears them in time. Chef Stavros's staff overtime budget has a ceiling of €2,800, which covers 4 temporary workers for the full festival — but not the 6 he originally requested.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε ενημερωμένες πληροφορίες F&B DEPARTMENT με νέες συγκρούσεις. Τα 3 specialty εισαγόμενα υλικά — wagyu, αποξηραμένες πιπεριές και za'atar — έχουν κολλήσει στο τελωνείο του λιμανιού του Πειραιά λόγω σφάλματος στα χαρτιά, και ο εκτελωνιστής εκτιμά καθυστέρηση τουλάχιστον 5 ημερών για τον εκτελωνισμό. Αυτό σημαίνει ότι τα υλικά ενδέχεται να μη φτάσουν εγκαίρως, και χρειάζεται backup plan με χρήση τοπικών εναλλακτικών — αλλά 3 από τους διεθνείς chefs έχουν δηλώσει ότι η υποκατάσταση είναι απαράδεκτη για τα signature πιάτα τους. Ο Chef Kenji Yamamoto, ο Ιάπωνας chef, έχει απαιτήσει εντελώς ξεχωριστό χώρο προετοιμασίας στην κουζίνα επειδή το εστιατόριό του διατηρεί αστέρι Michelin και δεν μπορεί να ρισκάρει καμία διασταυρούμενη μόλυνση που θα μπορούσε να βλάψει το brand του. Το πρόγραμμα wine tasting απαιτεί αποθήκευση σε ελεγχόμενη θερμοκρασία ακριβώς 14°C για 200 φιάλες, αλλά η κάβα κρασιών του ξενοδοχείου μπορεί να χωρέσει μόνο 80 φιάλες — μια προσωρινή κλιματιζόμενη μονάδα θα κόστιζε 3.000€ για ενοικίαση. Στο μεταξύ, στους τακτικούς πελάτες του ξενοδοχείου έχει ήδη υποσχεθεί η συνήθης à la carte γευστική εμπειρία τους, και το εστιατόριο δεν μπορεί να κλείσει κατά τη διάρκεια του φεστιβάλ.\n\nΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε τη θέση διαπραγμάτευσης του F&B DEPARTMENT με προτεινόμενες λύσεις. Ο Chef Σταύρος αναγνωρίζει ότι τα όρια δυναμικότητας της κουζίνας είναι αμετακίνητοι περιορισμοί, αλλά έχει αναπτύξει δημιουργικές λύσεις. Προτείνει τη συνεργασία με 2 αξιόλογα τοπικά εστιατόρια — την Ταβέρνα Θάλασσα και το Ουζερί Παράδοση — για να φιλοξενήσουν δορυφορικούς σταθμούς μαγειρικής στους χώρους τους, κάτι που θα επέτρεπε σε 4 επιπλέον chefs να προετοιμάζουν τα πιάτα τους εκτός της κουζίνας του ξενοδοχείου. Το μενού μπορεί να προσαρμοστεί ώστε να χρησιμοποιεί τοπικά διαθέσιμα υλικά για τους chefs των οποίων οι εισαγωγές έχουν καθυστερήσει, με τα εισαγόμενα είδη να προστίθενται στα μενού της Ημέρας 2 αν το τελωνείο τα αποδεσμεύσει εγκαίρως. Ο προϋπολογισμός υπερωριών προσωπικού του Chef Σταύρου έχει πλαφόν 2.800€, που καλύπτει 4 προσωρινούς εργαζομένους για όλο το φεστιβάλ — αλλά όχι τους 6 που ζήτησε αρχικά."
+                  "en": "NARRATOR ONLY: My record shows Chef Stavros wants the private dining room for Chef Yamamoto.\nIt does not show the room's bookings.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει: ο σεφ Σταύρος θέλει την ιδιωτική τραπεζαρία για τον σεφ Yamamoto.\nΔεν δείχνει τις κρατήσεις της αίθουσας."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold updated OPERATIONS information with new conflicts. The generator rental company has contacted you and informed you that the large unit you reserved is no longer available — the only generator they can supply is a smaller model that can power 6 cooking stations, not the 8 you originally planned. The sound permit application has been submitted to the municipality, but a clerk has informed you that they now require a noise impact assessment, which adds a minimum 3 working days to the approval process — this pushes the permit decision past the festival date. The shuttle bus company needs a confirmed passenger schedule by tomorrow and requires a non-refundable €2,000 deposit to reserve 4 buses for the two festival days. A hotel guest, Mr. Richter from Germany, has already filed a formal complaint about construction noise from the early festival setup work and is threatening to leave a negative review and request a partial refund for disturbance during his holiday.\n\nRECORDER ONLY: You hold the OPERATIONS negotiation position with proposed solutions. Safety regulations are non-negotiable — fire distances, electrical limits, and insurance requirements must all be met. The Operations team proposes the following solutions. For power: the smaller generator supports 6 outdoor stations, and the hotel's own electrical system can add 2 more low-power stations using induction cooktops instead of gas — total outdoor capacity is 8 stations but only 6 can use open flame. For parking: the shuttle service from town is essential and the €2,000 deposit must be paid tomorrow. For the sound permit: an emergency application through the Regional Tourism Office may bypass the standard municipal process — Mrs. Papadaki, the Regional Tourism Director who is on the VIP list, could potentially support this. For guest disturbance: a phased setup plan with no construction work before 9:00 or after 18:00, and complimentary spa vouchers for affected hotel guests.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε ενημερωμένες πληροφορίες OPERATIONS με νέες συγκρούσεις. Η εταιρεία ενοικίασης γεννητριών σας ενημέρωσε ότι η μεγάλη μονάδα που είχατε κρατήσει δεν είναι πλέον διαθέσιμη — η μόνη γεννήτρια που μπορούν να σας προμηθεύσουν είναι ένα μικρότερο μοντέλο που μπορεί να τροφοδοτήσει 6 σταθμούς μαγειρικής, όχι 8 όπως είχατε αρχικά σχεδιάσει. Η αίτηση άδειας ήχου έχει υποβληθεί στον δήμο, αλλά ένας υπάλληλος σάς ενημέρωσε ότι τώρα απαιτούν μελέτη ηχητικής επίπτωσης, η οποία προσθέτει τουλάχιστον 3 εργάσιμες ημέρες στη διαδικασία έγκρισης — αυτό μεταθέτει την απόφαση για την άδεια μετά την ημερομηνία του φεστιβάλ. Η εταιρεία shuttle bus χρειάζεται επιβεβαιωμένο πρόγραμμα επιβατών έως αύριο και ζητά μη επιστρεπτέα προκαταβολή 2.000€ για να δεσμεύσει 4 λεωφορεία για τις δύο ημέρες του φεστιβάλ. Ένας πελάτης του ξενοδοχείου, ο κ. Richter από τη Γερμανία, έχει ήδη υποβάλει επίσημο παράπονο για θόρυβο από τα πρώτα έργα στησίματος του φεστιβάλ και απειλεί να αφήσει αρνητική κριτική και να ζητήσει μερική επιστροφή χρημάτων για την ενόχληση κατά τη διάρκεια των διακοπών του.\n\nΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε τη θέση διαπραγμάτευσης του OPERATIONS με προτεινόμενες λύσεις. Οι κανονισμοί ασφαλείας είναι μη διαπραγματεύσιμοι — οι αποστάσεις πυρασφάλειας, τα ηλεκτρικά όρια και οι ασφαλιστικές απαιτήσεις πρέπει όλα να τηρούνται. Η ομάδα Operations προτείνει τις εξής λύσεις. Για την ισχύ: η μικρότερη γεννήτρια υποστηρίζει 6 εξωτερικούς σταθμούς, και το ηλεκτρολογικό σύστημα του ξενοδοχείου μπορεί να προσθέσει 2 επιπλέον σταθμούς χαμηλής ισχύος χρησιμοποιώντας επαγωγικές εστίες αντί για αέριο — η συνολική εξωτερική χωρητικότητα είναι 8 σταθμοί, αλλά μόνο οι 6 μπορούν να χρησιμοποιήσουν γυμνή φλόγα. Για το πάρκινγκ: η υπηρεσία shuttle από την πόλη είναι απαραίτητη και η προκαταβολή των 2.000€ πρέπει να καταβληθεί αύριο. Για την άδεια ήχου: μια αίτηση εκτάκτου ανάγκης μέσω του Περιφερειακού Τουριστικού Γραφείου ίσως παρακάμψει την τυπική δημοτική διαδικασία — η κα Παπαδάκη, η Περιφερειακή Διευθύντρια Τουρισμού που είναι στη λίστα VIP, θα μπορούσε ενδεχομένως να υποστηρίξει αυτό το αίτημα. Για την ενόχληση των πελατών: σταδιακό πλάνο στησίματος χωρίς εργασίες πριν τις 9:00 ή μετά τις 18:00, και δωρεάν spa vouchers για τους επηρεαζόμενους πελάτες του ξενοδοχείου."
+                  "en": "RECORDER ONLY: My record shows the hotel's insurance expires in 10 days.\nShuttles need a €2,000 deposit tomorrow.\nIt does not show the pool rule.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει: η ασφάλιση του ξενοδοχείου λήγει σε 10 ημέρες.\nΤα λεωφορεία θέλουν προκαταβολή 2.000 € αύριο.\nΔεν δείχνει τον κανόνα της πισίνας."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold updated MARKETING/PR information with new conflicts. The Naxos Gold olive oil sponsor has threatened to withdraw their €8,000 sponsorship unless their brand banner is displayed at the main entrance and at every cooking station — but Chef Dupont has already stated he will leave if sponsor branding is visible near the cooking area. The 2 television crews want to film inside the kitchen during preparation for a \"behind the scenes\" segment, but Chef Stavros has refused — he cites hygiene regulations and says he does not want his recipes and techniques filmed for broadcast. The Michelin guide inspector's attendance is now officially confirmed, but they have requested to remain completely anonymous — this means the hotel must ensure VIP-level food quality and service at every station without knowing which guest is the inspector. Three social media influencers with a combined following of 200,000 have contacted the hotel requesting complimentary attendance and free hotel rooms for 2 nights in exchange for coverage — but the hotel is fully booked during the festival.\n\nCRITIC ONLY: You hold the MARKETING/PR negotiation position with proposed solutions. The Marketing team has developed a creative compromise for the sponsor conflict: Naxos Gold branding can be displayed prominently at the main entrance, registration area, and the gala dinner tables — but not at the cooking stations, satisfying both the sponsor's visibility needs and Chef Dupont's artistic requirements. For media management, the TV crews can film a controlled \"prep preview\" segment in a staging area rather than the working kitchen — this protects Chef Stavros's concerns while still giving broadcasters their content. For the Michelin inspector, the Marketing team recommends a \"VIP quality everywhere\" approach: every station must serve at its highest standard, and the hotel should assign a discreet floor manager to monitor quality. The social media influencers can receive complimentary day passes and a lunch experience rather than free rooms.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε ενημερωμένες πληροφορίες MARKETING/PR με νέες συγκρούσεις. Ο χορηγός ελαιολάδου Naxos Gold έχει απειλήσει να αποσύρει τη χορηγία του των 8.000€ εκτός αν το banner του brand τοποθετηθεί στην κεντρική είσοδο και σε κάθε σταθμό μαγειρικής — αλλά ο Chef Dupont έχει ήδη δηλώσει ότι θα αποχωρήσει αν είναι ορατό branding χορηγού κοντά στη ζώνη μαγειρικής. Τα 2 τηλεοπτικά συνεργεία θέλουν να γυρίσουν μέσα στην κουζίνα κατά την προετοιμασία για ένα «behind the scenes» τμήμα, αλλά ο Chef Σταύρος αρνήθηκε — επικαλείται τους κανονισμούς υγιεινής και δηλώνει ότι δεν θέλει οι συνταγές και οι τεχνικές του να γυριστούν για τηλεοπτική εκπομπή. Η παρουσία του inspector του οδηγού Michelin έχει πλέον επίσημα επιβεβαιωθεί, αλλά έχει ζητήσει να παραμείνει εντελώς ανώνυμος — αυτό σημαίνει ότι το ξενοδοχείο πρέπει να διασφαλίσει ποιότητα φαγητού και εξυπηρέτησης VIP επιπέδου σε κάθε σταθμό χωρίς να γνωρίζει ποιος πελάτης είναι ο inspector. Τρεις influencers social media με συνολικό followers 200.000 έχουν επικοινωνήσει με το ξενοδοχείο ζητώντας δωρεάν συμμετοχή και δωρεάν δωμάτια για 2 βραδιές με αντάλλαγμα την κάλυψη — αλλά το ξενοδοχείο είναι πλήρως κατειλημμένο κατά τη διάρκεια του φεστιβάλ.\n\nΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τη θέση διαπραγμάτευσης του MARKETING/PR με προτεινόμενες λύσεις. Η ομάδα Marketing έχει αναπτύξει έναν δημιουργικό συμβιβασμό για τη σύγκρουση χορηγιών: το branding της Naxos Gold μπορεί να προβληθεί με εμφανή τρόπο στην κεντρική είσοδο, στον χώρο εγγραφής και στα τραπέζια του gala dinner — αλλά όχι στους σταθμούς μαγειρικής, ικανοποιώντας ταυτόχρονα τις ανάγκες προβολής του χορηγού και τις καλλιτεχνικές απαιτήσεις του Chef Dupont. Για τη διαχείριση των μέσων, τα τηλεοπτικά συνεργεία μπορούν να γυρίσουν ένα ελεγχόμενο «prep preview» τμήμα σε χώρο staging αντί για την κουζίνα εργασίας — αυτό προστατεύει τις ανησυχίες του Chef Σταύρου ενώ δίνει ταυτόχρονα στους τηλεοπτικούς σταθμούς το περιεχόμενο που χρειάζονται. Για τον inspector Michelin, η ομάδα Marketing συνιστά μια προσέγγιση «VIP ποιότητα παντού»: κάθε σταθμός πρέπει να σερβίρει στο υψηλότερο επίπεδό του, και το ξενοδοχείο θα πρέπει να αναθέσει σε έναν διακριτικό υπεύθυνο ορόφου την παρακολούθηση της ποιότητας. Οι influencers social media μπορούν να λάβουν δωρεάν day passes και ένα lunch experience αντί για δωρεάν δωμάτια."
+                  "en": "CRITIC ONLY: My record shows the private dining room is for the Michelin inspector.\nWine sponsor Ktima Voyatzi competes with the inspector's own winery.\nIt does not show the kitchen's plans.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για τον επιθεωρητή Michelin.\nΟ χορηγός κρασιού Ktima Voyatzi ανταγωνίζεται το οινοποιείο του επιθεωρητή.\nΔεν δείχνει τα σχέδια της κουζίνας."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "EVENT COORDINATOR — The Insurance Clause",
-                    "el": "EVENT COORDINATOR — Η Ασφαλιστική Ρήτρα"
+                    "en": "Event coordinator",
+                    "el": "Συντονισμός εκδήλωσης"
                   },
                   "witness": {
-                    "en": "You hold updated EVENT COORDINATOR information with new conflicts. The celebrity chef for the rooftop welcome reception, Chef Dupont, has just announced that he is bringing his own film crew — 5 people with professional camera and lighting equipment — and they require exclusive use of the rooftop bar for 3 hours to film a segment for a French television programme.\n\nYou hold the EVENT COORDINATOR negotiation position with areas of flexibility. Ms. Fontaine is willing to make specific compromises.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες EVENT COORDINATOR με νέες συγκρούσεις. Ο celebrity chef της δεξίωσης καλωσορίσματος στο rooftop, ο Chef Dupont, μόλις ανακοίνωσε ότι φέρνει το δικό του συνεργείο λήψης — 5 άτομα με επαγγελματικό εξοπλισμό κάμερας και φωτισμού — και χρειάζονται αποκλειστική χρήση του rooftop bar για 3 ώρες για να γυρίσουν τμήμα γαλλικού τηλεοπτικού προγράμματος.\n\nΈχετε τη θέση διαπραγμάτευσης του EVENT COORDINATOR με τα περιθώρια ευελιξίας. Η κα Fontaine είναι διατεθειμένη να κάνει συγκεκριμένους συμβιβασμούς."
+                    "en": "Insurance clause.",
+                    "el": "Ασφαλιστική ρήτρα."
                   },
                   "scene": {
-                    "en": "You hold updated EVENT COORDINATOR information with new conflicts. The celebrity chef for the rooftop welcome reception, Chef Dupont, has just announced that he is bringing his own film crew — 5 people with professional camera and lighting equipment — and they require exclusive use of the rooftop bar for 3 hours to film a segment for a French television programme. As a result, the rooftop cannot be used for other festival activities during this time, and regular hotel guests would lose access to the rooftop bar for the entire evening. The organiser, Ms. Fontaine, also wants to add a children's cooking workshop to the programme to attract families, but there is no obvious space or time slot available. Additionally, the Japanese and Lebanese delegations have conflicting requirements for the welcome ceremony: the Japanese delegation expects a formal, quiet reception with no alcohol served during the opening speech, while the Lebanese delegation has planned a traditional toast with arak as part of their cultural greeting.\n\nYou hold the EVENT COORDINATOR negotiation position with areas of flexibility. Ms. Fontaine has reviewed all the constraints and is willing to make specific compromises. She can reduce the chef count from 12 to 8 active chefs if the quality and variety of cuisines remain strong — but going below 8 would damage the festival's international reputation. She is flexible on the rooftop reception timing: Chef Dupont's filming can be reduced from 3 hours to 90 minutes if he receives a dedicated space for a private meet-and-greet with VIP guests. The children's workshop can be moved to the hotel garden area on the morning of Day 2, avoiding conflict with main festival activities. For the cultural conflict, she proposes two separate welcome moments — a formal Japanese-style opening followed by a Mediterranean-style toast 20 minutes later.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες EVENT COORDINATOR με νέες συγκρούσεις. Ο celebrity chef της δεξίωσης καλωσορίσματος στο rooftop, ο Chef Dupont, μόλις ανακοίνωσε ότι φέρνει το δικό του συνεργείο λήψης — 5 άτομα με επαγγελματικό εξοπλισμό κάμερας και φωτισμού — και χρειάζονται αποκλειστική χρήση του rooftop bar για 3 ώρες για να γυρίσουν τμήμα γαλλικού τηλεοπτικού προγράμματος. Αυτό σημαίνει ότι το rooftop δεν μπορεί να χρησιμοποιηθεί για άλλες δραστηριότητες του φεστιβάλ κατά τη διάρκεια αυτού του χρόνου, και οι τακτικοί πελάτες του ξενοδοχείου θα έχαναν την πρόσβαση στο rooftop bar για όλο το βράδυ. Η διοργανώτρια, κα Fontaine, θέλει επίσης να προσθέσει ένα εργαστήριο μαγειρικής για παιδιά στο πρόγραμμα για να προσελκύσει οικογένειες, αλλά δεν υπάρχει προφανής διαθέσιμος χώρος ή χρονική θυρίδα. Επιπλέον, η ιαπωνική και η λιβανέζικη αντιπροσωπεία έχουν αντικρουόμενες απαιτήσεις για την τελετή καλωσορίσματος: η ιαπωνική αντιπροσωπεία αναμένει μια επίσημη, ήσυχη δεξίωση χωρίς σερβίρισμα αλκοόλ κατά την εναρκτήρια ομιλία, ενώ η λιβανέζικη αντιπροσωπεία έχει προγραμματίσει παραδοσιακή πρόποση με arak ως μέρος του πολιτισμικού της χαιρετισμού.\n\nΈχετε τη θέση διαπραγμάτευσης του EVENT COORDINATOR με τα περιθώρια ευελιξίας. Η κα Fontaine έχει εξετάσει όλους τους περιορισμούς και είναι διατεθειμένη να κάνει συγκεκριμένους συμβιβασμούς. Μπορεί να μειώσει τον αριθμό των chefs από 12 σε 8 ενεργούς chefs αν η ποιότητα και η ποικιλία των κουζινών παραμείνει ισχυρή — αλλά κάτω από τους 8 θα έπληττε τη διεθνή φήμη του φεστιβάλ. Είναι ευέλικτη ως προς τον χρόνο της δεξίωσης στο rooftop: η λήψη του Chef Dupont μπορεί να μειωθεί από 3 ώρες σε 90 λεπτά αν του παραχωρηθεί αποκλειστικός χώρος για ιδιωτικό meet-and-greet με τους VIP καλεσμένους. Το παιδικό εργαστήριο μπορεί να μεταφερθεί στον κήπο του ξενοδοχείου το πρωί της Ημέρας 2, αποφεύγοντας τη σύγκρουση με τις κύριες δραστηριότητες του φεστιβάλ. Για την πολιτισμική σύγκρουση, προτείνει δύο ξεχωριστές στιγμές καλωσορίσματος — μια επίσημη ιαπωνικού τύπου εναρκτήρια ακολουθούμενη από μια μεσογειακή πρόποση 20 λεπτά αργότερα."
+                    "en": "My record shows Ms. Fontaine's insurance rule: open flames 15 m from the pool.",
+                    "el": "Το αρχείο μου δείχνει ασφαλιστικό όρο της κας Fontaine: φλόγα 15 μέτρα από την πισίνα."
                   },
                   "keyDetail": {
-                    "en": "Ms. Fontaine has just informed you that the festival's insurance policy requires a minimum of 15 metres between any open-flame cooking station and any swimming pool — the pool terrace cooking stations are currently planned at only 8 metres from the pool edge, which means the insurance will not cover the outdoor cooking area unless the stations are moved further from the pool, reducing the terrace's maximum capacity from 8 stations to 5.\n\nMs. Fontaine has revealed her final non-negotiable condition: the gala dinner must remain a seated event for exactly 200 guests in the main ballroom — she will not accept a buffet format, a reduced guest count, or an outdoor alternative, because the international tourism board sponsor has specifically contracted a formal seated dinner as a condition of their €25,000 contribution, and the contract cannot be modified at this stage.",
-                    "el": "Η κα Fontaine σας ενημέρωσε μόλις ότι η ασφαλιστική πολιτική του φεστιβάλ απαιτεί απόσταση τουλάχιστον 15 μέτρων ανάμεσα σε οποιονδήποτε σταθμό μαγειρικής με γυμνή φλόγα και οποιαδήποτε πισίνα — οι σταθμοί μαγειρικής στο pool terrace είναι επί του παρόντος προγραμματισμένοι σε μόλις 8 μέτρα από το χείλος της πισίνας, πράγμα που σημαίνει ότι η ασφάλιση δεν θα καλύψει τον εξωτερικό χώρο μαγειρικής, εκτός αν οι σταθμοί μετακινηθούν πιο μακριά από την πισίνα, μειώνοντας τη μέγιστη χωρητικότητα του terrace από 8 σε 5 σταθμούς.\n\nΗ κα Fontaine αποκάλυψε τον τελικό μη διαπραγματεύσιμο όρο της: το gala dinner πρέπει να παραμείνει καθιστή εκδήλωση για ακριβώς 200 καλεσμένους στην κεντρική αίθουσα δεξιώσεων (ballroom) — δεν θα αποδεχθεί μορφή buffet, μειωμένο αριθμό καλεσμένων ή εξωτερική εναλλακτική, επειδή ο χορηγός από τον διεθνή τουριστικό οργανισμό έχει συμβληθεί ρητά για επίσημο καθιστό δείπνο ως προϋπόθεση της χρηματοδοτικής συνεισφοράς των 25.000€, και το συμβόλαιο δεν μπορεί να τροποποιηθεί σε αυτό το στάδιο."
+                    "en": "The stations are planned only 8 m away.",
+                    "el": "Οι σταθμοί σχεδιάστηκαν μόλις 8 μέτρα μακριά."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -21132,20 +21035,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "F&B DEPARTMENT — The Kitchen Conflict",
-                    "el": "F&B DEPARTMENT — Η Σύγκρουση Κουζίνας"
+                    "en": "F&B department",
+                    "el": "Τμήμα εστίασης"
                   },
                   "witness": {
-                    "en": "You hold updated F&B DEPARTMENT information with new conflicts. The 3 specialty imported ingredients — wagyu beef, dried chilies, and za'atar — are stuck in customs at Piraeus port due to a paperwork error, and the customs broker estimates a minimum 5-day delay for clearance.\n\nYou hold the F&B DEPARTMENT negotiation position with proposed solutions. Chef Stavros acknowledges the kitchen capacity limits as hard constraints that cannot be changed, but he has developed creative solutions.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες F&B DEPARTMENT με νέες συγκρούσεις. Τα 3 specialty εισαγόμενα υλικά — wagyu, αποξηραμένες πιπεριές και za'atar — έχουν κολλήσει στο τελωνείο του λιμανιού του Πειραιά λόγω σφάλματος στα χαρτιά, και ο εκτελωνιστής εκτιμά καθυστέρηση τουλάχιστον 5 ημερών για τον εκτελωνισμό.\n\nΈχετε τη θέση διαπραγμάτευσης του F&B DEPARTMENT με προτεινόμενες λύσεις. Ο Chef Σταύρος αναγνωρίζει ότι τα όρια δυναμικότητας της κουζίνας είναι αμετακίνητοι περιορισμοί, αλλά έχει αναπτύξει δημιουργικές λύσεις."
+                    "en": "Kitchen plan.",
+                    "el": "Σχέδιο κουζίνας."
                   },
                   "scene": {
-                    "en": "You hold updated F&B DEPARTMENT information with new conflicts. The 3 specialty imported ingredients — wagyu beef, dried chilies, and za'atar — are stuck in customs at Piraeus port due to a paperwork error, and the customs broker estimates a minimum 5-day delay for clearance. As a result, the ingredients may not arrive in time, and a backup plan using local alternatives is needed — but 3 of the international chefs have stated that substitutions are unacceptable for their signature dishes. Chef Kenji Yamamoto, the Japanese chef, has demanded a completely separate kitchen prep area because his restaurant holds a Michelin star and he cannot risk any cross-contamination that could damage his brand. The wine tasting programme requires temperature-controlled storage at exactly 14°C for 200 bottles, but the hotel's wine cellar can hold only 80 bottles — a temporary climate-controlled unit would cost €3,000 to rent. Meanwhile, regular hotel guests have already been promised their usual à la carte dining experience, and the restaurant cannot close during the festival.\n\nYou hold the F&B DEPARTMENT negotiation position with proposed solutions. Chef Stavros acknowledges the kitchen capacity limits as hard constraints that cannot be changed, but he has developed creative solutions. He proposes partnering with 2 respected local restaurants — Taverna Thalassa and Ouzeri Paradosi — to host satellite cooking stations off their premises, which would allow 4 additional chefs to prepare dishes outside the hotel kitchen. The menu can be adapted to use locally available ingredients for chefs whose specialty imports are delayed, with the imported items added to Day 2 menus if customs clears them in time. Chef Stavros's staff overtime budget has a ceiling of €2,800, which covers 4 temporary workers for the full festival — but not the 6 he originally requested.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες F&B DEPARTMENT με νέες συγκρούσεις. Τα 3 specialty εισαγόμενα υλικά — wagyu, αποξηραμένες πιπεριές και za'atar — έχουν κολλήσει στο τελωνείο του λιμανιού του Πειραιά λόγω σφάλματος στα χαρτιά, και ο εκτελωνιστής εκτιμά καθυστέρηση τουλάχιστον 5 ημερών για τον εκτελωνισμό. Αυτό σημαίνει ότι τα υλικά ενδέχεται να μη φτάσουν εγκαίρως, και χρειάζεται backup plan με χρήση τοπικών εναλλακτικών — αλλά 3 από τους διεθνείς chefs έχουν δηλώσει ότι η υποκατάσταση είναι απαράδεκτη για τα signature πιάτα τους. Ο Chef Kenji Yamamoto, ο Ιάπωνας chef, έχει απαιτήσει εντελώς ξεχωριστό χώρο προετοιμασίας στην κουζίνα επειδή το εστιατόριό του διατηρεί αστέρι Michelin και δεν μπορεί να ρισκάρει καμία διασταυρούμενη μόλυνση που θα μπορούσε να βλάψει το brand του. Το πρόγραμμα wine tasting απαιτεί αποθήκευση σε ελεγχόμενη θερμοκρασία ακριβώς 14°C για 200 φιάλες, αλλά η κάβα κρασιών του ξενοδοχείου μπορεί να χωρέσει μόνο 80 φιάλες — μια προσωρινή κλιματιζόμενη μονάδα θα κόστιζε 3.000€ για ενοικίαση. Στο μεταξύ, στους τακτικούς πελάτες του ξενοδοχείου έχει ήδη υποσχεθεί η συνήθης à la carte γευστική εμπειρία τους, και το εστιατόριο δεν μπορεί να κλείσει κατά τη διάρκεια του φεστιβάλ.\n\nΈχετε τη θέση διαπραγμάτευσης του F&B DEPARTMENT με προτεινόμενες λύσεις. Ο Chef Σταύρος αναγνωρίζει ότι τα όρια δυναμικότητας της κουζίνας είναι αμετακίνητοι περιορισμοί, αλλά έχει αναπτύξει δημιουργικές λύσεις. Προτείνει τη συνεργασία με 2 αξιόλογα τοπικά εστιατόρια — την Ταβέρνα Θάλασσα και το Ουζερί Παράδοση — για να φιλοξενήσουν δορυφορικούς σταθμούς μαγειρικής στους χώρους τους, κάτι που θα επέτρεπε σε 4 επιπλέον chefs να προετοιμάζουν τα πιάτα τους εκτός της κουζίνας του ξενοδοχείου. Το μενού μπορεί να προσαρμοστεί ώστε να χρησιμοποιεί τοπικά διαθέσιμα υλικά για τους chefs των οποίων οι εισαγωγές έχουν καθυστερήσει, με τα εισαγόμενα είδη να προστίθενται στα μενού της Ημέρας 2 αν το τελωνείο τα αποδεσμεύσει εγκαίρως. Ο προϋπολογισμός υπερωριών προσωπικού του Chef Σταύρου έχει πλαφόν 2.800€, που καλύπτει 4 προσωρινούς εργαζομένους για όλο το φεστιβάλ — αλλά όχι τους 6 που ζήτησε αρχικά."
+                    "en": "My record shows Chef Stavros wants the private dining room for Chef Yamamoto.",
+                    "el": "Το αρχείο μου δείχνει: ο σεφ Σταύρος θέλει την ιδιωτική τραπεζαρία για τον σεφ Yamamoto."
                   },
                   "keyDetail": {
-                    "en": "Chef Stavros has informed you that if Chef Yamamoto receives a private prep area, the remaining kitchen space can only support 3 simultaneous cooking stations instead of 4 — and this reduction, combined with the imported ingredient delays, means that at least 4 of the international chefs will have no preparation space or ingredients to work with during the festival's first day.\n\nChef Stavros proposes that Chef Yamamoto's private prep area request can be solved by converting the hotel's private dining room into a temporary dedicated kitchen — but this room is already reserved for the Michelin inspector's anonymous VIP dining experience that the Marketing team is planning, and neither Chef Stavros nor the Marketing team knows about the other's plan for the same space.",
-                    "el": "Ο Chef Σταύρος σας έχει ενημερώσει ότι αν ο Chef Yamamoto λάβει ιδιωτικό χώρο προετοιμασίας, ο υπόλοιπος χώρος της κουζίνας μπορεί να υποστηρίξει μόνο 3 ταυτόχρονους σταθμούς μαγειρικής αντί για 4 — και αυτή η μείωση, σε συνδυασμό με τις καθυστερήσεις των εισαγόμενων υλικών, σημαίνει ότι τουλάχιστον 4 από τους διεθνείς chefs δεν θα έχουν ούτε χώρο προετοιμασίας ούτε υλικά για να εργαστούν την πρώτη ημέρα του φεστιβάλ.\n\nΟ Chef Σταύρος προτείνει ότι το αίτημα του Chef Yamamoto για ιδιωτικό χώρο προετοιμασίας μπορεί να λυθεί μετατρέποντας τον ιδιωτικό χώρο εστίασης του ξενοδοχείου σε προσωρινή ειδικά αφιερωμένη κουζίνα — αλλά ο χώρος αυτός είναι ήδη κρατημένος για την ανώνυμη VIP γευστική εμπειρία του inspector Michelin που σχεδιάζει η ομάδα Marketing, και ούτε ο Chef Σταύρος ούτε η ομάδα Marketing γνωρίζουν ο ένας το σχέδιο του άλλου για τον ίδιο χώρο."
+                    "en": "A kitchen prep area leaves 3 stations, not 4.",
+                    "el": "Χώρος προετοιμασίας στην κουζίνα αφήνει 3 σταθμούς, όχι 4."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -21161,20 +21064,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "OPERATIONS — The Expiring Policy",
-                    "el": "OPERATIONS — Η Λήξη Ασφαλιστηρίου"
+                    "en": "Operations",
+                    "el": "Λειτουργίες"
                   },
                   "witness": {
-                    "en": "You hold updated OPERATIONS information with new conflicts. The generator rental company has contacted you and informed you that the large unit you reserved is no longer available — the only generator they can supply is a smaller model that can power 6 cooking stations, not the 8 you originally planned.\n\nYou hold the OPERATIONS negotiation position with proposed solutions. Safety regulations are non-negotiable — fire distances, electrical limits, and insurance requirements must all be met.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες OPERATIONS με νέες συγκρούσεις. Η εταιρεία ενοικίασης γεννητριών σας ενημέρωσε ότι η μεγάλη μονάδα που είχατε κρατήσει δεν είναι πλέον διαθέσιμη — η μόνη γεννήτρια που μπορούν να σας προμηθεύσουν είναι ένα μικρότερο μοντέλο που μπορεί να τροφοδοτήσει 6 σταθμούς μαγειρικής, όχι 8 όπως είχατε αρχικά σχεδιάσει.\n\nΈχετε τη θέση διαπραγμάτευσης του OPERATIONS με προτεινόμενες λύσεις. Οι κανονισμοί ασφαλείας είναι μη διαπραγματεύσιμοι — οι αποστάσεις πυρασφάλειας, τα ηλεκτρικά όρια και οι ασφαλιστικές απαιτήσεις πρέπει όλα να τηρούνται."
+                    "en": "Operations file.",
+                    "el": "Φάκελος λειτουργιών."
                   },
                   "scene": {
-                    "en": "You hold updated OPERATIONS information with new conflicts. The generator rental company has contacted you and informed you that the large unit you reserved is no longer available — the only generator they can supply is a smaller model that can power 6 cooking stations, not the 8 you originally planned. The sound permit application has been submitted to the municipality, but a clerk has informed you that they now require a noise impact assessment, which adds a minimum 3 working days to the approval process — this pushes the permit decision past the festival date. The shuttle bus company needs a confirmed passenger schedule by tomorrow and requires a non-refundable €2,000 deposit to reserve 4 buses for the two festival days. A hotel guest, Mr. Richter from Germany, has already filed a formal complaint about construction noise from the early festival setup work and is threatening to leave a negative review and request a partial refund for disturbance during his holiday.\n\nYou hold the OPERATIONS negotiation position with proposed solutions. Safety regulations are non-negotiable — fire distances, electrical limits, and insurance requirements must all be met. The Operations team proposes the following solutions. For power: the smaller generator supports 6 outdoor stations, and the hotel's own electrical system can add 2 more low-power stations using induction cooktops instead of gas — total outdoor capacity is 8 stations but only 6 can use open flame. For parking: the shuttle service from town is essential and the €2,000 deposit must be paid tomorrow. For the sound permit: an emergency application through the Regional Tourism Office may bypass the standard municipal process — Mrs. Papadaki, the Regional Tourism Director who is on the VIP list, could potentially support this. For guest disturbance: a phased setup plan with no construction work before 9:00 or after 18:00, and complimentary spa vouchers for affected hotel guests.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες OPERATIONS με νέες συγκρούσεις. Η εταιρεία ενοικίασης γεννητριών σας ενημέρωσε ότι η μεγάλη μονάδα που είχατε κρατήσει δεν είναι πλέον διαθέσιμη — η μόνη γεννήτρια που μπορούν να σας προμηθεύσουν είναι ένα μικρότερο μοντέλο που μπορεί να τροφοδοτήσει 6 σταθμούς μαγειρικής, όχι 8 όπως είχατε αρχικά σχεδιάσει. Η αίτηση άδειας ήχου έχει υποβληθεί στον δήμο, αλλά ένας υπάλληλος σάς ενημέρωσε ότι τώρα απαιτούν μελέτη ηχητικής επίπτωσης, η οποία προσθέτει τουλάχιστον 3 εργάσιμες ημέρες στη διαδικασία έγκρισης — αυτό μεταθέτει την απόφαση για την άδεια μετά την ημερομηνία του φεστιβάλ. Η εταιρεία shuttle bus χρειάζεται επιβεβαιωμένο πρόγραμμα επιβατών έως αύριο και ζητά μη επιστρεπτέα προκαταβολή 2.000€ για να δεσμεύσει 4 λεωφορεία για τις δύο ημέρες του φεστιβάλ. Ένας πελάτης του ξενοδοχείου, ο κ. Richter από τη Γερμανία, έχει ήδη υποβάλει επίσημο παράπονο για θόρυβο από τα πρώτα έργα στησίματος του φεστιβάλ και απειλεί να αφήσει αρνητική κριτική και να ζητήσει μερική επιστροφή χρημάτων για την ενόχληση κατά τη διάρκεια των διακοπών του.\n\nΈχετε τη θέση διαπραγμάτευσης του OPERATIONS με προτεινόμενες λύσεις. Οι κανονισμοί ασφαλείας είναι μη διαπραγματεύσιμοι — οι αποστάσεις πυρασφάλειας, τα ηλεκτρικά όρια και οι ασφαλιστικές απαιτήσεις πρέπει όλα να τηρούνται. Η ομάδα Operations προτείνει τις εξής λύσεις. Για την ισχύ: η μικρότερη γεννήτρια υποστηρίζει 6 εξωτερικούς σταθμούς, και το ηλεκτρολογικό σύστημα του ξενοδοχείου μπορεί να προσθέσει 2 επιπλέον σταθμούς χαμηλής ισχύος χρησιμοποιώντας επαγωγικές εστίες αντί για αέριο — η συνολική εξωτερική χωρητικότητα είναι 8 σταθμοί, αλλά μόνο οι 6 μπορούν να χρησιμοποιήσουν γυμνή φλόγα. Για το πάρκινγκ: η υπηρεσία shuttle από την πόλη είναι απαραίτητη και η προκαταβολή των 2.000€ πρέπει να καταβληθεί αύριο. Για την άδεια ήχου: μια αίτηση εκτάκτου ανάγκης μέσω του Περιφερειακού Τουριστικού Γραφείου ίσως παρακάμψει την τυπική δημοτική διαδικασία — η κα Παπαδάκη, η Περιφερειακή Διευθύντρια Τουρισμού που είναι στη λίστα VIP, θα μπορούσε ενδεχομένως να υποστηρίξει αυτό το αίτημα. Για την ενόχληση των πελατών: σταδιακό πλάνο στησίματος χωρίς εργασίες πριν τις 9:00 ή μετά τις 18:00, και δωρεάν spa vouchers για τους επηρεαζόμενους πελάτες του ξενοδοχείου."
+                    "en": "My record shows the hotel's insurance expires in 10 days.",
+                    "el": "Το αρχείο μου δείχνει: η ασφάλιση του ξενοδοχείου λήγει σε 10 ημέρες."
                   },
                   "keyDetail": {
-                    "en": "The Operations team has discovered that the hotel's building insurance policy expires in 10 days and the renewal has not been processed yet — the insurance broker has warned that hosting a 500-person public event during the gap between policies would leave the hotel completely uninsured for any accident, injury, or property damage during the festival, and the rushed renewal with event coverage will cost an additional €4,500 above the standard premium.\n\nThe Operations manager has calculated the total additional infrastructure costs for the festival: generator rental (€1,800), shuttle bus deposit and service (€4,200 total), rushed insurance renewal with event coverage (€4,500), temporary electrical installation (€1,200), and portable toilet rental for outdoor areas (€900) — totalling €12,600 in operations costs alone, which has not been included in any department's current budget and must be approved by hotel ownership before any commitments are made.",
-                    "el": "Η ομάδα Operations ανακάλυψε ότι το ασφαλιστήριο συμβόλαιο του κτιρίου του ξενοδοχείου λήγει σε 10 ημέρες και η ανανέωση δεν έχει ακόμη διεκπεραιωθεί — ο ασφαλιστικός μεσίτης έχει προειδοποιήσει ότι η φιλοξενία μιας δημόσιας εκδήλωσης 500 ατόμων κατά τη διάρκεια του κενού μεταξύ των δύο ασφαλιστηρίων θα άφηνε το ξενοδοχείο εντελώς ανασφάλιστο για οποιοδήποτε ατύχημα, τραυματισμό ή υλική ζημιά κατά τη διάρκεια του φεστιβάλ, και η επείγουσα ανανέωση με κάλυψη εκδήλωσης θα κοστίσει επιπλέον 4.500€ πάνω από το τυπικό ασφάλιστρο.\n\nΟ υπεύθυνος Operations έχει υπολογίσει τα συνολικά πρόσθετα κόστη υποδομής για το φεστιβάλ: ενοικίαση γεννήτριας (1.800€), προκαταβολή και υπηρεσία shuttle bus (4.200€ συνολικά), επείγουσα ανανέωση ασφάλισης με κάλυψη εκδήλωσης (4.500€), προσωρινή ηλεκτρολογική εγκατάσταση (1.200€) και ενοικίαση φορητών τουαλετών για εξωτερικούς χώρους (900€) — συνολικά 12.600€ μόνο σε λειτουργικά κόστη, ποσό που δεν έχει συμπεριληφθεί στον τρέχοντα προϋπολογισμό κανενός τμήματος και πρέπει να εγκριθεί από την ιδιοκτησία του ξενοδοχείου πριν ληφθούν οποιεσδήποτε δεσμεύσεις."
+                    "en": "No renewal yet: the festival would be uninsured.",
+                    "el": "Δεν έχει ανανεωθεί: το φεστιβάλ θα έμενε ανασφάλιστο."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -21190,20 +21093,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "MARKETING/PR — The Sponsor Clash",
-                    "el": "MARKETING/PR — Η Σύγκρουση Χορηγών"
+                    "en": "Marketing/PR",
+                    "el": "Μάρκετινγκ/Δημόσιες Σχέσεις"
                   },
                   "witness": {
-                    "en": "You hold updated MARKETING/PR information with new conflicts. The Naxos Gold olive oil sponsor has threatened to withdraw their €8,000 sponsorship unless their brand banner is displayed at the main entrance and at every cooking station — but Chef Dupont has already stated he will leave if sponsor branding is visible near the cooking area.\n\nYou hold the MARKETING/PR negotiation position with proposed solutions. The Marketing team has developed a creative compromise for the sponsor conflict: Naxos Gold branding can be displayed prominently at the main entrance, registration area, and the gala dinner tables — but not at the cooking stations, satisfying both the sponsor's visibility needs and Chef Dupont's artistic requirements.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες MARKETING/PR με νέες συγκρούσεις. Ο χορηγός ελαιολάδου Naxos Gold έχει απειλήσει να αποσύρει τη χορηγία του των 8.000€ εκτός αν το banner του brand τοποθετηθεί στην κεντρική είσοδο και σε κάθε σταθμό μαγειρικής — αλλά ο Chef Dupont έχει ήδη δηλώσει ότι θα αποχωρήσει αν είναι ορατό branding χορηγού κοντά στη ζώνη μαγειρικής.\n\nΈχετε τη θέση διαπραγμάτευσης του MARKETING/PR με προτεινόμενες λύσεις. Η ομάδα Marketing έχει αναπτύξει έναν δημιουργικό συμβιβασμό για τη σύγκρουση χορηγιών: το branding της Naxos Gold μπορεί να προβληθεί με εμφανή τρόπο στην κεντρική είσοδο, στον χώρο εγγραφής και στα τραπέζια του gala dinner — αλλά όχι στους σταθμούς μαγειρικής, ικανοποιώντας ταυτόχρονα τις ανάγκες προβολής του χορηγού και τις καλλιτεχνικές απαιτήσεις του Chef Dupont."
+                    "en": "Marketing file.",
+                    "el": "Φάκελος μάρκετινγκ."
                   },
                   "scene": {
-                    "en": "You hold updated MARKETING/PR information with new conflicts. The Naxos Gold olive oil sponsor has threatened to withdraw their €8,000 sponsorship unless their brand banner is displayed at the main entrance and at every cooking station — but Chef Dupont has already stated he will leave if sponsor branding is visible near the cooking area. The 2 television crews want to film inside the kitchen during preparation for a \"behind the scenes\" segment, but Chef Stavros has refused — he cites hygiene regulations and says he does not want his recipes and techniques filmed for broadcast. The Michelin guide inspector's attendance is now officially confirmed, but they have requested to remain completely anonymous — this means the hotel must ensure VIP-level food quality and service at every station without knowing which guest is the inspector. Three social media influencers with a combined following of 200,000 have contacted the hotel requesting complimentary attendance and free hotel rooms for 2 nights in exchange for coverage — but the hotel is fully booked during the festival.\n\nYou hold the MARKETING/PR negotiation position with proposed solutions. The Marketing team has developed a creative compromise for the sponsor conflict: Naxos Gold branding can be displayed prominently at the main entrance, registration area, and the gala dinner tables — but not at the cooking stations, satisfying both the sponsor's visibility needs and Chef Dupont's artistic requirements. For media management, the TV crews can film a controlled \"prep preview\" segment in a staging area rather than the working kitchen — this protects Chef Stavros's concerns while still giving broadcasters their content. For the Michelin inspector, the Marketing team recommends a \"VIP quality everywhere\" approach: every station must serve at its highest standard, and the hotel should assign a discreet floor manager to monitor quality. The social media influencers can receive complimentary day passes and a lunch experience rather than free rooms.",
-                    "el": "Έχετε ενημερωμένες πληροφορίες MARKETING/PR με νέες συγκρούσεις. Ο χορηγός ελαιολάδου Naxos Gold έχει απειλήσει να αποσύρει τη χορηγία του των 8.000€ εκτός αν το banner του brand τοποθετηθεί στην κεντρική είσοδο και σε κάθε σταθμό μαγειρικής — αλλά ο Chef Dupont έχει ήδη δηλώσει ότι θα αποχωρήσει αν είναι ορατό branding χορηγού κοντά στη ζώνη μαγειρικής. Τα 2 τηλεοπτικά συνεργεία θέλουν να γυρίσουν μέσα στην κουζίνα κατά την προετοιμασία για ένα «behind the scenes» τμήμα, αλλά ο Chef Σταύρος αρνήθηκε — επικαλείται τους κανονισμούς υγιεινής και δηλώνει ότι δεν θέλει οι συνταγές και οι τεχνικές του να γυριστούν για τηλεοπτική εκπομπή. Η παρουσία του inspector του οδηγού Michelin έχει πλέον επίσημα επιβεβαιωθεί, αλλά έχει ζητήσει να παραμείνει εντελώς ανώνυμος — αυτό σημαίνει ότι το ξενοδοχείο πρέπει να διασφαλίσει ποιότητα φαγητού και εξυπηρέτησης VIP επιπέδου σε κάθε σταθμό χωρίς να γνωρίζει ποιος πελάτης είναι ο inspector. Τρεις influencers social media με συνολικό followers 200.000 έχουν επικοινωνήσει με το ξενοδοχείο ζητώντας δωρεάν συμμετοχή και δωρεάν δωμάτια για 2 βραδιές με αντάλλαγμα την κάλυψη — αλλά το ξενοδοχείο είναι πλήρως κατειλημμένο κατά τη διάρκεια του φεστιβάλ.\n\nΈχετε τη θέση διαπραγμάτευσης του MARKETING/PR με προτεινόμενες λύσεις. Η ομάδα Marketing έχει αναπτύξει έναν δημιουργικό συμβιβασμό για τη σύγκρουση χορηγιών: το branding της Naxos Gold μπορεί να προβληθεί με εμφανή τρόπο στην κεντρική είσοδο, στον χώρο εγγραφής και στα τραπέζια του gala dinner — αλλά όχι στους σταθμούς μαγειρικής, ικανοποιώντας ταυτόχρονα τις ανάγκες προβολής του χορηγού και τις καλλιτεχνικές απαιτήσεις του Chef Dupont. Για τη διαχείριση των μέσων, τα τηλεοπτικά συνεργεία μπορούν να γυρίσουν ένα ελεγχόμενο «prep preview» τμήμα σε χώρο staging αντί για την κουζίνα εργασίας — αυτό προστατεύει τις ανησυχίες του Chef Σταύρου ενώ δίνει ταυτόχρονα στους τηλεοπτικούς σταθμούς το περιεχόμενο που χρειάζονται. Για τον inspector Michelin, η ομάδα Marketing συνιστά μια προσέγγιση «VIP ποιότητα παντού»: κάθε σταθμός πρέπει να σερβίρει στο υψηλότερο επίπεδό του, και το ξενοδοχείο θα πρέπει να αναθέσει σε έναν διακριτικό υπεύθυνο ορόφου την παρακολούθηση της ποιότητας. Οι influencers social media μπορούν να λάβουν δωρεάν day passes και ένα lunch experience αντί για δωρεάν δωμάτια."
+                    "en": "My record shows the private dining room is for the Michelin inspector.",
+                    "el": "Το αρχείο μου δείχνει την ιδιωτική τραπεζαρία κλεισμένη για τον επιθεωρητή Michelin."
                   },
                   "keyDetail": {
-                    "en": "The Marketing team has learned that the Ktima Voyatzi winery sponsor is a direct competitor of the wine producer that the Michelin inspector owns in their private life — if the inspector sees that Ktima Voyatzi has exclusive pouring rights, they may perceive the event as commercially driven rather than a genuine culinary celebration, which could negatively influence any future Michelin consideration for the hotel's restaurant.\n\nThe Marketing team has prepared a full budget for PR and sponsorship management: the creative sponsor compromise requires producing new branded materials (€1,500), the media staging area setup costs €800, and the influencer hospitality package costs €1,200 — but the total marketing budget remaining for this quarter is only €2,000, meaning the team can cover the branded materials and staging area but cannot fund the influencer package without reallocating money from another department or finding additional sponsor contributions.",
-                    "el": "Η ομάδα Marketing έμαθε ότι ο χορηγός Ktima Voyatzi winery είναι άμεσος ανταγωνιστής του παραγωγού κρασιού που κατέχει στην ιδιωτική του ζωή ο inspector του οδηγού Michelin — αν ο inspector δει ότι το Ktima Voyatzi έχει αποκλειστικότητα σερβιρίσματος, ενδέχεται να εκλάβει την εκδήλωση ως εμπορικά κατευθυνόμενη αντί για γνήσιο γαστρονομικό εορτασμό, κάτι που θα μπορούσε να επηρεάσει αρνητικά οποιαδήποτε μελλοντική αξιολόγηση Michelin για το εστιατόριο του ξενοδοχείου.\n\nΗ ομάδα Marketing έχει ετοιμάσει πλήρη προϋπολογισμό για τη διαχείριση PR και χορηγιών: ο δημιουργικός συμβιβασμός χορηγού απαιτεί την παραγωγή νέων branded υλικών (1.500€), το στήσιμο του χώρου staging των μέσων κοστίζει 800€, και το πακέτο φιλοξενίας influencer κοστίζει 1.200€ — αλλά ο συνολικός υπόλοιπος προϋπολογισμός marketing για αυτό το τρίμηνο είναι μόνο 2.000€, πράγμα που σημαίνει ότι η ομάδα μπορεί να καλύψει τα branded υλικά και τον χώρο staging αλλά δεν μπορεί να χρηματοδοτήσει το πακέτο influencer χωρίς να ανακατανείμει χρήματα από άλλο τμήμα ή να βρει επιπλέον συνεισφορές από χορηγούς."
+                    "en": "Its exclusive pouring could look commercial to the inspector.",
+                    "el": "Η αποκλειστικότητά του θα φαινόταν εμπορική στον επιθεωρητή."
                   },
                   "emotionalTone": "professional_focused",
                   "arVisuals": {
@@ -21348,8 +21251,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "option_a_full_scale",
                 "text": {
-                  "en": "Option A — Proceed with the original 12-chef plan on the pool terrace, requesting additional budget for a large generator and extra temporary staff",
-                  "el": "Επιλογή Α — Προχωρήστε με το αρχικό σχέδιο 12 σεφ στη βεράντα της πισίνας, ζητώντας επιπλέον προϋπολογισμό για μεγάλη γεννήτρια και επιπλέον προσωρινό προσωπικό"
+                  "en": "Option A — Keep the 12-chef terrace plan, with extra budget for a generator and staff.",
+                  "el": "Επιλογή Α — Κράτα τους 12 σεφ στη βεράντα, με επιπλέον προϋπολογισμό για γεννήτρια και προσωπικό."
                 },
                 "consequence": {
                   "en": "Maintains maximum festival scale but ignores hard kitchen capacity constraints (max 4 stations) and fire safety limits. Chef Stavros will refuse responsibility for food safety, and the sound permit cannot be obtained in time through normal channels. Highest risk of operational failure.",
@@ -21360,8 +21263,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "option_b_satellite_stations",
                 "text": {
-                  "en": "Option B — Reduce to 8-10 on-site chefs with satellite cooking stations at 2 partner restaurants, prioritise the sound permit emergency application through Mrs. Papadaki",
-                  "el": "Επιλογή Β — Μείωση σε 8-10 σεφ εντός ξενοδοχείου με δορυφορικούς σταθμούς σε 2 συνεργαζόμενα εστιατόρια, προτεραιότητα στην επείγουσα αίτηση άδειας ήχου μέσω κας Παπαδάκη"
+                  "en": "Option B — 8-10 chefs on site, 2 satellite restaurants, emergency sound permit through Mrs. Papadaki.",
+                  "el": "Επιλογή Β — 8-10 σεφ στο ξενοδοχείο, 2 δορυφορικά εστιατόρια, επείγουσα άδεια ήχου μέσω κας Παπαδάκη."
                 },
                 "consequence": {
                   "en": "Respects kitchen and fire safety constraints while maintaining festival variety through local partnerships. The satellite concept expands the festival beyond the hotel, potentially enhancing the visitor experience. The emergency sound permit through the Regional Tourism Director is a realistic workaround. Keeps chef count above the 10-chef sponsorship threshold.",
@@ -21372,8 +21275,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "option_c_scaled_down",
                 "text": {
-                  "en": "Option C — Scale down to 6 chefs and a simplified indoor-only format to avoid all outdoor infrastructure challenges",
-                  "el": "Επιλογή Γ — Μείωση σε 6 σεφ και απλοποιημένη μορφή μόνο εσωτερικών χώρων για αποφυγή όλων των προκλήσεων υποδομής"
+                  "en": "Option C — Scale down to 6 chefs, indoors only, with no outdoor setup.",
+                  "el": "Επιλογή Γ — Μείωση σε 6 σεφ, μόνο σε εσωτερικούς χώρους, χωρίς υπαίθριες υποδομές."
                 },
                 "consequence": {
                   "en": "Eliminates most infrastructure problems but drops below the 10-chef sponsorship threshold, losing €25,000 in funding. The hotel would need to cover this gap. The simplified format may disappoint media expectations and damage the hotel's reputation as a culinary destination.",
@@ -21423,8 +21326,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "address_individually",
                 "text": {
-                  "en": "Address each conflict separately — let each department find its own solution to its specific problems",
-                  "el": "Αντιμετωπίστε κάθε σύγκρουση ξεχωριστά — αφήστε κάθε τμήμα να βρει τη δική του λύση"
+                  "en": "Address each conflict separately, and let each department solve its own problems.",
+                  "el": "Αντιμετώπισε κάθε σύγκρουση χωριστά και άφησε κάθε τμήμα να βρει τη δική του λύση."
                 },
                 "consequence": {
                   "en": "Fails to recognise the interconnected nature of the conflicts. The private dining room cannot serve both as Chef Yamamoto's prep space and the Michelin inspector's VIP dining experience. Each department's solution may create new problems for other departments. Risk of contradictory commitments.",
@@ -21435,8 +21338,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "integrated_workarounds",
                 "text": {
-                  "en": "Develop integrated workarounds — use induction cooktops for 2 stations (avoiding fire distance issue), move sponsor branding away from cooking areas, find alternative space for Chef Yamamoto, and fast-track insurance renewal",
-                  "el": "Αναπτύξτε ολοκληρωμένες εναλλακτικές — χρήση επαγωγικών εστιών για 2 σταθμούς (χωρίς το πρόβλημα της απόστασης από τη φλόγα), απομάκρυνση των σημάτων χορηγών από τους χώρους μαγειρικής, εναλλακτικός χώρος για τον σεφ Yamamoto, επίσπευση της ανανέωσης της ασφάλισης"
+                  "en": "Joint workarounds: 2 induction stations, branding moved, new space for Chef Yamamoto, insurance fast-tracked.",
+                  "el": "Κοινές λύσεις: επαγωγή σε 2 σταθμούς, σήματα χορηγών αλλού, χώρος για τον Yamamoto, επίσπευση ασφάλισης."
                 },
                 "consequence": {
                   "en": "Most responsive approach that preserves festival scale while respecting hard constraints. Induction cooktops avoid the fire-distance issue for 2 stations, creative sponsor placement satisfies both Chef Dupont and Naxos Gold, and the private dining room conflict can be surfaced and resolved. However, total infrastructure costs (€12,600) remain unbudgeted and require ownership approval.",
@@ -21447,8 +21350,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "postpone_festival",
                 "text": {
-                  "en": "Request a 2-week postponement from Ms. Fontaine to resolve all infrastructure, permit, and supply chain issues properly",
-                  "el": "Ζητήστε αναβολή 2 εβδομάδων από την κα. Fontaine για σωστή επίλυση όλων των ζητημάτων υποδομής, αδειών και εφοδιαστικής αλυσίδας"
+                  "en": "Ask Ms. Fontaine for a 2-week delay to sort out infrastructure, permits and supplies.",
+                  "el": "Ζήτα από την κα Fontaine αναβολή 2 εβδομάδων για υποδομές, άδειες και προμήθειες."
                 },
                 "consequence": {
                   "en": "Would solve most logistical problems but is likely impossible — media coverage, chef schedules, and sponsor contracts are already locked in. Ms. Fontaine's contract with the international tourism board has fixed dates. A postponement request could damage the hotel's professional reputation as a reliable event partner.",
@@ -21498,8 +21401,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "balanced_hybrid",
                 "text": {
-                  "en": "Balanced hybrid: 8 chefs on-site (5 terrace + 3 kitchen) + 4 at satellite restaurants, creative sponsor placement, emergency sound permit via Mrs. Papadaki, Chef Yamamoto gets private dining room (Michelin inspector uses discreet floor manager approach instead), shuttle buses confirmed, phased setup plan for guest comfort",
-                  "el": "Ισορροπημένο υβριδικό: 8 σεφ εντός (5 βεράντα + 3 κουζίνα) + 4 σε δορυφορικά εστιατόρια, δημιουργική τοποθέτηση χορηγών, επείγουσα άδεια ήχου μέσω της κας Παπαδάκη, ο σεφ Yamamoto λαμβάνει την ιδιωτική τραπεζαρία (για τον επιθεωρητή Michelin ορίζεται ένας διακριτικός υπεύθυνος ορόφου), επιβεβαιωμένα λεωφορεία μεταφοράς, σταδιακό στήσιμο για την άνεση των πελατών"
+                  "en": "Hybrid: 8 chefs on site, 4 at satellites, Yamamoto gets the dining room, emergency permit.",
+                  "el": "Υβριδικό: 8 σεφ εδώ, 4 σε δορυφορικά εστιατόρια, η τραπεζαρία στον Yamamoto, επείγουσα άδεια."
                 },
                 "consequence": {
                   "en": "Addresses every major constraint while preserving festival scale. Keeps 12 chefs total (above sponsor threshold), respects fire safety and kitchen capacity, resolves the sponsor-chef branding conflict, and allocates the private dining room clearly. The Michelin inspector benefits from the 'VIP quality everywhere' approach rather than a dedicated space. Requires €12,600 infrastructure budget approval from ownership plus budget reallocation for marketing shortfall.",
@@ -21510,8 +21413,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "cost_conservative",
                 "text": {
-                  "en": "Cost-conservative: Reduce to 8 chefs total (no satellite stations), no live music (skip sound permit), minimal outdoor setup to avoid generator and insurance costs",
-                  "el": "Συντηρητικό ως προς το κόστος: Μείωση σε 8 σεφ συνολικά (χωρίς δορυφορικούς σταθμούς), χωρίς ζωντανή μουσική (χωρίς άδεια ήχου), ελάχιστη εξωτερική εγκατάσταση για να αποφευχθεί το κόστος γεννήτριας και ασφάλισης"
+                  "en": "Low cost: 8 chefs in total, no satellites, no live music, minimal outdoor setup.",
+                  "el": "Χαμηλό κόστος: 8 σεφ συνολικά, χωρίς δορυφορικούς σταθμούς, χωρίς ζωντανή μουσική, ελάχιστο στήσιμο έξω."
                 },
                 "consequence": {
                   "en": "Minimises infrastructure costs but sacrifices festival appeal. Dropping to 8 total chefs is just at the sponsorship threshold — any further withdrawal means losing €25,000. No live music reduces the atmosphere significantly. Media coverage may focus on what the festival lacks rather than what it offers. The hotel misses an opportunity to establish itself as a premier culinary event destination.",
@@ -21522,8 +21425,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "sponsor_first",
                 "text": {
-                  "en": "Sponsor-first: Negotiate directly with Chef Dupont to accept limited branding near cooking stations, prioritise sponsor satisfaction to secure all funding, use the budget to solve infrastructure problems",
-                  "el": "Προτεραιότητα χορηγών: Διαπραγμάτευση με σεφ Dupont για αποδοχή περιορισμένων σημάτων κοντά σε σταθμούς, προτεραιότητα στην ικανοποίηση των χορηγών για να εξασφαλιστεί όλη η χρηματοδότηση, χρήση του προϋπολογισμού για τα προβλήματα υποδομής"
+                  "en": "Sponsor first: persuade Chef Dupont to accept some branding near the cooking stations.",
+                  "el": "Πρώτα οι χορηγοί: πείσε τον σεφ Dupont να δεχτεί σήματα κοντά στους σταθμούς μαγειρικής."
                 },
                 "consequence": {
                   "en": "Risks losing Chef Dupont and his 3 associated chefs (dropping from 12 to 8), which would put the festival right at the sponsorship threshold. If even one more chef drops out, the €25,000 funding is lost anyway. The Michelin inspector may view visible commercial branding negatively, undermining the hotel's culinary credibility. The Marketing team's creative compromise is a proven safer solution.",
@@ -21564,6 +21467,7 @@ const SCENARIOS_DATA = {
       {
         "id": "tourism-x1",
         "version": "1.0.0",
+        "textVersion": 2,
         "sector": "Tourism & Hospitality",
         "specialization": "Tourism & Hospitality Management",
         "templateType": "service-recovery",
@@ -21573,8 +21477,8 @@ const SCENARIOS_DATA = {
           "el": "Τέσσερα στα Δέκα: Απάντηση σε μια Διαδικτυακή Κριτική"
         },
         "description": {
-          "en": "A guest has given the Selini Harbour Hotel 4 out of 10 on a booking platform: a late room, a bathroom that was not clean, an empty breakfast buffet and a dinner on her bill that she never ate. Check each complaint against the records of the front office, housekeeping, food and beverage and accounts, write the hotel's public reply, then plan the service recovery and brief the departments in an internal note.",
-          "el": "Μια επισκέπτρια έδωσε στο Selini Harbour Hotel 4 στα 10 σε μια πλατφόρμα κρατήσεων: δωμάτιο που δεν ήταν έτοιμο στην ώρα του, μπάνιο που δεν ήταν καθαρό, άδειος μπουφές πρωινού και ένα δείπνο στον λογαριασμό της που δεν έφαγε ποτέ. Ελέγξτε κάθε παράπονο με τα αρχεία της υποδοχής, του τμήματος ορόφων, του τμήματος τροφίμων και ποτών και του λογιστηρίου, γράψτε τη δημόσια απάντηση του ξενοδοχείου και, στη συνέχεια, σχεδιάστε την αποκατάσταση της εξυπηρέτησης και ενημερώστε τα τμήματα με ένα εσωτερικό σημείωμα."
+          "en": "A guest gave the Selini Harbour Hotel 4/10 online. Check her complaints against the records and reply in public. Then plan the recovery and brief the departments.",
+          "el": "Μια επισκέπτρια έδωσε στο Selini Harbour Hotel 4/10 στο διαδίκτυο. Έλεγξε τα παράπονά της με τα αρχεία και απάντησε δημόσια. Μετά σχεδίασε την αποκατάσταση και ενημέρωσε τα τμήματα."
         },
         "narrativeFlow": "investigation-then-response",
         "targetLevel": "B1-B2",
@@ -21899,12 +21803,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-x1_tourism_x1_loc1.svg",
             "content": {
               "introduction": {
-                "en": "Ms Laura Brennan has given the Selini Harbour Hotel 4 out of 10 on a booking platform. Before anyone replies in public, the team checks every complaint against the hotel's own records.",
-                "el": "Η κα Laura Brennan έδωσε στο Selini Harbour Hotel 4 στα 10 σε μια πλατφόρμα κρατήσεων. Πριν απαντήσει οποιοσδήποτε δημόσια, η ομάδα ελέγχει κάθε παράπονο με τα αρχεία του ίδιου του ξενοδοχείου."
+                "en": "Ms Laura Brennan gave the Selini Harbour Hotel 4 out of 10 online. Her review names four problems: the wait, the bathroom, breakfast and her bill. Check-in time is 15:00. Before anyone replies in public, the team checks each complaint against the records.",
+                "el": "Η κα Laura Brennan έδωσε στο Selini Harbour Hotel 4 στα 10 στο διαδίκτυο. Η κριτική της αναφέρει τέσσερα προβλήματα: την αναμονή, το μπάνιο, το πρωινό και τον λογαριασμό. Η παραλαβή δωματίων γίνεται από τις 15:00. Πριν απαντήσει κανείς δημόσια, η ομάδα ελέγχει κάθε παράπονο με τα αρχεία."
               },
               "scenario": {
-                "en": "You are at the Guest Relations desk with the review on the laptop and the records of four departments on the desk: front office, housekeeping, food and beverage, and accounts. Each role holds one department's record. Study the scene to find your record, then pool what you found with your team: the public reply may apologise only for what the records confirm.",
-                "el": "Βρίσκεστε στο γραφείο Σχέσεων με τους Πελάτες, με την κριτική στον φορητό υπολογιστή και τα αρχεία τεσσάρων τμημάτων πάνω στο γραφείο: υποδοχή, τμήμα ορόφων, τμήμα τροφίμων και ποτών, και λογιστήριο. Κάθε ρόλος έχει το αρχείο ενός τμήματος. Μελετήστε τη σκηνή για να βρείτε το αρχείο σας και, έπειτα, μοιραστείτε με την ομάδα σας ό,τι βρήκατε: η δημόσια απάντηση μπορεί να ζητά συγγνώμη μόνο για όσα επιβεβαιώνουν τα αρχεία."
+                "en": "Guest Relations desk: a 4/10 review needs a reply.",
+                "el": "Γραφείο Σχέσεων με τους Πελάτες: μια κριτική 4/10 θέλει απάντηση."
               },
               "arContent": [
                 {
@@ -22157,57 +22061,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the team through the four records, one department at a time\n2. Make sure every complaint in the review is checked against a record\n3. Keep track of time and of the 72-hour reply deadline",
-                  "el": "1. Οδηγήστε την ομάδα στα τέσσερα αρχεία, ένα τμήμα τη φορά\n2. Βεβαιωθείτε ότι κάθε παράπονο της κριτικής ελέγχεται με ένα αρχείο\n3. Παρακολουθήστε τον χρόνο και την προθεσμία των 72 ωρών για την απάντηση"
+                  "en": "Lead the record check.",
+                  "el": "Οδήγησε τον έλεγχο."
                 },
                 "narrator": {
-                  "en": "1. Read the guest's review aloud to the team\n2. Share your record and say what it confirms\n3. Say clearly what your record does not confirm",
-                  "el": "1. Διαβάστε δυνατά την κριτική της επισκέπτριας στην ομάδα\n2. Μοιραστείτε το αρχείο σας και πείτε τι επιβεβαιώνει\n3. Πείτε καθαρά τι δεν επιβεβαιώνει το αρχείο σας"
+                  "en": "Read the review aloud.",
+                  "el": "Διάβασε δυνατά την κριτική."
                 },
                 "recorder": {
-                  "en": "1. Note what each record confirms\n2. Write the reply only from facts the team has checked\n3. Read the reply back to the team before submitting",
-                  "el": "1. Σημειώστε τι επιβεβαιώνει κάθε αρχείο\n2. Γράψτε την απάντηση μόνο με γεγονότα που έλεγξε η ομάδα\n3. Διαβάστε την απάντηση στην ομάδα πριν την υποβολή"
+                  "en": "Write only checked facts.",
+                  "el": "Γράψε μόνο ελεγμένα γεγονότα."
                 },
                 "critic": {
-                  "en": "1. Listen carefully as your teammates share their records aloud\n2. Check every apology in the reply against a record\n3. Remove room numbers, staff names, excuses and compensation from the public reply",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται δυνατά τα αρχεία τους\n2. Ελέγξτε ότι κάθε συγγνώμη της απάντησης στηρίζεται σε ένα αρχείο\n3. Αφαιρέστε από τη δημόσια απάντηση αριθμούς δωματίων, ονόματα προσωπικού, δικαιολογίες και αποζημίωση"
+                  "en": "Check each apology.",
+                  "el": "Έλεγξε κάθε συγγνώμη."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the front office arrival record from the Property Management System. Guest: Ms Laura Brennan, booking BKG-58214, made through a booking platform: 3 nights, 12–15 May, Superior Double Sea View, €165 per night. She arrived at 14:05 on 12 May. The hotel's standard check-in time is 15:00. Room 305 was released by housekeeping at 15:50, and her key card was issued at 15:52. The record shows no drink, seat or luggage storage offered while she waited.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε την εγγραφή άφιξης της υποδοχής από το Property Management System. Επισκέπτρια: κα Laura Brennan, κράτηση BKG-58214, μέσω πλατφόρμας κρατήσεων: 3 διανυκτερεύσεις, 12–15 Μαΐου, Superior Double Sea View, €165 ανά διανυκτέρευση. Έφτασε στις 12 Μαΐου, στις 14:05. Η κανονική ώρα check-in του ξενοδοχείου είναι 15:00. Το τμήμα ορόφων παρέδωσε το δωμάτιο 305 στις 15:50 και η κάρτα-κλειδί της εκδόθηκε στις 15:52. Η εγγραφή δεν δείχνει ότι της προσφέρθηκε ποτό, θέση για να καθίσει ή φύλαξη αποσκευών όσο περίμενε."
+                  "en": "NAVIGATOR ONLY: My record shows arrival at 14:05, room released at 15:50.\nIt does not show why.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει άφιξη στις 14:05 και παράδοση δωματίου στις 15:50.\nΔεν δείχνει γιατί."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the housekeeping room inspection sheet for 12 May. Room 305 was cleaned by a room attendant and marked ready at 15:45, but the supervisor's inspection box for Room 305 is blank: no signature and no time. A note at the bottom of the sheet reads: \"2 attendants off sick — 17 rooms each.\" On a normal day each attendant cleans 13 rooms. The housekeeping standard says every departure room is inspected before it is released to the front desk.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε το φύλλο επιθεώρησης δωματίων του τμήματος ορόφων για τις 12 Μαΐου. Το δωμάτιο 305 καθαρίστηκε από καμαριέρα και σημειώθηκε έτοιμο στις 15:45, αλλά το πεδίο επιθεώρησης της επόπτριας για το 305 είναι κενό: ούτε υπογραφή ούτε ώρα. Μια σημείωση στο κάτω μέρος του φύλλου γράφει: «2 καμαριέρες με άδεια ασθενείας — 17 δωμάτια η καθεμία». Σε μια κανονική μέρα κάθε καμαριέρα καθαρίζει 13 δωμάτια. Ο κανονισμός του τμήματος ορόφων ορίζει ότι κάθε δωμάτιο αναχώρησης επιθεωρείται πριν παραδοθεί στην υποδοχή."
+                  "en": "NARRATOR ONLY: My record shows Room 305 ready at 15:45, never inspected.\nIt does not show her arrival.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει το 305 έτοιμο στις 15:45, χωρίς επιθεώρηση.\nΔεν δείχνει την άφιξή της."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the Food and Beverage breakfast replenishment log for 13 May. Breakfast is served from 07:00 to 10:30. The buffet was refilled at 07:00, 07:25, 07:50, 08:15, 08:40 and 09:05; after 09:05 no refill is logged. A note from the F&B supervisor reads: \"09:10 — breakfast attendant moved to the coffee break for the Argolida Walkers group, 40 guests.\" Ms Brennan's review says the buffet was nearly empty by half past nine on her second morning.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε το αρχείο αναπλήρωσης του μπουφέ πρωινού του τμήματος τροφίμων και ποτών (F&B) για τις 13 Μαΐου. Το πρωινό σερβίρεται από τις 07:00 έως τις 10:30. Ο μπουφές αναπληρώθηκε στις 07:00, 07:25, 07:50, 08:15, 08:40 και 09:05· μετά τις 09:05 δεν έχει καταγραφεί καμία αναπλήρωση. Μια σημείωση του υπεύθυνου βάρδιας F&B γράφει: «09:10 — ο υπάλληλος του πρωινού μετακινήθηκε για να εξυπηρετήσει το διάλειμμα καφέ του γκρουπ Argolida Walkers, 40 άτομα». Η κριτική της κας Brennan λέει ότι ο μπουφές ήταν σχεδόν άδειος ήδη από τις εννιάμισι το δεύτερο πρωί της."
+                  "en": "RECORDER ONLY: My record shows refills until 09:05; the attendant left for the Argolida Walkers.\nIt does not show her bill.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει αναπληρώσεις ως τις 09:05· ο υπάλληλος πήγε στους Argolida Walkers.\nΔεν δείχνει τον λογαριασμό της."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the guest folio for Room 305 and the restaurant docket clipped behind it. The folio lists \"13 May · Restaurant · Dinner · €46.00\", paid by card at check-out on 15 May with the rest of the bill. The restaurant docket #4471 for that dinner is signed \"Rm 350\", not 305. Nobody in accounts has checked the docket against the folio since check-out.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε τον λογαριασμό (folio) του δωματίου 305 και το δελτίο του εστιατορίου που είναι πιασμένο από πίσω με συνδετήρα. Ο λογαριασμός γράφει «13 Μαΐου · Εστιατόριο · Δείπνο · €46,00», που πληρώθηκε με κάρτα στο check-out στις 15 Μαΐου μαζί με τον υπόλοιπο λογαριασμό. Το δελτίο του εστιατορίου #4471 για το δείπνο είναι υπογεγραμμένο «Δωμ. 350», όχι 305. Κανείς στο λογιστήριο δεν έχει ελέγξει το δελτίο σε σχέση με τον λογαριασμό από το check-out και μετά."
+                  "en": "CRITIC ONLY: My record shows she paid for Room 350's €46 dinner.\nIt does not show the breakfast.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει ότι πλήρωσε το δείπνο €46 του δωματίου 350.\nΔεν δείχνει το πρωινό."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "16 May, 10:30 — The Arrival Record",
-                    "el": "16 Μαΐου, 10:30 — Η Εγγραφή Άφιξης"
+                    "en": "16 May, 10:30",
+                    "el": "16 Μαΐου, 10:30"
                   },
                   "witness": {
-                    "en": "The front office arrival record in the Property Management System.",
-                    "el": "Η εγγραφή άφιξης της υποδοχής στο Property Management System."
+                    "en": "Reception.",
+                    "el": "Υποδοχή."
                   },
                   "scene": {
-                    "en": "You hold the front office arrival record from the Property Management System. Guest: Ms Laura Brennan, booking BKG-58214, made through a booking platform: 3 nights, 12–15 May, Superior Double Sea View, €165 per night. She arrived at 14:05 on 12 May. The hotel's standard check-in time is 15:00. Room 305 was released by housekeeping at 15:50, and her key card was issued at 15:52. The record shows no drink, seat or luggage storage offered while she waited.",
-                    "el": "Έχετε την εγγραφή άφιξης της υποδοχής από το Property Management System. Επισκέπτρια: κα Laura Brennan, κράτηση BKG-58214, μέσω πλατφόρμας κρατήσεων: 3 διανυκτερεύσεις, 12–15 Μαΐου, Superior Double Sea View, €165 ανά διανυκτέρευση. Έφτασε στις 12 Μαΐου, στις 14:05. Η κανονική ώρα check-in του ξενοδοχείου είναι 15:00. Το τμήμα ορόφων παρέδωσε το δωμάτιο 305 στις 15:50 και η κάρτα-κλειδί της εκδόθηκε στις 15:52. Η εγγραφή δεν δείχνει ότι της προσφέρθηκε ποτό, θέση για να καθίσει ή φύλαξη αποσκευών όσο περίμενε."
+                    "en": "My record shows arrival at 14:05, room released at 15:50.",
+                    "el": "Το αρχείο μου δείχνει άφιξη στις 14:05 και παράδοση δωματίου στις 15:50."
                   },
                   "keyDetail": {
-                    "en": "Room 305 was the only Superior Double Sea View room free on 12 May, so the desk could not offer another room, but nobody offered Ms Brennan a drink or a seat on the terrace while she waited.",
-                    "el": "Το 305 ήταν το μόνο ελεύθερο Superior Double Sea View στις 12 Μαΐου, οπότε η υποδοχή δεν μπορούσε να προσφέρει άλλο δωμάτιο, αλλά κανείς δεν πρόσφερε στην κα Brennan ένα ποτό ή μια θέση στη βεράντα όσο περίμενε."
+                    "en": "No other Sea View room was free; nobody offered a drink.",
+                    "el": "Δεν υπήρχε άλλο ελεύθερο Sea View ούτε της πρόσφεραν ποτό."
                   },
                   "emotionalTone": "methodical_focused",
                   "arVisuals": {
@@ -22223,20 +22127,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "16 May, 10:40 — The Inspection Sheet",
-                    "el": "16 Μαΐου, 10:40 — Το Φύλλο Επιθεώρησης"
+                    "en": "16 May, 10:40",
+                    "el": "16 Μαΐου, 10:40"
                   },
                   "witness": {
-                    "en": "The housekeeping room inspection sheet for 12 May.",
-                    "el": "Το φύλλο επιθεώρησης δωματίων του τμήματος ορόφων για τις 12 Μαΐου."
+                    "en": "Housekeeping.",
+                    "el": "Τμήμα ορόφων."
                   },
                   "scene": {
-                    "en": "You hold the housekeeping room inspection sheet for 12 May. Room 305 was cleaned by a room attendant and marked ready at 15:45, but the supervisor's inspection box for Room 305 is blank: no signature and no time. A note at the bottom of the sheet reads: \"2 attendants off sick — 17 rooms each.\" On a normal day each attendant cleans 13 rooms. The housekeeping standard says every departure room is inspected before it is released to the front desk.",
-                    "el": "Έχετε το φύλλο επιθεώρησης δωματίων του τμήματος ορόφων για τις 12 Μαΐου. Το δωμάτιο 305 καθαρίστηκε από καμαριέρα και σημειώθηκε έτοιμο στις 15:45, αλλά το πεδίο επιθεώρησης της επόπτριας για το 305 είναι κενό: ούτε υπογραφή ούτε ώρα. Μια σημείωση στο κάτω μέρος του φύλλου γράφει: «2 καμαριέρες με άδεια ασθενείας — 17 δωμάτια η καθεμία». Σε μια κανονική μέρα κάθε καμαριέρα καθαρίζει 13 δωμάτια. Ο κανονισμός του τμήματος ορόφων ορίζει ότι κάθε δωμάτιο αναχώρησης επιθεωρείται πριν παραδοθεί στην υποδοχή."
+                    "en": "My record shows Room 305 ready at 15:45, never inspected.",
+                    "el": "Το αρχείο μου δείχνει το 305 έτοιμο στις 15:45, χωρίς επιθεώρηση."
                   },
                   "keyDetail": {
-                    "en": "Room 305 is one of six rooms released on 12 May without the supervisor's signature: the shortage reached more guests than Ms Brennan.",
-                    "el": "Το 305 είναι ένα από τα έξι δωμάτια που παραδόθηκαν στις 12 Μαΐου χωρίς την υπογραφή της επόπτριας: η έλλειψη προσωπικού δεν επηρέασε μόνο την κα Brennan."
+                    "en": "Six rooms that day had no inspection, so more guests were affected.",
+                    "el": "Έξι δωμάτια εκείνη τη μέρα δεν επιθεωρήθηκαν, άρα επηρεάστηκαν κι άλλοι πελάτες."
                   },
                   "emotionalTone": "methodical_concerned",
                   "arVisuals": {
@@ -22252,20 +22156,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "16 May, 10:50 — The Breakfast Log",
-                    "el": "16 Μαΐου, 10:50 — Το Αρχείο του Πρωινού"
+                    "en": "16 May, 10:50",
+                    "el": "16 Μαΐου, 10:50"
                   },
                   "witness": {
-                    "en": "The Food and Beverage breakfast replenishment log for 13 May.",
-                    "el": "Το αρχείο αναπλήρωσης του πρωινού του τμήματος τροφίμων και ποτών για τις 13 Μαΐου."
+                    "en": "Restaurant.",
+                    "el": "Εστιατόριο."
                   },
                   "scene": {
-                    "en": "You hold the Food and Beverage breakfast replenishment log for 13 May. Breakfast is served from 07:00 to 10:30. The buffet was refilled at 07:00, 07:25, 07:50, 08:15, 08:40 and 09:05; after 09:05 no refill is logged. A note from the F&B supervisor reads: \"09:10 — breakfast attendant moved to the coffee break for the Argolida Walkers group, 40 guests.\" Ms Brennan's review says the buffet was nearly empty by half past nine on her second morning.",
-                    "el": "Έχετε το αρχείο αναπλήρωσης του μπουφέ πρωινού του τμήματος τροφίμων και ποτών (F&B) για τις 13 Μαΐου. Το πρωινό σερβίρεται από τις 07:00 έως τις 10:30. Ο μπουφές αναπληρώθηκε στις 07:00, 07:25, 07:50, 08:15, 08:40 και 09:05· μετά τις 09:05 δεν έχει καταγραφεί καμία αναπλήρωση. Μια σημείωση του υπεύθυνου βάρδιας F&B γράφει: «09:10 — ο υπάλληλος του πρωινού μετακινήθηκε για να εξυπηρετήσει το διάλειμμα καφέ του γκρουπ Argolida Walkers, 40 άτομα». Η κριτική της κας Brennan λέει ότι ο μπουφές ήταν σχεδόν άδειος ήδη από τις εννιάμισι το δεύτερο πρωί της."
+                    "en": "My record shows refills until 09:05; the attendant left for the Argolida Walkers.",
+                    "el": "Το αρχείο μου δείχνει αναπληρώσεις ως τις 09:05· ο υπάλληλος πήγε στους Argolida Walkers."
                   },
                   "keyDetail": {
-                    "en": "From 09:05 to 10:30 the buffet ran for 85 minutes without a refill: exactly the time Ms Brennan came down to breakfast on her second morning.",
-                    "el": "Από τις 09:05 έως τις 10:30 ο μπουφές έμεινε 85 λεπτά χωρίς αναπλήρωση: ακριβώς την ώρα που η κα Brennan κατέβηκε για πρωινό το δεύτερο πρωί της."
+                    "en": "The buffet then went 85 minutes without a refill.",
+                    "el": "Έτσι ο μπουφές έμεινε 85 λεπτά χωρίς αναπλήρωση."
                   },
                   "emotionalTone": "focused_investigative",
                   "arVisuals": {
@@ -22281,20 +22185,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "16 May, 11:00 — The Guest Folio",
-                    "el": "16 Μαΐου, 11:00 — Ο Λογαριασμός του Πελάτη"
+                    "en": "16 May, 11:00",
+                    "el": "16 Μαΐου, 11:00"
                   },
                   "witness": {
-                    "en": "The guest folio for Room 305 and the restaurant docket clipped behind it.",
-                    "el": "Ο λογαριασμός του δωματίου 305 και το δελτίο του εστιατορίου, πιασμένο από πίσω με συνδετήρα."
+                    "en": "Accounts.",
+                    "el": "Λογιστήριο."
                   },
                   "scene": {
-                    "en": "You hold the guest folio for Room 305 and the restaurant docket clipped behind it. The folio lists \"13 May · Restaurant · Dinner · €46.00\", paid by card at check-out on 15 May with the rest of the bill. The restaurant docket #4471 for that dinner is signed \"Rm 350\", not 305. Nobody in accounts has checked the docket against the folio since check-out.",
-                    "el": "Έχετε τον λογαριασμό (folio) του δωματίου 305 και το δελτίο του εστιατορίου που είναι πιασμένο από πίσω με συνδετήρα. Ο λογαριασμός γράφει «13 Μαΐου · Εστιατόριο · Δείπνο · €46,00», που πληρώθηκε με κάρτα στο check-out στις 15 Μαΐου μαζί με τον υπόλοιπο λογαριασμό. Το δελτίο του εστιατορίου #4471 για το δείπνο είναι υπογεγραμμένο «Δωμ. 350», όχι 305. Κανείς στο λογιστήριο δεν έχει ελέγξει το δελτίο σε σχέση με τον λογαριασμό από το check-out και μετά."
+                    "en": "My record shows she paid for Room 350's €46 dinner.",
+                    "el": "Το αρχείο μου δείχνει ότι πλήρωσε το δείπνο €46 του δωματίου 350."
                   },
                   "keyDetail": {
-                    "en": "The guest in Room 350 checked out on 14 May, so the €46.00 cannot simply be moved to the right bill: the hotel must refund Ms Brennan and absorb the cost of the dinner.",
-                    "el": "Ο επισκέπτης του δωματίου 350 έκανε check-out στις 14 Μαΐου, οπότε τα €46,00 δεν μπορούν απλώς να μεταφερθούν στον σωστό λογαριασμό: το ξενοδοχείο πρέπει να επιστρέψει τα χρήματα στην κα Brennan και να απορροφήσει το κόστος του δείπνου."
+                    "en": "Room 350's guest had checked out, so we refund her.",
+                    "el": "Ο πελάτης του 350 είχε ήδη αναχωρήσει· της επιστρέφουμε τα χρήματα."
                   },
                   "emotionalTone": "analytical_critical",
                   "arVisuals": {
@@ -22551,12 +22455,12 @@ const SCENARIOS_DATA = {
             "sceneImage": "images/scenes/tourism-x1_tourism_x1_loc2.svg",
             "content": {
               "introduction": {
-                "en": "The day after the review, the team meets the General Manager to put things right for Ms Brennan and to stop the same failures from reaching the next guest.",
-                "el": "Την επομένη της κριτικής, η ομάδα συναντά τον Γενικό Διευθυντή για να επανορθώσει απέναντι στην κα Brennan και να μην επαναληφθούν οι ίδιες αστοχίες στον επόμενο επισκέπτη."
+                "en": "On 17 May the team meets the General Manager, Mr Andreas Kostakis. Ms Brennan waited until 15:50 for her room. The team must put things right and stop the same failures. The public reply is due within 72 hours, by 19 May.",
+                "el": "Στις 17 Μαΐου η ομάδα συναντά τον Γενικό Διευθυντή, κ. Ανδρέα Κωστάκη. Η κα Brennan περίμενε ως τις 15:50 για το δωμάτιό της. Η ομάδα πρέπει να επανορθώσει και να σταματήσει τις ίδιες αστοχίες. Η δημόσια απάντηση πρέπει να αναρτηθεί μέσα σε 72 ώρες, έως τις 19 Μαΐου."
               },
               "scenario": {
-                "en": "You are in the General Manager's office with the service-recovery policy, the housekeeping roster, a refund form, a draft voucher and the action-plan whiteboard. Each role holds one department's report. Study the scene, pool the reports, and agree on the recovery for the guest and on the actions for the departments.",
-                "el": "Βρίσκεστε στο γραφείο του Γενικού Διευθυντή με την πολιτική αποκατάστασης, το πρόγραμμα του τμήματος ορόφων, ένα έντυπο επιστροφής χρημάτων, ένα προσχέδιο δωροεπιταγής και τον πίνακα με το σχέδιο δράσης. Κάθε ρόλος έχει την αναφορά ενός τμήματος. Μελετήστε τη σκηνή, συγκεντρώστε τις αναφορές και συμφωνήστε την αποκατάσταση για την επισκέπτρια και τις ενέργειες για τα τμήματα."
+                "en": "General Manager's office: the team plans the recovery.",
+                "el": "Γραφείο Γενικού Διευθυντή: η ομάδα σχεδιάζει την αποκατάσταση."
               },
               "arContent": [
                 {
@@ -22810,57 +22714,57 @@ const SCENARIOS_DATA = {
               ],
               "roleInstructions": {
                 "navigator": {
-                  "en": "1. Lead the meeting: department reports first, then the recovery, then the actions\n2. Make sure every report is heard before the team decides\n3. Keep track of time",
-                  "el": "1. Οδηγήστε τη σύσκεψη: πρώτα οι αναφορές των τμημάτων, μετά η αποκατάσταση και μετά οι ενέργειες\n2. Βεβαιωθείτε ότι ακούγεται κάθε αναφορά πριν αποφασίσει η ομάδα\n3. Παρακολουθήστε τον χρόνο"
+                  "en": "Lead the meeting.",
+                  "el": "Οδήγησε τη σύσκεψη."
                 },
                 "narrator": {
-                  "en": "1. Read your report carefully\n2. Retell it to the team in your own words\n3. Explain what went wrong and what your report proposes",
-                  "el": "1. Διαβάστε προσεκτικά την αναφορά σας\n2. Πείτε τη στην ομάδα με δικά σας λόγια\n3. Εξηγήστε τι πήγε στραβά και τι προτείνει η αναφορά σας"
+                  "en": "Explain what went wrong.",
+                  "el": "Εξήγησε τι πήγε στραβά."
                 },
                 "recorder": {
-                  "en": "1. Note each department's failure as a fact from its report\n2. Write each action with its owner and deadline\n3. Read the note back to the team before submitting",
-                  "el": "1. Καταγράψτε την αστοχία κάθε τμήματος ως γεγονός από την αναφορά του\n2. Γράψτε κάθε ενέργεια με τον υπεύθυνο και την προθεσμία της\n3. Διαβάστε το σημείωμα στην ομάδα πριν την υποβολή"
+                  "en": "List owners and deadlines.",
+                  "el": "Γράψε υπεύθυνους και προθεσμίες."
                 },
                 "critic": {
-                  "en": "1. Listen carefully as your teammates share their reports aloud\n2. Check that the recovery stays inside the approval limits\n3. Make sure no action is left without an owner or a deadline",
-                  "el": "1. Ακούστε προσεκτικά καθώς τα μέλη της ομάδας σας μοιράζονται δυνατά τις αναφορές τους\n2. Ελέγξτε ότι η αποκατάσταση μένει μέσα στα όρια έγκρισης\n3. Βεβαιωθείτε ότι καμία ενέργεια δεν μένει χωρίς υπεύθυνο ή προθεσμία"
+                  "en": "Check the approval limits.",
+                  "el": "Έλεγξε τα όρια έγκρισης."
                 }
               },
               "roleExclusiveInfo": {
                 "navigator": {
-                  "en": "NAVIGATOR ONLY: You hold the accounts note and the service-recovery policy. The €46.00 for restaurant docket #4471 belongs to Room 350, so it must be refunded to Ms Brennan in full, today, to the card she paid with; card refunds take 5 to 7 working days to reach the guest. The proposed goodwill gesture is one complimentary night on a return stay, worth €165 and usable for 12 months. The policy lets the Front Office Manager approve gestures up to €100; anything above €100 must be signed by the General Manager, Mr Andreas Kostakis.",
-                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Έχετε το σημείωμα του λογιστηρίου και την πολιτική αποκατάστασης εξυπηρέτησης. Τα €46,00 του δελτίου εστιατορίου #4471 ανήκουν στο δωμάτιο 350, οπότε πρέπει να επιστραφούν ολόκληρα στην κα Brennan, σήμερα, στην κάρτα με την οποία πλήρωσε· οι επιστροφές σε κάρτα φτάνουν στον πελάτη σε 5 έως 7 εργάσιμες ημέρες. Η προτεινόμενη χειρονομία καλής θέλησης είναι μία δωρεάν διανυκτέρευση σε επόμενη διαμονή, αξίας €165, που μπορεί να χρησιμοποιηθεί μέσα σε 12 μήνες. Η πολιτική επιτρέπει στον Διευθυντή Υποδοχής να εγκρίνει χειρονομίες έως €100· για ποσά πάνω από €100 υπογράφει ο Γενικός Διευθυντής, κ. Ανδρέας Κωστάκης (Andreas Kostakis)."
+                  "en": "NAVIGATOR ONLY: My record shows a €46 refund and a €165 free night.\nIt does not show why.",
+                  "el": "ΜΟΝΟ ΠΛΟΗΓΟΣ: Το αρχείο μου δείχνει επιστροφή €46 και δωρεάν διανυκτέρευση €165.\nΔεν δείχνει γιατί."
                 },
                 "narrator": {
-                  "en": "NARRATOR ONLY: You hold the Executive Housekeeper's report on 12 May. Six room attendants were rostered, but two called in sick and no agency cover was booked, so the four on duty cleaned 17 rooms each instead of 13. To release rooms close to 15:00, the supervisor, Katerina Douka, released six rooms without the final inspection, Room 305 among them. The report proposes a rule that no room is released without an inspection, and a renewed call-in contract with Argolis Staffing from 1 June.",
-                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Έχετε την αναφορά της Προϊσταμένης του Τμήματος Ορόφων για τις 12 Μαΐου. Στο πρόγραμμα ήταν έξι καμαριέρες, αλλά δύο δήλωσαν ασθένεια και δεν κλείστηκε εξωτερική κάλυψη, οπότε οι τέσσερις που δούλεψαν καθάρισαν 17 δωμάτια η καθεμία αντί για 13. Για να παραδοθούν τα δωμάτια κοντά στις 15:00, η επόπτρια, Κατερίνα Δούκα (Katerina Douka), παρέδωσε έξι δωμάτια χωρίς τον τελικό έλεγχο, ανάμεσά τους και το 305. Η αναφορά προτείνει κανόνα ώστε κανένα δωμάτιο να μην παραδίδεται χωρίς επιθεώρηση, και ανανέωση της σύμβασης έκτακτης κάλυψης με την Argolis Staffing από την 1η Ιουνίου."
+                  "en": "NARRATOR ONLY: My record shows 17 rooms per attendant, not 13.\nIt does not show the breakfast.",
+                  "el": "ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το αρχείο μου δείχνει 17 δωμάτια ανά καμαριέρα αντί για 13.\nΔεν δείχνει το πρωινό."
                 },
                 "recorder": {
-                  "en": "RECORDER ONLY: You hold the Food and Beverage Manager's report on 13 May. Two attendants were rostered for breakfast. At 09:10 one of them was moved to set up the coffee break for the Argolida Walkers, a group of 40 booked two weeks earlier, and nobody took the attendant's place at the buffet. The last refill was at 09:05; breakfast closed at 10:30. The report proposes a refill check every 20 minutes on a signed sheet, and group coffee breaks staffed by the banqueting team instead of the breakfast staff.",
-                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Έχετε την αναφορά του Διευθυντή Τροφίμων και Ποτών (F&B) για τις 13 Μαΐου. Για το πρωινό ήταν προγραμματισμένοι δύο υπάλληλοι. Στις 09:10 ο ένας μετακινήθηκε για να στήσει το διάλειμμα καφέ των Argolida Walkers, ενός γκρουπ 40 ατόμων που είχε κλείσει δύο εβδομάδες νωρίτερα, και κανείς δεν πήρε τη θέση του στον μπουφέ. Η τελευταία αναπλήρωση έγινε στις 09:05· το πρωινό έκλεισε στις 10:30. Η αναφορά προτείνει έλεγχο αναπλήρωσης κάθε 20 λεπτά σε υπογεγραμμένο φύλλο, και τα διαλείμματα καφέ των γκρουπ να τα αναλαμβάνει το τμήμα δεξιώσεων αντί για το προσωπικό του πρωινού."
+                  "en": "RECORDER ONLY: My record shows the breakfast attendant left at 09:10 for the Argolida Walkers.\nIt does not show the complaints.",
+                  "el": "ΜΟΝΟ ΚΑΤΑΓΡΑΦΕΑΣ: Το αρχείο μου δείχνει ότι ο υπάλληλος πρωινού πήγε στους Argolida Walkers στις 09:10.\nΔεν δείχνει τα παράπονα."
                 },
                 "critic": {
-                  "en": "CRITIC ONLY: You hold the Front Office Manager's report on the desk complaint. On 13 May at 20:40 Ms Brennan told the night receptionist about the bathroom. He wrote one line in the duty log, but no complaint form was opened and no manager was told. She mentioned it again at check-out on 15 May, and again nothing was recorded. The report proposes a complaint form for every complaint made at the desk and a manager's call to the guest within 2 hours. The public reply must be posted within 72 hours of the review: by 19 May at 10:12.",
-                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Έχετε την αναφορά του Διευθυντή Υποδοχής για το παράπονο στη ρεσεψιόν. Στις 13 Μαΐου στις 20:40 η κα Brennan ενημέρωσε τον νυχτερινό υπάλληλο υποδοχής για το μπάνιο. Εκείνος έγραψε μία γραμμή στο ημερολόγιο βάρδιας, αλλά δεν συμπληρώθηκε έντυπο παραπόνου και δεν ενημερώθηκε κανένας διευθυντής. Εκείνη το ανέφερε ξανά στο check-out στις 15 Μαΐου, και πάλι δεν καταγράφηκε τίποτα. Η αναφορά προτείνει έντυπο παραπόνου για κάθε παράπονο στη ρεσεψιόν και τηλεφώνημα διευθυντή στον πελάτη μέσα σε 2 ώρες. Η δημόσια απάντηση πρέπει να αναρτηθεί μέσα σε 72 ώρες από την κριτική: έως τις 19 Μαΐου στις 10:12."
+                  "en": "CRITIC ONLY: My record shows desk complaints at 20:40 and on 15 May.\nIt does not show the offer.",
+                  "el": "ΜΟΝΟ ΚΡΙΤΙΚΟΣ: Το αρχείο μου δείχνει παράπονα στη ρεσεψιόν στις 20:40 και στις 15 Μαΐου.\nΔεν δείχνει την προσφορά."
                 }
               },
               "narrativePerspectives": {
                 "navigator": {
                   "timeframe": {
-                    "en": "17 May, 09:00 — The Recovery Budget",
-                    "el": "17 Μαΐου, 09:00 — Ο Προϋπολογισμός της Αποκατάστασης"
+                    "en": "17 May, 09:00",
+                    "el": "17 Μαΐου, 09:00"
                   },
                   "witness": {
-                    "en": "The accounts note and the service-recovery policy.",
-                    "el": "Το σημείωμα του λογιστηρίου και η πολιτική αποκατάστασης εξυπηρέτησης."
+                    "en": "Accounts.",
+                    "el": "Λογιστήριο."
                   },
                   "scene": {
-                    "en": "You hold the accounts note and the service-recovery policy. The €46.00 for restaurant docket #4471 belongs to Room 350, so it must be refunded to Ms Brennan in full, today, to the card she paid with; card refunds take 5 to 7 working days to reach the guest. The proposed goodwill gesture is one complimentary night on a return stay, worth €165 and usable for 12 months. The policy lets the Front Office Manager approve gestures up to €100; anything above €100 must be signed by the General Manager, Mr Andreas Kostakis.",
-                    "el": "Έχετε το σημείωμα του λογιστηρίου και την πολιτική αποκατάστασης εξυπηρέτησης. Τα €46,00 του δελτίου εστιατορίου #4471 ανήκουν στο δωμάτιο 350, οπότε πρέπει να επιστραφούν ολόκληρα στην κα Brennan, σήμερα, στην κάρτα με την οποία πλήρωσε· οι επιστροφές σε κάρτα φτάνουν στον πελάτη σε 5 έως 7 εργάσιμες ημέρες. Η προτεινόμενη χειρονομία καλής θέλησης είναι μία δωρεάν διανυκτέρευση σε επόμενη διαμονή, αξίας €165, που μπορεί να χρησιμοποιηθεί μέσα σε 12 μήνες. Η πολιτική επιτρέπει στον Διευθυντή Υποδοχής να εγκρίνει χειρονομίες έως €100· για ποσά πάνω από €100 υπογράφει ο Γενικός Διευθυντής, κ. Ανδρέας Κωστάκης (Andreas Kostakis)."
+                    "en": "My record shows a €46 refund and a €165 free night.",
+                    "el": "Το αρχείο μου δείχνει επιστροφή €46 και δωρεάν διανυκτέρευση €165."
                   },
                   "keyDetail": {
-                    "en": "The €46.00 refund corrects a mistake and is not compensation: only the €165 free night is the goodwill gesture, and only the General Manager can sign it.",
-                    "el": "Η επιστροφή των €46,00 διορθώνει ένα λάθος και δεν είναι αποζημίωση: μόνο η δωρεάν διανυκτέρευση των €165 είναι η χειρονομία καλής θέλησης, και μόνο ο Γενικός Διευθυντής μπορεί να την υπογράψει."
+                    "en": "The refund fixes an error; the night is a gesture the GM signs.",
+                    "el": "Η επιστροφή διορθώνει λάθος· η διανυκτέρευση είναι χειρονομία που υπογράφει ο Γενικός Διευθυντής."
                   },
                   "emotionalTone": "calm_professional",
                   "arVisuals": {
@@ -22876,20 +22780,20 @@ const SCENARIOS_DATA = {
                 },
                 "narrator": {
                   "timeframe": {
-                    "en": "17 May, 09:10 — The Housekeeping Report",
-                    "el": "17 Μαΐου, 09:10 — Η Αναφορά του Τμήματος Ορόφων"
+                    "en": "17 May, 09:10",
+                    "el": "17 Μαΐου, 09:10"
                   },
                   "witness": {
-                    "en": "The Executive Housekeeper's report on 12 May.",
-                    "el": "Η αναφορά της Προϊσταμένης του Τμήματος Ορόφων για τις 12 Μαΐου."
+                    "en": "Housekeeping.",
+                    "el": "Τμήμα ορόφων."
                   },
                   "scene": {
-                    "en": "You hold the Executive Housekeeper's report on 12 May. Six room attendants were rostered, but two called in sick and no agency cover was booked, so the four on duty cleaned 17 rooms each instead of 13. To release rooms close to 15:00, the supervisor, Katerina Douka, released six rooms without the final inspection, Room 305 among them. The report proposes a rule that no room is released without an inspection, and a renewed call-in contract with Argolis Staffing from 1 June.",
-                    "el": "Έχετε την αναφορά της Προϊσταμένης του Τμήματος Ορόφων για τις 12 Μαΐου. Στο πρόγραμμα ήταν έξι καμαριέρες, αλλά δύο δήλωσαν ασθένεια και δεν κλείστηκε εξωτερική κάλυψη, οπότε οι τέσσερις που δούλεψαν καθάρισαν 17 δωμάτια η καθεμία αντί για 13. Για να παραδοθούν τα δωμάτια κοντά στις 15:00, η επόπτρια, Κατερίνα Δούκα (Katerina Douka), παρέδωσε έξι δωμάτια χωρίς τον τελικό έλεγχο, ανάμεσά τους και το 305. Η αναφορά προτείνει κανόνα ώστε κανένα δωμάτιο να μην παραδίδεται χωρίς επιθεώρηση, και ανανέωση της σύμβασης έκτακτης κάλυψης με την Argolis Staffing από την 1η Ιουνίου."
+                    "en": "My record shows 17 rooms per attendant, not 13.",
+                    "el": "Το αρχείο μου δείχνει 17 δωμάτια ανά καμαριέρα αντί για 13."
                   },
                   "keyDetail": {
-                    "en": "No agency cover was booked because the call-in contract with Argolis Staffing had run out in April, and nobody had renewed it.",
-                    "el": "Δεν κλείστηκε εξωτερική κάλυψη επειδή η σύμβαση έκτακτης κάλυψης με την Argolis Staffing είχε λήξει τον Απρίλιο και κανείς δεν την είχε ανανεώσει."
+                    "en": "The Argolis Staffing agency contract had run out in April.",
+                    "el": "Η σύμβαση κάλυψης με την Argolis Staffing είχε λήξει τον Απρίλιο."
                   },
                   "emotionalTone": "reflective_concerned",
                   "arVisuals": {
@@ -22905,20 +22809,20 @@ const SCENARIOS_DATA = {
                 },
                 "recorder": {
                   "timeframe": {
-                    "en": "17 May, 09:20 — The Breakfast Report",
-                    "el": "17 Μαΐου, 09:20 — Η Αναφορά του Πρωινού"
+                    "en": "17 May, 09:20",
+                    "el": "17 Μαΐου, 09:20"
                   },
                   "witness": {
-                    "en": "The Food and Beverage Manager's report on 13 May.",
-                    "el": "Η αναφορά του Διευθυντή Τροφίμων και Ποτών για τις 13 Μαΐου."
+                    "en": "Restaurant.",
+                    "el": "Εστιατόριο."
                   },
                   "scene": {
-                    "en": "You hold the Food and Beverage Manager's report on 13 May. Two attendants were rostered for breakfast. At 09:10 one of them was moved to set up the coffee break for the Argolida Walkers, a group of 40 booked two weeks earlier, and nobody took the attendant's place at the buffet. The last refill was at 09:05; breakfast closed at 10:30. The report proposes a refill check every 20 minutes on a signed sheet, and group coffee breaks staffed by the banqueting team instead of the breakfast staff.",
-                    "el": "Έχετε την αναφορά του Διευθυντή Τροφίμων και Ποτών (F&B) για τις 13 Μαΐου. Για το πρωινό ήταν προγραμματισμένοι δύο υπάλληλοι. Στις 09:10 ο ένας μετακινήθηκε για να στήσει το διάλειμμα καφέ των Argolida Walkers, ενός γκρουπ 40 ατόμων που είχε κλείσει δύο εβδομάδες νωρίτερα, και κανείς δεν πήρε τη θέση του στον μπουφέ. Η τελευταία αναπλήρωση έγινε στις 09:05· το πρωινό έκλεισε στις 10:30. Η αναφορά προτείνει έλεγχο αναπλήρωσης κάθε 20 λεπτά σε υπογεγραμμένο φύλλο, και τα διαλείμματα καφέ των γκρουπ να τα αναλαμβάνει το τμήμα δεξιώσεων αντί για το προσωπικό του πρωινού."
+                    "en": "My record shows the breakfast attendant left at 09:10 for the Argolida Walkers.",
+                    "el": "Το αρχείο μου δείχνει ότι ο υπάλληλος πρωινού πήγε στους Argolida Walkers στις 09:10."
                   },
                   "keyDetail": {
-                    "en": "The coffee break for the walking group was booked two weeks earlier, but nobody planned staff for it, so the breakfast attendant was the only person free to set it up.",
-                    "el": "Το διάλειμμα καφέ για το γκρουπ πεζοπορίας είχε κλειστεί δύο εβδομάδες νωρίτερα, αλλά κανείς δεν προγραμμάτισε προσωπικό γι’ αυτό, οπότε ο υπάλληλος του πρωινού ήταν ο μόνος διαθέσιμος να το στήσει."
+                    "en": "Their coffee break was booked two weeks ahead; nobody planned staff.",
+                    "el": "Το διάλειμμα καφέ τους κλείστηκε δύο εβδομάδες νωρίτερα, χωρίς πρόβλεψη προσωπικού."
                   },
                   "emotionalTone": "frustrated_honest",
                   "arVisuals": {
@@ -22934,20 +22838,20 @@ const SCENARIOS_DATA = {
                 },
                 "critic": {
                   "timeframe": {
-                    "en": "17 May, 09:30 — The Front Desk Report",
-                    "el": "17 Μαΐου, 09:30 — Η Αναφορά της Υποδοχής"
+                    "en": "17 May, 09:30",
+                    "el": "17 Μαΐου, 09:30"
                   },
                   "witness": {
-                    "en": "The Front Office Manager's report on the desk complaint.",
-                    "el": "Η αναφορά του Διευθυντή Υποδοχής για το παράπονο στη ρεσεψιόν."
+                    "en": "Reception.",
+                    "el": "Υποδοχή."
                   },
                   "scene": {
-                    "en": "You hold the Front Office Manager's report on the desk complaint. On 13 May at 20:40 Ms Brennan told the night receptionist about the bathroom. He wrote one line in the duty log, but no complaint form was opened and no manager was told. She mentioned it again at check-out on 15 May, and again nothing was recorded. The report proposes a complaint form for every complaint made at the desk and a manager's call to the guest within 2 hours. The public reply must be posted within 72 hours of the review: by 19 May at 10:12.",
-                    "el": "Έχετε την αναφορά του Διευθυντή Υποδοχής για το παράπονο στη ρεσεψιόν. Στις 13 Μαΐου στις 20:40 η κα Brennan ενημέρωσε τον νυχτερινό υπάλληλο υποδοχής για το μπάνιο. Εκείνος έγραψε μία γραμμή στο ημερολόγιο βάρδιας, αλλά δεν συμπληρώθηκε έντυπο παραπόνου και δεν ενημερώθηκε κανένας διευθυντής. Εκείνη το ανέφερε ξανά στο check-out στις 15 Μαΐου, και πάλι δεν καταγράφηκε τίποτα. Η αναφορά προτείνει έντυπο παραπόνου για κάθε παράπονο στη ρεσεψιόν και τηλεφώνημα διευθυντή στον πελάτη μέσα σε 2 ώρες. Η δημόσια απάντηση πρέπει να αναρτηθεί μέσα σε 72 ώρες από την κριτική: έως τις 19 Μαΐου στις 10:12."
+                    "en": "My record shows desk complaints at 20:40 and on 15 May.",
+                    "el": "Το αρχείο μου δείχνει παράπονα στη ρεσεψιόν στις 20:40 και στις 15 Μαΐου."
                   },
                   "keyDetail": {
-                    "en": "The duty log shows Ms Brennan complained twice, on 13 May at 20:40 and again at check-out on 15 May, and neither complaint reached a manager.",
-                    "el": "Το ημερολόγιο βάρδιας δείχνει ότι η κα Brennan παραπονέθηκε δύο φορές, στις 13 Μαΐου στις 20:40 και ξανά στο check-out στις 15 Μαΐου, και κανένα από τα δύο παράπονα δεν έφτασε σε διευθυντή."
+                    "en": "She complained twice; neither complaint reached a manager.",
+                    "el": "Παραπονέθηκε δύο φορές· κανένα παράπονο δεν έφτασε σε διευθυντή."
                   },
                   "emotionalTone": "analytical_stern",
                   "arVisuals": {
@@ -23376,8 +23280,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_apologise_late",
                 "text": {
-                  "en": "Apologise that the room was not ready at the 15:00 check-in time, and leave her early arrival out of it",
-                  "el": "Συγγνώμη που το δωμάτιο δεν ήταν έτοιμο στην ώρα check-in των 15:00, χωρίς αναφορά στην πρόωρη άφιξή της"
+                  "en": "Apologise that the room was not ready at 15:00; leave out her early arrival.",
+                  "el": "Συγγνώμη που το δωμάτιο δεν ήταν έτοιμο στις 15:00, χωρίς αναφορά στην πρόωρη άφιξη."
                 },
                 "consequence": {
                   "en": "Owns the 50 minutes the hotel is responsible for, without arguing in public",
@@ -23387,8 +23291,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_point_early",
                 "text": {
-                  "en": "Point out politely that she arrived almost an hour before the check-in time",
-                  "el": "Επισήμανση με ευγένεια ότι έφτασε σχεδόν μία ώρα πριν από την ώρα check-in"
+                  "en": "Point out politely that she arrived almost an hour before check-in time.",
+                  "el": "Ευγενική επισήμανση ότι έφτασε σχεδόν μία ώρα πριν από την ώρα παραλαβής."
                 },
                 "consequence": {
                   "en": "Correct on the facts, but it reads as an excuse to every future guest",
@@ -23398,8 +23302,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_skip_wait",
                 "text": {
-                  "en": "Leave the wait out and answer only about the bill and the breakfast",
-                  "el": "Καμία αναφορά στην αναμονή, απάντηση μόνο για τον λογαριασμό και το πρωινό"
+                  "en": "Leave the wait out and answer only about the bill and breakfast.",
+                  "el": "Καμία αναφορά στην αναμονή· απάντηση μόνο για τον λογαριασμό και το πρωινό."
                 },
                 "consequence": {
                   "en": "Ignores a failure the records confirm",
@@ -23439,8 +23343,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_refund_and_night",
                 "text": {
-                  "en": "Refund the €46.00 today and offer one free night on a return stay, signed by the General Manager",
-                  "el": "Επιστροφή των €46,00 σήμερα και προσφορά μίας δωρεάν διανυκτέρευσης σε επόμενη διαμονή, με υπογραφή του Γενικού Διευθυντή"
+                  "en": "Refund the €46.00 today and add a GM-signed free night.",
+                  "el": "Επιστροφή των €46,00 σήμερα και δωρεάν διανυκτέρευση με υπογραφή του Γενικού Διευθυντή."
                 },
                 "consequence": {
                   "en": "Corrects the billing error and makes a gesture inside the policy's approval limits",
@@ -23450,8 +23354,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_public_discount",
                 "text": {
-                  "en": "Offer a 20% discount code in the public reply",
-                  "el": "Προσφορά κωδικού έκπτωσης 20% στη δημόσια απάντηση"
+                  "en": "Offer a 20% discount code in the public reply.",
+                  "el": "Προσφορά κωδικού έκπτωσης 20% στη δημόσια απάντηση."
                 },
                 "consequence": {
                   "en": "Compensation never goes in a public reply, and the €46.00 is still not refunded",
@@ -23461,8 +23365,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_refund_only",
                 "text": {
-                  "en": "Refund the €46.00 only, since the other problems were small",
-                  "el": "Μόνο επιστροφή των €46,00, αφού τα άλλα προβλήματα ήταν μικρά"
+                  "en": "Refund the €46.00 only, since the other problems were small.",
+                  "el": "Μόνο επιστροφή των €46,00, αφού τα άλλα προβλήματα ήταν μικρά."
                 },
                 "consequence": {
                   "en": "Fixes the bill but ignores three failures the records confirm",
@@ -23502,8 +23406,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_no_cover",
                 "text": {
-                  "en": "Staff shortages with no cover plan: rooms released without inspection and the buffet left without an attendant",
-                  "el": "Ελλείψεις προσωπικού χωρίς σχέδιο κάλυψης: δωμάτια παραδομένα χωρίς επιθεώρηση και ο μπουφές χωρίς υπάλληλο"
+                  "en": "Staff shortages with no cover plan in two departments.",
+                  "el": "Ελλείψεις προσωπικού χωρίς σχέδιο κάλυψης σε δύο τμήματα."
                 },
                 "consequence": {
                   "en": "One cause behind three failures, with a fix the departments can own",
@@ -23513,8 +23417,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_early_guest",
                 "text": {
-                  "en": "The guest arrived early and expected too much",
-                  "el": "Η επισκέπτρια έφτασε νωρίς και είχε υπερβολικές προσδοκίες"
+                  "en": "The guest arrived early and expected too much.",
+                  "el": "Η επισκέπτρια έφτασε νωρίς και είχε υπερβολικές προσδοκίες."
                 },
                 "consequence": {
                   "en": "Blames the guest for failures inside the hotel",
@@ -23524,8 +23428,8 @@ const SCENARIOS_DATA = {
               {
                 "id": "opt_one_attendant",
                 "text": {
-                  "en": "One careless room attendant",
-                  "el": "Μία απρόσεκτη καμαριέρα"
+                  "en": "One careless room attendant.",
+                  "el": "Μία απρόσεκτη καμαριέρα."
                 },
                 "consequence": {
                   "en": "Blames one person for a planning failure across two departments",

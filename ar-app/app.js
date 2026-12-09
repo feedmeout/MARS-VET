@@ -8815,6 +8815,17 @@ class MARSVETApp {
      * un-normalised locations: no writing task, no hints, no role steps, no
      * word bank. Kept as a thin delegate rather than replacing ~20 call sites.
      */
+    // The version of the station texts the current scenario carries
+    // (seam PRESCENE-TEXT-V2 in analytics/export-seams.js): the built-in
+    // scenarios say `textVersion: 2` since their texts were cut on 9 Dec 2026
+    // to the limits of the reading cut's review of 7 Dec. null for a scenario
+    // without the field (a teacher's own, or a copy saved before the cut), so
+    // the row then carries no `text`.
+    _textVersion() {
+        const v = this.currentScenario && this.currentScenario.textVersion;
+        return Number.isInteger(v) ? v : null;
+    }
+
     _normalizeScenarioShape(scenario) {
         if (typeof window.MARSVET_normalizeScenarioShape === 'function') {
             return window.MARSVET_normalizeScenarioShape(scenario);
@@ -9719,7 +9730,10 @@ class MARSVETApp {
                         // lines, no Vocabulary in the AR view); 'cut4' the
                         // fourth, the same day (justified text, one thing at a
                         // time under the AR scene). Each keeps the cuts before.
-                        { brief: 'v3', reading: 'cut4' }
+                        // `text` (seam PRESCENE-TEXT-V2): 2 where the station's
+                        // texts are the built-in ones as cut on 9 Dec 2026;
+                        // absent for a scenario without the marker.
+                        { brief: 'v3', reading: 'cut4', text: this._textVersion() }
                     );
                 }
             }
@@ -9740,7 +9754,7 @@ class MARSVETApp {
                         // label in analytics/la-module.js.
                         condition || 'not_assigned',
                         this.currentRole,
-                        { brief: 'v3', reading: 'cut4' }
+                        { brief: 'v3', reading: 'cut4', text: this._textVersion() }
                     );
                 }
             }

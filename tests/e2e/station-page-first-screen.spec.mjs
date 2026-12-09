@@ -7,27 +7,24 @@
  *
  * A class view at 390 x 844 (a role-divided class in the asymmetric arm, a
  * team of four, default text size, the page scrolled to the top), for every
- * role of every station in ALLOW below: the clue list ends within the
- * screen, and the key detail at least starts within it. The boxes are read
- * from the page, so the header, the station line and the card's own lines
- * all count.
+ * role of every station of the built-in catalogue: the clue list ends within
+ * the screen, and the key detail at least starts within it. The boxes are
+ * read from the page, so the header, the station line and the card's own
+ * lines all count.
  *
- * The rule is for the rewritten texts (claude/prescene-texts, about 130
- * words a role and station): the texts of before run to about 540 words and
- * cannot meet it. So the cases skip, saying so, until the content branch
- * lands, which the seam it adds (PRESCENE-TEXT-V2 in
+ * The rule is for the rewritten texts (at most 90 words a role and station
+ * before the scene): the texts of before ran to about 340 and could not meet
+ * it. So the cases skip, saying so, on a tree without the content change,
+ * which the seam it adds (PRESCENE-TEXT-V2 in
  * ar-app/analytics/export-seams.js) marks. FIRST_SCREEN_ALWAYS=1 runs them
  * anyway, to measure a candidate text before it lands, e.g. a scratch copy
  * with a scenario's patch applied (the Thalassa pilot met the rule there on
  * 3 Dec 2026, all four roles; the texts of before failed it).
  *
- * How the list grows to all stations: add each scenario's stations to ALLOW
- * when its rewritten texts land and pass here (run the spec with
- * FIRST_SCREEN_ALWAYS=1 on the integrator's tree before the content PR
- * opens). When every built-in station is listed, replace ALLOW with the
- * whole catalogue (every scenario and location of SCENARIOS_DATA, read in
- * the page) and keep the plan's acceptance: the rule for at least 90 % of
- * role-stations, the rest named here with the reason.
+ * The stations are read from ar-app/scenarios-data.js (every scenario and
+ * location, Week 0 once), as the plan asks once every station's texts have
+ * landed (9 Dec 2026). Its acceptance stands: the rule for at least 90 % of
+ * role-stations, the rest named in EXCEPT below with the reason.
  *
  * Served locally only through a server that blanks the Firebase key; the
  * backend is the in-page fake (tests/e2e/fixtures/fake-firebase.js).
@@ -36,6 +33,7 @@ import { test, expect } from '../fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FAKE_FIREBASE = readFileSync(resolve(here, 'fixtures', 'fake-firebase.js'), 'utf8');
@@ -43,11 +41,41 @@ const SEAMS = readFileSync(resolve(here, '..', '..', 'ar-app', 'analytics', 'exp
 const TEXTS_LANDED = /id: 'PRESCENE-TEXT-V2'/.test(SEAMS);
 const ALWAYS = process.env.FIRST_SCREEN_ALWAYS === '1';
 
-/** The stations held to the rule: scenario id, location index, and a name for the report. */
-const ALLOW = [
-    { scenario: 'hvac-refrigeration-05', loc: 0, name: 'Thalassa, station 1 (walk-in cooler)' },
-];
 const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
+
+/** Every station of the built-in catalogue: scenario id, location index, and a name for the report. */
+function catalogueStations() {
+    const ctx = { window: {}, console: { log() {}, warn() {}, error() {} } };
+    vm.createContext(ctx);
+    vm.runInContext(readFileSync(resolve(here, '..', '..', 'ar-app', 'scenarios-data.js'), 'utf8')
+        + '\n;this.__D = SCENARIOS_DATA;', ctx);
+    const seen = new Set();
+    const out = [];
+    for (const bucket of Object.values(ctx.__D)) {
+        for (const s of bucket.scenarios || []) {
+            if (seen.has(s.id)) continue;
+            seen.add(s.id);
+            (s.locations || []).forEach((l, i) => out.push({ scenario: s.id, loc: i, name: `${s.id}, station ${i + 1}` }));
+        }
+    }
+    return out;
+}
+const STATIONS = catalogueStations();
+
+/**
+ * Role-stations that may miss the rule, keyed "<scenario>#<location index>
+ * <role>", each with its reason. The plan allows up to 10 % of them.
+ */
+const WEEK0 = 'Week 0 shows every class the team brief with all four pieces, under its fixed "how the session works" box, '
+    + 'and no role card: the rule reads a role card';
+const EXCEPT = Object.fromEntries([0, 1].flatMap((loc) => ROLES.map((r) => [`week0-ministry-01#${loc} ${r}`, WEEK0])));
+
+test('the first-screen rule covers the whole catalogue, with at most 10 % named exceptions', () => {
+    expect(STATIONS.length, 'every built-in station').toBeGreaterThanOrEqual(30);
+    const keys = new Set(STATIONS.flatMap((st) => ROLES.map((r) => `${st.scenario}#${st.loc} ${r}`)));
+    for (const k of Object.keys(EXCEPT)) expect(keys.has(k), `${k} names a role-station`).toBe(true);
+    expect(Object.keys(EXCEPT).length).toBeLessThanOrEqual(Math.floor(keys.size / 10));
+});
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -119,8 +147,9 @@ function measure(page) {
     });
 }
 
-for (const station of ALLOW) {
+for (const station of STATIONS) {
     for (const role of ROLES) {
+        if (EXCEPT[`${station.scenario}#${station.loc} ${role}`]) continue;
         test(`${station.name}, ${role}: the clue ends within the first screen and the key detail starts within it`, async ({ page, context }) => {
             test.skip(!TEXTS_LANDED && !ALWAYS,
                 `${station.name} still has the texts from before the rewrite: the first-screen rule applies from the `

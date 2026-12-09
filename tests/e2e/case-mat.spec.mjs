@@ -121,16 +121,11 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await expect(slips1.locator('.cm-slip')).toHaveCount(4);
         const navSlip = slips1.locator('.cm-slip[data-role="navigator"]');
         await expect(navSlip.locator('.cm-sl-clock')).toContainText('9:00 AM');
-        // The witness line is printed once, in the clue, where the clue opens
-        // with it, as on the AR card (seam SAID-ONCE): no who line on this
-        // slip, and its words are in the clue.
-        await expect(navSlip.locator('.cm-sl-who')).toHaveCount(0);
-        await expect(navSlip).toContainText('You hold the shift log entry');
-        await expect(navSlip).toContainText('wedding party of 45');
+        await expect(navSlip).toContainText('18 October wedding');
         await expect(navSlip.locator('.cm-kd-text')).not.toBeEmpty();
         await expect(navSlip).not.toContainText('NAVIGATOR ONLY');
         const critSlip = slips1.locator('.cm-slip[data-role="critic"]');
-        await expect(critSlip).toContainText('8,400');
+        await expect(critSlip).toContainText('4,700');
         // No judgement on a slip: that is the check page's.
         await expect(slips1.locator('.cm-clue')).toHaveCount(0);
         // A4 slips carry the role's task-steps (the dropped quads sheet's

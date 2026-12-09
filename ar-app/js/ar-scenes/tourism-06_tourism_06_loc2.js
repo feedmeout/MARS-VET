@@ -136,7 +136,7 @@
                     q: { en: "Chef's rooftop demand?", el: 'Απαίτηση σεφ για ταράτσα;' },
                     opts: [
                         { label: { en: 'Exclusive · 3 h', el: 'Αποκλειστική · 3ω' }, ok: true },
-                        { label: { en: 'Shared use', el: 'Κοινή χρήση' }, ok: false, why: { en: '“Shared use” would mean other guests keep the rooftop too — but Chef Dupont wants it to himself for three hours.', el: 'το «Κοινή χρήση» θα σήμαινε ότι και άλλοι επισκέπτες κρατούν την ταράτσα — όμως ο σεφ Dupont τη θέλει μόνο για τον εαυτό του για τρεις ώρες.' } }
+                        { label: { en: 'Shared use', el: 'Κοινή χρήση' }, ok: false, why: { en: '“Shared use” would mean others keep the rooftop — but Chef Dupont wants it for himself.', el: 'το «Κοινή χρήση» θα σήμαινε ταράτσα και για άλλους — όμως ο σεφ Dupont τη θέλει αποκλειστικά.' } }
                     ]
                 },
                 note: {
@@ -147,8 +147,8 @@
                     hint: { en: 'He insists firmly on it — the chef ___ exclusive use.', el: 'Το αξιώνει σταθερά — ο σεφ ___ αποκλειστική χρήση.' },
                     options: [
                         { word: { en: 'demands', el: 'απαιτεί' }, ok: true },
-                        { word: { en: 'offers', el: 'προσφέρει' }, ok: false, why: { en: 'offers means gives something to others — but the chef is asking to have the rooftop to himself, not giving it.', el: 'το «προσφέρει» σημαίνει δίνει κάτι σε άλλους — όμως ο σεφ ζητά την ταράτσα για τον εαυτό του, δεν τη δίνει.' } },
-                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'waives means gives up a claim — but the chef is insisting on the rooftop, not giving it up.', el: 'το «παραιτείται» σημαίνει εγκαταλείπει μια αξίωση — όμως ο σεφ επιμένει για την ταράτσα, δεν την εγκαταλείπει.' } }
+                        { word: { en: 'offers', el: 'προσφέρει' }, ok: false, why: { en: 'offers means gives something to others — but the chef wants the rooftop for himself.', el: 'το «προσφέρει» σημαίνει δίνει κάτι σε άλλους — όμως ο σεφ θέλει την ταράτσα για τον εαυτό του.' } },
+                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'waives means gives up a claim — but the chef insists on the rooftop.', el: 'το «παραιτείται» σημαίνει εγκαταλείπει μια αξίωση — όμως ο σεφ επιμένει για την ταράτσα, δεν την εγκαταλείπει.' } }
                     ]
                 }
             },
@@ -163,7 +163,7 @@
                     q: { en: 'Rooftop closure impact?', el: 'Επίπτωση κλεισίματος;' },
                     opts: [
                         { label: { en: 'Significant · ≈€4,200', el: 'Σημαντική · ≈€4.200' }, ok: true },
-                        { label: { en: 'Negligible', el: 'Αμελητέα' }, ok: false, why: { en: '“Negligible” would mean almost no effect — but closing the bar loses about €4,200 and moves 40+ guests out.', el: 'το «Αμελητέα» θα σήμαινε σχεδόν καμία επίπτωση — όμως με το κλείσιμο του μπαρ χάνονται περίπου €4.200 και 40+ επισκέπτες μένουν εκτός.' } }
+                        { label: { en: 'Negligible', el: 'Αμελητέα' }, ok: false, why: { en: '“Negligible” would mean almost no effect — but the bar loses about €4,200 and 40+ guests.', el: 'το «Αμελητέα» θα σήμαινε σχεδόν καμία επίπτωση — όμως χάνονται περίπου €4.200 και 40+ επισκέπτες.' } }
                     ]
                 },
                 note: {
@@ -175,7 +175,7 @@
                     options: [
                         { word: { en: 'costs', el: 'κοστίζει' }, ok: true },
                         { word: { en: 'earns', el: 'αποφέρει' }, ok: false, why: { en: 'earns means brings money in — but closing the bar means money lost, not gained.', el: 'το «αποφέρει» σημαίνει φέρνει έσοδα — όμως το κλείσιμο του μπαρ σημαίνει χαμένα χρήματα, όχι κέρδος.' } },
-                        { word: { en: 'saves', el: 'εξοικονομεί' }, ok: false, why: { en: 'saves means keeps money that would be spent — but the closure loses about €4,200 in bar takings.', el: 'το «εξοικονομεί» σημαίνει γλιτώνει χρήματα που θα ξοδεύονταν — όμως με το κλείσιμο χάνονται περίπου €4.200 από τις εισπράξεις του μπαρ.' } }
+                        { word: { en: 'saves', el: 'εξοικονομεί' }, ok: false, why: { en: 'saves means keeps money from being spent — but the closure loses about €4,200.', el: 'το «εξοικονομεί» σημαίνει γλιτώνει χρήματα — όμως με το κλείσιμο χάνονται περίπου €4.200.' } }
                     ]
                 }
             },
@@ -190,7 +190,7 @@
                     q: { en: 'Sponsor branding clause?', el: 'Ρήτρα προβολής χορηγού;' },
                     opts: [
                         { label: { en: 'Logo required in all film', el: 'Λογότυπο σε όλα' }, ok: true },
-                        { label: { en: 'No filming clause', el: 'Χωρίς ρήτρα' }, ok: false, why: { en: '“No filming clause” would mean the sponsor sets no conditions on filming — but clause §7.3 wants the OLIO logo in every filmed segment.', el: 'το «Χωρίς ρήτρα» θα σήμαινε ότι ο χορηγός δεν βάζει όρους για τη βιντεοσκόπηση — όμως η ρήτρα §7.3 θέλει το λογότυπο OLIO σε κάθε πλάνο.' } }
+                        { label: { en: 'No filming clause', el: 'Χωρίς ρήτρα' }, ok: false, why: { en: '“No filming clause” would mean no conditions on filming — but §7.3 wants the OLIO logo.', el: 'το «Χωρίς ρήτρα» θα σήμαινε κανέναν όρο για τη βιντεοσκόπηση — όμως η §7.3 θέλει το λογότυπο OLIO.' } }
                     ]
                 },
                 note: {
@@ -201,8 +201,8 @@
                     hint: { en: 'It officially requires the logo — the clause ___ it.', el: 'Απαιτεί επίσημα το λογότυπο — η ρήτρα το ___.' },
                     options: [
                         { word: { en: 'mandates', el: 'υπαγορεύει' }, ok: true },
-                        { word: { en: 'forbids', el: 'απαγορεύει' }, ok: false, why: { en: 'forbids means does not allow — but the clause wants the OLIO logo in every filmed segment.', el: 'το «απαγορεύει» σημαίνει δεν επιτρέπει — όμως η ρήτρα θέλει το λογότυπο OLIO σε κάθε κινηματογραφημένο πλάνο.' } },
-                        { word: { en: 'ignores', el: 'αγνοεί' }, ok: false, why: { en: 'ignores means pays no attention to — but the clause deals with the logo directly and makes it a firm condition.', el: 'το «αγνοεί» σημαίνει δεν δίνει σημασία — όμως η ρήτρα ασχολείται ρητά με το λογότυπο και το θέτει ως αυστηρό όρο.' } }
+                        { word: { en: 'forbids', el: 'απαγορεύει' }, ok: false, why: { en: 'forbids means does not allow — but the clause wants the OLIO logo in every segment.', el: 'το «απαγορεύει» σημαίνει δεν επιτρέπει — όμως η ρήτρα θέλει το λογότυπο OLIO σε κάθε κινηματογραφημένο πλάνο.' } },
+                        { word: { en: 'ignores', el: 'αγνοεί' }, ok: false, why: { en: 'ignores means pays no attention to — but the clause makes the logo a firm condition.', el: 'το «αγνοεί» σημαίνει δεν δίνει σημασία — όμως η ρήτρα κάνει το λογότυπο αυστηρό όρο.' } }
                     ]
                 }
             },
@@ -217,7 +217,7 @@
                     q: { en: 'Pool-terrace schedule?', el: 'Πρόγραμμα terrace πισίνας;' },
                     opts: [
                         { label: { en: '90-min overlap', el: 'Επικάλυψη 90λ' }, ok: true },
-                        { label: { en: 'No clash', el: 'Χωρίς σύγκρουση' }, ok: false, why: { en: '“No clash” would mean the demos and the kids workshop run at different times — but they overlap for 90 minutes on the pool terrace.', el: 'το «Χωρίς σύγκρουση» θα σήμαινε ότι τα demos και το παιδικό εργαστήρι γίνονται σε διαφορετικές ώρες — όμως επικαλύπτονται για 90 λεπτά στην πισίνα.' } }
+                        { label: { en: 'No clash', el: 'Χωρίς σύγκρουση' }, ok: false, why: { en: '“No clash” would mean separate times — but the demos and kids workshop share 90 minutes.', el: 'το «Χωρίς σύγκρουση» θα σήμαινε άλλες ώρες — όμως οι επιδείξεις και το παιδικό εργαστήρι επικαλύπτονται 90 λεπτά.' } }
                     ]
                 },
                 note: {
@@ -228,8 +228,8 @@
                     hint: { en: 'They happen at the same time for 90 min — the two ___.', el: 'Γίνονται ταυτόχρονα για 90 λεπτά — τα δύο ___.' },
                     options: [
                         { word: { en: 'coincide', el: 'συμπίπτουν' }, ok: true },
-                        { word: { en: 'alternate', el: 'εναλλάσσονται' }, ok: false, why: { en: 'alternate means take turns, one after the other — but for 90 minutes both run on the terrace at once.', el: 'το «εναλλάσσονται» σημαίνει γίνονται με τη σειρά, το ένα μετά το άλλο — όμως για 90 λεπτά γίνονται και τα δύο μαζί στην πισίνα.' } },
-                        { word: { en: 'finish', el: 'τελειώνουν' }, ok: false, why: { en: 'finish means come to an end — but the 90 minutes are the time the two events overlap, not when they end.', el: 'το «τελειώνουν» σημαίνει φτάνουν στο τέλος τους — όμως τα 90 λεπτά είναι ο χρόνος που επικαλύπτονται, όχι το τέλος τους.' } }
+                        { word: { en: 'alternate', el: 'εναλλάσσονται' }, ok: false, why: { en: 'alternate means take turns — but for 90 minutes both run on the terrace at once.', el: 'το «εναλλάσσονται» σημαίνει γίνονται με τη σειρά — όμως για 90 λεπτά γίνονται και τα δύο μαζί.' } },
+                        { word: { en: 'finish', el: 'τελειώνουν' }, ok: false, why: { en: 'finish means come to an end — but 90 minutes is the overlap, not the end.', el: 'το «τελειώνουν» σημαίνει φτάνουν στο τέλος — όμως τα 90 λεπτά είναι η επικάλυψη, όχι το τέλος.' } }
                     ]
                 }
             },
@@ -244,7 +244,7 @@
                     q: { en: 'Gala vs ballroom capacity?', el: 'Γκαλά ως προς χωρητ. αίθουσας;' },
                     opts: [
                         { label: { en: '55 over limit', el: '55 πάνω από όριο' }, ok: true },
-                        { label: { en: 'Within limit', el: 'Εντός ορίου' }, ok: false, why: { en: '“Within limit” would mean 180 guests or fewer — but the gala plan has 235, which is 55 too many.', el: 'το «Εντός ορίου» θα σήμαινε 180 άτομα ή λιγότερα — όμως το πλάνο του γκαλά έχει 235, δηλαδή 55 παραπάνω.' } }
+                        { label: { en: 'Within limit', el: 'Εντός ορίου' }, ok: false, why: { en: '“Within limit” would mean 180 or fewer — but the plan has 235, 55 too many.', el: 'το «Εντός ορίου» θα σήμαινε 180 άτομα ή λιγότερα — όμως το πλάνο έχει 235, δηλαδή 55 παραπάνω.' } }
                     ]
                 },
                 note: {
@@ -255,8 +255,8 @@
                     hint: { en: '235 is 55 over the 180 limit — the plan ___ it.', el: 'Τα 235 είναι 55 πάνω από το όριο των 180 — το πλάνο το ___.' },
                     options: [
                         { word: { en: 'exceeds', el: 'υπερβαίνει' }, ok: true },
-                        { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'to meet a limit is to reach it exactly — but 235 guests is 55 above the 180-person limit, not on it.', el: 'το «πιάνει» σημαίνει φτάνει ακριβώς το όριο — όμως οι 235 είναι 55 πάνω από το όριο των 180, όχι ακριβώς σε αυτό.' } },
-                        { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'respects means stays within the rule — but the plan has 55 guests more than the fire-safety limit allows.', el: 'το «τηρεί» σημαίνει μένει μέσα στον κανόνα — όμως το πλάνο έχει 55 άτομα περισσότερα από όσα επιτρέπει το όριο πυρασφάλειας.' } }
+                        { word: { en: 'meets', el: 'πιάνει' }, ok: false, why: { en: 'meets means reaches a limit exactly — but 235 is 55 above the 180 limit.', el: 'το «πιάνει» σημαίνει φτάνει ακριβώς το όριο — όμως οι 235 είναι 55 πάνω από τους 180.' } },
+                        { word: { en: 'respects', el: 'τηρεί' }, ok: false, why: { en: 'respects means stays within the rule — but the plan has 55 guests too many.', el: 'το «τηρεί» σημαίνει μένει μέσα στον κανόνα — όμως το πλάνο έχει 55 άτομα παραπάνω.' } }
                     ]
                 }
             }

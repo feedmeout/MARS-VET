@@ -132,7 +132,7 @@
                     options: [
                         { word: { en: 'covers', el: 'καλύπτει' }, ok: true },
                         { word: { en: 'excludes', el: 'εξαιρεί' }, ok: false, why: { en: 'excludes means leaves out — but the €18,500 contract includes the full premium package.', el: 'το «εξαιρεί» σημαίνει αφήνει έξω — όμως το συμβόλαιο των €18.500 περιλαμβάνει όλο το πακέτο premium.' } },
-                        { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'refunds means pays money back — but the contract sets out what the client gets for the €18,500, not money returned.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως το συμβόλαιο ορίζει τι παίρνει ο πελάτης για τα €18.500, όχι επιστροφή χρημάτων.' } }
+                        { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'refunds means pays money back — but the contract sets what the client gets for €18,500.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως το συμβόλαιο ορίζει τι παίρνει ο πελάτης για €18.500.' } }
                     ]
                 }
             },
@@ -149,7 +149,7 @@
                     q: { en: 'AV technician cover?', el: 'Κάλυψη τεχνικού AV;' },
                     opts: [
                         { label: { en: 'Downgraded to on-call', el: 'Υποβαθμ. σε αναμονή' }, ok: true },
-                        { label: { en: 'Full-time on site', el: 'Πλήρως επιτόπου' }, ok: false, why: { en: '“Full-time on site” would mean dedicated AV cover as contracted — but on days 2–3 the technician is on call only.', el: 'το «Πλήρως επιτόπου» θα σήμαινε αποκλειστική κάλυψη AV όπως ορίζει το συμβόλαιο — όμως τις ημέρες 2–3 ο τεχνικός είναι μόνο σε αναμονή.' } }
+                        { label: { en: 'Full-time on site', el: 'Πλήρως επιτόπου' }, ok: false, why: { en: '“Full-time on site” would mean dedicated cover — but days 2-3 had on-call cover only.', el: 'το «Πλήρως επιτόπου» θα σήμαινε αποκλειστική κάλυψη — όμως τις ημέρες 2-3 ο τεχνικός ήταν μόνο σε αναμονή.' } }
                     ]
                 },
                 note: {
@@ -160,8 +160,8 @@
                     hint: { en: 'Moved down to a lower level of cover — the technician was ___.', el: 'Μεταφέρθηκε σε κατώτερο επίπεδο κάλυψης — ο τεχνικός ___.' },
                     options: [
                         { word: { en: 'relegated', el: 'υποβιβάστηκε' }, ok: true },
-                        { word: { en: 'promoted', el: 'προήχθη' }, ok: false, why: { en: 'promoted means moved up to a higher level — but the technician went from dedicated cover down to on-call only.', el: 'το «προήχθη» σημαίνει ανέβηκε σε υψηλότερο επίπεδο — όμως ο τεχνικός πέρασε από αποκλειστική κάλυψη σε απλή αναμονή, δηλαδή προς τα κάτω.' } },
-                        { word: { en: 'retained', el: 'διατηρήθηκε' }, ok: false, why: { en: 'retained means kept as before — but the dedicated cover was not kept; it became on-call only.', el: 'το «διατηρήθηκε» σημαίνει κρατήθηκε όπως πριν — όμως η αποκλειστική κάλυψη δεν κρατήθηκε, έγινε απλή αναμονή.' } }
+                        { word: { en: 'promoted', el: 'προήχθη' }, ok: false, why: { en: 'promoted means moved up a level — but the technician went from dedicated to on-call only.', el: 'το «προήχθη» σημαίνει ανέβηκε επίπεδο — όμως ο τεχνικός πέρασε από αποκλειστική κάλυψη σε απλή αναμονή.' } },
+                        { word: { en: 'retained', el: 'διατηρήθηκε' }, ok: false, why: { en: 'retained means kept as before — but the dedicated cover became on-call only.', el: 'το «διατηρήθηκε» σημαίνει κρατήθηκε όπως πριν — όμως η αποκλειστική κάλυψη δεν κρατήθηκε, έγινε απλή αναμονή.' } }
                     ]
                 }
             },
@@ -176,7 +176,7 @@
                     q: { en: 'Coffee-break service?', el: 'Σερβίρισμα διαλείμματος;' },
                     opts: [
                         { label: { en: 'Delayed 45 min', el: 'Καθυστ. 45 λ.' }, ok: true },
-                        { label: { en: 'On time', el: 'Στην ώρα' }, ok: false, why: { en: '“On time” would mean the break was served as scheduled — but the log shows the first break 45 minutes late.', el: 'το «Στην ώρα» θα σήμαινε σερβίρισμα σύμφωνα με το πρόγραμμα — όμως το αρχείο δείχνει το πρώτο διάλειμμα 45 λεπτά αργότερα.' } }
+                        { label: { en: 'On time', el: 'Στην ώρα' }, ok: false, why: { en: '“On time” would mean served as scheduled — but the first break was 45 minutes late.', el: 'το «Στην ώρα» θα σήμαινε σερβίρισμα κατά το πρόγραμμα — όμως το πρώτο διάλειμμα άργησε 45 λεπτά.' } }
                     ]
                 },
                 note: {
@@ -187,8 +187,8 @@
                     hint: { en: 'It ran on past its scheduled time — the break ___ by 45 minutes.', el: 'Ξεπέρασε τον προγραμματισμένο χρόνο — το διάλειμμα ___ κατά 45 λεπτά.' },
                     options: [
                         { word: { en: 'overran', el: 'ξεπέρασε' }, ok: true },
-                        { word: { en: 'shortened', el: 'συντομεύτηκε' }, ok: false, why: { en: 'shortened means made briefer — but the break ran 45 minutes longer than planned, not shorter.', el: 'το «συντομεύτηκε» σημαίνει έγινε πιο σύντομο — όμως το διάλειμμα κράτησε 45 λεπτά παραπάνω από το πρόγραμμα, όχι λιγότερο.' } },
-                        { word: { en: 'advanced', el: 'προωθήθηκε' }, ok: false, why: { en: 'advanced means moved to an earlier time — but the break ran 45 minutes past its slot, which is later, not earlier.', el: 'το «προωθήθηκε» εδώ σημαίνει μεταφέρθηκε νωρίτερα — όμως το διάλειμμα κράτησε 45 λεπτά πέρα από την ώρα του, δηλαδή αργότερα, όχι νωρίτερα.' } }
+                        { word: { en: 'shortened', el: 'συντομεύτηκε' }, ok: false, why: { en: 'shortened means made briefer — but the break ran 45 minutes longer than planned, not shorter.', el: 'το «συντομεύτηκε» σημαίνει έγινε πιο σύντομο — όμως το διάλειμμα κράτησε 45 λεπτά παραπάνω, όχι λιγότερο.' } },
+                        { word: { en: 'advanced', el: 'προωθήθηκε' }, ok: false, why: { en: 'advanced means moved earlier — but the break ran 45 minutes past its slot.', el: 'το «προωθήθηκε» σημαίνει μεταφέρθηκε νωρίτερα — όμως το διάλειμμα κράτησε 45 λεπτά πέρα από την ώρα του.' } }
                     ]
                 }
             },
@@ -203,7 +203,7 @@
                     q: { en: 'Projector during the session?', el: 'Προβολέας στη συνεδρία;' },
                     opts: [
                         { label: { en: 'Failed, no backup', el: 'Βλάβη, χωρίς εφεδρ.' }, ok: true },
-                        { label: { en: 'Working', el: 'Λειτουργούσε' }, ok: false, why: { en: '“Working” would mean the projector ran through the session — but it failed at 09:15 with no backup on hand.', el: 'το «Λειτουργούσε» θα σήμαινε ότι ο προβολέας δούλεψε σε όλη τη συνεδρία — όμως χάλασε στις 09:15 χωρίς εφεδρικό διαθέσιμο.' } }
+                        { label: { en: 'Working', el: 'Λειτουργούσε' }, ok: false, why: { en: '“Working” would mean the projector ran all session — but it failed at 09:15.', el: 'το «Λειτουργούσε» θα σήμαινε ότι ο προβολέας δούλεψε όλη τη συνεδρία — όμως χάλασε στις 09:15.' } }
                     ]
                 },
                 note: {
@@ -214,8 +214,8 @@
                     hint: { en: 'It stopped working properly at 09:15 — the projector ___.', el: 'Έπαψε να λειτουργεί σωστά στις 09:15 — ο προβολέας ___.' },
                     options: [
                         { word: { en: 'malfunctioned', el: 'δυσλειτούργησε' }, ok: true },
-                        { word: { en: 'performed', el: 'λειτούργησε' }, ok: false, why: { en: 'performed means worked as it should — but the projector failed at 09:15, and there was no backup.', el: 'το «λειτούργησε» σημαίνει δούλεψε όπως έπρεπε — όμως ο προβολέας χάλασε στις 09:15 και δεν υπήρχε εφεδρικός.' } },
-                        { word: { en: 'recovered', el: 'συνήλθε' }, ok: false, why: { en: 'recovered means came back to normal after a problem — but the projector stayed down, with no backup to replace it.', el: 'το «συνήλθε» σημαίνει επανήλθε στο κανονικό μετά από πρόβλημα — όμως ο προβολέας έμεινε εκτός, χωρίς εφεδρικό να τον αντικαταστήσει.' } }
+                        { word: { en: 'performed', el: 'λειτούργησε' }, ok: false, why: { en: 'performed means worked as it should — but the projector failed at 09:15, with no backup.', el: 'το «λειτούργησε» σημαίνει δούλεψε όπως έπρεπε — όμως ο προβολέας χάλασε στις 09:15 και δεν υπήρχε εφεδρικός.' } },
+                        { word: { en: 'recovered', el: 'συνήλθε' }, ok: false, why: { en: 'recovered means came back after a problem — but the projector stayed down, with no backup.', el: 'το «συνήλθε» σημαίνει επανήλθε μετά από πρόβλημα — όμως ο προβολέας έμεινε εκτός, χωρίς εφεδρικό.' } }
                     ]
                 }
             },
@@ -230,7 +230,7 @@
                     q: { en: 'Day-1 satisfaction score?', el: 'Βαθμός ικανοπ. ημ. 1;' },
                     opts: [
                         { label: { en: 'Very low · 2.1/10', el: 'Πολύ χαμηλός · 2.1/10' }, ok: true },
-                        { label: { en: 'Acceptable', el: 'Αποδεκτός' }, ok: false, why: { en: '“Acceptable” would mean a score in the usual satisfied range — but day 1 scored only 2.1 out of 10.', el: 'το «Αποδεκτός» θα σήμαινε βαθμολογία σε συνηθισμένα επίπεδα ικανοποίησης — όμως η ημέρα 1 πήρε μόλις 2.1 στα 10.' } }
+                        { label: { en: 'Acceptable', el: 'Αποδεκτός' }, ok: false, why: { en: '“Acceptable” would mean a satisfied score — but day 1 scored only 2.1 out of 10.', el: 'το «Αποδεκτός» θα σήμαινε ικανοποιητική βαθμολογία — όμως η ημέρα 1 πήρε μόλις 2,1 στα 10.' } }
                     ]
                 },
                 note: {
@@ -241,8 +241,8 @@
                     hint: { en: 'It fell to a very low level — satisfaction ___ to 2.1.', el: 'Έπεσε σε πολύ χαμηλό επίπεδο — η ικανοποίηση ___ στο 2.1.' },
                     options: [
                         { word: { en: 'slumped', el: 'κατρακύλησε' }, ok: true },
-                        { word: { en: 'soared', el: 'εκτοξεύτηκε' }, ok: false, why: { en: 'soared means rose high and fast — but 2.1 out of 10 is a very low score.', el: 'το «εκτοξεύτηκε» σημαίνει ανέβηκε ψηλά και γρήγορα — όμως το 2.1 στα 10 είναι πολύ χαμηλή βαθμολογία.' } },
-                        { word: { en: 'held', el: 'κρατήθηκε' }, ok: false, why: { en: 'held means stayed steady at its level — but satisfaction fell to just 2.1 out of 10.', el: 'το «κρατήθηκε» σημαίνει έμεινε σταθερή στο ίδιο επίπεδο — όμως η ικανοποίηση έπεσε στο μόλις 2.1 στα 10.' } }
+                        { word: { en: 'soared', el: 'εκτοξεύτηκε' }, ok: false, why: { en: 'soared means rose high and fast — but 2.1 out of 10 is very low.', el: 'το «εκτοξεύτηκε» σημαίνει ανέβηκε ψηλά και γρήγορα — όμως το 2.1 στα 10 είναι πολύ χαμηλή βαθμολογία.' } },
+                        { word: { en: 'held', el: 'κρατήθηκε' }, ok: false, why: { en: 'held means stayed steady — but satisfaction fell to just 2.1 out of 10.', el: 'το «κρατήθηκε» σημαίνει έμεινε σταθερή στο ίδιο επίπεδο — όμως η ικανοποίηση έπεσε στο μόλις 2.1 στα 10.' } }
                     ]
                 }
             }

@@ -120,7 +120,7 @@
                     q: { en: 'Master schedule?', el: 'Κεντρικό πρόγραμμα;' },
                     opts: [
                         { label: { en: 'Has overlaps', el: 'Έχει επικαλύψεις' }, ok: true },
-                        { label: { en: 'Conflict-free', el: 'Χωρίς συγκρούσεις' }, ok: false, why: { en: '“Conflict-free” would mean no events overlap — but four events on the master schedule still have unresolved time overlaps.', el: 'το «Χωρίς συγκρούσεις» θα σήμαινε ότι κανένα event δεν επικαλύπτεται — όμως τέσσερα events στο κεντρικό πρόγραμμα έχουν ακόμη άλυτες επικαλύψεις.' } }
+                        { label: { en: 'Conflict-free', el: 'Χωρίς συγκρούσεις' }, ok: false, why: { en: '“Conflict-free” would mean no overlaps — but four events still overlap on the schedule.', el: 'το «Χωρίς συγκρούσεις» θα σήμαινε καμία επικάλυψη — όμως τέσσερις εκδηλώσεις ακόμη επικαλύπτονται.' } }
                     ]
                 },
                 note: {
@@ -131,8 +131,8 @@
                     hint: { en: 'Four events clash and overlap in time — they ___.', el: 'Τέσσερα events συγκρούονται χρονικά — αυτά ___.' },
                     options: [
                         { word: { en: 'collide', el: 'συγκρούονται' }, ok: true },
-                        { word: { en: 'align', el: 'ευθυγραμμίζονται' }, ok: false, why: { en: 'align means fit neatly together — but the four events overlap in time and get in each other’s way.', el: 'το «ευθυγραμμίζονται» σημαίνει ταιριάζουν τακτικά μεταξύ τους — όμως τα τέσσερα events επικαλύπτονται χρονικά και εμποδίζουν το ένα το άλλο.' } },
-                        { word: { en: 'separate', el: 'διαχωρίζονται' }, ok: false, why: { en: 'separate means stay apart from each other — but the four events run into each other, with overlaps still unresolved.', el: 'το «διαχωρίζονται» σημαίνει μένουν χωριστά — όμως τα τέσσερα events πέφτουν το ένα πάνω στο άλλο, με άλυτες επικαλύψεις.' } }
+                        { word: { en: 'align', el: 'ευθυγραμμίζονται' }, ok: false, why: { en: 'align means fit neatly together — but the four events overlap in time.', el: 'το «ευθυγραμμίζονται» σημαίνει ταιριάζουν τακτικά — όμως οι τέσσερις εκδηλώσεις επικαλύπτονται χρονικά.' } },
+                        { word: { en: 'separate', el: 'διαχωρίζονται' }, ok: false, why: { en: 'separate means stay apart — but the four events run into each other.', el: 'το «διαχωρίζονται» σημαίνει μένουν χωριστά — όμως οι τέσσερις εκδηλώσεις πέφτουν η μία πάνω στην άλλη.' } }
                     ]
                 }
             },
@@ -147,7 +147,7 @@
                     q: { en: 'Kitchen capacity?', el: 'Χωρητικότητα κουζίνας;' },
                     opts: [
                         { label: { en: 'Over capacity', el: 'Υπέρβαση χωρητ.' }, ok: true },
-                        { label: { en: 'Within capacity', el: 'Εντός χωρητ.' }, ok: false, why: { en: '“Within capacity” would mean the kitchen can run demos and meals together — but at 100% it can do one or the other, not both.', el: 'το «Εντός χωρητ.» θα σήμαινε ότι η κουζίνα μπορεί να κάνει demos και γεύματα μαζί — όμως στο 100% κάνει το ένα ή το άλλο, όχι και τα δύο.' } }
+                        { label: { en: 'Within capacity', el: 'Εντός χωρητ.' }, ok: false, why: { en: '“Within capacity” would mean both demos and meals — but at 100% the kitchen manages one.', el: 'το «Εντός χωρητ.» θα σήμαινε επιδείξεις και γεύματα μαζί — όμως στο 100% γίνεται μόνο το ένα.' } }
                     ]
                 },
                 note: {
@@ -158,8 +158,8 @@
                     hint: { en: 'The demand is far more than the kitchen can handle — it ___ capacity.', el: 'Η ζήτηση είναι πολύ πάνω από όσο αντέχει η κουζίνα — την ___.' },
                     options: [
                         { word: { en: 'overwhelms', el: 'υπερφορτώνει' }, ok: true },
-                        { word: { en: 'matches', el: 'ταιριάζει' }, ok: false, why: { en: 'matches means is equal to — but the kitchen cannot run demos and meals together; demand is more than it can handle.', el: 'το «ταιριάζει» σημαίνει είναι ίσο με κάτι — όμως η κουζίνα δεν μπορεί να κάνει demos και γεύματα μαζί· η ζήτηση είναι μεγαλύτερη από όση αντέχει.' } },
-                        { word: { en: 'halves', el: 'υποδιπλασιάζει' }, ok: false, why: { en: 'halves means cuts in two — but demand for 12 stations pushes the kitchen past its limit, not down to half.', el: 'το «υποδιπλασιάζει» σημαίνει μειώνει στο μισό — όμως η ζήτηση για 12 σταθμούς πιέζει την κουζίνα πέρα από το όριό της, όχι στο μισό.' } }
+                        { word: { en: 'matches', el: 'ταιριάζει' }, ok: false, why: { en: 'matches means is equal to — but demand is more than the kitchen can handle.', el: 'το «ταιριάζει» σημαίνει είναι ίσο με κάτι — όμως η ζήτηση ξεπερνά όσα αντέχει η κουζίνα.' } },
+                        { word: { en: 'halves', el: 'υποδιπλασιάζει' }, ok: false, why: { en: 'halves means cuts in two — but 12 stations push the kitchen past its limit.', el: 'το «υποδιπλασιάζει» σημαίνει μειώνει στο μισό — όμως οι 12 σταθμοί ξεπερνούν το όριο της κουζίνας.' } }
                     ]
                 }
             },
@@ -174,7 +174,7 @@
                     q: { en: 'Chef dietary requirements?', el: 'Διατροφικές απαιτήσεις σεφ;' },
                     opts: [
                         { label: { en: 'Conflicting needs', el: 'Αντικρουόμενες' }, ok: true },
-                        { label: { en: 'All compatible', el: 'Όλες συμβατές' }, ok: false, why: { en: '“All compatible” would mean one menu can suit every chef — but halal, strict vegetarian and a shellfish allergy pull in different directions.', el: 'το «Όλες συμβατές» θα σήμαινε ότι ένα μενού ταιριάζει σε όλους τους σεφ — όμως halal, αυστηρή χορτοφαγία και αλλεργία σε οστρακοειδή τραβούν σε διαφορετικές κατευθύνσεις.' } }
+                        { label: { en: 'All compatible', el: 'Όλες συμβατές' }, ok: false, why: { en: '“All compatible” would mean one menu suits every chef — but the three needs pull apart.', el: 'το «Όλες συμβατές» θα σήμαινε ένα μενού για όλους τους σεφ — όμως οι τρεις ανάγκες δεν συμβιβάζονται.' } }
                     ]
                 },
                 note: {
@@ -185,8 +185,8 @@
                     hint: { en: 'They are incompatible and clash — the requirements ___.', el: 'Είναι ασύμβατες και συγκρούονται — οι απαιτήσεις ___.' },
                     options: [
                         { word: { en: 'conflict', el: 'αντικρούονται' }, ok: true },
-                        { word: { en: 'agree', el: 'συμφωνούν' }, ok: false, why: { en: 'agree means fit together without trouble — but halal, strict vegetarian and a shellfish allergy cannot all be met by one dish.', el: 'το «συμφωνούν» σημαίνει ταιριάζουν χωρίς πρόβλημα — όμως halal, αυστηρή χορτοφαγία και αλλεργία σε οστρακοειδή δεν καλύπτονται όλα από ένα πιάτο.' } },
-                        { word: { en: 'match', el: 'ταιριάζουν' }, ok: false, why: { en: 'match means are the same as each other — but each chef needs something different, and the needs clash.', el: 'το «ταιριάζουν» σημαίνει είναι ίδιες μεταξύ τους — όμως κάθε σεφ χρειάζεται κάτι διαφορετικό, και οι ανάγκες δεν συμβιβάζονται.' } }
+                        { word: { en: 'agree', el: 'συμφωνούν' }, ok: false, why: { en: 'agree means fit together easily — but no single dish meets all three needs.', el: 'το «συμφωνούν» σημαίνει ταιριάζουν εύκολα — όμως κανένα πιάτο δεν καλύπτει και τις τρεις ανάγκες.' } },
+                        { word: { en: 'match', el: 'ταιριάζουν' }, ok: false, why: { en: 'match means are the same — but each chef needs something different.', el: 'το «ταιριάζουν» σημαίνει είναι ίδιες — όμως κάθε σεφ χρειάζεται κάτι διαφορετικό.' } }
                     ]
                 }
             },
@@ -201,7 +201,7 @@
                     q: { en: 'Late-event noise permit?', el: 'Άδεια θορύβου;' },
                     opts: [
                         { label: { en: 'Not applied · 23:00', el: 'Χωρίς αίτηση · 23:00' }, ok: true },
-                        { label: { en: 'Permit in place', el: 'Άδεια σε ισχύ' }, ok: false, why: { en: '“Permit in place” would mean the late-event extension is granted — but nobody has asked for it, so the 23:00 cut-off stands.', el: 'το «Άδεια σε ισχύ» θα σήμαινε ότι η παράταση για την αργή εκδήλωση έχει εγκριθεί — όμως κανείς δεν έχει υποβάλει αίτηση, οπότε ισχύει η λήξη στις 23:00.' } }
+                        { label: { en: 'Permit in place', el: 'Άδεια σε ισχύ' }, ok: false, why: { en: '“Permit in place” would mean an approved extension — but nobody asked, so 23:00 stands.', el: 'το «Άδεια σε ισχύ» θα σήμαινε εγκεκριμένη παράταση — όμως δεν υποβλήθηκε αίτηση· ισχύει το 23:00.' } }
                     ]
                 },
                 note: {
@@ -212,8 +212,8 @@
                     hint: { en: 'Not formally requested — the permit has not been ___ for.', el: 'Δεν ζητήθηκε επίσημα — η άδεια δεν έχει ___.' },
                     options: [
                         { word: { en: 'applied', el: 'ζητηθεί' }, ok: true },
-                        { word: { en: 'granted', el: 'εγκριθεί' }, ok: false, why: { en: 'granted means given by the authority — but a permit is granted only after someone asks for it, and that first step has not happened.', el: 'το «εγκριθεί» σημαίνει ότι η αρχή την έδωσε — όμως μια άδεια δίνεται μόνο αφού υποβληθεί αίτηση, και αυτό το πρώτο βήμα δεν έχει γίνει.' } },
-                        { word: { en: 'revoked', el: 'ανακληθεί' }, ok: false, why: { en: 'revoked means taken back after being given — but no permit was ever requested, so there is nothing to take back.', el: 'το «ανακληθεί» σημαίνει ότι αφαιρέθηκε αφού είχε δοθεί — όμως δεν υποβλήθηκε ποτέ αίτηση, άρα δεν υπάρχει τίποτα να αφαιρεθεί.' } }
+                        { word: { en: 'granted', el: 'εγκριθεί' }, ok: false, why: { en: 'granted means given by the authority — but nobody has even asked yet.', el: 'το «εγκριθεί» σημαίνει ότι η αρχή την έδωσε — όμως δεν έχει υποβληθεί καν αίτηση.' } },
+                        { word: { en: 'revoked', el: 'ανακληθεί' }, ok: false, why: { en: 'revoked means taken back after being given — but no permit was ever requested.', el: 'το «ανακληθεί» σημαίνει ότι αφαιρέθηκε αφού δόθηκε — όμως δεν υποβλήθηκε ποτέ αίτηση.' } }
                     ]
                 }
             },
@@ -228,7 +228,7 @@
                     q: { en: 'Event insurance cover?', el: 'Ασφαλιστική κάλυψη;' },
                     opts: [
                         { label: { en: 'Excludes the demos', el: 'Εξαιρεί τα demos' }, ok: true },
-                        { label: { en: 'Fully covered', el: 'Πλήρης κάλυψη' }, ok: false, why: { en: '“Fully covered” would mean the policy protects every event — but it excludes the open-flame demos.', el: 'το «Πλήρης κάλυψη» θα σήμαινε ότι το ασφαλιστήριο καλύπτει κάθε εκδήλωση — όμως εξαιρεί τα demos με ανοιχτή φλόγα.' } }
+                        { label: { en: 'Fully covered', el: 'Πλήρης κάλυψη' }, ok: false, why: { en: '“Fully covered” would mean the policy protects every event — but it excludes the open-flame demos.', el: 'το «Πλήρης κάλυψη» θα σήμαινε ότι καλύπτεται κάθε εκδήλωση — όμως εξαιρούνται οι επιδείξεις με φλόγα.' } }
                     ]
                 },
                 note: {
@@ -239,8 +239,8 @@
                     hint: { en: 'Not protected by the policy — the demos are left ___.', el: 'Χωρίς προστασία από το ασφαλιστήριο — τα demos μένουν ___.' },
                     options: [
                         { word: { en: 'uncovered', el: 'ακάλυπτα' }, ok: true },
-                        { word: { en: 'insured', el: 'ασφαλισμένα' }, ok: false, why: { en: 'insured means protected by the policy — but the open-flame demos are excluded and need a rider.', el: 'το «ασφαλισμένα» σημαίνει ότι τα προστατεύει το ασφαλιστήριο — όμως τα demos με ανοιχτή φλόγα εξαιρούνται και χρειάζονται πρόσθετη κάλυψη.' } },
-                        { word: { en: 'protected', el: 'προστατευμένα' }, ok: false, why: { en: 'protected means kept safe from loss — but the policy excludes the demos, which is why a liability rider is needed.', el: 'το «προστατευμένα» σημαίνει ότι είναι ασφαλή από απώλεια — όμως το ασφαλιστήριο εξαιρεί τα demos, γι’ αυτό χρειάζεται πρόσθετη κάλυψη ευθύνης.' } }
+                        { word: { en: 'insured', el: 'ασφαλισμένα' }, ok: false, why: { en: 'insured means protected by the policy — but the open-flame demos are excluded.', el: 'το «ασφαλισμένα» σημαίνει ότι τα καλύπτει το ασφαλιστήριο — όμως οι επιδείξεις με φλόγα εξαιρούνται.' } },
+                        { word: { en: 'protected', el: 'προστατευμένα' }, ok: false, why: { en: 'protected means kept safe from loss — but the policy excludes the demos.', el: 'το «προστατευμένα» σημαίνει ασφαλή από απώλεια — όμως το ασφαλιστήριο εξαιρεί τις επιδείξεις.' } }
                     ]
                 }
             }
