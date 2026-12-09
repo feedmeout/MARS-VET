@@ -22,7 +22,7 @@
  * The rule is split into `get` (checks the id) and `list` (checks the document's own
  * teacherUid). Rules are not filters, so every caller has to carry the owner clause
  * in the query itself, which is what this file pins. The rule behaviour is pinned in
- * tests/firestore-rules/rules.test.mjs.
+ * tests/firestore-rules/paper-progress.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

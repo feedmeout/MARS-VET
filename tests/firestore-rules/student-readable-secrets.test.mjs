@@ -25,7 +25,8 @@
  * could dump the whole crash log: message, stack, userAgent, LA sessionId and
  * the crashing page's full href — and every AR round trip carries `role` and
  * `condition` in the scene-viewer query string. The only reader in the tree is
- * the teacher dashboard, so isTeacher() costs nothing.
+ * the teacher dashboard; reads are the admin's and those of the teacher a
+ * report names (client-errors.test.mjs).
  *
  * Run via:  cd tests && npm run test:rules
  *
@@ -53,7 +54,7 @@ import {
     assertFails,
     assertSucceeds,
 } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, getDocs, collection, addDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocs, collection, addDoc, query, where } from 'firebase/firestore';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RULES_PATH = resolve(here, '..', '..', 'firestore.rules');
@@ -159,7 +160,7 @@ async function seedError() {
             message: 'NotAllowedError',
             url: 'https://x/scene-viewer.html?scenario=s1&location=0&lang=el'
                 + '&role=critic&condition=AR_ASYMMETRIC',
-            sessionId: 'la-session-9', timestamp: '2026-01-01T00:00:00Z',
+            sessionId: 'la-session-9', timestamp: '2026-01-01T00:00:00Z', teacherUid: 'teach-1',
         });
     });
 }
@@ -176,10 +177,11 @@ test('nor list the log, which is how role and arm leaked', async () => {
     await assertFails(getDocs(collection(s, 'client_errors')));
 });
 
-test('the teacher dashboard, the only reader in the tree, still can', async () => {
+test('the teacher dashboard, the only reader in the tree, still can, for its own teacher', async () => {
     await seedError();
     const t = await teacher();
-    await assertSucceeds(getDocs(collection(t, 'client_errors')));
+    await assertSucceeds(getDocs(query(collection(t, 'client_errors'), where('teacherUid', '==', 'teach-1'))));
+    await assertFails(getDocs(collection(t, 'client_errors')));
 });
 
 test('and a student can still FILE one — reporting must not need a teacher', async () => {

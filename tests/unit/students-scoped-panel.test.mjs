@@ -68,29 +68,40 @@ function loadQuery({ uid = 'T1', erasure = true } = {}) {
     return { q: ctx.MCStudentQuery, calls, ctx };
 }
 
-/** A Firestore double that records the queries it was asked for. */
+/**
+ * A Firestore double that records the queries it was asked for: each by its
+ * first filter, with any filter chained after it in `more`.
+ */
 function firestoreDouble(resultsByFilter, { failOn = null } = {}) {
     const asked = [];
     const listeners = [];
+    const more = {};
+    const query = (key) => {
+        const docs = resultsByFilter[key] || [];
+        return {
+            where: (field, op, value) => {
+                (more[key] = more[key] || []).push({ field, op, value });
+                return query(key);
+            },
+            get: () => (failOn === key
+                ? Promise.reject(Object.assign(new Error('denied'), { code: 'permission-denied' }))
+                : Promise.resolve({ docs })),
+            onSnapshot: (onNext, onErr) => {
+                listeners.push({ key, onNext, onErr, docs });
+                return () => { listeners.find(l => l.key === key).stopped = true; };
+            },
+        };
+    };
     const db = {
         collection: () => ({
             where: (field, op, value) => {
                 const key = `${field}|${op}|${JSON.stringify(value)}`;
                 asked.push(key);
-                const docs = resultsByFilter[key] || [];
-                return {
-                    get: () => (failOn === key
-                        ? Promise.reject(Object.assign(new Error('denied'), { code: 'permission-denied' }))
-                        : Promise.resolve({ docs })),
-                    onSnapshot: (onNext, onErr) => {
-                        listeners.push({ key, onNext, onErr, docs });
-                        return () => { listeners.find(l => l.key === key).stopped = true; };
-                    },
-                };
+                return query(key);
             },
         }),
     };
-    return { db, asked, listeners };
+    return { db, asked, listeners, more };
 }
 
 const doc = (id, over = {}) => ({ id, data: () => ({ email: id + '@s.gr', ...over }), ...over });
@@ -118,6 +129,23 @@ test('unclaimed students are included — team-building depends on it', async ()
     // join(), not deepEqual: the id arrays are built inside the VM realm, and
     // deepStrictEqual compares prototypes as well as contents.
     assert.equal(snap.docs.map(d => d.id).sort().join(','), 'mine,nobody');
+});
+
+test('unclaimed students are asked for only while recently seen', async () => {
+    // firestore.rules list an unclaimed student for 30 days after their last
+    // sign-in (studentSeenRecently). The panel asks for 14, so a list it keeps
+    // open stays inside the window; its own students it asks for whenever seen.
+    const { q } = loadQuery();
+    const { db, more } = firestoreDouble({});
+    const before = Date.now();
+    await q.fetch(db);
+    assert.equal(more[MINE], undefined);
+    assert.equal(more[UNCLAIMED].length, 1);
+    const [f] = more[UNCLAIMED];
+    assert.equal(f.field, 'lastSeen');
+    assert.equal(f.op, '>=');
+    const days = (before - f.value.getTime()) / 864e5;
+    assert.ok(days > 13.99 && days < 14.01, `the last 14 days, not ${days}`);
 });
 
 test('a student in both buckets appears once', async () => {

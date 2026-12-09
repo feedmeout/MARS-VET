@@ -13,8 +13,9 @@
  *   - the designated admin can read every archive document, at every depth,
  *     and list the studies and each study's subcollections;
  *   - a stranger, an anonymous student device, an activated teacher, an admin
- *     the owner promoted, and a token that carries the owner's address but is
- *     not verified can read and list none of it;
+ *     the owner promoted, the owner's address without the claim (verified or
+ *     not), and a claim the client could fake (a string, or another name) can
+ *     read and list none of it;
  *   - no client writes any of it, the designated admin included;
  *   - a collection-group query is refused for everyone: the archive's match
  *     covers paths under researchArchive only, so no rule serves one.
@@ -45,8 +46,9 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RULES = readFileSync(resolve(here, '..', '..', 'firestore.rules'), 'utf8');
-// The designated admin's address, read from the rule that names it.
-const ADMIN_EMAIL = RULES.match(/request\.auth\.token\.email == '([^']+)'/)[1];
+// The designated admin holds the `admin` custom claim (isDesignatedAdmin);
+// the address is any, and decides nothing.
+const ADMIN_EMAIL = 'owner@example.org';
 
 const STUDY = 'researchArchive/TEST';
 const ROWS = {
@@ -88,9 +90,9 @@ beforeEach(async () => {
     });
 });
 
-const owner = () => env.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL, email_verified: true }).firestore();
+const owner = () => env.authenticatedContext(ADMIN_UID, { email: ADMIN_EMAIL, email_verified: true, admin: true }).firestore();
 
-// Everyone but the owner's verified account.
+// Everyone but the owner's account with the claim.
 const OTHERS = {
     'an unauthenticated client': () => env.unauthenticatedContext().firestore(),
     'an anonymous student device': () => env.authenticatedContext('arch-student', {
@@ -104,6 +106,12 @@ const OTHERS = {
     }).firestore(),
     "an unverified token with the owner's address": () => env.authenticatedContext('arch-unverified', {
         email: ADMIN_EMAIL, email_verified: false,
+    }).firestore(),
+    "a verified token with the owner's address but no claim": () => env.authenticatedContext('arch-unverified', {
+        email: ADMIN_EMAIL, email_verified: true,
+    }).firestore(),
+    'a claim that is not the boolean true': () => env.authenticatedContext('arch-unverified', {
+        email: ADMIN_EMAIL, email_verified: true, admin: 'true', isAdmin: true,
     }).firestore(),
 };
 

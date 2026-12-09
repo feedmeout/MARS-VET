@@ -1,9 +1,9 @@
 /**
  * ADVERSARIAL rules pass — the attacker's side of the boundary.
  *
- * `rules.test.mjs` asserts the invariants the rules were WRITTEN to hold. It
- * was written alongside them, by the same reasoning, so it largely confirms
- * what its author already believed. The adversarial pass starts from the other
+ * The per-collection files beside this one assert the invariants the rules
+ * were WRITTEN to hold. They were written alongside them, by the same
+ * reasoning, so they largely confirm what their author already believed. The adversarial pass starts from the other
  * end: given an anonymous student token — which is what every learner in the
  * study holds — what can actually be reached?
  *

@@ -175,6 +175,8 @@ test('premise — team documents really do carry emails and member names', () =>
 
 test('premise — teacher documents really do carry name and email', () => {
     const login = read('ar-app/teacher-login.html');
-    assert.match(login, /collection\('teachers'\)\.doc\(result\.user\.uid\)\.set\(\{\s*name: name,\s*email: email,/,
-        'the registration writer still stores name and email');
+    assert.match(login, /const profile = \{\s*name: currentUser\.displayName \|\| '',\s*email: currentUser\.email\s*\};/,
+        'the access request stores the name and the sign-in e-mail');
+    assert.match(login, /collection\('teachers'\)\.doc\(result\.user\.uid\)\.set\(\{\s*name: result\.user\.displayName \|\| '',\s*email: result\.user\.email,/,
+        'and so does the Google sign-in');
 });

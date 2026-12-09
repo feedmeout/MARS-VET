@@ -24,12 +24,20 @@ teacher flow depends on Cloud Functions. Server-side authority is
 ### Sign-in (`ar-app/teacher-login.html`)
 
 Screens toggled by `showScreen()`: `login-screen`, `register-screen`,
-`reset-screen`, `pin-screen`, plus a `pending-screen` waiting room.
+`reset-screen`, `verify-screen`, `pin-screen`, plus a `pending-screen` waiting
+room.
 
 - **Email/password** — `handleLogin()` → `signInWithEmailAndPassword`.
 - **Registration** — `handleRegister()` creates the Auth user, sets
-  `displayName`, and writes `teachers/{uid}` `{name, email, uid, activated:
-  false, createdAt}`.
+  `displayName`, sends the e-mail confirmation link and shows `verify-screen`.
+  It writes no `teachers/{uid}` doc: `firestore.rules` take a teacher profile
+  only from a verified account (`isVerifiedAccount()`), under its sign-in
+  e-mail. The access request after the PIN makes the profile.
+- **E-mail confirmation** — `verify-screen` waits for the link:
+  `checkEmailVerified()` reloads the account and mints a fresh token (the rules
+  read `email_verified` from the token), on the button, when the tab comes
+  back into view, and quietly when the screen opens; `resendVerification()`
+  sends the link again. Google accounts arrive verified and skip it.
 - **Google** — `handleGoogleLogin()` via `signInWithPopup`, then merges
   `{name, email, uid, createdAt}` into `teachers/{uid}`. Popup-blocked,
   account-exists and network errors get distinct bilingual copy; a
@@ -52,7 +60,11 @@ Reads `teachers/{uid}` once, then:
 | read failed, first time | one-shot handoff to `hub.html` (which fails open), tracked in `sessionStorage['marsvet-teacher-activation-handoff']` so the two pages cannot bounce |
 | read failed, second time | PIN screen plus an explicit "we could not check your account" alert |
 | `activationRequested === true` | `pending-screen` + `watchActivation(uid)` |
+| an e-mail/password account whose e-mail is not confirmed (`needsVerification`) | `verify-screen` |
 | otherwise | `pin-screen` |
+
+An anonymous session (a student's, on a shared device) is not routed at all:
+the sign-in screen stays, and signing in replaces it.
 
 `watchActivation` is an `onSnapshot` on the teacher's own `teachers/{uid}` doc.
 It redirects into the hub the instant an admin sets `activated: true`, and drops
@@ -94,7 +106,10 @@ and a network failure are never blamed on each other:
 3. **Everyone else.** On verdict `ok`, `requestActivation()` writes
    `{name, email, activationRequested: true, activationRequestedAt,
    role:'teacher'}`. The trust bit `activated` is deliberately absent so a merge
-   can neither raise nor lower it. Admin approval is the only path.
+   can neither raise nor lower it. Admin approval is the only path. The rules
+   accept a new request only from a verified account whose sign-in e-mail is
+   the `email` sent, so `handlePinSubmit` first checks the token
+   (`tokenConfirmed`) and returns to `verify-screen` if it is not confirmed.
 
 ### `scripts/set-teacher-pin.mjs`
 
@@ -121,9 +136,11 @@ shows whether a PIN is set.
 
 ### Admin model
 
-- **Designated admin**: one e-mail address, in `isDesignatedAdmin()` in
-  `firestore.rules` only (with `email_verified == true`). The pages carry no
-  copy: `ar-app/hub.html` and `ar-app/teacher-login.html` ask the rules through
+- **Designated admin**: the account holding the `admin` custom claim, which
+  `isDesignatedAdmin()` in `firestore.rules` checks. Only the Admin SDK sets
+  it: `scripts/set-admin-claim.mjs --uid <uid>` (`--remove` to take it away),
+  run by the "Admin claim" workflow, which needs the account's uid. No
+  address appears anywhere, the rules included, and the pages carry none: `ar-app/hub.html` and `ar-app/teacher-login.html` ask the rules through
   `window.MARSVET_isDesignatedAdmin` (`ar-app/firebase-config.js`), and the
   dashboard reads the `isAdmin` flag the hub stamps.
 - **Promoted admins**: `teachers/{uid}.isAdmin === true`, set via Admin tab →
@@ -722,13 +739,17 @@ Cross-class roster of every logged-in student the teacher may see, with live
 
   ```js
   db.collection('students').where('teacherUids', 'array-contains', uid)   // mine
-  db.collection('students').where('teacherUids', '==', [])                // unclaimed
+  db.collection('students').where('teacherUids', '==', [])                // unclaimed,
+      .where('lastSeen', '>=', <14 days ago>)                             // seen lately
   ```
 
   The second is mandatory: teams are built *before* students join, and ownership
   is stamped at join time, so an unclaimed student would otherwise be invisible
   to the teacher about to place them. `ar-app/student-login.html` initialises
-  `teacherUids: []` at doc creation precisely so that query can match. A
+  `teacherUids: []` at doc creation precisely so that query can match. The rules
+  list an unclaimed student only while seen in the last 30 days (`lastSeen`,
+  the server's clock at each sign-in), so the hub asks for 14: the ones signing
+  in for the class it is forming teams for. A
   partial answer is refused rather than shown. Every read passes through
   `window.MarsErasure.keep()`, which fails closed, so a learner mid-erasure
   vanishes.
@@ -962,9 +983,10 @@ live-sync), and the role responsibility table.
 
 - **Teacher activation PIN** — status and set; see Identity above.
 - **Pending approval** — `loadPendingTeachers` reads `teachers where
-  activationRequested == true`, filters out `activated === true`, and shows real
-  name and email (that is the point of the gate; the fields are teacher-written,
-  so they are escaped). **Approve** sets `activated: true`, clears the request and
+  activationRequested == true`, filters out `activated === true`, and shows the
+  name, labelled as typed by the requester, and the verified sign-in e-mail
+  (the rules bind a new request's `email` to the token's verified address; the
+  fields are teacher-written, so they are escaped). **Approve** sets `activated: true`, clears the request and
   stamps `activatedAt`; **Dismiss** clears the request, and the waiting teacher's
   live watcher tells them so. `refreshAdminPendingBadge` puts a count on
   the Admin nav button from any tab.
@@ -1236,9 +1258,10 @@ all" respects the active urgency filter.
 - `help-requests` `where classCode == session.classCode` — student "Need
   help?" taps with a free-text note, rendered in whatever language the student
   wrote.
-- `client_errors` from the session start, filtered to `NotAllowedError` (any
-  browser permission refusal; the app opens no camera, so the card names no
-  particular permission).
+- `client_errors` that name this teacher (`teacherUid`, stamped from the
+  pupil's class link), from the session start, filtered to `NotAllowedError`
+  (any browser permission refusal; the app opens no camera, so the card names
+  no particular permission).
 - `pendingSubmissions` and `teamDrafts`, both scoped by
   `subscribeByTeam` over `chunkTeamIds` of the current class's team ids. The
   `teamDrafts` cache (with each draft's `locationIndex` and submitted
@@ -1307,7 +1330,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `gradingDecisions/{eventId}` | grading decision join, scoped `teacherUid` (`mcLoadPendingSubmissions`) | team-grade batch (`gradeTeamReport`) |
 | `pendingSubmissions`, `teamDrafts` | attention-queue team-scoped listeners | — student-written |
 | `help-requests` | attention-queue by classCode | resolve = delete |
-| `client_errors` | attention-queue session-window listener | — |
+| `client_errors` | attention-queue session-window listener, scoped `teacherUid` | — |
 | `hints`, `nudges`, `interventions` | — student-read channels (`app.js` `hints` / `nudges` / `interventions` listeners) | dashboard messaging (`dashboard.js`) and scaffolding; attention-queue hints (`writeHintDoc`), nudges, scaffolding |
 | `customScenarios/{uid}__{id}` | editor load, hub overlay, dashboard scenario labels | editor save / reset, story publish, scene-builder wiring |
 | `customScenes/{cs__uid__…}` | scene-builder load/delete checks | scene save, delete, legacy retire |
@@ -1322,8 +1345,9 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 ## Notes for the operator
 
 - **Bootstrap order**: set the PIN (script or Console) → sign in at
-  `/teacher-login.html` as the designated admin, whose email must be **verified**
-  → enter the PIN, or skip it if you are the admin and no PIN exists yet → hub →
+  `/teacher-login.html` as the designated admin, whose account holds the
+  `admin` claim (the "Admin claim" workflow sets it, by uid; sign out and in
+  again for a fresh token) → enter the PIN, or skip it if you are the admin and no PIN exists yet → hub →
   Admin tab → set or rotate the PIN and approve colleague requests as the badge
   surfaces them.
 - **Deploy `firestore.indexes.json`.** The hub, dashboard and grading depend on

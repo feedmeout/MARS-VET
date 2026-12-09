@@ -175,9 +175,9 @@ test('the write matches attention-queue.js, the reference writer', () => {
 });
 
 test('the shape matches what the rules suite encodes', () => {
-    // tests/firestore-rules/rules.test.mjs seeds
+    // tests/firestore-rules/hints-nudges-interventions.test.mjs seeds
     // { teamId, kind:'scaffolding-bump', delta:1 } — the intended contract.
-    const rules = read('tests/firestore-rules/rules.test.mjs');
+    const rules = read('tests/firestore-rules/hints-nudges-interventions.test.mjs');
     assert.match(rules, /teamId: 'team-1', kind: 'scaffolding-bump', delta: 1/,
         'the encoded contract must still be this shape');
 });

@@ -11,7 +11,8 @@
  * the contract: pendingSubmissions is key-locked with hasOnly, so a payload field without the rule would deny every submission in the study.
  *
  * Scope. The test drives the real label decision, lifted out of ms-states.js and executed. It does NOT exercise the full submit path (the emulator probe
- * could not get writePendingSubmission to fire in the harness). The rule half is covered by a real emulator test in tests/firestore-rules/rules.test.mjs.
+ * could not get writePendingSubmission to fire in the harness). The rule half is covered by a real emulator test in
+ * tests/firestore-rules/pending-submissions.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

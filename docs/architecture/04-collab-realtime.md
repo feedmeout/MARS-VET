@@ -48,14 +48,15 @@ teacher's size when the last student leaves.
   `T###` space is exhausted, `createTeam` **returns null and refuses** rather
   than minting an id the research export cannot see.
   `createMultipleTeams` stops at the first refusal.
-- **`createdBy`** is the teacher's Firebase uid; the literal `'teacher'` is the
-  legacy/unowned value. Class pseudo-ids collide across teachers (every
-  teacher's first class is `C01`, every sandbox `C00`), so `classId` alone
-  cannot scope a team. In `firestore.rules` (`match /teams/{teamId}`) teacher `update`
-  and `delete` are bound to `teamOwnedByCaller()` and
-  `create` to `createdBy` being the caller's uid or the legacy `'teacher'`;
-  teacher **reads** stay broad — the global `T###`
-  counter census reads the whole collection.
+- **`createdBy`** is the teacher's Firebase uid; `createTeam` makes no team
+  until the teacher's sign-in has restored. The literal `'teacher'` (or no
+  field) is the legacy/unowned value. Class pseudo-ids collide across teachers
+  (every teacher's first class is `C01`, every sandbox `C00`), so `classId`
+  alone cannot scope a team. In `firestore.rules` (`match /teams/{teamId}`)
+  teacher `update` and `delete` are bound to `teamOwnedByCaller()` (a legacy
+  team: the admin, or a teacher whose class list holds its `classId`) and
+  `create` to `createdBy` being the caller's uid; teacher **reads** stay broad —
+  the global `T###` counter census reads the whole collection.
 - **`code`** (`MARS-XXXX`, `generateTeamCode`) is an internal
   identifier. The student join-by-code UI is retired; students are placed via
   the roster. The `/teams` rule in `firestore.rules` states why: codes are a shared secret
@@ -1106,7 +1107,7 @@ documents; `subscribeByTeam`),
 one listener per chunk each owning its cache slice; plus
 last-hour teacher-scoped `events` (`waitForTeacherScope`, because the
 `events` rule denies an unscoped query), `help-requests` and
-`client_errors`.
+`client_errors`, both scoped to the teacher's uid as the rules require.
 
 ### Demo mode
 

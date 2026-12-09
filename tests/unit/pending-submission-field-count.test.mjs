@@ -25,7 +25,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const RULES = read('firestore.rules');
 const LOCK = read('ar-app/js/session-lock.js');
-const RULES_TEST = read('tests/firestore-rules/rules.test.mjs');
+const RULES_TEST = read('tests/firestore-rules/pending-submissions.test.mjs');
 const DATA_MODEL = read('docs/DATA_MODEL.md');
 
 /** Brace-match an object literal starting at `open` (the `{`). */

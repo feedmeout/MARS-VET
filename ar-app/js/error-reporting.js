@@ -104,6 +104,32 @@
         }
     }
 
+    // The teacher whose class session this device joined (the link
+    // js/session-join.js keeps, which firebase-service.js stamps on sessions
+    // and events). firestore.rules let that teacher read the report, for the
+    // attention rail's browser-permission card; with no link, only the admin.
+    function getTeacherUid() {
+        try {
+            const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
+            const uid = link && link.teacherUid;
+            return (typeof uid === 'string' && uid.length > 0 && uid.length <= 128 &&
+                uid !== 'unknown' && uid !== 'teacher') ? uid : null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    // The page without its query string and fragment: scene-viewer.html
+    // carries the student's role and study arm in its query (app.js), and a
+    // fragment can hold anything.
+    function pageAddress() {
+        try {
+            return String(location.href || '').split(/[?#]/)[0];
+        } catch (_) {
+            return '';
+        }
+    }
+
     function getAppVersion() {
         try {
             return (window.MARSVET_VERSION && window.MARSVET_VERSION.sha) || 'unknown';
@@ -123,10 +149,11 @@
             errorType: errorType,
             message: truncate(message, 1500),
             stack: truncate(stack, 4000),
-            url: truncate(location.href, 500),
+            url: truncate(pageAddress(), 500),
             userAgent: truncate(navigator.userAgent, 400),
             timestamp: new Date().toISOString(),
             sessionId: getSessionId(),
+            teacherUid: getTeacherUid(),
             language: document.documentElement.lang || 'en',
             appVersion: getAppVersion()
         };

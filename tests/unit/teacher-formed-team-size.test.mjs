@@ -72,9 +72,12 @@ function fakeFirestore() {
 function loadTeamManager() {
     const db = fakeFirestore();
     const store = new Map([['marsvet_teams', JSON.stringify({ teams: [] })]]);
-    const win = { db };
+    // The signed-in teacher: createTeam makes no team without an owner.
+    const firebase = { apps: [{}], auth: () => ({ currentUser: { uid: 'teacher-1' } }), firestore: () => db };
+    const win = { db, firebase };
     const ctx = {
         window: win,
+        firebase,
         localStorage: {
             getItem: (k) => (store.has(k) ? store.get(k) : null),
             setItem: (k, v) => store.set(k, String(v)),

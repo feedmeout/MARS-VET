@@ -933,12 +933,13 @@
                         // while the server would have allowed the full view.
                         //
                         // The designated admin is whoever the RULES say it is
-                        // (the verified token e-mail). The page asks them
-                        // rather than carrying the address, which used to be
-                        // published here: MARSVET_isDesignatedAdmin in
-                        // firebase-config.js. An unverified token reads as
-                        // not-designated, so an impersonator never gets the
-                        // admin UI or the isAdmin stamp below. A probe that
+                        // (the `admin` custom claim, which only the Admin SDK
+                        // sets). The page asks them rather than carrying an
+                        // address, which would publish it here:
+                        // MARSVET_isDesignatedAdmin in firebase-config.js. A
+                        // token without the claim reads as not-designated, so
+                        // an impersonator never gets the admin UI or the
+                        // isAdmin stamp below. A probe that
                         // fails for another reason (offline) counts as
                         // not-designated for this load only; the persisted
                         // isAdmin flag still applies.
@@ -6461,7 +6462,8 @@ Remember to:
          * TWO QUERIES, BECAUSE FIRESTORE CANNOT EXPRESS IT AS ONE:
          *
          *     where('teacherUids', 'array-contains', <me>)   students I own
-         *     where('teacherUids', '==', [])                 nobody owns yet
+         *     where('teacherUids', '==', [])                 nobody owns yet,
+         *       .where('lastSeen', '>=', <14 days ago>)      seen lately
          *
          * There is no OR across two fields' worth of conditions in a single
          * Firestore query, so the panel merges two.
@@ -6488,10 +6490,14 @@ Remember to:
                 catch (e) { return null; }
             },
 
+            // Unclaimed students only while recently seen: the rules allow
+            // 30 days (studentSeenRecently), and asking for 14 keeps a list
+            // the hub holds open inside that window.
             _queries(db, uid) {
+                const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
                 return [
                     db.collection('students').where('teacherUids', 'array-contains', uid),
-                    db.collection('students').where('teacherUids', '==', []),
+                    db.collection('students').where('teacherUids', '==', []).where('lastSeen', '>=', since),
                 ];
             },
 
@@ -14462,6 +14468,8 @@ Remember to:
                             // admin-only under the teacher-scoped read rules,
                             // invisible even to the teacher who assigned it.
                             teacherUid: (window.currentTeacher && window.currentTeacher.uid) || null,
+                            // The writer, which the events rule requires.
+                            userId: (window.currentTeacher && window.currentTeacher.uid) || null,
                             timestamp: firebase.firestore.FieldValue.serverTimestamp()
                         }).catch(err => console.error('Error logging condition assignment:', err));
                     } catch (e) { /* ignore */ }
@@ -17108,6 +17116,8 @@ Remember to:
                             // admin-only under the teacher-scoped read rules,
                             // invisible even to the teacher who assigned it.
                             teacherUid: (window.currentTeacher && window.currentTeacher.uid) || null,
+                            // The writer, which the events rule requires.
+                            userId: (window.currentTeacher && window.currentTeacher.uid) || null,
                             timestamp: firebase.firestore.FieldValue.serverTimestamp()
                         }).catch(err => console.error('Error logging condition assignment:', err));
                     } catch (e) { /* ignore */ }
@@ -18843,12 +18853,15 @@ Remember to:
                     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 // The admin needs the real name + email to recognise who they're
                 // approving (unlike the activated list's GDPR handle) — that is
-                // the whole point of the approval gate.
+                // the whole point of the approval gate. The e-mail is the
+                // requester's verified sign-in address (the rules bind it to
+                // the sign-in token); the name is only what they typed.
                 listEl.innerHTML = pending.map(t => `
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px; background:white; border-radius:8px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08);">
                         <div style="min-width:0;">
                             <strong>${esc(t.name || hubT('hub.students.noName', '(no name)'))}</strong>
-                            <div style="font-size:0.9rem; color:var(--text-light); overflow:hidden; text-overflow:ellipsis;">${esc(t.email || '')}</div>
+                            <span style="font-size:0.85rem; color:var(--text-light);">(${esc(hubT('hub.admin.nameAsTyped', 'name as typed by the requester'))})</span>
+                            <div style="font-size:0.9rem; color:var(--text-light); overflow:hidden; text-overflow:ellipsis;">${esc(hubT('hub.admin.signInEmail', 'Verified sign-in e-mail:'))} ${esc(t.email || '')}</div>
                         </div>
                         <div style="display:flex; gap:10px; flex:none;">
                             <button class="btn" style="background:var(--secondary); color:white; padding:8px 16px;" onclick="approveTeacher('${esc(t.id)}')"><span class="micon micon-circle-check" aria-hidden="true"></span> ${esc(hubT('hub.admin.approve', 'Approve'))}</button>

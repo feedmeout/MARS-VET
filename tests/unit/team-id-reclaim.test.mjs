@@ -378,7 +378,7 @@ test('a realm with no PseudonymisedIds still creates a team', () => {
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext(TM, ctx);
-    const team = (win.TeamManager || ctx.TeamManager).createTeam({ classId: 'default' });
+    const team = (win.TeamManager || ctx.TeamManager).createTeam({ classId: 'default', teacherId: 'teacher-1' });
     assert.ok(team, 'must not refuse');
     assert.match(team.id, /^team_\d+_/);
 });

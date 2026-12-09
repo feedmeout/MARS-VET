@@ -181,7 +181,7 @@ test('case 2: the rules comments no longer describe the delete as fully open', (
 });
 
 test('case 3: the emulator suites carry the final-delete cases', () => {
-    const rules = read('tests/firestore-rules/rules.test.mjs');
+    const rules = read('tests/firestore-rules/pending-submissions.test.mjs');
     const adversarial = read('tests/firestore-rules/adversarial.test.mjs');
     assert.match(rules, /week-lock: a FINALISED submission cannot be deleted either/);
     assert.match(rules, /week-lock: a PENDING submission can still be deleted/);

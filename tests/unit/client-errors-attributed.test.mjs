@@ -29,10 +29,12 @@
  * card's meta so 'send-fix-link' addresses that one team, through the
  * `if (meta.teamId)` branch that already existed for it.
  *
- * Deliberately NOT changed: the client_errors query itself (there is no
- * field to scope it by; stamping one is a rules + error-reporting.js change
- * outside the fix), the NotAllowedError filter, the session-start time
- * gate, and the whole-class fallback for a card whose team is unknown.
+ * Deliberately NOT changed: the client_errors query itself (there was no
+ * field to scope it by; stamping one was a rules + error-reporting.js change
+ * outside the fix, made since: a report now carries its class teacher's uid
+ * and the query asks for it, error-report-page-address.test.mjs), the
+ * NotAllowedError filter, the session-start time gate, and the whole-class
+ * fallback for a card whose team is unknown.
  *
  * Fails against the unmodified tree: 4 of 6.
  * (Case 3 pins the team-less fallback and case 6 the action's existing

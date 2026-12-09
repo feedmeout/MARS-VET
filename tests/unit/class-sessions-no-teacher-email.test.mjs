@@ -12,7 +12,7 @@
  * A LIST rule that names a resource field (`resource.data.classCode is string`)
  * can only be met by a query filtering on that field, so the rules admit
  * session-join.js's where('classCode','==',code) and refuse the unfiltered list
- * (tests/firestore-rules/rules.test.mjs, "classSessions: a student cannot list
+ * (tests/firestore-rules/class-sessions.test.mjs, "classSessions: a student cannot list
  * every class session"). A get by id stays open to any signed-in caller. Old docs
  * may still hold the field until someone removes it server-side; that is noted at
  * both call sites.

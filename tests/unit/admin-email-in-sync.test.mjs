@@ -1,16 +1,17 @@
 /**
- * The designated admin's e-mail address is not published.
+ * The designated admin's e-mail address is not published, nor kept.
  *
- * isDesignatedAdmin() in firestore.rules compares the token against the
- * address; the served pages ask the rules instead (MARSVET_isDesignatedAdmin
- * in firebase-config.js), so the rules file, which is deployed to Firebase and
- * never served, holds the only copy.
+ * isDesignatedAdmin() in firestore.rules checks the `admin` custom claim,
+ * which only the Admin SDK sets, and names no address. The served pages ask
+ * the rules (MARSVET_isDesignatedAdmin in firebase-config.js), so the
+ * repository holds no copy of the address.
  *
  * Pinned here:
- *   - no file Hosting serves (firebase.json's public directory) contains the
- *     address the rules name;
+ *   - the rules name no address: isDesignatedAdmin() is the claim, and no
+ *     served file compares the token's e-mail with a literal;
  *   - the helper asks the rules: a server read of researchArchive, which only
- *     isDesignatedAdmin() may read, after refusing an unverified token itself;
+ *     isDesignatedAdmin() may read, after answering a token without the claim
+ *     itself;
  *   - the hub and the login page use the helper, and the dashboard needs no
  *     address at all (it reads the teachers-doc flag).
  *
@@ -27,13 +28,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
-function rulesAddress() {
+function designatedAdminRule() {
     const rules = read('firestore.rules');
-    const fn = rules.slice(rules.indexOf('function isDesignatedAdmin()'),
-                           rules.indexOf('function isValidPendingSubmission()'));
-    const m = fn.match(/request\.auth\.token\.email == '([^']+)'/);
-    assert.ok(m, 'isDesignatedAdmin() must compare the token email to a literal');
-    return m[1];
+    const at = rules.indexOf('function isDesignatedAdmin()');
+    assert.notEqual(at, -1, 'firestore.rules must define isDesignatedAdmin()');
+    return rules.slice(at, rules.indexOf('\n    }\n', at));
 }
 
 const TEXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.md', '.txt', '.svg', '.webmanifest', '.xml', '.csv']);
@@ -56,22 +55,29 @@ function servedTextFiles() {
     return out;
 }
 
-test('no served file contains the designated admin\'s address', () => {
-    const address = rulesAddress().toLowerCase();
+test('the rules name no address, and no served file compares the token e-mail with one', () => {
+    const fn = designatedAdminRule();
+    assert.match(fn, /request\.auth\.token\.get\('admin', false\) == true/,
+        'isDesignatedAdmin() must check the admin custom claim');
+    assert.doesNotMatch(fn, /token\.email/, 'isDesignatedAdmin() must not look at an address');
+    assert.doesNotMatch(read('firestore.rules'), /token\.email\s*==\s*'[^']*@/,
+        'the rules must compare no token e-mail with a literal address');
     const files = servedTextFiles();
     assert.ok(files.length > 50, `expected the hosting tree, found ${files.length} files`);
-    const hits = files.filter((f) => readFileSync(f, 'utf8').toLowerCase().includes(address))
+    const hits = files.filter((f) => /\.email\s*===?\s*['"][^'"\s]+@[^'"\s]+['"]/.test(readFileSync(f, 'utf8')))
         .map((f) => relative(repo, f));
-    assert.deepEqual(hits, [], 'the address is published in: ' + hits.join(', '));
+    assert.deepEqual(hits, [], 'an e-mail is compared with a literal address in: ' + hits.join(', '));
 });
 
-test('the helper asks the rules, and never for an unverified token', () => {
+test('the helper asks the rules, and never for a token without the claim', () => {
     const src = read('ar-app/firebase-config.js');
     const at = src.indexOf('window.MARSVET_isDesignatedAdmin = ');
     assert.notEqual(at, -1, 'firebase-config.js must define MARSVET_isDesignatedAdmin');
     const fn = src.slice(at, src.indexOf('\n};', at));
-    assert.match(fn, /user\.emailVerified !== true\) return false/,
-        'an unverified token must read as not-designated without asking');
+    assert.match(fn, /user\.isAnonymous\) return false/, 'an anonymous session is never asked about');
+    assert.match(fn, /const token = await user\.getIdTokenResult\(\);\s*if \(!token \|\| !token\.claims \|\| token\.claims\.admin !== true\) return false;/,
+        'a token without the claim must read as not-designated without asking');
+    assert.doesNotMatch(fn, /emailVerified/, 'the claim decides, not the e-mail');
     assert.match(fn, /collection\('researchArchive'\)\.doc\([^)]*\)\.get\(\{ source: 'server' \}\)/,
         'the probe must be a SERVER read of researchArchive (a cached read proves nothing)');
     assert.match(fn, /e\.code === 'permission-denied'\) return false/,

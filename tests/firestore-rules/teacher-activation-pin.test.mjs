@@ -45,6 +45,9 @@ const PIN_HASH = sha256(PIN);
 const proofFor = (pin, uid) => sha256(sha256(pin) + ':' + uid);
 
 const T = 'new-teacher-uid';
+// The account's sign-in e-mail: the request carries it, and the rules
+// require it (teacher-gating.test.mjs).
+const T_EMAIL = `${T}@school.gr`;
 const OTHER = 'other-teacher-uid';
 const ADMIN = 'admin-uid';
 
@@ -65,8 +68,8 @@ beforeEach(async () => {
         const db = ctx.firestore();
         await setDoc(doc(db, 'secureSettings/teacherActivation'), { pinHash: PIN_HASH });
         await setDoc(doc(db, `teachers/${ADMIN}`), { activated: true, isAdmin: true });
-        // Registration (handleRegister) already wrote the doc.
-        await setDoc(doc(db, `teachers/${T}`), { name: 'New Teacher', email: 'new@school.gr', uid: T, activated: false });
+        // A profile written at registration by an earlier build.
+        await setDoc(doc(db, `teachers/${T}`), { name: 'New Teacher', email: T_EMAIL, uid: T, activated: false });
     });
 });
 
@@ -77,17 +80,17 @@ const as = (uid) => testEnv.authenticatedContext(uid, {
 
 // The payload requestActivation() sends.
 const request = (proof) => ({
-    name: 'New Teacher', email: 'new@school.gr',
+    name: 'New Teacher', email: T_EMAIL,
     activationRequested: true, activationRequestedAt: serverTimestamp(),
     ...(proof === undefined ? {} : { activationProof: proof }),
     role: 'teacher',
 });
 
-test('the right PIN is accepted: update path (registration wrote the doc)', async () => {
+test('the right PIN is accepted: update path (a profile exists already)', async () => {
     await assertSucceeds(setDoc(doc(as(T), `teachers/${T}`), request(proofFor(PIN, T)), { merge: true }));
 });
 
-test('the right PIN is accepted: create path (the registration write never landed)', async () => {
+test('the right PIN is accepted: create path (the request makes the profile)', async () => {
     await testEnv.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), `teachers/${T}`)));
     await assertSucceeds(setDoc(doc(as(T), `teachers/${T}`), request(proofFor(PIN, T)), { merge: true }));
 });
@@ -121,7 +124,7 @@ test('only the transition needs the PIN: later self-writes still go through', as
     await assertSucceeds(setDoc(doc(as(T), `teachers/${T}`), request(proofFor(PIN, T)), { merge: true }));
     // Google sign-in's profile merge, then the hub's pseudonym stamp.
     await assertSucceeds(setDoc(doc(as(T), `teachers/${T}`),
-        { name: 'New Teacher', email: 'new@school.gr', uid: T, createdAt: serverTimestamp() }, { merge: true }));
+        { name: 'New Teacher', email: T_EMAIL, uid: T, createdAt: serverTimestamp() }, { merge: true }));
     await assertSucceeds(setDoc(doc(as(T), `teachers/${T}`), { pseudonymousTeacherId: 'TCH4' }, { merge: true }));
     // Re-sending the request while one is pending is not a new transition.
     await assertSucceeds(setDoc(doc(as(T), `teachers/${T}`), request(undefined), { merge: true }));

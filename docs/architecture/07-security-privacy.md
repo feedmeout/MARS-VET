@@ -95,6 +95,12 @@ The PIN flow, end to end:
    `activated:false` there de-activated real accounts over a network blip.
    The page used to read the hash and compare it in the browser, which served
    it to any registered account, and the request itself needed no PIN at all.
+   The request, like any teacher profile, is taken only from a non-anonymous
+   account whose e-mail the sign-in provider has verified
+   (`isVerifiedAccount()`), and its `email` must be that sign-in e-mail, so the
+   approval list shows the verified address, not one the requester typed. An
+   e-mail/password account confirms its address through the link
+   `handleRegister()` sends (`verify-screen`); Google accounts arrive verified.
 5. An admin approves from the hub's Admin tab (`approveTeacher`,
    `ar-app/hub.html`), which sets `activated: true` and clears
    `activationRequested`.
@@ -114,21 +120,26 @@ count guesses; the hub refuses anything shorter.
 
 ### The designated admin
 
-One address, in one place: `isDesignatedAdmin()` in `firestore.rules`, which
-requires `email_verified == true` alongside it. The rules comment says why: an
-unverified token carrying the admin address would otherwise have created
-`teachers/{attacker}` with `isAdmin:true`, after which `isExistingAdmin()` is
-true permanently from the persisted doc. A `sign_in_provider == 'google.com'`
-check was considered and deliberately not added.
+`isDesignatedAdmin()` in `firestore.rules` checks the `admin` custom claim on
+the sign-in token (`request.auth.token.get('admin', false) == true`). Only the
+Admin SDK sets a custom claim: `scripts/set-admin-claim.mjs`, run by the
+"Admin claim" workflow with the account's uid. No e-mail, verified or not, an
+anonymous session or a field the account writes counts, and admin moves to
+another account without a rules deploy. The rule used to compare the token's
+e-mail with a literal address, at first without `email_verified`, so a
+registered copy of the address created `teachers/{attacker}` with
+`isAdmin:true`, after which `isExistingAdmin()` stayed true from the persisted
+doc (`tests/firestore-rules/admin-claim.test.mjs` pins the claim).
 
-The served pages carry no copy of the address. Three pages used to, and the
-address was readable by anyone who opened them. `ar-app/hub.html` and
-`ar-app/teacher-login.html` now ask the rules through
-`window.MARSVET_isDesignatedAdmin` (`ar-app/firebase-config.js`): a server read
-of `researchArchive`, which only `isDesignatedAdmin()` may read, after
-refusing an unverified token without asking. The LA dashboard reads the
-`isAdmin` flag the hub stamps. `tests/unit/admin-email-in-sync.test.mjs` fails
-if any file under `ar-app/` contains the address again.
+The repository holds no admin address. Three served pages used to, readable by
+anyone who opened them. `ar-app/hub.html` and `ar-app/teacher-login.html` ask
+the rules through `window.MARSVET_isDesignatedAdmin`
+(`ar-app/firebase-config.js`): a server read of `researchArchive`, which only
+`isDesignatedAdmin()` may read, made only when the token carries the claim.
+The LA dashboard reads the `isAdmin` flag the hub stamps.
+`tests/unit/admin-email-in-sync.test.mjs` fails if the rules compare a token
+e-mail with an address again. The PX sandbox tools refuse a sandbox whose
+Authentication holds an account with the claim (`px-lib.mjs`).
 
 `isExistingAdmin()` (`firestore.rules`) is the runtime admin predicate:
 an authenticated caller whose own `/teachers` doc carries `isAdmin == true`.
@@ -175,10 +186,11 @@ the device has not sent stays) and deletes nothing in the database
 |---|---|---|
 | `isTeacher()` | 24 | authed **and** `/teachers/{uid}` exists **and** `activated == true \|\| isAdmin == true` |
 | `isExistingAdmin()` | 106 | authed and `/teachers/{uid}.isAdmin == true` |
-| `isDesignatedAdmin()` | 116 | token email == the admin address **and** `email_verified == true` |
+| `isDesignatedAdmin()` | 116 | the token's `admin` custom claim is `true` (set by the Admin SDK only) |
 | `isNonAnonymousAccount()` | 101 | `sign_in_provider != 'anonymous'` — weaker than `isTeacher()` on purpose, for the pre-approval PIN read |
-| `teamOwnedByCaller()` | 41 | `createdBy` missing / null / `'teacher'` (legacy escape) or equal to the caller's uid |
-| `studentIsListableBy(uid)` | 84 | `teacherUids` empty, or contains `uid`. Reads the field **directly** — `.get(field, [])` would make a field-less doc look unclaimed and re-open collection enumeration; an `is list` guard was measured to evaluate TRUE under `get` and FALSE under `list` and had to go |
+| `isVerifiedAccount()` | 132 | `isNonAnonymousAccount()` **and** a token e-mail with `email_verified == true`: teacher profiles and new access requests |
+| `teamOwnedByCaller()` | 41 | `createdBy` equal to the caller's uid; a legacy team (`createdBy` missing / null / `'teacher'`) only for the admin or a teacher whose `teacherClasses/{uid}` list (first 30) holds its `classId` |
+| `studentIsListableBy(uid)` | 84 | `teacherUids` empty and `lastSeen` in the last 30 days (`studentSeenRecently()`), or `teacherUids` contains `uid`. Reads the field **directly** — `.get(field, [])` would make a field-less doc look unclaimed and re-open collection enumeration; an `is list` guard was measured to evaluate TRUE under `get` and FALSE under `list` and had to go |
 | `strUnder(data, field, max)` | 159 | null-tolerant string cap. `data.get(f,'').size()` errors on a key present with value `null`, which denies the whole write |
 | `isValidPendingSubmission()` | 198 | 14-key `hasOnly` lock + caps for the Recorder's submission |
 | `isValidTeamDraft()` | 233 | 17-key lock, caps, `teamMetrics` key-locked to four fields |
@@ -218,7 +230,7 @@ deny.
 | `assets/{uuid}` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
 | `subjects/{id}` | **`true`** | teacher, id not `hvac-refrigeration`/`tourism`, `name.en/el` strings, `shortCode` 2–6, `trackColor` `#RRGGBB` | same | teacher, non-reserved id | shape |
 | `customScenes/{id}` | **`true`** | teacher, id matches `^cs__<uid>__.*`, `createdBy == uid`, `image` < 400 000 chars, ≤8 hotspots | same | own id **or** `createdBy == uid`, or admin | id + field ownership |
-| `teams/{id}` | teacher, **or** token email in `roster` | teacher, `createdBy` absent/`'teacher'`/uid | teacher-owner (with `createdBy` lock) **or** any `auth` changing only `members,captainId,maxSize,isConfigured,isFull,updatedAt` | teacher-owner | affected-key lock |
+| `teams/{id}` | teacher, **or** token email in `roster` | teacher, `createdBy == uid` | teacher-owner (with `createdBy` lock; a legacy team: the admin or the class's teacher) **or** any `auth` changing only `members,captainId,maxSize,isConfigured,isFull,updatedAt` | teacher-owner | affected-key lock |
 | `roleRotationHistory` | `auth` | `auth` | teacher, or `auth` with `roles` `changedKeys() == 0` — an existing holder cannot be rewritten, but adds **and removals** pass | teacher | map diff |
 | `teamShares` | `auth` | `auth` | teacher, or `auth` with `changedKeys()==0` **and** `removedKeys()==0` | teacher | map diff |
 | `diagnosticQuizzes` | **`true`** | teacher | teacher | teacher | — |
@@ -246,7 +258,7 @@ deny.
 | `hints` | **`true`** | teacher | teacher | teacher | — |
 | `nudges` | **`true`** | teacher | teacher | teacher | — |
 | `help-requests` | `isTeacher()` | 9-key lock + caps incl. `note.en`/`note.el` under 1024 chars (**no auth**) | teacher | teacher | key-lock |
-| `client_errors` | `isTeacher()` | 9-key lock + caps, `timestamp` deliberately uncapped (**no auth**) | **`false`** | **`false`** | key-lock |
+| `client_errors` | admin, or the teacher the report names (`teacherUid`) | 10-key lock + caps, `teacherUid` through `ownerUidOk`, `timestamp` deliberately uncapped (**no auth**) | **`false`** | **`false`** | key-lock |
 
 Collections with no match block fall to default deny. Two are named in the file
 as deliberately removed: `sessionControl` and
@@ -311,7 +323,10 @@ teachers' first classes share an id. Every collection that could be scoped by
 
 **Legacy escapes are explicit.** `teams` and `classSessions` keep an unowned-doc
 escape (`createdBy` missing / `'teacher'`, `teacherId` null) so pre-ownership
-classes stay manageable. `deletedStudents` deliberately has **no** escape —
+classes stay manageable. For `teams` writes the escape is narrowed to the admin
+and a teacher whose class list holds the team's `classId`; class ids collide
+across teachers, so `scripts/adopt-legacy-teams.mjs` gives such teams their
+real owner, and no new team is made without one. `deletedStudents` deliberately has **no** escape —
 `deletedBy` has been written since the first commit.
 
 **Deletes that stay open.** `pendingSubmissions` delete stays open to anyone
@@ -323,8 +338,9 @@ delete-then-recreate rewrite of a finalised report (the comment above
 remain unbindable to a team, and the file says so out loud: "The delete rule
 closes destruction, not forgery."
 
-**Coverage.** `tests/firestore-rules/` holds seven emulator suites —
-`rules.test.mjs`, `adversarial.test.mjs`, `students-scoped-list.test.mjs`,
+**Coverage.** `tests/firestore-rules/` holds the emulator suites — one file
+per collection, sharing `helpers.mjs`, beside topical suites such as
+`adversarial.test.mjs`, `students-scoped-list.test.mjs`,
 `students-scoping-feasibility.test.mjs` (a feasibility probe that runs a
 hypothetical scoped `students` list rule against the emulator, not a guard on
 the shipped rules), `student-readable-secrets.test.mjs`,
@@ -896,13 +912,13 @@ could not. The console is trusted to *scope its own queries* — rules are not
 filters, so a non-admin query missing `where('teacherUid','==',uid)` is denied
 outright rather than silently widened.
 
-**3 — Admin.** `isExistingAdmin()`, bootstrapped only from a verified auth-token
-email, never from a self-asserted Firestore field. Destructive operations
+**3 — Admin.** `isExistingAdmin()`, bootstrapped only from the `admin` custom
+claim on the auth token, never from a self-asserted Firestore field. Destructive operations
 (`sessions` deletes, `secureSettings`, reading `deletionRequests` and
 `erasureAudit`) require it. One thing needs more than any admin: the research
 archive and its stage layout (`researchArchive`, `researchStages`) answer to
-`isDesignatedAdmin()` alone, the owner's own verified account, so an admin the
-owner promotes cannot read them; and no client writes the archive at all.
+`isDesignatedAdmin()` alone, the owner's account with the claim, so an admin
+the owner promotes cannot read them; and no client writes the archive at all.
 
 **Outside all three — the Admin SDK.** Seven scripts that can reach the
 research project import `firebase-admin` and so **bypass rules entirely**:

@@ -152,18 +152,23 @@ const SITES = [
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
 
     // ── ar-app/teacher-dashboard/attention-queue.js ───────────────────────
-    // client_errors timestamp >= alone is single-field; the events feed is
-    // teacherUid == plus the same range.
+    // client_errors and the events feed: each teacherUid == plus a
+    // timestamp range.
     { file: 'ar-app/teacher-dashboard/attention-queue.js', site: 'function subscribeAll() {',
         calls: { range: 2 },
-        shapes: [{ collection: 'events', eq: ['teacherUid'], order: ['timestamp', ASC] }] },
+        shapes: [
+            { collection: 'client_errors', eq: ['teacherUid'], order: ['timestamp', ASC] },
+            { collection: 'events', eq: ['teacherUid'], order: ['timestamp', ASC] },
+        ] },
 
     // ── ar-app/hub.html ───────────────────────────────────────────────────
     { file: 'ar-app/hub.html', site: 'async function loadActiveSession() {',
         calls: { orderBy: 1 },
         shapes: [{ collection: 'classSessions', eq: ['teacherId', 'state'], order: ['startTime', DESC] }] },
-    // array-contains with nothing else: single-field.
-    { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 1 }, shapes: [] },
+    // array-contains with nothing else: single-field. The unclaimed students
+    // are asked for while recently seen: teacherUids == [] and a lastSeen range.
+    { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 2 },
+        shapes: [{ collection: 'students', eq: ['teacherUids'], order: ['lastSeen', ASC] }] },
     // remove() matches the roster client-side now: array-contains next to the
     // teams owner filter would have needed a composite index.
 

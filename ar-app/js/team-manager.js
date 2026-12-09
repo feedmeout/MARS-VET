@@ -121,6 +121,16 @@ const TeamManager = {
      * @returns {Object} - Created team object
      */
     createTeam(options = {}) {
+        // Every team carries its owner: firestore.rules refuse a team without
+        // the signed-in teacher's uid, and one made before the sign-in has
+        // restored would stay on this device only. Checked first, so no
+        // T### id is minted for a team that is not made.
+        const owner = options.teacherId || TeamManager._currentTeacherUid();
+        if (!owner) {
+            console.warn('[TeamManager] No signed-in teacher yet: no team created.');
+            return null;
+        }
+
         // Resolve classroom to spec format C##. The canonical resolver is
         // AppState.getClassSpecId: it prefers the SYNCED cls.specId from the
         // teacher's class record (teacherClasses/{uid}), which is identical on
@@ -212,10 +222,8 @@ const TeamManager = {
             createdAt: new Date().toISOString(),
             // The signed-in teacher's uid, so cross-teacher ownership
             // can be enforced (two teachers' first classes both mint the
-            // colliding id C01, so classId alone cannot scope a team). The
-            // literal 'teacher' remains the legacy/unauthenticated value and
-            // stays writable by any teacher, per firestore.rules.
-            createdBy: options.teacherId || TeamManager._currentTeacherUid() || 'teacher',
+            // colliding id C01, so classId alone cannot scope a team).
+            createdBy: owner,
 
             // Team configuration (set by captain on first join)
             maxSize: null, // 2, 3, or 4 - set by captain
@@ -1389,12 +1397,11 @@ const TeamManager = {
             await window.FirebaseService.ensureAuth();
         }
 
-        // The owner, stamped now if the team was made before the teacher's
-        // sign-in had restored (createTeam then writes the legacy 'teacher',
-        // which every teacher can read and write, students' names and
-        // e-mails included). Only by a real account: never an anonymous
-        // session, and never over a uid already there. firestore.rules let
-        // a teacher take an unowned team as their own.
+        // The owner, stamped now on a team an older build cached without one
+        // (the legacy 'teacher', which every teacher can read, students'
+        // names and e-mails included). Only by a real account: never an
+        // anonymous session, and never over a uid already there.
+        // firestore.rules let the teacher whose class the team is in take it.
         this._claimUnownedTeam(team);
 
         try {

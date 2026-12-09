@@ -8,7 +8,7 @@
  *      re-publish must not orphan the taps students already made (the "All observations complete -> Next" gate, `totalTapped`,
  *      and `hotspot_tap.order` all depend on that).
  *   3. The rules gate tests ownership, not id SHAPE, and an underscore in a scenario id or a uid does not defeat it.
- *      (The rules-layer proof is tests/firestore-rules/rules.test.mjs; the source pin is here.)
+ *      (The rules-layer proof is tests/firestore-rules/custom-scenes.test.mjs; the source pin is here.)
  *   4. The docs describe the owner-keyed id as the contract.
  *   5. The legacy READ fallback is the sole resolution path for every scene published under the global id, so it has its own
  *      behavioural coverage: if it broke, existing classroom scenes would go blank with the suite green.

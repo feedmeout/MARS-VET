@@ -88,15 +88,19 @@ test('case 1: the session the app writes is accepted, created and re-saved', asy
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'), sessionDoc(), { merge: true }));
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'),
         sessionDoc({ lastActivityAt: '2026-11-20T09:02:00.000Z', endTime: '2026-11-20T09:40:00.000Z' }), { merge: true }));
-    // condition-system.js merges its three fields onto the same doc.
+    // condition-system.js merges its fields onto the same doc: here the
+    // team's arm, which the teacher has just corrected.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'teams/T001'), { name: 'Team A', createdBy: 't1', condition: 'AR_SYMMETRIC' });
+    });
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'),
-        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher' }, { merge: true }));
+        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher', userId: 'stu-1' }, { merge: true }));
     // A localStorage replay may carry _truncated.
-    await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'), sessionDoc({ _truncated: true }), { merge: true }));
+    await assertSucceeds(setDoc(doc(db, 'sessions/sess_1'), sessionDoc({ _truncated: true, condition: 'AR_SYMMETRIC' }), { merge: true }));
     // condition-system.js may create the doc first, with only its fields.
     await assertSucceeds(setDoc(doc(db, 'sessions/sess_2'),
-        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher' }, { merge: true }));
-    await assertSucceeds(setDoc(doc(db, 'sessions/sess_2'), sessionDoc({ sessionId: 'sess_2' }), { merge: true }));
+        { condition: 'AR_SYMMETRIC', conditionSetAt: '2026-11-20T09:03:00.000Z', conditionSetBy: 'teacher', userId: 'stu-1' }, { merge: true }));
+    await assertSucceeds(setDoc(doc(db, 'sessions/sess_2'), sessionDoc({ sessionId: 'sess_2', condition: 'AR_SYMMETRIC' }), { merge: true }));
 });
 
 test('case 2: a session takes no unnamed key and no oversized device, metrics or list', async () => {
@@ -138,9 +142,9 @@ test('case 4: conditions are condition-system.js\'s keys and a server timestamp'
 
 test('case 5: an event\'s server-time fields are the server\'s', async () => {
     const db = anon('stu-1');
-    const e = { eventType: 'tap', sessionId: 's', participantId: 'S001', timestamp: '2026-11-20T09:00:00.000Z', data: {}, savedAt: serverTimestamp() };
+    const e = { eventType: 'tap', sessionId: 's', participantId: 'S001', timestamp: '2026-11-20T09:00:00.000Z', data: {}, userId: 'stu-1', savedAt: serverTimestamp() };
     await assertSucceeds(addDoc(collection(db, 'events'), e));
-    await assertSucceeds(addDoc(collection(db, 'events'), { eventType: 'condition_assigned', timestamp: serverTimestamp() }));
+    await assertSucceeds(addDoc(collection(db, 'events'), { eventType: 'condition_assigned', timestamp: serverTimestamp(), userId: 'stu-1' }));
     await assertFails(addDoc(collection(db, 'events'), { ...e, savedAt: Timestamp.fromMillis(Date.parse('2030-01-01')) }));
     await assertFails(addDoc(collection(db, 'events'), { eventType: 'tap', timestamp: Timestamp.fromMillis(0) }));
 });
@@ -161,10 +165,11 @@ test('case 7: teachers/{self} takes the profile fields, and a legacy field on th
         await setDoc(doc(ctx.firestore(), 'teachers/t1'), { lastLoginFromAnOlderBuild: 'x' }, { merge: true });
     });
     await assertSucceeds(setDoc(doc(db, 'teachers/t1'), { pseudonymousTeacherId: 'TCH1' }, { merge: true }));
-    // A new registration holds only the profile fields.
-    const fresh = testEnv.authenticatedContext('t2', { email: 't2@school.gr' }).firestore();
+    // A new profile holds only the profile fields (and is made by a
+    // verified account under its sign-in e-mail: teacher-gating.test.mjs).
+    const fresh = testEnv.authenticatedContext('t2', { email: 't2@school.gr', email_verified: true }).firestore();
     await assertSucceeds(setDoc(doc(fresh, 'teachers/t2'), { name: 'N', email: 't2@school.gr', uid: 't2', activated: false, createdAt: serverTimestamp() }));
-    const fresh3 = testEnv.authenticatedContext('t3', { email: 't3@school.gr' }).firestore();
+    const fresh3 = testEnv.authenticatedContext('t3', { email: 't3@school.gr', email_verified: true }).firestore();
     await assertFails(setDoc(doc(fresh3, 'teachers/t3'), { name: 'N', email: 't3@school.gr', uid: 't3', activated: false, padding: big }));
 });
 

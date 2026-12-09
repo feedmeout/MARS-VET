@@ -15,7 +15,7 @@
  * The counter is a low-water HINT. The reservation is the `pseudonymised_ids/student_S###` doc, which the transaction probes before
  * claiming a number, so a counter outside the id space carries no information worth obeying and is ignored and healed.
  *
- * The rules half (an upper bound on `next`, plus the heal) is pinned in tests/firestore-rules/rules.test.mjs.
+ * The rules half (an upper bound on `next`, plus the heal) is pinned in tests/firestore-rules/pseudonymised-ids.test.mjs.
  *
  * Run via:  cd tests && npm run test:unit
  */

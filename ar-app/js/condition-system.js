@@ -217,8 +217,9 @@ const ConditionSystem = {
             // this covers a call that lands before the session is restored.
             // In guest mode ensureAuth returns null and nothing is recorded,
             // which is right: a guest did not consent to data collection.
+            let user = null;
             if (window.FirebaseService && typeof window.FirebaseService.ensureAuth === 'function') {
-                const user = await window.FirebaseService.ensureAuth();
+                user = await window.FirebaseService.ensureAuth();
                 if (!user) return;
             }
             const db = window.firebase.firestore();
@@ -228,7 +229,11 @@ const ConditionSystem = {
                 await db.collection('sessions').doc(conditionData.sessionId).set({
                     condition: conditionData.condition,
                     conditionSetAt: conditionData.setAt,
-                    conditionSetBy: conditionData.setBy
+                    conditionSetBy: conditionData.setBy,
+                    // The writer: the rules take a new session only from the
+                    // account it names (this write can land before
+                    // la-module's first save).
+                    ...(user && user.uid ? { userId: user.uid } : {})
                 }, { merge: true });
             }
 

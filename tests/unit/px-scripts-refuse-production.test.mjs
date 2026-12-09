@@ -143,15 +143,36 @@ test('credentials are never written inside the repository', () => {
     assert.match(ignore, /^\.firebaserc$/m, 'no committed `firebase use` default');
 });
 
-test('the designated admin address, and anything off example.org, is never provisioned', () => {
-    const rules = readFileSync(resolve(repo, 'firestore.rules'), 'utf8');
-    const admin = lib.designatedAdminEmail(rules);
-    assert.ok(admin && admin.includes('@'), 'read from isDesignatedAdmin in firestore.rules');
-    assert.throws(() => lib.assertSandboxEmail(admin), /designated admin/);
-    assert.throws(() => lib.assertSandboxEmail(admin.toUpperCase()), /designated admin/);
+test('anything off example.org is never provisioned', () => {
     assert.throws(() => lib.assertSandboxEmail('teacher@school.gr'), /not an @example\.org address/);
     assert.throws(() => lib.assertSandboxEmail('px01@example.org.evil.com'));
     assert.equal(lib.assertSandboxEmail('px01@example.org'), 'px01@example.org');
+});
+
+test('a sandbox whose Auth holds an account with the admin claim is refused, on any page', async () => {
+    // isDesignatedAdmin() in firestore.rules is the `admin` custom claim; such
+    // an account would see every slot. listUsers pages by 1000.
+    const ctx = (pages) => ({
+        auth: {
+            calls: 0,
+            async listUsers(max, token) {
+                assert.equal(max, 1000);
+                const i = token ? Number(token) : 0;
+                this.calls += 1;
+                return { users: pages[i], pageToken: i + 1 < pages.length ? String(i + 1) : undefined };
+            },
+        },
+    });
+    const plain = { uid: 'px01', customClaims: undefined };
+    const other = { uid: 'px02', customClaims: { role: 'x', admin: 'true' } };
+    const admin = { uid: 'owner', customClaims: { admin: true } };
+    const clean = ctx([[plain, other], [plain]]);
+    await lib.refuseAdminClaimAccounts(clean);
+    assert.equal(clean.auth.calls, 2, 'every page is read');
+    await assert.rejects(lib.refuseAdminClaimAccounts(ctx([[plain], [plain, admin]])),
+        (e) => e instanceof lib.UsageError && /admin claim/.test(e.message) && !/owner/.test(e.message));
+    // The rules name no address for the scripts to read.
+    assert.equal(lib.designatedAdminEmail, undefined);
 });
 
 test('the sandbox marker lives where no rules match reaches, so no browser can forge it', () => {

@@ -25,18 +25,40 @@ service cloud.firestore {
 
     // Does the calling teacher own the team being written?
     //
-    // True for a team stamped with their own uid, and for a legacy team with
-    // no real owner (createdBy missing, null or the literal 'teacher'), so
-    // classes created before ownership stamping stay manageable. Mirrors the
-    // classSessions null-teacherId escape. See /teams for why reads stay
-    // broad while writes are bound.
+    // True for a team stamped with their own uid. A legacy team with no real
+    // owner (createdBy missing, null or the literal 'teacher', written before
+    // ownership stamping) is the teacher's whose class it sits in: their
+    // class list (teacherClasses/{uid}, the hub's saveClasses) holds a class
+    // with the team's classId. The admin may change one too. Class ids are
+    // numbered per teacher (C01 is every teacher's first class), so a
+    // colleague with a class of the same number still passes;
+    // scripts/adopt-legacy-teams.mjs gives such a team its real owner. See
+    // /teams for why reads stay broad while writes are bound.
     function teamOwnedByCaller() {
       return request.auth != null && (
-        !('createdBy' in resource.data) ||
-        resource.data.createdBy == null ||
-        resource.data.createdBy == 'teacher' ||
-        resource.data.createdBy == request.auth.uid
+        resource.data.get('createdBy', null) == request.auth.uid ||
+        (resource.data.get('createdBy', null) in [null, 'teacher'] &&
+          (isExistingAdmin() || teacherHasClass(resource.data.get('classId', null))))
       );
+    }
+
+    // Does the caller's class list hold a class with this id? Rules cannot
+    // search a list, so the first 30 entries are read one by one.
+    function teacherHasClass(classId) {
+      let path = /databases/$(database)/documents/teacherClasses/$(request.auth.uid);
+      let l = exists(path) ? get(path).data.get('classes', []) : [];
+      return classId is string && l is list && classId in [
+        classSpecIdAt(l, 0), classSpecIdAt(l, 1), classSpecIdAt(l, 2), classSpecIdAt(l, 3),
+        classSpecIdAt(l, 4), classSpecIdAt(l, 5), classSpecIdAt(l, 6), classSpecIdAt(l, 7),
+        classSpecIdAt(l, 8), classSpecIdAt(l, 9), classSpecIdAt(l, 10), classSpecIdAt(l, 11),
+        classSpecIdAt(l, 12), classSpecIdAt(l, 13), classSpecIdAt(l, 14), classSpecIdAt(l, 15),
+        classSpecIdAt(l, 16), classSpecIdAt(l, 17), classSpecIdAt(l, 18), classSpecIdAt(l, 19),
+        classSpecIdAt(l, 20), classSpecIdAt(l, 21), classSpecIdAt(l, 22), classSpecIdAt(l, 23),
+        classSpecIdAt(l, 24), classSpecIdAt(l, 25), classSpecIdAt(l, 26), classSpecIdAt(l, 27),
+        classSpecIdAt(l, 28), classSpecIdAt(l, 29)];
+    }
+    function classSpecIdAt(l, i) {
+      return l.size() > i && l[i] is map ? l[i].get('specId', null) : null;
     }
 
     // May the teacher `uid` see the student document in a LIST?
@@ -70,14 +92,27 @@ service cloud.firestore {
     // a string returns a length and `in` raises. Neither client query can
     // return such a document anyway (`array-contains` does not match a string
     // field, and `== []` does not match a non-empty one).
+    //
+    // An unclaimed student is listable only while recently seen
+    // (studentSeenRecently): the hub needs the ones signing in for the class
+    // it is forming teams for, not every account nobody has claimed.
     function studentIsListableBy(uid) {
-      return resource.data.teacherUids.size() == 0 ||
+      return (resource.data.teacherUids.size() == 0 && studentSeenRecently()) ||
         uid in resource.data.teacherUids;
     }
 
-    // A signed-in account that is not an anonymous student session. It is
-    // defined for rules that need "has a real credential" but is not called
-    // anywhere in this file at the moment.
+    // Seen in the last 30 days: student-login.html stamps lastSeen with the
+    // server's clock on every sign-in (the students rule allows no other
+    // value). The hub asks for the last 14 days, so a list it keeps open
+    // stays inside the window for 16 more days.
+    function studentSeenRecently() {
+      return seenWithin30Days(resource.data.lastSeen);
+    }
+    function seenWithin30Days(lastSeen) {
+      return lastSeen > request.time - duration.value(30, 'd');
+    }
+
+    // A signed-in account that is not an anonymous student session.
     //
     // `request.auth != null` does not distinguish staff from students, since
     // every student signs in anonymously. This predicate is weaker than
@@ -89,6 +124,17 @@ service cloud.firestore {
         request.auth.token.get('firebase', {}).get('sign_in_provider', 'anonymous') != 'anonymous';
     }
 
+    // A real account whose e-mail the sign-in provider has verified: Google
+    // verifies it, and teacher-login.html sends an e-mail/password account a
+    // link before it may ask for access. A teacher profile is made, and
+    // access is asked for, only by such an account, under that address, so
+    // the admin's approval list shows the verified sign-in address.
+    function isVerifiedAccount() {
+      return isNonAnonymousAccount() &&
+        request.auth.token.get('email', null) is string &&
+        request.auth.token.get('email_verified', false) == true;
+    }
+
     // An already-verified admin teacher: the /teachers doc exists and has
     // isAdmin set.
     function isExistingAdmin() {
@@ -97,24 +143,14 @@ service cloud.firestore {
         get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.isAdmin == true;
     }
 
-    // The single designated admin account. Admin is bootstrapped from the
-    // verified auth-token email (Google or email/password sign-in), never
-    // from a field the client sets itself; see the /teachers rule.
+    // The designated admin: an account holding the `admin` custom claim.
+    // Only the Admin SDK can set one (scripts/set-admin-claim.mjs, run by the
+    // "Admin claim" workflow), so no client can give itself the claim, and
+    // nothing a client writes counts; see the /teachers rule. Admin moves to
+    // another account without a rules deploy, and the rules name no address.
     function isDesignatedAdmin() {
       return request.auth != null &&
-        request.auth.token.email == 'achristop.info@gmail.com' &&
-        // The email claim alone is not proof. Email/password sign-up is
-        // open, so anyone can register the admin address and get a token with
-        // email_verified:false. Without this check that token could create
-        // /teachers/{uid} with isAdmin:true through the create branch of the
-        // teachers rule, and isExistingAdmin() would then stay true from the
-        // stored doc.
-        //
-        // Google tokens always carry email_verified:true, which is how the
-        // designated admin signs in. A sign_in_provider == 'google.com' check
-        // would harden this further but would break if the owner changes
-        // provider, so only email_verified is required.
-        request.auth.token.email_verified == true;
+        request.auth.token.get('admin', false) == true;
     }
 
     // A string field capped at `max`, tolerating the null our own clients
@@ -192,11 +228,12 @@ service cloud.firestore {
 
     // May the calling TEACHER reach this team's records? Its owner may, and
     // so may any teacher for a team with no real owner: `createdBy` missing,
-    // null or the legacy literal 'teacher' (team-manager.js still writes it
-    // when auth has not restored), the same escape the /teams rule keeps.
-    // A legacy channel (a non-T### id with no team doc: `code_ABCD`,
-    // `team_<ts>_…`) has no owner to ask either. A T### id whose team is
-    // gone is admin-only.
+    // null or the legacy literal 'teacher' (written before owner stamping;
+    // only the class's teacher or the admin may change such a team, see
+    // teamOwnedByCaller, but reaching its records needs no further read, so
+    // an `in` query stays inside the read limit below). A legacy channel (a
+    // non-T### id with no team doc: `code_ABCD`, `team_<ts>_…`) has no owner
+    // to ask either. A T### id whose team is gone is admin-only.
     //
     // Two document reads (the caller's teachers doc, the team doc), so an
     // `in` query passes for at most 9 teams at once: the rules engine stops
@@ -468,15 +505,15 @@ service cloud.firestore {
     //
     // A teacher may create / update their own profile but may not grant
     // themselves admin: the post-write doc's `isAdmin` may only be true if the
-    // caller is the designated admin (by verified token e-mail) or an
+    // caller is the designated admin (the `admin` custom claim) or an
     // existing admin; otherwise it must be absent or false. Otherwise any
     // registered teacher could write `{ isAdmin: true }` to their own doc and
     // unlock admin-only operations (research-data deletion, secureSettings).
     // Existing admins can promote others via the second `update` rule below.
     match /teachers/{teacherId} {
       // The fields a teacher writes on their own doc: teacher-login.html
-      // (register, Google sign-in, activation request, the designated
-      // admin's bootstrap) and the hub (pseudonym stamps, school, isAdmin).
+      // (Google sign-in, activation request, the designated admin's
+      // bootstrap) and the hub (pseudonym stamps, school, isAdmin).
       // A CREATE may hold only these. An UPDATE may change only these, so a
       // legacy field an older build left on the doc does not block the next
       // sign-in. The admin rule below is not bound by the list.
@@ -544,11 +581,19 @@ service cloud.firestore {
       // A teacher owns their profile, with two field locks: they may not
       // self-grant `isAdmin` or `activated`. Only an admin may set
       // activated:true: the designated admin bootstraps themselves, an
-      // existing admin approves others. Registration and the activation
-      // request are ordinary self-writes (activated stays false). create and
-      // update are split so `create` never dereferences the (null) `resource`.
+      // existing admin approves others. The activation request is an
+      // ordinary self-write (activated stays false). create and update are
+      // split so `create` never dereferences the (null) `resource`.
+      //
+      // A profile is made only by a verified account (isVerifiedAccount),
+      // and its e-mail is the sign-in one. Later self-writes need no
+      // verification, so teachers activated before the check keep working,
+      // but a changed e-mail must be the verified sign-in one, and so must
+      // the e-mail of a new access request.
       allow create: if request.auth != null &&
         request.auth.uid == teacherId &&
+        isVerifiedAccount() &&
+        request.resource.data.get('email', null) == request.auth.token.email &&
         (
           request.resource.data.get('isAdmin', false) == false ||
           isDesignatedAdmin() ||
@@ -586,6 +631,14 @@ service cloud.firestore {
           isExistingAdmin() ||
           activationRequestOk()
         ) &&
+        (
+          !startsActivationRequest(resource.data.get('activationRequested', false)) ||
+          (isVerifiedAccount() && request.resource.data.get('email', null) == request.auth.token.email)
+        ) &&
+        (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['email']) ||
+          (isVerifiedAccount() && request.resource.data.get('email', null) == request.auth.token.email)
+        ) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(teacherSelfKeys()) &&
         teacherProfileFieldsOk();
       // An existing admin may edit / promote / ACTIVATE any teacher (the
@@ -604,25 +657,27 @@ service cloud.firestore {
     // the rule denies; nothing in the app calls it.)
     match /students/{studentId} {
       // A teacher reads a student's doc (a real name and e-mail) on the same
-      // terms as deleting it: their own student, an unclaimed one, or as an
-      // admin. Every teacher read the hub makes is the scoped list below or a
-      // self-get, so nothing more is needed. This stops a teacher from taking
-      // a writerUid from a draft and reading the name and e-mail behind it.
+      // terms as deleting it: their own student, an unclaimed one seen in the
+      // last 30 days, or as an admin. Every teacher read the hub makes is the
+      // scoped list below or a self-get, so nothing more is needed. This
+      // stops a teacher from taking a writerUid from a draft and reading the
+      // name and e-mail behind it.
       allow get: if (request.auth != null && request.auth.uid == studentId) ||
       isExistingAdmin() ||
       (isTeacher() && (resource == null ||
-      resource.data.get('teacherUids', []).size() == 0 ||
+      (resource.data.get('teacherUids', []).size() == 0 && studentSeenRecently()) ||
       request.auth.uid in resource.data.get('teacherUids', [])));
       // A teacher may list the students they own, plus the ones nobody
-      // owns yet. /students holds real names and e-mail addresses, so an
-      // unscoped `isTeacher()` list would let any teacher enumerate every
-      // student in the study.
+      // owns yet who were seen in the last 30 days. /students holds real
+      // names and e-mail addresses, so an unscoped `isTeacher()` list would
+      // let any teacher enumerate every student in the study.
       //
       // Firestore refuses a list whose results could include a document the
       // rule denies, so the scoping forces the client into two queries:
       //
       //     where('teacherUids', 'array-contains', <my uid>)   mine
-      //     where('teacherUids', '==', [])                     unclaimed
+      //     where('teacherUids', '==', [])
+      //       .where('lastSeen', '>=', <14 days ago>)          unclaimed
       //
       // The second one is required. Teachers build teams before students
       // join a class, and the owning teacher is stamped on the student doc at
@@ -660,18 +715,23 @@ service cloud.firestore {
         // (legacyStudentAccount). It may only be set to now, kept, or dropped.
         (!('createdAt' in request.resource.data) ||
           request.resource.data.createdAt == request.time ||
-          (resource != null && request.resource.data.createdAt == resource.data.get('createdAt', null)));
+          (resource != null && request.resource.data.createdAt == resource.data.get('createdAt', null))) &&
+        // lastSeen likewise: it decides how long an unclaimed student stays
+        // listable (studentSeenRecently).
+        (!('lastSeen' in request.resource.data) ||
+          request.resource.data.lastSeen == request.time ||
+          (resource != null && request.resource.data.lastSeen == resource.data.get('lastSeen', null)));
       allow delete: if request.auth != null && request.auth.uid == studentId &&
         !exists(/databases/$(database)/documents/deletedStudents/$(studentId));
       // A teacher may REMOVE a student record (Students tab → Remove). The
       // student still owns create/update of their own doc (the write rule
       // above); only delete is extended to teachers so they can clean up the
       // roster. Scoped to delete so a teacher can't rewrite a student's PII.
-      // And only a student the teacher owns or an unclaimed one (the two
-      // lists the hub shows); an admin removes anyone. A doc already gone (a
-      // stale tab re-removing) is a no-op and allowed.
+      // And only a student the teacher owns or a recently seen unclaimed one
+      // (the two lists the hub shows); an admin removes anyone. A doc already
+      // gone (a stale tab re-removing) is a no-op and allowed.
       allow delete: if isExistingAdmin() || (isTeacher() && (resource == null ||
-        resource.data.get('teacherUids', []).size() == 0 ||
+        (resource.data.get('teacherUids', []).size() == 0 && studentSeenRecently()) ||
         request.auth.uid in resource.data.get('teacherUids', [])));
     }
 
@@ -719,16 +779,18 @@ service cloud.firestore {
       // Never a tombstone on a teacher's account: scripts/purge-auth-accounts.mjs
       // deletes the Auth account behind every tombstone, so this keeps a
       // teacher from getting another teacher's (or the admin's) login
-      // deleted. A teacher tombstones only a student they own or an unclaimed one, read
-      // from the students doc BEFORE the hub's batch deletes it; once that doc
-      // is gone, only the teacher who removed the student re-writes the
-      // tombstone. Restore (delete) is the remover's or an admin's; the admin
-      // Purge is an admin update.
+      // deleted. A teacher tombstones only a student they may remove (one
+      // they own or a recently seen unclaimed one), read from the students
+      // doc BEFORE the hub's batch deletes it; once that doc is gone, only
+      // the teacher who removed the student re-writes the tombstone. Restore
+      // (delete) is the remover's or an admin's; the admin Purge is an admin
+      // update.
       allow create, update: if isTeacher() &&
         !exists(/databases/$(database)/documents/teachers/$(studentId)) && (
           isExistingAdmin() ||
           (exists(/databases/$(database)/documents/students/$(studentId)) && (
-            get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []).size() == 0 ||
+            (get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []).size() == 0 &&
+              seenWithin30Days(get(/databases/$(database)/documents/students/$(studentId)).data.lastSeen)) ||
             request.auth.uid in get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []))) ||
           (!exists(/databases/$(database)/documents/students/$(studentId)) &&
             (resource == null || resource.data.get('deletedBy', '') == request.auth.uid)));
@@ -770,14 +832,17 @@ service cloud.firestore {
     // rules do not govern.
     // Writes need a signed-in caller and a session-shaped document. Same
     // reasoning as events below: the student app writes behind its sign-in
-    // gate and queues a refused write for replay; userId, when present, is
-    // the writer.
+    // gate and queues a refused write for replay. A session is created by
+    // the account its userId names, and the stamp never changes after, so
+    // only that account writes it again.
     // The key list is every writer's: la-module.js sessionData plus the
     // heartbeat's lastActivityAt / live-progress fields (and `_truncated`
     // on a localStorage replay), firebase-service.js saveSession (userId,
-    // savedAt), condition-system.js (conditionSetAt, conditionSetBy), and the
-    // erasure processor's tags, which a later merge re-sends. A key-count cap
-    // would let unnamed keys of any size through, so the keys are listed.
+    // savedAt) and condition-system.js (conditionSetAt, conditionSetBy). A
+    // key-count cap would let unnamed keys of any size through, so the keys
+    // are listed. The erasure markers are not: only the deletion script sets
+    // them, through the Admin SDK, and a session it has marked takes no
+    // further client write.
     function isValidSession() {
       let d = request.resource.data;
       return d.keys().hasOnly(['sessionId', 'participantId', 'startTime', 'endTime', 'teamName',
@@ -785,8 +850,7 @@ service cloud.firestore {
           'teacherUid', 'condition', 'device', 'weekNumber', 'scaffoldingLevelPerSession',
           'cefrLevelPerSession', 'scaffoldingIntensityDelivered', 'lastActivityAt',
           'currentLocationIndex', 'progressPercentage', 'collaborationMetrics', '_truncated',
-          'userId', 'savedAt', 'conditionSetAt', 'conditionSetBy',
-          '_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) &&
+          'userId', 'savedAt', 'conditionSetAt', 'conditionSetBy']) &&
         (!('device' in d) || d.device == null || (d.device is map && d.device.keys().hasOnly(
           ['userAgent', 'platform', 'language', 'screenWidth', 'screenHeight', 'touchSupport']) &&
           strUnder(d.device, 'userAgent', 1024) && strUnder(d.device, 'platform', 128) &&
@@ -828,12 +892,15 @@ service cloud.firestore {
       allow read: if (request.auth != null &&
           request.auth.uid == resource.data.teacherUid) ||
         isExistingAdmin();
-      allow create: if request.auth != null && isValidSession();
+      allow create: if request.auth != null && isValidSession() &&
+        request.resource.data.get('userId', null) == request.auth.uid;
       // Anonymous ingest is allowed, but the ownership stamp is write-once:
       // it may be set while absent/null (covers the legacy backfill written
       // by the same student's later saves) and is never changed once set.
       // Otherwise a malicious signed-in client could re-stamp another class's
-      // session with its own uid and read it.
+      // session with its own uid and read it. The writer's stamp (userId) is
+      // write-once too, a session older than the stamp taking its first
+      // writer's.
       //
       // The participant and the start are write-once as well: set while
       // absent (condition-system.js may create the doc with only its
@@ -844,10 +911,12 @@ service cloud.firestore {
       // to its reserved S### by a resumed session (pseudonymised-ids.js).
       // teamId/classId stay writable: a session resumed after a team switch
       // re-sends them.
-      allow update: if request.auth != null && isValidSession() && (
+      allow update: if request.auth != null && isValidSession() &&
+        !resource.data.keys().hasAny(['_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) && (
         resource.data.get('teacherUid', null) == null ||
         request.resource.data.get('teacherUid', null) == resource.data.teacherUid) &&
-        writeOnce('sessionId') && writeOnce('startTime') && (
+        writeOnce('sessionId') && writeOnce('startTime') && writeOnce('userId') &&
+        sessionArmKept() && (
           writeOnce('participantId') ||
           (resource.data.participantId is string &&
            resource.data.participantId.matches('^S[0-9]{3,}-[a-z0-9]+$') &&
@@ -858,6 +927,21 @@ service cloud.firestore {
     function writeOnce(k) {
       return resource.data.get(k, null) == null ||
         request.resource.data.get(k, null) == resource.data.get(k, null);
+    }
+    // A session's arm (condition) is the study's allocation. It is set while
+    // the session has none ('not_assigned' included), and after that it
+    // changes only to the current arm of the team the session names, which
+    // only teachers write: a teacher's mid-lesson correction reaches the
+    // session through la-module.js trackConditionChange and
+    // condition-system.js. A strict write-once would lose that correction.
+    // The team doc is read only when the arm changes, never on a heartbeat.
+    function sessionArmKept() {
+      let before = resource.data.get('condition', null);
+      let after = request.resource.data.get('condition', null);
+      let team = request.resource.data.get('teamId', null);
+      return before == null || before == 'not_assigned' || after == before ||
+        (team is string && team.matches('^[A-Za-z0-9_-]{1,128}$') &&
+          get(/databases/$(database)/documents/teams/$(team)).data.get('condition', null) == after);
     }
 
     // Class sessions - the teacher console manages class-level sessions
@@ -923,18 +1007,19 @@ service cloud.firestore {
     // admin's included, can change or remove an event once written (which
     // also makes the stamp tamper-proof). The LA Dashboard's Clear Data
     // button only clears the dashboard's copy on the device. The one path
-    // that removes events is the right to erasure, run by the deletion
-    // processor with the Admin SDK (functions/index.js,
-    // scripts/process-deletion-requests.mjs), which rules do not govern. The
-    // grading overlay is its own collection (see gradingDecisions below).
+    // that removes events is the right to erasure, run by the scheduled
+    // erasure job (scripts/process-deletion-requests.mjs) with the Admin SDK,
+    // which rules do not govern. The grading overlay is its own collection
+    // (see gradingDecisions below).
     // Create needs a signed-in caller and an event-shaped document, so a
     // stranger cannot post events of any shape and size stamped with a
     // teacher's uid into that teacher's research export and dashboard. The
     // student app writes only behind its sign-in gate, and a write refused
     // before sign-in is queued and replayed (firebase-service.js
     // _enqueueOffline / processOfflineQueue), so requiring auth loses no
-    // event. userId, when present, must be the writer, which stamps every
-    // row with the account that sent it.
+    // event. userId must be the writer, which stamps every row with the
+    // account that sent it. The erasure markers are the deletion script's
+    // (Admin SDK) alone, so no event may carry them.
     //
     // A student can still forge events into their own teacher's stream: the
     // student device is the writer by design, and only server-side ingestion
@@ -964,8 +1049,70 @@ service cloud.firestore {
         strUnder(d, 'assignedBy', 129) &&
         (!('timestamp' in d) || d.timestamp == request.time ||
           (d.timestamp is string && d.timestamp.size() <= 64)) &&
-        (!('data' in d) || d.data == null || (d.data is map && d.data.keys().size() <= 80)) &&
-        d.get('userId', null) in [null, request.auth.uid];
+        d.keys().join('').size() <= 600 &&
+        d.values().removeAll([d.get('data', null), request.time]).join('').size() <= 4096 &&
+        (!('data' in d) || d.data == null || (d.data is map && eventDataOk(d.data))) &&
+        !d.keys().hasAny(['_erasurePending', '_erasureRequestId', '_erasureMarkedAt']) &&
+        d.get('userId', null) == request.auth.uid;
+    }
+    // Size caps, so one event stays small. Outside data an event holds only
+    // plain values (strings, numbers, true/false, null) and server times,
+    // 4096 characters in all. Data of plain values holds at most 110000
+    // characters (strings by length, numbers as written). Data that also
+    // holds lists, maps or times has at most 32 values, checked in runs of
+    // eight and four, and value by value only where a run holds one:
+    // rules cannot recurse, and a walk over every value costs most of the
+    // 1000 steps a rule may take. There a writing submission's two texts
+    // (responseText, userText) are strings under 50000 characters, as in
+    // pendingSubmissions; other plain values take at most 16000 characters
+    // per run of eight, 8000 per run of four, or 2000 each beside a list or
+    // map; a list or map takes at most 4000 characters, with at most 300
+    // items, 40 keys or 16 flat maps. Every event the app writes fits
+    // (tests/firestore-rules/events-size.test.mjs).
+    function eventDataOk(m) {
+      return m.size() <= 80 && m.keys().join('').size() <= 2000 && (
+        m.values().join('').size() <= 110000 || eventNestedOk(m));
+    }
+    function eventNestedOk(m) {
+      let rt = m.get('responseText', m);
+      let ut = m.get('userText', m);
+      // The texts are measured apart; no third value may share them.
+      let v = m.values().removeAll([rt, ut]).concat([0, 0, 0, 0, 0, 0, 0]);
+      return m.size() <= 32 && v.size() >= m.size() + 5 &&
+        (rt == m || (rt is string && rt.size() < 50000)) &&
+        (ut == m || (ut is string && ut.size() < 50000)) &&
+        eventRun8(v) &&
+        (v.size() < 16 || eventRun8(v[8:16])) &&
+        (v.size() < 24 || eventRun8(v[16:24])) &&
+        (v.size() < 32 || eventRun8(v[24:32]));
+    }
+    function eventRun8(w) {
+      return w[0:8].join('').size() <= 16000 || (eventRun4(w) && eventRun4(w[4:8]));
+    }
+    function eventRun4(w) {
+      return w[0:4].join('').size() <= 8000 || (
+        ([w[0]].join('').size() <= 2000 || eventNestedValueOk(w[0])) &&
+        ([w[1]].join('').size() <= 2000 || eventNestedValueOk(w[1])) &&
+        ([w[2]].join('').size() <= 2000 || eventNestedValueOk(w[2])) &&
+        ([w[3]].join('').size() <= 2000 || eventNestedValueOk(w[3])));
+    }
+    function eventNestedValueOk(x) {
+      return (x is list && x.size() <= 300 && x.join('').size() <= 4000) ||
+        (x is map && eventMapSize(x) <= 4000) ||
+        (x is list && x.size() <= 16 && eventMapsSize(x) <= 4000) ||
+        x is timestamp;
+    }
+    function eventMapsSize(l) {
+      let w = l.concat([{}, {}, {}]);
+      return eventMaps4(w) + (l.size() <= 4 ? 0 : eventMaps4(w[4:8]) +
+        (l.size() <= 8 ? 0 : eventMaps4(w[8:12]) +
+        (l.size() <= 12 ? 0 : eventMaps4(w[12:16]))));
+    }
+    function eventMaps4(w) {
+      return eventMapSize(w[0]) + eventMapSize(w[1]) + eventMapSize(w[2]) + eventMapSize(w[3]);
+    }
+    function eventMapSize(m) {
+      return m.size() > 40 ? 1000000 : m.keys().concat(m.values()).join('').size();
     }
     match /events/{eventId} {
       allow read: if (request.auth != null &&
@@ -1517,19 +1664,17 @@ service cloud.firestore {
       // (team-manager createTeam) and writes are bound to it, mirroring the
       // classSessions teacherId model.
       //
-      // Legacy escape: docs with the literal 'teacher' or no `createdBy`
-      // (written before owner stamping, or by a cached PWA client that has
-      // not picked it up) stay writable by any teacher, since locking them
-      // would strand existing classes. Same shape as the classSessions
-      // null-teacherId escape.
+      // A new team carries its owner: team-manager.js stamps the signed-in
+      // teacher's uid and makes no team without one. Legacy docs with the
+      // literal 'teacher' or no `createdBy` (written before owner stamping)
+      // stay writable by the teacher whose class they sit in and by the
+      // admin (teamOwnedByCaller), so existing classes are not stranded.
       //
       // Ownership is enforced on writes as on reads (above). A set() onto
       // another teacher's team id is refused by the update rule, which reads
       // the stored doc itself; no client read of a colleague's team is needed.
       allow create: if isTeacher()
-        && (!('createdBy' in request.resource.data)
-            || request.resource.data.createdBy == 'teacher'
-            || request.resource.data.createdBy == request.auth.uid);
+        && request.resource.data.get('createdBy', null) == request.auth.uid;
 
       allow delete: if isTeacher() && teamOwnedByCaller();
 
@@ -1537,7 +1682,7 @@ service cloud.firestore {
       // authenticated non-teacher) joining or leaving may change ONLY the
       // membership-related fields — never roster / code / classId / name /
       // condition / isActive / createdBy. Teachers may change anything on
-      // teams they own (or legacy/unowned teams).
+      // teams they own (or a legacy team in one of their classes).
       // The student client writes exactly the fields below (syncMembershipToFirebase).
       allow update: if (isTeacher() && teamOwnedByCaller()
             && (!('createdBy' in request.resource.data)
@@ -2008,8 +2153,13 @@ service cloud.firestore {
     // Session flags - data-export QA annotations on sessions. Written only by
     // the teacher hub's data-export tool (loaded only in hub.html). Gate to
     // real teachers so an anonymous student can't annotate/flag research data.
+    // A flag is read by the teacher who owns its session (the doc id is the
+    // session id) or an admin; a list is an admin's.
     match /session_flags/{sessionId} {
-      allow read: if request.auth != null;
+      allow get: if isExistingAdmin() || (isTeacher() &&
+        exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
+        get(/databases/$(database)/documents/sessions/$(sessionId)).data.get('teacherUid', null) == request.auth.uid);
+      allow list: if isExistingAdmin();
       allow write: if isTeacher();
     }
 
@@ -2441,10 +2591,10 @@ service cloud.firestore {
     // ==========================================
 
     // When a learner withdraws consent and asks for their data to be
-    // deleted, the client files a request here. The admin processor
-    // (Cloud Function or scripts/process-deletion-requests.mjs) consumes
-    // the requests and cascades the actual deletes across events / sessions /
-    // surveys / pseudonymised_ids. The request itself is intentionally
+    // deleted, the client files a request here. The scheduled erasure job
+    // (scripts/process-deletion-requests.mjs) consumes the requests and
+    // cascades the actual deletes across events / sessions / surveys /
+    // pseudonymised_ids. The request itself is intentionally
     // narrow: pseudonym + optional authUid + ISO timestamp + status.
     // No PII flows through the collection.
     //
@@ -2464,8 +2614,9 @@ service cloud.firestore {
     // authUid, so a readable queue is a re-identification table for the whole
     // cohort, and `read` covers `list`, so any signed-in student could
     // enumerate it. No student client needs it: js/data-erasure.js only ever
-    // calls .add(), and every consumer (the Cloud Function, the processor
-    // script, the wipe script) uses the Admin SDK, which bypasses the rules.
+    // calls .add(), and every consumer (the erasure job
+    // scripts/process-deletion-requests.mjs, the wipe script) uses the Admin
+    // SDK, which bypasses the rules.
     // The one client reader is the hub's Erasure requests section
     // (js/erasure-requests.js), which reads as an admin and writes nothing.
     match /deletionRequests/{requestId} {
@@ -2496,8 +2647,9 @@ service cloud.firestore {
       // Every other client update stays denied. Flipping a request to `done`
       // before the processor runs would make it skip the request forever; flipping
       // a `marked` request would strand its data tagged _erasurePending but
-      // never purged. The processor itself is the Admin SDK (Cloud Function
-      // and scripts/process-deletion-requests.mjs), which bypasses the rules.
+      // never purged. The processor itself, the scheduled erasure job
+      // (scripts/process-deletion-requests.mjs), runs on the Admin SDK, which
+      // bypasses the rules.
       allow update: if isExistingAdmin() &&
         resource.data.get('status', '') == 'pending' &&
         request.resource.data.get('status', '') in ['approved', 'rejected'] &&
@@ -2627,29 +2779,34 @@ service cloud.firestore {
     // triage. Per-field size caps prevent abuse via oversized payloads (CEL
     // has no whole-doc byte counter, so each field is capped individually).
     // Each doc is one error event; no updates allowed (immutable error log).
-    // Read is teacher-only. `request.auth != null` covers `list`, so any
-    // signed-in student could dump the whole crash log: message, stack,
-    // userAgent, the LA sessionId, and the crashing page's full href. Every AR
-    // round trip navigates to scene-viewer.html with `role` and `condition` in
-    // the query string (app.js builds them a few lines apart), so the AR-surface
-    // reports disclose per-session role and study arm, which the study keeps
-    // off student screens.
+    //
+    // Read is the admin's, and the teacher's a report names: teacherUid, the
+    // teacher whose class session the reporting device joined
+    // (js/error-reporting.js). A report holds the message, the stack, the
+    // userAgent and the LA sessionId, which no pupil and no other class's
+    // teacher needs. js/error-reporting.js sends the page without its query
+    // string and fragment, since scene-viewer.html carries the role and the
+    // study arm in its query; reports from older pages may still hold them.
+    // An unstamped report is admin-only.
     //
     // A client_errors doc carries no studentId, teamId, team code or class
     // code, so nothing here joins an arm back to a person, unlike /conditions,
     // whose docs carry the team's name beside the condition.
     //
-    // The only reader in the tree is the teacher dashboard
+    // The only reader in the tree is the attention rail
     // (teacher-dashboard/attention-queue.js, the NotAllowedError feed), which
-    // runs as an activated teacher. Students only create.
+    // asks for its own teacher's reports (`where('teacherUid', '==', uid)`;
+    // rules are not filters). Students only create.
     match /client_errors/{errorId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin() || isDesignatedAdmin() ||
+        (isTeacher() && resource.data.teacherUid == request.auth.uid);
       // Signed in (anonymous included): js/error-reporting.js keeps a report
       // in its local buffer until the page has a user, and flushes it then.
       allow create: if request.auth != null && request.resource.data.keys().hasOnly(
           ['message', 'stack', 'url', 'userAgent', 'timestamp',
-           'sessionId', 'language', 'errorType', 'appVersion']
+           'sessionId', 'teacherUid', 'language', 'errorType', 'appVersion']
         ) &&
+        ownerUidOk(request.resource.data) &&
         strUnder(request.resource.data, 'message', 2048) &&
         strUnder(request.resource.data, 'stack', 8192) &&
         // error-reporting.js writes an ISO string; a client may also send a

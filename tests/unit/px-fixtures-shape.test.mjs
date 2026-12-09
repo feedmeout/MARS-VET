@@ -178,7 +178,7 @@ test('the Demo session has startClassSession\'s keys and the class entry\'s name
 
 test('events carry logEvent\'s envelope, an ISO timestamp and a top-level teamId', () => {
     const laKeys = literalKeys(LA, 'const event = {', LA.indexOf('logEvent(eventType, data) {'));
-    assert.match(FS, /userId: this\.currentUser\?\.uid \|\| null,\s*savedAt:/, '_eventDoc adds userId and savedAt');
+    assert.match(FS, /userId: this\._writerUid\(\),\s*savedAt:/, '_eventDoc adds userId and savedAt');
     const sc = fx.loadScenario(repo);
     const e = fx.eventEnvelope({ s: s1, letter: 'C', memberIndex: 2, classSessionId: 'session_1', eventType: 'hotspot_tap',
         data: fx.hotspotTapData(sc, 0, 1, 2, 'recorder', 'AR_ASYM'), atMs: 1777777777000, random: () => 0.25 });

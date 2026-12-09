@@ -16,7 +16,9 @@
  *      sessions name exactly one activated teacher, and applies it only to a
  *      team still unowned when it is re-read;
  *   4. the script names its project, is a dry run unless --confirm=<project>
- *      repeats it, and writes nothing in a dry run.
+ *      repeats it, and writes nothing in a dry run;
+ *   5. createTeam makes a team only with the signed-in teacher's uid as its
+ *      owner (the rules refuse one without it), and mints no id otherwise.
  *
  * Fails against the unmodified tree: 4 of 4 (no claim, a 'teacher' stamp,
  * and no script).
@@ -28,6 +30,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -81,6 +84,41 @@ test('the push gives an unowned team to the signed-in teacher, never over a real
     const push = lift(TM, 'async syncToFirebase(team) {');
     assert.ok(push.indexOf('this._claimUnownedTeam(team);') < push.indexOf("db.collection('teams').doc(team.id).set(data"),
         'claimed before the write');
+});
+
+test('a team is made only with its owner, and no id is minted for one that is not', () => {
+    // firestore.rules refuse a new team without the creator's uid, so a team
+    // made before the sign-in restores would stay on the device, unowned.
+    const run = (user) => {
+        const store = new Map();
+        let mints = 0;
+        const localStorage = {
+            getItem: (k) => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: (k) => store.delete(k),
+        };
+        const firebase = { apps: [{}], auth: () => ({ currentUser: user }) };
+        const win = {
+            localStorage, firebase,
+            PseudonymisedIds: { isSpecFormat: () => true, mintTeamId: () => { mints++; return 'T001'; } },
+        };
+        const ctx = { window: win, localStorage, firebase, console: { log() {}, warn() {}, error() {} },
+            Date, Math, JSON, Object, Array, String, Number, parseInt, isFinite };
+        ctx.globalThis = ctx;
+        vm.createContext(ctx);
+        vm.runInContext(TM, ctx);
+        const T = win.TeamManager || ctx.TeamManager;
+        T.syncToFirebase = async () => true;
+        return { team: T.createTeam({ classId: 'C01' }), mints, cached: store.size };
+    };
+    const none = run(null);
+    assert.equal(none.team, null, 'no team without a signed-in teacher');
+    assert.equal(none.mints, 0, 'and no T### burned for it');
+    assert.equal(none.cached, 0, 'nor a cached copy');
+    const made = run({ uid: 't-1', isAnonymous: false });
+    assert.equal(made.team.createdBy, 't-1');
+    assert.equal(made.mints, 1);
+    assert.doesNotMatch(TM, /createdBy: [^\n]*'teacher'/, 'the legacy stamp is never written on a new team');
 });
 
 test('the refresh gives a found unowned team to the signed-in teacher', () => {
