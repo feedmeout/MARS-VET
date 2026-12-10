@@ -322,3 +322,25 @@ test('wired after the share line, with the same line and nothing more logged', (
     assert.match(body, /DialogueSystem\.perspectiveAck\(role, timeframeText, this\.language\)/, 'the line is the same');
     assert.ok(!/_guideLog|LA\.logEvent/.test(methodSource(DS, '_presentAsGuide')), 'no new event');
 });
+
+// From 768 px wide (a tablet or a computer) the words go under the role card,
+// never the team block: the columns balance and the page still reads in the
+// order read, see, tell. On a phone and on the shared brief the words keep
+// index.html's place. The browser test (e2e/station-page.spec.mjs, "on a
+// tablet or a computer") pins the layout itself.
+test('the words, not the team block, go under the role card from 768 px wide; a phone and the shared brief keep their place', () => {
+    const BV3 = read('ar-app/js/briefing-v3.js');
+    assert.match(BV3, /var WIDE = '\(min-width: 768px\)';/, 'the same width as the two columns in briefing-v3.css');
+    assert.match(CSS, /@media \(min-width: 768px\) \{\s*#ar-screen \.ar-header,\s*#ar-screen \.ar-content \{/);
+    assert.match(BV3, /if \(wide && !brief\) \{\s*if \(words\.parentNode !== main\) main\.appendChild\(words\);\s*\} else if \(words\.parentNode !== side\) \{\s*side\.insertBefore\(words, childOf\(side, 'ar-navigation'\)\);/);
+    assert.match(BV3, /var words = document\.getElementById\('vocab-panel'\);/, 'the words block itself');
+    assert.doesNotMatch(BV3, /appendChild\(host\)|main\.appendChild\(strip\)/, 'the team block never moves under the card');
+    // After every paint of the card or the brief, and when the window crosses 768 px.
+    assert.match(BV3, /host\.hidden = false;\s*placeWords\(\);\s*\}/, 'renderStrip ends with it');
+    assert.match(BV3, /function clearStrip\(\) \{[^}]*\}\s*placeWords\(\);\s*\}/, 'clearStrip ends with it');
+    assert.match(BV3, /wideQuery\.addEventListener\('change', placeWords\)/);
+    // index.html keeps the words in the side column, after the team block and before the way on (a phone's order).
+    const side = INDEX.slice(INDEX.indexOf('<div class="bv3-side">'));
+    assert.ok(side.indexOf('id="rashomon-timeline-panel"') < side.indexOf('id="vocab-panel"'));
+    assert.ok(side.indexOf('id="vocab-panel"') < side.indexOf('class="ar-navigation"'));
+});

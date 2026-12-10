@@ -162,3 +162,57 @@ test('in the AR View a share already in the team’s record makes no chip on ent
     await share('narrator', 'demo-student-a');
     await expect(page.locator('.ar-header #sv-share-chip.show')).toContainText('The Narrator shared their piece');
 });
+
+// The station page on a tablet or a computer (768 px and up): two columns,
+// the words under the role card and the scene, the team block and the way
+// on beside it, so the columns end at about the same height and the page
+// still reads in the order read, see, tell. Turned to a phone's width the
+// words go back to their place in the one column, after the team block;
+// on the shared brief (both columns) they stay beside the doorway.
+test.describe('on a tablet or a computer', () => {
+    test.use({ viewport: { width: 1366, height: 900 }, hasTouch: false, isMobile: false });
+
+    test('the words sit under the role card, the share button after the scene, and the columns end closer together; a phone\'s width puts the words back', async ({ page }) => {
+        await enterAs(page);
+        const box = (sel) => page.locator(sel).filter({ visible: true }).first().boundingBox();
+        await expect(page.locator('#bv3-main > #vocab-panel')).toHaveCount(1);
+        await expect(page.locator('#vocab-panel .bv3-chip').first()).toBeVisible();
+        const [card, words, door, share] = [await box('#ar-content .bv3-card'), await box('#vocab-panel'), await box('#scene-doorway .bv3-door'), await box('#rashomon-timeline-panel .bv3-share')];
+        expect(words.y, 'the words under the card').toBeGreaterThanOrEqual(card.y + card.height);
+        expect(door.x, 'the scene beside the card').toBeGreaterThanOrEqual(card.x + card.width);
+        expect(door.y + door.height, 'read, see, tell: the share button after the scene').toBeLessThanOrEqual(share.y);
+        const ends = await page.evaluate(() => {
+            const bottom = (el) => el.getBoundingClientRect().bottom;
+            return { main: bottom(document.getElementById('bv3-main')), side: bottom(document.querySelector('#ar-content > .bv3-side')) };
+        });
+        // With the words in the side column (as before) the card's column
+        // ended at the card, and the side column one block of words lower.
+        const was = Math.abs((card.y + card.height) - (ends.side + 16 + words.height));
+        const now = Math.abs(ends.main - ends.side);
+        test.info().annotations.push({ type: 'columns', description: `the columns' ends ${Math.round(now)} px apart (${Math.round(was)} px with the words beside the card)` });
+        expect(now, 'the two columns end closer together').toBeLessThan(was);
+
+        // Turned to a phone's width: one column, the words after the team block, before the way on.
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(page.locator('#ar-content > .bv3-side > #vocab-panel')).toHaveCount(1);
+        const order = await page.evaluate(() => [...document.querySelector('#ar-content > .bv3-side').children].map((c) => c.id || c.className).filter(Boolean));
+        expect(order.indexOf('vocab-panel')).toBe(order.indexOf('rashomon-timeline-panel') + 1);
+        expect(order[order.indexOf('vocab-panel') + 1]).toBe('ar-navigation');
+        const [share2, words2] = [await box('#rashomon-timeline-panel .bv3-share'), await box('#vocab-panel')];
+        expect(share2.y + share2.height).toBeLessThanOrEqual(words2.y);
+
+        // And back: under the card again.
+        await page.setViewportSize({ width: 1180, height: 820 });
+        await expect(page.locator('#bv3-main > #vocab-panel')).toHaveCount(1);
+    });
+
+    test('the shared brief keeps the words beside the doorway, under the brief', async ({ page }) => {
+        await enterAs(page);
+        await page.evaluate(() => { localStorage.setItem('marsvet-class-info-mode', 'shared'); window.app.renderCurrentLocation(); });
+        await expect(page.locator('#ar-content .bv3-brief')).toBeVisible();
+        await expect(page.locator('#ar-content > .bv3-side > #vocab-panel')).toHaveCount(1);
+        const [brief, door, words] = [await page.locator('#ar-content .bv3-brief').boundingBox(), await page.locator('#scene-doorway .bv3-door').boundingBox(), await page.locator('#vocab-panel').boundingBox()];
+        expect(door.y).toBeGreaterThanOrEqual(brief.y + brief.height);
+        expect(words.x, 'beside the doorway').toBeGreaterThanOrEqual(door.x + door.width);
+    });
+});

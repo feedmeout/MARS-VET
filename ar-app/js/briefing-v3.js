@@ -12,7 +12,9 @@
    The order is read, see, tell: the share button comes after the scene,
    in the team block, not under the card the student has just read
    (pressed straight after reading, before
-   telling anyone, it would record a share that had not happened).
+   telling anyone, it would record a share that had not happened). From
+   768 px wide the words move under the card (placeWords), never the team
+   block, so the two columns balance and the order holds.
 
    Every text comes from js/brief-model.js (MARSVET_BriefModel), which the
    printed slips are to read too, so the card and the slip say the same.
@@ -609,12 +611,54 @@
         }
         stripMemo = { key: key, roles: toldRoles, since: fresh ? now : stripMemo.since };
         host.hidden = false;
+        placeWords();
     }
 
     function clearStrip() {
         var host = document.getElementById('rashomon-timeline-panel');
         if (host) { host.innerHTML = ''; host.hidden = true; }
+        placeWords();
     }
+
+    /**
+     * Where the words sit. From 768 px wide the page has two columns, and
+     * the words go under the role card, in the main column, so the two
+     * columns end at about the same height; the team block stays after the
+     * scene, so the page still reads in the order read, see, tell. On a
+     * phone (one column), and on the shared brief (both columns, its
+     * doorway and words side by side under it), they keep index.html's
+     * place in the side column, before the way on. Run after every paint of
+     * the card or the brief (renderStrip and clearStrip end with it) and
+     * when the window crosses 768 px (a tablet or phone turned): a move of
+     * the same block, never a repaint.
+     */
+    var WIDE = '(min-width: 768px)';
+    function childOf(parent, cls) {
+        var kids = (parent && parent.children) || [];
+        for (var i = 0; i < kids.length; i++) if (kids[i].classList && kids[i].classList.contains(cls)) return kids[i];
+        return null;
+    }
+    function placeWords() {
+        try {
+            var words = document.getElementById('vocab-panel');
+            var main = document.getElementById('bv3-main');
+            var content = document.getElementById('ar-content');
+            var side = childOf(content, 'bv3-side');
+            if (!words || !main || !side || main.parentNode !== content) return;
+            var wide = !!(window.matchMedia && window.matchMedia(WIDE).matches);
+            var brief = !!content.querySelector('.bv3-brief');
+            if (wide && !brief) {
+                if (words.parentNode !== main) main.appendChild(words);
+            } else if (words.parentNode !== side) {
+                side.insertBefore(words, childOf(side, 'ar-navigation'));
+            }
+        } catch (e) { /* the words keep their place */ }
+    }
+    try {
+        var wideQuery = window.matchMedia && window.matchMedia(WIDE);
+        if (wideQuery && wideQuery.addEventListener) wideQuery.addEventListener('change', placeWords);
+        else if (wideQuery && wideQuery.addListener) wideQuery.addListener(placeWords);
+    } catch (e) { /* no media queries: the words keep their place */ }
 
     function setPiece(btn, on) {
         var id = btn.getAttribute('aria-controls');
@@ -734,6 +778,7 @@
         teamBrief: teamBrief,
         renderStrip: renderStrip,
         clearStrip: clearStrip,
+        placeWords: placeWords,
         words: words,
         doorway: doorway,
         togglePiece: togglePiece,
