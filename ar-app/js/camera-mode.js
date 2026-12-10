@@ -846,7 +846,7 @@
         if (!m || !m.want) return 'off';
         if (m.failed) return 'failed: ' + m.failed;
         if (m.off) return 'off (' + m.off + ')';
-        return (m.on ? 'on' : (m.loading ? 'loading' : 'waiting')) + ' · ' + m.parts + ' parts' + (s.drawMs != null ? ' · draw ' + s.drawMs + 'ms' : '');
+        return (m.on ? 'on' : (m.loading ? 'loading' : (m.tapped ? 'waiting' : 'waiting for the tap'))) + ' · ' + m.parts + ' parts' + (s.drawMs != null ? ' · draw ' + s.drawMs + 'ms' : '');
     }
 
     // ?camdebug=1: what the 3D room is doing (its tilt source, the eye's

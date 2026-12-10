@@ -1,7 +1,7 @@
 # The stations' 3D models
 
 The models in this folder are drawn in the camera view's 3D room at every
-station (js/ar-models.js, behind the models' switch in js/camera-ar-config.js).
+station (js/ar-models.js), after the student taps "Tap to see in 3D".
 Each was made with Meshy (https://www.meshy.ai) on a paid plan, with its Image to
 3D service, from one object of a station card's own art
 (images/scenes/*_target.svg), in December 2026, then lightened for phones:

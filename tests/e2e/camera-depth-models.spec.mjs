@@ -2,17 +2,21 @@
  * The stations' 3D models in the camera view's 3D room (js/ar-models.js), in
  * a real browser, with Chromium's fake camera showing a Week 0 station card.
  *
- * For each of the two Week 0 stations, with ?models=on:
- *   1. every model the manifest gives the station loads, and the room draws
- *      them;
- *   2. at rest (straight in front of the card, the light's additions left
+ * For each of the two Week 0 stations, as shipped (the switch on):
+ *   1. the models wait for the student: "Tap to see in 3D" shows on the stage
+ *      (on every phone, not only an iPhone), and until it is tapped the room
+ *      has read the manifest but loads neither the models nor three.js;
+ *   2. after the tap every model the manifest gives the station loads, and
+ *      the room draws them;
+ *   3. at rest (straight in front of the card, the light's additions left
  *      out) the room is still the printed card, models and all;
- *   3. turned, the models show what the flat parts cannot (their sides): the
+ *   4. turned, the models show what the flat parts cannot (their sides): the
  *      room differs from the same room without them where they stand;
- * and without ?models=on (the switch off, as shipped), the room loads neither
- * the models nor three.js.
- * Screenshots of the room turned, with and without the models, are attached
- * for review.
+ * and with ?models=off the room loads neither the models nor three.js, even
+ * after the tap (a browser that asks for motion access still shows the
+ * button for that).
+ * Screenshots of the stage before the tap and of the room turned with the
+ * models are attached for review.
  *
  * Each test launches its own Chromium: the fake camera is a launch switch.
  */
@@ -43,10 +47,12 @@ async function cardFile(page, baseURL, key) {
     return (await renderStationCardY4m(page, MANIFEST.targets[key].art)).file;
 }
 
-async function open(baseURL, file, loc, extra = '') {
+async function open(baseURL, file, loc, extra = '', noAsk = false) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
     await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; window.MARSVET_DEPTH_TEST_FAST = true; });
+    // A browser that never asks for motion access (as Chrome did before it learnt to).
+    if (noAsk) await context.addInitScript(() => { delete DeviceOrientationEvent.requestPermission; if (window.DeviceMotionEvent) delete DeviceMotionEvent.requestPermission; });
     const page = await context.newPage();
     const errors = [], asked = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -85,11 +91,26 @@ function compare(page, eye, against) {
 }
 
 for (const st of STATIONS) {
-    test(`${st.key}: with ?models=on every model loads, the room at rest is still the print, and turned the models show their sides`, async ({ page, baseURL }) => {
+    test(`${st.key}: the models wait for "Tap to see in 3D"; after it every model loads, the room at rest is still the print, and turned the models show their sides`, async ({ page, baseURL }) => {
         test.setTimeout(150000);
         const file = await cardFile(page, baseURL, st.key);
-        const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc, '&models=on');
+        const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc);
         try {
+            await p.waitForFunction(() => window.CameraAR.state().depth.button === true, null, { timeout: 30000 });
+            await p.waitForTimeout(1500);
+            const before = await p.evaluate(() => window.CameraAR.state().depth.models);
+            expect(before.want).toBe(true);
+            expect(before.tapped).toBe(false);
+            expect(before.on).toBe(false);
+            expect(before.parts).toBe(Object.keys(MODELS.stations[st.key]).length);
+            expect(asked).toContain('/assets/models/stations/models.json');
+            expect(asked.filter((u) => u.endsWith('.glb') || u.startsWith('/vendor/three/') || u.endsWith('/js/ar-models.js')), 'nothing heavy before the tap').toEqual([]);
+            const btn = p.locator('.cam-3d-btn');
+            await expect(btn).toHaveText('Tap to see in 3D');
+            await expect(p.locator('.cam-3d-hint'), 'the hint waits for the tap').toHaveCount(0);
+            await test.info().attach(`${st.key}-before-the-tap.png`, { body: await p.locator('.cam-stage').screenshot(), contentType: 'image/png' });
+            await btn.click();
+            await expect(btn).toHaveCount(0);
             await p.waitForFunction(() => { const m = window.CameraAR.state().depth.models; return !!(m && (m.on || m.failed || m.off)); }, null, { timeout: 60000 });
             const m = await p.evaluate(() => window.CameraAR.state().depth.models);
             expect(m.failed).toBeNull();
@@ -118,16 +139,43 @@ for (const st of STATIONS) {
     });
 }
 
-test('as shipped (the switch off), the room loads neither the models nor three.js', async ({ page, baseURL }) => {
+test('a browser that never asks for motion access still waits for the tap, and the tilt hint follows it', async ({ page, baseURL }) => {
     test.setTimeout(120000);
     const st = STATIONS[1];
     const file = await cardFile(page, baseURL, st.key);
-    const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc);
+    const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc, '', true);
+    try {
+        expect(await p.evaluate(() => typeof DeviceOrientationEvent.requestPermission)).toBe('undefined');
+        await p.waitForFunction(() => window.CameraAR.state().depth.button === true, null, { timeout: 30000 });
+        await p.waitForTimeout(2500);
+        const s = await p.evaluate(() => window.CameraAR.state().depth);
+        expect(s.motion, 'the tilt listens without asking').toBe(true);
+        expect(s.models.on).toBe(false);
+        expect(asked.filter((u) => u.endsWith('.glb') || u.startsWith('/vendor/three/')), 'nothing heavy before the tap').toEqual([]);
+        await expect(p.locator('.cam-3d-hint'), 'the hint waits for the button').toHaveCount(0);
+        await p.locator('.cam-3d-btn').click();
+        await expect(p.locator('.cam-3d-btn')).toHaveCount(0);
+        await p.waitForFunction(() => window.CameraAR.state().depth.models.on === true, null, { timeout: 60000 });
+        await expect(p.locator('.cam-3d-hint'), 'then the hint, once').toHaveCount(1, { timeout: 5000 });
+        expect(errors).toEqual([]);
+    } finally { await browser.close(); }
+});
+
+test('with ?models=off the room loads neither the models nor three.js, even after the tap', async ({ page, baseURL }) => {
+    test.setTimeout(120000);
+    const st = STATIONS[1];
+    const file = await cardFile(page, baseURL, st.key);
+    const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc, '&models=off');
     try {
         await p.waitForTimeout(3000);
-        const m = await p.evaluate(() => window.CameraAR.state().depth.models);
-        expect(m.want).toBe(false);
-        expect(m.on).toBe(false);
+        const s = await p.evaluate(() => window.CameraAR.state().depth);
+        expect(s.models.want).toBe(false);
+        expect(s.models.on).toBe(false);
+        // A browser that asks for motion access (an iPhone, recent Chrome) still has the button, for that alone.
+        const asks = await p.evaluate(() => typeof window.DeviceOrientationEvent?.requestPermission === 'function' || typeof window.DeviceMotionEvent?.requestPermission === 'function');
+        expect(s.button).toBe(asks);
+        if (s.button) { await p.locator('.cam-3d-btn').click(); await p.waitForTimeout(1500); }
+        expect((await p.evaluate(() => window.CameraAR.state().depth.models)).tapped, 'no models to tap for').toBe(false);
         expect(asked.filter((u) => u.startsWith('/assets/models/') || u.startsWith('/vendor/three/') || u.endsWith('/js/ar-models.js'))).toEqual([]);
         expect(errors).toEqual([]);
     } finally { await browser.close(); }
