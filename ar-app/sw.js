@@ -153,6 +153,10 @@ const CACHE_FILES = [
     '/js/ar-overlay.js',
     '/js/ar-lively.js',
     '/js/ar-depth.js',
+    // A teacher's scene in 3D: the object pool reads its picture. The models
+    // and three.js are not precached: they load when "See in 3D" is tapped.
+    '/js/object-pool.js',
+    '/js/scene-3d.js',
     // Camera AR mode (behind its switch). MindAR and the station targets are
     // NOT precached: they load only when a station starts the camera, and a
     // camera that cannot load them falls back to the screen view.

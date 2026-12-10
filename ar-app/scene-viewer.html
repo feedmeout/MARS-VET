@@ -122,6 +122,11 @@
     <script src="js/ar-lively.js"></script>
     <!-- The 3D room: the card's art at depth in the camera view (CameraARConfig.depth) -->
     <script src="js/ar-depth.js"></script>
+    <!-- A teacher's scene in 3D, in the screen view (CameraARConfig.scene3d):
+         the same room, the objects the teacher placed standing out of the
+         picture; the object pool reads the joined picture. -->
+    <script src="js/object-pool.js"></script>
+    <script src="js/scene-3d.js"></script>
     <!-- The fixed shuffled order of a clue's answer options (the findings card).
          async: it may not be in sw.js's precache list, and an uncached script
          must never hold the parser; the card reads it when a clue opens and
@@ -1499,6 +1504,13 @@
             <span class="icon" aria-hidden="true"><span class="micon micon-camera" aria-hidden="true"></span></span>
             <span class="fd-cam-lbl" id="fd-cam-lbl"></span>
         </button>
+        <!-- A teacher's scene in 3D: hidden until the scene has objects that
+             can stand out of the picture, its words set by js/scene-3d.js
+             ("See in 3D", then "Picture"). -->
+        <button type="button" class="control-btn" id="scene-3d" hidden aria-labelledby="scene-3d-lbl">
+            <span class="icon" aria-hidden="true"><span class="micon micon-box" aria-hidden="true"></span></span>
+            <span id="scene-3d-lbl"></span>
+        </button>
         <button type="button" class="control-btn primary" id="decide-btn" onclick="triggerDecisionPoint()" aria-describedby="decide-state">
             <span class="icon" aria-hidden="true"><span class="micon micon-circle-help" aria-hidden="true"></span></span>
             <span id="lbl-decide">Decide</span>
@@ -1980,6 +1992,16 @@
                 } catch (e) { /* chrome cleanup is best-effort */ }
                 return;
             }
+            // Found, perhaps only on the re-run once the teachers' scenarios
+            // came in (a teacher's own scenario is never in the static
+            // bundles, so the first look always misses it): the findings band
+            // and the station line come back where that first look hid them.
+            try {
+                const findingsBand = document.getElementById('inspection-findings');
+                if (findingsBand && findingsBand.style.display === 'none') findingsBand.style.display = '';
+                const metaLine = document.querySelector('.ar-meta');
+                if (metaLine && metaLine.style.display === 'none') metaLine.style.display = '';
+            } catch (e) { /* chrome cleanup is best-effort */ }
 
             console.log('[SceneViewer] Loaded scenario:', currentScenario.name?.en || scenarioId);
 
@@ -2129,6 +2151,8 @@
                         imgEl.src = doc.image;
                         var ph = wrapperEl.querySelector('.placeholder');
                         if (ph) ph.remove();
+                        // The picture is in: its 3D view, where it has objects.
+                        offerScene3d(locRef);
                         // AR animations (Scene Builder): the doc resolves
                         // lazily, so the synchronous maybeActivate ran before
                         // the engine scene existed — activate now (display
@@ -2275,6 +2299,12 @@
             // resolves (see the customSceneId branch above), then re-activate.
             activateOverlayForLocation(loc, currentLocation);
 
+            // A teacher's scene in 3D (js/scene-3d.js): a new visit on a fresh
+            // entry; a language flip keeps the view as it is.
+            var s3dKey = currentScenario.id + '::' + (loc.id || 'loc_' + currentLocation) + '::' + (currentRole || '');
+            if (s3dKey !== scene3dFor) { scene3dFor = s3dKey; scene3dSeq += 1; }
+            offerScene3d(loc);
+
             // Inspection findings: refresh for the current location (and re-apply
             // language on a flip). Runs after the overlay so the panel sees the
             // active role's clue set and any already-logged verdicts.
@@ -2283,6 +2313,28 @@
             // The guide character: the station it speaks about and, on a
             // fresh entry, the role prompt.
             armGuide(loc);
+        }
+
+        // ── A teacher's scene in 3D ──
+        // Where the location's picture is a teacher's (the Scene Builder's,
+        // with objects placed on it), the bar's "See in 3D" stands the objects
+        // out of the picture (js/scene-3d.js). Offered on every load of a
+        // location and once a teacher's picture comes in; the same visit and
+        // picture keep the view as it is.
+        var scene3dFor = null, scene3dSeq = 0;
+        function offerScene3d(locRef) {
+            if (!window.Scene3D) return;
+            try {
+                window.Scene3D.offer({
+                    image: (locRef && locRef.customSceneId && locRef.sceneImage) || null,
+                    wrapper: wrapperEl, img: imgEl,
+                    button: document.getElementById('scene-3d'), label: document.getElementById('scene-3d-lbl'),
+                    panel: document.getElementById('inspection-findings'), dock: document.getElementById('cam-guide-dock'),
+                    info: { scenarioId: currentScenario && currentScenario.id, locationIndex: currentLocation, role: currentRole },
+                    entryKey: (currentScenario && currentScenario.id) + '::' + currentLocation + '#' + scene3dSeq,
+                    lang: currentLang
+                });
+            } catch (e) { console.warn('[SceneViewer] 3D view offer failed:', e); }
         }
 
         // Activate the AR overlay for a location. Shared by the synchronous
@@ -4294,6 +4346,7 @@
             applyChromeLang();
             if (window.AROverlay) window.AROverlay.setLang(currentLang);
             if (window.CameraAR) window.CameraAR.setLang(currentLang);
+            if (window.Scene3D) window.Scene3D.setLang(currentLang);
             updateCameraButton();
             // Re-localise the decision/dialogue subsystems on a mid-scene toggle.
             // decisionSystem.setLanguage also repaints an OPEN decision (question,
