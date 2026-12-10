@@ -42,11 +42,10 @@ const SNAPSHOT_DOC = {
 
 test('classLeaderboards: teacher CAN publish a standings snapshot', async () => {
     await seedTeacher('teacher-1', { activated: true });
-    // The doc id must carry the publishing teacher's uid. The case used
-    // to seed a bare 'B2_Tourism', which the real client never produces:
-    // leaderboard-system.js builds `user.uid + '__' + safeClass`. The
-    // assertion (a teacher can publish) is unchanged; only the unrealistic id
-    // was corrected, so the rule now under test is exercised as it ships.
+    // The doc id must carry the publishing teacher's uid, as the real client
+    // builds it: leaderboard-system.js uses `user.uid + '__' + safeClass`, never
+    // a bare 'B2_Tourism'. That way the rule under test is exercised as it
+    // ships.
     await assertSucceeds(setDoc(doc(authed('teacher-1'), 'classLeaderboards/teacher-1__B2_Tourism'), SNAPSHOT_DOC));
 });
 
@@ -73,8 +72,8 @@ test('classLeaderboards: team entries CAN carry the weights their score used, an
 });
 
 test('classLeaderboards: a teacher CANNOT publish under another teacher\'s uid', async () => {
-    // The finding. The comment claimed "teachers never clobber each other's
-    // snapshot", but only publishedBy was pinned — which the caller supplies.
+    // Pinning only publishedBy would not stop one teacher clobbering another's
+    // snapshot, because the caller supplies that field; the id is bound too.
     await seedTeacher('teacher-1', { activated: true });
     await seedTeacher('teacher-2', { activated: true });
     await assertFails(setDoc(doc(authed('teacher-2'), 'classLeaderboards/teacher-1__B2_Tourism'),
@@ -82,7 +81,7 @@ test('classLeaderboards: a teacher CANNOT publish under another teacher\'s uid',
 });
 
 test('classLeaderboards: nor blank it by claiming the victim\'s name', async () => {
-    // Spoofing publishedBy does not help either, now that the id is bound.
+    // Spoofing publishedBy does not help either, because the id is bound.
     await seedTeacher('teacher-1', { activated: true });
     await seedTeacher('teacher-2', { activated: true });
     await assertFails(setDoc(doc(authed('teacher-2'), 'classLeaderboards/teacher-1__B2_Tourism'),

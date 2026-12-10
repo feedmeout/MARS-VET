@@ -217,9 +217,9 @@ test('client_errors: oversized message (>2KB) is rejected', async () => {
     }));
 });
 
-// The four largest client_errors fields were capped and the remaining
-// short identifiers were not. Not a plausible attack on their own, but
-// "the big ones are capped" is not a bound on the document.
+// Every client_errors field is capped, the short identifiers as well as the
+// four largest. Not a plausible attack on their own, but "the big ones are
+// capped" is not a bound on the document.
 test('client_errors: the short identifier fields are capped', async () => {
     for (const [field, value] of [
         ['sessionId', 's'.repeat(128)],
@@ -237,10 +237,9 @@ test('client_errors: the short identifier fields are capped', async () => {
 });
 
 test('client_errors: a serverTimestamp is still accepted', async () => {
-    // The cap that was NOT added, and why. .size() on a Timestamp is an
-    // evaluation error, so capping `timestamp` denies the write outright — an
-    // earlier version of the rule did exactly that and broke every report
-    // using serverTimestamp. Pinned so it is not "completed" later.
+    // No cap on `timestamp`, deliberately. .size() on a Timestamp is an
+    // evaluation error, so capping it would deny every report that uses
+    // serverTimestamp. Pinned so it is not "completed" later.
     await assertSucceeds(addDoc(collection(anonymous('stu-1'), 'client_errors'), {
         message: 'TypeError', stack: '...', url: 'https://x/y', userAgent: 'UA',
         timestamp: serverTimestamp(),

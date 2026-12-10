@@ -14,11 +14,10 @@ useRulesTestEnv('demo-rules-teacher-conditions');
 // ─────────────────────────────────────────────────────────────────────────
 // /teacherConditions: the class→research-arm pins, per teacher.
 //
-// The pins decide which cell of the 2x2 a class is in. They used to live only
-// in the pinning device's localStorage plus a GLOBAL
-// settings/conditionAssignments doc that nothing read back — so on a second
-// device the map was empty, the Teams picker unlocked, and teams could be
-// minted into the wrong arm. Now a per-teacher doc, so it round-trips.
+// The pins decide which cell of the 2x2 a class is in. They live in a
+// per-teacher doc, not only in the pinning device's localStorage: otherwise a
+// second device would see an empty map, the Teams picker would unlock, and
+// teams could be minted into the wrong arm.
 //
 // Read is teacher-only, unlike /teacherClasses: the student app never needs
 // the map (a student's arm reaches them through their team document), and

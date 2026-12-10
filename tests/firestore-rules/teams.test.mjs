@@ -174,10 +174,10 @@ test('teams: the teacher roster write (full set merge, the assign path) is allow
 //
 // Class pseudo-ids are minted from a DEVICE-LOCAL counter, so two
 // teachers' first classes are both C01 and every sandbox is C00 (the same
-// collision the comment records for classSessions). Before the fix
-// /teams and /paperProgress were scoped by that colliding id alone, so one
-// teacher's hub could rename, re-roster or Delete-All a colleague's teams,
-// and both teachers wrote one shared paperProgress doc.
+// collision the comment records for classSessions). Scoping /teams and
+// /paperProgress by that colliding id alone would let one teacher's hub
+// rename, re-roster or Delete-All a colleague's teams, and both teachers
+// would write one shared paperProgress doc.
 // =====================================================================
 
 test('teams: a teacher CANNOT update or delete a team owned by another teacher', async () => {

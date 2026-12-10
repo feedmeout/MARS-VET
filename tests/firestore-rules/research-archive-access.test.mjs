@@ -237,7 +237,7 @@ test('a stage has the one shape the page writes', async () => {
     await assertFails(setDoc(doc(db, 'researchStages/stage-P3'), stage()));
     await assertFails(setDoc(doc(db, `researchStages/stage-${'a'.repeat(25)}`), stage()));
     await assertSucceeds(setDoc(doc(db, `researchStages/stage-${'a'.repeat(24)}`), stage()));
-    // The research programme's studies run on the platform keep their fixed ids;
+    // The research programme's studies run on the platform have fixed ids;
     // the teacher evaluation is an archive study, so its id takes no platform card.
     for (const id of ['formative-evaluation', 'classroom-evaluation-1', 'classroom-evaluation-2']) {
         await assertSucceeds(setDoc(doc(db, `researchStages/${id}`), stage({ label: id })));

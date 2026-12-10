@@ -2,15 +2,15 @@
  * Two collections a rostered student could read, and one field that
  * should never have been on a student-readable doc.
  *
- * The fix narrowed secureSettings from `request.auth != null` to
- * isNonAnonymousAccount(), on the stated reasoning that students are
- * anonymous. THAT PREMISE IS FALSE. A rostered student holds a real
+ * secureSettings is narrowed from `request.auth != null` to
+ * isNonAnonymousAccount(), but that alone does not keep students out, because
+ * they are not anonymous. A rostered student holds a real
  * credential: student-login.html mints them with signInWithEmailAndPassword /
  * createUserWithEmailAndPassword / GoogleAuthProvider, index.html admits a
  * session only on `user && !user.isAnonymous`, and the /teams rule authorises
  * students by `request.auth.token.email` — a claim an anonymous token does not
- * carry. So the predicate was true for the entire cohort and the activation
- * PIN hash was still served to every student device in the school.
+ * carry. So the predicate is true for the entire cohort and would still serve
+ * the activation PIN hash to every student device in the school.
  *
  * The distinguishing fact is a students/{uid} doc: every student-login path
  * writes one (student-login.html:701, :952, :1059, js/session-join.js:221),
@@ -21,8 +21,8 @@
  * removes the automatic exposure on the device every student already signs into.
  * Closing it properly means never serving the hash — see the note in the rule.
  *
- * client_errors was `request.auth != null`, which covers `list`, so a student
- * could dump the whole crash log: message, stack, userAgent, LA sessionId and
+ * client_errors must not be `request.auth != null`, which covers `list`, so a
+ * student could dump the whole crash log: message, stack, userAgent, LA sessionId and
  * the crashing page's full href — and every AR round trip carries `role` and
  * `condition` in the scene-viewer query string. The only reader in the tree is
  * the teacher dashboard; reads are the admin's and those of the teacher a
@@ -35,14 +35,11 @@
  *   FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 \
  *     node --test --test-concurrency=1 tests/firestore-rules/*.test.mjs
  *
- * --test-concurrency=1 IS REQUIRED, and the npm script now passes it. Every
- * file here talks to ONE emulator database, and three of them clear it in
+ * --test-concurrency=1 IS REQUIRED, and the npm script passes it. Every
+ * file here talks to ONE emulator database, and several of them clear it in
  * beforeEach; run in parallel they wipe each other's fixtures mid-test and
- * different assertions fail on every run. Two clearing files had been getting
- * away with it on timing alone — adding a third made it bite, with failures
- * landing in the OTHER files (a seeded admin doc vanishing under
- * `secureSettings: admin teacher CAN write`), which is exactly how long a
- * fixture-clearing race can hide.
+ * assertions fail in OTHER files (for example a seeded admin doc vanishing
+ * under `secureSettings: admin teacher CAN write`).
  */
 
 import { test, before, after, beforeEach } from 'node:test';
@@ -73,8 +70,8 @@ beforeEach(async () => { await testEnv.clearFirestore(); });
 /**
  * THE STUDENT THE STUDY ACTUALLY HAS: a real email/password credential and a
  * students/{uid} doc. The existing `authed()` helper models the credential but
- * not the doc, and `anonymous()` models a session the app stopped issuing —
- * neither would have caught the finding.
+ * not the doc, and `anonymous()` models a session the app does not issue —
+ * neither would catch a rule that only excludes anonymous accounts.
  */
 async function student(uid = 'stud-1') {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -122,11 +119,11 @@ test('nor list the collection to find whatever else is in it', async () => {
 });
 
 test('a teacher part-way through activation can NOT read it, and needs not', async () => {
-    // The constraint that once ruled out isTeacher() was verifyTeacherPin(),
-    // which read the hash in the browser before anyone had approved the
-    // caller. The PIN is checked IN THE RULES now: the activation request
-    // carries a proof the teachers/{uid} rule recomputes from this doc with a
-    // rules-context get(), which reads what the caller cannot.
+    // The hash must not be readable by an activating teacher, so the browser
+    // cannot check the PIN itself. The PIN is checked IN THE RULES: the
+    // activation request carries a proof the teachers/{uid} rule recomputes
+    // from this doc with a rules-context get(), which reads what the caller
+    // cannot.
     // teacher-activation-pin.test.mjs holds the activation itself.
     await seedPin();
     await assertFails(getDoc(doc(activating(), 'secureSettings/teacherActivation')));

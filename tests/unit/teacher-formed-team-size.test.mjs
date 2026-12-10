@@ -1,30 +1,24 @@
 /**
- * A team the teacher formed no longer asks its first student for a team size
- * (the demo review, decision 12, every class).
+ * A team the teacher formed does not ask its first student for a team size
+ * (the owner's decision, every class).
  *
- * What was wrong: "Form teams of 4" in the hub's Teams tab made new teams with
- * no size (maxSize null, captainId null). The first student of each one to
- * open the app was then asked "Choose a team size" (2 Students (Dyad), 3
+ * "Form teams of 4" in the hub's Teams tab must give new teams their size.
+ * A team with no size (maxSize null, captainId null) would ask its first
+ * student to open the app "Choose a team size" (2 Students (Dyad), 3
  * Students, 4 Students (Standard)), although the teacher had just chosen it,
- * and a teenager tapping the first option set the team's size for the study.
+ * and a teenager tapping the first option would set the team's size for the
+ * study. app.js offers the size question to the first member of any team
+ * whose `captainId` is empty (the roster auto-place path and the code path
+ * both test `!team.captainId`).
  *
- * How it was seen: the review of the demo fix (the demo review, decision 12)
- * and the code: hub.html formTeams called TeamManager.createMultipleTeams
- * without the sizes it had just worked out, and app.js offers the size
- * question to the first member of any team whose `captainId` is empty (the
- * roster auto-place path and the code path both test `!team.captainId`).
- *
- * The fix: createTeam takes a `size` (createMultipleTeams a `sizes` list, one
+ * So createTeam takes a `size` (createMultipleTeams a `sizes` list, one
  * per team), stores it as the team's maxSize, marks it configured and puts
  * TeamManager.FORMED_BY_TEACHER in the captain slot, so the app's own first
  * member check and the join transaction take the plain member path with the
  * teacher's size. The hub's Form teams passes the sizes. A team made without
- * a size ("+ Add Teams") still asks, as before. The mark is no student's
+ * a size ("+ Add Teams") still asks. The mark is no student's
  * trace when a team is deleted, and a team the teacher formed keeps its size
  * when its last student leaves.
- *
- * Fails against the unmodified tree: 5 of 7 (the premise check of the app and
- * the "+ Add Teams" check pass there, as they should).
  *
  * Run via:  cd tests && npm run test:unit
  */

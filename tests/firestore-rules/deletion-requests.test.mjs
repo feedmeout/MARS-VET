@@ -36,8 +36,8 @@ test('deletionRequests: authed client CAN file a valid pending request', async (
 });
 
 test('deletionRequests: a request CANNOT name another account', async () => {
-    // The cascade erases students/{authUid}: a real name and e-mail. The rule
-    // used to accept any authUid, so any signed-in script could erase any
+    // The cascade erases students/{authUid}: a real name and e-mail. A rule
+    // that accepted any authUid would let any signed-in script erase any
     // learner's profile by uid.
     await assertFails(addDoc(collection(authed('attacker-uid'), 'deletionRequests'), {
         pseudonym: 'S001',
@@ -94,16 +94,16 @@ test('deletionRequests: oversized pseudonym rejected', async () => {
 // write. Not a size violation; a hard PERMISSION_DENIED on a legitimate
 // payload.
 //
-// Two live paths were being refused, and both fail silently-ish in a way that
-// looks like anything except a rules problem.
+// Two live paths write such a null, and a refusal there fails quietly, in a
+// way that looks like anything except a rules problem.
 // ---------------------------------------------------------------------
 
 test('deletionRequests: a uid-only request (pseudonym null) is ACCEPTED', async () => {
     // app.js iterates `ids.length ? ids : [null]` on purpose — "never file
     // NOTHING: if the id space is unreadable, the uid is still better than an
-    // unfiled request". The rule refused exactly that payload, so the GDPR
-    // erasure path a withdrawing learner triggers was denied every time, fell
-    // into the local retry queue, and was re-sent with the same shape for ever.
+    // unfiled request". Refusing exactly that payload would deny the GDPR
+    // erasure path a withdrawing learner triggers every time, so it would fall
+    // into the local retry queue and be re-sent with the same shape for ever.
     await assertSucceeds(addDoc(collection(authed('learner-uid'), 'deletionRequests'), {
         pseudonym: null,
         authUid: 'learner-uid',
@@ -177,11 +177,10 @@ test('deletionRequests: unauth client CANNOT mutate status', async () => {
 });
 
 test('deletionRequests: an authed client CANNOT flip status to done', async () => {
-    // Here is the finding. The rule used to allow any signed-in caller to
-    // write `status`, with a comment claiming only the processor could.
-    // Pre-marking a request `done` makes markPending() (which selects
-    // status == 'pending') skip it forever, so the learner's erasure never
-    // runs — a denial-of-erasure any anonymous student could mount.
+    // Only the processor may write `status`. Pre-marking a request `done`
+    // makes markPending() (which selects status == 'pending') skip it forever,
+    // so the learner's erasure would never run — a denial-of-erasure any
+    // anonymous student could mount.
     let id;
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         const ref = await addDoc(collection(ctx.firestore(), 'deletionRequests'),
@@ -194,7 +193,7 @@ test('deletionRequests: an authed client CANNOT flip status to done', async () =
     ));
 });
 
-// Review: the processor acts only on requests an admin approved, because no
+// Admin review: the processor acts only on requests an admin approved, because no
 // rule can prove a filer owns the pseudonym (S### ids are sequential). The one
 // client update allowed is an admin's decision on a pending request.
 async function seedRequest(data) {

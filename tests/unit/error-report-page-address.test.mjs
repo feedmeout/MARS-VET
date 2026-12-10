@@ -1,9 +1,9 @@
 /**
  * What an error report says about its page and its class.
  *
- * js/error-reporting.js sent `location.href` in full. Every AR round trip
- * opens scene-viewer.html with the student's role and study arm in the query
- * string (app.js), and any teacher could read every report. It now sends the
+ * js/error-reporting.js must not send `location.href` in full: every AR round
+ * trip opens scene-viewer.html with the student's role and study arm in the
+ * query string (app.js), and a report is readable by teachers. It sends the
  * page without its query string and fragment, and stamps the teacher whose
  * class session the device joined (the marsvet-active-class-session link
  * js/session-join.js keeps), whom firestore.rules let read the report beside

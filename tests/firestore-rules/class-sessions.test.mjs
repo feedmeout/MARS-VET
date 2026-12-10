@@ -60,9 +60,8 @@ test('classSessions: authed non-teacher (student) CANNOT write', async () => {
 
 test('classSessions: real teacher CAN write, any authed client CAN read', async () => {
     await seedTeacher('teacher-1', { activated: true });
-    // The doc must now claim its author. The hub has always written
-    // teacherId; the fixture simply did not, and the rule that stops one
-    // teacher ending another's live class requires it.
+    // The doc must claim its author: the hub writes teacherId, and the rule
+    // that stops one teacher ending another's live class requires it.
     await assertSucceeds(setDoc(doc(authed('teacher-1'), 'classSessions/sess-1'),
         { classCode: 'MARS-ABCD', locked: false, teacherId: 'teacher-1' }));
     await assertSucceeds(getDoc(doc(authed('student-uid'), 'classSessions/sess-1')));
@@ -118,10 +117,10 @@ test('classSessions: a teacher lists their own sessions; an admin lists any', as
     await assertSucceeds(getDocs(collection(authed('admin-uid'), 'classSessions')));
 });
 
-// classSessions ownership. The hub's prior-session sweep used to end
-// any ACTIVE session sharing a classId, and classroom pseudo-ids are
-// allocated DEVICE-LOCALLY, so two teachers' first classes are both C01. The
-// client sweep is scoped by teacherId now; the rules tested below are the
+// classSessions ownership. Classroom pseudo-ids are allocated DEVICE-LOCALLY,
+// so two teachers' first classes are both C01, and a sweep that ends every
+// ACTIVE session sharing a classId would end another teacher's. The hub's
+// client sweep is scoped by teacherId; the rules tested below are the
 // database-level backstop, so even a mis-scoped query is rejected.
 
 test('classSessions: a teacher CANNOT create a session claiming another teacher', async () => {
@@ -131,7 +130,7 @@ test('classSessions: a teacher CANNOT create a session claiming another teacher'
 });
 
 test('classSessions: a teacher CANNOT end another teacher\'s live session', async () => {
-    // The finding, at the database.
+    // The ownership check at the database.
     await seedTeacher('teacher-1', { activated: true });
     await seedTeacher('teacher-2', { activated: true });
     await assertSucceeds(setDoc(doc(authed('teacher-1'), 'classSessions/sess-a'),
@@ -167,9 +166,9 @@ test('classSessions: a teacher CANNOT delete another teacher\'s session', async 
 });
 
 test('classSessions: a legacy doc with no teacherId stays writable', async () => {
-    // Deliberate. The field has been written since the collection existed, so
-    // the escape covers hand-made fixtures rather than real sessions — and refusing
-    // them would strand a class nobody could end.
+    // Deliberate. Real sessions always carry the field, so the escape covers
+    // only hand-made docs, and refusing them would leave a class nobody could
+    // end.
     await seedTeacher('teacher-1', { activated: true });
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'classSessions/sess-legacy'),

@@ -1,9 +1,9 @@
 /**
  * The Research programme section of the hub's Admin tab, driven in the page.
  *
- * The owner asked to see the studies of the research programme inside
- * MARS-VET with their own account only, the records collected outside the
- * platform among them, and to choose what the section shows
+ * The section shows the studies of the research programme inside MARS-VET to
+ * the owner's account only, the records collected outside the platform among
+ * them, and lets the owner choose what it shows
  * (ar-app/js/research-archive.js). The specs open it the way the owner does,
  * on the fake-Firebase fixture with a synthetic study in its store (codes
  * TEST01 to TEST03, never study data), and check that:

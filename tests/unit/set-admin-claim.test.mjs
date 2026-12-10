@@ -1,7 +1,7 @@
 /**
  * scripts/set-admin-claim.mjs: the argument rules (a uid always; the address
- * lookup of the move from the address to the claim is refused, since the
- * rules name no address now), and the claim change itself (other claims
+ * lookup of the old address-based admin is refused, since the rules name no
+ * address), and the claim change itself (other claims
  * kept). The Admin SDK calls run only in the workflow.
  */
 import { test } from 'node:test';

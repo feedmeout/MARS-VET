@@ -1,34 +1,32 @@
 /**
- * Setup churn silently pushed teams out of the research pipeline.
+ * Setup churn must not push teams out of the research pipeline.
  *
- * The T### mint counter is device-local and strictly monotonic:
- * bumpTeamCounterTo only ever RAISES it, and deleteTeam never touched it. So
- * every "Create 6 teams → Delete All" cycle BURNED six counter values that
- * nothing was using. After MAX_TEAMS = 150 total mints on one device — about
- * 25 cycles of the setup churn a QA pass does — mintTeamId returned null and
- * createTeam fell through to
+ * The T### mint counter is device-local and monotonic:
+ * bumpTeamCounterTo only ever RAISES it, and deleteTeam does not touch it. So
+ * every "Create 6 teams → Delete All" cycle would burn six counter values that
+ * nothing is using. After MAX_TEAMS = 150 total mints on one device — about
+ * 25 cycles of the setup churn a QA pass does — mintTeamId would return null
+ * and createTeam would fall through to
  *
  *     teamId = 'team_' + Date.now() + '_' + Math.random()...
  *
- * That team works perfectly in the app. It is INVISIBLE to the research
- * pipeline: _maxSpecTeamNum stops recognising it (so the collision guard
- * degrades too), and every export keyed on T### loses the team entirely. The
- * teacher was told "Created 6 teams!" either way.
+ * That team works in the app but is INVISIBLE to the research pipeline:
+ * _maxSpecTeamNum stops recognising it (so the collision guard degrades too),
+ * and every export keyed on T### loses the team entirely.
  *
  * Two halves:
  *
  *   RECLAIM — syncTeamCounterFromCloud reads every number in use, so
  *   together with the local store it is a complete census. Numbers above that
- *   max are genuinely free, and the counter may now come back down to meet it.
- *   That is what makes exhaustion practically unreachable. (It read the WHOLE
- *   teams collection; firestore.rules now let a teacher list only their own
- *   and legacy teams, so it counts the T### registry — pseudonymised_ids/
- *   team_T###, which a delete prunes unless the id is retired — plus the
- *   teacher's own teams.)
+ *   max are genuinely free, and the counter may come back down to meet it.
+ *   That makes exhaustion practically unreachable. (firestore.rules let a
+ *   teacher list only their own and legacy teams, so the census counts the
+ *   T### registry — pseudonymised_ids/team_T###, which a delete prunes unless
+ *   the id is retired — plus the teacher's own teams.)
  *
- *   REFUSE — if it happens anyway, createTeam returns null instead of minting
- *   a legacy id. A team the analysis cannot see is worse than a team that was
- *   not created, and the teacher is now told which happened.
+ *   REFUSE — if exhaustion happens anyway, createTeam returns null instead of
+ *   minting a legacy id. A team the analysis cannot see is worse than a team
+ *   that was not created, and the teacher is told which happened.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -48,7 +46,7 @@ const TM = read('ar-app/js/team-manager.js');
 const TMUI = read('ar-app/js/team-manager-ui.js');
 const I18N = read('ar-app/js/login-i18n.js');
 
-// Code only — the fix quotes the old monotonic rule in its comments.
+// Code only — comments in the module describe the monotonic rule.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /**
@@ -59,7 +57,7 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
  * mint's registry doc and the team doc are there as soon as createTeam
  * returns. A teams LIST must filter createdBy on the signed-in uid or the
  * legacy 'teacher' stamp, or it is refused with permission-denied, as
- * firestore.rules now refuse it. `cloud.put` seeds a doc another device
+ * firestore.rules refuse it. `cloud.put` seeds a doc another device
  * wrote; while `cloud.offline` is set every call fails, as with no
  * connection.
  */
@@ -142,7 +140,7 @@ const deleteAll = (r, teams) => Promise.all(teams.map((t) => r.TM.deleteTeam(t.i
 // ---------------------------------------------------------------------------
 
 test('deleting every team frees the numbers again', async () => {
-    // The finding, driven end to end: create, delete all, re-sync, create.
+    // Driven end to end: create, delete all, re-sync, create.
     const r = realm();
     const made = r.TM.createMultipleTeams(6, { classId: 'C01' });
     // .join over deepEqual: arrays built inside the VM realm have a different
@@ -169,13 +167,13 @@ test('the OLD counter really did only climb — demonstrated', () => {
     const made = r.TM.createMultipleTeams(6, { classId: 'C01' });
     assert.equal(counterOf(r.P), 7);
     made.forEach(t => r.TM.deleteTeam(t.id));
-    r.P.bumpTeamCounterTo(1);                  // what a "reset" used to be able to do
+    r.P.bumpTeamCounterTo(1);                  // what a "reset" could do
     assert.equal(counterOf(r.P), 7, 'monotonic: the numbers stayed burned');
 });
 
 test('25 create/delete-all cycles no longer exhaust the range', async () => {
-    // ~150 mints was the whole budget. The loop below is the scenario the finding
-    // describes as the QA owner's normal working day.
+    // ~150 mints is the whole budget. The loop below is the setup churn of a
+    // normal QA working day.
     const r = realm();
     for (let cycle = 0; cycle < 30; cycle++) {
         const made = r.TM.createMultipleTeams(6, { classId: 'C01' });
@@ -251,7 +249,7 @@ test('an empty deployment rests at 1, never below', () => {
 
 test('the reclaim is the ONLY way down, and it is a separate method', () => {
     // bumpTeamCounterTo stays monotonic. Every caller that is not a complete
-    // census keeps the old, safe behaviour.
+    // census keeps that safe behaviour.
     const r = realm();
     r.P.bumpTeamCounterTo(50);
     assert.equal(counterOf(r.P), 50);
@@ -273,10 +271,10 @@ test('only the census calls the reclaim, and it reads every registered number', 
     const at = tm.indexOf('setTeamCounterFromLiveSet(');
     const fnAt = tm.lastIndexOf('async syncTeamCounterFromCloud()', at);
     assert.notEqual(fnAt, -1, 'and it is inside syncTeamCounterFromCloud');
-    // What makes it a census now: the WHOLE T### registry (every entity-type
+    // What makes it a census: the WHOLE T### registry (every entity-type
     // team doc, not a subset such as the retired ones) and every team the
     // teacher may list (own and legacy, with no class or other refinement).
-    // It no longer reads every team: the rules refuse a teacher that read.
+    // It does not read every team: the rules refuse a teacher that read.
     const fn = tm.slice(fnAt, at);
     assert.match(fn, /db\.collection\('pseudonymised_ids'\)\.where\('entityType', '==', 'team'\)\.get\(\)/);
     assert.match(fn, /this\._ownedTeamDocs\(db\)/, 'own and legacy teams, unrefined');
@@ -330,8 +328,8 @@ test('createMultipleTeams reports what it actually made', () => {
 });
 
 test('the teacher is TOLD when they got fewer teams than they asked for', () => {
-    // The silent half of the finding: the UI said "Created N teams!" whatever
-    // N was, so a short create looked identical to a full one.
+    // The UI must not say "Created N teams!" whatever N was, or a short
+    // create would look identical to a full one.
     const body = code(TMUI);
     assert.match(body, /if \(teams\.length < count\) \{/);
     assert.match(body, /team\.createdPartial/);
@@ -426,10 +424,10 @@ test('a refresh signed out keeps the cache; a refresh signed in keeps an unowned
     assert.equal(res.ok, false, 'signed out a teacher may read nothing: not "no teams"');
     assert.deepEqual(out.TM.getStoredData().teams.map((t) => t.id), ['T003']);
 
-    // A team written before owner stamping has no createdBy at all, so no
+    // A team written without owner stamping has no createdBy at all, so no
     // owner-scoped query finds it. The device that knows it keeps it, reads
     // it by id, and gives it to the signed-in teacher whose device made it
-    // (it was stamped with the legacy 'teacher', which every teacher reads).
+    // (it carries the legacy 'teacher' stamp, which every teacher reads).
     const r = realm();
     r.cloud.put('teams', 'T007', { id: 'T007', classId: 'C01', name: 'Old team' });
     r.TM.setStoredData({ teams: [{ id: 'T007', classId: 'C01', name: 'Old team' }] });

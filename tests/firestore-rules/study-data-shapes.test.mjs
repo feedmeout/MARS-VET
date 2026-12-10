@@ -2,7 +2,7 @@
  * Study-data integrity: the documents students and teachers write are the
  * shape their writers produce, and no bigger.
  *
- * Several rules capped the fields they named and let every other key, or
+ * A rule that caps only the fields it names would let every other key, or
  * the contents of a named list, through at any size, so one write could
  * park ~1 MiB (the Spark plan holds 1 GiB in all). Each key list below is
  * the writers' own, derived from the code (the file:line is beside each
@@ -19,12 +19,8 @@
  *   - pseudonymised_ids_meta holds only `studentCounter` and `latest`;
  *   - customScenarios ids belong to their creator (`${uid}__...`).
  *
- * Fails against the unmodified tree: 9 of 11 (cases 1 and 11 held before:
- * what the writers send was already accepted).
- *
- * Case 11 was rewritten for kiosk sign-in step two (the questionnaire and
- * micro-survey writes need a signed-in caller). Against the rules before that
- * change it fails: the unauthenticated writes were accepted.
+ * Case 11 pins kiosk sign-in: the questionnaire and micro-survey writes need
+ * a signed-in caller, and the same writes without a sign-in are refused.
  *
  * Run via:  cd tests && npm run test:rules
  *
@@ -221,7 +217,7 @@ test('case 10: a custom scenario id belongs to the teacher who creates it', asyn
 test('case 11: the paper arm and the questionnaire write signed in, anonymously will do', async () => {
     // research-questionnaire.html and paper-survey.html sign in anonymously
     // before they write (js/kiosk-auth.js), so these two collections need a
-    // signed-in caller now (and keep their shape checks). The same documents
+    // signed-in caller (and keep their shape checks). The same documents
     // sent without a sign-in are refused.
     const wave = { id: 'q_T1_S001_1', timepoint: 'T1', studentId: 'S001', classId: 'B1', timestamp: '2026-11-20T09:00:00.000Z', sflcas_1: 3 };
     const micro = { id: 'micro_1', stationId: 'paper_B1_W1_S1', studentId: 'P_1f4a9c22', timestamp: '2026-11-20T09:00:00.000Z',

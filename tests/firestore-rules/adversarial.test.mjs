@@ -3,8 +3,8 @@
  *
  * The per-collection files beside this one assert the invariants the rules
  * were WRITTEN to hold. They were written alongside them, by the same
- * reasoning, so they largely confirm what their author already believed. The adversarial pass starts from the other
- * end: given an anonymous student token — which is what every learner in the
+ * reasoning, so they largely confirm what their author already believed. The
+ * adversarial pass starts from the other end: given an anonymous student token — which is what every learner in the
  * study holds — what can actually be reached?
  *
  * The targets are chosen by what it would cost to lose, in a study with
@@ -68,9 +68,8 @@ async function seed(path, data) {
 // ---------------------------------------------------------------------------
 
 test('ATTACK: read another student\'s help-request note', async () => {
-    // Free text a student types when they are stuck. The note WAS world-readable,
-    // and the fix shipped during an Actions outage that stopped
-    // it deploying for six hours.
+    // Free text a student types when they are stuck: it must not be readable
+    // by other students or by strangers.
     await seed('help-requests/victim', {
         studentId: 'victim', classCode: 'C01', note: { en: 'i think i broke it' },
     });
@@ -182,7 +181,7 @@ test('ATTACK: read another teacher\'s event stream', async () => {
 
 test('ATTACK: write an enormous help-request note', async () => {
     // `note` is free text on a collection any anonymous client may
-    // write to, and it was the only unbounded field.
+    // write to, and the only field with no natural length.
     const huge = 'A'.repeat(20000);
     await assertFails(setDoc(doc(student(), 'help-requests/spam'), {
         studentId: 'a', teamId: 't', classCode: 'C01', note: { en: huge },
@@ -197,9 +196,9 @@ test('ATTACK: smuggle extra fields into a help request', async () => {
 });
 
 test('ATTACK: dismiss or rewrite another team\'s help request', async () => {
-    // update/delete were `request.auth != null` — true for every anonymous
-    // student — so a stuck team's card could be made to vanish from the
-    // teacher's attention queue by anyone holding the doc id.
+    // A rule of `request.auth != null` for update/delete is true for every
+    // anonymous student, so a stuck team's card could be made to vanish from
+    // the teacher's attention queue by anyone holding the doc id.
     await seed('help-requests/victim', {
         studentId: 'S001', teamId: 'team-1', classCode: 'C1',
         note: { en: 'we cannot open the AR scene', el: '' }, resolved: false,
@@ -245,16 +244,12 @@ test('CLOSED: in-progress team writing is readable by the team only', async () =
 // ---------------------------------------------------------------------------
 
 test('ATTACK: destroy another team\'s in-progress work', async () => {
-    // The finding reads as unfixable: cross-team writes cannot be bound to
-    // a team because students are anonymous. That is true of create/update —
-    // and it was never true of DELETE on teamDrafts and teamDecisions. Both were
-    // `allow delete: if true`, so any client, authenticated or not, could erase
-    // any team's work outright. A delete carries no incoming document, so the
-    // shape validators guarding create/update never applied to it.
-    //
-    // The rules claimed delete was open "so a re-entry can clear a stale
-    // draft". No such caller exists: no path in the client deletes either
-    // collection. It was a destructive verb with no user.
+    // Cross-team writes cannot be bound to a team because students are
+    // anonymous. That holds for create/update, but not for DELETE on
+    // teamDrafts and teamDecisions: a delete carries no incoming document, so
+    // the shape validators guarding create/update never apply to it, and an
+    // open delete would let any client erase any team's work outright. No path
+    // in the client deletes either collection, so the rules close it.
     for (const [path, seedDoc] of [
         ['teamDrafts/d9', { teamId: 'other-team', text: 'our half-written report' }],
         ['teamDecisions/x9', { teamId: 'other-team', choice: 'A' }],
@@ -290,8 +285,8 @@ test('pendingSubmissions delete stays open to the TEAM on a pending doc — it i
 });
 
 test('a rostered address must be PROVED: verified, or an account from before verification existed', async () => {
-    // student-login.html now sends a verification link; accounts made before
-    // it are grandfathered by their students doc's server createdAt.
+    // student-login.html sends a verification link; accounts made before it
+    // are grandfathered by their students doc's server createdAt.
     await seed('teams/t-v', { id: 't-v', roster: ['kid@school.gr'], members: [] });
     const unverified = testEnv.authenticatedContext('kid-new', { email: 'kid@school.gr' }).firestore();
     await assertFails(getDoc(doc(unverified, 'teams/t-v')));

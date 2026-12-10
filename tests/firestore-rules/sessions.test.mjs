@@ -177,16 +177,16 @@ test('sessions isolation: merge update NOT touching the stamp is allowed (condit
     await seedIsolationFixtures();
     await assertSucceeds(setDoc(doc(anonymous('stu-1'), 'sessions/sess-a'),
         { condition: 'AR_ASYMMETRIC' }, { merge: true }));
-    // Signed out, it is refused; condition-system.js now signs in first.
+    // Signed out, it is refused; condition-system.js signs in first.
     await assertFails(setDoc(doc(unauth(), 'sessions/sess-a'),
         { condition: 'AR_ASYMMETRIC' }, { merge: true }));
 });
 
-// No client deletes a session, admins included (owner decision, 30 October
-// 2026). An earlier rule was `request.auth != null` — any authenticated user
-// could delete every document in sessions or events — and a later one let
-// admins delete. The right to erasure runs on the Admin SDK, outside the
-// rules. (events allows no client delete either: see "events: append-only".)
+// No client deletes a session, admins included (the owner's decision). A rule
+// of `request.auth != null` would let any authenticated user delete every
+// document in sessions or events, and letting admins delete is closed too.
+// The right to erasure runs on the Admin SDK, outside the rules. (events
+// allows no client delete either: see "events: append-only".)
 
 test('sessions: unauth client CANNOT delete', async () => {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {

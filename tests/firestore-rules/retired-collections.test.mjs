@@ -12,7 +12,7 @@ import { useRulesTestEnv, testEnv, unauth, authed, seedTeacher } from './helpers
 useRulesTestEnv('demo-rules-retired-collections');
 
 test('messages: retired collection falls through to default deny for everyone', async () => {
-    // The dashboard now delivers group messages via `hints`; the old
+    // The dashboard delivers group messages via `hints`; the retired
     // `messages` collection has no rules block, so nothing may touch it.
     await assertFails(addDoc(collection(authed('student-uid'), 'messages'),
         { groupId: 'team-1', text: 'from teacher' }));
@@ -23,11 +23,10 @@ test('messages: retired collection falls through to default deny for everyone', 
 });
 
 // =====================================================================
-// sessionControl — RETIRED legacy collection (js/session-lock.js's old
-// 6-char-code session model, consolidated onto classSessions). Its match
-// block was removed from firestore.rules, so it must fall through to the
-// default deny for everyone: the old rule's world-read / any-auth-write
-// must NOT quietly come back.
+// sessionControl — RETIRED legacy collection (js/session-lock.js's
+// 6-char-code session model, consolidated onto classSessions). It has no match
+// block in firestore.rules, so it must fall through to the default deny for
+// everyone: a world-read / any-auth-write rule must NOT quietly come back.
 // =====================================================================
 
 test('sessionControl (retired): reads and writes fall through to default deny', async () => {

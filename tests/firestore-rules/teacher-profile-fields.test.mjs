@@ -2,22 +2,19 @@
  * teachers/{uid}: the school and the two research pseudonyms a teacher's
  * own profile carries are type- and size-checked.
  *
- * Owner decision (30 October 2026): "School level: a School field on the
- * teacher profile." The hub's header lets a teacher set their school; it is
+ * The owner's decision: "School level: a School field on the teacher
+ * profile." The hub's header lets a teacher set their school; it is
  * stored on their own doc as `school` (as typed — the doc is self-or-admin
  * readable, and only the SCH# pseudonym is ever exported), with the
  * pseudonym the hub reserves for it (`pseudonymousSchoolId`), beside the
- * teacher's own (`pseudonymousTeacherId`, stamped since the teacher level of
- * the export was filled).
+ * teacher's own (`pseudonymousTeacherId`, stamped for the teacher level of
+ * the export).
  *
- * The teachers rule had no key restriction, so the fields needed no new key;
- * what it lacked was any bound on them. Now: a string of at most 120
- * characters for the school, SCH#/TCH# for the pseudonyms; absent is fine.
- * The existing locks (no self-granted isAdmin or activated) are untouched,
- * and an admin's own update rule is not narrowed.
- *
- * Fails against the unmodified tree: 2 of 6 (the two refusal cases; the
- * rule accepted any value).
+ * The teachers rule has no key restriction, so the fields need no new key;
+ * the rule bounds them: a string of at most 120 characters for the school,
+ * SCH#/TCH# for the pseudonyms; absent is fine. The existing locks (no
+ * self-granted isAdmin or activated) are untouched, and an admin's own update
+ * rule is not narrowed.
  *
  * Run via:  cd tests && npm run test:rules
  *

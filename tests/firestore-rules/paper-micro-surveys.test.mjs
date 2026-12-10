@@ -80,16 +80,14 @@ test('paper_micro_surveys: oversized timestamp rejected', async () => {
 });
 
 test('paper_micro_surveys: only the owning teacher may read survey responses', async () => {
-    // The second assertion here used to be assertSucceeds for
-    // authed('researcher') — an arbitrary signed-in uid with no teacher doc.
-    // Since every student signs in anonymously, that made the whole cohort's
-    // responses readable by any of them.
+    // An arbitrary signed-in uid with no teacher doc must be refused: every
+    // student signs in anonymously, so allowing it would make the whole
+    // cohort's responses readable by any of them.
     //
-    // Updated for per-teacher isolation (owner decision, 30 October 2026): the
-    // last assertion used to let ANY activated teacher read an unstamped
-    // response. The response now carries its teacher's uid and only that
-    // teacher (or an admin) reads it; an unstamped one is admin-only. The
-    // full matrix is in survey-teacher-scope.test.mjs.
+    // Per-teacher isolation (the owner's decision): the response carries its
+    // teacher's uid and only that teacher (or an admin) reads it; an unstamped
+    // one is admin-only, not readable by any activated teacher. The full
+    // matrix is in survey-teacher-scope.test.mjs.
     let id, legacy;
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         const ref = await addDoc(collection(ctx.firestore(), 'paper_micro_surveys'),

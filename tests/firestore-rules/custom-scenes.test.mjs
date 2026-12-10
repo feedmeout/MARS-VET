@@ -45,8 +45,8 @@ test('customScenes: teacher CAN write a well-formed scene and delete it', async 
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'teachers/teacher-uid'), { activated: true });
     });
-    // Owner-keyed id. `cs__x__loc_1` was the pre-fix global shape and is
-    // no longer writable by anyone; the Scene Builder has no path that mints it.
+    // Owner-keyed id. `cs__x__loc_1` is the legacy global shape; nobody can
+    // write it and the Scene Builder has no path that mints it.
     const own = 'customScenes/cs__teacher-uid__x__loc_1';
     await assertSucceeds(setDoc(doc(authed('teacher-uid'), own), VALID_SCENE));
     await assertSucceeds(deleteDoc(doc(authed('teacher-uid'), own)));
@@ -56,8 +56,8 @@ test('customScenes: oversized image and hotspot overflow are rejected', async ()
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'teachers/teacher-uid'), { activated: true });
     });
-    // Owner-keyed ids, deliberately. Under the pre-fix global ids the
-    // two writes would now be refused for the WRONG reason (unowned id), and
+    // Owner-keyed ids, deliberately. Under legacy global ids the
+    // two writes would be refused for the WRONG reason (unowned id), and
     // the size and count caps the test exists to prove would never be
     // reached: a vacuous pass that looks identical to a real one.
     await assertSucceeds(setDoc(doc(authed('teacher-uid'), 'customScenes/cs__teacher-uid__big__loc_1'),
@@ -74,10 +74,10 @@ test('customScenes: oversized image and hotspot overflow are rejected', async ()
 // ── A teacher may only write their OWN AR scene ────────────────────
 //
 // scenarioId and locationId are shipped constants shared by every teacher, so
-// the old global id `cs__<scenarioId>__<locationId>` meant two teachers
-// authoring the same built-in location wrote ONE document — and the Scene
-// Builder saves with a full .set(). One publish silently replaced the other's
-// image, hotspots and role gating; one unpublish deleted it.
+// a global id `cs__<scenarioId>__<locationId>` would make two teachers
+// authoring the same built-in location write ONE document — and the Scene
+// Builder saves with a full .set(). One publish would silently replace the
+// other's image, hotspots and role gating; one unpublish would delete it.
 
 function validScene(overrides = {}) {
     return {
@@ -86,9 +86,9 @@ function validScene(overrides = {}) {
         locationId: 'calibration_office',
         image: 'data:image/jpeg;base64,AAAA',
         hotspots: [],
-        // Ownership is a FIELD now, not an id shape. The rule
-        // requires the payload to name its author, so the stamp the Scene
-        // Builder has always written is what the rules check.
+        // Ownership is a FIELD, not an id shape. The rule requires the
+        // payload to name its author, so the stamp the Scene Builder writes is
+        // what the rules check.
         createdBy: 'teacher-1',
         ...overrides,
     };
@@ -102,7 +102,7 @@ test('customScenes: a teacher CAN write a scene keyed to their own uid', async (
 });
 
 test('customScenes: a teacher CANNOT overwrite another teacher\'s scene', async () => {
-    // The whole finding, as one assertion.
+    // The whole ownership rule, as one assertion.
     await seedTeacher('teacher-2', { activated: true });
     await assertFails(setDoc(
         doc(authed('teacher-2'), 'customScenes/cs__teacher-1__week0-ministry-01__calibration_office'),
@@ -120,15 +120,13 @@ test('customScenes: nor delete it', async () => {
 });
 
 test('customScenes: a pre-fix global scene is removable by its AUTHOR only', async () => {
-    // RE-PINNED. The test used to assert that any teacher could write and delete a
-    // pre-fix global doc, so that a scene already in a class could still be
-    // replaced or removed. The write half was wrong twice over: the Scene
-    // Builder has no path that mints a legacy id any more, and permitting one
-    // is what the shape test `!sceneId.matches('^cs__[^_]+__[^_]+__.*')` was
-    // for — a test that an underscore in a scenario id or a uid defeats
-    // outright (see the next case). Removal is the only legitimate legacy
-    // operation, and it belongs to the author: the old doc was SHARED, so
-    // "any teacher may delete it" is how a colleague's scene disappears.
+    // A legacy global doc is never written again: the Scene Builder has no
+    // path that mints a legacy id, and the shape test
+    // `!sceneId.matches('^cs__[^_]+__[^_]+__.*')` cannot tell one apart when a
+    // scenario id or a uid contains an underscore (see the next case).
+    // Removal is the only legitimate legacy operation, and it belongs to the
+    // author: the doc is SHARED, so "any teacher may delete it" is how a
+    // colleague's scene disappears.
     const LEGACY = 'customScenes/cs__week0-ministry-01__calibration_office';
     await seedTeacher('teacher-1', { activated: true });
     await seedTeacher('teacher-2', { activated: true });
@@ -137,7 +135,7 @@ test('customScenes: a pre-fix global scene is removable by its AUTHOR only', asy
     });
     // Nobody re-writes a legacy id, not even its author.
     await assertFails(setDoc(doc(authed('teacher-1'), LEGACY), validScene({ createdBy: 'teacher-1' })));
-    // A bystander cannot delete someone else's pre-fix scene...
+    // A bystander cannot delete someone else's legacy scene...
     await assertFails(deleteDoc(doc(authed('teacher-2'), LEGACY)));
     // ...but the author can still clean up their own.
     await assertSucceeds(deleteDoc(doc(authed('teacher-1'), LEGACY)));

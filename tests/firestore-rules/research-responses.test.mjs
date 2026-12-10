@@ -51,7 +51,7 @@ test('an anonymous client cannot read any research response', async () => {
 });
 
 test('a signed-in non-teacher cannot read or enumerate them', async () => {
-    // Here is the finding: every student IS a signed-in non-teacher.
+    // Every student IS a signed-in non-teacher.
     // `read` covers `list`, so the enumeration check matters as much as the
     // per-doc one — that is the query that dumps the cohort.
     const ids = await seedResearchDocs();
@@ -65,12 +65,10 @@ test('a teacher can still read and list them', async () => {
     // hub.html and analytics/research-analytics-export.js both read the docs as
     // a teacher; locking reads down must not break the research export.
     //
-    // Updated for per-teacher isolation (owner decision, 30 October 2026):
-    // questionnaires and paper_micro_surveys are no longer readable by every
-    // teacher. Their readers now list on where('teacherUid','==',uid), so the
-    // teacher reads and lists her OWN stamped answers there, and an unscoped
-    // list is refused. The old assertion (an unscoped get and list of an
-    // unstamped doc by any teacher) pinned the behaviour the decision replaces.
+    // Per-teacher isolation (the owner's decision): questionnaires and
+    // paper_micro_surveys are not readable by every teacher. Their readers
+    // list on where('teacherUid','==',uid), so the teacher reads and lists
+    // her OWN stamped answers there, and an unscoped list is refused.
     // survey-teacher-scope.test.mjs holds the full matrix.
     const ids = await seedResearchDocs();
     await seedTeacher('teacher-research');
@@ -95,8 +93,8 @@ test('a teacher can still read and list them', async () => {
 test('the survey collections with no client writer take no client write at all', async () => {
     // Nothing in ar-app writes consents, pretest_surveys, posttest_surveys or
     // diagnosticResults (pre/post are export FILE names, filled from
-    // questionnaires). Create was open to every signed-in session, anonymous
-    // included, so it only ever admitted forged rows.
+    // questionnaires). An open create would admit every signed-in session,
+    // anonymous included, so it could only ever admit forged rows.
     // (questionnaires and paper_micro_surveys have strict create shapes
     // covered by their own tests above.)
     for (const coll of ['consents', 'pretest_surveys', 'posttest_surveys', 'diagnosticResults', 'team_metrics']) {
