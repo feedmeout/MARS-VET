@@ -353,8 +353,7 @@ example texts that show what a student reads.
 | English level (CEFR) | Επίπεδο αγγλικών (CEFR) |
 
 The Greek has not yet been reviewed by a native speaker; the
-table keeps its "AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW" markers until
-then.
+table keeps its "AWAITS A NATIVE SPEAKER'S REVIEW" markers until then.
 
 ### What keeps the blend away
 
