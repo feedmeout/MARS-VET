@@ -40,6 +40,15 @@
  * checked against the tracker's (calibrate below), so a phone that reports
  * one mirrored still turns the view the right way.
  *
+ * THE MODELS. Where CameraARConfig.models() turns them on, the parts with a
+ * 3D model (assets/models/stations/models.json, made with Meshy from the
+ * card's own art) are drawn as those models (js/ar-models.js, with the
+ * vendored three.js), each fitted into its object on the card with its front
+ * at the part's depth, so the room at rest is still the card and a turn
+ * shows the models' sides. They load when the room first shows; until then,
+ * and wherever they cannot load, the part is its flat cut-out. A phone too
+ * slow for them loses the models first and the room only after.
+ *
  * THE CLUES. Each clue's ring, reading, mark and lively effect stands at the
  * depth of the item it marks (AROverlay.cameraParallax), so it stays on its
  * item as the view turns. An open clue turns the view most of the way to the
@@ -113,6 +122,9 @@
     // over FADE_MS. A phone that takes longer than CAM_CUT_MS to cut the
     // picture (the median of CAM_N cuts) keeps the drawn room.
     var CAM_K = 0.5, CAM_MIN_MS = 66, CAM_CUT_MS = 10, CAM_N = 15, CAM_EDGE = 2;
+    // The stations' models: the manifest and the models beside it, and the
+    // module that draws them (paths from the page, scene-viewer.html).
+    var MODELS_DIR = 'assets/models/stations/', MODELS_MODULE = 'js/ar-models.js';
 
     // ── the art: a small parser for the scene SVGs ─────────────────────────
     //
@@ -380,6 +392,21 @@
             return floorFactor(Math.max(y, cfg.wall.y), cfg.wall, d, cfg.floorNear);
         }
         return clueFactor(layers, cfg, f, d);
+    }
+
+    /** A station's key in the models' manifest: its scenario and location. */
+    function modelKey(scene) {
+        return scene && scene.scenarioId && scene.locationId ? scene.scenarioId + '_' + scene.locationId : null;
+    }
+    /**
+     * The parts drawn as models: each part layer whose id has a model in the
+     * station's entry of the manifest ({ part id: { file, art, deep } }), in
+     * the room's order.
+     */
+    function modelParts(layers, entry) {
+        if (!entry) return [];
+        return layers.filter(function (l) { return l.kind === 'part' && Object.prototype.hasOwnProperty.call(entry, l.id); })
+            .map(function (l) { return { layer: l, model: entry[l.id] }; });
     }
 
     // ── the tilt ────────────────────────────────────────────────────────────
@@ -762,50 +789,91 @@
      * comparison with the print.
      */
     function drawRoom(g, planned, eye, t, opts) {
-        var o = opts || {}, shade = o.shade !== false, k = planned.k;
-        var wall = planned.cfg.wall, sw = planned.wallS;
+        var o = opts || {}, shade = o.shade !== false;
+        // The station's models (js/ar-models.js), once loaded and on: each
+        // run of parts with a model is drawn as one, in its place.
+        var M = o.models || null;
         g.clearRect(-PAD * 2, -PAD * 2, ART.width + PAD * 4, ART.height + PAD * 4);
-        planned.layers.forEach(function (l) {
-            var r = l.ras;
-            if (!r) return;
-            if (l.kind === 'floor') {
-                // The floor turns as a plane: its back edge with the wall, its
-                // near edge (the card's lower edge) at the floor's near depth.
-                // Row y moves s(y) * eye, s(y) = a + b y straight between.
-                var y0 = wall.y, span = ART.height - y0, sn = factor(planned.cfg.floorNear || 0);
-                var b = (sn - sw) / span, a = sw - b * y0;
-                g.save();
-                g.transform(1, 0, b * eye.x, 1 + b * eye.y, a * eye.x, a * eye.y);
-                drawBoth(g, r.c, camOf(o, l), -r.l / k, r.y0 - r.t / k, r.c.width / k, r.c.height / k);
-                g.restore();
-                return;
+        var layers = planned.layers;
+        for (var i = 0; i < layers.length; i++) {
+            var l = layers[i];
+            if (!l.ras) continue;
+            if (M && l.kind === 'part' && M.has(l)) {
+                var run = [l];
+                while (i + 1 < layers.length && layers[i + 1].ras && layers[i + 1].kind === 'part' && M.has(layers[i + 1])) run.push(layers[++i]);
+                drawModels(g, planned, run, eye, t, o, M);
+                continue;
             }
-            if (l.kind === 'part' && shade && r.shadow && !l.behind) drawShadow(g, l, eye, planned);
-            var dx = l.s * eye.x, dy = l.s * eye.y;
-            if (l.kind === 'part') {
-                var hx = 0, hy = 0;
-                if (l.hover && !o.still) {
-                    var per = l.hover.period || 2.6, amp = l.hover.amp || 6;
-                    hy = Math.sin(t * 2 * Math.PI / per) * amp;
-                    hx = Math.sin(t * 2 * Math.PI / (per * 1.7) + 0.6) * amp * 0.35;
-                }
-                if (shade && l.thick && r.edge) {
-                    // The part's thickness: copies of its darkened outline
-                    // behind it, each at its own depth.
-                    var z0 = depthOf(l.s), n = 4;
-                    for (var i = n; i >= 1; i--) {
-                        var se = factor(z0 - l.thick * i / n);
-                        g.drawImage(r.edge, r.x + se * eye.x + hx, r.y + se * eye.y + hy, r.c.width / k, r.c.height / k);
-                    }
-                }
-                drawBoth(g, r.c, camOf(o, l), r.x + dx + hx, r.y + dy + hy, r.c.width / k, r.c.height / k);
-                if (l.spin && !o.still) drawRotors(g, l.spin, dx + hx, dy + hy, t);
-                return;
-            }
-            var rk = r.k || k;
-            drawBoth(g, r.c, camOf(o, l), -r.l / rk + dx, (r.y0 || 0) - r.t / rk + dy, r.c.width / rk, r.c.height / rk);
-        });
+            drawLayer(g, planned, l, eye, t, o);
+        }
         if (shade) drawRim(g);
+    }
+
+    // A part's hover (Inspector Pixel): its offset at time t (the art's units).
+    function hoverOf(l, t, o) {
+        if (!l.hover || o.still) return { x: 0, y: 0 };
+        var per = l.hover.period || 2.6, amp = l.hover.amp || 6;
+        return { x: Math.sin(t * 2 * Math.PI / (per * 1.7) + 0.6) * amp * 0.35, y: Math.sin(t * 2 * Math.PI / per) * amp };
+    }
+
+    function drawLayer(g, planned, l, eye, t, o) {
+        var r = l.ras, shade = o.shade !== false, k = planned.k;
+        var wall = planned.cfg.wall, sw = planned.wallS;
+        if (l.kind === 'floor') {
+            // The floor turns as a plane: its back edge with the wall, its
+            // near edge (the card's lower edge) at the floor's near depth.
+            // Row y moves s(y) * eye, s(y) = a + b y straight between.
+            var y0 = wall.y, span = ART.height - y0, sn = factor(planned.cfg.floorNear || 0);
+            var b = (sn - sw) / span, a = sw - b * y0;
+            g.save();
+            g.transform(1, 0, b * eye.x, 1 + b * eye.y, a * eye.x, a * eye.y);
+            drawBoth(g, r.c, camOf(o, l), -r.l / k, r.y0 - r.t / k, r.c.width / k, r.c.height / k);
+            g.restore();
+            return;
+        }
+        if (l.kind === 'part' && shade && r.shadow && !l.behind) drawShadow(g, l, eye, planned);
+        var dx = l.s * eye.x, dy = l.s * eye.y;
+        if (l.kind === 'part') {
+            var h = hoverOf(l, t, o), hx = h.x, hy = h.y;
+            if (shade && l.thick && r.edge) {
+                // The part's thickness: copies of its darkened outline
+                // behind it, each at its own depth.
+                var z0 = depthOf(l.s), n = 4;
+                for (var i = n; i >= 1; i--) {
+                    var se = factor(z0 - l.thick * i / n);
+                    g.drawImage(r.edge, r.x + se * eye.x + hx, r.y + se * eye.y + hy, r.c.width / k, r.c.height / k);
+                }
+            }
+            drawBoth(g, r.c, camOf(o, l), r.x + dx + hx, r.y + dy + hy, r.c.width / k, r.c.height / k);
+            if (l.spin && !o.still) drawRotors(g, l.spin, dx + hx, dy + hy, t);
+            return;
+        }
+        var rk = r.k || k;
+        drawBoth(g, r.c, camOf(o, l), -r.l / rk + dx, (r.y0 || 0) - r.t / rk + dy, r.c.width / rk, r.c.height / rk);
+    }
+
+    // A run of parts drawn as their models: their shadows on the wall, what
+    // their art holds beyond the models' outlines (flat, at their depths),
+    // the models, then Inspector Pixel's rotors. The models' own sides stand
+    // in for the edge copies.
+    function drawModels(g, planned, run, eye, t, o, M) {
+        var shade = o.shade !== false, k = planned.k;
+        var hovers = run.map(function (l) { return hoverOf(l, t, o); });
+        run.forEach(function (l) { if (shade && l.ras.shadow && !l.behind) drawShadow(g, l, eye, planned); });
+        run.forEach(function (l, i) {
+            var r = l.ras, h = hovers[i], cam = camOf(o, l);
+            if (!r.left) return;
+            var lay = cam && o.cam.layers[l.id];
+            drawBoth(g, r.left, lay && lay.left ? { c: lay.left, mix: cam.mix } : null, r.x + l.s * eye.x + h.x, r.y + l.s * eye.y + h.y, r.c.width / k, r.c.height / k);
+        });
+        if (!M.draw(g, run, eye, hovers, { shade: shade, cam: o.cam || null })) {
+            // The models could not draw (the GPU's context lost): the flat parts.
+            run.forEach(function (l) { drawLayer(g, planned, l, eye, t, o); });
+            return;
+        }
+        run.forEach(function (l, i) {
+            if (l.spin && !o.still) drawRotors(g, l.spin, l.s * eye.x + hovers[i].x, l.s * eye.y + hovers[i].y, t);
+        });
     }
 
     // A part's shadow on the wall behind it, where the wall is (above its
@@ -995,6 +1063,24 @@
         og.drawImage(src, 0, 0, w, h, 0, 0, w, h);
     }
 
+    // A part's camera picture less its model's outline (sil, on the part's
+    // raster): what the camera saw beyond the model, drawn flat.
+    function cutOutline(src, sil, reuse) {
+        var c = reuse && reuse.width === src.width && reuse.height === src.height ? reuse : canvas(src.width, src.height);
+        var g = c.getContext('2d');
+        g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, c.width, c.height);
+        g.drawImage(src, 0, 0);
+        g.globalCompositeOperation = 'destination-out';
+        g.drawImage(sil, 0, 0, c.width, c.height);
+        g.globalCompositeOperation = 'source-over';
+        return c;
+    }
+
+    // The models' module (an ES module, with three.js through the page's
+    // import map), loaded only when a station's models are wanted.
+    function importModule(url) { return import(url); }
+
     /**
      * The camera's frame rectified onto the card's art (1200 x 800 scene
      * units at CAM_K), on the GPU: h maps art (x, y) to the frame's pixels
@@ -1072,13 +1158,15 @@
         p.layers.forEach(function (l) {
             var r = l && l.ras;
             if (!r) return;
-            [r.c, r.edge, r.shadow].forEach(function (cv) { if (cv) { cv.width = 0; cv.height = 0; } });
+            [r.c, r.edge, r.shadow, r.left, r.sil].forEach(function (cv) { if (cv) { cv.width = 0; cv.height = 0; } });
             l.ras = null;
         });
     }
     function releaseCam(layers) {
         if (!layers) return;
-        Object.keys(layers).forEach(function (id) { var m = layers[id] && layers[id].c; if (m) { m.width = 0; m.height = 0; } });
+        Object.keys(layers).forEach(function (id) {
+            [layers[id] && layers[id].c, layers[id] && layers[id].left].forEach(function (m) { if (m) { m.width = 0; m.height = 0; } });
+        });
     }
 
     function cfgModule() { return global.CameraARConfig || null; }
@@ -1127,7 +1215,9 @@
      * opts: { host (the camera's anchor: the 600 x 400 card frame), before
      *         (the node the room goes before: the overlay's root comes after),
      *         chrome (the stage's fixed layer, for the button and the hint),
-     *         scene (the scene config), lang, reduced }
+     *         scene (the scene config), lang, reduced, keepCam (?room=live),
+     *         models (CameraARConfig.models(): draw the parts that have
+     *         a 3D model as their models) }
      * Returns the controller: frame(ts, info) every screen frame, setLang,
      * destroy, state(). Null when the scene has no depth block or the
      * browser lacks what the room needs.
@@ -1161,6 +1251,9 @@
         // stopped for good (false, or 'slow', 'webgl', 'lost'), the cost.
         var camLayers = null, camSeq = null, camAt = -1e9, camMix = 0, camOff = false, camCosts = [], camBuilds = 0;
         var camFresh = false, lastTs = null, camSeen = null;
+        // The models: their painter (js/ar-models.js) once loaded, whether
+        // they are loading, why they failed, why they were turned off ('slow').
+        var painter = null, mLoading = false, mFailed = null, mOff = false, mCount = 0;
 
         function onOrient(e) {
             if (!e || e.beta == null || e.gamma == null) return;
@@ -1224,10 +1317,40 @@
                 planned = p;
                 animate = !reduced && p.layers.some(function (l) { return l.hover || l.spin; });
                 lastDraw = null;
+                loadModels();
             }, function (e) {
                 failed = String(e && e.message || e);
             });
         }
+
+        // The station's models, when they are on: the manifest's entry for
+        // the station, then the module and the models themselves. Until they
+        // are in, and if they fail, the parts stay flat.
+        function loadModels() {
+            if (!opts.models || mLoading || painter || mFailed || dead || !planned) return;
+            var key = modelKey(opts.scene);
+            if (!key) { mFailed = 'no station key'; return; }
+            mLoading = true;
+            global.fetch(MODELS_DIR + 'models.json').then(function (r) {
+                if (!r.ok) throw new Error('models ' + r.status);
+                return r.json();
+            }).then(function (man) {
+                var parts = modelParts(planned.layers, man && man.stations && man.stations[key]).filter(function (x) { return x.layer.ras; });
+                if (!parts.length) throw new Error('no models for ' + key);
+                mCount = parts.length;
+                return importModule(new global.URL(MODELS_MODULE, d.baseURI).href).then(function (mod) {
+                    return mod.createPainter({ parts: parts, base: MODELS_DIR, k: planned.k, depthOf: depthOf, doc: d });
+                });
+            }).then(function (p) {
+                mLoading = false;
+                if (dead || !p) { if (p) p.dispose(); return; }
+                painter = p; lastDraw = null;
+            }, function (e) {
+                mLoading = false;
+                mFailed = String(e && e.message || e);
+            });
+        }
+        function modelsOn() { return painter && !mOff ? painter : null; }
 
         function setBacking(scale) {
             // The canvas is the card frame (600 x 400 CSS px), drawn at the
@@ -1298,7 +1421,7 @@
                 var sc = el.width / ART.width;
                 g.setTransform(sc, 0, 0, sc, 0, 0);
                 var d0 = global.performance.now();
-                drawRoom(g, planned, eye, now / 1000, { still: reduced, cam: camMix > 0 ? { mix: camMix, layers: camLayers } : null });
+                drawRoom(g, planned, eye, now / 1000, { still: reduced, cam: camMix > 0 ? { mix: camMix, layers: camLayers } : null, models: modelsOn() });
                 if (on) watchSpeed(global.performance.now() - d0, now);
                 lastDraw = now; drawn += 1;
                 if (moving || resized || !lastEye) { lastEye = { x: eye.x, y: eye.y }; parallaxClues(eye); }
@@ -1318,6 +1441,7 @@
                 if (motionOn) global.removeEventListener('deviceorientation', onOrient);
                 parallaxClues(null);
                 [el, btn, hint].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+                if (painter) { painter.dispose(); painter = null; }
                 release(planned);
                 releaseCam(camLayers); camLayers = null;
                 releaseCam(camSeen && Object.keys(camSeen).reduce(function (o, id) { o[id] = { c: camSeen[id] }; return o; }, {})); camSeen = null;
@@ -1330,6 +1454,8 @@
                 return { ready: !!planned, failed: failed, on: on, slow: slow, source: ts.source, map: ts.map,
                     eye: { x: +ts.eye.x.toFixed(2), y: +ts.eye.y.toFixed(2) }, rest: ts.rest, drawn: drawn, layers: planned ? planned.layers.length : 0,
                     backing: +backing.toFixed(2), button: !!btn, motion: motionOn,
+                    // the models: asked for, loading, how many parts, drawn, why they failed or were turned off
+                    models: { want: !!opts.models, loading: mLoading, parts: mCount, on: !!modelsOn(), failed: mFailed, off: mOff },
                     drawMs: sorted.length ? +sorted[Math.floor(sorted.length / 2)].toFixed(1) : null,
                     // the live picture: its fade (1: cut from the camera), how often it was cut, why it
                     // stopped for good (false, 'slow', 'webgl', 'lost'), the cut's median cost (ms)
@@ -1341,7 +1467,8 @@
             _render: function (eye, opts2) {
                 if (!planned) return null;
                 var c = canvas(ART.width, ART.height), cg = c.getContext('2d');
-                drawRoom(cg, planned, eye || { x: 0, y: 0 }, 0, { shade: !(opts2 && opts2.shade === false), still: true });
+                drawRoom(cg, planned, eye || { x: 0, y: 0 }, 0, { shade: !(opts2 && opts2.shade === false), still: true,
+                    models: opts2 && opts2.models === false ? null : modelsOn() });
                 return c;
             },
             // For the browser tests: hold the view at an eye offset (scene
@@ -1364,7 +1491,11 @@
             var next = camLayers || {};
             planned.layers.forEach(function (l) {
                 if (!l.ras || l.kind === 'front' || !camSeen[l.id]) return;
-                next[l.id] = maskLayer(l, planned.k, rect, camSeen[l.id], next[l.id]);
+                var prev = next[l.id], m = maskLayer(l, planned.k, rect, camSeen[l.id], prev);
+                // A model's part: its front's picture changed (v), and what lies beyond its outline (left).
+                m.v = (prev && prev.v || 0) + 1;
+                if (l.ras.sil) m.left = cutOutline(m.c, l.ras.sil, prev && prev.left);
+                next[l.id] = m;
             });
             camLayers = next; camBuilds += 1; camFresh = true;
             camCosts.push(global.performance.now() - t0);
@@ -1384,7 +1515,11 @@
             if (costs.length > SLOW_N) costs.shift();
             if (api._noSlow || costs.length < SLOW_N) return;
             var sorted = costs.slice().sort(function (a, b) { return a - b; });
-            if (sorted[Math.floor(sorted.length / 2)] > SLOW_DRAW_MS) { slow = true; setOn(false); }
+            if (sorted[Math.floor(sorted.length / 2)] > SLOW_DRAW_MS) {
+                // The models go first; the room only if it is still too slow without them.
+                if (modelsOn()) { mOff = 'slow'; costs = []; lastDraw = null; return; }
+                slow = true; setOn(false);
+            }
         }
         // Local tests only: a software-rendered browser is slow by nature.
         try { api._noSlow = !!(global.MARSVET_DEPTH_TEST_FAST === true && /^(127\.0\.0\.1|localhost)$/.test(global.location.hostname)); } catch (e) { api._noSlow = false; }
@@ -1400,6 +1535,7 @@
             orientMatrix: orientMatrix, turnBetween: turnBetween, screenTurn: screenTurn,
             poseAngles: poseAngles, eyeFor: eyeFor, calibrate: calibrate, createTilt: createTilt,
             viewGoal: viewGoal, camRegion: camRegion, cameraSurfaces: cameraSurfaces, CAM_K: CAM_K, CAM_CUT_MS: CAM_CUT_MS,
+            modelKey: modelKey, modelParts: modelParts, MODELS_DIR: MODELS_DIR, MODELS_MODULE: MODELS_MODULE,
             ART: ART, EYE_D: EYE_D, REST: REST, TILT_GAIN: TILT_GAIN, TILT_MAX: TILT_MAX, EYE_MAX: EYE_MAX, FRONT_K: FRONT_K,
             RECENTRE_S: RECENTRE_S, PAD: PAD, SLOW_DRAW_MS: SLOW_DRAW_MS, SLOW_N: SLOW_N,
             TRACK_DEAD: TRACK_DEAD, CAL_SEEN: CAL_SEEN, CAL_N: CAL_N, CAL_CLEAR: CAL_CLEAR, JUMP: JUMP, G_MAX: G_MAX

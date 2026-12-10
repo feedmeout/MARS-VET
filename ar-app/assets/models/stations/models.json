@@ -1,0 +1,1361 @@
+{
+ "about": "The stations' 3D models (js/ar-models.js): per station (scenario_location), per part of its 3D room, the model file, the object's box on the card (x, y, w, h in the card art's units) and how far the model reaches back from its front (the same units).",
+ "stations": {
+  "hvac-refrigeration-01_condenser_unit": {
+   "compressor": {
+    "file": "compressor-small.4e1ad725dc.glb",
+    "art": [
+     156.7,
+     619.5,
+     163.8,
+     103.1
+    ],
+    "deep": 59.5
+   },
+   "fan": {
+    "file": "condenser-fan.8e1604a8ad.glb",
+    "art": [
+     467.9,
+     193.5,
+     264.1,
+     196.9
+    ],
+    "deep": 39.1
+   },
+   "gauge": {
+    "file": "gauge-panel.c7773dec4f.glb",
+    "art": [
+     799,
+     509,
+     121.9,
+     132
+    ],
+    "deep": 10.9
+   },
+   "unit": {
+    "file": "condenser-unit.4b0e28987d.glb",
+    "art": [
+     117.9,
+     378,
+     964.2,
+     372.1
+    ],
+    "deep": 67.9
+   },
+   "valves": {
+    "file": "service-valves.f439c92a70.glb",
+    "art": [
+     1009.2,
+     491.2,
+     61.6,
+     81.5
+    ],
+    "deep": 13.9
+   }
+  },
+  "hvac-refrigeration-01_walk_in_cooler": {
+   "control": {
+    "file": "cooler-control.473ff53e7b.glb",
+    "art": [
+     898.5,
+     168.6,
+     172.9,
+     132.9
+    ],
+    "deep": 21.5
+   },
+   "display": {
+    "file": "wall-display-h01w.b48abae02d.glb",
+    "art": [
+     653.5,
+     154.4,
+     133.1,
+     83.1
+    ],
+    "deep": 13.7
+   },
+   "door": {
+    "file": "door-h01w.b7c2f4bd3d.glb",
+    "art": [
+     97.4,
+     237.5,
+     245.3,
+     452.3
+    ],
+    "deep": 60.9
+   },
+   "evaporator": {
+    "file": "evaporator-h01w.59d0ef9b8e.glb",
+    "art": [
+     258.5,
+     154.5,
+     243,
+     91
+    ],
+    "deep": 23.6
+   },
+   "shelving": {
+    "file": "cooler-shelving.779980fab9.glb",
+    "art": [
+     379.9,
+     287.9,
+     440.2,
+     404.3
+    ],
+    "deep": 115.4
+   }
+  },
+  "hvac-refrigeration-02_compressor_unit": {
+   "compressor": {
+    "file": "compressor-semi-h02c.9d0f05abba.glb",
+    "art": [
+     378,
+     508.8,
+     398.9,
+     189.2
+    ],
+    "deep": 115.3
+   },
+   "control": {
+    "file": "ammeter-panel.6dab81fbd4.glb",
+    "art": [
+     168.5,
+     318.5,
+     142.9,
+     163
+    ],
+    "deep": 18.9
+   },
+   "electrical": {
+    "file": "electrical-panel.6b870750a6.glb",
+    "art": [
+     808.5,
+     318.4,
+     203.1,
+     223.1
+    ],
+    "deep": 22.8
+   },
+   "lines": {
+    "file": "line-pair-h02c.3b4039396e.glb",
+    "art": [
+     525.4,
+     153,
+     158.7,
+     164
+    ],
+    "deep": 22.6
+   },
+   "separator": {
+    "file": "oil-separator.91a0d07854.glb",
+    "art": [
+     532.9,
+     280.5,
+     241.6,
+     142.8
+    ],
+    "deep": 143.4
+   }
+  },
+  "hvac-refrigeration-02_freezer_interior": {
+   "display": {
+    "file": "wall-display-h02f.09b9ebc26a.glb",
+    "art": [
+     703.4,
+     136.5,
+     173.1,
+     93
+    ],
+    "deep": 9.9
+   },
+   "evaporator": {
+    "file": "evaporator-h02f.96f35dbdef.glb",
+    "art": [
+     178.6,
+     144.5,
+     262.9,
+     82.9
+    ],
+    "deep": 13.2
+   },
+   "shelving": {
+    "file": "freezer-shelving.8728939bda.glb",
+    "art": [
+     379.4,
+     285.5,
+     361.1,
+     347.4
+    ],
+    "deep": 76.2
+   }
+  },
+  "hvac-refrigeration-03_customer_view": {
+   "ac": {
+    "file": "wall-ac-h03c.d2b9f8137f.glb",
+    "art": [
+     538.4,
+     178.5,
+     243.3,
+     63.1
+    ],
+    "deep": 47.8
+   },
+   "desk": {
+    "file": "desk-laptop.65ce4df81d.glb",
+    "art": [
+     887,
+     583,
+     230.1,
+     199.1
+    ],
+    "deep": 34.4
+   },
+   "plant": {
+    "file": "potted-plant-h03c.6474648441.glb",
+    "art": [
+     535.6,
+     491.8,
+     130.7,
+     177
+    ],
+    "deep": 78.6
+   },
+   "side": {
+    "file": "side-table-phone.068694f242.glb",
+    "art": [
+     20.9,
+     357.1,
+     160.2,
+     343
+    ],
+    "deep": 40.4
+   },
+   "sofa": {
+    "file": "sofa.10d776fd9d.glb",
+    "art": [
+     140.8,
+     476.9,
+     413.4,
+     205.2
+    ],
+    "deep": 199.7
+   },
+   "table": {
+    "file": "coffee-table-diary.84f424c957.glb",
+    "art": [
+     295,
+     579,
+     202.1,
+     141
+    ],
+    "deep": 61.2
+   }
+  },
+  "hvac-refrigeration-03_technician_view": {
+   "lines": {
+    "file": "line-pair-h03t.dda24ca316.glb",
+    "art": [
+     311,
+     251,
+     135,
+     127.1
+    ],
+    "deep": 13.1
+   },
+   "phone": {
+    "file": "smartphone-h03t-phone.b71206619c.glb",
+    "art": [
+     1074,
+     549.1,
+     122.1,
+     201.9
+    ],
+    "deep": 8.6
+   },
+   "pier": {
+    "file": "brick-pier.fa8db42dcd.glb",
+    "art": [
+     840.8,
+     244.8,
+     225.2,
+     476.9
+    ],
+    "deep": 110
+   },
+   "tablet": {
+    "file": "smartphone-h03t-tablet.3d1d342fe8.glb",
+    "art": [
+     58.6,
+     558.5,
+     262.9,
+     182.9
+    ],
+    "deep": 37.3
+   },
+   "unit": {
+    "file": "outdoor-ac-h03t.f63d383691.glb",
+    "art": [
+     438.3,
+     298.3,
+     383.3,
+     332.6
+    ],
+    "deep": 43.3
+   }
+  },
+  "hvac-refrigeration-04_indoor_units_area": {
+   "bender": {
+    "file": "pipe-bender.d0bf102fe7.glb",
+    "art": [
+     995.6,
+     671.9,
+     145,
+     98.7
+    ],
+    "deep": 12.6
+   },
+   "door105": {
+    "file": "door-h04i.be5bd314c8.glb",
+    "art": [
+     97.9,
+     258.1,
+     144.1,
+     383.8
+    ],
+    "deep": 37.4
+   },
+   "lift": {
+    "file": "lift.6a2b896a34.glb",
+    "art": [
+     518.8,
+     260.9,
+     188.7,
+     380.3
+    ],
+    "deep": 54
+   },
+   "toolbox": {
+    "file": "toolbox-h04i.4eef27ed7c.glb",
+    "art": [
+     42.7,
+     699,
+     165.7,
+     80.3
+    ],
+    "deep": 151.1
+   },
+   "unit105": {
+    "file": "wall-ac-h04i-unit105.5db6959c23.glb",
+    "art": [
+     139,
+     219,
+     112,
+     38.1
+    ],
+    "deep": 16.6
+   },
+   "unit207": {
+    "file": "wall-ac-h04i-unit207.6a22bac711.glb",
+    "art": [
+     719,
+     199,
+     92,
+     47
+    ],
+    "deep": 3.9
+   }
+  },
+  "hvac-refrigeration-04_outdoor_unit_area": {
+   "cone": {
+    "file": "safety-cone.616483107c.glb",
+    "art": [
+     57.1,
+     719.3,
+     45.9,
+     66.4
+    ],
+    "deep": 41
+   },
+   "crate": {
+    "file": "crate-supplies.4a1f02f37d.glb",
+    "art": [
+     147.2,
+     605.8,
+     387.2,
+     136.3
+    ],
+    "deep": 149.9
+   },
+   "odu1": {
+    "file": "outdoor-ac-h04o.8c2b6acfdf.glb",
+    "art": [
+     108.5,
+     299.9,
+     223,
+     268.2
+    ],
+    "deep": 37.4
+   },
+   "odu2": {
+    "file": "outdoor-ac-h04o.8c2b6acfdf.glb",
+    "art": [
+     468.5,
+     299.9,
+     223,
+     268.2
+    ],
+    "deep": 37.4
+   },
+   "odu3": {
+    "file": "outdoor-ac-h04o.8c2b6acfdf.glb",
+    "art": [
+     828.4,
+     300,
+     223.2,
+     268
+    ],
+    "deep": 37.4
+   }
+  },
+  "hvac-refrigeration-05_repair-in-progress": {
+   "compressor": {
+    "file": "compressor-semi-h05r.e2a696d085.glb",
+    "art": [
+     871,
+     422.8,
+     343.1,
+     246.1
+    ],
+    "deep": 170
+   },
+   "monitor": {
+    "file": "wall-display-h05r.97adecd31c.glb",
+    "art": [
+     778,
+     197.9,
+     293.7,
+     144.2
+    ],
+    "deep": 20.5
+   },
+   "pen": {
+    "file": "pen-t05b.51feb19dca.glb",
+    "art": [
+     706.6,
+     660,
+     75.8,
+     41.1
+    ],
+    "deep": 4.3
+   }
+  },
+  "hvac-refrigeration-05_walk-in-cooler": {
+   "door": {
+    "file": "door-h05w.eb9a3de42a.glb",
+    "art": [
+     12.5,
+     162.7,
+     115,
+     542.6
+    ],
+    "deep": 48.4
+   },
+   "evaporator": {
+    "file": "evaporator-h05w.caf78024d1.glb",
+    "art": [
+     421.8,
+     139.8,
+     376.5,
+     125.1
+    ],
+    "deep": 43.2
+   },
+   "gauge": {
+    "file": "dial-gauge-h05w.e1b02a9c73.glb",
+    "art": [
+     152,
+     400,
+     148,
+     152
+    ],
+    "deep": 22.7
+   },
+   "shelving": {
+    "file": "seafood-shelving.5f720b3fc2.glb",
+    "art": [
+     359,
+     555.6,
+     204,
+     144.4
+    ],
+    "deep": 51.6
+   },
+   "thermometer": {
+    "file": "wall-display-h05w.f2ed8cbadb.glb",
+    "art": [
+     938,
+     178,
+     204,
+     124.1
+    ],
+    "deep": 16.3
+   },
+   "toolkit": {
+    "file": "van-toolkit.c67d2f0d17.glb",
+    "art": [
+     918.4,
+     538.5,
+     263.2,
+     163
+    ],
+    "deep": 35.9
+   }
+  },
+  "hvac-refrigeration-06_electrical-room": {
+   "laptop": {
+    "file": "laptop-h06e.2d7e83e3fa.glb",
+    "art": [
+     257.8,
+     538.5,
+     304.4,
+     162.6
+    ],
+    "deep": 183.8
+   },
+   "monitor": {
+    "file": "monitor-h06e.7a0a11830c.glb",
+    "art": [
+     858.4,
+     538.5,
+     243.3,
+     143
+    ],
+    "deep": 6.7
+   },
+   "switchgear": {
+    "file": "switchgear.ad31dd9fde.glb",
+    "art": [
+     398,
+     278.1,
+     404,
+     363.9
+    ],
+    "deep": 39.2
+   },
+   "ups": {
+    "file": "ups.3c8382db91.glb",
+    "art": [
+     58.4,
+     358.6,
+     143.1,
+     282.8
+    ],
+    "deep": 25.5
+   }
+  },
+  "hvac-refrigeration-06_server-room": {
+   "cfd": {
+    "file": "monitor-h06s.00970cf4d1.glb",
+    "art": [
+     98.4,
+     558.5,
+     263.2,
+     163
+    ],
+    "deep": 11.7
+   },
+   "crac": {
+    "file": "crac-unit.d23b0f42e6.glb",
+    "art": [
+     179,
+     399.1,
+     72.1,
+     241.9
+    ],
+    "deep": 40
+   },
+   "rackA": {
+    "file": "server-rack.c90f956223.glb",
+    "art": [
+     58.6,
+     318.5,
+     122.8,
+     343
+    ],
+    "deep": 17
+   },
+   "rackB": {
+    "file": "server-rack.c90f956223.glb",
+    "art": [
+     1018.6,
+     318.5,
+     122.8,
+     343
+    ],
+    "deep": 17
+   }
+  },
+  "hvac-refrigeration-x1_condensing_unit": {
+   "cylinder": {
+    "file": "gas-cylinder-hx1c.ccc411f532.glb",
+    "art": [
+     1039.8,
+     444.1,
+     132.3,
+     279.9
+    ],
+    "deep": 116.5
+   },
+   "lamp": {
+    "file": "wall-lamp.4a5ae4515e.glb",
+    "art": [
+     538,
+     130,
+     44,
+     26
+    ],
+    "deep": 50
+   },
+   "manifold": {
+    "file": "manifold-gauges.c00cef038d.glb",
+    "art": [
+     860,
+     226,
+     148,
+     114
+    ],
+    "deep": 10
+   },
+   "micron": {
+    "file": "micron-gauge.bbe8e6a077.glb",
+    "art": [
+     879,
+     379,
+     102,
+     93.1
+    ],
+    "deep": 9.9
+   },
+   "pump": {
+    "file": "vacuum-pump.695126903e.glb",
+    "art": [
+     879.9,
+     625.5,
+     140.1,
+     92.5
+    ],
+    "deep": 19.6
+   },
+   "unit": {
+    "file": "condensing-unit.63ae490285.glb",
+    "art": [
+     279,
+     328.9,
+     462,
+     252.3
+    ],
+    "deep": 138.7
+   }
+  },
+  "hvac-refrigeration-x1_pipe_run": {
+   "bottle": {
+    "file": "spray-bottle.f6a6bd83c8.glb",
+    "art": [
+     1003.2,
+     640,
+     38.8,
+     64.8
+    ],
+    "deep": 7.2
+   },
+   "clock": {
+    "file": "clock-hx1p.2e329aca4d.glb",
+    "art": [
+     489,
+     109,
+     62,
+     62
+    ],
+    "deep": 7.4
+   },
+   "cylinder": {
+    "file": "gas-cylinder-hx1p.92d7789f87.glb",
+    "art": [
+     167,
+     387,
+     61.1,
+     313.1
+    ],
+    "deep": 63.5
+   },
+   "gauge": {
+    "file": "dial-gauge-hx1p.021dab95da.glb",
+    "art": [
+     268,
+     301.9,
+     188.6,
+     128.1
+    ],
+    "deep": 14.5
+   },
+   "toolbox": {
+    "file": "toolbox-hx1p.2d7a3702c2.glb",
+    "art": [
+     700,
+     680,
+     120,
+     70
+    ],
+    "deep": 40.8
+   },
+   "trolley": {
+    "file": "brazing-trolley.f9325e0b64.glb",
+    "art": [
+     419.9,
+     545.1,
+     206.7,
+     184.4
+    ],
+    "deep": 97.4
+   }
+  },
+  "tourism-01_tourism_01_loc1": {
+   "bell": {
+    "file": "call-bell-t01a.c52a52e723.glb",
+    "art": [
+     879.3,
+     299,
+     121.4,
+     91.8
+    ],
+    "deep": 140
+   },
+   "clock": {
+    "file": "clock-t01a.816db21cf8.glb",
+    "art": [
+     842.5,
+     102.5,
+     95,
+     95
+    ],
+    "deep": 10.4
+   },
+   "counter": {
+    "file": "reception-counter.ded3ac296f.glb",
+    "art": [
+     -0.5,
+     379.3,
+     1200.9,
+     240.5
+    ],
+    "deep": 140
+   },
+   "dispenser": {
+    "file": "keycard-dispenser.6285d2b89d.glb",
+    "art": [
+     738.5,
+     418.5,
+     163,
+     113
+    ],
+    "deep": 16.8
+   },
+   "lamp": {
+    "file": "desk-lamp.ed2d35d5ed.glb",
+    "art": [
+     85,
+     359.3,
+     50,
+     50.7
+    ],
+    "deep": 5.2
+   },
+   "monitor": {
+    "file": "monitor-t01a.c36376a070.glb",
+    "art": [
+     158.4,
+     168.4,
+     243.3,
+     221.6
+    ],
+    "deep": 70
+   }
+  },
+  "tourism-02_tourism_02_loc1": {
+   "cup": {
+    "file": "mug-t02a.74149e0217.glb",
+    "art": [
+     928.8,
+     620,
+     142.2,
+     91
+    ],
+    "deep": 137.4
+   },
+   "paperweight": {
+    "file": "clock-t02a.b95248307d.glb",
+    "art": [
+     99,
+     619,
+     82,
+     82
+    ],
+    "deep": 8.6
+   },
+   "pens": {
+    "file": "pen-t02a.78f049a196.glb",
+    "art": [
+     537.5,
+     700,
+     153.5,
+     73.8
+    ],
+    "deep": 8.3
+   }
+  },
+  "tourism-03_tourism_03_loc1": {
+   "desk": {
+    "file": "writing-desk.16d9b2d259.glb",
+    "art": [
+     983.3,
+     233.4,
+     201.4,
+     236.7
+    ],
+    "deep": 130
+   },
+   "door": {
+    "file": "door-t03a.2a2367da0f.glb",
+    "art": [
+     158.6,
+     98.6,
+     222.8,
+     382.8
+    ],
+    "deep": 41.8
+   },
+   "keylog": {
+    "file": "wall-terminal.e2fde09f5e.glb",
+    "art": [
+     778.5,
+     138.6,
+     203.1,
+     222.8
+    ],
+    "deep": 52
+   },
+   "nightstand": {
+    "file": "nightstand.5f61339988.glb",
+    "art": [
+     287.9,
+     319.5,
+     193,
+     195.5
+    ],
+    "deep": 115.4
+   },
+   "slippers": {
+    "file": "slippers.e3094042e1.glb",
+    "art": [
+     242.3,
+     725.3,
+     65.3,
+     40.4
+    ],
+    "deep": 2.6
+   },
+   "wardrobe": {
+    "file": "wardrobe.7a9ed3a2eb.glb",
+    "art": [
+     546.5,
+     260.5,
+     215,
+     191
+    ],
+    "deep": 80
+   }
+  },
+  "tourism-03_tourism_03_loc2": {
+   "binder": {
+    "file": "call-log-binder.09aaf890f3.glb",
+    "art": [
+     559.9,
+     17.4,
+     280.7,
+     92.7
+    ],
+    "deep": 39.4
+   },
+   "cctv": {
+    "file": "cctv-wall.de5bb23e27.glb",
+    "art": [
+     218.4,
+     108.4,
+     763.2,
+     323.1
+    ],
+    "deep": 77.1
+   },
+   "clock": {
+    "file": "clock-t01a.816db21cf8.glb",
+    "art": [
+     1042.5,
+     42.5,
+     95,
+     95
+    ],
+    "deep": 10.4
+   },
+   "dvr": {
+    "file": "dvr-rack.b9bcc90470.glb",
+    "art": [
+     59.3,
+     99.2,
+     141.5,
+     61.6
+    ],
+    "deep": 16.1
+   },
+   "keyboard": {
+    "file": "keyboard.f1ed95a736.glb",
+    "art": [
+     119,
+     589,
+     202.1,
+     48
+    ],
+    "deep": 11
+   },
+   "mouse": {
+    "file": "mouse.b9989e8b40.glb",
+    "art": [
+     317.9,
+     587.8,
+     51.9,
+     46.9
+    ],
+    "deep": 11.5
+   },
+   "mug": {
+    "file": "mug-t03b.c57afc28a8.glb",
+    "art": [
+     971.3,
+     585.3,
+     71,
+     55.5
+    ],
+    "deep": 6.9
+   }
+  },
+  "tourism-04_tourism_04_loc1": {
+   "bell": {
+    "file": "call-bell-t04a.cd946cedf7.glb",
+    "art": [
+     886,
+     651,
+     88.1,
+     47
+    ],
+    "deep": 6.9
+   },
+   "lamp": {
+    "file": "pendant-lamp-t04a.965e6268b6.glb",
+    "art": [
+     939.1,
+     16,
+     41.8,
+     73
+    ],
+    "deep": 33.2
+   },
+   "monitor": {
+    "file": "monitor-t04a.300317ac72.glb",
+    "art": [
+     498.6,
+     378.4,
+     302.8,
+     249.9
+    ],
+    "deep": 115.5
+   },
+   "phone": {
+    "file": "desk-phone-t04a.b111c35157.glb",
+    "art": [
+     1019,
+     639,
+     122,
+     62
+    ],
+    "deep": 12.5
+   },
+   "plant": {
+    "file": "potted-plant-t04a.43785100c8.glb",
+    "art": [
+     93,
+     704,
+     46.1,
+     60.8
+    ],
+    "deep": 21.8
+   }
+  },
+  "tourism-04_tourism_04_loc2": {
+   "binders": {
+    "file": "binder-shelf.ac64752555.glb",
+    "art": [
+     138.6,
+     543.5,
+     422.8,
+     173
+    ],
+    "deep": 133.9
+   },
+   "cart": {
+    "file": "housekeeping-cart.eec89d562c.glb",
+    "art": [
+     918.9,
+     619,
+     222.2,
+     111.8
+    ],
+    "deep": 94.3
+   }
+  },
+  "tourism-05_tourism_05_loc1": {
+   "coffee": {
+    "file": "mug-t05a.92add5a10b.glb",
+    "art": [
+     961.2,
+     657.4,
+     106.3,
+     71.4
+    ],
+    "deep": 48.9
+   },
+   "lamp": {
+    "file": "pendant-lamp-t05a.fb73a7bc9b.glb",
+    "art": [
+     1037.1,
+     16,
+     45.8,
+     72
+    ],
+    "deep": 56.6
+   },
+   "monitor": {
+    "file": "monitor-t05a.5afb7886ca.glb",
+    "art": [
+     448.6,
+     278.5,
+     322.9,
+     239.5
+    ],
+    "deep": 20.7
+   },
+   "phone": {
+    "file": "desk-phone-t05a.e6e776400c.glb",
+    "art": [
+     79,
+     607.3,
+     163.8,
+     83.8
+    ],
+    "deep": 23.9
+   }
+  },
+  "tourism-05_tourism_05_loc2": {
+   "laptop": {
+    "file": "laptop-t05b.d06a9fa1d6.glb",
+    "art": [
+     158.2,
+     538.4,
+     303.5,
+     202.5
+    ],
+    "deep": 119.4
+   },
+   "pen": {
+    "file": "pen-t05b.51feb19dca.glb",
+    "art": [
+     778.1,
+     699.9,
+     143.6,
+     49.3
+    ],
+    "deep": 7.8
+   }
+  },
+  "tourism-06_tourism_06_loc1": {
+   "folders": {
+    "file": "folder-stack.575c4185d3.glb",
+    "art": [
+     85.2,
+     667.4,
+     121.6,
+     69.4
+    ],
+    "deep": 12.3
+   },
+   "pen": {
+    "file": "pen-t06a.5f24e9f766.glb",
+    "art": [
+     959.9,
+     661.3,
+     165.8,
+     44.5
+    ],
+    "deep": 9.2
+   }
+  },
+  "tourism-06_tourism_06_loc2": {
+   "glass": {
+    "file": "water-glass.dd5f3d7478.glb",
+    "art": [
+     113.2,
+     658.5,
+     61.7,
+     78.3
+    ],
+    "deep": 57
+   },
+   "pen": {
+    "file": "pen-t05b.51feb19dca.glb",
+    "art": [
+     898.1,
+     739.9,
+     162.6,
+     55.5
+    ],
+    "deep": 8.4
+   }
+  },
+  "tourism-x1_tourism_x1_loc1": {
+   "cup": {
+    "file": "mug-tx1b.98e8113294.glb",
+    "art": [
+     658.9,
+     609,
+     73.8,
+     68.1
+    ],
+    "deep": 29.3
+   },
+   "laptop": {
+    "file": "laptop-tx1a.444ae0f820.glb",
+    "art": [
+     368.6,
+     55.9,
+     463,
+     316.8
+    ],
+    "deep": 120
+   },
+   "nameplate": {
+    "file": "nameplate.a121c78216.glb",
+    "art": [
+     890,
+     720,
+     219.9,
+     52
+    ],
+    "deep": 87.1
+   },
+   "pen": {
+    "file": "pen-t06a.5f24e9f766.glb",
+    "art": [
+     601.2,
+     690.1,
+     119.7,
+     36
+    ],
+    "deep": 6.6
+   },
+   "phone": {
+    "file": "smartphone-tx1a.91d87dc24f.glb",
+    "art": [
+     499.6,
+     600,
+     62.7,
+     110.4
+    ],
+    "deep": 9.9
+   }
+  },
+  "tourism-x1_tourism_x1_loc2": {
+   "clock": {
+    "file": "clock-tx1b.e8dcc9953a.glb",
+    "art": [
+     1044,
+     42,
+     72.1,
+     72.1
+    ],
+    "deep": 7.3
+   },
+   "cup1": {
+    "file": "mug-tx1b.98e8113294.glb",
+    "art": [
+     272.9,
+     703,
+     58.2,
+     60.1
+    ],
+    "deep": 18.2
+   },
+   "cup2": {
+    "file": "mug-tx1b.98e8113294.glb",
+    "art": [
+     852.9,
+     708,
+     58.2,
+     60.1
+    ],
+    "deep": 18.1
+   },
+   "pen": {
+    "file": "pen-t05b.51feb19dca.glb",
+    "art": [
+     560.4,
+     720,
+     119.1,
+     28
+    ],
+    "deep": 6.3
+   }
+  },
+  "week0-ministry-01_calibration_office": {
+   "cabinet": {
+    "file": "filing-cabinet.14005523a7.glb",
+    "art": [
+     740.9,
+     598.9,
+     120.1,
+     142.1
+    ],
+    "deep": 22.5
+   },
+   "desk": {
+    "file": "ministry-desk.5521966795.glb",
+    "art": [
+     401.8,
+     401,
+     380.2,
+     255.2
+    ],
+    "deep": 152.9
+   },
+   "lamps": {
+    "file": "pendant-lamp-w0c.75bd274950.glb",
+    "art": [
+     870,
+     -0.1,
+     59.9,
+     96.2
+    ],
+    "deep": 2.5
+   },
+   "machine": {
+    "file": "bureau-tron.4646314d3d.glb",
+    "art": [
+     866.7,
+     242.9,
+     196.5,
+     359.1
+    ],
+    "deep": 81.1
+   },
+   "pixel": {
+    "file": "inspector-pixel.fc3328ecb9.glb",
+    "art": [
+     631,
+     209.5,
+     62,
+     53
+    ],
+    "deep": 14.5
+   },
+   "plant": {
+    "file": "potted-plant-w0c.66c62e3c49.glb",
+    "art": [
+     94.7,
+     510,
+     187.6,
+     191.4
+    ],
+    "deep": 29.4
+   }
+  },
+  "week0-ministry-01_licensing_counter": {
+   "bell": {
+    "file": "call-bell-w0l.3b3f1fb508.glb",
+    "art": [
+     66,
+     308.4,
+     168.1,
+     88.6
+    ],
+    "deep": 79
+   },
+   "clerk": {
+    "file": "clerk.e024bd7487.glb",
+    "art": [
+     401.2,
+     298,
+     101.5,
+     126.1
+    ],
+    "deep": 70.3
+   },
+   "counter": {
+    "file": "ministry-counter.4de5f7e749.glb",
+    "art": [
+     167.9,
+     423.8,
+     904.2,
+     206.3
+    ],
+    "deep": 241.1
+   },
+   "dispenser": {
+    "file": "ticket-dispenser.f37ed02a41.glb",
+    "art": [
+     961.9,
+     353.9,
+     92.2,
+     190.2
+    ],
+    "deep": 18.2
+   },
+   "lamps": {
+    "file": "pendant-lamp-w0c.75bd274950.glb",
+    "art": [
+     212.2,
+     -0.1,
+     55.5,
+     84.2
+    ],
+    "deep": 2.3
+   },
+   "pixel": {
+    "file": "inspector-pixel.fc3328ecb9.glb",
+    "art": [
+     708,
+     247.2,
+     68,
+     49.8
+    ],
+    "deep": 10
+   },
+   "stamp": {
+    "file": "rubber-stamp.e4beedef3b.glb",
+    "art": [
+     265.2,
+     386.9,
+     93.5,
+     97.9
+    ],
+    "deep": 36.8
+   }
+  }
+ }
+}

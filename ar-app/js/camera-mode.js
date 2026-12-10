@@ -117,6 +117,17 @@
     // the overlay sat closer to its item raw than smoothed (1.30 px against
     // 1.38 px on average zoomed in, 2.1 px against 4.5 px at worst).
     var TRACKER_RAW = { minCF: 1, beta: 1000 };
+    // The camera's lens. MindAR takes every camera to see 45 degrees from the
+    // top of its picture to the bottom, a zoomed-in view. A phone's main
+    // camera sees about 70 degrees across the long side of its picture (24
+    // to 26 mm equivalent), so MindAR's focal length is 1.7 times too long
+    // with the phone upright and 1.3 times sideways, and no pose can match
+    // the card's perspective: filmed by a simulated phone camera, the card's
+    // outline came out up to 12 pixels off. So the tracker gets a phone main
+    // camera's focal length, LENS_FOCAL of the picture's long side, before it
+    // is given the card (as the 3D test page does); the outline then lands
+    // within about a pixel. ?lens=mindar keeps MindAR's own, to compare.
+    var LENS_FOCAL = 0.72;
     var STUDENT_ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
     var REASONS = ['unavailable', 'denied', 'error', 'no_lock'];
 
@@ -128,6 +139,24 @@
     function available() { var c = cfg(); return !!(c && (typeof c.available === 'function' ? c.available() : c.enabled())); }
     function wanted() { var c = cfg(); return !!(c && (typeof c.wanted === 'function' ? c.wanted() : c.enabled())); }
     function holdOn() { var c = cfg(); return !!(c && typeof c.hold === 'function' && c.hold()); }
+    // The stations' 3D models in the room (CameraARConfig.models).
+    function modelsOn() { var c = cfg(); return !!(c && typeof c.models === 'function' && c.models()); }
+    function lensOn() {
+        try { return !/[?&]lens=mindar(?:&|$)/.test(String(global.location && global.location.search || '')); } catch (e) { return true; }
+    }
+    /**
+     * Give a MindAR controller a phone main camera's focal length (LENS_FOCAL
+     * of its input's long side), before it is given the card: its projection
+     * as MindAR's constructor makes it, with that focal length.
+     */
+    function setLens(ctrl) {
+        var f = LENS_FOCAL * Math.max(ctrl.inputWidth, ctrl.inputHeight);
+        ctrl.projectionTransform[0][0] = ctrl.projectionTransform[1][1] = f;
+        ctrl.projectionMatrix = ctrl._glProjectionMatrix({
+            projectionTransform: ctrl.projectionTransform,
+            width: ctrl.inputWidth, height: ctrl.inputHeight, near: 10, far: 100000
+        });
+    }
     // The line saying that the card stays shows once per page (every station
     // keeps its card), the first time a card is held.
     var heldTold = false;
@@ -561,6 +590,7 @@
                     }
                 }
             });
+            if (opts && opts.lens) setLens(ctrl);
             var added = ctrl.addImageTargetsFromBuffer(buf);
             if (!added || !added.dimensions || !added.dimensions.length) throw new Error('no target in ' + mindUrl);
             ctrl.dummyRun(video);
@@ -802,11 +832,21 @@
                 'video ' + (v ? v.videoWidth + 'x' + v.videoHeight : '-') + ' · input ' + input,
                 'stage ' + (c.stage ? c.stage.clientWidth + 'x' + c.stage.clientHeight : '-') + ' · zoom ' + (c.zoom ? c.zoom.z.toFixed(2) : '1'),
                 '3d ' + depthLine(c),
+                'models ' + modelsLine(c),
                 'picture ' + pictureLine(c)
             ].join('\n');
             last = { t: now, poses: poses, frames: frames };
             global.setTimeout(tick, 500);
         })();
+    }
+
+    // ?camdebug=1: the 3D models (asked for or not, loading, drawn, failed, turned off as too slow).
+    function modelsLine(c) {
+        var s = c.depth && c.depth.state(), m = s && s.models;
+        if (!m || !m.want) return 'off';
+        if (m.failed) return 'failed: ' + m.failed;
+        if (m.off) return 'off (' + m.off + ')';
+        return (m.on ? 'on' : (m.loading ? 'loading' : 'waiting')) + ' · ' + m.parts + ' parts' + (s.drawMs != null ? ' · draw ' + s.drawMs + 'ms' : '');
     }
 
     // ?camdebug=1: what the 3D room is doing (its tilt source, the eye's
@@ -1254,7 +1294,7 @@
         if (!c.steadyOff && depthFor(info.scene) && global.ARDepth && typeof global.ARDepth.attach === 'function') {
             try {
                 c.depth = global.ARDepth.attach({ host: parts.anchor, before: parts.art, chrome: parts.chrome, scene: info.scene, lang: lang, reduced: c.reduced,
-                    keepCam: c.picture === 'forced' });
+                    keepCam: c.picture === 'forced', models: modelsOn() });
             } catch (e) { c.depth = null; }
             if (c.depth) c.frame.depth = true;
         }
@@ -1302,7 +1342,7 @@
                         c._poseSeq = (c._poseSeq || 0) + 1;
                         c.pose = { world: world, proj: proj, input: input, at: global.performance.now(),
                             seq: c._poseSeq, framed: keepFrame(c, frame) };
-                    }, c.steadyOff ? null : { filter: TRACKER_RAW });
+                    }, c.steadyOff ? null : { filter: TRACKER_RAW, lens: lensOn() });
                 });
             },
             onPrompt: function () { setCaption(''); },
