@@ -267,9 +267,10 @@ against the printed art.
 
 A scene config may add a `depth` block: in the camera view `js/ar-depth.js`
 draws the card's own art again over the pinned card as a small lit room, its
-parts at depth, turning with the phone's tilt. While the camera sees the card
-the room is cut from the camera's own picture of it (the live picture, see
-architecture/05-ar-runtime.md); the block's parts and depths serve both. It runs where
+parts at depth, turning with the phone's tilt. In a phone test's `?room=live`
+the room is cut from the camera's own picture of the card while the camera
+sees it (the live picture, see architecture/05-ar-runtime.md); the block's
+parts and depths serve both. It runs where
 `CameraARConfig.depth()` says (every block in a camera-demo tab; for
 students only a block with `students: true`, every station since
 28 November 2026; none with `?depth=off`), and `DEPTH_ENABLED` in

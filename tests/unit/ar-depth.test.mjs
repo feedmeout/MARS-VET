@@ -264,21 +264,33 @@ test('a busy page\'s late reading is still the hand\'s turn; a re-based heading 
     assert.ok(Math.abs(tc.step(v + 16, false).x - L.REST.x) < 400, 'back toward the rest view within 5 s of an 81 degree tilt (unbounded, it would still be at its largest turn)');
 });
 
-test('the view without a gyroscope follows the tracker, and the tracker\'s shake never reaches it', () => {
+// On an iPhone the tracker's angle wavers from frame to frame, and a view
+// that follows it swings however it is smoothed: without the sensors the
+// view holds its rest.
+test('the view without the motion sensors holds its rest, whatever the tracker reads', () => {
     const tl = L.createTilt();
     let t = 0, e;
-    // A card held still, the tracker's angle shaking by a third of a degree.
+    // The tracker's angle shaking by a third of a degree, then wavering by several, then a real turn.
     for (let i = 0; i < 120; i++) {
         t += 40;
         const jit = 0.006 * Math.sin(i * 2.7) * Math.cos(i * 1.3);
         tl.pose(poseFor(jit, -jit), t);
         e = tl.step(t, false);
     }
-    assert.equal(tl.state().source, 'tracker');
-    assert.ok(Math.abs(e.x - L.REST.x) < 1e-6 && Math.abs(e.y - L.REST.y) < 1e-6, 'nothing moves from the rest view: ' + JSON.stringify(e));
-    // A real turn moves it, the way the gyroscope would.
+    for (let i = 0; i < 120; i++) { t += 40; tl.pose(poseFor(0.08 * Math.sin(i * 0.9), 0.06 * Math.cos(i * 1.7)), t); e = tl.step(t, false); }
     for (let i = 0; i < 25; i++) { t += 40; tl.pose(poseFor(0, 0.004 * i), t); e = tl.step(t, false); }
-    assert.ok(e.x < L.REST.x - 40, 'turned: ' + e.x);
+    assert.equal(tl.state().source, 'none');
+    assert.equal(tl.sensing(t), false, 'no sensors: no hint to tilt the phone');
+    assert.ok(Math.abs(e.x - L.REST.x) < 1e-6 && Math.abs(e.y - L.REST.y) < 1e-6, 'nothing moves from the rest view: ' + JSON.stringify(e));
+    // The sensors start: they turn it, and the tracker's next angles still do not.
+    for (let i = 0; i <= 20; i++) { t += 16; tl.orient(0, 90, i * 0.5, 0, t); tl.pose(poseFor(0.05 * Math.sin(i), 0), t); e = tl.step(t, false); }
+    assert.equal(tl.state().source, 'gyro');
+    assert.equal(tl.sensing(t), true);
+    assert.ok(e.x < L.REST.x - 40, 'the sensors turned it: ' + e.x);
+    // They stop: half a second later the view eases back to its rest.
+    for (let i = 0; i < 90; i++) { t += 16; tl.pose(poseFor(0.05 * Math.sin(i), 0), t); e = tl.step(t, false); }
+    assert.equal(tl.state().source, 'none');
+    assert.ok(Math.abs(e.x - L.REST.x) < 1 && Math.abs(e.y - L.REST.y) < 1, 'back at rest: ' + JSON.stringify(e));
 });
 
 // ── every room against its art ──────────────────────────────────────────────
@@ -483,12 +495,13 @@ test('the scene viewer loads it before the camera mode, the service worker keeps
     const c = sv.indexOf('<script src="js/camera-mode.js"></script>');
     assert.ok(l > 0 && d > l && c > d, 'ar-lively.js, ar-depth.js, camera-mode.js in that order');
     assert.match(read('ar-app/sw.js'), /'\/js\/ar-depth\.js',/);
-    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-depth">\s*<option value="on">[^<]+<\/option>\s*<option value="drawn">[^<]+<\/option>\s*<option value="off">[^<]+<\/option>/);
+    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-depth">\s*<option value="on">On: drawn from the card&#8217;s art<\/option>\s*<option value="live">[^<]+<\/option>\s*<option value="off">[^<]+<\/option>/);
     const js = read('ar-app/js/camera-demo.js');
     assert.match(js, /pref\('camera-demo-depth', 'on'\)/, 'on in the demo unless turned off');
-    assert.match(js, /if \(depth !== 'off' && depth !== 'drawn'\) depth = 'on';/);
+    assert.match(js, /if \(depth !== 'off' && depth !== 'live'\) depth = 'on';/, 'a stored \'drawn\' is the drawn room, now the demo\'s own');
     assert.match(js, /if \(depth === 'off'\) p\.set\('depth', 'off'\);/, 'off reaches the station\'s address');
-    assert.match(js, /if \(depth === 'drawn'\) p\.set\('room', 'drawn'\);/, 'drawn reaches it too');
+    assert.match(js, /if \(depth === 'live'\) p\.set\('room', 'live'\);/, 'the camera picture reaches it too');
+    assert.match(js, /if \(depth !== 'off' && DEPTH_STATIONS\[t\.key\]\) head\.appendChild\(el\('span', 'd3', '3D'\)\);/, 'the 3D badge wherever the room is on');
     const listed = /var DEPTH_STATIONS = \{([^}]*)\}/.exec(js)[1].match(/'([^']+)': true/g).map((x) => x.split("'")[1]).sort();
     assert.deepEqual(listed, WITH_DEPTH.map((e) => e.scenarioId + '_' + e.locationId).sort(), 'the demo\'s 3D badges match the configs');
 });
@@ -527,7 +540,7 @@ test('the live picture: each layer cut from the camera where the card is, a part
     assert.equal(L.camRegion(part, 600, 0, 50, 50), null);
 });
 
-test('the live picture: the camera view hands the room its frame while the card is seen, never a held card', () => {
+test('the live picture: the camera view hands the room its frame while the card is seen, never a held card nor a drawn tab', () => {
     const cm = read('ar-app/js/camera-mode.js'), dp = read('ar-app/js/ar-depth.js');
     assert.match(cm, /cam: c\.picture !== 'drawn' && c\.synced && !c\.held && c\.camH && c\.frameEl \? \{ frame: c\.frameEl, h: c\.camH, seq: c\.camSeq \} : null/);
     assert.match(cm, /if \(c\.pose\.framed\) \{ showFrame\(c\); c\.camH = artToFrame\(c\.pose\); c\.camSeq = c\.pose\.seq; \}/, 'the frame the pose came from, with its homography');
@@ -538,8 +551,11 @@ test('the live picture: the camera view hands the room its frame while the card 
 });
 
 // A phone test is costly (the phone cannot reach the development machine), so
-// the first one must show plainly what the live picture does.
-test('the live picture is ready for a phone test: full precision on phone GPUs, why it stops, ?room= to compare', () => {
+// the first one must show plainly what the live picture does. It is a phone
+// test's only: on an iPhone each pose's small error moves the cut picture
+// against the card and a wrong pose smears it dark, so the students' room is
+// drawn.
+test('the live picture is a phone test\'s: full precision on phone GPUs, why it stops, ?room= to turn it on', () => {
     const dp = read('ar-app/js/ar-depth.js');
     // Phones compute mediump in half precision: off by a pixel or so.
     assert.match(dp, /var fs = '#ifdef GL_FRAGMENT_PRECISION_HIGH\\nprecision highp float;\\n#else\\nprecision mediump float;\\n#endif\\n' \+/);
@@ -548,16 +564,22 @@ test('the live picture is ready for a phone test: full precision on phone GPUs, 
     assert.match(dp, /if \(!R\) \{ camOff = 'webgl'; return; \}/);
     assert.match(dp, /if \(!rect\) \{ camOff = 'lost'; return; \}/);
     assert.match(dp, /var keepCam = !!opts\.keepCam;/);
-    assert.match(dp, /if \(!api\._noSlow && !keepCam && camCosts\.length >= CAM_N\) \{/, '?room=live: past the slow rule');
+    assert.match(dp, /if \(!api\._noSlow && !keepCam && camCosts\.length >= CAM_N\) \{/, '?room=forced: past the slow rule');
     const cm = read('ar-app/js/camera-mode.js');
     assert.match(cm, /c\.picture = pictureFor\(\);/);
     assert.match(cm, /keepCam: c\.picture === 'forced', models: modelsOn\(\) \}\);/);
     assert.match(cm, /'picture ' \+ pictureLine\(c\)/, 'the readout has its line');
-    // The switch: as shipped the camera's picture; ?room=drawn, ?room=live.
-    assert.equal(gate().roomPicture(), 'live');
+    // The switch: as shipped the drawn room; ?room=live, ?room=forced for a phone test.
+    assert.equal(gate().roomPicture(), 'drawn');
     assert.equal(gate({ search: '?scenario=x&room=drawn' }).roomPicture(), 'drawn');
-    assert.equal(gate({ search: '?room=live&camdebug=1' }).roomPicture(), 'forced');
-    assert.equal(gate({ search: '?room=drawnish' }).roomPicture(), 'live', 'only the exact value');
+    assert.equal(gate({ search: '?scenario=x&room=live' }).roomPicture(), 'live');
+    assert.equal(gate({ search: '?room=forced&camdebug=1' }).roomPicture(), 'forced');
+    assert.equal(gate({ search: '?room=livelier' }).roomPicture(), 'drawn', 'only the exact value');
+    const fakeCfg = (v) => { const ctx = { console: { log() {}, warn() {} }, CameraARConfig: v === undefined ? undefined : { roomPicture: () => v } }; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(cm, ctx); return ctx.CameraAR._logic.pictureFor(); };
+    assert.equal(fakeCfg(undefined), 'drawn', 'without the config: drawn');
+    assert.equal(fakeCfg('live'), 'live');
+    assert.equal(fakeCfg('forced'), 'forced');
+    assert.equal(fakeCfg('camera'), 'drawn', 'anything else: drawn');
 });
 
 test('the readout\'s picture line: the camera\'s picture, or drawn and why, the cut\'s cost and count', () => {
@@ -572,7 +594,7 @@ test('the readout\'s picture line: the camera\'s picture, or drawn and why, the 
     assert.equal(at({ mix: 0, builds: 43, off: false, ms: 0.8 }, { held: true }), 'drawn (held) · cut 0.8ms · cuts 43');
     assert.equal(at({ mix: 0, builds: 15, off: 'slow', ms: 14.2 }), 'drawn (slow) · cut 14.2ms · cuts 15');
     assert.equal(at({ mix: 0, builds: 0, off: 'webgl', ms: null }), 'drawn (webgl) · cuts 0');
-    assert.equal(at({ mix: 0, builds: 0, off: false, ms: null }, { picture: 'drawn' }), 'drawn (room=drawn) · cuts 0');
+    assert.equal(at({ mix: 0, builds: 0, off: false, ms: null }, { picture: 'drawn' }), 'drawn (as shipped) · cuts 0');
     assert.equal(at({ mix: 1, builds: 60, off: false, ms: 12.5 }, { picture: 'forced' }), 'camera · forced · cut 12.5ms · cuts 60');
     assert.equal(line({ picture: 'live', depth: null }), '-', 'no room');
 });

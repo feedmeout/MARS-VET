@@ -75,11 +75,12 @@
     // Lively clues (js/ar-lively.js): on in the demo, as for students,
     // unless the viewer turns them off to compare.
     var lively = pref('camera-demo-lively', 'on') === 'off' ? 'off' : 'on';
-    // The 3D room (js/ar-depth.js): on in the demo unless the viewer turns it
-    // off to compare with the flat card, or asks for it drawn from the card's
-    // art, to compare with the room cut from the camera's picture.
+    // The 3D room (js/ar-depth.js): on in the demo, drawn from the card's art
+    // as for students, unless the viewer turns it off to compare with the
+    // flat card, or asks for the room cut from the camera's picture (a phone
+    // test: on an iPhone it flickers and shakes).
     var depth = pref('camera-demo-depth', 'on');
-    if (depth !== 'off' && depth !== 'drawn') depth = 'on';
+    if (depth !== 'off' && depth !== 'live') depth = 'on';
     var camdebug = /[?&]camdebug=1(?:&|$)/.test(location.search);
     var langSel = document.getElementById('cd-lang');
     var armSel = document.getElementById('cd-arm');
@@ -207,7 +208,7 @@
         if (steady === 'off') p.set('steady', 'off');
         if (lively === 'off') p.set('lively', 'off');
         if (depth === 'off') p.set('depth', 'off');
-        if (depth === 'drawn') p.set('room', 'drawn');
+        if (depth === 'live') p.set('room', 'live');
         // ?camdebug=1 on the demo page: the station shows the camera view's readout too.
         if (camdebug) p.set('camdebug', '1');
         return 'scene-viewer.html?' + p.toString();
@@ -318,7 +319,7 @@
         var place = locationName(scenario, t.locationIndex);
         var head = el('div', 'st-t', place ? title + ' · ' + place : title);
         if (lively === 'on' && LIVELY_STATIONS[t.key]) head.appendChild(el('span', 'lv', 'Lively'));
-        if (depth === 'on' && DEPTH_STATIONS[t.key]) head.appendChild(el('span', 'd3', '3D'));
+        if (depth !== 'off' && DEPTH_STATIONS[t.key]) head.appendChild(el('span', 'd3', '3D'));
         right.appendChild(head);
         right.appendChild(roleButtons(t, back));
         right.appendChild(link('card-link', 'Show card', demoUrl('card', t.key), back));

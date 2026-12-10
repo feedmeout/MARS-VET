@@ -51,8 +51,22 @@ async function open(baseURL, file, loc, extra = '', noAsk = false) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
     await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; window.MARSVET_DEPTH_TEST_FAST = true; });
-    // A browser that never asks for motion access (as Chrome did before it learnt to).
-    if (noAsk) await context.addInitScript(() => { delete DeviceOrientationEvent.requestPermission; if (window.DeviceMotionEvent) delete DeviceMotionEvent.requestPermission; });
+    // A browser that never asks for motion access (as Chrome did before it
+    // learnt to). The test sends the phone's orientation itself: the
+    // browser's own readings (a test machine's sensor stand-in, if it has
+    // one) are kept from the page. Each tilt hint is counted as it comes,
+    // since it stays a few seconds only.
+    if (noAsk) {
+        await context.addInitScript(() => {
+            delete DeviceOrientationEvent.requestPermission;
+            if (window.DeviceMotionEvent) delete DeviceMotionEvent.requestPermission;
+            window.addEventListener('deviceorientation', (e) => { if (e.isTrusted) e.stopImmediatePropagation(); }, true);
+            window.__hints = 0;
+            new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
+                if (n.classList && n.classList.contains('cam-3d-hint')) window.__hints++;
+            }))).observe(document, { childList: true, subtree: true });
+        });
+    }
     const page = await context.newPage();
     const errors = [], asked = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -139,7 +153,9 @@ for (const st of STATIONS) {
     });
 }
 
-test('a browser that never asks for motion access still waits for the tap, and the tilt hint follows it', async ({ page, baseURL }) => {
+// The hint to tilt the phone waits for the tap, the models and the phone's
+// motion sensors (without them a tilt turns nothing), and shows once.
+test('a browser that never asks for motion access still waits for the tap, and the tilt hint follows it once the sensors report', async ({ page, baseURL }) => {
     test.setTimeout(120000);
     const st = STATIONS[1];
     const file = await cardFile(page, baseURL, st.key);
@@ -152,11 +168,21 @@ test('a browser that never asks for motion access still waits for the tap, and t
         expect(s.motion, 'the tilt listens without asking').toBe(true);
         expect(s.models.on).toBe(false);
         expect(asked.filter((u) => u.endsWith('.glb') || u.startsWith('/vendor/three/')), 'nothing heavy before the tap').toEqual([]);
-        await expect(p.locator('.cam-3d-hint'), 'the hint waits for the button').toHaveCount(0);
+        expect(await p.evaluate(() => window.__hints), 'the hint waits for the button').toBe(0);
         await p.locator('.cam-3d-btn').click();
         await expect(p.locator('.cam-3d-btn')).toHaveCount(0);
         await p.waitForFunction(() => window.CameraAR.state().depth.models.on === true, null, { timeout: 60000 });
-        await expect(p.locator('.cam-3d-hint'), 'then the hint, once').toHaveCount(1, { timeout: 5000 });
+        // No reading from the sensors (a desktop browser): no hint, and the view holds its rest.
+        await p.waitForTimeout(2500);
+        expect(await p.evaluate(() => window.__hints), 'no hint without the sensors').toBe(0);
+        expect(await p.evaluate(() => window.CameraAR.state().depth.source)).toBe('none');
+        // The sensors report: the hint, once.
+        await p.evaluate(() => { window.__tick = setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90, gamma: 0 })), 50); });
+        await p.waitForFunction(() => window.__hints === 1, null, { timeout: 10000 });
+        expect(await p.evaluate(() => window.CameraAR.state().depth.source)).toBe('gyro');
+        await p.waitForTimeout(1500);
+        expect(await p.evaluate(() => window.__hints), 'once').toBe(1);
+        await p.evaluate(() => clearInterval(window.__tick));
         expect(errors).toEqual([]);
     } finally { await browser.close(); }
 });

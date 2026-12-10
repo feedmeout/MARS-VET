@@ -118,7 +118,7 @@ test('the card is pinned as at the stations, and the models stand on it, turned 
     const num = (src, name) => Number(new RegExp(`\\b${name} = ([\\d.]+)`).exec(src)[1]);
     assert.equal(num(CODE, 'PIN_FILL'), num(read('ar-app/js/camera-mode.js'), 'PIN_FILL'), 'the card fills the screen as at the stations');
     const depth = read('ar-app/js/ar-depth.js');
-    for (const name of ['EYE_D', 'TILT_GAIN', 'TILT_MAX', 'EYE_MAX', 'RECENTRE_S', 'SMOOTH_S', 'TRACK_DEAD', 'TRACK_S', 'JUMP', 'CAL_SEEN', 'CAL_N', 'CAL_CLEAR']) {
+    for (const name of ['EYE_D', 'TILT_GAIN', 'TILT_MAX', 'EYE_MAX', 'RECENTRE_S', 'SMOOTH_S', 'TRACK_DEAD', 'JUMP', 'CAL_SEEN', 'CAL_N', 'CAL_CLEAR']) {
         assert.equal(num(CODE, name), num(depth, name), `${name} as the 3D room has it`);
     }
     assert.match(CODE, /REST = \{ x: -300, y: -210 \}/);
