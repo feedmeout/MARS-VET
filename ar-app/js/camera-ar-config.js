@@ -227,20 +227,21 @@
     }
 
     // ── THE ROOM'S PICTURE ───────────────────────────────────────────────
-    // The live picture (js/ar-depth.js): while the camera sees the card, the 3D room is cut from the
-    // camera's own picture of it, and a phone too slow to cut it keeps the
-    // room drawn from the card's art. To compare, in a phone test or in the
-    // demo's menu:
-    //   'live'    as shipped: the camera's picture while it sees the card;
-    //   'drawn'   ?room=drawn: the room always drawn from the card's art;
-    //   'forced'  ?room=live: the camera's picture even where the slow rule
-    //             would stop it (a test of how a slow phone copes).
+    // The 3D room (js/ar-depth.js) is drawn from the card's art. The live
+    // picture, the room cut from the camera's own picture of the card while
+    // the camera sees it, flickers and shakes on an iPhone (each pose's small
+    // error moves it against the card), so it is a phone test's only, and a
+    // phone too slow to cut it keeps the drawn room. In a phone test or in
+    // the demo's menu:
+    //   'drawn'   as shipped (and ?room=drawn): the room drawn from the card's art;
+    //   'live'    ?room=live: the camera's picture while it sees the card;
+    //   'forced'  ?room=forced: the camera's picture even where the slow
+    //             rule would stop it (a test of how a slow phone copes).
     function roomPicture() {
         try {
-            var m = /[?&]room=(drawn|live)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
-            if (!m) return 'live';
-            return m[1] === 'drawn' ? 'drawn' : 'forced';
-        } catch (e) { return 'live'; }
+            var m = /[?&]room=(drawn|live|forced)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            return m ? m[1] : 'drawn';
+        } catch (e) { return 'drawn'; }
     }
 
     // One { en, el } pair per string, the shape the rest of the app uses, so

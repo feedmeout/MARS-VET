@@ -1044,8 +1044,10 @@ art is never changed.
   turn; only a leap of more than a radian (the browser re-basing its heading)
   is not. iPhones ask
   once for motion access, from a button on the stage ("Tap to see in 3D");
-  without the sensors or the permission the view follows the card's angle from
-  the tracker's pose, its frame-to-frame shake held out by a dead band. While
+  without the sensors or the permission the view holds its rest view, and the
+  hint to tilt the phone waits for the sensors' first reading. The tracker's
+  angle never turns the view (owner's iPhone video of 10 December 2026: a view
+  that followed it swung with its frame-to-frame waver, however smoothed). While
   both report, each sensor axis is checked against the tracker's: only after
   the tracker itself has seen a real turn and the two clearly disagree is the
   axis read mirrored (a browser that reports it so), never on the tracker's
@@ -1090,10 +1092,14 @@ art is never changed.
   (`ar_camera_room_sec`, `ar_camera_picture_sec`).
   Every phone test costs a merge, so the first one has to show what happened:
   the `?camdebug=1` readout's `picture` line says `camera` or `drawn` and why
-  (`held`, `slow`, ...), with the cut's median cost and the cuts so far. To
-  compare, `?room=drawn` keeps the drawn room and `?room=live` keeps the
-  camera's picture past the slow rule (`CameraARConfig.roomPicture`); the
-  demo's "3D room" menu offers "On, drawn".
+  (`held`, `slow`, ...), with the cut's median cost and the cuts so far.
+  The students' room is drawn from the card's art (owner's iPhone video of
+  10 December 2026: each pose's small error moved the cut picture against the
+  card from frame to frame, and wrong poses smeared it dark, so the room
+  flickered and shook). The live picture is a phone test's only
+  (`CameraARConfig.roomPicture`): `?room=live` cuts it, the slow rule
+  applying, and `?room=forced` past the slow rule; the demo's "3D room" menu
+  offers "On, from the camera picture".
 - *A slow phone* (the room's own drawing slower than 16 ms, the median of its
   last 40 draws) gets the flat card back for the station: the room fades out.
   The page's frame rate is not the test: the card tracker sets it (owner's

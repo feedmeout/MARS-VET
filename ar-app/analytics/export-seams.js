@@ -974,6 +974,36 @@
             'control station measures (reading and station durations, time to share) and report content ' +
             'and grading on data.text, and in the paper arms on the printing record; do not pool reports ' +
             'across the boundary without it, since what each role holds changed.'
+    }, {
+        id: 'ROOM-DRAWN',
+        metric: 'what an AR student sees at every station in the camera view (ar_overlay_* and the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The 3D room held still (js/ar-depth.js; owner\'s iPhone video of 10 December 2026, in ' +
+            'which the room flickered and shook): at every station the room is drawn from the card\'s ' +
+            'art, also while the camera sees the card. Before, it was cut from the camera\'s own picture ' +
+            'of the card (DEPTH-ALL), which each pose\'s small error moved against the card from frame ' +
+            'to frame and a wrong pose smeared dark. Without the phone\'s motion sensors (an iPhone ' +
+            'before "Tap to see in 3D", or one refused motion access) the room now holds its rest view; ' +
+            'before, it turned with the card\'s angle as the tracker measured it, and swung. The hint to ' +
+            'tilt the phone waits for the sensors. The room\'s parts, the models and the clues are ' +
+            'unchanged; paper rows and the screen view are untouched.',
+        fixCommittedUtc: '2026-12-10',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +
+            'the merge. Detect it per visit where the data allow.',
+        detection: 'ar_camera_time.picture_s is 0 from this build on (the stations table\'s ' +
+            'ar_camera_picture_sec): a visit with picture time predates it. A visit with room time and ' +
+            'no picture time may lie on either side (a phone too slow to cut the picture, or without ' +
+            'WebGL, had none before either); the date decides there. The still view without the sensors ' +
+            'leaves no mark in the data.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the drawn room is a design change to the camera view, ' +
+            'not an error. Split or control AR rows on the date with the boundary above, and on ' +
+            'picture_s where it is above 0, as the analysis needs; paper rows are untouched.'
     }],
     };
     }

@@ -14,8 +14,9 @@
  *   4. a short loss of the card keeps the room; a long one keeps the card
  *      and its room, still turning with the tilt (the hold), and with
  *      ?hold=off lets it go;
- *   5. ?depth=off draws no room (the flat card, as before), and ?room=drawn
- *      keeps the room drawn from the art while the camera sees the card.
+ *   5. ?depth=off draws no room (the flat card, as before); as shipped the
+ *      room is drawn from the art also while the camera sees the card, and
+ *      ?room=live (a phone test) cuts it from the camera's picture.
  * Screenshots of the room at rest and turned are attached for review.
  *
  * Each test launches its own Chromium: the fake camera is a launch switch.
@@ -292,13 +293,14 @@ const blank = () => {
 };
 const unblank = () => { clearInterval(window.__blank); document.querySelector('.cam-video').srcObject = window.__realStream; };
 
-test('a short loss of the card keeps the room; a lasting one keeps the card and its room, still turning with the tilt (the hold); ?hold=off lets it go; ?depth=off draws none; ?room=drawn keeps it drawn', async ({ page, baseURL }, testInfo) => {
+test('a short loss of the card keeps the room; a lasting one keeps the card and its room, still turning with the tilt (the hold); ?hold=off lets it go; ?depth=off draws none; as shipped the room is drawn, ?room=live cuts it from the camera', async ({ page, baseURL }, testInfo) => {
     test.setTimeout(180000);
     const file = await cardFile(page, baseURL, STATIONS[1].key);
-    const { browser, page: p } = await open(baseURL, file, 1, '&camdebug=1', { ownReadings: true });
+    const { browser, page: p } = await open(baseURL, file, 1, '&room=live&camdebug=1', { ownReadings: true });
     try {
         await roomOn(p);
-        // While the camera sees the card, the room is cut from its picture
+        expect((await p.evaluate(() => window.CameraAR.state())).picture).toBe('live');
+        // A phone test's ?room=live: while the camera sees the card, the room is cut from its picture
         await p.waitForFunction(() => { const c = window.CameraAR.state().depth.cam; return c && c.mix === 1 && c.builds > 0 && !c.off; }, null, { timeout: 20000 });
         // The phone test's readout (?camdebug=1) says so, with the cut's cost.
         await expect(p.locator('.cam-debug')).toContainText(/picture camera · cut [\d.]+ms · cuts \d+/, { timeout: 5000 });
@@ -365,9 +367,9 @@ test('a short loss of the card keeps the room; a lasting one keeps the card and 
         await expect(off.page.locator('.cam-depth')).toHaveCount(0);
     } finally { await off.browser.close(); }
 
-    // ?room=drawn (a phone test's comparison; the demo's "On, drawn"): the
-    // room drawn from the card's art, also while the camera sees the card.
-    const drawn = await open(baseURL, file, 1, '&room=drawn&camdebug=1');
+    // As shipped (and the demo's own): the room drawn from the card's art,
+    // also while the camera sees the card.
+    const drawn = await open(baseURL, file, 1, '&camdebug=1');
     try {
         await roomOn(drawn.page);
         await drawn.page.waitForFunction(() => { const s = window.CameraAR.state(); return s.session === 'locked' && s.times && s.times.live >= 3; }, null, { timeout: 30000 });
@@ -376,6 +378,7 @@ test('a short loss of the card keeps the room; a lasting one keeps the card and 
         expect(s.depth.on).toBe(true);
         expect(s.depth.cam.builds, 'never cut from the camera').toBe(0);
         expect(s.depth.cam.mix).toBe(0);
-        await expect(drawn.page.locator('.cam-debug')).toContainText('picture drawn (room=drawn)', { timeout: 5000 });
+        expect(s.times.picture, 'no picture time').toBe(0);
+        await expect(drawn.page.locator('.cam-debug')).toContainText('picture drawn (as shipped)', { timeout: 5000 });
     } finally { await drawn.browser.close(); }
 });

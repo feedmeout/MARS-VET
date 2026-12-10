@@ -546,7 +546,8 @@ window.APP_CHECK_SDK_URL = 'https://www.gstatic.com/firebasejs/9.22.0/firebase-a
 window.APP_CHECK_SDK_INTEGRITY = 'sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj';
 
 // Idempotent. Call once right AFTER firebase.initializeApp() on any surface
-// that talks to Firestore. No-op unless APP_CHECK_SITE_KEY is set.
+// that talks to Firestore, from <head> or later. No-op unless
+// APP_CHECK_SITE_KEY is set.
 window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
     if (window.__APP_CHECK_STARTED) return;
     var siteKey = window.APP_CHECK_SITE_KEY;
@@ -592,13 +593,52 @@ window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
             firebase.appCheck().activate(siteKey, /* isTokenAutoRefreshEnabled */ true);
             console.info('[AppCheck] activated.');
         } catch (e) {
+            // Not retried, so __APP_CHECK_STARTED stays true. By the time
+            // activate() throws, the SDK has registered App Check for this
+            // app, and a second activate() returns that instance without an
+            // error: a retry would only log "activated." over an App Check
+            // that still cannot mint a token.
             console.warn('[AppCheck] activate failed:', e && e.message);
-            window.__APP_CHECK_STARTED = false; // allow a retry on next call
+        }
+    }
+
+    // The reCAPTCHA v3 provider appends a hidden <div> to document.body
+    // inside activate(). A call from <head> runs before the parser has made
+    // <body>, and there activate() throws half way through: App Check is
+    // registered, reCAPTCHA never loads and getToken() never settles. So
+    // activation waits for <body>: a MutationObserver on <html> fires as soon
+    // as the parser adds it, and DOMContentLoaded is the fallback. A
+    // Firestore request made before then goes out without a token.
+    function activateWhenBodyExists() {
+        if (document.body) {
+            activate();
+            return;
+        }
+        var done = false;
+        var observer = null;
+        function onBody() {
+            if (done || !document.body) return;
+            done = true;
+            if (observer) observer.disconnect();
+            document.removeEventListener('DOMContentLoaded', onBody);
+            activate();
+        }
+        try {
+            document.addEventListener('DOMContentLoaded', onBody);
+            if (typeof MutationObserver === 'function' && document.documentElement) {
+                observer = new MutationObserver(onBody);
+                observer.observe(document.documentElement, { childList: true });
+            }
+        } catch (e) {
+            // A document that cannot be watched: activate now, as before.
+            console.warn('[AppCheck] cannot wait for <body>:', e && e.message);
+            done = true;
+            activate();
         }
     }
 
     if (firebase.appCheck) {
-        activate();
+        activateWhenBodyExists();
         return;
     }
     // App Check compat SDK not present — load it, then activate. (For full
@@ -610,7 +650,7 @@ window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
         s.integrity = window.APP_CHECK_SDK_INTEGRITY;
         s.crossOrigin = 'anonymous';
         s.async = false;
-        s.onload = activate;
+        s.onload = activateWhenBodyExists;
         s.onerror = function () {
             console.warn('[AppCheck] failed to load App Check SDK from', window.APP_CHECK_SDK_URL);
             window.__APP_CHECK_STARTED = false;

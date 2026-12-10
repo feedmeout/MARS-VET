@@ -134,6 +134,16 @@ dashboard, login pages, analytics). With no site key set the function returns
 immediately and the app behaves as before. Enforcement is a separate toggle
 in the Firebase Console; until you flip it, App Check only reports metrics.
 
+The bootstrap can be called from `<head>`. The reCAPTCHA v3 provider appends a
+hidden `<div>` to `document.body` inside `activate()`, so a call made before
+the parser reaches `<body>` waits for it: a `MutationObserver` on `<html>`
+activates App Check as soon as `<body>` exists, with `DOMContentLoaded` as the
+fallback. A Firestore request made before then goes out without a token.
+Activating with no body throws half way: App Check stays registered for the
+page, reCAPTCHA never loads, and `getToken()` never settles. A second
+`activate()` returns that same instance without an error, so the bootstrap
+does not retry a failed one; a reload starts it again.
+
 Warning: do not enable Console enforcement until the App Check metrics show
 close to 100% verified requests across every surface. Enforcing while any
 surface lacks a valid token makes Firestore reject those requests, which can
@@ -299,7 +309,8 @@ script names that specifically rather than printing a bare `PERMISSION_DENIED`.
   (`tests/unit/appcheck-doc-accuracy.test.mjs` checks the two agree).
 
 - `tests/unit/app-check.test.mjs` — proves the bootstrap stays a no-op until
-  configured, and activates exactly once when it is.
+  configured, and activates exactly once when it is. Called from `<head>`, it
+  waits for `<body>`, and it does not retry a failed `activate()`.
 - `tests/fixtures.mjs` + `.github/workflows/tests.yml` (`e2e-smoke` job) —
   inject the `APP_CHECK_DEBUG_TOKEN` repo secret into Playwright pages so e2e
   stays green once enforcement is on. Inert until the secret is set.

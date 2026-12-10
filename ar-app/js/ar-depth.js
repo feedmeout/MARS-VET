@@ -16,16 +16,18 @@
  * parts move on their own: Inspector Pixel hovers with its rotors turning.
  * Nothing else is added: no new fact, no link between clues.
  *
- * THE LIVE PICTURE. While the camera sees the card, the room is cut from the
- * camera's own picture of it: each frame the tracker posed
- * is rectified onto the card's art on the GPU, and every layer takes the
- * camera's pixels on its surface the camera sees (its shape at rest, less
- * what stands in front of it). What a part hides, which no photo holds, is
- * filled with the camera's colours spread from round it. A card held on the
- * screen (out of view) gets the drawn room back, faded; so does a phone too
- * slow to cut the picture. For phone tests, ?room=drawn keeps the drawn room
- * and ?room=live keeps the camera's picture even on a slow phone
- * (CameraARConfig.roomPicture); ?camdebug=1 shows which one runs, and why.
+ * THE LIVE PICTURE. The students' room is drawn from the card's art. For
+ * phone tests (CameraARConfig.roomPicture), ?room=live cuts it from the
+ * camera's own picture of the card while the camera sees it: each frame the
+ * tracker posed is rectified onto the card's art on the GPU, and every layer
+ * takes the camera's pixels on its surface the camera sees (its shape at
+ * rest, less what stands in front of it). What a part hides, which no photo
+ * holds, is filled with the camera's colours spread from round it. On an
+ * iPhone each pose's small error moves that picture against the card from
+ * frame to frame, and a wrong pose smears it dark: the room flickers and
+ * shakes, so it stays a test. A card held on the screen (out of view) gets
+ * the drawn room back, faded; so does a phone too slow to cut the picture,
+ * unless ?room=forced keeps it. ?camdebug=1 shows which one runs, and why.
  *
  * THE TILT. The phone's motion sensors (deviceorientation: its orientation,
  * each reading turned into a rotation matrix, so the turn between two
@@ -35,10 +37,12 @@
  * tilt drifts back to the front over RECENTRE_S, so the room never stays
  * askew and the sensors' drift never builds up. iPhones ask once for motion
  * access, from a button on the stage; without the sensors, or without the
- * permission, the view follows the card's angle as the tracker measures it,
- * smoothed. While the sensors and the tracker both report, each axis is
- * checked against the tracker's (calibrate below), so a phone that reports
- * one mirrored still turns the view the right way.
+ * permission, the view holds its rest. The tracker's angle never turns it:
+ * on an iPhone that angle wavers from frame to frame, and a view that
+ * follows it swings however it is smoothed. While the sensors and the
+ * tracker both report, each axis is checked against the tracker's
+ * (calibrate below), so a phone that reports one mirrored still turns the
+ * view the right way. The hint to tilt the phone waits for the sensors.
  *
  * THE MODELS. Where CameraARConfig.models() turns them on, the parts with a
  * 3D model (assets/models/stations/models.json, made with Meshy from the
@@ -92,10 +96,10 @@
     // view FRONT_K of the way (the rest view and the tilt both), easing over
     // FRONT_S, so the zoomed clue sits nearly as printed and still moves.
     var RECENTRE_S = 3.2, SMOOTH_S = 0.08, FRONT_S = 0.25, FRONT_K = 0.35;
-    // The tracker's angle (without a gyroscope) shakes by a fraction of a
-    // degree from frame to frame: changes inside TRACK_DEAD (radians) are
-    // ignored, and the view follows it with TRACK_S.
-    var TRACK_DEAD = 0.007, TRACK_S = 0.3;
+    // The tracker's angle shakes by a fraction of a degree from frame to
+    // frame: a change inside TRACK_DEAD (radians) is no turn when the
+    // sensors' axes are checked against it (calibrate).
+    var TRACK_DEAD = 0.007;
     // A step between two orientation readings larger than JUMP (radians) is
     // the browser re-basing its heading, not the hand. The phone's summed
     // turn is held within G_MAX, the turn that takes the view to its largest
@@ -117,7 +121,7 @@
     // that draws it easily).
     var SLOW_DRAW_MS = 16, SLOW_N = 40;
     var FADE_MS = 300;
-    // The live picture. While the camera
+    // The live picture (a phone test's, ?room=live). While the camera
     // sees the card, each layer of the room is the camera's own picture of
     // the card cut to the art's shape: the picture is rectified onto the
     // card's art on the GPU at CAM_K px per scene unit, at most once per
@@ -512,9 +516,12 @@
     }
 
     /**
-     * The view's turn over time, from the phone's motion sensors or the tracker.
+     * The view's turn over time, from the phone's motion sensors; without
+     * them the view holds its rest. The tracker's poses only check the
+     * sensors' axes (calibrate).
      *   orient(alpha, beta, gamma, angle, t)  a deviceorientation reading
      *   pose(world, t)                        a tracker pose
+     *   sensing(t)                            -> whether the sensors report
      *   step(t, front)                        -> the eye's offset now (scene units);
      *                                            front: a clue is open (FRONT_K of the way)
      * opts.rest: the rest view (default REST).
@@ -525,13 +532,14 @@
         var st = {
             R: null,                                              // the last orientation
             g: { x: 0, y: 0 }, gAt: null, gRaw: { x: 0, y: 0 },   // the phone's turn (leaky) and since the last pose
-            p: null, pRef: null, pAt: null,                       // the tracker's turn and its slow reference
+            p: null, pAt: null,                                   // the tracker's last angle, and when
             // per axis: signed and absolute sums, how far the tracker turned, stretches; its sign once known
             cal: { x: [0, 0, 0, 0], y: [0, 0, 0, 0] }, sign: { x: 1, y: 1 }, known: { x: false, y: false },
             eye: { x: rest.x, y: rest.y }, at: null, source: 'none'
         };
         var D = o.eyeD || EYE_D;
         function leak(v, dt) { var k = Math.exp(-dt / RECENTRE_S); v.x *= k; v.y *= k; }
+        function sensing(t) { return st.gAt != null && t - st.gAt < 500; }
         return {
             orient: function (alpha, beta, gamma, angle, t) {
                 if (beta == null || gamma == null) return;        // no sensor (a desktop's empty reading)
@@ -554,8 +562,7 @@
             pose: function (world, t) {
                 var a = poseAngles(world);
                 if (!a) return;
-                var gyroLive = st.gAt != null && t - st.gAt < 500;
-                if (st.p && gyroLive && st.pAt != null && t - st.pAt < 250) {
+                if (st.p && sensing(t) && st.pAt != null && t - st.pAt < 250) {
                     // Both turned over the same stretch: does each axis agree?
                     var turn = { x: a.x - st.p.x, y: a.y - st.p.y };
                     ['x', 'y'].forEach(function (ax) {
@@ -568,35 +575,21 @@
                     });
                 }
                 st.gRaw.x = 0; st.gRaw.y = 0;
-                var dt = st.pAt == null ? 0 : clamp((t - st.pAt) / 1000, 0, 0.5);
                 st.p = a; st.pAt = t;
-                // The angle the view uses trails the tracker's by up to
-                // TRACK_DEAD, so its frame-to-frame shake never reaches the room.
-                if (!st.pHeld) st.pHeld = { x: a.x, y: a.y };
-                ['x', 'y'].forEach(function (ax) {
-                    if (a[ax] - st.pHeld[ax] > TRACK_DEAD) st.pHeld[ax] = a[ax] - TRACK_DEAD;
-                    else if (a[ax] - st.pHeld[ax] < -TRACK_DEAD) st.pHeld[ax] = a[ax] + TRACK_DEAD;
-                });
-                if (!st.pRef) st.pRef = { x: st.pHeld.x, y: st.pHeld.y };
-                var k = 1 - Math.exp(-dt / RECENTRE_S);
-                st.pRef.x += (st.pHeld.x - st.pRef.x) * k; st.pRef.y += (st.pHeld.y - st.pRef.y) * k;
             },
-            /** The tracker found the card again: its turn starts from the front. */
-            reset: function () { st.p = null; st.pRef = null; st.pHeld = null; st.pAt = null; },
+            /** The tracker found the card again: the turn across the loss is no stretch to check. */
+            reset: function () { st.p = null; st.pAt = null; },
+            sensing: sensing,
             step: function (t, front) {
                 var dt = st.at == null ? 0 : clamp((t - st.at) / 1000, 0, 0.1);
                 st.at = t;
-                var gyroLive = st.gAt != null && t - st.gAt < 500;
                 var ax = 0, ay = 0;
-                if (gyroLive) {
+                if (sensing(t)) {
                     ax = st.sign.x * st.g.x; ay = st.sign.y * st.g.y;
                     st.source = 'gyro';
-                } else if (st.pHeld && st.pRef && st.pAt != null && t - st.pAt < 800) {
-                    ax = st.pHeld.x - st.pRef.x; ay = st.pHeld.y - st.pRef.y;
-                    st.source = 'tracker';
                 } else st.source = 'none';
                 var goal = viewGoal(eyeFor(ax, ay, D), rest, front, D);
-                var tau = front ? FRONT_S : (st.source === 'tracker' ? TRACK_S : SMOOTH_S);
+                var tau = front ? FRONT_S : SMOOTH_S;
                 var k = dt > 0 ? 1 - Math.exp(-dt / tau) : 0;
                 st.eye.x += (goal.x - st.eye.x) * k; st.eye.y += (goal.y - st.eye.y) * k;
                 return { x: st.eye.x, y: st.eye.y };
@@ -1220,7 +1213,7 @@
      * opts: { host (the camera's anchor: the 600 x 400 card frame), before
      *         (the node the room goes before: the overlay's root comes after),
      *         chrome (the stage's fixed layer, for the button and the hint),
-     *         scene (the scene config), lang, reduced, keepCam (?room=live),
+     *         scene (the scene config), lang, reduced, keepCam (?room=forced),
      *         models (CameraARConfig.models(): draw the parts that have
      *         a 3D model as their models) }
      * Returns the controller: frame(ts, info) every screen frame, setLang,
@@ -1238,7 +1231,7 @@
         try { if (!(global.CSS && global.CSS.supports && global.CSS.supports('translate', '1px 2px'))) return null; } catch (e) { return null; }
         injectStyles();
         var lang = opts.lang || 'en', reduced = !!opts.reduced;
-        // ?room=live (a phone test): the camera's picture even where the slow rule would stop it.
+        // ?room=forced (a phone test): the camera's picture even where the slow rule would stop it.
         var keepCam = !!opts.keepCam;
         var el = d.createElement('canvas');
         el.className = 'cam-depth';
@@ -1291,7 +1284,7 @@
                     try {
                         asker.requestPermission().then(function (stt) {
                             done();
-                            if (stt === 'granted') { motionGranted = true; listen(); showHint(); }
+                            if (stt === 'granted') { motionGranted = true; listen(); }
                         }, done);
                     } catch (err) { done(); }
                 }
@@ -1427,10 +1420,11 @@
                 if (!info.show || slow) { setOn(false); return; }
                 build();
                 if (!planned) return;
-                // The hint waits for the button, and for the manifest's answer
-                // on whether the station has models (the button's other reason).
+                // The hint waits for the button, for the manifest's answer on
+                // whether the station has models (the button's other reason),
+                // and for the motion sensors: without them a tilt turns nothing.
                 if (wantsMotion() || wantsTap()) ensureButton();
-                else if (!hintShown && !btn && !needsPermission() && !(opts.models && !mParts && !mFailed) &&
+                else if (!hintShown && !btn && tilt.sensing(now) && !(opts.models && !mParts && !mFailed) &&
                     visibleSince != null && now - visibleSince > 1600) showHint();
                 // Under reduced motion the room holds its rest view (a clue open: FRONT_K of it).
                 var eye = reduced ? viewGoal({ x: 0, y: 0 }, REST, !!info.front) : tilt.step(now, !!info.front);

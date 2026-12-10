@@ -61,7 +61,8 @@
  * role, visit, live_s, held_s, search_s, room_s, picture_s, final}: the
  * seconds with the card live in the camera, held on the screen (the hold) and
  * searched for; of them, the seconds the 3D room was shown, and of those the
- * seconds the room was cut from the camera's own picture of the card. Each
+ * seconds the room was cut from the camera's own picture of the card (none
+ * but in a phone test's ?room=live: the students' room is drawn). Each
  * station visit reports its running totals when the page is hidden and once
  * more when the camera view ends (final); its last report counts.
  *
@@ -780,10 +781,11 @@
     }
 
     // The 3D room for this frame: shown on the pinned card (gliding there
-    // included) and on a held clue, at the card's size on the screen. While
-    // the camera sees the card (the frame each pose came from is shown, not
-    // held) it gets that frame and the art-to-frame homography: the room is
-    // cut from the camera's own picture of the card.
+    // included) and on a held clue, at the card's size on the screen. In a
+    // phone test of the live picture (?room=live), while the camera sees the
+    // card (the frame each pose came from is shown, not held) it gets that
+    // frame and the art-to-frame homography: the room is cut from the
+    // camera's own picture of the card.
     function depthFrame(c, ts) {
         var show = c.pinMode === 'pinned' || c.pinMode === 'locking' || !!c.held;
         var drawn = c.pinDisp ? quadBox(c.pinDisp).width / FRAME.width : (c.card ? c.card.scale : 1);
@@ -867,17 +869,17 @@
     function pictureLine(c) {
         var s = c.depth && c.depth.state(), p = s && s.cam;
         if (!p) return '-';
-        var why = c.picture === 'drawn' ? 'room=drawn' : (p.off ? p.off : (c.held ? 'held' : ''));
+        var why = c.picture === 'drawn' ? 'as shipped' : (p.off ? p.off : (c.held ? 'held' : ''));
         var src = p.mix >= 1 ? 'camera' : (p.mix > 0 ? 'fading ' + p.mix.toFixed(2) : 'drawn' + (why ? ' (' + why + ')' : ''));
         return src + (c.picture === 'forced' ? ' · forced' : '') + (p.ms != null ? ' · cut ' + p.ms + 'ms' : '') + ' · cuts ' + p.builds;
     }
 
     // Where the room's picture comes from in this tab (CameraARConfig.roomPicture):
-    // 'live' as shipped, 'drawn' (?room=drawn) or 'forced' (?room=live).
+    // 'drawn' as shipped, 'live' (?room=live) or 'forced' (?room=forced).
     function pictureFor() {
         var c = cfg();
-        var m = c && typeof c.roomPicture === 'function' ? c.roomPicture() : 'live';
-        return m === 'drawn' || m === 'forced' ? m : 'live';
+        var m = c && typeof c.roomPicture === 'function' ? c.roomPicture() : 'drawn';
+        return m === 'live' || m === 'forced' ? m : 'drawn';
     }
 
     function removeStage(c) {
@@ -1507,8 +1509,8 @@
                 pinned: cur.pinMode === 'pinned' || cur.pinMode === 'locking',
                 // the 3D room (js/ar-depth.js), or null where the station has none
                 depth: cur.depth ? cur.depth.state() : null,
-                // where the room's picture comes from in this tab: 'live', 'drawn' (?room=drawn), 'forced' (?room=live)
-                picture: cur.picture || 'live' } : null;
+                // where the room's picture comes from in this tab: 'drawn', 'live' (?room=live), 'forced' (?room=forced)
+                picture: cur.picture || 'drawn' } : null;
         },
         // For the browser tests' shake measurements: the card's corners on the
         // stage as the camera sees it in the shown frame (q), where the view
