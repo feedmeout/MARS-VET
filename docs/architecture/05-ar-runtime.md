@@ -1167,7 +1167,9 @@ AR module load map (actual `<script src>` tags, not comment mentions):
 | `js/clue-judgement.js` (a clue's judgement for the printed slips) | `hub.html`, loaded by the printed kit with the configs |
 | `js/camera-ar-config.js` (the switch and the camera copy) | `scene-viewer.html`, `index.html`, `hub.html` |
 | `js/camera-mode.js` | `scene-viewer.html` only |
-| `js/ar-lively.js`, `js/ar-depth.js` (the lively clues and the 3D room, camera view only) | `scene-viewer.html` only |
+| `js/ar-lively.js`, `js/ar-depth.js` (the lively clues and the 3D room: the camera view's, and a teacher's scene in 3D) | `scene-viewer.html` only |
+| `js/scene-3d.js` (a teacher's scene in 3D, screen view) | `scene-viewer.html` only |
+| `js/object-pool.js` (the Scene Builder's objects; the viewer reads a joined picture with it) | `hub.html`, `scene-viewer.html` |
 | `js/station-cards.js` | `hub.html` only |
 | `js/ar-session-guard.js` | `scene-viewer.html` only |
 | `js/rashomon-narrative.js`, `js/living-story.js` | `index.html`, `scene-viewer.html` |
@@ -1759,6 +1761,68 @@ Two Firestore collections feed the runtime:
 `toEngineScene` emits no `judge` and no `note`, so authored scenes fall back to
 the legacy tap-marks path and the Findings card degrades to the observation
 prompt.
+
+### A teacher's scene in 3D (`js/scene-3d.js`)
+
+Owner's go-ahead of 10 December 2026. Where a teacher's scene holds objects
+from the object pool (the Scene Builder joins the background and the placed
+objects into one SVG, `ObjectPool.composeScene`, stored as the scene doc's
+`image`), the screen view's bar offers **"See in 3D"** (`#scene-3d`; "Δες σε
+3D"). The tap turns the picture into a 3D room, drawn by the camera view's
+own room code (`ARDepth.kit`):
+
+- *The plan* (`ARDepth.kit.scenePlan(text, manifest)`): the background
+  (`.mv-base`) is the wall, where the picture is (z 0); each placed object
+  (`svg.mv-o`, in the teacher's order) is a part standing in front of it. An
+  object with a stock model (`assets/models/stock/models.json`: per pool
+  object its file, the model's box in the object's own picture as fractions,
+  and its depth per unit of its width) has its back `SCENE_LIFT` (24) off the
+  wall and its front out as far again as the model is deep for its width,
+  `(SCENE_LIFT + a) / (1 + a / EYE_D)` for `a` the depth times the width, at
+  most `SCENE_LIFT + SCENE_DEEP_MAX` (240); an object without one stands out
+  flat at `SCENE_FLAT_Z` (40) with an edge `SCENE_FLAT_THICK` (10) thick.
+  Drops, steam and bubbles get room in their object's raster. A picture of
+  another shape (a teacher's photo) is fitted as the screen shows it, as wide
+  as it can be, from the top. 61 of the pool's objects have a model.
+- *The models* load after the tap only, through `js/ar-models.js`
+  (`createPainter`) from `assets/models/stock/`, while
+  `CameraARConfig.scene3dModels()` (`?models=off` keeps the objects flat). The
+  files are named by their content's hash and cached for a year
+  (`firebase.json`); they are not precached.
+- *Turning.* The phone's tilt turns the view (`createTilt`, as in the camera
+  view's hold; on an iPhone the tap asks for motion access); on a computer
+  the mouse over the picture does. Under reduced motion the room holds its
+  rest view. The dots move with their objects (the CSS `translate` of each
+  `.scene-hotspot`, from `factorAt` where it stands), the dots on the
+  background not at all, and the overlay's rings with them
+  (`AROverlay.cameraParallax`, which no longer needs the camera).
+- *One layer.* The room's canvas takes the picture's place, in the picture's
+  frame, and the picture hides while it shows; "Picture" in the bar brings
+  it back. One line ("Tilt the phone a little to look round the objects.",
+  or with a mouse "Move the mouse over the picture to look round the
+  objects.") shows once per page at the top of the findings panel, after the
+  guide's slot, in its flow; it goes once the view has turned (shown four
+  seconds at least) or after twelve.
+- *A slow device* loses the models first, then the view (the button hides),
+  by the camera view's rule: its draws slower than `SLOW_DRAW_MS` (16 ms),
+  the median of the last `SLOW_N` (40).
+- *Where it is offered.* `Scene3D.offer()` runs on every load of a location
+  and once a teacher's picture comes in (`offerScene3d` in
+  `scene-viewer.html`); the same visit and picture keep the view, as a
+  language flip does. Only a joined picture with objects offers it
+  (`pictureOf`): a library scene, a photo alone, a built-in station, or a
+  browser without what the room needs get no button.
+- *Time.* `ar_scene_3d_time` (seam `SCENE-3D`): per visit at which the view
+  was offered, the seconds it was shown, of them the seconds the models were
+  drawn and the seconds it was being turned, and whether "See in 3D" was
+  tapped on the page; reported when the view is turned off, when the page is
+  hidden, and at the visit's end (with no time where it was never shown).
+- *The switch* is `CameraARConfig.scene3d()`: `SCENE3D_ENABLED` (on), with
+  `?scene3d=off` or `?scene3d=on` for one tab.
+
+`Scene3D.state()` reports what the view is doing; `tests/unit/scene-3d.test.mjs`,
+`tests/unit/scene-3d-export.test.mjs` and `tests/e2e/scene-3d.spec.mjs` pin
+it.
 
 ## Offline behaviour
 

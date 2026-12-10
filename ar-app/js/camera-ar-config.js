@@ -212,6 +212,34 @@
         return MODELS_ENABLED === true;
     }
 
+    // ── A TEACHER'S SCENE IN 3D ──────────────────────────────────────────
+    // A scene a teacher built in the Scene Builder, with objects placed on
+    // it, can be seen in 3D in the screen view (js/scene-3d.js): the bar's
+    // "See in 3D" stands its objects out of the picture, each drawn as its 3D
+    // model where the object pool has one (assets/models/stock/models.json).
+    // SCENE3D_ENABLED is the switch for every student: with it on,
+    // ?scene3d=off on the scene's address turns it off for that tab, and with
+    // it off ?scene3d=on turns it on (any host, the live one included, for
+    // phone tests). It needs no camera and no 3D room of a station's: depth()
+    // above leaves it alone. Its models follow the models' switch (?models=on
+    // or off, MODELS_ENABLED); without them the objects stand out flat.
+    var SCENE3D_ENABLED = true;
+    function scene3d() {
+        try {
+            var m = /[?&]scene3d=(on|off)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            if (m) return m[1] === 'on';
+        } catch (e) { return false; }
+        return SCENE3D_ENABLED === true;
+    }
+    function scene3dModels() {
+        if (!scene3d()) return false;
+        try {
+            var m = /[?&]models=(on|off)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            if (m) return m[1] === 'on';
+        } catch (e) { return false; }
+        return MODELS_ENABLED === true;
+    }
+
     // ── THE HOLD'S SWITCH ────────────────────────────────────────────────
     // The hold: once the camera has found the
     // station card, the card stays on the screen when the camera loses it,
@@ -283,6 +311,14 @@
         // station in the camera, from the camera it goes back to the picture.
         toCamera: { en: 'Camera', el: 'Κάμερα' },
         toScreen: { en: 'Picture', el: 'Εικόνα' },
+        // A teacher's scene in 3D (js/scene-3d.js): the bar's button (back to
+        // the flat picture: toScreen), then one line on how to turn the view,
+        // on a phone or with a computer's mouse.
+        scene3dButton: { en: 'See in 3D', el: 'Δες σε 3D' },
+        scene3dHintTilt: { en: 'Tilt the phone a little to look round the objects.',
+            el: 'Γείρε λίγο το κινητό για να δεις γύρω από τα αντικείμενα.' },
+        scene3dHintMouse: { en: 'Move the mouse over the picture to look round the objects.',
+            el: 'Κίνησε το ποντίκι πάνω στην εικόνα για να δεις γύρω από τα αντικείμενα.' },
         // Consent screen (student): one line.
         consentLine: { en: 'Camera pictures used to find the station cards stay on your device. Nothing is stored or uploaded.',
             el: 'Οι εικόνες της κάμερας που βρίσκουν τις κάρτες των σταθμών μένουν στη συσκευή σου. Τίποτα δεν αποθηκεύεται ούτε ανεβαίνει.' },
@@ -351,6 +387,8 @@
         depth: depth,
         models: models,
         hold: hold,
+        scene3d: scene3d,
+        scene3dModels: scene3dModels,
         roomPicture: roomPicture,
         // Read by the 3D room's tests; never consulted at runtime.
         DEPTH_SWITCH: DEPTH_ENABLED === true,
@@ -358,6 +396,8 @@
         HOLD_SWITCH: HOLD_ENABLED === true,
         // Read by the models' tests; never consulted at runtime.
         MODELS_SWITCH: MODELS_ENABLED === true,
+        // Read by the teacher's scene's 3D tests; never consulted at runtime.
+        SCENE3D_SWITCH: SCENE3D_ENABLED === true,
         isLoopback: isLoopback,
         copy: copy,
         COPY: COPY,

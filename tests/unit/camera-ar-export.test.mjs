@@ -94,11 +94,13 @@ test('each station row carries its camera fallbacks, appended at the end', async
     assert.equal(row('sess_p', 1).ar_camera_fallback_reasons, null);
 
     const header = (await ex.exportStations({ format: 'csv' })).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(header.slice(-10), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
-        'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d'], 'appended after every earlier column');
+    assert.deepEqual(header.slice(-14), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+        'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
+        'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped'], 'appended after every earlier column');
     const exported = (await ex.exportStationsCSV()).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(exported.slice(-9), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
-        'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d'], 'stations_export too');
+    assert.deepEqual(exported.slice(-13), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+        'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
+        'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped'], 'stations_export too');
 });
 
 // How much of the camera view was live AR. ar_camera_time reports each visit's running totals; the last counts.

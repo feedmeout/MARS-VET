@@ -641,6 +641,21 @@ people with simple, friendly faces and skin from fair to olive), with the
 moving part as one `<g class="mv-part">` without a transform of its own;
 `tests/unit/object-pool-pack.test.mjs` pins them.
 
+**Objects in 3D.** A scene with objects on it offers students "See in 3D" in
+the screen view (`js/scene-3d.js`, see `05-ar-runtime.md` §A teacher's scene in
+3D): the background stays where it is and each object stands out in front of
+it, drawn as its 3D model where it has one, and the view turns with the
+phone's tilt. Each joined object keeps its pool key (`data-obj`, pack and id)
+and its place (`x`, `y`, `width`, `height`) on its `<svg class="mv-o">`, which
+is what the 3D view reads. The models are listed in
+`ar-app/assets/models/stock/models.json`: per pool object, its file (named
+`<id>.<first 10 hex of its SHA-256>.glb`, meshopt with a WebP texture, under
+400 KB), where the model stands in the object's own picture (`art`, fractions
+of its viewBox) and how deep it is per unit of its width (`deep`); where they
+came from is in `CREDITS.md` beside them. An object with no entry stands out
+flat. `tests/unit/scene-3d.test.mjs` pins the list against the pool and the
+files.
+
 Teacher scenes use the static-dot observation layer (the playbook's hotspot
 system), not the §5 animated overlay engine — `AR_SCENES` configs and
 `_target.svg` redraws remain the developer pipeline for the built-in

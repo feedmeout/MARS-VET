@@ -1387,16 +1387,18 @@
         S.root.style.setProperty('--arov-tag-k', tk.toFixed(3));
     }
 
-    // The camera view's 3D room (js/ar-depth.js): each clue's ring, reading,
-    // mark and lively effect stands at the depth of the item it marks, so as
-    // the view turns it moves with its item. at(f, x, y) -> [dx, dy] in scene
-    // units, for a clue f (x, y its anchor) or, with f null, for one of the
-    // card's own lively parts at x, y; at null puts everything back. HTML
-    // parts move by the CSS `translate` property (it adds to their own
-    // transform), SVG parts inside a group of their own (data-plx).
+    // The 3D views: the camera view's 3D room (js/ar-depth.js), and a
+    // teacher's scene seen in 3D in the screen view (js/scene-3d.js). Each
+    // clue's ring, reading, mark and lively effect stands at the depth of the
+    // item it marks, so as the view turns it moves with its item. at(f, x, y)
+    // -> [dx, dy] in scene units, for a clue f (x, y its anchor) or, with f
+    // null, for one of the card's own lively parts at x, y; at null puts
+    // everything back. HTML parts move by the CSS `translate` property (it
+    // adds to their own transform), SVG parts inside a group of their own
+    // (data-plx).
     function cameraParallax(at) {
-        if (!S.active || !S.cam || !S.root) return;
-        var k = (parseFloat(S.root.style.width) || S.cam.width || SCENE.width) / SCENE.width;   // frame px per scene unit
+        if (!S.active || !S.root) return;
+        var k = (parseFloat(S.root.style.width) || (S.cam && S.cam.width) || SCENE.width) / SCENE.width;   // px per scene unit
         S.faults.forEach(function (f) {
             var d = at ? at(f, f.anchor.x, f.anchor.y) : null;
             plxNodes(f).forEach(function (n) { plxShift(n, d, k); });
@@ -1452,22 +1454,31 @@
         if (S.cam) { fitCameraFrame(); return; }
         var w = S.ctx.wrapperEl.clientWidth, h = S.ctx.wrapperEl.clientHeight;
         if (!w || !h) return;
-        var scale = Math.min(w / SCENE.width, h / SCENE.height);
-        var fw = SCENE.width * scale, fh = SCENE.height * scale;
-        // Top-align the overlay root (was vertically centred) to match the scene
-        // image's object-position:top, so a letterboxed portrait frame puts all
-        // the spare room in ONE band BELOW the scene — where the callout docks —
-        // instead of a dead gap above. Height-constrained frames have fh==h, so
-        // top stays 0 and desktop/landscape are unchanged.
-        S.root.style.left = ((w - fw) / 2) + 'px'; S.root.style.top = '0px';
-        S.root.style.width = fw + 'px'; S.root.style.height = fh + 'px';
-        // chips back to authored spots so placeCTA scores layout boxes, not stale nudges
-        var tags = S.root.querySelectorAll('.arov-tag, .arov-gauge');
-        for (var i = 0; i < tags.length; i++) { tags[i].style.marginLeft = '0px'; tags[i].style.marginTop = '0px'; }
-        placeCTA();          // CTA slot first (authored boxes), then chips and rings yield to it
-        placeNudge();        // nudge next — rings deconflict against its REAL box below
-        deconflictTags();
-        deconflictRings();
+        // A teacher's scene in 3D (js/scene-3d.js) moves the rings with their
+        // objects (cameraParallax): their offsets are lifted while the passes
+        // below measure, as fitCameraFrame lifts the camera view's.
+        var plxMoved = Array.prototype.filter.call(S.root.querySelectorAll('*'), function (n) { return !!(n.style && n.style.translate); });
+        var plxKept = plxMoved.map(function (n) { var v = n.style.translate; n.style.translate = ''; return v; });
+        try {
+            var scale = Math.min(w / SCENE.width, h / SCENE.height);
+            var fw = SCENE.width * scale, fh = SCENE.height * scale;
+            // Top-align the overlay root (was vertically centred) to match the scene
+            // image's object-position:top, so a letterboxed portrait frame puts all
+            // the spare room in ONE band BELOW the scene — where the callout docks —
+            // instead of a dead gap above. Height-constrained frames have fh==h, so
+            // top stays 0 and desktop/landscape are unchanged.
+            S.root.style.left = ((w - fw) / 2) + 'px'; S.root.style.top = '0px';
+            S.root.style.width = fw + 'px'; S.root.style.height = fh + 'px';
+            // chips back to authored spots so placeCTA scores layout boxes, not stale nudges
+            var tags = S.root.querySelectorAll('.arov-tag, .arov-gauge');
+            for (var i = 0; i < tags.length; i++) { tags[i].style.marginLeft = '0px'; tags[i].style.marginTop = '0px'; }
+            placeCTA();          // CTA slot first (authored boxes), then chips and rings yield to it
+            placeNudge();        // nudge next — rings deconflict against its REAL box below
+            deconflictTags();
+            deconflictRings();
+        } finally {
+            plxMoved.forEach(function (n, i) { n.style.translate = plxKept[i]; });
+        }
     }
 
     // The camera frame's layout: the passes above, run in the frame the

@@ -252,8 +252,8 @@ SDK, `firebase-config.js`, `js/ar-session-guard.js`, `js/error-reporting.js`,
 `js/ui-dialogs.js`, `js/subjects-registry.js`, `js/custom-scenes.js`,
 `js/vocab-popup.js`, `js/vocab.js`, `js/ar-hotspots.js`,
 `js/ar-overlay-spec.js` (`AR_SLICE_SPEC`), `js/ar-overlay.js` (`AR_SCENES`,
-`AROverlay`), `js/ar-lively.js`, `js/ar-depth.js`, `js/option-order.js`
-(`async`), one `js/ar-scenes/<scene>.js` file per scene (each adds its scene
+`AROverlay`), `js/ar-lively.js`, `js/ar-depth.js`, `js/object-pool.js`,
+`js/scene-3d.js` (`Scene3D`), `js/option-order.js` (`async`), one `js/ar-scenes/<scene>.js` file per scene (each adds its scene
 to `AR_SCENES`, so all of them must come after `js/ar-overlay.js`),
 `js/camera-ar-config.js`, `js/camera-mode.js` (`CameraAR`), the analytics
 stack in the same order as `index.html` (`js/guest-mode.js`,

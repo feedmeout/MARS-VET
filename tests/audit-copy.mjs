@@ -52,6 +52,9 @@ const SURFACE_FILES = [
     'camera-demo.html', 'js/camera-demo.js',
     // The station page: its own words live in a bilingual table there.
     'js/briefing-v3.js',
+    // The 3D view of a scene a teacher built, in the screen view (it sets
+    // words from the copy table in js/camera-ar-config.js).
+    'js/scene-3d.js',
 ];
 // The camera AR mode's own files. What they show renders only while the
 // camera safety switch (CAMERA_AR_ENABLED in js/camera-ar-config.js) is on, or

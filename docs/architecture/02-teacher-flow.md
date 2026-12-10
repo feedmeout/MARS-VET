@@ -825,7 +825,11 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
   wires the scenario doc (`customScenarios`: `location.customSceneId`, derived
   `content.hotspots`, per-role `narrativePerspectives[role].keyDetail`).
   `sbDeleteScene` deletes owned and own-legacy copies and unwires the
-  scenario.
+  scenario. Where a scene holds objects, students can see it in 3D ("See in
+  3D", `js/scene-3d.js`): the objects stand out of the picture, 61 of them as
+  their stock 3D models (`assets/models/stock/`), and the view turns with the
+  phone's tilt; see `05-ar-runtime.md` §A teacher's scene in 3D. The teacher
+  does nothing more for it.
 - **Print Materials** — the paper-arm kit generator plus QR posters. All
   client-side printing, no Firestore writes. Its scenario list (and the Scene
   Builder's) names each subject by its registry name (`scenarioSubjectLabel`:

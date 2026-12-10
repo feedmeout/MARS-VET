@@ -485,6 +485,31 @@ class ResearchAnalyticsExport {
                 room: sumOf('room'), picture: sumOf('picture'), models: sumOf('models'), tilt: sumOf('tilt'), tapped: tappedAny };
         })();
 
+        // Where the 3D view of a teacher's scene went at the station
+        // (ar_scene_3d_time, js/scene-3d.js; SCENE-3D): each visit at which
+        // "See in 3D" was offered reports its running totals, so per visit its
+        // largest report counts, summed over the station's visits. A visit that
+        // never showed the view reports 0 at its end. Matched by data.location
+        // like the camera's time above. null where nothing was reported: paper,
+        // a station whose picture holds no placed objects, rows before the event.
+        const scene3dTime = (() => {
+            if (!isAR) return null;
+            const byVisit = {};
+            (sessionEvents || []).forEach((e) => {
+                if (!e || e.eventType !== 'ar_scene_3d_time' || Number(e.data?.location) !== stationNumber - 1) return;
+                if (session.scenarioId && e.data?.scenario && e.data.scenario !== session.scenarioId) return;
+                const shown = Number(e.data.shown_s) || 0, v = String(e.data.visit || '');
+                if (!byVisit[v] || shown >= byVisit[v].shown) {
+                    byVisit[v] = { shown, models: Number(e.data.models_s) || 0, turn: Number(e.data.turn_s) || 0,
+                        tapped: e.data.tapped_3d === true };
+                }
+            });
+            const visits = Object.values(byVisit);
+            if (!visits.length) return null;
+            const sum = (k) => Math.round(visits.reduce((s, v) => s + v[k], 0) * 10) / 10;
+            return { shown: sum('shown'), models: sum('models'), turn: sum('turn'), tapped: visits.some((v) => v.tapped) };
+        })();
+
         return {
             // Identifiers
             station_id: `STA_${session.sessionId}_S${stationNumber}`,
@@ -558,7 +583,18 @@ class ResearchAnalyticsExport {
             // reported, or the reports predate these fields.
             ar_camera_models_sec: cameraTime ? cameraTime.models : null,
             ar_camera_tilt_sec: cameraTime ? cameraTime.tilt : null,
-            ar_camera_tapped_3d: cameraTime ? cameraTime.tapped : null
+            ar_camera_tapped_3d: cameraTime ? cameraTime.tapped : null,
+            // Appended: at a station whose picture is a teacher's scene with
+            // placed objects, the seconds its 3D view was shown, of them the
+            // seconds the objects were drawn as their models and the seconds
+            // the view was being turned (the phone's tilt, or the mouse on a
+            // computer), and whether "See in 3D" had been tapped on the page by
+            // a visit's last report (SCENE-3D). 0 and false where the view was
+            // offered and not used; null where it was not offered (above).
+            ar_scene_3d_sec: scene3dTime ? scene3dTime.shown : null,
+            ar_scene_3d_models_sec: scene3dTime ? scene3dTime.models : null,
+            ar_scene_3d_turn_sec: scene3dTime ? scene3dTime.turn : null,
+            ar_scene_3d_tapped: scene3dTime ? scene3dTime.tapped : null
         };
     }
 

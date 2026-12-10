@@ -1037,6 +1037,37 @@
         notFolded: 'No correction is applied: the models are a design change to the camera view, not an ' +
             'error. Split or control AR rows on ar_camera_models_sec and ar_camera_tapped_3d where they ' +
             'are reported, and on the date before them, as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'SCENE-3D',
+        metric: 'what an AR student sees in the screen view at a station whose picture is a teacher\'s own ' +
+            'scene with objects placed on it (the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A teacher\'s scene in 3D (js/scene-3d.js; owner\'s go-ahead of 10 December 2026): where a ' +
+            'scene built in the Scene Builder holds objects from the object pool, the screen view\'s bar offers ' +
+            '"See in 3D", which turns the picture into a 3D room. The objects stand out of the background, each ' +
+            'drawn as its stock 3D model where the pool has one, and the room turns with the phone\'s tilt (with ' +
+            'the mouse on a computer); the dots on the objects move with them. The same build logs ' +
+            'ar_scene_3d_time for each visit at which the view was offered: the seconds it was shown ' +
+            '(shown_s), of them the seconds the models were drawn (models_s) and the seconds it was being ' +
+            'turned (turn_s), and whether "See in 3D" had been tapped on the page by then (tapped_3d). Library ' +
+            'scenes, the stations\' camera view and paper rows are untouched.',
+        fixCommittedUtc: '2026-12-10',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The view and its logging reach a device together, when that device loads the bundle ' +
+            'deployed after the merge, so the event itself marks the visits that could see the view.',
+        detection: 'ar_scene_3d_time (the stations table\'s ar_scene_3d_sec, ar_scene_3d_models_sec, ' +
+            'ar_scene_3d_turn_sec and ar_scene_3d_tapped). Every visit at which the view was offered reports ' +
+            'at its end, with 0 seconds where the student did not use it. A station row with none did not ' +
+            'offer it: its scene held no placed objects, it was a library scene, the build was older, or the ' +
+            'browser lacked what the view needs.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the 3D view is a design change to the screen view, not an ' +
+            'error. Split or control AR rows at teachers\' scenes on ar_scene_3d_sec and ar_scene_3d_tapped ' +
+            'as the analysis needs; paper rows are untouched.'
     }],
     };
     }
