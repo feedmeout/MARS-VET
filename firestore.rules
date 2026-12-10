@@ -404,8 +404,8 @@ service cloud.firestore {
         strUnder(request.resource.data, 'submittedByRole', 64);
     }
 
-    // The team's answer to a decision is written once (owner's decision of
-    // 7 Dec 2026, with the Recorder's seat): once `optionId` is in, a later
+    // The team's answer to a decision is written once (the owner's decision,
+    // with the Recorder's seat): once `optionId` is in, a later
     // write may merge suggestions but never change the answer or who sent
     // it, so two senders can never overwrite each other.
     function keepsTeamAnswer() {
