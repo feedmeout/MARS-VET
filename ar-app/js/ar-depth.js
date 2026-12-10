@@ -61,6 +61,13 @@
  * item as the view turns. An open clue turns the view most of the way to the
  * front (FRONT_K), so the zoom shows the clue nearly as printed.
  *
+ * THE TEACHERS' SCENES. The same room draws the 3D view of a scene a teacher
+ * built in the Scene Builder, in the screen view (js/scene-3d.js drives it,
+ * through ARDepth.kit): scenePlan() below makes its room from the scene's
+ * own picture, the background on the picture itself and each object the
+ * teacher placed standing out in front of it, drawn as its 3D model where
+ * the object pool has one (assets/models/stock/models.json).
+ *
  * WHERE IT RUNS. In the camera view only, on the pinned card, at stations
  * whose scene config has a `depth` block, where CameraARConfig.depth() says
  * so: 'all' in a camera-demo tab, 'students' elsewhere (only the blocks with
@@ -416,6 +423,111 @@
             .map(function (l) { return { layer: l, model: entry[l.id] }; });
     }
 
+    // ── a teacher's scene (js/scene-3d.js) ──────────────────────────────────
+    //
+    // A scene a teacher built in the Scene Builder is one SVG picture
+    // (js/object-pool.js, composeScene): the motions' CSS, the background (a
+    // library scene's own markup or an embedded photo), then each object the
+    // teacher placed, in order, as an <svg class="mv-o"> of its own. Its room:
+    // the background is the wall, on the picture itself (depth 0: it never
+    // moves), with no floor and no rim; each object stands out in front of it,
+    // in the teacher's order, with a soft shadow on the picture. An object
+    // with a 3D model is drawn as its model, its back SCENE_LIFT in front of
+    // the picture and its front as far out as the model is deep for its width
+    // (the model's own proportions), at most SCENE_DEEP_MAX; one without stands
+    // flat at SCENE_FLAT_Z, with an edge SCENE_FLAT_THICK deep.
+    var SCENE_LIFT = 24, SCENE_DEEP_MAX = 240, SCENE_FLAT_Z = 40, SCENE_FLAT_THICK = 10;
+
+    function attrOf(open, name) {
+        var m = new RegExp('\\s' + name + '="([^"]*)"').exec(open);
+        return m ? m[1] : null;
+    }
+
+    /**
+     * The room of a teacher's scene, from its picture (the SVG's text) and the
+     * stock models' manifest ({ objects: { 'pack/id': { file, art, deep } } }:
+     * art, where the model stands in the object's own picture as fractions of
+     * its viewBox; deep, the model's depth per unit of its width).
+     * Returns { art, layers, cfg, models, fit, problems }:
+     *   art, layers  as parseArt() and plan() give them (layerSvg and
+     *                buildRasters take them); each part keeps its object's
+     *                key (pack/id), and its box (the object's place, the
+     *                art's units) holds the clues on it (factorAt)
+     *   cfg          the room's: the wall on the picture, no floor, no rim
+     *   models       the parts drawn as models: [{ id, key, model: { file,
+     *                art (the model's box on the card), deep } }]
+     *   fit          the picture in the art's 1200 x 800: { W, H (its own
+     *                size), s (art units per picture unit), ox } (contained,
+     *                centred, at the top, as the page's <img> shows it)
+     * The motions are held still, in the pose the picture shows under reduced
+     * motion (a lamp on, drops falling): the room's layers are still images.
+     */
+    function scenePlan(text, man) {
+        var problems = [], none = { layers: [], models: [], problems: problems };
+        var tree = tokenTree(String(text || '')), root = null;
+        for (var i = 0; i < tree.kids.length; i++) if (tree.kids[i].t === 'el' && tree.kids[i].tag === 'svg') { root = tree.kids[i]; break; }
+        if (!root) { problems.push('not an SVG'); return none; }
+        var vb = String(attrOf(root.open, 'viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        if (vb.length !== 4 || vb.some(function (v) { return !isFinite(v); }) || !(vb[2] > 0) || !(vb[3] > 0)) { problems.push('no viewBox'); return none; }
+        var W = vb[2], H = vb[3];
+        var s = Math.min(ART.width / W, ART.height / H), ox = (ART.width - W * s) / 2;
+        var style = '', base = null, objs = [];
+        root.kids.forEach(function (k) {
+            if (k.t !== 'el') return;
+            var cls = attrOf(k.open, 'class') || '';
+            if (k.tag === 'style') style += serialize(k);
+            else if (cls === 'mv-base' && !base) base = k;
+            else if (k.tag === 'svg' && cls === 'mv-o') objs.push(k);
+        });
+        if (!base) { problems.push('no background'); return none; }
+        var art = {
+            head: '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="' + vb.join(' ') +
+                '" preserveAspectRatio="xMidYMin meet">',
+            defs: style.replace('@media (prefers-reduced-motion:reduce),print{', '@media all{'),
+            items: []
+        };
+        var layers = [{ id: 'wall', kind: 'wall', s: factor(0), nodes: [serialize(base)], hole: null }];
+        var models = [], table = (man && man.objects) || {};
+        objs.forEach(function (k, n) {
+            var num = function (a) { return Number(attrOf(k.open, a)); };
+            var x = num('x'), y = num('y'), w = num('width'), h = num('height');
+            if (![x, y, w, h].every(isFinite) || !(w > 0) || !(h > 0)) { problems.push('object ' + (n + 1) + ': no place'); return; }
+            var key = attrOf(k.open, 'data-obj') || '';
+            var box = { x: ox + (x - vb[0]) * s, y: (y - vb[1]) * s, w: w * s, h: h * s };
+            var id = 'o' + (n + 1), markup = serialize(k);
+            var m = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
+            var fits = !!(m && m.file && Array.isArray(m.art) && m.art.length === 4 && m.art.every(isFinite) && m.art[2] > 0 && m.art[3] > 0);
+            var z = SCENE_FLAT_Z, deep = 0, at = null;
+            if (fits) {
+                at = [box.x + m.art[0] * box.w, box.y + m.art[1] * box.h, m.art[2] * box.w, m.art[3] * box.h];
+                // Its back SCENE_LIFT out, its front as far again as it is deep
+                // for its width there (a point at depth z is drawn (EYE_D - z) /
+                // EYE_D of its size: the art's width is the front's).
+                var a = Math.max(0, Number(m.deep) || 0) * at[2];
+                z = Math.min(SCENE_LIFT + SCENE_DEEP_MAX, (SCENE_LIFT + a) / (1 + a / EYE_D));
+                deep = Math.max(2, z - SCENE_LIFT);
+                models.push({ id: id, key: key, model: { file: m.file, art: at.map(function (v) { return +v.toFixed(1); }), deep: +deep.toFixed(1) } });
+            }
+            // Drops, steam and bubbles go past the object's box: its raster
+            // takes room for them.
+            var crop = null;
+            if (/\bmv-(drop|puff|bub)\b/.test(markup)) {
+                var cx0 = Math.max(0, box.x - 0.2 * box.w), cy0 = Math.max(0, box.y - 0.5 * box.h);
+                var cx1 = Math.min(ART.width, box.x + 1.2 * box.w), cy1 = Math.min(ART.height, box.y + 1.5 * box.h);
+                if (cx1 > cx0 && cy1 > cy0) crop = { x: cx0, y: cy0, w: cx1 - cx0, h: cy1 - cy0 };
+            }
+            layers.push({
+                id: id, kind: 'part', order: n, s: factor(z), nodes: [markup], key: key,
+                behind: false, box: box, crop: crop, thick: fits ? 0 : SCENE_FLAT_THICK, shadow: true, pad: 0,
+                extend: null, hover: null, spin: null, clues: []
+            });
+        });
+        return {
+            art: art, layers: layers, cfg: { wall: { z: 0, y: ART.height }, rim: false },
+            models: models, fit: { W: W, H: H, s: s, ox: ox }, problems: problems
+        };
+    }
+
     // ── the tilt ────────────────────────────────────────────────────────────
 
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -707,6 +819,11 @@
         return cur;
     }
 
+    // A layer's whole-card canvas, once its own part is copied out: shrunk at
+    // once (an iPhone keeps a canvas's memory until it is), not left to wait
+    // for the collector while the next layers draw.
+    function drop(c) { c.width = 0; c.height = 0; }
+
     /**
      * Build the room's rasters from the art (fetched text) and the plan.
      * Resolves to { layers: [...with .ras], k }.
@@ -723,16 +840,20 @@
                 var pad = Math.round(PAD * k), wy = planned.cfg.wall.y;
                 if (l.kind === 'wall') {
                     // The wall down to its foot (the floor covers the rest).
+                    // A wall on the picture itself (depth 0: a teacher's
+                    // scene) never moves, so it has no sides to show.
                     var wc = rows(full, 0, Math.min(ART.height, wy + 4) * k);
-                    var pw = padRaster(wc, pad, { left: true, right: true, top: true, bottom: !(wy < ART.height) }, 0.55);
+                    drop(full);
+                    var pw = padRaster(wc, planned.cfg.wall.z ? pad : 0, { left: true, right: true, top: true, bottom: !(wy < ART.height) }, 0.55);
                     cutHole(pw.c, l.hole, k, pw.l, pw.t);
                     pw.y0 = 0;
                     l.ras = pw;
                 } else if (l.kind === 'floor') {
                     // The floor from just above the wall's foot; on below the
                     // card's lower edge too where it comes forward out of it.
-                    var fy = Math.max(0, wy - 2);
-                    var pf = padRaster(rows(full, fy * k, ART.height * k), pad, { left: true, right: true, bottom: !!planned.cfg.floorNear }, 0.5);
+                    var fy = Math.max(0, wy - 2), fr = rows(full, fy * k, ART.height * k);
+                    drop(full);
+                    var pf = padRaster(fr, pad, { left: true, right: true, bottom: !!planned.cfg.floorNear }, 0.5);
                     pf.y0 = fy;
                     l.ras = pf;
                 } else if (l.kind === 'decal') {
@@ -741,14 +862,16 @@
                 } else if (l.kind === 'front') {
                     l.ras = { c: full, l: 0, t: 0, k: lk };
                 } else {
-                    // A part: cropped to its box (margins for its edge and shadow).
-                    var b = l.box || { x: 0, y: 0, w: ART.width, h: ART.height };
+                    // A part: cropped to its box (margins for its edge and shadow),
+                    // or to its crop where its art goes past the box.
+                    var b = l.crop || l.box || { x: 0, y: 0, w: ART.width, h: ART.height };
                     // A margin for the edge and the shadow; none for a part
                     // drawn on round its box (its own edge is stretched out).
                     var m = l.pad ? 0 : 4, bx = Math.max(0, b.x - m), by = Math.max(0, b.y - m);
                     var bw = Math.min(ART.width - bx, b.w + 2 * m), bh = Math.min(ART.height - by, b.h + 2 * m);
                     var crop = canvas(bw * k, bh * k);
                     crop.getContext('2d').drawImage(full, bx * k, by * k, bw * k, bh * k, 0, 0, crop.width, crop.height);
+                    drop(full);
                     var ras = { c: crop, l: 0, t: 0, x: bx, y: by, w: bw, h: bh };
                     if (l.extend && l.extend.bottom && l.box) {
                         // The part goes on below its box (a figure behind a
@@ -802,7 +925,8 @@
             }
             drawLayer(g, planned, l, eye, t, o);
         }
-        if (shade) drawRim(g);
+        // The card's rim; a teacher's scene has none (its picture is no box).
+        if (shade && planned.cfg.rim !== false) drawRim(g);
     }
 
     // A part's hover (Inspector Pixel): its offset at time t (the art's units).
@@ -1202,6 +1326,20 @@
         return null;
     }
     function needsPermission() { return !!permissionAsker(); }
+    // The same question from the screen view's "See in 3D" (js/scene-3d.js),
+    // straight from its tap: one answer holds for the page, the camera view's
+    // room included. Resolves true where the readings come (granted, or no
+    // question to ask), false where they do not.
+    function askMotion() {
+        var asker = permissionAsker();
+        if (!asker || motionGranted) return global.Promise.resolve(true);
+        try {
+            return asker.requestPermission().then(function (stt) {
+                if (stt === 'granted') motionGranted = true;
+                return motionGranted;
+            }, function () { return false; });
+        } catch (e) { return global.Promise.resolve(false); }
+    }
     // Once per page, not per station (every station has a room): an iPhone's
     // motion access, once granted, holds for the page, so the next station's
     // room listens at once, with no button; the hint shows once. The same
@@ -1569,6 +1707,17 @@
         attach: attach,
         /** Whether "Tap to see in 3D" was tapped on this page (the camera view's time reports it). */
         tapped: function () { return tapped3d; },
+        // What js/scene-3d.js draws a teacher's scene with: the same room, tilt,
+        // motion access and models as the camera view's.
+        kit: {
+            scenePlan: scenePlan, buildRasters: buildRasters, drawRoom: drawRoom, release: release,
+            createTilt: createTilt, factorAt: factorAt, viewGoal: viewGoal, factor: factor, depthOf: depthOf,
+            screenAngle: screenAngle, needsMotion: needsPermission, askMotion: askMotion,
+            motionAllowed: function () { return !needsPermission() || motionGranted; },
+            importModule: importModule, MODELS_MODULE: MODELS_MODULE,
+            ART: ART, EYE_D: EYE_D, REST: REST, TILT_MAX: TILT_MAX, SMOOTH_S: SMOOTH_S,
+            RASTER_K: RASTER_K, RASTER_K_LOW: RASTER_K_LOW, SLOW_DRAW_MS: SLOW_DRAW_MS, SLOW_N: SLOW_N, FADE_MS: FADE_MS
+        },
         // The pure parts, for the unit tests.
         _logic: {
             parseArt: parseArt, serialize: serialize, plan: plan, layerSvg: layerSvg, factor: factor, depthOf: depthOf,
@@ -1577,6 +1726,7 @@
             poseAngles: poseAngles, eyeFor: eyeFor, calibrate: calibrate, createTilt: createTilt,
             viewGoal: viewGoal, camRegion: camRegion, cameraSurfaces: cameraSurfaces, CAM_K: CAM_K, CAM_CUT_MS: CAM_CUT_MS,
             modelKey: modelKey, modelParts: modelParts, MODELS_DIR: MODELS_DIR, MODELS_MODULE: MODELS_MODULE,
+            scenePlan: scenePlan, SCENE_LIFT: SCENE_LIFT, SCENE_DEEP_MAX: SCENE_DEEP_MAX, SCENE_FLAT_Z: SCENE_FLAT_Z, SCENE_FLAT_THICK: SCENE_FLAT_THICK,
             ART: ART, EYE_D: EYE_D, REST: REST, TILT_GAIN: TILT_GAIN, TILT_MAX: TILT_MAX, EYE_MAX: EYE_MAX, FRONT_K: FRONT_K,
             RECENTRE_S: RECENTRE_S, PAD: PAD, SLOW_DRAW_MS: SLOW_DRAW_MS, SLOW_N: SLOW_N,
             TRACK_DEAD: TRACK_DEAD, CAL_SEEN: CAL_SEEN, CAL_N: CAL_N, CAL_CLEAR: CAL_CLEAR, JUMP: JUMP, G_MAX: G_MAX
