@@ -72,7 +72,7 @@ authoritative.
 
 ## Bilingual content
 
-- Whether the Greek of the teacher side (hub-i18n.js, teacher-dashboard/dashboard-i18n.js, the analytics dashboard's TD_I18N) has since been reviewed by a native speaker. It is shown to teachers since 2 Dec 2026; the hub table still marks it as AI-drafted and awaiting review, and the review status itself is not recorded in code.
+- Whether the Greek of the teacher side (hub-i18n.js, teacher-dashboard/dashboard-i18n.js, the analytics dashboard's TD_I18N) has since been reviewed by a native speaker. It is shown to teachers since 2 Dec 2026; the hub table still marks it as awaiting review, and the review status itself is not recorded in code.
 - Whether the catalogue's per-term `pronunciation` field is intended to be used. Grep across all of ar-app/ finds no consumer — only vocab-spec.json's `ipa` reaches the popover — but nothing in code says whether the field is legacy, redundant, or awaiting a reader.
 - Whether `collaborativeRoles`, `groupSizeAdaptation`, `languageFocus`, `targetLevel`, `templateType`, `narrativeFlow`, `scaffoldingLevel`, `keyDiscovery`, `transitionHook` and `location.markerId`/`marker` are intentionally documentation-only. All are authored throughout scenarios-data.js and read by nothing in ar-app/ (verified by grep); `collaborativeRoles` even uses a `titleEl`/`descriptionEl` suffix convention that no reader implements.
 - Whether the drafted CEFR tiers hold. Every vocabulary entry carries a tier (`"cefr": "A2" | "B1" | "B2"`) and every scenario a `cefrVariants` mapping, both drafted and awaiting an EFL specialist's review; nothing in the tree records that review.

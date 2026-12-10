@@ -1691,7 +1691,7 @@ const PseudonymisedIds = {
      * The SCH# pseudonym of a school, the same for every teacher who names
      * it and on every device.
      *
-     * Owner decision: a School field on the teacher
+     * The owner's decision: a School field on the teacher
      * profile, and only the SCH# pseudonym leaves the platform. assignSchoolId
      * alone cannot give that: its counter is per device, so two teachers of
      * one school would get different numbers and two schools the same one.

@@ -44,10 +44,9 @@ const ConditionSystem = {
             return;
         }
 
-        // NOTE: init() used to fall back to reading the team's latest
-        // /sessions doc from Firestore. Server-side per-teacher isolation
-        // now denies that read to students (sessions are teacher-scoped),
-        // so the fallback could never succeed again and was removed.
+        // NOTE: init() does not read the team's latest /sessions doc from
+        // Firestore. Server-side per-teacher isolation denies that read to
+        // students (sessions are teacher-scoped), so it could never succeed.
         // Conditions reach the student through the team doc: the hub stamps
         // team.condition on every /teams doc (TeamManager.setClassCondition)
         // and app.js reads it on join, then caches it in localStorage. The
@@ -68,8 +67,8 @@ const ConditionSystem = {
         // replaces any stale AR condition cached on the device when a class
         // is reassigned, (b) lets analytics record the truth, and (c) lets
         // the app show its paper-class notice instead of a silent hybrid of
-        // asymmetric content with symmetric chrome (the old behaviour when
-        // the value was rejected and currentCondition stayed null/stale).
+        // asymmetric content with symmetric chrome (what would happen if
+        // the value were rejected and currentCondition stayed null/stale).
         if (!this.isValidCondition(condition) && !this.isPaperCondition(condition)) {
             console.error('Invalid condition:', condition);
             return false;

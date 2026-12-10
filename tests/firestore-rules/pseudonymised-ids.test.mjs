@@ -26,15 +26,14 @@ useRulesTestEnv('demo-rules-pseudonymised-ids');
 // =====================================================================
 
 test('pseudonymised_ids: create requires a signed-in caller', async () => {
-    // GUARANTEE CORRECTED. The test (and the old rule comment) claimed a
-    // student reserving their own S### "is unauthenticated at that moment".
-    // The client disproves it: reserveStudentId returns null unless
-    // ensureAuth yields a user, every mapping writer calls ensureAuth first
-    // (pseudonymised-ids.js), and the reservation transaction's counter
-    // update in pseudonymised_ids_meta always required auth anyway — so an
-    // unauthenticated create could never complete the documented flow. The
-    // open create served nothing but out-of-app drive-bys and is closed;
-    // the shape lock below is unchanged.
+    // A student reserving their own S### is never unauthenticated:
+    // reserveStudentId returns null unless ensureAuth yields a user, every
+    // mapping writer calls ensureAuth first (pseudonymised-ids.js), and the
+    // reservation transaction's counter update in pseudonymised_ids_meta
+    // requires auth anyway — so an unauthenticated create could never
+    // complete the documented flow. An open create would serve nothing but
+    // out-of-app drive-bys, so it is closed; the shape lock below applies
+    // either way.
     const shape = { entityType: 'student', internalId: 'S001', pseudoId: 'S001',
         assignedAt: '2026-07-27T00:00:00Z' };
     await assertFails(setDoc(
@@ -130,15 +129,12 @@ test('opaque internalIds still create fine (ingest must not break)', async () =>
 });
 
 // ---------------------------------------------------------------------
-// The opacity guard was fail-OPEN in three ways.
+// The opacity guard must fail CLOSED in three ways.
 //
 // It matters because `get` is open to any signed-in client (the id
 // reservation needs it) and the doc ids are `student_S001`, `student_S002`,
 // … — enumerable one at a time, without the `list` that closed. The
 // guard IS the control that makes an open `get` safe.
-//
-// All three were confirmed against the emulator by writing the payload and
-// watching it SUCCEED before the guard was rewritten.
 // ---------------------------------------------------------------------
 
 test('a non-string internalId no longer skips the check', async () => {
@@ -158,8 +154,8 @@ test('a non-string internalId no longer skips the check', async () => {
 });
 
 test('PII can no longer ride along in an extra key', async () => {
-    // There was no key allowlist, and the guard only ever looked at
-    // internalId — so a perfectly opaque internalId next to `realName` passed.
+    // The guard looks at internalId, so without a key allowlist a perfectly
+    // opaque internalId next to `realName` would pass.
     await assertFails(setDoc(doc(authed('anon-student'), 'pseudonymised_ids/student_S903'), {
         entityType: 'student', internalId: 'S903', pseudoId: 'S903',
         realName: 'Maria Papadopoulou', email: 'm@school.gr',
@@ -185,7 +181,7 @@ test('an opaque token with a name glued on is refused', async () => {
 });
 
 test('pseudoId is held to the same shape as internalId', async () => {
-    // It is the other identifier in the doc and was never checked at all.
+    // It is the other identifier in the doc, so the guard must check it too.
     await assertFails(setDoc(doc(authed('anon-student'), 'pseudonymised_ids/student_S906'),
         { entityType: 'student', internalId: 'S906', pseudoId: 'Maria Papadopoulou' }));
 });
@@ -301,8 +297,8 @@ test('reservation: authed (anonymous-student) client CAN create a student_S### r
 });
 
 // ── One student id per account (studentIdClaims) ─────────────────────────
-// A single signed-in client used to be able to create student_S001..S500 in
-// a loop and leave every later student on a provisional id.
+// Without a claim, a single signed-in client could create student_S001..S500
+// in a loop and leave every later student on a provisional id.
 
 test('reservation: a student_S### doc without the account\'s claim is refused', async () => {
     await assertFails(setDoc(doc(authed('student-anon-1'), 'pseudonymised_ids/student_S001'), RESERVATION));
@@ -440,7 +436,7 @@ test('studentCounter: students may only move the counter FORWARD, and only with 
     await seedCounter(5);
     // The reservation transaction's write: claim S005, counter to 6.
     await assertSucceeds(reserveBatch(authed('student-anon-1'), 'student-anon-1', 'S005', { counterNext: 6 }));
-    // Moving it with no reservation, the old one-write attack: denied.
+    // Moving it with no reservation, the one-write attack: denied.
     await assertFails(setDoc(doc(authed('student-anon-2'), 'pseudonymised_ids_meta/studentCounter'),
         { next: 7 }, { merge: true }));
     // Rewind — would resurrect already-reserved numbers — denied.
@@ -453,8 +449,8 @@ test('studentCounter: students may only move the counter FORWARD, and only with 
 
 test('studentCounter: a jump past the probe window or the id space is rejected', async () => {
     // reserveStudentId probes 40 slots past the hint (RESERVE_PROBES). One
-    // write of {next: 501} used to send every client back to S001..S040, and
-    // a cohort past S040 then got no id at all; {next: 100000} bricked it.
+    // write of {next: 501} would send every client back to S001..S040, so a
+    // cohort past S040 would get no id at all; {next: 100000} would brick it.
     await seedCounter(5);
     await assertFails(reserveBatch(authed('student-anon-1'), 'student-anon-1', 'S005', { counterNext: 100000 }));
     await assertFails(reserveBatch(authed('student-anon-2'), 'student-anon-2', 'S500', { counterNext: 501 }));
@@ -555,12 +551,12 @@ test('pseudonymised_ids: widening the allowlist did not open it', async () => {
 // ─────────────────────────────────────────────────────────────────────────
 // /pseudonymised_ids must accept the pseudonym the KIOSKS mint.
 //
-// The fix replaced the paper arm's device-local P### counter (every fresh tablet
-// re-minted P001) with a pseudonym derived from the identity hash:
-// `'P_' + internalId.slice(2)` of a `k_<hex8>` key. That half shipped without
-// its rules half, so _syncToFirebase was denied for every canonical paper
-// identity — and the failure is a console.warn inside a catch, on an
-// unauthenticated kiosk nobody is watching.
+// The paper arm derives its pseudonym from the identity hash, not from a
+// device-local P### counter (every fresh tablet would re-mint P001):
+// `'P_' + internalId.slice(2)` of a `k_<hex8>` key. Without a matching rule,
+// _syncToFirebase would be denied for every canonical paper identity — and
+// the failure is a console.warn inside a catch, on an unauthenticated kiosk
+// nobody is watching.
 // ─────────────────────────────────────────────────────────────────────────
 
 test('pseudonymised_ids: a kiosk can write its P_<hex8> pseudonym', async () => {

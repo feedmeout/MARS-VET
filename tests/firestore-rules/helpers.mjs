@@ -55,9 +55,9 @@ export function authed(uid = 'test-user') {
 //
 // `authed()` above does NOT model a student: the emulator stamps its token
 // with a non-anonymous sign_in_provider, so a rule that distinguishes the two
-// passes `authed()` either way. Several rules were written as though
-// `request.auth != null` meant "a staff member", and without anonymous() a
-// test for that class of bug passes against the unfixed rule.
+// passes `authed()` either way. A rule that treats `request.auth != null` as
+// "a staff member" would pass such a test, so a test for that class of bug
+// needs anonymous() to fail against it.
 export function anonymous(uid = 'anon-student') {
     return testEnv.authenticatedContext(uid, {
         firebase: { sign_in_provider: 'anonymous' },
@@ -90,7 +90,7 @@ export function designatedAdmin(uid) {
 
 // Seed a teacher doc (rules-disabled) so isTeacher()/isExistingAdmin() resolve.
 // Defaults to an ACTIVATED teacher — the realistic state for a teacher who can
-// act, and what the hardened isTeacher() now requires. A test that needs a
+// act, and what isTeacher() requires. A test that needs a
 // pending / pre-activation teacher passes { activated: false } explicitly.
 export async function seedTeacher(uid, data = {}) {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -101,7 +101,7 @@ export async function seedTeacher(uid, data = {}) {
 // A rostered student: an e-mail account on the team's teacher-written roster,
 // the only way the app places a student on a team (roster auto-placement).
 // Team collaboration reads and writes are roster-checked (firestore.rules
-// onTeamRoster), so the old `unauth()` teammate no longer models anyone.
+// onTeamRoster), so an `unauth()` teammate would model no real student.
 export const ROSTER_EMAIL = 'teammate@school.gr';
 export function teammate(uid = 'teammate-uid', email = ROSTER_EMAIL) {
     return authedEmail(uid, email);

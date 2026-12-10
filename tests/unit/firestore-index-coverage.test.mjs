@@ -1,24 +1,25 @@
 /**
- * Three composite indexes the shipped app needs were never declared.
+ * Every composite index the shipped app needs is declared.
  *
  * Firestore serves a query that filters on one field and orders (or ranges)
  * on another only from a composite index whose fields are the equality
  * fields followed by the ordered field, in the query's direction. Without it
  * the query fails with "The query requires an index". The emulators do not
- * enforce indexes, so every suite here ran green while, on a real project:
+ * enforce indexes, so a missing one passes every suite here and fails only on
+ * a real project. Three that are easy to miss:
  *
  *   - getEventsForSession (firebase-service.js) reads `events` where
  *     sessionId == (and teacherUid ==, via _scopedCollection, for a non-admin
- *     teacher) ordered by timestamp DESC. firestore.indexes.json declared the
- *     ASCENDING pair only, so the newest-first read failed and the LA
- *     Dashboard's per-session event lists came back empty. Seen live on
- *     ar-vet-px, which is deployed from the same firestore.indexes.json.
+ *     teacher) ordered by timestamp DESC, so it needs the DESCENDING pair as
+ *     well as the ASCENDING one; without it the LA Dashboard's per-session
+ *     event lists come back empty. The same firestore.indexes.json is
+ *     deployed to the ar-vet-px project.
  *   - a teacher's date-ranged research export (research-analytics-export.js
  *     getSessions -> _readResearchCollection: teacherUid ==, a startTime
  *     range, orderBy startTime, then documentId) needs sessions (teacherUid
- *     ASC, startTime ASC); only the DESC twin was declared.
+ *     ASC, startTime ASC) as well as the DESC twin.
  *
- * FIXED by declaring events (sessionId ASC, timestamp DESC), events
+ * They are declared: events (sessionId ASC, timestamp DESC), events
  * (teacherUid ASC, sessionId ASC, timestamp DESC) and sessions (teacherUid
  * ASC, startTime ASC). The read cost the indexes unlock is bounded separately
  * (la-dashboard-read-bound.test.mjs).
@@ -35,13 +36,8 @@
  * Equality-only queries need no composite index (Firestore merges the
  * single-field ones) and are not listed.
  *
- * Mutation: delete any one of the three new indexes and case 1 or 2 fails;
+ * Mutation: delete any one of the three indexes and case 1 or 2 fails;
  * add an .orderBy( to any app file and case 4 fails.
- *
- * Fails against the unmodified tree: 5 of 6 (cases 1-3: the three indexes
- * are missing; cases 4 and 5: the per-session read lived in
- * getEventsForSession, with no `since` branch, so neither the census nor the
- * site list matches it); case 6 held.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -169,8 +165,8 @@ const SITES = [
     // are asked for while recently seen: teacherUids == [] and a lastSeen range.
     { file: 'ar-app/hub.html', site: '_queries(db, uid) {', calls: { range: 2 },
         shapes: [{ collection: 'students', eq: ['teacherUids'], order: ['lastSeen', ASC] }] },
-    // remove() matches the roster client-side now: array-contains next to the
-    // teams owner filter would have needed a composite index.
+    // remove() matches the roster client-side: array-contains next to the
+    // teams owner filter would need a composite index.
 
     // ── ar-app/app.js ─────────────────────────────────────────────────────
     { file: 'ar-app/app.js', site: '_armRosterWatch(email) {', calls: { range: 1 }, shapes: [] },

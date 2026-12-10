@@ -246,24 +246,22 @@
 
                     // Check if user is an activated teacher.
                     //
-                    // The teachers-doc read used to sit inside the same try as the
-                    // whole rest of the gate, whose catch redirected to the
-                    // login page. So an activated teacher opening the hub on
-                    // flaky school Wi-Fi — analytics/firebase-service.js asks
-                    // for IndexedDB persistence but may lose the ordering race
+                    // The teachers-doc read has its own try, apart from the
+                    // rest of the gate (whose catch redirects to the login
+                    // page). An activated teacher opening the hub on flaky
+                    // school Wi-Fi — analytics/firebase-service.js asks for
+                    // IndexedDB persistence but may lose the ordering race
                     // (see its script tag), so the read can simply reject
-                    // when offline — was ejected to login and told to
-                    // re-activate an account
-                    // that was already activated. Mid-lesson, when they most
-                    // need the orchestration view, and it only self-healed on
-                    // a manual reload because onAuthStateChanged does not
-                    // re-fire.
+                    // when offline — must not be ejected to login and told to
+                    // re-activate an account that is already activated, mid-
+                    // lesson, when they most need the orchestration view.
+                    // onAuthStateChanged does not re-fire, so only a manual
+                    // reload would recover.
                     //
-                    // Every sibling gate already failed OPEN on the identical
-                    // read: analytics/teacher-dashboard.html reveals in its
-                    // catch, index.html's student gate has a fail-open budget,
-                    // and teacher-login treats a failed read as data={}. The
-                    // hub was the outlier.
+                    // Every sibling gate fails OPEN on the identical read:
+                    // analytics/teacher-dashboard.html reveals in its catch,
+                    // index.html's student gate has a fail-open budget, and
+                    // teacher-login treats a failed read as data={}.
                     //
                     // Failing open is safe because firestore.rules is the real
                     // boundary: every teacher-scoped read and write is gated
@@ -394,7 +392,7 @@
                             window.__mcConditionsUnsub = null;
                             // Attached after the sign-in hydration: a class in
                             // a research arm turns research mode on
-                            // (decision 8), and so does a pin that arrives later.
+                            // (see the research-mode comment), and so does a pin that arrives later.
                             if (typeof window.mcResearchModeForArmedClasses === 'function') {
                                 try { window.mcResearchModeForArmedClasses(); } catch (_) {}
                             }
@@ -838,15 +836,15 @@
                                             ? (legacyPins.data().assignments || null) : null;
                                         // The legacy doc is GLOBAL — every teacher wrote into
                                         // one map keyed by class NAME. Migrating it wholesale
-                                        // reproduces the very bug the filter exists to close: a
-                                        // live probe caught teacher B inheriting teacher A's
-                                        // "B2 Mechanics" pin on first sign-in. Take only the
+                                        // reproduces the very bug the filter exists to close:
+                                        // teacher B would inherit teacher A's "B2 Mechanics"
+                                        // pin on first sign-in. Take only the
                                         // pins for classes the SIGNED-IN teacher owns.
                                         //
                                         // A matching name is not ownership: names collide
                                         // across teachers by design ("Α1", "Β2"), so B's own
-                                        // "Β2" still took A's pin, and the next Teams paint
-                                        // restamped B's teams into A's arm. Take a pin only
+                                        // "Β2" would take A's pin, and the next Teams paint
+                                        // would restamp B's teams into A's arm. Take a pin only
                                         // when the signed-in teacher set it — every pin entry carries
                                         // assignedBy (the email); older entries without it
                                         // stay behind and the class reads as Not assigned.
@@ -974,12 +972,12 @@
                         // once and stamped on the doc — see the function.
                         gateEnsureTeacherPseudonym(user.uid, doc.data());
 
-                        // Session recovery, take two. loadActiveSession() runs
+                        // Session recovery, second pass. loadActiveSession() runs
                         // at DOMContentLoaded — BEFORE the auth callback resolves —
-                        // so its Firestore recovery query was always skipped
-                        // (currentTeacher was unset) and the Session pane
-                        // trusted localStorage alone. On a fresh device or
-                        // browser that meant "No active session. Start a
+                        // so its Firestore recovery query is skipped
+                        // (currentTeacher is unset) and the Session pane
+                        // trusts localStorage alone. On a fresh device or
+                        // browser that would mean "No active session. Start a
                         // session below." over a live session still gating and
                         // admitting students — invisible here, unendable here,
                         // and one Start away from an orphan duplicate. Re-run
@@ -1093,15 +1091,13 @@
         })();
     </script>
     <!-- Webfonts, loaded so they can NEVER block the page.
-         The fonts used to be a CSS @import at the top of the <style> below. A CSS
-         @import is render-blocking AND script-blocking: while it is pending the
-         parser will not run any script, so a slow or unreachable
-         fonts.googleapis.com left the page stuck in readyState "loading" with
-         every control dead and no error — measured at 12s+ and still hanging,
-         with none of the page's own functions ever defined. That is not a
-         hypothetical for MARS-VET: EU schools commonly block Google Fonts
-         on GDPR grounds, and a classroom's wifi is exactly where a third-party
-         request stalls.
+         A CSS @import at the top of the <style> below would be render-blocking
+         AND script-blocking: while it is pending the parser will not run any
+         script, so a slow or unreachable fonts.googleapis.com would leave the
+         page stuck in readyState "loading" with every control dead and no
+         error. That is a real risk for MARS-VET: EU schools commonly block
+         Google Fonts on GDPR grounds, and a classroom's wifi is exactly where
+         a third-party request stalls.
          media="print" makes the browser fetch it at low priority without
          blocking; onload promotes it to all. If it never arrives, the page is
          fully usable in the fallback stack every rule already declares —
@@ -1310,8 +1306,8 @@
         }
 
         /* Two columns need room in the PANE, not a wide window: beside the
-           Needs-attention panel a 900px rule still split the pane in two and
-           left the report in a 230px strip (user test, 3 Dec 2026). The pane
+           Needs-attention panel a 900px rule would split the pane in two and
+           leaves the report in a 230px strip. The pane
            measures itself, so there the report takes the full width and the
            key follows it. */
         #mc-sub-grading { container-type: inline-size; }
@@ -2407,7 +2403,7 @@
             padding: 3px 8px;
             border-radius: 8px;
             /* A darker wash, not a lighter one: white "READY" on the green
-               lightened by 25% white read 3.29:1 (axe, 2 Dec 2026). */
+               lightened by 25% white reads 3.29:1 (axe). */
             background: rgba(0,0,0,0.22);
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -3485,8 +3481,7 @@
 
         /* Logged-in students (Teams tab). On a phone the team menu stays beside
            the name at up to about half the row, so a row is about 60 px
-           (the demo review, decision 27; it was about 95 px with the menu on
-           a line of its own); the tick box gets a finger-sized target; a
+           (about 95 px with the menu on a line of its own); the tick box gets a finger-sized target; a
            disabled action looks disabled. */
         #mc-student-roster-container .mcsr-tickwrap { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px 0 -6px -6px; cursor: pointer; }
         #mc-student-roster-container .mcsr-tickwrap input { width: 16px; height: 16px; margin: 0; cursor: pointer; }
@@ -3511,7 +3506,7 @@
         .mc-attn-toggle:hover { background: #EEF3F8; }
         .mc-attn-toggle__closed { display: none; }
         /* On a phone the class list takes the whole width, with no sidebar
-           rule beside an empty gutter (user test, p5). */
+           rule beside an empty gutter. */
         @media (max-width: 699px) {
             #mc-sidebar { flex: 1 1 100% !important; min-width: 0 !important; border-right: none !important; padding-right: 0 !important; }
         }
@@ -3589,10 +3584,9 @@
         body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
         /* Touch targets: on a phone or tablet every button, menu, field, tab
-           and fold at least 44 px tall, a button at least 44 px wide (user
-           test, 2 Dec 2026: the tabs and sub-tabs 39 px, Logout 34, "Set your
-           school" 21, the filter chips 27, menus and small buttons 21-36).
-           Only where the main pointer is a finger: desktop layouts are
+           and fold at least 44 px tall, a button at least 44 px wide (the
+           tabs, Logout, "Set your school", the filter chips and the small
+           buttons all measured below that). Only where the main pointer is a finger: desktop layouts are
            unchanged. */
         @media (pointer: coarse) {
             button, select, summary, [role="tab"],
@@ -3602,20 +3596,18 @@
             }
             button { min-width: 44px; }
             /* The tick beside a student in the Teams roster: its label is
-               the target, 44 px square (28 px before). */
+               the target, 44 px square. */
             #mc-student-roster-container .mcsr-tickwrap { width: 44px; height: 44px; margin: -8px 0 -8px -8px; }
             #mc-student-roster-container .mcsr-tickwrap input { width: 20px; height: 20px; }
         }
 
         /* ── The hub on a phone ──────────────────────────────────────────
-           The owner's review of 8 Dec 2026: "Teacher view from mobile phone
-           is messed up visual/UI-UX-wise." Measured at 390 px before this
-           block: the header took 210 px for a logo, a name and three
-           buttons; the five tabs wrapped onto two uneven rows; two paddings
-           (30 px around the tab, 25 px inside its card) left 280 px for the
-           content, so every line wrapped twice; a class's name stood three
-           times above its Session controls; a student took a 150 px card;
-           the build tag floated over the page. Desktop layouts are
+           At 390 px the desktop layout would take 210 px of header for a
+           logo, a name and three buttons; wrap the five tabs onto two uneven
+           rows; leave 280 px for the content between two paddings (30 px
+           around the tab, 25 px inside its card); repeat a class's name
+           three times above its Session controls; give a student a 150 px
+           card; and float the build tag over the page. Desktop layouts are
            unchanged: every layout rule below sits under max-width 600 px
            (699 px where the My Classes columns already stack); the two
            outside them hide the phone's short tab names and change nothing
@@ -3759,17 +3751,16 @@
             .mc-attn-toggle { justify-content: center; }
         }
 
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+        /* Running text is justified, at the owner's request ("Text
            should be fully justified where possible"), the rule the student
            pages follow. Greek breaks at syllables where the browser can,
            English never. Headings, names, buttons, chips and centred notes
-           keep their own alignment. His phone test of the same day found the
-           Help tab's notes still ragged, so a sweep of every tab, in both
-           languages and in research mode, added the rest: the Help tab's
-           lead, list, notes and role table, the scenario editor's steps, the
-           scene builder's and print materials' notes, the Session and Grading
-           lines, the grading key, the roster's line, the data categories and
-           the leaderboard's scoring line. */
+           keep their own alignment. The list covers every tab, in both
+           languages and in research mode: the Help tab's lead, list, notes
+           and role table, the scenario editor's steps, the scene builder's
+           and print materials' notes, the Session and Grading lines, the
+           grading key, the roster's line, the data categories and the
+           leaderboard's scoring line. */
         .section-card > p, .mc-hint, .mc-grading-note, .mc-grading-report, .mc-set-help,
         #mc-research-mode-help, #help-research-mode-help, .help-step__body p, .mc-session-print > span,
         .help-lead, .help-list li, .help-note, .help-roles td + td, .wizard-panel p,
@@ -3787,9 +3778,8 @@
             -webkit-hyphens: auto; hyphens: auto;
         }
         /* The Help tab's role table: each role's icon and name on one line, as
-           the Critic's always was (the owner's phone test of 8 Dec 2026: on a
-           phone the Navigator's, the Narrator's and the Recorder's icons stood
-           over their names). */
+           the Critic's is (otherwise on a phone the Navigator's, the
+           Narrator's and the Recorder's icons stand over their names). */
         .help-roles td:first-child { white-space: nowrap; }
     </style>
 </head>
@@ -3832,7 +3822,7 @@
                      header's second row, beside the language switch. -->
                 <div class="hub-who">
                 <div id="teacher-name" style="font-weight: 600; margin-bottom: 5px;"></div>
-                <!-- The teacher's school (owner decision, 30 October 2026: a
+                <!-- The teacher's school (the owner's decision: a
                      School field on the teacher profile). Stored on the
                      teacher's own doc; research exports carry only its SCH#
                      pseudonym (hubEditSchool). Hidden until a teacher is
@@ -3920,10 +3910,10 @@
                 </aside>
 
                 <!-- Right column: detail pane -->
-                <!-- min-width was a flat 320px, which cannot fit a 360px
-                     phone once the section-card's padding is taken out, so the
-                     whole hub scrolled sideways and the right edge of every
-                     panel sat off-screen. min() keeps the 320px floor that
+                <!-- A flat 320px min-width cannot fit a 360px phone once the
+                     section-card's padding is taken out: the whole hub would
+                     scroll sideways, with the right edge of every panel
+                     off-screen. min() keeps the 320px floor that
                      stops the detail pane collapsing next to the sidebar on
                      desktop, and lets it fall back to the container's own
                      width when there is less than that to give. -->
@@ -3963,8 +3953,8 @@
                              selected; hidden otherwise. -->
                         <p id="mc-teams-role-hint" class="mc-hint" style="display: none; margin: 0 0 14px; font-size: 0.82rem; color: var(--text-light); line-height: 1.5;"></p>
                         <!-- The class's teams first, then the students to place:
-                             under a roster of twenty rows the team cards began
-                             some 2,200px down the page (user test, 3 Dec 2026). -->
+                             under a roster of twenty rows the team cards would
+                             begin some 2,200px down the page. -->
                         <div id="mc-teams-container">
                             <div class="lb8-loading">
                                 <div class="lb8-spinner"></div>
@@ -4004,9 +3994,9 @@
                      when it wraps under the main column. max-width keeps it
                      from sprawling on desktop, unchanged. -->
                 <!-- Only while a lesson runs (mcSyncAttnRail), and the teacher
-                     can fold it to a button: it took a third of the screen
-                     beside every class, with no lesson to watch, and cut the
-                     class's team cards (user test, 2 Dec 2026, B2). -->
+                     can fold it to a button: otherwise it takes a third of the
+                     screen beside every class, with no lesson to watch, and
+                     cuts the class's team cards. -->
                 <aside class="hub-aside" id="mc-attn-aside" hidden style="flex: 1 1 360px; min-width: min(280px, 100%); max-width: 380px;">
                     <button type="button" id="mc-attn-toggle" class="mc-attn-toggle" aria-controls="attn-panel" aria-expanded="true" onclick="mcToggleAttnRail()">
                         <span class="mc-attn-toggle__open"><span data-i18n="hub.mc.attn.hide">Hide the panel</span> <span aria-hidden="true">›</span></span>
@@ -4117,7 +4107,7 @@
                     <div>
                         <label for="mc-v2-new-cefr" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;" data-i18n="hub.mc.modal.cefr">English level (CEFR)</label>
                         <!-- Options filled by mcV2OpenCreateClassModal from the
-                             same list the Settings tab uses (B1 default). Not
+                             same list the Settings tab uses (B1 is the default). Not
                              locked by a research condition: the level is a
                              class property, the same in every arm. -->
                         <select id="mc-v2-new-cefr" style="width: 100%; padding: 8px 12px; border: 1px solid #E1E7ED; border-radius: 6px; font-size: 0.95rem;"></select>
@@ -4466,13 +4456,10 @@
                             <div style="background: #F9E7E5; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
                                 <h5 id="scaffold-high-label" style="margin-bottom: 10px; color: #8E2F26;"><span class="status-dot" aria-hidden="true"></span><span data-i18n="hub.ce.s5.high">Full writing help</span></h5>
                                 <p style="font-size: 0.8rem; color: #8E2F26; margin-bottom: 10px;" data-i18n="hub.ce.s5.high.p">Maximum support: Fill-in-the-blank template with sentence starters</p>
-                                <!-- The placeholder was a medical PATIENT ASSESSMENT REPORT
-                                     (patient name, blood pressure, symptoms) on an HVAC and
-                                     Tourism platform, and unlike every sibling field in the
-                                     wizard it was hardcoded English with no
-                                     data-i18n-placeholder. A teacher writing their first
-                                     scenario was shown an example from the wrong profession,
-                                     in the wrong language. -->
+                                <!-- The placeholder is an example from the platform's own
+                                     professions (HVAC and Tourism). It is hardcoded English
+                                     with no data-i18n-placeholder, unlike its sibling fields
+                                     in the wizard. -->
                                 <textarea id="scaffold-high" rows="6" placeholder="REFRIGERATION SERVICE REPORT
 
 Customer: ___
@@ -4859,12 +4846,11 @@ Remember to:
                         <button class="btn btn-outline" onclick="prevEditTab()" id="edit-btn-prev" style="display: none;" data-i18n="hub.ce.btn.prev">← Previous</button>
                         <div style="flex: 1;"></div>
                         <div style="display: flex; gap: 10px; align-items: center;">
-                            <!-- The "Preview" button that sat here opened index.html?preview=true
-                                 in a popup. No preview mode exists: the student app ignores the
-                                 param, nothing ever read the sessionStorage copy of the unsaved
-                                 edits, and the teacher gate bounces a signed-in teacher straight to
-                                 student-login — so it previewed nothing. Removed rather than
-                                 left lying (owner-removals precedent). -->
+                            <!-- No "Preview" button here: no preview mode exists. The
+                                 student app ignores a ?preview=true param, nothing reads a
+                                 sessionStorage copy of the unsaved edits, and the teacher gate
+                                 bounces a signed-in teacher straight to student-login, so such a
+                                 button would preview nothing. -->
                             <button class="btn btn-primary" onclick="saveScenarioChanges()"><span class="micon micon-save" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.saveChanges">Save Changes</span></button>
                             <span id="save-status" style="font-size: 0.85rem;"></span>
                         </div>
@@ -5371,10 +5357,9 @@ Remember to:
                 <span class="materials-label mv-research-only" data-i18n="hub.pm.qr.label">For teams assigned to AR conditions — generates scannable QR codes for each station</span>
                 <span class="materials-label mv-ordinary-only" data-i18n="hub.pm.qr.labelPlain">Generates one QR code that opens the student app (students sign in or continue as a guest)</span>
                 <div class="qr-controls">
-                    <!-- The address box had no label, only a "Base URL"
-                         placeholder that disappears once it holds the address,
-                         so a teacher saw a raw web address with nothing saying
-                         what it was (decision 30). -->
+                    <!-- The address box needs a label: a "Base URL" placeholder
+                         disappears once it holds the address, which would leave a
+                         raw web address with nothing saying what it is. -->
                     <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1 1 420px; min-width: 0;">
                         <label for="base-url" data-i18n="hub.pm.baseUrl.label" style="font-size: 0.88rem; font-weight: 600; color: var(--text-light);">Address the QR code opens</label>
                         <input type="text" id="base-url" value="https://ar-vet.web.app/" placeholder="Base URL" data-i18n-placeholder="hub.pm.ph.baseUrl" style="flex: 1 1 240px; min-width: 0;">
@@ -5400,7 +5385,7 @@ Remember to:
                     </span>
                     <!-- Print-kit language. The kit carries full EN and EL chrome
                          (CM_LABELS) and the scenario data is bilingual, but the
-                         generator used to follow the hub UI language only — a
+                         generator must not follow the hub UI language only, or a
                          teacher running an English hub could never print the
                          Greek kit. The explicit control below feeds generateCaseMats
                          (mats + role deck + word bank + evidence slips). -->
@@ -5411,13 +5396,11 @@ Remember to:
                             <option value="el">Ελληνικά</option>
                         </select>
                     </label>
-                    <!-- The print MECHANISM. There is one generator, and it
-                         used to print the asymmetric kit unconditionally: gated
-                         evidence on the mat ("Details on the role slip") plus one
-                         private "your eyes only" slip per role. PAPER_SYMMETRIC
-                         classes therefore received the asymmetric treatment while
-                         every export labelled them SYMMETRIC — one whole cell of
-                         the 2x2 was never manipulated.
+                    <!-- The print MECHANISM. There is one generator; the asymmetric
+                         kit has gated evidence on the mat ("Details on the role
+                         slip") plus one private "your eyes only" slip per role, and
+                         the symmetric kit must not get that treatment, or one whole
+                         cell of the 2x2 would never be manipulated.
                          An explicit control, not inferred from the selected class:
                          the materials pane is a Content Library subtab, so the selected
                          class need not be the class being printed for, and guessing
@@ -5428,7 +5411,7 @@ Remember to:
                         <span class="mv-research-only" data-i18n="hub.pm.mech.label">Mechanism</span><span class="mv-ordinary-only" data-i18n="hub.pm.mech.labelPlain">Information</span>
                         <!-- The options read "Role-divided" and "Shared" in the
                              ordinary view; research mode keeps "asymmetric" and
-                             "symmetric" (decision 24). An <option> holds text
+                             "symmetric". An <option> holds text
                              only, so pmApplyMechLabels() writes it for the view. -->
                         <select id="print-mech-select">
                             <option value="ASYMMETRIC" selected data-pm-mech="asym">Role-divided — private evidence per role</option>
@@ -5445,9 +5428,8 @@ Remember to:
                          scenario has its own terms), mats, reports, slips and the
                          observer coding sheets. "Print
                          whole kit" stays first, so a first run is one press.
-                         The three show only once a scenario is chosen
-                         (decision 30): before, four buttons sat side by side
-                         and three of them could only say "generate the cards
+                         The three show only once a scenario is chosen, since
+                         before that they could only say "generate the cards
                          first". pmSyncPrintButtons() shows them. -->
                     <span id="cards-print-actions" class="pm-print-actions" style="display: none; gap: 15px; flex-wrap: wrap;">
                         <button class="btn btn-secondary" onclick="printPhysicalCards()"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.printCards">Print whole kit</span></button>
@@ -5466,10 +5448,9 @@ Remember to:
                      Firestore collection used by the research export.
                      Lives INSIDE the Physical Cards section: as a sibling
                      .materials-section with no sub-tab it could never gain
-                     .active, so the only link to paper-survey.html was
-                     permanently display:none. Research mode only
-                     (decision 9, the demo review): it is study data
-                     collection for the Paper arms. -->
+                     .active, so the only link to paper-survey.html would be
+                     permanently display:none. Research mode only:
+                     it is study data collection for the Paper arms. -->
                 <div class="mv-research-only" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border, #D0D7DE);">
                     <span class="materials-label" data-i18n="hub.pm.survey.label">Paper micro-survey — the 3 data-collection questions after each station. Open on one device and pass it around the team.</span>
                     <div class="qr-controls">
@@ -5529,7 +5510,7 @@ Remember to:
         </div>
     </div>
 
-    <!-- Data Collection Tab: research mode only (decision 9, the demo review). -->
+    <!-- Data Collection Tab: research mode only. -->
     <div id="data" class="ah-subtab-content mv-research-only" style="display: none;">
         <div class="section-card">
             <h2><span class="micon micon-microscope" aria-hidden="true"></span> <span data-i18n="hub.an.data.title">Learning Analytics</span></h2>
@@ -5793,8 +5774,8 @@ Remember to:
             </p>
         </div>
         <!-- A teacher's first lesson, step by step, each step one press from
-             the screen it names (user test, 2 Dec 2026, B8: Help described
-             only the students' side, and opened on Research mode). -->
+             the screen it names (Help describes the teacher's side too, and
+             opens on this, not on Research mode). -->
         <div class="section-card help-first" id="help-first-lesson">
             <h2><span class="micon micon-list-checks" aria-hidden="true"></span> <span data-i18n="hub.help.first.title">Your first lesson in 5 steps</span></h2>
             <ol class="help-steps">
@@ -5865,8 +5846,8 @@ Remember to:
             <style>
                 /* Each card: bold lead-in on its OWN line, then the explanation
                    fully justified underneath. The lead-in is justified too
-                   since the owner's phone test of 8 Dec 2026, where it runs to
-                   two lines (Greek breaks at syllables where it can). */
+                   because on a phone it runs to two lines (Greek breaks at
+                   syllables where it can). */
                 .rc-grid p { text-align: justify; }
                 .rc-grid p > strong:first-child { display: block; text-align: justify; margin-bottom: 5px; }
                 .rc-grid p:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
@@ -6305,7 +6286,7 @@ Remember to:
             }
         }
 
-        // The teacher's school — owner decision, 30 October 2026: "School
+        // The teacher's school — the owner's decision: "School
         // level: a School field on the teacher profile". The name is stored
         // as typed on the teacher's own doc (self-or-admin readable), and the
         // school's research pseudonym is reserved in the shared registry by
@@ -6453,10 +6434,9 @@ Remember to:
          * The two questions a teacher is now allowed to ask about
          * `students`, and the one chokepoint that asks both.
          *
-         * `allow list` used to be `if isTeacher()`, so any teacher could
-         * enumerate EVERY student in the study — and `students` is the one
-         * collection holding real names and email addresses. It is scoped now,
-         * and Firestore refuses a list whose results could include a document
+         * `allow list` is scoped: were it plain `if isTeacher()`, any teacher
+         * could enumerate EVERY student in the study — and `students` is the
+         * one collection holding real names and email addresses. Firestore refuses a list whose results could include a document
          * the rule denies, so an unfiltered read is a hard permission-denied.
          *
          * TWO QUERIES, BECAUSE FIRESTORE CANNOT EXPRESS IT AS ONE:
@@ -6529,7 +6509,7 @@ Remember to:
                     docs.push(doc);
                 }));
                 // `.docs` and `.forEach` so callers can treat it exactly like the
-                // QuerySnapshot they used to get, MarsErasure.keep() included.
+                // QuerySnapshot of a single query, MarsErasure.keep() included.
                 return { docs: docs, size: docs.length, forEach: (fn) => docs.forEach(fn) };
             },
 
@@ -6608,13 +6588,12 @@ Remember to:
                 try {
                     this._unsubStudents = window.MCStudentQuery.subscribe(db, snap => {
                         const list = [];
-                        // `students` is erasure-tagged now, and it is the one
-                        // collection holding real names and emails. Adding it
-                        // to the cascade without filtering here would put a
-                        // withdrawn learner's NAME in front of a teacher for
-                        // the whole grace window — the same defect that had to
-                        // be fixed twice already, in the attention rail and in
-                        // firebase-service.
+                        // `students` is erasure-tagged, and it is the one
+                        // collection holding real names and emails. Without
+                        // filtering here a withdrawn learner's NAME would be in
+                        // front of a teacher for the whole grace window — the
+                        // same filtering the attention rail and
+                        // firebase-service apply.
                         window.MarsErasure.keep(snap.docs).forEach(doc => {
                             const d = doc.data() || {};
                             list.push({ docId: doc.id, uid: d.uid || doc.id, name: (d.name || '').trim(), email: (d.email || '').trim().toLowerCase() });
@@ -6926,16 +6905,16 @@ Remember to:
 
                 // Unassign everywhere the email appears. Strip the CLOUD
                 // rosters directly — that is what the student app's auto-join
-                // listener watches. (The old local-cache-only strip missed
-                // teams the browser had never hydrated and silently dropped
-                // failed syncs, so removed students kept their assignment.)
+                // listener watches. (A local-cache-only strip would miss
+                // teams the browser had never hydrated and silently drop
+                // failed syncs, so removed students would keep their assignment.)
                 if (e) {
                     // The strips run against fresh cloud reads, but a lost
-                    // write used to vanish into console.warn — the student
-                    // disappeared from the Students panel (their record is deleted, so
+                    // write must not vanish into console.warn: the student
+                    // disappears from the Students panel (their record is deleted, so
                     // there is nothing left to retry from) while the cloud
-                    // team kept their seat: isFull stayed true and the
-                    // replacement student waited forever on "your teacher will
+                    // team keeps their seat: isFull stays true and the
+                    // replacement student waits forever on "your teacher will
                     // free a spot". Collect the failures and SAY so.
                     let stripLost = false;
                     const touchedTeamIds = new Set();
@@ -7495,7 +7474,7 @@ Remember to:
                     // In a demonstration tab the QR leads to the demo's own
                     // student entry (demo.html, "Enter as a student"), so a
                     // phone that scans it stays in the demo instead of opening
-                    // the real student app (decision 22 of the demo review).
+                    // the real student app.
                     baseUrlInput.value = baseUrl + '/' + (hubIsDemoTab() ? 'demo.html' : '');
                 }
                 // Persist teacher edits (on commit, not per keystroke) so they
@@ -7549,9 +7528,9 @@ Remember to:
             // ONE front-page QR for the whole class. Students scan it to open
             // MARS-VET, then sign in (returning students — progress restored) or
             // continue as a guest. Per-location/per-scenario deep-link QRs were
-            // dropped: a camera scan can't carry a student through team/role
-            // setup to a specific scenario, so those QRs landed on the wrong
-            // place and confused testers.
+            // not offered: a camera scan can't carry a student through team/role
+            // setup to a specific scenario, so those QRs would land on the wrong
+            // place.
             const qrUrl = baseUrl;
             const output = document.getElementById('qr-output');
             output.innerHTML = '';
@@ -7603,10 +7582,10 @@ Remember to:
 
             const printWindow = window.open('', '_blank');
             // window.open returns NULL when a pop-up blocker stops it,
-            // and the next line dereferences it. The teacher pressed Print,
-            // nothing happened, and the only trace was a TypeError in a
-            // console they will never open. Same class as the questionnaire's dead Submit:
-            // a control that appears to do nothing must say why.
+            // and the next line dereferences it. Without a check, the teacher
+            // presses Print, nothing happens, and the only trace is a TypeError
+            // in a console they will never open. As with the questionnaire's
+            // Submit, a control that appears to do nothing must say why.
             if (!printWindow) {
                 mvAlert(hubT('hub.print.popupBlocked',
                     'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
@@ -7734,13 +7713,11 @@ Remember to:
             select.innerHTML = `<option value="">${(typeof window.i18nT === 'function') ? window.i18nT('hub.pm.opt.selectScenario', '-- Select Scenario --') : '-- Select Scenario --'}</option>`;
 
             if (typeof SCENARIOS_DATA !== 'undefined') {
-                // Grouped and named the way the Session tab's list names them
-                // (the demo review, decision 24): "Training · Title", then each
-                // subject's weeks as "Week 4 · Title" under the subject's name,
-                // then the Library as "Subject · Title". It read "Tourism &
-                // Hospitality - Week 4: Title", one flat list, with Week 0 under
-                // "Onboarding". The Week 0 training scenario is in every subject
-                // bucket: one option per scenario id.
+                // Grouped and named the way the Session tab's list names them:
+                // "Training · Title", then each subject's weeks as
+                // "Week 4 · Title" under the subject's name, then the Library
+                // as "Subject · Title". The Week 0 training scenario is in
+                // every subject bucket: one option per scenario id.
                 const training = [], library = [], subjects = [];
                 const seen = new Set();
                 const option = (scenario, text) => ({ value: JSON.stringify(scenario), text });
@@ -7817,7 +7794,7 @@ Remember to:
         });
 
         // The three print buttons show only once a scenario is chosen
-        // (the demo review, decision 30). Run on every change of the
+        // Run on every change of the
         // scenario select and after the list is rebuilt.
         function pmSyncPrintButtons() {
             const select = document.getElementById('cards-scenario-select');
@@ -8000,7 +7977,7 @@ Remember to:
             // Student-facing, so the Greek speaks in the singular, as the AR
             // card it mirrors does. True in both arms, so no symmetric twins.
             // In a Greek kit these frame English words: what a student copies
-            // into the report stays English (owner decision of 3 Dec 2026, 10:30).
+            // into the report stays English (the owner's decision).
             checksTitle: { en: 'CHECK PAGES', el: 'ΣΕΛΙΔΕΣ ΕΛΕΓΧΟΥ' },
             checksCut:   { en: 'one page per role, handed out whole', el: 'μία σελίδα για κάθε ρόλο, δίνεται ολόκληρη' },
             checksCutA3: { en: 'cut down the middle — one page per role', el: 'κόψτε στη μέση — μία σελίδα για κάθε ρόλο' },
@@ -8429,9 +8406,7 @@ Remember to:
             // the authoring order: each role that sees the point in the AR arm
             // judges it on their own slip (see `sees` below). Each name keeps
             // its own icon and the names are a list (" · "), not a pair joined
-            // by "+", which read as one student holding two roles. The tag
-            // used to name roles[0] alone, when only that role's slip carried
-            // the point.
+            // by "+", which would read as one student holding two roles.
             const roleTag = (roles) => (roles || []).filter((r) => CM_ROLE_META[r])
                 .map((r) => `${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}`).join(' · ');
 
@@ -8482,14 +8457,11 @@ Remember to:
                 // question and its calls, the finding sentence with its gap,
                 // and the answers.
                 //
-                // The expectedDiagnosis does not print. It used to, on the
-                // mat and the slips, because without it a built-in clue's data
-                // (e.g. "Reading is 6°C; target 2–4°C") was not on the sheet
-                // when the art did not show it. But the AR card never shows
-                // the diagnosis (scene-viewer.html renderJudgment; ar-overlay.js
-                // suppresses its callout there), so paper students were reading
-                // a finding AR students never saw (owner decision of 3 December
-                // 2026; seam PAPER-KIT-LOUPE). The data now comes from the
+                // The expectedDiagnosis does not print. The AR card never shows
+                // it (scene-viewer.html renderJudgment; ar-overlay.js
+                // suppresses its callout there), so paper students would read
+                // a finding AR students never saw (the owner's decision).
+                // See seam PAPER-KIT-LOUPE. The data comes from the
                 // config's observed and expected values whatever the art shows,
                 // and the finished sentence on the slip's check strip is the
                 // finding an AR student carries to the report.
@@ -8945,24 +8917,22 @@ Remember to:
             // above and shared with the evidence chips), split across four
             // quarters that tuck into the role cards' pockets.
             //
-            // Its OWN sheet, in the WEEKLY run. It used to print on the
-            // role-deck sheet, which the kit's assembly guide tells the
-            // teacher to "laminate if you can, and reuse them every week" —
-            // and kitVocab is pooled from the SELECTED SCENARIO only. Measured
-            // over the catalogue, terms a later week shares with week 1:
-            // hvac 0/8, 0/8, 0/8; tourism 0/16, 0/16, 1/16, 1/16, 0/16. So a
-            // teacher following that instruction handed their paper teams week
-            // one's vocabulary for the whole six-week study, while the AR arm
-            // got each week's terms from its vocab popups — a content
-            // difference along the study's medium variable.
+            // Its OWN sheet, in the WEEKLY run, not on the role-deck sheet,
+            // which the kit's assembly guide tells the teacher to "laminate
+            // if you can, and reuse them every week" — and kitVocab is pooled
+            // from the SELECTED SCENARIO only. Terms a later week shares with
+            // week 1 are almost none (hvac 0/8, tourism 0/16 to 1/16), so a
+            // reusable bank would hand paper teams week one's vocabulary for
+            // the whole six-week study, while the AR arm gets each week's
+            // terms from its vocab popups — a content difference along the
+            // study's medium variable.
             //
-            // A run can only include or exclude whole sheets, so the bank has
-            // to leave the deck to become weekly. The move reverses an earlier
-            // choice made for paper economy ("no standalone near-blank page"):
-            // the physical design is unchanged — the quarters are still cut
-            // out and tucked into the laminated cards — and a third of an A4
-            // per team per week is what it costs for the paper arm to have the
-            // week's words at all. ──
+            // A run can only include or exclude whole sheets, so the bank
+            // lives outside the deck to be weekly. The physical design is
+            // unchanged — the quarters are still cut out and tucked into the
+            // laminated cards — and a third of an A4 per team per week is
+            // what it costs for the paper arm to have the week's words at
+            // all. ──
             let wordBankHtml = '';
             if (kitVocab.length) {
                 const quarters = CM_ROLE_ORDER.map(() => []);
@@ -9084,10 +9054,10 @@ Remember to:
             }
             const printWindow = window.open('', '_blank');
             // window.open returns NULL when a pop-up blocker stops it,
-            // and the next line dereferences it. The teacher pressed Print,
-            // nothing happened, and the only trace was a TypeError in a
-            // console they will never open. Same class as the questionnaire's dead Submit:
-            // a control that appears to do nothing must say why.
+            // and the next line dereferences it. Without a check, the teacher
+            // presses Print, nothing happens, and the only trace is a TypeError
+            // in a console they will never open. As with the questionnaire's
+            // Submit, a control that appears to do nothing must say why.
             if (!printWindow) {
                 mvAlert(hubT('hub.print.popupBlocked',
                     'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
@@ -9279,9 +9249,8 @@ Remember to:
         // The class detail view is a tab strip (Teams · Session · Grading ·
         // Settings) with no separate "overview". A class opens on Teams, or on
         // Session while its lesson runs (mcDefaultTabFor); Settings comes last
-        // (the demo review's follow-up, user test of 2 Dec 2026: a class that
-        // opened on its settings form, research and scoring jargon first,
-        // was the first thing every tester met).
+        // (a class that opened on its settings form, research and scoring
+        // jargon first, is the wrong first impression).
         let mcActiveSubtab = 'teams';
         // True once the teacher has picked a tab: a lesson found after the
         // page loaded then does not take them away from it.
@@ -9364,7 +9333,7 @@ Remember to:
             const full = week === 0
                 ? hubT('hub.mc.cls.week0', 'Training')
                 : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', week);
-            // Week 0 reads "Training", in the badge too (decision 15).
+            // Week 0 reads "Training", in the badge too.
             return `<span class="mc-week-badge" role="img" aria-label="${esc(full)}" title="${esc(full)}">${week === 0 ? esc(full) : esc(hubT('hub.mc.cls.weekShort', 'W{n}').replace('{n}', week))}</span>`;
         }
         // The name (escaped), its sector note, and the week badge, as HTML.
@@ -9463,7 +9432,7 @@ Remember to:
             // sidebar so the newly-selected item picks up the active style.
             mcRenderClassList();
             // On a phone the class opens below its list: bring it into view
-            // (user test, p5: "only the button turned dark").
+            // (otherwise only the button turns dark and nothing seems to happen).
             try {
                 if (window.matchMedia && window.matchMedia('(max-width: 699px)').matches) {
                     const detail = document.getElementById('mc-detail');
@@ -9801,17 +9770,16 @@ Remember to:
             const id = subjectEditingId || SubjectsRegistry.slugifyId(draft.name.en);
             // Two different refusals, two different reasons.
             //
-            // Both refusals were one branch behind the built-in-clash message, so a
-            // teacher who typed a Greek name into the ENGLISH name field —
-            // "Τουρισμός", "Ηλεκτρολογία" — was told the name "clashes with a
+            // Each refusal needs its own message: a teacher who types a Greek
+            // name into the ENGLISH name field — "Τουρισμός", "Ηλεκτρολογία" —
+            // must not be told the name "clashes with a
             // built-in subject". It clashes with nothing. slugifyId is
             // Latin-only (it reads the English field), so a Greek name yields
-            // no id at all, and the message sent them hunting through the
-            // built-ins for a conflict that does not exist.
+            // no id at all, and a wrong message would send them hunting through
+            // the built-ins for a conflict that does not exist.
             //
-            // The third instance of the shape found in the project: a
-            // refusal that misidentifies its own cause and points the user at
-            // something they cannot fix. See the PIN gate ("check your
+            // A refusal must not misidentify its own cause and point the user
+            // at something they cannot fix. See the PIN gate ("check your
             // connection", when the account was a student account) and the offline
             // help request (silence).
             if (!id) {
@@ -9854,8 +9822,8 @@ Remember to:
                 if (db) {
                     // Bounded like the team-grade commit. Offline, a
                     // Firestore write promise never settles, so the await
-                    // stalled forever: no error, no status, and every extra
-                    // click on Save queued another write.
+                    // would stall forever: no error, no status, and every extra
+                    // click on Save would queue another write.
                     await hubWithTimeout(db.collection('subjects').doc(id).set(subject), HUB_SAVE_TIMEOUT_MS);
                 }
                 SubjectsRegistry.upsertCached(subject);
@@ -11195,10 +11163,10 @@ Remember to:
                         dir: (h.anim.type === 'airflow' || h.anim.type === 'leak') ? (h.anim.dir || 'up') : null
                     } : null
                 })),
-                // The author, and the rules now check it against the writer's
+                // The author, and the rules check it against the writer's
                 // uid as well as against the doc id — so it must be the real
-                // uid or nothing. The old `|| 'local'` placeholder would have
-                // produced a doc whose stamp disagreed with its own key; the
+                // uid or nothing. A `|| 'local'` placeholder would produce a
+                // doc whose stamp disagreed with its own key; the
                 // publish guard in sbSaveScene rejects that case before the
                 // write, and an empty string here makes the disagreement
                 // impossible rather than merely unreachable.
@@ -11311,23 +11279,23 @@ Remember to:
 
                 // Bounded like the subject save and the team-grade commit:
                 // offline, a Firestore write promise never settles, so the
-                // await stalled on "Saving scene…" forever and every extra
-                // click on Publish queued another full copy of the image doc.
+                // await would stall on "Saving scene…" forever and every extra
+                // click on Publish would queue another full copy of the image doc.
                 await hubWithTimeout(db.collection('customScenes').doc(sceneDoc.id).set(sceneDoc), HUB_SAVE_TIMEOUT_MS);
 
                 // MIGRATE, don't duplicate. The builder hydrates from the
                 // legacy global doc too (sbLoadExistingScene → getForLocation's
                 // fallback), so an ordinary edit-and-save of a legacy scene
-                // used to leave BOTH documents standing — and then Delete
-                // removed only the owned one while the legacy copy went on
-                // resolving through that same fallback. The teacher was told
+                // would leave BOTH documents standing — and then Delete
+                // would remove only the owned one while the legacy copy went
+                // on resolving through that same fallback. The teacher is told
                 // "the image is deleted with it (permanently)" and the photo
-                // kept rendering for their students.
+                // would keep rendering for their students.
                 //
-                // Gated on createdBy, which is not optional: before the fix a
-                // legacy doc was SHARED ground, and teacher B hydrating and
-                // re-publishing must not delete teacher A's scene. Only the
-                // publishing teacher's own pre-fix copy is collapsed into their owned one.
+                // Gated on createdBy, which is not optional: a legacy doc is
+                // SHARED ground, and teacher B hydrating and re-publishing
+                // must not delete teacher A's scene. Only the publishing
+                // teacher's own legacy copy is collapsed into their owned one.
                 await sbRetireOwnLegacyScene(sbOwnerUid);
 
                 // Wire the scenario doc: the location carries the scene
@@ -11456,9 +11424,9 @@ Remember to:
             if (!await mvConfirm(sbT('hub.sb.confirmDelete',
                 'Delete the scene? The image is deleted with it (permanently). Students keep the text content of the location.'), { title: sbT('hub.sb.confirmDeleteTitle', 'Delete scene?'), okText: sbT('hub.sb.delete', 'Delete'), cancelText: sbT('hub.common.cancel', 'Cancel'), danger: true })) return;
             // Delete only OUR copy. `sbState.existing` may have been
-            // loaded from a pre-fix global doc, so fall back to that id when
+            // loaded from a legacy global doc, so fall back to that id when
             // the signed-in teacher has no owned scene — a teacher must still be able to
-            // remove a scene they themselves published before the fix.
+            // remove a scene they themselves published under the legacy id.
             const _sbOwner = (window.currentTeacher || {}).uid || null;
             const sceneId = CustomScenes.docIdFor(sbState.scenarioId, sbState.locationId, _sbOwner);
             try {
@@ -11470,11 +11438,11 @@ Remember to:
                         : CustomScenes.docIdFor(sbState.scenarioId, sbState.locationId);
                     // Bounded: offline the delete never settles (see sbSaveScene).
                     await hubWithTimeout(db.collection('customScenes').doc(_targetId).delete(), HUB_SAVE_TIMEOUT_MS);
-                    // And the signed-in teacher's pre-fix copy, if one is still standing beside
-                    // it. Choosing ONE id made the dialog's "deleted with it
+                    // And the signed-in teacher's legacy copy, if one is still standing beside
+                    // it. Choosing ONE id would make the dialog's "deleted with it
                     // (permanently)" false whenever both existed: the legacy
-                    // doc kept resolving through getForLocation's fallback, so
-                    // the teacher and their students both went on seeing the
+                    // doc would keep resolving through getForLocation's fallback, so
+                    // the teacher and their students would both go on seeing the
                     // photo — and firestore.rules calls deleting the doc "the
                     // GDPR retention story". Gated on createdBy so a
                     // colleague's scene is never collateral.
@@ -11489,7 +11457,7 @@ Remember to:
                         const loc = (full.locations || []).find(l => (l.id || '') === sbState.locationId);
                         // Unwire whichever id the scenario actually
                         // references: _targetId is the doc we just deleted, and
-                        // for a scene published before the fix that is the
+                        // for a scene published under the legacy id that is the
                         // legacy global id, not the owned one.
                         if (loc && loc.customSceneId === _targetId) {
                             delete loc.customSceneId;
@@ -11501,8 +11469,8 @@ Remember to:
                                 // scene replaced at publish (kept by sbSaveScene);
                                 // without them the location had NO hotspots and
                                 // the observation gate became vacuous. A scene
-                                // published before that copy existed has nothing
-                                // to restore, and stays as it was.
+                                // published without that copy has nothing
+                                // to restore, and stays as it is.
                                 if (Array.isArray(loc.content.builtinHotspots)) {
                                     const kept = loc.content.hotspots;
                                     loc.content.hotspots = kept.concat(loc.content.builtinHotspots.filter(b =>
@@ -11570,7 +11538,7 @@ Remember to:
 
             try {
                 // Bounded like saveSubject: offline, the delete promise never
-                // settles, so the await stalled with no status at all.
+                // settles, so the await would stall with no status at all.
                 if (db) await hubWithTimeout(db.collection('subjects').doc(id).delete(), HUB_SAVE_TIMEOUT_MS);
                 SubjectsRegistry.removeCached(id);
                 renderSubjectsManager();
@@ -11656,9 +11624,9 @@ Remember to:
             // deleted elsewhere disappear too) and advances the T### mint
             // counter so a create on the local device can never overwrite a cloud
             // team. _specId comes from AppState.getClassSpecId — the SYNCED
-            // cls.specId, identical on every device (the old device-local
-            // pseudonym lookup resolved to nothing on a fresh browser, so
-            // hydration never ran and re-creating clobbered teams/T001…).
+            // cls.specId, identical on every device (a device-local
+            // pseudonym lookup resolves to nothing on a fresh browser, so
+            // hydration would never run and re-creating would clobber teams/T001…).
             const _specId = (window.AppState && AppState.getSelectedClassSpecId) ? AppState.getSelectedClassSpecId() : null;
             const _willHydrate = _specId
                 && typeof TeamManager.refreshClassTeamsFromCloud === 'function'
@@ -11669,7 +11637,7 @@ Remember to:
                 TeamManager.refreshClassTeamsFromCloud(_specId).then(() => {
                     window.__mcTeamsHydrating = null;
                     // The class pin is authoritative — restamp any hydrated
-                    // team whose condition contradicts it (and sync the fix
+                    // team whose condition contradicts it (and sync the change
                     // back to the cloud). The restamp closes the gap where the pin
                     // was set while the device's team cache was empty/stale,
                     // so setClassCondition had nothing to walk and cloud teams
@@ -11794,7 +11762,7 @@ Remember to:
         }
 
         // A team size in plain words: "Pair", "Team of 3", "Team of 4"
-        // (the demo review, decision 5; display only, every class).
+        // (display only, every class).
         function mcTeamSizeLabel(n) {
             const v = parseInt(n, 10);
             if (v === 2) return hubT('hub.team.size.2', 'Pair');
@@ -12011,16 +11979,14 @@ Remember to:
                     body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;font-style:italic;">${this._esc(hubT('hub.roster.none', 'No students.'))}</div>`;
                 } else {
                     // Four groups instead of one flat list of everybody the
-                    // teacher can see ("11 logged in · 0 assigned · 11 to
-                    // place" in a class whose students were all placed in
-                    // another class): this class's students, the ones on no
+                    // teacher can see (which would count students placed in
+                    // another class as "to place"): this class's students, the ones on no
                     // team yet, new sign-ins no teacher has claimed, and the
                     // ones placed in the teacher's other classes (read-only).
                     const here = [], toPlace = [], unclaimed = [], elsewhere = [];
                     // Students on the teacher's own teams of a class that is not
                     // in the list (a deleted class's teams keep their students):
-                    // "Take all off" beside each one's "Take off the team"
-                    // (decision 14).
+                    // "Take all off" beside each one's "Take off the team".
                     let takeable = 0;
                     const specHere = this._resolveFilterId(className);
                     students.forEach(s => {
@@ -12045,10 +12011,9 @@ Remember to:
                     // a team yet" alone sent the teacher nowhere. The other
                     // classes' group gives its count in its heading.
                     // The class's students only: those in its teams and those
-                    // waiting for one. It counted everybody the teacher can
-                    // see ("31 students · 11 in the class · 4 not in a team
-                    // yet"), the other classes' students too, so the three
-                    // numbers never added up (user test, 2 Dec 2026, B2).
+                    // waiting for one. Counting everybody the teacher can see,
+                    // the other classes' students too, would make the three
+                    // numbers fail to add up.
                     const summaryTpl = unclaimed.length
                         ? hubT('hub.roster.summaryNew', '{n} students · {assigned} in teams · {toPlace} waiting · {fresh} new sign-ins')
                         : hubT('hub.roster.summary', '{n} students · {assigned} in teams · {toPlace} waiting');
@@ -12115,7 +12080,7 @@ Remember to:
                             + `${unclaimed.join('')}</details>`
                         : '';
                     // "Take all off": one press for every student the list
-                    // offers "Take off the team" for (decision 14). Outside the
+                    // offers "Take off the team" for. Outside the
                     // folded group, so the offer is in sight after a class is
                     // deleted; each student keeps their own button inside it.
                     const takeAllNote = this._esc((takeable === 1
@@ -12169,9 +12134,9 @@ Remember to:
                 // A JOINED member is movable from here too: picking another
                 // team confirms, strips the old team in the cloud (seat,
                 // roster, role claims) and re-rosters onto the new one — the
-                // student's device follows through its membership watch. The
-                // control used to be a read-only badge whose comment deferred removal
-                // to the team card, which had no control either.
+                // student's device follows through its membership watch. (A
+                // read-only badge here would defer removal to the team card,
+                // which has no such control.)
                 const opts = [`<option value="">${this._esc(hubT('hub.roster.unassigned', '— Unassigned —'))}</option>`].concat(
                     teams.map(t => {
                         const sel = (st.kind !== 'none' && st.team.code === t.code) ? ' selected' : '';
@@ -12180,7 +12145,7 @@ Remember to:
                 ).join('');
                 const border = st.kind !== 'none' ? '#1F7A4D' : '#D0D7DE';
                 // On the e-mail line, not beside the menu: beside it, the badge
-                // and the menu needed a second line on a phone (decision 27).
+                // and the menu needs a second line on a phone.
                 const joinedBadge = st.kind === 'member'
                     ? `<span class="mcsr-joined" style="display:inline-block;vertical-align:baseline;margin-right:6px;background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:10px;padding:0 7px;font-size:0.75rem;font-weight:700;line-height:1.45;white-space:nowrap;">${this._esc(hubT('hub.roster.joinedBadge', 'joined'))}</span>`
                     : '';
@@ -12203,8 +12168,8 @@ Remember to:
                         onchange="MCStudentRoster.toggleSelect(this.dataset.email, this.checked)"></label>`
                     : '<span style="flex:none;width:22px;"></span>';
                 // .mcsr-ctl: on a phone the menu stays beside the name at up to
-                // about half the row (CSS above), so a row is about 60 px
-                // (decision 27); the name and e-mail keep the other half.
+                // about half the row (CSS above), so a row is about 60 px;
+                // the name and e-mail keep the other half.
                 return `
                     <div class="mcsr-row" data-search="${search}" style="display:flex;align-items:center;gap:10px;padding:8px 4px;border-top:1px solid #EEF1F4;">
                         ${tick}
@@ -12545,7 +12510,7 @@ Remember to:
                 }
             },
 
-            // "Take all off" (decision 14): every student the list offers
+            // "Take all off": every student the list offers
             // "Take off the team" for, after one confirmation that names them,
             // through the same removal, one team write at a time. The
             // teacher's own teams only (_mayTakeOff); rosters are never emptied
@@ -12910,8 +12875,8 @@ Remember to:
                     const condition = (window.TeamManagerUI && typeof TeamManagerUI._conditionForNewTeams === 'function')
                         ? TeamManagerUI._conditionForNewTeams(pre.specId, pre.freshPin) : (pre.freshPin || null);
                     //    Each team is made at its group's size, so its first
-                    //    student is not asked for one (decision 12,
-                    //    TeamManager.FORMED_BY_TEACHER). A team that did not
+                    //    student is not asked for one
+                    //    (TeamManager.FORMED_BY_TEACHER). A team that did not
                     //    reach the cloud keeps its place (null), so every
                     //    group goes to the team made at its own size.
                     let made = TeamManager.createMultipleTeams(sizes.length, { classId: pre.specId, condition, sizes }) || [];
@@ -13047,13 +13012,12 @@ Remember to:
                 </div>
 
                 <div id="mc-active-session-controls" class="tp-session-actions" style="display: none;">
-                    <!-- The shared clock auto-locks the class at 0, so the manual
-                         Lock/Unlock pair was removed — End is the only control a
-                         teacher needs (to stop the session early). The live
-                         dashboard (teacher-dashboard/index.html) monitors the
-                         running session per team; it opens in this tab, and
-                         its "← Back to <class>" link returns here (user test,
-                         2 Dec: a new tab on a phone left no way back). -->
+                    <!-- The shared clock locks the class at 0, so End is the
+                         only control a teacher needs (to stop the session
+                         early). The live dashboard (teacher-dashboard/index.html)
+                         monitors the running session per team; it opens in this
+                         tab, and its "← Back to <class>" link returns here, as a
+                         new tab on a phone leaves no way back. -->
                     <button class="btn btn-primary" id="mc-open-live-dashboard-btn" type="button" onclick="mcV2OpenLiveDashboard()">
                         <span class="micon micon-chart-column" aria-hidden="true"></span> ${hubT('hub.mc.session.openDashboard', 'Open live lesson')}
                     </button>
@@ -13062,16 +13026,14 @@ Remember to:
                     </button>
                 </div>
 
-                <!-- A live region. Session start/stop errors and
-                     confirmations were written here as plain text, so a
-                     screen-reader teacher pressing "Start session" got no
-                     feedback at all: not the success, and not the failure
-                     that means their class cannot begin. -->
+                <!-- A live region, so a teacher using a screen reader hears
+                     the session's start and stop confirmations and errors,
+                     the failure that means the class cannot begin included. -->
                 <div id="mc-session-message" role="status" aria-live="polite" aria-atomic="true" style="margin-top: 10px; font-weight: 500;"></div>
 
-                <!-- Printing was five steps away, under Content Library (user
-                     test, 2 Dec 2026, B7): the lesson's materials, one press
-                     from where the lesson starts (mcOpenPrintForClass). -->
+                <!-- The lesson's materials, one press from where the lesson
+                     starts (mcOpenPrintForClass), so printing needs no trip to
+                     the Content Library. -->
                 <div class="mc-session-print" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #E1E7ED;">
                     <button type="button" class="btn btn-outline" id="mc-session-print-btn" onclick="mcOpenPrintForClass()" style="min-height: 44px;">
                         <span class="micon micon-printer" aria-hidden="true"></span> ${hubT('hub.mc.session.printLink', 'Print materials for the lesson')}
@@ -13202,7 +13164,7 @@ Remember to:
                         ? SubjectsRegistry.labelFor(key, lang) : key);
                     return `${sector} · ${title}`;
                 }
-                // Week 0 is "Training" on every ordinary screen (decision 15).
+                // Week 0 is "Training" on every ordinary screen.
                 if (Number(s.week) === 0 || s.practice === true) return `${hubT('hub.mc.session.training', 'Training')} · ${title}`;
                 return `${hubT('hub.mc.session.weekN', 'Week {n}').replace('{n}', s.week)} · ${title}`;
             }
@@ -13441,7 +13403,7 @@ Remember to:
             const _selectedClass = window.AppState ? AppState.getSelectedClassName() : null;
 
             // A session that auto-locked and was never formally ended is over
-            // for the students, but the Session pane used to describe it either as a
+            // for the students, but the Session pane could describe it either as a
             // live LOCKED session or — once the slot moved on — as "No active
             // session", contradicting the attention panel's "Session idle"
             // footer while the locked doc still existed. Call that state what
@@ -13501,11 +13463,11 @@ Remember to:
                 ? '<span class="micon micon-lock" aria-hidden="true"></span>'
                 : '<span class="micon micon-lock-open" aria-hidden="true"></span>';
 
-            // One line for the clock (user test, 2 Dec 2026: "Duration: 15
-            // min" beside "Auto-lock in 75 min" read as two clocks that
-            // disagreed): how long the lesson has run, and the time of day it
-            // locks itself. Times are 24-hour HH:MM, whatever the browser's
-            // language (a Greek browser printed "μ.μ." in the English hub).
+            // One line for the clock ("Duration: 15 min" beside "Auto-lock in
+            // 75 min" would read as two clocks that disagree): how long the
+            // lesson has run, and the time of day it locks itself. Times are
+            // 24-hour HH:MM, whatever the browser's language (a Greek browser
+            // would print "μ.μ." in the English hub).
             const hhmm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
             let clockLine = hubT('hub.mc.session.running', 'Running {n} min').replace('{n}', Math.max(0, elapsed));
             if (currentSession.autoLockAfterMinutes && currentSession.state === SESSION_STATES.ACTIVE) {
@@ -13556,13 +13518,12 @@ Remember to:
             }
         }
 
-        // One live lesson at a time. The hub keeps one live session (decision
-        // 29 of the demo review keeps it), and Start in another class ends the
-        // running one after asking (startClassSession). The Session tab of
-        // every other class said nothing about it until that question came,
-        // which alarmed every tester of the demo (user test, 2 Dec 2026): it
-        // now says so before any click, names the class that is running, and
-        // opens it. Display only: what Start does is unchanged.
+        // One live lesson at a time. The hub keeps one live session, and
+        // Start in another class ends the running one after asking
+        // (startClassSession). The Session tab of every other class says so
+        // before any click, so the question does not alarm anyone: it names
+        // the class that is running, and opens it. Display only: what Start
+        // does is unaffected.
         function mcOneLiveNoteHtml(selectedClass) {
             const s = currentSession;
             if (!s || !s.className || s.className === selectedClass || s.state !== SESSION_STATES.ACTIVE) return '';
@@ -13819,7 +13780,7 @@ Remember to:
         window.mcSetResearchMode = mcSetResearchMode;
 
         // Research mode on by itself for a teacher with a class in a research
-        // arm (decision 8, the demo review): the study controls show from
+        // arm: the study controls show from
         // the first page load on any browser, without the switch. Display
         // only. Called when the class pins arrive (sign-in hydration and the
         // live listener); the stored key then paints the next load at once.
@@ -13834,9 +13795,9 @@ Remember to:
         }
         window.mcResearchModeForArmedClasses = mcResearchModeForArmedClasses;
         // The sign-in hydration can finish before the rest of the page has
-        // run: in a browser test the pins arrived 32 ms in, before this
-        // script had defined the check, so the call from the pins listener
-        // found nothing to call and research mode stayed off. Check again once
+        // run: the pins can arrive before this script has defined the check,
+        // so the call from the pins listener would find nothing to call and
+        // research mode would stay off. Check again once
         // the page has run (CONDITION_LABELS below exists by then); whichever
         // comes second switches it on.
         if (document.readyState === 'loading') {
@@ -13889,7 +13850,7 @@ Remember to:
             ).join('');
 
             // The sandbox follows the week pointer exactly like a real class
-            // (the old MARS-1234 all-unlock was removed so testing is a
+            // (there is no all-unlock, so testing is a
             // faithful replica); the pointer also decides which scenario a
             // one-click live session starts with (see weekHelp below).
             // The Default Class is a real, ready-to-use testing class — it
@@ -14342,8 +14303,8 @@ Remember to:
             try { assignments = getConditionAssignments() || {}; } catch (e) { assignments = {}; }
 
             if (CONDITION_LABELS[conditionValue]) {
-                // The assign branch applied a new research arm on a bare
-                // onchange, while BOTH neighbours confirm for less: the week
+                // Assigning a new research arm must not run on a bare
+                // onchange, since BOTH neighbours confirm for less: the week
                 // handler above confirms during a live session, and the CLEAR
                 // branch below confirms when teams are already stamped — and
                 // clearing does not even move anyone. Assigning does: the pin
@@ -14353,8 +14314,8 @@ Remember to:
                 // defer-until-run-end. An AR->PAPER mis-tap covers every
                 // screen in the class with the paper notice and routes them
                 // off the AR shell mid-lesson. One arrow-key on a focused
-                // select did that, and the only feedback was a green
-                // "Assigned to …" that never said how many teams moved.
+                // select would do that, so the confirmation says how many
+                // teams move.
                 //
                 // A FIRST assignment on a class with nothing stamped and no
                 // live session is the ordinary setup path and stays silent —
@@ -14653,16 +14614,15 @@ Remember to:
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
-            // Deleting a class with a LIVE session used to orphan it. Nothing
-            // in the delete path touched the session, and End is rendered ONLY
-            // on the deleted class's own Session tab — which no longer exists
-            // once the class is gone. So 'marsvet-active-session' kept a
-            // state:'active' record and the classSessions doc kept
-            // state:'active', endTime:null, still admitting students and still
-            // holding the ones already in it, with no control anywhere in the
-            // hub able to stop it.
+            // Deleting a class with a LIVE session must not orphan it. End is
+            // rendered ONLY on the deleted class's own Session tab — which no
+            // longer exists once the class is gone. Left alone,
+            // 'marsvet-active-session' would keep a state:'active' record and
+            // the classSessions doc would keep state:'active', endTime:null,
+            // still admitting students and still holding the ones already in
+            // it, with no control anywhere in the hub able to stop it.
             //
-            // Chosen fix: END the session as part of the delete, rather than
+            // So END the session as part of the delete, and do not
             // refuse to delete while one is live. "Delete the class" already
             // means the class stops existing; refusing would make the teacher
             // walk to another tab and back for a step they plainly intended.
@@ -14675,7 +14635,7 @@ Remember to:
             // The ordinary view names no research, and says what happens to the
             // class's teams: they keep their students, whom another class's
             // Teams tab can take off them ("Take all off", or "Take off the
-            // team" one at a time; decision 14).
+            // team" one at a time).
             const researchView = typeof mcResearchModeOn === 'function' && mcResearchModeOn();
             const keptNote = researchView ? '' : ' ' + hubT('hub.mc.settings.confirmDeleteKept',
                 'Your students\u2019 saved work is kept. Its teams keep their students; to place them in another class, open that class\u2019s Teams tab and press "Take all off", or "Take off the team" for one student.');
@@ -14865,22 +14825,21 @@ Remember to:
             // Do not re-hydrate over unsaved work.
             //
             // For a PAPER class the progress grid IS the grading surface, and the only
-            // writer is the explicit Save button. The function used to reset
-            // _ppDoc and _ppDirty and re-read Firestore every time it ran — and
-            // it runs on a sub-tab switch, on re-clicking the already-active
-            // Grading tab (mcV2ShowTab calls mcSwitchSubtab unconditionally),
-            // and on a hub language toggle. A teacher who ticked attendance and
-            // typed twelve writing grades from the papers on their desk, then
-            // clicked Teams to check an absence, lost all of it silently: no
-            // prompt, no error, and the status line stays blank, so it reads
-            // like the page simply refreshed. Those grades are the PAPER arm's
-            // only per-student outcome measure.
+            // writer is the explicit Save button. This function runs on a
+            // sub-tab switch, on re-clicking the already-active Grading tab
+            // (mcV2ShowTab calls mcSwitchSubtab unconditionally), and on a hub
+            // language toggle, so resetting _ppDoc and _ppDirty and re-reading
+            // Firestore every time would silently lose a teacher's ticked
+            // attendance and twelve typed writing grades the moment they clicked
+            // Teams to check an absence: no prompt, no error, and a blank
+            // status line. Those grades are the PAPER arm's only per-student
+            // outcome measure.
             //
             // Repaint from memory rather than bailing out: the language-change
             // listener is a real caller, and returning early would leave the
             // title, week select, column headers and Save button in the old
             // language. Same shape as sbSelectLocation's guard for the scene
-            // builder, which was hardened against exactly the same loss.
+            // builder.
             const _ppSameClass = !!_ppDoc && _ppDoc.classId === specId;
             const _ppKeepEdits = _ppSameClass && _ppDirty && _ppDirty.size > 0;
             if (_ppKeepEdits) {
@@ -15280,11 +15239,11 @@ Remember to:
                         </tr>`;
                     }).join('')}
                 </table>`;
-            // T5's remaining hole — dirty used to be stamped by mcPpCollect(),
-            // which also runs on week SWITCH and roster refresh, so a week the
-            // teacher merely LOOKED AT was queued for Save and re-written from
-            // the pane's load-time copy — over a colleague's concurrent edit.
-            // Dirty now means the teacher touched an input in that week.
+            // Dirty is not stamped by mcPpCollect(), which also runs on week
+            // SWITCH and roster refresh: a week the teacher merely LOOKED AT
+            // would be queued for Save and re-written from the pane's
+            // load-time copy, over a colleague's concurrent edit.
+            // Dirty means the teacher touched an input in that week.
             // Plain assignment (not addEventListener): the grid repaints per
             // week and must not stack a handler per paint.
             host.oninput = host.onchange = () => { _ppDirty.add(_ppWeek); };
@@ -15361,15 +15320,15 @@ Remember to:
             if (!_ppDoc || !db) return;
             mcPpCollect();
             try {
-                // Write only what the pane changed. The old whole-doc
-                // non-merge set() pushed every week from the pane's
-                // load-time copy, so two tabs (or two teachers — rules allow
-                // any teacher here) editing different weeks erased each
-                // other's saves. The header merges; each edited week goes
+                // Write only what the pane changed. A whole-doc non-merge
+                // set() would push every week from the pane's load-time copy,
+                // so two tabs (or two teachers — rules allow any teacher
+                // here) editing different weeks would erase each other's
+                // saves. The header merges; each edited week goes
                 // through a field-path update (set() treats dotted keys as
                 // literal names, update() as paths).
                 // Always the owner-keyed id (see the loader); never
-                // write the colliding bare classId again.
+                // write the colliding bare classId.
                 const _saveUid = (firebase.auth().currentUser || {}).uid || null;
                 const ref = db.collection('paperProgress')
                     .doc(_ppDocId || (_saveUid ? (_saveUid + '__' + _ppDoc.classId) : _ppDoc.classId));
@@ -15413,23 +15372,23 @@ Remember to:
 
         // ── The grading mirror ────────────────────────────────────────────
         //
-        // The card used to show the team's report and a suggested percentage,
-        // and nothing else. To disagree with the percentage a teacher would
-        // have had to recall, unaided, the right answer to blank 7 of location
-        // 2 of hvac-refrigeration-03 — twelve to twenty-five blanks per
-        // report, twelve locations, two specialisations. Nobody can, so an
-        // auto-check they had no way to audit was deciding student marks.
+        // The card shows more than the team's report and a suggested
+        // percentage: to disagree with the percentage a teacher would have to
+        // recall, unaided, the right answer to blank 7 of location 2 of
+        // hvac-refrigeration-03 — twelve to twenty-five blanks per report,
+        // twelve locations, two specialisations. Nobody can, so an
+        // auto-check they had no way to audit would decide student marks.
         //
-        // The answers were there the whole time: every HIGH-scaffolding
+        // Every HIGH-scaffolding
         // location carries writingTask.scaffolding.high.answers, one entry per
         // blank, in template order. js/answer-key.js derives the key from the
         // scenario data the hub already loads plus the report text the
         // submission already carries — so the mirror works on every report submitted
         // before the code existed, and collects nothing new.
         //
-        // ONE builder for the pending card and the graded card. There used to be two
-        // renderings of the same report drifting apart; a mirror that appears
-        // on only one of the two lists would be the same defect again.
+        // ONE builder for the pending card and the graded card, so two
+        // renderings of the same report cannot drift apart; a mirror that
+        // appears on only one of the two lists would be a defect.
         function mcRenderAnswerMirror(reportText, scenarioId, locationIndex) {
             // Quotes escaped as well as angle brackets, unlike the other esc()
             // in hub.html: one of the escaped values lands in an ATTRIBUTE
@@ -15539,11 +15498,10 @@ Remember to:
                 unknown: { glyph: '?', cls: 'is-open',    label: hubT('hub.mc.grading.mirrorUnknown', 'Not checked') },
             };
 
-            // Mark the report ITSELF. The key's rows were numbered and
-            // the report beside them was one undifferentiated block, so
-            // matching row 3 to what the team typed meant counting blanks by
-            // eye across both columns at once — feedback from use called
-            // it "very hard, if not impossible". buildMirror now returns the
+            // Mark the report ITSELF. The key's rows are numbered; with the
+            // report beside them as one undifferentiated block, matching
+            // row 3 to what the team typed would mean counting blanks by
+            // eye across both columns at once. buildMirror returns the
             // character span of every recovered value, so each one is wrapped
             // in a numbered, status-coloured marker carrying the same row
             // number and glyph as its key row. Only when aligned — a marker
@@ -15587,7 +15545,7 @@ Remember to:
                     : `<span class="mc-key-expected" lang="en">${esc(r.expected)}</span>`;
                 // No hint line: the hints are what the STUDENTS see while
                 // writing, and printed under "Expected" they read as part of
-                // the key (user test, 3 Dec 2026, R3).
+                // the key.
                 return `
                     <div class="mc-key-row ${mark.cls}">
                         <div class="mc-key-mark" role="img" aria-label="${esc(mark.label)}">${mark.glyph}</div>
@@ -15637,9 +15595,8 @@ Remember to:
         const MC_GRADING_REUSE_MS = 10 * 60 * 1000;
 
         // "Submitted by" in a class without a research arm names the student,
-        // for their own teacher (the demo review, decision 15): it read the
-        // pseudonym ("Submitted by: S903"), a code the teacher could match to
-        // nobody. A study class keeps the pseudonym, because the grading may
+        // for their own teacher: the pseudonym ("Submitted by: S903") is a
+        // code the teacher could match to nobody. A study class keeps the pseudonym, because the grading may
         // be part of the study: a class pinned to an arm, or a team carrying
         // one. The name comes from the team's member (their e-mail) and the
         // class's student list, else the member's own name; the pseudonym
@@ -15697,45 +15654,44 @@ Remember to:
                 //
                 // Every `events` doc carries the LA module's own sessionId
                 // ('sess_<ts>_<rand>', la-module.js generateSessionId) — NOT
-                // the classSessions doc id ('session_<ms>'). The old code
-                // joined events on classSessions doc ids, two id namespaces
-                // that never intersect, so the Grading tab was ALWAYS empty ("No
-                // writing submissions yet") no matter what students submitted.
+                // the classSessions doc id ('session_<ms>'). Joining events on
+                // classSessions doc ids would cross two id namespaces that
+                // never intersect, and the Grading tab would ALWAYS be empty
+                // ("No writing submissions yet") whatever students submitted.
                 //
                 // Join through the `sessions` collection instead: classSessions
                 // gives us the class codes, sessions.classCode gives us the LA
                 // session ids that events actually reference (and scenarioId
                 // for display).
                 //
-                // The scope is no longer waived for admins.
+                // The scope is not waived for admins.
                 //
-                // It used to be `!isAdmin && uid`, and the comment that stood
-                // here gave the reason the scope exists — "class NAMES are not
-                // unique across teachers" — immediately before exempting the
-                // one account the exemption hurts. Every filter the function
-                // has is a colliding one: class NAME (two teachers both teach
-                // "Β2 Τουρισμός"), and class SPEC ID (the counter that mints
-                // them is device-local, so every teacher's first class is C01
-                // — the same collision fixed in _applyClassWeek and in the
-                // revision marker). The class CODE is unique, but it is read
+                // The reason the scope exists is that "class NAMES are not
+                // unique across teachers", and exempting the admin would
+                // exempt the one account the exemption hurts. Every filter the
+                // function has is a colliding one: class NAME (two teachers
+                // both teach "Β2 Τουρισμός"), and class SPEC ID (the counter
+                // that mints them is device-local, so every teacher's first
+                // class is C01 — the same collision _applyClassWeek and the
+                // revision marker guard against). The class CODE is unique, but it is read
                 // out of the classSessions query above, so it inherits
                 // whatever that one over-matched.
                 //
-                // Reproduced in a browser against the emulator: an admin and a
-                // colleague each with a class named "Β2 Τουρισμός" / C01, one
-                // writing submission each. The admin opened Grading on THEIR
-                // OWN class and the colleague's student was the FIRST row —
-                // "Submitted by: S_COLLEAGUE" — with a Grade control beside
-                // it. Grading it would have written a mark against another
-                // teacher's pupil, and the roll-ups behind the Grading tab count it
-                // as work by the admin's class.
+                // Example: an admin and a colleague each with a class named
+                // "Β2 Τουρισμός" / C01, one writing submission each. Opening
+                // Grading on THEIR OWN class would show the colleague's
+                // student as the FIRST row — "Submitted by: S_COLLEAGUE" —
+                // with a Grade control beside it. Grading it would write a
+                // mark against another teacher's pupil, and the roll-ups
+                // behind the Grading tab would count it as work by the
+                // admin's class.
                 //
                 // Nothing an admin is entitled to see here is lost. The Grading pane
                 // grades ONE class picked from the sidebar, and that list is
                 // hydrated from teacherClasses/{uid} — the signed-in teacher's
                 // own classes, admin included (a foreign cached class is
                 // dropped on sign-in, see the CLASSES_OWNER_KEY block). There
-                // has never been a way to reach another teacher's class from
+                // is no way to reach another teacher's class from
                 // the sidebar picker, so scoping to self cannot hide a row the admin
                 // could otherwise legitimately grade. Cross-teacher oversight
                 // lives in the Admin tab.
@@ -15785,7 +15741,7 @@ Remember to:
                     // Union with the roster linkage: LA sessions stamp the
                     // team's classId (spec id) from the moment the student is
                     // placed in a team, so submissions made OUTSIDE a live class
-                    // session — previously invisible here, since classCode /
+                    // session — invisible without this, since classCode /
                     // className exist only after a live-session join — surface
                     // for grading too.
                     const specId = (window.AppState && AppState.getSelectedClassSpecId)
@@ -15954,18 +15910,19 @@ Remember to:
                 // session+scenario+location fallback. Latest wins. Best effort
                 // — a failure here never blocks the grading list.
                 //
-                // The scenario used to be missing from both keys, and the
-                // team key is stable for the WHOLE STUDY (teamKeyFor prefers
-                // sess.teamId, read from the persistent marsvet-team blob). The
-                // validation event itself carries no scenario, and the validation query
-                // spans every week of the class. Every shipped scenario has
-                // locations 0 and 1, so one team's 14 reports across weeks 0-6
-                // collapsed onto two keys — `t:T001::0` and `t:T001::1` — each
-                // holding only the LATEST week. The grouping below IS
-                // scenario-scoped, so every older card showed the newest week's
-                // auto-check, and gradeTeamReport passes that number as the
-                // PRE-FILLED default of the grade prompt. Pressing Enter
-                // recorded and exported it as the older week's grade.
+                // Both keys carry the scenario: the team key is stable for the
+                // WHOLE STUDY (teamKeyFor prefers sess.teamId, read from the
+                // persistent marsvet-team blob). The validation event itself
+                // carries no scenario, and the validation query spans every
+                // week of the class. Every shipped scenario has locations 0
+                // and 1, so without the scenario one team's 14 reports across
+                // weeks 0-6 would collapse onto two keys — `t:T001::0` and
+                // `t:T001::1` — each holding only the LATEST week. The
+                // grouping below IS scenario-scoped, so every older card would
+                // show the newest week's auto-check, and gradeTeamReport
+                // passes that number as the PRE-FILLED default of the grade
+                // prompt, which Enter would record and export as the older
+                // week's grade.
                 //
                 // The raw session.scenarioId on both sides, never the display
                 // value below — that one falls back to a translated "Unknown",
@@ -15986,9 +15943,8 @@ Remember to:
                             _tMs: tMs,
                             score: typeof d.score === 'number' ? d.score : null,
                             graded: d.graded || null,
-                            // Uncheckable locations now emit an event
-                            // where they used to emit nothing, so the teacher
-                            // gets a row instead of a blank. `unvalidated`
+                            // Uncheckable locations emit an event too, so the
+                            // teacher gets a row and not a blank. `unvalidated`
                             // means "could not be checked", NOT "scored 50%",
                             // and the suggestion must say so rather than
                             // presenting the cap as a grade.
@@ -16131,7 +16087,7 @@ Remember to:
                 const groups = [...groupsMap.values()].map((g, i) => {
                     g.subs.sort((a, b) => tsMs(b.timestamp) - tsMs(a.timestamp));
                     const canonical = g.subs[0] || {};          // latest report text
-                    // Named for the class's own teacher outside a study (decision 15).
+                    // Named for the class's own teacher outside a study.
                     const contributors = [...new Set(g.subs.map(s => mcGradingStudentName(s.who, s.teamId, selected)).filter(Boolean))];
                     const eventIds = g.subs.map(s => s.id);
                     const allGraded = g.subs.every(s => s.graded);
@@ -16457,8 +16413,8 @@ Remember to:
         }
 
         // Visible fallback when the Class screen render throws. Without
-        // the fallback the panel silently goes blank — see the 2026-04-17 bug
-        // where the headline card never showed for newly-created classes.
+        // the fallback the panel silently goes blank (as the headline card
+        // once did for newly-created classes).
         function mcV2RenderError(err) {
             const screen = document.getElementById('mc-v2-class-screen');
             if (!screen) return;
@@ -16522,7 +16478,7 @@ Remember to:
             if (lower.includes('hvac')) return 'hvac';
             if (lower.includes('tourism') || lower.includes('tour')) return 'tourism';
             // Teacher-created subjects: match the class name against each
-            // registry subject's short code or name ("AUTO Spring 2026" →
+            // registry subject's short code or name ("AUTO Spring" →
             // subj-automotive-service). Built-ins matched above keep their
             // legacy track keys.
             if (window.SubjectsRegistry) {
@@ -16613,21 +16569,18 @@ Remember to:
                 if (typeof db !== 'undefined' && db) {
                     // Scoped for EVERYONE, admins included.
                     //
-                    // Not a fix for a live bug, and the probe is what settled
-                    // that: an admin and a colleague each with the shipped
-                    // 'Default Class' and a session doc, admin presses Reset —
-                    // the colleague's doc SURVIVES. firestore.rules is why.
+                    // Server-side the rules already protect a colleague's doc:
                     // `allow delete` on classSessions requires
                     // `resource.data.teacherId == request.auth.uid` and grants
-                    // admins no exemption, so the server refuses the foreign
+                    // admins no exemption, so the server refuses a foreign
                     // delete and the `.catch(() => {})` below swallows it.
                     //
                     // It is still wrong to ask. 'Default Class' is the name the
-                    // app SHIPS with, so the unscoped query matches every
-                    // teacher who never renamed their sandbox, and the reset fired a
+                    // app SHIPS with, so an unscoped query would match every
+                    // teacher who never renamed their sandbox, and the reset would fire a
                     // delete at each of them — silently, behind a confirm
                     // dialog that promises to clear "all sandbox student data"
-                    // without saying whose. The client relying on a server rule
+                    // without saying whose. A client relying on a server rule
                     // to stop a request it should not have made is one rule
                     // change away from being destructive.
                     //
@@ -16698,30 +16651,27 @@ Remember to:
                 'marsvet_teams',
                 'marsvet_pseudonymised_ids',
                 'marsvet_hub_base_url',
-                // The same shape as the two above, and it was being
-                // deleted. One blob keyed by class NAME holding every class's
-                // cell of the 2x2, swept by the marsvet- prefix on a reset the
-                // teacher was told "Class settings are kept" about.
+                // The same shape as the two above. One blob keyed by class NAME
+                // holding every class's cell of the 2x2, which the marsvet-
+                // prefix sweep would delete on a reset the teacher is told
+                // "Class settings are kept" about.
                 //
-                // What that cost, with no reload and no error: Settings read
-                // "Not assigned" for every real class; mcClassPinnedCondition
-                // returned null so mcReconcileClassCondition, which is
-                // pin-gated, stopped restamping the cloud team docs students
-                // actually read; the team-creation picker unlocked and offered
-                // only the two AR arms, so a team made for a PAPER class right
-                // after a reset was minted into AR and its students got the AR
+                // Deleting it would cost, with no reload and no error: Settings
+                // would read "Not assigned" for every real class;
+                // mcClassPinnedCondition would return null so
+                // mcReconcileClassCondition, which is pin-gated, would stop
+                // restamping the cloud team docs students actually read; the
+                // team-creation picker would unlock and offer only the two AR
+                // arms, so a team made for a PAPER class right after a reset
+                // would be minted into AR and its students would get the AR
                 // shell.
                 //
-                // The note used to end with a fourth clause,
-                // that the next saveConditionAssignments would write the
-                // emptied map over the per-teacher cloud doc and take the pins
-                // off every other device. It cannot: saveConditionAssignments
+                // These consequences are local to the device that was reset.
+                // They do not reach other devices: saveConditionAssignments
                 // writes only the classes an action changes, so a save from a
                 // device whose local map was just emptied leaves every other
-                // class's pin in the cloud as it is. That is precisely what
-                // stops a device deleting a pin it never learned. The three
-                // consequences above are real and local to the device that
-                // was reset; the fourth was not, and is gone.
+                // class's pin in the cloud as it is, which is what stops a
+                // device deleting a pin it never learned.
                 'marsvet-condition-assignments',
                 // Neither is sandbox data. The owner marker is what the
                 // sign-in guard uses to tell that the cached classes (kept
@@ -17294,8 +17244,8 @@ Remember to:
             // picks up whatever session we just started. Relative path
             // resolves from /ar-app/hub.html.
             //
-            // In the same tab, not a new one (user test, 2 Dec): on a phone the
-            // new tab hid the hub, Back did nothing, and the dashboard had no
+            // In the same tab, not a new one: on a phone a new tab would hide
+            // the hub, Back would do nothing, and the dashboard would have no
             // way back. The dashboard's "← Back to <class>" link (and its
             // Open grading after End) return to the class here, on the tab its
             // address names (#class-session, #class-grading; mcInit reads it).
@@ -17359,28 +17309,28 @@ Remember to:
         // Start a new class session. Called from the My Classes Session
         // sub-tab with an options object { className, scenarioId, autoLockMinutes };
         // the class is always sourced from AppState via mcStartClassSession().
-        // Every session control reported success whatever the write did.
+        // Every session control (Start / Lock / Unlock / End) reports success
+        // only when the write succeeded. Swallowing the Firestore error into a
+        // console.error and announcing success unconditionally would hide two
+        // distinct failures:
         //
-        // All four (Start / Lock / Unlock / End) had the same shape: swallow
-        // the Firestore error into a console.error, then announce success
-        // unconditionally. Two distinct failures hid behind that:
-        //
-        //   rejected (rules, quota)  the catch fired, the teacher was told it
+        //   rejected (rules, quota)  the catch fires, the teacher is told it
         //                            worked, and the classSessions doc still
-        //                            held the OLD state
+        //                            holds the OLD state
         //   offline                  a Firestore write promise settles on
-        //                            server ack, so `await` never returned at
-        //                            all and no message appeared either way
+        //                            server ack, so `await` never returns at
+        //                            all and no message appears either way
         //                            (the unsettled-write mechanism)
         //
-        // What the teacher was told, against what was true:
+        // What the teacher would be told, against what is true:
         //   Lock   "Students can no longer submit"  - they still could
         //   Unlock "Students can submit again"      - still frozen
         //   Start  "Students join automatically"    - no doc, nobody can join
         //   End    "Session ended"                  - doc still ACTIVE, and
         //          because End also clears currentSession + localStorage, the
-        //          hub lost the only handle to that session. An orphan kept
-        //          admitting students with no way to stop it from the hub.
+        //          hub would lose the only handle to that session. An orphan
+        //          would keep admitting students with no way to stop it from
+        //          the hub.
         //
         // Returns true only when the server acknowledged the write. Bounded by
         // the same budget the grade commit uses, so an offline control reports instead of
@@ -17437,14 +17387,13 @@ Remember to:
             // nothing. Unresolvable id or no TeamManager → we cannot count, so
             // we say nothing rather than nag on a guess.
             //
-            // The count read the device's copy of the class's teams, and only
-            // the class's Teams tab fills that copy (refreshClassTeamsFromCloud,
-            // once per class). So the first Start in a class whose Teams tab had
-            // not been opened on the device counted 0 for a class with teams,
-            // and warned that students had nothing to join; after a visit to
-            // Teams the same press gave the other dialog (user test, 2 Dec
-            // 2026, p6-01). The class's teams are now read first, the way the
-            // Teams tab reads them, within a few seconds. When they cannot be
+            // The device's copy of the class's teams is filled only by the
+            // class's Teams tab (refreshClassTeamsFromCloud, once per class).
+            // Counting from it alone would give 0 for a class with teams whose
+            // Teams tab had not been opened on the device, and warn that
+            // students had nothing to join. So the class's teams are read
+            // first, the way the Teams tab reads them, within a few seconds.
+            // When they cannot be
             // read, the device's copy is all there is only where no cloud is
             // configured; otherwise we cannot count, and say nothing.
             try {
@@ -17495,20 +17444,19 @@ Remember to:
 
                 // Ask first. Ending the other class's session locks its
                 // students out immediately (app.js _lockOutLiveSession fires
-                // the moment the doc flips to ended), and the ending used to happen
-                // purely as a side effect of pressing Start for a different
-                // class — announced only by a transient status message AFTER
-                // the fact. A teacher running two sections, or one who opened
-                // a second class to prepare it, terminated a live lesson
+                // the moment the doc flips to ended), so the ending must not be
+                // a side effect of pressing Start for a different class,
+                // announced only by a transient status message AFTER the
+                // fact: a teacher running two sections, or one who opened a
+                // second class to prepare it, would terminate a live lesson
                 // mid-task with no warning and no way to resume it from here.
                 //
-                // The single-slot model itself is unchanged: the hub tracks one
-                // live session, and leaving the prior doc ACTIVE would strand a
-                // silent orphan that keeps admitting students. The teacher just
-                // gets to decide.
-                // Calm and plain (user test, 2 Dec 2026: the old wording, "END
+                // The hub tracks one live session, and leaving the prior doc
+                // ACTIVE would leave a silent orphan that keeps admitting
+                // students. The teacher decides.
+                // The wording is calm and plain (alarming wording such as "END
                 // … locked out straight away, in the middle of whatever they
-                // are doing", alarmed every tester). It still says what
+                // are doing" is avoided). It still says what
                 // happens to the other class's students, and the button still
                 // names the action.
                 const supersedeOk = await mvConfirm(
@@ -17540,7 +17488,7 @@ Remember to:
                 try {
                     if (db && priorId) {
                         // Bounded: an offline update never settles, and a bare
-                        // await here stalled Start before the guarded publish
+                        // await here would stall Start before the guarded publish
                         // below could report "not published". No inner catch:
                         // a rejection must be seen here too.
                         await hubWithTimeout(db.collection('classSessions').doc(priorId)
@@ -17667,7 +17615,7 @@ Remember to:
                             // The get() is served from cache offline (the hub
                             // listens to its own prior session doc), and an
                             // offline update never settles — so an unbounded
-                            // await here stalled Start with no message at all,
+                            // await here would stall Start with no message at all,
                             // before the honest "not published" path was
                             // reached. On timeout: warn and carry on to it.
                             await hubWithTimeout(Promise.all(priorSnap.docs
@@ -17765,20 +17713,17 @@ Remember to:
                 const elapsed = (Date.now() - new Date(currentSession.startTime).getTime()) / 1000 / 60;
                 const remaining = currentSession.autoLockAfterMinutes - elapsed;
                 if (!isFinite(remaining)) {
-                    // NOT a live bug; preserving a behaviour the extraction
-                    // changed without noticing. Extracting the helper turned
-                    // the tail from `else if (remaining <= 0)` into a bare
-                    // `else`, which is identical for every finite value and
-                    // differs for exactly one input: NaN. The old form fell
-                    // through and left the lesson alone; the bare else would
-                    // silently lock a live class instead.
+                    // NaN guard: a bare `else` for the lock branch is identical to
+                    // `else if (remaining <= 0)` for every finite value and
+                    // differs for exactly one input: NaN. NaN must leave the
+                    // lesson alone; a bare else would silently lock a live
+                    // class instead.
                     //
                     // NaN is not reachable today — every writer of
                     // marsvet-active-session stamps startTime as
-                    // new Date(ms).toISOString() — so nothing was broken. It
-                    // is written out rather than restored as `<= 0` because
-                    // the operator was doing load-bearing work that read like
-                    // a tautology, which is how the change slipped past me.
+                    // new Date(ms).toISOString(). The test is written out
+                    // because the operator does load-bearing work that reads
+                    // like a tautology.
                     console.warn('[session] startTime is unusable — auto-lock not armed',
                         currentSession.startTime);
                 } else if (remaining > 0) {
@@ -17797,9 +17742,9 @@ Remember to:
         // Load any active session from storage
         async function loadActiveSession() {
             // Try localStorage first. Parsed through the shape-checking
-            // helper: a corrupt record used to throw here, aborting the
+            // helper: a corrupt record must not throw here, aborting the
             // Firestore session sync below via an unhandled rejection — the
-            // hub then showed "No active session" on every reload while a
+            // hub would then show "No active session" on every reload while a
             // live session was still admitting students. A record without a
             // state field is treated as absent (every writer stamps one),
             // and the bad key is dropped so the Firestore recovery below is
@@ -17857,9 +17802,9 @@ Remember to:
                             currentSession = fbSession;
                             localStorage.setItem('marsvet-active-session', JSON.stringify(currentSession));
                             // The same arming the localStorage branch
-                            // does. The call used to be a bare mcUpdateSessionUI(),
-                            // so the device that recovered a session from the
-                            // cloud got a stopped clock and no auto-lock.
+                            // does. A bare mcUpdateSessionUI() would leave the
+                            // device that recovered a session from the
+                            // cloud with a stopped clock and no auto-lock.
                             _armAdoptedSessionClock();
                         }
                     }
@@ -17867,8 +17812,8 @@ Remember to:
                     // The lookup is the same three-field query the
                     // orchestration dashboard runs, and it needs the
                     // classSessions composite index (teacherId, state,
-                    // startTime desc) that firestore.indexes.json was missing
-                    // entirely. Name the cause rather than logging a generic
+                    // startTime desc) that firestore.indexes.json must declare.
+                    // Name the cause, and do not log a generic
                     // failure someone has to reverse-engineer.
                     if (error && error.code === 'failed-precondition') {
                         console.error('[hub] Live-session lookup needs a Firestore composite index ' +
@@ -17979,9 +17924,9 @@ Remember to:
                 if (sessionDocUnsub) { try { sessionDocUnsub(); } catch (e) { /* noop */ } sessionDocUnsub = null; }
             } else if (next.sessionId !== prevId) {
                 // A timer armed for the PREVIOUS session must not outlive it:
-                // the rebind below drops the old doc listener before its ENDED
-                // echo arrives, so nothing else clears it, and it would lock the
-                // new session at the old one's deadline.
+                // the rebind below drops the previous doc listener before its
+                // ENDED echo arrives, so nothing else clears it, and it would
+                // lock the new session at the previous one's deadline.
                 if (sessionAutoLockTimer) { clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null; }
                 watchClassSessionDoc();
             }
@@ -18013,10 +17958,10 @@ Remember to:
             )) return;
 
             // The server decides whether students are actually locked
-            // out, so ask it BEFORE changing local state. The old order set
-            // `currentSession.state = LOCKED` first and kept it there even when
-            // the write failed, so the hub showed "Locked" over a doc that was
-            // still ACTIVE and a class that could still submit.
+            // out, so ask it BEFORE changing local state. Setting
+            // `currentSession.state = LOCKED` first and keeping it when the
+            // write failed would show "Locked" over a doc that is still
+            // ACTIVE and a class that can still submit.
             const lockedAt = new Date().toISOString();
             const ok = await _sessionWrite(() =>
                 db.collection('classSessions').doc(currentSession.sessionId).update({
@@ -18047,14 +17992,12 @@ Remember to:
 
         // Unlock the session.
         //
-        // Returns whether it worked. It used to resolve `undefined` on
-        // every path, including the `!ok` early return below, so the attention
-        // rail's "Unlock now" had no truth signal to key off and toasted
-        // "Unlocked" unconditionally. Its one honest message goes to
+        // Returns whether it worked: the attention rail's "Unlock now" keys
+        // its toast off the result, since the one honest message goes to
         // #mc-session-message, which lives inside the Session sub-tab — hidden
         // when the teacher is on Teams, and not even in the DOM until that
-        // sub-tab has been rendered once. So the class stayed frozen while the
-        // teacher had been told it was open.
+        // sub-tab has been rendered once. Without a truth signal the class
+        // would stay frozen while the teacher had been told it was open.
         //
         // @returns {Promise<boolean>} true only if the doc is now ACTIVE.
         async function unlockClassSession() {
@@ -18383,7 +18326,7 @@ Remember to:
             // (the auto-check's): "17", "17/20", "17,5", "85/100", "85%". A
             // bare number up to 20 is out of 20, above that out of 100. It is
             // saved as "17/20" or "85/100", so every grade reads one way.
-            // "banana" was saved as a grade (user test, 3 Dec 2026, R18).
+            // Anything else ("banana") is refused.
             const gradeOnScale = (text) => {
                 const m = /^(\d{1,3}(?:[.,]\d{1,2})?)(\/20|\/100|%)?$/.exec(String(text).replace(/\s+/g, ''));
                 if (!m) return null;
@@ -18391,12 +18334,11 @@ Remember to:
                 const outOf = m[2] === '/20' ? 20 : (m[2] ? 100 : (n <= 20 ? 20 : 100));
                 return (isFinite(n) && n <= outOf) ? n + '/' + outOf : null;
             };
-            // ONE dialog asks for the grade and the optional feedback: they
-            // were two pop-ups in a row over the report. It asks again, with
+            // ONE dialog asks for the grade and the optional feedback, not two
+            // pop-ups in a row over the report. It asks again, with
             // what the teacher typed, until the grade is on the scale or the
-            // teacher cancels. An empty grade is refused too: it was saved as
-            // "graded" with no grade and could not be changed (user test,
-            // 2 Dec 2026).
+            // teacher cancels. An empty grade is refused too: it would be
+            // saved as "graded" with no grade and could not be changed.
             let grade = null;
             let typed = current || suggested;
             let feedback = group.currentFeedback || '';
@@ -18646,7 +18588,7 @@ Remember to:
                 const teachers = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
                 // Collapse duplicate teacher rows that share an email — a teacher
-                // whose browser kept minting fresh uids used to pile up a new row
+                // whose browser kept minting fresh uids piles up a new row
                 // each session. Keep one per email (prefer an admin row, else the
                 // most recently activated); emailless rows are kept as-is.
                 const _ms = (t) => { try { return (t.activatedAt && t.activatedAt.toDate) ? t.activatedAt.toDate().getTime() : 0; } catch (e) { return 0; } };
@@ -18681,8 +18623,8 @@ Remember to:
                     // console out / leave no admin. Hide the self Revoke button.
                     // NOTE: currentTeacher is keyed by .uid (set from the auth
                     // user.uid, which is also the teachers/{uid} doc id == t.id).
-                    // Comparing against .id here was always undefined → the self
-                    // button never hid and self-revoke went through.
+                    // Comparing against .id here would always be undefined → the self
+                    // button would never hide and self-revoke would go through.
                     const selfId = window.currentTeacher?.uid || null;
                     listEl.innerHTML = dedupedTeachers.map(t => `
                         <div style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: white; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
@@ -19021,8 +18963,8 @@ Remember to:
         // built-in loaded through loadScenarioForEdit. Before wiring it,
         // note it resets only the name/description fields and the media +
         // vocabulary lists; the characters, scenes, collaboration and
-        // writing-task panels would still show the previously loaded
-        // scenario, and saveScenarioToFirebase reads those forms.
+        // writing-task panels would still show the scenario loaded
+        // before, and saveScenarioToFirebase reads those forms.
         function createNewScenario() {
             const panels = document.getElementById('editor-panels');
             const instructions = document.getElementById('editor-instructions');
@@ -19627,15 +19569,14 @@ Remember to:
             // The panel shows one single-language box per role, filled
             // from the ENGLISH half, so only the English half may change:
             // rebuilding the pair with the English text in both halves copied
-            // English over the authored Greek brief on every save. That is the
-            // same defect already fixed for name/description below, on the one
-            // editor path that still had it.
+            // English over the authored Greek brief on every save. The
+            // name/description handling below follows the same rule.
             //
             // An emptied box is a deletion the teacher asked for, so drop the
             // role rather than keep the old text while the status line reports
             // a successful save. A box that is NOT in the document is not an
-            // empty box and must not delete anything — the old code collapsed
-            // both to ''.
+            // empty box and must not delete anything; the two must not be
+            // collapsed to ''.
             //
             // No `el` is invented when none was authored: getText() in app.js
             // resolves obj[lang] || obj.en || '', so an absent and an empty
@@ -20183,8 +20124,8 @@ Remember to:
         // Drop the e2e suite's probe fixtures (reserved "E2E " names) from a
         // direct Firestore read. FirebaseService._visibleDocs applies the same
         // predicate on every service read; the Admin export queries the
-        // collections itself and used to skip it, so an admin's download
-        // carried the suite's probe sessions as research rows. An event goes
+        // collections itself, so without this an admin's download would
+        // carry the suite's probe sessions as research rows. An event goes
         // with its probe session (by sessionId) or by its own reserved name.
         function dropE2eProbesForExport(sessions, events) {
             const svc = (typeof FirebaseService === 'function') ? FirebaseService
@@ -20373,11 +20314,9 @@ Remember to:
             }
         }
 
-        // exportDataXAPI() removed with its button. It queried nothing,
-        // serialized nothing and downloaded nothing; its whole body was an
-        // alert pointing at the JSON export. That pointer is now a static note
-        // beside the export buttons, so nobody has to click a dead control to
-        // read it.
+        // There is no xAPI export control: the pointer to the JSON export is a
+        // static note beside the export buttons, so nobody has to click a dead
+        // control to read it.
 
         // ==========================================
         // ENHANCED STORY EDITOR FUNCTIONS
@@ -20592,7 +20531,7 @@ Remember to:
                     el.querySelector('div:last-child').style.color = idx + 1 === step ? 'var(--primary)' : 'var(--text)';
                 } else {
                     // A step not reached yet is faded, but its name still
-                    // reads 7.5:1 (at 0.5 it read 3.29:1: axe, 2 Dec 2026).
+                    // reads 7.5:1 (at 0.5 it read 3.29:1: axe).
                     el.style.opacity = '0.75';
                 }
             });
@@ -20917,13 +20856,10 @@ Remember to:
                 vocabulary: []
             };
 
-            // Collect characters — name + role + description. The role +
-            // description inputs (.char-role, .char-description at lines
-            // ~2486 / 2491 / 8457 / 8462) were silently dropped here, so
-            // a teacher who carefully filled in "Maria Papadopoulos" /
-            // "Supervisor" / "Experienced HVAC technician..." got back
-            // `{ name: "Maria Papadopoulos" }` in the saved/exported
-            // story JSON. The character's role + description vanished.
+            // Collect characters — name + role + description. All three inputs
+            // (.char-name, .char-role, .char-description) must be read, or the
+            // saved/exported story JSON would hold only
+            // `{ name: "Maria Papadopoulos" }` and lose the role and description.
             document.querySelectorAll('.character-card').forEach(card => {
                 story.characters.push({
                     name: card.querySelector('.char-name')?.value || '',
@@ -21252,8 +21188,7 @@ Remember to:
                 return;
             }
             // The subject must exist in the registry — otherwise the student
-            // app has no picker entry to show the scenario under. The check is
-            // the gate that used to block ALL non-built-in subjects; now it
+            // app has no picker entry to show the scenario under. The check
             // only asks that the subject be registered first.
             const subject = window.SubjectsRegistry ? SubjectsRegistry.get(story.meta.specialization) : null;
             if (!subject) {

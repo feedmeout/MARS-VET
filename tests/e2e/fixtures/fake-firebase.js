@@ -44,8 +44,8 @@
 
     // Replace FieldValue sentinels with concrete values before storing.
     function materialize(value) {
-        // The sentinel itself, so the object branch below drops the key: a
-        // nested FieldValue.delete() was stored as {__op:'delete'}.
+        // The sentinel itself, so the object branch below drops the key and a
+        // nested FieldValue.delete() is not stored as {__op:'delete'}.
         if (value === SENTINEL.delete || (value && value.__op === 'delete')) return SENTINEL.delete;
         if (value === SENTINEL.serverTimestamp) return new Date().toISOString();
         if (value && value.__op === 'serverTimestamp') return new Date().toISOString();

@@ -36,10 +36,8 @@ const TeamManager = {
     // team carrying TEST_TEAM_CODE (see ensureSandboxTeam) so the project owner
     // can smoke-test the full student flow without creating teams first.
     // The seed condition is the class pin when one is set, else
-    // TEST_TEAM_CONDITION. (The old student-side MARS-1234 auto-bootstrap
-    // in getTeamByCode — and its _synthesiseTestTeam helper, which
-    // hardcoded AR_ASYMMETRIC and ignored the class pin — was removed:
-    // students are roster-placed now and an unknown code is a genuine
+    // TEST_TEAM_CONDITION. (getTeamByCode has no student-side MARS-1234
+    // bootstrap: students are roster-placed and an unknown code is a genuine
     // not-found.)
     TEST_TEAM_CODE: 'MARS-1234',
     TEST_TEAM_CONDITION: 'AR_ASYMMETRIC', // seed fallback when the class has no pinned condition
@@ -51,7 +49,7 @@ const TeamManager = {
 
     // The captain slot of a team the TEACHER formed at a known size (the
     // hub's "Form teams", createTeam's `size` option). Its first student is
-    // not asked for a team size (the demo review, decision 12, every class):
+    // not asked for a team size (in every class):
     // the student app offers the size question only to the first member of a
     // team with no captain (app.js, `!team.captainId`), and so does the join
     // transaction below, so a team carrying this mark takes the plain member
@@ -431,15 +429,15 @@ const TeamManager = {
                     // Free the CURRENT week's claim, and ONLY that one.
                     //
                     // The query above has no week filter and the doc ids are
-                    // `{teamId}_w{week}`, so it used to strip the departing
-                    // student out of w1, w2, w3 … as well. Those are retained
+                    // `{teamId}_w{week}`, so stripping every match would also empty
+                    // w1, w2, w3 … of the departing student. Those are retained
                     // research data — the role -> S### record the rotation
                     // analysis runs on, kept until a participant withdraws
                     // consent (the erasure script has a redaction path
                     // written for exactly that). Every ordinary teacher
-                    // correction ran it: the card's member ×, the roster
+                    // correction runs this: the card's member ×, the roster
                     // panel's move/unassign, and account removal. Weeks already
-                    // completed were quietly emptied of that student.
+                    // completed must keep that student.
                     //
                     // The week is derived from the docs rather than passed in:
                     // claims accumulate as the study advances, so the highest
@@ -519,11 +517,10 @@ const TeamManager = {
         const pin = this.CLASS_CONDITIONS.includes(classCondition) ? classCondition : null;
 
         // Heal any pre-existing MARS-1234 sandbox team whose classId no longer
-        // matches the (now deterministic) Default Class id. Historically the
-        // Default Class id was allocated from a per-device counter, so a team
-        // seeded under an older mapping could carry a stale C## (e.g. C01) while
-        // the live session resolves to the fixed C00 — the mismatch is exactly
-        // what stranded students on the waiting screen. Re-point the existing
+        // matches the deterministic Default Class id. A team seeded under an
+        // older per-device mapping can carry a stale C## (e.g. C01) while
+        // the live session resolves to the fixed C00, and that mismatch leaves
+        // students on the waiting screen. Re-point the existing
         // team instead of seeding a second one (avoids duplicate sandbox teams).
         // The same pass heals a condition that contradicts the class pin.
         const stored = this.getStoredData();
@@ -561,8 +558,8 @@ const TeamManager = {
         return this.createTeam({
             classId: specClassId,
             code: this.TEST_TEAM_CODE,                 // 'MARS-1234'
-            // Plain name — the join code is an internal identifier now, so it
-            // no longer belongs in the display name (it printed twice on the
+            // Plain name — the join code is an internal identifier, so it
+            // does not belong in the display name (it would print twice on the
             // team card). Legacy docs that still carry "(MARS-1234)" in the
             // stored name are stripped at render by TeamManagerUI._displayName.
             name: 'Test Team',
@@ -629,8 +626,8 @@ const TeamManager = {
             if (t && t.classId === classId && t.condition !== condition) {
                 t.condition = condition;
                 changed++;
-                // Field-scoped: the sync used to wipe membership across
-                // EVERY team in the class in one action.
+                // Field-scoped: a whole-document sync would wipe membership
+                // across EVERY team in the class in one action.
                 syncs.push(this.syncTeacherFieldsToFirebase(t));
             }
         });
@@ -655,7 +652,7 @@ const TeamManager = {
         const existing = stored.teams.find(t => t.code === upper);
         if (existing) return existing;
 
-        // (Removed) the MARS-1234 auto-bootstrap. The Default Class is now a real
+        // No MARS-1234 auto-bootstrap. The Default Class is a real
         // class: students join with real teacher-created team codes, not a
         // hardcoded synthetic team. An unknown code is a genuine not-found.
         return null;
@@ -1115,7 +1112,7 @@ const TeamManager = {
         const localTeam = stored.teams.find(t => t.id === teamId) || null;
         stored.teams = stored.teams.filter(t => t.id !== teamId);
         this.setStoredData(stored);
-        // The cloud delete used to be fire-and-forget: a network blip left
+        // The cloud delete must not be fire-and-forget: a network blip would leave
         // the Firestore doc alive — students kept auto-placing onto a team
         // the hub showed gone, and the next cloud refresh resurrected the
         // card with no explanation. Return the promise so the confirm flow
@@ -1430,10 +1427,10 @@ const TeamManager = {
      *
      * syncToFirebase writes the WHOLE local team object with
      * set(data, { merge: true }). Firestore merges maps but REPLACES array
-     * fields, so that write carried the teacher's stale `members` — hydrated
+     * fields, so that write would carry the teacher's stale `members` — hydrated
      * once per hub load and latched by window.__mcTeamsHydrated — straight
      * over whatever students had since written from their own phones. Adding
-     * one roster email, or changing a class condition, silently deleted every
+     * one roster email, or changing a class condition, would silently delete every
      * student who had joined in the meantime, along with `captainId`.
      *
      * The student side already avoids the mirror-image bug by updating only
@@ -1449,10 +1446,9 @@ const TeamManager = {
      */
     /**
      * The sandbox/class heals change only classId and condition, so
-     * their sync carries exactly those. They used to go through
-     * syncToFirebase, a whole-document merge set() that carried the
-     * browser's cached members and roster over the cloud copy — the whole-doc-write
-     * bug class — so a stale localStorage relic on a teacher device could
+     * their sync carries exactly those. They must not go through
+     * syncToFirebase, a whole-document merge set() that would carry the
+     * browser's cached members and roster over the cloud copy, so a stale localStorage relic on a teacher device could
      * drop students who had joined the team since. update(), never set: a
      * heal must not create or resurrect a team either.
      */
@@ -1478,19 +1474,17 @@ const TeamManager = {
      * Write a roster change as a DELTA, never as the whole array.
      *
      * addToRoster / removeFromRoster mutate the browser's cached copy of the
-     * team and then handed the entire cached `roster` to
-     * syncTeacherFieldsToFirebase, which overwrote the cloud array with it.
-     * That write had already been field-scoped to keep a stale `members[]` from
-     * clobbering students who joined from their own phones — the same argument
-     * applies to `roster[]` and was not made.
+     * team and then handing the entire cached `roster` to
+     * syncTeacherFieldsToFirebase would overwrite the cloud array with it.
+     * Field scoping keeps a stale `members[]` from clobbering students who
+     * joined from their own phones; the same argument applies to `roster[]`.
      *
      * The case that makes it more than a lost-update bug: the erasure cascade
      * strips a leaver's address out of `teams.roster` server-side
      * (process-deletion-requests.mjs redactTeams). A teacher whose hub has been
      * open since before that ran still holds the pre-erasure array, so the very
-     * next roster edit — on any team, for any student — wrote the erased
-     * address back into Firestore. The learner was told their data was gone and
-     * their email reappeared.
+     * next roster edit — on any team, for any student — would write the erased
+     * address back into Firestore.
      *
      * arrayUnion / arrayRemove touch only the one entry that actually changed,
      * so nothing the browser never knew about can be resurrected or dropped,
@@ -1784,9 +1778,9 @@ const TeamManager = {
         const db = this._getDb();
         if (!db) return false;
         try {
-            // The census no longer reads the teams themselves. It did, the
-            // WHOLE collection, which meant every teacher could read every
-            // team: names, rosters, e-mails. It now counts what holds a
+            // The census does not read the teams themselves: reading the
+            // WHOLE collection would let every teacher read every
+            // team (names, rosters, e-mails). It counts what holds a
             // number without reading a team's contents:
             //   - the T### registry, pseudonymised_ids/team_T### (opaque by
             //     rule): every minted id writes one, and deleting a team that

@@ -26,15 +26,13 @@
     <!-- The «ΕΛ | EN» language switch (js/lang-switch.js), as on every page. -->
     <link rel="stylesheet" href="lang-switch.css">
     <!-- Webfonts, loaded so they can NEVER block the page.
-         The webfonts used to be a CSS @import at the top of the <style> below. A CSS
-         @import is render-blocking AND script-blocking: while it is pending the
-         parser will not run any script, so a slow or unreachable
-         fonts.googleapis.com left the page stuck in readyState "loading" with
-         every control dead and no error — measured at 12s+ and still hanging,
-         with none of the page's own functions ever defined. That is not a
-         hypothetical for MARS-VET: EU schools commonly block Google Fonts
-         on GDPR grounds, and a classroom's wifi is exactly where a third-party
-         request stalls.
+         A CSS @import at the top of the <style> below would be render-blocking
+         AND script-blocking: while it is pending the parser will not run any
+         script, so a slow or unreachable fonts.googleapis.com would leave the
+         page stuck in readyState "loading" with every control dead and no
+         error. That is a real risk for MARS-VET: EU schools commonly block
+         Google Fonts on GDPR grounds, and a classroom's wifi is exactly where
+         a third-party request stalls.
          media="print" makes the browser fetch it at low priority without
          blocking; onload promotes it to all. If it never arrives, the page is
          fully usable in the fallback stack every rule already declares —
@@ -180,7 +178,7 @@
         .alert-error { background: #F9E7E5; color: #96201A; border: 1px solid #EDA8A2; }
         .alert-success { background: #DEF0E5; color: #1B5E3C; border: 1px solid #A5D2B5; }
         .alert-info { background: #E2ECF8; color: #0A4596; border: 1px solid #A9C8E8; }
-        /* Running text is justified, as the owner asked on 8 Dec 2026 ("Text
+        /* Running text is justified, at the owner's request ("Text
            should be fully justified where possible"); Greek breaks at
            syllables where the browser can, English never. */
         .alert, .info-box { text-align: justify; }
@@ -274,9 +272,9 @@
             font-weight: 500;
         }
 
-        /* On a phone the language switch sat on the logo (390 px, the owner's
-           review of 8 Dec 2026): the dark header keeps a row for it above the
-           logo, and the page's margin is a phone's. */
+        /* On a phone (390 px) the language switch would sit on the logo: the
+           dark header keeps a row for it above the logo, and the page's
+           margin is a phone's. */
         @media (max-width: 480px) {
             body { padding: 12px; }
             .login-header { padding: 66px 20px 24px; }
@@ -505,8 +503,7 @@
         // messages. The shared catalogue (login-i18n.js) holds the strings
         // common to both login surfaces; alerts specific to teacher
         // activation live here so the page stays fully bilingual on its
-        // own — previously the alerts were English-only while the rest of the
-        // page followed the EN/EL toggle. Declared before the init block
+        // own, following the EN/EL toggle like the rest of the page. Declared before the init block
         // below, which can show an alert at script-evaluation time.
         const PAGE_I18N = {
             'teacher.alert.cloudNotConfigured': {
@@ -635,13 +632,11 @@
 
         // The proof that goes with an activation request:
         // SHA-256(SHA-256(pin) + ':' + uid), lowercase hex. The PIN is checked
-        // by the RULES, not here. The page used to read
-        // secureSettings/teacherActivation and compare hashes in the browser,
-        // which meant serving the hash to the browser (any registered account
-        // could reverse a numeric PIN offline) while the request itself needed
-        // no PIN at all. Now the teachers/{uid} rule recomputes this from the
-        // stored hash, which only an admin can read, and the uid in it means a
-        // proof copied from another account is worthless.
+        // by the RULES, not here: the hash is never served to the
+        // browser (any registered account could reverse a numeric PIN offline).
+        // The teachers/{uid} rule recomputes this from the stored hash, which
+        // only an admin can read, and the uid in it means a proof copied from
+        // another account is worthless.
         async function activationProofFor(pin, uid) {
             return sha256Hex((await sha256Hex(pin)) + ':' + uid);
         }
@@ -671,8 +666,8 @@
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
                 // pointer-events:none — informational strip; as a fixed top
-                // overlay it swallowed every tap beneath it (on phone widths
-                // it covered the language toggle — see student-login.html).
+                // overlay it would swallow every tap beneath it (on phone
+                // widths it covers the language toggle).
                 bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;'
                     + 'background:#FCF6F5;border-bottom:1px solid #F3D2CE;color:#96201A;'
                     + 'padding:12px 16px;text-align:center;line-height:1.5;'
@@ -780,20 +775,19 @@
                     // on the admin), or the PIN screen (still needs to request).
                     // A failed read is not "never activated".
                     //
-                    // The catch used to be empty, so a rejected read collapsed
-                    // into the same {} as "no teacher doc" and routed an
-                    // already-activated teacher to the first-run PIN screen —
-                    // the MOST restrictive outcome, in front of a teacher with
-                    // a class waiting. There is no way through it on the same
-                    // connection either: verifyTeacherPin returns 'error' from
-                    // its own catch and the admin bypass fails its write, so
-                    // both escape hatches are shut by the condition that caused
-                    // the problem. The teacher login enables no offline persistence, so
-                    // a blocked or flaky read simply rejects.
+                    // A rejected read must not collapse into the same {} as "no
+                    // teacher doc": that would route an already-activated
+                    // teacher to the first-run PIN screen, the MOST restrictive
+                    // outcome, in front of a teacher with a class waiting.
+                    // There is no way through it on the same connection
+                    // either: verifyTeacherPin returns 'error' from its own
+                    // catch and the admin bypass fails its write, so both
+                    // escape hatches are shut by the condition that caused the
+                    // problem. The teacher login enables no offline
+                    // persistence, so a blocked or flaky read simply rejects.
                     //
-                    // The hub already fails OPEN on the identical read and its
-                    // comment cites the teacher login as an example of the wrong
-                    // behaviour. Hand the read failure to the hub, which has
+                    // The hub fails OPEN on the identical read. Hand the read
+                    // failure to the hub, which has
                     // the explicit readFailed branch: if the teacher really is
                     // unactivated its own gate will say so, and if the network
                     // is the problem it degrades gracefully instead of showing
@@ -1202,12 +1196,12 @@
             if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
                 'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
 
-            // The button had no busy state at all. signInWithPopup can
-            // take a second to put a window on screen, and a teacher who sees
+            // The button needs a busy state. signInWithPopup can take a
+            // second to put a window on screen, and a teacher who sees
             // nothing happen taps again — which Firebase answers with
-            // auth/cancelled-popup-request, and THAT used to surface as
-            // "Google login failed." So the app punished the second tap it had
-            // invited by looking dead.
+            // auth/cancelled-popup-request, and that must not surface as
+            // "Google login failed."; the page would punish the second tap
+            // it invited by looking dead.
             const gBtn = document.getElementById('google-login-btn');
             const gLabel = gBtn ? gBtn.innerHTML : null;
             if (gBtn) {
@@ -1299,39 +1293,25 @@
                 console.warn('[teacher-login] designated-admin check failed:', probeErr);
             }
 
-            // The dual-role check runs before the PIN, and the order is the fix.
+            // The dual-role check runs before the PIN, and the order matters.
             //
-            // It used to sit below, inside the try. That put it downstream of a
-            // read the rules deny for exactly the account it exists to catch:
             // secureSettings is narrowed to
             // `!exists(students/$(request.auth.uid))`, so for anyone holding a
             // students doc verifyTeacherPin's get() throws, the catch returns
-            // 'error', and the teacher was told
+            // 'error', and the teacher would be told "Could not check the
+            // PIN. Check your connection and try again." Their connection is
+            // fine and their PIN may well be right; the real reason has its
+            // own sentence below, so the check must come first. Otherwise a
+            // person who once opened the student app on the same account (a
+            // teacher trying the pupil view, a colleague's shared laptop, a QR
+            // code) would retry a connection error that is not one, forever.
             //
-            //     "Could not check the PIN. Check your connection and try again."
+            // The refusal itself is deliberate: a dual-role account is a real
+            // problem and "use a different email" is the real remedy. The PIN
+            // is never read for an account that cannot proceed.
             //
-            // Their connection was fine and their PIN may well have been right.
-            // The app already knew the real reason and had the correct sentence
-            // for it four lines further down — unreachable, because the PIN
-            // gate now failed first and returned. So a person who had opened
-            // the student app on the same account once (a teacher trying the pupil
-            // view, a colleague's shared laptop, a QR code) retried a
-            // connection error that was not a connection error, forever, with
-            // no way to discover what was actually wrong.
-            //
-            // Verified against the emulator with the production rules: a
-            // clean account reads the hash; give the same uid a students doc
-            // and the read is permission-denied; registering as a teacher
-            // first does not help.
-            //
-            // Moving the check up is the whole repair. The refusal itself is
-            // deliberate and stays exactly as it was — a dual-role account is
-            // a real problem and "use a different email" is the real remedy.
-            // Now it is what the teacher actually reads, on the first attempt,
-            // and the PIN is never read for an account that cannot proceed.
-            //
-            // Applies to the designated admin too, as it always has: the check is
-            // outside the isDesignatedAdmin branch on purpose.
+            // Applies to the designated admin too: the check is outside the
+            // isDesignatedAdmin branch on purpose.
             try {
                 const sdoc = await db.collection('students').doc(currentUser.uid).get();
                 if (sdoc.exists) {
@@ -1347,8 +1327,8 @@
             // accepts or refuses the request (see activationProofFor).
 
             try {
-                // (The students/{uid} dual-role check that used to open the
-                // block now runs above, before the PIN — see the note there.
+                // (The students/{uid} dual-role check runs above, before the
+                // PIN — see the note there.
                 // A Firebase account holding both a students and a teachers
                 // doc has a teacher "name" that is really the student's name,
                 // which confuses every who-is-logged-in check in the hub.

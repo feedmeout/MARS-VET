@@ -162,8 +162,8 @@ test('teamDecisions: the completion-summary team-history query is permitted', as
 });
 
 test('teamDecisions: the team\'s answer is written once; suggestions may still merge after it', async () => {
-    // Owner's decision of 7 Dec 2026 (the Recorder's seat): two senders must
-    // never overwrite each other's answer.
+    // The owner's decision (the Recorder's seat): two senders must never
+    // overwrite each other's answer.
     await seedDecision(validDecisionBase({ optionId: 'opt1', submittedByRole: 'recorder', suggestions: { navigator: 'opt2' } }));
     await assertFails(setDoc(doc(teammate(), `teamDecisions/${TDEC_ID}`),
         validDecisionBase({ optionId: 'opt3', submittedByRole: 'critic' }), { merge: true }));
@@ -177,8 +177,8 @@ test('teamDecisions: the team\'s answer is written once; suggestions may still m
 });
 
 test('teamDecisions: delete is CLOSED — same reasoning as teamDrafts', async () => {
-    // The old comment credited the sandbox reset; that reset
-    // clears `classSessions` and has never touched teamDecisions.
+    // The sandbox reset clears `classSessions`, not teamDecisions, so it is
+    // no reason to leave delete open.
     await seedDecision();
     await assertFails(deleteDoc(doc(unauth(), `teamDecisions/${TDEC_ID}`)));
     await assertFails(deleteDoc(doc(authed('any-student'), `teamDecisions/${TDEC_ID}`)));

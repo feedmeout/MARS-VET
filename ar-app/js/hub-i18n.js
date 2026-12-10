@@ -20,15 +20,15 @@
  * here and a `data-i18n` attribute inline; new script-built copy goes
  * through hubT(key, 'English').
  *
- * Greek for teachers is on since 2 Dec 2026 (the owner's decision: the hub
+ * Greek for teachers is on (the owner's decision: the hub
  * in Greek too, and one layer for the later MARS-PET and MARS-SET). The
  * Greek speaks to the teacher in the polite plural (εσείς: «Επιλέξτε»),
  * as the teacher sign-in page does, with the terms of the glossary in
  * docs/architecture/10-i18n-content.md. Keys shared with the student table
  * (grading.*, progress.*, leaderboard.*) keep the student's Greek byte for
  * byte (tests/unit/i18n-key-coverage.test.mjs), because the same module
- * shows them to students. The Greek was written by Claude and waits for a
- * Greek speaker's review (marsvet-usertest/GREEK-TEACHER-REVIEW.md).
+ * shows them to students. The Greek has not yet been reviewed by a native speaker;
+ * the review list is kept by the maintainer.
  *
  * Headings/buttons that carry an icon `<span class="micon">` keep the icon
  * and wrap only their text in a `<span data-i18n>` so the applier's
@@ -121,8 +121,8 @@
         'hub.overview.print.desc':         { en: 'Generate classroom QR codes and role cards.',                     el: 'Δημιουργία κωδικών QR για την τάξη και καρτών ρόλων.' },
         'hub.overview.print.btn':          { en: 'Open Print Materials',                                             el: 'Άνοιγμα υλικού εκτύπωσης' },
         // Both print buttons open a popup window. When a blocker stops
-        // it, window.open returns null; the buttons used to dereference that
-        // and die silently, so the teacher pressed Print and nothing happened.
+        // it, window.open returns null; the buttons check for that and show
+        // this message, so a blocked popup never leaves Print doing nothing.
         'hub.print.popupBlocked':          { en: 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.',
                                              el: 'Το πρόγραμμα περιήγησης εμπόδισε το παράθυρο εκτύπωσης. Επιτρέψτε τα αναδυόμενα παράθυρα για αυτή τη σελίδα και πατήστε ξανά «Εκτύπωση».' },
         'hub.overview.scenarios':          { en: 'Scenarios',                                                        el: 'Σενάρια' },
@@ -167,8 +167,8 @@
         'hub.mc.modal.week.4':     { en: 'Week 4',                                                                 el: 'Εβδομάδα 4' },
         'hub.mc.modal.week.5':     { en: 'Week 5',                                                                 el: 'Εβδομάδα 5' },
         'hub.mc.modal.week.6':     { en: 'Week 6',                                                                 el: 'Εβδομάδα 6' },
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW (shown
-        // to teachers since 2 Dec 2026, when the owner turned Greek on).
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW (shown
+        // to teachers, since the owner turned Greek on).
         'hub.mc.modal.delib':      { en: 'Discussion time before a team decision',                               el: 'Χρόνος συζήτησης πριν από την απόφαση της ομάδας' },
         'hub.mc.modal.info':       { en: 'Information',                                                            el: 'Τι βλέπει κάθε μαθητής' },
         'hub.mc.modal.weights':    { en: 'Leaderboard scoring',                                                    el: 'Τι μετράει ο πίνακας κατάταξης' },
@@ -254,11 +254,10 @@
         'hub.mc.session.start':     { en: 'Start Session',                                                        el: 'Έναρξη μαθήματος' },
         'hub.mc.session.started':   { en: 'Session started — students join automatically.',                      el: 'Το μάθημα ξεκίνησε — οι μαθητές μπαίνουν αυτόματα.' },
         // Starting a session for one class ENDS another class's live
-        // session. It used to happen as a silent side effect; the teacher is
-        // asked now, and a Greek-first teacher has to be able to read the
-        // question before they answer it.
-        // Calm and plain since the user test of 2 Dec 2026: the old "END …
-        // locked out straight away" alarmed every tester. Same facts.
+        // session, so the teacher is asked first, and a Greek-first teacher
+        // has to be able to read the question before they answer it.
+        // The wording is calm and plain on purpose: it states the facts
+        // without alarming language.
         'hub.mc.session.supersedeTitle':     { en: 'One live lesson at a time', el: 'Μόνο ένα ζωντανό μάθημα κάθε φορά' },
         'hub.mc.session.supersedeMsg':       { en: '{prior} is running a lesson now. Starting {new} ends that lesson: its students can no longer send work, and the work they have already sent is kept.',
                                                el: 'Η τάξη {prior} κάνει μάθημα τώρα. Αν ξεκινήσετε μάθημα για την τάξη {new}, το μάθημα εκείνο τελειώνει: οι μαθητές του δεν μπορούν πια να στείλουν εργασία, και ό,τι έχουν ήδη στείλει κρατιέται.' },
@@ -362,8 +361,8 @@
         'hub.mc.settings.condClearOk':    { en: 'Clear it',                                                       el: 'Αφαίρεση' },
         'hub.mc.settings.condKept':       { en: 'Condition unchanged.',                                           el: 'Η συνθήκη δεν άλλαξε.' },
         // Deliberation time (classes[i].deliberationSeconds).
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW (shown
-        // to teachers since 2 Dec 2026, when the owner turned Greek on).
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW (shown
+        // to teachers, since the owner turned Greek on).
         'hub.mc.settings.delibHdr':       { en: 'Discussion time before a team decision',                       el: 'Χρόνος συζήτησης πριν από την απόφαση της ομάδας' },
         'hub.mc.settings.delibHelp':      { en: 'How long a team discusses before it can submit a group decision. It ends early once every teammate has suggested an answer.',
                                             el: 'Πόσο συζητά η ομάδα πριν μπορέσει να στείλει την απόφασή της. Τελειώνει νωρίτερα μόλις κάθε μέλος προτείνει μια απάντηση.' },
@@ -378,8 +377,8 @@
         // Leaderboard scoring (classes[i].leaderboardWeights). A class
         // setting, not a research condition. The *Detail lines carry the
         // weights of LeaderboardSystem.WEIGHT_PRESETS in points of 100.
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW (shown
-        // to teachers since 2 Dec 2026, when the owner turned Greek on).
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW (shown
+        // to teachers, since the owner turned Greek on).
         'hub.mc.settings.weightsHdr':     { en: 'Leaderboard scoring',                                            el: 'Τι μετράει ο πίνακας κατάταξης' },
         'hub.mc.settings.weightsHelp':    { en: 'How the team leaderboard weighs its three scored metrics, in points out of 100:',
                                             el: 'Πώς μοιράζει ο πίνακας κατάταξης των ομάδων τους 100 πόντους στα τρία πράγματα που μετράει:' },
@@ -404,8 +403,8 @@
         'hub.mc.settings.weightsSetCollaboration': { en: 'Set to Collaboration first',                            el: 'Ορίστηκε: Πρώτα η συνεργασία' },
         // CEFR level (classes[i].cefrLevel). A class setting, applied the
         // same way under every research condition, so never locked.
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW (shown
-        // to teachers since 2 Dec 2026, when the owner turned Greek on).
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW (shown
+        // to teachers, since the owner turned Greek on).
         'hub.mc.settings.cefrHdr':        { en: 'English level (CEFR)',                                                     el: 'Επίπεδο αγγλικών (CEFR)' },
         'hub.mc.settings.cefrHelp':       { en: "The class's level of English. It decides which words the writing word bank offers and which writing supports open first: A1 and A2 start with the most help, B2 with the least. Students can still turn each support on or off. The level works the same way under every research condition, and every session records it.",
                                             el: 'Το επίπεδο αγγλικών της τάξης. Ορίζει ποιες λέξεις δίνονται για το γράψιμο και πόση βοήθεια στο γράψιμο είναι ανοιχτή από την αρχή: στα A1 και A2 η περισσότερη, στο B2 η λιγότερη. Οι μαθητές μπορούν πάντα να ανοίγουν ή να κλείνουν κάθε βοήθεια. Το επίπεδο λειτουργεί με τον ίδιο τρόπο σε κάθε ερευνητική συνθήκη και καταγράφεται σε κάθε συνεδρία.' },
@@ -421,8 +420,8 @@
         'hub.mc.settings.cefrSet':        { en: 'Set to {level}',                                                 el: 'Ορίστηκε: {level}' },
         // Information (classes[i].infoMode). A class setting, not a research
         // condition.
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW (shown
-        // to teachers since 2 Dec 2026, when the owner turned Greek on).
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW (shown
+        // to teachers, since the owner turned Greek on).
         'hub.mc.settings.infoHdr':        { en: 'Information',                                                    el: 'Τι βλέπει κάθε μαθητής' },
         'hub.mc.settings.infoHelp':       { en: 'Role-divided: each role sees its own briefing and scene hotspots. Shared: every student sees the whole scenario.',
                                             el: 'Ανά ρόλο: κάθε ρόλος βλέπει τη δική του ενημέρωση και τα δικά του σημεία στη σκηνή. Τα ίδια για όλους: κάθε μαθητής βλέπει ολόκληρο το σενάριο.' },
@@ -468,7 +467,7 @@
         'hub.mc.create.errNameReserved': { en: '"Default Class" is reserved for the built-in testing sandbox — pick another name.',
                                            el: 'Το «Default Class» είναι δεσμευμένο για την ενσωματωμένη δοκιμαστική τάξη — διαλέξτε άλλο όνομα.' },
         'hub.mc.create.errWeekRange':    { en: 'Starting week must be between 0 (training) and 6.',               el: 'Η εβδομάδα έναρξης πρέπει να είναι από 0 (εκπαίδευση) έως 6.' },
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW
         // (never rendered).
         'hub.mc.create.errDelibRange':   { en: 'Discussion time must be between 10 and 60 seconds.',            el: 'Ο χρόνος συζήτησης πρέπει να είναι από 10 έως 60 δευτερόλεπτα.' },
         'hub.mc.settings.renamedTo': { en: 'Renamed to "{name}"',                                                 el: 'Μετονομάστηκε σε «{name}»' },
@@ -653,8 +652,8 @@
         'hub.subj.err.shortCode':  { en: 'Short code needs 2–6 letters/numbers.',                                  el: 'Ο σύντομος κωδικός χρειάζεται 2–6 γράμματα/ψηφία.' },
         'hub.subj.err.trackColor': { en: 'Pick a track color.',                                                    el: 'Διαλέξτε χρώμα ειδικότητας.' },
         // The English name field builds the subject id, and slugifyId is
-        // Latin-only. A Greek name there yields no id, and the case used to be
-        // reported as a clash with a built-in subject, which it never was.
+        // Latin-only. A Greek name there yields no id, which is not a clash
+        // with a built-in subject, so it gets its own message.
         'hub.subj.err.nameEnLatin': { en: 'The English name needs Latin letters — it is what builds the subject id. Keep the Greek name in the Greek field.',
                                     el: 'Το αγγλικό όνομα χρειάζεται λατινικούς χαρακτήρες — από αυτό φτιάχνεται ο κωδικός της ειδικότητας. Το ελληνικό όνομα μπαίνει στο ελληνικό πεδίο.' },
         'hub.subj.err.reserved':   { en: 'That name clashes with a built-in subject. Choose another.',             el: 'Το όνομα συμπίπτει με ενσωματωμένη ειδικότητα. Διαλέξτε άλλο.' },
@@ -944,7 +943,7 @@
         'hub.ce.ph.decisionQuestion': { en: "Question: e.g., 'What should you check first?'",                     el: 'Ερώτηση: π.χ. «Τι πρέπει να ελέγξεις πρώτα;»' },
         'hub.ce.ph.decisionOptions':{ en: "Options (comma-separated): e.g., 'Check temperature, Check door seal'", el: 'Επιλογές (χωρισμένες με κόμμα): π.χ. «Έλεγχος θερμοκρασίας, Έλεγχος λάστιχου πόρτας»' },
         'hub.ce.aria.removeDecision':{ en: 'Remove decision point',                                               el: 'Αφαίρεση σημείου απόφασης' },
-        // Names for controls that had none (axe select-name, 2 Dec 2026).
+        // Names for controls that had none (axe select-name).
         'hub.a11y.dpLocation':     { en: 'Location of the decision point',                                        el: 'Τοποθεσία του σημείου απόφασης' },
         'hub.a11y.mediaType':      { en: 'Media type',                                                            el: 'Τύπος πολυμέσου' },
         'hub.ce.btn.addDecision':  { en: '+ Add Decision Point',                                                  el: '+ Προσθήκη Σημείου Απόφασης' },
@@ -987,8 +986,8 @@
         'hub.ce.f.hintsLow':       { en: 'Hints with light writing help:',                                            el: 'Υποδείξεις με λίγη βοήθεια στο γράψιμο:' },
         // Step 6 — Media & Vocabulary
         'hub.ce.s6.arVisual':      { en: 'AR Visual Content',                                                     el: 'Εικόνες για την προβολή AR' },
-        // The AR view is a 2D scene, not a camera view. Greek AI-drafted;
-        // awaits a native speaker's review (the teacher tier renders English).
+        // The AR view is a 2D scene, not a camera view. The Greek
+        // awaits a native speaker's review.
         'hub.ce.s6.arVisual.p':    { en: 'Add images, diagrams, and videos that appear in the AR view at each scene.',
                                      el: 'Προσθέστε εικόνες, διαγράμματα και βίντεο που εμφανίζονται στην προβολή AR σε κάθε σκηνή.' },
         'hub.ce.s6.scene1Media':   { en: 'Scene 1 Media',                                                         el: 'Πολυμέσα σκηνής 1' },
@@ -1110,7 +1109,7 @@
         'leaderboard.th.health':        { en: 'Health', el: 'Κατάσταση' },
         // The scoring line above the teacher's leaderboard table: the class's
         // preset and its weights (LeaderboardSystem.WEIGHT_PRESETS).
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW.
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW.
         'leaderboard.scoring.line':     { en: 'Scoring: {preset} (word count {w} · turn balance {t} · info sharing {s} · consensus +{b})',
                                           el: 'Βαθμολόγηση: {preset} (αριθμός λέξεων {w} · ισορροπία σειράς {t} · μοίρασμα πληροφοριών {s} · συναίνεση +{b})' },
         // The leaderboard's sample teams (Demo Mode) come scored with the standard weights.
@@ -1124,7 +1123,7 @@
                                           el: 'Η κατάταξη δημοσιεύτηκε τελευταία με τη ρύθμιση «{published}»· η επόμενη δημοσίευση θα χρησιμοποιήσει τη ρύθμιση «{preset}».' },
         // Above the teacher's table while runs are still loading on the local
         // device (the read bound in analytics/firebase-service.js).
-        // The Greek has been checked by a native speaker (24 Oct 2026).
+        // The Greek has been checked by a native speaker.
         'leaderboard.loading.runs':     { en: 'Still loading {n} earlier team sessions on your device: they are not in the scores or the Done column yet, and load a few lessons at a time each time the hub is opened.',
                                           el: 'Φορτώνονται ακόμη {n} παλαιότερες συνεδρίες ομάδων σε αυτή τη συσκευή: δεν περιλαμβάνονται ακόμη σε αυτούς τους βαθμούς ούτε στη στήλη «Ολοκλ.», και φορτώνονται σταδιακά, λίγα μαθήματα σε κάθε άνοιγμα του κόμβου.' },
         // Achievement badges, health-alert reasons and intervention
@@ -1579,8 +1578,8 @@
 
         // ── Admin › Erasure requests (js/erasure-requests.js) ──────────
         // Admins only. The English is each call site's fallback, byte for
-        // byte (tests/unit/erasure-requests-panel.test.mjs). The Greek is
-        // AI-drafted and awaits a native speaker; like the rest of the table
+        // byte (tests/unit/erasure-requests-panel.test.mjs). The Greek
+        // awaits a native speaker's review; like the rest of the table
         // it is not rendered on the Hub.
         'hub.er.title': { en: 'Erasure requests',
             el: 'Αιτήματα διαγραφής' },
@@ -1692,8 +1691,8 @@
         // ── Admin › Research programme (js/research-archive.js) ────────
         // The section only the designated admin sees. The English is each
         // call site's fallback, byte for byte (tests/unit/research-archive-
-        // view.test.mjs). The Greek is AI-drafted and awaits a native
-        // speaker; like the rest of the table it is not rendered on the Hub.
+        // view.test.mjs). The Greek awaits a native
+        // speaker's review; like the rest of the table it is not rendered on the Hub.
         'hub.ra.title': { en: 'Research programme',
             el: 'Ερευνητικό πρόγραμμα' },
         'hub.ra.err.tooMany': { en: 'A layout can hold up to 1,000 studies.',
@@ -1867,10 +1866,8 @@
         // Print-kit language picker. Deliberately bilingual in BOTH hub
         // languages: the kit language is independent of the hub UI language,
         // and a Greek-printing teacher on an English hub must still spot it.
-        // One instance left behind. The teacher tier was
-        // English-only by decision until 2 Dec 2026 (HubI18n.getLanguage()
-        // hard-returned 'en'), precisely to remove the half-translated BLEND
-        // a Greek teacher saw.
+        // One instance left behind: the half-translated BLEND a Greek
+        // teacher would otherwise see.
         // The picker's label carried the blend inside a single string, so it rendered
         // "Print language / Γλώσσα εκτύπωσης" on a surface that is supposed to
         // be one language — the very thing that decision removed, hiding from
@@ -1942,13 +1939,13 @@
         // Navigation & AR
         'hub.an.data.c.movement.h':      { en: 'Physical Movement',                                              el: 'Κίνηση στον χώρο' },
         // No QR scan is logged and no camera is opened: the AR view is a 2D
-        // scene reached from the AR View button (ar_view_opened). Greek
-        // AI-drafted; awaits a native speaker's review.
+        // scene reached from the AR View button (ar_view_opened). The Greek
+        // awaits a native speaker's review.
         'hub.an.data.c.movement.p':      { en: 'Location sequence, time at stations',                           el: 'Σειρά σταθμών, χρόνος στους σταθμούς' },
         'hub.an.data.c.arEngage.h':      { en: 'AR Engagement',                                                  el: 'Χρήση του AR' },
         // The card lists events the build logs: ar_view_opened,
         // ar_overlay_activated and hotspot_tap (no zoom event exists).
-        // Greek AI-drafted; awaits a native speaker's review.
+        // The Greek awaits a native speaker's review.
         'hub.an.data.c.arEngage.p':      { en: 'AR view openings, overlay views, hotspot taps',                 el: 'Ανοίγματα της προβολής AR, προβολές επικάλυψης, πατήματα σε σημεία' },
         'hub.an.data.c.panel.h':         { en: 'Panel Interactions',                                             el: 'Χρήση πάνελ' },
         'hub.an.data.c.panel.p':         { en: 'Expand/collapse events, scroll depth',                          el: 'Συμβάντα ανάπτυξης/σύμπτυξης, βάθος κύλισης' },
@@ -2196,9 +2193,7 @@
         // English is the fallback each call site already carried, copied VERBATIM so
         // the table cannot disagree with the page it describes.
         //
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW. It is safe
-        // to ship unreviewed only because `getLanguage()` hard-returns 'en' for the
-        // teacher tier, so none of it renders today. Register and
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW. Register and
         // terminology follow the existing entries: informal singular address, and
         // Ομάδα / Τάξη / Κατάλογος / βαθμός / συνεδρία / Ερευνητική συνθήκη /
         // Ανατροφοδότηση / υποβολές.
@@ -2331,9 +2326,8 @@
                                     'tab to retry.',
                                     el: 'Αποθηκεύτηκε, αλλά ο συγχρονισμός σε ορισμένες ομάδες απέτυχε — οι μαθητές μπορεί να έχουν ακόμη την παλιά συνθήκη. Ελέγξτε τη σύνδεσή σας και ανοίξτε ξανά την καρτέλα Ομάδες για νέα προσπάθεια.' },
 
-        // ---- Demo fix for partners (branch claude/demo-for-partners) ----
-        // Kept in one block so the branch's keys never interleave with
-        // another branch's additions above.
+        // ---- Demo fix for partners ----
+        // Kept in one block so these keys stay together.
         'hub.mc.cls.sandboxBadge':  { en: 'Testing sandbox',                                                        el: 'Δοκιμαστική τάξη' },
         'hub.mc.session.trainingGroup':     { en: 'Training',                                                       el: 'Εκπαίδευση' },
         'hub.mc.session.libraryGroupShort': { en: 'Library',                                                        el: 'Βιβλιοθήκη' },
@@ -2413,7 +2407,7 @@
         'hub.roster.tookOff':           { en: '{name} is off {team} and can be placed now.', el: 'Ο/Η {name} βγήκε από την ομάδα {team} και μπορεί τώρα να μπει σε ομάδα.' },
         'hub.roster.skip.orphan':       { en: 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}', el: 'Σε ομάδα τάξης που δεν είναι στη λίστα σας (αφαιρέστε τους πρώτα από αυτή, στο «Σε άλλη τάξη»): {names}' },
         'team.createdOne':              { en: 'Created 1 team. Place students in it from the list above; they join automatically, no code.', el: 'Δημιουργήθηκε 1 ομάδα. Βάλτε μαθητές σε αυτήν από τη λίστα πιο πάνω· μπαίνουν αυτόματα, χωρίς κωδικό.' },
-        // Display fixes of 2 Dec 2026 (the demo review, decisions 5, 14, 30).
+        // Display fixes: team sizes and seats in plain words.
         // Team sizes in plain words (the roster's Form teams menu, the team cards).
         'hub.team.size.2':              { en: 'Pair',                                                 el: 'Ζευγάρι' },
         'hub.team.size.3':              { en: 'Team of 3',                                            el: 'Ομάδα των 3' },
@@ -2434,7 +2428,7 @@
         // Print Materials: the labels of the address box and the scenario list.
         'hub.pm.baseUrl.label':         { en: 'Address the QR code opens',                            el: 'Η διεύθυνση που ανοίγει ο κωδικός QR' },
         'hub.pm.scenario.label':        { en: 'Scenario',                                             el: 'Σενάριο' },
-        // Wording of 2 Dec 2026 (the demo review, decisions 15 and 24): Week 0 is
+        // Plain wording: Week 0 is
         // "Training", the print kit's Information options in plain words, the
         // Scenario editor's weeks by their writing help, "1 word".
         'hub.mc.session.training':      { en: 'Training',                                             el: 'Εκπαίδευση' },
@@ -2443,7 +2437,7 @@
         'hub.ce.weekFullHelp':          { en: 'full writing help',                                    el: 'πλήρης βοήθεια στο γράψιμο' },
         'hub.ce.weekLightHelp':         { en: 'light writing help',                                   el: 'λίγη βοήθεια στο γράψιμο' },
         'hub.mc.grading.word':          { en: 'word',                                                 el: 'λέξη' },
-        // The class workspace of 2 Dec 2026: the folding "Needs attention"
+        // The class workspace: the folding "Needs attention"
         // panel, the Session tab's clock and print link, the Teams menu, and
         // Help's first lesson.
         'hub.mc.attn.hide':             { en: 'Hide the panel',                                       el: 'Απόκρυψη του πλαισίου' },
@@ -2479,7 +2473,7 @@
         'hub.help.first.s5.p':          { en: 'The Session tab: “Start Session”, then “Open live lesson” to follow every team. Afterwards, the Grading tab has each team’s report.',
                                           el: 'Η καρτέλα Μάθημα: «Έναρξη μαθήματος», μετά «Παρακολούθηση μαθήματος» για να βλέπετε κάθε ομάδα. Στο τέλος, η καρτέλα Βαθμολόγηση έχει την αναφορά κάθε ομάδας.' },
         'hub.help.first.s5.go':         { en: 'Session tab',                                          el: 'Καρτέλα Μάθημα' },
-        // ---- The teacher hub in Greek (2 Dec 2026) ----
+        // ---- The teacher hub in Greek ----
         // Strings that were still hard-coded in English when Greek was turned on
         // for teachers, keyed here with their Greek.
         'hub.update.title': { en: 'Update Available',
@@ -2740,10 +2734,8 @@
 
     // The hub's language is the teacher layer's (js/i18n-core.js, loaded just
     // before this file): the stored choice under `marsvet_language`, else the
-    // browser's first language. The owner turned Greek on for teachers on
-    // 2 Dec 2026; until then this returned 'en' to keep a half-translated hub
-    // from showing. Every teacher surface now resolves through the same layer,
-    // and the suite fails on English left on a Greek teacher page
+    // browser's first language. Every teacher surface resolves through the
+    // same layer, and the suite fails on English left on a Greek teacher page
     // (tests/e2e/teacher-greek-coverage.spec.mjs). Without the layer (a test
     // that runs this file on its own) the same rule is applied here.
     function getLanguage() {

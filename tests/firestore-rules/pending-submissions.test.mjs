@@ -71,8 +71,8 @@ test('week-lock: a FINALISED submission cannot be rewritten', async () => {
             finalisedSubmission());
         id = ref.id;
     });
-    // The exact shape the old rule allowed: a complete, valid document whose
-    // incoming status is 'pending'. It replaces the submitted report.
+    // A complete, valid document whose incoming status is 'pending' must be
+    // refused: it would replace the submitted report.
     await assertFails(setDoc(doc(authed('any-student'), `pendingSubmissions/${id}`),
         { ...finalisedSubmission(), responseText: 'overwritten', status: 'pending' }));
 });
@@ -88,7 +88,7 @@ test('week-lock: finalising still works; the clock no longer moves post-create',
     // The control-field branch serves exactly one client flow — the commit
     // transaction's {status, finalizedAt, finalizedBy} — and must land on
     // 'final'. pendingUntilMs is written once at create and has no client
-    // mutator; its old presence in the branch was half of the final→pending
+    // mutator; keeping it out of the branch closes half of the final→pending
     // rewrite bypass (see the ask-revise test below).
     const id = await seedSubmission({ ...finalisedSubmission(), status: 'pending' });
     await assertSucceeds(updateDoc(doc(teammate(), `pendingSubmissions/${id}`),
@@ -99,14 +99,13 @@ test('week-lock: finalising still works; the clock no longer moves post-create',
 });
 
 test('week-lock: a FINALISED submission cannot be deleted either', async () => {
-    // The test used to assert the opposite — "a final doc can still be
-    // DELETED, that is how undo works" — and pinned the hole open. The undo
-    // never needed it: undoSubmission refuses anything not 'pending'
-    // ('already-final') before it deletes, and the 30-second strip is gone by
-    // the time a doc is final. What the open delete did allow was the
-    // two-step rewrite the update branch refuses in one step: delete the
-    // final doc, then create a fresh 'pending' one at the same deterministic
-    // id, which the create rule accepts because the doc no longer exists.
+    // Undo does not need to delete a final doc: undoSubmission refuses
+    // anything not 'pending' ('already-final') before it deletes, and the
+    // 30-second strip is gone by the time a doc is final. An open delete would
+    // allow the two-step rewrite the update branch refuses in one step: delete
+    // the final doc, then create a fresh 'pending' one at the same
+    // deterministic id, which the create rule accepts because the doc no
+    // longer exists.
     let id;
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         const ref = await addDoc(collection(ctx.firestore(), 'pendingSubmissions'),
@@ -167,9 +166,9 @@ test('pendingSubmissions: recorderStudentId is capped again, and null still pass
 test('pendingSubmissions accepts submittedByRole, and caps it', async () => {
     // The undo strip needs to know WHICH ROLE submitted, so every teammate's
     // screen can say the same true thing instead of each reading its own
-    // seat. The key set here is hasOnly, so adding that field to the client
-    // payload WITHOUT the matching rule change would have denied every pending
-    // submission in the study — the write is the submit.
+    // seat. The key set here is hasOnly, so a client payload field WITHOUT a
+    // matching rule change would deny every pending submission in the study —
+    // the write is the submit.
     const base = {
         teamId: 'team_a', recorderStudentId: 'S001', scenarioId: 's1', locationIndex: 0,
         responseText: 'x', userText: 'x', wordCount: 1, timeSpentSec: 1,
@@ -187,7 +186,7 @@ test('pendingSubmissions accepts submittedByRole, and caps it', async () => {
         { ...base, submittedByRole: null }));
     await clear();
     // Absent stays valid: docs written before the field existed, and the
-    // rule must not start rejecting a client that has not been updated.
+    // rule must not reject a client that has not been updated.
     await assertSucceeds(setDoc(doc(teammate(), `pendingSubmissions/${SUB_ID}`), base));
     await clear();
     // Same defence-in-depth as its neighbours — a client cannot use a
@@ -288,7 +287,7 @@ test('pendingSubmissions: resubmit overwrite (full valid doc) is allowed', async
 
 test('pendingSubmissions: commit flip (status/finalizedAt/finalizedBy) is allowed', async () => {
     await seedPending();
-    // Not by a non-member: force-finalizing another team's report was open.
+    // Not by a non-member: force-finalizing another team's report is refused.
     await assertFails(updateDoc(doc(outsider(), `pendingSubmissions/${PS_ID}`), {
         status: 'final', finalizedAt: serverTimestamp(), finalizedBy: 'P-123',
     }));
@@ -300,12 +299,12 @@ test('pendingSubmissions: commit flip (status/finalizedAt/finalizedBy) is allowe
 });
 
 test('pendingSubmissions: a final doc cannot be flipped back to pending', async () => {
-    // The retired "ask-revise" breadth (status/pendingUntilMs) was never
-    // implemented by any client — and it was a week-lock bypass: flip
-    // final→pending through the control branch, then rewrite the content
-    // through the resubmit branch, which only checks the CURRENT status.
-    // Both the two-field flip and a bare status flip are now refused; the
-    // control branch accepts only a diff that lands on 'final'.
+    // The retired "ask-revise" breadth (status/pendingUntilMs) has no client
+    // and would be a week-lock bypass: flip final→pending through the control
+    // branch, then rewrite the content through the resubmit branch, which only
+    // checks the CURRENT status. Both the two-field flip and a bare status
+    // flip are refused; the control branch accepts only a diff that lands on
+    // 'final'.
     await seedPending({ status: 'final' });
     await assertFails(updateDoc(doc(unauth(), `pendingSubmissions/${PS_ID}`), {
         status: 'pending',

@@ -192,16 +192,11 @@ test('teamDrafts: TEAM-readable (teammates subscribe via onSnapshot)', async () 
 });
 
 test('teamDrafts: delete is CLOSED — it was a destructive verb with no user', async () => {
-    // The test used to assert the open delete as intended
-    // ("re-entry clears a stale draft"), which is the shape to guard
-    // against: a test locking in a vulnerability. Rewritten rather than deleted,
-    // because its subject — what may destroy a team's live draft — is still
-    // exactly the right thing to pin.
-    //
-    // No path in the client deletes a teamDraft; the re-entry the old comment
-    // described was never implemented. So `allow delete: if true` let any
-    // anonymous client erase any team's in-progress work, and the shape
-    // validator could not stop it: a delete has no incoming document.
+    // What may destroy a team's live draft is worth pinning. No path in the
+    // client deletes a teamDraft (there is no "re-entry clears a stale draft"
+    // flow), so `allow delete: if true` would let any anonymous client erase
+    // any team's in-progress work, and the shape validator could not stop it:
+    // a delete has no incoming document.
     await seedDraft();
     await assertFails(deleteDoc(doc(unauth(), `teamDrafts/${TD_ID}`)));
     await assertFails(deleteDoc(doc(authed('any-student'), `teamDrafts/${TD_ID}`)));

@@ -76,8 +76,8 @@ test('the designated admin (the claim) still bootstraps normally', async () => {
 
 test('an already-promoted admin is unaffected by the claim', async () => {
     // isExistingAdmin() reads the persisted doc and never looks at the token
-    // email, so tightening the bootstrap cannot strand an existing admin —
-    // which is why the fix is safe to ship without console access.
+    // email, so tightening the bootstrap cannot lock out an existing admin —
+    // which is why the bootstrap is safe to tighten without console access.
     await seedTeacher('promoted-admin', { isAdmin: true });
     // An unstamped session is admin-only to read, so the read proves the
     // admin standing (no client may delete a session any more).
@@ -96,18 +96,18 @@ test('a verified NON-admin email gains nothing', async () => {
 // =====================================================================
 // A REVOKED teacher must actually lose everything.
 //
-// revokeTeacher() used to clear only `activated`, which is the field the
-// roster query reads. Every privilege keys off `isAdmin`, so the revoked
-// account kept the PIN hash, admin deletes and teacher approval — and could
-// write activated:true back to its own doc through the teachers block's
+// `activated` is only the field the roster query reads. Every privilege keys
+// off `isAdmin`, so an account revoked by clearing `activated` alone would
+// keep the PIN hash, admin deletes and teacher approval — and could write
+// activated:true back to its own doc through the teachers block's
 // `allow update: if isExistingAdmin();` branch.
 //
-// The tests below pin the post-fix state { activated:false, isAdmin:false }. The
-// pre-fix state { activated:false, isAdmin:true } is indistinguishable from
-// an active admin to every one of the rules involved, which is the whole point.
+// The tests below pin the revoked state { activated:false, isAdmin:false }.
+// The state { activated:false, isAdmin:true } is indistinguishable from an
+// active admin to every one of the rules involved, which is the whole point.
 // =====================================================================
 
-// A teacher doc exactly as revokeTeacher() now leaves it.
+// A teacher doc exactly as revokeTeacher() leaves it.
 async function seedRevoked(uid) {
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), `teachers/${uid}`), {
@@ -155,14 +155,14 @@ test('a revoked teacher CANNOT read the teacher roster', async () => {
 });
 
 test('WHY the flag must be cleared — a revoked admin un-revokes itself', async () => {
-    // The pre-fix state: revokeTeacher cleared `activated` but left isAdmin.
-    // The test asserts the rules CANNOT save us — an account in that state passes
+    // The state where `activated` is cleared but isAdmin is left. The test
+    // asserts the rules CANNOT save us — an account in that state passes
     // isExistingAdmin() and writes activated:true straight back. The rule is
-    // correct (admins legitimately edit teacher docs), so the only fix is for
-    // revocation to stop the account being an admin at all.
+    // correct (admins legitimately edit teacher docs), so revocation must stop
+    // the account being an admin at all.
     //
     // If the test ever starts FAILING, the teachers rule has changed and the
-    // client-side fix may no longer be the right shape.
+    // client-side revocation may no longer be the right shape.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'teachers/stale-admin'), {
             activated: false, activationRequested: false, isAdmin: true,
@@ -174,7 +174,7 @@ test('WHY the flag must be cleared — a revoked admin un-revokes itself', async
 });
 
 test('an active admin can still revoke someone', async () => {
-    // The fix must not break revocation itself — the admin writes isAdmin:false
+    // Revocation itself must keep working — the admin writes isAdmin:false
     // onto ANOTHER teacher's doc through the isExistingAdmin() branch.
     await seedTeacher('admin-25', { isAdmin: true });
     await seedTeacher('victim-25', { activated: true });
@@ -191,23 +191,23 @@ test('the designated admin can still bootstrap', async () => {
 
 // =====================================================================
 // teachers — self-service profile writes, but admin is NOT self-grantable.
-// The pre-fix rule (`create, update: if auth.uid == teacherId`) had no field
+// A rule of `create, update: if auth.uid == teacherId` would have no field
 // restriction, so any registered teacher could write { isAdmin: true } to
 // their own doc and unlock admin-only ops (research-data deletion,
-// secureSettings). Admin is now bootstrapped from the verified token email.
+// secureSettings). Admin is bootstrapped from the verified token email.
 // =====================================================================
 
 test('teachers: a teacher CAN create/update their own profile (no admin, no self-activation)', async () => {
     // A teacher owns their profile — registration + the activation REQUEST are
-    // self-writes — but may NOT self-set activated:true (that is now an admin
-    // action; self-activation was the self-grant hole). See the teacher-trust
+    // self-writes — but may NOT self-set activated:true (that is an admin
+    // action; self-activation would be a self-grant hole). See the teacher-trust
     // tests for the activation lock itself. The profile is made by a
     // verified account under its sign-in e-mail (teacher-gating.test.mjs).
     await assertSucceeds(setDoc(doc(authedEmail('teacher-1', 'a@school.gr'), 'teachers/teacher-1'),
         { name: 'Maria', email: 'a@school.gr', activated: false, role: 'teacher' }));
     // The activation REQUEST needs the PIN, as a proof the rule checks
     // (teacher-activation-pin.test.mjs holds that flow). Without one it is
-    // refused: the request used to need no PIN at all.
+    // refused: a request that needed no PIN would leave the gate client-side.
     await assertFails(setDoc(doc(authedEmail('teacher-1', 'a@school.gr'), 'teachers/teacher-1'),
         { name: 'Maria', email: 'a@school.gr', activated: false, activationRequested: true, role: 'teacher' }));
 });
@@ -241,10 +241,10 @@ test('teachers: an existing admin CAN promote another teacher', async () => {
         { isAdmin: true }));
 });
 
-// READ boundary (self-or-admin). The pre-fix rule (`read: if request.auth
-// != null`) let any authed account — including the anonymous session every
+// READ boundary (self-or-admin). A rule of `read: if request.auth != null`
+// would let any authed account — including the anonymous session every
 // student opens — read every teacher doc, exposing all teacher emails to a
-// trivial collection query. `get` is now self-or-admin, `list` admin-only.
+// trivial collection query. `get` is self-or-admin, `list` admin-only.
 
 test('teachers: a teacher CAN read (get) their OWN doc', async () => {
     await seedTeacher('teacher-1', { activated: true, email: 'a@school.gr' });
@@ -291,10 +291,10 @@ test('teachers: a verified admin CAN read (get) any teacher doc', async () => {
 // =====================================================================
 // Teacher trust boundary — activation is admin-granted, not self-set
 // =====================================================================
-// isTeacher() now requires the teachers doc to be activated==true (or an
+// isTeacher() requires the teachers doc to be activated==true (or an
 // admin). Only an admin (designated-email bootstrap or an existing admin
-// approving) may set activated:true; a self-minted teacher doc can no
-// longer self-activate, which was the self-grant hole (any authed session,
+// approving) may set activated:true; a self-minted teacher doc cannot
+// self-activate, which would be a self-grant hole (any authed session,
 // incl. the anonymous session every student opens, could pass isTeacher()).
 // =====================================================================
 
@@ -369,10 +369,9 @@ test('teacher-trust: an already-activated teacher may idempotently re-write acti
 });
 
 test('teacher-trust: an ACTIVATED teacher passes isTeacher() (can list their students)', async () => {
-    // The test used to prove isTeacher() by listing the WHOLE students
-    // collection, i.e. by exercising the exposure that row closed. The
-    // question it is really asking is "is the account trusted as a teacher",
-    // so it now asks it through the scoped list a teacher is entitled to.
+    // The question is "is the account trusted as a teacher", so it is asked
+    // through the scoped list a teacher is entitled to, not by listing the
+    // WHOLE students collection.
     await seedTeacher('active-uid', { activated: true });
     await assertSucceeds(getDocs(query(collection(authed('active-uid'), 'students'),
         where('teacherUids', 'array-contains', 'active-uid'))));
@@ -389,9 +388,8 @@ test('teacher-trust: an admin doc without activated still counts as a teacher (a
 });
 
 test('teacher-trust: and NEITHER of them may list the collection unscoped', async () => {
-    // The other half, stated rather than implied: the two rows above stopped
-    // using an unscoped list as their probe because it is no longer allowed,
-    // not because it stopped being interesting.
+    // The other half, stated outright: the two rows above use a scoped list
+    // as their probe because an unscoped one is not allowed.
     await seedTeacher('active-uid-2', { activated: true });
     await assertFails(getDocs(collection(authed('active-uid-2'), 'students')));
 });

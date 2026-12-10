@@ -1,23 +1,23 @@
 /**
- * The High Scaffolding button wrote a doc no student could consume.
+ * The High Scaffolding button writes a doc the student side can consume.
  *
- * The dashboard wrote:
+ * A doc shaped like
  *
  *     { type: 'scaffolding_change', groupId: <display name>, level,
  *       timestamp: serverTimestamp() }
  *
- * The student listener needs:
+ * would be ignored by the student listener, which needs:
  *
- *     .where('teamId', '==', this.teamId)      // doc had NO teamId field
- *     data.kind === 'scaffolding-bump'          // doc had `type`, not `kind`
+ *     .where('teamId', '==', this.teamId)      // the doc must carry teamId
+ *     data.kind === 'scaffolding-bump'          // `kind`, not `type`
  *     data.createdAt >= sinceIso                // string compare
  *
- * Three independent mismatches, each fatal alone. attention-queue.js already
- * writes the contract the student side implements, and the rules suite encodes
- * the same shape — so the dashboard was the odd one out, not the contract.
+ * Any one of the three mismatches is fatal alone. attention-queue.js writes
+ * the contract the student side implements, and the rules suite encodes the
+ * same shape, so the dashboard follows that contract.
  *
- * ⚠ Two traps the fix had to respect, both of which would make things WORSE
- * than the silent no-op:
+ * ⚠ Two traps to respect, both of which would make things WORSE than a
+ * silent no-op:
  *
  *   1. createdAt must be an ISO STRING. app.js compares it with `>=` against
  *      new Date().toISOString(). A Firestore Timestamp compares false, so the
@@ -103,9 +103,8 @@ test('createdAt is an ISO string, never a server Timestamp', () => {
 
 test('Low emits a RESET, never a bump', () => {
     // _applyScaffoldingBump ignores `delta` and hard-sets 'high', so routing
-    // Low through the bump contract would make support go UP. When the suite
-    // was written Low wrote nothing at all and said so in an activity item;
-    // the fix gave it its own kind, which is what it always needed.
+    // Low through the bump contract would make support go UP, so Low has its
+    // own kind.
     const { d, writes } = loadDashboard();
     d.setScaffolding('low');
     assert.equal(writes.length, 1, 'Low must now be delivered');
@@ -156,15 +155,14 @@ test('an unresolvable group writes nothing and says so', () => {
 });
 
 test('the write matches attention-queue.js, the reference writer', () => {
-    // Two writers, one contract. If they drift again the student silently
+    // Two writers, one contract. If they drift apart the student silently
     // stops receiving one of them.
     const aq = read('ar-app/teacher-dashboard/attention-queue.js');
     // The attention queue's only scaffolding action is the idle-writer
-    // card's "Add scaffolding" (`add-scaffolding`). It wrote a reset for a
-    // while, under the id `lower-scaffolding`, which gave a stalled team no
-    // support at all; it writes the bump the dashboard's HIGH writes again,
-    // so the shared contract to check is the bump one. REWRITTEN with that
-    // change; the dashboard still writes both kinds.
+    // card's "Add scaffolding" (`add-scaffolding`). It writes the bump the
+    // dashboard's HIGH writes (a reset would give a stalled team no support),
+    // so the shared contract to check is the bump one; the dashboard also
+    // writes the reset kind.
     for (const field of ["kind: 'scaffolding-bump'", 'delta: 1', 'createdAt: new Date().toISOString(),']) {
         assert.ok(aq.includes(field), `attention-queue.js should write ${field}`);
     }

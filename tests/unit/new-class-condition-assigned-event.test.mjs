@@ -1,29 +1,24 @@
 /**
- * The New class dialog saved a research condition's pin but wrote no
- * `condition_assigned` event.
+ * The New class dialog logs a `condition_assigned` event when it saves a
+ * research condition's pin.
  *
  * A teacher can give a class its arm in two places: the class's Settings tab
  * (mcSettingsAssignCondition) or the "Research condition" radios of the New
- * class dialog (mcV2SubmitCreateClass). Both saved the pin through
- * saveConditionAssignments, but only the Settings path logged
+ * class dialog (mcV2SubmitCreateClass). Both save the pin through
+ * saveConditionAssignments, and both log
  *
  *     db.collection('events').add({ eventType: 'condition_assigned',
  *         className, condition, assignedBy, teacherUid, timestamp })
  *
- * so a class assigned from the dialog, the ordinary setup path, had a pin and
- * no record in the research log of when or to which arm it was assigned.
- *
- * The fix writes the same event from the dialog's create path when a real
- * condition is chosen, with the new class's name as className. The
+ * so a class assigned from the dialog, the ordinary setup path, has a record
+ * in the research log of when and to which arm it was assigned. The dialog's
+ * create path writes the event when a real condition is chosen, with the new
+ * class's name as className. The
  * cases below drive both functions and compare what they log, so the two
  * events stay field for field the same thing for the exports (data-export.js
  * dumps events by eventType and nothing reads condition_assigned specially).
  *
- * Deliberately NOT changed: the Settings path, the pin itself, and "Not
- * assigned", which writes neither a pin nor an event.
- *
- * Fails against the unmodified tree: cases 1, 3 and 4 (3 of 4). Case 2 is
- * the "Not assigned" guard, which held before and has to keep holding.
+ * "Not assigned" writes neither a pin nor an event; case 2 guards that.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -196,7 +191,7 @@ test('case 4: a failed event write is logged and never stops the class being cre
     assert.equal(events(rejected.log).length, 1, 'the write was attempted');
     assert.equal(rejected.errors.length, 1);
     assert.equal(rejected.errors[0][0], 'Error logging condition assignment:');
-    // A new class opens on its Teams tab since 2 Dec 2026 (it opened on Settings).
+    // A new class opens on its Teams tab, not on Settings.
     assert.equal(rejected.ctx.mcActiveSubtab, 'teams', 'the dialog finished: the new class opens on Teams');
 
     // collection() throws, or db is not there yet: swallowed, class and pin kept.

@@ -193,7 +193,7 @@ test('the table says the Greek is unreviewed', () => {
     // A reviewer opening hub-i18n.js must not have to guess which entries a
     // native speaker has read.
     const src = read('ar-app/js/hub-i18n.js');
-    assert.match(src, /(AI-DRAFTED AND AWAITS A NATIVE SPEAKER|not yet been reviewed by a native speaker)/i);
+    assert.match(src, /not yet been reviewed by a native speaker/i);
 });
 
 // ---------------------------------------------------------------------------

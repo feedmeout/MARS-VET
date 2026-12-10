@@ -91,9 +91,9 @@
     function getSessionId() {
         try {
             // The live analytics module holds the real session id in memory
-            // (window.LA.sessionId); nothing ever wrote the 'la-session-id'
-            // storage keys getSessionId() used to read first, so every crash report
-            // shipped sessionId: null and could not be joined to a session.
+            // (window.LA.sessionId); nothing writes the 'la-session-id'
+            // storage keys, so reading only them would leave every crash report
+            // with sessionId: null, unable to be joined to a session.
             // The storage reads stay as a fallback for pages where LA has
             // not booted (or was torn down) but a prior page stored one.
             if (window.LA && window.LA.sessionId) return window.LA.sessionId;
@@ -267,15 +267,14 @@
         }
 
         uploads.then(() => {
-            // The drop half: the flush used to write `remaining` straight over
-            // the key:
+            // The drop half: writing `remaining` straight over the key,
             //
             //     localStorage.setItem(QUEUE_KEY, JSON.stringify(remaining));
             //
-            // `queue` was read BEFORE the uploads, so any error buffered while
-            // they were in flight — precisely when errors are most likely,
-            // since the app is mid-failure — was overwritten and lost. The
-            // window is a full network round-trip per payload.
+            // would lose errors, because `queue` was read BEFORE the uploads and
+            // any error buffered while they were in flight (precisely when
+            // errors are most likely, since the app is mid-failure) would be
+            // overwritten. The window is a full network round-trip per payload.
             //
             // Re-read and remove only what was actually sent, so a concurrent
             // bufferOffline() survives. One removal per sent payload rather

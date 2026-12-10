@@ -1,21 +1,22 @@
 /**
  * The teacher activation PIN, checked by the rules.
  *
- * teacher-login.html used to read secureSettings/teacherActivation and compare
- * an unsalted SHA-256 of a 4–12 digit PIN in the browser. Two holes:
+ * The browser must not compare the PIN itself: reading
+ * secureSettings/teacherActivation to compare an unsalted SHA-256 of a 4–12
+ * digit PIN would open two holes:
  *   - any self-registered e-mail account could read the hash (sign-up is open)
  *     and reverse a numeric PIN offline in seconds;
- *   - the teachers/{uid} rule accepted activationRequested:true with no PIN at
- *     all, so the gate was client-side only.
+ *   - the teachers/{uid} rule would accept activationRequested:true with no PIN
+ *     at all, so the gate would be client-side only.
  *
- * Now the request carries activationProof = SHA-256(pinHash + ':' + uid), hex,
+ * So the request carries activationProof = SHA-256(pinHash + ':' + uid), hex,
  * and the rule recomputes it from the stored hash, which only an admin can
  * read. Pinned here, against the emulator:
  *   - the right proof is accepted, on the update path and the create path;
  *   - a wrong PIN, no proof, another account's proof, or no PIN configured at
  *     all is refused;
  *   - an account that holds a students/{uid} doc cannot request (the app
- *     refuses dual-role accounts; the old hash read enforced it server-side);
+ *     refuses dual-role accounts, and the rules enforce it server-side);
  *   - only the TRANSITION needs the proof: later self-writes on a doc already
  *     carrying activationRequested:true (Google sign-in's merge, the hub's
  *     pseudonym stamps) still go through;
@@ -68,7 +69,7 @@ beforeEach(async () => {
         const db = ctx.firestore();
         await setDoc(doc(db, 'secureSettings/teacherActivation'), { pinHash: PIN_HASH });
         await setDoc(doc(db, `teachers/${ADMIN}`), { activated: true, isAdmin: true });
-        // A profile written at registration by an earlier build.
+        // A profile as written at registration.
         await setDoc(doc(db, `teachers/${T}`), { name: 'New Teacher', email: T_EMAIL, uid: T, activated: false });
     });
 });

@@ -1,13 +1,14 @@
 /**
- * Teams stop being created with the legacy owner 'teacher', and the ones
+ * Teams are not created with the legacy owner 'teacher', and the ones
  * already written can be given to their teacher.
  *
  * A team whose createdBy is missing or 'teacher' is every activated
  * teacher's (firestore.rules /teams and teacherOwnsTeam keep that escape),
  * with its students' names and e-mails in `members`, and its drafts,
- * reports, decisions and shares. team-manager.js wrote 'teacher' whenever
- * a team was created before the teacher's sign-in had restored, and its
- * cloud refresh stamped 'teacher' on unowned teams it found. Pinned:
+ * reports, decisions and shares. team-manager.js would write 'teacher' for a
+ * team created before the teacher's sign-in has restored, and its cloud
+ * refresh would stamp 'teacher' on unowned teams it finds, so instead it
+ * gives them the signed-in teacher. Pinned:
  *   1. the push gives an unowned team to the signed-in, non-anonymous
  *      account (cache too), and never overwrites a real owner;
  *   2. the refresh gives a found unowned team to the signed-in teacher, and
@@ -19,9 +20,6 @@
  *      repeats it, and writes nothing in a dry run;
  *   5. createTeam makes a team only with the signed-in teacher's uid as its
  *      owner (the rules refuse one without it), and mints no id otherwise.
- *
- * Fails against the unmodified tree: 4 of 4 (no claim, a 'teacher' stamp,
- * and no script).
  *
  * Run via:  cd tests && npm run test:unit
  */

@@ -1,16 +1,15 @@
 /**
- * `/students` was listable by ANY teacher, in full.
- *
- *     allow list: if isTeacher();
+ * `/students` must not be listable by ANY teacher, in full (a bare
+ * `allow list: if isTeacher();`).
  *
  * /students is the one collection in the study holding a real name and a real
- * email address, so that rule let any signed-in teacher enumerate every
- * participant — and, since `students` became erasure-tagged, learners who had
- * already withdrawn.
+ * email address, so an open list would let any signed-in teacher enumerate
+ * every participant, including learners who had already withdrawn (the docs
+ * are erasure-tagged).
  *
- * `students-scoping-feasibility.test.mjs` settled that rules CAN scope a list;
- * what was missing was a field naming the owner, and then an answer to "what
- * about a student nobody owns yet?". Both exist now:
+ * `students-scoping-feasibility.test.mjs` shows that rules CAN scope a list.
+ * Scoping needs a field naming the owner, and an answer to "what about a
+ * student nobody owns yet?". Both exist:
  *
  *   - `js/session-join.js` stamps `teacherUids` via arrayUnion when a student
  *     joins a class;
@@ -80,7 +79,7 @@ const unclaimedQuery = (db) => db.collection('students').where('teacherUids', '=
     .where('lastSeen', '>=', daysAgo(14));
 
 // ---------------------------------------------------------------------------
-// The finding.
+// The scoped-list rule.
 // ---------------------------------------------------------------------------
 
 test('an UNFILTERED list is refused', async () => {
@@ -159,7 +158,7 @@ test('a student writing a non-list cannot blank a teacher\'s roster', async () =
 // ---------------------------------------------------------------------------
 
 test('a teacher gets a student by id only on the terms of deleting one', async () => {
-    // It was any teacher, any student: a uid was "unguessable", but a draft
+    // Not any teacher, any student: a uid may look "unguessable", but a draft
     // carries its writer's uid (teamDrafts.writerUid), so any teacher could
     // take it and read the name and e-mail. No hub path needs more: Remove
     // and Restore are batch writes, the own-account read is a self-get.
