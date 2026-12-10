@@ -732,8 +732,11 @@
    "…" that said there was more goes. */
 .demo-piece[open] > summary .demo-piece-more { display: none; }
 
-/* Tablets and desktops (768 px and up): the card on the left, the scene, the pieces, the words
-   and the way on on the right, in a column as wide as the header. */
+/* Tablets and desktops (768 px and up): the card on the left with the
+   words under it (briefing-v3.js placeWords moves them there), and the
+   scene, the pieces and the way on on the right, so the two columns end at
+   about the same height and the share button still comes after the scene;
+   both as wide as the header. */
 @media (min-width: 768px) {
     #ar-screen .ar-header,
     #ar-screen .ar-content {
