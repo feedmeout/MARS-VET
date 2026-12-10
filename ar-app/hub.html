@@ -13012,13 +13012,12 @@ Remember to:
                 </div>
 
                 <div id="mc-active-session-controls" class="tp-session-actions" style="display: none;">
-                    <!-- The shared clock auto-locks the class at 0, so the manual
-                         Lock/Unlock pair was removed — End is the only control a
-                         teacher needs (to stop the session early). The live
-                         dashboard (teacher-dashboard/index.html) monitors the
-                         running session per team; it opens in this tab, and
-                         its "← Back to <class>" link returns here (user test,
-                         2 Dec: a new tab on a phone left no way back). -->
+                    <!-- The shared clock locks the class at 0, so End is the
+                         only control a teacher needs (to stop the session
+                         early). The live dashboard (teacher-dashboard/index.html)
+                         monitors the running session per team; it opens in this
+                         tab, and its "← Back to <class>" link returns here, as a
+                         new tab on a phone leaves no way back. -->
                     <button class="btn btn-primary" id="mc-open-live-dashboard-btn" type="button" onclick="mcV2OpenLiveDashboard()">
                         <span class="micon micon-chart-column" aria-hidden="true"></span> ${hubT('hub.mc.session.openDashboard', 'Open live lesson')}
                     </button>
@@ -13027,16 +13026,14 @@ Remember to:
                     </button>
                 </div>
 
-                <!-- A live region. Session start/stop errors and
-                     confirmations were written here as plain text, so a
-                     screen-reader teacher pressing "Start session" got no
-                     feedback at all: not the success, and not the failure
-                     that means their class cannot begin. -->
+                <!-- A live region, so a teacher using a screen reader hears
+                     the session's start and stop confirmations and errors,
+                     the failure that means the class cannot begin included. -->
                 <div id="mc-session-message" role="status" aria-live="polite" aria-atomic="true" style="margin-top: 10px; font-weight: 500;"></div>
 
-                <!-- Printing was five steps away, under Content Library (user
-                     test, 2 Dec 2026, B7): the lesson's materials, one press
-                     from where the lesson starts (mcOpenPrintForClass). -->
+                <!-- The lesson's materials, one press from where the lesson
+                     starts (mcOpenPrintForClass), so printing needs no trip to
+                     the Content Library. -->
                 <div class="mc-session-print" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #E1E7ED;">
                     <button type="button" class="btn btn-outline" id="mc-session-print-btn" onclick="mcOpenPrintForClass()" style="min-height: 44px;">
                         <span class="micon micon-printer" aria-hidden="true"></span> ${hubT('hub.mc.session.printLink', 'Print materials for the lesson')}
