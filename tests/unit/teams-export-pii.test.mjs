@@ -1,33 +1,34 @@
 /**
- * The teams and teachers exports shipped real names and email addresses.
+ * The teams and teachers exports must not carry real names and email
+ * addresses.
  *
- * getTeams() mapped every team document as `{ id, ...doc.data() }` — and so
- * did its localStorage fallback, getLocalTeams() — then exportTeams handed the
- * rows straight to formatExport. A team document carries `roster` (the student
+ * Mapping every team document as `{ id, ...doc.data() }` — in getTeams() and
+ * its localStorage fallback, getLocalTeams() — and handing the rows straight
+ * to formatExport would leak them. A team document carries `roster` (the student
  * emails the teacher pre-adds; team-manager.js says so beside the field) and
  * `members` (one `{ id, name, email, joinedAt, role }` per student who joined).
- * An array is neither null, boolean nor string, so formatExport returned it raw
- * and `values.join(',')` flattened it: MARSVET_teams_*.csv read
+ * An array is neither null, boolean nor string, so formatExport returns it raw
+ * and `values.join(',')` flattens it: MARSVET_teams_*.csv would read
  *
  *     id,name,roster,members,...
  *     team_1,Team Alpha,maria@school.gr,nikos@school.gr,[object Object],...
  *
- * and the JSON export carried every member's name and address verbatim.
- * getTeachers() had the same spread over documents teacher-login.html writes
- * as `{ name, email, uid, ... }`, so the teachers table listed staff emails.
+ * and the JSON export would carry every member's name and address verbatim.
+ * getTeachers() would do the same over documents teacher-login.html writes
+ * as `{ name, email, uid, ... }`, so the teachers table would list staff
+ * emails.
  *
- * The leak is the class of defect the module already fixed for getStudents
- * ("never spread doc.data() here"), left open for the two tables beside it.
- * Both now select explicit non-identifying fields; the team's size survives as
- * a count, which is all the members column ever told an analyst.
+ * This is the class of defect getStudents already avoids ("never spread
+ * doc.data() here"). getTeams and getTeachers select explicit non-identifying
+ * fields; the team's size survives as a count, which is all the members
+ * column ever tells an analyst.
  *
- * NOT changed: getSchools and getClasses still spread their documents. Those
- * collections have no writer in the codebase, so what they hold is a known
- * unknown rather than a known leak — see docs/architecture/known-unknowns.md.
+ * getSchools and getClasses still spread their documents. Those collections
+ * have no writer in the codebase, so what they hold is a known unknown, not a
+ * known leak — see docs/architecture/known-unknowns.md.
  *
- * Fails against the unmodified tree: 5 of 7
- * (the two premise pins hold either way — they exist so that a change to the
- *  writers is noticed here, not in a downloaded file).
+ * The two premise pins exist so that a change to the writers is noticed here,
+ * not in a downloaded file.
  *
  * Run via:  cd tests && npm run test:unit
  */

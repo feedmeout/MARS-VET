@@ -1,44 +1,41 @@
 /**
- * The attention rail's camera-permission cards came from the whole
- * deployment, not from the viewing teacher's students.
+ * The attention rail's camera-permission cards come from the viewing
+ * teacher's students, not from the whole deployment.
  *
- * subscribeAll attached
+ * subscribeAll attaches
  *
  *     db.collection('client_errors').where('timestamp', '>=', sessionStart)
  *
- * with no teacher, class or team scope, and evalPermissionDenied carded
- * every NotAllowedError in it. A client_errors doc carries only the
+ * with no teacher, class or team scope, and evalPermissionDenied cards
+ * NotAllowedErrors from it. A client_errors doc carries only the
  * anonymous LA session id (firestore.rules fixes its key set to message /
  * stack / url / userAgent / timestamp / sessionId / language / errorType /
- * appVersion), so the query CANNOT be scoped server-side — and nothing was
- * done client-side either. Observed in node:vm with the module loaded
- * against a fake Firestore: a NotAllowedError filed under a session id that
- * never appeared in the viewing teacher's events became a HIGH "camera permission
- * blocked" card on the teacher's rail, and its "Send fix steps" action, having no
- * team, fanned the camera hint out to every joined team in the class. Two
- * teachers running lessons at the same time each saw the other's denials.
+ * appVersion), so the query CANNOT be scoped server-side and the filtering
+ * is client-side. Otherwise a NotAllowedError filed under a session id that
+ * never appeared in the viewing teacher's events would become a HIGH "camera
+ * permission blocked" card on the teacher's rail, and its "Send fix steps"
+ * action, having no team, would fan the camera hint out to every joined team
+ * in the class. Two teachers running lessons at the same time would each see
+ * the other's denials.
  *
- * The events feed the module already subscribes to IS teacher-scoped
+ * The events feed the module also subscribes to IS teacher-scoped
  * (`where('teacherUid', '==', scope.uid)`), and every event carries the same
  * LA `sessionId` error-reporting.js stamps on the report (both read
  * window.LA.sessionId), plus the team the student is on. So the events
- * handler now records sessionId -> teamId for every doc it receives
+ * handler records sessionId -> teamId for every doc it receives
  * (caches.sessionTeams), and evalPermissionDenied cards a report only when
  * its session id is in that map — and, when the session's team is known,
  * only when that team is one of the CURRENT class's. The team is carried on the
  * card's meta so 'send-fix-link' addresses that one team, through the
- * `if (meta.teamId)` branch that already existed for it.
+ * `if (meta.teamId)` branch.
  *
- * Deliberately NOT changed: the client_errors query itself (there was no
- * field to scope it by; stamping one was a rules + error-reporting.js change
- * outside the fix, made since: a report now carries its class teacher's uid
- * and the query asks for it, error-report-page-address.test.mjs), the
- * NotAllowedError filter, the session-start time gate, and the whole-class
- * fallback for a card whose team is unknown.
+ * Deliberately unchanged: the NotAllowedError filter, the session-start time
+ * gate, and the whole-class fallback for a card whose team is unknown. The
+ * client_errors query is also scoped by the class teacher's uid, which a
+ * report carries (error-report-page-address.test.mjs).
  *
- * Fails against the unmodified tree: 4 of 6.
- * (Case 3 pins the team-less fallback and case 6 the action's existing
- * meta.teamId branch; both pass either way.)
+ * Case 3 pins the team-less fallback and case 6 the action's meta.teamId
+ * branch.
  *
  * Run via:  cd tests && npm run test:unit
  */

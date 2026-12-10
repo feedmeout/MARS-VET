@@ -138,12 +138,12 @@ test('questionnaires: oversized studentId rejected', async () => {
 });
 
 test('questionnaires: only the owning teacher may read questionnaire responses', async () => {
-    // As with paper_micro_surveys, the second assertion used to be
-    // assertSucceeds for an arbitrary signed-in uid — which is every student.
+    // As with paper_micro_surveys, an arbitrary signed-in uid — which is
+    // every student — must be refused.
     //
-    // Updated for per-teacher isolation (owner decision, 30 October 2026): any
-    // activated teacher used to read an unstamped response; now only the
-    // stamped teacher (or an admin) does, and an unstamped one is admin-only.
+    // Per-teacher isolation (the owner's decision): only the stamped teacher
+    // (or an admin) reads a response, and an unstamped one is admin-only, not
+    // readable by any activated teacher.
     let id, legacy;
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         const ref = await addDoc(collection(ctx.firestore(), 'questionnaires'),

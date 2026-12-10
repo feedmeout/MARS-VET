@@ -1,29 +1,24 @@
 /**
- * A donut that counted reconnections, and the one listener nobody
- * scoped.
+ * The Role Distribution donut counts students, not reconnections, and the
+ * orchestration dashboard's teams listener is scoped.
  *
- * The Role Distribution donut in analytics/teacher-dashboard.html counted
- * SESSION documents. Its own comment states the intent — "Count students ACTIVE
- * right now so the donut reads against the Active Teams KPI (2 active teams of
- * 4 -> 2 per role)" — and the loop iterated one entry per session. A student
- * who reloads, switches device, or rejoins produces another session doc, so one
- * Navigator who refreshed twice read as three Navigators. It over-reported
- * exactly the students having the most trouble staying connected, and the
- * all-time fallback accumulated every session ever recorded.
+ * The Role Distribution donut in analytics/teacher-dashboard.html counts
+ * ACTIVE students "right now so the donut reads against the Active Teams KPI
+ * (2 active teams of 4 -> 2 per role)", so it counts one entry per student,
+ * not per SESSION document. A student who reloads, switches device, or rejoins
+ * produces another session doc, so one Navigator who refreshed twice would
+ * read as three Navigators. Counting sessions would over-report exactly the
+ * students having the most trouble staying connected, and the all-time
+ * fallback would accumulate every session ever recorded.
  *
- * The orchestration dashboard's teams listener was the only one of three
- * with no constraints at all. Its siblings are both narrowed to the teacher's
- * own stamp; the third subscribed to EVERY team document in the database — every
- * class, every teacher, every past cohort — then discarded almost all of it,
- * since the handler only acts on teams already on screen. firestore.rules
- * permits it ("A teacher reads any team"), so it never failed; it was just a
- * live subscription whose read volume grew with the deployment instead of with
- * the class in front of the teacher.
- *
- * The rules no longer permit it: a teacher may list only teams whose
- * createdBy is their uid or the legacy 'teacher' (a team holds its students'
- * names and e-mails), so the listener is owner-scoped in the query as well.
- * The last case pins that premise in place of the broad read.
+ * Of the dashboard's three listeners, the teams listener must not subscribe to
+ * EVERY team document in the database — every class, every teacher, every
+ * past cohort — only to discard almost all of it, since the handler acts only
+ * on teams already on screen. The other two are narrowed to the teacher's own
+ * stamp, and the teams listener is owner-scoped in the query as well: the
+ * rules let a teacher list only teams whose createdBy is their uid or the
+ * legacy 'teacher' (a team holds its students' names and e-mails). The last
+ * case pins that premise.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -62,7 +57,7 @@ const s = (participantId, role, startTime, sessionId) => ({
 });
 
 test('a student who reloaded three times counts once', () => {
-    // The finding. Three sessions, one Navigator.
+    // Three sessions, one Navigator.
     const counts = countRoles([
         s('S001', 'navigator', '2026-03-01T09:00:00Z'),
         s('S001', 'navigator', '2026-03-01T09:12:00Z'),
@@ -123,8 +118,8 @@ test('incoming order is not assumed', () => {
 
 test('a session with no participantId still counts once', () => {
     // Guest / legacy sessions have no stable student id. Dropping them would
-    // under-report; counting each once is exactly the old behaviour for that
-    // case and no worse.
+    // under-report; counting each once is the same as counting sessions for
+    // that case and no worse.
     const counts = countRoles([
         { session: { role: 'recorder', startTime: '2026-03-01T09:00:00Z', sessionId: 'sess-1' } },
         { session: { role: 'recorder', startTime: '2026-03-01T09:05:00Z', sessionId: 'sess-2' } },

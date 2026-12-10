@@ -39,11 +39,10 @@ test('users: a user CAN write their own profile', async () => {
 
 // =====================================================================
 // /users. `read: if request.auth != null` is not a boundary here:
-// every student signs in anonymously, so it was true for every session in the
-// building. Preventive rather than a live leak — nothing writes the
-// collection (createUserProfile / getUserProfile / updateRoleHistory have no
-// callers) — but the rule was wrong and would have leaked the moment they
-// were wired up.
+// every student signs in anonymously, so it is true for every session in the
+// building. Preventive: nothing writes the collection (createUserProfile /
+// getUserProfile / updateRoleHistory have no callers), but a rule of that kind
+// would leak the moment they were wired up.
 // =====================================================================
 
 test('users: an anonymous session CANNOT read another user\'s profile', async () => {
@@ -89,8 +88,7 @@ test('users: a self-minted teachers doc does NOT unlock other profiles', async (
 });
 
 test('users: writes are still self-only', async () => {
-    // Unchanged by the fix, pinned so tightening the read did not loosen
-    // anything else.
+    // Pinned so that tightening the read cannot loosen anything else.
     await assertSucceeds(setDoc(doc(authed('student-a'), 'users/student-a'),
         { currentRole: 'recorder' }));
     await assertFails(setDoc(doc(authed('student-b'), 'users/student-a'),

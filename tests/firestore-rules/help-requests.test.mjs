@@ -86,13 +86,12 @@ test('help-requests: unauth client CANNOT include extra/unexpected fields', asyn
     }));
 });
 
-// The help-requests read case used to assert the OPPOSITE: that an unauth client
-// CAN read, justified as "teacher hub may be unauth in dev". That justification
-// is contradicted by the same consumer's own siblings — attention-queue.js also
-// reads `events` and `client_errors`, and BOTH already require auth, so a
-// dashboard that could not authenticate would fail before it ever reached help
-// requests. The carve-out bought nothing and left every student's free-text
-// note world-readable. Intent deliberately changed, not a harness fix.
+// An unauthenticated client must NOT read help-requests. A carve-out for a
+// "teacher hub may be unauth in dev" would buy nothing: attention-queue.js
+// also reads `events` and `client_errors`, and BOTH require auth, so a
+// dashboard that could not authenticate would fail before it reached help
+// requests. The carve-out would only leave every student's free-text note
+// world-readable.
 //
 // isTeacher(), NOT `request.auth != null`: students sign in ANONYMOUSLY, so
 // auth != null is true for every one of them and would not have closed the hole at
@@ -137,7 +136,7 @@ test('help-requests: the teacher attention queue CAN still read them', async () 
 });
 
 test('help-requests: another class\'s teacher cannot read or resolve them; an unstamped one is admin-only', async () => {
-    // Any activated teacher used to list every class's notes.
+    // A teacher may list only their own class's notes, not every class's.
     await seedTeacher('teacher-1', { activated: true });
     await seedTeacher('teacher-2', { activated: true });
     await seedTeacher('admin-1', { activated: true, isAdmin: true });
@@ -158,9 +157,9 @@ test('help-requests: another class\'s teacher cannot read or resolve them; an un
         createdAt: '2026-11-20T10:00:00Z', resolved: false, teacherUid: 'teacher-1' }));
 });
 
-// update/delete were `request.auth != null`, which the block's own comment
-// described as "for teachers" — but every student holds an anonymous session,
-// so any student who learned a doc id could dismiss or rewrite another team's
+// update/delete must not be `request.auth != null`, even if a comment calls
+// that "for teachers": every student holds an anonymous session, so any
+// student who learned a doc id could dismiss or rewrite another team's
 // request before the teacher saw it. The only legitimate writer is the
 // attention queue's mark-handled delete, which runs as a teacher, so
 // isTeacher() costs the client nothing.
@@ -182,10 +181,10 @@ test('help-requests: the teacher attention queue CAN mark one handled', async ()
         { resolved: true }));
 });
 
-// The caps covered three of the nine allowed fields and skipped the one
+// Capping only some of the nine allowed fields would skip the one
 // that matters: `note` is free text a student types, on a collection any
 // anonymous client may write to. Everything else is an id or a flag with a
-// natural length; the note was the only unbounded input.
+// natural length; the note is the only unbounded input.
 test('help-requests: an oversized note is rejected', async () => {
     await assertFails(addDoc(collection(anonymous('stu-1'), 'help-requests'), {
         teamId: 'team-1',

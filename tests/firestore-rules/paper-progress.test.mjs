@@ -35,10 +35,10 @@ test('paperProgress: authed NON-teacher CANNOT read or write', async () => {
 //
 // Class pseudo-ids are minted from a DEVICE-LOCAL counter, so two
 // teachers' first classes are both C01 and every sandbox is C00 (the same
-// collision the comment records for classSessions). Before the fix
-// /teams and /paperProgress were scoped by that colliding id alone, so one
-// teacher's hub could rename, re-roster or Delete-All a colleague's teams,
-// and both teachers wrote one shared paperProgress doc.
+// collision the comment records for classSessions). Scoping /teams and
+// /paperProgress by that colliding id alone would let one teacher's hub
+// rename, re-roster or Delete-All a colleague's teams, and both teachers
+// would write one shared paperProgress doc.
 // =====================================================================
 
 test('paperProgress: a teacher CANNOT read or write another teacher\'s owned doc', async () => {
@@ -85,16 +85,16 @@ test('paperProgress: LEGACY bare-classId docs stay reachable for migration', asy
 // ─────────────────────────────────────────────────────────────────────────
 // /paperProgress QUERIES.
 //
-// The fix wrote one `allow read` for both verbs, and its condition dereferences
-// `docId`. A query has no document id, so `docId` is null and
-// `docId.matches(...)` RAISES rather than returning false: every
-// paperProgress query was denied, for every teacher, including the ones
-// already filtered by owner. Paper teams vanished from the published
-// standings and the paper_progress export came out empty — both silently,
-// because each caller catches and falls back to an empty list.
+// A single `allow read` for both verbs whose condition dereferences `docId`
+// would break queries. A query has no document id, so `docId` is null and
+// `docId.matches(...)` RAISES instead of returning false: every
+// paperProgress query would be denied, for every teacher, including the ones
+// already filtered by owner. Paper teams would vanish from the published
+// standings and the paper_progress export would come out empty — both
+// silently, because each caller catches and falls back to an empty list.
 //
-// Single-document reads kept working the whole time, which is why the owner-keyed
-// tests above stayed green.
+// Single-document reads would keep working, which is why the owner-keyed
+// tests above cannot catch this.
 // ─────────────────────────────────────────────────────────────────────────
 
 const seedPP = async (docId, data) => {
@@ -104,7 +104,7 @@ const seedPP = async (docId, data) => {
 };
 
 test('paperProgress: a teacher CAN query their own logs', async () => {
-    // The regression, in one assertion.
+    // The owner-scoped query, in one assertion.
     await seedTeacher('teacher-a');
     await seedPP('teacher-a__C01', { classId: 'C01', teacherUid: 'teacher-a', weeks: {} });
     const a = authed('teacher-a');

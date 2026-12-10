@@ -49,7 +49,7 @@ test('teamShares: a student CAN add their own share (the legitimate write)', asy
         { 'shares.navigator': { at: 3, by: 'n' } }));
     await assertSucceeds(getDoc(doc(teammate('student-x'), 'teamShares/T1_scen_loc0')));
     // Not from off the team, and not read by any session: read and create
-    // were open to every session, anonymous included.
+    // are closed to anonymous sessions.
     await assertFails(updateDoc(doc(outsider(), 'teamShares/T1_scen_loc0'),
         { 'shares.narrator': { at: 4, by: 'x' } }));
     await assertFails(getDoc(doc(anonymous('anon-x'), 'teamShares/T1_scen_loc0')));
@@ -80,8 +80,8 @@ test('teamShares: a stranger cannot plant a look-alike doc under a fake legacy c
 });
 
 test('teamShares: a student CANNOT remove another team\'s recorded share', async () => {
-    // The attack, exactly as reported: removedKeys={recorder}, changedKeys={}.
-    // The attack PASSED before the fix and re-greyed the victim's Story Timeline.
+    // The attack: removedKeys={recorder}, changedKeys={}. Were it allowed, it
+    // would re-grey the victim's Story Timeline.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'teamShares/T1_scen_loc0'), SHARES_DOC);
     });

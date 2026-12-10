@@ -123,9 +123,9 @@ test('deletedStudents/students: a teacher removes only an owned or unclaimed stu
 // ── The tombstone list is scoped to the removing teacher ───────────
 //
 // The tombstones carry the SAME real names and email addresses that made
-// /students teacher-scoped, and the rule was a bare `if isTeacher()` while the
-// hub listed them unfiltered. Every teacher's Students -> Removed tab showed
-// every other teacher's removed students, with Restore and Purge offered.
+// /students teacher-scoped, so a bare `if isTeacher()` rule with an unfiltered
+// hub list would show every teacher's Students -> Removed tab every other
+// teacher's removed students, with Restore and Purge offered.
 
 test('deletedStudents: a teacher CAN list their own tombstones', async () => {
     await seedTombstone('maria-uid', { deletedBy: 'teacher-1' });
@@ -147,16 +147,14 @@ test('deletedStudents: a teacher CANNOT list another teacher\'s tombstones', asy
 });
 
 test('deletedStudents: an UNSCOPED list is refused', async () => {
-    // The shape the hub used to issue. It must fail closed now, or the scoping
-    // is decorative.
+    // An unscoped list must fail closed, or the scoping is decorative.
     await seedTombstone('maria-uid', { deletedBy: 'teacher-1' });
     await seedTeacher('teacher-2', { activated: true });
     await assertFails(getDocs(collection(authed('teacher-2'), 'deletedStudents')));
 });
 
 test('deletedStudents: a tombstone with no owner is not listable — and cannot exist', async () => {
-    // deletedBy has been stamped since the initial commit, so there is no
-    // unowned population. Pinned both ways: the rule refuses such a doc, and
+    // deletedBy is always stamped, so there is no unowned population. Pinned both ways: the rule refuses such a doc, and
     // (below) the writer still always stamps it. Note Firestore cannot match a
     // MISSING field against null, so a "legacy" query could never find one
     // regardless of what the rule allowed.
@@ -203,11 +201,11 @@ test('deletedStudents: a student CANNOT create or delete tombstones (no self-unb
 });
 
 test('deletedStudents: teacher CAN list tombstones (the "Removed students" restore section)', async () => {
-    // The test used to list the collection UNSCOPED, which is exactly the
-    // hole: the docs carry real names and emails, so every teacher saw every
-    // other teacher's removed students. The Removed tab still works, but only
-    // for the tombstones the teacher wrote — which is all the Restore and
-    // Purge buttons beside them should ever act on.
+    // The list is scoped to the teacher's own tombstones: the docs carry real
+    // names and emails, so an unscoped list would show every teacher every
+    // other teacher's removed students. The Removed tab shows only the
+    // tombstones the teacher wrote, which is all the Restore and Purge
+    // buttons beside them should ever act on.
     await seedTombstone('maria-uid', { deletedBy: 'teacher-1' });
     await seedTeacher('teacher-1', { activated: true });
     const snap = await assertSucceeds(getDocs(query(

@@ -31,7 +31,7 @@ test('gradingDecisions: real teacher CAN write', async () => {
 });
 
 test('an anonymous student CANNOT read anyone\'s grades', async () => {
-    // The finding. Read was `request.auth != null`, which is world-readable in
+    // A read rule of `request.auth != null` would be world-readable in
     // practice — every student device could pull every team's grades, the
     // teacher's free-text feedback, and the rubric decisions behind them.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {

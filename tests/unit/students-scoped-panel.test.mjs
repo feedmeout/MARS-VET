@@ -2,10 +2,11 @@
  * The client half. The rule is scoped; the All Students panel has to
  * live with it.
  *
- * `hub.html` had TWO collection-wide reads of `students` — the All Students
- * live listener and the roster-by-email load — and `allow list: if isTeacher()`
- * let both through. Every teacher held a subscription to every student in the
- * study, in the one collection carrying real names and email addresses.
+ * `hub.html` must not make a collection-wide read of `students` — neither the
+ * All Students live listener nor the roster-by-email load — which an
+ * `allow list: if isTeacher()` rule would allow. Every teacher would hold a
+ * subscription to every student in the study, in the one collection carrying
+ * real names and email addresses.
  *
  * Firestore refuses a list whose results could include a document the rule
  * denies, so a scoped rule forces the client to ask two questions:

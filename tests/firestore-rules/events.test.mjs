@@ -146,9 +146,8 @@ test('events isolation: the event log stays immutable — updates denied for eve
 
 // The event stream is APPEND-ONLY for every client: "The behavioural
 // telemetry is held as an immutable event stream ... an append-only stream
-// can be audited and replayed." An admin delete backed the LA Dashboard's
-// Clear Data until the stream became append-only; now no client deletes an
-// event, admins included. The right to erasure runs through the Admin SDK
+// can be audited and replayed." No client deletes an event, admins
+// included (the LA Dashboard has no Clear Data). The right to erasure runs through the Admin SDK
 // processor, which rules do not govern.
 test('events: append-only — no client deletes an event, the admins included', async () => {
     await seedIsolationFixtures();

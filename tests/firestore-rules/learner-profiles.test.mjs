@@ -25,11 +25,10 @@ test('learnerProfiles: unauth client CANNOT read a profile', async () => {
     await assertFails(getDoc(doc(unauth(), 'learnerProfiles/jane_doe@school_gr')));
 });
 
-test('learnerProfiles: AB — an anonymous STUDENT cannot read a profile', async () => {
-    // The finding. `allow read: if request.auth != null` was true for the whole
-    // cohort, because every student signs in anonymously. The
-    // existing pair of tests above and below covered unauth and teacher and
-    // left the case in between — which was the only one that was open.
+test('learnerProfiles: an anonymous STUDENT cannot read a profile', async () => {
+    // `allow read: if request.auth != null` would be true for the whole
+    // cohort, because every student signs in anonymously. The tests above and
+    // below cover unauth and teacher; this one covers the case in between.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'learnerProfiles/jane_doe@school_gr'),
             { cefrLevel: 'B1' });
@@ -37,7 +36,7 @@ test('learnerProfiles: AB — an anonymous STUDENT cannot read a profile', async
     await assertFails(getDoc(doc(anonymous(), 'learnerProfiles/jane_doe@school_gr')));
 });
 
-test('learnerProfiles: AB — and cannot LIST them, which is where the emails are', async () => {
+test('learnerProfiles: and cannot LIST them, which is where the emails are', async () => {
     // `read` grants list, and the doc ids ARE sanitised email addresses — so a
     // listing yields student emails without reading a single field.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
@@ -49,10 +48,9 @@ test('learnerProfiles: AB — and cannot LIST them, which is where the emails ar
 });
 
 test('learnerProfiles: authed teacher CAN read a profile', async () => {
-    // The test is named "authed TEACHER" and never made them one. It
-    // passed anyway, because the old rule asked only `request.auth != null`,
-    // so any signed-in client satisfied it. Seeding the teacher record is what
-    // the name always claimed, and it is now what the rule actually requires.
+    // Seeding the teacher record is what the name claims, and it is what the
+    // rule requires: a rule that asked only `request.auth != null` would let
+    // any signed-in client through.
     await seedTeacher('teacher-1');
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'learnerProfiles/jane_doe@school_gr'),

@@ -1,20 +1,19 @@
 /**
- * A research arm cleared or changed on one of a teacher's browsers came back,
- * or stayed, on another.
+ * A research arm cleared or changed on one of a teacher's browsers must reach
+ * the teacher's other browsers.
  *
- * teacherConditions/{uid}.assignments was written by a read-merge-write of
- * the WHOLE map in which the saving browser won per class, and a browser
- * read the doc once, at sign-in. So a browser, or a hub tab left open, that
- * held an old copy:
+ * A read-merge-write of the WHOLE teacherConditions/{uid}.assignments map,
+ * in which the saving browser wins per class, with the doc read once at
+ * sign-in, would let a browser, or a hub tab left open, that held an old copy:
  *
  *   (a) put back an arm cleared elsewhere with its next unrelated pin save
- *       (and the clear records an earlier fix added still lost to two saves
- *       overlapping on such a tab while one waited on its confirm dialog);
- *   (b) wrote its old arm over one changed elsewhere, the same way;
- *   (c) kept restamping the class's teams with its stale pin on every Teams
- *       paint (mcReconcileClassCondition) until it reloaded.
+ *       (including two saves overlapping on such a tab while one waits on its
+ *       confirm dialog);
+ *   (b) write its old arm over one changed elsewhere, the same way;
+ *   (c) keep restamping the class's teams with its stale pin on every Teams
+ *       paint (mcReconcileClassCondition) until it reloads.
  *
- * Now every pin change writes only the classes it changed, as one set() with
+ * So every pin change writes only the classes it changed, as one set() with
  * merge: true (an assignment sets assignments.<class> and removes
  * cleared.<class>; a clear deletes the one and sets the other to when; a
  * rename is both; a class delete a clear), and while the hub is open an
@@ -28,14 +27,14 @@
  * landing deletes the record. Only the server's copy is applied, never the
  * browser's cache.
  *
- * The listener's first version kept a pin whose assignedAt was later than
- * its class's clear record ("set offline after the clear") and gave it back.
- * Two browsers' clocks need not agree: a tablet running 30 s ahead kept a pin
- * the laptop cleared 8 s after it was set, gave it back, and the clear came
- * undone everywhere, on the laptop too. It also applied snapshots from the
- * browser's cache, older than the pins held here when a session ran without
- * persistence; and on a browser no teacher had claimed yet, the degraded
- * reveal's listener never applied anything.
+ * The listener must not keep a pin just because its assignedAt is later than
+ * its class's clear record ("set offline after the clear"): two browsers'
+ * clocks need not agree, and a tablet running 30 s ahead would keep a pin the
+ * laptop cleared 8 s after it was set, give it back, and undo the clear
+ * everywhere, on the laptop too. It also must not apply snapshots from the
+ * browser's cache, which can be older than the pins held here when a session
+ * runs without persistence; and on a browser no teacher has claimed yet, the
+ * degraded reveal's listener still has to apply the doc.
  *
  * Driven with the real code lifted from ar-app/hub.html — the auth gate's
  * callback (the sign-in hydration, the listener, the degraded reveal),
@@ -53,19 +52,9 @@
  * test hold a tab's reads of the doc, its writes or its confirm dialog; and
  * runs each browser on its own clock when a test skews one.
  *
- * Fails against the unmodified tree: 25 of 30 (three of them, the re-pin on
- * a clock running behind, the first-run migration and the typed Teams count,
- * on their precondition: that tree never drops a cleared pin at all; the
- * condition_assigned case only on the New class dialog's event, which that
- * tree never wrote). The
- * five that pass there are preservation checks: the legacy global doc's
- * write, the echo of a tab's own write, the logout, a refused give-back,
- * and an older cached copy (that tree took a cached pin only when its
- * assignedAt was later). Against the branch's earlier fixes the same
- * 23 fail at 75f4953, and 7 at 5bcde02: the two clock-skew cases, the cached
- * copy, the lost offline write, the first-run migration beside a clear
- * record, the give-back crossing a clear, and the unclaimed browser's
- * degraded reveal.
+ * Some cases are preservation checks: the legacy global doc's write, the
+ * echo of a tab's own write, the logout, a refused give-back, and an older
+ * cached copy.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -175,7 +164,7 @@ function merged(prev, data) {
 
 function applySet(prev, data, opts) {
     if (opts === undefined) return stored(data);
-    if (opts.mergeFields) {   // an earlier fix's shape, kept so the suite can run against it
+    if (opts.mergeFields) {   // the mergeFields write shape, kept so the suite can drive it
         const out = { ...(prev || {}) };
         for (const f of opts.mergeFields) out[f] = stored(data[f]);
         return out;
@@ -547,7 +536,7 @@ test('a clear on one browser reaches the tab open on another, and its next save 
 });
 
 test('two overlapping saves on that tab, one held by its confirm dialog, do not re-pin the cleared arm', async () => {
-    // The interleaving the last review reproduced. The tablet's reads of the
+    // The interleaving to guard. The tablet's reads of the
     // doc are slow: it pins Gamma (no dialog), then starts changing Beta's
     // arm (a dialog); the laptop clears Alpha; the Gamma save's read comes
     // back while the dialog is still open, and then the teacher confirms.
@@ -669,7 +658,7 @@ test('the next Teams paint on the other browser restamps from the corrected pin'
 test('an older copy in the browser\'s cache never replaces the pins held here, so a Teams paint offline restamps no old arm', async () => {
     // The tablet changed Alpha's arm and re-pinned Beta in a session whose
     // persistence was off: the cloud and its localStorage took both, its
-    // IndexedDB cache kept the copy from before. It then signs in offline,
+    // IndexedDB cache kept the older copy. It then signs in offline,
     // and the SDK answers from that cache.
     const T11 = '2026-09-01T11:00:00.000Z';
     const T1130 = '2026-09-01T11:30:00.000Z';

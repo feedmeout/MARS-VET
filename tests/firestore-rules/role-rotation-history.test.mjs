@@ -69,8 +69,8 @@ test('roleRotationHistory: a rostered student CAN read and create a week claim d
 });
 
 test('roleRotationHistory: an anonymous session or a non-member can neither read nor claim', async () => {
-    // read and create were `request.auth != null`: any anonymous session could
-    // list every team's role → S### map.
+    // read and create must not be `request.auth != null`: any anonymous
+    // session could then list every team's role → S### map.
     await seedRoleClaims('T001_w1', { navigator: 'S001' });
     await assertFails(getDoc(doc(anonymous('anon-x'), 'roleRotationHistory/T001_w1')));
     await assertFails(getDocs(collection(anonymous('anon-x'), 'roleRotationHistory')));

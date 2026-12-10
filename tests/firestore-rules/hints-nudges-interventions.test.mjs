@@ -13,8 +13,8 @@ useRulesTestEnv('demo-rules-hints-nudges-interventions');
 
 // =====================================================================
 // hints / nudges / messages / interventions — teacher → student push
-// channels written ONLY by the orchestration dashboard, which now runs under
-// the teacher's REAL session (dashboard.js no longer signs in anonymously).
+// channels written ONLY by the orchestration dashboard, which runs under
+// the teacher's REAL session (dashboard.js does not sign in anonymously).
 // Writes are gated to real teachers (a /teachers doc); an authed-but-anonymous
 // student must NOT be able to forge a hint/nudge/message/intervention.
 // Reads stay public/auth so the anonymous student app keeps consuming them.
