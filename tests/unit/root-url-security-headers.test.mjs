@@ -88,6 +88,22 @@ test('the Report-Only policy stays as it is, beside a narrow enforced one', () =
         'a script policy would need the inline handlers rewritten first');
 });
 
+test('the Report-Only policy lets in the sign-in frame of every project the app signs in to', () => {
+    // Firebase Auth runs Google sign-in through a hidden frame on the
+    // project's authDomain (https://<project>.firebaseapp.com/__/auth/iframe).
+    // Without it in frame-src, every sign-in is reported as a violation, and
+    // the policy, once enforced, would block Google sign-in.
+    const config = readFileSync(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
+    const domains = [...config.matchAll(/authDomain:\s*["']([a-z0-9-]+\.firebaseapp\.com)["']/g)].map((m) => m[1]);
+    assert.ok(domains.includes('ar-vet.firebaseapp.com'), 'the research project signs in on its firebaseapp.com domain');
+    const frameSrc = headersFor('/')['Content-Security-Policy-Report-Only']
+        .split(';').map((d) => d.trim().split(/\s+/)).find((d) => d[0] === 'frame-src');
+    assert.ok(frameSrc, 'the Report-Only policy has a frame-src');
+    for (const domain of domains) {
+        assert.ok(frameSrc.includes(`https://${domain}`), `frame-src lets in https://${domain}`);
+    }
+});
+
 test('frame-ancestors mirrors X-Frame-Options', () => {
     const h = headersFor('/');
     assert.equal(h['X-Frame-Options'], 'SAMEORIGIN');
