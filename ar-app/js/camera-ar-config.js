@@ -195,13 +195,14 @@
     // ── THE MODELS' SWITCH ───────────────────────────────────────────────
     // The stations' 3D models (js/ar-models.js): in the 3D room, the parts
     // that have a model (assets/models/stations/models.json) are drawn as
-    // those models. MODELS_ENABLED is the switch for every student: off, until
-    // the project lead decides they go live. With it off, ?models=on on a
-    // station's address turns them on for that tab (any host, the live one
-    // included, for phone tests); with it on, ?models=off turns them off for
-    // that tab, to compare. Either way they need the 3D room (depth() above):
-    // with the room off there are no models.
-    var MODELS_ENABLED = false;
+    // those models. MODELS_ENABLED is the switch for every student: on, and
+    // a student sees the models only after tapping "Tap to see in 3D" on the
+    // stage (js/ar-depth.js). With it off, ?models=on on a station's address
+    // turns them on for that tab (any host, the live one included, for phone
+    // tests); with it on, ?models=off turns them off for that tab, to
+    // compare. Either way they need the 3D room (depth() above): with the
+    // room off there are no models.
+    var MODELS_ENABLED = true;
     function models() {
         if (depth() === 'none') return false;
         try {

@@ -13,11 +13,12 @@
  *   2. the manifest: every station's models are files that exist, named by
  *      their content's hash, light enough for a phone (about 0.6 MB a
  *      station), each on a part of that station's room and inside the card;
- *   3. the switch: off for students until the project lead says
- *      (MODELS_SWITCH), ?models=on turns them on for one tab, never without
- *      the 3D room;
+ *   3. the switch: on for students (MODELS_SWITCH), ?models=off turns them
+ *      off for one tab, never without the 3D room;
  *   4. how they load: only when the 3D view opens with them on, after the
- *      room; three.js from the vendored copy through the page's import map;
+ *      room, and only after the student taps "Tap to see in 3D" (on every
+ *      phone; on an iPhone the same tap asks for motion access); three.js
+ *      from the vendored copy through the page's import map;
  *      the files kept a year by the browser; a slow phone loses the models
  *      before the room;
  *   5. the tracker uses a phone camera's focal length (the lens fix), set
@@ -276,16 +277,17 @@ test('the paid models are the project\'s own; the free test models keep their CC
     assert.match(credits, /CC BY 4\.0/);
 });
 
-test('the switch: the models are off for students until the project lead says; ?models=on for one tab; never without the room', () => {
-    assert.equal(gate().MODELS_SWITCH, false, 'shipped off');
-    assert.equal(gate().models(), false, 'a student on the live host');
-    assert.equal(gate({ search: '?scenario=x&models=on' }).models(), true, '?models=on, on the live host too (phone tests)');
-    assert.equal(gate({ search: '?models=onward' }).models(), false, 'only the exact flag');
-    assert.equal(gate({ search: '?models=on&depth=off' }).models(), false, 'no room, no models');
-    const on = read('ar-app/js/camera-ar-config.js').replace('var MODELS_ENABLED = false;', 'var MODELS_ENABLED = true;');
-    assert.notEqual(on, read('ar-app/js/camera-ar-config.js'), 'one line holds the switch');
-    assert.equal(gate({ source: on }).models(), true, 'switched on: every student');
-    assert.equal(gate({ source: on, search: '?models=off' }).models(), false, 'and ?models=off turns them off for a tab');
+test('the switch: the models are on for students; ?models=off for one tab; never without the room', () => {
+    assert.equal(gate().MODELS_SWITCH, true, 'shipped on');
+    assert.equal(gate().models(), true, 'a student on the live host');
+    assert.equal(gate({ search: '?scenario=x&models=off' }).models(), false, '?models=off turns them off for a tab');
+    assert.equal(gate({ search: '?models=offline' }).models(), true, 'only the exact flag');
+    assert.equal(gate({ search: '?depth=off' }).models(), false, 'no room, no models');
+    const off = read('ar-app/js/camera-ar-config.js').replace('var MODELS_ENABLED = true;', 'var MODELS_ENABLED = false;');
+    assert.notEqual(off, read('ar-app/js/camera-ar-config.js'), 'one line holds the switch');
+    assert.equal(gate({ source: off }).models(), false, 'switched off: no student');
+    assert.equal(gate({ source: off, search: '?models=on' }).models(), true, 'and ?models=on turns them on for a tab (phone tests)');
+    assert.equal(gate({ source: off, search: '?models=on&depth=off' }).models(), false, 'never without the room');
     // The camera view asks the switch, and hands the answer to the room.
     const cm = read('ar-app/js/camera-mode.js');
     assert.match(cm, /function modelsOn\(\) \{ var c = cfg\(\); return !!\(c && typeof c\.models === 'function' && c\.models\(\)\); \}/);
@@ -293,7 +295,7 @@ test('the switch: the models are off for students until the project lead says; ?
     assert.match(cm, /'models ' \+ modelsLine\(c\)/, 'the readout has its line');
 });
 
-test('the models load only when the room is up with them on, and a slow phone loses them before the room', () => {
+test('the models load only when the room is up with them on and the student has tapped, and a slow phone loses them before the room', () => {
     const dp = read('ar-app/js/ar-depth.js');
     assert.equal(L.MODELS_DIR, 'assets/models/stations/');
     assert.equal(L.MODELS_MODULE, 'js/ar-models.js');
@@ -302,8 +304,16 @@ test('the models load only when the room is up with them on, and a slow phone lo
     const layers = [{ kind: 'wall', id: 'wall' }, { kind: 'part', id: 'desk' }, { kind: 'floor', id: 'lamp' }, { kind: 'part', id: 'lamp' }];
     assert.deepEqual(plain(L.modelParts(layers, { lamp: { file: 'a' }, desk: { file: 'b' } })).map((x) => x.layer.id), ['desk', 'lamp'], 'parts only, in the room\'s order');
     assert.deepEqual(plain(L.modelParts(layers, null)), []);
-    assert.match(dp, /if \(!opts\.models \|\| mLoading \|\| painter \|\| mFailed \|\| dead \|\| !planned\) return;/);
+    assert.match(dp, /if \(!opts\.models \|\| mLoading \|\| mParts \|\| painter \|\| mFailed \|\| dead \|\| !planned\) return;/);
+    // The manifest first (whether the station has models: the button's reason), the models only after the tap.
+    assert.match(dp, /function startModels\(\) \{\s*if \(!mParts \|\| !modelsTapped \|\| mLoading \|\| painter \|\| mFailed \|\| dead\) return;/);
     assert.match(dp, /importModule\(new global\.URL\(MODELS_MODULE, d\.baseURI\)\.href\)/);
+    assert.match(dp, /function wantsTap\(\) \{ return !!mParts && !modelsTapped && !mFailed && !mOff; \}/);
+    assert.match(dp, /if \(wantsMotion\(\) \|\| wantsTap\(\)\) ensureButton\(\);/, 'the button at a station with models, on every phone');
+    assert.match(dp, /if \(opts\.models\) \{ modelsTapped = true; startModels\(\); \}/, 'the tap shows the models');
+    // The iPhone's question comes straight from the tap, before anything else it starts.
+    const click = dp.slice(dp.indexOf("btn.addEventListener('click'"), dp.indexOf('opts.chrome.appendChild(btn);'));
+    assert.ok(click.indexOf('asker.requestPermission()') > 0 && click.indexOf('asker.requestPermission()') < click.indexOf('startModels()'));
     assert.match(dp, /if \(modelsOn\(\)\) \{ mOff = 'slow'; costs = \[\]; lastDraw = null; return; \}\s*slow = true; setOn\(false\);/);
     assert.match(dp, /if \(painter\) \{ painter\.dispose\(\); painter = null; \}/, 'a station left gives its models back');
 });

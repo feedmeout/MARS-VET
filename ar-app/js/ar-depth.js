@@ -45,9 +45,12 @@
  * card's own art) are drawn as those models (js/ar-models.js, with the
  * vendored three.js), each fitted into its object on the card with its front
  * at the part's depth, so the room at rest is still the card and a turn
- * shows the models' sides. They load when the room first shows; until then,
- * and wherever they cannot load, the part is its flat cut-out. A phone too
- * slow for them loses the models first and the room only after.
+ * shows the models' sides. They wait for the student: at a station with
+ * models, "Tap to see in 3D" shows on the stage on every phone (on an iPhone
+ * the same tap asks for motion access), and the models load after the tap,
+ * once per page. Until they are in, and wherever they cannot load, the part
+ * is its flat cut-out. A phone too slow for them loses the models first and
+ * the room only after.
  *
  * THE CLUES. Each clue's ring, reading, mark and lively effect stands at the
  * depth of the item it marks (AROverlay.cameraParallax), so it stays on its
@@ -1208,8 +1211,10 @@
     function needsPermission() { return !!permissionAsker(); }
     // Once per page, not per station (every station has a room): an iPhone's
     // motion access, once granted, holds for the page, so the next station's
-    // room listens at once, with no button; the hint shows once.
-    var motionGranted = false, hintDone = false;
+    // room listens at once, with no button; the hint shows once. The same
+    // holds for the models: they wait for a tap on "Tap to see in 3D", and
+    // once tapped, the next station's models load at once, with no button.
+    var motionGranted = false, hintDone = false, modelsTapped = false;
 
     /**
      * opts: { host (the camera's anchor: the 600 x 400 card frame), before
@@ -1251,9 +1256,11 @@
         // stopped for good (false, or 'slow', 'webgl', 'lost'), the cost.
         var camLayers = null, camSeq = null, camAt = -1e9, camMix = 0, camOff = false, camCosts = [], camBuilds = 0;
         var camFresh = false, lastTs = null, camSeen = null;
-        // The models: their painter (js/ar-models.js) once loaded, whether
-        // they are loading, why they failed, why they were turned off ('slow').
-        var painter = null, mLoading = false, mFailed = null, mOff = false, mCount = 0;
+        // The models: the station's parts that have one (from the manifest,
+        // waiting for the tap), their painter (js/ar-models.js) once loaded,
+        // whether they are loading, why they failed, why they were turned
+        // off ('slow').
+        var mParts = null, painter = null, mLoading = false, mFailed = null, mOff = false, mCount = 0;
 
         function onOrient(e) {
             if (!e || e.beta == null || e.gamma == null) return;
@@ -1264,22 +1271,32 @@
             motionOn = true;
             global.addEventListener('deviceorientation', onOrient);
         }
+        // "Tap to see in 3D": on an iPhone it asks for motion access (not
+        // under reduced motion, where the room holds still), and at a station
+        // with models it is what shows them, on every phone. One tap does both.
+        function wantsMotion() { return !reduced && !motionOn && needsPermission(); }
+        function wantsTap() { return !!mParts && !modelsTapped && !mFailed && !mOff; }
         function ensureButton() {
-            if (btn || asked || !opts.chrome || reduced) return;
+            if (btn || asked || !opts.chrome) return;
             asked = true;
             btn = d.createElement('button');
             btn.type = 'button'; btn.className = 'cam-3d-btn';
             btn.textContent = copy(lang, 'depthButton');
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
-                var asker = permissionAsker();
+                var asker = wantsMotion() ? permissionAsker() : null;
                 var done = function () { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); btn = null; };
-                try {
-                    asker.requestPermission().then(function (stt) {
-                        done();
-                        if (stt === 'granted') { motionGranted = true; listen(); showHint(); }
-                    }, done);
-                } catch (err) { done(); }
+                // The iPhone's question first: it must come straight from the tap.
+                if (asker) {
+                    try {
+                        asker.requestPermission().then(function (stt) {
+                            done();
+                            if (stt === 'granted') { motionGranted = true; listen(); showHint(); }
+                        }, done);
+                    } catch (err) { done(); }
+                }
+                if (opts.models) { modelsTapped = true; startModels(); }
+                if (!asker) done();
             });
             opts.chrome.appendChild(btn);
         }
@@ -1324,10 +1341,11 @@
         }
 
         // The station's models, when they are on: the manifest's entry for
-        // the station, then the module and the models themselves. Until they
-        // are in, and if they fail, the parts stay flat.
+        // the station first (so the button knows the station has models),
+        // then, once "Tap to see in 3D" is tapped, the module and the models
+        // themselves. Until they are in, and if they fail, the parts stay flat.
         function loadModels() {
-            if (!opts.models || mLoading || painter || mFailed || dead || !planned) return;
+            if (!opts.models || mLoading || mParts || painter || mFailed || dead || !planned) return;
             var key = modelKey(opts.scene);
             if (!key) { mFailed = 'no station key'; return; }
             mLoading = true;
@@ -1335,12 +1353,25 @@
                 if (!r.ok) throw new Error('models ' + r.status);
                 return r.json();
             }).then(function (man) {
+                mLoading = false;
+                if (dead) return;
                 var parts = modelParts(planned.layers, man && man.stations && man.stations[key]).filter(function (x) { return x.layer.ras; });
                 if (!parts.length) throw new Error('no models for ' + key);
                 mCount = parts.length;
-                return importModule(new global.URL(MODELS_MODULE, d.baseURI).href).then(function (mod) {
-                    return mod.createPainter({ parts: parts, base: MODELS_DIR, k: planned.k, depthOf: depthOf, doc: d });
-                });
+                mParts = parts;
+                startModels();
+            }).then(null, function (e) {
+                mLoading = false;
+                mFailed = String(e && e.message || e);
+            });
+        }
+        function startModels() {
+            if (!mParts || !modelsTapped || mLoading || painter || mFailed || dead) return;
+            mLoading = true;
+            global.Promise.resolve().then(function () {
+                return importModule(new global.URL(MODELS_MODULE, d.baseURI).href);
+            }).then(function (mod) {
+                return mod.createPainter({ parts: mParts, base: MODELS_DIR, k: planned.k, depthOf: depthOf, doc: d });
             }).then(function (p) {
                 mLoading = false;
                 if (dead || !p) { if (p) p.dispose(); return; }
@@ -1396,8 +1427,11 @@
                 if (!info.show || slow) { setOn(false); return; }
                 build();
                 if (!planned) return;
-                if (needsPermission() && !motionOn) ensureButton();
-                else if (!hintShown && !needsPermission() && visibleSince != null && now - visibleSince > 1600) showHint();
+                // The hint waits for the button, and for the manifest's answer
+                // on whether the station has models (the button's other reason).
+                if (wantsMotion() || wantsTap()) ensureButton();
+                else if (!hintShown && !btn && !needsPermission() && !(opts.models && !mParts && !mFailed) &&
+                    visibleSince != null && now - visibleSince > 1600) showHint();
                 // Under reduced motion the room holds its rest view (a clue open: FRONT_K of it).
                 var eye = reduced ? viewGoal({ x: 0, y: 0 }, REST, !!info.front) : tilt.step(now, !!info.front);
                 if (api._eye) eye = { x: api._eye.x, y: api._eye.y };
@@ -1455,7 +1489,7 @@
                     eye: { x: +ts.eye.x.toFixed(2), y: +ts.eye.y.toFixed(2) }, rest: ts.rest, drawn: drawn, layers: planned ? planned.layers.length : 0,
                     backing: +backing.toFixed(2), button: !!btn, motion: motionOn,
                     // the models: asked for, loading, how many parts, drawn, why they failed or were turned off
-                    models: { want: !!opts.models, loading: mLoading, parts: mCount, on: !!modelsOn(), failed: mFailed, off: mOff },
+                    models: { want: !!opts.models, tapped: !!opts.models && modelsTapped, loading: mLoading, parts: mCount, on: !!modelsOn(), failed: mFailed, off: mOff },
                     drawMs: sorted.length ? +sorted[Math.floor(sorted.length / 2)].toFixed(1) : null,
                     // the live picture: its fade (1: cut from the camera), how often it was cut, why it
                     // stopped for good (false, 'slow', 'webgl', 'lost'), the cut's median cost (ms)
