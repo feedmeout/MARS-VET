@@ -1,7 +1,7 @@
 /**
  * research-archive.js — the Research programme section of the hub's Admin tab.
  *
- * The owner asked to see the studies of the research programme inside
+ * Shows the studies of the research programme inside
  * MARS-VET, the records collected outside the platform among them, in one
  * tidy place, under names fit to show (paper numbers are the owner's own
  * shorthand). The section:
@@ -30,7 +30,7 @@
  * Read-only towards the research: nothing here writes the archive (the rules
  * refuse every client write, an admin's included), and nothing here reads the
  * platform's own research collections. Visible to the designated admin only,
- * as the owner asked: firestore.rules lets isDesignatedAdmin() (the `admin`
+ * by design: firestore.rules lets isDesignatedAdmin() (the `admin`
  * custom claim) alone read the archive and the layout, and hub.html sets
  * currentTeacher.isDesignatedAdmin from the same test, so an admin the owner
  * promotes never sees the section.

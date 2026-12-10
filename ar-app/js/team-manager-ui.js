@@ -265,16 +265,16 @@ const TeamManagerUI = {
         const memberCount = team.members.length;
         // The card must be sized by the larger of what the captain picked
         // and what the TEACHER rostered. A team capped at 3 with 4 rostered
-        // emails used to render a green "Ready" over three avatars, directly
-        // above a Roster block listing four people, with nothing comparing the
-        // two. The join transaction now raises capacity for a rostered student,
-        // so the gap is the window before that student next opens the app.
+        // emails would otherwise show a green "Ready" over three avatars,
+        // above a Roster block listing four people. The join transaction
+        // raises capacity for a rostered student, so the gap is the window
+        // before that student next opens the app.
         const rosterCount = Array.isArray(team.roster) ? team.roster.length : 0;
         const maxSlots = Math.max(team.maxSize || 4, rosterCount);
         const seatsShort = memberCount < maxSlots;
 
         // The team's size in plain words, "Pair", "Team of 3" or "Team of 4"
-        // (the demo review, decision 5; display only): the seats the card
+        // (display only): the seats the card
         // draws below, once the team has a size (set by the teacher's "Form
         // teams" or its first student) or a roster. An empty team made with
         // "+ Add Teams" has neither, so nothing is said about its size.
@@ -439,10 +439,9 @@ const TeamManagerUI = {
         });
     },
 
-    // A live member is REMOVABLE from the card — removal used to be the gap
-    // both teacher panels pointed each other at: the roster panel's joined
-    // badge said removal "belongs in the team card", and the card had no
-    // control. The only working path was deleting the student's account.
+    // A live member is REMOVABLE from the card: the roster panel's joined
+    // badge says removal "belongs in the team card", so the card carries
+    // the control (deleting the student's account is not the only path).
     confirmRemoveMember(teamId, email, name) {
         if (!email) return;
         this.showConfirmDialog(

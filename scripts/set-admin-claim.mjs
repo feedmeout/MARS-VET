@@ -14,8 +14,7 @@
  *   node scripts/set-admin-claim.mjs --uid <uid> --remove   remove it
  *
  * The account is always named by its uid (Firebase console > Authentication >
- * Users shows it). --from-rules, which found the account by the address the
- * rules once named, is refused: the rules name no address any more.
+ * Users shows it). --from-rules is refused: the rules name no address.
  *
  * It prints neither an address nor a uid, so the public workflow log holds no
  * personal data. The account sees the change at its next token refresh: within

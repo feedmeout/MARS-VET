@@ -113,8 +113,8 @@ class FirebaseService {
         this.currentUser = null;
         this.isInitialized = false;
         // The offline queue is PERSISTED to localStorage (loaded in init):
-        // it used to be memory-only, so "your work is safe — we'll sync when
-        // you're back online" was broken by any reload while offline.
+        // a memory-only queue would break "your work is safe — we'll sync when
+        // you're back online" on any reload while offline.
         this.offlineQueue = [];
         this.guestMode = false; // Set to true for guest users (no data collection)
 
@@ -366,10 +366,10 @@ class FirebaseService {
      *
      * Many startup/consent-time writes (pseudonymised_ids, teams,
      * roleRotationHistory) target collections whose rules require
-     * request.auth != null. Those writes used to fire before any sign-in
-     * happened, so they failed with "Missing or insufficient permissions"
-     * and silently fell back to localStorage. ensureAuth() guarantees an anonymous
-     * session first.
+     * request.auth != null. Those writes can fire before any sign-in
+     * has happened, and would then fail with "Missing or insufficient
+     * permissions" and silently fall back to localStorage. ensureAuth()
+     * guarantees an anonymous session first.
      *
      * Idempotent and concurrency-safe: returns the current user if already
      * signed in, otherwise performs a single shared anonymous sign-in even
@@ -377,13 +377,13 @@ class FirebaseService {
      * deliberately do not write research data).
      *
      * IMPORTANT: ensureAuth() must decide AFTER the persisted auth
-     * session has been restored. It used to check auth.currentUser
-     * synchronously, which races Firebase's async auth rehydration — at boot
-     * currentUser is still null even for a student signed in with
-     * email/password, so a boot-time caller (pseudonymised-id sync) signed in
-     * anonymously and REPLACED the student's real session. The rostered-teams
-     * query then failed (rules require the token email) and the login gate
-     * bounced the student out on the next visit. Awaiting _authReady (the
+     * session has been restored. Checking auth.currentUser synchronously
+     * races Firebase's async auth rehydration — at boot currentUser is still
+     * null even for a student signed in with email/password, so a boot-time
+     * caller (pseudonymised-id sync) would sign in anonymously and REPLACE the
+     * student's real session. The rostered-teams query would then fail
+     * (rules require the token email) and the login gate would bounce the
+     * student out on the next visit. Awaiting _authReady (the
      * first onAuthStateChanged tick) guarantees an existing session — email
      * OR anonymous — is never downgraded.
      *
@@ -558,13 +558,14 @@ class FirebaseService {
                 });
                 await batch.commit();
             } catch (error) {
-                // A failed chunk is re-enqueued rather than dropped;
+                // A failed chunk is re-enqueued, not dropped;
                 // committed chunks stay committed. The localStorage
                 // replay opts OUT of the re-enqueue: its unmoved high-water
                 // mark already guarantees the retry, and holding the same
-                // events in the offline queue too meant both mechanisms
-                // eventually landed them as separate docs (random ids — the
-                // research exports do not dedupe by eventId).
+                // events in the offline queue too would land them twice as
+                // separate documents with random ids. The exports drop the
+                // copies by eventId, but the copies still cost writes and
+                // inflate raw counts.
                 console.error('Firebase: Batch save error:', error);
                 if (opts.requeue !== false) {
                     slice.forEach(event => this._enqueueOffline({ type: 'event', data: event }));
@@ -707,10 +708,9 @@ class FirebaseService {
                     // older build, which carry no flag.
                     const freshEvents = (parsed.events || []).slice(already)
                         .filter((e) => !(e && e._synced));
-                    // The second, quieter loss path. The high-water mark
-                    // below used to advance whether or not the batch landed,
-                    // so a failed sync marked those events as already-sent and
-                    // they were NEVER retried. Track the outcome and only move
+                    // The high-water mark below must not advance when the
+                    // batch fails, or those events would count as already-sent
+                    // and never be retried. Track the outcome and only move
                     // the mark on success.
                     let batchOk = true;
                     if (freshEvents.length > 0) {
@@ -1562,8 +1562,7 @@ class FirebaseService {
     /**
      * Subscribe to all sessions with their events, in real time.
      *
-     * Replaces the 10-second `setInterval(loadData, 10000)` polling loop
-     * the teacher dashboard used to drive itself with: now any change to
+     * Instead of a 10-second polling loop, any change to
      * any session doc fires the listener within ~100ms of the write, so
      * the dashboard reflects student activity in near-real-time without
      * burning 6 reads/minute per open dashboard tab.
@@ -1599,20 +1598,19 @@ class FirebaseService {
     }
 
     _attachSessionsSnapshot(base, onChange, limit) {
-        // The snapshot handler used to refetch events for EVERY session
-        // doc, serially, on every snapshot. With ~30 students heartbeating a
-        // session doc each minute, every heartbeat re-fired the snapshot and
-        // triggered up to `limit` (500) sequential unbounded queries: reads
-        // scaled as N²·M per minute per open dashboard.
-        //
-        // Three changes, all in the handler:
+        // Refetching events for EVERY session doc, serially, on every
+        // snapshot would not scale: with ~30 students heartbeating a session
+        // doc each minute, every heartbeat re-fires the snapshot and would
+        // trigger up to `limit` (500) sequential unbounded queries, so reads
+        // would scale as N²·M per minute per open dashboard. The handler
+        // therefore does three things:
         //   1. only sessions whose doc version moved, or that
         //      snap.docChanges() reports modified, are refetched; the rest
         //      come from the page's shared events cache, under the read bound
         //      (_windowEvents). The first snapshot reports every doc as
         //      'added', and those are read like any poll's: the dashboard's
         //      first poll has usually just read them.
-        //   2. the refetches run concurrently rather than await-in-for.
+        //   2. the refetches run concurrently, not one await after another.
         //   3. a trailing debounce coalesces bursts of session writes into one
         //      pass, accumulating changed ids across the coalesced snapshots so
         //      none is missed.
@@ -1722,10 +1720,11 @@ class FirebaseService {
      *
      * Indexes: events (sessionId ASC, timestamp DESC), which also serves
      * `before`, and (sessionId ASC, timestamp ASC), each with a teacherUid
-     * twin for a non-admin teacher's scope. Only the ascending pair used to be
-     * declared, so on a real Firestore every newest-first read failed ("The
-     * query requires an index") and the LA dashboard's per-session event
-     * lists came back empty; the emulators do not enforce indexes.
+     * twin for a non-admin teacher's scope. Both directions must stay declared:
+     * without the descending pair, on a real Firestore every newest-first
+     * read fails ("The query requires an index") and the LA dashboard's
+     * per-session event lists come back empty; the emulators do not enforce
+     * indexes.
      * @private
      */
     async _readSessionEvents(sessionId, { limit = EVENTS_PER_SESSION_LIMIT, since = null, sinceInclusive = false, before = null } = {}) {

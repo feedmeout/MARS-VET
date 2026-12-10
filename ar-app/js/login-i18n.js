@@ -166,14 +166,13 @@
         'state-completed.title':      { en: 'Your team finished the scenario',                        el: 'Η ομάδα σου ολοκλήρωσε αυτό το σενάριο' },
         'state-completed.body':       { en: 'You can re-read your submissions and revisit the vocabulary, but the responses are locked.', el: 'Μπορείς να ξαναδιαβάσεις τις απαντήσεις και το λεξιλόγιο, αλλά οι απαντήσεις είναι κλειδωμένες.' },
         'state-completed.cta':        { en: 'Review submissions',                                     el: 'Δες τις απαντήσεις' },
-        // The modal's only exit that KEEPS you on the picker used to be
-        // clicking the backdrop, which nothing announced and no keyboard user
-        // could reach.
+        // A visible Close control: clicking the backdrop is announced to
+        // nobody and a keyboard user cannot reach it.
         'state-completed.close':      { en: 'Close',                                                  el: 'Κλείσιμο' },
 
         // §2  .ms-submit-review  (pre-submit checklist + 30s undo)
-        // The eyebrow names no role: it said "Recorder" to a Navigator who
-        // wrote the report (user test of 2 Dec 2026, p3, p4).
+        // The eyebrow names no role, because the student who wrote the report
+        // is not always the Recorder.
         'submit-review.eyebrow':      { en: 'Review before sending',                                  el: 'Έλεγχος πριν την αποστολή' },
         'submit-review.title':        { en: "Submit your team's response?",                            el: 'Να σταλεί η αναφορά της ομάδας;' },
         'submit-review.vocab-used':   { en: 'Used {count} vocabulary words',                          el: 'Μπήκαν {count} λέξεις από το λεξιλόγιο' },
@@ -226,7 +225,7 @@
         'submit-review.cancel':       { en: 'Keep editing',                                            el: 'Συνέχισε να γράφεις' },
         'submit-review.submit':       { en: 'Submit response',                                         el: 'Στείλε την αναφορά' },
         'submit-review.sent-label':   { en: 'Response sent · your team can still undo',               el: 'Η αναφορά στάλθηκε · η ομάδα μπορεί ακόμα να κάνει αναίρεση' },
-        // v2.1: role-aware strip labels. The .ms-review-undo strip
+        // Role-aware strip labels. The .ms-review-undo strip
         // appears on all four teammates' devices while a submission is
         // in its 30s pending window; the Recorder sees `sent`, the other
         // three see `sent-team`.
@@ -263,9 +262,8 @@
         // is complete", nothing the team is expected to act on here.
         // Mirrored in hub-i18n.js and by the inline fallbacks in
         // collaboration-ui.js — all three must be changed together.
-        // Each header says what it measures, a report check (user test of
-        // 2 Dec 2026): "More Collaboration Needed" stood over a count of
-        // matching answers.
+        // Each header says what it measures, a report check, because the
+        // count under it is of matching answers, not of collaboration.
         'grading.header-strong':      { en: 'Report check: most answers match',
                                         el: 'Έλεγχος αναφοράς: οι περισσότερες απαντήσεις ταιριάζουν' },
         'grading.sub-strong':         { en: "Most checked answers match the scene evidence, and the report uses the team's shared information.",
@@ -292,8 +290,8 @@
         // A report graded against its answer key: the count in so many words,
         // the blanks with no fixed answer that go to the teacher, and each
         // checked blank, matching, not matching or empty; beside a wrong or
-        // empty blank one answer that matches, in English (re-test of
-        // 3 Dec 2026, R14), and one line on what else the percentage mixes in.
+        // empty blank one answer that matches, in English, and one line on
+        // what else the percentage mixes in.
         'grading.check-count':        { en: 'Report check: {matched} of {total} checked answers match',
                                         el: 'Έλεγχος αναφοράς: {matched} από {total} ελεγμένες απαντήσεις ταιριάζουν' },
         'grading.check-open':         { en: '{n} more answers go to your teacher.',
@@ -320,15 +318,15 @@
         // "Stations", the station page's word (the Greek already said so).
         // The vocabulary total is the scenario's word lists, the words the
         // stations taught: "8 vocabulary words" beside "Used 0 vocabulary
-        // words" in the review read as a contradiction (p6).
+        // words" in the review would read as a contradiction.
         'completion.n.location.one':  { en: '{n} station',                                             el: '{n} σταθμός' },
         'completion.n.location.other':{ en: '{n} stations',                                            el: '{n} σταθμοί' },
         'completion.n.minute.one':    { en: '{n} minute',                                              el: '{n} λεπτό' },
         'completion.n.minute.other':  { en: '{n} minutes',                                             el: '{n} λεπτά' },
         'completion.n.vocab.one':     { en: '{n} new word',                                            el: '{n} νέα λέξη' },
         'completion.n.vocab.other':   { en: '{n} new words',                                           el: '{n} νέες λέξεις' },
-        // With the reports read: how many of them the reports used ("8 new
-        // words" after none used, re-test of 3 Dec 2026, p6).
+        // With the reports read: how many of them the reports used, so that
+        // "8 new words" is never shown beside none used.
         'completion.n.vocabUsed.one': { en: '{used} of {n} new word in your reports',                  el: '{used} από {n} νέα λέξη στις αναφορές της ομάδας σου' },
         'completion.n.vocabUsed.other': { en: '{used} of {n} new words in your reports',               el: '{used} από {n} νέες λέξεις στις αναφορές της ομάδας σου' },
         'completion.route-label':     { en: 'Your route',                                              el: 'Η διαδρομή σου' },
@@ -648,17 +646,9 @@
         'progress.empty.leaderboard.untracked': { en: 'Your completed scenarios have no recorded performance data — sessions played as a guest are not tracked. Complete a new session with data collection enabled to see your standing.',
                                                   el: 'Τα ολοκληρωμένα σενάριά σου δεν έχουν καταγεγραμμένα δεδομένα επίδοσης — οι συνεδρίες ως επισκέπτης δεν καταγράφονται. Ολοκλήρωσε μια νέα συνεδρία με ενεργή συλλογή δεδομένων για να δεις την κατάταξή σου.' },
         'progress.empty.leaderboard.cta': { en: 'Pick a scenario →',                                      el: 'Διάλεξε σενάριο →' },
-        // The string used to read "Feedback will appear here after
-        // teachers review your work." Teachers DO review it, in the hub's
-        // grading panel — but those grades live in `gradingDecisions`, which
-        // `firestore.rules` kept teacher-only, so nothing was ever going to
-        // appear here. A promise the app cannot keep is worse than an empty
-        // panel; it was changed to say where the feedback actually was.
-        //
-        // The app can keep the promise now. gradingDecisions is
-        // readable by the team it belongs to and student-progress.html renders
-        // it, so pointing students at the gradebook would send them away from
-        // the page their grade is on. Back to what the panel means today:
+        // gradingDecisions is readable by the team it belongs to and
+        // student-progress.html renders it, so the grade appears on this page
+        // and the text must not send students to a gradebook. It means:
         // nothing here YET, because the report has not been marked.
         'progress.empty.feedback':    { en: 'Your grade and your teacher’s comments appear here once they have marked your team’s report.', el: 'Ο βαθμός σου και τα σχόλια του/της εκπαιδευτικού εμφανίζονται εδώ μόλις βαθμολογηθεί η αναφορά της ομάδας σου.' },
 
@@ -690,7 +680,7 @@
         'leaderboard.demo.exportCsv':   { en: 'Export CSV', el: 'Εξαγωγή CSV' },
         'leaderboard.demo.exitConfirm': { en: 'Exit demo mode? The mock data will be cleared.', el: 'Έξοδος από τη λειτουργία επίδειξης; Θα διαγραφούν τα δοκιμαστικά δεδομένα.' },
         'leaderboard.demo.exitTitle':   { en: 'Exit demo mode', el: 'Έξοδος από επίδειξη' },
-        // ---- The student demo tells one story (branch claude/demo-student-story) ----
+        // ---- The student demo tells one story ----
         // Demo only (js/demo-mode.js sets the flag the screens check): the
         // writing page's button to the form and the simulated teammates'
         // pieces, the simulated Recorder at a decision, the Scenario Complete
@@ -715,7 +705,7 @@
         'leaderboard.th.health':        { en: 'Health', el: 'Κατάσταση' },
         // The scoring line above the teacher's leaderboard table: the class's
         // preset and its weights (LeaderboardSystem.WEIGHT_PRESETS).
-        // ⚠ THE GREEK IS AI-DRAFTED AND AWAITS A NATIVE SPEAKER'S REVIEW.
+        // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW.
         'leaderboard.scoring.line':     { en: 'Scoring: {preset} (word count {w} · turn balance {t} · info sharing {s} · consensus +{b})',
                                           el: 'Βαθμολόγηση: {preset} (αριθμός λέξεων {w} · ισορροπία σειράς {t} · μοίρασμα πληροφοριών {s} · συναίνεση +{b})' },
         // The leaderboard's sample teams (Demo Mode) come scored with the standard weights.
@@ -729,7 +719,7 @@
                                           el: 'Η κατάταξη δημοσιεύτηκε τελευταία με τη ρύθμιση «{published}»· η επόμενη δημοσίευση θα χρησιμοποιήσει τη ρύθμιση «{preset}».' },
         // Above the teacher's table while runs are still loading on the local
         // device (the read bound in analytics/firebase-service.js).
-        // The Greek has been checked by a native speaker (24 Oct 2026).
+        // The Greek has been checked by a native speaker.
         'leaderboard.loading.runs':     { en: 'Still loading {n} earlier team sessions on your device: they are not in the scores or the Done column yet, and load a few lessons at a time each time the hub is opened.',
                                           el: 'Φορτώνονται ακόμη {n} παλαιότερες συνεδρίες ομάδων σε αυτή τη συσκευή: δεν περιλαμβάνονται ακόμη σε αυτούς τους βαθμούς ούτε στη στήλη «Ολοκλ.», και φορτώνονται σταδιακά, λίγα μαθήματα σε κάθε άνοιγμα του κόμβου.' },
         'leaderboard.health.okRec':     { en: 'The team is performing well. No action needed.', el: 'Αυτή η ομάδα τα πάει καλά. Δεν χρειάζεται ενέργεια.' },
@@ -739,10 +729,10 @@
         'leaderboard.enc.flat':         { en: 'Consistent performance! Push even higher!', el: 'Σταθερή απόδοση! Ανεβάστε τον πήχη ακόμη πιο ψηλά!' },
         'leaderboard.done.title':       { en: 'Inspection experiences your team has completed', el: 'Εμπειρίες επιθεώρησης που ολοκλήρωσε η ομάδα σου' },
         // Shown only when the LOCAL device has completed more than the
-        // teacher's last published snapshot knows about. It replaces a silent
-        // freeze: the card used to show week-old numbers with nothing saying
-        // why, or (worse) the student's own live score ranked against
-        // everyone else's published one.
+        // teacher's last published snapshot knows about. It stands in for a silent
+        // freeze, where the card would show old numbers with nothing saying
+        // why, or the student's own live score ranked against everyone
+        // else's published one.
         'leaderboard.notYetCounted':    { en: 'Your newest work is not in the standings yet — your teacher publishes them after the lesson.',
                                           el: 'Η πιο πρόσφατη δουλειά σου δεν έχει καταχωρηθεί ακόμη σε αυτή την κατάταξη — ο/η εκπαιδευτικός τη δημοσιεύει μετά το μάθημα.' },
         'leaderboard.done.one':         { en: '✓ {n} experience completed', el: '✓ {n} εμπειρία ολοκληρώθηκε' },
@@ -909,7 +899,7 @@
         'progress.chapter.unnamed':   { en: 'Story Scenario',                                             el: 'Σενάριο Ιστορίας' },
         'progress.chapter.completed': { en: 'Completed',                                                  el: 'Ολοκληρώθηκε' },
         'progress.chapter.inProgress': { en: 'In Progress',                                               el: 'Σε εξέλιξη' },
-        // "Review submissions" now really shows them, per station.
+        // "Review submissions" shows them, per station.
         'progress.chapter.readReports': { en: 'Read your reports',                                        el: 'Διάβασε τις αναφορές σου' },
         'progress.chapter.station':   { en: 'Station',                                                    el: 'Σταθμός' },
 
@@ -1050,12 +1040,9 @@
         'writing.carriedFromRecorder':{ en: 'Carried over from your Recorder',                            el: 'Από τον Καταγραφέα (αντιγράφηκε)' },
 
         // ── Writing-task TYPE BADGE (#task-type) ───────────────────────────
-        // The badge above the task instruction. app.js used to render
-        // `task.type.replace(/_/g,' ').toUpperCase()`, i.e. the raw machine
-        // key from scenarios-data.js — so a Greek student on the graded
-        // deliverable read "DIAGNOSTIC NOTES" / "GUEST ARRIVAL RECORD", in
-        // English, in ALL languages including a native EL load. Below are the
-        // authored labels for every writingTask.type the scenario data can
+        // The badge above the task instruction. It shows an authored label,
+        // never the raw machine key from scenarios-data.js, so a Greek
+        // student reads it in Greek. Below are the authored labels for every writingTask.type the scenario data can
         // produce; look them up by prefixing the writingTask.type with the
         // taskType namespace below and passing that to i18nT with a fallback.
         // (Written out in prose rather than as a code sample on purpose: the
@@ -1159,7 +1146,7 @@
         // Common student-app alerts (app.js)
         'team-code.err.noId':         { en: 'Could not assign your student ID. Please check your connection and try again.',
                                           el: 'Δεν ήταν δυνατή η αντιστοίχιση του κωδικού μαθητή σου. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.' },
-        // A captain's create-team that THREW used to say nothing at all.
+        // A captain's create-team that throws says so.
         'team-code.err.captainFailed': { en: 'Could not create your team. Check your connection and try again.',
                                           el: 'Δεν ήταν δυνατή η δημιουργία της ομάδας σου. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.' },
         'writing.submittedBtn':       { en: '✓ Submitted',                                                 el: '✓ Στάλθηκε' },
@@ -1196,9 +1183,8 @@
         'writing.timer.remaining':    { en: 'Report time',                                                 el: 'Χρόνος αναφοράς' },
         'sessionTimer.label':         { en: 'Lesson',                                                      el: 'Μάθημα' },
         // The countdown warnings, announced through the timer's live
-        // region. They used to be passed to showWarning and dropped on the
-        // floor: the warning was a beep and a 200ms pulse, so the wording
-        // reached nobody at all.
+        // region, so the wording reaches students who cannot see the pulse
+        // or hear the beep.
         'writing.timer.warn60':       { en: 'One minute remaining. Please wrap up your writing.',
                                           el: 'Απομένει ένα λεπτό. Ολοκλήρωσε το κείμενό σου.' },
         'writing.timer.warn30':       { en: 'Thirty seconds remaining. Your work will be sent automatically when the time is up.',
@@ -1398,7 +1384,7 @@
         // ── End-of-scenario completion screen ──────────────────────────
         // The closing line, in every class (app.js _renderClosingLine): what
         // was done and each station's report score. "Great work, {team}!"
-        // stood under 21 % and 36 % (user test of 2 Dec 2026, p3, p4); the
+        // must not stand under a low score; the
         // praise comes only with reports that scored well, and a run whose
         // scores cannot be read (alone, offline) gets the plain line.
         'comp.closing':               { en: 'You completed "{scenario}". Report scores: {scores}.',
@@ -1420,16 +1406,15 @@
         'comp.integration':           { en: 'Bringing information together',                                  el: 'Συνδυασμός πληροφοριών' },
         'comp.sharingEvents':         { en: 'Times you shared something',                                     el: 'Φορές που μοιράστηκες κάτι' },
         'comp.contributions':         { en: 'Contributions',                                                  el: 'Συνεισφορές' },
-        // What the two percentages measure, under them ("51% / 17%
-        // unexplained", re-test of 3 Dec 2026, p6).
+        // What the two percentages measure, under them, so neither number
+        // stands unexplained.
         'comp.tilesHow':              { en: "Relying on each other mixes sharing, taking turns and using each other's information. Bringing information together is how much of your teammates' information your reports used.",
                                         el: 'Η «Στήριξη ο ένας στον άλλο» συνδυάζει το μοίρασμα, τη σειρά στις ενέργειες και τη χρήση των πληροφοριών των άλλων. Ο «Συνδυασμός πληροφοριών» δείχνει πόσες πληροφορίες των συμπαικτών σου χρησιμοποίησαν οι αναφορές της ομάδας σου.' },
         'comp.storyOutcome':          { en: 'Story Outcome',                                               el: 'Έκβαση της ιστορίας' },
-        // Outcome text is now driven by the team's ACTUAL integration score,
-        // so a team that wrote nothing no longer reads "the customer is
-        // satisfied". Honest but encouraging, and bilingual. Since the
-        // re-test of 3 Dec 2026 (R14) the reports' own result comes first
-        // (app.js _reportOutcomeTier).
+        // Outcome text is driven by the team's ACTUAL integration score,
+        // so a team that wrote nothing never reads "the customer is
+        // satisfied". Honest but encouraging, and bilingual. The reports'
+        // own result comes first (app.js _reportOutcomeTier).
         // Submission is FINAL — there is no resubmit path — so the outcomes read as
         // closing summaries. Never ask the team to revise, rebuild, go back
         // or resubmit here: the screen they are on cannot be returned from.
@@ -1468,9 +1453,8 @@
                                         el: 'Έχεις ήδη ολοκληρώσει το «{scenario}». Ο/Η εκπαιδευτικός σου θα ξεκλειδώσει την επόμενη εβδομάδα όταν έρθει η ώρα.' },
         'app.noVocabForLocation':     { en: 'No vocabulary for the current location.',                        el: 'Δεν υπάρχει λεξιλόγιο για αυτόν τον σταθμό.' },
 
-        // ---- Demo fix for partners (branch claude/demo-for-partners) ----
-        // Kept in one block so the branch's keys never interleave with
-        // another branch's additions above.
+        // ---- Demo fix for partners ----
+        // Kept in one block so these keys stay together.
         'scenarios.demoAllOpen':      { en: 'Demo: every week is open',                                     el: 'Δοκιμή: όλες οι εβδομάδες είναι ανοιχτές' },
         'app.consentStatus.demo':     { en: 'Demo: in a real class, students first agree to the research consent form. Nothing here is saved.',
                                         el: 'Δοκιμή: σε πραγματική τάξη οι μαθητές δίνουν πρώτα τη συγκατάθεσή τους για την έρευνα. Εδώ δεν αποθηκεύεται τίποτα.' },
