@@ -169,19 +169,26 @@ test('a browser that never asks for motion access still waits for the tap, and t
         expect(s.models.on).toBe(false);
         expect(asked.filter((u) => u.endsWith('.glb') || u.startsWith('/vendor/three/')), 'nothing heavy before the tap').toEqual([]);
         expect(await p.evaluate(() => window.__hints), 'the hint waits for the button').toBe(0);
+        expect(await p.evaluate(() => window.ARDepth.tapped()), 'not tapped yet').toBe(false);
+        expect((await p.evaluate(() => window.CameraAR.state().times)).models, 'no model time before the tap').toBe(0);
         await p.locator('.cam-3d-btn').click();
         await expect(p.locator('.cam-3d-btn')).toHaveCount(0);
+        expect(await p.evaluate(() => window.ARDepth.tapped()), 'the tap, for ar_camera_time').toBe(true);
         await p.waitForFunction(() => window.CameraAR.state().depth.models.on === true, null, { timeout: 60000 });
         // No reading from the sensors (a desktop browser): no hint, and the view holds its rest.
         await p.waitForTimeout(2500);
         expect(await p.evaluate(() => window.__hints), 'no hint without the sensors').toBe(0);
         expect(await p.evaluate(() => window.CameraAR.state().depth.source)).toBe('none');
+        const before = await p.evaluate(() => window.CameraAR.state().times);
+        expect(before.models, 'the models\' time counts').toBeGreaterThan(1);
+        expect(before.tilt, 'no sensors, no tilt time').toBe(0);
         // The sensors report: the hint, once.
         await p.evaluate(() => { window.__tick = setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90, gamma: 0 })), 50); });
         await p.waitForFunction(() => window.__hints === 1, null, { timeout: 10000 });
         expect(await p.evaluate(() => window.CameraAR.state().depth.source)).toBe('gyro');
         await p.waitForTimeout(1500);
         expect(await p.evaluate(() => window.__hints), 'once').toBe(1);
+        expect((await p.evaluate(() => window.CameraAR.state().times)).tilt, 'the sensors turn the room: tilt time').toBeGreaterThan(0.5);
         await p.evaluate(() => clearInterval(window.__tick));
         expect(errors).toEqual([]);
     } finally { await browser.close(); }

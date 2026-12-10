@@ -998,7 +998,7 @@
             'ar_camera_picture_sec): a visit with picture time predates it. A visit with room time and ' +
             'no picture time may lie on either side (a phone too slow to cut the picture, or without ' +
             'WebGL, had none before either); the date decides there. The still view without the sensors ' +
-            'leaves no mark in the data.',
+            'leaves no mark in the data until MODELS-3D, which logs the seconds the sensors turned the room.',
         columns: {
             raw: null,
             corrected: null,
@@ -1007,6 +1007,36 @@
         notFolded: 'No correction is applied: the drawn room is a design change to the camera view, ' +
             'not an error. Split or control AR rows on the date with the boundary above, and on ' +
             'picture_s where it is above 0, as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'MODELS-3D',
+        metric: 'what an AR student sees at every station in the camera view (ar_overlay_* and the time spent there)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The stations\' 3D models (js/ar-models.js; owner\'s go-ahead of 10 December 2026): in the ' +
+            'camera view the 3D room draws each part that has a model as that model, once the student taps ' +
+            '"Tap to see in 3D" on the stage. One tap holds for the page, and on an iPhone the same tap asks ' +
+            'for motion access, with which the room turns with the phone. The models went live with the ' +
+            'deploy of 10 December 2026 that switched them on, and the data said nothing of them until a ' +
+            'later deploy the same day, from which ar_camera_time carries the seconds the models were drawn ' +
+            '(models_s), the seconds the motion sensors turned the room (tilt_s) and whether the button had ' +
+            'been tapped on the page by then (tapped_3d). Paper rows and the screen view are untouched.',
+        fixCommittedUtc: '2026-12-10',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Both changes reach a device when that device loads the bundle deployed after their ' +
+            'merge. Detect the logged visits per visit; between the two deploys only the date decides.',
+        detection: 'ar_camera_time carries models_s, tilt_s and tapped_3d from the logging build on (the ' +
+            'stations table\'s ar_camera_models_sec, ar_camera_tilt_sec and ar_camera_tapped_3d, null ' +
+            'before). A visit with models_s above 0 saw the models; one with tapped_3d true and models_s 0 ' +
+            'tapped where the models had not loaded, or were turned off on a phone too slow for them. A ' +
+            'visit with room time and no tilt time saw the room held still. Visits on 10 December 2026 ' +
+            'before the logging build carry none of the three, and may have seen the models.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the models are a design change to the camera view, not an ' +
+            'error. Split or control AR rows on ar_camera_models_sec and ar_camera_tapped_3d where they ' +
+            'are reported, and on the date before them, as the analysis needs; paper rows are untouched.'
     }],
     };
     }

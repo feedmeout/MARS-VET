@@ -1207,7 +1207,9 @@
     // room listens at once, with no button; the hint shows once. The same
     // holds for the models: they wait for a tap on "Tap to see in 3D", and
     // once tapped, the next station's models load at once, with no button.
-    var motionGranted = false, hintDone = false, modelsTapped = false;
+    // tapped3d: the button was tapped on this page, for whatever it showed
+    // (the camera view's time reports it).
+    var motionGranted = false, hintDone = false, modelsTapped = false, tapped3d = false;
 
     /**
      * opts: { host (the camera's anchor: the 600 x 400 card frame), before
@@ -1277,6 +1279,7 @@
             btn.textContent = copy(lang, 'depthButton');
             btn.addEventListener('click', function (e) {
                 e.stopPropagation();
+                tapped3d = true;
                 var asker = wantsMotion() ? permissionAsker() : null;
                 var done = function () { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); btn = null; };
                 // The iPhone's question first: it must come straight from the tap.
@@ -1457,8 +1460,16 @@
             },
             /** The card was found again after a loss: the tracker's turn starts from the front. */
             found: function () { tilt.reset(); },
-            /** For the camera view's time (ar_camera_time): whether the room is shown, and its live picture's fade (1: cut from the camera). */
-            shown: function () { return { on: on, mix: camMix }; },
+            /**
+             * For the camera view's time (ar_camera_time): whether the room is
+             * shown, its live picture's fade (1: cut from the camera), whether
+             * its parts are drawn as their models, and whether the phone's
+             * motion sensors turn it.
+             */
+            shown: function () {
+                return { on: on, mix: camMix, models: !!(on && modelsOn()),
+                    tilt: !!(on && !reduced && tilt.sensing(global.performance.now())) };
+            },
             setLang: function (l) {
                 lang = l === 'el' ? 'el' : 'en';
                 if (btn) btn.textContent = copy(lang, 'depthButton');
@@ -1556,6 +1567,8 @@
 
     var api = {
         attach: attach,
+        /** Whether "Tap to see in 3D" was tapped on this page (the camera view's time reports it). */
+        tapped: function () { return tapped3d; },
         // The pure parts, for the unit tests.
         _logic: {
             parseArt: parseArt, serialize: serialize, plan: plan, layerSvg: layerSvg, factor: factor, depthOf: depthOf,

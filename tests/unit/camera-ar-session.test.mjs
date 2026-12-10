@@ -1217,6 +1217,35 @@ test('ar_camera_time: the seconds the 3D room was shown, and of those cut from t
     const d = p.win.LA.events.filter((e) => e.n === 'ar_camera_time').map((e) => e.d)[0];
     assert.ok(Math.abs(d.room_s - t2.room) < 0.11 && Math.abs(d.picture_s - t.picture) < 0.11, JSON.stringify(d));
     assert.ok(d.picture_s <= d.room_s && d.room_s <= d.live_s + d.held_s + d.search_s + 0.05, 'each a share of the one before');
+    assert.equal(d.tapped_3d, false, 'a room without the page-wide tap reading: not tapped');
+});
+
+// The 3D models and the tilt (MODELS-3D): of the room's time, the seconds its
+// parts were drawn as their models and turned by the motion sensors, and
+// whether "Tap to see in 3D" was tapped on the page.
+test('ar_camera_time: the seconds the 3D models showed and the motion sensors turned the room, and the 3D tap', async () => {
+    const room = { on: true, mix: 0, models: false, tilt: false };
+    let tapped = false;
+    const p = await lockedWithFrames('', (pg) => {
+        pg.win.ARDepth = { tapped: () => tapped, attach: () => ({ frame() {}, found() {}, setLang() {}, destroy() {}, state() { return { on: room.on }; }, shown() { return Object.assign({}, room); } }) };
+    });
+    await trembleSession(p);                                     // the room, flat and still: no tap yet, no sensors
+    const t = p.state().times;
+    assert.ok(t.room > 0.5 && t.models === 0 && t.tilt === 0, JSON.stringify(t));
+    tapped = true; room.models = true; room.tilt = true;         // tapped: the models, and the sensors report
+    p.frames(60);
+    const t2 = p.state().times;
+    assert.ok(t2.models > 0.8 && Math.abs(t2.models - (t2.room - t.room)) < 0.11, 'the models count from the tap: ' + JSON.stringify(t2));
+    assert.ok(Math.abs(t2.tilt - t2.models) < 0.11, 'and the tilt with them');
+    room.on = false;                                              // the room off (too slow): nothing more counts
+    p.frames(60);
+    assert.equal(p.state().times.models, t2.models);
+    assert.equal(p.state().times.tilt, t2.tilt);
+    await p.enter('hvac-refrigeration-01', 1);
+    const d = p.win.LA.events.filter((e) => e.n === 'ar_camera_time').map((e) => e.d)[0];
+    assert.ok(Math.abs(d.models_s - t2.models) < 0.11 && Math.abs(d.tilt_s - t2.tilt) < 0.11, JSON.stringify(d));
+    assert.equal(d.tapped_3d, true);
+    assert.ok(d.models_s <= d.room_s && d.tilt_s <= d.room_s, 'each a share of the room\'s time');
 });
 
 // The 3D room cut from the camera's picture of the card. Every point of the art lands where the camera saw it.

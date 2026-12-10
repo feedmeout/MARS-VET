@@ -207,7 +207,8 @@ const BEFORE = {
 // the stations table's camera AR fallback columns (research-analytics-export
 // buildStationRecord). scenario_kind keeps its place behind the earlier ones.
 const AFTER = {
-    stations: ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec', 'ar_camera_room_sec', 'ar_camera_picture_sec'],
+    stations: ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec', 'ar_camera_room_sec', 'ar_camera_picture_sec',
+        'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d'],
 };
 const appended = (table, header) =>
     assert.deepEqual(plain(header), [...BEFORE[table], 'scenario_kind', ...(AFTER[table] || [])],

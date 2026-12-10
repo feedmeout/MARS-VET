@@ -94,11 +94,11 @@ test('each station row carries its camera fallbacks, appended at the end', async
     assert.equal(row('sess_p', 1).ar_camera_fallback_reasons, null);
 
     const header = (await ex.exportStations({ format: 'csv' })).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(header.slice(-7), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
-        'ar_camera_room_sec', 'ar_camera_picture_sec'], 'appended after every earlier column');
+    assert.deepEqual(header.slice(-10), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+        'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d'], 'appended after every earlier column');
     const exported = (await ex.exportStationsCSV()).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(exported.slice(-6), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
-        'ar_camera_room_sec', 'ar_camera_picture_sec'], 'stations_export too');
+    assert.deepEqual(exported.slice(-9), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+        'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d'], 'stations_export too');
 });
 
 // How much of the camera view was live AR. ar_camera_time reports each visit's running totals; the last counts.
@@ -148,6 +148,37 @@ test('each station row carries the seconds its 3D room was shown and cut from th
     assert.equal(row('sess_p', 1).ar_camera_room_sec, null, 'paper: no AR view');
 });
 
+// The 3D models and the tilt (MODELS-3D): of the room's time, the seconds its
+// parts were drawn as their models and turned by the motion sensors, and
+// whether "Tap to see in 3D" had been tapped by a visit's last report.
+test('each station row carries the seconds the 3D models showed and the sensors turned the room, and the 3D tap', async () => {
+    const withModels = (location, visit, live_s, room_s, models_s, tilt_s, tapped_3d, min) => ev(AR.sessionId, 'ar_camera_time',
+        { scenario: 'hvac-refrigeration-01', location, role: 'navigator', visit, live_s, held_s: 0, search_s: 1, room_s, picture_s: 0, models_s, tilt_s, tapped_3d, final: true }, min);
+    const events = [...EVENTS,
+        withModels(0, 'v1', 10, 9, 0, 0, false, 6), withModels(0, 'v1', 20, 18, 7.5, 12, true, 9),   // tapped during the visit: its last report counts
+        withModels(0, 'v2', 6, 6, 5, 6, true, 20),                                                  // a second visit
+        // Before the logging build: room time, none of the three.
+        ev(AR.sessionId, 'ar_camera_time', { scenario: 'hvac-refrigeration-01', location: 1, role: 'navigator', visit: 'w', live_s: 3, held_s: 1, search_s: 0, room_s: 3, picture_s: 0, final: true }, 30)];
+    const ex = researchExport({ sessions: [AR, PAPER], events });
+    const rows = JSON.parse(await ex.exportStations({ format: 'json' }));
+    const row = (sid, n) => rows.find((r) => r.session_id === sid && r.station_number === n);
+    assert.equal(row('sess_ar', 1).ar_camera_models_sec, 12.5);
+    assert.equal(row('sess_ar', 1).ar_camera_tilt_sec, 18);
+    assert.equal(row('sess_ar', 1).ar_camera_tapped_3d, true);
+    assert.equal(row('sess_ar', 1).ar_camera_room_sec, 24, 'the room as before');
+    assert.equal(row('sess_ar', 2).ar_camera_room_sec, 3);
+    assert.equal(row('sess_ar', 2).ar_camera_models_sec, null, 'reported before the fields: no value, not a measured 0');
+    assert.equal(row('sess_ar', 2).ar_camera_tilt_sec, null);
+    assert.equal(row('sess_ar', 2).ar_camera_tapped_3d, null);
+    assert.equal(row('sess_p', 1).ar_camera_models_sec, null, 'paper: no AR view');
+    assert.equal(row('sess_p', 1).ar_camera_tapped_3d, null);
+    // Reported, and never tapped: a measured false and 0.
+    const ex2 = researchExport({ sessions: [AR], events: [...EVENTS, withModels(0, 'u', 5, 5, 0, 0, false, 6)] });
+    const r2 = JSON.parse(await ex2.exportStations({ format: 'json' })).find((r) => r.station_number === 1);
+    assert.equal(r2.ar_camera_tapped_3d, false);
+    assert.equal(r2.ar_camera_models_sec, 0);
+});
+
 test('the fallback event never joins a station\'s own events', async () => {
     const ex = researchExport();
     const grouped = ex.groupByStation(EVENTS.filter((e) => e.sessionId === 'sess_ar'));
@@ -178,6 +209,6 @@ test('the camera mode logs the event with the fields ar_overlay_activated carrie
     assert.deepEqual([...MODE.matchAll(/logEvent\('([a-z_]+)'/g)].map((m) => m[1]).sort(), ['ar_camera_choice', 'ar_camera_fallback', 'ar_camera_time']);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_choice', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, on: !!on\s*\}\);/);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_time', \{\s*scenario: c\.info\.scenarioId, location: c\.info\.locationIndex, role: c\.info\.role, visit: c\.visit,/);
-    assert.match(MODE, /room_s: \+\(t\.room \/ 1000\)\.toFixed\(1\), picture_s: \+\(t\.picture \/ 1000\)\.toFixed\(1\), final: !!final/);
+    assert.match(MODE, /room_s: \+\(t\.room \/ 1000\)\.toFixed\(1\), picture_s: \+\(t\.picture \/ 1000\)\.toFixed\(1\),\s*models_s: \+\(t\.models \/ 1000\)\.toFixed\(1\), tilt_s: \+\(t\.tilt \/ 1000\)\.toFixed\(1\),\s*tapped_3d: tapped3d\(\), final: !!final/);
     assert.ok(!/logEvent\(/.test(read('ar-app/js/station-cards.js')) && !/logEvent\(/.test(read('ar-app/js/camera-ar-config.js')));
 });
