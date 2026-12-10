@@ -452,8 +452,9 @@ test('a dry run of every subcommand starts nothing', () => {
     const win = run(['create', '--location', 'eur3', '--dry-run'], { platform: 'win32' });
     assert.match(win.out, /tests\\node_modules\\\.bin\\firebase\.cmd projects:create ar-vet-px --display-name "MARS-VET PX" --json/);
     // REPO_ROOT ends in a separator; the header names the folder without it.
+    // On Windows the folder is resolved onto the current drive, with backslashes.
     const slash = run(['check', '--dry-run'], { repoRoot: `${ROOT}/` });
-    assert.match(slash.out, /Every command runs in \/fake\/repo\n/);
+    assert.match(slash.out, /Every command runs in (?:[A-Za-z]:)?[\\/]fake[\\/]repo\n/);
 });
 
 test('the real script refuses ar-vet before it starts anything', () => {
