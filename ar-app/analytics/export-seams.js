@@ -985,8 +985,11 @@
             'to frame and a wrong pose smeared dark. Without the phone\'s motion sensors (an iPhone ' +
             'before "Tap to see in 3D", or one refused motion access) the room now holds its rest view; ' +
             'before, it turned with the card\'s angle as the tracker measured it, and swung. The hint to ' +
-            'tilt the phone waits for the sensors. The room\'s parts, the models and the clues are ' +
-            'unchanged; paper rows and the screen view are untouched.',
+            'tilt the phone waits for the sensors. From the next deploy the same day, the camera image ' +
+            'round the pinned card is covered (PIN_SHADE 1, was 0.5): each pose\'s small error moved it ' +
+            'round the still room, and it flickered there (the owner\'s second iPhone video). The ' +
+            'room\'s parts, the models and the clues are unchanged; paper rows and the screen view are ' +
+            'untouched.',
         fixCommittedUtc: '2026-12-10',
         boundaryIsApproximate: true,
         boundaryNote: 'The change reaches a device when that device loads the bundle deployed after ' +

@@ -9465,11 +9465,17 @@ class MARSVETApp {
 
     /**
      * wrap the first case-insensitive occurrence of each
-     * dictionary slug's English form (per paragraph) in a tappable
+     * dictionary slug's English or Greek form (per paragraph) in a tappable
      * .vocab-word span. Preserves the original casing.
      *
+     * Each term is found in the text itself, never in a span already put
+     * in: "late check-in" holds "check-in", and so does its span's
+     * data-term="late-check-in", so a search of the marked-up string would
+     * put a span inside that attribute and show its code as text. A term
+     * that overlaps one already marked takes its next occurrence, or none.
+     *
      * Returns an HTML string safe to drop into innerHTML — caller-provided
-     * text is HTML-escaped first; only the wrapping spans contain markup.
+     * text is HTML-escaped; only the wrapping spans contain markup.
      * @private
      */
     _wrapVocabTargets(text) {
@@ -9502,25 +9508,35 @@ class MARSVETApp {
         return text.split(/(\n\s*\n)/).map(segment => {
             if (/^\n/.test(segment)) return this._escapeHtml(segment);
             const seenSlugs = new Set();
-            let safe = this._escapeHtml(segment);
+            const marks = [];   // { start, end, slug }: places in the segment's own text
             entries.forEach(({ slug, surface }) => {
                 if (seenSlugs.has(slug)) return;
                 const escaped = surface.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                let re, replacement;
-                if (/^[\x00-\x7F]+$/.test(surface)) {
-                    // \b works for both single-word ("evaporator") and
-                    // hyphenated ("check-in") ASCII terms — unchanged path.
-                    re = new RegExp('\\b(' + escaped + ')\\b', 'i');
-                    replacement = `<span class="vocab-word" data-term="${slug}" tabindex="0" role="button">$1</span>`;
-                } else {
-                    re = new RegExp('(^|[^' + WORDCH + '])(' + escaped + ')(?=$|[^' + WORDCH + '])', 'i');
-                    replacement = `$1<span class="vocab-word" data-term="${slug}" tabindex="0" role="button">$2</span>`;
+                // \b works for both single-word ("evaporator") and hyphenated
+                // ("check-in") ASCII terms; a Greek surface takes its leading
+                // boundary in the first group. Group 2 is the term.
+                const re = /^[\x00-\x7F]+$/.test(surface)
+                    ? new RegExp('()\\b(' + escaped + ')\\b', 'gi')
+                    : new RegExp('(^|[^' + WORDCH + '])(' + escaped + ')(?=$|[^' + WORDCH + '])', 'gi');
+                let m;
+                while ((m = re.exec(segment))) {
+                    const start = m.index + m[1].length, end = start + m[2].length;
+                    if (!marks.some(k => start < k.end && end > k.start)) {
+                        marks.push({ start, end, slug });
+                        seenSlugs.add(slug);
+                        return;
+                    }
                 }
-                if (!re.test(safe)) return;
-                safe = safe.replace(re, replacement);
-                seenSlugs.add(slug);
             });
-            return safe;
+            marks.sort((a, b) => a.start - b.start);
+            let safe = '', at = 0;
+            marks.forEach(k => {
+                safe += this._escapeHtml(segment.slice(at, k.start)) +
+                    `<span class="vocab-word" data-term="${k.slug}" tabindex="0" role="button">` +
+                    this._escapeHtml(segment.slice(k.start, k.end)) + '</span>';
+                at = k.end;
+            });
+            return safe + this._escapeHtml(segment.slice(at));
         }).join('');
     }
 
