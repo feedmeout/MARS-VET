@@ -19,7 +19,8 @@
  *   6. on a computer the mouse over the picture turns it;
  *   7. a language flip keeps the view; "Picture" brings the picture back;
  *      a teacher's scene with no objects, and ?scene3d=off, offer no button;
- *      with ?models=off the objects stand out flat (no three.js).
+ *      a visit that never used the view reports so, once, at its end; with
+ *      ?models=off the objects stand out flat (no three.js).
  * Screenshots of the view at rest and turned are attached for review.
  */
 import { test, expect } from '../fixtures.mjs';
@@ -315,12 +316,26 @@ test.describe('a teacher\'s scene in 3D', () => {
         await page.waitForFunction(() => { const s = window.Scene3D.state(); return s.source === 'none' && Math.abs(s.eye.x + 300) < 20; }, null, { timeout: 10000 });
     });
 
-    test('?scene3d=off offers no button; ?models=off stands the objects out flat, with no three.js', async ({ page, baseURL }) => {
+    test('?scene3d=off offers no button; a visit that never used the view reports so at its end; ?models=off stands the objects out flat, with no three.js', async ({ page, baseURL }) => {
         test.setTimeout(120000);
         const { asked } = await open(page, baseURL, 0, '&scene3d=off');
         await page.waitForTimeout(2000);
         await expect(page.locator('#scene-3d')).toBeHidden();
         await page.goto((baseURL || '') + viewer(0, '&models=off'), { waitUntil: 'load' });
+        await expect(page.locator('#scene-3d')).toBeVisible({ timeout: 15000 });
+        // Offered and not used: the visit reports once, at its end, with no time.
+        await page.waitForFunction(() => !!window.LA);
+        const unused = await page.evaluate(() => {
+            const ev = [];
+            window.LA.logEvent = (t, d) => ev.push({ t, d });
+            window.Scene3D.leave();
+            window.Scene3D.leave();
+            return ev.filter((e) => e.t === 'ar_scene_3d_time');
+        });
+        expect(unused.length).toBe(1);
+        expect(unused[0].d).toMatchObject({ scenario: SCENARIO_ID, location: 0, shown_s: 0, models_s: 0, turn_s: 0, tapped_3d: false, final: true });
+        await expect(page.locator('#scene-3d'), 'left, the button goes').toBeHidden();
+        await page.reload({ waitUntil: 'load' });
         await expect(page.locator('#scene-3d')).toBeVisible({ timeout: 15000 });
         await page.click('#scene-3d');
         await page.waitForFunction(() => { const s = window.Scene3D.state(); return !!(s && s.on); }, null, { timeout: 30000 });

@@ -26,7 +26,8 @@
  * whether "See in 3D" was tapped on the page by then. Each visit reports its
  * running totals when the view is turned off and when the page is hidden,
  * and once more when the student leaves the scene (final); its last report
- * counts.
+ * counts. A visit that never showed the view reports once, at its end, with
+ * no time: the view was offered and not used.
  *
  * The switch is CameraARConfig.scene3d() (js/camera-ar-config.js).
  *
@@ -150,7 +151,7 @@
         var listening = false, ptr = null, eye = { x: REST.x, y: REST.y }, eyeAt = null, lastEye = null, lastDraw = null, dirty = true;
         var hint = null, hintAt = 0, shownAt = null;
         var costs = [], drawn = 0, acctAt = null;
-        var times = { shown: 0, models: 0, turn: 0 }, logged = 0;
+        var times = { shown: 0, models: 0, turn: 0 }, logged = 0, reported = false;
         var visit = String(o.entryKey) + '@' + Math.round(Date.now() / 1000);
         var api = { entryKey: o.entryKey, image: o.image, button: o.button };
 
@@ -468,8 +469,9 @@
         }
 
         function logTime(final) {
-            if (!(times.shown > 0) || times.shown === logged) return;
-            logged = times.shown;
+            // New time only; a visit with none reports at its end, once.
+            if (reported ? times.shown === logged : !(times.shown > 0 || final)) return;
+            logged = times.shown; reported = true;
             try {
                 if (global.LA && typeof global.LA.logEvent === 'function') {
                     global.LA.logEvent('ar_scene_3d_time', {
