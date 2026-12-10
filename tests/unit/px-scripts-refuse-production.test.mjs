@@ -134,7 +134,8 @@ test('credentials are never written inside the repository', () => {
     assert.equal(lib.isInsideRepo(join(tmpdir(), 'px-accounts.csv')), false);
     const target = { mode: 'sandbox' };
     assert.throws(() => lib.resolveCredentialsPath(target, resolve(repo, 'px.csv')), /inside the repository/);
-    assert.match(lib.defaultCredentialsPath(target, '/home/x'), /\/home\/x\/\.px-sandbox\/px-accounts\.csv$/);
+    // The path takes the platform's separator: backslashes on Windows.
+    assert.match(lib.defaultCredentialsPath(target, '/home/x'), /[\\/]home[\\/]x[\\/]\.px-sandbox[\\/]px-accounts\.csv$/);
     assert.match(lib.defaultCredentialsPath({ mode: 'emulator' }, '/home/x'), /px-accounts-emulator\.csv$/,
         'an emulator run never overwrites the sandbox passwords');
     const ignore = readFileSync(resolve(repo, '.gitignore'), 'utf8');
