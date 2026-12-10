@@ -114,8 +114,8 @@ test('the glide in and out, and the box a quad spans', () => {
     near(box.left, Math.min(...a.map((p) => p[0])), 1e-9, 'left');
     near(box.top + box.height, Math.max(...a.map((p) => p[1])), 1e-9, 'bottom');
     assert.ok(L.PIN_MS >= 200 && L.PIN_MS <= 600 && L.RELEASE_MS >= 150 && L.RELEASE_MS <= 400, 'short glides');
-    // Dimmed so its movement does not draw the eye, and light enough that the real table stays in view.
-    assert.ok(L.PIN_SHADE >= 0.3 && L.PIN_SHADE <= 0.7, 'the camera image round the card is dimmed, the real world still in view');
+    // Covered: each pose's small error moves the camera image round the still card, and any of it in view flickers there.
+    assert.equal(L.PIN_SHADE, 1, 'the camera image round the card is covered');
 });
 
 test('the steady view (the pin) is the default; ?steady=off keeps the camera image as it is', () => {

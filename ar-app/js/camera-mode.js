@@ -92,10 +92,10 @@
     // the card is drawn in one fixed place, PIN_FILL of the stage's width or
     // height (whichever binds), centred, however the phone moves. It glides
     // there from where the camera sees it over PIN_MS. Round it, the camera
-    // image is shaded to PIN_SHADE (0 to 1): enough that its movement does
-    // not draw the eye, little enough that the real table stays in view
-    // round the card.
-    var PIN_FILL = 0.94, PIN_MS = 350, PIN_SHADE = 0.5;
+    // image is covered with the stage's dark (PIN_SHADE, 0 to 1): each pose's
+    // small error moves that image against the still card, and any of it left
+    // in view flickers round the card's edges on a phone.
+    var PIN_FILL = 0.94, PIN_MS = 350, PIN_SHADE = 1;
     // No pose for this long while the view shows the tracker's frames: it
     // stalled, and the live video comes back. RELEASE_MS: when the card is
     // lost, the pin eases back to the camera image over this long.
@@ -458,7 +458,7 @@
     // card: each frame is warped (a homography, perspective included) so that
     // the card lands on one fixed place on the stage, whatever the hand does.
     // The overlay is laid on that place, so it does not move at all, and the
-    // camera image round the card is shaded. A similarity inside an 8 % margin
+    // camera image round the card is covered. A similarity inside an 8 % margin
     // that gave way at the edge was not enough: a hand's ordinary sway already
     // passed it and the picture showed no visible difference.
 
@@ -743,7 +743,7 @@
         if (artSrc) art.src = artSrc;
         anchor.appendChild(art);
         // The pinned card's shade: a box on the card's place whose shadow
-        // darkens the camera image round it (updatePin).
+        // covers the camera image round it (updatePin).
         var shade = el('div', 'cam-shade');
         shade.setAttribute('aria-hidden', 'true');
         zoom.appendChild(video); zoom.appendChild(frame); zoom.appendChild(shade); zoom.appendChild(anchor);
@@ -1065,13 +1065,16 @@
         if (anchor && anchor !== c._anchorCss) { c._anchorCss = anchor; c.anchor.style.transform = anchor; }
         if (!anchor && c.card && c._anchorCss !== c.card.css) { c._anchorCss = c.card.css; c.anchor.style.transform = c.card.css; }
         if (c.shade) {
+            // The box sits a pixel inside the card's place, so the shade's
+            // edge lies under the card and no hairline of the camera image
+            // shows along the card's edge.
             var b = disp ? quadBox(disp) : null;
             var sk = b ? [b.left, b.top, b.width, b.height].map(function (x) { return x.toFixed(1); }).join(',') + '|' + shade.toFixed(3) : '';
             if (sk !== c._shadeKey) {
                 c._shadeKey = sk;
                 if (b) {
-                    c.shade.style.left = b.left + 'px'; c.shade.style.top = b.top + 'px';
-                    c.shade.style.width = b.width + 'px'; c.shade.style.height = b.height + 'px';
+                    c.shade.style.left = (b.left + 1) + 'px'; c.shade.style.top = (b.top + 1) + 'px';
+                    c.shade.style.width = Math.max(0, b.width - 2) + 'px'; c.shade.style.height = Math.max(0, b.height - 2) + 'px';
                 }
                 c.shade.style.opacity = b ? String(+(shade * PIN_SHADE).toFixed(3)) : '0';
             }

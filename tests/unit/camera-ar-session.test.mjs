@@ -1046,7 +1046,12 @@ test('steady view: the card is pinned; a trembling hand leaves it, and the overl
     assert.equal(p.state().pinned, true);
     assert.equal(p.state().steady, 'live', 'no frame from the tracker here (a stand-in): the live camera image, pinned');
     const shade = p.stage().querySelector('.cam-shade');
-    assert.equal(+shade.style.opacity, p.win.CameraAR._logic.PIN_SHADE, 'the camera image round the card is shaded');
+    assert.equal(+shade.style.opacity, p.win.CameraAR._logic.PIN_SHADE, 'the camera image round the card is covered');
+    // The shade's box a pixel inside the card's place, so no hairline of the camera image shows along the card's edge.
+    const xs = D.map((q) => q[0]), ys = D.map((q) => q[1]);
+    const box = [shade.style.left, shade.style.top, shade.style.width, shade.style.height].map(parseFloat);
+    const want = [Math.min(...xs) + 1, Math.min(...ys) + 1, Math.max(...xs) - Math.min(...xs) - 2, Math.max(...ys) - Math.min(...ys) - 2];
+    for (let k = 0; k < 4; k++) assert.ok(Math.abs(box[k] - want[k]) < 1e-6, `shade box ${['left', 'top', 'width', 'height'][k]}: ${box[k]} against ${want[k]}`);
     // Lost: the search shows the camera image as it is, the pin easing back
     // over a quarter of a second instead of snapping.
     p.cam.events.lost();

@@ -859,10 +859,13 @@ few millimetres across, and the guide's bubble covered the card):
      stays put however the hand moves, turns or tilts the phone. The overlay
      is laid on the same place, so its transform does not change while the
      card is pinned: rings, readings and effects stand still. Round the card,
-     a shade (`.cam-shade`, `PIN_SHADE`, 0.5) dims the camera image, which now
-     moves there, so it does not draw the eye while the real table stays in
-     view round the card (0.9 until 28 November 2026, when the owner asked
-     for more of the real world in the view). The card glides into place
+     a shade (`.cam-shade`, `PIN_SHADE`, 1) covers the camera image, which
+     each pose's small error moves there against the still card (0.9 until
+     28 November 2026, when the owner asked for more of the real world in
+     the view; 0.5 until 10 December 2026, when the owner's iPhone video
+     showed the half-shaded camera image flickering round the card). The
+     shade's box sits a pixel inside the card's place, so no hairline of the
+     camera image shows along the card's edge. The card glides into place
      when found (`PIN_MS`, 350 ms) and back to the camera image when lost
      (`RELEASE_MS`, 250 ms); the zoom aims at the clue on the pinned card, and
      centres the card when it is smaller than the stage (`zoomPan`).
