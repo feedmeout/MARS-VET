@@ -502,7 +502,8 @@ test('the export records the change: the DEPTH-WEEK0 seam, read from ar_overlay_
 test('a room left behind gives its canvas memory back at once (iOS caps a page\'s canvas memory)', () => {
     const src = read('ar-app/js/ar-depth.js');
     assert.match(src, /function release\(p\) \{/);
-    assert.match(src, /\[r\.c, r\.edge, r\.shadow\]\.forEach\(function \(cv\) \{ if \(cv\) \{ cv\.width = 0; cv\.height = 0; \} \}\);/);
+    assert.match(src, /\[r\.c, r\.edge, r\.shadow, r\.left, r\.sil\]\.forEach\(function \(cv\) \{ if \(cv\) \{ cv\.width = 0; cv\.height = 0; \} \}\);/, 'a model\'s outline and the art beyond it too');
+    assert.match(src, /if \(painter\) \{ painter\.dispose\(\); painter = null; \}\s*release\(planned\);/, 'and the models (their GPU memory) first');
     assert.match(src, /release\(planned\);\s*releaseCam\(camLayers\); camLayers = null;[^\n]*\n[^\n]*camSeen = null;\s*planned = null;\s*el\.width = 0; el\.height = 0;/, 'on destroy, the live picture\'s layers too');
     assert.match(src, /if \(dead\) \{ release\(p\); return; \}/, 'and a room built after its station was left');
 });
@@ -533,7 +534,7 @@ test('the live picture: the camera view hands the room its frame while the card 
     assert.match(dp, /if \(info\.cam && info\.cam\.frame && info\.cam\.h && !camOff\) \{/);
     assert.match(dp, /if \(s\[Math\.floor\(s\.length \/ 2\)\] > CAM_CUT_MS\) camOff = 'slow';/, 'a slow phone keeps the drawn room');
     // The shot the print is checked against stays the drawn art (no camera).
-    assert.match(dp, /_render: function \(eye, opts2\) \{[\s\S]*?drawRoom\(cg, planned, eye \|\| \{ x: 0, y: 0 \}, 0, \{ shade: !\(opts2 && opts2\.shade === false\), still: true \}\);/);
+    assert.match(dp, /_render: function \(eye, opts2\) \{[\s\S]*?drawRoom\(cg, planned, eye \|\| \{ x: 0, y: 0 \}, 0, \{ shade: !\(opts2 && opts2\.shade === false\), still: true,\s*models: opts2 && opts2\.models === false \? null : modelsOn\(\) \}\);/);
 });
 
 // A phone test is costly (the phone cannot reach the development machine), so
@@ -550,7 +551,7 @@ test('the live picture is ready for a phone test: full precision on phone GPUs, 
     assert.match(dp, /if \(!api\._noSlow && !keepCam && camCosts\.length >= CAM_N\) \{/, '?room=live: past the slow rule');
     const cm = read('ar-app/js/camera-mode.js');
     assert.match(cm, /c\.picture = pictureFor\(\);/);
-    assert.match(cm, /keepCam: c\.picture === 'forced' \}\);/);
+    assert.match(cm, /keepCam: c\.picture === 'forced', models: modelsOn\(\) \}\);/);
     assert.match(cm, /'picture ' \+ pictureLine\(c\)/, 'the readout has its line');
     // The switch: as shipped the camera's picture; ?room=drawn, ?room=live.
     assert.equal(gate().roomPicture(), 'live');

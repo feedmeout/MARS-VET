@@ -192,6 +192,25 @@
         } catch (e) { return 'none'; }
     }
 
+    // ── THE MODELS' SWITCH ───────────────────────────────────────────────
+    // The stations' 3D models (js/ar-models.js): in the 3D room, the parts
+    // that have a model (assets/models/stations/models.json) are drawn as
+    // those models. MODELS_ENABLED is the switch for every student: off, until
+    // the project lead decides they go live. With it off, ?models=on on a
+    // station's address turns them on for that tab (any host, the live one
+    // included, for phone tests); with it on, ?models=off turns them off for
+    // that tab, to compare. Either way they need the 3D room (depth() above):
+    // with the room off there are no models.
+    var MODELS_ENABLED = false;
+    function models() {
+        if (depth() === 'none') return false;
+        try {
+            var m = /[?&]models=(on|off)(?:&|$)/.exec(String((global.location && global.location.search) || ''));
+            if (m) return m[1] === 'on';
+        } catch (e) { return false; }
+        return MODELS_ENABLED === true;
+    }
+
     // ── THE HOLD'S SWITCH ────────────────────────────────────────────────
     // The hold: once the camera has found the
     // station card, the card stays on the screen when the camera loses it,
@@ -328,12 +347,15 @@
         demoReturn: demoReturn,
         lively: lively,
         depth: depth,
+        models: models,
         hold: hold,
         roomPicture: roomPicture,
         // Read by the 3D room's tests; never consulted at runtime.
         DEPTH_SWITCH: DEPTH_ENABLED === true,
         // Read by the hold's tests; never consulted at runtime.
         HOLD_SWITCH: HOLD_ENABLED === true,
+        // Read by the models' tests; never consulted at runtime.
+        MODELS_SWITCH: MODELS_ENABLED === true,
         isLoopback: isLoopback,
         copy: copy,
         COPY: COPY,

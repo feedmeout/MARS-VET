@@ -1,7 +1,7 @@
 /**
- * three.js for the 3D test page: self-hosted, version-pinned and licensed.
+ * three.js for the 3D test page and the stations' models: self-hosted, version-pinned and licensed.
  *
- * The 3D test page (test-3d-cooler.html) draws its models with three.js 0.160.1 (MIT), served from ar-app/vendor/three/0.160.1/ and never
+ * The 3D test page (test-3d-cooler.html) and the stations' 3D models (js/ar-models.js) are drawn with three.js 0.160.1 (MIT), served from ar-app/vendor/three/0.160.1/ and never
  * from a CDN, as the camera mode's tracker is (camera-ar-vendor). The hashes below pin each file, byte for byte from three-0.160.1.tgz (npm
  * integrity sha512-Bgl2wPJy...WrQTBQ==).
  *
@@ -25,6 +25,7 @@ const PINNED = {
     'examples/jsm/loaders/GLTFLoader.js': 'sha384-oxY9vSeh7Mrt5WmhN8xfWoDRnmoW9krEiRBY7vJKaK90jMUidM0fhbUwcblpBgTu',
     'examples/jsm/utils/BufferGeometryUtils.js': 'sha384-jHGXS4+FuVOBnZkNme2ury3Ccg5DWDLYK22xX/WGdZCZsjRM4J+3n6Qc4CXx1Hjf',
     'examples/jsm/renderers/CSS3DRenderer.js': 'sha384-kun6Ii2gwnqbHpah2qoqybTj/X9DBYiO1XthOFhM4iWizW/hfS4yGzWrHcdJdDYa',
+    'examples/jsm/libs/meshopt_decoder.module.js': 'sha384-zhZjnxc+3j2IeX2itXt+5CnnC0YleVRvu5EOaj733tRp38E9hBPnZjweEWX2kN7y',
     LICENSE: 'sha384-mUeSINM7srxm4QxsF/D79MqN53C5HNrAHfMITQbcYB4ik6l1vyy16IQ8CvUVdIDK',
 };
 
@@ -54,4 +55,6 @@ test('the add-ons import only three and each other, by relative path', () => {
     assert.deepEqual(imports('examples/jsm/loaders/GLTFLoader.js'), ['../utils/BufferGeometryUtils.js', 'three']);
     assert.deepEqual(imports('examples/jsm/utils/BufferGeometryUtils.js'), ['three']);
     assert.deepEqual(imports('examples/jsm/renderers/CSS3DRenderer.js'), ['three']);
+    // The meshopt decoder (the stations' models are meshopt-compressed) imports nothing.
+    assert.deepEqual(imports('examples/jsm/libs/meshopt_decoder.module.js'), []);
 });

@@ -42,6 +42,17 @@
     <!-- The «ΕΛ | EN» language switch, styled from the first paint. -->
     <link rel="stylesheet" href="lang-switch.css">
     <script src="js/boot-watchdog.js"></script>
+    <!-- The names the stations' 3D models (js/ar-models.js, loaded only when
+         a station's camera view shows its 3D room with the models on) import
+         three.js by: the copy in vendor/three, never a CDN. -->
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/0.160.1/three.module.min.js",
+        "three/addons/": "./vendor/three/0.160.1/examples/jsm/"
+      }
+    }
+    </script>
     <!-- The student's text-size choice (index.html's 100/125/150% control,
          stored as marsvet-font-scale) never reached the scene viewer, so the
          AR view stayed at 100% for a student who needs 150%. Applied the way
