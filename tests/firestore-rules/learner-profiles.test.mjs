@@ -36,7 +36,7 @@ test('learnerProfiles: an anonymous STUDENT cannot read a profile', async () => 
     await assertFails(getDoc(doc(anonymous(), 'learnerProfiles/jane_doe@school_gr')));
 });
 
-test('learnerProfiles: and cannot LIST them, which is where the emails are', async () => {
+test('learnerProfiles: an anonymous STUDENT cannot LIST them either, which is where the emails are', async () => {
     // `read` grants list, and the doc ids ARE sanitised email addresses — so a
     // listing yields student emails without reading a single field.
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
