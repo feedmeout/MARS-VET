@@ -1091,8 +1091,13 @@ art is never changed.
   and why the picture stopped (`off`: `'slow'`, `'webgl'`, `'lost'`).
   `ar_camera_time` logs, per visit, the seconds the room was shown (`room_s`)
   and of those the seconds it was cut from the camera's picture
-  (`picture_s`, the fade at least half in); the export sums them per station
-  (`ar_camera_room_sec`, `ar_camera_picture_sec`).
+  (`picture_s`, the fade at least half in), the seconds its parts were drawn
+  as their 3D models (`models_s`) and the seconds the phone's motion sensors
+  turned it (`tilt_s`), from the room's `shown()`; and whether "Tap to see
+  in 3D" was tapped on the page by then (`tapped_3d`, `ARDepth.tapped()`,
+  seam `MODELS-3D`). The export sums the seconds per station
+  (`ar_camera_room_sec`, `ar_camera_picture_sec`, `ar_camera_models_sec`,
+  `ar_camera_tilt_sec`) and marks the tap (`ar_camera_tapped_3d`).
   Every phone test costs a merge, so the first one has to show what happened:
   the `?camdebug=1` readout's `picture` line says `camera` or `drawn` and why
   (`held`, `slow`, ...), with the cut's median cost and the cuts so far.

@@ -463,11 +463,13 @@ class ResearchAnalyticsExport {
                 if (!e || e.eventType !== 'ar_camera_time' || Number(e.data?.location) !== stationNumber - 1) return;
                 if (session.scenarioId && e.data?.scenario && e.data.scenario !== session.scenarioId) return;
                 const live = Number(e.data.live_s) || 0, held = Number(e.data.held_s) || 0, search = Number(e.data.search_s) || 0;
-                // room_s and picture_s since the 3D room's live picture (DEPTH-ALL); absent before.
-                const room = e.data.room_s == null ? null : (Number(e.data.room_s) || 0);
-                const picture = e.data.picture_s == null ? null : (Number(e.data.picture_s) || 0);
+                // room_s and picture_s since the 3D room's live picture (DEPTH-ALL);
+                // models_s, tilt_s and tapped_3d since MODELS-3D; absent before.
+                const secs = (k) => (e.data[k] == null ? null : (Number(e.data[k]) || 0));
+                const room = secs('room_s'), picture = secs('picture_s'), models = secs('models_s'), tilt = secs('tilt_s');
+                const tapped = e.data.tapped_3d == null ? null : e.data.tapped_3d === true;
                 const v = String(e.data.visit || ''), total = live + held + search;
-                if (!byVisit[v] || total >= byVisit[v].total) byVisit[v] = { total, live, held, room, picture };
+                if (!byVisit[v] || total >= byVisit[v].total) byVisit[v] = { total, live, held, room, picture, models, tilt, tapped };
             });
             const visits = Object.values(byVisit);
             if (!visits.length) return null;
@@ -477,8 +479,10 @@ class ResearchAnalyticsExport {
                 const have = visits.filter((v) => v[k] != null);
                 return have.length ? r1(have.reduce((s, v) => s + v[k], 0)) : null;
             };
+            // Tapped at any of the visits that reported it; null where none did.
+            const tappedAny = visits.some((v) => v.tapped === true) ? true : (visits.some((v) => v.tapped === false) ? false : null);
             return { live: r1(visits.reduce((s, v) => s + v.live, 0)), held: r1(visits.reduce((s, v) => s + v.held, 0)),
-                room: sumOf('room'), picture: sumOf('picture') };
+                room: sumOf('room'), picture: sumOf('picture'), models: sumOf('models'), tilt: sumOf('tilt'), tapped: tappedAny };
         })();
 
         return {
@@ -546,7 +550,15 @@ class ResearchAnalyticsExport {
             // card (the live picture; DEPTH-ALL). null where nothing was
             // reported, or the reports predate these fields.
             ar_camera_room_sec: cameraTime ? cameraTime.room : null,
-            ar_camera_picture_sec: cameraTime ? cameraTime.picture : null
+            ar_camera_picture_sec: cameraTime ? cameraTime.picture : null,
+            // Appended: of the room's time, the seconds its parts were drawn
+            // as their 3D models and the seconds the phone's motion sensors
+            // turned it, and whether "Tap to see in 3D" had been tapped on the
+            // page by a visit's last report (MODELS-3D). null where nothing was
+            // reported, or the reports predate these fields.
+            ar_camera_models_sec: cameraTime ? cameraTime.models : null,
+            ar_camera_tilt_sec: cameraTime ? cameraTime.tilt : null,
+            ar_camera_tapped_3d: cameraTime ? cameraTime.tapped : null
         };
     }
 

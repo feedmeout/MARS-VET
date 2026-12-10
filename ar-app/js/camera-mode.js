@@ -58,13 +58,16 @@
  * ar_camera_fallback {scenario, location, role, reason}, the same scenario,
  * location and role fields ar_overlay_activated carries. Where the camera
  * view's time went at a station is logged as ar_camera_time {scenario, location,
- * role, visit, live_s, held_s, search_s, room_s, picture_s, final}: the
- * seconds with the card live in the camera, held on the screen (the hold) and
- * searched for; of them, the seconds the 3D room was shown, and of those the
- * seconds the room was cut from the camera's own picture of the card (none
- * but in a phone test's ?room=live: the students' room is drawn). Each
- * station visit reports its running totals when the page is hidden and once
- * more when the camera view ends (final); its last report counts.
+ * role, visit, live_s, held_s, search_s, room_s, picture_s, models_s, tilt_s,
+ * tapped_3d, final}: the seconds with the card live in the camera, held on the
+ * screen (the hold) and searched for; of them, the seconds the 3D room was
+ * shown, and of those the seconds the room was cut from the camera's own
+ * picture of the card (none but in a phone test's ?room=live: the students'
+ * room is drawn), the seconds its parts were drawn as their 3D models, and the
+ * seconds the phone's motion sensors turned it; and whether "Tap to see in 3D"
+ * was tapped on the page by then. Each station visit reports its running
+ * totals when the page is hidden and once more when the camera view ends
+ * (final); its last report counts.
  *
  * Frames stay on the device: the video is read by MindAR in the page and
  * nothing is stored or uploaded.
@@ -941,11 +944,15 @@
                 c.times[viewKind(c)] += dt;
                 // Of that, the time the 3D room was shown, and of that the
                 // time it was cut from the camera's own picture of the card
-                // (the live picture, at least half faded in).
+                // (the live picture, at least half faded in), the time its
+                // parts were drawn as their models, and the time the phone's
+                // motion sensors turned it.
                 var room = c.depth && typeof c.depth.shown === 'function' ? c.depth.shown() : null;
                 if (room && room.on) {
                     c.times.room += dt;
                     if (room.mix >= 0.5) c.times.picture += dt;
+                    if (room.models) c.times.models += dt;
+                    if (room.tilt) c.times.tilt += dt;
                 }
             }
             c._acctAt = ts;
@@ -1210,6 +1217,10 @@
         if (c.held) return 'held';
         return (c.session && c.session.state() === 'locked') || c.graceTimer ? 'live' : 'search';
     }
+    // Whether "Tap to see in 3D" was tapped on this page (js/ar-depth.js).
+    function tapped3d() {
+        try { return !!(global.ARDepth && typeof global.ARDepth.tapped === 'function' && global.ARDepth.tapped()); } catch (e) { return false; }
+    }
     function logTime(c, final) {
         if (!c || !c.times) return;
         var t = c.times, total = t.live + t.held + t.search;
@@ -1221,7 +1232,9 @@
                     scenario: c.info.scenarioId, location: c.info.locationIndex, role: c.info.role, visit: c.visit,
                     live_s: +(t.live / 1000).toFixed(1), held_s: +(t.held / 1000).toFixed(1),
                     search_s: +(t.search / 1000).toFixed(1),
-                    room_s: +(t.room / 1000).toFixed(1), picture_s: +(t.picture / 1000).toFixed(1), final: !!final
+                    room_s: +(t.room / 1000).toFixed(1), picture_s: +(t.picture / 1000).toFixed(1),
+                    models_s: +(t.models / 1000).toFixed(1), tilt_s: +(t.tilt / 1000).toFixed(1),
+                    tapped_3d: tapped3d(), final: !!final
                 });
             }
         } catch (e) { /* telemetry never blocks the view */ }
@@ -1276,7 +1289,7 @@
         hideNotice();
         var c = { entryKey: info.entryKey, info: info, container: info.container, fallback: null, started: false, held: false };
         // The camera view's time at this visit (ms) and the visit's id in ar_camera_time.
-        c.times = { live: 0, held: 0, search: 0, room: 0, picture: 0 };
+        c.times = { live: 0, held: 0, search: 0, room: 0, picture: 0, models: 0, tilt: 0 };
         c.visit = String(info.entryKey) + '@' + Math.round(Date.now() / 1000);
         var parts = buildStage(info.container, info.scene && info.scene.targetImg);
         c.stage = parts.stage; c.zoomEl = parts.zoom; c.video = parts.video; c.frameEl = parts.frame; c.shade = parts.shade; c.anchor = parts.anchor; c.caption = parts.caption; c.out = parts.out;
@@ -1499,10 +1512,12 @@
                 // whether the card stays on the screen after the scan (CameraARConfig.hold())
                 hold: !!cur.hold,
                 // where the camera view's time went at this visit (s): live, held, search;
-                // of it, the 3D room shown (room), and of that cut from the camera's picture (picture)
+                // of it, the 3D room shown (room), and of that cut from the camera's picture
+                // (picture), its parts drawn as their models (models), turned by the motion sensors (tilt)
                 times: cur.times ? { live: +(cur.times.live / 1000).toFixed(1), held: +(cur.times.held / 1000).toFixed(1),
                     search: +(cur.times.search / 1000).toFixed(1), room: +(cur.times.room / 1000).toFixed(1),
-                    picture: +(cur.times.picture / 1000).toFixed(1) } : null,
+                    picture: +(cur.times.picture / 1000).toFixed(1), models: +(cur.times.models / 1000).toFixed(1),
+                    tilt: +(cur.times.tilt / 1000).toFixed(1) } : null,
                 // how many times the tracker restarted for a turned phone
                 restarts: cur.session.restarts ? cur.session.restarts() : 0,
                 // the steady view: 'synced' (the frame each pose came from, pinned),
