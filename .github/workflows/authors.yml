@@ -2,9 +2,9 @@ name: Authors
 
 # Every commit that reaches main must be the owner's own. GitHub lists a
 # commit's author as a contributor, so a commit made in anyone else's name
-# (a Claude session's default identity, for one) or carrying a
-# Co-authored-by line would add a contributor. This check refuses such a
-# pull request, and the ruleset on main requires it to pass. See CLAUDE.md.
+# (a tool's default identity, for one) or carrying a Co-authored-by line
+# would add a contributor. This check refuses such a pull request, and the
+# ruleset on main requires it to pass.
 
 on:
   pull_request:
@@ -44,7 +44,7 @@ jobs:
             fi
           done <<< "$list"
           if [ "$bad" -ne 0 ]; then
-            echo "Make these commits again in the owner's name, without co-author lines, on a new branch (see CLAUDE.md)." >> "$GITHUB_STEP_SUMMARY"
+            echo "Make these commits again in the owner's name, without co-author lines, on a new branch." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
           echo "Every commit in this pull request is by $OWNER, with no co-author line." >> "$GITHUB_STEP_SUMMARY"
