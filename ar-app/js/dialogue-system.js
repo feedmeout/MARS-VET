@@ -1645,7 +1645,11 @@ DialogueSystem.GUIDE_CSS = [
     '.gd-dock.gd-open .gd-x::before{margin-top:-2px;transform:rotate(-135deg)}',
     '.gd-dock.gd-new{animation:gd-new 1.1s ease-out 2}',
     '.gd-bubble.gd-inline.gd-dock{position:relative;top:auto;left:auto;right:auto;margin:0 0 10px;box-shadow:none;z-index:auto}',
-    '@keyframes gd-new{0%{box-shadow:0 0 0 0 rgba(143,179,217,.85)}100%{box-shadow:0 0 0 10px rgba(143,179,217,0)}}',
+    // The arrival flash rings the chip from inside its edge: it never paints
+    // over the findings under the slot, nor shows as a bar at the panel's
+    // top once the slot has scrolled out of sight. It rang the outside, 10 px
+    // round the chip, over the card's top.
+    '@keyframes gd-new{0%{box-shadow:inset 0 0 0 0 rgba(143,179,217,.85)}100%{box-shadow:inset 0 0 0 10px rgba(143,179,217,0)}}',
     '@media (prefers-reduced-motion: reduce){.gd-dock.gd-new{animation:none}}'
 ].join('\n');
 

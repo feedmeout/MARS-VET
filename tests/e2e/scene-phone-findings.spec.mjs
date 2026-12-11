@@ -27,10 +27,30 @@
  * line open one at a time in the findings panel's place, under the
  * scene, and closing one brings the findings back. (Vocabulary is not in the AR view: the station page's Words list
  * and the writing page's word bank carry the same words.)
+ *
+ * The guide's line over the fill-the-gap card: on an iPhone in the demo the
+ * findings scrolled on their own, so the card's top went up under the guide's
+ * slot, and under the open line Sofia Alexiou's tip stood over the card. The
+ * panel scrolls as one now, in whole pieces: the fill-the-gap step fits under
+ * the folded chip, an opened line pushes the card down with nothing under it,
+ * and no piece is ever cut at the panel's top edge.
  */
 import { test, expect } from '../fixtures.mjs';
 
 const TRAINING = (lang) => `/scene-viewer.html?scenario=week0-ministry-01&location=0&lang=${lang}&role=navigator`;
+
+// What is in sight of the findings panel: inside its border. The panel
+// scrolls as one (the guide's slot with the findings), so a piece is in sight
+// when it lies in this box.
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        window.__panelBox = () => {
+            const band = document.getElementById('inspection-findings');
+            const top = band.getBoundingClientRect().top + band.clientTop;
+            return { top, bottom: top + band.clientHeight };
+        };
+    });
+});
 
 const waitActive = (page) =>
     page.waitForFunction(
@@ -83,7 +103,7 @@ test.describe('findings panel on a phone', () => {
         const words = page.locator('#fd-build .fd-word');
         await expect(words).toHaveCount(3);
         const outside = await page.evaluate(() => {
-            const m = document.querySelector('.fd-main').getBoundingClientRect();
+            const m = window.__panelBox();
             return [...document.querySelectorAll('#fd-build .fd-word')]
                 .filter((b) => { const r = b.getBoundingClientRect(); return r.top < m.top - 1 || r.bottom > m.bottom + 1; })
                 .map((b) => b.textContent);
@@ -112,7 +132,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
             await page.locator('.arov-hotspot').filter({ has: page.locator('.dot', { hasText: /^2$/ }) }).first().click();
             await expect(page.locator('#fd-opts .fd-opt')).toHaveCount(2);
             const seen = await page.evaluate(() => {
-                const m = document.querySelector('.fd-main').getBoundingClientRect();
+                const m = window.__panelBox();
                 const inside = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= m.top - 1 && r.bottom <= m.bottom + 1; };
                 return {
                     question: (document.getElementById('fd-q').textContent || '').trim().length > 0 && inside(document.getElementById('fd-q')),
@@ -140,9 +160,10 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await page.locator('.arov-hotspot').filter({ has: page.locator('.dot', { hasText: /^2$/ }) }).first().click();
         await expect(page.locator('#fd-opts .fd-opt')).toHaveCount(2);
         const fit = await page.evaluate(() => {
-            const main = document.querySelector('.fd-main');
-            return { h: main.getBoundingClientRect().height, scrolled: main.scrollTop,
-                tight: document.getElementById('inspection-findings').classList.contains('fd-tight') };
+            const band = document.getElementById('inspection-findings');
+            const dock = document.getElementById('cam-guide-dock').getBoundingClientRect();
+            return { h: window.__panelBox().bottom - dock.bottom, scrolled: band.scrollTop,
+                tight: band.classList.contains('fd-tight') };
         });
         // 120 px under the strip and the panel's header row, before.
         expect(fit.h, 'the room for the card').toBeGreaterThan(180);
@@ -258,6 +279,124 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await expect(findings).not.toHaveClass(/has-layer/);
         await expect(page.locator('.fd-main')).toBeVisible();
     });
+});
+
+// The owner's iPhone in the demo (393 x 696 of page): at the Guest Arrival
+// station the fill-the-gap card's top sat under the guide's slot, and with
+// Sofia Alexiou's tip opened the tip stood over the card. Every clue of the
+// station, in both languages: the question, a wrong call, the fill-the-gap
+// step, the guide's line opened and folded over it, a wrong word and the
+// right one, and at the end the report button.
+test.describe('the guide\'s line and the fill-the-gap card on an iPhone in Safari', () => {
+    test.use({ viewport: { width: 393, height: 696 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    test.beforeEach(async ({}, testInfo) => {
+        test.skip(testInfo.project.name !== 'chromium', 'one run; the device is set here');
+    });
+
+    /** Pieces of the panel cut at its top edge, and the card under the guide's slot. */
+    const faults = (page) => page.evaluate(() => {
+        const band = document.getElementById('inspection-findings');
+        const box = window.__panelBox();
+        const shown = (el) => !!(el && el.offsetParent);
+        const out = [];
+        for (const p of band.querySelectorAll(':scope > :not(.fd-main):not(.fd-report):not(.fd-spare), .fd-body > *, .fd-report-notes, .fd-report')) {
+            if (!shown(p) || getComputedStyle(p).position === 'absolute') continue;
+            const r = p.getBoundingClientRect();
+            if (r.height > 1 && r.top < box.top - 0.5 && r.bottom > box.top + 0.5) out.push('cut at the top: ' + (p.id || p.className.split(' ')[0]));
+        }
+        const dock = document.getElementById('cam-guide-dock');
+        const card = document.getElementById('fd-card');
+        if (shown(dock) && shown(card) && card.getBoundingClientRect().top < dock.getBoundingClientRect().bottom - 0.5) out.push('the card under the guide\'s slot');
+        return out;
+    });
+    /** Whether an element lies whole in sight of the panel. */
+    const inSight = (page, sel) => page.evaluate((s) => {
+        const box = window.__panelBox();
+        return [...document.querySelectorAll(s)].filter((e) => e.offsetParent).every((e) => {
+            const r = e.getBoundingClientRect();
+            return r.height > 0 && r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5;
+        });
+    }, sel);
+    /** The clue's right call and its words, from the scene's own data. */
+    const clueData = (page) => page.evaluate(() => {
+        const q = (document.getElementById('fd-q') || {}).textContent || '';
+        for (const sid in window.AR_SCENES) for (const lk in window.AR_SCENES[sid]) {
+            const vis = window.AR_SCENES[sid][lk].visuals || {};
+            for (const id in vis) {
+                const j = vis[id].judge;
+                if (!j || !j.q || (q !== j.q.en && q !== j.q.el)) continue;
+                const word = (w) => (typeof w === 'string' ? w : w.en);
+                const opts = (vis[id].note && vis[id].note.options) || [];
+                return {
+                    ok: j.opts.filter((o) => o.ok).map((o) => [o.label.en, o.label.el]).flat(),
+                    wrong: j.opts.filter((o) => !o.ok).map((o) => [o.label.en, o.label.el]).flat(),
+                    right: opts.filter((o) => o.ok).map((o) => word(o.word)),
+                    miss: opts.filter((o) => !o.ok).map((o) => word(o.word)),
+                };
+            }
+        }
+        return null;
+    });
+    const press = async (page, sel, labels) => {
+        const all = page.locator(sel);
+        const n = await all.count();
+        for (let i = 0; i < n; i++) {
+            if (labels.includes((await all.nth(i).textContent()).trim())) { await all.nth(i).click(); return true; }
+        }
+        return false;
+    };
+
+    for (const lang of ['en', 'el']) {
+        test(`393 x 696, the demo, ${lang}: every step in sight, nothing cut at the top, nothing under the guide's slot`, async ({ page }) => {
+            test.setTimeout(90_000);
+            await page.addInitScript(() => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) {} });
+            await page.goto(`/scene-viewer.html?scenario=tourism-01&location=0&role=narrator&lang=${lang}&condition=AR_SYMMETRIC`);
+            await waitActive(page);
+            await page.waitForFunction(() => !!document.querySelector('#cam-guide-dock .gd-bubble'), null, { timeout: 15000 });
+            const chip = page.locator('#cam-guide-dock .gd-bubble');
+            const rings = [...new Set(await page.locator('.arov-hotspot .dot').allTextContents())].sort();
+            expect(rings.length).toBeGreaterThanOrEqual(3);
+            for (const ring of rings) {
+                const at = `ring ${ring}`;
+                await page.locator('.arov-hotspot').filter({ has: page.locator('.dot', { hasText: new RegExp('^' + ring + '$') }) }).first().click();
+                await expect(page.locator('#fd-opts .fd-opt')).toHaveCount(2);
+                expect(await faults(page), at + ', the question').toEqual([]);
+                expect(await inSight(page, '#fd-q, #fd-opts'), at + ', the question and its calls').toBe(true);
+                const d = await clueData(page);
+                expect(d, at).not.toBeNull();
+                expect(await press(page, '#fd-opts .fd-opt', d.wrong)).toBe(true);
+                expect(await faults(page), at + ', a wrong call').toEqual([]);
+                expect(await press(page, '#fd-opts .fd-opt', d.ok)).toBe(true);
+                await expect(page.locator('#fd-build .fd-word')).toHaveCount(3);
+                // The fill-the-gap step fits under the folded chip, whole.
+                expect(await faults(page), at + ', fill the gap').toEqual([]);
+                expect(await inSight(page, '#cam-guide-dock, #fd-card'), at + ', the chip and the whole card').toBe(true);
+                // The guide's line opened: in sight whole, the card under it, nothing under the line.
+                await chip.click();
+                await expect(chip).toHaveClass(/gd-open/);
+                expect(await inSight(page, '#cam-guide-dock'), at + ', the open line').toBe(true);
+                expect(await faults(page), at + ', the line open').toEqual([]);
+                // Folded again, the step is back as it was.
+                await chip.click();
+                await expect(chip).not.toHaveClass(/gd-open/);
+                expect(await faults(page), at + ', the line folded').toEqual([]);
+                expect(await inSight(page, '#fd-build .fd-word'), at + ', the three words').toBe(true);
+                // A wrong word: its hint and the words in sight.
+                expect(await press(page, '#fd-build .fd-word', d.miss)).toBe(true);
+                await expect(page.locator('#fd-bhint')).toBeVisible();
+                expect(await faults(page), at + ', a wrong word').toEqual([]);
+                expect(await inSight(page, '#fd-build .fd-sentence, #fd-build .fd-word, #fd-bhint'), at + ', the sentence, the words and the hint').toBe(true);
+                // The right word: the finding is logged.
+                expect(await press(page, '#fd-build .fd-word', d.right)).toBe(true);
+                await expect(page.locator('#fd-build .fd-built-done')).toBeVisible();
+                expect(await faults(page), at + ', logged').toEqual([]);
+            }
+            // Every clue logged: the report button in sight, nothing cut over it.
+            await expect(page.locator('#fd-report')).toHaveClass(/ready/);
+            expect(await faults(page), 'the report button').toEqual([]);
+            expect(await inSight(page, '#fd-report-btn'), 'the report button').toBe(true);
+        });
+    }
 });
 
 test.describe('the scene on a phone held sideways', () => {
