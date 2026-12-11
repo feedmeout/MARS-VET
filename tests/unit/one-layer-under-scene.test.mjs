@@ -10,6 +10,12 @@
  *  - The guide's line opens in the page's flow and pushes the findings down, so
  *    nothing below it is covered. The panel fits itself again when the line opens or
  *    folds.
+ *  - The panel scrolls as one: the guide's slot, a notice, the findings and the report
+ *    button move together, so nothing slides under the slot (on an iPhone the
+ *    fill-the-gap card went up under the guide's open line). It scrolls in whole
+ *    pieces, and a line the student opens stays in sight, whole. A tight panel drops
+ *    the Finding Builder's heading and some spacing, so the fill-the-gap step fits
+ *    under the guide's chip.
  *  - More's menu sits over an empty space: what is under the scene hides in place
  *    (.has-menu), unmoved, and comes back when the menu closes.
  *  - Nothing sits over the scene. The overlay's collaboration note ("Share what you
@@ -60,8 +66,97 @@ test('2. the guide\'s line opens in the page\'s flow, not over the findings', ()
     assert.match(bubble, /box-shadow:none/);
 });
 
-test('3. the panel fits itself again when the guide\'s line opens or folds', () => {
-    assert.match(CSV, /new MutationObserver\(refit\)\.observe\(dock, \{ childList: true, subtree: true, attributes: true, attributeFilter: \['class'\] \}\)/);
+test('3. the panel fits itself again when the guide\'s line opens or folds, or a notice comes or goes', () => {
+    assert.match(CSV, /new MutationObserver\(onDock\)\.observe\(dock, \{ childList: true, subtree: true, attributes: true, attributeFilter: \['class'\] \}\)/);
+    assert.match(CSV, /new MutationObserver\(refit\)\.observe\(els\.band, \{ childList: true \}\)/,
+        'a camera notice, the nudge or the 3D hint pushed the findings down and nothing fitted the panel again');
+});
+
+// ── the panel scrolls as one ────────────────────────────────────────────────
+
+const rule = (sel) => {
+    const at = CSV.indexOf('\n        ' + sel + ' {');
+    assert.ok(at > -1, sel + ' has its rule');
+    return CSV.slice(at, CSV.indexOf('}', at) + 1);
+};
+const fn = (name) => {
+    const at = CSV.indexOf('function ' + name + '(');
+    assert.ok(at > -1, name + ' is there');
+    const next = CSV.indexOf('\n            function ', at + 1);
+    return CSV.slice(at, next > -1 ? next : at + 4000);
+};
+
+test('3a. the panel is the one scroll: its slot, notices, findings and report button move together', () => {
+    const band = rule('#inspection-findings');
+    assert.match(band, /overflow-y: auto;/);
+    assert.match(band, /overscroll-behavior: contain;/);
+    const main = rule('.fd-main');
+    assert.doesNotMatch(main, /overflow/, 'the findings scrolled on their own, under the guide\'s slot');
+    assert.match(main, /flex: 1 0 auto;/, 'the room the panel has left, and never less than the findings need');
+    assert.match(rule('.cam-guide-dock'), /flex: none;/);
+    // The layers keep their own scroll: with them open nothing else shows.
+    assert.match(CSV, /#inspection-findings > \.ar-info-panel,\s*#inspection-findings > \.dialogue-container \{[^}]*overflow-y: auto;/);
+});
+
+test('3b. a tight panel is measured on the whole panel, and gives the fill-the-gap step its room', () => {
+    const fit = fn('fitPanel');
+    assert.match(fit, /band\.classList\.remove\('fd-tight'\);\s*if \(band\.scrollHeight > band\.clientHeight \+ 1\) band\.classList\.add\('fd-tight'\);/);
+    assert.doesNotMatch(fit, /fd-main/);
+    // The heading goes from sight only: a screen reader still names the group by it.
+    assert.match(CSV, /#inspection-findings\.fd-tight \.fd-build-h \{ position: absolute; width: 1px; height: 1px;[^}]*clip: rect\(0, 0, 0, 0\);/);
+    assert.match(CSV, /els\.build\.setAttribute\('aria-labelledby', 'fd-build-h'\);/);
+    assert.match(CSV, /#inspection-findings\.fd-tight \.fd-logged\.is-call \{ padding-top: 4px; padding-bottom: 4px; \}/);
+    assert.match(CSV, /#inspection-findings\.fd-tight \.fd-report:not\(\.ready\) \{ display: none; \}/,
+        'the empty foot under the findings took 11 px of a tight panel');
+});
+
+test('3c. the panel scrolls in whole pieces, only as far as the step needs, the first line kept', () => {
+    const keep = fn('keepActionInView');
+    assert.match(keep, /var band = els\.band;/);
+    assert.doesNotMatch(keep, /closest\('\.fd-main'\)/, 'the findings no longer scroll on their own');
+    // Where the top edge may rest: the panel's top, or under a whole piece.
+    assert.match(keep, /var stops = \[0\];/);
+    assert.match(keep, /band\.querySelectorAll\(':scope > :not\(\.fd-main\):not\(\.fd-report\):not\(\.fd-spare\), \.fd-body > \*, \.fd-report-notes, #fd-card > \*, #fd-build > \*'\)/);
+    assert.match(keep, /getComputedStyle\(pieces\[i\]\)\.position !== 'absolute'\) stops\.push\(to\(pieces\[i\]\)\);/);
+    // The least stop that shows the step, never past the first line.
+    assert.match(keep, /var least = to\(target\) \+ 4 - view;/);
+    assert.match(keep, /var most = from\(first\) - 2;/);
+    assert.match(keep, /if \(s >= least && s <= most && \(at < 0 \|\| s < at\)\) at = s;/);
+    assert.match(keep, /if \(at < 0\) at = Math\.max\(0, Math\.min\(least, most\)\);/);
+    assert.match(keep, /band\.scrollTop = Math\.round\(at\);/);
+    // Resting under the guide's slot can take more scroll than the findings
+    // give: the room under them makes it up, so the slot goes out whole. On the
+    // last clue the chip was cut to a sliver at the top, over the report button.
+    assert.match(keep, /spare\(0\);/, 'the room is measured from none');
+    assert.match(keep, /var max = band\.scrollHeight - band\.clientHeight;\s*if \(at > max\) spare\(Math\.ceil\(at - max\)\);\s*band\.scrollTop = Math\.round\(at\);/);
+    assert.match(fn('fitPanel'), /spare\(0\);\s*band\.classList\.remove\('fd-tight'\);/, 'a panel is not tight for the room alone');
+    assert.match(CSV, /<div class="fd-spare" id="fd-spare" aria-hidden="true"><\/div>/);
+    assert.match(rule('.fd-spare'), /flex: none; height: 0;/);
+    // The report button is a step to act on too, on the card and once every clue is logged.
+    assert.match(keep, /if \(active == null\) \{\s*\/\/[^\n]*\n\s*if \(els\.report\.classList\.contains\('ready'\)\) target = els\.report;/);
+    assert.match(keep, /\|\| \(els\.report\.classList\.contains\('ready'\) \? els\.report : null\);/);
+    // The idle screen fits itself and keeps its report button in sight.
+    assert.match(CSV, /fitPanel\(\);\s*keepActionInView\(\);\s*return;/);
+    assert.match(fn('refit'), /fitPanel\(\);\s*keepActionInView\(\);/);
+});
+
+test('3d. a line the student opens stays in sight, whole, with the step under it', () => {
+    const dock = fn('onDock');
+    assert.match(dock, /var open = !!\(dock && dock\.querySelector\('\.gd-open'\)\);/);
+    assert.match(dock, /var opened = open && !lineOpen;/);
+    assert.match(dock, /if \(!opened\) \{ refit\(\); return; \}/);
+    assert.match(dock, /fitPanel\(\);\s*els\.band\.scrollTop = 0;/);
+    // Tapping a clue folds an open line, so the card opens with the chip over it.
+    assert.match(CSV, /window\.dialogueSystem\.guideFold\(\);/);
+});
+
+test('3e. a line arriving flashes its chip from inside the chip\'s edge, over nothing else', () => {
+    const key = DS.slice(DS.indexOf('@keyframes gd-new{'), DS.indexOf('}}', DS.indexOf('@keyframes gd-new{')) + 2);
+    assert.ok(key.length > 20, 'the flash is still there, so a line arriving is seen');
+    const shadows = key.match(/box-shadow:[^}]*/g) || [];
+    assert.equal(shadows.length, 2);
+    for (const s of shadows) assert.match(s, /^box-shadow:inset /, 'a ring round the outside went over the card under the slot');
+    assert.match(DS, /'\.gd-dock\.gd-new\{animation:gd-new 1\.1s ease-out 2\}'/);
 });
 
 test('4. More\'s menu sits over an empty space', () => {

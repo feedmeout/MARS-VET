@@ -1002,9 +1002,15 @@
              findings panel split the column.
            - Very short landscape (phone on its side): band capped at 45%
              height, scrolling internally — it hosts the judgment cards and
-             the report CTA, so it can never be hidden outright. */
+             the report CTA, so it can never be hidden outright.
+           The panel scrolls as one: the guide's slot, a notice, the findings
+           and the report button move together, so nothing in it stays put
+           while the rest slides under it. With the findings alone scrolling,
+           on an iPhone the fill-the-gap card went up under the guide's open
+           line, its top out of sight. */
         #inspection-findings {
             display: flex; flex-direction: column; min-height: 0; width: 100%;
+            overflow-y: auto; overscroll-behavior: contain;
             background: linear-gradient(180deg, #0f1421 0%, #0c0f18 100%);
             border-top: 1px solid #0a0d14;
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
@@ -1050,7 +1056,7 @@
            under the header and the findings strip. The camera
            view had this layout already (body.cam-active); the screen view
            has it too now. The panel is the only place a clue is judged and
-           the report reached, so it is never hidden; .fd-main scrolls. */
+           the report reached, so it is never hidden; it scrolls. */
         @media (orientation: landscape) and (max-height: 520px) {
             body {
                 display: grid;
@@ -1094,15 +1100,20 @@
 . */
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
-        /* Scroll region between the guide's slot and the report button. The
-           active task (the idle line or a clue's card) and the report sheet
-           sit at their natural heights in .fd-stack, centred by its auto
-           margins: a sparse panel balances its content, and content taller
-           than the panel starts at the top and scrolls. It was
-           `justify-content: safe center`, which Safari does not honour: on
-           an iPhone a card taller than the panel was centred with its top,
-           the question, out of reach above the scroll. Auto margins never go below zero in any browser. */
-        .fd-main { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+        /* The findings, between the guide's slot and the report button: the
+           room the panel has left, and never less than they need (the panel
+           scrolls them with the rest). The active task (the idle line or a
+           clue's card) and the report sheet sit at their natural heights in
+           .fd-stack, centred by its auto margins: a sparse panel balances
+           its content, and content taller than the room starts at the top.
+           It was `justify-content: safe center`, which Safari does not
+           honour: on an iPhone a card taller than the panel was centred with
+           its top, the question, out of reach above the scroll. Auto margins
+           never go below zero in any browser. */
+        .fd-main { flex: 1 0 auto; display: flex; flex-direction: column; }
+        /* The room under the findings: none, until the panel must rest just
+           under the guide's slot and the findings end too soon for it. */
+        .fd-spare { flex: none; height: 0; }
         .fd-stack { flex: none; margin: auto 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
         .fd-body { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; }
 
@@ -1286,6 +1297,19 @@
         #inspection-findings.fd-tight .fd-reading b { font-size: 0.9375rem; }
         #inspection-findings.fd-tight .fd-opts { margin-top: 6px; }
         #inspection-findings.fd-tight .fd-opt { min-height: 46px; }
+        /* The fill-the-gap step is the card's tallest, and on an iPhone in
+           the demo it overran the panel under the guide's chip at every
+           clue, by 15 to 48 px. A tight panel gives it the room: the
+           Finding Builder's heading goes (a screen reader still hears it),
+           the call kept above it is one slim line, the lines sit closer, and
+           the empty foot under the findings goes until the report button is
+           there. */
+        #inspection-findings.fd-tight .fd-build-h { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        #inspection-findings.fd-tight .fd-logged.is-call { padding-top: 4px; padding-bottom: 4px; }
+        #inspection-findings.fd-tight .fd-gloss,
+        #inspection-findings.fd-tight .fd-sentence { margin-top: 4px; }
+        #inspection-findings.fd-tight .fd-words { margin-top: 6px; }
+        #inspection-findings.fd-tight .fd-report:not(.ready) { display: none; }
         /* On a phone the reading line is two rows, each label beside its own
            value: wrapped as one line, "EXPECTED" ended the first row and its
            value began the second. */
@@ -1417,6 +1441,9 @@
             </button>
             <div class="fd-prefill" id="fd-prefill"></div>
         </div>
+        <!-- The room under the findings that lets the panel rest just under
+             the guide's slot (see keepActionInView); none until a step needs it. -->
+        <div class="fd-spare" id="fd-spare" aria-hidden="true"></div>
         <!-- One layer at a time (a character's
              box must not sit over the clue card over the scene). Station Info, a
              character's line and Characters open HERE, in the
@@ -2611,7 +2638,8 @@
                     build: $('fd-build'),
                     clueHead: $('fd-clue-head'), back: $('fd-back'), backLbl: $('fd-back-lbl'), step: $('fd-step'),
                     go: $('fd-go'), goLbl: $('fd-go-lbl'),
-                    report: $('fd-report'), reportLabel: $('fd-report-label'), prefill: $('fd-prefill'), reportNotes: $('fd-report-notes')
+                    report: $('fd-report'), reportLabel: $('fd-report-label'), prefill: $('fd-prefill'), reportNotes: $('fd-report-notes'),
+                    spare: $('fd-spare')
                 };
                 if (!els.band) return;
                 els.emptyIc = els.empty ? els.empty.querySelector('.micon') : null;
@@ -2627,7 +2655,10 @@
                     var dock = $('cam-guide-dock');
                     // A line arriving, a line opening or folding (an open
                     // line pushes the findings down).
-                    if (dock && typeof MutationObserver === 'function') new MutationObserver(refit).observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+                    if (dock && typeof MutationObserver === 'function') new MutationObserver(onDock).observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+                    // A camera notice, the collaboration nudge or the 3D
+                    // view's hint coming or going in the flow under the slot.
+                    if (typeof MutationObserver === 'function') new MutationObserver(refit).observe(els.band, { childList: true });
                     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
                 } catch (e) { /* the panel scrolls as before */ }
                 // Re-render the report gate (and a focused card) on every
@@ -3360,6 +3391,7 @@
                         els.prefill.textContent = '';
                     }
                     fitPanel();
+                    keepActionInView();
                     return;
                 }
 
@@ -3413,46 +3445,77 @@
 
             // The step to act on stays in sight, and so does what it asks:
             // the panel scrolls, only as far as it must, to the word hint, the
-            // words, "Next clue" or the calls, never so far that the question
-            // over the calls (or the sentence over the words) leaves the top.
-            // On a phone the third word sat under the panel's bottom edge
-            // in Safari on an iPhone the calls
-            // came into view and the question went up under the guide's slot
+            // words, "Next clue", the calls or the report button, never so far
+            // that the question over the calls (or the sentence over the
+            // words) leaves the top. On a phone the third word sat under the
+            // panel's bottom edge; in Safari on an iPhone the question, then
+            // the fill-the-gap card's top, went up under the guide's slot.
+            // The panel scrolls as one, the slot with the rest, and in whole
+            // pieces: its top edge comes to rest at the panel's top or just
+            // under the guide's slot, a notice, the idle line, the card or the
+            // draft, and only in a card taller than the panel under one of the
+            // card's lines. So nothing is cut in half at the top, and as much
+            // as fits stays in sight above the step.
             function keepActionInView() {
                 try {
-                    var main = (els.card && typeof els.card.closest === 'function') ? els.card.closest('.fd-main') : null;
-                    if (!main || typeof main.getBoundingClientRect !== 'function') return;
-                    var target = els.build.querySelector('.fd-bhint') || els.build.querySelector('.fd-words')
-                        || (els.go.classList.contains('show') ? els.go : null)
-                        || (els.opts.classList.contains('show') ? els.opts : null);
-                    if (!target || typeof target.getBoundingClientRect !== 'function') return;
-                    // What the step asks: the question over the calls, the
-                    // sentence over the words or their hint; and the line that
-                    // leads into it, the reading over the question, the
-                    // definition over the sentence.
+                    var band = els.band;
+                    if (!band || typeof band.getBoundingClientRect !== 'function') return;
+                    spare(0);
                     var shown = function (el) { return !!(el && el.offsetParent); };
-                    var prompt = null, lead = null;
-                    if (target === els.opts) { prompt = els.q; lead = els.reading; }
-                    else if (target !== els.go) { prompt = els.build.querySelector('.fd-sentence'); lead = els.build.querySelector('.fd-gloss'); }
+                    var target = null, prompt = null, lead = null;
+                    if (active == null) {
+                        // Every clue logged: the report button, under the draft.
+                        if (els.report.classList.contains('ready')) target = els.report;
+                    } else {
+                        target = els.build.querySelector('.fd-bhint') || els.build.querySelector('.fd-words')
+                            || (els.go.classList.contains('show') ? els.go : null)
+                            || (els.opts.classList.contains('show') ? els.opts : null)
+                            || (els.report.classList.contains('ready') ? els.report : null);
+                        // What the step asks: the question over the calls, the
+                        // sentence over the words or their hint; and the line
+                        // that leads into it, the reading over the question,
+                        // the definition over the sentence.
+                        if (target === els.opts) { prompt = els.q; lead = els.reading; }
+                        else if (target && target !== els.go && target !== els.report) {
+                            prompt = els.build.querySelector('.fd-sentence'); lead = els.build.querySelector('.fd-gloss');
+                        }
+                    }
+                    // Nothing to act on (the idle line): the panel from its top.
+                    if (!shown(target)) { if (active == null) band.scrollTop = 0; return; }
                     if (!shown(prompt)) prompt = null;
                     if (!prompt || !shown(lead)) lead = null;
-                    var at = function (el) { return el.getBoundingClientRect(); };
-                    var box = at(main);
+                    // Where an element starts and ends in the panel's scroll.
+                    var box = band.getBoundingClientRect();
+                    var from = function (el) { return el.getBoundingClientRect().top - box.top - band.clientTop + band.scrollTop; };
+                    var to = function (el) { return el.getBoundingClientRect().bottom - box.top - band.clientTop + band.scrollTop; };
+                    var view = band.clientHeight;
                     // The first line to keep in sight: the lead when the whole
                     // step fits the panel, else the prompt.
                     var first = prompt || target;
-                    if (lead && at(target).bottom - at(lead).top <= box.height - 4) first = lead;
-                    // Scrolled past it by an earlier step: back down to it.
-                    var top = at(first).top;
-                    if (top < box.top + 2) main.scrollTop -= Math.ceil(box.top + 2 - top);
-                    var over = at(target).bottom - (box.bottom - 4);
-                    if (over > 0) {
-                        var room = Math.floor(at(first).top - box.top - 2);
-                        // A lead left out goes out whole, so no line is cut in
-                        // half under the top edge.
-                        main.scrollTop += Math.max(0, (lead && first !== lead) ? room : Math.min(Math.ceil(over), room));
+                    if (lead && to(target) - from(lead) <= view - 8) first = lead;
+                    var least = to(target) + 4 - view;   // the step to act on in sight
+                    var most = from(first) - 2;           // the first line still in sight
+                    var stops = [0];
+                    var pieces = band.querySelectorAll(':scope > :not(.fd-main):not(.fd-report):not(.fd-spare), .fd-body > *, .fd-report-notes, #fd-card > *, #fd-build > *');
+                    for (var i = 0; i < pieces.length; i++) {
+                        if (shown(pieces[i]) && getComputedStyle(pieces[i]).position !== 'absolute') stops.push(to(pieces[i]));
                     }
+                    var at = -1;
+                    stops.forEach(function (s) { if (s >= least && s <= most && (at < 0 || s < at)) at = s; });
+                    // A card taller than the panel, with no line to rest under:
+                    // as far as the step needs, the first line kept.
+                    if (at < 0) at = Math.max(0, Math.min(least, most));
+                    // Resting under the guide's slot can take more scroll than
+                    // the findings give (a short step that just overruns the
+                    // panel): the room under them makes up the rest, so the
+                    // slot goes out of sight whole, never cut.
+                    var max = band.scrollHeight - band.clientHeight;
+                    if (at > max) spare(Math.ceil(at - max));
+                    band.scrollTop = Math.round(at);
                 } catch (e) { /* never in the card's way */ }
+            }
+            function spare(h) {
+                if (els.spare) els.spare.style.height = h > 0 ? h + 'px' : '';
             }
 
             // A panel too short for what it shows gets .fd-tight (see the
@@ -3461,16 +3524,32 @@
             // and a guide line arriving in its slot.
             function fitPanel() {
                 try {
-                    var band = els.band, main = band && typeof band.querySelector === 'function' ? band.querySelector('.fd-main') : null;
-                    if (!main) return;
+                    var band = els.band;
+                    if (!band) return;
+                    spare(0);
                     band.classList.remove('fd-tight');
-                    if (main.scrollHeight > main.clientHeight + 1) band.classList.add('fd-tight');
+                    if (band.scrollHeight > band.clientHeight + 1) band.classList.add('fd-tight');
                 } catch (e) { /* the panel scrolls as before */ }
             }
             function refit() {
                 if (!booted) return;
                 fitPanel();
-                if (active != null) keepActionInView();
+                keepActionInView();
+            }
+            // The guide's slot changed: a line arriving, folding, or opening.
+            // A line the student opens stays in sight, whole: the panel goes
+            // back to its top, where the slot is, and the step waits under
+            // it, in the flow (folding the line brings the step back up).
+            var lineOpen = false;
+            function onDock() {
+                if (!booted) return;
+                var dock = $('cam-guide-dock');
+                var open = !!(dock && dock.querySelector('.gd-open'));
+                var opened = open && !lineOpen;
+                lineOpen = open;
+                if (!opened) { refit(); return; }
+                fitPanel();
+                els.band.scrollTop = 0;
             }
 
             return { boot: boot, setScene: setScene, focus: focus, toPicker: toPicker };

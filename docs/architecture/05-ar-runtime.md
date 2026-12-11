@@ -143,9 +143,22 @@ Body regions (ids as rendered):
   `#zoom-indicator` as a sibling below it.
 - `#inspection-findings` — the Inspection Findings band (`#fd-*` ids): no
   header row (`#fd-eyebrow` names it for a screen reader), the guide's slot
-  `#cam-guide-dock`, the scroll region `.fd-main` > `.fd-stack` (centred by
+  `#cam-guide-dock`, the findings `.fd-main` > `.fd-stack` (centred by
   auto margins, never by `justify-content: safe center`, which Safari does not
-  honour), `#fd-report-btn` and the `#fd-report-notes` draft.
+  honour), `#fd-report-btn` and the `#fd-report-notes` draft. The band is the
+  one scroll (since the owner's phone test of 10 December 2026, seam
+  `ONE-LAYER`): the guide's slot, a notice, the findings and the report button
+  move together, so nothing slides under the slot. Before, `.fd-main` scrolled
+  on its own and on an iPhone the fill-the-gap card went up under the guide's
+  chip, or under its opened line. `keepActionInView` scrolls the band in
+  whole pieces: its top edge rests at the top or just under the slot, a
+  notice, the idle line, the card or the draft (in a card taller than the
+  panel, under one of its lines), and `#fd-spare` gives the room when the
+  findings end too soon for that. A line the student opens goes to the top,
+  whole, the card under it (`onDock`). `.fd-tight`, set when the band
+  overflows, takes the Finding Builder's heading from sight (a screen reader
+  still hears it) and some spacing, so the fill-the-gap step fits under the
+  folded chip.
 - Panels: `#ar-info-panel` (Station Info), `#dialogue-container` (a
   character's line) and `#agents-panel` (Characters) sit
   inside `#inspection-findings` and open in its place, one at a time: while
@@ -815,7 +828,10 @@ few millimetres across, and the guide's bubble covered the card):
   (`#cam-guide-dock`; the scene viewer's guide host returns `{ el, dock: true,
   open: false }`), in the camera view and, since R17, in the screen view too.
   Since 7 December 2026 every line arrives as a one-line chip with the
-  speaker's face, flashing once, and opens only on a tap: one that arrived open
+  speaker's face, flashing once (since 11 December 2026 from inside the
+  chip's edge: the ring round its outside went over the card under the slot
+  and, the slot scrolled away, showed as a bar at the panel's top), and opens
+  only on a tap: one that arrived open
   covered the panel's idle line and the card under it (owner's test). A clue's
   card folds an open line (`guideFold`), and an open line folds again when its
   time is up. The chip is 44 px tall; since 8 December 2026 an opened line
