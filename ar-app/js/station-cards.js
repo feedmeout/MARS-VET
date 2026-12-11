@@ -8,10 +8,16 @@
  * pick a scenario and the hub prints one A4 sheet per station, each with
  *   - the station's neutral target art (the drawing the camera locks onto),
  *     230 mm wide on a landscape sheet (at least 18 cm, as the task asks);
- *   - the station's QR code in the margin beside the art, never on it, so it
- *     cannot disturb the tracking; it opens scene-viewer.html at the station;
- *   - the station number and the scenario name in small type;
+ *   - the station number and the scenario name in small type, in the margin
+ *     beside the art;
  *   - a teacher footer: "Print on matte paper. Do not laminate."
+ * A class card has no QR code (owner's request, 11 December 2026): in class
+ * the student app opens each station for the team and the camera then finds
+ * the card, and the card's code opened the station on its own, outside the
+ * app's way through the stations. The camera demo's sheets carry one, in the
+ * margin beside the art, never on it, so it cannot disturb the tracking: a
+ * visitor's phone opens the station from it (js/camera-demo.js passes the
+ * address).
  * The stations are the ones with a compiled target (assets/mind/manifest.json),
  * so a card is printed exactly where the camera can find one. Paper-condition
  * case mats are a different generator and are not touched.
@@ -68,15 +74,6 @@
         return typeof s.name === 'object' ? (s.name.en || s.name.el || '') : String(s.name);
     }
 
-    /** The station URL the QR carries: the scene viewer at that station. */
-    function stationUrl(base, scenarioId, locationIndex) {
-        var b = String(base || '').trim() || 'https://ar-vet.web.app/';
-        var u = new URL('scene-viewer.html', b.charAt(b.length - 1) === '/' ? b : b + '/');
-        u.searchParams.set('scenario', scenarioId);
-        u.searchParams.set('location', String(locationIndex));
-        return u.href;
-    }
-
     var manifestPromise = null;
     function loadManifest() {
         if (!manifestPromise) {
@@ -108,13 +105,12 @@
     ].join('\n');
 
     /**
-     * The sheets for one scenario, as DOM in `doc`. QR images are filled in
-     * by the returned promise (the QR library draws asynchronously). `urlFor`
-     * (optional) gives the address a station's QR carries; by default the
-     * scene viewer at that station under `baseUrl` (the camera demo passes its
-     * own, so its cards open the demo).
+     * The sheets for one scenario, as DOM in `doc`. `qrFor` (optional, the
+     * camera demo's) gives the address a station's QR code carries; without
+     * it a sheet has none (a class card). QR images are filled in by the
+     * returned promise (the QR library draws asynchronously).
      */
-    function buildSheets(doc, scenario, stations, baseUrl, absolute, urlFor) {
+    function buildSheets(doc, scenario, stations, qrFor) {
         var name = scenarioName(scenario);
         var frag = doc.createDocumentFragment();
         var pending = [];
@@ -125,14 +121,16 @@
             sheet.dataset.scenario = scenario.id;
             var art = el(doc, 'img', 'sc-art');
             art.alt = '';
-            art.src = absolute ? new URL(st.art, global.location.href).href : st.art;
+            art.src = st.art;
             sheet.appendChild(art);
             var margin = el(doc, 'div', 'sc-margin');
-            var qr = el(doc, 'img', 'sc-qr');
-            qr.alt = t('cardsQrAlt').replace('{n}', n);
-            var url = urlFor ? urlFor(st) : stationUrl(baseUrl, scenario.id, st.locationIndex);
-            qr.dataset.url = url;
-            margin.appendChild(qr);
+            var qr = null, url = typeof qrFor === 'function' ? qrFor(st) : '';
+            if (url) {
+                qr = el(doc, 'img', 'sc-qr');
+                qr.alt = t('cardsQrAlt').replace('{n}', n);
+                qr.dataset.url = url;
+                margin.appendChild(qr);
+            }
             margin.appendChild(el(doc, 'div', 'sc-station', t('cardsStation').replace('{n}', n)));
             margin.appendChild(el(doc, 'div', 'sc-scenario', name));
             sheet.appendChild(margin);
@@ -141,7 +139,7 @@
             // The hub's self-hosted QR library (vendor/qrcode.min.js) draws onto
             // a canvas; the sheet carries the drawing as an image, so the print
             // window gets it too.
-            if (global.QRCode && typeof global.QRCode.toCanvas === 'function') {
+            if (qr && global.QRCode && typeof global.QRCode.toCanvas === 'function') {
                 var canvas = doc.createElement('canvas');
                 pending.push(Promise.resolve(global.QRCode.toCanvas(canvas, url, { width: 320, margin: 1 }))
                     .then(function () { qr.src = canvas.toDataURL('image/png'); }));
@@ -220,12 +218,10 @@
             var scenario = scenarioList().filter(function (s) { return s.id === id; })[0];
             if (!scenario) { msg.textContent = t('cardsPick'); return; }
             // Opened inside the click so a pop-up blocker lets it through; the
-            // sheets are written once the QR codes are drawn.
+            // sheets are written once they are built.
             var win = null;
             try { win = global.open('', '_blank'); } catch (e) { win = null; }
-            var baseInput = doc.getElementById('base-url');
-            var base = baseInput ? baseInput.value : '';
-            generate(scenario, base).then(function () {
+            generate(scenario).then(function () {
                 if (win) return printSheets(win, out);
                 msg.textContent = (typeof global.hubT === 'function')
                     ? global.hubT('hub.print.popupBlocked', 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.')
@@ -238,12 +234,12 @@
         return box;
     }
 
-    /** Build the preview sheets for a scenario. Resolves once the QR codes are in. */
-    function generate(scenario, baseUrl) {
+    /** Build the preview sheets for a scenario (the class cards: no QR code). */
+    function generate(scenario) {
         var doc = global.document;
         var out = doc.getElementById('station-cards-output');
         return loadManifest().then(function (manifest) {
-            var built = buildSheets(doc, scenario, stationsFor(manifest, scenario.id), baseUrl, false);
+            var built = buildSheets(doc, scenario, stationsFor(manifest, scenario.id));
             out.textContent = '';
             out.appendChild(built.fragment);
             return built.ready;
@@ -257,7 +253,7 @@
     }
 
     var api = {
-        mount: mount, generate: generate, stationUrl: stationUrl, stationsFor: stationsFor, SHEET: SHEET,
+        mount: mount, generate: generate, stationsFor: stationsFor, SHEET: SHEET,
         // For the camera demo (js/camera-demo.js), which prints the same sheets.
         buildSheets: buildSheets, printSheets: printSheets, loadManifest: loadManifest,
         scenarioList: scenarioList, scenarioName: scenarioName

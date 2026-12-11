@@ -114,10 +114,12 @@ test('each station row carries its 3D scene time: per visit its largest report, 
     assert.equal(row('sess_ar', 1).ar_camera_live_sec, null);
 
     const header = (await ex.exportStations({ format: 'csv' })).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(header.slice(-5), ['ar_camera_tapped_3d', 'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec',
+    // Appended after every earlier column; the other stations' cards
+    // (CARD-PICTURES) came after them.
+    assert.deepEqual(header.slice(-7, -2), ['ar_camera_tapped_3d', 'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec',
         'ar_scene_3d_tapped'], 'appended after every earlier column');
     const exported = (await ex.exportStationsCSV()).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(exported.slice(-4), ['ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped'],
+    assert.deepEqual(exported.slice(-6, -2), ['ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped'],
         'stations_export too');
 });
 

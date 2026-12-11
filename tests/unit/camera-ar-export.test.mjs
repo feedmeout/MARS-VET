@@ -94,13 +94,15 @@ test('each station row carries its camera fallbacks, appended at the end', async
     assert.equal(row('sess_p', 1).ar_camera_fallback_reasons, null);
 
     const header = (await ex.exportStations({ format: 'csv' })).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(header.slice(-14), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+    assert.deepEqual(header.slice(-16), ['scenario_kind', 'ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
         'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
-        'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped'], 'appended after every earlier column');
+        'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped',
+        'ar_camera_other_cards', 'ar_camera_other_card_stations'], 'appended after every earlier column');
     const exported = (await ex.exportStationsCSV()).replace(/^﻿/, '').split('\n')[0].split(',');
-    assert.deepEqual(exported.slice(-13), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
+    assert.deepEqual(exported.slice(-15), ['ar_camera_fallbacks', 'ar_camera_fallback_reasons', 'ar_camera_live_sec', 'ar_camera_held_sec',
         'ar_camera_room_sec', 'ar_camera_picture_sec', 'ar_camera_models_sec', 'ar_camera_tilt_sec', 'ar_camera_tapped_3d',
-        'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped'], 'stations_export too');
+        'ar_scene_3d_sec', 'ar_scene_3d_models_sec', 'ar_scene_3d_turn_sec', 'ar_scene_3d_tapped',
+        'ar_camera_other_cards', 'ar_camera_other_card_stations'], 'stations_export too');
 });
 
 // How much of the camera view was live AR. ar_camera_time reports each visit's running totals; the last counts.
@@ -206,11 +208,58 @@ test('the camera mode logs the event with the fields ar_overlay_activated carrie
     const OV = read('ar-app/js/ar-overlay.js');
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_fallback', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, reason: reason\s*\}\);/);
     assert.match(OV, /logEvent\('ar_overlay_activated', \{ scenario: ctx\.scenarioId, location: ctx\.locationIndex, role: ctx\.role,/);
-    // ...and no other event but where the view's time went (ar_camera_time, below)
-    // and the student's camera button (ar_camera_choice).
-    assert.deepEqual([...MODE.matchAll(/logEvent\('([a-z_]+)'/g)].map((m) => m[1]).sort(), ['ar_camera_choice', 'ar_camera_fallback', 'ar_camera_time']);
+    // ...and no other event but where the view's time went (ar_camera_time, below),
+    // the student's camera button (ar_camera_choice) and another station's card
+    // in the camera (ar_camera_other_card).
+    assert.deepEqual([...MODE.matchAll(/logEvent\('([a-z_]+)'/g)].map((m) => m[1]).sort(),
+        ['ar_camera_choice', 'ar_camera_fallback', 'ar_camera_other_card', 'ar_camera_time']);
+    assert.match(MODE, /global\.LA\.logEvent\('ar_camera_other_card', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role,\s*card_scenario: t\.scenarioId, card_location: t\.locationIndex\s*\}\);/);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_choice', \{\s*scenario: info\.scenarioId, location: info\.locationIndex, role: info\.role, on: !!on\s*\}\);/);
     assert.match(MODE, /global\.LA\.logEvent\('ar_camera_time', \{\s*scenario: c\.info\.scenarioId, location: c\.info\.locationIndex, role: c\.info\.role, visit: c\.visit,/);
     assert.match(MODE, /room_s: \+\(t\.room \/ 1000\)\.toFixed\(1\), picture_s: \+\(t\.picture \/ 1000\)\.toFixed\(1\),\s*models_s: \+\(t\.models \/ 1000\)\.toFixed\(1\), tilt_s: \+\(t\.tilt \/ 1000\)\.toFixed\(1\),\s*tapped_3d: tapped3d\(\), final: !!final/);
     assert.ok(!/logEvent\(/.test(read('ar-app/js/station-cards.js')) && !/logEvent\(/.test(read('ar-app/js/camera-ar-config.js')));
+});
+
+// Another station's card in the camera (CARD-PICTURES): one event per
+// sighting, two columns appended at the end.
+const other = (s, location, card_location, min) => ev(s.sessionId, 'ar_camera_other_card',
+    { scenario: 'hvac-refrigeration-01', location, role: 'navigator', card_scenario: 'hvac-refrigeration-01', card_location }, min);
+test('each station row carries the other stations\' cards the camera saw there', async () => {
+    const events = [...EVENTS, other(AR, 0, 1, 4), other(AR, 0, 1, 6), other(AR, 1, 0, 20), other(PAPER, 0, 1, 2)];
+    const ex = researchExport({ sessions: [AR, PAPER], events });
+    const rows = JSON.parse(await ex.exportStations({ format: 'json' }));
+    const row = (sid, n) => rows.find((r) => r.session_id === sid && r.station_number === n);
+    assert.equal(row('sess_ar', 1).ar_camera_other_cards, 2);
+    assert.equal(row('sess_ar', 1).ar_camera_other_card_stations, '2;2', 'the cards\' stations, 1-based');
+    assert.equal(row('sess_ar', 2).ar_camera_other_cards, 1);
+    assert.equal(row('sess_ar', 2).ar_camera_other_card_stations, '1');
+    assert.equal(row('sess_p', 1).ar_camera_other_cards, null, 'paper: no AR view, so no value');
+    assert.equal(row('sess_p', 1).ar_camera_other_card_stations, null);
+    // None seen: a measured 0.
+    const none = JSON.parse(await researchExport({ sessions: [AR], events: EVENTS }).exportStations({ format: 'json' }));
+    assert.deepEqual(none.map((r) => [r.ar_camera_other_cards, r.ar_camera_other_card_stations]), none.map(() => [0, '']));
+    // The event never joins a station's own events, so no other column moves.
+    for (const list of Object.values(ex.groupByStation(events.filter((e) => e.sessionId === 'sess_ar')))) {
+        assert.ok(!list.some((e) => e.eventType === 'ar_camera_other_card'));
+    }
+    for (const r of none) {
+        const w = rows.find((x) => x.session_id === 'sess_ar' && x.station_number === r.station_number);
+        for (const k of Object.keys(r)) {
+            if (k === 'ar_camera_other_cards' || k === 'ar_camera_other_card_stations') continue;
+            assert.deepEqual(w[k], r[k], `${k} changed because of another card`);
+        }
+    }
+});
+
+test('the CARD-PICTURES seam names the event, the columns and the date', () => {
+    const src = read('ar-app/analytics/export-seams.js');
+    const at = src.indexOf("id: 'CARD-PICTURES'");
+    assert.ok(at > 0, 'the seam is listed');
+    const block = src.slice(at, src.indexOf('}]', at) + 2);
+    for (const w of ['ar_camera_other_card', 'ar_camera_other_cards', 'ar_camera_other_card_stations', 'no QR code',
+        'js/camera-mode.js', 'js/station-cards.js', '11 December 2026', 'no_lock']) {
+        assert.ok(block.includes(w), `the seam names ${w}`);
+    }
+    assert.ok(block.includes("affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned']"), 'AR arms only');
+    assert.ok(block.includes("fixCommittedUtc: '2026-12-11'"));
 });

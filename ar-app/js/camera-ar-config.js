@@ -300,6 +300,12 @@
         // the hold off, only while a clue is open).
         held: { en: 'The card stays on the screen: you can move the phone.',
             el: 'Η κάρτα μένει στην οθόνη: μπορείς να μετακινήσεις το κινητό.' },
+        // The camera sees another station's card (js/camera-mode.js): in
+        // class it says whose card it is, in the camera demo it opens it.
+        otherCard: { en: 'The card in the camera is for Station {n}. Your team is at Station {m}.',
+            el: 'Η κάρτα στην κάμερα είναι για τον σταθμό {n}. Η ομάδα σου είναι στον σταθμό {m}.' },
+        openingCard: { en: 'Opening the station on the card in the camera…',
+            el: 'Ανοίγει ο σταθμός της κάρτας στην κάμερα…' },
         // The 3D room (js/ar-depth.js). An iPhone asks once for motion access,
         // from this button; then (or at once where no permission is asked)
         // one line tells the student how to look inside.
@@ -325,8 +331,8 @@
         // Hub (teacher): the button and its line in the teacher's language, the
         // printed cards in the print language (js/station-cards.js).
         cardsButton: { en: 'Station cards', el: 'Κάρτες σταθμών' },
-        cardsLabel: { en: 'For AR classes: one A4 card per station, with the scene the camera finds and the station QR code.',
-            el: 'Για τάξεις AR: μία κάρτα A4 ανά σταθμό, με τη σκηνή που βρίσκει η κάμερα και τον κωδικό QR του σταθμού.' },
+        cardsLabel: { en: 'For AR classes: one A4 card per station, with the scene the camera finds.',
+            el: 'Για τάξεις AR: μία κάρτα A4 ανά σταθμό, με τη σκηνή που βρίσκει η κάμερα.' },
         cardsPick: { en: 'Choose a scenario first.', el: 'Διαλέξτε πρώτα σενάριο.' },
         cardsTitle: { en: 'MARS-VET Station Cards', el: 'Κάρτες σταθμών MARS-VET' },
         cardsStation: { en: 'Station {n}', el: 'Σταθμός {n}' },

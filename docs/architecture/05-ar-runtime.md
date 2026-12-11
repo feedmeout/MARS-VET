@@ -911,6 +911,39 @@ live, which here means tracking running on the camera image; only before the
 first lock at a station). Every new station entry starts with the camera again.
 Each fallback logs `ar_camera_fallback` {scenario, location, role, reason}.
 
+**The cards the camera knows** (owner's request of 11 December 2026). Besides
+the station's own card, the camera knows the cards of the scenario's other
+stations, and in the camera demo every station's card
+(`assets/mind/manifest.json`). The tracker starts on the station's own card
+alone, so it locks as fast as before. The other cards load meanwhile and are
+joined to it in one MindAR target list, the station's own first: each compiled
+file is one MessagePack map holding a list of one card, so the cards' bytes
+are put under one list as they are, with nothing decoded (`mergeTargets`).
+The tracker then starts again on all of them, on the same video, the next
+time the card is not live in the camera (searching, or held on the screen),
+and a restart after a turn starts on all of them at once. MindAR tries every
+card it knows in each frame of its search until one matches (28 ms for a
+frame with one card, 0.79 s with all 30, in a desktop browser), so each frame
+tries the station's own card and three of the others in turn
+(`SEARCH_OTHERS`, `searchInTurn`). Another station's card is never drawn on:
+
+- in class (and the ordinary demo) the caption names it, "The card in the
+  camera is for Station 2. Your team is at Station 1." (`otherCard`), until it leaves the
+  view, and the 10-s rule waits while it is in view, then starts again: the
+  camera works, the student holds the wrong card;
+- in the camera demo, a card seen for 700 ms (`OTHER_DWELL_MS`) opens its
+  station ("Opening the station on the card in the camera…", `openingCard`): one of the
+  scenario's in the page (`goToLocation`), another scenario's as a new page
+  with the address's other settings (`openCardStation` in the scene viewer).
+  The browser may ask for the camera again on the new page.
+
+Each sighting logs `ar_camera_other_card` {scenario, location, role,
+card_scenario, card_location}. `CameraAR.state()` gives `otherCard` (the card
+in view, or null) and `cards` (how many the tracker knows). A stopped tracker's
+GPU tensors (each card's tracking picture, about 0.4 MB), which MindAR's own
+`dispose` leaves, are freed 3 s after it stops, once its loop cannot reach
+them.
+
 **The student's camera button** (owner's request of 7 December 2026). Wherever
 the camera could run at a station (`CameraAR.usable`: the switch, the ordinary
 demo included, or the camera demo; a station with a printed card; a student
@@ -952,15 +985,21 @@ address never carries it.
 
 **Printed cards.** The hub's QR section gains "Station cards"
 (`ar-app/js/station-cards.js`): one A4 landscape sheet per station with the
-target art 230 mm wide, the station QR (a link to `scene-viewer.html` at that
-station) in the margin beside the art, the station number and scenario name in
-small type, and the teacher footer "Print on matte paper. Do not laminate."
+target art 230 mm wide, the station number and scenario name in small type in
+the margin beside the art, and the teacher footer "Print on matte paper. Do
+not laminate." Since 11 December 2026 (owner's request) a class card has no QR
+code: in class the student app opens each station for the team and the camera
+then finds the card, and the card's code (a link to `scene-viewer.html` at
+that station) opened the station on its own, outside the app's way through
+the stations. The camera demo's sheets keep theirs (`buildSheets` with the
+demo's address for each station).
 
 **The camera demo.** `camera-demo.html` (linked from `demo.html`, owner
 decision of 26 November 2026) runs the mode whatever the switch says, for a viva or
 a visit: every station with a camera button per role, each station's card full
 screen (`?card=<key>`) and as A4 sheets whose QR codes open the station in the
-demo (`?station=<key>`). `js/camera-demo.js` makes its tab a demonstration tab
+demo (`?station=<key>`). Once a station is open, any other station's card in
+the camera opens that station (above). `js/camera-demo.js` makes its tab a demonstration tab
 (`marsvet-demo-mode`, so `firebase-config.js` swaps in the in-browser backend
 of `js/demo-mode.js`: sample data, nothing saved, no account) and sets
 `marsvet-camera-demo`; with both, `CameraARConfig.cameraDemo()` turns the
@@ -1186,7 +1225,7 @@ AR module load map (actual `<script src>` tags, not comment mentions):
 | `js/ar-lively.js`, `js/ar-depth.js` (the lively clues and the 3D room: the camera view's, and a teacher's scene in 3D) | `scene-viewer.html` only |
 | `js/scene-3d.js` (a teacher's scene in 3D, screen view) | `scene-viewer.html` only |
 | `js/object-pool.js` (the Scene Builder's objects; the viewer reads a joined picture with it) | `hub.html`, `scene-viewer.html` |
-| `js/station-cards.js` | `hub.html` only |
+| `js/station-cards.js` | `hub.html`, `camera-demo.html` |
 | `js/ar-session-guard.js` | `scene-viewer.html` only |
 | `js/rashomon-narrative.js`, `js/living-story.js` | `index.html`, `scene-viewer.html` |
 | `js/collab-scene.js` | `scene-viewer.html` only |

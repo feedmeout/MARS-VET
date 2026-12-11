@@ -3,11 +3,13 @@
  *
  * With the camera switch on (for the test tab, on the local server), the QR
  * section for AR conditions gains "Station cards": one A4 sheet per station,
- * with the station's target art at least 18 cm wide, the station QR in the
- * margin outside the art, the station number and scenario name in small type
- * and the teacher footer "Print on matte paper. Do not laminate." With the
- * switch off the section is exactly as it was. Paper-condition case mats are
- * a different generator (tests/e2e/case-mat.spec.mjs).
+ * with the station's target art at least 18 cm wide, the station number and
+ * scenario name in small type in the margin outside the art, no QR code (in
+ * class the student app opens each station; the camera demo's sheets carry
+ * one, tests/e2e/camera-demo.spec.mjs) and the teacher footer "Print on
+ * matte paper. Do not laminate." With the switch off the section is exactly
+ * as it was. Paper-condition case mats are a different generator
+ * (tests/e2e/case-mat.spec.mjs).
  *
  * Uses the fake-Firebase fixture so hub.html's auth gate passes.
  */
@@ -47,7 +49,7 @@ async function hub(baseURL, { switchOn }) {
     return { browser, context, page };
 }
 
-test('station cards: one A4 sheet per station, art ≥ 18 cm, QR beside the art, labels and footer', async ({ baseURL }) => {
+test('station cards: one A4 sheet per station, art ≥ 18 cm, labels beside the art, no QR code, footer', async ({ baseURL }) => {
     const { browser, context, page } = await hub(baseURL, { switchOn: true });
     try {
         const box = page.locator('#qr-section #station-cards');
@@ -76,28 +78,26 @@ test('station cards: one A4 sheet per station, art ≥ 18 cm, QR beside the art,
             await expect(sheet.locator('.sc-art')).toHaveAttribute('src', /images\/scenes\/hvac-refrigeration-01_[a-z_]+_target\.svg$/);
             await expect.poll(() => sheet.locator('.sc-art').evaluate((i) => i.complete && i.naturalWidth), { timeout: 10000 })
                 .toBeGreaterThan(0);
-            await expect(sheet.locator('.sc-qr')).toHaveAttribute('src', /^data:image\/png;base64,/);
-            await expect(sheet.locator('.sc-qr')).toHaveAttribute('data-url',
-                new RegExp(`/scene-viewer\\.html\\?scenario=hvac-refrigeration-01&location=${n - 1}$`));
+            await expect(sheet.locator('.sc-qr'), 'a class card has no QR code').toHaveCount(0);
             const geo = await sheet.evaluate((s) => {
-                const a = s.querySelector('.sc-art').getBoundingClientRect(), q = s.querySelector('.sc-qr').getBoundingClientRect();
-                const overlap = Math.min(a.right, q.right) - Math.max(a.left, q.left) > 0 && Math.min(a.bottom, q.bottom) - Math.max(a.top, q.top) > 0;
-                return { artWidth: a.width, artHeight: a.height, overlap, qrLeftOfArtRight: q.left - a.right };
+                const a = s.querySelector('.sc-art').getBoundingClientRect(), m = s.querySelector('.sc-station').getBoundingClientRect();
+                const overlap = Math.min(a.right, m.right) - Math.max(a.left, m.left) > 0 && Math.min(a.bottom, m.bottom) - Math.max(a.top, m.top) > 0;
+                return { artWidth: a.width, artHeight: a.height, overlap, labelLeftOfArtRight: m.left - a.right };
             });
             expect(geo.artWidth, 'the art is at least 18 cm wide').toBeGreaterThanOrEqual(180 * MM - 1);
             expect(geo.artHeight / geo.artWidth).toBeCloseTo(2 / 3, 2);
-            expect(geo.overlap, 'the QR is in the margin, not on the art').toBe(false);
-            expect(geo.qrLeftOfArtRight).toBeGreaterThan(0);
+            expect(geo.overlap, 'the station number is in the margin, not on the art').toBe(false);
+            expect(geo.labelLeftOfArtRight).toBeGreaterThan(0);
         }
 
         // The print window: the same sheets, A4 landscape, and it prints.
         await popup.waitForFunction(() => window.__printed === 1, null, { timeout: 15000 });
         await expect(popup.locator('.sc-sheet')).toHaveCount(2);
         expect(await popup.evaluate(() => document.querySelector('style').textContent)).toContain('@page{size:A4 landscape');
-        // The art resolves against the hub (<base>), the QR codes are the drawn images.
+        // The art resolves against the hub (<base>); no QR code.
         expect(await popup.evaluate(() => [...document.querySelectorAll('.sc-art')].map((i) => i.src)))
             .toEqual([1, 2].map(() => expect.stringMatching(/^http:\/\/[^/]+\/images\/scenes\/hvac-refrigeration-01_[a-z_]+_target\.svg$/)));
-        expect(await popup.evaluate(() => [...document.querySelectorAll('.sc-qr')].every((i) => /^data:image\/png;base64,/.test(i.src)))).toBe(true);
+        await expect(popup.locator('.sc-qr')).toHaveCount(0);
         expect(await popup.title()).toBe('MARS-VET Station Cards');
     } finally { await browser.close(); }
 });
