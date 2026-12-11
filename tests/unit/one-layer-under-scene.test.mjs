@@ -3,10 +3,12 @@
  *
  * The space between the scene and the bar shows one thing at a time:
  *
- *  - Station Info, Characters or a character's line has the whole space. The
- *    guide's slot, a camera notice and a collaboration nudge step aside with the
- *    findings (.has-layer) and come back when it closes (so a character's face is
- *    never shown twice, and the guide's line never lies over the Characters panel).
+ *  - Station Info, Characters or a character's line is a page under the header,
+ *    as Decide is (owner's phone test, 11 December 2026): it covers the scene, the
+ *    findings panel and the bar, so a character's face is never shown twice and
+ *    the guide's line never lies over the Characters panel. The findings panel
+ *    stays as it is under it (.has-layer only marks it, for the nudge) and comes
+ *    back where it was.
  *  - The guide's line opens in the page's flow and pushes the findings down, so
  *    nothing below it is covered. The panel fits itself again when the line opens or
  *    folds.
@@ -49,10 +51,22 @@ const CSV = SV;   // the patterns below are exact enough to match the raw page
 
 // ── the space under the scene ───────────────────────────────────────────────
 
-test('1. an open panel has the whole space: the guide\'s slot, a notice and a nudge step aside', () => {
-    assert.match(CSV, /#inspection-findings\.has-layer > \.fd-main,\s*#inspection-findings\.has-layer > \.fd-report \{ display: none; \}/);
-    assert.match(CSV, /#inspection-findings\.has-layer > \.cam-guide-dock,\s*#inspection-findings\.has-layer > \.cam-notice,\s*#inspection-findings\.has-layer > \.cs-nudge \{ display: none; \}/,
-        'the guide\'s face stayed above the open line of the same character');
+test('1. an open panel is a page under the header: the scene, the findings and the bar are under it', () => {
+    const page = (CSV.match(/\n        \.ar-info-panel, \.dialogue-container \{[^}]*\}/) || [''])[0];
+    assert.match(page, /position: fixed; top: var\(--sv-head-bottom, 0px\); bottom: 0; left: 0; right: 0;/,
+        'it opened in the findings panel\'s place, a box a third of the screen tall');
+    assert.match(page, /z-index: 400;/, 'level with Decide');
+    assert.match(page, /overflow-y: auto;/, 'it scrolls by itself');
+    // The three sit with Decide, out of the findings panel, before Decide.
+    const band = CSV.indexOf('<section id="inspection-findings"');
+    const bandEnd = CSV.indexOf('</section>', band);
+    for (const id of ['ar-info-panel', 'dialogue-container', 'agents-panel']) {
+        const at = CSV.indexOf('<div id="' + id + '"');
+        assert.ok(at > bandEnd && at < CSV.indexOf('<div id="decision-container"'), id + ' is a page beside Decide');
+    }
+    // Nothing in the findings panel steps aside: it is covered, and comes back where it was.
+    assert.doesNotMatch(CSV, /#inspection-findings\.has-layer > [^{]*\{ display: none; \}/);
+    assert.doesNotMatch(CSV, /#inspection-findings > \.ar-info-panel/);
 });
 
 test('2. the guide\'s line opens in the page\'s flow, not over the findings', () => {
@@ -94,8 +108,6 @@ test('3a. the panel is the one scroll: its slot, notices, findings and report bu
     assert.doesNotMatch(main, /overflow/, 'the findings scrolled on their own, under the guide\'s slot');
     assert.match(main, /flex: 1 0 auto;/, 'the room the panel has left, and never less than the findings need');
     assert.match(rule('.cam-guide-dock'), /flex: none;/);
-    // The layers keep their own scroll: with them open nothing else shows.
-    assert.match(CSV, /#inspection-findings > \.ar-info-panel,\s*#inspection-findings > \.dialogue-container \{[^}]*overflow-y: auto;/);
 });
 
 test('3b. a tight panel is measured on the whole panel, and gives the fill-the-gap step its room', () => {

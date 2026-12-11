@@ -742,37 +742,34 @@
             opacity: 1;
         }
 
-        /* ── Info / Agents panels ── */
-        .ar-info-panel {
-            position: fixed;
-            top: 130px;
-            top: max(130px, calc(env(safe-area-inset-top) + 110px));
-            /* Below the header when the open demo's DEMO bar is above it
-               (js/demo-mode.js publishes its height; 0 outside the demo). */
-            top: calc(max(130px, calc(env(safe-area-inset-top) + 110px)) + var(--mv-demo-bar-h, 0px));
-            left: 10px;
-            right: 10px;
-            max-width: 400px;
-            margin: 0 auto;
-            background: rgba(255,255,255,0.97);
-            border-radius: 8px;
-            padding: 16px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-            backdrop-filter: blur(10px);
-            display: none;
-            max-height: 50vh;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            z-index: 300;
-            color: var(--text);
+        /* ── Station Info, Characters and a character's line: pages ──
+           Each takes everything under the header, as Decide does
+           (.decision-container): the scene, the findings panel and the bar.
+           They opened in the findings panel's place, a box under the scene
+           a third of an iPhone's screen tall, with the scene and the bar
+           round it (owner's phone test, 11 December 2026). The header stays,
+           and its ← Back brings the scene back, as the page's own × does.
+           The page starts where the header ends (--sv-head-bottom, measured
+           by placeDecidePage), keeps its content in one column of at most
+           640 px and scrolls by itself. While one is open, what it covers
+           takes no taps and no focus (MarsArDialogs, page: true). */
+        .ar-info-panel, .dialogue-container {
+            position: fixed; top: var(--sv-head-bottom, 0px); bottom: 0; left: 0; right: 0;
+            max-width: 1400px; margin-inline: auto;
+            background: #FFFFFF; color: var(--text);
+            overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+            padding-bottom: env(safe-area-inset-bottom);
+            display: none; z-index: 400;
         }
-        .ar-info-panel.active { display: block; animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+        .ar-info-panel.active, .dialogue-container.active { display: block; animation: decideIn 0.2s ease-out; }
+        /* It takes focus itself as it opens (MarsArDialogs): no ring round the whole page. */
+        .ar-info-panel:focus, .dialogue-container:focus { outline: none; }
+        /* The page's icon, its name and its × in a band across its top,
+           lined up with the column under it, as Decide's band holds its name. */
         .info-panel-header {
-            display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 10px;
+            background: #121A2410;
+            padding: 12px max(20px, calc((100% - 600px) / 2));
         }
         /* The close of a light panel (Station info, Characters):
            dark on light. It was the dialogue's white × on the panels' white,
@@ -782,53 +779,16 @@
         .info-panel-header .dialogue-close:hover { background: #D0D7DE; }
         .info-panel-icon { font-size: 1.5rem; }
         .info-panel-title { font-weight: 600; font-size: 1.1rem; color: var(--text); }
-        .info-panel-content { font-size: 1.05rem; line-height: 1.6; color: var(--text); }
+        .info-panel-content {
+            font-size: 1.05rem; line-height: 1.6; color: var(--text);
+            max-width: 640px; margin-inline: auto; box-sizing: border-box; padding: 16px 20px 24px;
+        }
         .info-panel-content ul { margin: 10px 0; padding-left: 20px; }
         .info-panel-content li { margin-bottom: 6px; }
 
-        #agents-panel { max-height: 55vh; overflow-x: hidden; }
-        #agents-panel .info-panel-header {
-            background: #121A2410;
-            margin: -16px -16px 12px -16px;
-            padding: 12px 16px;
-            border-radius: 8px 16px 0 0;
-        }
-
-        /* ── NPC Dialogue ── */
-        .dialogue-container {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: min(520px, calc(100% - 24px));
-            max-height: 75vh;
-            overflow: auto;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
-            z-index: 300;
-            /* display is controlled by .active so the opacity
-               transition below can run on first appearance. */
-            display: block;
-        }
-        /* Use opacity-only transition (no transform animation) so
-           rapid content updates during decision feedback don't
-           re-trigger a slide/scale keyframe and make the dialog
-           appear to shake. */
-        .dialogue-container {
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.2s ease-out, visibility 0s linear 0.2s;
-        }
-        .dialogue-container.active {
-            display: block;
-            opacity: 1;
-            visibility: visible;
-            transition: opacity 0.2s ease-out;
-        }
         .dialogue-header {
             background: var(--primary);
-            color: white; padding: 12px 16px;
+            color: white; padding: 12px max(20px, calc((100% - 600px) / 2));
             display: flex; align-items: center; gap: 12px;
         }
         .npc-avatar {
@@ -848,7 +808,7 @@
             width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
-        .dialogue-body { padding: 16px; }
+        .dialogue-body { max-width: 640px; margin-inline: auto; box-sizing: border-box; padding: 16px 20px; }
         /* The greeting is assembled as pieces.join('\n\n') and NPC
            dialogue is authored with breaks too, but displayDialogue writes it
            into innerHTML, where a newline is just whitespace: every break
@@ -862,8 +822,8 @@
            Fixed in CSS rather than by converting the breaks to <br>, because
            the typewriter types with innerHTML = text.substring(0, i + 1) — it
            would slice a tag down the middle and render "<b" on its way past. */
-        .dialogue-text { font-size: 1rem; line-height: 1.6; color: var(--text); min-height: 60px; white-space: pre-line; }
-        .dialogue-options { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+        .dialogue-text { font-size: 1.05rem; line-height: 1.6; color: var(--text); min-height: 60px; white-space: pre-line; }
+        .dialogue-options { max-width: 640px; margin-inline: auto; box-sizing: border-box; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 8px; }
         .dialogue-option {
             background: #F7F9FB; border: 2px solid var(--border);
             border-radius: 6px; padding: 12px 16px; text-align: left;
@@ -947,11 +907,9 @@
             }
         }
 
-        /* ── Landscape on short viewports (e.g. an iPhone rotated): the info
-           panel otherwise starts a third of the way down a ~390px-tall screen
-           with a 50vh cap, cramming the scene text into a tiny scroll box (the
-           lead's "landscape became even worse"). Reclaim the vertical room and
-           nudge the body copy up a notch. ── */
+        /* ── Landscape on short viewports (e.g. an iPhone rotated): the
+           header and the bar are compacted, and Station Info's text is a notch
+           larger, the page being as short as the screen is. ── */
         @media (orientation: landscape) and (max-height: 480px) {
             /* Phones in landscape are very short, so the three chrome bands used
                to squeeze the wide 3:2 scene to a sliver (it was actually SMALLER
@@ -964,10 +922,6 @@
             .control-btn { flex-direction: row; gap: 6px; padding: 3px 9px; }
             .control-btn .icon { font-size: 1.05rem; }
 
-            .ar-info-panel, #agents-panel {
-                top: max(8px, env(safe-area-inset-top));
-                max-height: 86vh;
-            }
             .info-panel-content { font-size: 1.08rem; line-height: 1.55; }
         }
 
@@ -1015,31 +969,6 @@
             border-top: 1px solid #0a0d14;
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         }
-        /* One layer at a time. Station Info, a
-           character's line and Characters sit inside the findings
-           panel and open in its place: the findings and the report button
-           step aside while one is open (.has-layer, MarsArDialogs), so a
-           panel never covers the scene or a clue's card. */
-        #inspection-findings > .ar-info-panel,
-        #inspection-findings > .dialogue-container {
-            position: static;
-            top: auto; left: auto; right: auto; bottom: auto;
-            transform: none;
-            width: auto; max-width: none;
-            margin: 0;
-            max-height: none;
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-            box-shadow: none;
-            backdrop-filter: none;
-            z-index: auto;
-            animation: none;
-        }
-        #inspection-findings > .dialogue-container:not(.active) { display: none; }
-        #inspection-findings.has-layer > .fd-main,
-        #inspection-findings.has-layer > .fd-report { display: none; }
-        #inspection-findings > .dialogue-container .dialogue-text { font-size: 1.05rem; line-height: 1.5; }
         @media (orientation: portrait) {
             .scene-container { flex: 0 0 auto; }
             .scene-image-wrapper { width: 100%; height: auto; max-height: none; }
@@ -1278,13 +1207,6 @@
            room. */
         .cam-guide-dock { display: block; position: relative; flex: none; min-height: 44px; margin: 0 0 8px; }
         .cam-guide-dock:empty { display: none; }
-        /* While Station Info, Characters or a character's line is open it has
-           the whole space under the scene: the guide's chip and a camera
-           notice step aside with the findings and come back when it closes
-. */
-        #inspection-findings.has-layer > .cam-guide-dock,
-        #inspection-findings.has-layer > .cam-notice,
-        #inspection-findings.has-layer > .cs-nudge { display: none; }
         /* A panel too short for what it shows: in Safari on an iPhone the
            open card's question sat under the guide's slot, scrolled up out
            of sight while the two calls showed.
@@ -1444,56 +1366,55 @@
         <!-- The room under the findings that lets the panel rest just under
              the guide's slot (see keepActionInView); none until a step needs it. -->
         <div class="fd-spare" id="fd-spare" aria-hidden="true"></div>
-        <!-- One layer at a time (a character's
-             box must not sit over the clue card over the scene). Station Info, a
-             character's line and Characters open HERE, in the
-             findings panel's place: while one is open the findings and the
-             report button step aside (.has-layer, set by MarsArDialogs),
-             and closing it brings them back. Nothing floats over the scene
-             or the questions; Decide stays a sheet of its own. -->
-        <!-- Info Panel -->
-        <div id="ar-info-panel" class="ar-info-panel">
-            <div class="info-panel-header">
-                <span class="info-panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
-                <span class="info-panel-title" id="info-panel-title">Location Info</span>
-                <button class="dialogue-close" onclick="toggleInfoPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-            </div>
-            <div class="info-panel-content" id="ar-info-content"></div>
-        </div>
-
-        <!-- NPC Dialogue Container -->
-        <div id="dialogue-container" class="dialogue-container">
-            <div class="dialogue-header">
-                <div class="npc-avatar" id="npc-avatar"><span class="micon micon-user-round" aria-hidden="true"></span></div>
-                <div class="npc-info">
-                    <div class="npc-name" id="npc-name">NPC</div>
-                    <div class="npc-role" id="npc-role">Character</div>
-                </div>
-                <button class="dialogue-close" onclick="closeDialogue()" aria-label="Close">×</button>
-            </div>
-            <div class="dialogue-body">
-                <div class="dialogue-text" id="dialogue-text"></div>
-            </div>
-            <div class="dialogue-options" id="dialogue-options"></div>
-        </div>
-
-        <!-- Characters Panel -->
-        <div id="agents-panel" class="ar-info-panel" style="display: none;">
-            <div class="info-panel-header">
-                <span class="info-panel-icon"><span class="micon micon-users" aria-hidden="true"></span></span>
-                <span class="info-panel-title" id="agents-panel-title">Characters</span>
-                <button class="dialogue-close" onclick="toggleAgentsPanel()" aria-label="Close" style="margin-left: auto;">×</button>
-            </div>
-            <div class="info-panel-content" id="agents-panel-content">
-                <div id="agents-list"></div>
-            </div>
-        </div>
     </section>
 
 
 
     <!-- Zoom indicator -->
     <div class="zoom-indicator" id="zoom-indicator">1.0x</div>
+
+    <!-- Station Info, a character's line and Characters: pages under the
+         header, as Decide is (see .ar-info-panel). Each covers the scene, the
+         findings panel and the bar; the header's ← Back and the page's ×
+         bring the scene back. Before Decide, so that Decide, opened by the
+         team's decision while one of them is open, lies on top. -->
+    <!-- Info Panel -->
+    <div id="ar-info-panel" class="ar-info-panel">
+        <div class="info-panel-header">
+            <span class="info-panel-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></span>
+            <span class="info-panel-title" id="info-panel-title">Location Info</span>
+            <button class="dialogue-close" onclick="toggleInfoPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+        </div>
+        <div class="info-panel-content" id="ar-info-content"></div>
+    </div>
+
+    <!-- NPC Dialogue Container -->
+    <div id="dialogue-container" class="dialogue-container">
+        <div class="dialogue-header">
+            <div class="npc-avatar" id="npc-avatar"><span class="micon micon-user-round" aria-hidden="true"></span></div>
+            <div class="npc-info">
+                <div class="npc-name" id="npc-name">NPC</div>
+                <div class="npc-role" id="npc-role">Character</div>
+            </div>
+            <button class="dialogue-close" onclick="closeDialogue()" aria-label="Close">×</button>
+        </div>
+        <div class="dialogue-body">
+            <div class="dialogue-text" id="dialogue-text"></div>
+        </div>
+        <div class="dialogue-options" id="dialogue-options"></div>
+    </div>
+
+    <!-- Characters Panel -->
+    <div id="agents-panel" class="ar-info-panel" style="display: none;">
+        <div class="info-panel-header">
+            <span class="info-panel-icon"><span class="micon micon-users" aria-hidden="true"></span></span>
+            <span class="info-panel-title" id="agents-panel-title">Characters</span>
+            <button class="dialogue-close" onclick="toggleAgentsPanel()" aria-label="Close" style="margin-left: auto;">×</button>
+        </div>
+        <div class="info-panel-content" id="agents-panel-content">
+            <div id="agents-list"></div>
+        </div>
+    </div>
 
     <!-- Decide: a page under the header (see .decision-container). The
          header's ← Back closes it, and so does Escape; it had a "−" of its
@@ -3662,17 +3583,21 @@
          * consent, so "← Back" from such
          * a station must not show the research consent form. In a camera-demo tab
          * every exit goes back to the demo page instead
-         * (CameraARConfig.demoReturn, null in every other tab), and the report
-         * button leaves the demo page a note saying where the report is
-         * written in class. A student's exits are unchanged.
+         * (CameraARConfig.demoReturn, null in every other tab), save the
+         * report button: it marks the tab ('camera-demo-report') and goes on
+         * to the report, which index.html opens for the tab as a guest
+         * holding the station's role (owner's phone test, 11 December 2026;
+         * it led back to the demo page with a note). A student's exits are
+         * unchanged.
          */
         function leaveViewer(url, why) {
             var demo = (window.CameraARConfig && typeof window.CameraARConfig.demoReturn === 'function')
                 ? window.CameraARConfig.demoReturn() : null;
-            if (demo) {
-                if (why === 'report') {
-                    try { sessionStorage.setItem('camera-demo-said', 'report'); } catch (e) { /* the page just opens */ }
-                }
+            if (demo && why === 'report') {
+                // The camera demo's report opens as a student's does: the
+                // mark lets the tab into the student app for it (index.html).
+                try { sessionStorage.setItem('camera-demo-report', '1'); } catch (e) { url = demo; }
+            } else if (demo) {
                 url = demo;
             }
             window.location.replace(url);
@@ -3693,6 +3618,12 @@
             var decide = document.getElementById('decision-container');
             if (decide && decide.classList.contains('active') && window.minimizeDecision) {
                 window.minimizeDecision();
+                return;
+            }
+            // So it is on Station Info, Characters and a character's line,
+            // pages under the header too.
+            if (layerOpen()) {
+                closeLayers();
                 return;
             }
             var p = new URLSearchParams();
@@ -3734,7 +3665,15 @@
         }
         window.closeAllPanels = closeAllPanels;
 
-        /** Close what opens in the findings panel's place, and nothing else (not Decide). */
+        /** Is Station Info, Characters or a character's line open? */
+        function layerOpen() {
+            return ['ar-info-panel', 'agents-panel', 'dialogue-container'].some(function (id) {
+                var n = document.getElementById(id);
+                return !!n && n.classList.contains('active') && n.style.display !== 'none';
+            });
+        }
+
+        /** Close Station Info, Characters and a character's line, and nothing else (not Decide). */
         function closeLayers() {
             setMoreMenu(false);
             if (window.dialogueSystem) { try { window.dialogueSystem.hide(); } catch (e) {} }
@@ -4356,7 +4295,7 @@
 
         /**
          * The Decide page starts where the header ends (.decision-container's
-         * top). The header is one line or two (the station's name), lower on
+         * top), and so do Station Info, Characters and a character's line. The header is one line or two (the station's name), lower on
          * a phone with a notch and under the open demo's DEMO bar, so its
          * edge is measured: when the page opens, and when the header or the
          * window changes size. Each time the page opens or closes, the
@@ -4385,6 +4324,17 @@
                         if (page.classList.contains('active')) placeDecidePage();
                         updateDecideButtonState();
                     }).observe(page, { attributes: true, attributeFilter: ['class'] });
+                }
+                // Station Info, Characters and a character's line start at
+                // the same edge.
+                if (typeof MutationObserver === 'function') {
+                    ['ar-info-panel', 'agents-panel', 'dialogue-container'].forEach(function (id) {
+                        var layer = document.getElementById(id);
+                        if (!layer) return;
+                        new MutationObserver(function () {
+                            if (layer.classList.contains('active')) placeDecidePage();
+                        }).observe(layer, { attributes: true, attributeFilter: ['class'] });
+                    });
                 }
             } catch (e) { /* the first measure stays */ }
         })();
@@ -4754,8 +4704,9 @@
                         wrapperEl: wrapperEl,
                         // Its nudge goes under the guide's slot in the
                         // findings panel, in the page's flow, never over the
-                        // scene, and waits while a panel or a menu has the
-                        // space.
+                        // scene, and waits while Station Info, Characters or
+                        // a character's line (.has-layer) or More's menu
+                        // (.has-menu) is open.
                         noticeHost: document.getElementById('inspection-findings') || document.getElementById('scene-container') || wrapperEl,
                         noticeAfter: document.getElementById('cam-guide-dock'),
                         quiet: function () {
@@ -5118,9 +5069,9 @@
     /* ====================================================================
        Dialog semantics for the four AR overlays (no Vocabulary panel).
 
-       Decide, Talk, Info and Characters all open as centred
-       fixed overlays over the camera view, and none of them behaved like a
-       dialog: a grep of scene-viewer.html for `role="dialog"`, `aria-modal`,
+       Decide, Talk (a character's line), Info and Characters are pages
+       under the header; they opened as centred overlays over the camera
+       view once, and none of them behaved like a dialog: a grep of scene-viewer.html for `role="dialog"`, `aria-modal`,
        `.focus()`, `keydown` and `Escape` returned ZERO matches.
 
        So a student navigating by keyboard pressed Enter on "Decide", the
@@ -5157,15 +5108,16 @@
             // The findings panel does not step aside for it (syncLayer).
             { id: 'decision-container', labelledBy: 'decision-title', inPage: true, page: true,
               close: function () { if (window.minimizeDecision) window.minimizeDecision(); } },
-            // inPage: opens in the findings panel's place, so it
-            // is a labelled region of the page, not a modal dialog: Escape
-            // still closes it and focus still goes in and comes back, but Tab
-            // is not held inside, and the rest of the page is not hidden.
-            { id: 'dialogue-container', labelledBy: 'npc-name', inPage: true,
+            // layer: a character's line, Station Info and Characters are
+            // pages under the header as Decide is (owner's phone test,
+            // 11 December 2026); they opened in the findings panel's place.
+            // While one is open the findings panel carries .has-layer, so
+            // the collaboration nudge waits (quiet) as it did then.
+            { id: 'dialogue-container', labelledBy: 'npc-name', inPage: true, page: true, layer: true,
               close: function () { if (window.closeDialogue) window.closeDialogue(); } },
-            { id: 'ar-info-panel', labelledBy: 'info-panel-title', inPage: true,
+            { id: 'ar-info-panel', labelledBy: 'info-panel-title', inPage: true, page: true, layer: true,
               close: function () { if (window.toggleInfoPanel) window.toggleInfoPanel(); } },
-            { id: 'agents-panel', labelledBy: 'agents-panel-title', inPage: true,
+            { id: 'agents-panel', labelledBy: 'agents-panel-title', inPage: true, page: true, layer: true,
               close: function () { if (window.toggleAgentsPanel) window.toggleAgentsPanel(); } }
         ];
 
@@ -5200,11 +5152,11 @@
         }
 
         /**
-         * Move focus into a dialog that has just opened. A page (Decide) takes
-         * focus itself, so its name is read and Tab goes on to the guide's
-         * tip, the question and the options in order; its first control is
-         * the guide's tip, which the guide can replace a moment later, and
-         * focus on a replaced node falls back to the body.
+         * Move focus into a dialog that has just opened. A page takes focus
+         * itself, so its name is read and Tab goes on through it in order.
+         * On Decide the first control is the guide's tip, which the guide
+         * can replace a moment later, and focus on a replaced node falls
+         * back to the body.
          */
         function focusInto(node, entry) {
             if (entry && entry.page) {
@@ -5231,19 +5183,27 @@
             }
         }
 
-        /** The findings panel steps aside while an in-page panel is open. */
+        /**
+         * While Station Info, Characters or a character's line is open, the
+         * findings panel says so (.has-layer) and the collaboration nudge
+         * waits. The panel itself stays as it is under the page, so it comes
+         * back where it was.
+         */
         function syncLayer() {
             var host = el('inspection-findings');
             if (!host) return;
             var any = REGISTRY.some(function (entry) {
-                return entry.inPage && !entry.page && isOpen(el(entry.id));
+                return entry.layer && isOpen(el(entry.id));
             });
             host.classList.toggle('has-layer', any);
         }
 
-        // What a page made inert when it opened, so that closing it gives
-        // back exactly that and leaves alone anything inert for its own reasons.
+        // What the open pages made inert, so that closing them gives back
+        // exactly that and leaves alone anything inert for its own reasons,
+        // and which pages they were: a page that takes another's place
+        // (Characters, then a character's line) is covered afresh.
         var covered = [];
+        var coveredFor = '';
 
         /** Fixed above the page (a notice, a banner): it is not covered. */
         function floatsAbove(child, page) {
@@ -5257,30 +5217,33 @@
         }
 
         /**
-         * A page (Decide) covers everything under the header: the body's
-         * other children take no focus and no taps while it is open. The
-         * header, the open demo's DEMO bar and the page itself stay, and so
-         * do a live region (the offline line, which must still be read out)
-         * and anything fixed above the page.
+         * A page (Decide, Station Info, Characters, a character's line)
+         * covers everything under the header: the body's other children take
+         * no focus and no taps while it is open. The header, the open demo's
+         * DEMO bar and the open pages themselves stay (Decide can open over
+         * another page), and so do a live region (the offline line, which
+         * must still be read out) and anything fixed above the page.
          */
         function syncCover() {
-            var page = null;
+            var pages = [];
             REGISTRY.forEach(function (entry) {
-                if (entry.page && isOpen(el(entry.id))) page = el(entry.id);
+                var node = el(entry.id);
+                if (entry.page && isOpen(node)) pages.push(node);
             });
-            if (page && !covered.length) {
-                Array.prototype.forEach.call(document.body.children, function (child) {
-                    if (child === page || child.contains(page)) return;
-                    if (child.matches && child.matches('.ar-header, #marsvet-demo-ribbon, script, style, ' +
-                        '[role="status"], [role="alert"], [aria-live]')) return;
-                    if (child.hasAttribute('inert') || floatsAbove(child, page)) return;
-                    child.setAttribute('inert', '');
-                    covered.push(child);
-                });
-            } else if (!page && covered.length) {
-                covered.forEach(function (child) { child.removeAttribute('inert'); });
-                covered = [];
-            }
+            var key = pages.map(function (p) { return p.id; }).join(' ');
+            if (key === coveredFor) return;
+            coveredFor = key;
+            covered.forEach(function (child) { child.removeAttribute('inert'); });
+            covered = [];
+            if (!pages.length) return;
+            Array.prototype.forEach.call(document.body.children, function (child) {
+                if (pages.some(function (p) { return child === p || child.contains(p); })) return;
+                if (child.matches && child.matches('.ar-header, #marsvet-demo-ribbon, script, style, ' +
+                    '[role="status"], [role="alert"], [aria-live]')) return;
+                if (child.hasAttribute('inert') || floatsAbove(child, pages[0])) return;
+                child.setAttribute('inert', '');
+                covered.push(child);
+            });
         }
 
         /**
@@ -5306,6 +5269,10 @@
                     }
                     stack.push(entry.id);
                     markUp(entry, node);
+                    // What the open pages cover is worked out before focus
+                    // goes in: a page that takes another's place (a
+                    // character's line after Characters) was covered by it.
+                    syncCover();
                     focusInto(node, entry);
                 } else if (!open && at !== -1) {
                     stack.splice(at, 1);
@@ -5382,8 +5349,9 @@
 
             if (key !== 'Tab') return;
             // Keep Tab inside the dialog. Without the trap, Tab walks straight
-            // out into the bottom control bar the modal is covering. An
-            // in-page panel covers nothing, so Tab moves on as on any page.
+            // out into the bottom control bar the modal is covering. A page
+            // holds no trap: what it covers is inert, so Tab moves on through
+            // the header and the page.
             var topId = stack[stack.length - 1];
             var topEntry = REGISTRY.filter(function (r) { return r.id === topId; })[0];
             if (topEntry && topEntry.inPage) return;

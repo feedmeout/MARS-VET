@@ -339,7 +339,9 @@ test('one layer: the room takes the picture\'s place in its own frame; the hint 
     assert.match(css, /\.s3d-canvas\{position:absolute;/, 'the canvas in the picture\'s wrapper');
     assert.match(css, /\.s3d-msg\{[^}]*text-align:justify/, 'running text justified');
     assert.ok(!/\.s3d-hint\{[^}]*position:(fixed|absolute)/.test(css), 'the hint is never laid over anything');
-    assert.match(css, /#inspection-findings\.has-layer>\.s3d-hint\{display:none\}/, 'and steps aside while the panel shows a card');
+    // Station Info, Characters and a character's line are pages over the
+    // findings panel: the hint stays where it is under them.
+    assert.doesNotMatch(css, /has-layer/, 'nothing in the findings panel steps aside for a page');
     // The picture hides while the room shows, and comes back after.
     assert.match(js, /visibility/);
 });

@@ -12,12 +12,15 @@
  * is opened by decision-system.js. Watching the state, not the callers, covers
  * the decision modal without reaching into another module.
  *
- * Decide is a page under the header, not a sheet over the scene. It is a
- * labelled region like the panels in the findings panel's place, Tab is not
- * held in it (the header's ← Back, its way out, stays in reach), and what it
- * covers, the scene, the findings panel and the bar, is inert while it is open,
- * so neither Tab nor a tap can land on what cannot be seen. Its confirm is a
- * step inside it, still pushed on the stack: Escape means "Choose again" and Tab
+ * Decide is a page under the header, not a sheet over the scene, and so are
+ * Station Info, Characters and a character's line (owner's phone test,
+ * 11 December 2026; they opened in the findings panel's place). Each is a
+ * labelled region, Tab is not held in it (the header's ← Back, its way out,
+ * stays in reach), and what it covers, the scene, the findings panel and the
+ * bar, is inert while it is open, so neither Tab nor a tap can land on what
+ * cannot be seen. A page that takes another's place (a character's line after
+ * Characters) is uncovered before focus goes in. Decide's confirm is a step
+ * inside it, still pushed on the stack: Escape means "Choose again" and Tab
  * stays in its two buttons.
  *
  * The tests are BEHAVIOURAL, not a source scan: the real IIFE is lifted out of
@@ -86,7 +89,8 @@ function makeNode(id, doc) {
         setAttribute: (k, v) => attrs.set(k, String(v)),
         removeAttribute: (k) => attrs.delete(k),
         hasAttribute: (k) => attrs.has(k),
-        focus() { doc.activeElement = node; },
+        // An inert node takes no focus, as in the browser.
+        focus() { if (!attrs.has('inert')) doc.activeElement = node; },
         contains: (other) => other === node || node.children.indexOf(other) !== -1,
         querySelectorAll: () => node.children.slice(),
         _attrs: attrs,
@@ -168,19 +172,18 @@ function shut(node) { node.classList.remove('active'); node.style.display = 'non
 test('opening a dialog moves focus into it', () => {
     // show() must do more than `classList.add('active')`: otherwise focus stays
     // on the Decide button in the bar behind the modal.
+    // A page takes focus itself, so its name is read first and Tab goes on
+    // in order. On Decide the first control is the guide's tip, which the
+    // guide replaces a moment later: focus left there fell to the body.
     const w = makeWorld();
-    w.doc.activeElement = w.trigger;
-    w.open('agents-panel');
-    assert.equal(w.doc.activeElement.id, 'agents-panel-btn0',
-        'a panel: focus on its first control');
-    w.close('agents-panel');
-    // The Decide page takes focus itself, so its name is read first and Tab
-    // goes on in order. Its first control is the guide's tip, which the
-    // guide replaces a moment later: focus left there fell to the body
-    w.open('decision-container');
-    const page = w.byId.get('decision-container');
-    assert.equal(w.doc.activeElement, page, 'the page itself');
-    assert.equal(page.getAttribute('tabindex'), '-1');
+    for (const id of PANELS) {
+        w.doc.activeElement = w.trigger;
+        w.open(id);
+        const page = w.byId.get(id);
+        assert.equal(w.doc.activeElement, page, id + ': the page itself');
+        assert.equal(page.getAttribute('tabindex'), '-1', id);
+        w.close(id);
+    }
 });
 
 test('closing it puts focus back where the student was', () => {
@@ -294,7 +297,7 @@ test('Tab from the header is not pulled into the page', () => {
 // it took.
 // ---------------------------------------------------------------------------
 
-/** A body of header, DEMO bar, scene, findings panel and bar, with the page. */
+/** A body of header, DEMO bar, scene, findings panel and bar, with the four pages. */
 function withBody(w) {
     const node = (id, cls) => {
         const n = makeNode(id, w.doc);
@@ -305,9 +308,9 @@ function withBody(w) {
         scene: node('scene-container', 'scene-container'), findings: node('inspection-findings', 'fd'),
         bar: node('bottom-controls', 'bottom-controls'), already: node('consent-overlay', 'consent') };
     parts.already.setAttribute('inert', '');
-    const page = w.byId.get('decision-container');
-    page.matches = () => false;
-    w.doc.body.children = [parts.header, parts.ribbon, parts.scene, parts.findings, parts.bar, parts.already, page];
+    const pages = PANELS.map((id) => w.byId.get(id));
+    for (const page of pages) page.matches = () => false;
+    w.doc.body.children = [parts.header, parts.ribbon, parts.scene, parts.findings, parts.bar, parts.already].concat(pages);
     // The Decide button sits in the bar, and an inert bar takes no focus.
     parts.bar.children.push(w.trigger);
     w.trigger.focus = () => { if (!parts.bar.hasAttribute('inert')) w.doc.activeElement = w.trigger; };
@@ -338,26 +341,66 @@ test('closing it gives focus back to the Decide button, in the bar it uncovered'
     assert.equal(w.doc.activeElement, w.trigger);
 });
 
-test('a panel in the findings panel\'s place covers nothing, and the findings panel steps aside for it, not for Decide', () => {
+test('Station Info, Characters and a character\'s line cover what Decide covers; the findings panel marks them, not Decide', () => {
     const w = makeWorld();
     const p = withBody(w);
     w.byId.set('inspection-findings', p.findings);
-    w.open('agents-panel');
-    assert.ok(!p.bar.hasAttribute('inert') && !p.scene.hasAttribute('inert'));
-    assert.ok(p.findings.classList.contains('has-layer'));
-    w.close('agents-panel');
+    for (const id of ['ar-info-panel', 'agents-panel', 'dialogue-container']) {
+        w.open(id);
+        for (const k of ['scene', 'findings', 'bar']) assert.ok(p[k].hasAttribute('inert'), id + ': ' + k + ' is covered');
+        for (const k of ['header', 'ribbon']) assert.ok(!p[k].hasAttribute('inert'), id + ': ' + k + ' stays in reach');
+        assert.ok(!w.byId.get(id).hasAttribute('inert'), id + ' itself is not covered');
+        // .has-layer: the collaboration nudge waits while one is open.
+        assert.ok(p.findings.classList.contains('has-layer'), id + ' marks the findings panel');
+        w.close(id);
+        for (const k of ['scene', 'findings', 'bar']) assert.ok(!p[k].hasAttribute('inert'), id + ': ' + k + ' is back');
+        assert.ok(!p.findings.classList.contains('has-layer'));
+    }
     w.open('decision-container');
-    assert.ok(!p.findings.classList.contains('has-layer'), 'Decide covers the panel; it does not move it');
+    assert.ok(!p.findings.classList.contains('has-layer'), 'Decide does not mark it');
+});
+
+test('a character\'s line that takes Characters\' place is uncovered before focus goes in, and closing it gives focus back', () => {
+    // Characters covered every other child of the body, the line's page among
+    // them: focus put into the line before the cover was worked out again
+    // fell on an inert node and was lost.
+    const w = makeWorld();
+    const p = withBody(w);
+    w.doc.activeElement = w.trigger;
+    w.open('agents-panel');
+    assert.ok(w.byId.get('dialogue-container').hasAttribute('inert'), 'the line\'s page is covered by Characters');
+    // A tap on a character: Characters hides and the line opens, one sync.
+    shut(w.byId.get('agents-panel'));
+    openPanel(w.byId.get('dialogue-container'));
+    w.api.sync();
+    assert.ok(!w.byId.get('dialogue-container').hasAttribute('inert'));
+    assert.equal(w.doc.activeElement, w.byId.get('dialogue-container'), 'focus is on the line');
+    assert.ok(p.bar.hasAttribute('inert') && p.scene.hasAttribute('inert'), 'the scene and the bar stay covered');
+    w.close('dialogue-container');
+    assert.ok(!p.bar.hasAttribute('inert'));
+    assert.equal(w.doc.activeElement, w.trigger, 'focus back where the student was before Characters');
+});
+
+test('Decide opened over Station Info: both pages stay in reach, the rest covered', () => {
+    const w = makeWorld();
+    const p = withBody(w);
+    w.open('ar-info-panel');
+    w.open('decision-container');
+    assert.ok(!w.byId.get('ar-info-panel').hasAttribute('inert'));
+    assert.ok(!w.byId.get('decision-container').hasAttribute('inert'));
+    w.key('Escape');
+    assert.equal(w.api._stack().join(','), 'ar-info-panel');
+    assert.ok(!w.byId.get('ar-info-panel').hasAttribute('inert'), 'Station Info is still in reach');
+    assert.ok(w.byId.get('decision-container').hasAttribute('inert'), 'the closed Decide page is covered');
+    assert.ok(p.bar.hasAttribute('inert') && p.scene.hasAttribute('inert'));
 });
 
 // ---------------------------------------------------------------------------
 // Semantics.
 // ---------------------------------------------------------------------------
 
-// All but Decide open in the findings panel's place, in the page, and
-// Decide is a page under the header. All four are labelled regions, not modal
-// dialogs.
-test('all four are labelled regions: three in the findings panel\'s place, Decide a page of its own', () => {
+// All four are pages under the header: labelled regions, not modal dialogs.
+test('all four are labelled regions and pages under the header', () => {
     // Each needs a role and a name.
     const w = makeWorld();
     w.api._start();
@@ -366,11 +409,13 @@ test('all four are labelled regions: three in the findings panel\'s place, Decid
         assert.equal(node.getAttribute('role'), 'region', id);
         assert.equal(node.getAttribute('aria-labelledby'), TITLES[id], id + ' needs a name');
     }
-    const decide = w.api._registry.filter((r) => r.id === 'decision-container')[0];
-    assert.ok(decide.inPage && decide.page, 'Decide is a page in the page');
+    for (const entry of w.api._registry) {
+        assert.ok(entry.inPage && entry.page, entry.id + ' is a page in the page');
+        assert.equal(!!entry.layer, entry.id !== 'decision-container', entry.id + ': the findings panel marks all but Decide');
+    }
 });
 
-test('aria-modal never appears: what Decide covers is made inert instead', () => {
+test('aria-modal never appears: what a page covers is made inert instead', () => {
     // aria-modal on Decide would hide the header, and its ← Back, from a
     // screen reader; the cover takes the hidden parts away instead.
     const w = makeWorld();

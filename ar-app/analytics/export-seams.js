@@ -1110,6 +1110,29 @@
             'error. A row with ar_camera_other_cards above 0 had another station\'s card in the camera at ' +
             'some point; split or control AR rows on it, and on the date, as the analysis needs; paper rows ' +
             'are untouched.'
+    }, {
+        id: 'INFO-PAGES',
+        metric: 'what an AR student sees while Station Info, Characters or a character\'s line ' +
+            '(character_line_opened) is open',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 11 December 2026 (owner\'s phone test) Station Info, Characters and a character\'s line ' +
+            'open as pages under the header that cover the scene, the findings panel and the bar, as Decide does ' +
+            '(seam DECIDE-PAGE); the header\'s Back or the page\'s × closes them. Before, they opened in the ' +
+            'findings panel\'s place under the scene (seam ONE-LAYER), with the scene and the bar in view. What ' +
+            'they say is unchanged, and the collaboration nudge still waits while one is open.',
+        fixCommittedUtc: '2026-12-11',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff.',
+        detection: 'No event of its own: date the AR rows by the deploy date. character_line_opened is logged as ' +
+            'before.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Split or control AR ' +
+            'rows on the date as the analysis needs; paper rows are untouched.'
     }],
     };
     }

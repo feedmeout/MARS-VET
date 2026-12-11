@@ -219,8 +219,10 @@ test('every seam is published, including the two that were stranded', () => {
     // 3D"), logged as ar_scene_3d_time.
     // CARD-PICTURES: class cards without a QR code, and another station's
     // card named in the camera, logged as ar_camera_other_card.
+    // INFO-PAGES: Station Info, Characters and a character's line open as
+    // pages under the header, as Decide does; dated by the deploy.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D');
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

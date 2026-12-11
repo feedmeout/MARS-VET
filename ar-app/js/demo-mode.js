@@ -1695,6 +1695,24 @@
                 submittedAt: reportAtMs - 30000
             };
         }
+        // The camera demo (camera-demo.html, namespace 'demo-cam:') has no
+        // student view: its visitor opens a station's report on their own, as
+        // a guest (index.html's head guard), and writes it. On Team Demo's
+        // roster the student app would place them in that team as the report
+        // opens, where the Recorder writes, and their Submit would go on
+        // without sending the report. There the demo account (the stand-in's
+        // signed-in user, FAKE_USER in the bootstrap above) stays off every
+        // roster, on every load, so a namespace seeded by an older build is
+        // healed too.
+        if (typeof window !== 'undefined' && window.MARSVET_DEMO_STORAGE
+            && window.MARSVET_DEMO_STORAGE.prefix === 'demo-cam:') {
+            Object.keys(store.teams).forEach(function (id) {
+                var t = store.teams[id];
+                if (t && Array.isArray(t.roster)) {
+                    t.roster = t.roster.filter(function (e) { return e !== 'demo@classroom.local'; });
+                }
+            });
+        }
         localStorage.setItem('__fakefs', JSON.stringify(store));
         if (ownNamespace) localStorage.setItem(SAMPLE_SEEDED_KEY, '1');
 
