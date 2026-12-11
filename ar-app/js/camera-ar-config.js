@@ -78,15 +78,18 @@
     }
 
     // The way back from a station opened from the camera demo. The scene
-    // viewer's exits (Back, Scenario, the report button) lead to the student
-    // app (index.html), which the camera demo never sets up: "Back" from a
+    // viewer's exits (Back and the report button) lead to the student app
+    // (index.html), which the camera demo never sets up: "Back" from a
     // station opened there would show the research consent form. In a
-    // camera-demo tab they lead back to the demo
+    // camera-demo tab Back leads to the demo
     // page the station was opened from instead: js/camera-demo.js keeps its
     // address in sessionStorage 'camera-demo-return' when a station or a card
     // is opened, and only an address of the demo page itself (its first view
-    // or a station's view, with an anchor) is followed. Null in every other
-    // tab, a student's included, whose exits stay as they are.
+    // or a station's view, with an anchor) is followed. The report button
+    // still opens the report, and the tab comes back to that page once the
+    // report is sent (scene-viewer.html leaveViewer, app.js
+    // _leaveCameraDemoReport). Null in every other tab, a student's included,
+    // whose exits stay as they are.
     var DEMO_RETURN = /^camera-demo\.html(?:\?station=[A-Za-z0-9_-]+)?(?:#[A-Za-z0-9_-]+)?$/;
     function demoReturn() {
         if (!cameraDemo()) return null;

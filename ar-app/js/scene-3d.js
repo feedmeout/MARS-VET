@@ -116,8 +116,6 @@
             '.s3d-hint .s3d-msg{display:block;text-align:justify}',
             '.s3d-hint .s3d-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(247,249,251,.16);color:#F7F9FB;font:700 15px/1 sans-serif;cursor:pointer}',
             '.s3d-hint .s3d-x:focus-visible{outline:2px solid #5FCB99;outline-offset:2px}',
-            // While a panel has the space under the scene, the hint steps aside with the findings.
-            '#inspection-findings.has-layer>.s3d-hint{display:none}',
             '@media (pointer:coarse){.s3d-hint{padding-right:50px}.s3d-hint .s3d-x{top:0;right:0;width:44px;height:44px;border-radius:8px;background:radial-gradient(circle,rgba(247,249,251,.16) 0 13px,transparent 13.5px)}}',
             '@media (prefers-reduced-motion: reduce){.s3d-canvas{transition:none}}'
         ].join('\n');

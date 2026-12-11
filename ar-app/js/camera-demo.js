@@ -35,7 +35,10 @@
  * view to come back to (data-back); following it keeps that address in
  * sessionStorage 'camera-demo-return'. In a camera-demo tab the scene
  * viewer's exits lead there (CameraARConfig.demoReturn), and so does the
- * card's back link.
+ * card's back link. The report button is the exception: the report opens in
+ * the student app, as a student's does, and once it is sent the tab comes
+ * back here with a note (index.html's head guard, app.js
+ * _leaveCameraDemoReport).
  */
 (function () {
     'use strict';
@@ -478,12 +481,12 @@
 
     if (!SC || !window.CameraARConfig) { note.textContent = 'The demo could not load. Reload the page.'; return; }
 
-    // The report button of a station opened here leads back here, since the
-    // demo has no student app behind it; it leaves a note saying why.
+    // A station's report, written in the student app, ends here
+    // (app.js _leaveCameraDemoReport); its note says the report was sent.
     var said = pref('camera-demo-said', '');
     if (said) { try { sessionStorage.removeItem('camera-demo-said'); } catch (e) { /* shown once more at most */ } }
-    if (said === 'report') {
-        note.textContent = 'In class, the team writes its report next, in the student app. The student demo shows it.';
+    if (said === 'report-sent') {
+        note.textContent = 'Report sent. In class, the team goes on to the next station.';
         showNote(true);
     }
 

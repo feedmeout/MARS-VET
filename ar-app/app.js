@@ -14347,6 +14347,36 @@ class MARSVETApp {
         return null;
     }
 
+    /**
+     * The camera demo's report (camera-demo.html). index.html's head guard
+     * lets a camera-demo tab into the student app for a station's report
+     * only, marked by the scene viewer ('camera-demo-report'). Once the
+     * report is done the tab goes back to the demo page the station was
+     * opened from (CameraARConfig.demoReturn), with the note 'camera-demo-said'
+     * when the report was sent: the demo opens each station from its own
+     * card, so it has no next station to move on to, and its stations never
+     * complete a scenario. False in every other tab, a student's included,
+     * which goes on as before.
+     * @private
+     */
+    _leaveCameraDemoReport() {
+        let back = null;
+        try {
+            const cfg = window.CameraARConfig;
+            if (!cfg || typeof cfg.demoReturn !== 'function') return false;
+            if (window.sessionStorage.getItem('camera-demo-report') !== '1') return false;
+            back = cfg.demoReturn();
+        } catch (e) { return false; }
+        if (!back) return false;
+        const key = (typeof this._writingSubmitKey === 'function') ? this._writingSubmitKey() : null;
+        const sent = !!(key && this._submittedLocations && this._submittedLocations.has(key));
+        try {
+            if (sent) window.sessionStorage.setItem('camera-demo-said', 'report-sent');
+        } catch (e) { /* the demo page shows no note */ }
+        window.location.replace(back);
+        return true;
+    }
+
     async proceedAfterWriting() {
         // Send any queued live-draft broadcast while the station is still
         // this one; below it moves on, and the queued text would be refused
@@ -14370,6 +14400,8 @@ class MARSVETApp {
         try {
             if (window.WritingTaskTimer) window.WritingTaskTimer.stop();
         } catch (e) { /* non-fatal */ }
+        // The camera demo's report ends on the demo page (_leaveCameraDemoReport).
+        if (typeof this._leaveCameraDemoReport === 'function' && this._leaveCameraDemoReport()) return;
         // Check if the current location was the last one
         if (this.currentLocationIndex === this.currentScenario.locations.length - 1) {
             // Do not let the last station lock the scenario while an

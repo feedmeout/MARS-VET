@@ -24,8 +24,11 @@
  *
  * Reading load: a character's box must not sit over
  * a clue's card over the scene. Station Info, Characters and a character's
- * line open one at a time in the findings panel's place, under the
- * scene, and closing one brings the findings back. (Vocabulary is not in the AR view: the station page's Words list
+ * line open one at a time, each a page under the header as Decide is (the
+ * owner's phone test of 11 December 2026: in the findings panel's place they
+ * were a box a third of the screen tall), and closing one, with the header's
+ * ← Back or its ×, brings the scene and the findings back as they were.
+ * (Vocabulary is not in the AR view: the station page's Words list
  * and the writing page's word bank carry the same words.)
  *
  * The guide's line over the fill-the-gap card: on an iPhone in the demo the
@@ -215,7 +218,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await page.locator('#location-title').click();
         await expect(menu, 'a tap elsewhere').toBeHidden();
     });
-    test('393 x 696: one layer at a time, in the findings panel\'s place: Station Info, Characters and a character\'s line never cover the scene, and closing one brings the findings back', async ({ page }) => {
+    test('393 x 696: one page at a time under the header, as Decide is: Station Info, Characters and a character\'s line cover the scene, the findings and the bar, and ← Back or × brings them back as they were', async ({ page }) => {
         await page.addInitScript(() => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) {} });
         await page.goto('/scene-viewer.html?scenario=tourism-01&location=0&role=narrator&lang=en');
         await waitActive(page);
@@ -225,15 +228,31 @@ test.describe('findings panel on an iPhone in Safari', () => {
             const r = el.getBoundingClientRect();
             return { top: r.top, bottom: r.bottom, h: r.height };
         }, sel);
-        const scene = await box('#scene-image-wrapper');
-        const panel = await box('#inspection-findings');
         const findings = page.locator('#inspection-findings');
-        const inPanel = async (sel) => {
+        const vh = page.viewportSize().height;
+        const onPage = async (sel) => {
+            const head = await box('.ar-header');
             const b = await box(sel);
-            expect(b.h, sel + ' is open').toBeGreaterThan(80);
-            expect(b.top, sel + ' starts in the panel').toBeGreaterThanOrEqual(panel.top - 1);
-            expect(b.bottom, sel + ' ends in the panel').toBeLessThanOrEqual(panel.bottom + 1);
-            expect(b.top, sel + ' is under the scene').toBeGreaterThanOrEqual(scene.bottom - 1);
+            expect(Math.abs(b.top - head.bottom), sel + ' starts at the header\'s edge').toBeLessThanOrEqual(1);
+            expect(b.bottom, sel + ' reaches the foot of the screen').toBeGreaterThanOrEqual(vh - 1);
+            // What it covers is under it, and takes no taps or focus.
+            const under = await page.evaluate((s) => {
+                const at = (q) => {
+                    const r = document.querySelector(q).getBoundingClientRect();
+                    const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                    return !!(el && el.closest(s));
+                };
+                return { scene: at('#scene-image-wrapper'), bar: at('.bottom-controls'),
+                    inert: ['#scene-container', '#inspection-findings', '.bottom-controls']
+                        .every((q) => document.querySelector(q).hasAttribute('inert')),
+                    header: document.querySelector('.ar-header').hasAttribute('inert') };
+            }, sel);
+            expect(under, sel + ' covers the scene and the bar').toEqual({ scene: true, bar: true, inert: true, header: false });
+        };
+        const backAsItWas = async () => {
+            await expect(findings).not.toHaveClass(/has-layer/);
+            await expect(page.locator('.fd-main')).toBeVisible();
+            expect(await page.evaluate(() => document.querySelectorAll('[inert]').length), 'nothing left covered').toBe(0);
         };
         const more = page.locator('#more-btn');
         const rows = page.locator('#more-menu button');
@@ -241,17 +260,20 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await more.click();
         await rows.nth(0).click();
         await expect(page.locator('#ar-info-panel')).toHaveClass(/active/);
-        await expect(findings).toHaveClass(/has-layer/);
-        await expect(page.locator('.fd-main')).toBeHidden();
-        await inPanel('#ar-info-panel');
+        await expect(findings, 'the nudge waits').toHaveClass(/has-layer/);
+        await onPage('#ar-info-panel');
+        // ← Back is one step: back to the scene, not out of the station.
+        await page.locator('#back-btn').click();
+        await expect(page.locator('#ar-info-panel')).not.toHaveClass(/active/);
+        await expect(page).toHaveURL(/\/scene-viewer\.html/);
+        await backAsItWas();
 
-        // Characters replaces Station Info: one layer, the station's own
-        // characters, each a name and a job with no bio.
+        // Characters: the station's own characters, each a name and a job
+        // with no bio.
         await more.click();
         await rows.nth(1).click();
         await expect(page.locator('#agents-panel')).toHaveClass(/active/);
-        await expect(page.locator('#ar-info-panel')).not.toHaveClass(/active/);
-        await inPanel('#agents-panel');
+        await onPage('#agents-panel');
         const cards = page.locator('#agents-list > *');
         const expected = await page.evaluate(() => {
             const all = [];
@@ -263,21 +285,22 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await expect(cards).toHaveCount(expected);
         expect(await page.locator('#agents-list p').count(), 'no bio on a card').toBe(0);
 
-        // A character says one line, in the same place.
+        // A character says one line, on a page in the same place.
         await cards.first().click();
         await expect(page.locator('#dialogue-container')).toHaveClass(/active/);
         await expect(page.locator('#agents-panel')).not.toHaveClass(/active/);
-        await inPanel('#dialogue-container');
+        await onPage('#dialogue-container');
+        await expect(page.locator('#dialogue-container'), 'focus goes to the line').toBeFocused();
         await expect.poll(async () => (await page.locator('#dialogue-text').innerText()).trim().split(/\s+/).length,
             { message: 'the whole line, typed out', timeout: 8000 }).toBeGreaterThan(5);
         await page.waitForTimeout(2500);
         const said = (await page.locator('#dialogue-text').innerText()).trim();
         expect(said.split(/\s+/).length, said).toBeLessThanOrEqual(15);
 
-        // Closing it brings the findings back.
+        // Closing it brings the scene and the findings back.
         await page.locator('#dialogue-container .dialogue-close').click();
-        await expect(findings).not.toHaveClass(/has-layer/);
-        await expect(page.locator('.fd-main')).toBeVisible();
+        await expect(page.locator('#dialogue-container')).not.toHaveClass(/active/);
+        await backAsItWas();
     });
 });
 

@@ -160,17 +160,26 @@ Body regions (ids as rendered):
   still hears it) and some spacing, so the fill-the-gap step fits under the
   folded chip.
 - Panels: `#ar-info-panel` (Station Info), `#dialogue-container` (a
-  character's line) and `#agents-panel` (Characters) sit
-  inside `#inspection-findings` and open in its place, one at a time: while
-  one is open the panel carries `.has-layer`, which hides `.fd-main`, the
-  report button, the guide's slot, a camera notice and a collaboration nudge
-  (since 8 December 2026, seam `ONE-LAYER`), and closing it brings them back (`MarsArDialogs`, entries
-  marked `inPage`, `role="region"` without `aria-modal` and without a focus
-  trap; a tap on a clue closes them through `closeLayers`). The camera's
-  notice (`.cam-notice--inline`, `js/camera-mode.js`) sits at the top of the
-  same panel. Until 7 December 2026 (owner's test, seam `READING-LOAD`) these
-  panels floated over the scene, and a character's box could sit over a
-  clue's card over the scene. A Vocabulary panel (`#vocab-panel`, the
+  character's line) and `#agents-panel` (Characters) are pages under the
+  header, as Decide is (owner's phone test of 11 December 2026, seam
+  `INFO-PAGES`): each covers the scene, the findings panel and the bar to the
+  bottom of the screen, from the header's measured edge (`--sv-head-bottom`,
+  `placeDecidePage`), and scrolls by itself, its text in a column of at most
+  640 px. The header's ← Back closes an open one first (`goBackSmart`,
+  `layerOpen`, `closeLayers`), as does its ×. A character's line opened from
+  Characters lies over Characters, and Decide, opened by the team's decision,
+  over any of them (it comes after them in the page). `MarsArDialogs` marks
+  them `page` and `layer`: labelled regions (`role="region"`, no
+  `aria-modal`) that take focus themselves, with no focus trap; while one is
+  open the body's other children are `inert` as under Decide (`syncCover`),
+  and `#inspection-findings` carries `.has-layer`, which keeps the
+  collaboration nudge from being delivered (`quiet`). From 8 December 2026
+  (seam `ONE-LAYER`) they opened inside `#inspection-findings`, in its place,
+  hiding the findings, the report button, the guide's slot, a camera notice
+  and a nudge; until 7 December 2026 (owner's test, seam `READING-LOAD`) they
+  floated over the scene, and a character's box could sit over a clue's card
+  over the scene. The camera's notice (`.cam-notice--inline`,
+  `js/camera-mode.js`) sits at the top of the findings panel. A Vocabulary panel (`#vocab-panel`, the
   station's word list) went on 8 December 2026 (owner's request, seam
   `AR-VOCAB-GONE`): the station page's Words list and the writing page's
   word bank carry the same words.
@@ -837,11 +846,12 @@ few millimetres across, and the guide's bubble covered the card):
   time is up. The chip is 44 px tall; since 8 December 2026 an opened line
   takes the room it needs in the page's flow and pushes the findings down
   (it opened over the panel, and over Characters: owner's test, seam
-  `ONE-LAYER`), and the panel refits when a line opens or folds. The slot is
-  hidden while a panel is open (`.has-layer`). The concerned nudge of
+  `ONE-LAYER`), and the panel refits when a line opens or folds. Station
+  Info, Characters and a character's line cover the slot with the rest of the
+  panel (seam `INFO-PAGES`). The concerned nudge of
   `js/collab-scene.js` sits right under the slot (`noticeAfter`, class
-  `cs-inline`), never over the scene, and is not delivered while a panel or
-  the More menu is open (`quiet`). These lines log `guide_line` with `delivery:
+  `cs-inline`), never over the scene, and is not delivered while one of those
+  pages or the More menu is open (`quiet`). These lines log `guide_line` with `delivery:
   'dock'`, and each opening logs `guide_line_opened`. The overlay's own caption
   over the scene ("Inspect the scene.", then the share-with-your-team line) is
   off in both views (`quietGuide` in the overlay context).
@@ -1022,14 +1032,26 @@ settings work as before. The full-screen card says what to do with it.
 report button; the bar's Scenario until 7 December 2026) go to the student app
 (`index.html`), which the camera demo never sets up: from a station opened in
 the demo, Back showed the research consent form. In a camera-demo tab
-`leaveViewer()` goes instead to `CameraARConfig.demoReturn()`: the view of
+`leaveViewer()` takes Back instead to `CameraARConfig.demoReturn()`: the view of
 `camera-demo.html` the station was opened from, which `js/camera-demo.js`
 keeps in sessionStorage `camera-demo-return` (the page, a station's view, or an
 anchor such as `#st-<key>`, which opens "All stations" at that row; nothing
-else is followed). The report button also leaves the note `camera-demo-said`,
-so the page says where the report is written in class. A head script in
-`index.html` sends a camera-demo tab back to the demo page before the consent
-form can paint. Outside a camera-demo tab, a student's included,
+else is followed). A head script in `index.html` sends a camera-demo tab back
+to the demo page before the consent form can paint. The report button opens
+the report (owner's phone test of 11 December 2026: it led back to the demo
+page with a note, and the owner wanted the report): `leaveViewer()` marks the
+tab (`camera-demo-report`) and goes on to `index.html` with the station, its
+role and its language, and the head script lets a marked tab in for that
+address only, in the camera demo's own storage, as a guest holding the role
+(`marsvet_guest_mode`, `marsvet-team`, `marsvet_language`). The writing page
+shows the findings logged at the station, as a student's does. The demo
+account stays off the camera demo's rosters (`js/demo-mode.js`), so the
+visitor writes the report on their own: on Team Demo's roster the student app
+placed them in that team, where the Recorder writes, and their Submit went on
+without sending it. Once the report is done (`proceedAfterWriting`) the tab
+goes back to the demo page (`_leaveCameraDemoReport`), with the note
+`camera-demo-said` when the report was sent: "Report sent. In class, the team
+goes on to the next station." Outside a camera-demo tab, a student's included,
 `demoReturn()` is null and nothing changes. A link the page opens in a new tab
 (Ctrl+click, middle click) is opened by script, so the new tab keeps the demo
 flags and never runs as the real app.

@@ -10,9 +10,12 @@
  * no steps, nothing saying the camera mode needs a phone, and on a phone the
  * last setting ran off the screen (p6-37).
  *
- * Now: in a camera-demo tab every exit of the scene viewer leads back to the
- * view of the demo page the station was opened from, and index.html sends such
- * a tab back there too; the page leads with three steps and one station, every
+ * Now: in a camera-demo tab Back leads back to the view of the demo page the
+ * station was opened from, and index.html sends such a tab back there too,
+ * save for the report button's report (owner's phone test, 11 December 2026:
+ * the button led back to the demo page, and the owner wanted the report;
+ * tests/e2e/camera-demo-report.spec.mjs writes one and sends it); the page
+ * leads with three steps and one station, every
  * station folds under "All stations", the research settings under "Advanced
  * options", both closed, and the settings still reach the stations.
  *
@@ -54,14 +57,16 @@ test.describe('camera demo: the page and the way back', () => {
         await expect(page.locator('#cd-all')).toHaveJSProperty('open', true);
         await expect(row).toBeInViewport();
 
-        // The report button (it shows once every clue is logged) leads back
-        // with a note on where the report is written in class.
+        // The report button (it shows once every clue is logged) opens the
+        // report as a student's opens: the student app's writing page, for the
+        // station and the role, with no consent form.
         await row.locator('.roles a', { hasText: 'Navigator' }).click();
         await page.waitForURL(/\/scene-viewer\.html\?scenario=tourism-03&location=1&role=navigator&/);
         await page.waitForFunction(() => typeof window.goToReport === 'function');
         await page.evaluate(() => window.goToReport());
-        await page.waitForURL(new RegExp('/camera-demo\\.html#st-' + ROW + '$'));
-        await expect(page.locator('#cd-note')).toHaveText('In class, the team writes its report next, in the student app. The student demo shows it.');
+        await page.waitForURL(/\/index\.html\?resume=ar&scenario=tourism-03&location=1&lang=en&role=navigator&writing=1$/);
+        await expect(page.locator('#writing-screen')).toHaveClass(/\bactive\b/, { timeout: 20000 });
+        await expect(page.locator('#consent-screen')).toBeHidden();
 
         // The student app, reached any other way in the tab: the demo page, no consent form.
         await page.goto('/index.html');
