@@ -347,8 +347,9 @@ test('the browser keeps each model file a year (its name changes with it); the m
 test('the tracker sees with a phone camera\'s focal length, set before it is given the card; ?lens=mindar keeps MindAR\'s', () => {
     const cm = read('ar-app/js/camera-mode.js');
     assert.match(cm, /var LENS_FOCAL = 0\.72;/);
-    assert.match(cm, /if \(opts && opts\.lens\) setLens\(ctrl\);\s*var added = ctrl\.addImageTargetsFromBuffer\(buf\);/);
-    assert.match(cm, /\{ filter: TRACKER_RAW, lens: lensOn\(\) \}/);
+    // Each tracker made (the station's own card, then every card it knows).
+    assert.match(cm, /if \(opts && opts\.lens\) setLens\(cc\);\s*var added = cc\.addImageTargetsFromBuffer\(buf\);/);
+    assert.match(cm, /\{ filter: TRACKER_RAW, lens: lensOn\(\), cards: cards \}/);
     assert.match(cm, /return !\/\[\?&\]lens=mindar\(\?:&\|\$\)\/\.test\(/);
     // setLens as MindAR's constructor makes the projection, with the phone's focal length.
     const body = /function setLens\(ctrl\) \{([\s\S]*?)\n    \}/.exec(cm)[1];

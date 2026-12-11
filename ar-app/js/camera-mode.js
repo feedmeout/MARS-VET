@@ -54,6 +54,23 @@
  * The choice holds for the tab (CameraARConfig.wanted()), and each press
  * logs ar_camera_choice {scenario, location, role, on} (choose()).
  *
+ * The cards the camera knows (owner's request, 11 December 2026): besides
+ * the station's own card, the scenario's other stations' cards, and in the
+ * camera demo every station's. The tracker starts on the station's own card
+ * alone, as it always did, so it locks as fast; the others load meanwhile
+ * and join it, merged into one MindAR target file with the station's own
+ * first, the next time the card is not live in the camera (searching or held
+ * on the screen). Each frame of the search then tries the station's own card
+ * and, in turn, SEARCH_OTHERS of the others. Another station's card is never
+ * drawn on. In class (and the ordinary demo) the caption says whose card it
+ * is and where the team is ("The card in the camera is for Station 2. Your
+ * team is at Station 1."), and the 10-s rule waits while it is in view: the
+ * camera works, the student holds the wrong card. In the camera demo a card
+ * seen for OTHER_DWELL_MS opens its station (info.onCard). Each sighting logs
+ * ar_camera_other_card {scenario, location, role, card_scenario,
+ * card_location}, the same scenario, location and role fields as
+ * ar_camera_fallback; card_location is the other card's 0-based station.
+ *
  * Each fallback logs one event,
  * ar_camera_fallback {scenario, location, role, reason}, the same scenario,
  * location and role fields ar_overlay_activated carries. Where the camera
@@ -132,6 +149,17 @@
     // is given the card (as the 3D test page does); the outline then lands
     // within about a pixel. ?lens=mindar keeps MindAR's own, to compare.
     var LENS_FOCAL = 0.72;
+    // The other stations' cards (see "the cards the camera knows" above).
+    // MindAR tries every card it knows in each frame of its search until one
+    // matches: in a desktop browser a frame with no card in it took 28 ms to
+    // search with one card and 0.79 s with all 30. So each frame tries the
+    // station's own card and SEARCH_OTHERS of the others, in turn. In the
+    // camera demo a card seen for OTHER_DWELL_MS opens its station (a card
+    // glimpsed in passing does not).
+    var SEARCH_OTHERS = 3, OTHER_DWELL_MS = 700;
+    // A stopped tracker's GPU tensors are freed this long after (end()).
+    var TENSORS_FREE_MS = 3000;
+    var MANIFEST_URL = 'assets/mind/manifest.json';
     var STUDENT_ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
     var REASONS = ['unavailable', 'denied', 'error', 'no_lock'];
 
@@ -202,6 +230,86 @@
         return 'assets/mind/' + scenarioId + '_' + locationId + '.mind';
     }
 
+    // The camera demo's tab (CameraARConfig.cameraDemo): a card of another
+    // station opens it there.
+    function demoTab() { var c = cfg(); return !!(c && typeof c.cameraDemo === 'function' && c.cameraDemo()); }
+
+    // Every station's compiled target (assets/mind/manifest.json), once per page.
+    var manifestPromise = null;
+    function loadManifest() {
+        if (typeof global.fetch !== 'function') return Promise.resolve(null);
+        if (!manifestPromise) {
+            try {
+                manifestPromise = global.fetch(MANIFEST_URL).then(function (r) {
+                    if (!r.ok) throw new Error('manifest ' + r.status);
+                    return r.json();
+                });
+            } catch (e) { manifestPromise = Promise.reject(e); }
+            manifestPromise.catch(function () { manifestPromise = null; });
+        }
+        return manifestPromise;
+    }
+
+    /**
+     * The other cards the camera knows at a station, in the order it tries
+     * them: the scenario's other stations, then, where `all` (the camera
+     * demo), every other station. Each is { key, scenarioId, locationId,
+     * locationIndex, mind } from the manifest.
+     */
+    function otherCards(manifest, scenarioId, locationId, all) {
+        var targets = (manifest && manifest.targets) || {}, own = scenarioId + '_' + locationId;
+        var near = [], far = [];
+        Object.keys(targets).sort().forEach(function (k) {
+            var t = targets[k];
+            if (!t || k === own || typeof t.mind !== 'string') return;
+            var e = { key: k, scenarioId: t.scenarioId, locationId: t.locationId, locationIndex: t.locationIndex, mind: t.mind };
+            if (t.scenarioId === scenarioId) near.push(e);
+            else if (all) far.push(e);
+        });
+        near.sort(function (a, b) { return a.locationIndex - b.locationIndex; });
+        return near.concat(far);
+    }
+
+    // A compiled target file is one MessagePack map, { v, dataList: [card] }:
+    // 82 (a map of two), a1 76 ("v"), the version (one byte), a8 "dataList",
+    // 91 (a list of one), then the card.
+    var MIND_KEYS = [0x82, 0xa1, 0x76, -1, 0xa8, 0x64, 0x61, 0x74, 0x61, 0x4c, 0x69, 0x73, 0x74, 0x91];
+    function mindCard(bytes, version) {
+        if (!bytes || bytes.length <= MIND_KEYS.length) return null;
+        for (var i = 0; i < MIND_KEYS.length; i++) {
+            var want = MIND_KEYS[i] === -1 ? version : MIND_KEYS[i];
+            if (bytes[i] !== want) return null;
+        }
+        return bytes.subarray(MIND_KEYS.length);
+    }
+
+    /**
+     * One MindAR target file made of several, the cards in their order. The
+     * cards' bytes are joined under one list as they are: decoding 30 cards
+     * and encoding them again would hold a phone's page for a second or so.
+     * A file laid out otherwise goes through MindAR's own Compiler.
+     */
+    function mergeTargets(mod, buffers) {
+        var bytes = buffers.map(function (b) { return new Uint8Array(b); });
+        var version = bytes[0] && bytes[0].length > 3 && bytes[0][3] <= 0x7f ? bytes[0][3] : -2;
+        var cards = bytes.map(function (b) { return mindCard(b, version); });
+        if (cards.every(Boolean) && cards.length < 0x10000) {
+            var n = cards.length, head = n < 16 ? [0x90 | n] : [0xdc, n >> 8, n & 0xff];
+            var size = MIND_KEYS.length - 1 + head.length;
+            cards.forEach(function (c) { size += c.length; });
+            var out = new Uint8Array(size), at = MIND_KEYS.length - 1;
+            out.set(bytes[0].subarray(0, at), 0);
+            out.set(head, at); at += head.length;
+            cards.forEach(function (c) { out.set(c, at); at += c.length; });
+            return out.buffer;
+        }
+        var all = [];
+        buffers.forEach(function (b) { all = all.concat(new mod.Compiler().importData(b)); });
+        var cc = new mod.Compiler();
+        cc.data = all;
+        return cc.exportData();
+    }
+
     /** What a refused or failed getUserMedia means for the student. */
     function reasonForCameraError(err) {
         var name = err && err.name;
@@ -214,14 +322,16 @@
      *   hasCamera()                    is getUserMedia there at all
      *   openCamera()                   -> Promise<stream>
      *   startTracking(stream, events)  -> Promise<{stop()}>; events.found(),
-     *                                     events.lost(), events.failed(err)
+     *                                     events.lost(), events.failed(err),
+     *                                     events.other(key), events.otherLost(key)
      *   setTimeout / clearTimeout
-     *   onPrompt, onStarting, onLive, onLock(first), onLost, onFallback(reason)
+     *   onPrompt, onStarting, onLive, onLock(first), onLost, onFallback(reason),
+     *   onOther(key), onOtherLost(key)  another station's card in view, then gone
      * start() runs it once; stop() abandons it (a new station, a retry).
      */
     function createSession(fx) {
         var state = 'idle', everLocked = false, done = false, timer = null, tracker = null, stream = null;
-        var restarting = false, again = false, restarts = 0;
+        var restarting = false, again = false, restarts = 0, otherKey = null;
         function clearTimer() { if (timer != null) { fx.clearTimeout(timer); timer = null; } }
         function release() {
             clearTimer();
@@ -231,6 +341,12 @@
             if (done) return;
             done = true; release(); state = 'fallback';
             fx.onFallback(reason, stream);
+        }
+        // The 10-s rule: no lock this long after the camera went live (or
+        // after another station's card left the view) is a fallback.
+        function armNoLock() {
+            if (everLocked || timer != null) return;
+            timer = fx.setTimeout(function () { timer = null; if (!everLocked) fail('no_lock'); }, fx.noLockMs || NO_LOCK_MS);
         }
         var events = {
             found: function () {
@@ -244,17 +360,30 @@
                 state = 'lost';
                 fx.onLost();
             },
-            failed: function () { fail('error'); }
+            failed: function () { fail('error'); },
+            // Another station's card: the camera works and the student holds
+            // the wrong card, so the 10-s rule waits until it leaves the view.
+            other: function (key) {
+                if (done || !key || otherKey === key) return;
+                otherKey = key;
+                if (!everLocked) clearTimer();
+                if (fx.onOther) fx.onOther(key);
+            },
+            otherLost: function (key) { if (!done && key && otherKey === key) otherGone(); }
         };
+        function otherGone() {
+            var key = otherKey;
+            otherKey = null;
+            if (state === 'searching' && tracker) armNoLock();
+            if (fx.onOtherLost) fx.onOtherLost(key);
+        }
         function track(s) {
             return fx.startTracking(s, events).then(function (t) {
                 if (done) { try { t.stop(); } catch (e) { /* gone */ } return; }
                 tracker = t;
                 if (state === 'starting') state = 'searching';
                 fx.onLive();
-                if (!everLocked && timer == null) {
-                    timer = fx.setTimeout(function () { timer = null; if (!everLocked) fail('no_lock'); }, fx.noLockMs || NO_LOCK_MS);
-                }
+                armNoLock();
             }, function () { fail('error'); });
         }
         var session = {
@@ -284,6 +413,8 @@
             restart: function () {
                 if (done || !stream) return;
                 if (tracker) { try { tracker.stop(); } catch (e) { /* gone */ } tracker = null; }
+                // The stopped tracker no longer says when another card leaves.
+                if (otherKey) otherGone();
                 if (everLocked) { state = 'lost'; fx.onLost(); }
                 if (restarting) { again = true; return; }
                 restarting = true; again = false; restarts += 1;
@@ -299,7 +430,9 @@
             state: function () { return state; },
             locked: function () { return everLocked; },
             restarts: function () { return restarts; },
-            restarting: function () { return restarting; }
+            restarting: function () { return restarting; },
+            // Another station's card in view (its key), or null.
+            other: function () { return otherKey; }
         };
         return session;
     }
@@ -565,47 +698,139 @@
         } catch (e) { return Promise.resolve(true); }
     }
 
-    // MindAR on the stage's video. Resolves once tracking runs.
+    // Each frame of the search tries the station's own card (index 0) and
+    // SEARCH_OTHERS of the others, in turn (see SEARCH_OTHERS). MindAR asks
+    // its own _detectAndMatch for the cards a frame tries; the controller's
+    // is narrowed here.
+    function searchInTurn(cc) {
+        var n = cc.markerDimensions ? cc.markerDimensions.length : 1;
+        if (n <= 1 + SEARCH_OTHERS || typeof cc._detectAndMatch !== 'function') return;
+        var orig = cc._detectAndMatch, turn = 0;
+        cc._detectAndMatch = function (input, idx) {
+            var pick = [], rest = [];
+            (idx || []).forEach(function (i) { (i === 0 ? pick : rest).push(i); });
+            if (rest.length <= SEARCH_OTHERS) return orig.call(cc, input, idx);
+            for (var j = 0; j < SEARCH_OTHERS; j++) pick.push(rest[(turn + j) % rest.length]);
+            turn = (turn + SEARCH_OTHERS) % rest.length;
+            return orig.call(cc, input, pick);
+        };
+    }
+
+    // MindAR on the stage's video. Resolves once tracking runs, on the
+    // station's own card. The other cards it knows (opts.cards: { list,
+    // merged, onMerged }) load meanwhile, merged with the station's own,
+    // first (onMerged keeps them for a restart, which starts on them at
+    // once); swap() then starts the tracker again on them all, on the same
+    // video. The camera view calls it only while the card is not live.
     function startMindTracking(video, mindUrl, events, onPose, opts) {
-        var stopped = false, ctrl = null, visible = false;
+        var stopped = false, ctrl = null, visible = false, other = null, keys = [mindUrl], mod = null, waiting = null;
         var filter = (opts && opts.filter) || {};
-        return Promise.all([loadMindAR(), fetch(mindUrl).then(function (r) {
-            if (!r.ok) throw new Error('target ' + r.status);
-            return r.arrayBuffer();
-        })]).then(function (res) {
-            if (stopped) return { stop: function () {} };
-            var mod = res[0], buf = res[1];
-            ctrl = new mod.Controller({
+        var cards = (opts && opts.cards) || null;
+        function make(buf) {
+            var cc = new mod.Controller({
                 inputWidth: video.width, inputHeight: video.height, maxTrack: 1,
                 filterMinCF: filter.minCF == null ? null : filter.minCF, filterBeta: filter.beta == null ? null : filter.beta,
                 onUpdate: function (d) {
-                    if (stopped || !d || d.type !== 'updateMatrix') return;
+                    if (stopped || cc !== ctrl || !d || d.type !== 'updateMatrix') return;
+                    // Another station's card: named, never drawn on.
+                    var k = d.targetIndex || 0;
+                    if (k !== 0) {
+                        var key = keys[k] || null;
+                        if (d.worldMatrix) {
+                            if (key && other !== key) { other = key; if (events.other) events.other(key); }
+                        } else if (key && other === key) {
+                            other = null; if (events.otherLost) events.otherLost(key);
+                        }
+                        return;
+                    }
                     if (d.worldMatrix) {
                         // The frame this pose was computed from: MindAR draws each
                         // camera frame onto its input canvas, then tracks it, and
                         // reports before it loads the next one. The steady view
                         // shows that frame, so the overlay cannot slide against it.
                         var src = null;
-                        try { src = ctrl.inputLoader && ctrl.inputLoader.context && ctrl.inputLoader.context.canvas; } catch (e) { src = null; }
-                        onPose(d.worldMatrix, ctrl.getProjectionMatrix(), { width: ctrl.inputWidth, height: ctrl.inputHeight }, src || null);
+                        try { src = cc.inputLoader && cc.inputLoader.context && cc.inputLoader.context.canvas; } catch (e) { src = null; }
+                        onPose(d.worldMatrix, cc.getProjectionMatrix(), { width: cc.inputWidth, height: cc.inputHeight }, src || null);
                         if (!visible) { visible = true; events.found(); }
                     } else if (visible) {
                         visible = false; events.lost();
                     }
                 }
             });
-            if (opts && opts.lens) setLens(ctrl);
-            var added = ctrl.addImageTargetsFromBuffer(buf);
-            if (!added || !added.dimensions || !added.dimensions.length) throw new Error('no target in ' + mindUrl);
+            try {
+                if (opts && opts.lens) setLens(cc);
+                var added = cc.addImageTargetsFromBuffer(buf);
+                if (!added || !added.dimensions || !added.dimensions.length) throw new Error('no target in ' + mindUrl);
+            } catch (e) { end(cc); throw e; }
+            searchInTurn(cc);
+            return cc;
+        }
+        // MindAR's dispose leaves its tracker's tensors (each card's tracking
+        // picture, about 0.4 MB) on the GPU. A station can hold every card,
+        // and the camera demo makes a tracker station after station, so they
+        // are freed here once the stopped loop cannot reach them: it ends at
+        // its next frame, or waits for the terminated worker's answer, which
+        // never comes.
+        function end(cc) {
+            if (!cc) return;
+            try { cc.dispose(); } catch (e) { /* gone */ }
+            try { if (cc.worker) cc.worker.terminate(); } catch (e) { /* gone */ }
+            var tr = cc.tracker;
+            if (!tr) return;
+            global.setTimeout(function () {
+                ['featurePointsListT', 'imagePixelsListT', 'imagePropertiesListT'].forEach(function (k) {
+                    (tr[k] || []).forEach(function (t) { try { if (t && typeof t.dispose === 'function') t.dispose(); } catch (e) { /* gone */ } });
+                });
+            }, TENSORS_FREE_MS);
+        }
+        return Promise.all([loadMindAR(), fetch(mindUrl).then(function (r) {
+            if (!r.ok) throw new Error('target ' + r.status);
+            return r.arrayBuffer();
+        })]).then(function (res) {
+            if (stopped) return { stop: function () {} };
+            mod = res[0];
+            var own = res[1];
+            var start = cards && cards.merged ? cards.merged : null;
+            ctrl = make(start ? start.buffer : own);
+            keys = start ? start.keys : [mindUrl];
             ctrl.dummyRun(video);
             ctrl.processVideo(video);
+            // The other cards, once per station: merged with its own, first.
+            // A card that does not load is left out.
+            if (!start && cards && cards.list) {
+                Promise.resolve(cards.list).then(function (list) {
+                    if (stopped || !list || !list.length) return null;
+                    return Promise.all(list.map(function (t) {
+                        return global.fetch(t.mind).then(function (r) { return r.ok ? r.arrayBuffer() : null; }, function () { return null; });
+                    })).then(function (bufs) {
+                        if (stopped) return;
+                        var ks = [mindUrl], bs = [own];
+                        bufs.forEach(function (b, i) { if (b) { ks.push(list[i].key); bs.push(b); } });
+                        if (ks.length < 2) return;
+                        waiting = { buffer: mergeTargets(mod, bs), keys: ks };
+                        if (typeof cards.onMerged === 'function') cards.onMerged(waiting);
+                    });
+                }).catch(function () { /* the station's own card only */ });
+            }
             return {
-                stop: function () {
-                    stopped = true;
-                    try { ctrl.dispose(); } catch (e) { /* gone */ }
-                    try { if (ctrl.worker) ctrl.worker.terminate(); } catch (e) { /* gone */ }
-                },
-                size: function () { return { width: ctrl.inputWidth, height: ctrl.inputHeight }; }
+                stop: function () { stopped = true; end(ctrl); },
+                size: function () { return { width: ctrl.inputWidth, height: ctrl.inputHeight }; },
+                // How many cards the tracker knows, and whether more wait for swap().
+                cards: function () { return keys.length; },
+                ready: function () { return !!waiting && !stopped; },
+                // The tracker again, on every card, the video kept as it plays.
+                swap: function () {
+                    if (!waiting || stopped) return false;
+                    var m = waiting, old = ctrl, next;
+                    waiting = null;
+                    try { next = make(m.buffer); } catch (e) { return false; }
+                    if (other) { var o = other; other = null; if (events.otherLost) events.otherLost(o); }
+                    ctrl = next; keys = m.keys;
+                    end(old);
+                    if (visible) { visible = false; events.lost(); }
+                    ctrl.processVideo(video);
+                    return true;
+                }
             };
         });
     }
@@ -725,7 +950,55 @@
         return '';
     }
 
-    function setCaption(text) { if (cur && cur.caption) cur.caption.textContent = text || ''; }
+    // While another station's card is in the camera, the line names it,
+    // whatever the view would say otherwise.
+    function setCaption(text) {
+        if (!cur || !cur.caption) return;
+        if (cur.otherKey) text = otherLine(cur);
+        cur.caption.textContent = text || '';
+    }
+
+    // ── another station's card ──────────────────────────────────────────
+    function otherEntry(c, key) {
+        var list = c.others || [];
+        for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+        return null;
+    }
+    // In class (and the ordinary demo) the card's station and the team's;
+    // in the camera demo the card's station opens.
+    function otherLine(c) {
+        var t = otherEntry(c, c.otherKey);
+        if (!t) return '';
+        if (c.opens) return copy(lang, 'openingCard');
+        return copy(lang, 'otherCard').replace('{n}', String(t.locationIndex + 1)).replace('{m}', String(c.info.locationIndex + 1));
+    }
+    function showOther(c, key) {
+        var t = otherEntry(c, key);
+        if (!t || cur !== c || !c.stage) return;
+        c.otherKey = key;
+        logOther(c.info, t);
+        setCaption(otherLine(c));
+        if (!c.opens) return;
+        if (c.otherTimer) global.clearTimeout(c.otherTimer);
+        c.otherTimer = global.setTimeout(function () {
+            c.otherTimer = null;
+            if (cur === c && c.otherKey === key) c.info.onCard(t);
+        }, OTHER_DWELL_MS);
+    }
+    function hideOther(c, key) {
+        if (c.otherKey !== key) return;
+        c.otherKey = null;
+        if (c.otherTimer) { global.clearTimeout(c.otherTimer); c.otherTimer = null; }
+        if (cur === c && c.stage) restoreCaption(c);
+    }
+    // The line the view had before the other card came, in the language now.
+    function restoreCaption(c) {
+        var st = c.session.state();
+        if (c.held) setCaption(!c.hold || c.telling ? copy(lang, 'held') : '');
+        else if (st === 'searching' || st === 'lost') setCaption(beatCaption('scan'));
+        else if (st === 'starting') setCaption(copy(lang, 'starting'));
+        else setCaption('');
+    }
 
     function buildStage(container, artSrc) {
         injectStyles();
@@ -890,6 +1163,7 @@
         c.debugBox = null;
         if (c.graceTimer) { global.clearTimeout(c.graceTimer); c.graceTimer = null; }
         if (c.tellTimer) { global.clearTimeout(c.tellTimer); c.tellTimer = null; }
+        if (c.otherTimer) { global.clearTimeout(c.otherTimer); c.otherTimer = null; }
         if (c.depth) { try { c.depth.destroy(); } catch (e) { /* gone */ } c.depth = null; }
         if (c.raf) { global.cancelAnimationFrame(c.raf); c.raf = null; }
         if (c.stage.parentNode) c.stage.parentNode.removeChild(c.stage);
@@ -935,6 +1209,11 @@
         if (c.debug) c._frames = (c._frames || 0) + 1;
         var v = c.video;
         if (!v || !v.videoWidth || !c.stage) return;
+        // The other cards, once loaded, join the tracker while the card is
+        // not live in the camera: the swap starts the tracker again, which
+        // would lose a card it sees for a moment.
+        if (c.tracker && typeof c.tracker.ready === 'function' && c.tracker.ready() && viewKind(c) !== 'live' &&
+            !(c.session.restarting && c.session.restarting())) c.tracker.swap();
         // Where the camera view's time goes (ar_camera_time). Screen frames
         // stop while the page is hidden, and one frame counts half a second
         // at most, so a stalled page adds nothing.
@@ -1250,6 +1529,19 @@
         } catch (e) { /* telemetry never blocks the view */ }
     }
 
+    // Another station's card in the camera: one event per sighting (see
+    // "the cards the camera knows" at the top).
+    function logOther(info, t) {
+        try {
+            if (global.LA && typeof global.LA.logEvent === 'function') {
+                global.LA.logEvent('ar_camera_other_card', {
+                    scenario: info.scenarioId, location: info.locationIndex, role: info.role,
+                    card_scenario: t.scenarioId, card_location: t.locationIndex
+                });
+            }
+        } catch (e) { /* telemetry never blocks the view */ }
+    }
+
     // The AR view's camera button: one
     // event per press, ar_camera_choice {scenario, location, role, on}, with
     // the same scenario, location and role fields as ar_camera_fallback.
@@ -1270,9 +1562,11 @@
      * activated with it; or null for the screen view.
      *
      * info: { scenarioId, locationId, locationIndex, role, condition, scene,
-     *         container, entryKey, onFallback(reason), onRetry() }
+     *         container, entryKey, onFallback(reason), onRetry(), onCard(t) }
      * entryKey changes on every genuine station entry (not a language
-     * re-render): a new entry always starts with the camera.
+     * re-render): a new entry always starts with the camera. In the camera
+     * demo, onCard opens the station of a card the camera sees
+     * (t: { key, scenarioId, locationId, locationIndex }).
      */
     function forStation(info) {
         if (!eligible(info) || !info.container) {
@@ -1317,6 +1611,15 @@
             if (c.depth) c.frame.depth = true;
         }
         var mindUrl = mindUrlFor(info.scenarioId, info.locationId);
+        // The other cards the camera knows here (see "the cards the camera
+        // knows" at the top): the scenario's other stations, and in the
+        // camera demo every station, which a card seen there opens.
+        c.opens = demoTab() && typeof info.onCard === 'function';
+        c.others = [];
+        c.othersP = loadManifest().then(function (m) {
+            c.others = otherCards(m, info.scenarioId, info.locationId, c.opens);
+            return c.others;
+        }, function () { return []; });
         // ?camdebug=1: a small readout on the stage of what this phone's
         // camera view is doing, for phone tests. Never on a
         // student's address.
@@ -1356,12 +1659,14 @@
                         stream.getVideoTracks().forEach(function (t) { t.addEventListener('ended', function () { events.failed(new Error('camera stopped')); }); });
                     }
                     c.trackSize = { width: v.width, height: v.height };
+                    // The other cards: merged once, then kept for a restart.
+                    var cards = { list: c.othersP, merged: c.merged || null, onMerged: function (m) { c.merged = m; } };
                     return deps.startTracking(v, mindUrl, events, function (world, proj, input, frame) {
                         c._poseSeq = (c._poseSeq || 0) + 1;
                         c.pose = { world: world, proj: proj, input: input, at: global.performance.now(),
                             seq: c._poseSeq, framed: keepFrame(c, frame) };
-                    }, c.steadyOff ? null : { filter: TRACKER_RAW, lens: lensOn() });
-                });
+                    }, c.steadyOff ? { cards: cards } : { filter: TRACKER_RAW, lens: lensOn(), cards: cards });
+                }).then(function (t) { c.tracker = t; return t; });
             },
             onPrompt: function () { setCaption(''); },
             onStarting: function () { setCaption(copy(lang, 'starting')); },
@@ -1406,6 +1711,8 @@
                 }
                 scanState(c);
             },
+            onOther: function (key) { showOther(c, key); },
+            onOtherLost: function (key) { hideOther(c, key); },
             onFallback: function (reason) {
                 c.fallback = reason;
                 stopStream();
@@ -1468,7 +1775,8 @@
             cur.stage.setAttribute('aria-label', copy(lang, 'stageLabel'));
             if (cur.out) cur.out.textContent = copy(lang, 'zoomOut');
             var st = cur.session.state();
-            if (cur.held) setCaption(!cur.hold || cur.telling ? copy(lang, 'held') : '');
+            if (cur.otherKey) setCaption(otherLine(cur));
+            else if (cur.held) setCaption(!cur.hold || cur.telling ? copy(lang, 'held') : '');
             else if (st === 'searching' || st === 'lost') setCaption(beatCaption('scan'));
             else if (st === 'starting') setCaption(copy(lang, 'starting'));
             else if (st === 'prompting' && cur.caption.textContent) setCaption(copy(lang, 'prePrompt'));
@@ -1528,7 +1836,10 @@
                 // the 3D room (js/ar-depth.js), or null where the station has none
                 depth: cur.depth ? cur.depth.state() : null,
                 // where the room's picture comes from in this tab: 'drawn', 'live' (?room=live), 'forced' (?room=forced)
-                picture: cur.picture || 'drawn' } : null;
+                picture: cur.picture || 'drawn',
+                // another station's card in the camera (its key) and how many cards the tracker knows
+                otherCard: cur.otherKey || null,
+                cards: cur.tracker && typeof cur.tracker.cards === 'function' ? cur.tracker.cards() : 1 } : null;
         },
         // For the browser tests' shake measurements: the card's corners on the
         // stage as the camera sees it in the shown frame (q), where the view
@@ -1555,6 +1866,8 @@
             stageFit: stageFit, pinQuad: pinQuad, h3: h3, shift: shift, css3d: css3d, applyH3: applyH3,
             lerpQuad: lerpQuad, quadBox: quadBox, depthFor: depthFor, artToFrame: artToFrame, LOSS_GRACE_MS: LOSS_GRACE_MS, HOLD_TELL_MS: HOLD_TELL_MS,
             pictureLine: pictureLine, pictureFor: pictureFor,
+            otherCards: otherCards, mergeTargets: mergeTargets, searchInTurn: searchInTurn,
+            SEARCH_OTHERS: SEARCH_OTHERS, OTHER_DWELL_MS: OTHER_DWELL_MS,
             NO_LOCK_MS: NO_LOCK_MS, FRAME: FRAME, ART: ART, REASONS: REASONS, STUDENT_ROLES: STUDENT_ROLES,
             ZOOM_MAX: ZOOM_MAX, ZOOM_FILL: ZOOM_FILL, ZOOM_TAU: ZOOM_TAU,
             PIN_FILL: PIN_FILL, PIN_MS: PIN_MS, PIN_SHADE: PIN_SHADE, RELEASE_MS: RELEASE_MS

@@ -2447,6 +2447,19 @@
         // it in the camera.
         var cameraEntrySeq = 0, cameraEntryFor = null;
         if (window.CameraAR) window.CameraAR.setLang(currentLang);
+        // The camera demo: the camera saw another station's card (t, from
+        // assets/mind/manifest.json) and opens that station. A station of
+        // the same scenario opens in the page, as "Next" does; another
+        // scenario's opens as a new page, the address's other settings kept.
+        function openCardStation(t) {
+            if (!t || !currentScenario) return;
+            if (t.scenarioId === currentScenario.id) { goToLocation(t.locationIndex); return; }
+            var p = new URLSearchParams(window.location.search);
+            p.set('scenario', t.scenarioId);
+            p.set('location', String(t.locationIndex));
+            p.set('lang', currentLang);
+            window.location.replace('scene-viewer.html?' + p.toString());
+        }
         function cameraFrameFor(ctx, locRef, locIndex) {
             if (!window.CameraAR || typeof window.CameraAR.forStation !== 'function') return null;
             var key = currentScenario.id + '::' + locIndex;
@@ -2463,7 +2476,8 @@
                 container: document.getElementById('scene-container'),
                 entryKey: key + '#' + cameraEntrySeq,
                 onFallback: reactivate,
-                onRetry: reactivate
+                onRetry: reactivate,
+                onCard: openCardStation
             };
             // The camera button asks about the same station (updateCameraButton).
             camStation = { info: info, reactivate: reactivate };
@@ -3562,7 +3576,10 @@
         // page, so the student reads each station's role card before its
         // scene (Next here would skip it, and with it the jigsaw's own piece).
         // window.nextLocation below stays the page's one way to change
-        // station in place, which the browser tests use.
+        // station in place, which the browser tests use. The camera demo,
+        // which has no station page, also calls it: a card of the scenario's
+        // other station, seen by the camera, opens that station
+        // (openCardStation).
         function goToLocation(index) {
             if (!locations.length) return;
             var from = currentLocation;

@@ -157,9 +157,12 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
     let now = 0, seq = 0;
     const timers = new Map();
     const store = {};
+    // Where the scene viewer went: a station of the scenario (goToLocation)
+    // or another page (location.replace).
+    const went = [], replaced = [];
     const win = {
         document, console: { log() {}, warn() {}, error() {} },
-        location: { hostname: host, href: `http://${host}/scene-viewer.html` },
+        location: { hostname: host, href: `http://${host}/scene-viewer.html`, search: '', replace: (u) => { replaced.push(u); } },
         MARSVET_CAMERA_AR_TEST: switchOn,
         sessionStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
         setTimeout: (f, ms) => { const id = ++seq; timers.set(id, { f, at: now + (ms || 0) }); return id; },
@@ -172,7 +175,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         navigator: {},
         LA: { events: [], logEvent(n, d) { this.events.push({ n, d: JSON.parse(JSON.stringify(d)) }); } },
         ARHotspots: { getObservationState: () => ({ items: [] }), subscribe: () => {}, isVisibleTo },
-        URL,
+        URL, URLSearchParams,
     };
     win.window = win;
     const ctx = vm.createContext(win);
@@ -191,7 +194,7 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
 
     // The fake camera and tracker.
     const cam = {
-        present: true, open: null, trackFails: false, opened: 0, tracked: [], stopped: 0, events: null,
+        present: true, open: null, trackFails: false, opened: 0, tracked: [], opts: [], stopped: 0, events: null,
         stream: { getVideoTracks: () => [{ readyState: 'live', addEventListener() {} }], getTracks: () => [] },
     };
     const D = win.CameraAR._deps;
@@ -199,8 +202,9 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
     D.permissionMayPrompt = () => Promise.resolve(true);
     D.openCamera = () => { cam.opened += 1; return cam.open ? Promise.reject(cam.open) : Promise.resolve(cam.stream); };
     D.attachVideo = (v) => { v.width = 640; v.height = 480; return Promise.resolve(); };
-    D.startTracking = (v, url, events, onPose) => {
+    D.startTracking = (v, url, events, onPose, opts) => {
         cam.tracked.push(url);
+        cam.opts.push(opts || null);
         cam.events = events;
         cam.onPose = onPose;
         return cam.trackFails ? Promise.reject(new Error('MindAR could not start')) : Promise.resolve({ stop() { cam.stopped += 1; } });
@@ -211,13 +215,14 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         currentScenario: null, currentRole: role, currentCondition: condition, visibilityCondition: condition,
         currentLang: 'en', wrapperEl: wrapper, imgEl: img,
         seatRolesFor: (r) => [r], Findings: { focus() {}, setScene() {} }, goToReport() {},
+        goToLocation: (i) => { went.push(i); },
     };
     win.__sv = sv;
     vm.runInContext(`
         var currentScenario, currentRole = __sv.currentRole, currentCondition = __sv.currentCondition,
             visibilityCondition = __sv.visibilityCondition, currentLang = __sv.currentLang,
             wrapperEl = __sv.wrapperEl, imgEl = __sv.imgEl, Findings = __sv.Findings,
-            goToReport = __sv.goToReport, seatRolesFor = __sv.seatRolesFor;
+            goToReport = __sv.goToReport, seatRolesFor = __sv.seatRolesFor, goToLocation = __sv.goToLocation;
         ${SV_ACTIVATION}
         __sv.enter = function (scenario, index, fresh) {
             currentScenario = scenario;
@@ -254,6 +259,10 @@ function page({ switchOn = true, host = '127.0.0.1', role = 'navigator', conditi
         toggle: async () => { sv.toggleCamera(); await flush(); },
         station: () => sv.camStation(),
         choiceEvents: () => win.LA.events.filter((e) => e.n === 'ar_camera_choice'),
+        // Another station's card: the line, the events, where the viewer went.
+        caption: () => { const st = container.querySelector('.cam-stage'); return st ? st.querySelector('.cam-caption').textContent : null; },
+        otherEvents: () => win.LA.events.filter((e) => e.n === 'ar_camera_other_card').map((e) => e.d),
+        went, replaced,
     };
 }
 
@@ -1449,4 +1458,266 @@ test('lively clues follow the overlay\'s rules: the role\'s clues, an open clue 
     demoTab(other);
     await liveAt(other, 'hvac-refrigeration-01', 0);
     assert.ok(other.S.lively, 'the walk-in cooler comes alive');
+});
+
+// ── another station's card (CARD-PICTURES) ─────────────────────────────────
+// The camera knows the scenario's other stations' cards, and in the camera
+// demo every station's (assets/mind/manifest.json). One in view is never
+// drawn on: in class the line says whose card it is, and the 10-s rule waits
+// while it is in view; in the camera demo it opens that station.
+const MANIFEST = JSON.parse(read('ar-app/assets/mind/manifest.json'));
+const withCards = (p) => {
+    p.win.fetch = (url) => (url === 'assets/mind/manifest.json'
+        ? Promise.resolve({ ok: true, json: () => Promise.resolve(MANIFEST) })
+        : Promise.reject(new Error('no ' + url)));
+    return p;
+};
+const COOLER = 'hvac-refrigeration-01_walk_in_cooler', CONDENSER = 'hvac-refrigeration-01_condenser_unit';
+// Values made in the page's realm, as this realm's plain values.
+const plain = (x) => JSON.parse(JSON.stringify(x));
+
+test('another station\'s card in class: named, never drawn on, logged once; the 10-s rule waits while it is in view', async () => {
+    const p = withCards(page());
+    await p.enter('hvac-refrigeration-01', 0);                // the walk-in cooler, Station 1
+    inCamera(p);
+    assert.equal(p.caption(), 'Point at the station card');
+    await p.advance(6000);
+    p.cam.events.other(CONDENSER);
+    assert.equal(p.caption(), 'The card in the camera is for Station 2. Your team is at Station 1.');
+    assert.equal(p.S.root.style.visibility, 'hidden', 'nothing is drawn on another station\'s card');
+    assert.equal(p.win.CameraAR.state().otherCard, CONDENSER);
+    assert.equal(p.win.CameraAR.state().session, 'searching');
+    assert.deepEqual(p.otherEvents(), [{ scenario: 'hvac-refrigeration-01', location: 0, role: 'navigator',
+        card_scenario: 'hvac-refrigeration-01', card_location: 1 }]);
+    p.cam.events.other(CONDENSER);                            // the same sighting goes on
+    assert.equal(p.otherEvents().length, 1, 'one event per sighting');
+    await p.advance(30000);
+    inCamera(p);
+    assert.equal(p.fallbackEvents().length, 0, 'no fallback while the card is in view: the camera works');
+    p.win.CameraAR.setLang('el');
+    assert.equal(p.caption(), 'Η κάρτα στην κάμερα είναι για τον σταθμό 2. Η ομάδα σου είναι στον σταθμό 1.');
+    p.win.CameraAR.setLang('en');
+    assert.deepEqual(p.went, [], 'in class the station never changes');
+
+    p.cam.events.otherLost(CONDENSER);
+    assert.equal(p.caption(), 'Point at the station card', 'gone: back to the search');
+    assert.equal(p.win.CameraAR.state().otherCard, null);
+    await p.advance(9999);
+    inCamera(p);                                              // a full 10 s again
+    await p.advance(2);
+    onScreen(p);
+    assert.deepEqual(p.fallbackEvents().map((e) => e.d.reason), ['no_lock']);
+});
+
+test('after the first lock another card changes the line only; found again, the station\'s own card is live', async () => {
+    const p = withCards(page());
+    await p.enter('hvac-refrigeration-01', 1);                // the condenser, Station 2
+    p.cam.events.found();
+    p.cam.events.lost();
+    assert.equal(p.caption(), 'Point at the station card');
+    p.cam.events.other(COOLER);
+    assert.equal(p.caption(), 'The card in the camera is for Station 1. Your team is at Station 2.');
+    p.cam.events.otherLost(COOLER);
+    assert.equal(p.caption(), 'Point at the station card');
+    p.cam.events.found();
+    assert.equal(p.win.CameraAR.state().session, 'locked');
+    assert.equal(p.S.root.style.visibility, '', 'the station\'s own card is drawn on');
+    await p.advance(60000);
+    assert.equal(p.fallbackEvents().length, 0);
+    assert.equal(p.otherEvents().length, 1);
+});
+
+test('a turned phone with another card in view: the line goes back to the search and the new tracker looks again', async () => {
+    const raf = [];
+    let t = 1000;
+    const p = withCards(page());
+    p.win.requestAnimationFrame = (f) => { raf.push(f); return raf.length; };
+    p.win.CameraAR._deps.attachVideo = (v) => { v.width = v.videoWidth; v.height = v.videoHeight; return Promise.resolve(); };
+    const frames = (n) => { for (let i = 0; i < n; i++) { t += 16; raf.splice(0).forEach((fn) => fn(t)); } };
+    const video = () => p.stage().querySelector('.cam-video');
+    await p.enter('hvac-refrigeration-01', 0);
+    frames(1);
+    // The other cards were merged with the station's own meanwhile.
+    const merged = { buffer: new ArrayBuffer(4), keys: ['assets/mind/hvac-refrigeration-01_walk_in_cooler.mind', CONDENSER] };
+    p.cam.opts[0].cards.onMerged(merged);
+    p.cam.events.other(CONDENSER);
+    assert.equal(p.caption(), 'The card in the camera is for Station 2. Your team is at Station 1.');
+    video().videoWidth = 480; video().videoHeight = 640;      // the phone turns upright
+    frames(1);
+    assert.equal(p.cam.stopped, 1, 'the old tracker stops at once');
+    assert.equal(p.win.CameraAR.state().otherCard, null, 'the stopped tracker no longer says when the card leaves');
+    assert.equal(p.caption(), 'Point at the station card');
+    await p.advance(700);
+    frames(1);
+    assert.equal(p.cam.tracked.length, 2, 'the tracker restarted');
+    assert.equal(p.cam.opts[1].cards.merged, merged, 'on every card at once');
+    p.cam.events.other(CONDENSER);                            // the new tracker sees it too
+    assert.equal(p.caption(), 'The card in the camera is for Station 2. Your team is at Station 1.');
+    assert.equal(p.otherEvents().length, 2, 'a sighting of its own');
+
+    // The session itself.
+    const { createSession } = p.win.CameraAR._logic;
+    const seen = [];
+    let armed = 0, ev = null;
+    const s2 = createSession({
+        hasCamera: () => true, openCamera: () => Promise.resolve({}), settle: () => Promise.resolve(),
+        startTracking: (stream, events) => { ev = events; return Promise.resolve({ stop() {} }); },
+        setTimeout: () => { armed += 1; return armed; }, clearTimeout() {},
+        onPrompt() {}, onStarting() {}, onLive() {}, onLock() {}, onLost() {}, onFallback() {},
+        onOther: (k) => seen.push('in ' + k), onOtherLost: (k) => seen.push('out ' + k),
+    });
+    s2.start();
+    await p.flush();
+    assert.equal(armed, 1, 'live: the 10-s rule runs');
+    ev.other('a');
+    ev.other('a');
+    assert.equal(s2.other(), 'a');
+    s2.restart();
+    assert.deepEqual(seen, ['in a', 'out a'], 'once in, once out with the stopped tracker');
+    assert.equal(s2.other(), null);
+    await p.flush();
+    assert.equal(armed, 2, 'the new tracker runs the 10-s rule again');
+    ev.otherLost('a');
+    assert.deepEqual(seen, ['in a', 'out a'], 'a card the new tracker never saw is not lost twice');
+    s2.stop();
+});
+
+test('in the camera demo a card seen for 700 ms opens its station: the scenario\'s in the page, another scenario\'s as a new page', async () => {
+    const p = withCards(page({ role: 'critic', condition: 'AR_SYMMETRIC' }));
+    demoTab(p);
+    p.win.location.search = '?scenario=hvac-refrigeration-01&location=0&role=critic&lang=en&condition=AR_SYMMETRIC&camdebug=1';
+    await p.enter('hvac-refrigeration-01', 0);
+    inCamera(p);
+    const { OTHER_DWELL_MS } = p.win.CameraAR._logic;
+    assert.equal(OTHER_DWELL_MS, 700);
+    p.cam.events.other(CONDENSER);
+    assert.equal(p.caption(), 'Opening the station on the card in the camera…');
+    await p.advance(OTHER_DWELL_MS - 1);
+    assert.deepEqual(p.went, [], 'a card glimpsed in passing opens nothing');
+    await p.advance(1);
+    assert.deepEqual(p.went, [1], 'the condenser, Station 2, opens in the page');
+    assert.deepEqual(p.otherEvents().map((e) => [e.card_scenario, e.card_location]), [['hvac-refrigeration-01', 1]]);
+
+    // Another scenario's card: a new page, the address's other settings kept.
+    const q = withCards(page({ role: 'critic', condition: 'AR_SYMMETRIC' }));
+    demoTab(q);
+    q.win.location.search = '?scenario=hvac-refrigeration-01&location=0&role=critic&lang=en&condition=AR_SYMMETRIC&camdebug=1';
+    await q.enter('hvac-refrigeration-01', 0);
+    q.cam.events.other('tourism-04_tourism_04_loc2');
+    await q.advance(OTHER_DWELL_MS);
+    assert.deepEqual(q.replaced, ['scene-viewer.html?scenario=tourism-04&location=1&role=critic&lang=en&condition=AR_SYMMETRIC&camdebug=1']);
+    assert.deepEqual(q.went, []);
+});
+
+test('in the camera demo a card that leaves the view before 700 ms opens nothing; leaving the station drops a pending one', async () => {
+    const p = withCards(page());
+    demoTab(p);
+    await p.enter('hvac-refrigeration-01', 0);
+    p.cam.events.other(CONDENSER);
+    await p.advance(300);
+    p.cam.events.otherLost(CONDENSER);
+    assert.equal(p.caption(), 'Point at the station card');
+    await p.advance(2000);
+    assert.deepEqual(p.went, []);
+    p.cam.events.other(CONDENSER);
+    await p.advance(300);
+    p.win.CameraAR.leave();
+    await p.advance(2000);
+    assert.deepEqual(p.went, [], 'the station was left first');
+    assert.equal(p.otherEvents().length, 2, 'two sightings');
+});
+
+test('the cards the camera knows: the scenario\'s other stations in class, every station in the camera demo', async () => {
+    const { otherCards } = page().win.CameraAR._logic;
+    assert.deepEqual(plain(otherCards(MANIFEST, 'hvac-refrigeration-01', 'walk_in_cooler', false).map((t) => t.key)), [CONDENSER]);
+    const all = otherCards(MANIFEST, 'hvac-refrigeration-01', 'walk_in_cooler', true);
+    assert.equal(all.length, Object.keys(MANIFEST.targets).length - 1, 'every other station');
+    assert.equal(all[0].key, CONDENSER, 'the scenario\'s own first');
+    assert.ok(!all.some((t) => t.key === COOLER), 'never the station\'s own card');
+    assert.deepEqual(plain(all[0]), { key: CONDENSER, scenarioId: 'hvac-refrigeration-01', locationId: 'condenser_unit', locationIndex: 1,
+        mind: 'assets/mind/hvac-refrigeration-01_condenser_unit.mind' });
+    assert.deepEqual(plain(otherCards(null, 'hvac-refrigeration-01', 'walk_in_cooler', true)), [], 'no manifest, no other card');
+
+    // The station's tracker is asked for them (a restart: the turned phone, above).
+    const p = withCards(page());
+    await p.enter('hvac-refrigeration-01', 0);
+    const cards = p.cam.opts[0].cards;
+    assert.deepEqual(plain((await cards.list).map((t) => t.key)), [CONDENSER]);
+    assert.equal(cards.merged, null, 'the first run starts on the station\'s own card alone');
+    // No manifest (offline): the station's own card, as before.
+    const q = page();
+    await q.enter('hvac-refrigeration-01', 0);
+    assert.deepEqual(plain(await q.cam.opts[0].cards.list), []);
+    q.cam.events.found();
+    assert.equal(q.win.CameraAR.state().session, 'locked');
+});
+
+test('the other cards join the tracker only while the station\'s own card is not live', async () => {
+    const raf = [];
+    let t = 1000, ready = false, swaps = 0;
+    const p = withCards(page());
+    p.win.requestAnimationFrame = (f) => { raf.push(f); return raf.length; };
+    p.win.CameraAR._deps.startTracking = (v, url, events) => {
+        p.cam.events = events;
+        return Promise.resolve({ stop() {}, ready: () => ready, swap: () => { swaps += 1; ready = false; return true; }, cards: () => (swaps ? 2 : 1) });
+    };
+    await p.enter('hvac-refrigeration-01', 0);
+    const video = p.stage().querySelector('.cam-video');
+    video.videoWidth = 640; video.videoHeight = 480;
+    const frames = (n) => { for (let i = 0; i < n; i++) { t += 16; raf.splice(0).forEach((fn) => fn(t)); } };
+    p.cam.events.found();
+    ready = true;
+    frames(3);
+    assert.equal(swaps, 0, 'live: the tracker is not started again');
+    p.cam.events.lost();
+    await p.advance(p.win.CameraAR._logic.LOSS_GRACE_MS + 10);
+    frames(1);
+    assert.equal(swaps, 1, 'not live: the other cards join');
+    assert.equal(p.win.CameraAR.state().cards, 2);
+    frames(3);
+    assert.equal(swaps, 1, 'once');
+});
+
+test('the merged target list: the cards\' bytes under one list, the station\'s own first; another layout goes through MindAR\'s Compiler', () => {
+    const { mergeTargets } = page().win.CameraAR._logic;
+    const HEAD = [0x82, 0xa1, 0x76, 0x02, 0xa8, ...Buffer.from('dataList'), 0x91];
+    const file = (...card) => new Uint8Array([...HEAD, ...card]).buffer;
+    const two = new Uint8Array(mergeTargets(null, [file(0xc0), file(0x01, 0x02)]));
+    assert.deepEqual([...two], [0x82, 0xa1, 0x76, 0x02, 0xa8, ...Buffer.from('dataList'), 0x92, 0xc0, 0x01, 0x02]);
+    const many = new Uint8Array(mergeTargets(null, Array.from({ length: 30 }, (_, i) => file(i))));
+    assert.deepEqual([...many.subarray(13, 16)], [0xdc, 0, 30], '16 cards or more: a list with a 2-byte length');
+    assert.deepEqual([...many.subarray(16)], Array.from({ length: 30 }, (_, i) => i));
+    // The real files have the layout the join reads.
+    const real = ['hvac-refrigeration-01_walk_in_cooler', 'tourism-04_tourism_04_loc2'].map((k) => {
+        const b = readFileSync(resolve(repo, 'ar-app/assets/mind/' + k + '.mind'));
+        return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
+    });
+    const joined = new Uint8Array(mergeTargets(null, real));
+    assert.equal(joined.length, real[0].byteLength + real[1].byteLength - 14, 'one header for both');
+    // Another layout: decoded and encoded again by the Compiler.
+    const calls = [];
+    const mod = { Compiler: class { importData(b) { calls.push(b.byteLength); return [{ n: b.byteLength }]; } exportData() { return { data: this.data }; } } };
+    const out = mergeTargets(mod, [new Uint8Array([1, 2, 3]).buffer, file(0xc0)]);
+    assert.deepEqual(calls, [3, HEAD.length + 1]);
+    assert.deepEqual(plain(out.data), [{ n: 3 }, { n: HEAD.length + 1 }]);
+});
+
+test('each frame of the search tries the station\'s own card and three of the others, in turn', () => {
+    const { searchInTurn, SEARCH_OTHERS } = page().win.CameraAR._logic;
+    assert.equal(SEARCH_OTHERS, 3);
+    const tried = [];
+    const cc = { markerDimensions: new Array(30).fill([1200, 800]), _detectAndMatch(input, idx) { tried.push(idx); return Promise.resolve({ targetIndex: -1 }); } };
+    searchInTurn(cc);
+    const all = Array.from({ length: 30 }, (_, i) => i);
+    for (let i = 0; i < 11; i++) cc._detectAndMatch(null, all);
+    assert.deepEqual(plain(tried.slice(0, 3)), [[0, 1, 2, 3], [0, 4, 5, 6], [0, 7, 8, 9]]);
+    assert.ok(tried.every((x) => x.length === 4 && x[0] === 0), 'the station\'s own card first, every frame');
+    const seen = new Set(tried.flatMap((x) => x.slice(1)));
+    assert.equal(seen.size, 29, 'every other card within ten frames');
+    // Few cards (class): all of them, every frame, as MindAR asks.
+    const few = [];
+    const small = { markerDimensions: [[1], [1]], _detectAndMatch(input, idx) { few.push(idx); } };
+    const own = small._detectAndMatch;
+    searchInTurn(small);
+    assert.equal(small._detectAndMatch, own, 'two cards: unchanged');
 });

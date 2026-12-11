@@ -1080,6 +1080,36 @@
         notFolded: 'No correction is applied: the 3D view is a design change to the screen view, not an ' +
             'error. Split or control AR rows at teachers\' scenes on ar_scene_3d_sec and ar_scene_3d_tapped ' +
             'as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'CARD-PICTURES',
+        metric: 'what an AR student is told while the camera looks for the station card, and when the ' +
+            'camera view falls back to the screen view for want of the card (no_lock)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The stations told apart by their cards\' pictures (js/camera-mode.js, js/station-cards.js; ' +
+            'owner\'s request of 11 December 2026). The class station cards the hub prints carry no QR code: ' +
+            'the student app opens each station and the camera then finds its card. At a station the camera ' +
+            'also knows the cards of the scenario\'s other stations: one of them in view is named ("The card in ' +
+            'the camera is for Station 2. Your team is at Station 1."), never drawn on, and the 10-second rule that falls ' +
+            'back to the screen view waits while it is in view, then starts again. The same build logs ' +
+            'ar_camera_other_card for each sighting. The screen view and paper rows are untouched.',
+        fixCommittedUtc: '2026-12-11',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change and its logging reach a device together, when that device loads the bundle ' +
+            'deployed after the merge. Cards printed before then keep their QR code, which opens its station ' +
+            'straight in the scene viewer.',
+        detection: 'ar_camera_other_card (the stations table\'s ar_camera_other_cards and ' +
+            'ar_camera_other_card_stations): one event each time another station\'s card came into the ' +
+            'camera at the station, 0 where none did. A no_lock fallback can come later than before at a ' +
+            'station where such a card was in view.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: naming the card is a design change to the camera view, not an ' +
+            'error. A row with ar_camera_other_cards above 0 had another station\'s card in the camera at ' +
+            'some point; split or control AR rows on it, and on the date, as the analysis needs; paper rows ' +
+            'are untouched.'
     }],
     };
     }

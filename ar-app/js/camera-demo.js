@@ -339,7 +339,7 @@
         }
         var area = document.getElementById('print-area');
         area.textContent = '';
-        var built = SC.buildSheets(document, scenario, stations, '', false, function (st) { return demoUrl('station', st.key); });
+        var built = SC.buildSheets(document, scenario, stations, function (st) { return demoUrl('station', st.key); });
         area.appendChild(built.fragment);
         built.ready.then(function () { return SC.printSheets(win, area); })
             .catch(function () {

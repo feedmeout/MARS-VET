@@ -1,8 +1,8 @@
 /**
  * The station cards print no scenario prose.
  *
- * js/station-cards.js builds the printed cards the camera AR mode tracks: target art, a QR code, the station number and the
- * scenario's name. The texts students read before the scene reach the printed kit through the case-mat generator only, so the
+ * js/station-cards.js builds the printed cards the camera AR mode tracks: target art, the station number and the scenario's
+ * name (and a QR code on the camera demo's). The texts students read before the scene reach the printed kit through the case-mat generator only, so the
  * cards must not read any of those texts, or a card printed before a rewrite of them would carry the old ones. The test runs the
  * module's own functions (scenarioList, scenarioName, buildSheets, and mount with the camera switch on) over a catalogue whose
  * scenarios record every property read, and checks that only a scenario's id and name were read. A second case reads the source for
@@ -98,8 +98,11 @@ test('the cards read a scenario\'s id and name, and nothing else', () => {
     assert.equal(list.length, 1, 'one entry per scenario id');
     assert.equal(SC.scenarioName(list[0]), 'The Ripple');
     const doc = fakeDocument();
-    const built = SC.buildSheets(doc, list[0], [{ locationIndex: 0, art: 'images/scenes/x_target.svg' }], 'https://example.test/', false);
+    const built = SC.buildSheets(doc, list[0], [{ locationIndex: 0, art: 'images/scenes/x_target.svg' }]);
     assert.equal(built.fragment.children.length, 1, 'one sheet per station');
+    // The camera demo's sheets, with a QR code.
+    const demo = SC.buildSheets(doc, list[0], [{ locationIndex: 0, art: 'images/scenes/x_target.svg' }], () => 'https://example.test/camera-demo.html?station=x');
+    assert.equal(demo.fragment.children.length, 1);
     SC.mount(doc);
 
     const allowed = new Set(['id', 'name', 'name.en', 'name.el']);

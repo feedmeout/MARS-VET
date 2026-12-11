@@ -450,6 +450,15 @@ class ResearchAnalyticsExport {
                 (!session.scenarioId || !e.data?.scenario || e.data.scenario === session.scenarioId))
             : null;
 
+        // Another station's card in the camera at this station
+        // (ar_camera_other_card, js/camera-mode.js; CARD-PICTURES), one event
+        // per sighting. Matched by data.location like the fallbacks above.
+        const cameraOtherCards = isAR
+            ? (sessionEvents || []).filter((e) => e && e.eventType === 'ar_camera_other_card' &&
+                Number(e.data?.location) === stationNumber - 1 &&
+                (!session.scenarioId || !e.data?.scenario || e.data.scenario === session.scenarioId))
+            : null;
+
         // Where the station's camera view time went (ar_camera_time,
         // js/camera-mode.js): each visit reports its running totals, so per
         // visit its largest report counts, summed over the station's visits.
@@ -594,7 +603,18 @@ class ResearchAnalyticsExport {
             ar_scene_3d_sec: scene3dTime ? scene3dTime.shown : null,
             ar_scene_3d_models_sec: scene3dTime ? scene3dTime.models : null,
             ar_scene_3d_turn_sec: scene3dTime ? scene3dTime.turn : null,
-            ar_scene_3d_tapped: scene3dTime ? scene3dTime.tapped : null
+            ar_scene_3d_tapped: scene3dTime ? scene3dTime.tapped : null,
+            // Appended: how often the camera saw another station's card at the
+            // station, which said whose card it was, and the stations of those
+            // cards (1-based, in order, ';'-separated) (CARD-PICTURES). 0 and
+            // '' where none was seen; null for paper stations.
+            ar_camera_other_cards: cameraOtherCards ? cameraOtherCards.length : null,
+            ar_camera_other_card_stations: cameraOtherCards
+                ? cameraOtherCards.map((e) => {
+                    const n = Number(e.data?.card_location);
+                    return e.data?.card_location == null || !Number.isFinite(n) ? '' : String(n + 1);
+                }).join(';')
+                : null
         };
     }
 
