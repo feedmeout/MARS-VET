@@ -159,6 +159,11 @@ test('at a decision the simulated teammates suggest, then the simulated Recorder
     await expect(page.locator('#decision-gate-note .decision-gate-lead')).toHaveText('Suggest an answer. The Recorder sends it.');
     await expect(page.locator('#decision-gate-unlock')).toHaveCount(0);
     await options.nth(1).click();
+    // The tap closes the card; Decide opens it again, with the pick marked.
+    const card = page.locator('#decision-container');
+    await expect(card).not.toHaveClass(/active/);
+    await expect(page.locator('#sv-share-chip.show')).toHaveText('You suggested B to the Recorder');
+    await page.click('#decide-btn');
     await expect(options.nth(1).locator('.decision-badge', { hasText: 'You' })).toBeVisible();
     // The simulated Narrator and Critic suggest too, as badges on the options;
     // the Recorder's seat sends, it does not suggest.
@@ -166,6 +171,11 @@ test('at a decision the simulated teammates suggest, then the simulated Recorder
     await expect(badges.filter({ hasText: 'Narrator' })).toHaveCount(1, { timeout: 10_000 });
     await expect(badges.filter({ hasText: 'Critic' })).toHaveCount(1, { timeout: 10_000 });
     await expect(badges.filter({ hasText: 'Recorder' })).toHaveCount(0);
+    // Left closed, the card does not hide the answer: the button says it is in.
+    await page.click('#back-btn');
+    await expect(card).not.toHaveClass(/active/);
+    await expect(page.locator('#lbl-decide')).toHaveText('See answer', { timeout: 20_000 });
+    await page.click('#decide-btn');
     const status = page.locator('#decision-gate-status');
     await expect(status).toContainText('Your Recorder (simulated in the demo) confirmed your suggestion: B.', { timeout: 20_000 });
     await expect(options.nth(1)).toHaveClass(/selected/);

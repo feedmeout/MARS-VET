@@ -1682,6 +1682,12 @@
                 continue: 'Continue',
                 // Said by the Decide button's dot (updateDecideButtonState).
                 decisionPending: 'Decision pending',
+                // The team's answer came in with the card closed: the Decide
+                // button's words, and what its dot then says.
+                seeAnswer: 'See answer',
+                // The Recorder is away and this student sends the answer.
+                sendAnswer: 'Send answer',
+                decisionAnswered: 'The team\'s answer is in',
                 loading: 'Loading…',
                 location: 'Station',
                 scenarioNotFound: 'Scenario not found',
@@ -1718,7 +1724,13 @@
                 shareRole_navigator: 'The Navigator',
                 shareRole_narrator: 'The Narrator',
                 shareRole_recorder: 'The Recorder',
-                shareRole_critic: 'The Critic'
+                shareRole_critic: 'The Critic',
+                // The same chip at a decision: the student's own suggestion,
+                // as its card closes, and the answer the team sent.
+                suggestChip: 'You suggested {opt} to the {role}',
+                answerChip: 'The {role} sent the team\'s answer: {opt}',
+                // The Recorder's seat passed to this student with the card closed.
+                sendChip: 'You send the team\'s answer'
             },
             el: {
                 a11yClose: 'Κλείσιμο',
@@ -1737,6 +1749,9 @@
                 decisionPoint: 'Σημείο απόφασης',
                 continue: 'Συνέχεια',
                 decisionPending: 'Εκκρεμεί απόφαση',
+                seeAnswer: 'Απάντηση',
+                sendAnswer: 'Αποστολή',
+                decisionAnswered: 'Ήρθε η απάντηση της ομάδας',
                 loading: 'Φόρτωση…',
                 location: 'Σταθμός',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
@@ -1770,7 +1785,10 @@
                 shareRole_navigator: 'Ο Πλοηγός',
                 shareRole_narrator: 'Ο Αφηγητής',
                 shareRole_recorder: 'Ο Καταγραφέας',
-                shareRole_critic: 'Ο Κριτικός'
+                shareRole_critic: 'Ο Κριτικός',
+                suggestChip: 'Πρότεινες το {opt} στον {role}',
+                answerChip: 'Ο {role} έστειλε την απάντηση της ομάδας: {opt}',
+                sendChip: 'Στέλνεις εσύ την απάντηση της ομάδας'
             }
         };
         function t(key) {
@@ -3929,13 +3947,10 @@
         var shareChipTimer = null;
         var shareReplaying = false;
         var SHARE_CHIP_MS = 5000;
-        function showShareChip(detail, held) {
-            var role = detail && detail.role;
-            if (!role) return false;
-            if ((held || []).indexOf(role) !== -1) return true;
-            if (shareReplaying) return true;
+        /** One line over the station's name for a few seconds (a share, a decision); the latest one shows. */
+        function showHeadChip(text) {
             var host = document.getElementById('ar-head-mid');
-            if (!host) return false;
+            if (!host) return;
             var chip = document.getElementById('sv-share-chip');
             if (!chip) {
                 chip = document.createElement('div');
@@ -3945,17 +3960,6 @@
                 chip.setAttribute('aria-live', 'polite');
                 host.appendChild(chip);
             }
-            var done = 0, total = 0;
-            try {
-                var sc = window.RashomonNarrative && window.RashomonNarrative.getStoryCompleteness();
-                if (sc && Array.isArray(sc.sharedRoles) && Array.isArray(sc.missingRoles)) {
-                    total = sc.sharedRoles.length + sc.missingRoles.length;
-                    done = Math.min(total, sc.sharedRoles.length + (sc.sharedRoles.indexOf(role) === -1 ? 1 : 0));
-                }
-            } catch (e) { /* the role alone */ }
-            var name = t('shareRole_' + role) || role;
-            var text = t('shareChip').replace('{role}', name);
-            text += total ? ' ' + t('shareCount').replace('{n}', done).replace('{total}', total) : '';
             chip.textContent = '';
             var ic = document.createElement('span');
             ic.className = 'micon micon-check';
@@ -3972,6 +3976,25 @@
                 chip.classList.remove('show');
                 host.classList.remove('is-sharing');
             }, SHARE_CHIP_MS);
+        }
+        function showShareChip(detail, held) {
+            var role = detail && detail.role;
+            if (!role) return false;
+            if ((held || []).indexOf(role) !== -1) return true;
+            if (shareReplaying) return true;
+            if (!document.getElementById('ar-head-mid')) return false;
+            var done = 0, total = 0;
+            try {
+                var sc = window.RashomonNarrative && window.RashomonNarrative.getStoryCompleteness();
+                if (sc && Array.isArray(sc.sharedRoles) && Array.isArray(sc.missingRoles)) {
+                    total = sc.sharedRoles.length + sc.missingRoles.length;
+                    done = Math.min(total, sc.sharedRoles.length + (sc.sharedRoles.indexOf(role) === -1 ? 1 : 0));
+                }
+            } catch (e) { /* the role alone */ }
+            var name = t('shareRole_' + role) || role;
+            var text = t('shareChip').replace('{role}', name);
+            text += total ? ' ' + t('shareCount').replace('{n}', done).replace('{total}', total) : '';
+            showHeadChip(text);
             return true;
         }
 
@@ -4269,6 +4292,13 @@
             updateDecideButtonState();
         };
 
+        /** Has the Recorder's seat passed to this student (js/recorder-seat.js), so that they send the answer? */
+        function sendsForRecorder() {
+            var ds = window.decisionSystem;
+            var seat = ds && typeof ds._seatHolder === 'function' ? ds._seatHolder() : null;
+            return !!(seat && seat !== 'recorder' && ds._canSubmit());
+        }
+
         function updateDecideButtonState() {
             // Target the label by stable id, not by matching
             // the English text "Decide"/"Done", which breaks once the labels
@@ -4277,6 +4307,11 @@
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
             var left = decisionLeftOpen();
+            // With the card closed, the button's words say what is news: the
+            // team's answer is in, or the Recorder is away and this student
+            // sends it. The dot alone looks the same in every case.
+            var answered = left && !!window.decisionSystem.answerSelected;
+            var sends = left && !answered && sendsForRecorder();
             // A decision left with its feedback still to read is not done,
             // even if its answer was the last one.
             var allDone = !left && window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
@@ -4285,13 +4320,52 @@
                 labelEl.textContent = t('done');
             } else {
                 if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
-                labelEl.textContent = t('decide');
+                labelEl.textContent = t(answered ? 'seeAnswer' : (sends ? 'sendAnswer' : 'decide'));
             }
             if (btn) btn.classList.toggle('is-pending', left);
             var state = document.getElementById('decide-state');
-            if (state) state.textContent = left ? t('decisionPending') : '';
+            if (state) state.textContent = !left ? '' : t(answered ? 'decisionAnswered' : (sends ? 'sendChip' : 'decisionPending'));
         }
         window.addEventListener('decision-complete', updateDecideButtonState);
+
+        /**
+         * A suggestion closes the card (owner's test, 12 December 2026: "as
+         * long as I click option the card closes"). A teammate who is not
+         * sending has nothing more to do on it, and ← Back was the only way
+         * out. The chip says what was suggested and to whom, and the Decide
+         * button reopens the card, where another tap changes it. The sender's
+         * card is not closed by a tap: theirs asks to confirm, then shows the
+         * feedback with its Continue.
+         */
+        window.addEventListener('decision-suggested', function (e) {
+            var d = (e && e.detail) || {};
+            window.minimizeDecision();
+            showHeadChip(t('suggestChip').replace('{opt}', d.letter || '')
+                .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')));
+        });
+
+        /**
+         * The team's answer, from the sender's phone. With the card open it
+         * shows there; with the card closed the chip says who sent what, and
+         * the Decide button reads "See answer" until the student has looked.
+         */
+        window.addEventListener('decision-made', function (e) {
+            var d = (e && e.detail) || {};
+            var ds = window.decisionSystem;
+            if (d.remote && d.option && decisionLeftOpen()) {
+                showHeadChip(t('answerChip').replace('{opt}', ds._optionLetter(d.option.id))
+                    .replace('{role}', ds._roleLabel(d.submittedByRole || 'recorder')));
+            }
+            updateDecideButtonState();
+        });
+
+        // The seat passed while the card was closed: whoever it passed to is
+        // told, since the team now waits for them.
+        document.addEventListener('recorder-seat-changed', function () {
+            var ds = window.decisionSystem;
+            if (decisionLeftOpen() && !ds.answerSelected && sendsForRecorder()) showHeadChip(t('sendChip'));
+            updateDecideButtonState();
+        });
 
         /**
          * The Decide page starts where the header ends (.decision-container's

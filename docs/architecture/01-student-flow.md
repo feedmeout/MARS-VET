@@ -720,6 +720,18 @@ class, so the writing gate and the decision gate cannot drift.
   marks it a labelled region (`page: true`), gives it focus itself, holds no
   Tab in it, and makes what it covers inert while it is open. It was a card in
   the middle of the scene with a "−" of its own.
+- **A suggestion closes the page** (owner's test of 12 Dec 2026, seam
+  `DECIDE-CLOSES`): `suggestOption` dispatches `decision-suggested`, and the
+  viewer closes the page (`minimizeDecision`: the window runs on) and says
+  "You suggested A to the Recorder" in the chip over the station's name
+  (`showHeadChip`, shared with a teammate's share). The Decide button reopens
+  the page, where another tap changes the suggestion and closes it again. A
+  team answer that comes in with the page closed is said in the same chip
+  ("The Recorder sent the team's answer: A"), and the button reads "See answer"
+  until the page is opened. A student the Recorder's seat passes to meanwhile
+  reads "You send the team's answer", and the button "Send answer". The
+  sender's page is not closed by a tap: it asks to confirm, then shows the
+  feedback with Continue. The app counts no votes: whoever sends chooses.
 - **What the card says** (owner's test of 7 Dec 2026, seam `READING-LOAD`):
   one line above the options, "Suggest an answer. The Recorder sends it."
   (`_renderGateNote`), naming the seat's holder once it has passed ("… The
@@ -982,7 +994,7 @@ role chosen for the station (`placeCameraVisitor`). It adds seven things:
 - **A simulated Recorder at the decision point.** On the student pages it
   watches Team Demo's `teamDecisions` records; about 5 s after a visitor who
   is not the Recorder suggests an option (and not inside the decision's
-  discussion window), it writes the suggestion as the team's answer with
+  discussion window, counted from when the decision opened), it writes the suggestion as the team's answer with
   `submittedByRole: 'recorder'` and `demoSimulated: true`. The decision
   system mirrors it as any Recorder's answer and says "Your Recorder
   (simulated in the demo) confirmed your suggestion: B."

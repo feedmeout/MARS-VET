@@ -1133,6 +1133,31 @@
         },
         notFolded: 'No correction is applied: the change is to the interface, not an error. Split or control AR ' +
             'rows on the date as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'DECIDE-CLOSES',
+        metric: 'how an AR teammate who is not the sender suggests at a decision and learns the team\'s answer ' +
+            '(decision_vote, and how often a suggestion is changed)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 12 December 2026 (owner\'s test) a teammate\'s tap on an option closes the Decide page: a ' +
+            'line over the station\'s name says what they suggested and to whom, and the Decide button reopens the ' +
+            'page, where another tap changes the suggestion. When the team\'s answer comes in with the page closed, ' +
+            'the same line says who sent what and the button reads "See answer" until the page is opened. Before, the ' +
+            'page stayed open after the tap, with the header\'s Back as the way out, and nothing on the scene said ' +
+            'that the answer had come. The sender\'s page (confirm, feedback, Continue), the discussion window and ' +
+            'what is logged are unchanged.',
+        fixCommittedUtc: '2026-12-12',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff.',
+        detection: 'No event of its own: date the AR rows by the deploy date. decision_vote and decision_made are ' +
+            'logged as before.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the change is to the interface, not an error. Split or control AR ' +
+            'rows on the date as the analysis needs; paper rows are untouched.'
     }],
     };
     }
