@@ -456,9 +456,10 @@ const SessionTimer = {
     },
 
     /**
-     * Handle session expiration
+     * Handle session expiration: the clock ran out, or the teacher pressed End
+     * (reason 'teacher-end', passed by app.js _lockOutLiveSession)
      */
-    handleExpiration() {
+    handleExpiration(reason) {
         this.warnings.expiredShown = true;
         this.stop();
 
@@ -476,11 +477,12 @@ const SessionTimer = {
             window.app._endPhaseLog('session expired');
         }
 
-        // Log expiration
+        // Log expiration. An End before the deadline carries its reason, so
+        // the data can tell it from the clock running out.
         if (window.LA && window.LA.isActive) {
-            window.LA.logEvent('session_expired', {
-                timestamp: new Date().toISOString()
-            });
+            const data = { timestamp: new Date().toISOString() };
+            if (reason) data.reason = reason;
+            window.LA.logEvent('session_expired', data);
         }
 
         // Show expiration modal

@@ -2718,25 +2718,34 @@ class MARSVETApp {
         // the very event that exists so "the team reached the limit having
         // written nothing" is countable rather than inferred from an absence.
         //
-        // Only when the lock IS the deadline. A mid-lesson manual Lock must
-        // still just stop submissions rather than filing every team's
-        // half-written report as their final answer. Both timestamps below
-        // come from the teacher's device, so no student clock enters the
-        // comparison; handleExpiration is one-shot (warnings.expiredShown), so
-        // a device whose own tick already fired does nothing here.
+        // When the lock IS the deadline, and when the teacher presses End. End
+        // finishes the lesson, so a team's unsent report is handed in as it
+        // stands, the way the deadline hands it in (the owner's decision,
+        // 12 Dec 2026); before, a team that had filled its report but not sent
+        // it lost it at End. A mid-lesson manual Lock can be undone with
+        // Unlock, so it still just stops submissions rather than filing every
+        // team's half-written report as their final answer, and a session
+        // ended because another one started (endedReason) files nothing
+        // either. Both timestamps below come from the teacher's device, so no
+        // student clock enters the comparison; handleExpiration is one-shot
+        // (warnings.expiredShown), so a device whose own tick already fired
+        // does nothing here.
         try {
             const t = window.SessionTimer;
             const at = Date.parse((lockedDoc && (lockedDoc.lockedAt || lockedDoc.endTime)) || '');
             const ends = lockedDoc && (Number(lockedDoc.liveStartTimeMs) + Number(lockedDoc.durationMs));
             const atDeadline = isFinite(at) && isFinite(ends) && at >= (ends - 5000);
-            if (atDeadline && t && t.isRunning && t.warnings && !t.warnings.expiredShown &&
+            const endedByTeacher = !!lockedDoc && lockedDoc.state === 'ended' && !lockedDoc.endedReason;
+            if ((atDeadline || endedByTeacher) && t && t.isRunning && t.warnings && !t.warnings.expiredShown &&
                 typeof t.handleExpiration === 'function') {
                 // Handles both cases itself: an active writing screen with
                 // content is auto-submitted, anything else logs the
                 // no-submission event. Not gated on the writing screen here —
                 // a team still in AR at the deadline is exactly the case that
-                // event was written for.
-                t.handleExpiration();
+                // event was written for. An End before the deadline is named
+                // in the session_expired event, so the data can tell the two
+                // apart.
+                t.handleExpiration(atDeadline ? undefined : 'teacher-end');
             }
         } catch (e) { /* the lock must go up even if the capture throws */ }
         // And close the PHASE log, for the same reason it is closed on
