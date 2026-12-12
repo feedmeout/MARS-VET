@@ -21,11 +21,13 @@
  *      that role's note, once; the boxes are left to the team.
  *   2. The report as text, as a Recorder's device sends it.
  *   3. Run, on a clock the test turns: once the visitor's form follows the
- *      draft, the simulated Recorder writes one blank a step, sends the report
- *      once, with the score its check gives (worked out on a copy of the
- *      check, so the visitor's own record is left as it was), and sends it
- *      again after an Undo; a report with no form is written a sentence a
- *      step.
+ *      draft, the simulated Recorder writes one blank a step, a teammate's
+ *      piece once they have told it (and where it stays), sends the report
+ *      once the whole team has told (or after a minute's wait, with what it
+ *      was told), once, with the score its check gives (worked out on a copy
+ *      of the check, so the visitor's own record is left as it was), and
+ *      sends it again after an Undo; a report with no form is written a
+ *      sentence a step.
  *   4. Left alone: a visitor who is the Recorder, another team's draft, a
  *      report already sent, a visitor who writes or has left, and a report
  *      with nothing found to write.
@@ -87,7 +89,7 @@ const T0 = Date.UTC(2026, 11, 12, 9, 30, 0);
 
 /** installOpenDemoStudent on the report page, on a clock the test turns. */
 function reportPage({ role = 'critic', writer = false, form = true, labels = LABELS, answers = ANSWERS, template = TEMPLATE,
-    said = SAID, findings = [], order = null, team = null, cases = null } = {}) {
+    said = SAID, findings = [], order = null, team = null, cases = null, told = null } = {}) {
     let now = T0;
     const timers = [];
     const setTimeout = (f, ms) => { const t = { at: now + ms, f }; timers.push(t); return t; };
@@ -122,6 +124,13 @@ function reportPage({ role = 'critic', writer = false, form = true, labels = LAB
         removeItem: (k) => cells.delete(k),
     };
     const store = { teamShares: {}, teamDrafts: {}, pendingSubmissions: {} };
+    // The teammates who have told (their shares, js/demo-mode.js 3.): all of
+    // them unless the test says otherwise.
+    const tell = (r) => {
+        const doc = store.teamShares[DRAFT] || (store.teamShares[DRAFT] = { teamId: 'T001', shares: {} });
+        doc.shares[r] = { method: 'described_it', by: 'demo-student-x' };
+    };
+    (told || ['navigator', 'narrator', 'recorder', 'critic'].filter((r) => r !== role)).forEach(tell);
     const page = { active: true };
     const boxes = (template.match(/\[ \]/g) || []).map(() => ({}));
     const inputs = labels.map((l) => ({ getAttribute: (k) => (k === 'aria-label' ? l : null) }));
@@ -165,7 +174,7 @@ function reportPage({ role = 'critic', writer = false, form = true, labels = LAB
     vm.runInContext(block(DEMO, 'function installOpenDemoStudent() {') + '\ninstallOpenDemoStudent();', ctx);
     const today = new Date(T0).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
     return {
-        window, store, page, app, advance, timers, today,
+        window, store, page, app, advance, timers, today, tell,
         watch: (id = DRAFT) => window.MARSVET_DEMO_ON_DRAFT_WATCH(id),
         draft: () => store.teamDrafts[DRAFT],
         pending: () => store.pendingSubmissions[DRAFT],
@@ -252,6 +261,14 @@ test('the blanks: the date, the team, the found words, the holders\' names, each
     assert.deepEqual(R.reportValues(['Our Navigator found', 'What the Navigator saw', 'Our Critic checked', 'Other'], [], LINES, [], 'x', NAMES),
         ['An 8-minute defrost last night, not 25.', '', '', 'The door propped open 10 to 15 minutes daily.']);
     assert.deepEqual(R.reportValues(['Critic'], [], LINES, [], 'x'), [''], 'a holder with no name');
+    // A piece waits in its own blank until its teller has told it, and so
+    // does a word taken from it; the visitor's findings need no telling.
+    assert.deepEqual(R.reportValues(LABELS, ANSWERS, LINES, findings, '12 Dec 2026', NAMES, ['recorder']), [
+        '12 Dec 2026', 'Team Demo', '6', 'frost', '', 'Student A', '', '', '6°C, over the 5°C food-safety limit.',
+    ]);
+    assert.deepEqual(R.reportValues(LABELS, ANSWERS, LINES, findings, '12 Dec 2026', NAMES, ['narrator']), [
+        '12 Dec 2026', 'Team Demo', '', 'frost', '', 'Student A', '', 'The door propped open 10 to 15 minutes daily.', '',
+    ], 'the 6 waits for the Recorder\'s piece it came from');
     // No word twice: two blanks the same finding answers.
     assert.deepEqual(R.reportValues(['Coil condition', 'Coil surface'], [{ accept: { en: ['frost'] } }, { accept: { en: ['frost'] } }],
         [], ['Frost on the coil.'], 'x', NAMES), ['Frost', '']);
@@ -320,6 +337,61 @@ test('as the visitor watches, the simulated Recorder fills one blank a step, the
     p.watch();
     p.advance(60000);
     assert.equal(p.pending().recordedAt, sent.recordedAt);
+});
+
+test('a teammate\'s piece goes in its own blank once they have told it; the report goes once the team has told', () => {
+    // Nobody has told yet: the Recorder writes what it knows, its own record
+    // and the visitor's piece (the Critic's, taken as told), each in the
+    // blank it takes once the whole team has told.
+    const p = reportPage({ told: [], findings: ['A thick layer of frost has accumulated on the evaporator coil.'] });
+    p.watch();
+    p.advance(4000 + 2500 * 6);
+    const rec = '6°C, over the 5°C food-safety limit.';
+    const nav = 'An 8-minute defrost last night, not 25.';
+    const narr = 'The door propped open 10 to 15 minutes daily.';
+    assert.deepEqual(p.draft().fields, [p.today, 'Team Demo', '6', 'frost', '', 'Student A', '', '', rec],
+        'the told pieces, the found words and the names; the blanks of a teammate who has not told wait for them');
+    const at = p.draft().updatedAt;
+    p.advance(10000);
+    assert.equal(p.pending(), undefined, 'it waits for the team to tell');
+    assert.equal(p.draft().updatedAt, at, 'and writes nothing while it waits');
+    p.tell('narrator');
+    p.advance(2500);
+    assert.deepEqual(p.draft().fields.slice(6), ['', narr, rec], 'the Narrator\'s piece in its own blank, the Navigator\'s still open');
+    p.advance(10000);
+    assert.equal(p.pending(), undefined, 'the Navigator has still to tell (within the minute)');
+    p.tell('navigator');
+    p.advance(2500 + 4000);
+    assert.equal(p.pending().status, 'pending', 'the team has told: sent');
+    assert.deepEqual(p.draft().fields, [p.today, 'Team Demo', '6', 'frost', '', 'Student A', nav, narr, rec],
+        'as when the whole team had told from the start');
+});
+
+test('a team that never tells: after a minute the Recorder sends what it was told', () => {
+    const p = reportPage({ told: [] });
+    p.watch();
+    p.advance(59000);
+    assert.equal(p.pending(), undefined);
+    p.advance(1000 + 2500 + 4000);
+    assert.equal(p.pending().status, 'pending');
+    assert.deepEqual(p.draft().fields.slice(5), ['Student A', '', '', '6°C, over the 5°C food-safety limit.'],
+        'what it was told, each piece in its own blank');
+});
+
+test('with no form, the pieces come as they are told, and the findings once the team has told', () => {
+    const p = reportPage({ form: false, told: ['narrator'], findings: ['The fan turns slowly'] });
+    p.watch();
+    p.advance(4000 + 2500 * 4);
+    assert.equal(p.draft().text, 'The door propped open 10 to 15 minutes daily. 6°C, over the 5°C food-safety limit. '
+        + 'Compressor runtime up 40%, nearly nonstop for 14 days.');
+    p.tell('navigator');
+    p.advance(2500);
+    assert.equal(p.draft().text, 'The door propped open 10 to 15 minutes daily. 6°C, over the 5°C food-safety limit. '
+        + 'Compressor runtime up 40%, nearly nonstop for 14 days. An 8-minute defrost last night, not 25.', 'added at the end');
+    p.advance(2500);
+    assert.match(p.draft().text, /not 25\. The fan turns slowly\.$/, 'the team has told: the finding');
+    p.advance(4000);
+    assert.equal(p.pending().responseText, p.draft().text);
 });
 
 test('the report goes with the score its check gives, worked out on a copy that leaves the visitor\'s record as it was', () => {

@@ -1347,25 +1347,32 @@
         //    What it writes is what the team found, never the answer key, as
         //    with the simulated suggestions (6.): a student who opens the
         //    demo cannot read a report's answers off it. Each role's piece
-        //    (the line its holder tells, app.js _demoSaidLine; the visitor's
-        //    own is taken as told, as the banner asks them to) goes in the
-        //    blank that asks for that role's part, else in the next open
-        //    blank, and then the findings the visitor logged in the scene. A
-        //    blank the report scores takes only a word it accepts, from a
+        //    (the line its holder tells, app.js _demoSaidLine) has its own
+        //    blank: the one that asks for that role's part, else the next open
+        //    blank in the station's time order; the findings the visitor
+        //    logged in the scene take the open blanks after the pieces'. A
+        //    piece goes in once its holder has
+        //    told it (their share, 3.; the visitor's own is taken as told,
+        //    as the banner asks them to, and the Recorder's is its own
+        //    record), and the report is sent once the whole team has told
+        //    (after a minute's wait at most, with what the Recorder was told).
+        //    A blank the report scores takes only a word it accepts, from a
         //    piece or finding about that blank (one that shares a word with
-        //    the blank's name, or gives the number with its unit), and a
-        //    number only as written whole: the 4 of "ERROR 4.4" or of "Form
-        //    4-4" is no count of 4, and "TEAMWORK-REQUIRED" is no answer to
-        //    "The empty frame is reserved for". A blank that is a role's name
-        //    alone (a form's list of who holds each role) takes the name of
-        //    its holder. The date and the team's name are filled in, and the
-        //    boxes are left to the team. A report with no form takes the
-        //    pieces and findings as sentences.
+        //    the blank's name, or gives the number with its unit), a number
+        //    only as written whole (the 4 of "ERROR 4.4" or of "Form 4-4" is
+        //    no count of 4, and "TEAMWORK-REQUIRED" is no answer to "The
+        //    empty frame is reserved for"), and no word twice. A blank that
+        //    is a role's name alone (a form's list of who holds each role)
+        //    takes the name of its holder. The date and the team's name are
+        //    filled in, and the boxes are left to the team. A report with no
+        //    form takes the pieces as they are told, and the findings once the
+        //    team has told, as sentences.
         var RECORDER_START_MS = 4000;
         var RECORDER_STEP_MS = 2500;      // app.js DRAFT_PUBLISH_DEBOUNCE_MS
         var RECORDER_SEND_MS = 4000;
         var RECORDER_RESEND_MS = 10000;
         var RECORDER_RESENDS = 3;
+        var RECORDER_WAIT_MS = 60000;     // for the team to tell (the shares come within 45 s, 3.)
         var PENDING_WINDOW_MS = 30000;    // js/session-lock.js PENDING_WINDOW_MS
         var drafting = {};
         // "My record shows X. It does not show Y." is what a teammate tells;
@@ -1412,8 +1419,11 @@
         // within the tolerance, written whole, beside its unit or in a text
         // about the blank; or a word that starts with an accepted stem), never
         // one in `given` (written in an earlier blank already), or ''.
-        var acceptedWord = function (spec, texts, label, given) {
-            if (!spec) return '';
+        var acceptedWord = function (spec, texts, label, given) { return acceptedIn(spec, texts, label, given).word; };
+        // The same, with the index of the text the word came from ({ word, at }).
+        var acceptedIn = function (spec, texts, label, given) {
+            var none = { word: '', at: -1 };
+            if (!spec) return none;
             var i, k;
             var fresh = function (w) { return !given || given.indexOf(String(w).toLowerCase()) === -1; };
             if (spec.num && typeof spec.num.value === 'number') {
@@ -1431,10 +1441,10 @@
                         var unitPrev = !!unit && prev.slice(-unit.length) === unit;
                         if (!unitNext && /^[0-9]|^[.,:\/-][0-9]/.test(text.slice(end, end + 2))) continue;
                         if (Math.abs(parseFloat(m[0].replace(',', '.')) - spec.num.value) > tol) continue;
-                        if ((unitNext || unitPrev || about(label, text)) && fresh(m[0])) return m[0];
+                        if ((unitNext || unitPrev || about(label, text)) && fresh(m[0])) return { word: m[0], at: i };
                     }
                 }
-                return '';
+                return none;
             }
             var terms = ((spec.accept && spec.accept.en) || []).map(function (t) { return String(t || '').toLowerCase().trim(); })
                 .filter(Boolean);
@@ -1448,10 +1458,10 @@
                     if (!/^[-0-9]/.test(terms[k])) {
                         while (to < said.length && /[A-Za-z0-9\u0027-]/.test(said.charAt(to))) to++;
                     }
-                    if (fresh(said.slice(from, to))) return said.slice(from, to);
+                    if (fresh(said.slice(from, to))) return { word: said.slice(from, to), at: i };
                 }
             }
-            return '';
+            return none;
         };
         var DATE_LABEL = /^date( of investigation)?$/i;
         var TEAM_LABEL = /^(technician\(s\)|technicians?|team members|team name|investigating team|reporting team|lead investigator)$|\(team\)$|regards,?$/i;
@@ -1461,10 +1471,16 @@
         // the blanks (else none is scored), lines [{role, note}] in the
         // station's time order (a note is what the teammate's record shows,
         // never what it says it does not show), findings the visitor's
-        // logged texts, names who holds each role.
-        var reportValues = function (labels, specs, lines, findings, today, names) {
-            var texts = lines.map(function (l) { return l.note; }).filter(Boolean).concat(findings);
+        // logged texts, names who holds each role. Each piece has its own
+        // blank, the one it takes once the whole team has told; told (when
+        // given) lists the roles that have, and a piece of any other role,
+        // or a word taken from it, waits in its blank until they tell it.
+        var reportValues = function (labels, specs, lines, findings, today, names, told) {
+            var notes = lines.filter(function (l) { return l.note; });
+            var texts = notes.map(function (l) { return l.note; }).concat(findings);
+            var tellers = notes.map(function (l) { return l.role; }).concat(findings.map(function () { return ''; }));
             var out = labels.map(function () { return ''; });
+            var by = labels.map(function () { return ''; });
             var settled = labels.map(function () { return false; });
             var used = {};
             var given = [];
@@ -1472,7 +1488,9 @@
                 var name = String(label || '').replace(/\s+/g, ' ').trim();
                 var spec = specs[i];
                 if (spec && (spec.num || spec.accept)) {
-                    out[i] = acceptedWord(spec, texts, name, given);
+                    var hit = acceptedIn(spec, texts, name, given);
+                    out[i] = hit.word;
+                    by[i] = hit.word ? tellers[hit.at] : '';
                     if (out[i]) given.push(out[i].toLowerCase());
                     settled[i] = true;
                     return;
@@ -1486,16 +1504,20 @@
                 if (name.toLowerCase() === role) { out[i] = (names && names[role]) || ''; settled[i] = true; return; }
                 // "Our Navigator found ___": that role's piece, once; a blank
                 // that asks for a role's part never takes another's.
-                var piece = lines.filter(function (l) { return l.role === role; })[0];
-                if (piece && piece.note && !used[role]) { out[i] = piece.note; used[role] = true; }
+                var piece = notes.filter(function (l) { return l.role === role; })[0];
+                if (piece && !used[role]) { out[i] = piece.note; by[i] = role; used[role] = true; }
                 settled[i] = true;
             });
-            var rest = lines.filter(function (l) { return !used[l.role] && l.note; })
-                .map(function (l) { return l.note; }).concat(findings);
+            var rest = notes.filter(function (l) { return !used[l.role]; })
+                .map(function (l) { return { value: l.note, by: l.role }; })
+                .concat(findings.map(function (f) { return { value: f, by: '' }; }));
             labels.forEach(function (label, i) {
-                if (!settled[i] && rest.length) out[i] = rest.shift();
+                if (settled[i] || !rest.length) return;
+                var r = rest.shift();
+                out[i] = r.value;
+                by[i] = r.by;
             });
-            return out;
+            return told ? out.map(function (v, i) { return by[i] && told.indexOf(by[i]) === -1 ? '' : v; }) : out;
         };
         // The report as text, as a Recorder's device sends it (app.js
         // _serializeStructuredTemplate): the template with each blank's value
@@ -1522,15 +1544,36 @@
             var scen = app.currentScenario;
             var idx = app.currentLocationIndex || 0;
             var loc = scen && Array.isArray(scen.locations) ? scen.locations[idx] : null;
-            return loc ? { app: app, scen: scen, idx: idx, loc: loc } : null;
+            return loc ? { app: app, scen: scen, idx: idx, loc: loc, draftId: draftId } : null;
         };
-        // What the Recorder means to have written at the station, for the
-        // form on the page: { fields, checks, text } (fields null for a
-        // report with no form).
+        // Who has told the Recorder their piece: the teammates whose share
+        // the station's record holds (3.), the visitor (the banner asks them
+        // to tell; their piece is taken as told) and the Recorder, whose own
+        // record it is.
+        var toldRoles = function (draftId) {
+            var store = window.MARSVET_DEMO_DB.read();
+            var doc = store.teamShares && store.teamShares[draftId];
+            var shares = (doc && doc.shares) || {};
+            var held = visitorRoles();
+            return ROLES.filter(function (r) { return !!shares[r] || r === 'recorder' || held.indexOf(r) !== -1; });
+        };
+        // The whole team has told, or the Recorder has waited a minute for
+        // it and goes on with what it was told.
+        var teamTold = function (draftId) {
+            if (toldRoles(draftId).length === ROLES.length) return true;
+            var since = drafting[draftId];
+            return typeof since === 'number' && Date.now() - since >= RECORDER_WAIT_MS;
+        };
+        // What the Recorder means to have written at the station by now, for
+        // the form on the page: { fields, checks, template, ready } (fields
+        // null for a report with no form, which has sentences), from what
+        // the team has told so far; ready says the whole team has told.
         var targetFor = function (st) {
             var app = st.app;
             var BM = window.MARSVET_BriefModel;
             var order = (BM && typeof BM.order === 'function') ? BM.order(st.loc) : ROLES;
+            var heard = toldRoles(st.draftId);
+            var ready = teamTold(st.draftId);
             var lines = order.map(function (r) {
                 var said = '';
                 try { said = typeof app._demoSaidLine === 'function' ? app._demoSaidLine(r) : ''; } catch (e) { said = ''; }
@@ -1556,11 +1599,13 @@
                 var answers = (high && Array.isArray(high.answers) && high.answers.length === labels.length) ? high.answers : [];
                 var today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
                 var checks = Array.prototype.map.call(form.querySelectorAll('input[type="checkbox"]'), function () { return false; });
-                return { fields: reportValues(labels, answers, lines, findings, today, holders()), checks: checks, template: high && high.template };
+                return { fields: reportValues(labels, answers, lines, findings, today, holders(), heard), checks: checks,
+                    template: high && high.template, ready: ready };
             }
-            var sentences = lines.map(function (l) { return l.note; }).filter(Boolean).concat(findings)
+            var sentences = lines.filter(function (l) { return heard.indexOf(l.role) !== -1; })
+                .map(function (l) { return l.note; }).filter(Boolean).concat(ready ? findings : [])
                 .map(function (s) { return /[.!?]$/.test(s) ? s : s + '.'; });
-            return { fields: null, checks: null, sentences: sentences };
+            return { fields: null, checks: null, sentences: sentences, ready: ready };
         };
         // Who holds each role in Team Demo, by name: the visitor as the team
         // record names them, and each other role its sample student, the
@@ -1595,8 +1640,8 @@
             if (!st) { drafting[draftId] = false; return; }       // the visitor left, or writes now
             var store = window.MARSVET_DEMO_DB.read();
             if (sent(store, draftId)) { drafting[draftId] = false; return; }
-            var target = targetFor(st);
             var prev = (store.teamDrafts && store.teamDrafts[draftId]) || {};
+            var target = targetFor(st);
             var doc = {
                 teamId: 'T001', scenarioId: String(st.scen.id), locationIndex: st.idx,
                 role: 'recorder', writerUid: recorderUid(), demoSimulated: true
@@ -1620,21 +1665,25 @@
             } else {
                 // One sentence more each time, after those already written.
                 var had = String(prev.text || '');
-                var done = 0;
-                while (done < target.sentences.length
-                    && had.indexOf(target.sentences.slice(0, done + 1).join(' ')) === 0) done++;
-                var upTo = Math.min(done + 1, target.sentences.length);
-                doc.text = target.sentences.slice(0, upTo).join(' ');
+                var missing = target.sentences.filter(function (x) { return had.indexOf(x) === -1; });
+                doc.text = missing.length ? (had ? had + ' ' + missing[0] : missing[0]) : had;
                 doc.userText = doc.text;
-                more = upTo < target.sentences.length;
+                more = missing.length > 1;
             }
-            doc.updatedAt = Date.now();
-            window.MARSVET_DEMO_DB.mutate(function (s) {
-                if (!s.teamDrafts) s.teamDrafts = {};
-                if (sent(s, draftId)) return;
-                s.teamDrafts[draftId] = doc;
-            });
-            setTimeout(function () { more ? draftStep(draftId) : sendReport(draftId, 0); }, more ? RECORDER_STEP_MS : RECORDER_SEND_MS);
+            // Written all it was told while a teammate has still to tell: it
+            // waits for them, and sends once the team has told.
+            var wait = !more && !target.ready;
+            var changed = doc.text !== prev.text || JSON.stringify(doc.fields) !== JSON.stringify(prev.fields);
+            if (changed) {
+                doc.updatedAt = Date.now();
+                window.MARSVET_DEMO_DB.mutate(function (s) {
+                    if (!s.teamDrafts) s.teamDrafts = {};
+                    if (sent(s, draftId)) return;
+                    s.teamDrafts[draftId] = doc;
+                });
+            }
+            setTimeout(function () { (more || wait) ? draftStep(draftId) : sendReport(draftId, 0); },
+                (more || wait) ? RECORDER_STEP_MS : RECORDER_SEND_MS);
         };
         // The score a Recorder's device writes with the report (app.js
         // _finalizeTeamDraft), which each teammate's Scenario Complete reads

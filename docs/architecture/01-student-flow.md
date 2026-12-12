@@ -1019,14 +1019,18 @@ role chosen for the station (`placeCameraVisitor`). It adds seven things:
   record keeps only what they did), which Scenario Complete shows each
   teammate. It writes what the team found, never the answer key: each role's
   piece (the visitor's own taken as told) in the blank that asks for that
-  role's part, else in the next open blank, then the findings the visitor
-  logged; a checked blank takes only a word its answer accepts, from a piece
-  or finding about that blank, a number only as written whole (beside its unit
-  or in a text about the blank), and no word twice; a blank that is a role's
-  name alone takes the name of its holder; the date and the team's name are
-  filled in and the boxes are left to the team. A report with nothing in it
-  is never sent. Before 12 Dec 2026 the visitor wrote the report in every
-  role (`_demoVisitorWrites`).
+  role's part, else in the next open blank in the station's time order, then
+  the findings the visitor logged. A teammate's piece goes in once they have
+  told it (their share; the Recorder knows its own), in the blank it takes
+  once the whole team has told, and the report goes once everyone has told
+  (after a minute's wait at most, with what was told). A checked blank takes
+  only a word its answer accepts, from a piece or finding about that blank, a
+  number only as written whole (beside its unit or in a text about the
+  blank), and no word twice; a blank that is a role's name alone takes the
+  name of its holder; the date and the team's name are filled in and the
+  boxes are left to the team. A report with nothing in it is never sent.
+  Before 12 Dec 2026 the visitor wrote the report in every role
+  (`_demoVisitorWrites`).
 - **The demo's decisions** (owner's test of 7 Dec 2026): on each decision the
   simulated teammates who do not hold the Recorder's seat suggest, 3 s apart,
   through the same `teamDecisions` record a real tap writes, so the options
