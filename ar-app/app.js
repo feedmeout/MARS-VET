@@ -10299,7 +10299,6 @@ class MARSVETApp {
 
     // Is the current student allowed to type/submit the team response?
     _isDesignatedWriter() {
-        if (this._writerUnlocked) return true;          // the open demo's visitor (_demoVisitorWrites)
         if (!this.currentRole) return true;             // no role assigned → don't block (degenerate/solo)
         // No team channel at all (no id AND no code) → a true solo session
         // (e.g. the guest path): there is no Recorder to wait for, so any
@@ -10335,6 +10334,8 @@ class MARSVETApp {
         icon.setAttribute('aria-hidden', 'true');
         const words = document.createElement('span');
         words.textContent = text;
+        // Running text is justified: on a phone the line wraps.
+        words.style.textAlign = 'justify';
         row.appendChild(icon);
         row.appendChild(words);
         return row;
@@ -10400,36 +10401,22 @@ class MARSVETApp {
     }
 
     /**
-     * The open demo's writing task: the visitor writes, whatever their role.
+     * The demo's writing task follows the class rule: the Recorder writes,
+     * and every other role watches the form fill in.
      *
-     * The demo's three teammates are simulated (js/demo-mode.js). In class
-     * the Recorder types and the others tell the Recorder what they found;
-     * in the demo the visitor writes for the team, and the simulated
-     * teammates tell their facts, one line each, above the form
-     * (_renderDemoTeamShared). The earlier orange note that explained the
-     * simulation, its "Go to the form" button and the box of the team's
-     * whole pieces are gone; this only takes
-     * away a note an older build may have left. Real classes never had it.
+     * The demo's three teammates are simulated (js/demo-mode.js), and tell
+     * their facts, one line each, above the form (_renderDemoTeamShared). A
+     * visitor who holds the Recorder's role writes the report; in any other
+     * role the simulated Recorder writes it and sends it (js/demo-mode.js,
+     * 7.), and the visitor watches it fill in. The earlier orange note that
+     * explained the simulation, its "Go to the form" button and the box of
+     * the team's whole pieces are gone; this only takes away a note an older
+     * build may have left. Real classes never had it.
      * @private
      */
     _applyDemoWriterNote(show) {
         const old = document.getElementById('writing-demo-note');
         if (old) old.remove();
-    }
-
-    /**
-     * The open demo: does the visitor write the report? Always, once the
-     * writing screen opens: nobody else in the demo team types. Sets the
-     * flag the Recorder-only gate honours (_isDesignatedWriter), with no
-     * research event, because nobody took the report over. Real classes: false, and
-     * nothing changes.
-     * @private
-     */
-    _demoVisitorWrites() {
-        if (window.MARSVET_DEMO_SIMULATED_TEAM !== true) return false;
-        if (typeof this._revisionReadOnly === 'function' && this._revisionReadOnly()) return false;
-        this._writerUnlocked = true;
-        return true;
     }
 
     // ── The open demo's simulated teammates tell one fact each ─────────────
@@ -10470,10 +10457,13 @@ class MARSVETApp {
 
     /**
      * The open demo's team lines, right above the form: "Demo: you write for
-     * the team." and, under it, each teammate who has told, in the station's
-     * time order, as who + what they said. On the first arrival at a station
-     * the lines come one at a time (_demoTellStaggerMs apart, 0 for at once),
-     * with the next teammate shown as speaking; a teammate who tells later
+     * the team." for a visitor who holds the Recorder's role, "What your
+     * teammates told you" for one who watches the simulated Recorder write
+     * (the banner under it says who writes), and, under it, each teammate who
+     * has told, in the station's time order, as who + what they said. On the
+     * first arrival at a station the lines come one at a time
+     * (_demoTellStaggerMs apart, 0 for at once), with the next teammate shown
+     * as speaking; a teammate who tells later
      * joins when they do (the perspective-shared listener). Only where the
      * team's pieces are divided by role (the Story Timeline runs): in a
      * Shared class every brief already carries all four pieces.
@@ -10538,7 +10528,10 @@ class MARSVETApp {
         box.className = 'wd-tells';
         box.setAttribute('aria-label', t('writing.demoTeamShared', 'What your teammates told you'));
         box.setAttribute('aria-live', 'polite');
-        box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(t('writing.demoNote', 'Demo: you write for the team.'))}</p>`
+        const lead = this._isDesignatedWriter()
+            ? t('writing.demoNote', 'Demo: you write for the team.')
+            : t('writing.demoTeamShared', 'What your teammates told you');
+        box.innerHTML = `<p class="wd-tells-lead">${this.escapeHTML(lead)}</p>`
             + (items.length ? `<ul class="wd-tells-list">${items.join('')}</ul>` : '');
         if (!old) area.parentNode.insertBefore(box, area);
     }
@@ -10676,11 +10669,16 @@ class MARSVETApp {
         // Fire-and-forget: converge a stale cached team id on the canonical
         // team doc so writer and watchers share one live-draft channel.
         try { this._healTeamIdFromRoster(); } catch (e) {}
-        // The open demo: the form is the visitor's from the start (no
-        // takeover to find), with a note that takes them to it.
-        const demoWrites = this._demoVisitorWrites();
+        // The demo (the open demo and its camera stations) follows the same
+        // rule: a visitor who holds the Recorder's role writes, any other role
+        // watches the simulated Recorder fill the form in (js/demo-mode.js, 7.).
         const canWrite = this._isDesignatedWriter();
         const el = (this.currentLanguage === 'el');
+        // A watcher types nothing, so nothing saves as they type: the strip's
+        // "Auto-saving as you type" is the writer's line only, as the box's
+        // instruction is (_applyResponsePlaceholder).
+        const saving = document.getElementById('writing-autosave-indicator');
+        if (saving) saving.style.display = canWrite ? '' : 'none';
 
         const writingArea = document.querySelector('.writing-area');
         const submitBtn = document.getElementById('submit-btn');
@@ -10692,7 +10690,7 @@ class MARSVETApp {
         if (priorPreview) priorPreview.remove();
 
         if (canWrite) {
-            this._applyDemoWriterNote(demoWrites);    // real classes: no note
+            this._applyDemoWriterNote(false);    // an older build's note goes
             if (writingArea) writingArea.classList.remove('wa-readonly');
             this._setWritingSurfacesReadOnly(false);
             this._applyResponsePlaceholder(true);
@@ -10702,7 +10700,7 @@ class MARSVETApp {
             // into the now-editable form, kept visible as a read-only
             // reference, so nothing the team already wrote is lost.
             const seat = this._seatHolder();
-            const seated = !!(seat && seat !== 'recorder' && !demoWrites);
+            const seated = !!(seat && seat !== 'recorder');
             const priorSeatNote = document.getElementById('writing-seat-note');
             if (priorSeatNote && !seated) priorSeatNote.remove();
             if (seated && writingArea) {
@@ -10758,9 +10756,8 @@ class MARSVETApp {
                 : 'The ' + who + ' is writing. Tell them what you found.';
             banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;'));
             writingArea.insertBefore(banner, writingArea.firstChild);
-            // No demo note here: in the open demo the visitor always writes
-            // (_demoVisitorWrites), so a watcher is only ever the read-only
-            // review of a sent report, with nothing to go and fill in.
+            // No demo note here: in the demo a watcher watches the simulated
+            // Recorder, as a teammate watches the Recorder in class.
             this._applyDemoWriterNote(false);
 
             this._subscribeTeamDraft();
@@ -14353,10 +14350,11 @@ class MARSVETApp {
      * only, marked by the scene viewer ('camera-demo-report'). Once the
      * report is done the tab goes back to the demo page the station was
      * opened from (CameraARConfig.demoReturn), with the note 'camera-demo-said'
-     * when the report was sent: the demo opens each station from its own
-     * card, so it has no next station to move on to, and its stations never
-     * complete a scenario. False in every other tab, a student's included,
-     * which goes on as before.
+     * when the team's report was sent, by the visitor as the Recorder or by
+     * the simulated Recorder they watched (_reportSentHere): the demo opens
+     * each station from its own card, so it has no next station to move on
+     * to, and its stations never complete a scenario. False in every other
+     * tab, a student's included, which goes on as before.
      * @private
      */
     _leaveCameraDemoReport() {
@@ -14368,8 +14366,7 @@ class MARSVETApp {
             back = cfg.demoReturn();
         } catch (e) { return false; }
         if (!back) return false;
-        const key = (typeof this._writingSubmitKey === 'function') ? this._writingSubmitKey() : null;
-        const sent = !!(key && this._submittedLocations && this._submittedLocations.has(key));
+        const sent = (typeof this._reportSentHere === 'function') && this._reportSentHere();
         try {
             if (sent) window.sessionStorage.setItem('camera-demo-said', 'report-sent');
         } catch (e) { /* the demo page shows no note */ }

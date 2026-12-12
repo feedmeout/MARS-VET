@@ -105,7 +105,7 @@ that breaks it. File paths are relative to `ar-app/`.
 | # | Tag | Puts on window | Uses from earlier tags |
 |---|---|---|---|
 | 1 | `js/boot-watchdog.js` | `MVBootWatchdog` | nothing |
-| 2 | inline | nothing; sends a camera-demo tab on to `camera-demo.html` | the demo flag in session storage |
+| 2 | inline | nothing; sends a camera-demo tab on to `camera-demo.html`, except one marked for a station's report, for which it writes the demo's consent record and the language | the demo flag in session storage |
 | 3 | inline | `MARSVET_hasDecidedConsent`; marks the page when consent was already decided | nothing |
 | 4 | `js/lang-switch.js` | `MarsvetLangSwitch` | nothing |
 | 5-7 | inline (three) | the "me" panel (`openMePanel`, `closeMePanel`, `renderMePanel`, `logoutStudent`), `studentRequestHelp`, `setFontScale` | `window.app` and `LoginI18n`, when they exist |

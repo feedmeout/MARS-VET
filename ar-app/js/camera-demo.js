@@ -36,7 +36,9 @@
  * sessionStorage 'camera-demo-return'. In a camera-demo tab the scene
  * viewer's exits lead there (CameraARConfig.demoReturn), and so does the
  * card's back link. The report button is the exception: the report opens in
- * the student app, as a student's does, and once it is sent the tab comes
+ * the student app, as a student's does, in Team Demo with the station's role,
+ * so the Recorder writes it and another role watches the simulated Recorder
+ * write it (js/demo-mode.js), and once the team has sent it the tab comes
  * back here with a note (index.html's head guard, app.js
  * _leaveCameraDemoReport).
  */

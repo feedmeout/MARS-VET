@@ -1042,16 +1042,21 @@ the report (owner's phone test of 11 December 2026: it led back to the demo
 page with a note, and the owner wanted the report): `leaveViewer()` marks the
 tab (`camera-demo-report`) and goes on to `index.html` with the station, its
 role and its language, and the head script lets a marked tab in for that
-address only, in the camera demo's own storage, as a guest holding the role
-(`marsvet_guest_mode`, `marsvet-team`, `marsvet_language`). The writing page
-shows the findings logged at the station, as a student's does. The demo
-account stays off the camera demo's rosters (`js/demo-mode.js`), so the
-visitor writes the report on their own: on Team Demo's roster the student app
-placed them in that team, where the Recorder writes, and their Submit went on
-without sending it. Once the report is done (`proceedAfterWriting`) the tab
-goes back to the demo page (`_leaveCameraDemoReport`), with the note
-`camera-demo-said` when the report was sent: "Report sent. In class, the team
-goes on to the next station." Outside a camera-demo tab, a student's included,
+address only, in the camera demo's own storage, writing the demo's consent
+record and the language (`marsvet_research_consent`, `marsvet_language`). The
+camera demo is the same demo as the open demo (owner, 12 December 2026: "there
+is just demo"): at a station page or its report `js/demo-mode.js` places the
+visitor in Team Demo as its fourth member, holding the station's role
+(`placeCameraVisitor`), and the class rule holds. The Recorder writes the
+report and sends it; in another role the visitor reads that the Recorder is
+writing and watches the simulated Recorder fill the form in and send it
+(01-student-flow.md, the open demo's student entry). Until then the visitor
+was a guest who wrote the report in every role. The writing page shows the
+findings logged at the station, as a student's does. Once the report is done
+(`proceedAfterWriting`) the tab goes back to the demo page
+(`_leaveCameraDemoReport`), with the note `camera-demo-said` when the team's
+report was sent: "Report sent. In class, the team goes on to the next
+station." Outside a camera-demo tab, a student's included,
 `demoReturn()` is null and nothing changes. A link the page opens in a new tab
 (Ctrl+click, middle click) is opened by script, so the new tab keeps the demo
 flags and never runs as the real app.

@@ -76,7 +76,8 @@ test('Team Setup and the scenario list: the switch and the profile button scroll
 
 test('a station and its writing page: the notice under the header, the Submit bar after the form, the strip after the bar', async ({ page }) => {
     await enter(page);
-    await page.selectOption('#role-select', 'navigator');
+    // The Recorder, who writes the report and sends it.
+    await page.selectOption('#role-select', 'recorder');
     await page.click('#start-btn');
     await page.locator('#scenario-list .scenario-card[data-scenario-id="week0-ministry-01"]').click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);

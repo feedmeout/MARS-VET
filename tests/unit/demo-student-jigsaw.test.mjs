@@ -1,7 +1,8 @@
 /**
  * The open demo's student view.
  *
- *   - In the OPEN demo only, on a device with no real research arm, the class's
+ *   - In the OPEN demo and the camera demo (one demo: its stations run with the
+ *     same simulated team), on a device with no real research arm, the class's
  *     Information setting answers ConditionSystem.isAsymmetric() / isSymmetric(), so
  *     a role-divided demo class gives the full jigsaw (own card, key detail, share
  *     button, team block) and a shared one the shared brief. Decided per call; a real
@@ -158,9 +159,11 @@ test('the open demo follows the class’s Information setting, per call, and a r
     assert.equal(d.cs.isSymmetric(), false, 'Shared does not answer for a stored arm');
 });
 
-test('only the open demo installs it: not the walkthrough, not the camera demo, never outside a demo tab', () => {
+test('the open demo and the camera demo install it, one demo: not the walkthrough, never outside a demo tab', () => {
     const boot = DEMO.slice(DEMO.lastIndexOf('\n(function ()'));
-    assert.match(boot, /var openDemo = isolated && !walkthrough\s*&& window\.MARSVET_DEMO_STORAGE && window\.MARSVET_DEMO_STORAGE\.prefix === 'demo-open:';\s*if \(openDemo\) installOpenDemoStudent\(\);/);
+    assert.match(boot, /var openDemo = isolated && !walkthrough\s*&& window\.MARSVET_DEMO_STORAGE && window\.MARSVET_DEMO_STORAGE\.prefix === 'demo-open:';\s*var cameraDemo = isolated && !walkthrough\s*&& window\.MARSVET_DEMO_STORAGE && window\.MARSVET_DEMO_STORAGE\.prefix === 'demo-cam:';\s*if \(openDemo \|\| cameraDemo\) installOpenDemoStudent\(\);/);
+    // The sample class at work on the hub stays the open demo's.
+    assert.ok(boot.includes("if (openDemo && /(^|\\/)hub\\.html$|\\/teacher-dashboard\\//.test(window.location.pathname)) installHvacClassSim();"));
     // The camera demo has its own prefix (demo-cam:), the walkthrough demo-walk:.
     assert.match(read('ar-app/js/demo-storage.js'), /var PREFIX = walkthrough \? 'demo-walk:' : \(cameraDemo === '1' \? 'demo-cam:' : 'demo-open:'\);/);
     // Nothing else in the app sets the Week-0 flag.
