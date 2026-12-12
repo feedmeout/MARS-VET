@@ -72,19 +72,22 @@
 
     <!-- A camera AR demo tab enters the student app for a station's report
          only. camera-demo.html makes its tab a demonstration tab with both
-         flags below; the demo sets up no team, class or consent, so "← Back"
-         from a station opened there would show the research consent form.
-         The scene viewer leads such a tab back to the demo page
+         flags below; the camera demo has no Team Setup, so "← Back" from a
+         station opened there would show the research consent form. The
+         scene viewer leads such a tab back to the demo page
          (CameraARConfig.demoReturn); any other way here leads there too,
          before the form can paint. The report button is the exception
          (owner's phone test, 11 December 2026: it led back to the demo page
          with a note): the scene viewer marks the tab ('camera-demo-report')
-         and comes here with the station, its role and its language, and the
-         tab enters as a guest (no data is collected, and the demo has no
-         database) holding that role, so the report opens as a student's
-         does, with the findings logged at the station; once it is sent, the
-         tab goes back to the demo page (app.js _leaveCameraDemoReport). The
-         keys go to the camera demo's own storage (js/demo-storage.js, loaded by
+         and comes here with the station, its role and its language. The tab
+         holds the demo's consent, as the student view's does once its form is
+         agreed to, so the report opens at once and the form never paints;
+         js/demo-mode.js (placeCameraVisitor) then puts the visitor in Team
+         Demo holding that role, as at the station. The report then follows
+         the class rule: the Recorder writes it, and any other role watches the
+         simulated Recorder fill it in. Once it is sent, the tab goes back to
+         the demo page (app.js _leaveCameraDemoReport). The keys go to the
+         camera demo's own storage (js/demo-storage.js, loaded by
          js/boot-watchdog.js above). A student's tab never carries both
          flags, so the student app is unchanged. -->
     <script>
@@ -97,10 +100,16 @@
                 if (ss.getItem('camera-demo-report') === '1' && p.get('resume') === 'ar' && p.get('writing') === '1'
                     && p.get('scenario') && /^(navigator|narrator|recorder|critic)$/.test(role)
                     && window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.prefix === 'demo-cam:') {
-                    window.localStorage.setItem('marsvet_guest_mode', 'true');
-                    window.localStorage.setItem('marsvet-team', JSON.stringify({ role: role }));
+                    // Written whole, never read here: the head script below
+                    // stays the page's one reader of the record.
+                    var ls = window.localStorage;
+                    ls.setItem('marsvet_research_consent', JSON.stringify({
+                        dataCollection: true, anonymizedPublication: true, audioRecording: false,
+                        timestamp: new Date().toISOString(), version: '1.0'
+                    }));
+                    ls.removeItem('marsvet_guest_mode');
                     var lang = p.get('lang');
-                    if (lang === 'el' || lang === 'en') window.localStorage.setItem('marsvet_language', lang);
+                    if (lang === 'el' || lang === 'en') ls.setItem('marsvet_language', lang);
                     return;
                 }
                 document.documentElement.style.visibility = 'hidden';

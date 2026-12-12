@@ -26,9 +26,11 @@
  *
  * A told
  * teammate's tile opens to one line of what they said, never their whole
- * piece; the writing page shows the teammates' lines one at a time under
- * "Demo: you write for the team." (no "What your team shared" box, no note,
- * no button to the form); at a decision the simulated Narrator and Critic
+ * piece; the writing page shows the teammates' lines one at a time (no "What
+ * your team shared" box, no note, no button to the form). The class rule
+ * holds in the demo: the Recorder writes the report, so a Navigator reads
+ * that the Recorder is writing and watches the read-only form fill as the
+ * simulated Recorder types (js/demo-mode.js 7.); at a decision the simulated Narrator and Critic
  * suggest as badges on the options before the simulated Recorder confirms,
  * and the demo offers no "No Recorder" link.
  */
@@ -88,7 +90,7 @@ async function sendReport(page, values) {
     await cont.click();
 }
 
-test('the team block and the writing page give the visitor one line from each teammate, and the form is theirs from the start', async ({ page }) => {
+test('the team block and the writing page give the visitor one line from each teammate, and the Navigator watches the Recorder write', async ({ page }) => {
     await enterAs(page, 'navigator');
     await shareAll(page, 0);
     const block = page.locator('#rashomon-timeline-panel');
@@ -114,14 +116,16 @@ test('the team block and the writing page give the visitor one line from each te
 
     await page.click('#writing-task-btn');
     await expect(page.locator('#writing-screen')).toHaveClass(/active/);
-    // No takeover to find: the Navigator writes, and no watcher banner says otherwise.
-    await expect(page.locator('#writing-role-gate')).toHaveCount(0);
+    // The Recorder writes, in the demo as in class: the Navigator reads who
+    // writes, and the form is read-only, with Continue for Submit.
+    await expect(page.locator('#writing-role-gate')).toHaveText('The Recorder is writing. Tell them what you found.');
     const first = page.locator('#structured-response input.template-field').first();
-    await expect(first).toBeEditable();
+    await expect(first).not.toBeEditable();
+    await expect(page.locator('#submit-btn')).toContainText('Continue');
     // The teammates' lines arrive one at a time, in the station's time order,
     // the next teammate shown as speaking, under one lead line.
     const tells = page.locator('#writing-demo-shared');
-    await expect(tells.locator('.wd-tells-lead')).toHaveText('Demo: you write for the team.');
+    await expect(tells.locator('.wd-tells-lead')).toHaveText('What your teammates told you');
     const said = tells.locator('li.wd-tell:not(.is-speaking)');
     await expect(said).toHaveCount(1);
     await expect(tells.locator('li.wd-tell.is-speaking')).toHaveCount(1);
@@ -133,6 +137,8 @@ test('the team block and the writing page give the visitor one line from each te
     for (const line of await tells.locator('q.wd-tell-line').allTextContents()) {
         expect(line.split(/\s+/).length, line).toBeLessThanOrEqual(30);
     }
+    // The simulated Recorder writes what the team found, the team's name first.
+    await expect(first).toHaveValue('Team Demo', { timeout: 10_000 });
     // Nothing else to read on the way to the form.
     await expect(tells).not.toContainText('What your team shared');
     await expect(tells).not.toContainText('Found in the scene');
@@ -167,7 +173,8 @@ test('at a decision the simulated teammates suggest, then the simulated Recorder
 
 test('Scenario Complete counts the simulated team, says what happened, and the leaderboard is an example', async ({ page }) => {
     test.setTimeout(90_000);
-    await enterAs(page, 'narrator');
+    // The Recorder, who writes and sends the reports.
+    await enterAs(page, 'recorder');
     await shareAll(page, 0);
     await page.click('#writing-task-btn');
     await sendReport(page, ['Team Demo', '2 December', '4', 'teamwork']);
@@ -183,7 +190,7 @@ test('Scenario Complete counts the simulated team, says what happened, and the l
     await expect(page.locator('#completion-message')).not.toContainText('Great work');
     const team = page.locator('#completion-screen .ms-completion-roles li');
     await expect(team).toHaveCount(4);
-    await expect(team.filter({ hasText: 'Narrator' })).toContainText('You');
+    await expect(team.filter({ hasText: 'Recorder' })).toContainText('You');
     await expect(team.filter({ hasText: 'simulated' })).toHaveCount(3);
     const shares = page.locator('#responses-summary div', { hasText: /^\s*2\s*Times you shared something\s*$/ });
     await expect(shares).toHaveCount(1);

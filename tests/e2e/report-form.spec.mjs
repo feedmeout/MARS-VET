@@ -6,8 +6,8 @@
  * Faults it guards against (findings A4, A5 and B12 of the user test):
  * on a phone the form must not sit in a ~430 px scroll box below the help material,
  * with 25 px blanks that look complete with six blanks unseen; empty
- * blanks must not be sent without a word; the review must not say "Recorder"
- * to a Navigator; the result must not say "More Collaboration Needed" over a
+ * blanks must not be sent without a word; the review must name no role (it
+ * said "Recorder" to a Navigator who wrote the report); the result must not say "More Collaboration Needed" over a
  * count of matching answers; a Greek student must not meet an English form
  * with nothing saying so. The
  * unit test tests/unit/report-form-every-class.test.mjs pins the parts; the
@@ -20,8 +20,12 @@ test.beforeEach(async ({ context }) => {
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 
-/** demo.html → student → the role → the training mission → its first writing task (in `lang` from the station on). */
-async function openWriting(page, role = 'navigator', lang = 'en') {
+/**
+ * demo.html → student → the role → the training mission → its first writing
+ * task (in `lang` from the station on). The Recorder writes the team's
+ * report, in the demo as in class; a teammate in another role watches it fill.
+ */
+async function openWriting(page, role = 'recorder', lang = 'en') {
     await page.goto('/demo.html');
     await page.locator('a.student').click();
     await page.waitForURL(/\/index\.html/);
@@ -109,7 +113,7 @@ test.describe('on a phone', () => {
     test('in Greek the count stays whole beside or above the button; the DEMO bar and "Need help?" stay off the bar and the Undo strip', async ({ page }) => {
         // Greek from the station on, as a Greek class plays it. The bar
         // holds the count and the button: no report clock.
-        await openWriting(page, 'navigator', 'el');
+        await openWriting(page, 'recorder', 'el');
         await expect(page.locator('#writing-status .writing-timer-label')).toHaveCount(0);
         await expect(page.locator('#writing-fill-count')).toContainText('10');
         await expect(page.locator('#submit-btn')).toContainText('Στείλε την αναφορά');
@@ -177,7 +181,7 @@ test.describe('on a phone', () => {
 });
 
 test('empty blanks are asked about, the review names no role, and the result says what it measured', async ({ page }) => {
-    await openWriting(page, 'navigator');
+    await openWriting(page);
     const fields = page.locator('#structured-response input.template-field');
     await fields.nth(2).fill('4');       // the checklist's signature boxes: matches
     // The error code: does not match. ("4.4" did; the

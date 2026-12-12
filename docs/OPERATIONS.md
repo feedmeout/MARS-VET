@@ -144,6 +144,9 @@ the default run). After a target SVG changes, recompile its camera target:
   The **camera demo** (`camera-demo.html`, linked from `demo.html`) runs the
   mode whatever the switch says, for demonstrations such as a viva: its tabs are
   demo tabs (the in-browser backend, sample data, nothing saved, no account).
+  Its stations are the same demo: the visitor joins Team Demo in the role they
+  pick, and the Recorder writes the report, as in class (in another role the
+  visitor watches the simulated Recorder write it and send it).
   The ordinary demo keeps the screen view.
   The seam `CAMERA-AR-ON` in `analytics/export-seams.js` records the switch in
   every export, since AR rows before and after it were collected in different

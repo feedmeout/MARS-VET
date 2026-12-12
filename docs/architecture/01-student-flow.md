@@ -958,8 +958,11 @@ beside it, "Demo · Tourism & Hospitality" (four simulated teams in a running
 session, for the live dashboard; see 04-collab-realtime.md, Demo mode).
 
 The open demo's student entry (`installOpenDemoStudent` in `js/demo-mode.js`,
-only under the `demo-open:` namespace, never in the walkthrough or the camera
-demo) adds six things:
+under the `demo-open:` namespace and the camera demo's `demo-cam:`, never in the
+walkthrough) adds seven things. The camera demo's stations are the same demo
+(owner, 12 Dec 2026: "there is just demo"): at a station page or its report
+the visitor is placed in Team Demo as its fourth member, holding the role
+chosen for the station (`placeCameraVisitor`), so all of it holds there too:
 - **Consent.** It passes the research consent form through the form's own
   "I agree", in the demo's namespace, and Team Setup says so
   (`app.consentStatus.demo`, `updateConsentManagementUI`).
@@ -990,9 +993,9 @@ demo) adds six things:
   when it runs to 30 words or fewer, else the opening sentences of their key
   detail that fit 30 words, always the whole first sentence; in class the
   tile is the role and a tick, the piece being spoken), with "Demo: tap a
-  teammate to see what they said."; the writing task is the visitor's from
-  the start in every role (`_demoVisitorWrites`); above the form, under
-  "Demo: you write for the team.", each teammate who has told says that line,
+  teammate to see what they said."; above the report's form, under "Demo:
+  you write for the team." for the Recorder and "What your teammates told
+  you" for a visitor in another role, each teammate who has told says that line,
   in time order, one at a time on the first arrival (`_renderDemoTeamShared`,
   `_demoTellStaggerMs` apart, 2.5 s, the next teammate shown as speaking),
   in English, the language of the report. Before 7 Dec 2026 a note with a
@@ -1002,6 +1005,28 @@ demo) adds six things:
   Complete lists the whole team and takes "Times you shared something" and
   "Contributions" (pieces shared, reports sent, decisions taken part in) from
   the run's own records (`_demoRunCounts`).
+- **A simulated Recorder for the report** (owner, 12 Dec 2026: the demo follows
+  the class's rules). The Recorder writes the team's report, in the demo as in
+  class. A visitor in another role has a watcher's writing page ("The Recorder
+  is writing. Tell them what you found.", the form read-only, Continue for
+  Submit), and the simulated Recorder writes the report through the live-draft
+  record a Recorder's device broadcasts (`teamDrafts`), a blank every 2.5 s
+  from 4 s after the visitor's form starts following it
+  (`MARSVET_DEMO_ON_DRAFT_WATCH`), then sends it as a Recorder's device does:
+  the pending submission with its 30 s Undo (sent again 10 s after an Undo,
+  three times at most), with the score its report check gives
+  (`CASES.validateInfoIntegration`, run on a copy so that the visitor's own
+  record keeps only what they did), which Scenario Complete shows each
+  teammate. It writes what the team found, never the answer key: each role's
+  piece (the visitor's own taken as told) in the blank that asks for that
+  role's part, else in the next open blank, then the findings the visitor
+  logged; a checked blank takes only a word its answer accepts, from a piece
+  or finding about that blank, a number only as written whole (beside its unit
+  or in a text about the blank), and no word twice; a blank that is a role's
+  name alone takes the name of its holder; the date and the team's name are
+  filled in and the boxes are left to the team. A report with nothing in it
+  is never sent. Before 12 Dec 2026 the visitor wrote the report in every
+  role (`_demoVisitorWrites`).
 - **The demo's decisions** (owner's test of 7 Dec 2026): on each decision the
   simulated teammates who do not hold the Recorder's seat suggest, 3 s apart,
   through the same `teamDecisions` record a real tap writes, so the options
@@ -1026,9 +1051,8 @@ demo) adds six things:
   visitor's own team name. Real classes run none of it.
 - **What the simulated team changes in the app** (`window.
   MARSVET_DEMO_SIMULATED_TEAM`): Team Setup says "Members: 1/4 · 3 more are
-  simulated in this demo"; the writing task is the visitor's whatever their
-  role (`_demoVisitorWrites`, above); and the review before sending counts the
-  simulated seats.
+  simulated in this demo"; and the review before sending counts the simulated
+  seats.
 - **After a report** ("Continue →", `proceedAfterWriting`) the next station
   starts with its own sharing state in every class: `_advanceNarrativeToStation`
   moves `RashomonNarrative` as Next and Previous do. Before that fix (decision

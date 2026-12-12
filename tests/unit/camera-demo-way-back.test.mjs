@@ -16,13 +16,16 @@
  * The report button is the exception (owner's phone test, 11 December 2026: it
  * led back to the demo page, and the owner wanted the report). The scene viewer
  * marks the tab ('camera-demo-report') and goes on to the report; index.html
- * lets a marked tab in for the report only, as a guest holding the station's
- * role, in the camera demo's own storage; once the report is done the student
- * app takes the tab back to the demo page (app.js _leaveCameraDemoReport), with
- * the note 'camera-demo-said' when it was sent. The demo account stays off the
- * camera demo's rosters (js/demo-mode.js), so the visitor writes the report: on
- * Team Demo's roster the student app placed them in the team, where the
- * Recorder writes, and their Submit went on without sending it.
+ * lets a marked tab in for the report only, in the camera demo's own storage,
+ * holding the demo's consent so the form never paints; once the report is done
+ * the student app takes the tab back to the demo page (app.js
+ * _leaveCameraDemoReport), with the note 'camera-demo-said' when the team's
+ * report was sent. There is one demo (owner, 12 December 2026): a station
+ * opened from the camera demo runs as one of the student view, the visitor the
+ * fourth member of Team Demo holding the station's role (js/demo-mode.js
+ * placeCameraVisitor), and the report follows the class rule. The Recorder
+ * writes it; any other role watches the simulated Recorder fill it in and send
+ * it (js/demo-mode.js, installOpenDemoStudent 7.).
  *
  * The demo page leads with three steps and one station: a first-time visitor
  * should not meet a research control panel. Every station folds under "All
@@ -37,16 +40,19 @@
  *      addresses and no mark; Back closes an open page first;
  *   3. index.html's head, run: a camera-demo tab leaves for the demo page
  *      before #consent-screen exists, unless it is marked and comes for a
- *      report, in its own storage; no other tab is touched;
+ *      report, in its own storage, where it holds the demo's consent and is no
+ *      guest; no other tab is touched;
  *   4. the page's markup: steps first, the station list and the research
  *      settings each inside a fold that ships closed, the language outside;
  *   5. the two ends of each hand-over use the same key;
  *   6. app.js, run: the report done, a marked camera-demo tab goes back to the
- *      demo page, with the note only when the report was sent; every other tab
- *      goes on to the next station as before;
- *   7. js/demo-mode.js's seed, run: the demo account is on no roster in the
- *      camera demo's storage, healed in one an older build seeded, and stays on
- *      Team Demo's in the open demo.
+ *      demo page, with the note only when the team's report was sent, by the
+ *      visitor or by the simulated Recorder; every other tab goes on to the
+ *      next station as before;
+ *   7. js/demo-mode.js, run: a camera station or its report puts the visitor
+ *      in Team Demo holding the role of its address, each page again, and the
+ *      demo account is on Team Demo's roster, put back in a camera demo an
+ *      older build seeded without it; nothing else is touched.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -231,10 +237,10 @@ test('index.html sends a camera-demo tab back to the demo page before the consen
 
     const REPORT = '?resume=ar&scenario=hvac-refrigeration-01&location=0&lang=el&role=critic&writing=1';
     const MARKED = { ...CAMERA_DEMO, 'camera-demo-report': '1' };
-    const run = (flags, { broken = false, search = '', prefix = 'demo-cam:' } = {}) => {
+    const run = (flags, { broken = false, search = '', prefix = 'demo-cam:', held = {} } = {}) => {
         const went = [];
         const s = store(flags);
-        const local = store();
+        const local = store(held);
         const win = {
             sessionStorage: broken ? { getItem() { throw new Error('blocked'); } } : s,
             localStorage: local, URLSearchParams,
@@ -257,14 +263,27 @@ test('index.html sends a camera-demo tab back to the demo page before the consen
     assert.deepEqual(run({ 'marsvet-camera-demo': '1' }), untouched, 'the camera flag alone');
     assert.deepEqual(run(CAMERA_DEMO, { broken: true }), untouched, 'storage blocked');
 
-    // Marked and come for a station's report: in, as a guest holding the
-    // station's role, in its language, in the camera demo's own storage.
-    assert.deepEqual(run(MARKED, { search: REPORT }), {
-        went: [], hidden: false,
-        wrote: { marsvet_guest_mode: 'true', 'marsvet-team': '{"role":"critic"}', marsvet_language: 'el' },
-    }, 'the camera demo\'s report');
-    assert.deepEqual(run(MARKED, { search: REPORT.replace('lang=el', 'lang=fr') }).wrote,
-        { marsvet_guest_mode: 'true', 'marsvet-team': '{"role":"critic"}' }, 'a language the app does not have is left as it is');
+    // Marked and come for a station's report: in, in its language, in the
+    // camera demo's own storage, holding the demo's consent (the record the
+    // form's "I agree" writes) and no guest. The team and the role are
+    // js/demo-mode.js's (7. below).
+    const consent = (wrote) => {
+        const c = JSON.parse(wrote.marsvet_research_consent);
+        assert.ok(!Number.isNaN(Date.parse(c.timestamp)), 'stamped');
+        delete c.timestamp;
+        return c;
+    };
+    const AGREED = { dataCollection: true, anonymizedPublication: true, audioRecording: false, version: '1.0' };
+    const report = run(MARKED, { search: REPORT });
+    assert.deepEqual({ went: report.went, hidden: report.hidden, keys: Object.keys(report.wrote).sort() },
+        { went: [], hidden: false, keys: ['marsvet_language', 'marsvet_research_consent'] }, 'the camera demo\'s report');
+    assert.equal(report.wrote.marsvet_language, 'el');
+    assert.deepEqual(consent(report.wrote), AGREED, 'the demo\'s consent');
+    const older = run(MARKED, { search: REPORT, held: { marsvet_guest_mode: 'true', 'marsvet-team': '{"role":"critic"}' } });
+    assert.equal(older.wrote.marsvet_guest_mode, undefined, 'an older build\'s guest entry goes');
+    assert.deepEqual(consent(older.wrote), AGREED);
+    assert.deepEqual(Object.keys(run(MARKED, { search: REPORT.replace('lang=el', 'lang=fr') }).wrote),
+        ['marsvet_research_consent'], 'a language the app does not have is left as it is');
     for (const [why, search] of [
         ['not the report', REPORT.replace('&writing=1', '')],
         ['no scenario', REPORT.replace('scenario=hvac-refrigeration-01&', '')],
@@ -327,25 +346,30 @@ function studentApp(flags, { sent = false, cfg = true } = {}) {
     win.window = win;
     if (cfg) win.CameraARConfig = config(session);
     const ctx = vm.createContext(win);
-    const leave = vm.runInContext('({ ' + lift(APP, '    _leaveCameraDemoReport() {') + ' })._leaveCameraDemoReport', ctx);
-    const app = {
-        _writingSubmitKey: () => 'hvac-refrigeration-01:0',
-        _submittedLocations: new Set(sent ? ['hvac-refrigeration-01:0'] : []),
-    };
-    const left = leave.call(app);
+    const app = vm.runInContext('({ ' + lift(APP, '    _leaveCameraDemoReport() {') + ',\n'
+        + lift(APP, '    _reportSentHere() {') + ' })', ctx);
+    app._writingSubmitKey = () => 'hvac-refrigeration-01:0';
+    // Sent from this device (the visitor is the Recorder), or by a teammate's,
+    // the simulated Recorder's in the demo (the team's pending submission).
+    app._submittedLocations = new Set(sent === 'here' ? ['hvac-refrigeration-01:0'] : []);
+    app._teamReportsSent = new Set(sent === 'team' ? ['hvac-refrigeration-01:0'] : []);
+    const left = app._leaveCameraDemoReport();
     return { left, went, said: session.getItem('camera-demo-said') };
 }
 
 test('the report done, a marked camera-demo tab goes back to the demo page; every other tab goes on as before', () => {
     const MARKED = { ...CAMERA_DEMO, 'camera-demo-report': '1' };
     const station = 'camera-demo.html?station=hvac-refrigeration-01_walk_in_cooler';
-    assert.deepEqual(studentApp(MARKED, { sent: true }), { left: true, went: [station], said: 'report-sent' }, 'sent: back, with the note');
+    assert.deepEqual(studentApp(MARKED, { sent: 'here' }), { left: true, went: [station], said: 'report-sent' }, 'sent by the visitor: back, with the note');
+    assert.deepEqual(studentApp(MARKED, { sent: 'team' }), { left: true, went: [station], said: 'report-sent' }, 'sent by the simulated Recorder: back, with the note');
     assert.deepEqual(studentApp(MARKED), { left: true, went: [station], said: null }, 'not sent: back, with no note');
     for (const [name, flags] of [['a student\'s tab', {}], ['a student\'s tab with the mark', { 'camera-demo-report': '1' }],
         ['the ordinary demo', ORDINARY_DEMO], ['a camera-demo tab never marked', CAMERA_DEMO]]) {
-        assert.deepEqual(studentApp(flags, { sent: true }), { left: false, went: [], said: null }, name);
+        for (const sent of ['here', 'team']) {
+            assert.deepEqual(studentApp(flags, { sent }), { left: false, went: [], said: null }, `${name}, sent ${sent}`);
+        }
     }
-    assert.deepEqual(studentApp(MARKED, { sent: true, cfg: false }), { left: false, went: [], said: null }, 'no camera config on the page');
+    assert.deepEqual(studentApp(MARKED, { sent: 'here', cfg: false }), { left: false, went: [], said: null }, 'no camera config on the page');
 
     // proceedAfterWriting asks first thing after the writing timer stops,
     // before it moves on to the next station or completes the scenario.
@@ -357,7 +381,7 @@ test('the report done, a marked camera-demo tab goes back to the demo page; ever
     assert.match(paw, /if \(typeof this\._leaveCameraDemoReport === 'function' && this\._leaveCameraDemoReport\(\)\) return;/);
 });
 
-// ── 7. the demo account in the camera demo's storage ───────────────────────
+// ── 7. the visitor in Team Demo ─────────────────────────────────────────────
 const BOOT_CONSTS = (DEMO_MODE.slice(DEMO_MODE.lastIndexOf('\n(function ()')).match(/^ {4}var DEMO_[A-Z_]+ = '[^']*';/gm) || []).join('\n');
 function seedBlock() {
     const at = DEMO_MODE.indexOf('    function seedSample() {');
@@ -378,24 +402,84 @@ function seed(prefix, cells = {}) {
     return { cells, store: JSON.parse(cells.__fakefs || '{}') };
 }
 
-test('the demo account is on no roster in the camera demo\'s storage, and stays on Team Demo\'s in the open demo', () => {
+/** js/demo-mode.js placeCameraVisitor, run on a page at `path` + `search`. */
+function place(path, search, cells) {
+    const localStorage = {
+        getItem: (k) => (k in cells ? cells[k] : null),
+        setItem: (k, v) => { cells[k] = String(v); },
+        removeItem: (k) => { delete cells[k]; },
+    };
+    const win = { location: { pathname: path, search } };
+    new Function('localStorage', 'window', lift(DEMO_MODE, '    function placeCameraVisitor() {') + '\nplaceCameraVisitor();')(localStorage, win);
+    return cells;
+}
+
+test('a camera station or its report puts the visitor in Team Demo holding its role, every page again', () => {
     const ACCOUNT = 'demo@classroom.local';
     assert.match(DEMO_MODE, /var FAKE_USER = \{[^}]*email: 'demo@classroom\.local'/, 'the account the stand-in signs in');
-
-    const open = seed('demo-open:');
-    assert.ok(open.store.teams.T001.roster.includes(ACCOUNT), 'the open demo: the visitor is on Team Demo');
-
-    const cam = seed('demo-cam:');
-    assert.ok(cam.store.teams && cam.store.teams.T001, 'the camera demo is seeded');
-    for (const [id, t] of Object.entries(cam.store.teams)) {
-        assert.ok(!t.roster.includes(ACCOUNT), `the camera demo: not on ${id}`);
+    for (const prefix of ['demo-open:', 'demo-cam:']) {
+        assert.ok(seed(prefix).store.teams.T001.roster.includes(ACCOUNT), `${prefix} the visitor is on Team Demo's roster`);
     }
-    assert.deepEqual(cam.store.teams.T001.roster, ['studenta@classroom.local', 'studentb@classroom.local', 'studentc@classroom.local'],
-        'Team Demo keeps its sample students');
+    // The camera demo's pages only, once the sample is seeded.
+    assert.match(DEMO_MODE, /var cameraDemo = isolated && !walkthrough\s+&& window\.MARSVET_DEMO_STORAGE && window\.MARSVET_DEMO_STORAGE\.prefix === 'demo-cam:';/);
+    assert.match(DEMO_MODE, /if \(!walkthrough\) seedSample\(\);\n\s*if \(cameraDemo\) placeCameraVisitor\(\);/);
 
-    // A camera demo an older build seeded: healed on the next load.
-    const older = seed('demo-open:');
-    const healed = seed('demo-cam:', older.cells);
-    assert.equal(healed.cells['marsvet-demo-sample-data'], '1', 'seeded before');
-    assert.ok(!healed.store.teams.T001.roster.includes(ACCOUNT), 'the account is taken off');
+    const cells = seed('demo-cam:').cells;
+    cells.marsvet_guest_mode = 'true';                     // an older build's report entry
+    const station = (role, scenario = 'hvac-refrigeration-01') =>
+        `?scenario=${scenario}&location=0&role=${role}&lang=en&condition=AR_ASYMMETRIC`;
+    const held = () => {
+        const team = JSON.parse(cells['marsvet-team']);
+        const store = JSON.parse(cells.__fakefs);
+        const claim = store.roleRotationHistory.T001_w6;
+        return {
+            team: { ...team, teamMembers: team.teamMembers.map(({ joinedAt, ...m }) => m) },
+            members: store.teams.T001.members.filter((m) => m.id === 'S001').map((m) => m.role),
+            mine: Object.keys(claim.roles).filter((r) => claim.roles[r] === 'S001'),
+            claim: { teamId: claim.teamId, week: claim.week, teamSize: claim.teamSize },
+            onRoster: store.teams.T001.roster.includes(ACCOUNT),
+        };
+    };
+    const teamFor = (role, specialization = 'hvac-refrigeration') => ({
+        teamName: 'Team Demo', teamCode: 'MARS-DEMO', teamId: 'T001', classId: 'C00', teamVerified: true, isCaptain: false,
+        teamMembers: [{ id: 'S001', name: 'Student S001', email: ACCOUNT, role }],
+        teamMaxSize: 4, teamRosterSize: 4, role, roleWeek: 6, specialization,
+    });
+
+    place('/scene-viewer.html', station('critic'), cells);
+    assert.deepEqual(held(), {
+        team: teamFor('critic'), members: ['critic'], mine: ['critic'],
+        claim: { teamId: 'T001', week: 6, teamSize: 4 }, onRoster: true,
+    }, 'a station opened as the Critic');
+    assert.equal(cells['marsvet-student-id'], 'S001');
+    assert.equal(cells.marsvet_guest_mode, undefined, 'no guest: a guest\'s findings are dropped when a station opens');
+
+    // The next station with another role: the new role, the old claim gone.
+    place('/scene-viewer.html', station('navigator'), cells);
+    assert.deepEqual([held().team.role, held().members, held().mine], ['navigator', ['navigator'], ['navigator']], 'the next station');
+    place('/index.html', '?resume=ar&scenario=hvac-refrigeration-01&location=0&lang=en&role=recorder&writing=1', cells);
+    assert.deepEqual([held().team.role, held().mine], ['recorder', ['recorder']], 'a report opened as the Recorder');
+    place('/scene-viewer.html', station('narrator', 'tourism-03'), cells);
+    assert.deepEqual(held().team, teamFor('narrator', 'tourism'), 'a tourism station');
+
+    // A camera demo an older build seeded without the account on the roster.
+    const older = seed('demo-cam:').cells;
+    const store = JSON.parse(older.__fakefs);
+    store.teams.T001.roster = store.teams.T001.roster.filter((e) => e !== ACCOUNT);
+    older.__fakefs = JSON.stringify(store);
+    place('/scene-viewer.html', station('critic'), older);
+    assert.ok(JSON.parse(older.__fakefs).teams.T001.roster.includes(ACCOUNT), 'the account is put back');
+
+    // Nothing written: not a station or its report, no role of the four, no team.
+    for (const [why, path, search] of [
+        ['the demo page', '/camera-demo.html', station('critic')],
+        ['not a role', '/scene-viewer.html', station('teacher')],
+        ['no role', '/scene-viewer.html', '?scenario=hvac-refrigeration-01&location=0'],
+    ]) {
+        const fresh = seed('demo-cam:').cells;
+        const before = JSON.stringify(fresh);
+        assert.equal(JSON.stringify(place(path, search, fresh)), before, why);
+    }
+    const empty = { __fakefs: '{}' };
+    assert.deepEqual(place('/scene-viewer.html', station('critic'), empty), { __fakefs: '{}' }, 'no team in the store');
 });

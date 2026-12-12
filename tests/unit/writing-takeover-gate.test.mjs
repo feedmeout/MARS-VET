@@ -55,13 +55,13 @@ function member(sig) {
 }
 
 /** The real _isDesignatedWriter and _seatHolder, with the seat module saying who holds the seat. */
-function writer({ role, roles = [role], seat = null, channel = 'T1', unlocked = false }) {
+function writer({ role, roles = [role], seat = null, channel = 'T1' }) {
     const win = { MARSVET_RecorderSeat: seat ? { state: () => ({ holder: seat }) } : undefined };
     const C = new Function('window', 'return class MARSVETApp {\n'
         + member('_isDesignatedWriter() {') + '\n' + member('_seatHolder() {') + '\n}')(win);
     const app = new C();
     Object.assign(app, {
-        currentRole: role, _writerUnlocked: unlocked,
+        currentRole: role,
         _teamChannelKey: () => channel, _getEffectiveRoles: () => roles,
     });
     return app._isDesignatedWriter();
@@ -87,9 +87,14 @@ test('once the seat has passed, the heir writes and a Recorder whose phone comes
     assert.equal(writer({ role: 'navigator', roles: ['navigator', 'narrator'], seat: 'narrator' }), true);
 });
 
-test('a solo session and the open demo\'s visitor are never gated', () => {
+test('a solo session is never gated; the demo\'s visitor is gated as in class', () => {
     assert.equal(writer({ role: 'critic', channel: 'noteam' }), true);
-    assert.equal(writer({ role: 'critic', seat: 'recorder', unlocked: true }), true);
+    // The demo follows the class rule (owner, 12 December 2026): a visitor in
+    // another role watches the simulated Recorder write (js/demo-mode.js 7.).
+    // Its Recorder's seat is never handed on (js/recorder-seat.js stands aside).
+    assert.equal(writer({ role: 'critic', channel: 'T001' }), false);
+    assert.equal(writer({ role: 'recorder', channel: 'T001' }), true);
+    assert.ok(!/_writerUnlocked/.test(code(APP)), 'nothing unlocks the form');
 });
 
 // ---------------------------------------------------------------------------
@@ -103,7 +108,7 @@ test('nothing on the writing page asks the team to take the report over', () => 
 
 test('the heir starts from the Recorder\'s last broadcast, with one line saying why', () => {
     const gate = code(member('_applyWritingRoleGate() {'));
-    assert.match(gate, /const seated = !!\(seat && seat !== 'recorder' && !demoWrites\);/);
+    assert.match(gate, /const seated = !!\(seat && seat !== 'recorder'\);/);
     assert.match(gate, /this\._seedFallbackFromRecorder\(writingArea, el\);/);
     assert.match(APP, /"The Recorder is away\. You write the team's report\."/);
     // Everyone else is told who writes.

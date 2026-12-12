@@ -19,8 +19,12 @@
  *      with the stations' report scores.
  *   3. At a decision a visitor who is not the Recorder gets an answer: the simulated
  *      Recorder confirms the visitor's suggestion after five seconds.
- *   4. "Write it yourself" takes the visitor to the form's first blank, and the
- *      form is the visitor's from the start.
+ *   4. The report follows the class rule (owner, 12 December 2026: the demo
+ *      follows the rules of the app): a visitor who holds the Recorder's role
+ *      writes it, under one line from each teammate ("Demo: you write for the
+ *      team."); in any other role the visitor watches the form fill in as the
+ *      simulated Recorder writes it (js/demo-mode.js 7.), under the same lines
+ *      ("What your teammates told you").
  *   5. The progress page says its numbers are an example, and no sample team is
  *      "(You)".
  *   6. "Great work, Team Demo!" is not shown right after 21 % and 36 %, and no
@@ -164,12 +168,15 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.ConditionSystem.shouldShowTimelineAssembly = () => true;
     const scenario = ctx.SCENARIOS_DATA['hvac-refrigeration'].scenarios.find((s) => s.id === scenarioId);
     const names = ['renderTimelineAssembly', '_demoSaidLine', '_clearDemoTellTimer',
-        '_renderDemoTeamShared', '_visibilityCondition', 'getText', '_roleLabel', ...methods];
+        '_renderDemoTeamShared', '_visibilityCondition', 'getText', '_roleLabel', '_isDesignatedWriter', ...methods];
     vm.runInContext('globalThis.__app = {' + [...new Set(names)].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__app, {
         currentLanguage: lang, currentRole: role, currentScenario: scenario, currentLocationIndex: loc, teamId: 'T001',
         _getEffectiveRoles() { return [this.currentRole]; },
         _rosterMembers: () => null, _getTeamSize: () => 4,
+        // A team's channel, and no Recorder's seat handed on (in the demo
+        // js/recorder-seat.js stands aside: the Recorder is simulated).
+        _teamChannelKey: () => 'T001', _seatHolder: () => null,
         // A role-divided demo class, not a guest (the team block's two gates).
         _sharedInformation: () => false, _isGuestSolo: () => false,
         // App.escapeHTML, as written (its /'/g reads as a string to the
@@ -306,7 +313,7 @@ test('the writing page says, above the form, one line from each teammate who tol
     assert.ok(box, 'the lines are made');
     assert.equal(r.parent.children.indexOf(box), r.parent.children.indexOf(r.area) - 1, 'right above the form');
     const html = box.innerHTML;
-    assert.match(html, /^<p class="wd-tells-lead">Demo: you write for the team\.<\/p>/);
+    assert.match(html, /^<p class="wd-tells-lead">What your teammates told you<\/p>/, 'a Navigator watches the Recorder write');
     assert.match(html, /<q class="wd-tell-line" lang="en">My record shows the Bureau-Tron beeping politely\. It does not show why\.<\/q>/);
     assert.equal((html.match(/class="wd-tell"/g) || []).length, 3, 'one line per teammate, none for the visitor');
     assert.doesNotMatch(html, /Inspector Pixel loading|\(You\)/, 'not the visitor’s own piece');
@@ -320,6 +327,14 @@ test('the writing page says, above the form, one line from each teammate who tol
     const b2 = s2.doc.getElementById('writing-demo-shared').innerHTML;
     assert.match(b2, /MA-45/);
     assert.match(b2, /Four voices, one story\./);
+
+    // The Recorder writes, from the same lines.
+    const rec = writingRealm({ role: 'recorder' });
+    rec.share('navigator', 'narrator', 'critic');
+    rec.app._renderDemoTeamShared();
+    const rh = rec.doc.getElementById('writing-demo-shared').innerHTML;
+    assert.match(rh, /^<p class="wd-tells-lead">Demo: you write for the team\.<\/p>/);
+    assert.equal((rh.match(/class="wd-tell"/g) || []).length, 3, 'one line per teammate');
 
     // No lines in class, or in a class on Shared information (every brief
     // carries all four pieces there).
@@ -389,7 +404,7 @@ function writingGate({ demo, role }) {
     if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
     ctx.i18nT = (k, f) => f;
     vm.createContext(ctx);
-    vm.runInContext('globalThis.__g = {' + ['_applyWritingRoleGate', '_demoVisitorWrites', '_isDesignatedWriter', '_seatHolder', '_penLine']
+    vm.runInContext('globalThis.__g = {' + ['_applyWritingRoleGate', '_isDesignatedWriter', '_seatHolder', '_penLine']
         .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__g, {
         currentRole: role, currentLanguage: 'en', teamId: 'T001',
@@ -407,22 +422,29 @@ function writingGate({ demo, role }) {
     return { app, calls, banner: doc.getElementById('writing-role-gate') };
 }
 
-test('in the demo the form is the visitor’s from the start, in every role, with the note; in class a Navigator watches', () => {
-    for (const role of ['navigator', 'narrator', 'recorder', 'critic']) {
-        const d = writingGate({ demo: true, role });
-        assert.ok(d.calls.includes('surfaces-readonly:false'), role + ' writes');
-        assert.ok(d.calls.includes('demo-note:true'), role + ': an old note is cleared (the lines above the form say it now)');
-        assert.ok(!d.calls.includes('watch'), role + ' watches nobody');
-        assert.equal(d.banner, null, 'no "The Recorder writes your team’s response" banner');
+test('in the demo, as in class, the Recorder writes and every other role watches the form fill in', () => {
+    const text = (banner) => banner.children.map((row) => row.children.map((c) => c.textContent).join('')).join(' ');
+    for (const demo of [true, false]) {
+        const rec = writingGate({ demo, role: 'recorder' });
+        assert.ok(rec.calls.includes('surfaces-readonly:false'), 'the Recorder writes');
+        assert.ok(rec.calls.includes('demo-note:false'), 'no note (an older build\'s goes)');
+        assert.ok(!rec.calls.includes('watch'), 'and watches nobody');
+        assert.equal(rec.banner, null);
+        for (const role of ['navigator', 'narrator', 'critic']) {
+            const d = writingGate({ demo, role });
+            const where = (demo ? 'the demo: ' : 'a class: ') + role;
+            assert.ok(d.calls.includes('surfaces-readonly:true'), where + ' watches');
+            assert.ok(d.calls.includes('watch'), where + ' follows the live draft (in the demo the simulated Recorder writes it)');
+            assert.ok(d.calls.includes('demo-note:false'), where + ': no note');
+            assert.ok(d.banner, where + ': the watcher banner (no takeover link since the Recorder\'s seat, 7 Dec 2026)');
+            // (_roleLabel is the role itself in this realm.)
+            assert.equal(text(d.banner), 'The recorder is writing. Tell them what you found.');
+        }
     }
-    const cls = writingGate({ demo: false, role: 'navigator' });
-    assert.ok(cls.calls.includes('surfaces-readonly:true'), 'a real Navigator watches the Recorder’s form');
-    assert.ok(cls.calls.includes('watch'));
-    assert.ok(cls.calls.includes('demo-note:false'));
-    assert.ok(cls.banner, 'the watcher banner, as before (no takeover link since the Recorder\'s seat, 7 Dec 2026)');
-    assert.equal(cls.app._writerUnlocked, undefined, 'nothing is unlocked for a real student');
-    const rec = writingGate({ demo: false, role: 'recorder' });
-    assert.ok(rec.calls.includes('demo-note:false'), 'a real Recorder: no note');
+    // One gate for the demo and a class: nothing unlocks the form in the demo.
+    assert.equal(APP.indexOf('_demoVisitorWrites'), -1);
+    assert.equal(APP.indexOf('_writerUnlocked'), -1);
+    assert.doesNotMatch(methodSource(APP, '_isDesignatedWriter') + methodSource(APP, '_applyWritingRoleGate'), /MARSVET_DEMO/);
 });
 
 // ---------------------------------------------------------------------------
