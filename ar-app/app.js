@@ -10458,9 +10458,10 @@ class MARSVETApp {
      * the team." for a visitor who holds the Recorder's role, "What your
      * teammates told you" for one who watches the simulated Recorder write
      * (the banner under it says who writes), and, under it, each teammate who
-     * has told, in the station's time order, as who + what they said. On the first arrival at a station
-     * the lines come one at a time (_demoTellStaggerMs apart, 0 for at once),
-     * with the next teammate shown as speaking; a teammate who tells later
+     * has told, in the station's time order, as who + what they said. On the
+     * first arrival at a station the lines come one at a time
+     * (_demoTellStaggerMs apart, 0 for at once), with the next teammate shown
+     * as speaking; a teammate who tells later
      * joins when they do (the perspective-shared listener). Only where the
      * team's pieces are divided by role (the Story Timeline runs): in a
      * Shared class every brief already carries all four pieces.

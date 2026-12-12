@@ -959,10 +959,10 @@ session, for the live dashboard; see 04-collab-realtime.md, Demo mode).
 
 The open demo's student entry (`installOpenDemoStudent` in `js/demo-mode.js`,
 under the `demo-open:` namespace and the camera demo's `demo-cam:`, never in the
-walkthrough) adds seven things. The camera demo's stations are the same demo
-(owner, 12 Dec 2026: "there is just demo"): at a station page or its report
-the visitor is placed in Team Demo as its fourth member, holding the role
-chosen for the station (`placeCameraVisitor`), so all of it holds there too:
+walkthrough) runs at the camera demo's stations too, since they are the same
+demo (owner, 12 Dec 2026: "there is just demo"): at a station page or its
+report the visitor is placed in Team Demo as its fourth member, holding the
+role chosen for the station (`placeCameraVisitor`). It adds seven things:
 - **Consent.** It passes the research consent form through the form's own
   "I agree", in the demo's namespace, and Team Setup says so
   (`app.consentStatus.demo`, `updateConsentManagementUI`).
