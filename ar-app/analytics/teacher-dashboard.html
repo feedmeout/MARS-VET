@@ -2776,7 +2776,8 @@
         // continuously so it stays counted; a team that left stops logging and
         // ages out. The rule only reinterprets data already on the dashboard (it
         // changes nothing that is captured/exported), so it also corrects
-        // already-stuck counts retroactively.
+        // already-stuck counts retroactively. A session whose student has
+        // left (sessionLeft, below) is not live at all.
         const ACTIVE_WINDOW_MS = 10 * 60 * 1000; // 10 min of silence => no longer "active"
 
         function sessionLastActivityMs(d) {
@@ -2803,7 +2804,21 @@
             return last;
         }
 
+        // A session that ended with nothing logged after its end: the
+        // student has left. A page change ends the page's session as well,
+        // but the next page resumes it and clears endTime at once
+        // (la-module.js), so an end that stays means the student is gone.
+        function sessionLeft(d) {
+            const end = Date.parse(d && d.session && d.session.endTime);
+            if (isNaN(end)) return false;
+            return !((d && d.events) || []).some(e =>
+                e && e.eventType !== 'session_end' && Date.parse(e.timestamp) > end);
+        }
+
         function isSessionLive(d, nowMs) {
+            // A team (groupByTeam) is live while one of its members' sessions
+            // is open; a single session, while its student has not left.
+            if (d && (d.hasOpenSession === false || (d.hasOpenSession === undefined && sessionLeft(d)))) return false;
             const last = sessionLastActivityMs(d);
             return last > 0 && (nowMs - last) < ACTIVE_WINDOW_MS;
         }
@@ -2852,11 +2867,13 @@
                         session: d.session,
                         events: [...d.events],
                         sessionCount: 1,
-                        scenarios: new Set([d.session.scenarioId].filter(Boolean))
+                        scenarios: new Set([d.session.scenarioId].filter(Boolean)),
+                        hasOpenSession: !sessionLeft(d)
                     });
                 } else {
                     cur.events.push(...d.events);
                     cur.sessionCount++;
+                    if (!sessionLeft(d)) cur.hasOpenSession = true;
                     if (d.session.scenarioId) cur.scenarios.add(d.session.scenarioId);
                     // Keep the newest session's metadata (status/endTime/role).
                     if ((d.session.startTime || '') >= (cur.session.startTime || '')) cur.session = d.session;
@@ -3192,7 +3209,10 @@
             }
 
             feed.innerHTML = recentEvents.map(e => {
-                const time = tdTime(e.timestamp);
+                // An event from an earlier day shows its date as well: by the
+                // clock alone it read as today's, or as a time still to come.
+                const time = new Date(e.timestamp).toDateString() === new Date().toDateString()
+                    ? tdTime(e.timestamp) : tdDateTime(e.timestamp);
                 let icon = 'location';
                 let emoji = '<span class="micon micon-map-pin" aria-hidden="true"></span>';
                 // Every field of an event is written by a student device, and
