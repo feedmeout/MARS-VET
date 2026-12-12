@@ -121,7 +121,7 @@
         <div class="btns">
             <button type="button" id="walk-start">Start the walkthrough</button>
         </div>
-        <p class="note" id="walk-note" role="status">Best on a computer. The exit link at the bottom left ends it.</p>
+        <p class="note" id="walk-note" role="status">Best on a computer. The Exit link in the bar at the top ends it.</p>
     </div>
 </div>
 <!-- "What students agree to": the consent text
@@ -347,7 +347,7 @@ try { sessionStorage.removeItem('marsvet-camera-demo'); } catch (e) { /* storage
         if (!e.persisted) return;
         button.disabled = false;
         note.className = 'note';
-        note.textContent = 'Best on a computer. The exit link at the bottom left ends it.';
+        note.textContent = 'Best on a computer. The Exit link in the bar at the top ends it.';
     });
     if (params.get('start') === '1') start();
 })();

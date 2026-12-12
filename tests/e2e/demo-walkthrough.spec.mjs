@@ -64,6 +64,19 @@ const realKeysAll = () => JSON.stringify(Object.keys(localStorage).filter((k) =>
 const realKeys = () => JSON.stringify(Object.keys(localStorage).filter((k) => !k.startsWith('demo-walk:')).sort()
     .map((k) => [k, localStorage.getItem(k)]));
 
+test('the start page sends the presenter to the exit where it is, in the bar at the top', async ({ page }) => {
+    // The note said "at the bottom left", where the old DEMO pill sat; the
+    // exit has since moved into the DEMO bar at the top of every page, and
+    // the bottom of the screen holds the guide, which has no exit.
+    await page.goto('/demo.html?walkthrough=teacher-evaluation');
+    await expect(page.locator('#walk-note')).toContainText('in the bar at the top');
+    await page.click('#walk-start');
+    await page.waitForURL(/\/hub\.html$/);
+    const exit = page.locator('#marsvet-demo-ribbon #marsvet-demo-exit');
+    await expect(exit).toBeVisible();
+    expect((await exit.boundingBox()).y).toBeLessThan(60);
+});
+
 test('the hub opens as the teachers found it, beside a real session that keeps every key', async ({ page, context }) => {
     await page.goto('/offline.html');
     await page.evaluate(() => {

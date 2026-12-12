@@ -62,7 +62,7 @@ function loadGrouping({ demoMode = false } = {}) {
                   isLADemoModeEnabled: () => demoMode };
     vm.createContext(ctx);
     // sessionLastActivityMs/isSessionLive are needed by the liveness split.
-    for (const fn of ['sessionLastActivityMs', 'isSessionLive', 'isFixtureTeam',
+    for (const fn of ['sessionLastActivityMs', 'sessionLeft', 'isSessionLive', 'isFixtureTeam',
                       'realSessions', 'groupByTeam']) {
         vm.runInContext(extractFunction(SRC, fn), ctx);
     }
@@ -179,6 +179,66 @@ test('the header count and the rows come from the SAME set', () => {
     assert.equal(live.length, 1, 'and out of the online count');
     assert.ok(live.length <= rows.length,
         'the header can never claim more online teams than rows shown');
+});
+
+// A session the student left: a clean end, then only the end's own event.
+const leftSession = (over = {}) => {
+    const d = sess({ endTime: ago(0.1), lastActivityAt: ago(0.2), ...over });
+    d.events = [{ eventType: 'session_end', timestamp: ago(0.09) }];
+    return d;
+};
+
+test('a team whose students have all left is not online; one still in keeps it online', () => {
+    // The demo's teacher side read "Active Teams 5" next to four running
+    // teams: the visitor's own student session had ended seconds before,
+    // and its clean end counted as activity for ten more minutes, under a
+    // live feed whose newest row said "Session ended".
+    const ctx = loadGrouping();
+    const rows = ctx.groupByTeam([
+        sess({ teamName: 'Rovers', sessionId: 'r1' }),
+        leftSession({ teamName: 'Gone', sessionId: 'g1' }),
+        // The newest member left; an older member is still in.
+        leftSession({ teamName: 'Mixed', sessionId: 'm1', startTime: ago(5) }),
+        sess({ teamName: 'Mixed', sessionId: 'm2', startTime: ago(20) }),
+    ]);
+    const live = rows.filter(r => ctx.isSessionLive(r, now)).map(r => r.session.teamName).sort().join(',');
+    assert.equal(live, 'Mixed,Rovers', 'the team that left is not counted online');
+    assert.equal(ctx.isSessionLive(leftSession(), now), false, 'nor is a single session that was left');
+});
+
+test('a page change ends the session and the next page resumes it: still online', () => {
+    // la-module.js ends the page's session on every page change, and the
+    // next page clears endTime when it resumes. An event after the end
+    // means the student is back.
+    const ctx = loadGrouping();
+    const d = sess({ endTime: ago(1) });
+    d.events = [{ eventType: 'session_end', timestamp: ago(1) }, { eventType: 'location_visit', timestamp: ago(0.5) }];
+    assert.equal(ctx.isSessionLive(d, now), true);
+    assert.equal(ctx.groupByTeam([d]).filter(r => ctx.isSessionLive(r, now)).length, 1);
+});
+
+test('the live feed dates an event from an earlier day', () => {
+    // The open demo's sample class has events from the day before: the feed
+    // showed them by the clock alone ("Session ended · Team Demo · 12:32"
+    // at 12:22), which read as a time still to come.
+    const feed = { innerHTML: '' };
+    const ctx = { console, Date, Math, JSON, Array, Object, String, Number, Set, Map, window: {},
+        TD_LANG: 'en', document: { getElementById: () => feed }, tdT: (k) => k, escapeHtml: (s) => String(s),
+        ACTIVITY_FEED_ALLOWED_EVENTS: new Set(['session_end', 'location_visit']) };
+    vm.createContext(ctx);
+    for (const fn of ['tdLocale', 'tdTime', 'tdDateTime', 'updateActivityFeed']) {
+        vm.runInContext(extractFunction(SRC, fn), ctx);
+    }
+    const today = Date.now() - 60000;
+    const yesterday = today - 23 * 3600000;
+    ctx.updateActivityFeed([
+        { session: { teamName: 'Rovers' }, events: [{ eventType: 'location_visit', timestamp: new Date(today).toISOString(), data: {} }] },
+        { session: { teamName: 'Falcons' }, events: [{ eventType: 'session_end', timestamp: new Date(yesterday).toISOString(), data: {} }] },
+    ]);
+    const rows = feed.innerHTML.split('activity-item').slice(1);
+    const meta = (team) => rows.find((r) => r.includes(team)).match(/activity-meta">([^<]*)</)[1];
+    assert.ok(meta('Falcons').includes(new Date(yesterday).toLocaleDateString()), `no date on the older event: ${meta('Falcons')}`);
+    assert.ok(!meta('Rovers').includes(new Date(today).toLocaleDateString()), `today's event needs no date: ${meta('Rovers')}`);
 });
 
 test('the newest session supplies the row metadata', () => {
