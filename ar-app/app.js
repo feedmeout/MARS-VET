@@ -10674,6 +10674,11 @@ class MARSVETApp {
         // watches the simulated Recorder fill the form in (js/demo-mode.js, 7.).
         const canWrite = this._isDesignatedWriter();
         const el = (this.currentLanguage === 'el');
+        // A watcher types nothing, so nothing saves as they type: the strip's
+        // "Auto-saving as you type" is the writer's line only, as the box's
+        // instruction is (_applyResponsePlaceholder).
+        const saving = document.getElementById('writing-autosave-indicator');
+        if (saving) saving.style.display = canWrite ? '' : 'none';
 
         const writingArea = document.querySelector('.writing-area');
         const submitBtn = document.getElementById('submit-btn');

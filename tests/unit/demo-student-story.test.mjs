@@ -399,6 +399,7 @@ function writingGate({ demo, role }) {
     area.classList = { add: (c) => calls.push('readonly-on:' + c), remove: (c) => calls.push('readonly-off:' + c) };
     doc._query['.writing-area'] = area;
     const submit = el(); submit.id = 'submit-btn';
+    const saving = el(); saving.id = 'writing-autosave-indicator';
     const ctx = { window: {}, document: doc, console, LA: null };
     ctx.window = ctx;
     if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
@@ -419,7 +420,7 @@ function writingGate({ demo, role }) {
         _applyDemoWriterNote: (show) => calls.push('demo-note:' + show),
     });
     app._applyWritingRoleGate();
-    return { app, calls, banner: doc.getElementById('writing-role-gate') };
+    return { app, calls, saving, banner: doc.getElementById('writing-role-gate') };
 }
 
 test('in the demo, as in class, the Recorder writes and every other role watches the form fill in', () => {
@@ -430,6 +431,7 @@ test('in the demo, as in class, the Recorder writes and every other role watches
         assert.ok(rec.calls.includes('demo-note:false'), 'no note (an older build\'s goes)');
         assert.ok(!rec.calls.includes('watch'), 'and watches nobody');
         assert.equal(rec.banner, null);
+        assert.equal(rec.saving.style.display, '', 'the writer keeps "Auto-saving as you type"');
         for (const role of ['navigator', 'narrator', 'critic']) {
             const d = writingGate({ demo, role });
             const where = (demo ? 'the demo: ' : 'a class: ') + role;
@@ -440,6 +442,11 @@ test('in the demo, as in class, the Recorder writes and every other role watches
             // (_roleLabel is the role itself in this realm.)
             assert.equal(text(d.banner), 'The recorder is writing. Tell them what you found.');
             assert.equal(d.banner.children[0].children[1].style.textAlign, 'justify', where + ': running text, justified');
+            assert.equal(d.saving.style.display, 'none', where + ': no "Auto-saving as you type" for one who types nothing');
+            // The seat passes to them: they write, and the line comes back.
+            d.app.currentRole = 'recorder';
+            d.app._applyWritingRoleGate();
+            assert.equal(d.saving.style.display, '', where + ': the line comes back once they write');
         }
     }
     // One gate for the demo and a class: nothing unlocks the form in the demo.
