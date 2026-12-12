@@ -310,9 +310,10 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
     await expect(first).toHaveAttribute('aria-describedby', 'decision-gate-note');
 
     // tapping = suggestion: highlighted, but NO confirm dialog, NO feedback,
-    // NO recorded answer…
+    // NO recorded answer; the card closes on it…
     await first.click();
     await expect(first).toHaveClass(/suggested/);
+    await expect(page.locator('#decision-container')).not.toHaveClass(/active/);
     await page.waitForTimeout(250);
     expect(await page.locator('#decision-confirm').count()).toBe(0);
     await expect(page.locator('#decision-feedback')).not.toHaveClass(/active/);

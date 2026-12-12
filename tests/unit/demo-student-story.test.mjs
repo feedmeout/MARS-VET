@@ -530,7 +530,7 @@ function openDemo({ role = 'navigator', page = '/scene-viewer.html', decisions =
         s.teamDecisions[id] = Object.assign(s.teamDecisions[id] || { teamId: 'T001', decisionId: id.split('__').pop() }, { suggestions: sug });
     });
     const run = (ms) => timers.splice(0).forEach((t) => { if (ms === undefined || t.ms === ms) t.f(); });
-    return { store, timers, suggest, run, hold, handlers, listening: () => !!listener };
+    return { store, timers, suggest, run, hold, handlers, ds: window.decisionSystem, listening: () => !!listener };
 }
 
 test('about five seconds after the visitor’s suggestion, and once the simulated teammates have suggested, the simulated Recorder confirms it, once, through the team’s decision record', () => {
@@ -553,6 +553,19 @@ test('about five seconds after the visitor’s suggestion, and once the simulate
     assert.equal(doc.optionId, 'c', 'the visitor’s latest suggestion');
     assert.equal(doc.submittedByRole, 'recorder');
     assert.equal(doc.demoSimulated, true, 'the record says the simulation answered');
+
+    // The card closes on the visitor's tap, and opening Station Info then
+    // stops its clock, so the hold never lifts: the answer comes once the
+    // window's seconds have passed since the decision opened.
+    const held = openDemo({ role: 'navigator' });
+    held.hold.active = true;
+    Object.assign(held.ds, { discussionStartTime: Date.now(), discussionWindowSeconds: 10 });
+    held.suggest('T001__s__dp4', { navigator: 'a', narrator: 'b', critic: 'c' });
+    held.run(5000);
+    assert.equal(held.store.teamDecisions['T001__s__dp4'].optionId, undefined, 'not inside the window');
+    held.ds.discussionStartTime -= 10_000;
+    held.run(1000);
+    assert.equal(held.store.teamDecisions['T001__s__dp4'].optionId, 'a', 'and not a minute after it');
 
     // Twelve seconds at most: a run whose simulated suggestions never come
     // still gets its answer.

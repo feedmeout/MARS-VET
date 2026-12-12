@@ -25,7 +25,12 @@
  *   4. In Greek on a 360 x 640 phone the header is taller and the page starts
  *      at its edge; the dot is said in Greek.
  *
- * Fails against the unmodified tree: 4 of 4, run there with the Decide button
+ *   5. A teammate's tap closes the page and says what they suggested; Decide
+ *      reopens it, and another tap changes it. The answer that comes in with
+ *      the page closed is said, and the Decide button reads "See answer"
+ *      until it is opened (owner's test of 12 December 2026).
+ *
+ * Cases 1 to 4 fail against the tree before the page: 4 of 4, run there with the Decide button
  * given the id it has now: the card's top sat 163 px below the
  * header on the 390 px phone and 34 px on the 360 px one (cases 1 and 4), the
  * confirm was not in the card (case 2), and ← Back left the scene for the
@@ -185,8 +190,9 @@ test('3. a team answer that came in while the page was left open is shown when D
         ds._applyRemoteAnswer({ decisionId: ds.currentDecision.id,
             optionId: ds.currentDecision.options[0].id, submittedByRole: 'recorder' });
     });
-    // Still a decision to see: not "Done", still marked.
-    await expect(page.locator('#lbl-decide')).toHaveText('Decide');
+    // Still a decision to see: not "Done", still marked, and it says so.
+    await expect(page.locator('#lbl-decide')).toHaveText('See answer');
+    await expect(page.locator('#decide-state')).toHaveText("The team's answer is in");
     await expect(page.locator('#decide-btn')).toHaveClass(/is-pending/);
 
     await page.click('#decide-btn');
@@ -217,4 +223,48 @@ test('4. in Greek on a 360 x 640 phone the page starts at the taller header\'s e
     await expect(page.locator('#back-btn')).toHaveText('← Πίσω');
     await page.click('#back-btn');
     await expect(page.locator('#decide-state')).toHaveText('Εκκρεμεί απόφαση');
+});
+
+test('5. a teammate\'s tap closes the page, Decide reopens it, and the answer that comes in is said', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await seedTeam(page, 'navigator');
+    await page.goto(viewer('navigator'));
+    await ready(page);
+    await page.click('#decide-btn');
+    const decide = page.locator('#decision-container');
+    const options = page.locator('#decision-options .decision-option');
+    const chip = page.locator('.ar-header #sv-share-chip.show');
+
+    // The tap is the way out: no Back, no confirm.
+    await options.nth(0).click();
+    await expect(decide).not.toHaveClass(/active/);
+    await expect(chip).toHaveText('You suggested A to the Recorder');
+    await expect(page.locator('#decide-btn')).toHaveClass(/is-pending/);
+    await expect(page.locator('#lbl-decide')).toHaveText('Decide');
+    await expect(page.locator('#decide-btn')).toBeFocused();
+    expect((await layout(page)).inert.every(([, v]) => v === false), 'the scene is back').toBe(true);
+
+    // Opened again by hand: the pick is marked, and another tap changes it.
+    await page.click('#decide-btn');
+    await expect(options.nth(0).locator('.decision-badge', { hasText: 'You' })).toBeVisible();
+    await options.nth(2).click();
+    await expect(decide).not.toHaveClass(/active/);
+    await expect(chip).toHaveText('You suggested C to the Recorder');
+
+    // The Recorder sends another option: said over the scene, which stays.
+    await page.evaluate(() => {
+        const ds = window.decisionSystem;
+        ds._applyRemoteAnswer({ decisionId: ds.currentDecision.id,
+            optionId: ds.currentDecision.options[1].id, submittedByRole: 'recorder' });
+    });
+    await expect(decide).not.toHaveClass(/active/);
+    await expect(chip).toHaveText("The Recorder sent the team's answer: B");
+    await expect(page.locator('#lbl-decide')).toHaveText('See answer');
+    await page.click('#decide-btn');
+    await expect(options.nth(1)).toHaveClass(/selected/);
+    await expect(page.locator('#decision-feedback')).toHaveClass(/active/);
+    await page.click('#decision-continue-btn');
+    await expect(decide).not.toHaveClass(/active/);
+    await expect(page.locator('#decide-btn')).not.toHaveClass(/is-pending/);
+    await expect(page.locator('#lbl-decide')).not.toHaveText('See answer');
 });

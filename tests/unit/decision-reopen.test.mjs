@@ -122,7 +122,9 @@ test('the Decide button marks a decision left open, in both languages', () => {
     const at = b.indexOf('function updateDecideButtonState() {');
     const fn = b.slice(at, b.indexOf('\n        }\n', at));
     assert.match(fn, /btn\.classList\.toggle\('is-pending', left\)/);
-    assert.match(fn, /state\.textContent = left \? t\('decisionPending'\) : ''/);
+    // What the dot says: the answer is in, the student now sends, or the
+    // decision is pending (decision-card-closes-on-tap.test.mjs runs it).
+    assert.match(fn, /state\.textContent = !left \? '' : t\(answered \? 'decisionAnswered' : \(sends \? 'sendChip' : 'decisionPending'\)\)/);
     // A decision left with its feedback unread is not "Done".
     assert.match(fn, /var allDone = !left && /);
     assert.match(SV, /decisionPending: 'Decision pending'/);

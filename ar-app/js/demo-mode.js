@@ -1205,9 +1205,16 @@
             // window runs (js/decision-system.js _discussHoldActive): nor
             // does the simulated one, so the answer never lands under a
             // still-counting "Discuss" clock. Checked again each second.
+            // The window is also over once its seconds have passed since the
+            // decision opened: the visitor's card closes on their tap, and
+            // opening Station Info then stops the card's own clock, which
+            // would hold the answer back for a minute.
             try {
                 var ds = window.decisionSystem;
-                if ((tries || 0) < 60 && ds && typeof ds._discussHoldActive === 'function' && ds._discussHoldActive()) {
+                var opened = ds ? Number(ds.discussionStartTime) : 0;
+                var windowMs = ds ? Number(ds.discussionWindowSeconds) * 1000 : 0;
+                var spent = opened > 0 && windowMs > 0 && Date.now() - opened >= windowMs;
+                if ((tries || 0) < 60 && !spent && ds && typeof ds._discussHoldActive === 'function' && ds._discussHoldActive()) {
                     setTimeout(function () { answerAsRecorder(id, (tries || 0) + 1); }, 1000);
                     return;
                 }

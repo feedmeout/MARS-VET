@@ -1628,6 +1628,18 @@ class DecisionSystem {
         if (this.currentRole) this.recordVote(this.currentRole, option.id);
         this._publishSuggestion(option.id);
         this._showSuggestionStatus(option.id);
+        // The suggestion is made: the page closes the card on it and says
+        // what was suggested, and to whom (scene-viewer.html). The Decide
+        // button reopens the card, where another tap changes the suggestion.
+        const seat = this._seatHolder();
+        window.dispatchEvent(new CustomEvent('decision-suggested', {
+            detail: {
+                decision: this.currentDecision,
+                option,
+                letter: this._optionLetter(option.id),
+                toRole: seat || 'recorder'
+            }
+        }));
     }
 
     // Who suggested what, on the options themselves, for every member: each

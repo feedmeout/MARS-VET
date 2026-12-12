@@ -208,8 +208,9 @@ Body regions (ids as rendered):
   `.has-menu`, which hides its content in place, so the menu sits over an
   empty space, seam `ONE-LAYER`), the camera (`#fd-cam`, where the station can use it)
   and Decide (`#decide-btn`), which carries a dot while a decision is opened
-  and left, said by `#decide-state` to a screen reader. Every button is 44 px
-  tall.
+  and left, said by `#decide-state` to a screen reader, and reads "See answer"
+  once the team's answer is in and not yet looked at ("Send answer" where the
+  Recorder's seat has passed to this student). Every button is 44 px tall.
 
 Until 7 December 2026 (owner's decision; seam `AR-VIEW-TIDY`) a strip under the
 header (`#observation-tracker`) held the instruction, a progress bar, "n / m
