@@ -18093,11 +18093,10 @@ Remember to:
             currentSession = null;
             _mcLastAnnouncedState = null;   // Announce the next start afresh
             mcUpdateSessionUI();
-            // An End before the clock runs out files no report that a team
-            // has not sent (app.js _lockOutLiveSession captures only at the
-            // deadline), so the message must not say every report was recorded.
+            // End hands in each team's unsent report as it stands, the way the
+            // deadline does (app.js _lockOutLiveSession), and the message says so.
             mcShowSessionMessage(hubT('hub.mc.session.endedMsg',
-                'Session ended. Reports sent before the end are saved; unsent reports were not handed in.'), 'info');
+                'Session ended. Sent reports are saved, and unsent ones are handed in as they stand.'), 'info');
         }
 
         // End the live session belonging to a class that is being DELETED

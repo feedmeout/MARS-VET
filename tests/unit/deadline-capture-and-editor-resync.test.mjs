@@ -9,8 +9,9 @@
  *     only caller of handleExpiration(), which runs autoSubmitWriting() and logs
  *     session_expired_no_submission. The lock and the device's own deadline race and
  *     the lock generally wins, so the capture runs BEFORE the stop, and only when
- *     the lock IS the deadline: a mid-lesson manual Lock must not file every team's
- *     half-written report as their final answer.
+ *     the lock IS the deadline or the teacher's End: a mid-lesson manual Lock,
+ *     which Unlock undoes, must not file every team's half-written report as
+ *     their final answer.
  *
  * 1b. THE LOCK DOES NOT DISCARD THE CAPTURE. submitWritingTask consults
  *     SessionLock.canSubmit() and returns early when locked. The lock and the
@@ -72,13 +73,13 @@ function liftMethod(source, name) {
  */
 let lastLockStore = null;
 
-function lockRun({ lockedAt, liveStartTimeMs, durationMs, expiredShown = false, isRunning = true }) {
+function lockRun({ lockedAt, endTime, state, endedReason, liveStartTimeMs, durationMs, expiredShown = false, isRunning = true }) {
     const fn = liftMethod(APP, '_lockOutLiveSession');
     const calls = [];
     const timer = {
         isRunning,
         warnings: { expiredShown },
-        handleExpiration() { calls.push('handleExpiration'); this.isRunning = false; },
+        handleExpiration(reason) { calls.push(reason ? 'handleExpiration:' + reason : 'handleExpiration'); this.isRunning = false; },
         stop() { calls.push('stop'); this.isRunning = false; },
         showExpirationModal() { calls.push('modal'); },
     };
@@ -120,7 +121,7 @@ function lockRun({ lockedAt, liveStartTimeMs, durationMs, expiredShown = false, 
             _isDemoMode: () => false,
             _liveSession: { sessionId: 'sess-1' },
             _liveClassId: 'class-1',
-        }, lockedAt === undefined ? null : { lockedAt, liveStartTimeMs, durationMs });
+        }, (lockedAt === undefined && endTime === undefined) ? null : { lockedAt, endTime, state, endedReason, liveStartTimeMs, durationMs });
     } finally {
         globalThis.window = savedWindow;
         globalThis.localStorage = savedStorage;
@@ -166,6 +167,34 @@ test('a mid-lesson manual Lock does NOT file everyone\'s draft', () => {
     assert.ok(!calls.includes('handleExpiration'), 'no capture');
     assert.ok(calls.includes('stop'), 'but the lock still goes up');
     assert.ok(calls.includes('modal'));
+});
+
+test('the teacher\'s End mid-lesson hands the team\'s report in, named as an End', () => {
+    // End finishes the lesson: a filled but unsent report is handed in as it
+    // stands, the way the deadline hands it in, before the timer is silenced.
+    // Before, the team's work was lost at End.
+    const calls = lockRun({
+        state: 'ended', endTime: iso(START + 10 * 60 * 1000), liveStartTimeMs: START, durationMs: DURATION,
+    });
+    assert.ok(calls.includes('handleExpiration:teacher-end'), 'capture, with the End named');
+    assert.ok(calls.indexOf('handleExpiration:teacher-end') < calls.indexOf('stop'), 'before the stop');
+});
+
+test('a session ended because another one started hands nothing in', () => {
+    const calls = lockRun({
+        state: 'ended', endedReason: 'superseded', endTime: iso(START + 10 * 60 * 1000),
+        liveStartTimeMs: START, durationMs: DURATION,
+    });
+    assert.ok(!calls.some(c => c.startsWith('handleExpiration')), 'no capture');
+    assert.ok(calls.includes('stop'), 'but the lock still goes up');
+});
+
+test('an End after the device\'s own tick expired does nothing twice', () => {
+    const calls = lockRun({
+        state: 'ended', endTime: iso(START + 10 * 60 * 1000), liveStartTimeMs: START, durationMs: DURATION,
+        expiredShown: true,
+    });
+    assert.ok(!calls.some(c => c.startsWith('handleExpiration')), 'no second capture');
 });
 
 test('a device whose own tick already expired does nothing twice', () => {
@@ -246,7 +275,7 @@ test('the timer chain the capture depends on is still wired', () => {
     // just our end of it.
     const t = code(TIMER);
     assert.match(t, /if \(!this\.isRunning \|\| !this\.startTime\) return;/, 'tick bails when stopped');
-    assert.match(t, /handleExpiration\(\) \{\s*this\.warnings\.expiredShown = true;/, 'one-shot');
+    assert.match(t, /handleExpiration\(reason\) \{\s*this\.warnings\.expiredShown = true;/, 'one-shot');
     assert.match(t, /this\.autoSubmitWriting\(\);/, 'expiration captures the writing');
     assert.match(t, /logEvent\('session_expired_no_submission'/, 'and records an empty one');
 });

@@ -390,7 +390,7 @@ test('one clock: the lesson\'s, labelled and quiet on the writing page; the repo
     assert.doesNotMatch(show, /WritingTaskTimer\.start\(/);
     assert.match(show, /window\.WritingTaskTimer\.stop\(\);/);
     assert.doesNotMatch(APP, /_reportTimeMs|_writingTimeLimitMs/, 'no report length is worked out');
-    assert.match(read('ar-app/js/session-timer.js'), /handleExpiration\(\) \{[\s\S]*?this\.autoSubmitWriting\(\);/);
+    assert.match(read('ar-app/js/session-timer.js'), /handleExpiration\(reason\) \{[\s\S]*?this\.autoSubmitWriting\(\);/);
 });
 
 // ── 4. After sending ────────────────────────────────────────────────────────
