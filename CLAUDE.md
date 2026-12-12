@@ -30,3 +30,17 @@ Rules for every Claude session in this repository.
   and the demo review) are kept outside this repository, with the owner. Add no
   research, study, review or internal planning documents here, and refer to
   them in code by a plain description, never by a file path.
+
+## End every update with two links to test it
+
+- When an update is live, the closing message gives the owner two links, one
+  for the PC and one for the phone, each with the few taps that lead to what
+  changed. The owner tests every update on both.
+- Open both on the live site first, one in a desktop window and one in a
+  phone-sized window, and go as far as the change.
+- PC: https://ar-vet.web.app/demo.html
+- Phone, straight to a station:
+  https://ar-vet.web.app/camera-demo.html?station=hvac-refrigeration-01_walk_in_cooler
+  (another station: `?station=<scenarioId>_<locationId>`).
+- Write the addresses in full, so they can be sent to the phone. When these
+  pages do not reach the change, link the page that does.
