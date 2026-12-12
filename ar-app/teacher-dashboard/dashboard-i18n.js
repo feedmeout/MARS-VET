@@ -373,8 +373,8 @@
         'dash.endq.ok':             { en: 'End session',                          el: 'Τέλος μαθήματος' },
         'dash.do.endFailed':        { en: 'The session was NOT ended — students can still join and submit. Check your connection and press End again.',
                                       el: 'Το μάθημα ΔΕΝ τελείωσε — οι μαθητές μπορούν ακόμη να μπαίνουν και να στέλνουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Τέλος».' },
-        'dash.do.ended':            { en: 'Session ended. Final submissions recorded.',
-                                      el: 'Το μάθημα τελείωσε. Οι τελευταίες αποστολές καταγράφηκαν.' },
+        'dash.do.ended':            { en: 'Session ended. Reports sent before the end are saved; unsent reports were not handed in.',
+                                      el: 'Το μάθημα τελείωσε. Οι αναφορές που στάλθηκαν πριν από το τέλος αποθηκεύτηκαν· όσες δεν στάλθηκαν δεν παραδόθηκαν.' },
 
         // ── Alerts ──────────────────────────────────────────────────────
         'dash.alert.stuck':         { en: '{team} may be stuck: nothing from the team for {minutes} minutes',

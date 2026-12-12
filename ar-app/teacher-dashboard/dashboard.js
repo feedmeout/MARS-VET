@@ -3709,7 +3709,7 @@ const Dashboard = {
 
         this.addActivityItem({
             type: 'session_control',
-            message: T('dash.do.ended', 'Session ended. Final submissions recorded.'),
+            message: T('dash.do.ended', 'Session ended. Reports sent before the end are saved; unsent reports were not handed in.'),
             timestamp: Date.now()
         });
         this._showEndSummary(summary);

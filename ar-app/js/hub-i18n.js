@@ -589,8 +589,8 @@
                                          el: 'Το μάθημα ΔΕΝ ξεκλείδωσε — οι μαθητές ακόμη δεν μπορούν να στείλουν εργασία. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'hub.mc.session.endFailed':    { en: 'The session was NOT ended — students can still join and submit. Check your connection and press End again.',
                                          el: 'Το μάθημα ΔΕΝ τελείωσε — οι μαθητές μπορούν ακόμη να μπουν και να στείλουν εργασία. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Τέλος μαθήματος».' },
-        'hub.mc.session.endedMsg':     { en: 'Session ended. Final submissions recorded.',
-                                         el: 'Το μάθημα τελείωσε. Οι τελικές αναφορές καταγράφηκαν.' },
+        'hub.mc.session.endedMsg':     { en: 'Session ended. Reports sent before the end are saved; unsent reports were not handed in.',
+                                         el: 'Το μάθημα τελείωσε. Οι αναφορές που στάλθηκαν πριν από το τέλος αποθηκεύτηκαν· όσες δεν στάλθηκαν δεν παραδόθηκαν.' },
         'hub.mc.session.noClassId':    { en: 'The class has no research ID on the current device, so students could not join the session. Open Settings for the class and re-save it (or start the session from the device where the class was created), then press Start again.',
                                          el: 'Η τάξη δεν έχει ερευνητικό κωδικό σε αυτή τη συσκευή, οπότε οι μαθητές δεν μπόρεσαν να μπουν στο μάθημα. Ανοίξτε τις Ρυθμίσεις της τάξης και αποθηκεύστε την ξανά (ή ξεκινήστε το μάθημα από τη συσκευή όπου δημιουργήθηκε η τάξη) και πατήστε ξανά «Έναρξη».' },
         'hub.admin.revokeSweepFail':   { en: 'Access was revoked for the visible account, but the same email has other sign-ins that could not be revoked. Revoke again once your connection recovers.',
@@ -1250,8 +1250,8 @@
                                          el: 'βάλτε τους σε ομάδα — μπαίνουν αυτόματα, χωρίς κωδικό' },
         'hub.roster.loading':          { en: 'Loading students…',
                                          el: 'Φόρτωση μαθητών…' },
-        'hub.roster.none':             { en: 'No students.',
-                                         el: 'Δεν υπάρχουν μαθητές.' },
+        'hub.roster.none':             { en: 'No students have signed in yet. When they have, press Refresh.',
+                                         el: 'Δεν έχει συνδεθεί ακόμη κανένας μαθητής. Όταν συνδεθούν, πατήστε «Ανανέωση».' },
         // Named slots, not three fragments joined by "·": Greek does not
         // order or punctuate the summary the same way, and a concatenation would
         // leave a translator no way to change either.

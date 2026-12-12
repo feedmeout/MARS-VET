@@ -204,7 +204,10 @@ test('the success messages are unchanged for the paths that succeed', () => {
     // A teacher whose controls work must see exactly what they saw before.
     assert.match(CONTROLS.lock, /Session locked! Students can no longer submit\./);
     assert.match(CONTROLS.unlock, /Session unlocked! Students can submit again\./);
-    assert.match(CONTROLS.end, /Session ended\. Final submissions recorded\./);
+    // Changed on purpose (12 Dec 2026): an End before the deadline files no
+    // unsent report, so the message no longer says every report was recorded
+    // (unit/session-end-message.test.mjs).
+    assert.match(CONTROLS.end, /Session ended\. Reports sent before the end are saved; unsent reports were not handed in\./);
     assert.match(CONTROLS.start, /hub\.mc\.session\.started/);
 });
 
