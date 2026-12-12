@@ -318,7 +318,9 @@ test('case 10: the success paths are exactly what they were', async () => {
     await D.endCurrentSession();
     assert.equal(D.classSession, null);
     assert.equal(localStorage.getItem('marsvet-active-session'), null);
-    assert.ok(feed(D).some((m) => /Session ended\. Final submissions recorded\./.test(m)));
+    // The End message changed on purpose (12 Dec 2026): an End before the
+    // deadline files no unsent report (unit/session-end-message.test.mjs).
+    assert.ok(feed(D).some((m) => /Session ended\. Reports sent before the end are saved; unsent reports were not handed in\./.test(m)));
     assert.equal(D.db.ops.filter((o) => o.op === 'update').length, 3, 'one write per control');
 });
 

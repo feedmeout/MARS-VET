@@ -11785,6 +11785,9 @@ Remember to:
             _loading: false,
             _error: null,        // null | 'permission' | 'network'
             _filter: '',
+            _loadedAt: 0,        // when the list was last read (ms)
+            // A list older than STALE_MS is read again when the panel is drawn.
+            STALE_MS: 15000,
 
             _esc(s) {
                 return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
@@ -11840,6 +11843,18 @@ Remember to:
                     this._note = '';
                     this._filter = '';
                     if (this._students !== null && !this._loading) this._refreshPlacements();
+                }
+                // The list is read once and kept, so students who signed in
+                // after the read (a new class's first lesson, a student who
+                // arrives late) were missing until ↻ Refresh. A list older
+                // than STALE_MS is read again in the background, so going
+                // back to the Teams tab finds them.
+                if (this._students !== null && !this._loading && !this._busy
+                    && Date.now() - (this._loadedAt || 0) > this.STALE_MS) {
+                    this._load().then(() => {
+                        const still = this._className();
+                        if (still) this.paint(still);
+                    });
                 }
                 if (this._students === null && !this._loading) {
                     // Paint the class selected when the load LANDS, not the
@@ -11902,6 +11917,7 @@ Remember to:
                     this._students = [];
                 } finally {
                     this._loading = false;
+                    this._loadedAt = Date.now();
                 }
             },
 
@@ -11976,7 +11992,7 @@ Remember to:
                 } else if (this._students === null) {
                     body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;">${this._esc(hubT('hub.roster.loading', 'Loading students…'))}</div>`;
                 } else if (students.length === 0) {
-                    body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;font-style:italic;">${this._esc(hubT('hub.roster.none', 'No students.'))}</div>`;
+                    body = `<div style="padding:14px 4px;color:#57626E;font-size:0.85rem;font-style:italic;">${this._esc(hubT('hub.roster.none', 'No students have signed in yet. When they have, press Refresh.'))}</div>`;
                 } else {
                     // Four groups instead of one flat list of everybody the
                     // teacher can see (which would count students placed in
@@ -18077,8 +18093,11 @@ Remember to:
             currentSession = null;
             _mcLastAnnouncedState = null;   // Announce the next start afresh
             mcUpdateSessionUI();
+            // An End before the clock runs out files no report that a team
+            // has not sent (app.js _lockOutLiveSession captures only at the
+            // deadline), so the message must not say every report was recorded.
             mcShowSessionMessage(hubT('hub.mc.session.endedMsg',
-                'Session ended. Final submissions recorded.'), 'info');
+                'Session ended. Reports sent before the end are saved; unsent reports were not handed in.'), 'info');
         }
 
         // End the live session belonging to a class that is being DELETED
