@@ -388,7 +388,7 @@ test('on arrival the lines come one at a time, the next teammate shown as speaki
 });
 
 // ---------------------------------------------------------------------------
-// 4. The form is the visitor's from the start; the note's button goes to it.
+// 4. The Recorder writes, in the demo as in class; any other role watches.
 // ---------------------------------------------------------------------------
 
 /** _applyWritingRoleGate with every collaborator stubbed, recording what it did. */
@@ -439,6 +439,7 @@ test('in the demo, as in class, the Recorder writes and every other role watches
             assert.ok(d.banner, where + ': the watcher banner (no takeover link since the Recorder\'s seat, 7 Dec 2026)');
             // (_roleLabel is the role itself in this realm.)
             assert.equal(text(d.banner), 'The recorder is writing. Tell them what you found.');
+            assert.equal(d.banner.children[0].children[1].style.textAlign, 'justify', where + ': running text, justified');
         }
     }
     // One gate for the demo and a class: nothing unlocks the form in the demo.

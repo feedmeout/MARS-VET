@@ -10334,6 +10334,8 @@ class MARSVETApp {
         icon.setAttribute('aria-hidden', 'true');
         const words = document.createElement('span');
         words.textContent = text;
+        // Running text is justified: on a phone the line wraps.
+        words.style.textAlign = 'justify';
         row.appendChild(icon);
         row.appendChild(words);
         return row;
