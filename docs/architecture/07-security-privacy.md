@@ -974,7 +974,8 @@ Additional non-rules controls, for completeness:
   (`chart.js@4.4.1`, `lucide@0.469.0`, both `sha384-…` +
   `crossorigin="anonymous"`) at `ar-app/analytics/teacher-dashboard.html`,
   `ar-app/teacher-dashboard/index.html` and `ar-app/hub.html`. The
-  Firebase compat SDK (12.19.0) is self-hosted too, in
+  Firebase compat SDK (12.14.0, the last release that parses as ES2020, the
+  floor of the supported browsers) is self-hosted too, in
   `ar-app/vendor/firebase/<version>/`: the published build byte for byte,
   copied by `scripts/vendor-firebase.mjs` with a `manifest.json` of SHA-384
   hashes, and every tag carries its `integrity` (pinned by

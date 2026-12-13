@@ -28,7 +28,7 @@ symbol, not the line.
 `ar-app/student-login.html` is self-contained (its own CSS, no
 `app-styles.css`). It loads the Firebase **compat** SDKs synchronously
 (`firebase-app`, `firebase-app-check`, `firebase-auth`, `firebase-firestore`,
-12.19.0, served from `vendor/firebase/`) after `js/boot-watchdog.js`, then `firebase-config.js`,
+12.14.0, served from `vendor/firebase/`) after `js/boot-watchdog.js`, then `firebase-config.js`,
 `js/error-reporting.js`, `js/login-i18n.js`, `js/session-join.js`,
 `js/ms-states.js`.
 
