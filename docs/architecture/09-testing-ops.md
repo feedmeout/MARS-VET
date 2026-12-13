@@ -41,11 +41,11 @@ Firestore and Auth emulators as `demo-ar-vet-px` and runs only the PX specs
 "The class flows on the real SDK" below.
 
 Dev dependencies are `@axe-core/playwright`, `@firebase/rules-unit-testing`,
-`@playwright/test`, `eslint`, `firebase`, `js-yaml`, `minimatch` and
+`@playwright/test`, `acorn`, `eslint`, `firebase`, `js-yaml`, `minimatch` and
 `firebase-tools` — the last is why the emulator is available on `PATH` from
 `tests/node_modules/.bin` without a global install (`docs/OPERATIONS.md` shows
-that invocation). `js-yaml` and `minimatch` are declared because unit suites
-import them.
+that invocation). `acorn`, `js-yaml` and `minimatch` are declared because unit
+suites import them.
 
 Some are held below their latest release; check these before bumping them:
 
@@ -93,6 +93,15 @@ the word `depth` (`grep -lw`, the brace-matcher's counter):
 | Execute a module for real inside `node:vm` against fakes | About half | `unit/role-compliance-erasure-and-stream.test.mjs` runs `role-compliance.js` over a fake `localStorage` |
 | `new Function(...)` to lift a module and return its global | About a quarter | `unit/aggregator-erasure-filter.test.mjs`; `tests/adversarial-mirror.mjs` uses the same trick for `AnswerKey` |
 | Brace-matched extraction of one function/method body | About a third | a per-file depth counter (`methodBody`, `lift`, `extractFunction`, …) pulls one body out of a large file without byte offsets |
+
+**One source reader.** `tests/unit/source.mjs` is where a test reads the app:
+`appSource()` is the student app's code (`app.js` today; built from
+`index.html`'s script tags, so the planned split into `ar-app/js/app/` changes
+no test), `hubSource()` is `hub.html` with its `ar-app/js/pages/` code inline,
+and `repoSource(rel)` maps any repository path to the same reads. `fn()` and
+`method()` find a function or method in the syntax tree (acorn), not by its
+indentation, and `loadFn()`, `loadMethod()` and `loadUmd()` hand back runnable
+code. A new test uses these rather than a brace counter of its own.
 
 The brace-matcher carries a limitation documented in `docs/OPERATIONS.md`: it
 misreads regex literals containing braces or quotes (e.g. the `/"/g` in escape
