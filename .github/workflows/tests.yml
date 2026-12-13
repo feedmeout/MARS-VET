@@ -13,6 +13,14 @@ name: Tests
 #      job hard-fails if the neuter misses), on main pushes and PRs
 #      alike. The deployed URL is audited separately by
 #      tests/audit-deployment-drift.mjs, not by the e2e-smoke job.
+#   3. emulator-flows — the one job that runs the real Firebase SDK: the
+#      class flows of tests/e2e/emulator-flows.spec.mjs (sign-ins, a team,
+#      role claims, the live draft, a report, its grade, the exports)
+#      against the Auth and Firestore emulators, which `npm run test:flows`
+#      boots with `firebase emulators:exec`. ar-app/ is served with its real
+#      apiKey and each page is opted into the emulators as the demo project
+#      demo-ar-vet-px; the spec aborts every other request and fails if a page
+#      tried a Google API host. Gated like e2e-smoke.
 
 on:
   # If runs start dying at runner allocation (~5-12 s "failure" with no
@@ -228,4 +236,72 @@ jobs:
         with:
           name: playwright-report
           path: tests/playwright-report/
+          retention-days: 7
+
+  emulator-flows:
+    # The real Firebase SDK end to end, on the emulators only. Every other
+    # browser test blanks the key, stubs the SDK or swaps in a fake, so this
+    # is the job that catches a change under the pages' Firebase code (a new
+    # SDK, a merged initialisation). Gated like e2e-smoke: merges to main, on
+    # demand, or a PR labelled `full-ci`.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'push' ||
+      contains(github.event.pull_request.labels.*.name, 'full-ci')
+    # The same runner image as e2e-smoke, for the same Playwright reason.
+    runs-on: ubuntu-24.04
+    # A wedged emulator must not hold the deploy gate for the six-hour default.
+    # Room for the CI retries (playwright.config.mjs) of the longest test.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: tests/package-lock.json
+
+      # The Firebase emulator needs Java to run the Firestore service.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install test deps
+        working-directory: tests
+        run: npm ci
+
+      # As in e2e-smoke: a stuck Ubuntu mirror falls back to the browser alone.
+      - name: Install Playwright browsers
+        working-directory: tests
+        run: |
+          timeout 300 npx playwright install --with-deps chromium || {
+            echo "::warning::System packages could not be installed; installing the browser alone."
+            npx playwright install chromium
+          }
+
+      # tests/flows-rig.mjs runs `firebase emulators:exec --only
+      # firestore,auth --project=demo-ar-vet-px` with the firebase-tools in
+      # tests/package-lock.json and a copy of firestore.rules, serves ar-app/
+      # byte for byte on 127.0.0.1 (no apiKey neuter: the pages reach the
+      # emulators through their own opt-in) and runs
+      # e2e/emulator-flows.spec.mjs on chromium with one worker. Nothing
+      # here can reach a real project: the job has no secrets and no Google
+      # credentials, the project is a demo- id no backend serves, the seed
+      # helpers refuse any host but loopback, and the spec aborts every
+      # request a page makes off loopback except the SDK's gstatic files,
+      # failing the test if a page tried a Google API host.
+      - name: Run the class flows on the emulators
+        working-directory: tests
+        run: npm run test:flows
+
+      # Screenshots and traces of a failed test. The accounts are fictional
+      # and the job holds no secret, so a trace carries nothing to hide.
+      - name: Upload test results on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emulator-flows-results
+          path: tests/test-results-flows/
           retention-days: 7

@@ -14,7 +14,7 @@ repo root.
 
 ## Test architecture
 
-`tests/package.json` declares five layers behind twelve npm scripts:
+`tests/package.json` declares five layers behind these npm scripts:
 
 ```json
 "test":             "npm run test:unit && npm run test:adversarial && npm run test:rules && npm run test:e2e",
@@ -28,12 +28,17 @@ repo root.
 "test:deployed":    "npm run test:drift && npm run test:prod-rules",
 "test:e2e:install": "playwright install --with-deps chromium",
 "test:adversarial": "node adversarial-mirror.mjs && node adversarial-grade-agreement.mjs",
-"test:px":          "node px-rig.mjs"
+"test:px":          "node px-rig.mjs",
+"test:flows":       "node flows-rig.mjs"
 ```
 
 `test:px` is not part of `npm test` and CI never runs it: it boots its own
 Firestore and Auth emulators as `demo-ar-vet-px` and runs only the PX specs
 (below).
+
+`test:flows` is not part of `npm test` either, but CI runs it (the
+`emulator-flows` job). It is the one browser run on the real Firebase SDK; see
+"The class flows on the real SDK" below.
 
 Dev dependencies are `@axe-core/playwright`, `@firebase/rules-unit-testing`,
 `@playwright/test`, `eslint`, `firebase`, `js-yaml`, `minimatch` and
@@ -245,6 +250,7 @@ student page in the same browser context share one "Firestore"), among them
 | `sandbox-class.spec.mjs` | The Default Class sandbox is a true replica of a live class: same Curriculum-week selector, header reads "Default Class — Testing sandbox", Settings offers "Reset sandbox" instead of the delete danger zone, and the retired dashboard/unlock copy renders for neither class kind. A second case saves Information, deliberation time and Leaderboard scoring on an open class (the class's Leaderboard pane then states its weights, and Standard removes the field again) and finds all three rows read-only on a research-pinned class, whose pane scores with the Standard weights. |
 | `clear-data-gate.spec.mjs` | The LA dashboard's Clear Data button (which clears the device's copy only; the event stream is append-only) is hidden for regular teachers and revealed for admins by either path that `firestore.rules` recognises — the teachers-doc `isAdmin` flag or `isDesignatedAdmin` (the `admin` custom claim, which the hub stamps as the flag). |
 | `px-tasks.spec.mjs` | The six PX usability tasks on the local emulators, in both task orders of the PX task map: PX01 in the study's protocol order (T1, T2, T4, T3, T5, T6) and PX02 in the brief's, the documented fallback (T1, T2, T3, then T4 after `px-sim restart` and a reload); each order then plays the optional T7 (Leaderboard scoring set to "Collaboration first", stored with no research pin and stated on the class's Leaderboard pane; not one of the six study tasks). Each slot signs in through `teacher-login.html`, drives the hub by the labels a participant reads, and each task is checked against the emulator's stored state as well as the page: a Tourism class with two rostered teams of four, week 4 and shared information with no research pin, the new session live and the Demo session ended by "End it and start", the cued Team C card (quiet rail before the cue) and a `hints` doc for that team only, 20 seconds saved and resolved by a student device of the class, and the print window with the week-4 kit. axe runs on the Settings pane after T2, T5 and T7. Before the tasks it plays the orientation of the PX runbook: a guest in a fresh browser reaches a Tourism station in Greek (the week-1 station by clicks, the week-4 one by address) with no Firestore write leaving the page, and PX01 opens the completed station every Demo session holds (Team A's final report, from `px-sim`) on the Demo class's Grading tab, checked against the stored pending submission and the one `writing_submission` event of the live session, with no attention card. Screenshots go to `PX_SCREENSHOT_DIR` (default `tests/test-results-px/screens/`). Skips unless `PX_EMULATOR=1` and `BASE_URL` is on loopback; run it through `npm run test:px`. |
+| `emulator-flows.spec.mjs` | The core class flows on the real compat SDK from gstatic, against the Auth and Firestore emulators and the repository's `firestore.rules`: a teacher's e-mail sign-in, a class, a team and a session made in the hub; two students signed in, placed by the roster listener, joining the team (transaction) and claiming roles (the role-claim transaction); the Recorder's live draft reaching the other student's form (onSnapshot); the report sent and finalised; the hub grading it (a batch) and ending the session; the owner's JSON export. Also a teacher's school saved and removed (set-merge with `FieldValue.delete`), a research condition set and cleared on a class whose name has a dot (nested keys deleted, `saveConditionAssignments`), the research archive's check, byte-for-byte CSV download and Arrange save (a batch), and the questionnaire kiosk's anonymous sign-in. Skips unless `FLOWS_EMULATOR=1` and `BASE_URL` is on loopback; run it through `npm run test:flows`. |
 
 **E2E and the live project.** `ar-app/firebase-config.js` picks the project by
 hostname: `ar-vet-px` (the PX usability sandbox) on its own Hosting hosts, the
@@ -260,6 +266,31 @@ Admin export (`dropE2eProbesForExport`), which queries the collections itself,
 applies the same predicate to its own rows. `ar-app/analytics/teacher-dashboard.html`
 has a separate structural fixture filter (`isFixtureTeam`) shared by its KPI,
 badge and team table.
+
+**The class flows on the real SDK.** Every other browser test keeps the real
+Firebase SDK out: e2e-smoke neuters the key, and the specs that need data stub
+gstatic or load `fake-firebase.js`. `npm run test:flows` (`tests/flows-rig.mjs`)
+is the exception, the safety net for a change under the pages' Firebase code
+such as a new SDK. It copies `firestore.rules` and the emulator ports into a
+temporary config and runs `firebase emulators:exec --only firestore,auth
+--project=demo-ar-vet-px`, with the firebase-tools from
+`tests/package-lock.json` and no Google credentials in the environment. Inside,
+it serves `ar-app/` byte for byte on 127.0.0.1 (the real `apiKey` stays) and
+runs `e2e/emulator-flows.spec.mjs` on chromium with one worker. Each page is
+opted in with `window.MARSVET_USE_EMULATOR`, so `firebase-config.js` makes it
+`demo-ar-vet-px`, a project no Firebase backend serves, and wires both services
+to the emulators; the spec checks that on every page it opens. Accounts, an
+activated teacher, the students a teacher can place, the owner's `admin` claim
+and the research archive are seeded over the emulators' REST APIs
+(`e2e/fixtures/emulator-rest.mjs`, which refuses any host but loopback);
+everything else goes through the pages. Every request a page makes off
+loopback, except the SDK's own gstatic files, is aborted, and a test fails if a
+page tried a Google API or Firebase host at all (Google Fonts' stylesheet is
+aborted but allowed). Ports: `FLOWS_FS_PORT`, `FLOWS_AUTH_PORT`,
+`FLOWS_STATIC_PORT` and the rest of `FLOWS_*_PORT`, apart from the PX rig's.
+The students of the lesson use e-mail accounts: the rules let only a verified
+e-mail on the roster read or join a team, so anonymous sign-in is covered by
+the questionnaire kiosk instead.
 
 ### Accessibility — `tests/a11y/a11y.spec.mjs`
 
@@ -446,6 +477,7 @@ with `cancel-in-progress: true`.
 | `unit` | every PR and push | `npm ci` → `test:unit` → `test:copy` → `lint` (ESLint; errors fail, warnings do not) → `test:adversarial` → `node scripts/build-scenarios.mjs --check` (run from the repo root) |
 | `firestore-rules` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | Temurin 21 + `npm ci` → `test:rules` |
 | `e2e-smoke` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | `playwright install --with-deps chromium` → local static server → `npx playwright test --project=chromium` → `node audit-live-surfaces.mjs` → upload `playwright-report/` on failure |
+| `emulator-flows` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | Temurin 21 + `npm ci` → `playwright install --with-deps chromium` → `npm run test:flows` (the emulators, the unneutered app on loopback, `e2e/emulator-flows.spec.mjs`) → upload `test-results-flows/` on failure |
 
 The `full-ci` label exists because Playwright and the emulator are the two
 biggest Actions-minutes consumers; the always-on `unit` job is deliberately
@@ -769,6 +801,7 @@ Run from `tests/` unless noted.
 | `npm run test:deployed` | Both of the above — "is the live system what the repo says" | Before a pilot session; after an Actions outage |
 | `npm test` | unit → adversarial → rules → e2e, in that order | The full local sweep |
 | `npm run test:px` | The PX sandbox tooling end to end on local emulators: provisioning, the simulator, and the six tasks in the real hub in both task orders | After changing `scripts/px-*.mjs`, the config switch, or the attention rail. Needs Java and `firebase-admin` installed with `cd scripts && npm ci`; ports via `PX_*_PORT` |
+| `npm run test:flows` | The real Firebase SDK end to end on local emulators: sign-ins (e-mail, the owner's claim, anonymous), transactions, onSnapshot, batches and `FieldValue.delete` through the hub, the student pages and the kiosk | Any change to how the pages load or call Firebase, and before an SDK upgrade. Needs Java; ports via `FLOWS_*_PORT`. CI runs it in `emulator-flows` |
 | `node scripts/app-check.mjs` *(repo root)* | Current App Check enforcement mode, plus whether the repo **and the live bundle** carry a site key | Before touching enforcement; read-only |
 | `node scripts/appcheck-traffic.mjs` *(repo root)* | The live app actually mints App Check tokens, and produces the traffic that makes console metrics real | Between `--set UNENFORCED` and `--set ENFORCED` |
 | `node scripts/wipe-firestore.mjs --project=<id> --dry-run` *(repo root)* | What a reset would delete, and what it would preserve | Always, before the `--confirm=wipe-it` run |
@@ -783,7 +816,9 @@ Run from `tests/` unless noted.
   it kills more than yours. The client app reaches the emulators only when a
   loopback page is opted in (`window.MARSVET_USE_EMULATOR` or
   `sessionStorage['px-emulator']`); `npm run test:px` does that for the PX
-  specs only, through the `pxEmulator` option in `tests/fixtures.mjs`.
+  specs only, through the `pxEmulator` option in `tests/fixtures.mjs`, and
+  `npm run test:flows` for `e2e/emulator-flows.spec.mjs`, through its own
+  init script.
 - **`npm run test:rules` needs Java.** The emulator runs the Firestore service on
   the JVM; CI installs Temurin 21.
 - **`playwright test` needs a local server.** `tests/playwright.config.mjs`
