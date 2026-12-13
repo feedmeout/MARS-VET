@@ -263,7 +263,7 @@ const LeaderboardUI = {
                         <div class="lb8-not-yet-counted">
                             ${this._t('leaderboard.notYetCounted', 'Your newest work is not in the standings yet — your teacher publishes them after the lesson.')}
                         </div>` : ''}
-                        <button class="lb8-btn-text" onclick="LeaderboardUI.toggleLeaderboard()">
+                        <button class="lb8-btn-text" data-on-click="LeaderboardUI.toggleLeaderboard()">
                             ${prefs.showLeaderboard ? this._t('leaderboard.rankings.hide', 'Hide Rankings') : this._t('leaderboard.rankings.show', 'Show Rankings')}
                         </button>
                     </div>
@@ -551,12 +551,12 @@ const LeaderboardUI = {
                 <div class="lb8-demo-strip">
                     ${demoModeEnabled
                         ? `<span class="lb8-demo-label lb8-demo-label--on">${this._t('leaderboard.demo.modeLabel', 'Demo Mode')}</span>
-                           <button class="lb8-btn-text" onclick="LeaderboardUI.refreshMockData()">${this._t('leaderboard.demo.refresh', 'Refresh')}</button>
-                           ${platformDemo ? '' : `<button class="lb8-btn-text lb8-btn-text--danger" onclick="LeaderboardUI.disableDemoMode()">${this._t('leaderboard.demo.exit', 'Exit Demo')}</button>`}`
+                           <button class="lb8-btn-text" data-on-click="LeaderboardUI.refreshMockData()">${this._t('leaderboard.demo.refresh', 'Refresh')}</button>
+                           ${platformDemo ? '' : `<button class="lb8-btn-text lb8-btn-text--danger" data-on-click="LeaderboardUI.disableDemoMode()">${this._t('leaderboard.demo.exit', 'Exit Demo')}</button>`}`
                         : `<span class="lb8-demo-label">${teams.length > 0 ? this._t('leaderboard.demo.teamsCount', '{n} teams').replace('{n}', teams.length) : this._t('leaderboard.demo.noData', 'No data to show')}</span>
-                           <button class="lb8-btn-text" onclick="LeaderboardUI.enableDemoMode()">${this._t('leaderboard.demo.enable', 'Demo')}</button>`
+                           <button class="lb8-btn-text" data-on-click="LeaderboardUI.enableDemoMode()">${this._t('leaderboard.demo.enable', 'Demo')}</button>`
                     }
-                    ${teams.length > 0 ? `<button class="lb8-btn-text" onclick="LeaderboardUI.exportCSV()">${this._t('leaderboard.demo.exportCsv', 'Export CSV')}</button>` : ''}
+                    ${teams.length > 0 ? `<button class="lb8-btn-text" data-on-click="LeaderboardUI.exportCSV()">${this._t('leaderboard.demo.exportCsv', 'Export CSV')}</button>` : ''}
                 </div>
 
                 <!-- The weights this board is scored with (hub Settings →
@@ -633,7 +633,7 @@ const LeaderboardUI = {
                                     const scoreColor = team.compositeScore >= 70 ? 'green' : team.compositeScore >= 50 ? 'amber' : 'red';
 
                                     return `
-                                        <tr class="lb8-row ${health !== 'ok' ? 'lb8-row--' + health : ''}" onclick="LeaderboardUI.toggleDetail(this)">
+                                        <tr class="lb8-row ${health !== 'ok' ? 'lb8-row--' + health : ''}" data-on-click="LeaderboardUI.toggleDetail(this)">
                                             <td class="lb8-td-rank">${team.rank <= 3
                                                 ? `<span class="lb8-medal lb8-medal--${team.rank}">${team.rank}</span>`
                                                 : team.rank}</td>
@@ -854,7 +854,7 @@ const LeaderboardUI = {
                     </div>
                 </div>
                 <div class="lb-modal-footer">
-                    <button class="tm8-btn tm8-btn--create" onclick="LeaderboardUI.closeModal(this)">${this._t('leaderboard.summary.continue', 'Continue')}</button>
+                    <button class="tm8-btn tm8-btn--create" data-on-click="LeaderboardUI.closeModal(this)">${this._t('leaderboard.summary.continue', 'Continue')}</button>
                 </div>
             </div>
         `;
@@ -935,3 +935,30 @@ const LeaderboardUI = {
 };
 
 window.LeaderboardUI = LeaderboardUI;
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "LeaderboardUI.toggleLeaderboard()": function (event) {
+        LeaderboardUI.toggleLeaderboard()
+    },
+    "LeaderboardUI.refreshMockData()": function (event) {
+        LeaderboardUI.refreshMockData()
+    },
+    "LeaderboardUI.disableDemoMode()": function (event) {
+        LeaderboardUI.disableDemoMode()
+    },
+    "LeaderboardUI.enableDemoMode()": function (event) {
+        LeaderboardUI.enableDemoMode()
+    },
+    "LeaderboardUI.exportCSV()": function (event) {
+        LeaderboardUI.exportCSV()
+    },
+    "LeaderboardUI.toggleDetail(this)": function (event) {
+        LeaderboardUI.toggleDetail(this)
+    },
+    "LeaderboardUI.closeModal(this)": function (event) {
+        LeaderboardUI.closeModal(this)
+    },
+});

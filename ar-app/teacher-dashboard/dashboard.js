@@ -1511,8 +1511,8 @@ const Dashboard = {
             <div class="group-card ${isSelected ? 'selected' : ''} ${isStruggling ? 'struggling' : ''}"
                  data-group-id="${groupIdEsc}"
                  role="button" tabindex="0" aria-pressed="${isSelected ? 'true' : 'false'}"
-                 onkeydown="Dashboard._activateOnKey(event, this)"
-                 onclick="Dashboard.selectGroup(this.dataset.groupId)">
+                 data-on-keydown="Dashboard._activateOnKey(event, this)"
+                 data-on-click="Dashboard.selectGroup(this.dataset.groupId)">
                 <div class="group-card-header">
                     <div class="group-name" translate="no">
                         <span class="group-dot" style="background: ${group.color}"></span>
@@ -2141,11 +2141,11 @@ const Dashboard = {
             const line = T('dash.details.reportLine', `Station ${n} · ${words} words`, { n, words });
             return '<li class="team-report"><span>' + Dashboard._escapeHtml(line) + '</span>' +
                 '<button type="button" class="btn btn-secondary btn-sm" data-draft="' + Dashboard._escapeHtml(String(d.id || '')) + '"' +
-                ' onclick="Dashboard.openTeamReport(this.dataset.draft)">' + T('dash.details.readReport', 'Read report') + '</button></li>';
+                ' data-on-click="Dashboard.openTeamReport(this.dataset.draft)">' + T('dash.details.readReport', 'Read report') + '</button></li>';
         }).join('');
         return '<div class="role-list-title">' + T('dash.details.reports', 'Reports sent') + '</div>' +
             '<ul class="team-reports">' + rows + '</ul>' +
-            '<a class="btn btn-primary btn-sm team-grade-link" href="../hub.html#class-grading" onclick="Dashboard.rememberClassForHub()">' +
+            '<a class="btn btn-primary btn-sm team-grade-link" href="../hub.html#class-grading" data-on-click="Dashboard.rememberClassForHub()">' +
             T('dash.end.openGrading', 'Open grading') + '</a>';
     },
 
@@ -2168,8 +2168,8 @@ const Dashboard = {
         dlg.innerHTML = '<h2 id="report-dialog-title">' + Dashboard._escapeHtml(title) + '</h2>' +
             '<div class="report-text" translate="no">' + Dashboard._escapeHtml(String(d.text || '')) + '</div>' +
             '<div class="report-actions">' +
-            '<a class="btn btn-primary" href="../hub.html#class-grading" onclick="Dashboard.rememberClassForHub()">' + T('dash.end.openGrading', 'Open grading') + '</a>' +
-            '<button type="button" class="btn btn-secondary" onclick="this.closest(\'dialog\').close()">' + T('dash.panel.close', 'Close') + '</button>' +
+            '<a class="btn btn-primary" href="../hub.html#class-grading" data-on-click="Dashboard.rememberClassForHub()">' + T('dash.end.openGrading', 'Open grading') + '</a>' +
+            '<button type="button" class="btn btn-secondary" data-on-click="this.closest(\'dialog\').close()">' + T('dash.panel.close', 'Close') + '</button>' +
             '</div>';
         if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     },
@@ -2510,8 +2510,8 @@ const Dashboard = {
         const RW = (typeof dashReword === 'function') ? dashReword : (s) => s;
         const items = visible.map(alert => `
             <div class="alert-item" role="button" tabindex="0"
-                 onkeydown="Dashboard._activateOnKey(event, this)"
-                 onclick="Dashboard.showAlertDetails('${alert.id}')">
+                 data-on-keydown="Dashboard._activateOnKey(event, this)"
+                 data-alert-id="${Dashboard._escapeHtml(alert.id)}" data-on-click="Dashboard.showAlertDetails(this.dataset.alertId)">
                 <span><span class="micon micon-triangle-alert" aria-hidden="true"></span></span>
                 <span>${Dashboard._escapeHtml(RW(alert.message))}</span>
             </div>
@@ -3565,7 +3565,7 @@ const Dashboard = {
                 </div>
                 <p style="font-size: 0.9em; color: #5B6573;">${T('dash.code.enter', 'Students enter the code when joining the session.')}</p>
                 <div style="margin-top: 25px;">
-                    <button class="btn btn-primary" onclick="document.getElementById('session-code-modal').remove()">
+                    <button class="btn btn-primary" data-on-click="document.getElementById('session-code-modal').remove()">
                         ${T('dash.code.gotIt', 'Got it')}
                     </button>
                 </div>
@@ -4217,8 +4217,8 @@ const Dashboard = {
                      data-group-id="${groupIdEsc}"
                      role="button" tabindex="0"
                      aria-label="${groupIdEsc}, ${whereEsc}"
-                     onkeydown="Dashboard._activateOnKey(event, this)"
-                     onclick="Dashboard.selectGroup(this.dataset.groupId)"
+                     data-on-keydown="Dashboard._activateOnKey(event, this)"
+                     data-on-click="Dashboard.selectGroup(this.dataset.groupId)"
                      title="${groupIdEsc} — ${whereEsc}">
                     ${this._escapeHtml(this._teamMark(group.id))}
                 </div>
@@ -5270,3 +5270,30 @@ const Dashboard = {
 
 // Export for global access
 window.Dashboard = Dashboard;
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "Dashboard._activateOnKey(event, this)": function (event) {
+        Dashboard._activateOnKey(event, this)
+    },
+    "Dashboard.selectGroup(this.dataset.groupId)": function (event) {
+        Dashboard.selectGroup(this.dataset.groupId)
+    },
+    "Dashboard.openTeamReport(this.dataset.draft)": function (event) {
+        Dashboard.openTeamReport(this.dataset.draft)
+    },
+    "Dashboard.rememberClassForHub()": function (event) {
+        Dashboard.rememberClassForHub()
+    },
+    "this.closest('dialog').close()": function (event) {
+        this.closest('dialog').close()
+    },
+    "Dashboard.showAlertDetails(this.dataset.alertId)": function (event) {
+        Dashboard.showAlertDetails(this.dataset.alertId)
+    },
+    "document.getElementById('session-code-modal').remove()": function (event) {
+        document.getElementById('session-code-modal').remove()
+    },
+});

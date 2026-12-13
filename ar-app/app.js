@@ -4407,11 +4407,11 @@ class MARSVETApp {
                 if (S && typeof S.leave === 'function') S.leave();
             } catch (e) { /* non-fatal */ }
         }
-        // "Back to Location" is a bare onclick="showScreen('ar-screen')",
+        // "Back to Location" is a bare showScreen('ar-screen') click handler,
         // so nothing ended the writing task: the interval kept ticking against
         // a hidden screen and firing warnings at nobody. Suspending here covers
         // that button and every other way off the writing screen, without
-        // editing inline handlers one at a time.
+        // editing click handlers one at a time.
         //
         // SUSPEND, not stop: the deadline is kept, so coming back resumes the
         // same countdown instead of granting a fresh full limit.
@@ -4811,7 +4811,7 @@ class MARSVETApp {
             + ' gap:12px; flex-wrap:wrap; text-align:left;';
         banner.innerHTML = '<span style="flex:1 1 200px; color:#1F4A55; font-weight:600; font-size:0.95rem;"></span>'
             + '<button type="button" class="primary-btn" style="width:auto; margin:0; padding:10px 18px;"'
-            + ' onclick="window.app && window.app._resumeSavedScenario()"></button>';
+            + ' data-on-click="window.app && window.app._resumeSavedScenario()"></button>';
         banner.querySelector('span').textContent = title;      // textContent — no HTML injection
         banner.querySelector('button').textContent = cta;
         if (!prior) {
@@ -12531,7 +12531,7 @@ class MARSVETApp {
         const toggles = document.getElementById('ws-toggles');
         if (toggles) {
             toggles.innerHTML = offered.map(k =>
-                `<button type="button" class="ws-toggle" data-support="${k}" aria-pressed="${state.shown[k] ? 'true' : 'false'}" aria-controls="${panels[k]}" onclick="window.app && window.app.toggleWritingSupport('${k}')">${this.escapeHTML(names[k])}</button>`
+                `<button type="button" class="ws-toggle" data-support="${k}" aria-pressed="${state.shown[k] ? 'true' : 'false'}" aria-controls="${panels[k]}" data-on-click="window.app && window.app.toggleWritingSupport(this.dataset.support)">${this.escapeHTML(names[k])}</button>`
             ).join('');
         }
         // mousedown is cancelled so a tap does not take the caret out of the
@@ -12539,13 +12539,13 @@ class MARSVETApp {
         const terms = document.getElementById('ws-word-bank-terms');
         if (terms) {
             terms.innerHTML = state.terms.map((v, i) =>
-                `<button type="button" class="ws-chip" title="${this.escapeHTML(this.getText(v.definition) || '')}" onmousedown="event.preventDefault()" onclick="window.app && window.app.insertWordBankTerm(${i})">${this.escapeHTML(v.term)}</button>`
+                `<button type="button" class="ws-chip" title="${this.escapeHTML(this.getText(v.definition) || '')}" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertWordBankTerm(Number(this.dataset.index))">${this.escapeHTML(v.term)}</button>`
             ).join('');
         }
         const starters = document.getElementById('starter-buttons');
         if (starters) {
             starters.innerHTML = state.starters.map((s, i) =>
-                `<button type="button" class="ws-chip" onmousedown="event.preventDefault()" onclick="window.app && window.app.insertSentenceStarter(${i})">${this.escapeHTML(s)}</button>`
+                `<button type="button" class="ws-chip" data-on-mousedown="event.preventDefault()" data-index="${i}" data-on-click="window.app && window.app.insertSentenceStarter(Number(this.dataset.index))">${this.escapeHTML(s)}</button>`
             ).join('');
         }
         const example = document.getElementById('ws-example-text');
@@ -13164,7 +13164,7 @@ class MARSVETApp {
         // sink, as renderStructuredTemplate already does for the same text.
         return sections.map((s, idx) => `
             <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9em; cursor: pointer;">
-                <input type="checkbox" style="width: 16px; height: 16px;" onchange="window.app.trackChecklistItem(${idx}, this.checked)">
+                <input type="checkbox" style="width: 16px; height: 16px;" data-index="${idx}" data-on-change="window.app.trackChecklistItem(Number(this.dataset.index), this.checked)">
                 <span>${this.escapeHTML(s.replace(/[:\-═─│]/g, '').trim())}</span>
             </label>
         `).join('');
@@ -15739,7 +15739,7 @@ class MARSVETApp {
                     <li>${window.i18nT('qr.roleRequired.step2', 'Choose your <strong>team role</strong>')}</li>
                     <li>${window.i18nT('qr.roleRequired.step3', 'Enter your <strong>team name</strong>')}</li>
                 </ol>
-                <button class="primary-btn" onclick="this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');">
+                <button class="primary-btn" data-on-click="this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');">
                     ${window.i18nT('qr.roleRequired.goToSetup', 'Go to Team Setup')}
                 </button>
             </div>
@@ -16382,3 +16382,30 @@ function wireBackButtonNavigation() {
         // the sentinel is already gone, so a further Back leaves the page.
     });
 }
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "window.app && window.app._resumeSavedScenario()": function (event) {
+        window.app && window.app._resumeSavedScenario()
+    },
+    "window.app && window.app.toggleWritingSupport(this.dataset.support)": function (event) {
+        window.app && window.app.toggleWritingSupport(this.dataset.support)
+    },
+    "event.preventDefault()": function (event) {
+        event.preventDefault()
+    },
+    "window.app && window.app.insertWordBankTerm(Number(this.dataset.index))": function (event) {
+        window.app && window.app.insertWordBankTerm(Number(this.dataset.index))
+    },
+    "window.app && window.app.insertSentenceStarter(Number(this.dataset.index))": function (event) {
+        window.app && window.app.insertSentenceStarter(Number(this.dataset.index))
+    },
+    "window.app.trackChecklistItem(Number(this.dataset.index), this.checked)": function (event) {
+        window.app.trackChecklistItem(Number(this.dataset.index), this.checked)
+    },
+    "this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');": function (event) {
+        this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');
+    },
+});

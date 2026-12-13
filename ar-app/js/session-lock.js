@@ -145,7 +145,7 @@ const SessionLock = {
                 <p>${_t('sessionLock.noSubmissions', 'Submissions are no longer accepted.')}</p>
                 ${this.lockTime ? `<p style="font-size: 0.85em; color: #3E4A57;">${_t('sessionLock.lockedAt', 'Locked at:')} ${new Date(this.lockTime).toLocaleTimeString()}</p>` : ''}
                 <p style="margin-top: 20px;"><strong>${_t('sessionLock.contactTeacher', 'If you need to submit, please contact your teacher.')}</strong></p>
-                <button class="primary-btn" style="margin-top: 20px;" onclick="document.getElementById('session-locked-modal').remove()">
+                <button class="primary-btn" style="margin-top: 20px;" data-on-click="document.getElementById('session-locked-modal').remove()">
                     ${_t('sessionLock.understood', 'Understood')}
                 </button>
             </div>
@@ -597,3 +597,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Export for use
 window.SessionLock = SessionLock;
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "document.getElementById('session-locked-modal').remove()": function (event) {
+        document.getElementById('session-locked-modal').remove()
+    },
+});
