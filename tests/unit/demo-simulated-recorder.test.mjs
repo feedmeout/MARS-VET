@@ -29,10 +29,15 @@
  *      sends it again after an Undo; a report with no form is written a
  *      sentence a step.
  *   4. Left alone: a visitor who is the Recorder, another team's draft, a
- *      report already sent, a visitor who writes or has left, and a report
- *      with nothing found to write.
+ *      report already sent, a visitor who writes, and a report with nothing
+ *      found to write.
  *   5. The stand-in starts it from a teamDrafts record's watch, which only a
  *      watcher's page opens (app.js _subscribeTeamDraft).
+ *   6. From the station's data, not the form on screen: it goes on, and sends
+ *      with its score, when the visitor leaves the report page; a visitor who
+ *      moves on (Continue, app.js proceedAfterWriting) before it is sent has
+ *      it write every teammate's piece and send at once (before 13 December
+ *      2026 the report stayed unsent and Scenario Complete showed "–").
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -154,11 +159,12 @@ function reportPage({ role = 'critic', writer = false, form = true, labels = LAB
     };
     if (order) window.MARSVET_BriefModel = { order: () => order };
     if (cases) {
-        // The report check, and the form's values as the visitor's page reads
-        // them (app.js _getWritingResponseStats): the draft's, which it shows.
+        // The report check. The Recorder gives it the report as a form that
+        // holds it would read (app.js _getWritingResponseStats), from the
+        // station's data: the page's own reading is never asked for.
         window.CASES = cases;
         app.casesEnabled = true;
-        app._getWritingResponseStats = () => ({ mode: 'structured', fieldValues: (store.teamDrafts[DRAFT] || {}).fields || [] });
+        app._getWritingResponseStats = () => { throw new Error('the page\'s form was read'); };
     }
     const ctx = {
         window, localStorage, console: { log() {}, warn() {}, error() {} },
@@ -176,6 +182,7 @@ function reportPage({ role = 'critic', writer = false, form = true, labels = LAB
     return {
         window, store, page, app, advance, timers, today, tell,
         watch: (id = DRAFT) => window.MARSVET_DEMO_ON_DRAFT_WATCH(id),
+        leave: (id = DRAFT) => window.MARSVET_DEMO_ON_DRAFT_LEAVE(id),
         draft: () => store.teamDrafts[DRAFT],
         pending: () => store.pendingSubmissions[DRAFT],
         filled: () => ((store.teamDrafts[DRAFT] || {}).fields || []).filter(Boolean).length,
@@ -299,9 +306,10 @@ test('as the visitor watches, the simulated Recorder fills one blank a step, the
     assert.equal(p.draft(), undefined, 'a moment first, as a Recorder reads the task');
     p.advance(1);
     assert.equal(p.filled(), 1);
-    assert.deepEqual({ ...p.draft(), fields: undefined, text: undefined, userText: undefined, updatedAt: undefined }, {
+    // (Through JSON: the record's [] is the page realm's.)
+    assert.deepEqual(JSON.parse(JSON.stringify({ ...p.draft(), fields: 0, text: 0, userText: 0, updatedAt: 0 })), {
         teamId: 'T001', scenarioId: SCEN, locationIndex: 0, role: 'recorder', writerUid: 'demo-student-c', demoSimulated: true,
-        fields: undefined, checks: [false, false], fieldCount: 9, checkCount: 2, text: undefined, userText: undefined, updatedAt: undefined,
+        fields: 0, checks: [false, false], fieldCount: 9, checkCount: 2, text: 0, userText: 0, updatedAt: 0,
     }, 'the Recorder\'s draft, as a Recorder\'s device broadcasts it (the Critic\'s team: the Recorder is the third teammate)');
     assert.equal(p.draft().fields[0], p.today);
     p.advance(2499);
@@ -502,7 +510,7 @@ test('the notes come in the station\'s time order', () => {
 });
 
 // ── 4. Left alone ─────────────────────────────────────────────────────────────
-test('it writes nothing for a visitor who is the Recorder, another team, a sent report, a writer, or a visitor who left', () => {
+test('it writes nothing for a visitor who is the Recorder, another team, a sent report, or a visitor who writes', () => {
     const quiet = (p, why) => {
         p.advance(120000);
         assert.equal(p.draft(), undefined, why + ': no draft');
@@ -529,24 +537,16 @@ test('it writes nothing for a visitor who is the Recorder, another team, a sent 
     writer.watch();
     quiet(writer, 'the visitor writes (the seat came to them)');
 
-    const left = reportPage();
-    left.watch();
-    left.page.active = false;
-    quiet(left, 'the visitor left the writing page');
-
-    const away = reportPage();
-    away.watch();
-    away.advance(4000 + 2500);
-    assert.equal(away.filled(), 2);
-    away.page.active = false;
-    away.advance(120000);
-    assert.equal(away.filled(), 2, 'it stops where the visitor left it');
-    assert.equal(away.pending(), undefined);
-    // Back on the page: the watch starts it again, from where it was.
-    away.page.active = true;
-    away.watch();
-    away.advance(4000);
-    assert.equal(away.filled(), 3);
+    // The seat comes to the visitor while the Recorder writes: it stops
+    // where it was, and sends nothing.
+    const taken = reportPage();
+    taken.watch();
+    taken.advance(4000 + 2500);
+    assert.equal(taken.filled(), 2);
+    taken.app._isDesignatedWriter = () => true;
+    taken.advance(120000);
+    assert.equal(taken.filled(), 2);
+    assert.equal(taken.pending(), undefined);
 });
 
 test('nothing found that the form takes: nothing is sent', () => {
@@ -567,4 +567,137 @@ test('the stand-in starts it when a teamDrafts record is watched, which only a w
     assert.equal((APP.match(/collection\('teamDrafts'\)\.doc\([^\n]*\)\s*\.onSnapshot\(/g) || []).length, 1);
     const gate = block(APP, '    _applyWritingRoleGate() {');
     assert.ok(gate.indexOf('this._subscribeTeamDraft();') > gate.indexOf('// Not the writer'), 'subscribed by a watcher only');
+});
+
+test('the visitor\'s Continue tells it, while the station is still the page\'s', () => {
+    const out = block(APP, '    async proceedAfterWriting() {');
+    const hook = out.indexOf('window.MARSVET_DEMO_ON_DRAFT_LEAVE(this._teamDraftId())');
+    assert.notEqual(hook, -1, 'proceedAfterWriting, the one way out of the writing step, calls it');
+    assert.ok(hook > out.indexOf('this._unsubscribeTeamDraft();'), 'after the page stops following the draft');
+    assert.ok(hook < out.indexOf('this._leaveCameraDemoReport()'), 'before the camera demo leaves for its page');
+    assert.ok(hook < out.indexOf('this._firstUnfinishedWritingLocation()'), 'before the last station looks for an unsent report');
+    assert.ok(hook < out.indexOf('this.currentLocationIndex++'), 'before the next station');
+    // A report that went: this device knows at once (the camera demo's
+    // "Report sent" note reads it, app.js _reportSentHere).
+    assert.match(out, /if \(window\.MARSVET_DEMO_ON_DRAFT_LEAVE\(this\._teamDraftId\(\)\) && this\.currentScenario\) \{\s*this\._noteTeamReportSent\(\{ scenarioId: this\.currentScenario\.id, locationIndex: this\.currentLocationIndex \}, true\);/);
+});
+
+// ── 6. From the station's data ────────────────────────────────────────────────
+const FROST = 'A thick layer of frost has accumulated on the evaporator coil.';
+const NAV = 'An 8-minute defrost last night, not 25.';
+const NARR = 'The door propped open 10 to 15 minutes daily.';
+const REC = '6°C, over the 5°C food-safety limit.';
+const scoring = () => {
+    const seen = [];
+    const cases = {
+        infoSharing: {}, collaborationMetrics: { roleContributions: {} }, logResearchEvent() {},
+        validateInfoIntegration(idx, text, stats) { seen.push({ idx, text, stats: JSON.parse(JSON.stringify(stats)) }); return { score: 0.5 }; },
+    };
+    return { cases, seen };
+};
+
+test('the visitor leaves the report page: the Recorder goes on from the station\'s data, and sends with its score', () => {
+    const { cases, seen } = scoring();
+    const p = reportPage({ cases, findings: [FROST] });
+    p.watch();
+    p.advance(4000 + 2500);
+    assert.equal(p.filled(), 2);
+    // Back to the station, or to another screen: the form is not on screen.
+    p.page.active = false;
+    p.advance(2500 * 6);
+    const target = [p.today, 'Team Demo', '6', 'frost', '', 'Student A', NAV, NARR, REC];
+    assert.deepEqual(p.draft().fields, target, 'every blank it can fill, as when the visitor watched');
+    assert.equal(p.draft().text, R.reportText(TEMPLATE, target, [false, false]));
+    p.advance(4000);
+    assert.equal(p.pending().status, 'pending', 'sent');
+    assert.equal(p.pending().responseText, p.draft().text);
+    assert.equal(p.draft().integrationScore, 0.5);
+    // The check read the report as a form that holds it, from the station's
+    // data (the blanks' names, the answers that line up with them).
+    assert.deepEqual(seen, [{ idx: 0, text: p.draft().text, stats: {
+        mode: 'structured', totalFields: 9, filledFields: 8, totalChecks: 2, checkedChecks: 0,
+        fieldValues: target, fieldLabels: LABELS, userText: target.filter(Boolean).join('\n'), answers: ANSWERS,
+    } }]);
+
+    // Off the page from the start (it knows the station from the watch).
+    const gone = reportPage();
+    gone.watch();
+    gone.page.active = false;
+    gone.advance(60000);
+    const first = gone.pending();
+    assert.equal(first.status, 'pending');
+    // Back on the page: the watch starts nothing new.
+    gone.page.active = true;
+    gone.watch();
+    gone.advance(60000);
+    assert.equal(gone.pending(), first, 'sent once');
+});
+
+test('the visitor moves on before it is sent: every teammate\'s piece goes in, and the report goes at once', () => {
+    const { cases, seen } = scoring();
+    // Nobody has told yet, and two blanks are in.
+    const p = reportPage({ told: [], cases, findings: [FROST] });
+    p.watch();
+    p.advance(4000 + 2500);
+    assert.equal(p.filled(), 2);
+    assert.equal(p.leave(), true, 'it went');
+    assert.deepEqual(p.draft().fields, [p.today, 'Team Demo', '6', 'frost', '', 'Student A', NAV, NARR, REC],
+        'every blank, with the pieces of the teammates who stayed at the station');
+    const sent = p.pending();
+    assert.equal(sent.status, 'pending');
+    assert.equal(sent.responseText, p.draft().text);
+    assert.equal(sent.recorderStudentId, 'demo-student-c');
+    assert.equal(sent.timeSpentSec, 7, 'from when it began');
+    assert.equal(p.draft().submitted, true);
+    assert.equal(p.draft().integrationScore, 0.5, 'with its score, which Scenario Complete shows');
+    assert.equal(seen.length, 1);
+    // The visitor's page moves on: nothing more is written, nothing sent twice.
+    p.page.active = false;
+    p.advance(120000);
+    assert.equal(p.pending(), sent);
+    assert.equal(p.draft().integrationScore, 0.5);
+
+    // Moved on before the Recorder's first step, or with no watch at all:
+    // it knows the station from the page as the visitor leaves it.
+    for (const watched of [true, false]) {
+        const q = reportPage({ findings: [FROST] });
+        if (watched) q.watch();
+        assert.equal(q.leave(), true);
+        assert.deepEqual(q.draft().fields, [q.today, 'Team Demo', '6', 'frost', '', 'Student A', NAV, NARR, REC]);
+        assert.equal(q.pending().status, 'pending');
+        q.page.active = false;
+        q.advance(120000);
+        assert.equal(q.pending().recordedAt, new Date(T0).toISOString(), 'once');
+    }
+
+    // A report with no form: the sentence already written (the Recorder's
+    // own, the one told), then every other piece and the findings.
+    const s = reportPage({ form: false, told: [], findings: ['The fan turns slowly'] });
+    s.watch();
+    s.advance(4000);
+    assert.equal(s.draft().text, REC);
+    assert.equal(s.leave(), true);
+    assert.equal(s.pending().responseText, '6°C, over the 5°C food-safety limit. An 8-minute defrost last night, not 25. '
+        + 'The door propped open 10 to 15 minutes daily. Compressor runtime up 40%, nearly nonstop for 14 days. The fan turns slowly.');
+});
+
+test('moving on does nothing for the visitor\'s own report, another team\'s, one already sent, or one with nothing in it', () => {
+    const rec = reportPage({ role: 'recorder' });
+    assert.equal(rec.leave(), false);
+    assert.equal(rec.draft(), undefined, 'the visitor is the Recorder: their report is theirs to send');
+    const writer = reportPage({ writer: true });
+    assert.equal(writer.leave(), false);
+    assert.equal(writer.draft(), undefined, 'the seat came to the visitor');
+    const other = reportPage();
+    assert.equal(other.leave('T002__' + SCEN + '__loc0'), false);
+    assert.equal(other.draft(), undefined);
+    const done = reportPage();
+    done.watch();
+    done.advance(60000);
+    const sent = done.pending();
+    assert.equal(done.leave(), false, 'sent already');
+    assert.equal(done.pending(), sent);
+    const empty = reportPage({ labels: ['Coil condition'], answers: [{ accept: { en: ['ice'] } }], template: 'Coil condition: ___' });
+    assert.equal(empty.leave(), false);
+    assert.equal(empty.pending(), undefined, 'an empty report is never sent');
 });

@@ -157,6 +157,42 @@ test('as the Critic, the visitor watches the simulated Recorder write the report
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('marsvet-team') || '{}').role)).toBe('navigator');
 });
 
+test('as the Critic, the visitor goes on before the Recorder has sent: the Recorder finishes and sends it then', async ({ page, baseURL, context }) => {
+    test.setTimeout(180000);
+    const base = baseURL || '';
+    const backend = [];
+    context.on('request', (r) => { if (BACKEND.test(r.url())) backend.push(r.url()); });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await logStation(page, base, 'Critic');
+    await openReport(page, 'critic');
+    const blanks = page.locator('#structured-response input.template-field');
+    await expect.poll(() => blanks.evaluateAll((els) => els.filter((e) => e.value.trim()).length), { timeout: 20000 })
+        .toBeGreaterThanOrEqual(1);
+    const total = await blanks.count();
+    expect(await page.evaluate(() => window.MARSVET_DEMO_DB.read().pendingSubmissions['T001__hvac-refrigeration-01__loc0']),
+        'not sent yet').toBeUndefined();
+    // Continue at once: before 13 December 2026 the report stayed unsent.
+    await expect(page.locator('#submit-btn')).toBeEnabled();
+    await page.locator('#submit-btn').click();
+    // The note "Report sent" says it went (backOnTheDemoPage).
+    await backOnTheDemoPage(page, context, base, backend, errors);
+    // The demo page loads no demo database: its store is read as it lies in
+    // the camera demo's own storage (js/demo-storage.js 'demo-cam:',
+    // js/demo-mode.js '__fakefs').
+    const report = await page.evaluate(() => {
+        const s = JSON.parse(Storage.prototype.getItem.call(window.localStorage, 'demo-cam:__fakefs') || '{}');
+        const id = 'T001__hvac-refrigeration-01__loc0';
+        const p = (s.pendingSubmissions || {})[id], d = (s.teamDrafts || {})[id];
+        return { sent: p ? [p.submittedByRole, p.demoSimulated] : null, draft: d ? [d.submitted, d.fields.length, d.fields.filter(Boolean).length] : null };
+    });
+    expect(report.sent, 'the simulated Recorder sent it').toEqual(['recorder', true]);
+    expect(report.draft[0]).toBe(true);
+    expect(report.draft[1]).toBe(total);
+    expect(report.draft[2], 'more than the blank written while the visitor watched').toBeGreaterThan(2);
+});
+
 test('as the Recorder, the visitor writes the report and sends it', async ({ page, baseURL, context }) => {
     test.setTimeout(180000);
     const base = baseURL || '';

@@ -1351,6 +1351,21 @@
         //    begins to follow the draft (the stand-in's watch on the record,
         //    above), for the demo team only, once per station and page.
         //
+        //    It works from the station's own data (what each role tells, the
+        //    form's blanks and boxes, its template and answers), read from the
+        //    visitor's page while that page shows the station and kept, not
+        //    from the form on screen: it goes on when the visitor leaves the
+        //    report page, as a Recorder writes in class whatever the
+        //    teammates' screens show. Before 13 December 2026 it wrote only
+        //    while the visitor watched, so a visitor who tapped Continue
+        //    before the report was sent left it unsent, and Scenario Complete
+        //    showed "–" for that station. A visitor who moves on leaves the
+        //    Recorder with the teammates who stayed: they tell it what they
+        //    have still to tell, and it writes every blank and sends the
+        //    report there and then (MARSVET_DEMO_ON_DRAFT_LEAVE), because the
+        //    page the visitor goes to may be another one (the AR view, the
+        //    camera demo's page), where these timers do not run.
+        //
         //    What it writes is what the team found, never the answer key, as
         //    with the simulated suggestions (6.): a student who opens the
         //    demo cannot read a report's answers off it. Each role's piece
@@ -1547,79 +1562,23 @@
             var screen = document.getElementById('writing-screen');
             if (!app || !screen || !screen.classList.contains('active')) return null;
             if (typeof app._teamDraftId !== 'function' || app._teamDraftId() !== draftId) return null;
-            if (typeof app._isDesignatedWriter === 'function' && app._isDesignatedWriter()) return null;
             var scen = app.currentScenario;
             var idx = app.currentLocationIndex || 0;
             var loc = scen && Array.isArray(scen.locations) ? scen.locations[idx] : null;
             return loc ? { app: app, scen: scen, idx: idx, loc: loc, draftId: draftId } : null;
         };
-        // Who has told the Recorder their piece: the teammates whose share
-        // the station's record holds (3.), the visitor (the banner asks them
-        // to tell; their piece is taken as told) and the Recorder, whose own
-        // record it is.
-        var toldRoles = function (draftId) {
-            var store = window.MARSVET_DEMO_DB.read();
-            var doc = store.teamShares && store.teamShares[draftId];
-            var shares = (doc && doc.shares) || {};
-            var held = visitorRoles();
-            return ROLES.filter(function (r) { return !!shares[r] || r === 'recorder' || held.indexOf(r) !== -1; });
-        };
-        // The whole team has told, or the Recorder has waited a minute for
-        // it and goes on with what it was told.
-        var teamTold = function (draftId) {
-            if (toldRoles(draftId).length === ROLES.length) return true;
-            var since = drafting[draftId];
-            return typeof since === 'number' && Date.now() - since >= RECORDER_WAIT_MS;
-        };
-        // What the Recorder means to have written at the station by now, for
-        // the form on the page: { fields, checks, template, ready } (fields
-        // null for a report with no form, which has sentences), from what
-        // the team has told so far; ready says the whole team has told.
-        var targetFor = function (st) {
-            var app = st.app;
-            var BM = window.MARSVET_BriefModel;
-            var order = (BM && typeof BM.order === 'function') ? BM.order(st.loc) : ROLES;
-            var heard = toldRoles(st.draftId);
-            var ready = teamTold(st.draftId);
-            var lines = order.map(function (r) {
-                var said = '';
-                try { said = typeof app._demoSaidLine === 'function' ? app._demoSaidLine(r) : ''; } catch (e) { said = ''; }
-                return { role: r, note: noteOf(said) };
-            });
-            var findings = [];
-            try {
-                var held = visitorRoles();
-                held.forEach(function (r) {
-                    var raw = localStorage.getItem('marsvet:findings:' + st.scen.id + '::' + st.idx + '::' + r);
-                    var f = (raw && (JSON.parse(raw) || {}).findings) || {};
-                    Object.keys(f).forEach(function (k) {
-                        var text = f[k] && String(f[k].text || '').replace(/\s+/g, ' ').trim();
-                        if (text && findings.indexOf(text) === -1) findings.push(text);
-                    });
-                });
-            } catch (e) { findings = []; }
-            var high = st.loc.writingTask && st.loc.writingTask.scaffolding && st.loc.writingTask.scaffolding.high;
-            var form = document.getElementById('structured-response');
-            var inputs = (form && form.style.display !== 'none') ? form.querySelectorAll('input.template-field') : [];
-            if (inputs.length) {
-                var labels = Array.prototype.map.call(inputs, function (inp) { return inp.getAttribute('aria-label') || ''; });
-                var answers = (high && Array.isArray(high.answers) && high.answers.length === labels.length) ? high.answers : [];
-                var today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-                var checks = Array.prototype.map.call(form.querySelectorAll('input[type="checkbox"]'), function () { return false; });
-                return { fields: reportValues(labels, answers, lines, findings, today, holders(), heard), checks: checks,
-                    template: high && high.template, ready: ready };
-            }
-            var sentences = lines.filter(function (l) { return heard.indexOf(l.role) !== -1; })
-                .map(function (l) { return l.note; }).filter(Boolean).concat(ready ? findings : [])
-                .map(function (s) { return /[.!?]$/.test(s) ? s : s + '.'; });
-            return { fields: null, checks: null, sentences: sentences, ready: ready };
+        // The visitor writes this report: they are on its page and the seat
+        // is theirs (they hold the Recorder's role, or the seat came to them).
+        // A report the visitor is not on can only be the Recorder's.
+        var visitorWrites = function (draftId) {
+            var st = stationOf(draftId);
+            return !!(st && typeof st.app._isDesignatedWriter === 'function' && st.app._isDesignatedWriter());
         };
         // Who holds each role in Team Demo, by name: the visitor as the team
         // record names them, and each other role its sample student, the
         // teammates in the order the shares count them (3.).
-        var holders = function () {
+        var holders = function (held) {
             var names = {};
-            var held = visitorRoles();
             ROLES.filter(function (r) { return held.indexOf(r) === -1; }).forEach(function (r, i) {
                 if (TEAMMATES[i]) names[r] = 'Student ' + TEAMMATES[i].slice(-1).toUpperCase();
             });
@@ -1633,25 +1592,108 @@
         };
         // The Recorder this team has: the teammate on the Recorder's role, as
         // the shares count them (3.).
-        var recorderUid = function () {
-            var mates = ROLES.filter(function (r) { return visitorRoles().indexOf(r) === -1; });
+        var recorderUid = function (held) {
+            var mates = ROLES.filter(function (r) { return held.indexOf(r) === -1; });
             return TEAMMATES[Math.max(0, mates.indexOf('recorder'))] || TEAMMATES[0];
+        };
+        // What the Recorder knows of a station's report, from the station's
+        // own data: where it is, the roles the visitor holds there and who
+        // holds the others, what each role tells (app.js _demoSaidLine, in
+        // the station's time order) and the report's form (the blanks' names,
+        // the number of boxes, the template and its answers; null for a
+        // report written as sentences). Read from the visitor's page each time
+        // it shows the station, so that a form the page draws again is
+        // followed, and kept for when it does not.
+        var jobs = {};
+        var know = function (draftId) {
+            var st = stationOf(draftId);
+            var held = st ? visitorRoles() : [];
+            if (st && held.length) {
+                var app = st.app;
+                var BM = window.MARSVET_BriefModel;
+                var order = (BM && typeof BM.order === 'function') ? BM.order(st.loc) : ROLES;
+                var high = st.loc.writingTask && st.loc.writingTask.scaffolding && st.loc.writingTask.scaffolding.high;
+                var form = document.getElementById('structured-response');
+                var shown = !!(form && form.style.display !== 'none');
+                var labels = Array.prototype.map.call(shown ? form.querySelectorAll('input.template-field') : [],
+                    function (inp) { return inp.getAttribute('aria-label') || ''; });
+                jobs[draftId] = {
+                    draftId: draftId, scenId: String(st.scen.id), idx: st.idx, held: held.slice(), names: holders(held),
+                    lines: order.map(function (r) {
+                        var said = '';
+                        try { said = typeof app._demoSaidLine === 'function' ? app._demoSaidLine(r) : ''; } catch (e) { said = ''; }
+                        return { role: r, note: noteOf(said) };
+                    }),
+                    form: labels.length ? {
+                        labels: labels,
+                        boxes: form.querySelectorAll('input[type="checkbox"]').length,
+                        template: high && high.template,
+                        answers: (high && Array.isArray(high.answers) && high.answers.length === labels.length) ? high.answers : []
+                    } : null
+                };
+            }
+            return jobs[draftId] || null;
+        };
+        // Who has told the Recorder their piece: the teammates whose share
+        // the station's record holds (3.), the visitor (the banner asks them
+        // to tell; their piece is taken as told) and the Recorder, whose own
+        // record it is.
+        var toldRoles = function (job) {
+            var store = window.MARSVET_DEMO_DB.read();
+            var doc = store.teamShares && store.teamShares[job.draftId];
+            var shares = (doc && doc.shares) || {};
+            return ROLES.filter(function (r) { return !!shares[r] || r === 'recorder' || job.held.indexOf(r) !== -1; });
+        };
+        // The whole team has told, or the Recorder has waited a minute for
+        // it and goes on with what it was told.
+        var teamTold = function (job) {
+            if (toldRoles(job).length === ROLES.length) return true;
+            var since = drafting[job.draftId];
+            return typeof since === 'number' && Date.now() - since >= RECORDER_WAIT_MS;
+        };
+        // What the Recorder means to have written at the station by now:
+        // { fields, checks, template, ready } (fields null for a report with
+        // no form, which has sentences), from what the team has told so far;
+        // ready says the whole team has told. With all, every teammate's
+        // piece, as when the visitor moves on (MARSVET_DEMO_ON_DRAFT_LEAVE).
+        var targetFor = function (job, all) {
+            var heard = all ? ROLES.slice() : toldRoles(job);
+            var ready = !!all || teamTold(job);
+            var findings = [];
+            try {
+                job.held.forEach(function (r) {
+                    var raw = localStorage.getItem('marsvet:findings:' + job.scenId + '::' + job.idx + '::' + r);
+                    var f = (raw && (JSON.parse(raw) || {}).findings) || {};
+                    Object.keys(f).forEach(function (k) {
+                        var text = f[k] && String(f[k].text || '').replace(/\s+/g, ' ').trim();
+                        if (text && findings.indexOf(text) === -1) findings.push(text);
+                    });
+                });
+            } catch (e) { findings = []; }
+            if (job.form) {
+                var today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                var checks = [];
+                for (var b = 0; b < job.form.boxes; b++) checks.push(false);
+                return { fields: reportValues(job.form.labels, job.form.answers, job.lines, findings, today, job.names, heard),
+                    checks: checks, template: job.form.template, ready: ready };
+            }
+            var sentences = job.lines.filter(function (l) { return heard.indexOf(l.role) !== -1; })
+                .map(function (l) { return l.note; }).filter(Boolean).concat(ready ? findings : [])
+                .map(function (s) { return /[.!?]$/.test(s) ? s : s + '.'; });
+            return { fields: null, checks: null, sentences: sentences, ready: ready };
         };
         var sent = function (store, draftId) {
             var p = store.pendingSubmissions && store.pendingSubmissions[draftId];
             var d = store.teamDrafts && store.teamDrafts[draftId];
             return !!(p || (d && d.submitted === true));
         };
-        var draftStep = function (draftId) {
-            var st = stationOf(draftId);
-            if (!st) { drafting[draftId] = false; return; }       // the visitor left, or writes now
-            var store = window.MARSVET_DEMO_DB.read();
-            if (sent(store, draftId)) { drafting[draftId] = false; return; }
-            var prev = (store.teamDrafts && store.teamDrafts[draftId]) || {};
-            var target = targetFor(st);
+        // The draft a step on from prev, as a Recorder's device broadcasts it
+        // (one blank, or one sentence, more; with all, everything at once),
+        // and whether there is more to write.
+        var nextDraft = function (job, target, prev, all) {
             var doc = {
-                teamId: 'T001', scenarioId: String(st.scen.id), locationIndex: st.idx,
-                role: 'recorder', writerUid: recorderUid(), demoSimulated: true
+                teamId: 'T001', scenarioId: job.scenId, locationIndex: job.idx,
+                role: 'recorder', writerUid: recorderUid(job.held), demoSimulated: true
             };
             var more = false;
             if (target.fields) {
@@ -1660,7 +1702,10 @@
                 var checks = (Array.isArray(prev.checks) && prev.checks.length === target.checks.length)
                     ? prev.checks.slice() : target.checks.slice();
                 for (var i = 0; i < fields.length; i++) {
-                    if (target.fields[i] && fields[i] !== target.fields[i]) { fields[i] = target.fields[i]; break; }
+                    if (target.fields[i] && fields[i] !== target.fields[i]) {
+                        fields[i] = target.fields[i];
+                        if (!all) break;
+                    }
                 }
                 more = fields.some(function (v, k) { return target.fields[k] && v !== target.fields[k]; });
                 doc.fields = fields;
@@ -1670,56 +1715,95 @@
                 doc.text = reportText(target.template, fields, checks);
                 doc.userText = fields.filter(Boolean).join(' ');
             } else {
-                // One sentence more each time, after those already written.
+                // After the sentences already written.
                 var had = String(prev.text || '');
                 var missing = target.sentences.filter(function (x) { return had.indexOf(x) === -1; });
-                doc.text = missing.length ? (had ? had + ' ' + missing[0] : missing[0]) : had;
+                var add = all ? missing : missing.slice(0, 1);
+                doc.text = add.length ? (had ? had + ' ' : '') + add.join(' ') : had;
                 doc.userText = doc.text;
-                more = missing.length > 1;
+                more = missing.length > add.length;
             }
+            return { doc: doc, more: more };
+        };
+        var putDraft = function (draftId, doc, prev) {
+            if (doc.text === prev.text && JSON.stringify(doc.fields) === JSON.stringify(prev.fields)) return;
+            doc.updatedAt = Date.now();
+            window.MARSVET_DEMO_DB.mutate(function (s) {
+                if (!s.teamDrafts) s.teamDrafts = {};
+                if (sent(s, draftId)) return;
+                s.teamDrafts[draftId] = doc;
+            });
+        };
+        var draftStep = function (draftId) {
+            var job = know(draftId);
+            // No station known, or the visitor writes it now.
+            if (!job || visitorWrites(draftId)) { drafting[draftId] = false; return; }
+            var store = window.MARSVET_DEMO_DB.read();
+            if (sent(store, draftId)) { drafting[draftId] = false; return; }
+            var prev = (store.teamDrafts && store.teamDrafts[draftId]) || {};
+            var target = targetFor(job, false);
+            var step = nextDraft(job, target, prev, false);
             // Written all it was told while a teammate has still to tell: it
             // waits for them, and sends once the team has told.
-            var wait = !more && !target.ready;
-            var changed = doc.text !== prev.text || JSON.stringify(doc.fields) !== JSON.stringify(prev.fields);
-            if (changed) {
-                doc.updatedAt = Date.now();
-                window.MARSVET_DEMO_DB.mutate(function (s) {
-                    if (!s.teamDrafts) s.teamDrafts = {};
-                    if (sent(s, draftId)) return;
-                    s.teamDrafts[draftId] = doc;
-                });
+            var wait = !step.more && !target.ready;
+            putDraft(draftId, step.doc, prev);
+            setTimeout(function () { (step.more || wait) ? draftStep(draftId) : sendReport(draftId, 0); },
+                (step.more || wait) ? RECORDER_STEP_MS : RECORDER_SEND_MS);
+        };
+        // The report check's view of the draft, as the visitor's page reads a
+        // form that holds it (app.js _getWritingResponseStats), worked out
+        // from the station's data and the draft rather than from the page.
+        var statsOf = function (job, d) {
+            if (job.form) {
+                var values = (Array.isArray(d.fields) ? d.fields : []).map(function (v) { return String(v || ''); });
+                var boxes = Array.isArray(d.checks) ? d.checks : [];
+                var stats = {
+                    mode: 'structured',
+                    totalFields: values.length,
+                    filledFields: values.filter(function (v) { return v.trim(); }).length,
+                    totalChecks: boxes.length,
+                    checkedChecks: boxes.filter(Boolean).length,
+                    fieldValues: values,
+                    fieldLabels: job.form.labels.slice(),
+                    userText: values.map(function (v) { return v.trim(); }).filter(Boolean).join('\n')
+                };
+                if (job.form.answers.length && job.form.answers.length === values.length) stats.answers = job.form.answers;
+                return stats;
             }
-            setTimeout(function () { (more || wait) ? draftStep(draftId) : sendReport(draftId, 0); },
-                (more || wait) ? RECORDER_STEP_MS : RECORDER_SEND_MS);
+            var text = String(d.userText || d.text || '').trim();
+            return {
+                mode: 'textarea', totalFields: 1, filledFields: text ? 1 : 0, totalChecks: 0, checkedChecks: 0,
+                fieldValues: [text], fieldLabels: [''], userText: text
+            };
         };
         // The score a Recorder's device writes with the report (app.js
         // _finalizeTeamDraft), which each teammate's Scenario Complete reads
         // (_renderClosingLine): the same check (CASES.validateInfoIntegration)
-        // on the form the visitor watches, which holds the Recorder's values.
-        // The check runs on a copy whose own records start blank, so the
-        // visitor's record keeps only what the visitor did, as a teammate's
-        // device does in class. null when the page runs no check, as a
-        // Recorder's device then writes.
-        var scoreOf = function (st, text) {
+        // on the report the Recorder wrote. The check runs on a copy whose
+        // own records start blank, so the visitor's record keeps only what
+        // the visitor did, as a teammate's device does in class. null when
+        // the page runs no check, as a Recorder's device then writes.
+        var scoreOf = function (job, d) {
             var C = window.CASES;
-            if (!C || !st.app.casesEnabled || typeof C.validateInfoIntegration !== 'function'
-                || typeof st.app._getWritingResponseStats !== 'function') return null;
+            var app = window.app;
+            if (!C || !app || !app.casesEnabled || typeof C.validateInfoIntegration !== 'function') return null;
             try {
                 var check = Object.create(C);
                 check.logResearchEvent = function () {};
                 check.infoSharing = {};
                 check.collaborationMetrics = { roleContributions: {} };
-                var r = check.validateInfoIntegration(st.idx, text, st.app._getWritingResponseStats());
+                var r = check.validateInfoIntegration(job.idx, String(d.text || ''), statsOf(job, d));
                 return (r && typeof r.score === 'number' && isFinite(r.score)) ? Math.max(0, Math.min(1, r.score)) : null;
             } catch (e) { return null; }
         };
+        // Sends the report; true when it went.
         var sendReport = function (draftId, resends) {
-            var st = stationOf(draftId);
-            if (!st) { drafting[draftId] = false; return; }
+            var job = jobs[draftId];
+            if (!job || visitorWrites(draftId)) { drafting[draftId] = false; return false; }
             var now = Date.now();
             var wrote = false;
             var held = (window.MARSVET_DEMO_DB.read().teamDrafts || {})[draftId];
-            var score = held ? scoreOf(st, String(held.text || '')) : null;
+            var score = held ? scoreOf(job, held) : null;
             window.MARSVET_DEMO_DB.mutate(function (s) {
                 var d = s.teamDrafts && s.teamDrafts[draftId];
                 // Nothing written (the team found nothing the form takes):
@@ -1730,8 +1814,8 @@
                 var user = String(d.userText || text);
                 if (!s.pendingSubmissions) s.pendingSubmissions = {};
                 s.pendingSubmissions[draftId] = {
-                    teamId: 'T001', recorderStudentId: recorderUid(), submittedByRole: 'recorder',
-                    scenarioId: String(st.scen.id), locationIndex: st.idx,
+                    teamId: 'T001', recorderStudentId: recorderUid(job.held), submittedByRole: 'recorder',
+                    scenarioId: job.scenId, locationIndex: job.idx,
                     responseText: text, userText: user, wordCount: words(user),
                     timeSpentSec: Math.round((now - (drafting[draftId] || now)) / 1000), vocabUsed: [],
                     recordedAt: new Date(now).toISOString(), pendingUntilMs: now + PENDING_WINDOW_MS,
@@ -1745,7 +1829,7 @@
                 d.updatedAt = now;
                 wrote = true;
             });
-            if (!wrote) { drafting[draftId] = false; return; }
+            if (!wrote) { drafting[draftId] = false; return false; }
             // Undone within the 30 seconds (the doc is gone before it turns
             // final): the Recorder sends it again, a few times at most.
             var watch = setInterval(function () {
@@ -1758,14 +1842,34 @@
                 setTimeout(function () { sendReport(draftId, resends + 1); }, RECORDER_RESEND_MS);
             }, 1000);
             setTimeout(function () { clearInterval(watch); }, PENDING_WINDOW_MS + 60000);
+            return true;
         };
         window.MARSVET_DEMO_ON_DRAFT_WATCH = function (draftId) {
             if (String(draftId).indexOf('T001__') !== 0 || !window.MARSVET_DEMO_DB || drafting[draftId]) return;
             var held = visitorRoles();
             if (!held.length || held.indexOf('recorder') !== -1) return;     // the visitor is the Recorder: they write
             if (sent(window.MARSVET_DEMO_DB.read(), draftId)) return;
+            know(draftId);
             drafting[draftId] = Date.now();
             setTimeout(function () { draftStep(draftId); }, RECORDER_START_MS);
+        };
+        // The visitor moves on before the report is sent: app.js
+        // proceedAfterWriting, the one way out of a station's writing step,
+        // calls this while the station is still the page's. The teammates who
+        // stayed tell the Recorder what they have still to tell, and it writes
+        // every blank it can and sends the report now, with its score, so
+        // Scenario Complete shows the station's score. True when the report
+        // went (the visitor's device then knows it at once). Nothing for the
+        // visitor's own report, another team's, or one already sent.
+        window.MARSVET_DEMO_ON_DRAFT_LEAVE = function (draftId) {
+            if (String(draftId).indexOf('T001__') !== 0 || !window.MARSVET_DEMO_DB) return false;
+            if (sent(window.MARSVET_DEMO_DB.read(), draftId) || visitorWrites(draftId)) return false;
+            var job = know(draftId);
+            if (!job || job.held.indexOf('recorder') !== -1) return false;
+            var prev = (window.MARSVET_DEMO_DB.read().teamDrafts || {})[draftId] || {};
+            putDraft(draftId, nextDraft(job, targetFor(job, true), prev, true).doc, prev);
+            if (typeof drafting[draftId] !== 'number') drafting[draftId] = Date.now();
+            return sendReport(draftId, 0);
         };
         window.MARSVET_DEMO_RECORDER = { noteOf: noteOf, acceptedWord: acceptedWord, reportValues: reportValues, reportText: reportText };
     }
