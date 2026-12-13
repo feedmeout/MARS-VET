@@ -229,8 +229,13 @@ test('the live feed dates an event from an earlier day', () => {
     for (const fn of ['tdLocale', 'tdTime', 'tdDateTime', 'updateActivityFeed']) {
         vm.runInContext(extractFunction(SRC, fn), ctx);
     }
-    const today = Date.now() - 60000;
-    const yesterday = today - 23 * 3600000;
+    // Both times are fixed to the local calendar, not to "now minus some
+    // hours": 23 hours before a time after 23:00 is still the same day, so
+    // the test failed for an hour each night whatever the code did.
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const today = Math.max(Date.now() - 60000, startOfToday.getTime());
+    const yesterday = startOfToday.getTime() - 3600000;
     ctx.updateActivityFeed([
         { session: { teamName: 'Rovers' }, events: [{ eventType: 'location_visit', timestamp: new Date(today).toISOString(), data: {} }] },
         { session: { teamName: 'Falcons' }, events: [{ eventType: 'session_end', timestamp: new Date(yesterday).toISOString(), data: {} }] },
