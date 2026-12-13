@@ -25,7 +25,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource, method, fn as fnOf } from './source.mjs';
+import { appSource, method, fn as fnOf, loadUmd, MV_CORE, FB_INIT } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -142,6 +142,11 @@ function runGuardWatch({ serviceState }) {
         unsub: null, overlayShown: false,
         liveClockStillRunning: () => false,
     };
+    // The page's MV.fb (mv-core.js and fb-init.js), over the same SDK: the
+    // guard starts Firebase through MV.fb.ensure.
+    sandbox.window.MV = loadUmd([MV_CORE, FB_INIT], {
+        firebase: sandbox.firebase, IS_FIREBASE_CONFIGURED: true, FIREBASE_CONFIG: {},
+    }).MV;
     // eslint-disable-next-line no-new-func
     const run = new Function('localStorage', 'window', 'firebase', 'setTimeout',
         'JSON', 'Date', 'Number', 'isFinite',
