@@ -1012,12 +1012,11 @@ const LeaderboardSystem = {
         this._classSnapshotPromise = (async () => {
             try {
                 if (typeof firebase === 'undefined' || !firebase.firestore) return null;
-                if (!firebase.apps || !firebase.apps.length) {
-                    if (!window.FIREBASE_CONFIG || window.IS_FIREBASE_CONFIGURED === false) return null;
-                    firebase.initializeApp(window.FIREBASE_CONFIG);
-                    if (typeof window.MARSVET_initAppCheck === 'function') window.MARSVET_initAppCheck();
-                }
-                const db = firebase.firestore();
+                // The app made when there is none and the page is configured
+                // (null otherwise), with App Check only if this call made it.
+                const fb = MV.fb.ensure({ appCheck: 'ifCreated', onMissingConfig: 'null' });
+                if (!fb) return null;
+                const db = fb.db;
                 // BY ID, or one teacher's at a time, never a scan. The
                 // collection holds every teacher's classes, so firestore.rules
                 // allow a get by id ({teacherUid}__{class}, which the student
@@ -1622,11 +1621,9 @@ const LeaderboardSystem = {
             this._teamTruth = truth;
             try {
                 if (typeof firebase === 'undefined' || !firebase.firestore) return truth;
-                if (!firebase.apps || !firebase.apps.length) {
-                    if (!window.FIREBASE_CONFIG || window.IS_FIREBASE_CONFIGURED === false) return truth;
-                    firebase.initializeApp(window.FIREBASE_CONFIG);
-                    if (typeof window.MARSVET_initAppCheck === 'function') window.MARSVET_initAppCheck();
-                }
+                // As fetchPublishedClassTeams starts it.
+                const fb = MV.fb.ensure({ appCheck: 'ifCreated', onMissingConfig: 'null' });
+                if (!fb) return truth;
 
                 // Channel key mirrors app.js marsvetTeamChannelKey: team id,
                 // else team code, else no shared channel at all.
@@ -1642,7 +1639,7 @@ const LeaderboardSystem = {
                         : (teamCode ? 'code_' + String(teamCode).trim().toUpperCase() : 'noteam'));
                 if (!channel || channel === 'noteam') return truth;
 
-                const db = firebase.firestore();
+                const db = fb.db;
                 const snap = await Promise.race([
                     db.collection('teamDrafts')
                         .where('teamId', '==', String(channel))

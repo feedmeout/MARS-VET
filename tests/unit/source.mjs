@@ -391,3 +391,43 @@ export function withMV(ctx) {
 export function loadMV(globals = {}) {
     return loadUmd(MV_CORE, globals).MV;
 }
+
+// ── The Firebase initialiser every Firebase page loads ──────────────────────
+
+/**
+ * js/fb/fb-init.js: MV.fb.ensure, which every page that loads
+ * firebase-config.js loads right after it (docs/ARCHITECTURE.md).
+ */
+export const FB_INIT = 'ar-app/js/fb/fb-init.js';
+
+/**
+ * withMV(ctx), then js/fb/fb-init.js in the same context, as a Firebase page
+ * loads them: for a test that runs one of the files that start Firebase
+ * through MV.fb.ensure. The initialiser reads `firebase` from the context and
+ * the page's settings (IS_FIREBASE_CONFIGURED, FIREBASE_CONFIG,
+ * MARSVET_initAppCheck) from its window, at call time.
+ */
+export function withFb(ctx) {
+    withMV(ctx);
+    if (ctx.MV && ctx.MV.fb) return ctx;
+    vm.runInContext(readFileSync(resolve(REPO, FB_INIT), 'utf8'), ctx, { filename: FB_INIT });
+    const w = ctx.window;
+    if (w && w !== ctx && w.MV && !ctx.MV) ctx.MV = w.MV;
+    return ctx;
+}
+
+/**
+ * Whether a file's code asks Firestore for its multi-tab offline cache and
+ * waits for the answer: it calls MV.fb.ensure with persistence: 'multiTab'
+ * and awaits fb.persistence, and fb-init.js makes that request as
+ * enablePersistence({ synchronizeTabs: true }) before ensure returns. The
+ * premise several tests rest on; fb-init.test.mjs pins the call itself.
+ */
+export function awaitsMultiTabPersistence(src) {
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+    const code = strip(src);
+    const init = strip(readFileSync(resolve(REPO, FB_INIT), 'utf8'));
+    return /MV\.fb\.ensure\(\{[^}]*\bpersistence: 'multiTab'[^}]*\}\)/.test(code)
+        && /await fb\.persistence\b/.test(code)
+        && /if \(persistence === 'multiTab'\)[\s\S]*?db\.enablePersistence\(\{ synchronizeTabs: true \}\)/.test(init);
+}

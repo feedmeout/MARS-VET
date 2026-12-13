@@ -95,12 +95,10 @@
         }
 
         // Initialize Firebase
-        if (window.IS_FIREBASE_CONFIGURED && SDK_READY) {            if (!firebase.apps.length) {
-                firebase.initializeApp(window.FIREBASE_CONFIG);
-            }
-            window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-            auth = firebase.auth();
-            db = firebase.firestore();
+        if (window.IS_FIREBASE_CONFIGURED && SDK_READY) {
+            const fb = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
+            auth = fb.auth;
+            db = fb.db;
 
             // Check auth state
             auth.onAuthStateChanged(async (user) => {

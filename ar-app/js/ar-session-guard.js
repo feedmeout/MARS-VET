@@ -172,11 +172,10 @@
         if (!sessionId) return;
         if (typeof firebase === 'undefined' || !window.IS_FIREBASE_CONFIGURED) return;
         try {
-            if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
-            if (typeof window.MARSVET_initAppCheck === 'function') window.MARSVET_initAppCheck();
+            var fb = window.MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
             // classSessions reads require auth (rules); wait for the persisted
             // session to restore rather than racing it.
-            firebase.auth().onAuthStateChanged(function (user) {
+            fb.auth.onAuthStateChanged(function (user) {
                 if (!user || unsub || overlayShown) return;
                 // Do not be the FIRST Firestore call on the AR page.
                 // enablePersistence (FirebaseService init) must run before

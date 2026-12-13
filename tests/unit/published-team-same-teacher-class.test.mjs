@@ -29,6 +29,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withFb } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'js', 'leaderboard-system.js');
@@ -75,7 +76,11 @@ function fetchWith(docs, link, initOpts) {
     };
     win.localStorage = localStorage;
     ctx.globalThis = ctx;
-    vm.runInNewContext(CODE, ctx);
+    vm.createContext(ctx);
+    // mv-core.js and fb-init.js, as the page loads them: the fetch takes the
+    // Firestore through MV.fb.ensure.
+    withFb(ctx);
+    vm.runInContext(CODE, ctx);
     const LS = win.LeaderboardSystem;
     LS.init(initOpts);
     return LS.fetchPublishedClassTeams();

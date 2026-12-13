@@ -456,15 +456,17 @@ domain-bound key logs a reCAPTCHA error on every load and that turned the
 `e2e-smoke` "page loads without console errors" gate red on three pages, which
 stopped `Tests` concluding success, which made the deploy workflow skip.
 
-Call sites (`window.MARSVET_initAppCheck && window.MARSVET_initAppCheck()`),
-one line after `initializeApp`:
-
+Call site: `MV.fb.ensure` (`ar-app/js/fb/fb-init.js`), right after it makes
+the app or finds it there, for every caller that passes `appCheck: true` (or
+`'ifCreated'`, only when that call made the app):
 `ar-app/analytics/firebase-service.js` `init()`, `ar-app/js/session-lock.js`,
 `ar-app/js/ar-session-guard.js`, `ar-app/js/leaderboard-system.js`,
 `ar-app/hub.html`, `ar-app/teacher-dashboard/dashboard.js`,
 `ar-app/teacher-login.html`, `ar-app/student-login.html`,
 `ar-app/scene-viewer.html`, `ar-app/analytics/teacher-dashboard.html`,
-`ar-app/paper-survey.html`, `ar-app/research-questionnaire.html`.
+`ar-app/paper-survey.html`, `ar-app/research-questionnaire.html` (the pages'
+code in `ar-app/js/pages/`). The full list is in
+[APPCHECK.md](../APPCHECK.md), "Files involved".
 `ar-app/js/demo-mode.js` forces the key to `''`.
 
 The two operator scripts:

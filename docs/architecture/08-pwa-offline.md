@@ -54,7 +54,8 @@ a fetch shape rather than retrying it.
 the student HTML pages (`/index.html`, `/scene-viewer.html`,
 `/student-progress.html`, `/student-login.html`, `/research-questionnaire.html`,
 `/paper-survey.html`, `/offline.html`), the three stylesheets, `app.js`,
-`firebase-config.js`, `manifest.json`, the three split scenario bundles, the
+`firebase-config.js` and `js/fb/fb-init.js` (which every page that loads the
+first loads right after it), `manifest.json`, the three split scenario bundles, the
 `/js/` entries (every `js/ar-scenes/*.js` overlay config, those of the
 library's extension scenarios `tourism-x1` and `hvac-refrigeration-x1` included,
 `js/vocab-spec.json`, and the camera AR mode's `js/camera-ar-config.js` and
@@ -510,13 +511,17 @@ library, and use `document.write` for the CDN fallback so it stays synchronous.
 
 ### Firestore offline persistence
 
-Enabled in two places, both with the **compat** API:
+Enabled in two places, both with the **compat** API, made in one:
+`MV.fb.ensure({ persistence: 'multiTab' })` (`ar-app/js/fb/fb-init.js`) calls
+`enablePersistence({ synchronizeTabs: true })` before it returns, so before the
+caller's first read, and hands back the promise as `fb.persistence` (a
+synchronous throw, such as "already started", as a rejection).
 
-- `ar-app/analytics/firebase-service.js` `init()`:
-  `await this.db.enablePersistence({ synchronizeTabs: true })`, awaited before any
-  other Firestore call, with `this.persistenceEnabled` recording the outcome.
+- `ar-app/analytics/firebase-service.js` `init()`: `await fb.persistence`,
+  awaited before any other Firestore call, with `this.persistenceEnabled`
+  recording the outcome.
 - `ar-app/teacher-dashboard/dashboard.js` `init()`:
-  `await this.db.enablePersistence({ synchronizeTabs: true }).catch(() => {})`.
+  `await fb.persistence.catch(() => {})`.
 
 The comment above the student-app call is worth reading before touching it:
 the previous code used the **modular** v9 factories (`persistentLocalCache`,

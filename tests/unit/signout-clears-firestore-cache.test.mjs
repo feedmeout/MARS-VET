@@ -19,7 +19,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource, repoSource } from './source.mjs';
+import { appSource, repoSource, awaitsMultiTabPersistence } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 const CONFIG = read('ar-app/firebase-config.js');
@@ -192,8 +192,7 @@ test('C2: the helper is defined where every Firebase page already loads it', () 
 test('persistence is still ENABLED — this does not undo enablePersistence', () => {
     // The offline promise depends on it. Clearing on sign-out is the price of
     // keeping it on a shared device, not a retreat from it.
-    assert.match(read('ar-app/analytics/firebase-service.js'),
-        /await this\.db\.enablePersistence\(\{ synchronizeTabs: true \}\)/);
+    assert.ok(awaitsMultiTabPersistence(read('ar-app/analytics/firebase-service.js')));
 });
 
 // ─── Withdrawing consent with "Delete my data" ──────────────────────────────

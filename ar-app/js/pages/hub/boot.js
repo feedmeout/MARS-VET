@@ -31,12 +31,9 @@
                 && typeof firebase.firestore === 'function');
 
             if (window.IS_FIREBASE_CONFIGURED && SDK_READY) {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(window.FIREBASE_CONFIG);
-                }
-                window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-                const auth = firebase.auth();
-                const db = firebase.firestore();
+                const fb = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
+                const auth = fb.auth;
+                const db = fb.db;
 
                 // Mirrors hubWithTimeout/HUB_SAVE_TIMEOUT_MS in the TEACHER
                 // CONTROLS script below, which the gate cannot rely on being

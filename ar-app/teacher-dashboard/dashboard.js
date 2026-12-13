@@ -191,15 +191,13 @@ const Dashboard = {
         // Initialize Firebase
         if (window.IS_FIREBASE_CONFIGURED) {
             try {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(window.FIREBASE_CONFIG);
-                }
-                window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-                this.db = firebase.firestore();
-                this.auth = firebase.auth();
-
-                // Enable offline persistence
-                await this.db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+                // Start Firebase and enable offline persistence
+                // (js/fb/fb-init.js): ensure asks for the cache at once,
+                // before anything reads, and its outcome is not reported here.
+                const fb = MV.fb.ensure({ appCheck: true, persistence: 'multiTab', onMissingConfig: 'throw' });
+                this.db = fb.db;
+                this.auth = fb.auth;
+                await fb.persistence.catch(() => {});
 
                 // Use the teacher's REAL session. The orchestration dashboard is opened from
                 // hub.html (signed in with email/password) in the same origin,

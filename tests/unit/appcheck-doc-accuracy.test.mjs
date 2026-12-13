@@ -15,10 +15,14 @@
  * it gated (scripts/appcheck-traffic.mjs: KEYED_HOSTS check, PAGE_TOKEN_STATUS
  * short-circuit, against firebase-config.js).
  *
- * (2) "Files involved" lists every `MARSVET_initAppCheck()` call site:
- * `grep -rln 'MARSVET_initAppCheck()' ar-app` (firebase-config.js excluded)
- * finds thirteen files, and the command is recorded beside the list. Its
- * accuracy is load-bearing, because a checklist skips whatever the list omits.
+ * (2) "Files involved" lists every file that starts App Check. Since the
+ * pages start Firebase through MV.fb.ensure (js/fb/fb-init.js), that file is
+ * the one caller of `MARSVET_initAppCheck()`, and the list is of the files
+ * that call MV.fb.ensure with App Check on (`appCheck: true` or
+ * `'ifCreated'`), with the grep that finds them recorded beside it. A file
+ * that still called `MARSVET_initAppCheck()` itself would have to be listed
+ * too. Its accuracy is load-bearing, because a checklist skips whatever the
+ * list omits.
  *
  * Case 1 derives the file list from the tree; case 2 checks the doc states
  * the probe's actual short-circuit instead of an unsatisfiable gate.
@@ -39,15 +43,24 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const DOC = read('docs/APPCHECK.md');
 const PROBE = read('scripts/appcheck-traffic.mjs');
 
-/** Files under ar-app/ that call MARSVET_initAppCheck(), relative to ar-app/. */
+// Code only: a comment that mentions the bootstrap does not call it.
+const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+
+/**
+ * Scripts under ar-app/ that start App Check, relative to ar-app/: those
+ * that call MV.fb.ensure with App Check on, and any that still call
+ * MARSVET_initAppCheck() themselves (firebase-config.js defines it and
+ * js/fb/fb-init.js is the one caller, named on its own).
+ */
 function callSites() {
     const out = [];
     const walk = (dir) => {
         for (const name of readdirSync(dir)) {
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { if (name !== 'vendor') walk(full); continue; }
-            if (!/\.(js|html)$/.test(name) || name === 'firebase-config.js') continue;
-            if (readFileSync(full, 'utf8').includes('MARSVET_initAppCheck()')) {
+            if (!/\.js$/.test(name) || name === 'firebase-config.js' || name === 'fb-init.js') continue;
+            const src = code(readFileSync(full, 'utf8'));
+            if (/MV\.fb\.ensure\(\{ appCheck: (true|'ifCreated')/.test(src) || src.includes('MARSVET_initAppCheck()')) {
                 out.push(relative(resolve(repo, 'ar-app'), full).replace(/\\/g, '/'));
             }
         }
@@ -56,16 +69,19 @@ function callSites() {
     return out.sort();
 }
 
-test('case 1: the call-site inventory names every file that calls MARSVET_initAppCheck()', () => {
-    const at = DOC.indexOf('- Call sites (one line after `initializeApp`)');
+test('case 1: the call-site inventory names every file that starts App Check', () => {
+    const at = DOC.indexOf('- Call sites (through `MV.fb.ensure`)');
     assert.notEqual(at, -1, 'the inventory bullet moved');
     const bullet = DOC.slice(at, DOC.indexOf('\n\n', at));
+    assert.match(bullet, /`js\/fb\/fb-init\.js` is the one file\s+that calls `MARSVET_initAppCheck\(\)`/);
+    assert.match(read('ar-app/js/fb/fb-init.js'), /global\.MARSVET_initAppCheck\(\);/, 'and it does call it');
     const sites = callSites();
     assert.ok(sites.length >= 10, `only ${sites.length} call sites found — re-check the walk`);
     for (const rel of sites) {
         assert.ok(bullet.includes('`' + rel + '`'), `APPCHECK.md's inventory omits ${rel}`);
     }
-    assert.match(bullet, /grep -rln 'MARSVET_initAppCheck\(\)' ar-app/, 'the regenerating command must travel with the list');
+    assert.ok(bullet.includes('`grep -rlE "MV\\.fb\\.ensure\\(\\{ appCheck: (true|\'ifCreated\')" ar-app --include=*.js`'),
+        'the regenerating command must travel with the list');
 });
 
 test('case 2: the restore procedure states the short-circuit that makes a parked probe say NO', () => {

@@ -30,8 +30,7 @@
         let dbReady = false;
         try {
             if (window.IS_FIREBASE_CONFIGURED) {
-                if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
-                window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
+                MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
                 // Sign in now (anonymously, unless the device holds an
                 // account), so the user is there by the first save.
                 window.MARSVET_ensureKioskAuth && window.MARSVET_ensureKioskAuth();

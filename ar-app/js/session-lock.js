@@ -44,11 +44,7 @@ const SessionLock = {
         // Try to get Firebase reference
         if (window.IS_FIREBASE_CONFIGURED && window.firebase) {
             try {
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(window.FIREBASE_CONFIG);
-                }
-                window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-                this.db = firebase.firestore();
+                this.db = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' }).db;
             } catch (error) {
                 console.warn('SessionLock: Firebase not available, using local mode');
             }

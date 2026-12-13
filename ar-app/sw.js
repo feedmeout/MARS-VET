@@ -69,6 +69,9 @@ const CACHE_FILES = [
     '/scenarios-tourism.js',
     '/manifest.json',
     '/firebase-config.js',
+    // MV.fb.ensure, which starts Firebase: every page that loads
+    // firebase-config.js loads it right after.
+    '/js/fb/fb-init.js',
     // Core JS modules
     // The «ΕΛ | EN» language switch of every student page, and its style.
     '/js/lang-switch.js',

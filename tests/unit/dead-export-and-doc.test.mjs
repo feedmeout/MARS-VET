@@ -17,7 +17,7 @@
  * a broken download.
  *
  * docs/APPCHECK.md's call-site inventory names `scene-viewer.html` (the AR surface,
- * which actually calls MARSVET_initAppCheck()) and no file that does not exist (it
+ * which starts App Check, through MV.fb.ensure) and no file that does not exist (it
  * once ended in `ar-viewer.html`), because the one document you follow to turn App
  * Check on must not name a file that is not there or omit the one that matters.
  *
@@ -114,7 +114,10 @@ test('the checklist no longer names a file that does not exist', () => {
 
 test('it names the file that actually calls the bootstrap', () => {
     assert.match(inventory(), /`scene-viewer\.html`/);
-    assert.match(read('ar-app/scene-viewer.html'), /MARSVET_initAppCheck\(\)/);
+    // The page (its code inline) starts Firebase with App Check on, through
+    // MV.fb.ensure, whose file calls the bootstrap.
+    assert.match(read('ar-app/scene-viewer.html'), /MV\.fb\.ensure\(\{ appCheck: true/);
+    assert.match(inventory(), /`js\/fb\/fb-init\.js`/);
 });
 
 test('every OTHER file the inventory names exists and calls it', () => {

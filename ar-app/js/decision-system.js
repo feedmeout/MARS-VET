@@ -1718,11 +1718,10 @@ class DecisionSystem {
     _getDb() {
         try {
             if (typeof firebase === 'undefined' || !firebase.firestore) return null;
-            if (!firebase.apps.length) {
-                if (!window.IS_FIREBASE_CONFIGURED || !window.FIREBASE_CONFIG) return null;
-                firebase.initializeApp(window.FIREBASE_CONFIG);
-            }
-            return firebase.firestore();
+            // Makes the app when there is none and the page is configured
+            // (null otherwise); App Check is left to the page's other scripts.
+            const fb = MV.fb.ensure({ appCheck: false, onMissingConfig: 'null' });
+            return fb ? fb.db : null;
         } catch (e) {
             return null;
         }

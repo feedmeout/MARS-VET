@@ -118,11 +118,15 @@ elements toggled by an `active` class.
    offline persistence. If `sessionStorage['marsvet-demo-mode']==='1'` it
    `document.write`s **`js/demo-mode.js`** here (after **`js/demo-storage.js`**,
    the tab's own localStorage namespace, unless `js/boot-watchdog.js` already
-   installed it), replacing the whole Firebase surface.
+   installed it), replacing the whole Firebase surface. Right after it comes
+   **`js/fb/fb-init.js`**: `MV.fb.ensure`, through which every script below
+   starts Firebase (the app once, App Check, and, for
+   `analytics/firebase-service.js`, the offline cache), whichever
+   `window.firebase` the page has.
 5. **Student login gate** (inline, index.html): if
    `sessionStorage['marsvet-entered']!=='1'` and the kill switch
    (`localStorage marsvet-disable-gate='1'`) is off, it initialises Firebase
-   itself, hides consent and landing by visibility, and waits up to 4 s for
+   itself (`MV.fb.ensure`, without App Check), hides consent and landing by visibility, and waits up to 4 s for
    `onAuthStateChanged`. A persisted **non-anonymous** user passes after a 3 s
    fail-open check of `deletedStudents/{uid}` (removed → sign out + bounce)
    and `teachers/{uid}.activated` (teacher → bounce to `student-login.html`

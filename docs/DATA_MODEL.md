@@ -1584,7 +1584,8 @@ Written only for a page with a teacher scope; deleted at sign-out
 `docs/architecture/06-research-analytics.md`.
 
 Otherwise IndexedDB is reached only through SDKs: **Firestore offline
-persistence** — `enablePersistence({synchronizeTabs:true})` in
+persistence** — `enablePersistence({synchronizeTabs:true})`, made by
+`MV.fb.ensure` (`ar-app/js/fb/fb-init.js`) for
 `ar-app/analytics/firebase-service.js` (`init()`) and
 `ar-app/teacher-dashboard/dashboard.js` (`init()`); the hub deliberately does not
 enable it — and **Firebase Auth**'s own session store. Sign-out clears the
