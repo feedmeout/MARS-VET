@@ -38,10 +38,11 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
-const APP = readFileSync(resolve(root, 'ar-app/app.js'), 'utf8');
+const APP = appSource();
 
 /** Strip comments — LINE first, then block, or a `// … /*.js …` line eats the file. */
 const code = (s) => s.replace(/^\s*\/\/[^\n]*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');

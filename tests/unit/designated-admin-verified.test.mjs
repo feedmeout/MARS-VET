@@ -25,13 +25,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 test('the rule is the admin claim, and no e-mail', () => {
     const rules = read('firestore.rules');
@@ -47,7 +43,7 @@ test('the hub does not hand the admin UI to a token without the claim', () => {
     // below the check, which is what made the impersonation permanent. The
     // designated arm now comes from the rules (MARSVET_isDesignatedAdmin, which
     // answers a token without the claim before it asks).
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     assert.match(src, /window\.MARSVET_isDesignatedAdmin\(db, user\)/,
         'the hub must ask the rules who the designated admin is');
     // The promoted-admin arm must survive, or a legitimately promoted teacher

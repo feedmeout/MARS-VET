@@ -23,29 +23,15 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const FS = read('ar-app/analytics/firebase-service.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** A function body, brace-matched from its signature (no regex literals inside). */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
 
 /** The real predicate, as a class with the static the hub looks up. */
 function serviceClass() {
@@ -59,8 +45,8 @@ function serviceClass() {
 
 /** Both export paths' pre-merge pipeline, lifted and run. */
 function exportRows(sessions, events, { service = serviceClass() } = {}) {
-    const merge = body(HUB, 'function buildMergedSessionsForExport(sessions, events) {');
-    const drop = body(HUB, 'function dropE2eProbesForExport(sessions, events) {');
+    const merge = fnBody(HUB, 'buildMergedSessionsForExport');
+    const drop = fnBody(HUB, 'dropE2eProbesForExport');
     // eslint-disable-next-line no-new-func
     const run = new Function('FirebaseService', 'window', 'console', 'sessions', 'events',
         `function buildMergedSessionsForExport(sessions, events) ${merge}

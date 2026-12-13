@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -143,7 +143,7 @@ test('the device-local join takes the same path', () => {
 test('the student app offers the size question only to a team with no captain', () => {
     // The premise of the mark: both places that open the size question read
     // `captainId`, so a team carrying the teacher's mark never reaches it.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     const gates = app.match(/if \(\(?team\.members(?: \|\| \[\]\))?\)?\.length === 0 && !team\.captainId\) \{\s*(?:\/\/[^\n]*\n\s*)*this\.showTeamSizeSelector\(team\)/g) || [];
     assert.equal(gates.length, 2, 'the roster auto-place path and the code path');
     assert.equal((app.match(/this\.showTeamSizeSelector\(/g) || []).length, 3,
@@ -151,7 +151,7 @@ test('the student app offers the size question only to a team with no captain', 
 });
 
 test('the hub\'s Form teams passes each team\'s size', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.match(hub, /TeamManager\.createMultipleTeams\(sizes\.length, \{ classId: pre\.specId, condition, sizes \}\)/);
 });
 

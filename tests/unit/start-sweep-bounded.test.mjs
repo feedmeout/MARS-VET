@@ -23,32 +23,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { hubSource, fnBody } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
-
-/** A function body, brace-matched from its signature (no regex literals inside). */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
+const HUB = hubSource();
 
 // The real hubWithTimeout, with a short budget for the test.
 const BUDGET_MS = 60;
 // eslint-disable-next-line no-new-func
-const hubWithTimeout = new Function('promise', 'ms', body(HUB, 'function hubWithTimeout(promise, ms) {').slice(1, -1));
+const hubWithTimeout = new Function('promise', 'ms', fnBody(HUB, 'hubWithTimeout').slice(1, -1));
 const never = () => new Promise(() => {});
 const settledWithin = (p, ms) => Promise.race([
     p.then(() => 'settled', () => 'rejected'),

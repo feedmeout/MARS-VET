@@ -30,13 +30,14 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const LA = read('ar-app/analytics/la-module.js');
 const PT = read('ar-app/js/phase-timer.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const TIMER = read('ar-app/js/session-timer.js');
 
 /** Comments quote the old behaviour; assertions must not read prose. */

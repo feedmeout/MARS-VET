@@ -24,13 +24,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 /** Strip CSS comments so a rule quoted in prose cannot satisfy, or trip, a check. */
 const noComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -103,7 +99,7 @@ test('1. every page justifies its running text', () => {
     // beside the score it opens wide gaps).
     assert.match(read('ar-app/js/collaboration-ui.js'), /\.integration-details > div\.integration-headline \{ text-align: left;/);
     assert.match(read('ar-app/js/collaboration-ui.js'), /<div class="integration-headline" style="font-weight: 600; font-size: 1\.1em;">/);
-    assert.doesNotMatch(read('ar-app/hub.html'), /id="mc-session-scenario-full"[^>]*text-align: left/,
+    assert.doesNotMatch(hubSource(), /id="mc-session-scenario-full"[^>]*text-align: left/,
         'an inline left alignment would beat the sheet');
 });
 
@@ -135,7 +131,7 @@ test('3. only Greek breaks at syllables', () => {
 });
 
 test('4. the Help tab\'s role table: each role on one line, its duties justified', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.match(hub, /<table class="help-roles"/);
     const one = rules(hub).find((r) => r.sel.includes('.help-roles td:first-child'));
     assert.ok(one, 'a rule for the role cells');

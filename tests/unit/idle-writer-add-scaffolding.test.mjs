@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -35,7 +36,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SPEC = JSON.parse(read('ar-app/teacher-dashboard/attention-spec.json'));
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 /** Brace-match a function or method out of the source, skipping strings and comments. */
 function lift(src, signature) {

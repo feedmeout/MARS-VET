@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -52,7 +52,7 @@ test('the activity feed escapes the title and reads locationIndex as a number', 
 });
 
 test('the subject list wires Edit and Delete by data attribute, never by an inline handler', () => {
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     const at = src.indexOf('function renderSubjectsManager()');
     const body = src.slice(at, src.indexOf('\n        }\n', at));
     assert.doesNotMatch(body, /(?:\bon|data-on-)[a-z]+=/);
@@ -63,7 +63,7 @@ test('the subject list wires Edit and Delete by data attribute, never by an inli
 });
 
 test('the class list passes the name through an escaped data attribute, so &#39; in a class name cannot end a string', () => {
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     assert.equal(src.indexOf('const safeName = String(cls.name)'), -1, 'the old handler-string escape chain is gone');
     const tag = 'data-class-name="${mcV2Escape(cls.name)}" data-on-click="mcSelectClass(this.dataset.className)"';
     assert.ok(src.includes(tag), 'the class button carries the name as data, and its handler reads it back');

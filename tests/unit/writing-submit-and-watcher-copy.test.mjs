@@ -39,45 +39,15 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const I18N = read('ar-app/js/login-i18n.js');
 const INDEX = read('ar-app/index.html');
-
-/** One class method of MARSVETApp, brace-matched past its parameter list. */
-function method(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let i = APP.indexOf('(', at), parens = 0;
-    for (; i < APP.length; i++) {
-        if (APP[i] === '(') parens++;
-        else if (APP[i] === ')') { parens--; if (parens === 0) break; }
-    }
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    const open = APP.indexOf('{', i);
-    for (i = open; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 // ---------------------------------------------------------------------------
 // The tap locks the button.
@@ -92,7 +62,7 @@ function submitter({ inner = async () => {}, startDisabled = false } = {}) {
         _log: [],
         async _submitWritingTaskInner(isAuto) { return this._inner(btn, isAuto); },
     };
-    const src = method('async submitWritingTask(isAutoSubmit = false) {');
+    const src = method(APP, 'submitWritingTask');
     const fn = new Function('document', 'console', 'return ({\n' + src + '\n})')(
         { getElementById: (id) => (id === 'submit-btn' ? btn : null) },
         { log: (m) => app._log.push(m) });
@@ -175,7 +145,7 @@ test('and a LATER tap is allowed once nothing claimed the button', async () => {
 // ---------------------------------------------------------------------------
 
 test('the pending path claims the button before the fire-and-forget write', () => {
-    const src = method('async _submitWritingTaskInner(isAutoSubmit = false) {');
+    const src = method(APP, '_submitWritingTaskInner');
     const iClaim = src.indexOf("pendingBtn.dataset.pending = 'true';");
     const iWrite = src.indexOf('window.SessionLock.writePendingSubmission({');
     assert.ok(iClaim !== -1, 'the pending path never claims the button');
@@ -185,14 +155,14 @@ test('the pending path claims the button before the fire-and-forget write', () =
 test('dataset.pending is the marker the listener already uses', () => {
     // One marker, so the tap-time claim and the listener cannot disagree about
     // who owns the button.
-    assert.match(method('_restoreSubmitButtonAffordance() {'), /dataset\.pending = '';/);
+    assert.match(method(APP, '_restoreSubmitButtonAffordance'), /dataset\.pending = '';/);
 });
 
 test('a rejected write releases the button', () => {
     // A rejected write never echoes through onSnapshot, so
     // _onPendingSubmissionAppeared never runs and nothing else would clear the
     // claim. Without the release the fix trades a double-submit for a dead button.
-    const src = method('async _submitWritingTaskInner(isAutoSubmit = false) {');
+    const src = method(APP, '_submitWritingTaskInner');
     const at = src.indexOf('const goLocal = (why) => {');
     assert.notEqual(at, -1);
     const body = src.slice(at, src.indexOf('};', at));
@@ -209,7 +179,7 @@ test('a rejected write releases the button', () => {
 function placeholder(canWrite) {
     const ta = { placeholder: '' };
     const fn = new Function('document', 'window',
-        'return ({\n' + method('_applyResponsePlaceholder(canWrite) {') + '\n})')(
+        'return ({\n' + method(APP, '_applyResponsePlaceholder') + '\n})')(
         { getElementById: (id) => (id === 'team-response' ? ta : null) },
         { i18nT: (k, d) => d });
     fn._applyResponsePlaceholder(canWrite);
@@ -234,7 +204,7 @@ test('the box still carries the writer text as its authored default', () => {
 });
 
 test('both branches of the role gate set it', () => {
-    const src = method('_applyWritingRoleGate() {');
+    const src = method(APP, '_applyWritingRoleGate');
     assert.match(src, /this\._applyResponsePlaceholder\(true\);/);
     assert.match(src, /this\._applyResponsePlaceholder\(false\);/);
     // The writer branch returns early, so its call must precede that return.
@@ -256,7 +226,7 @@ test('the watching string exists in EN and EL', () => {
 test('the note is shown to a non-writer with an empty location', () => {
     // The fix moved the summary construction into _renderCompletionSummary so the
     // language toggle can retranslate it; the note lives there now.
-    const src = method('_renderCompletionSummary(teamTruth) {');
+    const src = method(APP, '_renderCompletionSummary');
     assert.notEqual(src.indexOf('comp.watcherEmptyNote'), -1,
         'the summary never explains itself');
 });
@@ -295,7 +265,7 @@ test('the note does not contradict the row it explains', () => {
 test('Undo restores the button through the ROLE-AWARE path', () => {
     // The watcher-label fix. If it regresses, that defect becomes live again — so the duplicate is
     // recorded with a guard rather than just a note.
-    const src = method('_restoreSubmitButtonAffordance() {');
+    const src = method(APP, '_restoreSubmitButtonAffordance');
     assert.match(src, /const canWrite = \(typeof this\._isDesignatedWriter === 'function'\)/);
     assert.match(src, /canWrite\s*\?/, 'the label must branch on the role');
     assert.match(src, /'Συνέχεια' : 'Continue'/, 'a watcher gets Continue');
@@ -305,7 +275,7 @@ test('Undo restores the button through the ROLE-AWARE path', () => {
 test('no caller hardcodes the writer label when restoring', () => {
     // The exact shape of the original bug: an Undo handler writing "Submit
     // Response" straight into the button.
-    const undone = method('_onPendingSubmissionRemoved(docId, data) {');
+    const undone = method(APP, '_onPendingSubmissionRemoved');
     assert.ok(!/innerHTML\s*=\s*['"`][^'"`]*Submit Response/.test(undone),
         'the undo path must go through _restoreSubmitButtonAffordance');
     assert.match(undone, /_restoreSubmitButtonAffordance\(\)/);

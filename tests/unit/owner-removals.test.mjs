@@ -14,7 +14,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, appFiles, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -74,7 +74,7 @@ const LOW_SCORE_RESULT = {
 // range silently breaks paper-class grading in both languages.
 
 test('the Help tab no longer renders the Live URLs block', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     for (const key of [
         'hub.help.urls.title',
         'hub.help.urls.intro',
@@ -143,7 +143,7 @@ test('the student "Export Responses" button is gone from the completion screen',
 });
 
 test('exportResponses is removed from app.js and its i18n key from login-i18n.js', () => {
-    assert.ok(!read('ar-app/app.js').includes('exportResponses'),
+    assert.ok(!appSource().includes('exportResponses'),
         'both the class method and the global shim must be deleted');
     assert.ok(!read('ar-app/js/login-i18n.js').includes('completion.exportResponses'),
         'the orphaned i18n key must be deleted');
@@ -153,14 +153,14 @@ test('collateral guard: app.js still parses and the completion actions survive',
     // The deletion sat against the class-body brace — if the boundary is wrong
     // app.js does not parse and the whole student app is dead. Parse it for real.
     const { execFileSync } = await import('node:child_process');
-    execFileSync(process.execPath, ['--check', resolve(repo, 'ar-app/app.js')]);
+    for (const file of appFiles()) execFileSync(process.execPath, ['--check', file]);
 
     // The two sibling buttons on the completion screen must remain.
     const html = read('ar-app/index.html');
     assert.ok(html.includes('viewWeeklyLeaderboard()'), 'View leaderboard button must survive');
     assert.ok(html.includes('startNewScenario()'), 'Start New Scenario button must survive');
     // Their global shims must still exist in app.js.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     assert.ok(app.includes('function startNewScenario()'), 'startNewScenario shim must survive');
     assert.ok(app.includes('function speakContent()'), 'the shim above the deleted one must survive');
 });
@@ -257,7 +257,7 @@ test('cases-framework still generates recheck feedback (only the render was remo
 
 test('every hub.help.* key still used by hub.html is still defined', () => {
     const i18n = read('ar-app/js/hub-i18n.js');
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     const referenced = new Set(
         [...hub.matchAll(/data-i18n(?:-[a-z]+)?="(hub\.help\.[A-Za-z0-9_.]+)"/g)].map((m) => m[1])
     );

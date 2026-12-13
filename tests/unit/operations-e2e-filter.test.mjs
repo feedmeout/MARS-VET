@@ -32,7 +32,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -40,7 +40,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const OPS = read('docs/OPERATIONS.md');
 const SERVICE = read('ar-app/analytics/firebase-service.js');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const DASHBOARD = read('ar-app/teacher-dashboard/dashboard.js');
 
 const rig = () => OPS.slice(OPS.indexOf('## Test rig'), OPS.indexOf('## CI suites'));

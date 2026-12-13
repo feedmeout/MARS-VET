@@ -21,7 +21,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -196,12 +196,12 @@ test('a real tab\u2019s clean-ups leave a running demo alone', () => {
         assert.equal(store.has(k), true, `${k} was swept`);
     }
     // The other two clean-ups match app prefixes with the patterns read below.
-    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = appSource();
     const withdraw = app.match(/if \((\/\^marsvet[^\n]*?\/i)\.test\(k\)\)/);
     assert.ok(withdraw, 'the consent-withdrawal sweep moved');
     const re = new Function('return ' + withdraw[1])();
     assert.equal(re.test('demo-walk:__fakefs') || re.test('demo-open:__fakefs'), false);
-    const hub = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
+    const hub = hubSource();
     const reset = hub.slice(hub.indexOf('const SHOULD_REMOVE = (key) => {'), hub.indexOf('const toRemove = [];', hub.indexOf('const SHOULD_REMOVE = (key) => {')));
     for (const p of [...reset.matchAll(/startsWith\('([^']+)'\)/g)].map((m) => m[1])) {
         assert.ok(!'demo-walk:'.startsWith(p) && !'demo-open:'.startsWith(p), `the sandbox reset sweeps ${p}`);

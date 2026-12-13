@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -126,7 +127,7 @@ test('the i18nT fallback in app.js is a summary, not an instruction', () => {
     // not loaded (e.g. a surface that ships without login-i18n.js). The
     // fallback used to read "Review the scene evidence together and strengthen
     // the report." — the same defect, on the path least likely to be noticed.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     // (No score has its own key since 2 Dec 2026: outcomeKey || '…teacherReview'.)
     const call = app.match(/window\.i18nT\(outcomeKey(?: \|\| '[\w.]+')?,\s*\n?\s*'([^']+)'\)/);
     assert.ok(call, 'could not find the outcome i18nT fallback in app.js');
@@ -140,7 +141,7 @@ test('the i18nT fallback in app.js is a summary, not an instruction', () => {
 test('app.js still maps all four tiers to real catalogue keys', () => {
     // Renaming a key without renaming its use would silently drop every team
     // onto the fallback string, which no one would notice in a green build.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     for (const tier of TIERS) {
         assert.ok(app.includes(`'comp.outcome.${tier}'`),
             `app.js no longer references comp.outcome.${tier}`);

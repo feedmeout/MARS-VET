@@ -28,6 +28,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -64,7 +65,7 @@ test('the OLD queue had no writers — demonstrated', () => {
     // called queueForSync. Scanned across the whole app.
     const everywhere = ['ar-app/js/offline-manager.js', 'ar-app/app.js',
                         'ar-app/analytics/la-module.js', 'ar-app/js/session-lock.js']
-        .map(read).map(code).join('\n');
+        .map(repoSource).map(code).join('\n');
     assert.ok(!/queueForSync\s*\(/.test(everywhere),
         'queueForSync must be gone entirely, not merely uncalled');
 });

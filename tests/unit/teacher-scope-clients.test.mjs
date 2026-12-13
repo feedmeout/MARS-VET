@@ -14,33 +14,22 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, fn as fnOf, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const IDX = read('ar-app/index.html');
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const RULES = read('firestore.rules');
 
-function method(src, signature) {
-    const at = src.indexOf(signature);
-    assert.notEqual(at, -1, `${signature} moved`);
-    let depth = 0, i = src.indexOf('{', at);
-    for (; i < src.length; i++) {
-        if (src[i] === '{') depth++;
-        else if (src[i] === '}' && --depth === 0) break;
-    }
-    return src.slice(at, i + 1);
-}
-
 test('the help request carries its class\'s teacher, and the queue asks for its own', () => {
-    const ctx = method(IDX, 'function getContext() {');
+    const ctx = fnOf(IDX, 'getContext');
     assert.match(ctx, /var teacherUid = \(live && live\.teacherId\) \|\| \(joined && joined\.teacherUid\) \|\| null;/);
     assert.match(ctx, /if \(teacherUid === 'unknown' \|\| typeof teacherUid !== 'string'\) teacherUid = null;/);
     assert.match(IDX, /if \(ctx\.teacherUid\) doc\.teacherUid = ctx\.teacherUid;/);
-    const sub = method(AQ, 'function subscribeAll() {');
+    const sub = fnOf(AQ, 'subscribeAll');
     assert.match(sub, /\.where\('classCode', '==', session\.classCode \|\| '__none__'\)\s*\n\s*\.where\('teacherUid', '==', authUid\(\) \|\| '__none__'\)/);
     const rule = RULES.slice(RULES.indexOf('match /help-requests/{requestId} {'));
     const block = rule.slice(0, rule.indexOf('\n    }'));
@@ -49,10 +38,10 @@ test('the help request carries its class\'s teacher, and the queue asks for its 
 });
 
 test('the hints listener waits for a restored user, then arms', () => {
-    const src = method(APP, '_initTeacherHintsListener() {');
-    const teardown = method(APP, '_teardownTeacherHintsListener() {');
-    const since = method(APP, '_teacherChannelSinceIso(nowMs) {');
-    const listen = method(APP, '_listenTeacherChannel(db, collection, teamId, sinceIso, onSnap, onErr) {');
+    const src = method(APP, '_initTeacherHintsListener');
+    const teardown = method(APP, '_teardownTeacherHintsListener');
+    const since = method(APP, '_teacherChannelSinceIso');
+    const listen = method(APP, '_listenTeacherChannel');
     let authCb = null, user = null, queried = [];
     const firebase = {
         auth: () => ({ get currentUser() { return user; }, onAuthStateChanged: (cb) => { authCb = cb; return () => { authCb = null; }; } }),

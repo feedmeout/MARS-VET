@@ -27,14 +27,14 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource, method, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const SV = read('ar-app/scene-viewer.html');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 const BV3 = read('ar-app/js/briefing-v3.js');
 
@@ -57,13 +57,6 @@ function realm(files) {
         vm.runInContext(read('ar-app/' + f), ctx);
     }
     return ctx;
-}
-
-/** A class method of app.js, from its signature to its closing brace. */
-function methodSrc(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found');
-    return APP.slice(at, APP.indexOf('\n    }\n', at) + 6).trim();
 }
 
 // ── one rule, the leaderboard's ─────────────────────────────────────────────
@@ -106,10 +99,10 @@ function appRealm({ scenario, classShared = false, teamCondition = null }) {
         createElement: () => ({ id: '', className: '', innerHTML: '' }),
     };
     vm.runInContext('var app = {\n'
-        + methodSrc('_sharedInformation(condition) {') + ',\n'
-        + methodSrc('_visibilityCondition(condition) {') + ',\n'
-        + methodSrc('_isPracticeRun() {') + ',\n'
-        + methodSrc('_renderTrainingGuide(scenario) {') + ',\n'
+        + method(APP, '_sharedInformation') + ',\n'
+        + method(APP, '_visibilityCondition') + ',\n'
+        + method(APP, '_isPracticeRun') + ',\n'
+        + method(APP, '_renderTrainingGuide') + ',\n'
         + '  teamId: "T1", escapeHTML(s) { return String(s); },\n'
         + '  _rosterMembers() { return ["A", "B", "C", "D"]; }, _getTeamSize() { return 4; }\n'
         + '};', r);
@@ -176,7 +169,7 @@ test('the writing page adds no "collect the missing viewpoint" nudge, and no tol
             RashomonNarrative: { isActive: () => true, getStoryCompleteness: () => ({ sharedRoles: ['narrator'], missingRoles: ['navigator', 'recorder', 'critic'] }) },
             ConditionSystem: { isAsymmetric: () => asym },
         };
-        const app = new Function('window', 'document', 'return {' + methodSrc('_renderToldTicks() {') + '};')(win, doc);
+        const app = new Function('window', 'document', 'return {' + method(APP, '_renderToldTicks') + '};')(win, doc);
         Object.assign(app, { _isPracticeRun: () => practice, _roleLabel: (r) => r, escapeHTML: (x) => x, currentScenario: null, currentLocationIndex: 0 });
         app._renderToldTicks();
         return inserted;
@@ -239,7 +232,7 @@ test('nothing repaints the shared brief, and the training brief is the same page
         'no observer, poll or patch can swap the brief for a role card');
     // The dispatch: the shared-brief renderer whenever _sharedInformation says
     // so, which it does for the training scenario in every arm (case 2).
-    const show = code(methodSrc('showRoleActions() {'));
+    const show = code(method(APP, 'showRoleActions'));
     assert.match(show, /const isSymmetricCondition = this\._sharedInformation\(condition\);/);
     assert.match(show, /if \(isSymmetricCondition\) \{\s*innerContent = this\.renderSymmetricConditionContent\(location\);/);
     // The brief itself, run on the training scenario for each research arm.
@@ -313,21 +306,14 @@ test('paper classes: the training week is neither graded in the progress log nor
     assert.equal(entry.compositeScore, 50, 'the Week-0 grade of 100 is not averaged in');
 });
 
-/** A dashboard function, by its declaration. */
-function tdFunction(sig) {
-    const at = TD.indexOf(sig);
-    assert.notEqual(at, -1, sig);
-    return TD.slice(at, TD.indexOf('\n        }\n', at) + 10);
-}
-
 test('LA dashboard: the scoring panels and the gradebook export read a practice-free set', () => {
     const ctx = { window: { LeaderboardSystem: { isPracticeScenario: (id) => String(id || '').indexOf('week0-') === 0 } },
         console: { warn() {} }, Set, Object, Array, String };
     vm.createContext(ctx);
     const seen = {};
-    vm.runInContext(tdFunction('function isPracticeSession(session) {')
-        + tdFunction('function scoredSessions(allData) {')
-        + tdFunction('function renderAllPanels(allData) {')
+    vm.runInContext(fnOf(TD, 'isPracticeSession')
+        + fnOf(TD, 'scoredSessions')
+        + fnOf(TD, 'renderAllPanels')
         + ['updateStats', 'updateTeamTable', 'updateCharts', 'updateActivityFeed', 'updateScaffolding',
             'updateCollaborativeMetrics', 'updateStorytellingMetrics', 'updateLanguageLearningMetrics',
             'updateGradesTable'].map((n) => `function ${n}(d) { seen.${n} = d.map((x) => x.session.scenarioId); }`).join('\n'), ctx);
@@ -345,7 +331,7 @@ test('LA dashboard: the scoring panels and the gradebook export read a practice-
         assert.equal(seen[live].length, 2, live + ' still shows the live training lesson');
     }
     // The KPI row's outcome figures and the exported gradebook.
-    const stats = tdFunction('function updateStats(allData) {');
+    const stats = fnOf(TD, 'updateStats');
     assert.match(stats, /const scoredReal = scoredSessions\(real\);/);
     assert.equal((stats.match(/scoredReal\.forEach\(/g) || []).length, 3, 'words, time and completion');
     assert.match(TD, /async function exportGrades\(\) \{[\s\S]{0,200}const allData = scoredSessions\(await gatherAllSessionData\(\)\);/);

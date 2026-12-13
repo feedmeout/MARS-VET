@@ -16,13 +16,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, 'ar-app', rel), 'utf8');
+const read = (rel) => repoSource('ar-app/' + rel);
 
 /** The body of every `@media (pointer: coarse)` / `(pointer:coarse)` block in a source, joined. */
 function coarse(src) {
@@ -40,7 +36,7 @@ function coarse(src) {
 const flat = (s) => s.replace(/'\s*\+\s*'/g, '').replace(/\s+/g, ' ');
 
 test('the hub: every button, menu, field, tab and fold 44 px tall on a touch screen', () => {
-    const c = flat(coarse(read('hub.html')));
+    const c = flat(coarse(hubSource()));
     assert.match(c, /button, select, summary, \[role="tab"\], input\[type="text"\][^{]*input:not\(\[type\]\) \{ min-height: 44px; \}/);
     assert.match(c, /button \{ min-width: 44px; \}/);
     assert.match(c, /#mc-student-roster-container \.mcsr-tickwrap \{ width: 44px; height: 44px;/);

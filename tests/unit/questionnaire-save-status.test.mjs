@@ -35,35 +35,11 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SRC = readSource(resolve(repo, 'ar-app', 'research-questionnaire.html'), 'utf8');
-
-function extractFunction(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /** The ids submitQuestionnaire and showDoneCard reach for. */
 const IDS = ['status', 'student-name', 'class-name', 'submit-btn', 'form-host',
@@ -160,8 +136,8 @@ function load({ save = 'resolve', queueOk = true, autoId = 'S042' } = {}) {
     };
     vm.createContext(ctx);
     vm.runInContext(SRC.match(/const SAVE_TIMEOUT_MS = \d+;/)[0], ctx);
-    vm.runInContext(extractFunction(SRC, 'function withTimeout(promise, ms)'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function saveDoc(doc)'), ctx);
+    vm.runInContext(fn(SRC, 'withTimeout'), ctx);
+    vm.runInContext(fn(SRC, 'saveDoc'), ctx);
     // showDoneCard now drops the answer stash on its way past, so that a
     // submitted T1 cannot pre-fill T2 with the same student's own answers.
     // Lifted rather than stubbed, so the harness still runs the real one.
@@ -171,18 +147,18 @@ function load({ save = 'resolve', queueOk = true, autoId = 'S042' } = {}) {
     // student's draft. Lifted, not stubbed, for the same reason as the rest —
     // and #draft-resume is in IDS above so the real function actually hides
     // something here rather than falling out of its null guard.
-    vm.runInContext(extractFunction(SRC, 'function hideDraftOffer()'), ctx);
-    vm.runInContext(extractFunction(SRC, 'function clearAnswers()'), ctx);
-    vm.runInContext(extractFunction(SRC, 'function showDoneCard(queued)'), ctx);
+    vm.runInContext(fn(SRC, 'hideDraftOffer'), ctx);
+    vm.runInContext(fn(SRC, 'clearAnswers'), ctx);
+    vm.runInContext(fn(SRC, 'showDoneCard'), ctx);
     // submitQuestionnaire and flushQueue both refuse for a withdrawn
     // device now. The REAL predicate is lifted, not stubbed: it reads only
     // localStorage, which the harnesses already fake.
-    vm.runInContext(extractFunction(SRC, 'function consentWithdrawn()'), ctx);
+    vm.runInContext(fn(SRC, 'consentWithdrawn'), ctx);
     // submitQuestionnaire stamps the owning teacher (records are isolated per
     // teacher). The real resolver, over the same fake
     // localStorage: no owner here, so the field is left out.
-    vm.runInContext(extractFunction(SRC, 'function owningTeacherUid(kiosk)'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function submitQuestionnaire()'), ctx);
+    vm.runInContext(fn(SRC, 'owningTeacherUid'), ctx);
+    vm.runInContext(fn(SRC, 'submitQuestionnaire'), ctx);
     return { ctx, dom, marked, queuedDocs, writes };
 }
 
@@ -304,13 +280,13 @@ test('flushQueue locks the wave once the response actually lands', async () => {
     let renders = 0;
     vm.runInContext(`const QUEUE_KEY = 'marsvet_questionnaire_queue';`, ctx);
     vm.runInContext(SRC.match(/const SAVE_TIMEOUT_MS = \d+;/)[0], ctx);
-    vm.runInContext(extractFunction(SRC, 'function withTimeout(promise, ms)'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function saveDoc(doc)'), ctx);
+    vm.runInContext(fn(SRC, 'withTimeout'), ctx);
+    vm.runInContext(fn(SRC, 'saveDoc'), ctx);
     // submitQuestionnaire and flushQueue both refuse for a withdrawn
     // device now. The REAL predicate is lifted, not stubbed: it reads only
     // localStorage, which the harnesses already fake.
-    vm.runInContext(extractFunction(SRC, 'function consentWithdrawn()'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function flushQueue()'), ctx);
+    vm.runInContext(fn(SRC, 'consentWithdrawn'), ctx);
+    vm.runInContext(fn(SRC, 'flushQueue'), ctx);
 
     await ctx.flushQueue();
     assert.deepEqual(marks, ['T2'], 'the wave locks when the server confirms it');
@@ -338,13 +314,13 @@ test('a shared kiosk does not lock a wave on someone else\'s response', async ()
     });
     vm.runInContext(`const QUEUE_KEY = 'marsvet_questionnaire_queue';`, ctx);
     vm.runInContext(SRC.match(/const SAVE_TIMEOUT_MS = \d+;/)[0], ctx);
-    vm.runInContext(extractFunction(SRC, 'function withTimeout(promise, ms)'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function saveDoc(doc)'), ctx);
+    vm.runInContext(fn(SRC, 'withTimeout'), ctx);
+    vm.runInContext(fn(SRC, 'saveDoc'), ctx);
     // submitQuestionnaire and flushQueue both refuse for a withdrawn
     // device now. The REAL predicate is lifted, not stubbed: it reads only
     // localStorage, which the harnesses already fake.
-    vm.runInContext(extractFunction(SRC, 'function consentWithdrawn()'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function flushQueue()'), ctx);
+    vm.runInContext(fn(SRC, 'consentWithdrawn'), ctx);
+    vm.runInContext(fn(SRC, 'flushQueue'), ctx);
 
     await ctx.flushQueue();
     assert.deepEqual(marks, [], 'S099 landing must not lock S042');
@@ -354,7 +330,7 @@ test('a flush must not wipe answers a student is part-way through', () => {
     // renderForm() rebuilds #form-host from scratch. Doing that under a
     // student who has started answering would throw their work away in order
     // to correct a label, so the re-render is gated on the form being empty.
-    const flush = extractFunction(SRC, 'async function flushQueue()');
+    const flush = fn(SRC, 'flushQueue');
     assert.match(flush, /if \(landed && formUntouched\(\)\) renderForm\(\);/);
     // BEHAVIOURAL, because a source-text check could not tell the two spellings
     // apart. A formUntouched() that fell through to `.some(el => el.value)` over
@@ -365,7 +341,7 @@ test('a flush must not wipe answers a student is part-way through', () => {
     // already completed.
     const untouched = (documentStub) => {
         const c = vm.createContext({ document: documentStub, Array });
-        vm.runInContext(extractFunction(SRC, 'function formUntouched()'), c);
+        vm.runInContext(fn(SRC, 'formUntouched'), c);
         return vm.runInContext('formUntouched()', c);
     };
 
@@ -455,7 +431,7 @@ test('the buried offline warning is no longer the caveat', () => {
     // no database.
     // Comments stripped: the fix explains itself by naming the element it
     // stopped revealing, and an un-stripped scan would read that as the code.
-    const submit = extractFunction(SRC, 'async function submitQuestionnaire()')
+    const submit = fn(SRC, 'submitQuestionnaire')
         .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     assert.ok(!/offline-warn/.test(submit),
         'submitQuestionnaire must not rely on a warning it is about to hide');

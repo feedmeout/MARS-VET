@@ -23,6 +23,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -30,37 +31,10 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const TIMER = read('ar-app/js/writing-task-timer.js');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 
-// Brace-matched, skipping strings and comments.
-function extractFunction(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    const body = src.slice(start, i + 1);
-    assert.ok(body.length > 60, `extracted ${signature} is suspiciously short`);
-    return body;
-}
-
 // The real checkWarnings, run against a recorder. Lifted rather than
 // reimplemented so the test cannot drift from what ships.
 function makeTimer() {
-    const body = extractFunction(TIMER, 'checkWarnings(remaining) {');
+    const body = method(TIMER, 'checkWarnings');
     const warnings = [];
     const self = {
         _twoMinWarningShown: false,
@@ -154,7 +128,7 @@ test('the one-tick windows are gone from the source', () => {
     // The scan that stops them coming back — over CODE only. The fix's own
     // comment quotes the old condition to explain it, so scanning the raw body
     // flagged the explanation as the defect.
-    const body = extractFunction(TIMER, 'checkWarnings(remaining) {')
+    const body = method(TIMER, 'checkWarnings')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\/\/[^\n]*/g, '');
     assert.ok(!/remaining > 59000/.test(body), 'the 1-minute window must be gone');
@@ -176,7 +150,7 @@ test('the stale header comment was corrected', () => {
 // ── The unbounded activity log ─────────────────────────────────────────
 
 test('the activity log is capped', () => {
-    const body = extractFunction(DASH, 'addActivityItem(event) {');
+    const body = method(DASH, 'addActivityItem');
     assert.match(body, /const ACTIVITY_LOG_MAX = 500;/);
     assert.match(body, /this\.activityLog\.splice\(0, this\.activityLog\.length - ACTIVITY_LOG_MAX\)/,
         'and trimmed from the FRONT, keeping the newest — which is what both readers use');
@@ -213,8 +187,8 @@ test('the DOM feed cap is untouched', () => {
     // changing what a teacher sees, which the row does not ask for.
     // addActivityItem now repaints through renderActivityFeed (so the ×N
     // grouping applies as events arrive), and the cap of 50 lives there.
-    const body = extractFunction(DASH, 'addActivityItem(event) {');
+    const body = method(DASH, 'addActivityItem');
     assert.match(body, /this\.renderActivityFeed\(\)/);
-    const render = extractFunction(DASH, 'renderActivityFeed() {');
+    const render = method(DASH, 'renderActivityFeed');
     assert.match(render, /const items = listed\.slice\(0, 50\)/, 'the newest 50, after sorting newest first');
 });

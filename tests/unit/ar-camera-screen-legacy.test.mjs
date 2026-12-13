@@ -22,7 +22,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -45,7 +45,7 @@ test('the markup is labelled legacy/unreachable, not "True AR"', () => {
 });
 
 test('the trace behind the label — nothing shows the screen', () => {
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     const html = code(read('ar-app/index.html'));
     for (const src of [app, html]) {
         assert.ok(!/showScreen\(\s*['"]ar-camera-screen['"]\s*\)/.test(src),
@@ -63,7 +63,7 @@ test('the trace behind the label — nothing shows the screen', () => {
 test('the retained handlers still exist for the retained buttons', () => {
     // The button onclicks in the hidden markup must still resolve to globals,
     // so the placeholder is inert instead of broken if it is ever shown.
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     const html = read('ar-app/index.html');
     const block = html.slice(html.indexOf('<div id="ar-camera-screen"'), html.indexOf('<div id="writing-screen"'));
     for (const m of block.matchAll(/data-on-click="([A-Za-z]+)\(\)"/g)) {

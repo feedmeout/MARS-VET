@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -51,7 +51,7 @@ const PAGES = ['ar-app/student-login.html', 'ar-app/teacher-login.html'];
  * with a stubbed SDK that the ordinary path shows no such notice.
  */
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 test('hub: the auth gate probes for the SDK before reading off it', () => {
     const guardAt = HUB.indexOf("typeof firebase !== 'undefined'");

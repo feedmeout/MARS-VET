@@ -28,12 +28,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 function table() {
     const ctx = {
@@ -45,20 +45,6 @@ function table() {
     vm.createContext(ctx);
     vm.runInContext(read('ar-app/js/hub-i18n.js'), ctx);
     return ctx.HubI18n.map;
-}
-
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, `${sig} must still be in hub.html`);
-    let depth = 0, i = HUB.indexOf('{', at), inStr = null;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i];
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
 }
 
 const PLAIN = {
@@ -126,7 +112,7 @@ test('the print kit\'s Information options: plain in the ordinary view, the stud
         window: {},
     };
     vm.createContext(ctx);
-    vm.runInContext(fn('function pmApplyMechLabels() {') + ';window.apply = pmApplyMechLabels;', ctx);
+    vm.runInContext(fn(HUB, 'pmApplyMechLabels') + ';window.apply = pmApplyMechLabels;', ctx);
     ctx.window.apply();
     assert.deepEqual(options.map((o) => o.textContent), ['Role-divided — private evidence per role', 'Shared — same evidence for every role']);
     research = true;

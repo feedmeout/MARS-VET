@@ -37,11 +37,11 @@ import { readdirSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, isInlinedPageScript } from './page-source.mjs';
+import { readSource, isInlinedPageScript, hubSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const SCENE_DIR = resolve(repo, 'ar-app', 'js', 'ar-scenes');
 
 // ── loaders ────────────────────────────────────────────────────────────────
@@ -157,7 +157,7 @@ test('the scene viewer resolves a character role in the active language and stil
 });
 
 test('the hub scenario editor shows a built-in role in English and a teacher-made role as typed', () => {
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     const m = src.match(/const charRole = (\(char\.role && typeof char\.role === 'object'\)[\s\S]*?);\n/);
     assert.ok(m, 'renderEditCharactersList no longer resolves a bilingual role; a pair would print [object Object]');
     const charRole = (role) => vm.runInNewContext(m[1], { char: { role } });

@@ -32,12 +32,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 function loadWorld() {
     const ctx = {
@@ -154,7 +154,7 @@ test('the earlier note survives for the case it was written for', () => {
 test('the premise — a bump really can raise a LOW week to HIGH', () => {
     // If the intervention ever stops overriding the week default, the fix is
     // solving a problem that no longer exists and should be revisited.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     assert.match(APP, /const scaffoldOverride = this\._getScaffoldOverride\(\);\s*\n\s*if \(scaffoldOverride\) \{\s*\n\s*defaultLevel = scaffoldOverride;/,
         'loadScaffolding honours the teacher override over the week default');
     assert.match(APP, /data\.kind === 'scaffolding-bump'/,

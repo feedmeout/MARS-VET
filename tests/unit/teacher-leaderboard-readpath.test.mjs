@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -141,7 +141,7 @@ test('demo mode is untouched by the service being present', () => {
 
 test('hub.html loads the service BEFORE the leaderboard system', () => {
     // Order matters — leaderboard-system.js reads window.FirebaseService.
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     const svc = hub.indexOf('analytics/firebase-service.js');
     const sys = hub.indexOf('js/leaderboard-system.js');
     assert.notEqual(svc, -1, 'the hub must load firebase-service.js');

@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -68,7 +68,7 @@ function outsideMedia(css) {
     return out;
 }
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const HUB_CSS = noCssComments(HUB.slice(HUB.indexOf('<style>'), HUB.indexOf('</style>')));
 const PHONE = mediaBlocks(HUB_CSS, 'max-width: 600px');
 const STACKED = mediaBlocks(HUB_CSS, 'max-width: 699px');

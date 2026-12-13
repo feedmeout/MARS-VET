@@ -23,7 +23,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, method, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -32,24 +32,6 @@ const LA = read('ar-app/analytics/la-module.js');
 const FS = read('ar-app/analytics/firebase-service.js');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 
-/** A method or function body, by its signature (which ends with its `{`). */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    let depth = 0, i = start + signature.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return src.slice(start, i + 1);
-}
 const constLine = (src, name) => src.match(new RegExp(`^\\s*const ${name} = [^;]+;`, 'm'))[0];
 const MIN = 60 * 1000;
 
@@ -69,7 +51,7 @@ test('the heartbeat writes on change or as a keepalive, never on a dead tab', ()
     // eslint-disable-next-line no-new-func
     const Klass = new Function('Date', `${constLine(LA, 'LA_SESSION_RESUME_MAX_AGE_MS')}
         ${constLine(LA, 'LA_SESSION_KEEPALIVE_MS')}
-        return class { ${lift(LA, '_sessionHeartbeatTick() {')} ${lift(LA, '_sessionDocPrint() {')}
+        return class { ${method(LA, '_sessionHeartbeatTick')} ${method(LA, '_sessionDocPrint')}
             _liveProgressFields() { return this.live; }
             _persistSessionDoc() { this.writes++; this._sessionDocSaved = { at: Date.now(), print: this._sessionDocPrint() }; } };`)(DateFake);
     const la = new Klass();
@@ -90,7 +72,7 @@ test('pagehide ends the session as well as beforeunload, and only once', () => {
     assert.match(ctor, /if \(!this\.isActive \|\| !this\.sessionData\) return;/, 'a second unload event finds nothing to end');
     assert.match(ctor, /window\.addEventListener\('beforeunload', endForUnload\);/);
     assert.match(ctor, /window\.addEventListener\('pagehide', endForUnload\);/);
-    assert.match(lift(LA, 'endSession() {'), /this\.isActive = false/);
+    assert.match(method(LA, 'endSession'), /this\.isActive = false/);
 });
 
 function fsHarness(store) {
@@ -98,9 +80,9 @@ function fsHarness(store) {
     // eslint-disable-next-line no-new-func
     const Klass = new Function('localStorage', 'Date', `${constLine(FS, 'LOCAL_RESUME_WINDOW_FALLBACK_MS')}
         ${constLine(FS, 'LOCAL_SYNCED_SESSION_RETENTION_MS')}
-        return class FirebaseService { ${lift(FS, '_localResumeWindowMs() {')} ${lift(FS, '_readLocalSession(sessionId) {')}
-            ${lift(FS, 'static _localSessionLastActivityMs(parsed) {')} ${lift(FS, '_localSessionFinished(parsed) {')}
-            ${lift(FS, '_pruneLocalSessions() {')} };`)(store, { now: () => now, parse: Date.parse });
+        return class FirebaseService { ${method(FS, '_localResumeWindowMs')} ${method(FS, '_readLocalSession')}
+            ${method(FS, '_localSessionLastActivityMs')} ${method(FS, '_localSessionFinished')}
+            ${method(FS, '_pruneLocalSessions')} };`)(store, { now: () => now, parse: Date.parse });
     return { fs: new Klass(), setNow: (t) => { now = t; } };
 }
 
@@ -111,7 +93,7 @@ test('a quiet session counts as finished, but is retired only once its upload la
     assert.equal(fs._localSessionFinished({ session: { startTime: ago(3), lastActivityAt: ago(2.5) }, events: [] }), true, 'settled: quiet for the resume window');
     assert.equal(fs._localSessionFinished({ session: { startTime: ago(3) }, events: [{ timestamp: ago(0.5) }] }), false, 'an event inside the window keeps it open');
     assert.equal(fs._localSessionFinished({ session: {} }), false, 'a copy with no time is never settled');
-    const sync = lift(FS, 'async syncLocalStorageToFirebase() {');
+    const sync = method(FS, 'syncLocalStorageToFirebase');
     assert.match(sync, /if \(parsed\.session && batchOk && this\._localSessionFinished\(parsed\) &&/,
         'retired only after the batch landed');
 });
@@ -138,7 +120,7 @@ test('only retired copies older than 90 days are pruned, and their ids stay reti
 test('a burst of events gets strictly increasing timestamps', () => {
     const at = Date.parse('2026-11-20T09:00:00.000Z');
     // eslint-disable-next-line no-new-func
-    const Klass = new Function('Date', `return class { ${lift(LA, '_nextEventTimestamp() {')} };`)(
+    const Klass = new Function('Date', `return class { ${method(LA, '_nextEventTimestamp')} };`)(
         Object.assign(function (ms) { return new Date(ms); }, { now: () => at, parse: Date.parse }));
     const la = new Klass();
     la.events = [];
@@ -151,7 +133,7 @@ test('a burst of events gets strictly increasing timestamps', () => {
 
 test('the LA dashboard renders from what it holds on a tab return, and re-reads at most every 5 minutes', () => {
     assert.match(TD, /const LA_RELOAD_MIN_MS = 5 \* 60 \* 1000;/);
-    const fn = lift(TD, 'function refreshOnReturn() {');
+    const fn = fnOf(TD, 'refreshOnReturn');
     assert.match(fn, /if \(_realtimeLive \|\| Date\.now\(\) - _lastRemoteAt < LA_RELOAD_MIN_MS\) \{\s*renderFromCache\(\);\s*return;\s*\}\s*loadData\(\);/);
     assert.match(TD, /try \{ refreshOnReturn\(\); \} catch/);
     assert.match(TD, /scheduleCacheRender\(\);/, 'a local storage event re-renders, it does not re-read 500 sessions');

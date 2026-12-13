@@ -25,7 +25,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -257,7 +257,7 @@ test('in a demonstration tab, a platform page a script opens stays in the demo; 
     // The hub's "Open live dashboard" no longer opens a window: since 2 Dec
     // 2026 it navigates its own tab, which keeps the tab's demo flag, so the
     // dashboard stays in the demo with no rewrite needed.
-    assert.match(read('ar-app/hub.html'), /window\.location\.href = 'teacher-dashboard\/index\.html';/);
+    assert.match(hubSource(), /window\.location\.href = 'teacher-dashboard\/index\.html';/);
 });
 
 test('the analytics dashboard seeds its sample data in any demonstration tab, ?demo or not', () => {

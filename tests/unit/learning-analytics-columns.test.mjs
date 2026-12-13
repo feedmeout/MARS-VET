@@ -63,37 +63,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { repoSource, method } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 const DE = read('ar-app/analytics/data-export.js');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
 const CANON = read('ar-app/js/contribution-types.js');
-
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let depth = 0, i = src.indexOf('{', at), s = null, l = false, b = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (l) { if (c === '\n') l = false; continue; }
-        if (b) { if (c === '*' && n === '/') { b = false; i++; } continue; }
-        if (s) { if (c === '\\') { i++; continue; } if (c === s) s = null; continue; }
-        if (c === '/' && n === '/') { l = true; i++; continue; }
-        if (c === '/' && n === '*') { b = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { s = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
 
 // The canon, executed.
 const canonWin = {};
@@ -105,8 +82,7 @@ const canonWin = {};
 }
 const CANON_LIST = canonWin.MARSVET_ContributionTypes.list();
 
-const DE_BLOCK = method(DE,
-    '_assembleLocationMetricsFromEvents(events, sessionData, locationIndex) {');
+const DE_BLOCK = method(DE, '_assembleLocationMetricsFromEvents');
 
 /** data-export's real turn-balance arithmetic, lifted out of the method. */
 function deTurnBalance(events, locationIndex) {
@@ -130,7 +106,7 @@ function raeTurnBalance(events) {
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('var o = { ' + method(RAE, 'calculateTurnBalance(turnEvents) {') + ' };', ctx);
+    vm.runInContext('var o = { ' + method(RAE, 'calculateTurnBalance') + ' };', ctx);
     return ctx.o.calculateTurnBalance(events.filter((e) => CANON_LIST.indexOf(e.eventType) !== -1));
 }
 
@@ -206,11 +182,11 @@ test('the premise — a display name cannot be pseudonymised, a T### can', () =>
     // Which is why name-first emptied the column rather than leaking anything,
     // and why id-first fills it. The passthrough test is delegated: it lives in
     // PseudonymisedIds.isExportablePseudonym, which owns the definition.
-    const body = method(DE, 'pseudonymiseTeamId(value) {');
+    const body = method(DE, 'pseudonymiseTeamId');
     assert.match(body, /this\._isExportable\(translated\)/,
         'the exportable-pseudonym check is what lets a T### through');
     assert.match(body, /return null;/, 'and an unmappable display name fails closed');
-    assert.match(method(DE, '_isExportable(value) {'),
+    assert.match(method(DE, '_isExportable'),
         /window\.PseudonymisedIds\.isExportablePseudonym\(value\)/);
     // Run the real predicate: T### through, a student-chosen name refused.
     const ids = read('ar-app/js/pseudonymised-ids.js');
@@ -237,7 +213,7 @@ test('an unrecorded session flag is null, not a measured false', () => {
     const ctx = { JSON, localStorage: { getItem: () => null }, console: { warn() {} } };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('var o = { ' + method(DE, '_getSessionFlags(sessionId) {') + ' };', ctx);
+    vm.runInContext('var o = { ' + method(DE, '_getSessionFlags') + ' };', ctx);
     const flags = ctx.o._getSessionFlags('sess_1');
     assert.equal(flags.ar_technical_issue, null);
     assert.equal(flags.used_backup_paper, null);
@@ -249,14 +225,14 @@ test('a flag that WAS recorded still reports its boolean', () => {
     const ctx = { JSON, localStorage: { getItem: (k) => store[k] ?? null }, console: { warn() {} } };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('var o = { ' + method(DE, '_getSessionFlags(sessionId) {') + ' };', ctx);
+    vm.runInContext('var o = { ' + method(DE, '_getSessionFlags') + ' };', ctx);
     const flags = ctx.o._getSessionFlags('sess_1');
     assert.equal(flags.ar_technical_issue, true);
     assert.equal(flags.used_backup_paper, false, 'present record, absent key, is a real false');
 });
 
 test('the CSV writer renders an unrecorded flag as an empty cell', () => {
-    const body = method(DE, '_sessionLogToCSV(records) {');
+    const body = method(DE, '_sessionLogToCSV');
     assert.match(body, /if \(val === null \|\| val === undefined\) return '';/);
     assert.match(body, /'ar_technical_issue',/);
 });

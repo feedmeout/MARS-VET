@@ -21,7 +21,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -226,7 +226,7 @@ test('every CSV writer has the guard, but the research archive, whose files are 
     assert.ok(!ra.includes('/^[=+\\-@\\t\\r]/'), 'the archive file must stay byte for byte');
     assert.match(ra.replace(/\s*\n\s*\*\s*/g, ' '), /No formula guard[^.]*: the table is rebuilt byte for byte and checked against the SHA-256 of the original study file/);
     // hub.html builds no CSV of its own: its exports go through DataExport.
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.ok(!hub.includes(".join(',')"), 'hub.html joins a CSV row itself');
     assert.match(hub, /window\.DataExport\.questionnairesToCSV\(/);
 });

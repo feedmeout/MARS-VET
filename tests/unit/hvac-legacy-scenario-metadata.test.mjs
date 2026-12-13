@@ -26,7 +26,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -50,8 +50,8 @@ function catalogue() {
 const byId = (list, id) => list.find((s) => s.id === id);
 
 test('1. the premise: the renderers really do fall back as described', () => {
-    const app = read('ar-app/app.js');
-    const hub = read('ar-app/hub.html');
+    const app = appSource();
+    const hub = hubSource();
     assert.ok(app.includes('${scenario.estimatedDuration || 45}'), 'student card fallback is 45');
     assert.ok(hub.includes('(scenario.estimatedDuration || 40)'), 'print kit fallback is 40');
     // The group size no longer comes from the catalogue: teams of two, three

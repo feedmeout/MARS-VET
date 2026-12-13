@@ -23,27 +23,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { hubSource, fnBody } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
-
-/** A function body, brace-matched from its signature (no regex literals inside). */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
+const HUB = hubSource();
 
 /**
  * Runs the real adoptLocalSessionRecord with the module-level state it
@@ -51,7 +33,7 @@ function body(src, sig) {
  */
 function adopt({ prior, timer, stored }) {
     const calls = [];
-    const fn = body(HUB, 'function adoptLocalSessionRecord() {');
+    const fn = fnBody(HUB, 'adoptLocalSessionRecord');
     // eslint-disable-next-line no-new-func
     const run = new Function('localStorage', 'SESSION_STATES', 'prior', 'timer',
         'clearTimeout', 'watchClassSessionDoc', 'mcUpdateSessionUI', '_armAdoptedSessionClock',
@@ -104,9 +86,9 @@ test('a session ended elsewhere still clears and does not arm', () => {
 
 test('it is the same helper the other two adopt paths use', () => {
     // One shared helper — the rule. A private copy would drift again.
-    const fn = body(HUB, 'function adoptLocalSessionRecord() {');
+    const fn = fnBody(HUB, 'adoptLocalSessionRecord');
     assert.equal((fn.match(/_armAdoptedSessionClock\(\)/g) || []).length, 1);
     assert.ok(!/setInterval\(|startSessionUpdateInterval\(/.test(fn), 'no inline arming');
-    const load = body(HUB, 'async function loadActiveSession() {');
+    const load = fnBody(HUB, 'loadActiveSession');
     assert.equal((load.match(/_armAdoptedSessionClock\(\)/g) || []).length, 2, 'the adoption pair is intact');
 });

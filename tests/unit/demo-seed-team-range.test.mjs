@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -355,7 +355,7 @@ test('the residue sweep still names the hub\u2019s pin key', () => {
     // demonstration, inherited by a real teacher on a shared staff-room browser,
     // would be a far worse fault than the field being blank.
     const CFG = readSource(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
-    const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
+    const HUB = hubSource();
     const key = /const CONDITION_STORAGE_KEY = '([^']+)'/.exec(HUB)[1];
     const at = CFG.indexOf('MARSVET_clearDemoResidue');
     assert.notEqual(at, -1, 'the demo residue sweep is gone');

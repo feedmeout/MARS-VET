@@ -18,7 +18,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -27,7 +27,7 @@ const RULES = read('firestore.rules');
 const LA = read('ar-app/analytics/la-module.js');
 const FS = read('ar-app/analytics/firebase-service.js');
 const CS = read('ar-app/js/condition-system.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 function fnBody(src, signature) {
     const at = src.indexOf(signature);

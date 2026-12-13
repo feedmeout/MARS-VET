@@ -37,35 +37,21 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const RULES = read('firestore.rules');
-
-/** A function body including its signature, brace-matched. */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(at, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
 
 /** Strip comments — several assertions below would otherwise match prose. */
 function code(s) {
     return s.replace(/^[ \t]*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-const GRADING = () => code(body(HUB, 'async function mcLoadPendingSubmissions() {'));
+const GRADING = () => code(fnOf(HUB, 'mcLoadPendingSubmissions'));
 
 // ── the grading pane ────────────────────────────────────────────────────────
 
@@ -109,7 +95,7 @@ test('a missing uid still falls through rather than querying uid=null', () => {
 // ── the sibling that was NOT a defect, so it stays that way ─────────────────
 
 test('the sandbox reset is scoped too', () => {
-    const fn = body(HUB, 'async function mcV2ResetDefaultClass() {');
+    const fn = fnOf(HUB, 'mcV2ResetDefaultClass');
     assert.match(code(fn), /if \(window\.currentTeacher\?\.uid\) \{\s*\n\s*q = q\.where\('teacherId', '==', window\.currentTeacher\.uid\);/,
         'the admin waiver is back on a DELETE against the shipped class name');
     assert.ok(!/isAdmin/.test(code(fn)),
@@ -147,7 +133,7 @@ test('the Admin-tab research export KEEPS its deployment-wide scope', () => {
     // The contrast that makes the rule legible: an admin waiver belongs where
     // the feature is deployment-wide by definition. Removing it here would be
     // over-correcting, and the test asserts that nobody did.
-    const fn = body(HUB, 'function scopeResearchQuery(query) {');
+    const fn = fnOf(HUB, 'scopeResearchQuery');
     assert.match(code(fn), /if \(!window\.currentTeacher\?\.isAdmin && window\.currentTeacher\?\.uid\)/,
         'the research export lost its admin waiver — that one is on purpose');
 });

@@ -24,27 +24,14 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const read = (p) => readSource(resolve(root, p), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const LA = read('ar-app/analytics/la-module.js');
 const SV = read('ar-app/scene-viewer.html');
-
-// A class method's source, "name(args) { … }", found at its 4-space indent.
-function method(src, name) {
-    const at = src.indexOf('\n    ' + name + '(');
-    assert.notEqual(at, -1, name + '() moved');
-    const open = src.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < src.length; i++) {
-        if (src[i] === '{') depth++;
-        else if (src[i] === '}') { depth--; if (depth === 0) return src.slice(at + 5, i + 1); }
-    }
-    throw new Error('unbalanced ' + name);
-}
 
 const plain = (o) => JSON.parse(JSON.stringify(o));
 

@@ -26,37 +26,11 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SRC = readSource(resolve(repo, 'ar-app', 'research-questionnaire.html'), 'utf8');
-
-function extractFunction(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    const body = src.slice(start, i + 1);
-    assert.ok(body.length > 40, `extracted ${signature} is suspiciously short`);
-    return body;
-}
 
 // Build a context holding withTimeout / saveDoc / queueDoc / flushQueue over a
 // controllable Firestore and localStorage.
@@ -116,15 +90,15 @@ function load({ setBehaviour = 'resolve', limitBytes = Infinity, seed = {},
     const timeoutSrc = SRC.match(/const SAVE_TIMEOUT_MS = \d+;/);
     assert.ok(timeoutSrc, 'SAVE_TIMEOUT_MS must be declared in the page');
     vm.runInContext(timeoutSrc[0], ctx);
-    vm.runInContext(extractFunction(SRC, 'function withTimeout(promise, ms)'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function saveDoc(doc)'), ctx);
-    vm.runInContext(extractFunction(SRC, 'function queueDoc(doc)'), ctx);
+    vm.runInContext(fn(SRC, 'withTimeout'), ctx);
+    vm.runInContext(fn(SRC, 'saveDoc'), ctx);
+    vm.runInContext(fn(SRC, 'queueDoc'), ctx);
     // flushQueue now refuses to transmit for a withdrawn student. The
     // REAL predicate is lifted, not stubbed: it only reads localStorage, which
     // the harness already fakes, so lifting keeps the thing that decides
     // whether a withdrawal is honoured genuinely under test.
-    vm.runInContext(extractFunction(SRC, 'function consentWithdrawn()'), ctx);
-    vm.runInContext(extractFunction(SRC, 'async function flushQueue()'), ctx);
+    vm.runInContext(fn(SRC, 'consentWithdrawn'), ctx);
+    vm.runInContext(fn(SRC, 'flushQueue'), ctx);
     return { ctx, store, writes, marked, renders: () => renders };
 }
 

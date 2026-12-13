@@ -47,12 +47,12 @@ import vm from 'node:vm';
 import {
     parseScenariosData, repoPaths, loadNormalizer, liftFunction, liftConstExpression,
 } from '../../scripts/prescene-sources.mjs';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
 const PATHS = repoPaths(REPO);
-const HUB = readSource(resolve(REPO, 'ar-app/hub.html'), 'utf8');
+const HUB = hubSource();
 const GEN = liftFunction(HUB, 'generateCaseMats').body;
 const CJ = createRequire(import.meta.url)(resolve(REPO, 'ar-app/js/clue-judgement.js'));
 

@@ -43,7 +43,7 @@ import {
     sentenceLengths, numberTokens, wordCount, budgetFor, stationsOf, tokenFound, findAnswer, main,
 } from '../../scripts/prescene-lint.mjs';
 import { matchBracket, liftMethod, skipRegex, parseScenariosData } from '../../scripts/prescene-sources.mjs';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -841,7 +841,7 @@ function appWhole() {
         navigator: window.navigator, location: window.location, setTimeout, clearTimeout, setInterval, clearInterval,
         alert() {}, URLSearchParams, CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
     });
-    vm.runInContext(readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8'), vctx, { filename: 'app.js' });
+    vm.runInContext(appSource(), vctx, { filename: 'app.js' });
     appSandbox = vctx;
     return vctx;
 }

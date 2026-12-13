@@ -27,6 +27,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -134,7 +135,7 @@ test('case 6: a keyDetail-only perspective still gets its key detail, and no emp
 test('case 7: app.js wraps the card in a plain box, with no legacy frame', () => {
     // showRoleActions does not wrap innerContent in a legacy frame. The v3 card and brief draw their own frame and
     // heading; the wrapper is a plain box whatever is in it.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     const at = APP.indexOf('\n    showRoleActions() {');
     const fn = APP.slice(at, APP.indexOf('\n    }\n', at));
     assert.match(fn, /const roleContent = '<div class="role-card">' \+ innerContent \+ '<\/div>';/);

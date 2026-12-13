@@ -19,38 +19,15 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource, methodBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
-function extractMethod(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(open, i + 1);
-}
-
-const PROCEED = extractMethod(APP, 'async proceedAfterWriting() {');
-const FIRST_UNFINISHED = extractMethod(APP, 'async _firstUnfinishedWritingLocation() {');
+const PROCEED = methodBody(APP, 'proceedAfterWriting');
+const FIRST_UNFINISHED = methodBody(APP, '_firstUnfinishedWritingLocation');
 
 // Build the two methods over a stub app. `submitted` lists the location
 // indices that have a resolvable response; `teamTruth` is what the network

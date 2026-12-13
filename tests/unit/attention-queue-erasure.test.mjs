@@ -24,46 +24,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { repoSource, fn as fnOf } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const CASCADE = read('scripts/process-deletion-requests.mjs');
 
 /** Code only — the doc comments name the collections matter here. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/**
- * Brace-match a function out of the source, skipping strings AND comments.
- * Never a fixed-size window: a comment added above the target moves it.
- */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /** The real shared predicate, loaded the way a page loads it. */
 function loadFilter() {
@@ -110,11 +78,11 @@ function runSubscribeAll(docsByCollection, { window: win = { MarsErasure: loadFi
     const src = [
         'var IN_LIMIT = 9;',
         'var warnedNoFilter = false;',
-        lift(AQ, 'function authUid() {'),
-        lift(AQ, 'function chunkTeamIds(ids) {'),
-        lift(AQ, 'function keepVisible(snap) {'),
-        lift(AQ, 'function subscribeByTeam(db, collection, chunks, mapDoc, onCache) {'),
-        lift(AQ, 'function subscribeAll() {'),
+        fnOf(AQ, 'authUid'),
+        fnOf(AQ, 'chunkTeamIds'),
+        fnOf(AQ, 'keepVisible'),
+        fnOf(AQ, 'subscribeByTeam'),
+        fnOf(AQ, 'subscribeAll'),
     ].join('\n');
 
     // eslint-disable-next-line no-new-func

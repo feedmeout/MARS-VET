@@ -32,7 +32,7 @@ import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -40,7 +40,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const lib = await import(pathToFileURL(resolve(repo, 'scripts/research-archive-lib.mjs')).href);
 
 const SRC = read('ar-app/js/research-archive.js');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const RULES = read('firestore.rules');
 
 /**

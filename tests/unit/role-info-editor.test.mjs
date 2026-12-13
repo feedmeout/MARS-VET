@@ -31,33 +31,12 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { appSource, hubSource, fn } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..', '..');
-const read = (p) => readSource(resolve(root, p), 'utf8');
 
-const HUB = read('ar-app/hub.html');
-const APP = read('ar-app/app.js');
-
-/** Pull one `function name(...) { ... }` out of a source file by brace matching. */
-function extractFunction(src, name) {
-    const at = src.indexOf(`function ${name}(`);
-    assert.notEqual(at, -1, `function ${name} must exist`);
-    const open = src.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < src.length; i++) {
-        if (src[i] === '{') depth++;
-        else if (src[i] === '}') {
-            depth--;
-            if (depth === 0) return src.slice(at, i + 1);
-        }
-    }
-    throw new Error(`unbalanced braces in ${name}`);
-}
+const HUB = hubSource();
+const APP = appSource();
 
 const GREEK = 'ΜΟΝΟ ΑΦΗΓΗΤΗΣ: Το σύνθημα του Υπουργείου';
 
@@ -79,7 +58,7 @@ function runSave(boxes, roleExclusiveInfo) {
         }
     };
     vm.createContext(ctx);
-    vm.runInContext(extractFunction(HUB, 'saveCurrentRoleInfoToMemory'), ctx);
+    vm.runInContext(fn(HUB, 'saveCurrentRoleInfoToMemory'), ctx);
     vm.runInContext('saveCurrentRoleInfoToMemory()', ctx);
     return ctx.currentEditScenario.locations[0].content.roleExclusiveInfo;
 }

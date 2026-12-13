@@ -37,6 +37,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -264,7 +265,7 @@ test('only the census calls the reclaim, and it reads every registered number', 
     // caller reading a partial set would re-mint a live id.
     const callers = ['ar-app/js/team-manager.js', 'ar-app/js/team-manager-ui.js',
                      'ar-app/app.js', 'ar-app/js/demo-mode.js']
-        .map(read).map(code).join('\n');
+        .map(repoSource).map(code).join('\n');
     const uses = (callers.match(/setTeamCounterFromLiveSet\(/g) || []).length;
     assert.equal(uses, 1, 'exactly one caller');
     const tm = code(TM);

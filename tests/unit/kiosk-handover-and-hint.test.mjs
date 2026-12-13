@@ -35,28 +35,14 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const Q = read('ar-app/research-questionnaire.html');
-const HUB = read('ar-app/hub.html');
-
-/** A function body, brace-matched from its signature. */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
+const HUB = hubSource();
 
 // ── the offer is withdrawn when it stops being true ─────────────────────────
 
@@ -73,18 +59,18 @@ test('answering anything takes the hand-over offer down', () => {
 test('and a hand-over or a submit takes it down too', () => {
     // clearAnswers is the one place that runs on both — its own docstring says
     // so — which is why the call belongs there instead of in two callers.
-    const fn = body(Q, 'function clearAnswers() {');
+    const fn = fnBody(Q, 'clearAnswers');
     assert.match(fn, /hideDraftOffer\(\);/);
     assert.ok(fn.indexOf('hideDraftOffer()') < fn.indexOf("host.innerHTML = ''"),
         'take it down before the screen is rebuilt under it');
     // Both callers still go through it.
     assert.ok((Q.match(/\n\s*clearAnswers\(\);/g) || []).length >= 2,
         'submit and "Next student" must both still clear');
-    assert.match(body(Q, 'function resetForNextStudent() {'), /clearAnswers\(\);/);
+    assert.match(fnBody(Q, 'resetForNextStudent'), /clearAnswers\(\);/);
 });
 
 test('the helper actually hides the bar, and guards a missing one', () => {
-    const fn = body(Q, 'function hideDraftOffer() {');
+    const fn = fnBody(Q, 'hideDraftOffer');
     assert.match(fn, /getElementById\('draft-resume'\)/);
     assert.match(fn, /if \(bar\) bar\.style\.display = 'none';/);
 });
@@ -92,7 +78,7 @@ test('the helper actually hides the bar, and guards a missing one', () => {
 test('the offer is still MADE — the fix must not have silenced it', () => {
     // A real student who refreshes mid-questionnaire has to get their answers
     // back. That is the loss path the bar exists for.
-    const fn = body(Q, 'function offerDraft(adopt) {');
+    const fn = fnBody(Q, 'offerDraft');
     assert.match(fn, /bar\.style\.display = '';/);
     assert.match(fn, /yes\.onclick = \(\) => \{/);
     assert.match(fn, /no\.onclick = \(\) => \{/);
@@ -151,7 +137,7 @@ test('and the sweep would otherwise still have taken it', () => {
     // Pin that PRESERVE is load-bearing here: the key starts with the very
     // prefix SHOULD_REMOVE matches, so nothing else was protecting it.
     const at = HUB.indexOf('const SHOULD_REMOVE = (key) => {');
-    const fn = body(HUB, 'const SHOULD_REMOVE = (key) => {');
+    const fn = fnBody(HUB, 'SHOULD_REMOVE');
     assert.notEqual(at, -1);
     assert.match(fn, /if \(!key \|\| PRESERVE\.has\(key\)\) return false;/);
     assert.match(fn, /key\.startsWith\('marsvet-'\)/);

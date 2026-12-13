@@ -40,11 +40,11 @@ import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import minimatch from 'minimatch';
-import { readSource } from './page-source.mjs';
+import { readSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const CONFIG = read('ar-app/js/camera-ar-config.js');
 const SWITCH_LINE = /^( {4}var CAMERA_AR_ENABLED = )(true|false);$/m;
 // The config as it ships, with the one switch line set to false.

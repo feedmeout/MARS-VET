@@ -33,13 +33,14 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const LS = read('ar-app/js/living-story.js');
 const VOCAB = read('ar-app/js/vocab.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const CSS = read('ar-app/app-styles.css');
 
 // Code only — both fixes quote the old arithmetic in their comments.

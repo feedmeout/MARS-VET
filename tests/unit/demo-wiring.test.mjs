@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const app = (f) => readSource(resolve(here, '..', '..', 'ar-app', f), 'utf8');
@@ -46,7 +46,7 @@ test('demo.html entry buttons set the flag and lead into the real app pages', ()
 });
 
 test('the student app honours demo mode at its two gates', () => {
-    const a = app('app.js');
+    const a = appSource();
     assert.ok(a.includes('_isDemoMode()'), 'the demo-mode helper must exist');
     const week = a.slice(a.indexOf('getCurrentWeek() {'), a.indexOf('getCurrentWeek() {') + 700);
     assert.ok(week.includes('_isDemoMode'), 'demo visitors must have every week unlocked');

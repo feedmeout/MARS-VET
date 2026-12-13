@@ -33,7 +33,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -120,7 +120,7 @@ test('5. the printed classroom deck is untouched, on purpose', () => {
     // Print is a different typographic call and the comment beside it records
     // a teacher request. If someone removes it later the test fails, which is the
     // point: it should be a decision, not a sweep.
-    const HUB = read('ar-app/hub.html');
+    const HUB = hubSource();
     assert.match(HUB, /\.cm-rcard \.cm-rbody, \.cm-decision p, \.cm-panel ul, \.cm-deck-note \{ text-align: justify; \}/,
         'the printed deck lost its justification — was that asked for?');
     assert.match(HUB, /teacher request/,

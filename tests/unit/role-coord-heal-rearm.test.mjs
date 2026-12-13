@@ -22,39 +22,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { appSource, method } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const APP = appSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 /**
  * @param writingActive  is #writing-screen carrying .active
@@ -63,7 +35,7 @@ function member(sig) {
 function app({ writingActive = false, noDom = false } = {}) {
     const claims = [];
     // CLASS body — members are NOT comma-separated.
-    const src = [member('_writingTaskInProgress()'), member('_flushDeferredRoleCoord()')].join('\n');
+    const src = [method(APP, '_writingTaskInProgress'), method(APP, '_flushDeferredRoleCoord')].join('\n');
     const document = {
         getElementById: (id) => {
             if (noDom) throw new Error('no dom');
@@ -139,7 +111,7 @@ test('a deferral survives until it is safe, then runs', () => {
     // then flush once the screen changes.
     const claims = [];
     let active = true;
-    const src = [member('_writingTaskInProgress()'), member('_flushDeferredRoleCoord()')].join('\n');
+    const src = [method(APP, '_writingTaskInProgress'), method(APP, '_flushDeferredRoleCoord')].join('\n');
     const document = { getElementById: (id) => (id === 'writing-screen'
         ? { classList: { contains: (c) => c === 'active' && active } } : null) };
     const C = new Function('document', 'claims', 'return class A {\n' +
@@ -158,7 +130,7 @@ test('a deferral survives until it is safe, then runs', () => {
 test('a failing claim clears the flag rather than retrying forever', () => {
     // showScreen calls the flush on every screen change; a permanently-failing
     // claim that kept the flag set would retry on each one.
-    const src = [member('_writingTaskInProgress()'), member('_flushDeferredRoleCoord()')].join('\n');
+    const src = [method(APP, '_writingTaskInProgress'), method(APP, '_flushDeferredRoleCoord')].join('\n');
     const document = { getElementById: () => null };
     const C = new Function('document', 'return class A {\n' +
         '  constructor() { this._roleCoordStaleAfterHeal = false; }\n' +
@@ -197,7 +169,7 @@ test('the other three channels are still re-armed unconditionally', () => {
 });
 
 test('the heal still adopts the canonical team', () => {
-    const h = code(member('async _healTeamIdFromRoster()'));
+    const h = code(method(APP, '_healTeamIdFromRoster'));
     assert.match(h, /this\.teamId = team\.id;/);
     assert.match(h, /team_id_healed/, 'the research event must survive');
 });

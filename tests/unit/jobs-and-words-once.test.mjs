@@ -38,7 +38,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -48,7 +48,7 @@ const DATA = read('ar-app/scenarios-data.js');
 const SPLIT = ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js'].map((f) => read('ar-app/' + f)).join('\n');
 const SV = read('ar-app/scene-viewer.html');
 const INDEX = read('ar-app/index.html');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const SEAMS = read('ar-app/analytics/export-seams.js');
 
 /** Comments stripped, so a note that names what went is not taken for code. */

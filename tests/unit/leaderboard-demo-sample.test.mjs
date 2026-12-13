@@ -26,7 +26,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, method, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -36,31 +36,6 @@ const LBUI = read('ar-app/js/leaderboard-ui.js');
 const DEMO = read('ar-app/js/demo-mode.js');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 const plain = (x) => JSON.parse(JSON.stringify(x));
-
-/** Brace-match a function out of the source, skipping strings and comments. */
-function lift(src, signature, from = 0) {
-    const start = src.indexOf(signature, from);
-    assert.notEqual(start, -1, `${signature} must exist`);
-    const open = src.indexOf('{', start + signature.length - 1);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /** The platform demo's sample, as demo-mode.js seedSample sets it on the page. */
 function demoSample() {
@@ -185,7 +160,7 @@ test('the new words are in both tables, in both languages, and the student sees 
             assert.match(entry, /el: '/);
         }
     }
-    const pick = lift(LBUI, 'renderStudentDashboard(containerId, options = {}) {');
+    const pick = method(LBUI, 'renderStudentDashboard');
     assert.match(pick, /stored\.teams\[id\]\.teamName === teamId/);
     assert.match(pick, /teamId = own \|\| teamIds\[Math\.min\(2, teamIds\.length - 1\)\];/);
 });
@@ -197,11 +172,11 @@ function laSample({ openDemo }) {
     const vocab = TD.slice(vocabAt, TD.indexOf(']);', vocabAt) + 3);
     const body = [
         vocab,
-        lift(TD, 'function analyzeDemoVocab(text) {'),
-        lift(TD, 'function stationsPerScenario() {'),
-        lift(TD, 'function buildLADemoSessions() {'),
-        TD.includes('function isOpenDemoTab() {') ? lift(TD, 'function isOpenDemoTab() {') : 'function isOpenDemoTab() { return false; }',
-        TD.includes('function buildOpenDemoLASessions() {') ? lift(TD, 'function buildOpenDemoLASessions() {') : '',
+        fn(TD, 'analyzeDemoVocab'),
+        fn(TD, 'stationsPerScenario'),
+        fn(TD, 'buildLADemoSessions'),
+        TD.includes('function isOpenDemoTab() {') ? fn(TD, 'isOpenDemoTab') : 'function isOpenDemoTab() { return false; }',
+        TD.includes('function buildOpenDemoLASessions() {') ? fn(TD, 'buildOpenDemoLASessions') : '',
         'return buildLADemoSessions();',
     ].join('\n');
     const window = { ResearchConfig: { STATIONS_PER_SESSION: 2 }, MARSVET_DEMO_STORAGE: openDemo ? { prefix: 'demo-open:' } : undefined };

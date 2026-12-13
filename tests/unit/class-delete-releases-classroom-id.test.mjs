@@ -25,32 +25,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const HUB = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
+const HUB = hubSource();
 const IDS = readSource(resolve(repo, 'ar-app/js/pseudonymised-ids.js'), 'utf8');
-
-/** A function, brace-matched from its signature, strings and comments aware. */
-function fn(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let depth = 0, i = at + sig.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1);
-}
 
 /** One hub device: the real PseudonymisedIds and the real delete, on one localStorage. */
 function hub() {
@@ -78,7 +58,7 @@ function hub() {
     const del = new Function('window', 'AppState', 'localStorage', 'currentSession', 'SESSION_STATES', 'hubT',
         'mvConfirm', 'getClasses', 'saveClasses', 'mcSettingsShowStatus', 'endSessionForDeletedClass',
         'getConditionAssignments', 'saveConditionAssignments', 'mcRenderClassList',
-        fn(HUB, 'async function mcSettingsDeleteClass() {') + '\nreturn mcSettingsDeleteClass;');
+        fn(HUB, 'mcSettingsDeleteClass') + '\nreturn mcSettingsDeleteClass;');
     const run = del(
         { AppState }, AppState, localStorage, null, { ENDED: 'ended' }, (_k, en) => en,
         async () => true, () => classes.slice(), (c) => { classes = c; }, () => {}, async () => true,

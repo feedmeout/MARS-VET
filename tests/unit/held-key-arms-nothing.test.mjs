@@ -34,48 +34,19 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { appSource, method } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+const APP = appSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** Brace-match a method out of the class, skipping strings and comments. */
-function lift(signature) {
-    const start = APP.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = APP.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return APP.slice(start, i + 1);
-}
-
 const app = (() => {
     const parts = [
-        lift('_restoreSubmitButtonAffordance() {'),
-        lift('_pendingDocIsForCurrentLocation(data) {'),
-        lift('_markWritingAnalyticsCommitted(key) {'),
-        lift('_persistWritingCommitted() {'),
-        lift('_onPendingSubmissionFinalized(docId, data) {'),
+        method(APP, '_restoreSubmitButtonAffordance'),
+        method(APP, '_pendingDocIsForCurrentLocation'),
+        method(APP, '_markWritingAnalyticsCommitted'),
+        method(APP, '_persistWritingCommitted'),
+        method(APP, '_onPendingSubmissionFinalized'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func
     return new Function(`return ({ ${parts} });`)();
@@ -156,7 +127,7 @@ test('a key already in the hydrated set (an in-page pass) arms nothing either', 
 });
 
 test('the marker is consulted before the arm', () => {
-    const body = code(lift('_onPendingSubmissionFinalized(docId, data) {'));
+    const body = code(method(APP, '_onPendingSubmissionFinalized'));
     const mark = body.indexOf('if (!this._markWritingAnalyticsCommitted(finalizeKey)) return;');
     const arm = body.indexOf('window.LA.trackSessionStart(');
     assert.ok(mark > 0 && arm > mark, 'a held key returns before trackSessionStart can run');

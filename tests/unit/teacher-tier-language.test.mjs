@@ -18,16 +18,12 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const HUB_I18N = read('ar-app/js/hub-i18n.js');
 const CORE = read('ar-app/js/i18n-core.js');
 const TD = read('ar-app/analytics/teacher-dashboard.html');

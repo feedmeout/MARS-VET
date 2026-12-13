@@ -42,7 +42,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -328,7 +328,7 @@ test('every station\'s role-exclusive detail yields grading requirements for all
         localStorage: storage, sessionStorage: storage, navigator: window.navigator, location: window.location,
         setTimeout, clearTimeout, setInterval, clearInterval, alert() {}, URLSearchParams,
         CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } } });
-    vm.runInContext(read('ar-app/app.js'), ctx, { filename: 'app.js' });
+    vm.runInContext(appSource(), ctx, { filename: 'app.js' });
     const app = vm.runInContext('Object.create(MARSVETApp.prototype)', ctx);
     for (const { sc } of EXT) {
         for (const loc of sc.locations) {
@@ -501,7 +501,7 @@ test('the extension scenes are registered wherever the built-in scenes are', () 
 
 // ── 7. reachable from the library, absent from week sequencing ─────────────
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 /** The hub's Session tab, run against the real catalogue for a class on `week`. */
 function sessionTab(week, track = 'tourism') {
@@ -659,7 +659,7 @@ test('the student app drops into an extension scenario the live session names, a
         setTimeout, clearTimeout, setInterval, clearInterval, alert() {}, URLSearchParams,
         CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } } });
     vm.runInContext(read('ar-app/scenarios-data.js'), ctx, { filename: 'scenarios-data.js' });
-    vm.runInContext(read('ar-app/app.js'), ctx, { filename: 'app.js' });
+    vm.runInContext(appSource(), ctx, { filename: 'app.js' });
     const app = vm.runInContext('Object.create(MARSVETApp.prototype)', ctx);
     const loaded = [];
     Object.assign(app, {
@@ -696,7 +696,7 @@ test('the student app drops into an extension scenario the live session names, a
 
     // The scenario list: no week unlocks a library card; it is listed only
     // when it can be opened, after the weeks, labelled Library in both languages.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     const list = fn(APP, '    loadScenarioList() {');
     assert.match(list, /\.filter\(s => !isLibrary\(s\) \|\| libraryOpen\(s\)\)/);
     assert.match(list, /this\._liveSession && this\._liveSession\.scenarioId === s\.id/);
@@ -724,7 +724,7 @@ test('an extension runs its writing at the class week\'s scaffolding level; the 
     assert.equal(W.getScaffoldingWeekForScenario(null, 5), undefined);
     // The surfaces that decide the level use it: the writing screen (with the
     // class's week), the teacher's override reset, and the grading mirror.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     assert.equal((APP.match(/getScaffoldingWeekForScenario\(this\.currentScenario, this\.getCurrentWeek\(\)\)/g) || []).length, 2);
     assert.match(fn(HUB, 'function mcRenderAnswerMirror(reportText, scenarioId, locationIndex) {'),
         /window\.isExtensionScenario\(scenario\)[\s\S]*getScaffoldingWeekForScenario\(scenario, _cls/);

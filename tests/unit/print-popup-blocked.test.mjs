@@ -21,12 +21,12 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 // Every `x = window.open(...)` in the hub, with the ten lines that follow —
 // the window in which a deref would happen.

@@ -28,13 +28,13 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
-const APP = read('ar-app/app.js');
+const HUB = hubSource();
+const APP = appSource();
 const SW = read('ar-app/sw.js');
 
 function loadWorld() {

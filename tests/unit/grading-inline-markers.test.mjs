@@ -22,7 +22,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -115,7 +115,7 @@ test('an unaligned report carries NO spans', () => {
 });
 
 test('the hub wraps each value in a numbered, status-classed marker', () => {
-    const HUB = read('ar-app/hub.html');
+    const HUB = hubSource();
     assert.match(HUB, /mirror\.aligned && Array\.isArray\(mirror\.spans\)/,
         'annotation is gated on certain alignment');
     assert.match(HUB, /<mark class="mc-rb \$\{mk\.cls\}"/,

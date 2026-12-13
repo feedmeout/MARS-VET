@@ -18,12 +18,9 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { hubSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const HUB = readSource(resolve(here, '..', '..', 'ar-app', 'hub.html'), 'utf8');
+const HUB = hubSource();
 
 function liftMetaLineOf() {
     const start = HUB.indexOf('const metaLineOf = (g) => {');

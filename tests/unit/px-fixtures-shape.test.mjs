@@ -27,20 +27,20 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const fx = await import(pathToFileURL(resolve(repo, 'scripts/px-fixtures.mjs')).href);
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const TEAMS = read('ar-app/js/team-manager.js');
 const LA = read('ar-app/analytics/la-module.js');
 const FS = read('ar-app/analytics/firebase-service.js');
 const RULES = read('firestore.rules');
 const IDS = read('ar-app/js/pseudonymised-ids.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 

@@ -28,12 +28,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const LA_SRC = read('ar-app/analytics/la-module.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 /** Load la-module.js and hand back the realm's globals. */
 function loadLA() {
@@ -152,7 +153,7 @@ test('the name is never used as a constructor', () => {
     // anywhere would break under the alias.
     const all = ['ar-app/app.js', 'ar-app/analytics/la-module.js',
                  'ar-app/js/session-timer.js', 'ar-app/js/offline-manager.js']
-        .map(read).join('\n');
+        .map(repoSource).join('\n');
     assert.ok(!/new window\.LearningAnalytics/.test(all));
 });
 

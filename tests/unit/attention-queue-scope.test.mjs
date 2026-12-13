@@ -28,41 +28,17 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const LOCK = read('ar-app/js/session-lock.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 // Code only — a comment quotes the old unscoped calls in its comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-match a function out of the source. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /** The real chunker and scoped subscriber, composed. */
 const { chunkTeamIds, subscribeByTeam } = (() => {
@@ -75,9 +51,9 @@ const { chunkTeamIds, subscribeByTeam } = (() => {
     const src = [
         limitLine[0],
         'var warnedNoFilter = false;',
-        lift(AQ, 'function chunkTeamIds(ids) {'),
-        lift(AQ, 'function keepVisible(snap) {'),
-        lift(AQ, 'function subscribeByTeam(db, collection, chunks, mapDoc, onCache) {'),
+        fnOf(AQ, 'chunkTeamIds'),
+        fnOf(AQ, 'keepVisible'),
+        fnOf(AQ, 'subscribeByTeam'),
     ].join('\n');
     // eslint-disable-next-line no-new-func
     return new Function('console', 'state', 'refresh', 'Array', 'window',
@@ -129,7 +105,7 @@ test('both listeners are scoped by teamId', () => {
     const body = code(AQ);
     assert.match(body, /subscribeByTeam\(db, 'pendingSubmissions', teamChunks,/);
     assert.match(body, /subscribeByTeam\(db, 'teamDrafts', teamChunks,/);
-    assert.match(code(lift(AQ, 'function subscribeByTeam(db, collection, chunks, mapDoc, onCache) {')),
+    assert.match(code(fnOf(AQ, 'subscribeByTeam')),
         /\.where\('teamId', 'in', chunk\)/);
 });
 
@@ -217,7 +193,7 @@ test('the scope key is order-independent', () => {
     // TeamManager\'s order is not guaranteed. An unsorted key would look like
     // a change every tick and thrash the listeners.
     const teamIdsFor = new Function('getTeams', 'session', 'String',
-        `function authUid() { return 'me'; } ${lift(AQ, 'function teamIdsFor(session) {')}; return teamIdsFor(session);`);
+        `function authUid() { return 'me'; } ${fnOf(AQ, 'teamIdsFor')}; return teamIdsFor(session);`);
     const a = teamIdsFor(() => [{ id: 'b' }, { id: 'a' }], {}, String);
     const b = teamIdsFor(() => [{ id: 'a' }, { id: 'b' }], {}, String);
     assert.deepEqual(a, b);
@@ -229,7 +205,7 @@ test('a colleague\'s team in the device cache is left out; unowned and own teams
     // colleague's team for the same class. Its id in an `in` chunk would make
     // the rules (teacherOwnsTeam) refuse the whole chunk.
     const teamIdsFor = new Function('getTeams', 'session', 'String',
-        `function authUid() { return 'me'; } ${lift(AQ, 'function teamIdsFor(session) {')}; return teamIdsFor(session);`);
+        `function authUid() { return 'me'; } ${fnOf(AQ, 'teamIdsFor')}; return teamIdsFor(session);`);
     assert.deepEqual(teamIdsFor(() => [
         { id: 'T001', createdBy: 'me' }, { id: 'T002', createdBy: 'someone-else' },
         { id: 'T003', createdBy: 'teacher' }, { id: 'T004' },
@@ -238,7 +214,7 @@ test('a colleague\'s team in the device cache is left out; unowned and own teams
 
 test('duplicate and empty team ids are dropped', () => {
     const teamIdsFor = new Function('getTeams', 'session', 'String',
-        `function authUid() { return 'me'; } ${lift(AQ, 'function teamIdsFor(session) {')}; return teamIdsFor(session);`);
+        `function authUid() { return 'me'; } ${fnOf(AQ, 'teamIdsFor')}; return teamIdsFor(session);`);
     assert.deepEqual(
         teamIdsFor(() => [{ id: 'a' }, { id: 'a' }, { id: null }, {}], {}, String),
         ['a']);
@@ -265,7 +241,7 @@ test('the scope covers the CHANNEL-KEY form too — the trap', () => {
     assert.match(key, /if \(code\) return 'code_' \+ code;/);
 
     const teamIdsFor = new Function('getTeams', 'session', 'String',
-        `function authUid() { return 'me'; } ${lift(AQ, 'function teamIdsFor(session) {')}; return teamIdsFor(session);`);
+        `function authUid() { return 'me'; } ${fnOf(AQ, 'teamIdsFor')}; return teamIdsFor(session);`);
     assert.deepEqual(
         teamIdsFor(() => [{ id: 'team_a', code: 'abcd' }], {}, String),
         ['code_ABCD', 'team_a'],

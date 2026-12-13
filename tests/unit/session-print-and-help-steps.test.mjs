@@ -16,28 +16,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
-
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, `${sig} must be in hub.html`);
-    let depth = 0, i = HUB.indexOf('{', at), inStr = null, inLine = false;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (!inStr && c === '/' && HUB[i + 1] === '/') { inLine = true; i++; continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
-}
+const HUB = hubSource();
 
 function table() {
     const ctx = {
@@ -92,7 +76,7 @@ test('"Print materials for the lesson" opens the kit preset to the class', () =>
     ctx.window = { AppState: { getSelectedClassName: () => 'Tourism 2B' } };
     ctx.AppState = ctx.window.AppState;
     vm.createContext(ctx);
-    vm.runInContext(fn('function mcOpenPrintForClass() {'), ctx);
+    vm.runInContext(fn(HUB, 'mcOpenPrintForClass'), ctx);
 
     ctx.mcOpenPrintForClass();
     assert.deepEqual(calls.slice(0, 3), ['tab:content-library', 'sub:instructional-materials', 'mat:cards-section']);
@@ -153,7 +137,7 @@ test('a Help step opens the screen it names', () => {
     ctx.window = { AppState: { getSelectedClassName: () => ctx.selected } };
     ctx.AppState = ctx.window.AppState;
     vm.createContext(ctx);
-    vm.runInContext(fn('function mcHelpGo(step) {'), ctx);
+    vm.runInContext(fn(HUB, 'mcHelpGo'), ctx);
     ctx.mcHelpGo('new-class');
     assert.deepEqual(calls.splice(0), ['tab:my-classes', 'new-class']);
     ctx.mcHelpGo('teams');

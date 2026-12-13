@@ -36,6 +36,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { method, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -43,32 +44,12 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const DS = read('ar-app/js/decision-system.js');
 const TS = read('ar-app/js/team-size.js');
 
-/** A class method, brace-matched from its definition, strings and comments aware. */
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let depth = 0, i = src.indexOf('{', at), inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
-
 /** The REAL checkConsensus, over stubbed vote state. */
 const ctx = { Object, Set, Date, Math, console: { warn() {}, log() {} } };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
 vm.runInContext('var obj = { currentVotes: {}, teamSize: 4, currentDecision: null,'
-    + ' votingStartTime: null, ' + method(DS, 'checkConsensus() {') + ' };', ctx);
+    + ' votingStartTime: null, ' + method(DS, 'checkConsensus') + ' };', ctx);
 
 function consensus(votes, teamSize) {
     ctx.obj.currentVotes = votes;
@@ -125,7 +106,7 @@ test('the quorum is on the count of voters, not the winning tally', () => {
     // on 2 votes out of 2 voters is a real majority and must still pass, while
     // a single voter must not — the distinguishing input is totalVoters.
     assert.equal(consensus({ a: 'A', b: 'A' }, 3).isMajority, true);
-    assert.match(method(DS, 'checkConsensus() {'),
+    assert.match(method(DS, 'checkConsensus'),
         /if \(totalVoters >= 2 && maxVotes > this\.teamSize \/ 2\) \{/);
 });
 
@@ -136,7 +117,7 @@ test('forGating really can answer 1, and says so', () => {
     // instead of load-bearing — worth noticing, not worth breaking on. What
     // must not happen again is the docstring claiming a floor the code does
     // not have: that is how the majority branch got read as safe.
-    const fg = method(TS, 'function forGating(liveMembers, teamId) {');
+    const fg = fn(TS, 'forGating');
     assert.ok(!/Math\.max\(\s*2\s*,/.test(fg), 'no lower clamp in forGating');
     const doc = TS.slice(TS.lastIndexOf('/**', TS.indexOf('function forGating')),
                          TS.indexOf('function forGating'));
@@ -146,6 +127,6 @@ test('forGating really can answer 1, and says so', () => {
 
 test('and the branch above still has its own floor', () => {
     // The two must not drift apart again in the other direction.
-    assert.match(method(DS, 'checkConsensus() {'),
+    assert.match(method(DS, 'checkConsensus'),
         /uniqueVotes\.length === 1 && totalVoters >= Math\.max\(2, this\.teamSize\)/);
 });

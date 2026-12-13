@@ -32,17 +32,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { appSource, hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
-const HUB = read('ar-app/hub.html');
-const APP = read('ar-app/app.js');
+const HUB = hubSource();
+const APP = appSource();
 const CSS_SOURCE = HUB;
 const I18N = read('ar-app/js/hub-i18n.js');
 
@@ -505,7 +501,7 @@ test('the answer key renderer is only where a student can legitimately use it', 
 test('and it only RENDERS once the course is finished', () => {
     // The real control is not which page parses the module, it is when the
     // app puts an answer on screen. Only the revision path calls it.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     const calls = app.match(/_renderRevisionAnswers\(/g) || [];
     assert.equal(calls.length, 2, 'expected one definition and one call site');
     const at = app.indexOf('this._renderRevisionAnswers(location)');

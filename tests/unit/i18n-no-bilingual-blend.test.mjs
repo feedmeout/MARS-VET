@@ -24,7 +24,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -68,7 +68,7 @@ test('the inline fallback in hub.html matches — it is what renders first', () 
     // The element ships its English text inline and i18n replaces it on apply.
     // Leaving the blend there would show it for the first paint, and for ever
     // on any path that does not run apply().
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.match(hub, /<span data-i18n="hub\.pm\.lang\.label">Print language<\/span>/);
     assert.ok(!hub.includes('Print language / Γλώσσα εκτύπωσης'),
         'the blended fallback must be gone from the markup too');

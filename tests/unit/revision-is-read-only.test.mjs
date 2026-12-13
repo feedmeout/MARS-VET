@@ -53,13 +53,13 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const IDX = read('ar-app/index.html');
 const I18N = read('ar-app/js/login-i18n.js');
 
@@ -145,7 +145,7 @@ test('a live session still wins over revision', () => {
 
 test('the teacher-side publish is still OFF', () => {
     // The per-student phase replaces it; it must not quietly come back alongside.
-    assert.ok(!/state: ?'revision'/.test(read('ar-app/hub.html')),
+    assert.ok(!/state: ?'revision'/.test(hubSource()),
         'the class broadcast is back — see the four things it broke in revision-marker-stays-off.test.mjs');
 });
 

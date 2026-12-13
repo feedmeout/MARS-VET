@@ -19,13 +19,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+const APP = appSource();
 
 /** The first class-member signature after `from`. */
 function nextMethodAfter(from) {

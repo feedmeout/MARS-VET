@@ -18,6 +18,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -177,7 +178,7 @@ test('the premise — nothing ever writes the field', () => {
     // only source, and the row deserves revisiting.
     assert.match(LA, /scaffoldingLevelPerSession: null, \/\/ Set via trackScaffoldingLevelForSession\(\)/,
         'the LA module still names a setter');
-    const callers = [read('ar-app/app.js'), read('ar-app/analytics/firebase-service.js')].join('\n');
+    const callers = [appSource(), read('ar-app/analytics/firebase-service.js')].join('\n');
     assert.ok(!/trackScaffoldingLevelForSession\(/.test(callers),
         'and that setter still has no callers — which is why the column was empty');
     assert.ok(!/scaffolding/i.test(read('ar-app/analytics/firebase-service.js')),

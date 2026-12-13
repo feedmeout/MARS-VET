@@ -20,36 +20,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { appSource, hubSource, repoSource, fn as fnOf } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
+const read = (rel) => repoSource(rel);
+const HUB = hubSource();
 const TMUI = read('ar-app/js/team-manager-ui.js');
 const HUB_I18N = read('ar-app/js/hub-i18n.js');
 const CSS_APP = read('ar-app/app-styles.css');
-
-/** A top-level `function name(...) {...}` of hub.html, as source. */
-function liftFunction(src, name) {
-    const start = src.indexOf(`function ${name}(`);
-    assert.notEqual(start, -1, `${name} must exist`);
-    const open = src.indexOf('{', src.indexOf(')', start));
-    let depth = 0, i = open, inStr = null, inLine = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${name} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /** An object-literal method (`    name(args) {...}`) of a file, as source. */
 function liftMethod(src, signature) {
@@ -97,7 +74,7 @@ function scenarioName() {
         ] },
     };
     const fn = new Function('SCENARIOS_DATA', 'hubT', 'scenarioLibraryLabel', 'scenarioSubjectLabel', 'window',
-        liftFunction(HUB, 'mcScenarioDisplayName') + '\nreturn mcScenarioDisplayName;');
+        fnOf(HUB, 'mcScenarioDisplayName') + '\nreturn mcScenarioDisplayName;');
     return fn(SCENARIOS_DATA, (k, f) => f,
         (s) => (s.week === 'library' ? 'Library' : ''),
         (s) => (s.id.startsWith('tourism') ? 'Tourism & Hospitality' : ''),
@@ -144,7 +121,7 @@ test('the DEMO bar is nowhere near the build badge where a page has one', () => 
 // The open demo's simulated teammates, said where they matter.
 // ---------------------------------------------------------------------------
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const I18N = read('ar-app/js/login-i18n.js');
 
 test('only the open demo’s student entry says the team is simulated', () => {

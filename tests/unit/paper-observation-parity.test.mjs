@@ -53,7 +53,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -261,7 +261,7 @@ test('a paper student is routed off every AR-gated screen', () => {
     // and never loads ARHotspots, which is why the two paper-path fixes above
     // are latent. If the gate ever changes, they become live and the header's
     // reachability note must be reread.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     const at = app.indexOf('const AR_GATED = new Set([');
     assert.notEqual(at, -1, 'the AR-gated screen list must still exist');
     const block = app.slice(at, at + 400);
@@ -284,6 +284,6 @@ test('the paper branch still claims it produces the data, though', () => {
     // student never reaches the surface that would.
     const hs = SRC.slice(SRC.indexOf('function loadLocation('));
     assert.match(hs.replace(/\s+\/\/\s+/g, ' '), /preserves 2x2 parity at the data level/);
-    assert.match(read('ar-app/app.js'), /markByIdFromPaperForm\(/,
+    assert.match(appSource(), /markByIdFromPaperForm\(/,
         'the writing form still wires the paper checklist to it');
 });

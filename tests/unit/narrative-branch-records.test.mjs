@@ -28,12 +28,13 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const NB = read('ar-app/js/narrative-branching.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const DEC = read('ar-app/js/decision-system.js');
 
 // Code only — the fix quotes the stub's constants in its comment.
@@ -209,7 +210,7 @@ test('the EXPORT consumer the finding named is already gone', () => {
     // export that already stopped.
     const everywhere = ['ar-app/app.js', 'ar-app/analytics/data-export.js',
                         'ar-app/analytics/research-analytics-export.js']
-        .map(read).join('\n');
+        .map(repoSource).join('\n');
     assert.ok(!/data\.narrativeSummary\s*=/.test(everywhere),
         'no export writes the summary any more');
     const uses = (everywhere.match(/getNarrativeSummary\(\)/g) || []).length;

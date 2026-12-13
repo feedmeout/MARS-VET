@@ -21,11 +21,11 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+const app = appSource();
 const index = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
 
 // Extract _applyClassTrack's body so assertions are scoped to it.

@@ -27,43 +27,19 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DS = read('ar-app/js/decision-system.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const SEAT = read('ar-app/js/recorder-seat.js');
 const SCENE = read('ar-app/scene-viewer.html');
 const INDEX = read('ar-app/index.html');
 const I18N = read('ar-app/js/login-i18n.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-function member(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = src.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
 
 /** The seat module in a realm whose DecisionSystem carries the given window. */
 function seat(quiet) {
@@ -81,7 +57,7 @@ function seat(quiet) {
 // ---------------------------------------------------------------------------
 
 test('the seat reads the grace window off DecisionSystem, at call time', () => {
-    const dsC = code(member(DS, 'static get RECORDER_QUIET_MS()'));
+    const dsC = code(method(DS, 'RECORDER_QUIET_MS'));
     assert.match(dsC, /return 90 \* 1000;/);
     // 60 s in the owner class: the Recorder last seen 61 s ago is away.
     const record = { firstAt: 0, beats: { recorder: 0, critic: 61 * 1000 } };
@@ -143,7 +119,7 @@ test('both pages that decide load the seat module before the decision system', (
 });
 
 test('the gate copy is bilingual and names whoever holds the seat', () => {
-    const gate = code(member(DS, '_renderGateNote(canSubmit) {'));
+    const gate = code(method(DS, '_renderGateNote'));
     assert.match(gate, /'Suggest an answer\. The \{role\} sends it\.'/);
     assert.match(gate, /'Πρότεινε μια απάντηση\. Τη στέλνει ο \{role\}\.'/);
     // Said once: no "Waiting for
@@ -152,7 +128,7 @@ test('the gate copy is bilingual and names whoever holds the seat', () => {
     assert.ok(!/Waiting for the \{role\}/.test(gate) && !/Περιμένουμε τον/.test(gate));
     assert.match(gate, /status\.id = 'decision-gate-status';/);
     // The Greek accusative for "τον …", kept for any line that needs it.
-    const label = code(member(DS, '_roleLabel(role, kase) {'));
+    const label = code(method(DS, '_roleLabel'));
     assert.match(label, /recorder: 'Καταγραφέα', critic: 'Κριτικό'/);
 });
 

@@ -19,42 +19,17 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const QUEUE = read('ar-app/teacher-dashboard/attention-queue.js');
 
 // Code only — the fix quotes the old bare-'high' write in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-match a CLASS method out of app.js (closes on `\n    }`, no comma). */
-function lift(signature) {
-    const at = APP.indexOf('\n    ' + signature);
-    assert.notEqual(at, -1, `${signature} must still exist`);
-    const start = at + 5;
-    let i = APP.indexOf('{', start);
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], n = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return APP.slice(start, i + 1);
-}
 
 /**
  * A student device: the real override read/write/clear methods over a
@@ -83,11 +58,11 @@ function student({ teamId = 'T007', week = 5, seed = null } = {}) {
     const obj = new Function('localStorage', 'window', 'document', 'Date',
         'Number', 'JSON', 'console',
         `return ({
-            ${lift('_scaffoldOverrideKey() {')},
-            ${lift('_getScaffoldOverride() {')},
-            ${lift('_writeScaffoldOverride(level, week) {')},
-            ${lift('_clearScaffoldingBump(live) {')},
-            ${lift('_applyScaffoldingBump(live) {')}
+            ${method(APP, '_scaffoldOverrideKey')},
+            ${method(APP, '_getScaffoldOverride')},
+            ${method(APP, '_writeScaffoldOverride')},
+            ${method(APP, '_clearScaffoldingBump')},
+            ${method(APP, '_applyScaffoldingBump')}
         });`)(localStorage_, {}, { getElementById: () => null }, Date,
         Number, JSON, { log() {}, warn() {} });
     for (const k of Object.keys(obj)) self[k] = obj[k];
@@ -158,9 +133,9 @@ test('unavailable storage cannot break the writing screen', () => {
     const self = { teamId: 'T007', _scaffoldOverride: null, getCurrentWeek: () => 3 };
     const obj = new Function('localStorage', 'JSON', 'Number', 'Date', 'console',
         `return ({
-            ${lift('_scaffoldOverrideKey() {')},
-            ${lift('_getScaffoldOverride() {')},
-            ${lift('_writeScaffoldOverride(level, week) {')}
+            ${method(APP, '_scaffoldOverrideKey')},
+            ${method(APP, '_getScaffoldOverride')},
+            ${method(APP, '_writeScaffoldOverride')}
         });`)({ getItem() { throw new Error('denied'); },
                 setItem() { throw new Error('denied'); },
                 removeItem() { throw new Error('denied'); } },
@@ -212,7 +187,7 @@ test('the listener routes the reset kind', () => {
 });
 
 test('the reset re-renders at the ASSIGNED level, not a hardcoded one', () => {
-    const fn = code(lift('_clearScaffoldingBump(live) {'));
+    const fn = code(method(APP, '_clearScaffoldingBump'));
     assert.match(fn, /window\.ResearchConfig\.getScaffoldingLevel\(week\)\.toLowerCase\(\)/);
     assert.match(fn, /level = \(week <= 3\) \? 'high' : 'low';/);
     // And it must not cost the team what they have written.

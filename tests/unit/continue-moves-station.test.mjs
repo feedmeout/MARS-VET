@@ -14,33 +14,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource, methodBody } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const APP = readFileSync(resolve(here, '..', '..', 'ar-app/app.js'), 'utf8');
-
-/** The body of a class method, by its definition line (braces balanced, strings skipped). */
-function body(signature) {
-    const start = APP.indexOf(signature);
-    if (start === -1) return null;
-    const open = APP.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], n = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return APP.slice(open, i + 1);
-}
+const APP = appSource();
 
 /**
  * proceedAfterWriting and the station move over a stub app, in a REAL class
@@ -60,8 +37,8 @@ function realClass({ index = 0, stations = 3, engineActive = true } = {}) {
         Promise, Array, Object, String, Number,
     };
     vm.createContext(ctx);
-    const proceedSrc = body('async proceedAfterWriting() {');
-    const advanceSrc = body('    _advanceNarrativeToStation() {');
+    const proceedSrc = methodBody(APP, 'proceedAfterWriting');
+    const advanceSrc = methodBody(APP, '_advanceNarrativeToStation');
     assert.ok(proceedSrc, 'proceedAfterWriting not found');
     assert.ok(advanceSrc, '_advanceNarrativeToStation not found: the move is not shared with real classes');
     const proceed = vm.runInContext(`(async function () ${proceedSrc})`, ctx);

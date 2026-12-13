@@ -29,6 +29,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -36,26 +37,8 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const TM = read('ar-app/js/team-manager.js');
 const SCRIPT = resolve(repo, 'scripts/adopt-legacy-teams.mjs');
 
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    let depth = 0, i = start + signature.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return src.slice(start, i + 1);
-}
-
 test('the push gives an unowned team to the signed-in teacher, never over a real owner', () => {
-    const claim = lift(TM, '_claimUnownedTeam(team) {');
+    const claim = method(TM, '_claimUnownedTeam');
     const run = (user, team, cached) => {
         const store = { teams: cached };
         const window = { firebase: true };
@@ -79,7 +62,7 @@ test('the push gives an unowned team to the signed-in teacher, never over a real
     const t4 = { id: 'T004', createdBy: 't-2' };
     assert.equal(run({ uid: 't-1', isAnonymous: false }, t4, []).ok, false);
     assert.equal(t4.createdBy, 't-2', 'a real owner stays');
-    const push = lift(TM, 'async syncToFirebase(team) {');
+    const push = method(TM, 'syncToFirebase');
     assert.ok(push.indexOf('this._claimUnownedTeam(team);') < push.indexOf("db.collection('teams').doc(team.id).set(data"),
         'claimed before the write');
 });
@@ -120,7 +103,7 @@ test('a team is made only with its owner, and no id is minted for one that is no
 });
 
 test('the refresh gives a found unowned team to the signed-in teacher', () => {
-    const refresh = lift(TM, 'async refreshClassTeamsFromCloud(');
+    const refresh = method(TM, 'refreshClassTeamsFromCloud');
     assert.match(refresh, /const owner = \(_uid && !\(firebase\.auth\(\)\.currentUser \|\| \{\}\)\.isAnonymous\) \? _uid : 'teacher';/);
     assert.match(refresh, /await ref\.update\(\{ createdBy: owner \}\)/);
     assert.doesNotMatch(refresh, /update\(\{ createdBy: 'teacher' \}\)/);

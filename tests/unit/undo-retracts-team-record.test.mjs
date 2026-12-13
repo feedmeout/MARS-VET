@@ -27,38 +27,14 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const APP = appSource();
 const LB = readFileSync(resolve(repo, 'ar-app', 'js', 'leaderboard-system.js'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-matched class member, skipping strings and comments. */
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 /** A device with the real retraction wired to a recording Firestore stub. */
 function device({ submitted = [], noFirebase = false, failWrite = false } = {}) {
@@ -82,10 +58,10 @@ function device({ submitted = [], noFirebase = false, failWrite = false } = {}) 
         firestore: () => db, apps: [{}], auth: () => ({ currentUser: { uid: 'teammate-uid' } }),
     };
     const src = [
-        member('_retractTeamSubmission(data)'),
-        member('_writingSubmitKeyFor(scenarioId, locationIndex)'),
-        member('_teamDraftIdFor(scenarioId, locationIndex)'),
-        member('_draftWriterUid()'),
+        method(APP, '_retractTeamSubmission'),
+        method(APP, '_writingSubmitKeyFor'),
+        method(APP, '_teamDraftIdFor'),
+        method(APP, '_draftWriterUid'),
     ].join('\n');
     // CLASS body — members are NOT comma-separated.
     // `LA` is bound as a BARE global as well as on `window`, because the code
@@ -221,7 +197,7 @@ test('no Firebase still clears the local marker', () => {
 // ---------------------------------------------------------------------------
 
 test('the Undo handler calls it, before anything can return early', () => {
-    const h = code(member('_onPendingSubmissionRemoved(docId, data)'));
+    const h = code(method(APP, '_onPendingSubmissionRemoved'));
     assert.match(h, /this\._retractTeamSubmission\(data\);/);
     const at = h.indexOf('this._retractTeamSubmission(data);');
     const firstReturn = h.indexOf('return');
@@ -246,7 +222,7 @@ test('the submit path really does commit the truth before the window', () => {
     assert.notEqual(at, -1);
     const after = c.slice(at, at + 400);
     assert.match(after, /this\._finalizeTeamDraft\(response, wordCount, writingStats, integrationResult\);/);
-    assert.match(code(member('_finalizeTeamDraft(finalText, wordCount, writingStats, integrationResult)')),
+    assert.match(code(method(APP, '_finalizeTeamDraft')),
         /submitted: true,/);
 });
 

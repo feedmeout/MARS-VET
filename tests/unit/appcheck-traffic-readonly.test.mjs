@@ -18,12 +18,8 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const SRC = read('scripts/appcheck-traffic.mjs');
 
 /** Code only — the doc comment names the writes it is promising not to do. */
@@ -120,7 +116,7 @@ test('a flag given no value is refused rather than parsed as zero', () => {
 // =====================================================================
 
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { repoSource } from './source.mjs';
 
 /**
  * Brace-match a function out of the source, skipping strings AND comments.

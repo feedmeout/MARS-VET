@@ -21,16 +21,16 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { readSource } from './page-source.mjs';
+import { appSource, hubSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
-const read = (p) => readSource(resolve(root, p), 'utf8');
+const read = (p) => repoSource(p);
 const require_ = createRequire(import.meta.url);
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const INDEX = read('ar-app/index.html');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const SW = read('ar-app/sw.js');
 const normalize = require_(resolve(root, 'ar-app/js/scenario-normalize.js'));
 

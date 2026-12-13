@@ -20,13 +20,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const APP_SRC = readFileSync(resolve(here, '..', '..', 'ar-app', 'app.js'), 'utf8');
+const APP_SRC = appSource();
 
 // Extract just the pure helper so we don't have to boot the whole 7k-line
 // app (which touches the DOM at load). The function is self-contained by

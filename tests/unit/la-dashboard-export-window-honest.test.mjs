@@ -23,31 +23,11 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const TD = readSource(resolve(repo, 'ar-app/analytics/teacher-dashboard.html'), 'utf8');
-
-/** A function body, brace-matched from its signature, strings and comments aware. */
-function fn(sig) {
-    const at = TD.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let depth = 0, i = at + sig.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < TD.length; i++) {
-        const c = TD[i], n = TD[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return TD.slice(at, i + 1);
-}
 
 function dashboard() {
     const downloads = [];
@@ -60,11 +40,11 @@ function dashboard() {
         "const LA_EVENTS_WINDOW = 500;",
         "let _remoteWindowFull = false;",
         "let _lastMergedData = [];",
-        fn('function noteRemoteWindow(remote) {'),
-        fn('function warnIfWindowFull() {'),
-        fn('function getExportSessions() {'),
-        fn('function exportTableCSV(tableName) {'),
-        fn('function exportAllTablesJSON() {'),
+        fn(TD, 'noteRemoteWindow'),
+        fn(TD, 'warnIfWindowFull'),
+        fn(TD, 'getExportSessions'),
+        fn(TD, 'exportTableCSV'),
+        fn(TD, 'exportAllTablesJSON'),
         'return { noteRemoteWindow, exportTableCSV, exportAllTablesJSON, '
             + 'set data(v) { _lastMergedData = v; } };',
     ].join('\n');

@@ -30,11 +30,11 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, isInlinedPageScript } from './page-source.mjs';
+import { isInlinedPageScript, hubSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
 
@@ -154,7 +154,7 @@ test('the delegating sites delegate to a path that ships it', () => {
     const all = code(body(read('ar-app/analytics/data-export.js'),
         "exportAllTables(format = 'json', injectedSessions = null, options = {}) {"));
     assert.match(all, /if \(options\.register !== false\) \{\s*marsvetDownloadDiscontinuityRegister\(/);
-    const hub = code(body(read('ar-app/hub.html'), 'async function exportDataCSV() {'));
+    const hub = code(body(hubSource(), 'async function exportDataCSV() {'));
     assert.match(hub, /exportAllTables\('csv', merged, \{ register: false \}\)/);
     for (const t of ['learning_analytics', 'rashomon_sharing', 'session_log', 'questionnaires',
         'paper_micro_surveys', 'paper_progress', 'id_crosswalk']) {

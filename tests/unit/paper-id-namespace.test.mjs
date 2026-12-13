@@ -31,7 +31,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -199,7 +199,7 @@ test('the seam ships from the export a page actually loads', () => {
     // in data-export.js; all three live in
     // analytics/export-seams.js, loaded by every page that exports, so getting
     // the placement right is not a thing each seam's author must notice.
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.match(hub, /<script src="analytics\/data-export\.js">/,
         'the hub must still load the export module');
     assert.match(hub, /<script src="analytics\/export-seams\.js">/,

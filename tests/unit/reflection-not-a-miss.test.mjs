@@ -30,6 +30,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -37,7 +38,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const NB = read('ar-app/js/narrative-branching.js');
 const DEC = read('ar-app/js/decision-system.js');
 const LA = read('ar-app/analytics/la-module.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 

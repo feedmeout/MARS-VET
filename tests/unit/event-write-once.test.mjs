@@ -36,7 +36,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -44,7 +44,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const FS = read('ar-app/analytics/firebase-service.js');
 const LA = read('ar-app/analytics/la-module.js');
 const RN = read('ar-app/js/rashomon-narrative.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const BV3 = read('ar-app/js/briefing-v3.js');
 const SV = read('ar-app/scene-viewer.html');
 

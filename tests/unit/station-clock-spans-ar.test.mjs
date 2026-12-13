@@ -29,24 +29,13 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const KEY = 'marsvet-station-clock';
-
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let d = 0, i = at + 5 + sig.length - 1;
-    for (; i < src.length; i++) {
-        if (src[i] === '{') d++;
-        else if (src[i] === '}') { d--; if (d === 0) break; }
-    }
-    assert.equal(d, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
 
 /** An app carrying the four real clock methods over a stubbed localStorage. */
 function shell({ stored = null, scenarioId = 'hvac-refrigeration-01', locationIndex = 0 } = {}) {
@@ -65,11 +54,11 @@ function shell({ stored = null, scenarioId = 'hvac-refrigeration-01', locationIn
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext('var app = {\n'
-        + method(APP, '_openStationClock() {') + ',\n'
-        + method(APP, '_stationElapsedSec(locationIndex) {') + ',\n'
-        + method(APP, '_writeStationClock(startedAt, locationIndex, scenarioId) {') + ',\n'
-        + method(APP, '_readStationClock() {') + ',\n'
-        + method(APP, '_clearStationClock() {') + '\n};', ctx);
+        + method(APP, '_openStationClock') + ',\n'
+        + method(APP, '_stationElapsedSec') + ',\n'
+        + method(APP, '_writeStationClock') + ',\n'
+        + method(APP, '_readStationClock') + ',\n'
+        + method(APP, '_clearStationClock') + '\n};', ctx);
     Object.assign(ctx.app, {
         currentLocationIndex: locationIndex,
         currentScenario: scenarioId ? { id: scenarioId } : null,

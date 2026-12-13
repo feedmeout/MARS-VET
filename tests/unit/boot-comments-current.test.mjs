@@ -27,7 +27,7 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -52,7 +52,7 @@ function pages(dir = APP_DIR, out = [], depth = 0) {
 test('the premise — index.html has no deferred script and no unpkg tag', () => {
     assert.ok(!/<script[^>]*\bdefer\b/.test(INDEX), 'a deferred script is back');
     assert.ok(!/unpkg\.com/.test(INDEX), 'an unpkg reference is back');
-    assert.match(read('ar-app/app.js'), /third-party fetch of unpkg\.com on every student page load/,
+    assert.match(appSource(), /third-party fetch of unpkg\.com on every student page load/,
         'app.js still records the scanner removal this rests on');
 });
 

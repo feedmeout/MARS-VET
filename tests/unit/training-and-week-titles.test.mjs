@@ -16,28 +16,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
-
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, `${sig} must be in hub.html`);
-    let depth = 0, i = HUB.indexOf('{', at), inStr = null, inLine = false;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (!inStr && c === '/' && HUB[i + 1] === '/') { inLine = true; i++; continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
-}
+const HUB = hubSource();
 
 function table() {
     const ctx = {
@@ -75,8 +59,8 @@ function world() {
         vm.runInContext(read(f), ctx, { filename: f });
     }
     vm.runInContext([
-        fn('function scenarioSubjectLabel(scenario) {'), fn('function scenarioLibraryLabel(scenario) {'), fn('function hubScenarioName(scenario) {'),
-        fn('function populateCardsScenarioDropdown() {'), fn('function mcScenarioDisplayName(id) {'),
+        fn(HUB, 'scenarioSubjectLabel'), fn(HUB, 'scenarioLibraryLabel'), fn(HUB, 'hubScenarioName'),
+        fn(HUB, 'populateCardsScenarioDropdown'), fn(HUB, 'mcScenarioDisplayName'),
         'window.populate = populateCardsScenarioDropdown; window.displayName = mcScenarioDisplayName;',
     ].join('\n'), ctx);
     return { ctx, select, map };
@@ -90,7 +74,7 @@ test('Week 0 reads "Training" in the class badge, the lists and the hub\'s table
         assert.equal(map[key].en, 'Training', key);
     }
     // The class badge: "Training", not "W0".
-    const badge = vm.runInContext(fn('function mcClassWeekBadge(cls, opts) {') + ';mcClassWeekBadge',
+    const badge = vm.runInContext(fn(HUB, 'mcClassWeekBadge') + ';mcClassWeekBadge',
         vm.createContext({ hubT: (k, f) => (map[k] && map[k].en) || f, mcIsSandboxClass: () => false, String, Number }));
     assert.match(badge({ name: 'Class A', week: 0 }), /aria-label="Training"[^>]*>Training<\/span>$/);
     assert.match(badge({ name: 'Class A', week: 4 }), /aria-label="Week 4"[^>]*>W4<\/span>$/);

@@ -19,38 +19,14 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
-const HUB = read('ar-app/hub.html');
-
-function member(sig) {
-    const at = DASH.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = DASH.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < DASH.length; i++) {
-        const c = DASH[i], next = DASH[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return DASH.slice(at, i + 1).trim();
-}
+const HUB = hubSource();
 
 /** A dashboard with the real scaffolding path over a stubbed DOM + Firestore. */
 function dash({ writeFails = false, noDb = false, teamId = 'T1', start = 'high' } = {}) {
@@ -74,10 +50,10 @@ function dash({ writeFails = false, noDb = false, teamId = 'T1', start = 'high' 
     // The write now deadlines through _withTimeout, so the helper and
     // its budget are lifted alongside it.
     const src = [
-        member('async setScaffolding(level)'),
-        member('_activeScaffoldLevel()'),
-        member('async _writeScaffolding(level)'),
-        member('_withTimeout(promise, ms)'),
+        method(DASH, 'setScaffolding'),
+        method(DASH, '_activeScaffoldLevel'),
+        method(DASH, '_writeScaffolding'),
+        method(DASH, '_withTimeout'),
     ].join(',\n');
     const C = new Function('document', 'console', 'mvAlert', 'return ({\n'
         + '  db: null, selectedGroupId: "Group A", _team: null, __feed: null, WRITE_TIMEOUT_MS: 10000,\n'
@@ -196,7 +172,7 @@ test('Low is still scaffolding-RESET, not "force LOW"', async () => {
     // In a study whose scaffolding level IS the manipulation, a teacher
     // may add support and take it away, but never push a team BELOW their
     // assigned level. The row rewrote the function around that line.
-    const src = member('async _writeScaffolding(level)');
+    const src = method(DASH, '_writeScaffolding');
     assert.match(src, /const kind = \(level === 'high'\) \? 'scaffolding-bump' : 'scaffolding-reset';/);
     assert.match(src, /delta: \(level === 'high'\) \? 1 : 0,/);
 });
@@ -204,7 +180,7 @@ test('Low is still scaffolding-RESET, not "force LOW"', async () => {
 test('createdAt is still an ISO STRING', async () => {
     // Pinned in the source comment: app.js compares it as a string, so a
     // Firestore Timestamp would apply the bump with no student notification.
-    const src = member('async _writeScaffolding(level)');
+    const src = method(DASH, '_writeScaffolding');
     assert.match(src, /createdAt: new Date\(\)\.toISOString\(\)/);
 });
 

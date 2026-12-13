@@ -26,37 +26,13 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const LA_SRC = read('ar-app/analytics/la-module.js');
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
-
-/** Brace-match a function out of the source, skipping strings and comments. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /**
  * The real listener mapping, lifted from the onSnapshot handler. Takes the
@@ -87,12 +63,12 @@ const mapSnapshot = (() => {
 /** The real evaluator, with the real sessionIsOpen. */
 function evalTeamStuck(caches, session, teams, now) {
     const parts = [
-        lift(AQ, 'function sessionIsOpen(session) {'),
+        fnOf(AQ, 'sessionIsOpen'),
         // evalTeamStuck now consults the team's arm, so its helper has to
         // come along; lifting a function without its dependencies is what made
         // the harness fail on a correct change.
-        lift(AQ, 'function isPaperArmTeam(team) {'),
-        lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
+        fnOf(AQ, 'isPaperArmTeam'),
+        fnOf(AQ, 'evalTeamStuck'),
     ].join('\n');
     // eslint-disable-next-line no-new-func
     return new Function('caches', 'Date', 'Math',

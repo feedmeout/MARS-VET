@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { parseScenariosData, repoPaths, loadNormalizer } from '../../scripts/prescene-sources.mjs';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
@@ -316,7 +316,7 @@ test('the card\'s option order: through window.MarsOptionOrder when the page has
     }
     assert.deepEqual(CJ.forClue('s', 'loc-1', 'c', 'en', set).options.map((o) => o.label), ['A', 'B'], 'no module: the authored order');
     // The kit loads the module with the scene configs when the page lacks it.
-    assert.match(read('ar-app/hub.html'), /window\.MarsOptionOrder \? \[\] : \[cmLoadScript\('js\/option-order\.js'\)\]/);
+    assert.match(hubSource(), /window\.MarsOptionOrder \? \[\] : \[cmLoadScript\('js\/option-order\.js'\)\]/);
     // And this branch does not ship one of its own.
     assert.ok(!existsSync(resolve(REPO, 'ar-app/js/option-order.js')) || /MarsOptionOrder/.test(read('ar-app/js/option-order.js')),
         'option-order.js is the camera session\'s, when present');

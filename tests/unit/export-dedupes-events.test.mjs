@@ -36,6 +36,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -45,32 +46,12 @@ const DE = read('ar-app/analytics/data-export.js');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
 const FS_SVC = read('ar-app/analytics/firebase-service.js');
 
-/** A class method, brace-matched from its definition, strings and comments aware. */
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let depth = 0, i = src.indexOf('{', at), inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
-
 /** The real _dedupeByEventId out of a given exporter, as a callable. */
 function dedupeOf(src, name) {
     const ctx = { Set, Array, Object, console: { warn() {}, log() {} } };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('var obj = { ' + method(src, '_dedupeByEventId(events) {') + ' };', ctx);
+    vm.runInContext('var obj = { ' + method(src, '_dedupeByEventId') + ' };', ctx);
     assert.equal(typeof ctx.obj._dedupeByEventId, 'function', name + ' must expose it');
     return (events) => ctx.obj._dedupeByEventId(events);
 }
@@ -153,7 +134,7 @@ test('and the shipping exporter applies it at its one fetch point', () => {
     // so deduping on the way out covers every consumer of THAT fetch. The
     // injected-records path the pages use is pinned by
     // export-dedupes-injected-events.test.mjs.
-    const body = method(DE, 'async getEvents(dateRange = null, groupIds = null) {');
+    const body = method(DE, 'getEvents');
     assert.match(body, /return this\._dedupeByEventId\(events\);/);
     assert.match(body, /this\.db\.collection\('events'\)/);
 });
@@ -161,7 +142,7 @@ test('and the shipping exporter applies it at its one fetch point', () => {
 // ── the premise: events are the only collection that can duplicate ───────────
 
 test('events get random document ids, so a re-write duplicates', () => {
-    assert.match(method(FS_SVC, 'async saveEvent(event) {'),
+    assert.match(method(FS_SVC, 'saveEvent'),
         /this\.db\.collection\('events'\)\.add\(/,
         'if this ever becomes .doc(eventId).set() the duplicate stops at the source');
 });
@@ -169,7 +150,7 @@ test('events get random document ids, so a re-write duplicates', () => {
 test('sessions are keyed by their own id, so they cannot', () => {
     // Which is why the same lesson produced exactly three session documents
     // for three students while the events duplicated.
-    assert.match(method(FS_SVC, 'async saveSession(sessionData) {'),
+    assert.match(method(FS_SVC, 'saveSession'),
         /collection\('sessions'\)\.doc\(sessionData\.sessionId\)\.set\(/);
 });
 
@@ -177,7 +158,7 @@ test('and the _synced stamp is still the first line of defence', () => {
     // The dedupe is the belt. Losing the stamp would put the duplication back
     // on every event instead of only the ones racing a navigation.
     assert.match(read('ar-app/analytics/la-module.js'), /event\._synced = true;/);
-    assert.match(method(FS_SVC, 'async syncLocalStorageToFirebase() {'),
+    assert.match(method(FS_SVC, 'syncLocalStorageToFirebase'),
         /\.filter\(\(e\) => !\(e && e\._synced\)\)/);
 });
 

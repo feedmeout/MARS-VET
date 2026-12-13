@@ -28,44 +28,17 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const APP = appSource();
 const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
 const STATES = readSource(resolve(repo, 'ar-app', 'js', 'ms-states.js'), 'utf8');
 
 /** Comments stripped — both fixes quote the code they replaced. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** A `window.<name> = function (...) { … }` body, brace-matched. */
-function fn(src, name) {
-    const at = src.indexOf('window.' + name + ' = function');
-    assert.notEqual(at, -1, name + ' not found — renamed?');
-    const open = src.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, name + ' braces did not balance');
-    const out = src.slice(at, i + 1);
-    assert.ok(out.length > 40, name + ' extracted suspiciously short');
-    return out;
-}
 
 /** The completed-scenario modal's closure, from its marker to renderStateCard. */
 function completedBlock() {

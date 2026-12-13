@@ -27,7 +27,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -231,7 +231,7 @@ test('a paired seat sees the hotspots of both its roles; the team sees them all;
 });
 
 test('the role-exclusive briefing follows the seat: the pair-holder of a team of three holds both roles', () => {
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     const ctx = realm(['js/team-composition.js'], {});
     ctx.TeamSize = { capacity: () => 3 };
     vm.runInContext('var app = {' + method(APP, '_getEffectiveRoles() {') + '};', ctx);
@@ -245,7 +245,7 @@ test('the role-exclusive briefing follows the seat: the pair-holder of a team of
 // ── the picker, the copy, the kit ───────────────────────────────────────────
 
 test('a trio\'s picker offers four options; taking one half of the pair takes both', () => {
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     const win = {};
     for (const f of ['js/team-size.js', 'js/role-rotation.js', 'js/research-config.js']) {
         const c = { window: win, localStorage: { getItem: () => null, setItem() {} }, console: { warn() {}, log() {} },
@@ -300,11 +300,11 @@ test('the copy names the pairs, in English and Greek, and no longer drops the Cr
     assert.ok(!/Critic role is not used/.test(TM), 'the size picker no longer says the Critic is not used');
     assert.ok(!/requires a team of 3-4/.test(read('ar-app/js/team-composition.js')));
     // The scenario card and the print kit print the platform's range.
-    assert.match(read('ar-app/app.js'), /_teamSizeRange\(\) \{[\s\S]{0,400}getAllowedSizes\(\)/);
+    assert.match(appSource(), /_teamSizeRange\(\) \{[\s\S]{0,400}getAllowedSizes\(\)/);
 });
 
 test('the print kit tells the teacher who holds two cards', () => {
-    const HUB = read('ar-app/hub.html');
+    const HUB = hubSource();
     const at = HUB.indexOf('kitGuidePairs:');
     assert.notEqual(at, -1);
     const line = HUB.slice(at, HUB.indexOf('\n', at));

@@ -20,46 +20,19 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const I18N = read('ar-app/js/hub-i18n.js');
 
-// Brace-matched, skipping strings and comments.
-function extractFunction(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    const body = src.slice(start, i + 1);
-    assert.ok(body.length > 100, `extracted ${signature} is suspiciously short`);
-    return body;
-}
-
 const CONTROLS = {
-    start: extractFunction(HUB, 'async function startClassSession(opts)'),
-    lock: extractFunction(HUB, 'async function lockClassSession(opts)'),
-    unlock: extractFunction(HUB, 'async function unlockClassSession()'),
-    end: extractFunction(HUB, 'async function endClassSession()'),
+    start: fn(HUB, 'startClassSession'),
+    lock: fn(HUB, 'lockClassSession'),
+    unlock: fn(HUB, 'unlockClassSession'),
+    end: fn(HUB, 'endClassSession'),
 };
 
 // Comment-stripped, so a scan for "the old shape is gone" cannot match the
@@ -74,7 +47,7 @@ test('every control now checks whether the write landed', () => {
 });
 
 test('the bounded helper reports rather than assumes', () => {
-    const helper = extractFunction(HUB, 'async function _sessionWrite(run)');
+    const helper = fn(HUB, '_sessionWrite');
     assert.match(helper, /await hubWithTimeout\(run\(\), HUB_SAVE_TIMEOUT_MS\)/,
         'an offline write must not hang forever — the hubWithTimeout mechanism');
     assert.match(helper, /return true;/);

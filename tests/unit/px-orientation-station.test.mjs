@@ -26,6 +26,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -36,7 +37,7 @@ const fx = await imp('scripts/px-fixtures.mjs');
 
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const LOCK = read('ar-app/js/session-lock.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const LA_SRC = read('ar-app/analytics/la-module.js');
 const IDS = read('ar-app/js/pseudonymised-ids.js');
 

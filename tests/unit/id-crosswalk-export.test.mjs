@@ -24,14 +24,14 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DE = read('ar-app/analytics/data-export.js');
 const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 /** DataExport in a realm, with PseudonymisedIds present unless told otherwise. */
 function realm({ withPseudo = true } = {}) {

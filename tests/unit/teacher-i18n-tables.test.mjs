@@ -23,7 +23,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -208,7 +208,7 @@ test('a key in two teacher tables means the same in both', () => {
 test('every member of a key family built at run time exists', () => {
     // hub.html builds these keys from an id (template literals), so the key
     // scanners cannot see them; their families are checked here.
-    const HTML = read('ar-app/hub.html');
+    const HTML = hubSource();
     const at = HTML.indexOf('const TEMPLATE_DEFINITIONS = {');
     assert.notEqual(at, -1);
     const ids = [...HTML.slice(at, HTML.indexOf('\n        };', at)).matchAll(/^ {12}'([a-z-]+)': \{$/gm)].map((m) => m[1]);

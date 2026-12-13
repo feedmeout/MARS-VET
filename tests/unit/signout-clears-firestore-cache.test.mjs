@@ -18,14 +18,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { appSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const CONFIG = read('ar-app/firebase-config.js');
 
 /** Code only — the comments quote the failure modes being guarded. */
@@ -204,7 +200,7 @@ test('persistence is still ENABLED — this does not undo enablePersistence', ()
 
 /** The real handleRevokeConsent from app.js, run against stubs. */
 function withdrawal({ deleteData, clearThrows = false }) {
-    const src = read('ar-app/app.js');
+    const src = appSource();
     const start = src.indexOf('async function handleRevokeConsent() {');
     assert.notEqual(start, -1, 'handleRevokeConsent must still exist');
     const body = src.slice(src.indexOf('{', start) + 1, src.indexOf('\n}\n', start));

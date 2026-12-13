@@ -39,13 +39,14 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const RULES = read('firestore.rules');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const LOCK = read('ar-app/js/session-lock.js');
 
 /** The /pendingSubmissions match block, up to the next match. */
@@ -56,59 +57,7 @@ function pendingBlock() {
     return RULES.slice(at, next === -1 ? RULES.length : next);
 }
 
-// Quote/template-aware brace matcher (the method holds a template literal
-// with ${…} and no regex literals).
-function skipQuoted(src, i, q) {
-    i++;
-    while (i < src.length) {
-        if (src[i] === '\\') { i += 2; continue; }
-        if (src[i] === q) return i + 1;
-        i++;
-    }
-    return i;
-}
-function skipTemplate(src, i) {
-    i++;
-    while (i < src.length) {
-        if (src[i] === '\\') { i += 2; continue; }
-        if (src[i] === '`') return i + 1;
-        if (src[i] === '$' && src[i + 1] === '{') {
-            i += 2;
-            let d = 1;
-            while (i < src.length && d > 0) {
-                const c = src[i];
-                if (c === '"' || c === "'") { i = skipQuoted(src, i, c); continue; }
-                if (c === '`') { i = skipTemplate(src, i); continue; }
-                if (c === '{') d++;
-                else if (c === '}') d--;
-                i++;
-            }
-            continue;
-        }
-        i++;
-    }
-    return i;
-}
-function methodSource(signature) {
-    const start = APP.indexOf('\n    ' + signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    let i = start + 5 + signature.length - 1;
-    assert.equal(APP[i], '{');
-    let depth = 0;
-    while (i < APP.length) {
-        const c = APP[i], n = APP[i + 1];
-        if (c === '/' && n === '/') { const e = APP.indexOf('\n', i); i = e === -1 ? APP.length : e; continue; }
-        if (c === '/' && n === '*') { i = APP.indexOf('*/', i) + 2; continue; }
-        if (c === '"' || c === "'") { i = skipQuoted(APP, i, c); continue; }
-        if (c === '`') { i = skipTemplate(APP, i); continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) return APP.slice(start + 5, i + 1); }
-        i++;
-    }
-    assert.fail(`unbalanced braces extracting ${signature}`);
-}
-
-const SRC = methodSource('_localSubmitFallback(ctx) {');
+const SRC = method(APP, '_localSubmitFallback');
 const DOC_ID = 'T1__hvac-refrigeration-01__loc2';
 
 /**

@@ -21,38 +21,14 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const APP = appSource();
 const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 /** The real guard + exit, with the given session state. */
 function student({ guest = false, revision = false, inLive = false, live = null, demo = false } = {}) {
@@ -60,7 +36,7 @@ function student({ guest = false, revision = false, inLive = false, live = null,
     // CLASS body — members are NOT comma-separated. (The harness builds an
     // object literal, where they must be. Getting the commas the wrong way round is
     // a syntax error, which is how the harness failed first time.)
-    const src = [member('_mayBrowseScenarios()'), member('_exitToScenarios()')].join('\n');
+    const src = [method(APP, '_mayBrowseScenarios'), method(APP, '_exitToScenarios')].join('\n');
     const C = new Function('shown', 'return class S {\n' +
         '  constructor() { this._revisionMode = false; this._inLiveScenario = false;\n' +
         '                  this._liveSession = null; this._guest = false; this._demo = false;\n' +
@@ -198,7 +174,7 @@ test('the training mission still does not disturb live-session state', () => {
     // _startTrainingFromWaitingRoom deliberately leaves _liveSession and
     // _inLiveScenario alone so the teacher pressing Start still pulls the
     // student in. The guard depends on exactly that being true.
-    const t = code(member('_startTrainingFromWaitingRoom()'));
+    const t = code(method(APP, '_startTrainingFromWaitingRoom'));
     assert.ok(!/this\._liveSession\s*=/.test(t), 'must not set _liveSession');
     assert.ok(!/this\._inLiveScenario\s*=/.test(t), 'must not set _inLiveScenario');
     assert.match(t, /if \(this\._inLiveScenario\) return;/, 'and must not run mid-session');

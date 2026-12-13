@@ -40,7 +40,7 @@ import { readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -205,7 +205,7 @@ test('presence is the whole requirement — script order is not', () => {
     };
     lazy(read('ar-app/js/decision-system.js'), 'decision-system.js');
     lazy(read('ar-app/js/condition-system.js'), 'condition-system.js');
-    lazy(read('ar-app/app.js'), 'app.js');
+    lazy(appSource(), 'app.js');
     // index.html is the live proof, so it must stay that way to keep proving it.
     const idx = PAGES.find(([n]) => n === 'index.html')[1];
     assert.ok(at(idx, 'js/team-composition.js') > at(idx, 'js/decision-system.js'),
@@ -220,7 +220,7 @@ test('and every consumer still degrades if the module is missing', () => {
     assert.match(method(DS, '_holdsRecorderSeat() {'), guard);
     // _heldRoles falls back to the picked role alone.
     assert.match(method(DS, '_heldRoles() {'), /return \[role\];/);
-    assert.match(read('ar-app/app.js'), /if \(window\.TeamComposition && this\.currentRole\) \{/);
+    assert.match(appSource(), /if \(window\.TeamComposition && this\.currentRole\) \{/);
 });
 
 test('the module stays safe to load on a page with no team UI', () => {

@@ -22,6 +22,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -207,7 +208,7 @@ test('centring survives on a screen with room for it', () => {
 test('the dialog this fixes is still the one the submit flow shows', () => {
     // A geometry contract on a dialog nothing renders would tick the row
     // without helping anyone.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     assert.match(app, /!isAutoSubmit\s*&&\s*window\.MarsStates/);
     assert.match(app, /showSubmitReview\(/);
     assert.match(MS_STATES, /function showSubmitReview\(/);
