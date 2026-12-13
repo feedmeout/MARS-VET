@@ -1042,7 +1042,15 @@ role chosen for the station (`placeCameraVisitor`). It adds seven things:
   name of its holder; the date and the team's name are filled in and the
   boxes are left to the team. A report with nothing in it is never sent.
   Before 12 Dec 2026 the visitor wrote the report in every role
-  (`_demoVisitorWrites`).
+  (`_demoVisitorWrites`). It works from the station's data (what each role
+  tells, the form's blanks and boxes, its template and answers), read from
+  the visitor's page while it shows the station and kept, so it goes on when
+  the visitor leaves the report page. A visitor who taps Continue before the
+  report is sent has it write every teammate's piece and send the report at
+  once, with its score (`MARSVET_DEMO_ON_DRAFT_LEAVE`, from
+  `proceedAfterWriting`), so Scenario Complete shows every station's score.
+  Until 13 Dec 2026 it wrote only while the visitor watched, and a report the
+  visitor left early stayed unsent ("–" on Scenario Complete).
 - **The demo's decisions** (owner's test of 7 Dec 2026): on each decision the
   simulated teammates who do not hold the Recorder's seat suggest, 3 s apart,
   through the same `teamDecisions` record a real tap writes, so the options

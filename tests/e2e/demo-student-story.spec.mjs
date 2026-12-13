@@ -181,6 +181,32 @@ test('at a decision the simulated teammates suggest, then the simulated Recorder
     await expect(options.nth(1)).toHaveClass(/selected/);
 });
 
+test('a visitor who goes on before the simulated Recorder has sent: it sends then, and Scenario Complete shows every station\'s score', async ({ page }) => {
+    test.setTimeout(90_000);
+    // Before 13 December 2026 the report stayed unsent, and Scenario
+    // Complete showed "–" for the station.
+    await enterAs(page, 'navigator');
+    const report = (loc) => page.evaluate((id) => {
+        const s = window.MARSVET_DEMO_DB.read();
+        const p = (s.pendingSubmissions || {})[id], d = (s.teamDrafts || {})[id];
+        return { sent: !!p && p.demoSimulated === true, score: d ? d.integrationScore : undefined };
+    }, `T001__${SCENARIO}__loc${loc}`);
+    for (const loc of [0, 1]) {
+        await shareAll(page, loc);
+        await page.click('#writing-task-btn');
+        await expect(page.locator('#writing-screen')).toHaveClass(/active/);
+        await expect(page.locator('#submit-btn')).toContainText('Continue');
+        expect((await report(loc)).sent, 'not sent yet').toBe(false);
+        await page.click('#submit-btn');
+        const r = await report(loc);
+        expect(r.sent, `station ${loc + 1}: the simulated Recorder sent it as the visitor went on`).toBe(true);
+        expect(typeof r.score, 'with its score').toBe('number');
+        if (loc === 0) await expect(page.locator('#ar-screen')).toHaveClass(/active/);
+    }
+    await expect(page.locator('#completion-screen')).toHaveClass(/active/);
+    await expect(page.locator('#completion-message')).toHaveText(/^You completed "The Ministry of Augmentation"\. Report scores: Station 1: \d+% · Station 2: \d+%\.$/);
+});
+
 test('Scenario Complete counts the simulated team, says what happened, and the leaderboard is an example', async ({ page }) => {
     test.setTimeout(90_000);
     // The Recorder, who writes and sends the reports.

@@ -14406,6 +14406,19 @@ class MARSVETApp {
         try {
             if (window.WritingTaskTimer) window.WritingTaskTimer.stop();
         } catch (e) { /* non-fatal */ }
+        // The open demo only: a simulated Recorder that has not sent this
+        // station's report yet writes the rest and sends it now, while the
+        // station is still this one (js/demo-mode.js 7.,
+        // MARSVET_DEMO_ON_DRAFT_LEAVE). This device knows at once that it
+        // went, as the team's pending submission would tell it a moment later
+        // (the camera demo's note below reads it). No other page defines it.
+        if (typeof window.MARSVET_DEMO_ON_DRAFT_LEAVE === 'function') {
+            try {
+                if (window.MARSVET_DEMO_ON_DRAFT_LEAVE(this._teamDraftId()) && this.currentScenario) {
+                    this._noteTeamReportSent({ scenarioId: this.currentScenario.id, locationIndex: this.currentLocationIndex }, true);
+                }
+            } catch (e) { /* the demo's simulation is best-effort */ }
+        }
         // The camera demo's report ends on the demo page (_leaveCameraDemoReport).
         if (typeof this._leaveCameraDemoReport === 'function' && this._leaveCameraDemoReport()) return;
         // Check if the current location was the last one
