@@ -1,7 +1,7 @@
 /**
  * The tests.yml header lists every job the workflow runs.
  *
- * The workflow defines three jobs: `unit`, `firestore-rules` and `e2e-smoke`. The `unit` job runs on every PR and push and is the only
+ * The workflow defines four jobs: `unit`, `firestore-rules`, `e2e-smoke` and `emulator-flows`. The `unit` job runs on every PR and push and is the only
  * one that gates a PR without the `full-ci` label, and the smoke suite is named by its real job id (`e2e-smoke`). The check below parses the
  * workflow, so a job added or renamed later lands here and not in a stale header.
  *

@@ -194,6 +194,7 @@ educator-dashboard/web/package-lock.json
 test-results/
 tests/test-results/
 tests/test-results-px/
+tests/test-results-flows/
 tests/playwright-report/
 tests/playwright/.cache/
 

@@ -23,8 +23,9 @@ on:
   # merge that broke a Firestore rule or an e2e smoke test could reach LIVE
   # while its tests were still running or already red.
   #
-  # On a push to main, Tests runs unit + firestore-rules + e2e-smoke (its jobs
-  # gate on `github.event_name == 'push'`), so the deploy reuses that existing run
+  # On a push to main, Tests runs unit + firestore-rules + e2e-smoke +
+  # emulator-flows (its jobs gate on `github.event_name == 'push'`), so the
+  # deploy reuses that existing run
   # rather than burning a second set of Actions minutes.
   #
   # If Tests is red, LIVE stays on the previous build. Fix the failure and
