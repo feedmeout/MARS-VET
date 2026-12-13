@@ -40,6 +40,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
+// The hub's code moved into ar-app/js/pages/ (the CSP refuses inline script);
+// readSource puts it back where its <script> tag stands.
+import { readSource } from '../unit/page-source.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
@@ -48,7 +51,7 @@ import 'firebase/compat/firestore';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RULES = readFileSync(resolve(here, '..', '..', 'firestore.rules'), 'utf8');
-const HUB = readFileSync(resolve(here, '..', '..', 'ar-app/hub.html'), 'utf8');
+const HUB = readSource(resolve(here, '..', '..', 'ar-app/hub.html'));
 
 const OWNER = 'cleared-owner';
 const EMAIL = 'cleared.owner@example.org';
