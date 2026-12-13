@@ -186,17 +186,16 @@ const OfflineManager = {
         return this._offlineProbe;
     },
 
+    // The LoginI18n lookup (MV.i18n.makeT, js/shared/mv-core.js).
     _statesT(key, fallback) {
-        if (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) {
-            const lang = window.LoginI18n.getLanguage();
-            return window.LoginI18n.map[key][lang] ?? window.LoginI18n.map[key].en;
-        }
-        // scene-viewer.html has no LoginI18n; it ships a page-local i18nT
-        // shim instead (see its DECISION_I18N table). Without the fallback
-        // the offline banner and reconnect toast rendered English inside
-        // Greek sessions on the page students spend most of their time on.
-        if (typeof window.i18nT === 'function') return window.i18nT(key, fallback);
-        return fallback;
+        return MV.i18n.makeT(MV.i18n.loginMap, {
+            lang: MV.i18n.loginLang,
+            // scene-viewer.html has no LoginI18n; it ships a page-local i18nT
+            // shim instead (see its DECISION_I18N table). Without the fallback
+            // the offline banner and reconnect toast rendered English inside
+            // Greek sessions on the page students spend most of their time on.
+            onMissingKey: (k, f) => (typeof window.i18nT === 'function' ? window.i18nT(k, f) : f),
+        })(key, fallback);
     },
 
     /**

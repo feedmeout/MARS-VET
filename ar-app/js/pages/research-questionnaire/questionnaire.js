@@ -183,9 +183,7 @@
         'update.dismiss': { en: 'Not now', el: 'Όχι τώρα' }
     };
     window.i18nT = function (key, fallback) {
-        const entry = OFFLINE_I18N[key];
-        if (entry) return entry[lang] || entry.en;
-        return fallback;
+        return MV.i18n.makeT(OFFLINE_I18N, { lang: () => lang, missing: 'falsy' })(key, fallback);
     };
 
     // ── Automatic identity. A student who has signed into the platform on

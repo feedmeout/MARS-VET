@@ -2828,17 +2828,21 @@
     window.HubI18n = { getLanguage, setLanguage, toggle, choose, apply, map: i18n };
     // The helper the student surfaces expose too, so JS-generated hub UI
     // resolves keys the same way: window.i18nT(key, fallback).
+    // MV.i18n.makeT (js/shared/mv-core.js): an empty translation counts as
+    // missing, a key the hub's table lacks goes to MarsI18n, and else the
+    // fallback, or the key itself.
     if (typeof window.i18nT !== 'function') {
         window.i18nT = function (key, fallback) {
-            const entry = i18n[key];
-            if (entry) {
-                const lang = getLanguage();
-                return (entry[lang] != null && entry[lang] !== '') ? entry[lang] : entry.en;
-            }
-            if (window.MarsI18n && typeof window.MarsI18n.has === 'function' && window.MarsI18n.has(key)) {
-                return window.MarsI18n.t(key, fallback);
-            }
-            return fallback != null ? fallback : key;
+            return MV.i18n.makeT(i18n, {
+                lang: getLanguage,
+                missing: 'empty',
+                onMissingKey: (k, f) => {
+                    if (window.MarsI18n && typeof window.MarsI18n.has === 'function' && window.MarsI18n.has(k)) {
+                        return window.MarsI18n.t(k, f);
+                    }
+                    return MV.i18n.keyIfNoFallback(k, f);
+                },
+            })(key, fallback);
         };
     }
 })();

@@ -370,9 +370,11 @@
         };
         if (typeof window.i18nT !== 'function') {
             window.i18nT = function (key, fallback) {
-                var entry = DECISION_I18N[key];
-                if (entry) return entry[currentLang] || entry.en || fallback;
-                return fallback;
+                return MV.i18n.makeT(DECISION_I18N, {
+                    lang: function () { return currentLang; },
+                    missing: 'falsy',
+                    fallbackLast: true,
+                })(key, fallback);
             };
         }
 

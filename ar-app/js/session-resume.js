@@ -63,12 +63,9 @@
         }
     }
 
+    // The LoginI18n lookup: MV.i18n.loginT (js/shared/mv-core.js).
     function t(key, fallback) {
-        if (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) {
-            const lang = window.LoginI18n.getLanguage();
-            return window.LoginI18n.map[key][lang] ?? window.LoginI18n.map[key].en;
-        }
-        return fallback;
+        return MV.i18n.loginT(key, fallback);
     }
 
     function ensureStyles() {
