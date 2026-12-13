@@ -193,7 +193,7 @@ test('the operator scripts install firebase-admin from their own pinned lock fil
     const lock = JSON.parse(readFileSync(resolve(repo, 'scripts/package-lock.json'), 'utf8'));
     assert.equal(lock.packages['node_modules/firebase-admin'].version, pkg.dependencies['firebase-admin']);
     const tests = JSON.parse(readFileSync(resolve(repo, 'tests/package.json'), 'utf8'));
-    assert.equal(tests.devDependencies['firebase-tools'], '15.35.0', 'the rules are tested with the deploying CLI');
+    assert.equal(tests.devDependencies['firebase-tools'], '15.39.0', 'the rules are tested with the deploying CLI');
     for (const f of FILES) {
         assert.doesNotMatch(raw(f), /npm install[^\n]*firebase-admin/, `${f}: use npm ci in scripts/`);
     }

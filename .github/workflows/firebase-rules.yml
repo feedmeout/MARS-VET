@@ -124,7 +124,7 @@ jobs:
       # Exact version: an unpinned install runs whatever was published that
       # morning, with the service-account key in reach.
       - name: Install Firebase CLI
-        run: npm install -g firebase-tools@15.35.0
+        run: npm install -g firebase-tools@15.39.0
 
       # Keyless (Workload Identity Federation, main branch only) once the
       # GCP_WIF_* repository variables are set; the key secret until then.

@@ -12,11 +12,11 @@ Read the warning under "Running the app locally" before you open any page.
 | Node.js | 22 (the version CI uses) | Everything under `tests/` and `scripts/` |
 | Java | 21 | The Firestore emulator (Firestore rules tests) |
 | Python | 3 | A static file server for the browser tests |
-| firebase-tools | 15.x | Starting emulators by hand and deploying. CI deploys with 15.35.0. |
+| firebase-tools | 15.x | Starting emulators by hand and deploying. CI deploys with 15.39.0. |
 | git | any recent | `scripts/bump-version.mjs` reads the current commit |
 
 `npm run test:rules` uses the `firebase-tools` copy that `npm ci` installs in
-`tests/node_modules`. That copy is older than the one used for deploys.
+`tests/node_modules`. It is the same version the deploy workflows install.
 
 On Windows, set `core.autocrlf` to `false` or `input` before you clone. With
 `autocrlf=true`, some unit tests fail because of CRLF line endings and path
