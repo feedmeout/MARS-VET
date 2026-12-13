@@ -71,7 +71,9 @@ test.describe('subjects registry', () => {
             body: 'window.IS_FIREBASE_CONFIGURED = false; window.FIREBASE_CONFIG = {};',
         }));
         await page.goto('/index.html', { waitUntil: 'load' });
-        await page.waitForTimeout(1200);
+        // The app up and the registry's load done (the app redraws the picker on it).
+        await page.waitForFunction(() => !!(window.app && window.SubjectsRegistry));
+        await page.evaluate(() => window.SubjectsRegistry.load());
 
         const options = await page.$$eval('#specialization-select option', (els) =>
             els.map((o) => o.value).filter(Boolean));
@@ -100,7 +102,9 @@ test.describe('subjects registry', () => {
             await hub.goto('/hub.html', { waitUntil: 'load' });
             // Auth gate (fake teacher) → page becomes visible.
             await expect(hub.locator('html')).toBeVisible();
-            await hub.waitForTimeout(1500);
+            await expect(hub.locator('button.tab-btn:has-text("Content Library")')).toBeVisible({ timeout: 15_000 });
+            // The registry's first load over, so it cannot land on top of the save below.
+            await hub.evaluate(() => window.SubjectsRegistry && window.SubjectsRegistry.load());
 
             // Content Library → Subjects subtab.
             await hub.click('button.tab-btn:has-text("Content Library")');
@@ -143,16 +147,16 @@ test.describe('subjects registry', () => {
 
             // Publish (accepts the success alert via the dialog handler).
             await hub.evaluate(() => window.publishStory());
-            await hub.waitForTimeout(800);
 
             // Published docs are per-teacher copies: keyed
             // `${ownerUid}__${scenarioId}` and stamped with ownerUid so one
             // teacher's publish never clobbers another's (see hub.html
             // customScenarioDocId).
-            const storedScenario = await hub.evaluate(() =>
+            const published = () => hub.evaluate(() =>
                 JSON.parse(localStorage.getItem('__fakefs') || '{}')
                     .customScenarios?.['fake-teacher-uid__custom-brake-inspection-bay']);
-            expect(storedScenario).toBeTruthy();
+            await expect.poll(published).toBeTruthy();
+            const storedScenario = await published();
             expect(storedScenario.ownerUid).toBe('fake-teacher-uid');
             expect(storedScenario.specialization).toBe('subj-automotive-service');
             expect(storedScenario.locations).toHaveLength(1);
@@ -226,7 +230,6 @@ test.describe('subjects registry', () => {
                 const scenario = window.SCENARIOS_DATA['subj-automotive-service'].scenarios[0];
                 app.startScenario(scenario);
             });
-            await student.waitForTimeout(1500);
             await expect(student.locator('#ar-screen')).toHaveClass(/active/);
             await expect(student.locator('#location-name')).toHaveText('Vehicle Lift');
             await expect(student.locator('#scenario-text')).toContainText('grinding noise');
@@ -236,7 +239,6 @@ test.describe('subjects registry', () => {
             // itself only loads on scene-viewer.html; index.html guards every
             // call, so its absence here IS the ungated state.)
             await student.evaluate(() => window.app.showWritingTask());
-            await student.waitForTimeout(800);
             await expect(student.locator('#writing-screen')).toHaveClass(/active/);
             await expect(student.locator('#mars-hotspot-panel')).toHaveCount(0);
             const submitGated = await student.evaluate(() =>

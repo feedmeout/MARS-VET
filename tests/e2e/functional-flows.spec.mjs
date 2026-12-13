@@ -152,7 +152,7 @@ test('report entry: the band CTA navigates; the suppressed on-scene CTA is inert
     const beforePhantom = page.url();
     const ctaBox = await page.locator('.arov-cta button').boundingBox();
     await page.mouse.click(ctaBox.x + ctaBox.width / 2, ctaBox.y + ctaBox.height / 2);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(300);   // a fixed wait on purpose: time for a redirect that must not come
     expect(page.url()).toBe(beforePhantom); // no phantom redirect
 
     // 2) the band CTA actually navigates to the report (goToReport is global).
@@ -317,7 +317,7 @@ test('decision gate: a non-Recorder cannot submit — a tap is a suggestion, not
     await first.click();
     await expect(first).toHaveClass(/suggested/);
     await expect(page.locator('#decision-container')).not.toHaveClass(/active/);
-    await page.waitForTimeout(250);
+    await page.waitForTimeout(250);   // a fixed wait on purpose: time for a confirm that must not come
     expect(await page.locator('#decision-confirm').count()).toBe(0);
     await expect(page.locator('#decision-feedback')).not.toHaveClass(/active/);
     expect(await page.evaluate(() => !!window.decisionSystem.answerSelected)).toBe(false);

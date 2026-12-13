@@ -157,7 +157,7 @@ test('in the AR View a share already in the team’s record makes no chip on ent
         const sc = window.RashomonNarrative && window.RashomonNarrative.getStoryCompleteness();
         return !!(sc && sc.sharedRoles && sc.sharedRoles.indexOf('critic') !== -1);
     });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(400);   // a fixed wait on purpose: time for a chip that must not come
     await expect(page.locator('#sv-share-chip.show')).toHaveCount(0);
     // A teammate shares while the student is in the view.
     await share('narrator', 'demo-student-a');

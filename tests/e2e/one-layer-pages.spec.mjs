@@ -122,7 +122,12 @@ test('a station and its writing page: the notice under the header, the Submit ba
         position: getComputedStyle(s).position,
     }))).toEqual({ afterBar: true, beforeFeedback: true, position: 'relative' });
     await expect(page.locator('#continue-btn, #feedback-section .primary-btn').first()).toBeVisible();
-    await page.waitForTimeout(900);   // the smooth scroll to the feedback
+    // The smooth scroll to the feedback, come to rest: the same offset five frames running.
+    await page.evaluate(() => new Promise((done) => {
+        let y = scrollY, same = 0;
+        const tick = () => { if (scrollY === y) same++; else { same = 0; y = scrollY; } if (same >= 5) done(); else requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+    }));
     await expect(strip).toBeInViewport();
     expect(await floating(page)).toEqual([]);
 });

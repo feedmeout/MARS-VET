@@ -67,7 +67,9 @@ async function promptFor(page, scenarioId, lang) {
         }
         app.startScenario(scenario);
     }, { sid: scenarioId, lng: lang });
-    await page.waitForTimeout(1200);
+    // The station open, its writing task to hand.
+    await expect(page.locator('#ar-screen')).toHaveClass(/active/);
+    await expect(page.locator('#writing-task-btn')).toBeVisible();
     await page.evaluate(() => { document.getElementById('writing-task-btn')?.click(); });
     await expect(page.locator('#task-instruction')).not.toHaveText('', { timeout: 5000 });
     return page.evaluate(() => document.getElementById('task-instruction').textContent);

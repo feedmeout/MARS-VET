@@ -220,18 +220,12 @@ for (const [name, pageUrl] of PAGES) {
     // the page context cannot, so the probe reported healthy and the test then
     // timed out waiting for a parse that was never coming. Loading a real page
     // and seeing whether it gets parsed measures the thing that matters.
-        // Hand-rolled rather than expect.poll: a poll that times out is RECORDED
-        // as a failure even when the exception is caught, so using one to answer
-        // a question ("is the environment usable?") fails the test instead of
-        // skipping it. That cost two runs to work out.
-        const parsedWithin = async (ms) => {
-            const until = Date.now() + ms;
-            while (Date.now() < until) {
-                if (await page.evaluate(() => document.readyState) !== 'loading') return true;
-                await page.waitForTimeout(400);
-            }
-            return false;
-        };
+        // A caught waitForFunction rather than expect.poll: a poll that times
+        // out is RECORDED as a failure even when the exception is caught, so
+        // using one to answer a question ("is the environment usable?") fails
+        // the test instead of skipping it. That cost two runs to work out.
+        const parsedWithin = (ms) => page.waitForFunction(() => document.readyState !== 'loading', null, { timeout: ms, polling: 400 })
+            .then(() => true, () => false);
 
         const started = Date.now();
         await page.goto(pageUrl, { waitUntil: 'commit' });
@@ -249,7 +243,8 @@ for (const [name, pageUrl] of PAGES) {
 
         // Sit out the REMAINDER of the grace period, measured from navigation —
         // not grace-on-top-of-however-long-parsing-took, which is what made the wait
-        // impossible to fit in a timeout.
+        // impossible to fit in a timeout. A fixed wait on purpose: the panel
+        // must not appear in it.
         const remaining = (started + grace + 1500) - Date.now();
         if (remaining > 0) await page.waitForTimeout(remaining);
 

@@ -210,6 +210,16 @@ demo specs (it is what switches a tab to `js/demo-mode.js`, and most of them
 stub the gstatic SDK), `third-party-outage` (the real SDK host is what it
 blocks) and `px-tasks` (the local emulators).
 
+The specs wait on what the page shows, not on a clock: a web-first assertion,
+`expect.poll`, or `page.waitForFunction` on the state a step needs. A check
+that reads a whole screen at rest (an audit, a layout measurement, a sweep for
+English on a Greek page) first calls `settled(page)` from `tests/fixtures.mjs`,
+which waits until the fonts are in, no finite animation is running and nothing
+in the page has changed for half a second. A fixed `waitForTimeout` stays only
+where a spec must show that something does not happen within a time, or must
+let a clock run (a stay long enough to be logged, a tap the switch ignores
+within 200 ms), and each one says so in a comment.
+
 | Spec | What it guards |
 |---|---|
 | `smoke.spec.mjs` | Four pages (`/`, `student-login`, `teacher-login`, `hub`) load with no console errors; `version.json` shape; `vocab-popup.js` and `error-reporting.js` are served; `sw.js` no-cache headers; SW registration on root; the three student entry methods; the EN/EL toggle flipping static strings. Header/cache checks self-skip when `BASE_URL` is not a Hosting deployment. |

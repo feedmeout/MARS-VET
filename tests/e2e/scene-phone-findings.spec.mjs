@@ -296,7 +296,8 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await expect(page.locator('#dialogue-container'), 'focus goes to the line').toBeFocused();
         await expect.poll(async () => (await page.locator('#dialogue-text').innerText()).trim().split(/\s+/).length,
             { message: 'the whole line, typed out', timeout: 8000 }).toBeGreaterThan(5);
-        await page.waitForTimeout(2500);
+        // Once the typing is over: the line in full.
+        await page.waitForFunction(() => window.dialogueSystem && !window.dialogueSystem.isTyping, null, { timeout: 15000 });
         const said = (await page.locator('#dialogue-text').innerText()).trim();
         expect(said.split(/\s+/).length, said).toBeLessThanOrEqual(15);
 
