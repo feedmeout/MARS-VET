@@ -1362,7 +1362,7 @@ What it reads:
 3. JS string and template literals assigned to a DOM-output sink
    (`innerHTML`, `textContent`, `innerText`, `placeholder`) or passed to
    `alert()` / `confirm()`, plus any template literal containing an HTML tag
-   — in those pages' inline scripts and in
+   — in those pages' own scripts (`ar-app/js/pages/`) and in
    `teacher-dashboard/attention-queue.js`.
 
 Comments (HTML and JS) are stripped, and `console.*` arguments are never

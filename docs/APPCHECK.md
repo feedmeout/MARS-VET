@@ -299,12 +299,19 @@ script names that specifically rather than printing a bare `PERMISSION_DENIED`.
 - `ar-app/firebase-config.js` — `APP_CHECK_SITE_KEY`, `APP_CHECK_DEBUG_TOKEN`,
   and the `MARSVET_initAppCheck()` bootstrap.
 - Call sites (one line after `initializeApp`): `index.html` path via
-  `analytics/firebase-service.js` + `js/session-lock.js`, `hub.html` (×2),
-  `teacher-dashboard/index.html` + `teacher-dashboard/dashboard.js`,
-  `analytics/teacher-dashboard.html`, `teacher-login.html`,
-  `student-login.html`, `scene-viewer.html`, `paper-survey.html`,
-  `research-questionnaire.html`, `js/ar-session-guard.js` and
-  `js/leaderboard-system.js` (×2). Regenerate the list, never hand-edit it:
+  `analytics/firebase-service.js` + `js/session-lock.js`, `hub.html` via
+  `js/pages/hub/boot.js` + `js/pages/hub/controller.js`,
+  `teacher-dashboard/index.html` (a comment) + `teacher-dashboard/dashboard.js`,
+  `analytics/teacher-dashboard.html` via `js/pages/analytics-dashboard/gate.js`,
+  `teacher-login.html` via `js/pages/teacher-login/login.js`,
+  `student-login.html` via `js/pages/student-login/login.js`,
+  `scene-viewer.html` via `js/pages/scene-viewer/controller.js`,
+  `paper-survey.html` via `js/pages/paper-survey/kiosk.js`,
+  `research-questionnaire.html` via
+  `js/pages/research-questionnaire/questionnaire.js`, `js/ar-session-guard.js`
+  and `js/leaderboard-system.js` (×2). The pages' own code sits in
+  `js/pages/<page>/` because the Content-Security-Policy refuses inline
+  script. Regenerate the list, never hand-edit it:
   `grep -rln 'MARSVET_initAppCheck()' ar-app --include=*.js --include=*.html | grep -v firebase-config.js`
   (`tests/unit/appcheck-doc-accuracy.test.mjs` checks the two agree).
 

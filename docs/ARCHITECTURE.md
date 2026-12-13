@@ -92,8 +92,21 @@ Rules that hold on every page:
   `getCEFRVariant`, `getCEFRWordBankTerms` and `isExtensionScenario`; the
   other two add their subject's key to it **at load**. All three are build
   outputs (see Orientation).
-- Inline blocks are listed where they sit in the order; the large ones are the
-  page's own controller (`hub.html`, `scene-viewer.html`).
+- No page holds inline script: the Content-Security-Policy in `firebase.json`
+  refuses it. Each page's own code is in `js/pages/<page>/`, one file per block
+  it used to hold, loaded by a tag where the block stood; the large ones are
+  the page's controller (`hub.html`, `scene-viewer.html`). The one exception
+  is an import map (`scene-viewer.html`, `test-3d-cooler.html`), which a
+  browser takes only inline; the policy lets each in by its hash.
+- Right after the watchdog (or first, on a page without it) come
+  `js/csp-report.js`, which reports the page's policy violations through
+  `js/error-reporting.js`, then `js/event-actions.js` and the page's
+  `js/actions/<page>.js`. Markup names its handlers in `data-on-<event>`
+  attributes, never `on<event>`: the attribute's text is the key of a function
+  with that same body, registered in the page's actions file (or, for markup a
+  module writes, at the end of that module). `event-actions.js` comes before
+  any element with a `data-on-load` handler.
+  `tests/unit/csp-no-inline-code.test.mjs` checks all of it.
 
 What the table columns mean: *Puts on window* is what other files may rely on
 (the file's own helpers are left out); *Uses from earlier tags* is what the
@@ -105,53 +118,56 @@ that breaks it. File paths are relative to `ar-app/`.
 | # | Tag | Puts on window | Uses from earlier tags |
 |---|---|---|---|
 | 1 | `js/boot-watchdog.js` | `MVBootWatchdog` | nothing |
-| 2 | inline | nothing; sends a camera-demo tab on to `camera-demo.html`, except one marked for a station's report, for which it writes the demo's consent record and the language | the demo flag in session storage |
-| 3 | inline | `MARSVET_hasDecidedConsent`; marks the page when consent was already decided | nothing |
-| 4 | `js/lang-switch.js` | `MarsvetLangSwitch` | nothing |
-| 5-7 | inline (three) | the "me" panel (`openMePanel`, `closeMePanel`, `renderMePanel`, `logoutStudent`), `studentRequestHelp`, `setFontScale` | `window.app` and `LoginI18n`, when they exist |
-| 8-11 | Firebase SDK (app, app-check, auth, firestore), version 9.22.0 compat | `firebase` | nothing |
-| 12 | `firebase-config.js` | `FIREBASE_CONFIG`, `IS_FIREBASE_CONFIGURED`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isDesignatedAdmin`, `MARSVET_clearStudentState`, `MARSVET_claimDeviceFor`, `MARSVET_clearDemoResidue`; in a demo tab it also writes the tags for `js/demo-storage.js` and `js/demo-mode.js` | `firebase` (**at load**) |
-| 13 | inline (the sign-in gate) | nothing; sends a student with no consent decision to `student-login.html` | `MARSVET_hasDecidedConsent`, `FIREBASE_CONFIG` |
-| 14 | `js/error-reporting.js` | `MarsvetErrorReporting` | `MARSVET_doNotTrack` |
-| 15 | `js/guest-mode.js` | `MARSVET_isGuestMode` | nothing |
-| 16 | `analytics/erasure-filter.js` | `MarsErasure` | nothing |
-| 17 | `analytics/firebase-service.js` | `FirebaseService` | `FIREBASE_CONFIG`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isGuestMode`, `MarsErasure` |
-| 18 | `js/pseudonymised-ids.js` | `PseudonymisedIds` | `FirebaseService` |
-| 19 | `js/contribution-types.js` | `MARSVET_ContributionTypes` | nothing |
-| 20 | `analytics/la-module.js` | `LA`, `LearningAnalytics` | `MARSVET_isGuestMode`, `FirebaseService`, `PseudonymisedIds`, `MARSVET_ContributionTypes` |
-| 21 | `js/research-config.js` | `ResearchConfig` | nothing |
-| 22-24 | `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js` | `SCENARIOS_DATA`, `CEFR_LEVELS`, `getCEFRVariant`, `getCEFRWordBankTerms`, `isExtensionScenario`, `getScaffoldingWeekForScenario` | the second and third need `SCENARIOS_DATA` from the first (**at load**) |
-| 25 | `js/scenario-normalize.js` | `MARSVET_normalizeScenarioShape` | nothing |
-| 26 | `js/subjects-registry.js` | `SubjectsRegistry` | nothing |
-| 27 | `js/ar-hotspots.js` | `ARHotspots` | `SCENARIOS_DATA` |
-| 28 | `js/custom-scenes.js` | `CustomScenes` | nothing |
-| 29 | `js/role-marker.js` | `MARSVET_RoleMarker` | nothing |
-| 30 | `js/brief-model.js` | `MARSVET_BriefModel` | `MARSVET_RoleMarker` (when present) |
-| 31 | `js/briefing-v3.js` | `MarsBriefingV3` | `MARSVET_BriefModel`, `LA` |
-| 32 | `js/condition-system.js` | `ConditionSystem` | `FirebaseService`, `LA`, `SCENARIOS_DATA` |
-| 33 | `js/answer-match.js` | `MARSVET_AnswerMatch` | nothing |
-| 34 | `js/answer-key.js` | `AnswerKey` | `MARSVET_AnswerMatch` |
-| 35 | `js/cases-framework.js` | `CASES`, `MARSVETFramework` | `LA`, `ConditionSystem`, `MARSVET_AnswerMatch` |
-| 36 | `js/collaboration-ui.js` | `CollabUI` | `ConditionSystem`, `CASES` |
-| 37 | `js/narrative-branching.js` | `NarrativeBranch` | `MARSVET_isGuestMode` |
-| 38 | `js/decision-text.js` | `MARSVET_DecisionText` | nothing |
-| 39 | `js/recorder-seat.js` | `MARSVET_RecorderSeat` | `LA` |
-| 40 | `js/decision-system.js` | `decisionSystem`, `DecisionSystem` | `FIREBASE_CONFIG`, `LA`, `ConditionSystem`, `MARSVET_DecisionText`, `MARSVET_RecorderSeat` |
-| 41 | `js/rashomon-narrative.js` | `RashomonNarrative` | `MARSVET_isGuestMode`, `PseudonymisedIds`, `LA`, `CASES` |
-| 42 | `js/living-story.js` | `LivingStory` | `MARSVET_isGuestMode`, `LA`, `ConditionSystem`, `RashomonNarrative` |
-| 43-45 | `js/session-timer.js`, `js/session-lock.js`, `js/phase-timer.js` | `SessionTimer`, `SessionLock`, `PhaseTimer` | `LA`; the lock also uses `FIREBASE_CONFIG` and `MARSVET_initAppCheck` |
-| 46-50 | `js/team-composition.js`, `js/team-size.js`, `js/role-rotation.js`, `js/role-compliance.js`, `js/writing-task-timer.js` | `TeamComposition`, `TeamSize`, `RoleRotation`, `RoleCompliance`, `WritingTaskTimer` | `LA` (all but `TeamSize` and `RoleRotation`) |
-| 51 | `js/offline-manager.js` | `OfflineManager` | `FirebaseService`, `LA`; `MarsStates` (loaded later, checked when used) |
-| 52 | `js/team-manager.js` | `TeamManager` | `FirebaseService`, `PseudonymisedIds` |
-| 53-54 | `js/data-erasure.js`, `js/session-join.js` | `DataErasure`, `SessionJoin` | nothing at load |
-| 55 | `js/login-i18n.js` | `LoginI18n` | `MarsvetLangSwitch` |
-| 56 | `js/camera-ar-config.js` | `CameraARConfig` | nothing |
-| 57-58 | `js/session-resume.js`, `js/ms-states.js` | `SessionResume`, `MarsStates` | `LoginI18n` |
-| 59-60 | `js/vocab-popup.js`, `js/vocab.js` | `VocabPopup`, `MarsVocab` | `LA` |
-| 61-62 | `js/tour.js`, `js/tour-steps.js` | `MarsTour`, `TOUR_STEPS` | nothing at load |
-| 63 | `js/ui-dialogs.js` | `mvConfirm`, `mvAlert`, `mvPrompt`, `mvToast`, `mvKeepView` | nothing |
-| 64 | `app.js` | `app` (the `MARSVETApp` instance), `ConsentManager`, `i18nT`, `marsvetTeamChannelKey`; sets `window.__marsvetAlive` | everything above; it builds the app when the document is ready |
-| 65 | inline (loading-too-long bar) | nothing | `window.__marsvetAlive` (set by `app.js`, read later by a timer) |
+| 2 | `js/csp-report.js` | `MarsvetCspReport`; reports the page's Content-Security-Policy violations | `MarsvetErrorReporting` when it comes (later) |
+| 3 | `js/event-actions.js` | `MVActions`; runs the markup's `data-on-<event>` handlers | nothing |
+| 4 | `js/actions/index.js` | nothing; registers the handlers of the page's markup | `MVActions` |
+| 5 | `js/pages/index/camera-demo-report.js` | nothing; sends a camera-demo tab on to `camera-demo.html`, except one marked for a station's report, for which it writes the demo's consent record and the language | the demo flag in session storage |
+| 6 | `js/pages/index/consent-decided.js` | `MARSVET_hasDecidedConsent`; marks the page when consent was already decided | nothing |
+| 7 | `js/lang-switch.js` | `MarsvetLangSwitch` | nothing |
+| 8-10 | `js/pages/index/me-panel.js`, `js/pages/index/help-request.js`, `js/pages/index/font-scale.js` | the "me" panel (`openMePanel`, `closeMePanel`, `renderMePanel`, `logoutStudent`), `studentRequestHelp`, `setFontScale` | `window.app` and `LoginI18n`, when they exist |
+| 11-14 | Firebase SDK (app, app-check, auth, firestore), version 9.22.0 compat | `firebase` | nothing |
+| 15 | `firebase-config.js` | `FIREBASE_CONFIG`, `IS_FIREBASE_CONFIGURED`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isDesignatedAdmin`, `MARSVET_clearStudentState`, `MARSVET_claimDeviceFor`, `MARSVET_clearDemoResidue`; in a demo tab it also writes the tags for `js/demo-storage.js` and `js/demo-mode.js` | `firebase` (**at load**) |
+| 16 | `js/pages/index/login-gate.js` (the sign-in gate) | nothing; sends a student with no consent decision to `student-login.html` | `MARSVET_hasDecidedConsent`, `FIREBASE_CONFIG` |
+| 17 | `js/error-reporting.js` | `MarsvetErrorReporting` | `MARSVET_doNotTrack` |
+| 18 | `js/guest-mode.js` | `MARSVET_isGuestMode` | nothing |
+| 19 | `analytics/erasure-filter.js` | `MarsErasure` | nothing |
+| 20 | `analytics/firebase-service.js` | `FirebaseService` | `FIREBASE_CONFIG`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isGuestMode`, `MarsErasure` |
+| 21 | `js/pseudonymised-ids.js` | `PseudonymisedIds` | `FirebaseService` |
+| 22 | `js/contribution-types.js` | `MARSVET_ContributionTypes` | nothing |
+| 23 | `analytics/la-module.js` | `LA`, `LearningAnalytics` | `MARSVET_isGuestMode`, `FirebaseService`, `PseudonymisedIds`, `MARSVET_ContributionTypes` |
+| 24 | `js/research-config.js` | `ResearchConfig` | nothing |
+| 25-27 | `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js` | `SCENARIOS_DATA`, `CEFR_LEVELS`, `getCEFRVariant`, `getCEFRWordBankTerms`, `isExtensionScenario`, `getScaffoldingWeekForScenario` | the second and third need `SCENARIOS_DATA` from the first (**at load**) |
+| 28 | `js/scenario-normalize.js` | `MARSVET_normalizeScenarioShape` | nothing |
+| 29 | `js/subjects-registry.js` | `SubjectsRegistry` | nothing |
+| 30 | `js/ar-hotspots.js` | `ARHotspots` | `SCENARIOS_DATA` |
+| 31 | `js/custom-scenes.js` | `CustomScenes` | nothing |
+| 32 | `js/role-marker.js` | `MARSVET_RoleMarker` | nothing |
+| 33 | `js/brief-model.js` | `MARSVET_BriefModel` | `MARSVET_RoleMarker` (when present) |
+| 34 | `js/briefing-v3.js` | `MarsBriefingV3` | `MARSVET_BriefModel`, `LA` |
+| 35 | `js/condition-system.js` | `ConditionSystem` | `FirebaseService`, `LA`, `SCENARIOS_DATA` |
+| 36 | `js/answer-match.js` | `MARSVET_AnswerMatch` | nothing |
+| 37 | `js/answer-key.js` | `AnswerKey` | `MARSVET_AnswerMatch` |
+| 38 | `js/cases-framework.js` | `CASES`, `MARSVETFramework` | `LA`, `ConditionSystem`, `MARSVET_AnswerMatch` |
+| 39 | `js/collaboration-ui.js` | `CollabUI` | `ConditionSystem`, `CASES` |
+| 40 | `js/narrative-branching.js` | `NarrativeBranch` | `MARSVET_isGuestMode` |
+| 41 | `js/decision-text.js` | `MARSVET_DecisionText` | nothing |
+| 42 | `js/recorder-seat.js` | `MARSVET_RecorderSeat` | `LA` |
+| 43 | `js/decision-system.js` | `decisionSystem`, `DecisionSystem` | `FIREBASE_CONFIG`, `LA`, `ConditionSystem`, `MARSVET_DecisionText`, `MARSVET_RecorderSeat` |
+| 44 | `js/rashomon-narrative.js` | `RashomonNarrative` | `MARSVET_isGuestMode`, `PseudonymisedIds`, `LA`, `CASES` |
+| 45 | `js/living-story.js` | `LivingStory` | `MARSVET_isGuestMode`, `LA`, `ConditionSystem`, `RashomonNarrative` |
+| 46-48 | `js/session-timer.js`, `js/session-lock.js`, `js/phase-timer.js` | `SessionTimer`, `SessionLock`, `PhaseTimer` | `LA`; the lock also uses `FIREBASE_CONFIG` and `MARSVET_initAppCheck` |
+| 49-53 | `js/team-composition.js`, `js/team-size.js`, `js/role-rotation.js`, `js/role-compliance.js`, `js/writing-task-timer.js` | `TeamComposition`, `TeamSize`, `RoleRotation`, `RoleCompliance`, `WritingTaskTimer` | `LA` (all but `TeamSize` and `RoleRotation`) |
+| 54 | `js/offline-manager.js` | `OfflineManager` | `FirebaseService`, `LA`; `MarsStates` (loaded later, checked when used) |
+| 55 | `js/team-manager.js` | `TeamManager` | `FirebaseService`, `PseudonymisedIds` |
+| 56-57 | `js/data-erasure.js`, `js/session-join.js` | `DataErasure`, `SessionJoin` | nothing at load |
+| 58 | `js/login-i18n.js` | `LoginI18n` | `MarsvetLangSwitch` |
+| 59 | `js/camera-ar-config.js` | `CameraARConfig` | nothing |
+| 60-61 | `js/session-resume.js`, `js/ms-states.js` | `SessionResume`, `MarsStates` | `LoginI18n` |
+| 62-63 | `js/vocab-popup.js`, `js/vocab.js` | `VocabPopup`, `MarsVocab` | `LA` |
+| 64-65 | `js/tour.js`, `js/tour-steps.js` | `MarsTour`, `TOUR_STEPS` | nothing at load |
+| 66 | `js/ui-dialogs.js` | `mvConfirm`, `mvAlert`, `mvPrompt`, `mvToast`, `mvKeepView` | nothing |
+| 67 | `app.js` | `app` (the `MARSVETApp` instance), `ConsentManager`, `i18nT`, `marsvetTeamChannelKey`; sets `window.__marsvetAlive` | everything above; it builds the app when the document is ready |
+| 68 | `js/pages/index/loading-notice.js` (loading-too-long bar) | nothing | `window.__marsvetAlive` (set by `app.js`, read later by a timer) |
 
 `app.js` is last on purpose: its constructor starts the shell and reaches for
 nearly every global above, each behind a guard, so a module that failed to load
@@ -162,60 +178,64 @@ disables its feature and nothing else.
 | # | Tag | Puts on window | Uses from earlier tags |
 |---|---|---|---|
 | 1 | `js/boot-watchdog.js` | `MVBootWatchdog` | nothing |
-| 2 | `vendor/qrcode.min.js` | `QRCode` | nothing |
-| 3-6 | Firebase SDK (app, app-check, auth, firestore), 9.22.0 compat | `firebase` | nothing |
-| 7 | `firebase-config.js` | the same set as on `index.html` | `firebase` (**at load**) |
-| 8 | `js/error-reporting.js` | `MarsvetErrorReporting` | `MARSVET_doNotTrack` |
-| 9-10 | `js/lang-switch.js`, `js/i18n-core.js` | `MarsvetLangSwitch`, `MarsI18n` | nothing |
-| 11 | `js/hub-i18n.js` | `HubI18n`, `i18nT` | `MarsI18n` |
-| 12-13 | `js/camera-ar-config.js`, `js/station-cards.js` | `CameraARConfig`, `StationCards` | nothing |
-| 14 | `js/ui-dialogs.js` | `mvConfirm`, `mvAlert`, `mvPrompt`, `mvToast`, `mvKeepView` | nothing |
-| 15-16 | `js/subjects-registry.js`, `js/template-block-editor.js` | `SubjectsRegistry`, `TemplateBlockEditor` | `i18nT` |
-| 17-20 | `js/ar-hotspots.js`, `js/custom-scenes.js`, `js/scene-library.js`, `js/object-pool.js` | `ARHotspots`, `CustomScenes`, `SceneLibrary`, `ObjectPool` | nothing at load |
-| 21 | inline (teacher gate and session bootstrap) | `currentTeacher`, `currentTeacherIsDualRole`, `MARSVET_TEACHER_SCOPE` | `FIREBASE_CONFIG`, `MARSVET_initAppCheck`, `MARSVET_isDesignatedAdmin` |
-| 22-23 | inline (one line each) | nothing; restore the research-mode switch from local storage | nothing |
-| 24-26 | `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js` | as on `index.html` | as on `index.html` |
-| 27 | `js/scenario-normalize.js` | `MARSVET_normalizeScenarioShape` | nothing |
-| 28-29 | `js/answer-match.js`, `js/answer-key.js` | `MARSVET_AnswerMatch`, `AnswerKey` | `MARSVET_AnswerMatch` |
-| 30-31 | `js/decision-text.js`, `js/role-marker.js` | `MARSVET_DecisionText`, `MARSVET_RoleMarker` | nothing |
-| 32 | inline (the hub controller, about fifteen thousand lines) | `hubT`, `gotoTab`, `mcV2ShowTab`, `MCStudentRoster`, the print and kit generators (`generatePrintKit`, `generateCaseMats`) and the class, session and grading functions the panels call from their markup | `QRCode`, `firebase` and `FIREBASE_CONFIG`, `currentTeacher`, `i18nT`, `SCENARIOS_DATA`, `SubjectsRegistry`, `CustomScenes`, `mvConfirm` and the other dialogs |
-| 33-36 | `js/research-config.js`, `js/pseudonymised-ids.js`, `js/guest-mode.js`, `analytics/erasure-filter.js` | `ResearchConfig`, `PseudonymisedIds`, `MARSVET_isGuestMode`, `MarsErasure` | nothing at load |
-| 37-38 | `analytics/export-seams.js`, `js/contribution-types.js` | `MARSVET_exportSeams`, `MARSVET_ContributionTypes` | nothing |
-| 39-40 | `js/collab-trend.js`, `js/observer-codes.js` | `MARSVET_CollabTrend`, `MARSVET_ObserverCodes` | nothing |
-| 41 | `analytics/data-export.js` | `DataExport`, `DataExportManager`, `MARSVET_downloadDiscontinuityRegister` | `IS_FIREBASE_CONFIGURED`, `currentTeacher`, `MARSVET_exportSeams`, `MarsErasure` |
-| 42 | `js/app-state.js` | `AppState` | `PseudonymisedIds` |
-| 43 | `analytics/firebase-service.js` | `FirebaseService` | `FIREBASE_CONFIG`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isGuestMode`, `MarsErasure` |
-| 44-45 | `js/leaderboard-system.js`, `js/leaderboard-ui.js` | `LeaderboardSystem`, `LeaderboardUI` | `SCENARIOS_DATA`, `MarsErasure`, `MARSVET_ContributionTypes`, `FirebaseService`; the UI needs `LeaderboardSystem` and `i18nT` |
-| 46-47 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
-| 48 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
-| 49-50 | `vendor/lucide.min.js`, then an inline block | `lucide`; the inline block writes the CDN fallback tag if the vendored copy did not load | nothing |
-| 51 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
-| 52 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
-| 53 | inline (update notice) | `dismissUpdate` | nothing |
+| 2 | `js/csp-report.js` | `MarsvetCspReport`; reports the page's Content-Security-Policy violations | `MarsvetErrorReporting` when it comes (later) |
+| 3 | `js/event-actions.js` | `MVActions`; runs the markup's `data-on-<event>` handlers | nothing |
+| 4 | `js/actions/hub.js` | nothing; registers the handlers of the page's markup | `MVActions` |
+| 5 | `vendor/qrcode.min.js` | `QRCode` | nothing |
+| 6-9 | Firebase SDK (app, app-check, auth, firestore), 9.22.0 compat | `firebase` | nothing |
+| 10 | `firebase-config.js` | the same set as on `index.html` | `firebase` (**at load**) |
+| 11 | `js/error-reporting.js` | `MarsvetErrorReporting` | `MARSVET_doNotTrack` |
+| 12-13 | `js/lang-switch.js`, `js/i18n-core.js` | `MarsvetLangSwitch`, `MarsI18n` | nothing |
+| 14 | `js/hub-i18n.js` | `HubI18n`, `i18nT` | `MarsI18n` |
+| 15-16 | `js/camera-ar-config.js`, `js/station-cards.js` | `CameraARConfig`, `StationCards` | nothing |
+| 17 | `js/ui-dialogs.js` | `mvConfirm`, `mvAlert`, `mvPrompt`, `mvToast`, `mvKeepView` | nothing |
+| 18-19 | `js/subjects-registry.js`, `js/template-block-editor.js` | `SubjectsRegistry`, `TemplateBlockEditor` | `i18nT` |
+| 20-23 | `js/ar-hotspots.js`, `js/custom-scenes.js`, `js/scene-library.js`, `js/object-pool.js` | `ARHotspots`, `CustomScenes`, `SceneLibrary`, `ObjectPool` | nothing at load |
+| 24 | `js/pages/hub/boot.js` (teacher gate and session bootstrap) | `currentTeacher`, `currentTeacherIsDualRole`, `MARSVET_TEACHER_SCOPE` | `FIREBASE_CONFIG`, `MARSVET_initAppCheck`, `MARSVET_isDesignatedAdmin` |
+| 25-26 | `js/pages/hub/research-mode-body.js`, `js/pages/hub/research-mode-help.js` (one line each) | nothing; restore the research-mode switch from local storage | nothing |
+| 27-29 | `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js` | as on `index.html` | as on `index.html` |
+| 30 | `js/scenario-normalize.js` | `MARSVET_normalizeScenarioShape` | nothing |
+| 31-32 | `js/answer-match.js`, `js/answer-key.js` | `MARSVET_AnswerMatch`, `AnswerKey` | `MARSVET_AnswerMatch` |
+| 33-34 | `js/decision-text.js`, `js/role-marker.js` | `MARSVET_DecisionText`, `MARSVET_RoleMarker` | nothing |
+| 35 | `js/pages/hub/controller.js` (the hub controller, about fifteen thousand lines) | `hubT`, `gotoTab`, `mcV2ShowTab`, `MCStudentRoster`, the print and kit generators (`generatePrintKit`, `generateCaseMats`) and the class, session and grading functions the panels call from their markup | `QRCode`, `firebase` and `FIREBASE_CONFIG`, `currentTeacher`, `i18nT`, `SCENARIOS_DATA`, `SubjectsRegistry`, `CustomScenes`, `mvConfirm` and the other dialogs |
+| 36-39 | `js/research-config.js`, `js/pseudonymised-ids.js`, `js/guest-mode.js`, `analytics/erasure-filter.js` | `ResearchConfig`, `PseudonymisedIds`, `MARSVET_isGuestMode`, `MarsErasure` | nothing at load |
+| 40-41 | `analytics/export-seams.js`, `js/contribution-types.js` | `MARSVET_exportSeams`, `MARSVET_ContributionTypes` | nothing |
+| 42-43 | `js/collab-trend.js`, `js/observer-codes.js` | `MARSVET_CollabTrend`, `MARSVET_ObserverCodes` | nothing |
+| 44 | `analytics/data-export.js` | `DataExport`, `DataExportManager`, `MARSVET_downloadDiscontinuityRegister` | `IS_FIREBASE_CONFIGURED`, `currentTeacher`, `MARSVET_exportSeams`, `MarsErasure` |
+| 45 | `js/app-state.js` | `AppState` | `PseudonymisedIds` |
+| 46 | `analytics/firebase-service.js` | `FirebaseService` | `FIREBASE_CONFIG`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isGuestMode`, `MarsErasure` |
+| 47-48 | `js/leaderboard-system.js`, `js/leaderboard-ui.js` | `LeaderboardSystem`, `LeaderboardUI` | `SCENARIOS_DATA`, `MarsErasure`, `MARSVET_ContributionTypes`, `FirebaseService`; the UI needs `LeaderboardSystem` and `i18nT` |
+| 49-50 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
+| 51 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
+| 52-53 | `vendor/lucide.min.js`, then `js/pages/hub/lucide-fallback.js` | `lucide`; the second writes the CDN fallback tag if the vendored copy did not load | nothing |
+| 54 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
+| 55 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
+| 56 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
 
-The hub controller (tag 32) sits before the analytics and team modules
-(tags 33-48) and still uses them: it only touches them from event handlers
+The hub controller (tag 35) sits before the analytics and team modules
+(tags 36-51) and still uses them: it only touches them from event handlers
 that run after the page has loaded, so their position after it is safe. Do not
 move anything the controller calls **at load** below it.
 
 ### Other pages
 
-Pages with only a handful of tags follow the same pattern: watchdog, Firebase
-SDK, `firebase-config.js`, then their own modules.
+Pages with only a handful of tags follow the same pattern: watchdog,
+`js/csp-report.js`, `js/event-actions.js` and the page's `js/actions/` file,
+Firebase SDK, `firebase-config.js`, then their own modules.
 
-| Page | Tags in order (after the watchdog and the Firebase SDK) |
+| Page | Tags in order (after the watchdog, the CSP reporter, the handlers and the Firebase SDK) |
 |---|---|
-| `student-login.html` | `js/lang-switch.js`, `firebase-config.js`, `js/error-reporting.js`, `js/login-i18n.js`, `js/session-join.js`, `js/ms-states.js`, then an inline block that sets `__marsvetIsNewUser` and drives the sign-in form |
-| `teacher-login.html` | `firebase-config.js`, `js/error-reporting.js`, `js/lang-switch.js`, `js/i18n-core.js`, `js/login-i18n.js`, then an inline block with the sign-in, registration and activation flow |
-| `research-questionnaire.html`, `paper-survey.html` | `js/lang-switch.js`, `firebase-config.js`, `js/kiosk-auth.js` (`MARSVET_ensureKioskAuth`), `js/pseudonymised-ids.js`, then the page's own block or, for the paper survey, `js/paper-kiosk-setup.js` before the SDK and `components/paper-micro-survey.js` after it; the questionnaire ends with `js/offline-manager.js` |
+| `student-login.html` | `js/lang-switch.js`, `firebase-config.js`, `js/error-reporting.js`, `js/login-i18n.js`, `js/session-join.js`, `js/ms-states.js`, then `js/pages/student-login/login.js`, which sets `__marsvetIsNewUser` and drives the sign-in form |
+| `teacher-login.html` | `firebase-config.js`, `js/error-reporting.js`, `js/lang-switch.js`, `js/i18n-core.js`, `js/login-i18n.js`, then `js/pages/teacher-login/login.js`, with the sign-in, registration and activation flow |
+| `research-questionnaire.html`, `paper-survey.html` | `js/lang-switch.js`, `firebase-config.js`, `js/kiosk-auth.js` (`MARSVET_ensureKioskAuth`), `js/pseudonymised-ids.js`, then the page's own file (`js/pages/<page>/`) or, for the paper survey, `js/paper-kiosk-setup.js` before the SDK and `components/paper-micro-survey.js` after it; the questionnaire ends with `js/offline-manager.js` |
 | `camera-demo.html` | `vendor/qrcode.min.js`, the three scenario tags, `js/camera-ar-config.js`, `js/station-cards.js`, `js/camera-demo.js` (no Firebase) |
 
 `student-progress.html` loads, after `firebase-config.js`, the three scenario
 tags, `js/ui-dialogs.js`, `analytics/erasure-filter.js`, `js/team-size.js`,
 `js/leaderboard-system.js` (needs `SCENARIOS_DATA`, `MarsErasure`, `TeamSize`),
 `js/leaderboard-ui.js`, `js/login-i18n.js`, `js/ms-states.js` and, last,
-`js/offline-manager.js`, with the page's tab and leaderboard code inline in
-between.
+`js/offline-manager.js`, with the page's tab and leaderboard code
+(`js/pages/student-progress/`) in between.
 
 `teacher-dashboard/index.html` (live lesson monitoring) loads, in order:
 `js/boot-watchdog.js`, the Firebase SDK, `vendor/chart.umd.min.js`
@@ -229,13 +249,14 @@ scenario tags (with `defer`), `analytics/erasure-filter.js`,
 `MARSVET_ContributionTypes`, `MARSVET_CollabTrend`, `PseudonymisedIds`,
 `AppState`), `vendor/lucide.min.js`, `teacher-dashboard/attention-queue.js`
 (`defer`; needs `AppState`, `TeamManager`, `MarsErasure`,
-`MARSVET_TEACHER_SCOPE`) and a final inline block that starts `Dashboard`.
+`MARSVET_TEACHER_SCOPE`) and, last, `js/pages/live-dashboard/start.js`, which
+starts `Dashboard`. (The page's code is in `js/pages/live-dashboard/`.)
 The `defer` tags run after parsing and keep their order, so `dashboard.js`
 reads the scenario catalogue only once the document is ready.
 
 `analytics/teacher-dashboard.html` (the learning-analytics dashboard) loads:
 `js/boot-watchdog.js`, `vendor/chart.umd.min.js`, the Firebase SDK,
-`firebase-config.js`, an inline block that sets `__LA_PUBLIC_DEMO`,
+`firebase-config.js`, `js/pages/analytics-dashboard/gate.js`, which sets `__LA_PUBLIC_DEMO`,
 `js/ui-dialogs.js`, `js/lang-switch.js`, `js/i18n-core.js`,
 `js/research-config.js`, `js/pseudonymised-ids.js`, `js/guest-mode.js`,
 `analytics/erasure-filter.js`, `analytics/firebase-service.js`,
@@ -243,11 +264,12 @@ reads the scenario catalogue only once the document is ready.
 `analytics/export-seams.js`, `analytics/data-export.js`,
 `js/observer-codes.js`, `analytics/research-analytics-export.js`
 (needs `ResearchConfig`, `PseudonymisedIds`, `MarsErasure`, `FirebaseService`,
-`MARSVET_ContributionTypes`, `MARSVET_exportSeams`) and the page controller
-inline, which uses all of them.
+`MARSVET_ContributionTypes`, `MARSVET_exportSeams`) and the page controller,
+`js/pages/analytics-dashboard/controller.js`, which uses all of them.
 
-`scene-viewer.html` (the AR scene) loads, in order: `js/boot-watchdog.js`, an
-inline early block, `js/lang-switch.js`, the three scenario tags, the Firebase
+`scene-viewer.html` (the AR scene) loads, in order: `js/boot-watchdog.js`,
+`js/csp-report.js`, `js/event-actions.js`, `js/actions/scene-viewer.js`, the
+import map, `js/pages/scene-viewer/font-scale.js`, `js/lang-switch.js`, the three scenario tags, the Firebase
 SDK, `firebase-config.js`, `js/ar-session-guard.js`, `js/error-reporting.js`,
 `js/ui-dialogs.js`, `js/subjects-registry.js`, `js/custom-scenes.js`,
 `js/vocab-popup.js`, `js/vocab.js`, `js/ar-hotspots.js`,
@@ -264,11 +286,12 @@ stack in the same order as `index.html` (`js/guest-mode.js`,
 `js/team-composition.js`, `js/decision-text.js`, `js/recorder-seat.js`,
 `js/decision-system.js`, `js/narrative-branching.js`,
 `js/rashomon-narrative.js`, `js/living-story.js`, `js/collab-scene.js`, the
-page controller inline (`goToReport`, `nextLocation`, `backToApp` and the
+page controller `js/pages/scene-viewer/controller.js` (`goToReport`, `nextLocation`, `backToApp` and the
 scene functions) and, last, `js/offline-manager.js`. The runtime is described
 in [AR runtime](architecture/05-ar-runtime.md).
 
-Adding a script to a page: put the tag after everything it uses **at load**,
+Adding a script to a page: put the tag after everything it uses **at load**
+(never inline code: the policy refuses it),
 check that the file is in the service worker's precache list
 ([PWA shell](architecture/08-pwa-offline.md)), and add it to the tables above.
 
