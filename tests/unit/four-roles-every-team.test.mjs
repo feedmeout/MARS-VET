@@ -27,7 +27,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -304,7 +304,7 @@ test('the copy names the pairs, in English and Greek, and no longer drops the Cr
 });
 
 test('the print kit tells the teacher who holds two cards', () => {
-    const HUB = read('ar-app/hub.html');
+    const HUB = hubSource();
     const at = HUB.indexOf('kitGuidePairs:');
     assert.notEqual(at, -1);
     const line = HUB.slice(at, HUB.indexOf('\n', at));

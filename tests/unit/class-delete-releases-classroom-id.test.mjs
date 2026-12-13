@@ -25,11 +25,11 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const HUB = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
+const HUB = hubSource();
 const IDS = readSource(resolve(repo, 'ar-app/js/pseudonymised-ids.js'), 'utf8');
 
 /** A function, brace-matched from its signature, strings and comments aware. */

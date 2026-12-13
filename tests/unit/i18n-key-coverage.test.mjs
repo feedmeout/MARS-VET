@@ -36,12 +36,12 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const AR = resolve(repo, 'ar-app');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const rel = (abs) => abs.slice(AR.length + 1).replace(/\\/g, '/');
 
 const LOGIN_TABLE = resolve(AR, 'js/login-i18n.js');
@@ -323,7 +323,7 @@ test('the scan reaches hub.html at all', () => {
     assert.ok(!reach.get(hub).has(LOGIN_TABLE),
         'hub.html does NOT load login-i18n.js — checking keys against it was the bug');
 
-    const hubSrc = read('ar-app/hub.html');
+    const hubSrc = hubSource();
     assert.match(hubSrc, /function hubT\(key, fallback\)[\s\S]{0,200}window\.i18nT/,
         'hubT must still forward to the shared resolver, not an inline dictionary');
 });

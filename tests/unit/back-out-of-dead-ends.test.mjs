@@ -33,7 +33,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -50,7 +50,7 @@ const LA = code(read('ar-app/analytics/teacher-dashboard.html'));
 const SLOGIN = code(read('ar-app/student-login.html'));
 const TLOGIN = code(read('ar-app/teacher-login.html'));
 const QUEST = code(read('ar-app/research-questionnaire.html'));
-const HUB = code(read('ar-app/hub.html'));
+const HUB = code(hubSource());
 
 // ── 1. the two dashboards ────────────────────────────────────────────────
 

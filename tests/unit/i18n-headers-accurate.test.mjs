@@ -26,7 +26,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -70,7 +70,7 @@ test('hub-i18n.js header states the whole-Hub scope and where the language comes
 });
 
 test('the hub header claims hold against hub.html and the table', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     for (const prefix of ['hub.mc', 'hub.ce', 'hub.an', 'hub.help', 'hub.admin']) {
         assert.ok(new RegExp('data-i18n[a-z-]*="' + prefix.replace('.', '\\.') + '\\.').test(hub),
             prefix + '.* attributes exist in hub.html');

@@ -23,11 +23,11 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 function designatedAdminRule() {
     const rules = read('firestore.rules');
@@ -90,7 +90,7 @@ test('the helper asks the rules, and never for a token without the claim', () =>
 });
 
 test('the hub and the login page ask the helper; the dashboard needs no address', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.match(hub, /window\.MARSVET_isDesignatedAdmin\(db, user\)/);
     assert.match(hub, /const isAdmin = isDesignated \|\| doc\.data\(\)\.isAdmin === true;/,
         'a promoted admin (doc flag) must still read as admin');

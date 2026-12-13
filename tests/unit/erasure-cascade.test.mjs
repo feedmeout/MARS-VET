@@ -14,14 +14,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { appSource, hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 /** Code only. A comment quoting an old read is not a read. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
@@ -183,7 +180,7 @@ test('the hub stops showing a withdrawn learner\'s name', () => {
     // Comments are stripped first. A comment may quote
     // `collection('students').get()`, and a raw indexOf scan would count it as
     // a read site, a fact about prose reported as a fact about code.
-    const hub = code(read('ar-app/hub.html'));
+    const hub = code(hubSource());
 
     const sites = [];
     for (let i = hub.indexOf("collection('students')"); i !== -1;

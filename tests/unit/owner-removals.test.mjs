@@ -14,7 +14,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, appFiles } from './source.mjs';
+import { readSource, appSource, appFiles, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -74,7 +74,7 @@ const LOW_SCORE_RESULT = {
 // range silently breaks paper-class grading in both languages.
 
 test('the Help tab no longer renders the Live URLs block', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     for (const key of [
         'hub.help.urls.title',
         'hub.help.urls.intro',
@@ -257,7 +257,7 @@ test('cases-framework still generates recheck feedback (only the render was remo
 
 test('every hub.help.* key still used by hub.html is still defined', () => {
     const i18n = read('ar-app/js/hub-i18n.js');
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     const referenced = new Set(
         [...hub.matchAll(/data-i18n(?:-[a-z]+)?="(hub\.help\.[A-Za-z0-9_.]+)"/g)].map((m) => m[1])
     );

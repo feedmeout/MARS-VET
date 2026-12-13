@@ -22,7 +22,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -30,7 +30,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 // The revokeTeacher() update payload, extracted from source.
 function revokePayload() {
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     const at = src.indexOf('async function revokeTeacher(');
     assert.notEqual(at, -1, 'revokeTeacher must still exist');
     const updateAt = src.indexOf(".collection('teachers').doc(teacherId).update({", at);
@@ -88,7 +88,7 @@ test('the designated-admin re-stamp is left alone', () => {
     // That is intended (it is how the console can never be locked out) and the
     // plan explicitly says not to touch it. Revoking yourself is separately
     // blocked in revokeTeacher.
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     assert.match(src, /if \(isAdmin && !doc\.data\(\)\.isAdmin\)/,
         'the designated-admin bootstrap must survive');
     assert.match(src, /You can't revoke your own admin access/,

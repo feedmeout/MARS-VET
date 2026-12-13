@@ -20,12 +20,12 @@ import { strict as assert } from 'node:assert';
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const app = resolve(repo, 'ar-app');
-const HUB = readSource(resolve(app, 'hub.html'), 'utf8');
+const HUB = hubSource();
 
 /** The hub's own <style> blocks plus every local stylesheet it links. */
 function hubCss() {

@@ -18,14 +18,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { appSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const CONFIG = read('ar-app/firebase-config.js');
 
 /** Code only — the comments quote the failure modes being guarded. */

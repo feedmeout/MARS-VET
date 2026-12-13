@@ -32,7 +32,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -42,7 +42,7 @@ const PAGE = read('ar-app/teacher-dashboard/index.html');
 // What the page shows, without its comments (which quote the old wording).
 const SHOWN = PAGE.replace(/<!--[\s\S]*?-->/g, '');
 const CSS = read('ar-app/teacher-dashboard/dashboard.css');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 // ── a dashboard in a realm ─────────────────────────────────────────────────
 

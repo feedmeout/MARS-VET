@@ -42,7 +42,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -501,7 +501,7 @@ test('the extension scenes are registered wherever the built-in scenes are', () 
 
 // ── 7. reachable from the library, absent from week sequencing ─────────────
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 /** The hub's Session tab, run against the real catalogue for a class on `week`. */
 function sessionTab(week, track = 'tourism') {

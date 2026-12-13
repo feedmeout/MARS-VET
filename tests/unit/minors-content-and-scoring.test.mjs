@@ -29,11 +29,11 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource, repoSource } from './source.mjs';
+import { appSource, repoSource, hubSource } from './source.mjs';
 
 const read = (p) => repoSource(p);
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const APP = appSource();
 const LB_SRC = read('ar-app/js/leaderboard-system.js');
 const DS = read('ar-app/js/decision-system.js');

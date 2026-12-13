@@ -35,7 +35,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -77,7 +77,7 @@ test('the deadline matches the other user-facing writes', () => {
     // Five other sites use the same budget for the same reason. A help
     // request that waits longer than a questionnaire submission would be an
     // odd thing to have decided.
-    assert.match(read('ar-app/hub.html'), /HUB_SAVE_TIMEOUT_MS = 10000;/);
+    assert.match(hubSource(), /HUB_SAVE_TIMEOUT_MS = 10000;/);
     assert.match(read('ar-app/research-questionnaire.html'), /SAVE_TIMEOUT_MS = 10000;/);
     assert.match(read('ar-app/components/paper-micro-survey.js'), /PMS_SYNC_TIMEOUT_MS = 10000;/);
 });

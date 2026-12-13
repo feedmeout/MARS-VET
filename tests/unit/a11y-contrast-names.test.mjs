@@ -12,15 +12,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { appSource, hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, 'ar-app', rel), 'utf8');
+const read = (rel) => repoSource('ar-app/' + rel);
 
-const HUB = read('hub.html');
+const HUB = hubSource();
 const ANALYTICS = read('analytics/teacher-dashboard.html');
 const APP_CSS = read('app-styles.css');
 const PROGRESS = read('student-progress.html');

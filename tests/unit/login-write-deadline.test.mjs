@@ -37,7 +37,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -85,7 +85,7 @@ test('the deadline matches the four that already existed', () => {
         assert.match(code(read(page)), /PROFILE_WRITE_TIMEOUT_MS = 10000;/,
             `${page} must use the same 10s deadline as its siblings`);
     }
-    assert.match(code(read('ar-app/hub.html')), /HUB_SAVE_TIMEOUT_MS = 10000;/);
+    assert.match(code(hubSource()), /HUB_SAVE_TIMEOUT_MS = 10000;/);
     assert.match(code(read('ar-app/research-questionnaire.html')), /SAVE_TIMEOUT_MS = 10000;/);
 });
 

@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -151,7 +151,7 @@ test('the student app offers the size question only to a team with no captain', 
 });
 
 test('the hub\'s Form teams passes each team\'s size', () => {
-    const hub = read('ar-app/hub.html');
+    const hub = hubSource();
     assert.match(hub, /TeamManager\.createMultipleTeams\(sizes\.length, \{ classId: pre\.specId, condition, sizes \}\)/);
 });
 

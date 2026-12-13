@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, repoSource } from './source.mjs';
+import { readSource, repoSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -38,7 +38,7 @@ const VIEWER = read('ar-app/scene-viewer.html');
 const DIALOGUE = read('ar-app/js/dialogue-system.js');
 const RASHOMON = read('ar-app/js/rashomon-narrative.js');
 const PROGRESS = read('ar-app/student-progress.html');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const PLAYBOOK = read('docs/AR_SCENE_PLAYBOOK.md');
 
 // LINE comments first, then block comments — the usual order is wrong for

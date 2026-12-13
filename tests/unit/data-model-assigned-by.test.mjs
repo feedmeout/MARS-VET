@@ -16,13 +16,13 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DOC = read('docs/DATA_MODEL.md');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 
 /** The sentence in the `events` section describing the hub's writer. */
 function writerSentence() {

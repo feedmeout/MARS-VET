@@ -32,13 +32,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { resolve } from 'node:path';
+import { appSource, hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 const SPEC = JSON.parse(read('ar-app/teacher-dashboard/attention-spec.json'));
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
@@ -46,7 +43,7 @@ const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const DASH_HTML = read('ar-app/teacher-dashboard/index.html');
 const LOGIN = read('ar-app/js/login-i18n.js');
 const HUB_I18N = read('ar-app/js/hub-i18n.js');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const INDEX = read('ar-app/index.html');
 const APP = appSource();
 const RULES = read('firestore.rules');

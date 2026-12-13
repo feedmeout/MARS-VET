@@ -31,16 +31,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { appSource, hubSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..', '..');
-const read = (p) => readSource(resolve(root, p), 'utf8');
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const APP = appSource();
 
 /** Pull one `function name(...) { ... }` out of a source file by brace matching. */

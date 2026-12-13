@@ -26,14 +26,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 function loadFilter() {
     const ctx = { window: {}, module: undefined, console };
@@ -77,7 +73,7 @@ test('hub.html filters its export and grading reads', () => {
     // hub.html's inline exportDataCSV is the export a teacher can actually
     // trigger; the grading view reads sessions and events, both of which the
     // erasure cascade tags.
-    const src = read('ar-app/hub.html');
+    const src = hubSource();
     for (const snap of ['sessionsSnap', 'eventsSnap', 'qSnap', 'pmSnap', 'ppSnap']) {
         assert.ok(src.includes(`window.MarsErasure.keep(${snap}.docs)`),
             `${snap} must be filtered before mapping`);

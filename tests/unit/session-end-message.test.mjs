@@ -16,7 +16,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -66,7 +66,7 @@ test('3. both surfaces say the same thing, and the English fallbacks match the d
     const dash = DASH_MAP['dash.do.ended'];
     assert.equal(dash.en, hub.en);
     assert.equal(dash.el, hub.el);
-    assert.ok(read('ar-app/hub.html').includes(`'${hub.en}'`), 'hub.html fallback');
+    assert.ok(hubSource().includes(`'${hub.en}'`), 'hub.html fallback');
     assert.ok(read('ar-app/teacher-dashboard/dashboard.js').includes(`'${dash.en}'`), 'dashboard.js fallback');
 });
 

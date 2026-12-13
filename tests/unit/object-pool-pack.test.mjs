@@ -22,7 +22,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(here, '..', '..', 'ar-app');
@@ -110,7 +110,7 @@ test('the manifest names every SVG in its folder, and nothing else sits there', 
 });
 
 test('the hub offers exactly the packs that exist and loads the pool', () => {
-    const hub = readSource(join(APP, 'hub.html'), 'utf8');
+    const hub = hubSource();
     assert.match(hub, /<script src="js\/object-pool\.js"><\/script>/);
     const m = hub.match(/const SB_OBJECT_PACKS = \[([^\]]*)\]/);
     assert.ok(m, 'SB_OBJECT_PACKS not found in hub.html');

@@ -53,13 +53,13 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const I18N = read('ar-app/js/hub-i18n.js');
 

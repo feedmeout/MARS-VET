@@ -36,11 +36,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource, repoSource } from './source.mjs';
+import { appSource, repoSource, hubSource } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const APP = appSource();
 
 /** mcSyncRevisionForClass, brace-matched. */

@@ -19,14 +19,10 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { hubSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 
 function lift(src, signature) {
     const start = src.indexOf(signature);
@@ -92,7 +88,7 @@ function fakeDb(store) {
 }
 
 test('after a grade the Grading tab re-reads the decisions only', async () => {
-    const HUB = read('ar-app/hub.html');
+    const HUB = hubSource();
     const T = 'teacher-uid';
     const ev = (sid) => ({ eventType: 'writing_submission', sessionId: sid, teacherUid: T, eventId: 'id-' + sid,
         timestamp: '2026-11-20T09:00:00Z', data: { locationIndex: 0, responseText: 'Report', wordCount: 1 } });

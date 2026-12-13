@@ -20,14 +20,14 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, hubSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (p) => readSource(resolve(repo, p), 'utf8');
 
 const CS_SRC = read('ar-app/js/custom-scenes.js');
-const HUB = read('ar-app/hub.html');
+const HUB = hubSource();
 const DATA_MODEL = read('docs/DATA_MODEL.md');
 const HEADER = CS_SRC.slice(0, CS_SRC.indexOf('(function (global)'));
 
