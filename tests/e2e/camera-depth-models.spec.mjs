@@ -20,7 +20,7 @@
  *
  * Each test launches its own Chromium: the fake camera is a launch switch.
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -50,6 +50,8 @@ async function cardFile(page, baseURL, key) {
 async function open(baseURL, file, loc, extra = '', noAsk = false) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
+    // The backend is the in-page fake, with nobody signed in, as on a student's phone.
+    await installFakeFirebase(context, { user: null });
     await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; window.MARSVET_DEPTH_TEST_FAST = true; });
     // A browser that never asks for motion access (as Chrome did before it
     // learnt to). The test sends the phone's orientation itself: the

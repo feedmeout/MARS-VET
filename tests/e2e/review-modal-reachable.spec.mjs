@@ -21,6 +21,9 @@
 
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 // A small phone held sideways. The audit's repro; also roughly what a
 // student sees after pinch-zooming a 640px-tall screen.
 const LANDSCAPE_PHONE = { width: 720, height: 320 };

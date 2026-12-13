@@ -18,7 +18,7 @@
  * every other spec runs at Chromium's default locale (en-US), and the PX rig
  * pins en-US (tests/e2e/px-tasks.spec.mjs).
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase } from '../fixtures.mjs';
 import { englishLeft, demoDataPhrases } from './fixtures/english-left.mjs';
 
 test.use({ locale: 'el-GR' });
@@ -26,6 +26,7 @@ test.use({ locale: 'el-GR' });
 test.beforeEach(async ({ context }) => {
     // The demonstration needs no third-party script (the stand-in replaces
     // the Firebase SDK, the hub has its own copy of the icon set).
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
@@ -216,8 +217,10 @@ test('research mode: the study controls are in Greek too', async ({ page, isMobi
     await expectNoEnglish(page, 'research mode: live dashboard', phrases);
 });
 
-test('the teacher sign-in page follows a Greek browser too, with no English left', async ({ page, isMobile }) => {
+test('the teacher sign-in page follows a Greek browser too, with no English left', async ({ page, context, isMobile }) => {
     test.skip(isMobile, 'the same texts at any width');
+    // Not a demo tab: the backend is the in-page fake, with nobody signed in.
+    await installFakeFirebase(context, { user: null });
     await page.goto('/teacher-login.html');
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
     await expect(page.locator('.mv-lang-opt[data-lang="el"]')).toHaveAttribute('aria-pressed', 'true');

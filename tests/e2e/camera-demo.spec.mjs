@@ -30,6 +30,8 @@ async function demoBrowser(page, baseURL, { switchedOff = false } = {}) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: { width: 412, height: 860 } });
     if (switchedOff) await cameraSwitchOff(context);
+    // Not on the fake: a demo tab with the real SDK left to load, so that
+    // nothing reaching the backend is a finding.
     // Anything bound for the study's backend would show up here.
     const backend = [];
     context.on('request', (r) => {

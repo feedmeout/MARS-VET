@@ -19,6 +19,9 @@
 
 import { test, expect, cameraSwitchOff } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 const gated = (role) => `/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=${role}`;
 // A context with NO registered AR config. Every real (scenario, location) now has a scene config
 // (full build-out), so the feature-gate control points at an UNREGISTERED scenario id: scene-viewer

@@ -40,6 +40,7 @@ async function at(baseURL, width) {
             // Both gates: the teacher hub's and the student app's.
             sessionStorage.setItem('marsvet-teacher-entered', '1');
             sessionStorage.setItem('marsvet-entered', '1');
+            // A demo tab, not the fake: firebase-config.js puts the demo's own backend (js/demo-mode.js) in place.
             sessionStorage.setItem('marsvet-demo-mode', '1');
             localStorage.setItem('marsvet-disable-gate', '1');
             localStorage.setItem('marsvet_research_consent', JSON.stringify({

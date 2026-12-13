@@ -18,7 +18,7 @@
  *
  * Each test launches its own Chromium: the fake camera is a launch switch.
  */
-import { test, expect, cameraSwitchOff } from '../fixtures.mjs';
+import { test, expect, cameraSwitchOff, installFakeFirebase } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -42,14 +42,17 @@ async function cardFor(page, baseURL, key) {
 
 // switchOn: true (the default) also sets the local test opt-in; 'shipped' is
 // the app exactly as it ships (the switch on); false is the app with the
-// switch off (cameraSwitchOff in tests/fixtures.mjs).
-async function cameraPage(baseURL, file, { allow = true, switchOn = true, init } = {}) {
+// switch off (cameraSwitchOff in tests/fixtures.mjs). The backend is the
+// in-page fake with nobody signed in, as on a student's phone, except in a demo
+// tab (demo: true), where firebase-config.js puts the demo's own in its place.
+async function cameraPage(baseURL, file, { allow = true, switchOn = true, init, demo = false } = {}) {
     // A refused permission needs a browser that can show the prompt: the
     // headless shell answers every camera prompt with NotSupportedError, full
     // Chromium (channel 'chromium', installed with it) refuses it as a student
     // pressing Block does, with NotAllowedError.
     const browser = await chromium.launch({ args: fakeCameraArgs(file, { allow }), ...(allow ? {} : { channel: 'chromium' }) });
     const context = await browser.newContext({ viewport: PHONE });
+    if (!demo) await installFakeFirebase(context, { user: null });
     if (switchOn === false) await cameraSwitchOff(context);
     if (switchOn === true) await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
     if (init) await context.addInitScript(init);
@@ -72,7 +75,9 @@ test('locks onto the station card within 2 s and puts every ring on its item', a
     const ref = await chromium.launch();
     let refRings;
     try {
-        const rp = await (await ref.newContext({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce' })).newPage();
+        const refContext = await ref.newContext({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce' });
+        await installFakeFirebase(refContext, { user: null });
+        const rp = await refContext.newPage();
         await rp.goto((baseURL || '') + station('hvac-refrigeration-01', 0, 'recorder'));
         await rp.waitForFunction(() => window.AROverlay && window.AROverlay._state.active, null, { timeout: 15000 });
         refRings = await rp.evaluate(() => window.AROverlay._state.faults.map((f) => [f.id, f.ringX, f.ringY]));
@@ -189,6 +194,7 @@ test('the camera button: "Camera" opens the station in the camera, "Picture" goe
     const { file } = await cardFor(page, baseURL, 'tourism-x1_tourism_x1_loc1');
     const { browser, page: p, base } = await cameraPage(baseURL, file, {
         switchOn: 'shipped',
+        demo: true,
         init: () => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) { /* no storage */ } },
     });
     try {
@@ -285,6 +291,7 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
     const box = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, sel);
     try {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        await installFakeFirebase(context, { user: null });
         await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const p = await context.newPage();
         await p.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
@@ -362,6 +369,7 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
 
         // Sideways: the camera beside the findings panel, at full height.
         const side = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true });
+        await installFakeFirebase(side, { user: null });
         await side.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const q = await side.newPage();
         await q.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
@@ -497,6 +505,7 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
     const browser = await chromium.launch({ args: fakeCameraArgs(shake.file) });
     try {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        await installFakeFirebase(context, { user: null });
         await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const p = await context.newPage();
         // The flat card: the 3D room moves each ring with its part's depth.
@@ -598,6 +607,7 @@ test('turning the phone: one restart per turn, the card found again, the video n
     const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
     try {
         const context = await browser.newContext({ viewport: UPRIGHT, isMobile: true, hasTouch: true });
+        await installFakeFirebase(context, { user: null });
         await context.addInitScript((src) => {
             const img = new Image(); img.src = src;
             const cv = document.createElement('canvas'); cv.width = 480; cv.height = 640;   // upright

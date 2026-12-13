@@ -16,6 +16,9 @@
 
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, its activated teacher signed in.
+test.use({ fakeFirebase: true });
+
 // A single AR_ASYMMETRIC session in the { session, events }[] shape the
 // dashboard/hub feed to DataExport — including the persisted `rashomon_sharing`
 // events that carry the full Stream-2 schema.

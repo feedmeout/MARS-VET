@@ -13,6 +13,9 @@ import { test, expect } from '../fixtures.mjs';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 const viewer = (role = 'navigator') =>
     `/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=${role}`;
 

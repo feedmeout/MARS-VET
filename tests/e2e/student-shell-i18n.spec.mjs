@@ -13,6 +13,9 @@
  */
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 const LATIN = /[A-Za-z]/; // any Latin letter = English leaking through
 
 test('student shell chrome follows the EN/EL toggle (no English leaking in EL)', async ({ page }) => {

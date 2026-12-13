@@ -17,7 +17,7 @@
  *
  * Each test launches its own Chromium: the fake camera is a launch switch.
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -35,13 +35,16 @@ test.beforeEach(async ({}, testInfo) => {
 });
 
 // A browser whose camera shows the card of `key`. demo: the tab is a
-// camera-demo tab (camera-demo.html sets it up, as a visitor's phone does).
+// camera-demo tab (camera-demo.html sets it up, as a visitor's phone does),
+// whose backend is the demo's own (js/demo-mode.js); in class it is the
+// in-page fake, with nobody signed in, as on a student's phone.
 async function cameraOn(page, baseURL, key, { demo = false } = {}) {
     const base = baseURL || '';
     await page.goto(base + '/offline.html');
     const { file } = await renderStationCardY4m(page, MANIFEST.targets[key].art);
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
+    if (!demo) await installFakeFirebase(context, { user: null });
     if (!demo) await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
     const p = await context.newPage();
     // Errors thrown in the page: a stopped tracker's tensors are freed

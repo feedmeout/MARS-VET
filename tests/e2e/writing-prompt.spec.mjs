@@ -17,6 +17,9 @@
  */
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 const GENERIC = /timeline of events|each witness|reconstruct the complete/i;
 
 // Seed BEFORE the first load, not between two of them.

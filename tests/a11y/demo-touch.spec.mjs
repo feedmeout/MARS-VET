@@ -25,6 +25,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 async function stub(context) {
     // Third-party scripts are not what is audited (the demo runs without them).
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
     // The build badge shows once version.json exists, as CI writes it (a11y.spec.mjs).

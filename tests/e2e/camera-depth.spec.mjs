@@ -23,7 +23,7 @@
  * MARSVET_DEPTH_TEST_FAST keeps the room's slow-phone guard out of the way:
  * the test browser draws in software.
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -51,6 +51,8 @@ async function cardFile(page, baseURL, key) {
 async function open(baseURL, file, loc, extra = '', { ownReadings = false } = {}) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
+    // The backend is the in-page fake, with nobody signed in, as on a student's phone.
+    await installFakeFirebase(context, { user: null });
     await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; window.MARSVET_DEPTH_TEST_FAST = true; });
     // The tilt test sends the phone's orientation itself: the browser's own
     // readings (a test machine's sensor stand-in, if it has one) are kept

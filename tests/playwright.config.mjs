@@ -4,10 +4,11 @@ import { defineConfig, devices } from '@playwright/test';
  * Playwright configuration.
  *
  * Tests run against `BASE_URL`, which defaults to a local static server on
- * http://127.0.0.1:5050 (the address CI uses). Most specs boot the page's own
- * firebase-config.js, so a run against a deployed site writes to the real
- * Firebase project: any non-local BASE_URL is refused unless E2E_ALLOW_LIVE=1
- * is set as well.
+ * http://127.0.0.1:5050 (the address CI uses). Many specs put the in-page
+ * Firebase fake (e2e/fixtures/fake-firebase.js) in place of the page's own
+ * firebase-config.js, but the demo specs and a few others boot that file, so
+ * a run against a deployed site can write to the real Firebase project: any
+ * non-local BASE_URL is refused unless E2E_ALLOW_LIVE=1 is set as well.
  */
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:5050';
 const isLocalTarget = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/i.test(BASE_URL);

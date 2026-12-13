@@ -28,6 +28,8 @@
 
 import { test, expect } from '../fixtures.mjs';
 
+// Not on the fake: the real SDK host blocked, hung or answering is what the spec tests.
+
 // REFUSED — fails in milliseconds, the friendly kind of outage.
 const REFUSED = [
     '**://www.gstatic.com/**',

@@ -27,6 +27,8 @@ test.beforeEach(async ({}, testInfo) => {
 test.use({ viewport: { width: 393, height: 696 } });
 
 const KEY = 'hvac-refrigeration-01_walk_in_cooler';
+// Not on the fake: demo tabs with the real SDK left to load, so that nothing
+// reaching the backend (BACKEND) is a finding.
 const BACKEND = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|firebaseappcheck\.googleapis\.com|firebaseio\.com/;
 
 /** The station opened from the demo page in `role`, every clue it shows logged. */

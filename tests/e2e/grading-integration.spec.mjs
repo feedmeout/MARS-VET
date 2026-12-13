@@ -11,6 +11,9 @@
  */
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 async function boot(page) {
     await page.goto('/index.html', { waitUntil: 'load' });
     await page.waitForFunction(() => !!(window.app && window.SCENARIOS_DATA && window.CASES));
