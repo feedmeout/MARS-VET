@@ -30,14 +30,18 @@
  * resolves the overlay animation to (the frame the animated sequence ends on).
  */
 
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, settled } from '../fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
+
+// The backend is the in-page fake, with nobody signed in, as on a student's
+// device; the hub is audited as the fake's activated teacher sees it.
+test.use({ fakeFirebase: { user: null } });
 
 const PAGES_TO_AUDIT = [
     { path: '/' },
     { path: '/student-login.html' },
     { path: '/teacher-login.html' },
-    { path: '/hub.html' },
+    { path: '/hub.html', teacher: true },
     {
         path: '/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=navigator&lang=en',
         reducedMotion: true,
@@ -72,16 +76,17 @@ test.beforeEach(async ({ page }) => {
     });
 });
 
-for (const { name, path, reducedMotion, ready, act } of PAGES_TO_AUDIT) {
+for (const { name, path, reducedMotion, ready, act, teacher } of PAGES_TO_AUDIT) test.describe(() => {
+    if (teacher) test.use({ fakeFirebase: true });
     test(`a11y: ${name || path} has no critical or serious violations`, async ({ page }) => {
         if (reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(path);
 
-        // Let lazy UI settle; give it a beat.
+        // Audit the page once it has finished drawing: lazy UI in, fades done.
         await page.waitForLoadState('domcontentloaded');
         if (ready) await page.locator(ready).first().waitFor({ state: 'visible', timeout: 15000 });
         if (act) await act(page);
-        await page.waitForTimeout(500);
+        await settled(page);
 
         const results = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
@@ -111,4 +116,4 @@ for (const { name, path, reducedMotion, ready, act } of PAGES_TO_AUDIT) {
 
         expect(blocking, `blocking a11y violations on ${path}`).toEqual([]);
     });
-}
+});

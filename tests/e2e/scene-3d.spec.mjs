@@ -255,6 +255,7 @@ test.describe('a teacher\'s scene in 3D', () => {
         // Another location: a teacher's scene with no objects offers no button.
         await page.goto((baseURL || '') + viewer(1), { waitUntil: 'load' });
         await expect(page.locator('#location-title')).toHaveText(/Lab bench 2/, { timeout: 15000 });
+        // A fixed wait on purpose: time for the button to come, were it going to.
         await page.waitForTimeout(1500);
         await expect(btn).toBeHidden();
         expect(errors).toEqual([]);
@@ -319,6 +320,7 @@ test.describe('a teacher\'s scene in 3D', () => {
     test('?scene3d=off offers no button; a visit that never used the view reports so at its end; ?models=off stands the objects out flat, with no three.js', async ({ page, baseURL }) => {
         test.setTimeout(120000);
         const { asked } = await open(page, baseURL, 0, '&scene3d=off');
+        // A fixed wait on purpose: time for the button to come, were it going to.
         await page.waitForTimeout(2000);
         await expect(page.locator('#scene-3d')).toBeHidden();
         await page.goto((baseURL || '') + viewer(0, '&models=off'), { waitUntil: 'load' });
@@ -339,6 +341,8 @@ test.describe('a teacher\'s scene in 3D', () => {
         await expect(page.locator('#scene-3d')).toBeVisible({ timeout: 15000 });
         await page.click('#scene-3d');
         await page.waitForFunction(() => { const s = window.Scene3D.state(); return !!(s && s.on); }, null, { timeout: 30000 });
+        // A fixed wait on purpose: time for the models or three.js to load,
+        // were they going to. Neither must.
         await page.waitForTimeout(1000);
         const st = await page.evaluate(() => window.Scene3D.state());
         expect(st.models.want).toBe(false);

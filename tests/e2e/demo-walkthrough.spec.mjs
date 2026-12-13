@@ -27,6 +27,7 @@ test.skip(({ isMobile }) => isMobile, 'the walkthrough is shown on a computer');
 // The demonstration needs no third-party script: the stand-in replaces the
 // Firebase SDK, and the hub has its own copy of the icon set.
 test.beforeEach(async ({ context }) => {
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });

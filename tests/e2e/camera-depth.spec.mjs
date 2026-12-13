@@ -23,7 +23,7 @@
  * MARSVET_DEPTH_TEST_FAST keeps the room's slow-phone guard out of the way:
  * the test browser draws in software.
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -51,6 +51,8 @@ async function cardFile(page, baseURL, key) {
 async function open(baseURL, file, loc, extra = '', { ownReadings = false } = {}) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: PHONE });
+    // The backend is the in-page fake, with nobody signed in, as on a student's phone.
+    await installFakeFirebase(context, { user: null });
     await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; window.MARSVET_DEPTH_TEST_FAST = true; });
     // The tilt test sends the phone's orientation itself: the browser's own
     // readings (a test machine's sensor stand-in, if it has one) are kept
@@ -72,6 +74,12 @@ const roomOn = (page) => page.waitForFunction(() => {
     const s = window.CameraAR.state();
     return !!(s && s.depth && (s.depth.on || s.depth.failed));
 }, null, { timeout: 30000 });
+
+/**
+ * Two screen frames: the view draws the room each frame (camera-mode.js), and
+ * an eye set by the test is drawn on the next one, with no easing.
+ */
+const drawn = (p) => p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 for (const st of STATIONS) {
     test(`${st.key}: the 3D room comes up on the pinned card and at rest is the printed card`, async ({ page, baseURL }) => {
@@ -155,7 +163,7 @@ for (const st of STATIONS) {
             const stage = p.locator('.cam-stage');
             await test.info().attach(`${st.key}-rest.png`, { body: await stage.screenshot(), contentType: 'image/png' });
             await p.evaluate(() => { window.CameraAR._depth()._eye = { x: -480, y: -160 }; });
-            await p.waitForTimeout(600);
+            await drawn(p);
             await test.info().attach(`${st.key}-turned.png`, { body: await stage.screenshot(), contentType: 'image/png' });
             expect(errors).toEqual([]);
         } finally { await browser.close(); }
@@ -173,11 +181,11 @@ for (const st of STATIONS) {
                 return { id: f.id, x: b.left + b.width / 2, y: b.top + b.height / 2, shown: b.width > 0 };
             }));
             await p.evaluate(() => { window.CameraAR._depth()._eye = { x: 0, y: 0 }; });
-            await p.waitForTimeout(400);
+            await drawn(p);
             const before = await where();
             const eye = { x: -420, y: 150 };
             await p.evaluate((e) => { window.CameraAR._depth()._eye = e; }, eye);
-            await p.waitForTimeout(500);
+            await drawn(p);
             const after = await where();
             const expected = await p.evaluate((e) => {
                 const L = window.ARDepth._logic, S = window.AROverlay._state;
@@ -207,7 +215,7 @@ for (const st of STATIONS) {
             for (const t of lv) expect(t).toMatch(/^translate\(-?\d/);
             // Back at rest everything is back where it was.
             await p.evaluate(() => { window.CameraAR._depth()._eye = { x: 0, y: 0 }; });
-            await p.waitForTimeout(500);
+            await drawn(p);
             const back = await where();
             for (const b of before) {
                 const c = back.find((x) => x.id === b.id);

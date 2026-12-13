@@ -28,6 +28,7 @@ test.skip(({ isMobile }) => isMobile, 'sets its own desktop and phone sizes, in 
 // The demonstration needs no third-party script or font: the stand-in
 // replaces the Firebase SDK, and the pages carry their own icon set.
 test.beforeEach(async ({ context }) => {
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
     await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,

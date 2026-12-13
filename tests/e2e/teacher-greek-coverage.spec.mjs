@@ -18,7 +18,7 @@
  * every other spec runs at Chromium's default locale (en-US), and the PX rig
  * pins en-US (tests/e2e/px-tasks.spec.mjs).
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase, settled } from '../fixtures.mjs';
 import { englishLeft, demoDataPhrases } from './fixtures/english-left.mjs';
 
 test.use({ locale: 'el-GR' });
@@ -26,11 +26,10 @@ test.use({ locale: 'el-GR' });
 test.beforeEach(async ({ context }) => {
     // The demonstration needs no third-party script (the stand-in replaces
     // the Firebase SDK, the hub has its own copy of the icon set).
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
-
-const settle = (page, ms = 700) => page.waitForTimeout(ms);
 
 /** Fail with the list, so a failure says what to translate and where. */
 async function expectNoEnglish(target, where, phrases) {
@@ -48,12 +47,12 @@ async function enterAsTeacher(page) {
     await page.locator('a.teacher').click();
     await page.waitForURL(/\/hub\.html/);
     await expect(page.locator('.mc-class-btn').first()).toBeVisible();
-    await settle(page, 1500);
+    await settled(page);
 }
 
 async function showTab(page, id) {
     await page.locator(`.tab-nav .tab-btn[data-on-click*="'${id}'"]`).click();
-    await settle(page);
+    await settled(page);
 }
 
 test('the teacher hub, both dashboards and the switch, in Greek with no English left', async ({ page, isMobile }) => {
@@ -75,13 +74,13 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     const count = await classes.count();
     for (let c = 0; c < count; c++) {
         await classes.nth(c).click();
-        await settle(page, 1000);
+        await settled(page);
         const tabs = page.locator('#mc-class-tabs [role="tab"]');
         const n = await tabs.count();
         expect(n).toBeGreaterThan(0);
         for (let i = 0; i < n; i++) {
             await tabs.nth(i).click();
-            await settle(page, 900);
+            await settled(page);
             await expectNoEnglish(page, `class ${c + 1}, tab ${i + 1}`, phrases);
         }
     }
@@ -95,16 +94,16 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     await expect(startDialog).toBeVisible();
     await expectNoEnglish(page, 'Start lesson: the question', phrases);
     await startDialog.locator('[data-act="cancel"]').click();
-    await settle(page);
+    await settled(page);
     await expectNoEnglish(page, 'Start lesson: cancelled', phrases);
     await page.locator(`#mc-class-tabs [role="tab"][data-tab="grading"]`).click();
-    await settle(page, 900);
+    await settled(page);
     await page.locator('#mc-sub-grading button[data-on-click^="gradeTeamReport"]').first().click();
     const gradeDialog = page.getByRole('dialog');
     await expect(gradeDialog).toBeVisible();
     await expectNoEnglish(page, 'Grading: the grade question', phrases);
     await gradeDialog.locator('[data-act="cancel"]').click();
-    await settle(page);
+    await settled(page);
 
     await showTab(page, 'students');
     await expectNoEnglish(page, 'Students', phrases);
@@ -112,21 +111,21 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     await showTab(page, 'content-library');
     for (const sub of ['subjects-manager', 'content-editor', 'scene-builder', 'instructional-materials']) {
         await page.locator(`.cl-subtabs [data-cl-tab="${sub}"]`).click();
-        await settle(page);
+        await settled(page);
         await expectNoEnglish(page, `Content Library: ${sub}`, phrases);
         if (sub === 'content-editor') {
             for (const mode of ['templates', 'create', 'edit']) {
                 await page.locator(`button[data-on-click="showStoryMode('${mode}')"]`).first().click();
-                await settle(page);
+                await settled(page);
                 await expectNoEnglish(page, `Content Library: scenarios, ${mode}`, phrases);
             }
         }
         if (sub === 'instructional-materials') {
             await page.locator('#qr-section button[data-on-click="generateQRs()"]').click();
-            await settle(page);
+            await settled(page);
             await expectNoEnglish(page, 'Print materials: QR code', phrases);
             await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
-            await settle(page);
+            await settled(page);
             await expectNoEnglish(page, 'Print materials: station kits', phrases);
         }
     }
@@ -136,10 +135,10 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
 
     await showTab(page, 'analytics-hub');
     await page.locator('#analytics-hub [data-ah-tab="leaderboard"]').click();
-    await settle(page, 1500);
+    await settled(page);
     await expectNoEnglish(page, 'Analytics: leaderboard', phrases);
     await page.locator('#analytics-hub [data-ah-tab="analytics"]').click();
-    await settle(page, 2500);
+    await settled(page);
     await expectNoEnglish(page, 'Analytics', phrases);
     const frame = page.frames().find((f) => /analytics\/teacher-dashboard/.test(f.url()));
     expect(frame, 'the analytics dashboard is in the Analytics tab').toBeTruthy();
@@ -148,7 +147,7 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     const tdCount = await tdTabs.count();
     for (let i = 0; i < tdCount; i++) {
         await tdTabs.nth(i).click();
-        await settle(page);
+        await settled(frame);
         await expectNoEnglish(frame, `Analytics dashboard, tab ${i + 1}`, phrases);
     }
 
@@ -159,10 +158,10 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     await page.locator('#mc-open-live-dashboard-btn').click();
     await page.waitForURL(/teacher-dashboard\/index\.html/);
     await expect(page.locator('#groups-grid .group-card').first()).toBeVisible({ timeout: 20000 });
-    await settle(page, 1500);
+    await settled(page);
     await expectNoEnglish(page, 'Live dashboard', phrases);
     await page.locator('#groups-grid .group-card').first().click();
-    await settle(page);
+    await settled(page);
     await expectNoEnglish(page, 'Live dashboard, a team chosen', phrases);
 
     // The switch: English everywhere, and the choice is kept.
@@ -184,44 +183,46 @@ test('research mode: the study controls are in Greek too', async ({ page, isMobi
     const phrases = await demoDataPhrases(page);
     await showTab(page, 'help');
     await page.locator('#help-research-mode-toggle').check();
-    await settle(page);
+    await settled(page);
     await expectNoEnglish(page, 'Help, research mode', phrases);
 
     const classes = page.locator('.mc-class-btn');
     for (let c = 0; c < await classes.count(); c++) {
         await showTab(page, 'my-classes');
         await classes.nth(c).click();
-        await settle(page, 1000);
+        await settled(page);
         const tabs = page.locator('#mc-class-tabs [role="tab"]');
         for (let i = 0; i < await tabs.count(); i++) {
             await tabs.nth(i).click();
-            await settle(page, 900);
+            await settled(page);
             await expectNoEnglish(page, `research mode: class ${c + 1}, tab ${i + 1}`, phrases);
         }
     }
     await showTab(page, 'analytics-hub');
     await page.locator('#analytics-hub [data-ah-tab="data"]').click();
-    await settle(page, 1500);
+    await settled(page);
     await expectNoEnglish(page, 'research mode: Analytics, data collection', phrases);
     await showTab(page, 'content-library');
     await page.locator('.cl-subtabs [data-cl-tab="instructional-materials"]').click();
-    await settle(page);
+    await settled(page);
     await expectNoEnglish(page, 'research mode: print materials', phrases);
     await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
-    await settle(page);
+    await settled(page);
     await expectNoEnglish(page, 'research mode: station kits', phrases);
     await page.goto('/teacher-dashboard/index.html');
     await expect(page.locator('#groups-grid .group-card').first()).toBeVisible({ timeout: 20000 });
-    await settle(page, 1500);
+    await settled(page);
     await expectNoEnglish(page, 'research mode: live dashboard', phrases);
 });
 
-test('the teacher sign-in page follows a Greek browser too, with no English left', async ({ page, isMobile }) => {
+test('the teacher sign-in page follows a Greek browser too, with no English left', async ({ page, context, isMobile }) => {
     test.skip(isMobile, 'the same texts at any width');
+    // Not a demo tab: the backend is the in-page fake, with nobody signed in.
+    await installFakeFirebase(context, { user: null });
     await page.goto('/teacher-login.html');
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
     await expect(page.locator('.mv-lang-opt[data-lang="el"]')).toHaveAttribute('aria-pressed', 'true');
-    await page.waitForTimeout(1500);
+    await settled(page);
     await expectNoEnglish(page, 'Teacher sign-in page', []);
     // Nothing was stored by the visit: the student app on this browser
     // still opens in English.

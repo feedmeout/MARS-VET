@@ -14,6 +14,7 @@ import { test, expect } from '../fixtures.mjs';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 test.beforeEach(async ({ context }) => {
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
@@ -121,7 +122,12 @@ test('a station and its writing page: the notice under the header, the Submit ba
         position: getComputedStyle(s).position,
     }))).toEqual({ afterBar: true, beforeFeedback: true, position: 'relative' });
     await expect(page.locator('#continue-btn, #feedback-section .primary-btn').first()).toBeVisible();
-    await page.waitForTimeout(900);   // the smooth scroll to the feedback
+    // The smooth scroll to the feedback, come to rest: the same offset five frames running.
+    await page.evaluate(() => new Promise((done) => {
+        let y = scrollY, same = 0;
+        const tick = () => { if (scrollY === y) same++; else { same = 0; y = scrollY; } if (same >= 5) done(); else requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+    }));
     await expect(strip).toBeInViewport();
     expect(await floating(page)).toEqual([]);
 });

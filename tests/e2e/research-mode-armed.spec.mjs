@@ -52,6 +52,8 @@ test('a teacher with a class in a research arm sees research mode on the first l
 
 test('a teacher with no armed class keeps the ordinary view, without Data Collection', async ({ page, context }) => {
     await openHub(context, page, {});
+    // A fixed wait on purpose: time for research mode to switch on, were it
+    // going to. It must not.
     await page.waitForTimeout(2500);
     await expect(page.locator('body')).not.toHaveClass(/mv-research-mode/);
     expect(await page.evaluate(() => {

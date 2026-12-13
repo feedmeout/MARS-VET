@@ -114,6 +114,16 @@ async function installFakeFirebase(context) {
     }));
 }
 
+/** The hub past its sign-in gate, its tabs shown. */
+const hubUp = (hub) => expect(hub.locator('button.tab-btn:has-text("Content Library")')).toBeVisible({ timeout: 15_000 });
+
+/** The hub up, the seeded scenario overlaid onto its scenarios (hub boot does it). */
+async function seeded(hub) {
+    await hubUp(hub);
+    await hub.waitForFunction((id) => typeof SCENARIOS_DATA !== 'undefined'
+        && Object.values(SCENARIOS_DATA).some((s) => ((s && s.scenarios) || []).some((x) => x && x.id === id)), SCENARIO.id, { timeout: 15_000 });
+}
+
 /** Seed subject + scenario into the fake store, then reload so boot overlays them. */
 async function seedStore(page) {
     await page.evaluate(({ subject, scenario }) => {
@@ -162,9 +172,9 @@ test.describe('scene builder', () => {
             hub.on('pageerror', (e) => hubErrors.push(e.message.split('\n')[0]));
             hub.on('dialog', (d) => d.accept());
             await hub.goto('/hub.html', { waitUntil: 'load' });
-            await hub.waitForTimeout(1200);
+            await hubUp(hub);
             await seedStore(hub);
-            await hub.waitForTimeout(1500);
+            await seeded(hub);
 
             await hub.click('button.tab-btn:has-text("Content Library")');
             await hub.click('button[data-cl-tab="scene-builder"]');
@@ -360,9 +370,9 @@ test.describe('scene builder', () => {
             hub.on('pageerror', (e) => hubErrors.push(e.message.split('\n')[0]));
             hub.on('dialog', (d) => d.accept());
             await hub.goto('/hub.html', { waitUntil: 'load' });
-            await hub.waitForTimeout(1200);
+            await hubUp(hub);
             await seedStore(hub);
-            await hub.waitForTimeout(1500);
+            await seeded(hub);
 
             await hub.click('button.tab-btn:has-text("Content Library")');
             await hub.click('button[data-cl-tab="scene-builder"]');
@@ -488,9 +498,9 @@ test.describe('scene builder', () => {
             hub.on('pageerror', (e) => hubErrors.push(e.message.split('\n')[0]));
             hub.on('dialog', (d) => d.accept());
             await hub.goto('/hub.html', { waitUntil: 'load' });
-            await hub.waitForTimeout(1200);
+            await hubUp(hub);
             await seedStore(hub);
-            await hub.waitForTimeout(1500);
+            await seeded(hub);
             await openBuilder(hub);
 
             // A library scene as the background.
@@ -661,9 +671,7 @@ test.describe('scene builder', () => {
             await expect(nav.locator('#scene-image')).toHaveAttribute('src', scene.image, { timeout: 10_000 });
             await expect.poll(() => nav.locator('#scene-image').evaluate((img) => img.naturalWidth)).toBe(1200);
             const a = await shot(nav);
-            await nav.waitForTimeout(500);
-            const b = await shot(nav);
-            expect(a.equals(b)).toBe(false);
+            await expect.poll(async () => (await shot(nav)).equals(a), { message: 'the picture moves' }).toBe(false);
             await nav.close();
             // ...and holds still on a device set to reduce motion. Page-level
             // emulation (emulateMedia) does not reach the inside of an SVG
@@ -674,7 +682,7 @@ test.describe('scene builder', () => {
                 await page.setContent(`<img id="pic" src="${scene.image}" style="width:600px">`);
                 await expect.poll(() => page.locator('#pic').evaluate((img) => img.naturalWidth)).toBe(1200);
                 const c = await page.locator('#pic').screenshot({ animations: 'allow' });
-                await page.waitForTimeout(500);
+                await page.waitForTimeout(500);   // a fixed wait on purpose: the picture must not move in it
                 const d = await page.locator('#pic').screenshot({ animations: 'allow' });
                 expect(c.equals(d)).toBe(true);
             } finally {
@@ -697,7 +705,7 @@ test.describe('scene builder', () => {
             // Reopening: the library scene comes back as the background and
             // the three objects as objects, where they were.
             await hub.reload({ waitUntil: 'load' });
-            await hub.waitForTimeout(1500);
+            await seeded(hub);
             await openBuilder(hub);
             await expect(hub.locator('#sb-canvas-img')).toHaveAttribute('src', LIB_PATH, { timeout: 10_000 });
             await hub.click('[data-sb-mode="objects"]');
@@ -717,7 +725,7 @@ test.describe('scene builder', () => {
 
             // ...and comes back out of it on reopening.
             await hub.reload({ waitUntil: 'load' });
-            await hub.waitForTimeout(1500);
+            await seeded(hub);
             await openBuilder(hub);
             await expect(hub.locator('#sb-canvas-img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/, { timeout: 10_000 });
             await hub.click('[data-sb-mode="objects"]');
@@ -745,9 +753,9 @@ test.describe('scene builder', () => {
             const hub = await context.newPage();
             hub.on('dialog', (d) => d.accept());
             await hub.goto('/hub.html', { waitUntil: 'load' });
-            await hub.waitForTimeout(1200);
+            await hubUp(hub);
             await seedStore(hub);
-            await hub.waitForTimeout(1500);
+            await seeded(hub);
 
             await hub.click('button.tab-btn:has-text("Content Library")');
             await hub.click('button[data-cl-tab="scene-builder"]');
