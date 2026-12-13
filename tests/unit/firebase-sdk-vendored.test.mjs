@@ -15,6 +15,11 @@
  *   - every SDK tag carries its file's hash as integrity, and no page loads the
  *     SDK from a CDN; the two SDKs loaded on demand (App Check, Storage) set the
  *     same hash;
+ *   - every vendored build parses as ES2020 and uses no BigInt, the floor of
+ *     the browsers the app supports (Safari 13.1 / iOS 13.4, the floor of its
+ *     own code). From 12.15.0 the Firestore build needs ES2022 (public static
+ *     class fields) and later adds BigInt literals, so the pin stays at
+ *     12.14.0 until the supported browsers are raised on purpose;
  *   - the old SDK the emulator upgrade test serves (tests/e2e/fixtures/
  *     firebase-sdk/9.22.0) is the published 9.22.0 build: the hashes below were
  *     on the pages' gstatic tags until the SDK was vendored.
@@ -30,6 +35,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse, tokenizer } from 'acorn';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -88,6 +94,21 @@ test('and they are byte for byte the installed npm package', (t) => {
     assert.equal(JSON.parse(readFileSync(join(nm, 'package.json'), 'utf8')).version, VERSION);
     for (const f of Object.keys(MANIFEST.files)) {
         assert.equal(sha384(join(nm, f)), MANIFEST.files[f], `${f} differs from tests/node_modules/firebase/${f}`);
+    }
+});
+
+test('every vendored build parses at the app\'s browser floor: ES2020, no BigInt', () => {
+    // Safari 13.1 / iOS 13.4 parse ES2020 syntax but have no BigInt (Safari
+    // 14). A build that fails here is a script those devices refuse whole:
+    // Firestore's, from 12.15.0, would leave every page without Firestore.
+    for (const f of BUILDS) {
+        const src = readFileSync(join(DIR, f), 'utf8');
+        assert.doesNotThrow(() => parse(src, { ecmaVersion: 2020, sourceType: 'script' }),
+            `${f} does not parse as ES2020: check the supported browsers before raising the firebase pin`);
+        let bigint = 0;
+        for (const t of tokenizer(src, { ecmaVersion: 2022 })) if (typeof t.value === 'bigint') bigint++;
+        assert.equal(bigint, 0, `${f}: BigInt literals, which Safari before 14 cannot parse`);
+        assert.ok(!/\bBigInt\b/.test(src), `${f}: uses BigInt, which Safari before 14 does not have`);
     }
 });
 

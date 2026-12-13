@@ -79,7 +79,7 @@ const rel = (p) => p.slice(APP_DIR.length + 1);
 
 const THIRD_PARTY = /https?:\/\/(?:www\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|www\.google\.com|aframe\.io|fonts\.googleapis\.com|fonts\.gstatic\.com)/;
 
-// The Firebase SDK, self-hosted: 750 KB of synchronous tags that a stalled
+// The Firebase SDK, self-hosted: 540 KB of synchronous tags that a stalled
 // connection holds just as it held them on gstatic.
 const FIREBASE_SDK = /<script src="[^"]*vendor\/firebase\/[^"]+"/;
 const atRisk = (src) => THIRD_PARTY.test(src) || FIREBASE_SDK.test(src);

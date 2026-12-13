@@ -5,7 +5,7 @@
  * Firestore keeps its offline cache and the queue of writes not yet sent in
  * IndexedDB, in a database whose version is the SDK's schema version
  * (SCHEMA_VERSION in the SDK's indexeddb_schema.ts): 15 in 9.22.0, 18 in
- * 12.19.0. Opening it with a newer SDK migrates it (16 clears the client-side
+ * 12.14.0. Opening it with a newer SDK migrates it (16 clears the client-side
  * index stores, 17 adds a globals store, 18 clears the index stores again on
  * WebKit only; none touches the cached documents or the queued writes), and
  * an older SDK cannot open it again: IndexedDB refuses a lower version. Auth

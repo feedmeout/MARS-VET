@@ -37,6 +37,11 @@
  * run this script, change the version in every page's tags and in
  * firebase-config.js (APP_CHECK_SDK_URL, STORAGE_SDK_URL), the precache list in
  * sw.js, and delete the old folder. The unit test names whatever was missed.
+ *
+ * Check the browser floor before raising the pin: from 12.15.0 the Firestore
+ * build needs ES2022, which Safari before 14.1 / iOS before 14.5 cannot parse,
+ * so the pin stays at 12.14.0 while the app supports iOS 13.4. The unit test
+ * parses every vendored build as ES2020 and fails on a later version.
  */
 
 import { createHash } from 'node:crypto';

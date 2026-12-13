@@ -542,12 +542,12 @@ window.APP_CHECK_SITE_KEY = window.APP_CHECK_SITE_KEY || '6Leze2ctAAAAAO4Mp6fay3
 window.APP_CHECK_DEBUG_TOKEN = window.APP_CHECK_DEBUG_TOKEN || '';
 // The compat SDK the pages load, self-hosted (vendor/firebase/; absolute,
 // because this file is included from the root pages and from analytics/).
-window.APP_CHECK_SDK_URL = '/vendor/firebase/12.19.0/firebase-app-check-compat.js';
+window.APP_CHECK_SDK_URL = '/vendor/firebase/12.14.0/firebase-app-check-compat.js';
 // Subresource Integrity, as on every SDK <script> tag: the browser refuses the
-// file unless it is byte-for-byte the vendored 12.19.0 build (its hash is in
-// vendor/firebase/12.19.0/manifest.json), so an altered file cannot run with
+// file unless it is byte-for-byte the vendored 12.14.0 build (its hash is in
+// vendor/firebase/12.14.0/manifest.json), so an altered file cannot run with
 // the app's privileges.
-window.APP_CHECK_SDK_INTEGRITY = 'sha384-B/AP4FGRp30uqxiGDJ1XO7TvHcPxaZEPR798W+ASc3xztnppTUQe2E0ThTTM2+FH';
+window.APP_CHECK_SDK_INTEGRITY = 'sha384-IX7YQk10BN9UjmUM8NTXim9wbo80yrVQUkiie+uuiOhXNmaPgIQQQkqPFG4rOlht';
 
 // Idempotent. Called right AFTER firebase.initializeApp() on any surface
 // that talks to Firestore, from <head> or later: by MV.fb.ensure
@@ -690,8 +690,8 @@ window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
 
 window.STORAGE_UPLOADS_ENABLED = window.STORAGE_UPLOADS_ENABLED || false;
 // The same self-hosted SDK version as the rest of the app.
-window.STORAGE_SDK_URL = '/vendor/firebase/12.19.0/firebase-storage-compat.js';
-window.STORAGE_SDK_INTEGRITY = 'sha384-nNs8DM4COXkW2uHOT9mIlScMz9tx/2JavS9iQLJPV8ETY6DmCVqvy25wR7b17hvu';
+window.STORAGE_SDK_URL = '/vendor/firebase/12.14.0/firebase-storage-compat.js';
+window.STORAGE_SDK_INTEGRITY = 'sha384-sd1OYrFqCVkWMaobDVrdC7NR0YamsMCKdY5cyoeSqVQecfG9FcL7Xkyetu1P6IsE';
 
 // Load the Storage compat SDK on demand (idempotent). Resolves true once
 // firebase.storage is available, false if the SDK can't be loaded.
