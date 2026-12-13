@@ -30,6 +30,8 @@ async function demoBrowser(page, baseURL, { switchedOff = false } = {}) {
     const browser = await chromium.launch({ args: fakeCameraArgs(file) });
     const context = await browser.newContext({ viewport: { width: 412, height: 860 } });
     if (switchedOff) await cameraSwitchOff(context);
+    // Not on the fake: a demo tab with the real SDK left to load, so that
+    // nothing reaching the backend is a finding.
     // Anything bound for the study's backend would show up here.
     const backend = [];
     context.on('request', (r) => {
@@ -73,6 +75,8 @@ test('the camera demo opens a station in the camera, on sample data, with the sw
         expect(await p.evaluate(() => sessionStorage.getItem('marsvet-camera-demo'))).toBeNull();
         await p.goto(base + '/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=recorder');
         await p.waitForFunction(() => window.AROverlay && window.AROverlay._state.active, null, { timeout: 15000 });
+        // A fixed wait on purpose: the time the camera would take to come
+        // up, were it going to. It must not.
         await p.waitForTimeout(1500);
         expect(await p.evaluate(() => ({ cam: window.AROverlay.cameraActive(), state: window.CameraAR.state() })))
             .toEqual({ cam: false, state: null });
@@ -145,7 +149,6 @@ test('lively clues: the demo\'s condenser card comes alive on a phone, and for a
         await expect(p.locator('.st', { has: p.locator('.lv') }).locator(`img[src="${LIVELY_ART}"]`), 'the condenser unit is one').toHaveCount(1);
         await p.goto(base + CONDENSER);
         await lockedAndLive(p);
-        await p.waitForTimeout(3500);
         const read = () => p.evaluate(() => {
             const q = (s) => document.querySelector(s);
             const deg = (n) => { const m = /rotate\(([-\d.]+)\)/.exec((n && n.getAttribute('transform')) || ''); return m ? +m[1] : null; };
@@ -160,12 +163,14 @@ test('lively clues: the demo\'s condenser card comes alive on a phone, and for a
                 reticle: window.AROverlay._state.faults.find((f) => f.id === 'dirty_condenser_coils').dom.mark.getAttribute('display'),
             };
         });
+        // Once the effects have played in: the stamp landed, the dust
+        // settled, the leaves stuck and the needle on its reading.
+        await expect.poll(async () => { const r = await read(); return r.stamp > 0.8 && r.dust > 10 && r.stuck > 5 && r.needle > 320 && r.needle < 345; },
+            { message: 'the condenser\'s effects played in', timeout: 15000 }).toBe(true);
         const a = await read();
-        await p.waitForTimeout(400);
-        const b = await read();
         expect(a.kinds).toEqual(['arov-lv-debris', 'arov-lv-dial', 'arov-lv-dust', 'arov-lv-stamp', 'arov-lv-strain']);
         expect(a.fanOn).toBeGreaterThan(0.9);
-        expect(b.fan, 'the fan turns').not.toBe(a.fan);
+        await expect.poll(async () => (await read()).fan, { message: 'the fan turns' }).not.toBe(a.fan);
         expect(a.needle, 'the needle stands on 22 bar, in the red').toBeGreaterThan(320);
         expect(a.needle).toBeLessThan(345);
         expect(a.stamp, 'the stamp has landed').toBeGreaterThan(0.8);
@@ -180,10 +185,9 @@ test('lively clues: the demo\'s condenser card comes alive on a phone, and for a
         const s = await student.newPage();
         await s.goto(base + CONDENSER);
         await lockedAndLive(s);
-        await s.waitForTimeout(1500);
         // A student runs the blocks opened to students: every station's, the condenser's included.
         expect(await s.evaluate(() => window.CameraARConfig.lively())).toBe('students');
-        expect(await s.evaluate(() => !!window.AROverlay._state.lively), 'the condenser comes alive for a student').toBe(true);
-        expect(await s.locator('.arov-lv-fan').count(), 'its fan turns for a student too').toBe(1);
+        await expect.poll(() => s.evaluate(() => !!window.AROverlay._state.lively), { message: 'the condenser comes alive for a student' }).toBe(true);
+        await expect(s.locator('.arov-lv-fan'), 'its fan turns for a student too').toHaveCount(1);
     } finally { await browser.close(); }
 });

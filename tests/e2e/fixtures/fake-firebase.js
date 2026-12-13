@@ -2,13 +2,15 @@
  * fake-firebase.js — in-page Firebase compat stub for e2e tests.
  *
  * Served IN PLACE OF ar-app/firebase-config.js via Playwright route
- * interception (the gstatic firebase-*-compat.js scripts are stubbed to
- * empty responses by the same spec). Implements just enough of the
+ * interception (the gstatic firebase-*-compat.js scripts are kept from
+ * loading by the same route set; installFakeFirebase in tests/fixtures.mjs
+ * does both, or test.use({ fakeFirebase: true })). Implements just enough of the
  * firebase compat surface for the MARS-VET pages to boot and exercise
  * Firestore reads/writes:
  *
  *   firebase.initializeApp / firebase.apps
- *   firebase.auth(): onAuthStateChanged (delivers a fake ACTIVATED TEACHER),
+ *   firebase.auth(): onAuthStateChanged (delivers a fake ACTIVATED TEACHER,
+ *                    or nobody: see startUser below),
  *                    signInAnonymously, signOut, currentUser
  *   firebase.firestore(): collection → doc/get/set/update/delete/add,
  *                    where/orderBy/limit chains, onSnapshot (fires once),
@@ -273,21 +275,41 @@
         }
     };
 
+    // Who is signed in when the page opens: the activated teacher above, unless
+    // the spec set window.__FAKE_FIREBASE_USER before this script ran
+    // (installFakeFirebase in tests/fixtures.mjs). null is a device nobody has
+    // signed in on, as a student's is until signInAnonymously().
+    var startUser = Object.prototype.hasOwnProperty.call(window, '__FAKE_FIREBASE_USER')
+        ? window.__FAKE_FIREBASE_USER : FAKE_USER;
+
     var authListeners = [];
+    // As the SDK does: every listener hears each change of user.
+    function notifyAuth() {
+        authListeners.slice().forEach(function (cb) { cb(authInstance.currentUser); });
+    }
     var authInstance = {
-        currentUser: FAKE_USER,
+        currentUser: startUser,
         onAuthStateChanged: function (cb) {
             authListeners.push(cb);
-            setTimeout(function () { cb(FAKE_USER); }, 0);
+            setTimeout(function () { cb(authInstance.currentUser); }, 0);
             return function () {
                 var i = authListeners.indexOf(cb);
                 if (i !== -1) authListeners.splice(i, 1);
             };
         },
         signInAnonymously: function () {
-            return Promise.resolve({ user: FAKE_USER });
+            // The user already signed in, else a new anonymous one.
+            if (!authInstance.currentUser) {
+                authInstance.currentUser = { uid: 'fake-anon-uid', isAnonymous: true, email: null };
+                setTimeout(notifyAuth, 0);
+            }
+            return Promise.resolve({ user: authInstance.currentUser });
         },
         signOut: function () {
+            if (authInstance.currentUser) {
+                authInstance.currentUser = null;
+                setTimeout(notifyAuth, 0);
+            }
             return Promise.resolve();
         },
         setPersistence: function () { return Promise.resolve(); }

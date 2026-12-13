@@ -18,13 +18,14 @@
  * scene doorway, the word chips and the phone bar's two buttons, and fails
  * if they are not found.
  */
-import { test, expect, prepareContext } from '../fixtures.mjs';
+import { test, expect, prepareContext, settled } from '../fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 async function stub(context) {
     // Third-party scripts are not what is audited (the demo runs without them).
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
     // The build badge shows once version.json exists, as CI writes it (a11y.spec.mjs).
@@ -43,8 +44,6 @@ async function blocking(page, where) {
         .map((v) => `${where}: [${v.impact}] ${v.id} — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 }
 
-const settle = (page, ms = 900) => page.waitForTimeout(ms);
-
 test.beforeEach(async ({ context }) => { await stub(context); });
 
 test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no critical or serious violations', async ({ page }) => {
@@ -60,7 +59,7 @@ test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no cri
     await page.locator('.mc-class-btn').nth(1).click();
     await page.locator('#mc-class-tabs').getByText('Teams', { exact: true }).click();
     await expect(page.locator('#mc-student-roster-container .mcsr-row').first()).toBeVisible({ timeout: 15_000 });
-    await settle(page);
+    await settled(page);
     bad.push(...await blocking(page, 'Teams'));
     // The scenario editor's form, and Print Materials.
     await page.locator('.tab-btn[onclick*="\'content-library\'"]').click();
@@ -70,16 +69,16 @@ test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no cri
     // The sub-tabs fade their colours over 0.2 s (.data-tab-btn), and a scan taken
     // mid-fade reads a contrast nobody sees. Scan once they have settled, as the
     // other screens here are.
-    await settle(page);
+    await settled(page);
     bad.push(...await blocking(page, 'scenario editor'));
     await page.locator('[data-cl-tab="instructional-materials"]').click();
-    await settle(page);
+    await settled(page);
     bad.push(...await blocking(page, 'Print Materials'));
     // Analytics: the learning-analytics frame.
     await page.locator('.tab-btn[onclick*="\'analytics-hub\'"]').click();
     await page.locator('[data-ah-tab="analytics"]').click();
     await expect(page.locator('#dashboard-frame')).toHaveAttribute('title', 'Learning Analytics Dashboard');
-    await settle(page);
+    await settled(page);
     bad.push(...await blocking(page, 'Analytics'));
     // The live dashboard of the running lesson.
     await page.locator('.tab-btn[onclick*="\'my-classes\'"]').click();
@@ -88,12 +87,12 @@ test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no cri
     await page.locator('#mc-open-live-dashboard-btn').click();
     await page.waitForURL(/teacher-dashboard\//);
     await expect(page.locator('.dashboard-header')).toBeVisible();
-    await settle(page, 2500);
+    await settled(page);
     bad.push(...await blocking(page, 'live dashboard'));
     // The learning-analytics page on its own.
     await page.goto('/analytics/teacher-dashboard.html');
     await expect(page.locator('#activity-feed')).toBeAttached();
-    await settle(page, 2000);
+    await settled(page);
     bad.push(...await blocking(page, 'analytics page'));
     expect(bad).toEqual([]);
 });
@@ -110,15 +109,15 @@ test('a11y: the open demo\'s student screens, the DEMO bar included, have no cri
     await page.click('#start-btn');
     await page.locator('#scenario-list .scenario-card').first().click();
     await expect(page.locator('#ar-screen')).toHaveClass(/active/);
-    await settle(page, 1500);
+    await settled(page);
     bad.push(...await blocking(page, 'station (Narrator)'));
     await page.goto('/student-progress.html');
-    await settle(page, 2000);
+    await settled(page);
     bad.push(...await blocking(page, 'progress'));
     const tab = page.getByRole('tab', { name: /leaderboard/i }).first();
     if (await tab.count()) {
         await tab.click();
-        await settle(page, 1500);
+        await settled(page);
         bad.push(...await blocking(page, 'leaderboard'));
     }
     expect(bad).toEqual([]);

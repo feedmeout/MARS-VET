@@ -8,6 +8,9 @@
  */
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 const viewer = (role = 'recorder') =>
     `/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&lang=en&role=${role}`;
 

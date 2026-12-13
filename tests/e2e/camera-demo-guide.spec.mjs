@@ -27,6 +27,7 @@ import { test, expect } from '../fixtures.mjs';
 const FEATURED = 'hvac-refrigeration-01_walk_in_cooler';
 const ROW = 'tourism-03_tourism_03_loc2';
 
+// Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
 test.describe('camera demo: the page and the way back', () => {
     test.beforeEach(async ({}, testInfo) => {
         test.skip(testInfo.project.name !== 'chromium', 'one desktop run; the phone width is set where it matters');

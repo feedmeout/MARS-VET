@@ -8,6 +8,9 @@
  */
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 // Consent/tour/condition seeding shared by every flow in the file.
 // Seeded BEFORE the first load rather than between two of them; see the
 // note in writing-prompt.spec.mjs. Two full loads of a page that pulls the

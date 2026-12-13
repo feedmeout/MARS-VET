@@ -202,8 +202,8 @@ a system Chromium.
 
 **`baseURL` defaults to `http://127.0.0.1:5050`**, the local static server CI
 uses. A non-local `BASE_URL` (the live site or a preview channel) is refused
-unless `E2E_ALLOW_LIVE=1` is also set, because most specs boot the page's own
-Firebase config and would write to the real project.
+unless `E2E_ALLOW_LIVE=1` is also set, because the specs that boot the page's
+own Firebase config (below) could write to the real project.
 `docs/OPERATIONS.md` puts the full local run at ~45 minutes and warns: do not
 edit `ar-app/` while e2e is running.
 
@@ -214,11 +214,31 @@ unset, which is today), and it pre-sets `sessionStorage['marsvet-entered'] = '1'
 so `index.html`'s student login gate does not bounce a spec mid-test. No spec
 asserts that gate.
 
-Several specs replace Firebase entirely with `tests/e2e/fixtures/fake-firebase.js`
+Many specs replace Firebase entirely with `tests/e2e/fixtures/fake-firebase.js`
 (an in-page compat stub over `localStorage`, so a hub page and a
 student page in the same browser context share one "Firestore"), among them
 `case-mat`, `clear-data-gate`, `sandbox-class`, `scene-builder`,
-`subjects-registry` and the two pre-scene golden specs.
+`subjects-registry`, the two pre-scene golden specs, `smoke`, the a11y audit,
+the AR overlay, decision and camera specs and the student-shell specs. A spec
+opts in with `test.use({ fakeFirebase: true })` (the fake's activated teacher
+signed in) or `test.use({ fakeFirebase: { user: null } })` (nobody signed in,
+as on a student's device); a spec that opens its own context calls
+`installFakeFirebase(context, …)` from `tests/fixtures.mjs`. Both serve the fake
+in place of `firebase-config.js` and refuse the gstatic SDK scripts. The specs
+that still boot the page's own `firebase-config.js` say why in a comment: the
+demo specs (it is what switches a tab to `js/demo-mode.js`, and most of them
+stub the gstatic SDK), `third-party-outage` (the real SDK host is what it
+blocks) and `px-tasks` (the local emulators).
+
+The specs wait on what the page shows, not on a clock: a web-first assertion,
+`expect.poll`, or `page.waitForFunction` on the state a step needs. A check
+that reads a whole screen at rest (an audit, a layout measurement, a sweep for
+English on a Greek page) first calls `settled(page)` from `tests/fixtures.mjs`,
+which waits until the fonts are in, no finite animation is running and nothing
+in the page has changed for half a second. A fixed `waitForTimeout` stays only
+where a spec must show that something does not happen within a time, or must
+let a clock run (a stay long enough to be logged, a tap the switch ignores
+within 200 ms), and each one says so in a comment.
 
 | Spec | What it guards |
 |---|---|

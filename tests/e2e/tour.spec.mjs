@@ -14,6 +14,9 @@
  */
 import { test, expect } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 // Seeded BEFORE the first load rather than between two of them; see the
 // note in writing-prompt.spec.mjs. Two full loads of a page that pulls the
 // whole scenario catalogue put the tests within a second of Playwright's 30s

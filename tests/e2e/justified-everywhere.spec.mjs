@@ -16,10 +16,11 @@
  * Navigator's, the Narrator's and the Recorder's icons must not stand over their
  * names).
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, settled } from '../fixtures.mjs';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 test.beforeEach(async ({ context }) => {
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
@@ -69,7 +70,7 @@ function ragged() {
 }
 
 async function allJustified(page, where) {
-    await page.waitForTimeout(400);
+    await settled(page);
     expect(await page.evaluate(ragged), `${where}: running text left ragged`).toEqual([]);
 }
 

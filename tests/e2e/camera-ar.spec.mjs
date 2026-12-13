@@ -18,7 +18,7 @@
  *
  * Each test launches its own Chromium: the fake camera is a launch switch.
  */
-import { test, expect, cameraSwitchOff } from '../fixtures.mjs';
+import { test, expect, cameraSwitchOff, installFakeFirebase } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -42,14 +42,17 @@ async function cardFor(page, baseURL, key) {
 
 // switchOn: true (the default) also sets the local test opt-in; 'shipped' is
 // the app exactly as it ships (the switch on); false is the app with the
-// switch off (cameraSwitchOff in tests/fixtures.mjs).
-async function cameraPage(baseURL, file, { allow = true, switchOn = true, init } = {}) {
+// switch off (cameraSwitchOff in tests/fixtures.mjs). The backend is the
+// in-page fake with nobody signed in, as on a student's phone, except in a demo
+// tab (demo: true), where firebase-config.js puts the demo's own in its place.
+async function cameraPage(baseURL, file, { allow = true, switchOn = true, init, demo = false } = {}) {
     // A refused permission needs a browser that can show the prompt: the
     // headless shell answers every camera prompt with NotSupportedError, full
     // Chromium (channel 'chromium', installed with it) refuses it as a student
     // pressing Block does, with NotAllowedError.
     const browser = await chromium.launch({ args: fakeCameraArgs(file, { allow }), ...(allow ? {} : { channel: 'chromium' }) });
     const context = await browser.newContext({ viewport: PHONE });
+    if (!demo) await installFakeFirebase(context, { user: null });
     if (switchOn === false) await cameraSwitchOff(context);
     if (switchOn === true) await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
     if (init) await context.addInitScript(init);
@@ -72,7 +75,9 @@ test('locks onto the station card within 2 s and puts every ring on its item', a
     const ref = await chromium.launch();
     let refRings;
     try {
-        const rp = await (await ref.newContext({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce' })).newPage();
+        const refContext = await ref.newContext({ viewport: { width: 600, height: 900 }, reducedMotion: 'reduce' });
+        await installFakeFirebase(refContext, { user: null });
+        const rp = await refContext.newPage();
         await rp.goto((baseURL || '') + station('hvac-refrigeration-01', 0, 'recorder'));
         await rp.waitForFunction(() => window.AROverlay && window.AROverlay._state.active, null, { timeout: 15000 });
         refRings = await rp.evaluate(() => window.AROverlay._state.faults.map((f) => [f.id, f.ringX, f.ringY]));
@@ -189,6 +194,7 @@ test('the camera button: "Camera" opens the station in the camera, "Picture" goe
     const { file } = await cardFor(page, baseURL, 'tourism-x1_tourism_x1_loc1');
     const { browser, page: p, base } = await cameraPage(baseURL, file, {
         switchOn: 'shipped',
+        demo: true,
         init: () => { try { sessionStorage.setItem('marsvet-demo-mode', '1'); } catch (e) { /* no storage */ } },
     });
     try {
@@ -228,6 +234,8 @@ test('switched off, the AR view never asks for the camera', async ({ page, baseU
     try {
         await p.goto(base + station('hvac-refrigeration-01', 0, 'navigator'));
         await p.waitForFunction(() => window.AROverlay && window.AROverlay._state.active, null, { timeout: 15000 });
+        // A fixed wait on purpose: the time a camera would take to be asked
+        // for, were it going to be. None must be.
         await p.waitForTimeout(1500);
         expect(await p.evaluate(() => ({ asked: window.__asked, cam: !!window.AROverlay._state.cam, state: window.CameraAR.state() })))
             .toEqual({ asked: 0, cam: false, state: null });
@@ -285,6 +293,7 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
     const box = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, sel);
     try {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        await installFakeFirebase(context, { user: null });
         await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const p = await context.newPage();
         await p.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
@@ -311,7 +320,8 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
         // its text at least 10 px on screen.
         const readings = () => p.evaluate(() => [...document.querySelectorAll('.arov-data')].map((d) => ({
             o: +getComputedStyle(d).opacity, h: d.querySelector('.dv').getBoundingClientRect().height, open: d.classList.contains('is-open') })));
-        await p.waitForTimeout(500);
+        await expect.poll(async () => { const r = await readings(); return r.length > 0 && r.every((x) => x.o > 0.9 && x.h >= 10); },
+            { message: 'every reading faded in on the card', timeout: 10000 }).toBe(true);
         const live = await readings();
         expect(live.length).toBeGreaterThan(0);
         for (const r of live) { expect(r.o).toBeGreaterThan(0.9); expect(r.h).toBeGreaterThanOrEqual(10); }
@@ -327,8 +337,9 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
         // most 0.1 s of easing a frame), and a busy CI runner draws this page
         // at 1-3 frames a second: the waits on it allow for that.
         await p.waitForFunction(() => window.CameraAR.state().zoom > 1.5, null, { timeout: 15000 });
-        await p.waitForTimeout(800);
-        expect(await p.evaluate(() => window.AROverlay._state.pinned === window.AROverlay._state.faults[0].id)).toBe(true);
+        await expect.poll(() => p.evaluate(() => window.AROverlay._state.pinned === window.AROverlay._state.faults[0].id), { timeout: 15000 }).toBe(true);
+        await expect.poll(async () => { const z = (await readings()).filter((r) => r.open); return z.length === 1 && z[0].h > 12; },
+            { message: 'the clue\'s reading opened, larger', timeout: 15000 }).toBe(true);
         await expect(p.locator('.arov-hotspot.is-beacon')).toHaveCount(0);
         const zoomed = (await readings()).filter((r) => r.open);
         expect(zoomed.length).toBe(1);
@@ -362,6 +373,7 @@ test('on a phone: the beacon, the zoom onto a tapped clue, the held view, the gu
 
         // Sideways: the camera beside the findings panel, at full height.
         const side = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true });
+        await installFakeFirebase(side, { user: null });
         await side.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const q = await side.newPage();
         await q.goto((baseURL || '') + station('hvac-refrigeration-06', 1, 'navigator'));
@@ -389,6 +401,17 @@ const ringCentres = (p) => p.evaluate(() => [...document.querySelectorAll('.arov
     const r = h.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];
 }));
 const farthest = (a, b) => Math.max(...a.map((q, i) => Math.hypot(q[0] - b[i][0], q[1] - b[i][1])));
+/** The rings' centres, once they hold still from one look to the next. */
+const restingRings = async (p) => {
+    let last = null;
+    await expect.poll(async () => {
+        const now = await ringCentres(p);
+        const still = !!last && now.length > 0 && now.length === last.length && farthest(last, now) < 0.25;
+        last = now;
+        return still;
+    }, { message: 'the rings at rest', timeout: 10000 }).toBe(true);
+    return last;
+};
 
 // The hold: keeping the camera on the
 // card the whole time was tiring. Once found, the card stays on the screen
@@ -403,8 +426,7 @@ test('the hold: once found, the card stays on the screen when the camera looks a
         await waitLock(p);
         await p.waitForFunction(() => window.CameraAR.state().pinned === true, null, { timeout: 15000 });
         await p.waitForFunction(() => window.AROverlay._state.settled, null, { timeout: 20000 });
-        await p.waitForTimeout(600);
-        const before = await ringCentres(p);
+        const before = await restingRings(p);
         expect(before.length).toBeGreaterThan(0);
         expect((await camState(p)).hold, 'on as shipped').toBe(true);
 
@@ -416,13 +438,12 @@ test('the hold: once found, the card stays on the screen when the camera looks a
         expect(await p.evaluate(() => window.AROverlay._state.root.style.visibility), 'the rings stay').toBe('');
         await expect(p.locator('.cam-caption')).toHaveText('The card stays on the screen: you can move the phone.');
         await expect(p.locator('.cam-stage.is-scanning')).toHaveCount(0);
-        await p.waitForTimeout(500);                       // the picture's fade
-        const shown = await p.evaluate(() => ({
+        // Once the picture's fade is over.
+        await expect.poll(() => p.evaluate(() => ({
             art: +getComputedStyle(document.querySelector('.cam-art')).opacity,
             video: +getComputedStyle(document.querySelector('.cam-video')).opacity,
             artLoaded: document.querySelector('.cam-art').naturalWidth > 0,
-        }));
-        expect(shown, 'the card\'s own picture, not the camera image').toEqual({ art: 1, video: 0, artLoaded: true });
+        })), { message: 'the card\'s own picture, not the camera image' }).toEqual({ art: 1, video: 0, artLoaded: true });
         expect(farthest(before, await ringCentres(p)), 'every ring where it was').toBeLessThan(1.5);
         await testInfo.attach('held, the camera looking away', { body: await p.screenshot(), contentType: 'image/png' });
 
@@ -439,8 +460,7 @@ test('the hold: once found, the card stays on the screen when the camera looks a
         // The card again: live, in the same place.
         await p.evaluate(unblank);
         await p.waitForFunction(() => { const st = window.CameraAR.state(); return st.session === 'locked' && !st.held; }, null, { timeout: 20000 });
-        await p.waitForTimeout(500);
-        expect(farthest(before, await ringCentres(p)), 'found again, every ring where it was').toBeLessThan(2.5);
+        await expect.poll(async () => farthest(before, await ringCentres(p)), { message: 'found again, every ring where it was' }).toBeLessThan(2.5);
     } finally { await browser.close(); }
 
     // ?hold=off: as before, a lost card goes back to the search.
@@ -497,6 +517,7 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
     const browser = await chromium.launch({ args: fakeCameraArgs(shake.file) });
     try {
         const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+        await installFakeFirebase(context, { user: null });
         await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });
         const p = await context.newPage();
         // The flat card: the 3D room moves each ring with its part's depth.
@@ -547,7 +568,16 @@ test('the steady view: a card in a trembling hand is pinned on a phone, the over
             window.__zoomWas = d.z;
             return was !== undefined && Math.abs(d.z - was) < 1e-4;
         }, null, { timeout: 20000 });
-        await p.waitForTimeout(1200);
+        // ...and then until the easing's tail is spent too: the zoom moving
+        // by less than 1e-5 a frame, five looks in a row.
+        await p.waitForFunction(() => {
+            const d = window.CameraAR._steady();
+            if (!d) return false;
+            const was = window.__zoomTail;
+            window.__zoomTail = d.z;
+            window.__zoomQuiet = (was !== undefined && Math.abs(d.z - was) < 1e-5) ? (window.__zoomQuiet || 0) + 1 : 0;
+            return window.__zoomQuiet >= 5;
+        }, null, { timeout: 30000 });
         const zoomed = await sample(4000);
 
         for (const [name, S] of [['whole card', whole], ['zoomed in', zoomed]]) {
@@ -598,6 +628,7 @@ test('turning the phone: one restart per turn, the card found again, the video n
     const browser = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
     try {
         const context = await browser.newContext({ viewport: UPRIGHT, isMobile: true, hasTouch: true });
+        await installFakeFirebase(context, { user: null });
         await context.addInitScript((src) => {
             const img = new Image(); img.src = src;
             const cv = document.createElement('canvas'); cv.width = 480; cv.height = 640;   // upright
@@ -668,23 +699,25 @@ test('a student\'s Week 0 station, as shipped: the card pinned, its clues alive'
         await p.goto(base + station('week0-ministry-01', 0, 'navigator'));
         await waitLock(p);
         await p.waitForFunction(() => window.AROverlay._state.settled, null, { timeout: 15000 });
-        await p.waitForTimeout(2500);
         const ants = () => p.evaluate(() => document.querySelector('.arov-lv-slot rect:last-child').getAttribute('stroke-dashoffset'));
-        const r = await p.evaluate(() => ({
+        const look = () => p.evaluate(() => ({
             st: window.CameraAR.state(),
             mode: window.CameraARConfig.lively(),
             // Each effect, or (the 3D room moving it with its item) inside its depth group.
             kinds: [...document.querySelectorAll('.arov-lv-over > g:not([data-plx]), .arov-lv-over > g[data-plx] > g')].map((g) => g.getAttribute('class')).sort(),
             screen: [...document.querySelectorAll('.arov-lv-screen text')].map((t) => t.textContent),
         }));
+        // Once the clues have come alive.
+        await expect.poll(async () => { const x = await look(); return { pinned: x.st.pinned, steady: x.st.steady, kinds: x.kinds, screen: x.screen }; }, { timeout: 15000 })
+            .toEqual({ pinned: true, steady: 'synced', kinds: ['arov-lv-count', 'arov-lv-count', 'arov-lv-screen', 'arov-lv-slot'], screen: ['ERROR 4.4', 'TEAMWORK-REQUIRED'] });
+        const r = await look();
         const a0 = await ants();
-        await p.waitForTimeout(300);
         expect(r.mode, 'a student: the blocks opened to students').toBe('students');
         expect(r.st.pinned, 'the card is pinned').toBe(true);
         expect(r.st.steady).toBe('synced');
         expect(r.kinds).toEqual(['arov-lv-count', 'arov-lv-count', 'arov-lv-screen', 'arov-lv-slot']);
         expect(r.screen, 'the machine\'s screen reads its error').toEqual(['ERROR 4.4', 'TEAMWORK-REQUIRED']);
-        expect(await ants(), 'the dashes run round the empty frame').not.toBe(a0);
+        await expect.poll(ants, { message: 'the dashes run round the empty frame' }).not.toBe(a0);
         expect(errors).toEqual([]);
     } finally { await browser.close(); }
 });
@@ -704,8 +737,7 @@ test('a student\'s regular station, as shipped: its clues alive too', async ({ p
         await p.goto(base + station(t.scenarioId, t.locationIndex, 'navigator'));
         await waitLock(p);
         await p.waitForFunction(() => window.AROverlay._state.settled, null, { timeout: 15000 });
-        await p.waitForTimeout(2500);
-        const r = await p.evaluate(() => {
+        const look = () => p.evaluate(() => {
             const S = window.AROverlay._state;
             const scene = Object.values(window.AR_SCENES['hvac-refrigeration-05']).find((e) => e.locationId === 'walk-in-cooler');
             return {
@@ -717,6 +749,10 @@ test('a student\'s regular station, as shipped: its clues alive too', async ({ p
                     .filter((g) => +(g.getAttribute('opacity') || 0) > 0).length
             };
         });
+        // Once the clues have come alive: an effect drawn for each.
+        await expect.poll(async () => { const x = await look(); return x.pinned === true && x.want.length > 0 && x.drawn === x.want.length && JSON.stringify(x.kinds) === JSON.stringify(x.want); },
+            { message: 'an effect drawn for each of the role\'s lively clues', timeout: 15000 }).toBe(true);
+        const r = await look();
         await testInfo.attach('the walk-in cooler, alive', { body: await p.screenshot(), contentType: 'image/png' });
         expect(r.mode, 'a student: the blocks opened to students').toBe('students');
         expect(r.pinned).toBe(true);

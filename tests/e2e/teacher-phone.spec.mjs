@@ -26,11 +26,12 @@
  * Running text is justified. The rules are pinned in
  * tests/unit/teacher-phone-layout.test.mjs.
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase } from '../fixtures.mjs';
 
 test.skip(({ isMobile }) => isMobile, 'sets its own phone and laptop sizes, in the chromium project');
 
 test.beforeEach(async ({ context }) => {
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
@@ -206,7 +207,9 @@ test('laptop: the same pages keep their wide layout', async ({ page }) => {
     await expect(page.locator('#alert-bar')).toContainText('may be stuck');
 });
 
-test('phone: on the sign-in page the language switch keeps off the logo', async ({ page }) => {
+test('phone: on the sign-in page the language switch keeps off the logo', async ({ page, context }) => {
+    // Not a demo tab: the backend is the in-page fake, with nobody signed in.
+    await installFakeFirebase(context, { user: null });
     await page.setViewportSize(PHONE);
     await page.goto('/teacher-login.html');
     const [lang, logo] = await Promise.all([box(page.locator('.mv-lang-switch')), box(page.locator('.login-header h1 svg'))]);

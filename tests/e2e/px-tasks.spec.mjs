@@ -85,6 +85,7 @@ test.skip(({ isMobile, browserName }) => isMobile || browserName !== 'chromium',
 // The PX sessions run in English (the PX documents quote the English texts). The
 // teacher pages follow the browser's language on a first visit
 // 2026, so the rig names the locale rather than trusting the machine's.
+// On the local emulators, not the fake: each task is checked against their stored state.
 test.use({ pxEmulator: true, viewport: { width: 1380, height: 1000 }, locale: 'en-US' });
 test.describe.configure({ mode: 'serial' });
 

@@ -12,6 +12,7 @@ import { test, expect } from '../fixtures.mjs';
 test.skip(({ isMobile }) => isMobile, 'the store is the same at any width');
 
 test.beforeEach(async ({ context }) => {
+    // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
     await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });

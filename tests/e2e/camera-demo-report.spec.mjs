@@ -27,6 +27,8 @@ test.beforeEach(async ({}, testInfo) => {
 test.use({ viewport: { width: 393, height: 696 } });
 
 const KEY = 'hvac-refrigeration-01_walk_in_cooler';
+// Not on the fake: demo tabs with the real SDK left to load, so that nothing
+// reaching the backend (BACKEND) is a finding.
 const BACKEND = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|firebaseappcheck\.googleapis\.com|firebaseio\.com/;
 
 /** The station opened from the demo page in `role`, every clue it shows logged. */
@@ -36,7 +38,8 @@ async function logStation(page, base, role) {
     await page.waitForURL(new RegExp('scene-viewer\\.html\\?scenario=hvac-refrigeration-01&location=0&role=' + role.toLowerCase()));
     await page.waitForFunction(() => { const s = window.CameraAR && window.CameraAR.state(); return !!(s && (s.locked || s.fallback)); }, null, { timeout: 30000 });
     await page.waitForFunction(() => [...document.querySelectorAll('.arov-hotspot')].some((h) => h.offsetParent), null, { timeout: 30000 });
-    await page.waitForTimeout(800);
+    // Every ring in: the overlay has settled.
+    await page.waitForFunction(() => window.AROverlay && window.AROverlay._state.settled, null, { timeout: 30000 });
     const answers = () => page.evaluate(() => {
         const q = (document.getElementById('fd-q') || {}).textContent || '';
         for (const sid in window.AR_SCENES) for (const lk in window.AR_SCENES[sid]) {
@@ -59,14 +62,19 @@ async function logStation(page, base, role) {
     const rings = [...new Set(await page.locator('.arov-hotspot:visible .dot').allTextContents())].sort();
     expect(rings.length, `the ${role} sees clues`).toBeGreaterThan(0);
     for (const ring of rings) {
-        await page.locator('.arov-hotspot:visible').filter({ has: page.locator('.dot', { hasText: new RegExp('^' + ring + '$') }) }).first().click();
-        await page.waitForTimeout(300);
+        const spot = page.locator('.arov-hotspot:visible').filter({ has: page.locator('.dot', { hasText: new RegExp('^' + ring + '$') }) }).first();
+        await spot.click();
+        // The clue open on the card, its question shown.
+        await expect(spot).toHaveClass(/\bis-pinned\b/);
+        await expect.poll(answers, { message: `clue ${ring} has its verdicts` }).not.toBeNull();
         const a = await answers();
-        expect(a, `clue ${ring} has its verdicts`).not.toBeNull();
         await press('#fd-opts .fd-opt', a.ok);
-        await page.waitForTimeout(200);
-        await press('#fd-build .fd-word', a.right);
-        await page.waitForTimeout(300);
+        if (a.right.length) {
+            await expect(page.locator('#fd-build .fd-word').first()).toBeVisible();
+            await press('#fd-build .fd-word', a.right);
+        }
+        // The finding logged: the ring shows it.
+        await expect(spot).toHaveClass(/\bis-logged\b/);
     }
     await expect(page.locator('#fd-report')).toHaveClass(/\bready\b/);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('marsvet-team') || '{}').role), 'the station holds the role chosen')

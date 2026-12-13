@@ -84,6 +84,8 @@ async function makeRightCall(page) {
 }
 
 test.describe('findings panel on a phone', () => {
+    // The backend is the in-page fake, with nobody signed in, as on a student's device.
+    test.use({ fakeFirebase: { user: null } });
     test.beforeEach(async ({}, testInfo) => {
         test.skip(testInfo.project.name !== 'chromium', 'one run; the viewport is set here');
     });
@@ -120,6 +122,7 @@ test.describe('findings panel on a phone', () => {
 // calls into view and the question went up under the guide's slot. A touch
 // screen, as there: its 44 px targets take more of the panel.
 test.describe('findings panel on an iPhone in Safari', () => {
+    // A demo tab: firebase-config.js puts the demo's own backend (js/demo-mode.js) in place, not the fake.
     test.use({ viewport: { width: 393, height: 696 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     test.beforeEach(async ({}, testInfo) => {
         test.skip(testInfo.project.name !== 'chromium', 'one run; the device is set here');
@@ -293,7 +296,8 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await expect(page.locator('#dialogue-container'), 'focus goes to the line').toBeFocused();
         await expect.poll(async () => (await page.locator('#dialogue-text').innerText()).trim().split(/\s+/).length,
             { message: 'the whole line, typed out', timeout: 8000 }).toBeGreaterThan(5);
-        await page.waitForTimeout(2500);
+        // Once the typing is over: the line in full.
+        await page.waitForFunction(() => window.dialogueSystem && !window.dialogueSystem.isTyping, null, { timeout: 15000 });
         const said = (await page.locator('#dialogue-text').innerText()).trim();
         expect(said.split(/\s+/).length, said).toBeLessThanOrEqual(15);
 
@@ -311,6 +315,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
 // step, the guide's line opened and folded over it, a wrong word and the
 // right one, and at the end the report button.
 test.describe('the guide\'s line and the fill-the-gap card on an iPhone in Safari', () => {
+    // A demo tab: firebase-config.js puts the demo's own backend (js/demo-mode.js) in place, not the fake.
     test.use({ viewport: { width: 393, height: 696 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
     test.beforeEach(async ({}, testInfo) => {
         test.skip(testInfo.project.name !== 'chromium', 'one run; the device is set here');
@@ -423,6 +428,8 @@ test.describe('the guide\'s line and the fill-the-gap card on an iPhone in Safar
 });
 
 test.describe('the scene on a phone held sideways', () => {
+    // The backend is the in-page fake, with nobody signed in, as on a student's device.
+    test.use({ fakeFirebase: { user: null } });
     test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
     test.beforeEach(async ({}, testInfo) => {
         test.skip(testInfo.project.name !== 'chromium', 'one run; the device is set here');
@@ -445,6 +452,8 @@ test.describe('the scene on a phone held sideways', () => {
 });
 
 test.describe('the scene on a desktop', () => {
+    // The backend is the in-page fake, with nobody signed in, as on a student's device.
+    test.use({ fakeFirebase: { user: null } });
     test.beforeEach(async ({}, testInfo) => {
         test.skip(testInfo.project.name !== 'chromium', 'one run; the viewport is set here');
     });

@@ -19,6 +19,9 @@
 
 import { test, expect, cameraSwitchOff } from '../fixtures.mjs';
 
+// The backend is the in-page fake, with nobody signed in, as on a student's device.
+test.use({ fakeFirebase: { user: null } });
+
 const gated = (role) => `/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=${role}`;
 // A context with NO registered AR config. Every real (scenario, location) now has a scene config
 // (full build-out), so the feature-gate control points at an UNREGISTERED scenario id: scene-viewer
@@ -329,6 +332,8 @@ test('reduced-motion renders a settled frame with no animation loop', async ({ b
 test('feature gate: a scene not in the registry is completely untouched', async ({ page }) => {
     await page.goto(UNGATED);
     await page.waitForLoadState('domcontentloaded');
+    // A fixed wait on purpose: time for the overlay to come up, were it
+    // going to. It must not.
     await page.waitForTimeout(1500);
     expect(await page.locator('.arov-root').count()).toBe(0);
     expect(await page.evaluate(() => !!(window.AROverlay && window.AROverlay._state && window.AROverlay._state.active))).toBe(false);
