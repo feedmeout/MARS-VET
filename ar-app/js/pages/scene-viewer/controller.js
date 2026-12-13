@@ -32,8 +32,7 @@
             if (!teamId) return;
             try {
                 if (typeof firebase === 'undefined' || !window.IS_FIREBASE_CONFIGURED) return;
-                if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
-                if (window.MARSVET_initAppCheck) window.MARSVET_initAppCheck();
+                MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
                 var eject = function (cond) {
                     try {
                         localStorage.setItem('marsvet-condition', JSON.stringify({
@@ -3531,7 +3530,8 @@
             try {
                 if (typeof SCENARIOS_DATA === 'undefined') return Promise.resolve();
                 if (typeof firebase === 'undefined' || !window.IS_FIREBASE_CONFIGURED) return Promise.resolve();
-                if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
+                // No App Check from here: the page's other scripts start it.
+                MV.fb.ensure({ appCheck: false, onMissingConfig: 'throw' });
                 // Scope to the joined class's teacher (same source the student
                 // app uses) so only that teacher's scenario copies overlay; the
                 // built-ins stay pristine. No class link → no overlay.

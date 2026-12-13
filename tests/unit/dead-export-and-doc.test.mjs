@@ -116,7 +116,7 @@ test('it names the file that actually calls the bootstrap', () => {
     assert.match(inventory(), /`scene-viewer\.html`/);
     // The page (its code inline) starts Firebase with App Check on, through
     // MV.fb.ensure, whose file calls the bootstrap.
-    assert.match(read('ar-app/scene-viewer.html'), /MV\.fb\.ensure\(\{ appCheck: true|MARSVET_initAppCheck\(\)/);
+    assert.match(read('ar-app/scene-viewer.html'), /MV\.fb\.ensure\(\{ appCheck: true/);
     assert.match(inventory(), /`js\/fb\/fb-init\.js`/);
 });
 
