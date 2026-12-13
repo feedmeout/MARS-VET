@@ -31,10 +31,11 @@ import { renderStationCardY4m, fakeCameraArgs } from './fixtures/fake-camera.mjs
 const here = dirname(fileURLToPath(import.meta.url));
 const MANIFEST = JSON.parse(readFileSync(resolve(here, '..', '..', 'ar-app', 'assets', 'mind', 'manifest.json'), 'utf8'));
 
-// The CDN copies are not what is tested here: answer them empty, as the
-// specs that load these pages do, so a page does not wait on the network.
+// Google's scripts (sign-in, reCAPTCHA) are not what is tested here: answer
+// them empty, so a page does not wait on the network. Every other script is
+// the site's own (vendor/ included), and loads under the policy for real.
 test.beforeEach(async ({ context }) => {
-    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|apis\.google\.com|www\.google\.com)\//,
+    await context.route(/^https:\/\/(apis\.google\.com|www\.google\.com)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 

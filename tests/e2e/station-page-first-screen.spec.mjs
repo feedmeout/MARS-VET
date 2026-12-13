@@ -83,7 +83,7 @@ test.beforeEach(async ({}, testInfo) => {
 /** A student of a team of four in an asymmetric class, the backend faked. */
 async function openClass(context, page, role) {
     await context.route('**/firebase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
-    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/|\/vendor\/firebase\//,
+    await context.route(/\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
     await context.addInitScript((o) => {
         if (sessionStorage.getItem('__fs_seeded')) return;

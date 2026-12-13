@@ -257,10 +257,10 @@ disables its feature and nothing else.
 | 49-50 | `js/leaderboard-system.js`, `js/leaderboard-ui.js` | `LeaderboardSystem`, `LeaderboardUI` | `SCENARIOS_DATA`, `MarsErasure`, `MARSVET_ContributionTypes`, `FirebaseService`, `MV.fb`; the UI needs `LeaderboardSystem` and `i18nT` |
 | 51-52 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
 | 53 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
-| 54-55 | `vendor/lucide.min.js`, then `js/pages/hub/lucide-fallback.js` | `lucide`; the second writes the CDN fallback tag if the vendored copy did not load | nothing |
-| 56 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
-| 57 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
-| 58 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
+| 54 | `vendor/lucide/0.469.0/lucide.min.js`, with its `integrity` | `lucide` | nothing |
+| 55 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
+| 56 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
+| 57 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
 
 The hub controller (tag 37) sits before the analytics and team modules
 (tags 38-53) and still uses them: it only touches them from event handlers
@@ -290,7 +290,7 @@ tags, `js/ui-dialogs.js`, `analytics/erasure-filter.js`, `js/team-size.js`,
 
 `teacher-dashboard/index.html` (live lesson monitoring) loads, in order:
 `js/boot-watchdog.js`, `js/csp-report.js`, `js/event-actions.js`,
-`js/actions/live-dashboard.js`, `js/shared/mv-core.js`, the Firebase SDK, `vendor/chart.umd.min.js`
+`js/actions/live-dashboard.js`, `js/shared/mv-core.js`, the Firebase SDK, `vendor/chart.js/4.4.1/chart.umd.js`
 (`Chart`), `firebase-config.js`, `js/fb/fb-init.js`, `js/ui-dialogs.js`, `js/error-reporting.js`,
 `js/research-config.js`, `js/contribution-types.js`, `js/collab-trend.js`,
 `js/pseudonymised-ids.js`, `js/app-state.js`, `js/team-manager.js`, the three
@@ -299,7 +299,7 @@ scenario tags (with `defer`), `analytics/erasure-filter.js`,
 (`DashboardI18n`), `teacher-dashboard/dashboard.js` (`Dashboard`,
 `MARSVET_TEACHER_SCOPE`; needs `Chart`, `MV.fb`, `ResearchConfig`,
 `MARSVET_ContributionTypes`, `MARSVET_CollabTrend`, `PseudonymisedIds`,
-`AppState`), `vendor/lucide.min.js`, `teacher-dashboard/attention-queue.js`
+`AppState`), `vendor/lucide/0.469.0/lucide.min.js`, `teacher-dashboard/attention-queue.js`
 (`defer`; needs `AppState`, `TeamManager`, `MarsErasure`,
 `MARSVET_TEACHER_SCOPE`) and, last, `js/pages/live-dashboard/start.js`, which
 starts `Dashboard`. (The page's code is in `js/pages/live-dashboard/`.)
@@ -309,7 +309,7 @@ reads the scenario catalogue only once the document is ready.
 `analytics/teacher-dashboard.html` (the learning-analytics dashboard) loads:
 `js/boot-watchdog.js`, `js/csp-report.js`, `js/event-actions.js`,
 `js/actions/analytics-dashboard.js`, `js/shared/mv-core.js`,
-`vendor/chart.umd.min.js`, the Firebase SDK,
+`vendor/chart.js/4.4.1/chart.umd.js`, the Firebase SDK,
 `firebase-config.js`, `js/fb/fb-init.js`, `js/pages/analytics-dashboard/gate.js`, which sets `__LA_PUBLIC_DEMO`,
 `js/ui-dialogs.js`, `js/lang-switch.js`, `js/i18n-core.js`,
 `js/research-config.js`, `js/pseudonymised-ids.js`, `js/guest-mode.js`,

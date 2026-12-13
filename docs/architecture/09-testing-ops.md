@@ -275,7 +275,7 @@ within 200 ms), and each one says so in a comment.
 | `writing-prompt.spec.mjs` | `#task-instruction` shows the scenario's own authored `writingTask.instruction` and nothing added to it; in the asymmetric arm who has told is four role marks under the task (`#writing-told`), none in the symmetric arm (since 7 Dec 2026, seam `READING-LOAD`; before, a sharing nudge was appended). |
 | `grading-integration.spec.mjs` | The integration rubric is derived from each role's own `roleExclusiveInfo` (EN + EL), not hardcoded HVAC keywords — so tourism locations register requirements and Greek writing is not depressed. |
 | `research-export.spec.mjs` | `window.DataExport` is wired on the dashboard and the hub, and the exported columns match the measures the papers specify (including the Rashomon Stream-2 fields `sharing_order`, `sharing_method`, `story_completeness`). |
-| `third-party-outage.spec.mjs` | Every page still parses to completion, stays visible and offers something to press with **every** third-party origin the CSP allows blocked — Google Fonts, CDNs and Google's hosts included, and the self-hosted Firebase SDK refused or hung like one. Written against the webfont-freeze class: a stalled request blocks forever where a refused one fails in milliseconds. |
+| `third-party-outage.spec.mjs` | Every page still parses to completion, stays visible and offers something to press with **every** third-party origin the CSP allows blocked — Google Fonts and Google's hosts included, and the self-hosted Firebase SDK refused or hung like one. Written against the webfont-freeze class: a stalled request blocks forever where a refused one fails in milliseconds. |
 | `tour.spec.mjs` | Three first-run tour regressions: the language step spotlights the real toggle (re-shown via `ms-tour-lang-step`), the subject/role step spotlights both selects, and Done stays visible on the last step because Start is disabled until a team code verifies. |
 | `exit-navigation.spec.mjs` | The banner's "← Scenarios" button returns from `ar-screen` to `scenario-screen` without a reload. |
 | `student-shell-i18n.spec.mjs` | EN/EL parity across the student shell: landing → scenario list → writing → completion. Also asserts the removed QR-scanner surface stays gone. |
@@ -352,7 +352,10 @@ themselves are pinned by `tests/unit/firebase-sdk-vendored.test.mjs`: one
 version directory equal to the exact `firebase` pin in `tests/package.json`,
 every file byte for byte the npm package's and listed in `manifest.json` with
 its SHA-384, every page tag carrying that hash, and the long cache header on
-`/vendor/firebase/**`.
+`/vendor/firebase/**`. The other libraries (Chart.js, Lucide, three.js,
+MindAR) are pinned the same way by `tests/unit/vendor-libs.test.mjs`, against
+`scripts/vendor-libs/package.json` and its lockfile, which also checks that no
+page names a CDN and that the CSP lets none in.
 
 ### Accessibility — `tests/a11y/a11y.spec.mjs`
 

@@ -29,7 +29,7 @@ test.skip(({ isMobile }) => isMobile, 'sets its own desktop and phone sizes, in 
 // replaces the Firebase SDK, and the pages carry their own icon set.
 test.beforeEach(async ({ context }) => {
     // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
-    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/|\/vendor\/firebase\//,
+    await context.route(/\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
     await context.route(/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,
         (r) => r.fulfill({ contentType: 'text/css', body: '' }));

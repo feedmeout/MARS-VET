@@ -968,12 +968,15 @@ Additional non-rules controls, for completeness:
   receive reports, `ar-app/js/csp-report.js` sends each violation (directive,
   blocked origin, file and line, page path; no query strings, no code sample)
   through the error reports, `client_errors`.
-- **Supply chain** — no bundler. `ar-app/vendor/` self-hosts `qrcode.min.js`,
-  `chart.umd.min.js` and `lucide.min.js`; the only remaining CDN copies of the
-  latter two are `document.write` fallbacks, pinned to an exact version with SRI
-  (`chart.js@4.4.1`, `lucide@0.469.0`, both `sha384-…` +
-  `crossorigin="anonymous"`) at `ar-app/analytics/teacher-dashboard.html`,
-  `ar-app/teacher-dashboard/index.html` and `ar-app/hub.html`. The
+- **Supply chain** — no bundler, and no script from a CDN: the CSP names
+  none. `ar-app/vendor/` self-hosts `qrcode.min.js` and one versioned folder
+  per library: Chart.js 4.4.1, Lucide 0.469.0, three.js 0.160.1 and MindAR
+  1.2.5, copied byte for byte by `scripts/vendor-libs.mjs` from the npm
+  packages `scripts/vendor-libs/package.json` pins (checked against its
+  lockfile), with a `manifest.json` of SHA-384 hashes and each package's
+  licence (MIT, or ISC for Lucide). The Chart.js and Lucide tags carry their
+  hash as `integrity`; three.js and MindAR are ES modules, loaded through the
+  pages' import maps and `import()` (`tests/unit/vendor-libs.test.mjs`). The
   Firebase compat SDK (12.19.0) is self-hosted too, in
   `ar-app/vendor/firebase/<version>/`: the published build byte for byte,
   copied by `scripts/vendor-firebase.mjs` with a `manifest.json` of SHA-384
