@@ -20,6 +20,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const JS = readFileSync(resolve(here, '..', '..', 'ar-app/teacher-dashboard/dashboard.js'), 'utf8');
@@ -56,11 +57,11 @@ function dashboard() {
     const methods = ['renderActivityFeed() {', '_groupActivity(items) {', '_activityMs(ts) {',
         '_normalizeActivityEvent(event) {', '_activityMatchesFilter(normalized) {', '_activityItemHtml(normalized) {',
         '_escapeHtml(s) {'].map((s) => lift('    ' + s)).join(',\n');
-    const D = new Function('document', `const Dashboard = ({ activityLog: [], activityFilter: 'all',
+    const D = new Function('document', 'MV', `const Dashboard = ({ activityLog: [], activityFilter: 'all',
         _sessionTeam: { sess1: 'Team Phoenix' }, _teamIdName: { T007: 'Team Odyssey' },
         _findScenario: (id) => (id === 'tourism-01' ? ${JSON.stringify(SCENARIO)} : null),
         _activeScenarioId: () => 'tourism-01',
-        ${methods} }); return Dashboard;`)(document);
+        ${methods} }); return Dashboard;`)(document, loadMV());
     return { D, feed };
 }
 const rowsOf = (html) => [...html.matchAll(/class="activity-title">([^<]*?)\s*(?:<span class="activity-count">[^<]*<\/span>)?<\/div>\s*<div class="activity-meta">([\s\S]*?)<\/div>/g)]

@@ -38,7 +38,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -99,7 +99,7 @@ function methodSource(src, name) {
 function lift(names, statics = [], extra = {}) {
     const ctx = { console: { log() {}, warn() {} }, Math, JSON, Number, String, Set, Array, Object, isFinite, ...extra };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('globalThis.MARSVETApp = {' + statics.map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     vm.runInContext('globalThis.__app = {' + names.map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     return { app: ctx.__app, ctx };
@@ -107,7 +107,7 @@ function lift(names, statics = [], extra = {}) {
 
 function loadScenarios() {
     const ctx = { window: {}, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
     }
@@ -401,7 +401,7 @@ function loadCollabUI(lang = 'en') {
         head: { appendChild() {} }, body: { appendChild() {} }, addEventListener() {} };
     const window = { document, app: { currentLanguage: lang }, LoginI18n: null, ConditionSystem: null, addEventListener() {} };
     const ctx = { window, document, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(`${read('ar-app/js/collaboration-ui.js')}\nthis.__ui = window.CollabUI;`, ctx);
     return ctx.__ui;
 }
@@ -504,7 +504,7 @@ test('the stamp: stations, new words, and a stop on the route per station', () =
     assert.match(I18N, /'completion\.n\.location\.other':\{ en: '\{n\} stations',/);
     assert.match(I18N, /'completion\.n\.vocab\.other': +\{ en: '\{n\} new words',/);
     const ctx = { document: {}, Math, Number, Array };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(MS.slice(MS.indexOf('    function routeSvg('), MS.indexOf('    function showCompletionScreen(')) + '\nthis.routeSvg = routeSvg;', ctx);
     assert.equal((ctx.routeSvg(2).match(/<circle /g) || []).length, 2);
     assert.equal((ctx.routeSvg(3).match(/<circle /g) || []).length, 3);

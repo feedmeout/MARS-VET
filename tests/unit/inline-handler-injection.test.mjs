@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -69,7 +69,7 @@ test('the class list passes the name through an escaped data attribute, so &#39;
     assert.ok(src.includes(tag), 'the class button carries the name as data, and its handler reads it back');
     const esc = src.match(/function mcV2Escape\(s\) \{[\s\S]*?\n {8}\}/);
     assert.ok(esc, 'mcV2Escape moved');
-    const mcV2Escape = new Function(`${esc[0]}; return mcV2Escape;`)();
+    const mcV2Escape = new Function('MV', `${esc[0]}; return mcV2Escape;`)(loadMV());
     // The attribute as the browser decodes it into dataset.className.
     const decode = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     for (const name of ["x&#39;);globalThis.pwned=1;//", "O'Brien's class", 'back\\slash', 'a "quoted" name', '<b>bold</b> & co']) {

@@ -43,7 +43,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -61,7 +61,7 @@ function v3() {
     };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
     }
@@ -208,7 +208,7 @@ function renderTimeline(entry) {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.ConditionSystem = { shouldShowTimelineAssembly: () => true, isAsymmetric: () => true };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(COLLAB, ctx, { filename: 'collaboration-ui.js' });
     const panel = ctx.window.CollabUI.createTimelineAssemblyPanel({
         completeness: 25, timeline: [entry], missingRoles: ['narrator', 'recorder', 'critic'],

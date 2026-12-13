@@ -27,12 +27,15 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import * as acorn from 'acorn';
-import { appSource, hubSource, repoSource, fn, method, loadFn, loadMethod } from './source.mjs';
+import { appSource, hubSource, repoSource, fn, method, loadFn, loadMethod, loadUmd } from './source.mjs';
 import { outputs, matchGolden } from './goldens/inputs.mjs';
 
 const APP = appSource();
 const HUB = hubSource();
 const read = (rel) => repoSource(rel);
+// The scope each copy is compiled with: MV, for the copies that now call
+// js/shared/mv-core.js's MV.html.escape.
+const S = { MV: loadUmd('ar-app/js/shared/mv-core.js').MV };
 
 /**
  * An escape written inline, not as a function: the first node in the code of
@@ -59,48 +62,48 @@ function inline(holder, param, pick) {
 /** Each escaper by a stable name: where it lives, and how to get it as a function. */
 const ESCAPERS = {
     // ── app.js ───────────────────────────────────────────────────────────
-    'app.js MARSVETApp._escapeHtml': () => loadMethod(APP, '_escapeHtml'),
-    'app.js MARSVETApp.escapeHTML': () => loadMethod(APP, 'escapeHTML'),
-    'app.js renderStructuredTemplate escape': () => loadFn(APP, 'escape', {}, { in: 'renderStructuredTemplate' }),
+    'app.js MARSVETApp._escapeHtml': () => loadMethod(APP, '_escapeHtml', S),
+    'app.js MARSVETApp.escapeHTML': () => loadMethod(APP, 'escapeHTML', S),
+    'app.js renderStructuredTemplate escape': () => loadFn(APP, 'escape', S, { in: 'renderStructuredTemplate' }),
     // ── hub.html (js/pages/hub/) ─────────────────────────────────────────
-    'hub MCAllStudents._esc': () => loadMethod(HUB, '_esc', {}, { in: 'MCAllStudents' }),
-    'hub MCStudentRoster._esc': () => loadMethod(HUB, '_esc', {}, { in: 'MCStudentRoster' }),
-    'hub renderOverviewGlance esc': () => loadFn(HUB, 'esc', {}, { in: 'renderOverviewGlance' }),
-    'hub mcClassWeekBadge esc': () => loadFn(HUB, 'esc', {}, { in: 'mcClassWeekBadge' }),
-    'hub mcClassLabelHtml esc': () => loadFn(HUB, 'esc', {}, { in: 'mcClassLabelHtml' }),
+    'hub MCAllStudents._esc': () => loadMethod(HUB, '_esc', S, { in: 'MCAllStudents' }),
+    'hub MCStudentRoster._esc': () => loadMethod(HUB, '_esc', S, { in: 'MCStudentRoster' }),
+    'hub renderOverviewGlance esc': () => loadFn(HUB, 'esc', S, { in: 'renderOverviewGlance' }),
+    'hub mcClassWeekBadge esc': () => loadFn(HUB, 'esc', S, { in: 'mcClassWeekBadge' }),
+    'hub mcClassLabelHtml esc': () => loadFn(HUB, 'esc', S, { in: 'mcClassLabelHtml' }),
     'hub mcRenderDetailHeader research id (inline)': () => inline(fn(HUB, 'mcRenderDetailHeader'), 'specId',
         (n, t) => n.type === 'CallExpression' && /^String\(specId\)(\.replace\([^()]*\))+$/.test(t)),
     'hub mcRenderSettingsSubtab safeSelected (inline)': () => inline(fn(HUB, 'mcRenderSettingsSubtab'), 'selected',
         (n, t) => n.type === 'CallExpression' && /^String\(selected\)\s*(\.replace\([^()]*\)\s*)+$/.test(t)),
-    'hub mcRenderPaperProgress esc': () => loadFn(HUB, 'esc', {}, { in: 'mcRenderPaperProgress' }),
-    'hub mcPpoInit esc': () => loadFn(HUB, 'esc', {}, { in: 'mcPpoInit' }),
-    'hub mcPpoPaintFields esc': () => loadFn(HUB, 'esc', {}, { in: 'mcPpoPaintFields' }),
-    'hub mcPpPaintGrid esc': () => loadFn(HUB, 'esc', {}, { in: 'mcPpPaintGrid' }),
-    'hub mcRenderAnswerMirror esc': () => loadFn(HUB, 'esc', {}, { in: 'mcRenderAnswerMirror' }),
-    'hub mcLoadPendingSubmissions esc': () => loadFn(HUB, 'esc', {}, { in: 'mcLoadPendingSubmissions' }),
-    'hub mcV2Escape': () => loadFn(HUB, 'mcV2Escape'),
-    'hub loadTeacherList esc': () => loadFn(HUB, 'esc', {}, { in: 'loadTeacherList' }),
-    'hub loadPendingTeachers esc': () => loadFn(HUB, 'esc', {}, { in: 'loadPendingTeachers' }),
-    'hub previewFullStory esc': () => loadFn(HUB, 'esc', {}, { in: 'previewFullStory' }),
+    'hub mcRenderPaperProgress esc': () => loadFn(HUB, 'esc', S, { in: 'mcRenderPaperProgress' }),
+    'hub mcPpoInit esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpoInit' }),
+    'hub mcPpoPaintFields esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpoPaintFields' }),
+    'hub mcPpPaintGrid esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpPaintGrid' }),
+    'hub mcRenderAnswerMirror esc': () => loadFn(HUB, 'esc', S, { in: 'mcRenderAnswerMirror' }),
+    'hub mcLoadPendingSubmissions esc': () => loadFn(HUB, 'esc', S, { in: 'mcLoadPendingSubmissions' }),
+    'hub mcV2Escape': () => loadFn(HUB, 'mcV2Escape', S),
+    'hub loadTeacherList esc': () => loadFn(HUB, 'esc', S, { in: 'loadTeacherList' }),
+    'hub loadPendingTeachers esc': () => loadFn(HUB, 'esc', S, { in: 'loadPendingTeachers' }),
+    'hub previewFullStory esc': () => loadFn(HUB, 'esc', S, { in: 'previewFullStory' }),
     // ── shared scripts ───────────────────────────────────────────────────
-    'js/team-manager-ui.js _esc': () => loadMethod(read('ar-app/js/team-manager-ui.js'), '_esc'),
-    'js/leaderboard-ui.js _esc': () => loadMethod(read('ar-app/js/leaderboard-ui.js'), '_esc'),
-    'js/ms-states.js escapeHtml': () => loadFn(read('ar-app/js/ms-states.js'), 'escapeHtml'),
-    'js/session-resume.js escapeHtml': () => loadFn(read('ar-app/js/session-resume.js'), 'escapeHtml'),
-    'js/briefing-v3.js esc': () => loadFn(read('ar-app/js/briefing-v3.js'), 'esc'),
-    'js/ui-dialogs.js mvDialog esc': () => loadFn(read('ar-app/js/ui-dialogs.js'), 'esc', {}, { in: 'mvDialog' }),
-    'js/object-pool.js attr': () => loadFn(read('ar-app/js/object-pool.js'), 'attr'),
-    'js/collaboration-ui.js createIntegrationFeedback esc': () => loadFn(read('ar-app/js/collaboration-ui.js'), 'esc', {}, { in: 'createIntegrationFeedback' }),
-    'js/collaboration-ui.js showNudge esc': () => loadFn(read('ar-app/js/collaboration-ui.js'), 'esc', {}, { in: 'showNudge' }),
-    'teacher-dashboard/attention-queue.js escapeHtml': () => loadFn(read('ar-app/teacher-dashboard/attention-queue.js'), 'escapeHtml'),
-    'teacher-dashboard/dashboard.js _escapeHtml': () => loadMethod(read('ar-app/teacher-dashboard/dashboard.js'), '_escapeHtml'),
+    'js/team-manager-ui.js _esc': () => loadMethod(read('ar-app/js/team-manager-ui.js'), '_esc', S),
+    'js/leaderboard-ui.js _esc': () => loadMethod(read('ar-app/js/leaderboard-ui.js'), '_esc', S),
+    'js/ms-states.js escapeHtml': () => loadFn(read('ar-app/js/ms-states.js'), 'escapeHtml', S),
+    'js/session-resume.js escapeHtml': () => loadFn(read('ar-app/js/session-resume.js'), 'escapeHtml', S),
+    'js/briefing-v3.js esc': () => loadFn(read('ar-app/js/briefing-v3.js'), 'esc', S),
+    'js/ui-dialogs.js mvDialog esc': () => loadFn(read('ar-app/js/ui-dialogs.js'), 'esc', S, { in: 'mvDialog' }),
+    'js/object-pool.js attr': () => loadFn(read('ar-app/js/object-pool.js'), 'attr', S),
+    'js/collaboration-ui.js createIntegrationFeedback esc': () => loadFn(read('ar-app/js/collaboration-ui.js'), 'esc', S, { in: 'createIntegrationFeedback' }),
+    'js/collaboration-ui.js showNudge esc': () => loadFn(read('ar-app/js/collaboration-ui.js'), 'esc', S, { in: 'showNudge' }),
+    'teacher-dashboard/attention-queue.js escapeHtml': () => loadFn(read('ar-app/teacher-dashboard/attention-queue.js'), 'escapeHtml', S),
+    'teacher-dashboard/dashboard.js _escapeHtml': () => loadMethod(read('ar-app/teacher-dashboard/dashboard.js'), '_escapeHtml', S),
     // ── page code (ar-app/js/pages/), read through its page ──────────────
-    'index.html me-panel esc': () => loadFn(read('ar-app/index.html'), 'esc'),
-    'student-progress.html escHtml': () => loadFn(read('ar-app/student-progress.html'), 'escHtml'),
-    'research-questionnaire.html attr': () => loadFn(read('ar-app/research-questionnaire.html'), 'attr'),
-    'scene-viewer.html populateInfoPanel esc': () => loadFn(read('ar-app/scene-viewer.html'), 'esc', {}, { in: 'populateInfoPanel' }),
-    'scene-viewer.html escC': () => loadFn(read('ar-app/scene-viewer.html'), 'escC'),
-    'analytics/teacher-dashboard.html escapeHtml': () => loadFn(read('ar-app/analytics/teacher-dashboard.html'), 'escapeHtml'),
+    'index.html me-panel esc': () => loadFn(read('ar-app/index.html'), 'esc', S),
+    'student-progress.html escHtml': () => loadFn(read('ar-app/student-progress.html'), 'escHtml', S),
+    'research-questionnaire.html attr': () => loadFn(read('ar-app/research-questionnaire.html'), 'attr', S),
+    'scene-viewer.html populateInfoPanel esc': () => loadFn(read('ar-app/scene-viewer.html'), 'esc', S, { in: 'populateInfoPanel' }),
+    'scene-viewer.html escC': () => loadFn(read('ar-app/scene-viewer.html'), 'escC', S),
+    'analytics/teacher-dashboard.html escapeHtml': () => loadFn(read('ar-app/analytics/teacher-dashboard.html'), 'escapeHtml', S),
 };
 
 test('every escaper is found and is a function', () => {

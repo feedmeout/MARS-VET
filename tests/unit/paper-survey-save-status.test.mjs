@@ -40,6 +40,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -132,7 +133,7 @@ function realm({ quotaBytes = 1e6, commit = 'ok', hasFirebase = true } = {}) {
     ctx.window.addEventListener = (ev, fn) => { calls.listeners[ev] = fn; };
     ctx.LA = null;
 
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(SRC, ctx);
 
     return {

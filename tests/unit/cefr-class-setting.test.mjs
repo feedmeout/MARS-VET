@@ -26,7 +26,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -73,7 +73,7 @@ function storage(initial = {}, { throws = false } = {}) {
 
 test('case 1: the hub, the rules and the student cache name the same four levels', () => {
     const ctx = {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(body(HUB, 'function mcValidCefrLevel(level) {'), ctx);
     for (const l of LEVELS) assert.equal(ctx.mcValidCefrLevel(l), true, l);
     for (const bad of ['C1', 'a1', 'b2 ', '', null, undefined, 1, 'B1+', '__proto__']) {
@@ -92,7 +92,7 @@ test('case 1: the hub, the rules and the student cache name the same four levels
 
 test('case 2: saveClasses drops a level the rules would refuse, and keeps a valid one', () => {
     const ctx = { getClasses: () => [], getConditionAssignments: () => ({}) };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext([
         body(HUB, 'function mcValidDeliberationSeconds(n) {'),
         body(HUB, 'function mcValidLeaderboardWeights(id) {'),
@@ -127,7 +127,7 @@ function renderCefrRow({ cls, pin = null }) {
         getConditionAssignments: () => (pin ? { [cls.name]: { condition: pin } } : {}),
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/hub-i18n.js'), ctx);
     vm.runInContext([
         body(HUB, 'function hubT(key, fallback) {'),
@@ -228,7 +228,7 @@ test('case 5: the handler saves the class entry and nothing of the research appa
             hubT: (k, d) => d,
         };
         ctx.window = ctx;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext([
             body(HUB, 'function mcValidCefrLevel(level) {'),
             handler,
@@ -289,7 +289,7 @@ test('case 6: the New class modal offers it, resets it, and stores only a change
             Date, JSON,
         };
         ctx.window = ctx;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext([
             'var mcActiveSubtab = null;',
             body(HUB, 'const CONDITION_LABELS = {') + ';',
@@ -334,7 +334,7 @@ test('case 8: app.js caches the level (but B1), removes anything else, and cache
         const ctx = teamCondition === undefined
             ? { localStorage: ls }
             : { localStorage: ls, window: { TeamManager: { getTeamById: () => ({ id: 't', condition: teamCondition }) } } };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('var o = { teamId: "t", ' + method + ' };', ctx);
         ctx.o._applyClassSettings(cls);
         return ls;
@@ -357,7 +357,7 @@ test('case 9: getStudentCEFRLevel returns the class level, B1 by default', () =>
     const method = body(APP, 'getStudentCEFRLevel() {');
     const levelWith = (ls) => {
         const ctx = { localStorage: ls };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('var o = { ' + method + ' };', ctx);
         return ctx.o.getStudentCEFRLevel();
     };
@@ -397,7 +397,7 @@ function realm(cached) {
     };
     ctx.window = ctx;
     ctx.self = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/research-config.js'), ctx);
     vm.runInContext(LA, ctx);
     vm.runInContext(DE, ctx);
@@ -415,7 +415,7 @@ test('case 10: every LA session carries the class level, and the start logs it',
     const tracker = body(APP, '_trackClassCefrLevel() {');
     const calls = [];
     const ctx = { localStorage: storage({ [KEY]: 'A1' }), window: { LA: { trackCEFRLevelForSession: (l, s) => calls.push([l, s]) } } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('var o = { ' + body(APP, 'getStudentCEFRLevel() {') + ', ' + tracker + ' };', ctx);
     ctx.o._trackClassCefrLevel();
     ctx.localStorage = storage();

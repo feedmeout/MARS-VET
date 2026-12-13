@@ -28,7 +28,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource, fn } from './source.mjs';
+import { readSource, hubSource, fn, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -66,12 +66,12 @@ async function teamsCheck({ cache = [], cloud, db = {}, budgetMs = 200 }) {
     const hubWithTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     // eslint-disable-next-line no-new-func
     const run = new Function('window', 'AppState', 'TeamManager', 'db', 'hubWithTimeout', 'HUB_TEAMS_CHECK_TIMEOUT_MS',
-        'mvConfirm', 'hubT', 'mcShowSessionMessage', 'className',
+        'mvConfirm', 'hubT', 'mcShowSessionMessage', 'className', 'MV',
         `return (async function () { ${block}\n return 'went on'; })();`);
     const t0 = Date.now();
     const out = await run(window, window.AppState, TeamManager, db, hubWithTimeout, budgetMs,
         async (msg, opts) => { asked.push({ msg, opts }); return false; },
-        (_k, fallback) => fallback, () => {}, 'Β1 Ψύξη');
+        (_k, fallback) => fallback, () => {}, 'Β1 Ψύξη', loadMV());
     return { asked, reads, out, ms: Date.now() - t0 };
 }
 
@@ -133,8 +133,8 @@ function noteFn(currentSession) {
         'return mcOneLiveNoteHtml;',
     ].join('\n');
     // eslint-disable-next-line no-new-func
-    return new Function('currentSession', 'SESSION_STATES', 'hubT', code)(
-        currentSession, { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' }, (_k, fallback) => fallback);
+    return new Function('currentSession', 'SESSION_STATES', 'hubT', 'MV', code)(
+        currentSession, { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' }, (_k, fallback) => fallback, loadMV());
 }
 
 test('another class’s Session tab says one lesson runs at a time, names it, and opens it', () => {

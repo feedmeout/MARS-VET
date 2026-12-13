@@ -31,6 +31,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -121,7 +122,7 @@ function render(wave = 'T1', lang = 'en') {
         currentWave: () => wave,
         Number, String, Object, Array, JSON, Math,
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(extractDecl(SRC, 'const SCALES = {'), ctx);
     vm.runInContext(extractDecl(SRC, 'const SECTIONS = ['), ctx);
     vm.runInContext(extractDecl(SRC, 'const DEMOGRAPHICS = {'), ctx);
@@ -316,7 +317,7 @@ test('attribute values are escaped', () => {
     // an unescaped aria-label truncates the attribute and takes the
     // accessible name with it, invisibly to everyone but the student who
     // needs it.
-    const ctx = vm.createContext({ String, Object });
+    const ctx = withMV(vm.createContext({ String, Object }));
     vm.runInContext(extractFunction(SRC, 'function attr(s)'), ctx);
     assert.equal(ctx.attr(`don't "stop"`), 'don&#39;t &quot;stop&quot;');
     assert.equal(ctx.attr(null), '');

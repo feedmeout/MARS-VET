@@ -30,7 +30,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -81,7 +81,7 @@ function decisionSystem(ls, extra = {}) {
         ...extra,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/decision-text.js'), ctx, { filename: 'decision-text.js' });
     vm.runInContext(DS, ctx, { filename: 'decision-system.js' });
     assert.ok(ctx.window.decisionSystem, 'decision-system must expose its instance');
@@ -121,7 +121,7 @@ test('case 2: the handler validates, writes the class entry, and only saves clas
 
 test('case 3: the hub accepts exactly the integers 10 to 60', () => {
     const ctx = {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(body(HUB, 'function mcValidDeliberationSeconds(n) {'), ctx);
     for (const ok of [10, 15, 30, 45, 60]) assert.equal(ctx.mcValidDeliberationSeconds(ok), true, String(ok));
     for (const bad of [9, 61, 0, -5, 20.5, '20', null, undefined, NaN]) {
@@ -134,7 +134,7 @@ test('case 4: saveClasses drops a value the rules would refuse, without mutating
     assert.match(save, /let out = mcSanitiseClassSettings\(c\);/,
         'one bad value would get the whole fire-and-forget write refused');
     const ctx = {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(body(HUB, 'function mcValidDeliberationSeconds(n) {'), ctx);
     vm.runInContext(body(HUB, 'function mcSanitiseClassSettings(c) {'), ctx);
     const bad = { name: 'A', week: 2, deliberationSeconds: 999 };
@@ -176,7 +176,7 @@ test('case 7: _applyClassSettings caches a valid value and removes anything else
     const method = body(APP, '_applyClassSettings(cls) {');
     const run = (cls, ls) => {
         const ctx = { localStorage: ls, Number, String };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('var o = { ' + method + ' };', ctx);
         ctx.o._applyClassSettings(cls);
         return ls;
@@ -288,7 +288,7 @@ test('case 13: a research-pinned class cannot change its window', () => {
     assert.doesNotMatch(handler, /delete classes\[idx\]\.deliberationSeconds/,
         'a value stored before the pin is kept');
     const ctx = {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(body(HUB, 'function mcValidDeliberationSeconds(n) {'), ctx);
     ctx.hubT = (k, d) => d;
     vm.runInContext(body(HUB, 'function mcDeliberationOptionsHtml(selected, defaultOnly) {'), ctx);
@@ -342,7 +342,7 @@ test('case 15: app.js caches no class window for a team that carries a research 
     const method = body(APP, '_applyClassSettings(cls) {');
     const run = (cls, ls, getTeamById) => {
         const ctx = { localStorage: ls, window: { TeamManager: { getTeamById } } };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('var o = { teamId: "t", ' + method + ' };', ctx);
         ctx.o._applyClassSettings(cls);
         return ls;
@@ -384,7 +384,7 @@ function renderSettings({ cls, pin = null, teams = [] }) {
         getConditionAssignments: () => (pin ? { [cls.name]: { condition: pin } } : {}),
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     // The English the teacher reads comes from the table, as on the page.
     vm.runInContext(read('ar-app/js/hub-i18n.js'), ctx);
     vm.runInContext([
@@ -458,7 +458,7 @@ test('case 17: while locked the handler saves nothing, whatever is picked', () =
             hubT: (k, d) => d,
         };
         ctx.window = ctx;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext([
             body(HUB, 'const CONDITION_LABELS = {') + ';',
             body(HUB, 'function mcClassPinnedCondition(className) {'),

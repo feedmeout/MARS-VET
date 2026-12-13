@@ -13,6 +13,11 @@
  * unguarded on purpose: its tables are rebuilt byte for byte and checked against
  * the original files' SHA-256.
  *
+ * The writers keep their own rules but share one cell writer,
+ * MV.csv.cell in js/shared/mv-core.js, where the guard now lives; the last two
+ * cases run it through the leaderboard's csvCell and check that every writer
+ * calls it.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -21,7 +26,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV, loadFn, loadMV, MV_CORE } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -37,7 +42,7 @@ function dataExport() {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/research-config.js'), ctx);
     vm.runInContext(read('ar-app/analytics/data-export.js'), ctx);
     return ctx.window.DataExport;
@@ -53,7 +58,7 @@ function researchExport() {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/pseudonymised-ids.js'), ctx);
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
     vm.runInContext(read('ar-app/analytics/research-analytics-export.js'), ctx);
@@ -200,11 +205,7 @@ test('research-analytics-export guards every non-number, and writes no NaN', () 
 });
 
 test('the leaderboard writes a negative delta as a number, and text through the guard', () => {
-    const src = read('ar-app/js/leaderboard-system.js');
-    const at = src.indexOf('const csvCell = (val) => {');
-    assert.notEqual(at, -1);
-    const fnSrc = src.slice(at + 'const csvCell = '.length, src.indexOf('\n        };', at) + '\n        }'.length);
-    const csvCell = new Function(`return ${fnSrc};`)();
+    const csvCell = loadFn(read('ar-app/js/leaderboard-system.js'), 'csvCell', { MV: loadMV() }, { in: 'exportToCSV' });
     assert.equal(csvCell(-3), '-3');
     assert.equal(csvCell(NaN), '');
     assert.equal(csvCell('=x'), "'=x");
@@ -220,7 +221,13 @@ test('every CSV writer has the guard, but the research archive, whose files are 
         ['ar-app/js/team-manager-ui.js', 'exportTeams'],
         ['ar-app/js/erasure-requests.js', 'csvField'],
     ]) {
-        assert.ok(read(file).includes('/^[=+\\-@\\t\\r]/'), `${file} (${why}) lost the formula guard`);
+        assert.match(read(file), /MV\.csv\.cell\(/, `${file} (${why}) no longer writes its cells through MV.csv.cell`);
+    }
+    // The guard itself, once, in the shared cell writer.
+    assert.ok(read(MV_CORE).includes('/^[=+\\-@\\t\\r]/'), `${MV_CORE} lost the formula guard`);
+    const MV = loadMV();
+    for (const text of ['=1', '+1', '-1', '@x', '\tx', '\rx']) {
+        assert.equal(MV.csv.cell(text).replace(/^"/, '')[0], "'", JSON.stringify(text));
     }
     const ra = read('ar-app/js/research-archive.js');
     assert.ok(!ra.includes('/^[=+\\-@\\t\\r]/'), 'the archive file must stay byte for byte');

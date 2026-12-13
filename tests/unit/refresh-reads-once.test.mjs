@@ -20,7 +20,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource, repoSource, method, fn } from './source.mjs';
+import { hubSource, repoSource, method, fn, withMV } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 
@@ -91,7 +91,7 @@ test('after a grade the Grading tab re-reads the decisions only', async () => {
         mcScenarioDisplayName: (id) => id,   // "Week N · Title" on the page (hub.html)
         window: { AppState, currentTeacher: { uid: T }, MarsErasure: { keep: (d) => d } },
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     const decl = HUB.slice(HUB.indexOf('let _mcGradingReads = null;'), HUB.indexOf('async function mcLoadPendingSubmissions() {'));
     // The cards carry each group id in a data attribute, escaped by the
     // page's mcV2Escape (cut by its indentation: its regex literals hold quotes).

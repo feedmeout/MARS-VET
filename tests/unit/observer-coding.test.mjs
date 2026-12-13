@@ -30,7 +30,7 @@ import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -51,7 +51,7 @@ function loadOC() {
     assert.ok(OC_SRC, 'ar-app/js/observer-codes.js is missing');
     const ctx = { console };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(OC_SRC, ctx);
     return ctx.window.MARSVET_ObserverCodes;
 }
@@ -67,7 +67,7 @@ function exporter({ db = null } = {}) {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(IDS, ctx);
     vm.runInContext(read('ar-app/js/contribution-types.js'), ctx);
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
@@ -101,7 +101,7 @@ test('every manual code names its automatic counterpart — the five the design 
     // The turn stream is the one list the export scores (contribution-types.js).
     const ctx = {};
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/contribution-types.js'), ctx);
     assert.deepEqual([...byId.turns.counterpart.events], [...ctx.window.MARSVET_ContributionTypes.list()]);
     // Every code is bilingual on the printed sheet.
@@ -367,7 +367,7 @@ function device(db) {
     };
     ctx.window = ctx;
     ctx.db = db;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(IDS, ctx);
     return ctx.PseudonymisedIds;
 }

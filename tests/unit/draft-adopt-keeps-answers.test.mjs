@@ -27,6 +27,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource } from './page-source.mjs';
+import { loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -120,8 +121,8 @@ function page({ wave = 'T1', lang = 'en', autoId = '' } = {}) {
         + '\nreturn { renderForm, offerDraft, saveDraft, clearAnswers, restoreAnswers,'
         + '         stashAnswers, stash: answerStash, DRAFT_KEY };';
     const api = new Function('document', 'sessionStorage', 'lang', 'AUTO_ID',
-                             'currentWave', 'waveLocked', src)(
-        document_, sessionStorage_, lang, autoId, () => currentWave, () => isLocked);
+                             'currentWave', 'waveLocked', 'MV', src)(
+        document_, sessionStorage_, lang, autoId, () => currentWave, () => isLocked, loadMV());
 
     return {
         ...api,

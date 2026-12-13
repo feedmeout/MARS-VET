@@ -51,6 +51,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -63,7 +64,7 @@ function realm() {
     const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/scenario-normalize.js',
         'js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });

@@ -43,7 +43,7 @@ import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { repoSource } from './source.mjs';
+import { repoSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -54,7 +54,7 @@ function cataloguePerspectives() {
     const ctx = { window: {}, console: { log() {}, warn() {}, error() {} } };
     ctx.globalThis = ctx;
     ctx.self = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) {
         vm.runInContext(read('ar-app/' + f), ctx);
     }
@@ -93,7 +93,7 @@ test('the engine still hands out all six, tone and overlay included', () => {
         setTimeout: () => 0, clearTimeout() {},
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/rashomon-narrative.js'), ctx);
     const p = { timeframe: { en: '09:00' }, witness: { en: 'W' }, scene: { en: 'S' }, keyDetail: { en: 'K' },
         emotionalTone: 'calm_professional', arVisuals: { overlays: ['timeline_bar'] } };
@@ -132,7 +132,7 @@ function v3() {
     const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
     return ctx;
 }

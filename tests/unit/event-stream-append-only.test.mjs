@@ -28,7 +28,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -102,7 +102,6 @@ test('no client code path deletes an event', () => {
 test('Clear Data clears the dashboard\'s copy on the device and calls nothing in the database', async () => {
     const helper = fnSource(TD, 'function laDeviceSessionsToClear(sessionIds, demoIds, syncedIds) {');
     const clear = fnSource(TD, 'async function clearDemoData() {');
-    const parse = fnSource(TD, 'function safeParseStored(key, fallback) {');
     assert.doesNotMatch(stripComments(clear), /firebase|firestore|FirebaseService|\.delete\(/);
 
     const store = new Map(Object.entries({
@@ -129,9 +128,10 @@ test('Clear Data clears the dashboard\'s copy on the device and calls nothing in
         console: { error() {}, warn() {}, log() {} },
         JSON,
     };
-    vm.createContext(ctx);
+    // safeParseStored is the page's, from js/shared/mv-core.js (withMV).
+    withMV(vm.createContext(ctx));
     vm.runInContext(`const LA_DEMO_IDS_KEY = 'la_demo_session_ids'; var _lastMergedData = [{ old: 1 }];
-        ${parse}\n${helper}\n${clear}\nthis.run = clearDemoData; this.split = laDeviceSessionsToClear;
+        ${helper}\n${clear}\nthis.run = clearDemoData; this.split = laDeviceSessionsToClear;
         this.cache = () => _lastMergedData;`, ctx);
     await ctx.run();
     assert.deepEqual(JSON.parse(store.get('la_sessions')), ['sess_unsent'], 'the unsent session stays');

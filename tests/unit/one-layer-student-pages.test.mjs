@@ -29,7 +29,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { repoSource } from './source.mjs';
+import { repoSource, withMV } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 const INDEX = read('ar-app/index.html');
@@ -130,7 +130,7 @@ function loadStates(build) {
         setInterval: () => 1, clearInterval() {}, setTimeout: () => 1, clearTimeout() {},
     };
     win.window = win;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(MS, ctx);
     return { States: win.MarsStates, body };
 }
@@ -201,7 +201,7 @@ test('4. a change above the reading place leaves the reading place where it is',
             getElementById: () => null, createElement: () => ({}), head: { appendChild() {} }, body: { appendChild() {} },
         };
         const ctx = { window: win, document: doc, requestAnimationFrame: () => 0, setTimeout: () => 0 };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext(UI, ctx);
         let ran = false;
         const out = win.mvKeepView(() => { ran = true; top += shift; return 'done'; });

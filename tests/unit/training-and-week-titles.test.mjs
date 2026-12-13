@@ -16,7 +16,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource, fn } from './source.mjs';
+import { readSource, hubSource, fn, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -30,7 +30,7 @@ function table() {
         console: { log() {}, warn() {}, error() {} },
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/hub-i18n.js'), ctx);
     return ctx.HubI18n.map;
 }
@@ -54,7 +54,7 @@ function world() {
         hubT: (k, fallback) => (map[k] && map[k].en) || fallback,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js', 'ar-app/js/subjects-registry.js']) {
         vm.runInContext(read(f), ctx, { filename: f });
     }
@@ -75,7 +75,7 @@ test('Week 0 reads "Training" in the class badge, the lists and the hub\'s table
     }
     // The class badge: "Training", not "W0".
     const badge = vm.runInContext(fn(HUB, 'mcClassWeekBadge') + ';mcClassWeekBadge',
-        vm.createContext({ hubT: (k, f) => (map[k] && map[k].en) || f, mcIsSandboxClass: () => false, String, Number }));
+        withMV(vm.createContext({ hubT: (k, f) => (map[k] && map[k].en) || f, mcIsSandboxClass: () => false, String, Number })));
     assert.match(badge({ name: 'Class A', week: 0 }), /aria-label="Training"[^>]*>Training<\/span>$/);
     assert.match(badge({ name: 'Class A', week: 4 }), /aria-label="Week 4"[^>]*>W4<\/span>$/);
 });

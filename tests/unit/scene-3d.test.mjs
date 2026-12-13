@@ -34,6 +34,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -44,7 +45,7 @@ const near = (a, b, eps, what) => assert.ok(Math.abs(a - b) <= eps, `${what}: ${
 function load(files, extra = {}) {
     const c = { console: { log() {}, warn() {} }, ...extra };
     c.window = c;
-    vm.createContext(c);
+    withMV(vm.createContext(c));
     for (const f of files) vm.runInContext(read(f), c, { filename: f });
     return c;
 }
@@ -223,7 +224,7 @@ function config({ search = '', source } = {}) {
         console: { log() {}, warn() {} },
     };
     win.window = win;
-    vm.createContext(win);
+    withMV(vm.createContext(win));
     vm.runInContext(source || read('ar-app/js/camera-ar-config.js'), win);
     return win.CameraARConfig;
 }

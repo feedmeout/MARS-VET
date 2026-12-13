@@ -38,7 +38,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -60,7 +60,7 @@ function realm() {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.document = { addEventListener() {}, getElementById() { return null; } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js',
         'js/scenario-normalize.js', 'js/team-composition.js', 'js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
@@ -212,7 +212,7 @@ test('8. no guide line asks for a tap on a highlighted word, and the licensing c
     assert.doesNotMatch(lines, /H\('hotspot:complaints_bell'/, 'the bell still has its hint');
     const ctx = { window: {}, console: { log() {}, warn() {}, error() {} }, Date, Math, JSON, Object, Array, String, Number };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js', 'ar-app/js/guide-lines.js']) {
         vm.runInContext(read(f), ctx, { filename: f });
     }

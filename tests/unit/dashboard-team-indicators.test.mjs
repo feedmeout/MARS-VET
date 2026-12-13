@@ -26,7 +26,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { repoSource } from './source.mjs';
+import { repoSource, withMV } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 const CT = read('ar-app/js/contribution-types.js');
@@ -39,7 +39,7 @@ const MIN = 60 * 1000;
 function trend() {
     const ctx = {};
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(CT, ctx);
     vm.runInContext(TREND, ctx);
     return ctx.MARSVET_CollabTrend;
@@ -130,7 +130,7 @@ function dashboard({ drafts = null } = {}) {
         console: { log() {}, info() {}, warn() {}, error() {} },
     };
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(CT, ctx);
     vm.runInContext(TREND, ctx);
     vm.runInContext(DASH, ctx);
@@ -283,10 +283,10 @@ function queue({ teams, db = null, toasts = [] }) {
         fetch: () => Promise.resolve({ ok: false }),
     };
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     // The rule is a window global on the page; load it into the same window.
     const trendCtx = { window: win };
-    vm.createContext(trendCtx);
+    withMV(vm.createContext(trendCtx));
     vm.runInContext(CT, trendCtx);
     vm.runInContext(TREND, trendCtx);
     vm.runInContext(AQ, ctx);

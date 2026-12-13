@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource, method } from './source.mjs';
+import { appSource, method, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -68,7 +68,7 @@ function loadMarsStates() {
         setTimeout: () => 0, clearTimeout() {},
     };
     window.window = window;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/ms-states.js'), ctx);
     const tick = (n) => { for (let k = 0; k < n; k++) ticks.forEach((fn) => fn && fn()); };
     return { MS: window.MarsStates, body, tick };
@@ -104,7 +104,7 @@ test('the way on from the writing page takes both strips off the screen and keep
         'before the next station or the end page');
 
     const ctx = { console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('globalThis.__app = {' + method(APP, '_hideUndoStrips') + '};', ctx);
     const app = ctx.__app;
     const log = [];
@@ -138,7 +138,7 @@ test('"Share what you saw!" is not shown once the station\'s report is sent', ()
     const window = { document, app: { currentLanguage: 'en', _reportSentHere: () => sent }, LoginI18n: null,
         ConditionSystem: { isAsymmetric: () => true }, addEventListener() {} };
     const ctx = { window, document, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(`${read('ar-app/js/collaboration-ui.js')}\nthis.__ui = window.CollabUI;`, ctx);
     const ui = ctx.__ui;
     const shown = [];

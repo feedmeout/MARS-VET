@@ -42,7 +42,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -61,7 +61,7 @@ function loadWorld(extra = []) {
         Object, Array, String, Number, JSON, Math, Date, RegExp, module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of [...SECTOR_FILES, ...extra]) vm.runInContext(read(f), ctx, { filename: f });
     return ctx;
 }
@@ -92,7 +92,7 @@ const someExtensions = () => assert.ok(EXT.length >= 1 && typeof W.isExtensionSc
 /** Every scene config, by scenario id. */
 function loadScenes() {
     const ctx = { window: {}, console: { log() {}, warn() {} } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     const files = [];
     for (const { sc } of EXT) {
         for (const loc of sc.locations) {
@@ -132,7 +132,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 function researchConfig() {
     const ctx = { console: { log() {}, warn() {}, error() {} }, module: undefined };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/research-config.js'), ctx, { filename: 'research-config.js' });
     return vm.runInContext('ResearchConfig', ctx);
 }
@@ -324,10 +324,10 @@ test('every station\'s role-exclusive detail yields grading requirements for all
     const window = { document, addEventListener() {}, dispatchEvent() {}, localStorage: storage,
         location: { search: '' }, navigator: { userAgent: 'node' } };
     window.window = window;
-    const ctx = vm.createContext({ console: { log() {}, warn() {}, error() {} }, window, document,
+    const ctx = withMV(vm.createContext({ console: { log() {}, warn() {}, error() {} }, window, document,
         localStorage: storage, sessionStorage: storage, navigator: window.navigator, location: window.location,
         setTimeout, clearTimeout, setInterval, clearInterval, alert() {}, URLSearchParams,
-        CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } } });
+        CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } } }));
     vm.runInContext(appSource(), ctx, { filename: 'app.js' });
     const app = vm.runInContext('Object.create(MARSVETApp.prototype)', ctx);
     for (const { sc } of EXT) {
@@ -490,7 +490,7 @@ test('the extension scenes are registered wherever the built-in scenes are', () 
         });
         // The scenario card's thumbnail comes from the data, with no table entry.
         const ctx = { window: { SCENARIOS_DATA: DATA } };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext(fn(read('ar-app/js/ar-hotspots.js'), 'function getRealSceneThumbId(scenarioId) {')
             + '\nwindow.thumb = getRealSceneThumbId;', ctx);
         assert.equal(ctx.window.thumb(sc.id), sc.locations[0].sceneImage.replace(/^images\/scenes\/|\.svg$/g, ''));
@@ -654,10 +654,10 @@ test('the student app drops into an extension scenario the live session names, a
     const window = { document, addEventListener() {}, dispatchEvent() {}, localStorage: storage,
         location: { search: '' }, navigator: { userAgent: 'node' } };
     window.window = window;
-    const ctx = vm.createContext({ console: { log() {}, warn() {}, error() {} }, window, document,
+    const ctx = withMV(vm.createContext({ console: { log() {}, warn() {}, error() {} }, window, document,
         localStorage: storage, sessionStorage: storage, navigator: window.navigator, location: window.location,
         setTimeout, clearTimeout, setInterval, clearInterval, alert() {}, URLSearchParams,
-        CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } } });
+        CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } } }));
     vm.runInContext(read('ar-app/scenarios-data.js'), ctx, { filename: 'scenarios-data.js' });
     vm.runInContext(appSource(), ctx, { filename: 'app.js' });
     const app = vm.runInContext('Object.create(MARSVETApp.prototype)', ctx);
@@ -735,7 +735,7 @@ test('an extension runs its writing at the class week\'s scaffolding level; the 
         document: { addEventListener() {}, createElement: () => ({ style: {} }), body: {} },
         setTimeout: () => 0, clearTimeout() {}, module: undefined };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['ar-app/js/pseudonymised-ids.js', 'ar-app/analytics/erasure-filter.js', 'ar-app/analytics/research-analytics-export.js']) {
         vm.runInContext(read(f), ctx);
     }

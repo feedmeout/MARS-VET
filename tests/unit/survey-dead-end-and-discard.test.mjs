@@ -24,7 +24,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, method, fn as fnOf } from './source.mjs';
+import { readSource, method, fn as fnOf, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -59,12 +59,13 @@ function survey({ saveOk = true } = {}) {
     ].join(',\n');
 
     // handleSubmit stamps the owning teacher (records are isolated per
-    // teacher). The real resolver and the parser it uses,
-    // lifted over an empty localStorage: no owner, so no field.
-    const owner = new Function('localStorage',
-        fnOf(PMS, 'safeParseStored') + '\n' +
+    // teacher). The real resolver and the parser it uses (safeParseStored,
+    // from js/shared/mv-core.js), over an empty localStorage: no owner, so no
+    // field.
+    const empty = { getItem: () => null };
+    const owner = new Function('localStorage', 'safeParseStored',
         fnOf(PMS, 'pmsOwningTeacherUid') + '\nreturn pmsOwningTeacherUid;')(
-        { getItem: () => null });
+        empty, loadMV({ localStorage: empty }).json.parseStored);
 
     const obj = new Function(
         'document', 'window', 'CustomEvent', 'FormData', 'setTimeout', 'clearTimeout',
@@ -356,8 +357,8 @@ function form({ wave = 'T1', locked = false, lang = 'en' } = {}) {
         + slice('    // ── A re-render must not eat', '    /**\n     * Escape a value')
         + slice('    function attr(s) {', '\n    // ── EL/EN toggle')
         + '\nreturn { renderForm, clearAnswers, stash: answerStash, dom: () => dom };';
-    const api = new Function('document', 'lang', 'currentWave', 'waveLocked', 'dom_', src)(
-        document_, lang, () => currentWave, () => isLocked, () => dom);
+    const api = new Function('document', 'lang', 'currentWave', 'waveLocked', 'dom_', 'MV', src)(
+        document_, lang, () => currentWave, () => isLocked, () => dom, loadMV());
     return {
         ...api,
         dom: () => dom,

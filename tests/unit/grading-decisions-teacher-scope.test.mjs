@@ -30,7 +30,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -182,7 +182,7 @@ async function runGradingTab(caller) {
         currentTeacher: { uid: caller.uid, isAdmin: caller.isAdmin },
         MarsErasure: { keep: (docs) => docs },
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\n${ESCAPE_FN}\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
     await ctx.run();
     return {
@@ -330,7 +330,7 @@ test('every decision the hub writes carries the signed-in teacher\'s uid', async
         _mcGradingGroups: { g1: { teamName: 'Team 1', teamId: 'team_1', eventIds: ['evt_1', 'evt_1b'], suggested: '' } },
         currentTeacher: { uid: A, email: 'a@school.gr' },
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext([
         HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0],
         lift(HUB, 'function hubWithTimeout(promise, ms)'),

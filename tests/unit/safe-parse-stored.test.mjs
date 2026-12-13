@@ -15,71 +15,48 @@
  *
  * safeParseStored checks the parsed value against the fallback's shape, so both land on the fallback.
  *
- * The helper is defined per file instead of as one global: a global would have to be loaded by every page before use,
- * which is a load-order trap. The test extracts one copy and checks all copies agree.
+ * The helper was first copied into each file that called it, because a global would have to be loaded by every page
+ * before use. It is now one global, MV.json.parseStored in js/shared/mv-core.js, aliased as safeParseStored, which
+ * every page loads before its other scripts. The cases that ran one extracted copy run the shared helper; the case
+ * that checked each page defined a copy before calling it now checks each page loads mv-core.js before the first
+ * script that calls it; and the case that checked the copies agreed now checks no file defines one of its own.
  *
  * Run via:  cd tests && npm run test:unit
  */
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readdirSync, statSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { readdirSync, statSync, existsSync, readFileSync } from 'node:fs';
+import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
-import { readSource, repoSource } from './source.mjs';
+import { readSource, repoSource, loadUmd, MV_CORE } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => repoSource(rel);
 
-function extractHelper(src) {
-    const start = src.indexOf('function safeParseStored(');
-    assert.notEqual(start, -1, 'the helper must be present');
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, 'helper braces did not balance');
-    const body = src.slice(start, i + 1);
-    assert.ok(body.length > 100, 'extracted helper is suspiciously short');
-    return body;
-}
-
-function loadHelper(rel = 'ar-app/js/offline-manager.js', seed = {}) {
+/** The shared helper, over a localStorage holding `seed`. */
+function loadHelper(seed = {}) {
     const store = new Map(Object.entries(seed));
-    const ctx = {
+    const ctx = loadUmd(MV_CORE, {
         localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null) },
+        // This realm's builtins, so what it parses compares with deepEqual here.
         JSON, Array, Object, String, Number,
         console: { warn() {} },
-    };
-    vm.createContext(ctx);
-    vm.runInContext(extractHelper(read(rel)), ctx);
+    });
+    assert.equal(ctx.safeParseStored, ctx.MV.json.parseStored, 'safeParseStored is MV.json.parseStored');
     return ctx.safeParseStored;
 }
 
 test('invalid JSON returns the fallback instead of throwing', () => {
-    const p = loadHelper('ar-app/js/offline-manager.js', { k: '{not json' });
+    const p = loadHelper({ k: '{not json' });
     assert.deepEqual(p('k', []), []);
 });
 
 test('VALID JSON of the wrong shape also returns the fallback', () => {
     // The half a plain try/catch misses. `42` parses fine; the caller then
     // calls .forEach on a number, one line outside the guard.
-    const p = loadHelper('ar-app/js/offline-manager.js', {
+    const p = loadHelper({
         num: '42', str: '"hello"', obj: '{"a":1}', arr: '[1,2]',
     });
     assert.deepEqual(p('num', []), [], 'a number is not an array');
@@ -90,7 +67,7 @@ test('VALID JSON of the wrong shape also returns the fallback', () => {
 
 test('good data still comes through untouched', () => {
     // The guard must not quietly replace real stored state with a default.
-    const p = loadHelper('ar-app/js/offline-manager.js', {
+    const p = loadHelper({
         arr: '[1,2,3]', obj: '{"a":1,"b":2}',
     });
     assert.deepEqual(p('arr', []), [1, 2, 3]);
@@ -105,13 +82,13 @@ test('a missing key returns the fallback, not null', () => {
 
 test('an empty string is treated as absent', () => {
     // localStorage returns '' for a key written as empty; JSON.parse('') throws.
-    const p = loadHelper('ar-app/js/offline-manager.js', { k: '' });
+    const p = loadHelper({ k: '' });
     assert.deepEqual(p('k', []), []);
 });
 
 test('JSON null falls back rather than returning null', () => {
     // 'null' parses to null, and the caller expects its shape.
-    const p = loadHelper('ar-app/js/offline-manager.js', { k: 'null' });
+    const p = loadHelper({ k: 'null' });
     assert.deepEqual(p('k', []), []);
 });
 
@@ -216,40 +193,69 @@ test('every unguarded localStorage parse in the tree is gone', () => {
         `these parses can still white-screen the app:\n  ${offenders.join('\n  ')}`);
 });
 
-test('the helper is defined before it is used on every page', () => {
-    // Per-file copies rather than one global, because a global would have to
-    // be loaded by every page BEFORE use — the load-order trap. That
-    // trade is only safe if each copy really does precede its call sites.
-    for (const rel of ['ar-app/student-progress.html', 'ar-app/hub.html',
-                       'ar-app/analytics/teacher-dashboard.html']) {
-        const src = read(rel);
-        const def = src.indexOf('function safeParseStored');
-        assert.notEqual(def, -1, `${rel} must define the helper it calls`);
-        const firstCall = src.search(/(?<!function )safeParseStored\(/);
-        assert.ok(def <= firstCall || firstCall === -1,
-            `${rel} calls the helper before defining it`);
-        assert.ok(!/<script[^>]*type=["']module["'][^>]*>[\s\S]*?safeParseStored\(/.test(src),
-            `${rel} calls it from a module scope the declaration cannot reach`);
+/** Code without its comment lines: a comment may name the helper. */
+const codeOnly = (src) => src.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
+const CALLS = /(?<!function\s)\bsafeParseStored\(/;
+
+/** Every ar-app file of the given extensions, as paths relative to the repo. */
+function appFilesOf(re) {
+    const out = [];
+    const walk = (dir) => {
+        for (const name of readdirSync(dir)) {
+            if (name === 'node_modules' || name.startsWith('.')) continue;
+            const full = join(dir, name);
+            if (statSync(full).isDirectory()) { walk(full); continue; }
+            if (re.test(name)) out.push(relative(repo, full).replace(/\\/g, '/'));
+        }
+    };
+    walk(resolve(repo, 'ar-app'));
+    return out;
+}
+
+test('every page loads the helper before the first script that calls it', () => {
+    // A global must be loaded before use: the load-order trap the per-file
+    // copies avoided. Each page's scripts are read in tag order, the page's
+    // own code with them; the first one that calls the helper must come after
+    // js/shared/mv-core.js.
+    const callers = [];
+    for (const rel of appFilesOf(/\.html$/)) {
+        const page = resolve(repo, rel);
+        let loaded = false;
+        for (const m of read(rel).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+            const src = (m[1].match(/\ssrc="([^"]+)"/) || [])[1];
+            let code = m[2];
+            if (src) {
+                if (/^(https?:)?\/\//.test(src)) continue;
+                const file = src.startsWith('/') ? resolve(repo, 'ar-app', '.' + src) : resolve(dirname(page), src);
+                if (relative(repo, file).replace(/\\/g, '/') === MV_CORE) { loaded = true; continue; }
+                if (!existsSync(file)) continue;
+                code = readFileSync(file, 'utf8');
+            }
+            if (!CALLS.test(codeOnly(code))) continue;
+            callers.push(rel);
+            assert.ok(loaded, `${rel} calls safeParseStored (${src || 'inline'}) before loading ${MV_CORE}`);
+            break;
+        }
+    }
+    // Not vacuous: the pages that read stored JSON are among those checked.
+    for (const rel of ['ar-app/student-progress.html', 'ar-app/hub.html', 'ar-app/analytics/teacher-dashboard.html']) {
+        assert.ok(callers.includes(rel), `${rel} was expected to call the helper`);
     }
 });
 
-test('all copies of the helper are identical', () => {
-    // Divergent copies are how a per-file helper rots — one gets the
-    // shape check, another does not.
+test('no file defines a helper of its own', () => {
+    // Divergent copies are how a per-file helper rots: one gets the shape
+    // check, another does not. There is one definition, in mv-core.js.
     //
-    // session-lock.js dropped off the list in an earlier fix: its single call site read
-    // the write-only 'marsvet-late-attempts' array, and when that dead write
-    // went, so did the copy. An unreferenced helper is residue, not safety —
-    // and the test below pins that it stays gone.
-    const files = ['ar-app/js/offline-manager.js',
-                   'ar-app/analytics/la-module.js', 'ar-app/analytics/data-export.js',
-                   'ar-app/components/paper-micro-survey.js',
-                   'ar-app/student-progress.html', 'ar-app/hub.html',
-                   'ar-app/analytics/teacher-dashboard.html'];
-    const bodies = files.map(f => extractHelper(read(f)).replace(/\s+/g, ' ').trim());
-    const first = bodies[0];
-    bodies.forEach((b, i) => assert.equal(b, first,
-        `${files[i]} has drifted from the others`));
+    // session-lock.js dropped off the old list of copies in an earlier fix:
+    // its single call site read the write-only 'marsvet-late-attempts' array,
+    // and when that dead write went, so did the copy. The test below pins
+    // that it stays gone.
+    const defines = /\bfunction\s+safeParseStored\b|\bsafeParseStored\s*=[^=]/;
+    const own = appFilesOf(/\.(js|html)$/)
+        .filter((rel) => rel !== MV_CORE && defines.test(codeOnly(read(rel))));
+    assert.deepEqual(own, [], 'safeParseStored is defined only in ' + MV_CORE);
+    assert.match(read(MV_CORE), /global\.safeParseStored = parseStored;/);
 });
 
 test('a copy with no callers is not kept "just in case"', () => {

@@ -47,7 +47,7 @@ import vm from 'node:vm';
 import {
     parseScenariosData, repoPaths, loadNormalizer, liftFunction, liftConstExpression,
 } from '../../scripts/prescene-sources.mjs';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
@@ -62,7 +62,7 @@ const code = (s) => s.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, ''
 function loadScenes() {
     const dir = resolve(REPO, 'ar-app/js/ar-scenes');
     const window = {};
-    const ctx = vm.createContext({ window });
+    const ctx = withMV(vm.createContext({ window }));
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) vm.runInContext(readSource(join(dir, f), 'utf8'), ctx);
     return window.AR_SCENES;
 }
@@ -101,8 +101,8 @@ function kitBuilders(scenario, location, cardLang) {
         }));
         return { tl, tlx, deAR, judgementOf, clueHtml, checkHtml, chipIsAnswer };`;
     const window = { MARSVET_ClueJudgement: { forClue: (s, l, h, lang) => CJ.forClue(s, l, h, lang, SCENES) } };
-    return new Function('window', 'MARSVET_ClueJudgement', 'scenario', 'location', 'cardLang', body)(
-        window, window.MARSVET_ClueJudgement, scenario, location, cardLang);
+    return new Function('window', 'MARSVET_ClueJudgement', 'scenario', 'location', 'cardLang', 'MV', body)(
+        window, window.MARSVET_ClueJudgement, scenario, location, cardLang, loadMV());
 }
 
 const unescape = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -282,7 +282,7 @@ test('a check page holds every clue its role sees, by the AR arm\'s own predicat
         'clues with a judgement: every one the role sees, shared ones included');
     // The predicate the generator relies on, as js/ar-hotspots.js defines it.
     const src = readSource(resolve(REPO, 'ar-app/js/ar-hotspots.js'), 'utf8');
-    const ctx = vm.createContext({ window: {}, document: { querySelectorAll: () => [] }, console });
+    const ctx = withMV(vm.createContext({ window: {}, document: { querySelectorAll: () => [] }, console }));
     ctx.globalThis = ctx;
     vm.runInContext(src, ctx);
     const AH = ctx.window.ARHotspots || ctx.ARHotspots;
@@ -358,7 +358,7 @@ test('every new label is bilingual, and the Greek speaks to one student', () => 
 test('the export discloses the change to both paper arms, by the print date', () => {
     // As an export publishes it: the seam module run as the pages load it.
     const window = {};
-    vm.runInContext(readSource(resolve(REPO, 'ar-app/analytics/export-seams.js'), 'utf8'), vm.createContext({ window }));
+    vm.runInContext(readSource(resolve(REPO, 'ar-app/analytics/export-seams.js'), 'utf8'), withMV(vm.createContext({ window })));
     const seam = window.MARSVET_exportSeams().knownDiscontinuities.find((d) => d.id === 'PAPER-KIT-LOUPE');
     assert.ok(seam, 'declared among the known discontinuities');
     assert.equal(seam.affectedConditions.join(','), 'PAPER_ASYMMETRIC,PAPER_SYMMETRIC');

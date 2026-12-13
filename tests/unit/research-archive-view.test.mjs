@@ -32,7 +32,7 @@ import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -524,7 +524,7 @@ test('every line of the section\'s copy is in the hub table in both languages, t
     };
     ctx.window = ctx;
     const i18nSrc = read('ar-app/js/hub-i18n.js');
-    vm.runInNewContext(i18nSrc, ctx);
+    vm.runInNewContext(i18nSrc, withMV(ctx));
     const calls = [...SRC.matchAll(/_t\('([a-zA-Z0-9_.]+)',\s*'((?:[^'\\]|\\.)*)'\)/g)].map((m) => [m[1], m[2].replace(/\\'/g, "'")]);
     assert.ok(calls.length > 60);
     const english = new Map();

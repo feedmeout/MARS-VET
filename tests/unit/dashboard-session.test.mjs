@@ -17,6 +17,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'dashboard.js');
@@ -127,7 +128,7 @@ function loadDashboard({ requestedIds } = {}) {
         _timers: [],
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(code, ctx);
+    vm.runInNewContext(code, withMV(ctx));
     return { D: win.Dashboard, win, ctx, localStorage };
 }
 

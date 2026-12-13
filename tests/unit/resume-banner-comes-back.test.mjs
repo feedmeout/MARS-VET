@@ -32,7 +32,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -124,8 +124,19 @@ test('the banner IS bilingual — all four keys are defined', () => {
 });
 
 test('and the module reads them through the shared map', () => {
-    const fn = code(body(SR, '    function t(key, fallback) {'));
-    assert.match(fn, /window\.LoginI18n\.map\[key\]\[lang\] \?\? window\.LoginI18n\.map\[key\]\.en/,
-        'the same resolution app.js and student-progress.html use');
-    assert.match(fn, /return fallback;/, 'and an English fallback for a page without the map');
+    // The module's own t, run over MV.i18n.loginT (js/shared/mv-core.js) as
+    // the page loads it. This replaced a pin on the text of the lookup when it
+    // moved into the shared translator; the resolution it pinned
+    // (map[key][lang] ?? map[key].en, else the fallback) is checked by running it.
+    const tOf = (globals) => new Function('MV', code(body(SR, '    function t(key, fallback) {')) + '\nreturn t;')(loadMV(globals));
+    const map = { sessionResumeLeave: { en: 'Leave', el: 'Αποχώρηση' }, onlyEn: { en: 'English' }, nullEl: { en: 'E', el: null } };
+    const greek = tOf({ LoginI18n: { map, getLanguage: () => 'el' } });
+    assert.equal(greek('sessionResumeLeave', 'x'), 'Αποχώρηση');
+    assert.equal(greek('onlyEn', 'x'), 'English', 'the same resolution app.js and student-progress.html use');
+    assert.equal(greek('nullEl', 'x'), 'E');
+    assert.equal(greek('nowhere', 'Fallback'), 'Fallback');
+    const english = tOf({ LoginI18n: { map, getLanguage: () => 'en' } });
+    assert.equal(english('sessionResumeLeave', 'x'), 'Leave');
+    const bare = tOf({});
+    assert.equal(bare('sessionResumeLeave', 'Leave now'), 'Leave now', 'and an English fallback for a page without the map');
 });

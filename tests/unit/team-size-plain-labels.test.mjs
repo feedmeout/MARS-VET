@@ -14,7 +14,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource, fn } from './source.mjs';
+import { readSource, hubSource, fn, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -29,7 +29,7 @@ function table() {
         console: { log() {}, warn() {}, error() {} },
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/hub-i18n.js'), ctx);
     return ctx.HubI18n.map;
 }
@@ -40,7 +40,7 @@ function cardUi() {
     const win = { i18nT: (k, fallback) => (map[k] && map[k].en) || fallback };
     const ctx = { window: win, console: { log() {}, warn() {} }, document: { getElementById: () => null }, Object, Array, String, JSON, Math };
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/team-manager-ui.js'), ctx);
     return win.TeamManagerUI || ctx.TeamManagerUI;
 }
@@ -50,7 +50,7 @@ test('one plain label per size, in English and Greek', () => {
     assert.deepEqual([2, 3, 4].map((n) => map[`hub.team.size.${n}`] && map[`hub.team.size.${n}`].en), ['Pair', 'Team of 3', 'Team of 4']);
     for (const n of [2, 3, 4]) assert.ok(map[`hub.team.size.${n}`].el, `size ${n} has Greek`);
     const ctx = { hubT: (k, fallback) => (map[k] && map[k].en) || fallback };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(fn(HUB, 'mcTeamSizeLabel') + '\nthis.label = mcTeamSizeLabel;', ctx);
     assert.deepEqual(['2', '3', '4', 4].map((n) => ctx.label(n)), ['Pair', 'Team of 3', 'Team of 4', 'Team of 4']);
 });

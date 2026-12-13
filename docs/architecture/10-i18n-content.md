@@ -95,6 +95,16 @@ page; the two guarded definitions yield to whatever is already installed:
 
 (Line numbers are deliberately not given: `grep -n 'window.i18nT = ' ar-app/app.js ar-app/js/hub-i18n.js ar-app/scene-viewer.html ar-app/research-questionnaire.html` finds all four.)
 
+All four are built with `MV.i18n.makeT(table, opts)` from
+`ar-app/js/shared/mv-core.js`, and keep their own rules through its options:
+which values count as a missing translation (`null` and `undefined` on
+`index.html`, also `''` on `hub.html`, anything falsy on the scene viewer and
+the questionnaire), what a key the table lacks gives (the fallback, or the key
+itself when there is none, on `index.html` and `hub.html`, which first asks
+`MarsI18n`), and whether a falsy English value gives the fallback (the scene
+viewer). `tests/unit/mv-core.test.mjs` runs each against its copy as it was,
+over every kind of entry.
+
 `hub.html` additionally wraps it as `hubT(key, fallback)`; `subjT`,
 `sbT` and `tbeT`
 (`ar-app/js/template-block-editor.js`) are byte-identical copies of the
@@ -103,7 +113,9 @@ window.i18nT(key, fallback) : fallback;`.
 `analytics/teacher-dashboard.html` instead defines `tdT(key, fallbackEn)`
 against its own inline `TD_I18N`. Modules that must run on more than one page read
 `window.LoginI18n.map` directly rather than assuming a resolver — e.g.
-`ar-app/app.js` `_statesT`, and the local `t(key, fallbackEn, fallbackEl)`
+`ar-app/app.js` `_statesT` (through `MV.i18n.makeT`; `ms-states.js`,
+`session-resume.js` and the leaderboard use `MV.i18n.loginT`, the same lookup
+in LoginI18n's language), and the local `t(key, fallbackEn, fallbackEl)`
 in `ar-app/js/collaboration-ui.js`, which picks a language-correct
 fallback itself. `ar-app/js/decision-system.js` declares `_t(key, en, el)`
 with the same property.

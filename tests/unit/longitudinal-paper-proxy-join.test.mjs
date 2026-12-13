@@ -31,6 +31,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -54,7 +55,7 @@ function exporter({ sessions = [], events = [], paperSurveys = [] } = {}) {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(PSEUDO, ctx);
     vm.runInContext(SRC, ctx);
     const ex = ctx.window.ResearchAnalyticsExport;

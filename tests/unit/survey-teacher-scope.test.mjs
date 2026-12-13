@@ -27,7 +27,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -83,7 +83,7 @@ const LINK = (teacherUid) => JSON.stringify({ sessionId: 'session_1', classCode:
 
 /** The page's own owningTeacherUid, over a given storage. */
 function questOwner(ls) {
-    const ctx = vm.createContext({ localStorage: ls, JSON });
+    const ctx = withMV(vm.createContext({ localStorage: ls, JSON }));
     vm.runInContext(lift(QUEST, 'function owningTeacherUid(kiosk)'), ctx);
     return ctx.owningTeacherUid;
 }
@@ -128,7 +128,7 @@ async function submit({ autoId, ls }) {
     const el = (value = '') => ({ value, className: '', textContent: '', disabled: false, focus() {},
         style: {}, parentElement: { style: {} }, classList: { toggle() {} } });
     const els = new Map([['student-name', el('Maria')], ['class-name', el('B2')]]);
-    const ctx = vm.createContext({
+    const ctx = withMV(vm.createContext({
         localStorage: ls, JSON, Date, String, Number, Promise, Error,
         document: { getElementById: (id) => { if (!els.has(id)) els.set(id, el()); return els.get(id); } },
         window: { PseudonymisedIds: { resolveFreeTextStudentId: () => 'P_0a1b2c3d' } },
@@ -142,7 +142,7 @@ async function submit({ autoId, ls }) {
         queueDoc: () => true,
         markDone() {},
         showDoneCard() {},
-    });
+    }));
     vm.runInContext(lift(QUEST, 'function owningTeacherUid(kiosk)'), ctx);
     vm.runInContext(lift(QUEST, 'async function submitQuestionnaire()'), ctx);
     await ctx.submitQuestionnaire();
@@ -201,7 +201,7 @@ function kiosk(ls) {
     };
     ctx.window = ctx;
     ctx.window.addEventListener = () => {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(SURVEY, ctx);
     const survey = ctx.window.PaperMicroSurvey;
     survey.currentStationId = 'paper_B2_W2_S1';
@@ -290,7 +290,7 @@ function query(name, log) {
 }
 
 test('hub export: scopeResearchQuery filters a teacher on her uid and leaves an admin unscoped', () => {
-    const ctx = vm.createContext({ window: {} });
+    const ctx = withMV(vm.createContext({ window: {} }));
     vm.runInContext(lift(HUB, 'function scopeResearchQuery(query)'), ctx);
     const log = [];
     ctx.window.currentTeacher = { uid: 'teacherA', isAdmin: false };
@@ -325,7 +325,7 @@ function exporter(scope) {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/pseudonymised-ids.js'), ctx);
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
     vm.runInContext(RAE, ctx);

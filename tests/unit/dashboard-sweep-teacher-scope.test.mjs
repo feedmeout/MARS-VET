@@ -27,6 +27,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -69,7 +70,7 @@ async function start({ uid = 'teacher-A', classId = 'C01', className = 'HVAC QA 
         _warns: [],
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(DASH, ctx);
+    vm.runInNewContext(DASH, withMV(ctx));
     const D = win.Dashboard;
     D.teacherScope = uid ? { uid, isAdmin: false } : null;
     localStorage.setItem('marsvet-classes', JSON.stringify([

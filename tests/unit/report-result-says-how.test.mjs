@@ -24,7 +24,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -49,7 +49,7 @@ function method(signature) {
 function lift(signatures, statics = [], extra = {}) {
     const ctx = { console: { log() {}, warn() {} }, Math, JSON, Number, String, Set, Array, Object, isFinite, ...extra };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('globalThis.MARSVETApp = {' + statics.map(method).join(',\n') + '};', ctx);
     vm.runInContext('globalThis.__app = {' + signatures.map(method).join(',\n') + '};', ctx);
     return { app: ctx.__app, ctx };
@@ -61,7 +61,7 @@ function loadCollabUI(lang = 'en') {
         head: { appendChild() {} }, body: { appendChild() {} }, addEventListener() {} };
     const window = { document, app: { currentLanguage: lang }, LoginI18n: null, ConditionSystem: null, addEventListener() {} };
     const ctx = { window, document, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(`${read('ar-app/js/collaboration-ui.js')}\nthis.__ui = window.CollabUI;`, ctx);
     return ctx.__ui;
 }
@@ -107,7 +107,7 @@ test('the matching answer: the number with its unit, the range, or the key’s f
     assert.equal(AK.firstAnswer(null), '');
     // Every keyed blank of the catalogue has one.
     const ctx = { window: {}, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) vm.runInContext(read('ar-app/' + f), ctx);
     let n = 0;
     for (const bucket of Object.values(ctx.window.SCENARIOS_DATA)) {

@@ -38,7 +38,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource, repoSource } from './source.mjs';
+import { appSource, repoSource, withMV } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 const DEMO = read('ar-app/js/demo-mode.js');
@@ -65,7 +65,7 @@ function stationPage(extra = {}) {
     };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
     return { ctx, drawn: () => (built ? body.innerHTML : '') };
 }
@@ -120,7 +120,7 @@ function openDemo({ role = 'narrator', app = true, teamRole = null, urlRole = nu
         Object, Array, String, JSON, Date, Math, parseInt,
     };
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(block(DEMO, 'function installOpenDemoStudent() {') + '\ninstallOpenDemoStudent();', ctx);
     vm.runInContext(CS, ctx);                       // window.ConditionSystem, as the page loads it later
     (listeners.readystatechange || []).forEach((f) => f());
@@ -273,7 +273,7 @@ function visibility({ flag, condition = null, teamArm = null, infoMode = null })
     const ctx = {
         window, localStorage: { getItem: (k) => (k === 'marsvet-class-info-mode' ? infoMode : null) },
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     const fn = vm.runInContext('(' + method + ')', ctx);
     return fn.call({ currentScenario: { id: 'week0-ministry-01' }, teamId: 'T001' }, condition);
 }
@@ -354,7 +354,7 @@ test('the vocabulary no longer folds, in class or in the demo, and a look-up is 
     ctx.window = ctx;
     const logged = [];
     ctx.LA = { trackVocabularyInteraction: (...a) => logged.push(a) };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     const fn = (sig) => block(APP, sig).replace(/^\s*\w+\(([^)]*)\)/, 'function ($1)');
     const app = vm.runInContext('({ trackVocabTapAt: ' + fn('    trackVocabTapAt(el) {') + ', trackVocabTap: ' + fn('    trackVocabTap(term, index) {') + ' })', ctx);
     const chip = (expanded) => ({

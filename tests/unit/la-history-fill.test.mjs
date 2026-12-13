@@ -42,6 +42,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -207,7 +208,7 @@ function visit(data, idb, { now = Date.now() } = {}) {
         localStorage: store, indexedDB: idb, console: quiet,
         setTimeout, clearTimeout, Promise, JSON, Date: Clock, Map, Set, Array, Object, String, TypeError, Math,
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
     vm.runInContext(`${read('ar-app/analytics/firebase-service.js')}\nthis.__S = FirebaseService;`, ctx);
     const svc = new ctx.__S();
@@ -228,7 +229,7 @@ function leaderboard(extra = {}) {
         ...extra,
     };
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/leaderboard-system.js'), ctx);
     vm.runInContext(read('ar-app/js/leaderboard-ui.js'), ctx);
     vm.runInContext('globalThis.LeaderboardSystem = window.LeaderboardSystem;', ctx);
@@ -444,7 +445,7 @@ test('case 9: signing out deletes the device store with the Firestore cache', as
         console: quiet, setTimeout, clearTimeout, Promise, Date, String };
     ctx.window.firebase = ctx.firebase;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/firebase-config.js'), ctx);
     assert.equal(await ctx.window.MARSVET_clearFirestoreCache(), true);
     assert.deepEqual(idb.deleted, [name[1]], 'the store firebase-service.js writes, by that name');

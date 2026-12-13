@@ -23,6 +23,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'js', 'object-pool.js');
@@ -32,7 +33,7 @@ function load(fetchImpl) {
     const win = { fetch: fetchImpl, atob: (s) => Buffer.from(s, 'base64').toString('binary') };
     const warnings = [];
     const ctx = { window: win, console: { log() {}, warn(...a) { warnings.push(a.join(' ')); } } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(source, ctx);
     return { OP: ctx.window.ObjectPool, warnings };
 }

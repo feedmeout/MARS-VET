@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource, fn as fnOf } from './source.mjs';
+import { readSource, hubSource, fn as fnOf, loadFn, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -369,11 +369,26 @@ test('an offline or unauthenticated read still exports the auto grades', () => {
     assert.match(overlay, /return byTeam;/);
 });
 
-test('a team name containing a quote cannot break the CSV', () => {
+test('a team name containing a quote cannot break the CSV', async () => {
     // Team names are student-controlled. A row built by template
-    // interpolation with no escaping would be injectable.
-    const body = code(TD);
-    const at = body.indexOf('async function exportGrades() {');
-    const fn = body.slice(at, at + 1600);
-    assert.match(fn, /String\(m\.teamName\)\.replace\(\/"\/g, '""'\)/);
+    // interpolation with no escaping would be injectable. The real
+    // exportGrades, over one team whose name carries quotes and a comma: the
+    // name is one quoted cell with its quotes doubled (MV.csv.cell).
+    const teamName = 'Team "A", the best';
+    let csv = null;
+    const exportGrades = loadFn(TD, 'exportGrades', {
+        scoredSessions: (all) => all,
+        gatherAllSessionData: async () => [],
+        fetchManualTeamGrades: async () => new Map(),
+        computeTeamGradeMetrics: () => [{
+            teamName, sessionCount: 2, participantCount: 4, submissionCount: 3,
+            completionPct: 75, writingScore: 12.5, engagementScore: 9, grade: 14,
+        }],
+        getGradeLabel: () => 'Good',
+        downloadFile: (content) => { csv = content; },
+        window: { MARSVET_downloadDiscontinuityRegister() {} },
+        MV: loadMV(),
+    });
+    await exportGrades();
+    assert.equal(csv.split('\n')[1], '"Team ""A"", the best",2,4,3,75,12.5,9,14,Good,,auto,');
 });

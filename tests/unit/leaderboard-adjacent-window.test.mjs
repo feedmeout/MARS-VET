@@ -22,6 +22,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -58,7 +59,7 @@ function load() {
     };
     win.localStorage = ls;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(LBS, ctx, { filename: 'leaderboard-system.js' });
     vm.runInContext(LBUI, ctx, { filename: 'leaderboard-ui.js' });
     vm.runInContext('globalThis.LeaderboardSystem = window.LeaderboardSystem;', ctx);

@@ -36,7 +36,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -202,7 +202,7 @@ test('every Rashomon init passes the identity', () => {
     ctx.globalThis = ctx;
     ctx.ConditionSystem = { isAsymmetric: () => true };
     ctx.RashomonNarrative = { isActive: () => false, init: (...a) => inits.push(a) };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
     const scenario = { id: 'hvac-refrigeration-05' };
     ctx.MarsBriefingV3.roleCard({
