@@ -253,8 +253,8 @@ class FirebaseService {
             //         tabManager: firebase.firestore.persistentMultipleTabManager() }) })
             //
             // `persistentLocalCache` and `persistentMultipleTabManager` are
-            // MODULAR factories. index.html loads firebase-firestore-compat.js
-            // 9.22.0, whose `firebase.firestore` namespace does not have them —
+            // MODULAR factories. index.html loaded firebase-firestore-compat.js
+            // 9.22.0 then, whose `firebase.firestore` namespace does not have them —
             // so the expression threw `TypeError: ... is not a function` before
             // settings() was ever reached.
             //

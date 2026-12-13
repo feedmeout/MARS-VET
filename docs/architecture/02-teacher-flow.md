@@ -1,7 +1,8 @@
 # Teacher flow
 
 From sign-in to what lands on a student device. Four surfaces, all vanilla JS
-against the Firebase compat SDK 9.22.0, no bundler:
+against the Firebase compat SDK 12.19.0 (served from `ar-app/vendor/firebase/`),
+no bundler:
 
 | Surface | Files | Purpose |
 |---|---|---|

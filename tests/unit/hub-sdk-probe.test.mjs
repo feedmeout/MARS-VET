@@ -7,9 +7,9 @@
  * document, and the teacher gets a blank page with no message.
  *
  * The probe must test the surfaces the block goes on to call, not only the NAMESPACE.
- * hub.html loads the SDK as four separate gstatic scripts (app-compat,
- * app-check-compat, auth-compat, firestore-compat). When app-compat lands and one of
- * the others does not (a school firewall rule, a blocked request, or app-compat
+ * hub.html loads the SDK as four separate scripts (app-compat, app-check-compat,
+ * auth-compat, firestore-compat, from vendor/firebase/). When app-compat lands and one of
+ * the others does not (a filter rule, a blocked request, or app-compat
  * answered from the HTTP cache while the rest 503), `firebase` and `firebase.apps`
  * both exist, a namespace-only probe passes, and `firebase.auth()` throws outside any
  * try, after the document was hidden: the same blank page, the same silence. The probe

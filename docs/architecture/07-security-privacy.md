@@ -974,8 +974,13 @@ Additional non-rules controls, for completeness:
   (`chart.js@4.4.1`, `lucide@0.469.0`, both `sha384-…` +
   `crossorigin="anonymous"`) at `ar-app/analytics/teacher-dashboard.html`,
   `ar-app/teacher-dashboard/index.html` and `ar-app/hub.html`. The
-  Firebase compat SDKs load from `www.gstatic.com/firebasejs/9.22.0/` with **no**
-  SRI (e.g. `ar-app/index.html`).
+  Firebase compat SDK (12.19.0) is self-hosted too, in
+  `ar-app/vendor/firebase/<version>/`: the published build byte for byte,
+  copied by `scripts/vendor-firebase.mjs` with a `manifest.json` of SHA-384
+  hashes, and every tag carries its `integrity` (pinned by
+  `tests/unit/firebase-sdk-vendored.test.mjs`). The only script still taken
+  from `www.gstatic.com` is reCAPTCHA's, and the CSP lets that host in only
+  under `/recaptcha/`.
 - **XSS** — the teacher console renders student-authored team names and free
   text; every interpolation into `innerHTML` must go through
   `escapeHtml`/`_escapeHtml` or `textContent`, and untrusted data is never

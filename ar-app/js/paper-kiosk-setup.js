@@ -8,9 +8,9 @@
  * look valid and name the wrong week, unrecoverable mid-study.
  *
  * WHY it is a separate file and not an inline block: the
- * inline script sits BELOW the synchronous gstatic tags. When the school
- * firewall leaves those hanging — the exact case js/boot-watchdog.js exists
- * for — the parser stalls before the setup code ever runs, while the form above
+ * inline script sits BELOW the synchronous Firebase tags. When those hang (a
+ * stalled connection, the case js/boot-watchdog.js exists for; the tags came
+ * from gstatic when this was written) the parser stalls before the setup code ever runs, while the form above
  * the scripts is already rendered and typeable. The teacher fills in class,
  * week and station; the watchdog panel appears over the half-filled form; its
  * only affordance is a reload; and the typed setup is gone, because the code

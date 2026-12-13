@@ -272,8 +272,8 @@ try {
         }
         process.exit(1);
     }
-    // App Check activates after firebase.initializeApp(); the SDK is fetched
-    // from gstatic, so give it a moment rather than racing it.
+    // App Check activates after firebase.initializeApp(); the SDK and
+    // reCAPTCHA load first, so give it a moment rather than racing it.
     await page.waitForFunction(
         () => typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0,
         null, { timeout: 30000 },

@@ -251,11 +251,11 @@ opts in with `test.use({ fakeFirebase: true })` (the fake's activated teacher
 signed in) or `test.use({ fakeFirebase: { user: null } })` (nobody signed in,
 as on a student's device); a spec that opens its own context calls
 `installFakeFirebase(context, …)` from `tests/fixtures.mjs`. Both serve the fake
-in place of `firebase-config.js` and refuse the gstatic SDK scripts. The specs
+in place of `firebase-config.js` and refuse the SDK scripts (`vendor/firebase/`). The specs
 that still boot the page's own `firebase-config.js` say why in a comment: the
 demo specs (it is what switches a tab to `js/demo-mode.js`, and most of them
-stub the gstatic SDK), `third-party-outage` (the real SDK host is what it
-blocks) and `px-tasks` (the local emulators).
+stub the SDK), `third-party-outage` (the real SDK is what it refuses and
+hangs) and `px-tasks` (the local emulators).
 
 The specs wait on what the page shows, not on a clock: a web-first assertion,
 `expect.poll`, or `page.waitForFunction` on the state a step needs. A check
@@ -275,7 +275,7 @@ within 200 ms), and each one says so in a comment.
 | `writing-prompt.spec.mjs` | `#task-instruction` shows the scenario's own authored `writingTask.instruction` and nothing added to it; in the asymmetric arm who has told is four role marks under the task (`#writing-told`), none in the symmetric arm (since 7 Dec 2026, seam `READING-LOAD`; before, a sharing nudge was appended). |
 | `grading-integration.spec.mjs` | The integration rubric is derived from each role's own `roleExclusiveInfo` (EN + EL), not hardcoded HVAC keywords — so tourism locations register requirements and Greek writing is not depressed. |
 | `research-export.spec.mjs` | `window.DataExport` is wired on the dashboard and the hub, and the exported columns match the measures the papers specify (including the Rashomon Stream-2 fields `sharing_order`, `sharing_method`, `story_completeness`). |
-| `third-party-outage.spec.mjs` | Every page still parses to completion, stays visible and offers something to press with **every** third-party origin the CSP allows blocked — Google Fonts, CDNs, and gstatic (Firebase) included. Written against the webfont-freeze class: a stalled request blocks forever where a refused one fails in milliseconds. |
+| `third-party-outage.spec.mjs` | Every page still parses to completion, stays visible and offers something to press with **every** third-party origin the CSP allows blocked — Google Fonts, CDNs and Google's hosts included, and the self-hosted Firebase SDK refused or hung like one. Written against the webfont-freeze class: a stalled request blocks forever where a refused one fails in milliseconds. |
 | `tour.spec.mjs` | Three first-run tour regressions: the language step spotlights the real toggle (re-shown via `ms-tour-lang-step`), the subject/role step spotlights both selects, and Done stays visible on the last step because Start is disabled until a team code verifies. |
 | `exit-navigation.spec.mjs` | The banner's "← Scenarios" button returns from `ar-screen` to `scenario-screen` without a reload. |
 | `student-shell-i18n.spec.mjs` | EN/EL parity across the student shell: landing → scenario list → writing → completion. Also asserts the removed QR-scanner surface stays gone. |
@@ -292,7 +292,7 @@ within 200 ms), and each one says so in a comment.
 | `sandbox-class.spec.mjs` | The Default Class sandbox is a true replica of a live class: same Curriculum-week selector, header reads "Default Class — Testing sandbox", Settings offers "Reset sandbox" instead of the delete danger zone, and the retired dashboard/unlock copy renders for neither class kind. A second case saves Information, deliberation time and Leaderboard scoring on an open class (the class's Leaderboard pane then states its weights, and Standard removes the field again) and finds all three rows read-only on a research-pinned class, whose pane scores with the Standard weights. |
 | `clear-data-gate.spec.mjs` | The LA dashboard's Clear Data button (which clears the device's copy only; the event stream is append-only) is hidden for regular teachers and revealed for admins by either path that `firestore.rules` recognises — the teachers-doc `isAdmin` flag or `isDesignatedAdmin` (the `admin` custom claim, which the hub stamps as the flag). |
 | `px-tasks.spec.mjs` | The six PX usability tasks on the local emulators, in both task orders of the PX task map: PX01 in the study's protocol order (T1, T2, T4, T3, T5, T6) and PX02 in the brief's, the documented fallback (T1, T2, T3, then T4 after `px-sim restart` and a reload); each order then plays the optional T7 (Leaderboard scoring set to "Collaboration first", stored with no research pin and stated on the class's Leaderboard pane; not one of the six study tasks). Each slot signs in through `teacher-login.html`, drives the hub by the labels a participant reads, and each task is checked against the emulator's stored state as well as the page: a Tourism class with two rostered teams of four, week 4 and shared information with no research pin, the new session live and the Demo session ended by "End it and start", the cued Team C card (quiet rail before the cue) and a `hints` doc for that team only, 20 seconds saved and resolved by a student device of the class, and the print window with the week-4 kit. axe runs on the Settings pane after T2, T5 and T7. Before the tasks it plays the orientation of the PX runbook: a guest in a fresh browser reaches a Tourism station in Greek (the week-1 station by clicks, the week-4 one by address) with no Firestore write leaving the page, and PX01 opens the completed station every Demo session holds (Team A's final report, from `px-sim`) on the Demo class's Grading tab, checked against the stored pending submission and the one `writing_submission` event of the live session, with no attention card. Screenshots go to `PX_SCREENSHOT_DIR` (default `tests/test-results-px/screens/`). Skips unless `PX_EMULATOR=1` and `BASE_URL` is on loopback; run it through `npm run test:px`. |
-| `emulator-flows.spec.mjs` | The core class flows on the real compat SDK from gstatic, against the Auth and Firestore emulators and the repository's `firestore.rules`: a teacher's e-mail sign-in, a class, a team and a session made in the hub; two students signed in, placed by the roster listener, joining the team (transaction) and claiming roles (the role-claim transaction); the Recorder's live draft reaching the other student's form (onSnapshot); the report sent and finalised; the hub grading it (a batch) and ending the session; the owner's JSON export. Also a teacher's school saved and removed (set-merge with `FieldValue.delete`), a research condition set and cleared on a class whose name has a dot (nested keys deleted, `saveConditionAssignments`), the research archive's check, byte-for-byte CSV download and Arrange save (a batch), and the questionnaire kiosk's anonymous sign-in. Skips unless `FLOWS_EMULATOR=1` and `BASE_URL` is on loopback; run it through `npm run test:flows`. |
+| `emulator-flows.spec.mjs` | The core class flows on the real compat SDK the pages load (`vendor/firebase/`), against the Auth and Firestore emulators and the repository's `firestore.rules`: a teacher's e-mail sign-in, a class, a team and a session made in the hub; two students signed in, placed by the roster listener, joining the team (transaction) and claiming roles (the role-claim transaction); the Recorder's live draft reaching the other student's form (onSnapshot); the report sent and finalised; the hub grading it (a batch) and ending the session; the owner's JSON export. Also a teacher's school saved and removed (set-merge with `FieldValue.delete`), a research condition set and cleared on a class whose name has a dot (nested keys deleted, `saveConditionAssignments`), the research archive's check, byte-for-byte CSV download and Arrange save (a batch), and the questionnaire kiosk's anonymous sign-in. Skips unless `FLOWS_EMULATOR=1` and `BASE_URL` is on loopback; run it through `npm run test:flows`. |
 
 **E2E and the live project.** `ar-app/firebase-config.js` picks the project by
 hostname: `ar-vet-px` (the PX usability sandbox) on its own Hosting hosts, the
@@ -311,14 +311,15 @@ badge and team table.
 
 **The class flows on the real SDK.** Every other browser test keeps the real
 Firebase SDK out: e2e-smoke neuters the key, and the specs that need data stub
-gstatic or load `fake-firebase.js`. `npm run test:flows` (`tests/flows-rig.mjs`)
+`vendor/firebase/` or load `fake-firebase.js`. `npm run test:flows` (`tests/flows-rig.mjs`)
 is the exception, the safety net for a change under the pages' Firebase code
 such as a new SDK. It copies `firestore.rules` and the emulator ports into a
 temporary config and runs `firebase emulators:exec --only firestore,auth
 --project=demo-ar-vet-px`, with the firebase-tools from
 `tests/package-lock.json` and no Google credentials in the environment. Inside,
 it serves `ar-app/` byte for byte on 127.0.0.1 (the real `apiKey` stays) and
-runs `e2e/emulator-flows.spec.mjs` on chromium with one worker. Each page is
+runs `e2e/emulator-flows.spec.mjs` and `e2e/sdk-upgrade.spec.mjs` on chromium
+with one worker. Each page is
 opted in with `window.MARSVET_USE_EMULATOR`, so `firebase-config.js` makes it
 `demo-ar-vet-px`, a project no Firebase backend serves, and wires both services
 to the emulators; the spec checks that on every page it opens. Accounts, an
@@ -326,13 +327,32 @@ activated teacher, the students a teacher can place, the owner's `admin` claim
 and the research archive are seeded over the emulators' REST APIs
 (`e2e/fixtures/emulator-rest.mjs`, which refuses any host but loopback);
 everything else goes through the pages. Every request a page makes off
-loopback, except the SDK's own gstatic files, is aborted, and a test fails if a
+loopback is aborted (the SDK is served from `ar-app/vendor/firebase/`), and a test fails if a
 page tried a Google API or Firebase host at all (Google Fonts' stylesheet is
 aborted but allowed). Ports: `FLOWS_FS_PORT`, `FLOWS_AUTH_PORT`,
 `FLOWS_STATIC_PORT` and the rest of `FLOWS_*_PORT`, apart from the PX rig's.
 The students of the lesson use e-mail accounts: the rules let only a verified
 e-mail on the roster read or join a team, so anonymous sign-in is covered by
 the questionnaire kiosk instead.
+
+`e2e/sdk-upgrade.spec.mjs`, in the same job, checks a Firebase SDK upgrade
+against a device that ran the previous SDK. Firestore's IndexedDB cache is
+one-way (its schema version is 15 in 9.22.0 and 18 in 12.19.0), so the spec
+runs the published 9.22.0 build, kept under
+`tests/e2e/fixtures/firebase-sdk/9.22.0/` and served through a route, never
+from the site, beside the vendored SDK in one browser context: a write queued
+offline on 9.22.0 reaches the server from the 12.x analytics dashboard, the
+teacher stays signed in and the hub opens without a new sign-in, and
+`MARSVET_clearFirestoreCache` deletes the migrated cache; a rollback to 9.22.0
+runs on a memory cache through the pages' catch while 12.x's queued write
+waits for 12.x; on 12.x a cache it cannot open falls back to memory at the
+first Firestore call; and a 12.x tab beside an open 9.22.0 tab waits until the
+old tab closes, then migrates the cache and sends its writes. The SDK files
+themselves are pinned by `tests/unit/firebase-sdk-vendored.test.mjs`: one
+version directory equal to the exact `firebase` pin in `tests/package.json`,
+every file byte for byte the npm package's and listed in `manifest.json` with
+its SHA-384, every page tag carrying that hash, and the long cache header on
+`/vendor/firebase/**`.
 
 ### Accessibility — `tests/a11y/a11y.spec.mjs`
 

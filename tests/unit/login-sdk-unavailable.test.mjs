@@ -3,15 +3,16 @@
  *
  * Both login pages open their Firebase setup guarded on the SDK itself, not on
  * `window.IS_FIREBASE_CONFIGURED`, which only says a config object exists. The SDK
- * is four <script> tags pointing at gstatic.com, so a school firewall, a content
- * blocker, a captive portal or a dropped connection leaves `firebase` undefined.
+ * is four <script> tags (vendor/firebase/; they pointed at gstatic.com when this
+ * was written), so a content blocker, a captive portal or a dropped connection
+ * leaves `firebase` undefined.
  * An unguarded `firebase.apps.length` would throw a ReferenceError at the TOP of
  * the page's one inline script, so the sign-in handlers, the join-by-code path and
  * the language toggle wiring would never run: buttons that render and do nothing,
  * with no message.
  *
  * Every other surface treats SDK init as fallible (see the try/catch in
- * analytics/firebase-service.js). With gstatic blocked, neither page raises
+ * analytics/firebase-service.js). With the SDK blocked, neither page raises
  * anything, the script runs to completion, and the notice appears.
  *
  * The pages start Firebase through MV.fb.ensure (js/fb/fb-init.js), which
