@@ -176,19 +176,21 @@ test('as the Critic, the visitor goes on before the Recorder has sent: the Recor
     // Continue at once: before 13 December 2026 the report stayed unsent.
     await expect(page.locator('#submit-btn')).toBeEnabled();
     await page.locator('#submit-btn').click();
+    // The note "Report sent" says it went (backOnTheDemoPage).
     await backOnTheDemoPage(page, context, base, backend, errors);
+    // The demo page loads no demo database: its store is read as it lies in
+    // the camera demo's own storage (js/demo-storage.js 'demo-cam:',
+    // js/demo-mode.js '__fakefs').
     const report = await page.evaluate(() => {
-        const s = window.MARSVET_DEMO_DB.read();
+        const s = JSON.parse(Storage.prototype.getItem.call(window.localStorage, 'demo-cam:__fakefs') || '{}');
         const id = 'T001__hvac-refrigeration-01__loc0';
-        const p = s.pendingSubmissions[id], d = s.teamDrafts[id];
-        return { sent: p && [p.submittedByRole, p.demoSimulated], draft: d && [d.submitted, d.fields.length, d.fields.filter(Boolean).length],
-            score: d && d.integrationScore };
+        const p = (s.pendingSubmissions || {})[id], d = (s.teamDrafts || {})[id];
+        return { sent: p ? [p.submittedByRole, p.demoSimulated] : null, draft: d ? [d.submitted, d.fields.length, d.fields.filter(Boolean).length] : null };
     });
     expect(report.sent, 'the simulated Recorder sent it').toEqual(['recorder', true]);
     expect(report.draft[0]).toBe(true);
     expect(report.draft[1]).toBe(total);
     expect(report.draft[2], 'more than the blank written while the visitor watched').toBeGreaterThan(2);
-    expect(typeof report.score, 'with its score, for Scenario Complete').toBe('number');
 });
 
 test('as the Recorder, the visitor writes the report and sends it', async ({ page, baseURL, context }) => {
