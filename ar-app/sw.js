@@ -516,8 +516,11 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // Skip cross-origin requests (CDN libs, fonts). The Firebase SDK is
-    // same-origin now (vendor/firebase/) and goes through the handler below.
+    // Skip cross-origin requests (fonts, reCAPTCHA). Every script library is
+    // same-origin now (vendor/<lib>/<version>/, the Firebase SDK included) and
+    // goes through the handler below; three.js and MindAR are not precached,
+    // so the first tap on "See in 3D" or the camera fetches them from the
+    // network and caches them for the next time.
     if (url.origin !== self.location.origin) {
         return;
     }

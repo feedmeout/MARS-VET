@@ -32,14 +32,11 @@
     <script src="../js/event-actions.js"></script>
     <script src="../js/actions/analytics-dashboard.js"></script>
     <script src="../js/shared/mv-core.js"></script>
-    <!-- Chart.js 4.4.1 — vendored copy first (school networks routinely block
-         CDNs, which left the dashboard throwing "Chart is not defined" and
-         rendering nothing); the jsDelivr copy is only a fallback for a
-         missing/partial deploy of ../vendor/. The fallback uses
-         document.write so it stays synchronous, exactly like a plain
-         script tag. -->
-    <script src="../vendor/chart.umd.min.js"></script>
-    <script src="../js/pages/analytics-dashboard/boot.js"></script>
+    <!-- Chart.js 4.4.1, self-hosted (school networks routinely block CDNs,
+         which left the dashboard throwing "Chart is not defined" and
+         rendering nothing). The file and its hash are in
+         ../vendor/chart.js/4.4.1/manifest.json (scripts/vendor-libs.mjs). -->
+    <script src="../vendor/chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"></script>
 
     <!--
         Firebase — the dashboard loads in an iframe from hub.html, which has
