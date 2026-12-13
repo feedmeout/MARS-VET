@@ -1,0 +1,12 @@
+{
+  "package": "firebase",
+  "version": "12.19.0",
+  "from": "npm firebase@12.19.0 (sha512-kwXCLcI0ly2lkwygkbuRx6SsX3DSO96355YrWh9SWZ5ncsxK/y5cirn3sY6nZVSiBVE++2nL6Hchzu1EB8uohQ==)",
+  "files": {
+    "firebase-app-compat.js": "sha384-aUtWR1iCiOCHS8pn1nKNXMZm3I/eDrV63IXWXgE+mHHqJfYTWYV+jGk0sCXz57+U",
+    "firebase-app-check-compat.js": "sha384-B/AP4FGRp30uqxiGDJ1XO7TvHcPxaZEPR798W+ASc3xztnppTUQe2E0ThTTM2+FH",
+    "firebase-auth-compat.js": "sha384-ZRqyA8Xkw0A6FmVya9A0Werzt9yjKKAp2TCzqVJjHK1O3oyb0z9jMxpkWPVoFtUm",
+    "firebase-firestore-compat.js": "sha384-jxdN9nS+cvQavyzo/bNcMoHfxvk0kWtPAfPDRq3EQ/wvbCVLNheaVIphKWMD4/g0",
+    "firebase-storage-compat.js": "sha384-nNs8DM4COXkW2uHOT9mIlScMz9tx/2JavS9iQLJPV8ETY6DmCVqvy25wR7b17hvu"
+  }
+}

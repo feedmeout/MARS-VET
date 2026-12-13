@@ -1,0 +1,10 @@
+{
+  "package": "firebase",
+  "version": "9.22.0",
+  "from": "npm firebase@9.22.0 (sha512-Ay1u8IOfhPh58RFAHF7A9cKHACCgV6uI2bhkzKdkjnV0n2AAxn4tDtdXvJ3BEbfhF4WWBC2dFcEXH8cd14ptaw==)",
+  "files": {
+    "firebase-app-compat.js": "sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH",
+    "firebase-auth-compat.js": "sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6",
+    "firebase-firestore-compat.js": "sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3"
+  }
+}
