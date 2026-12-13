@@ -309,7 +309,7 @@ script names that specifically rather than printing a bare `PERMISSION_DENIED`.
   `paper-survey.html` via `js/pages/paper-survey/kiosk.js`,
   `research-questionnaire.html` via
   `js/pages/research-questionnaire/questionnaire.js`, `js/ar-session-guard.js`
-  and `js/leaderboard-system.js` (×2). The pages' own code sits in
+  and `js/leaderboard-system.js` (×2), and `js/fb/fb-init.js` (`MV.fb.ensure`). The pages' own code sits in
   `js/pages/<page>/` because the Content-Security-Policy refuses inline
   script. Regenerate the list, never hand-edit it:
   `grep -rln 'MARSVET_initAppCheck()' ar-app --include=*.js --include=*.html | grep -v firebase-config.js`
