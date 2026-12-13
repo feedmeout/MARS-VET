@@ -1,10 +1,19 @@
 /**
  * boot-watchdog.js — say something when a blocked third party freezes the page.
  *
- * THE PROBLEM, MEASURED. Every page loads the Firebase SDK as ordinary
- * synchronous <script src> tags from www.gstatic.com — 40 of them across the
- * app's HTML, none deferred. A synchronous script in the head blocks the
- * HTML parser until it arrives. If it never arrives, the parser never resumes.
+ * THE PROBLEM, MEASURED. Every page loaded the Firebase SDK as ordinary
+ * synchronous <script src> tags from www.gstatic.com, none deferred. A
+ * synchronous script in the head blocks the HTML parser until it arrives. If
+ * it never arrives, the parser never resumes.
+ *
+ * The SDK is now served from this site (vendor/firebase/), which leaves
+ * synchronous third-party <script src> tags — 0 of them across the app's HTML
+ * (not counting the CDN fallbacks three teacher pages write only when a vendored
+ * library is missing).
+ * The watchdog stays: the same SDK tags still block the parser, and a network
+ * that stalls rather than refuses (a captive portal, a half-open socket, a
+ * first load of the SDK's 750 KB on a slow school connection) holds this
+ * site's own files as well, with the same blank page as the result.
  *
  * With every third-party origin left HANGING (a request that is dropped rather
  * than refused — the ordinary school-firewall configuration), nine of eleven

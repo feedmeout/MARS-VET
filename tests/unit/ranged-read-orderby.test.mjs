@@ -6,15 +6,15 @@
  * _readResearchCollection, which appends `orderBy(FieldPath.documentId())` so that its cursor has a
  * total order.
  *
- * The Firestore SDK the dashboard loads (firebase-firestore-compat 9.22.0) validates that
- * combination on the CLIENT and throws:
+ * The Firestore SDK the dashboard loaded when this was written (firebase-firestore-compat 9.22.0)
+ * validates that combination on the CLIENT and throws:
  *
  *     Invalid query. You have a where filter with an inequality (<, <=, !=, not-in, >, or >=) on
  *     field 'startTime' and so you must also use 'startTime' as your first argument to orderBy(), but
  *     your first orderBy() is on field '__name__' instead.
  *
- * (The string is in the 9.22.0 build; it was removed when the SDK gained multiple-inequality support
- * in a later major.) The throw would land in each getter's catch, which console.warns and carries
+ * (The string is in the 9.22.0 build; it went when the SDK gained multiple-inequality support in
+ * 10.11, so the 12.x build the pages load now sends such a query to the server instead.) The throw would land in each getter's catch, which console.warns and carries
  * on, so a caller passing a range would get an export built from the device's localStorage only,
  * with nothing on screen to say so. So each ranged callback orders by its own range field first; the
  * helper's documentId order is the tiebreaker, and startAfter(doc) pages over both. No live UI passes
@@ -22,7 +22,9 @@
  * methods.
  *
  * The fake query below enforces the 9.22 rule, so the cases are behavioural. The unranged case pins
- * that nothing else moved; the SDK pin holds the premise.
+ * that nothing else moved. With the SDK now past 10.11 the ordering is belt-and-braces: it keeps the
+ * cursor total and is the order the server puts inequality fields in anyway, so it stays (and a
+ * rollback to 9.x would need it again).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -133,8 +135,11 @@ test('an unranged read still orders by documentId alone', async () => {
     }
 });
 
-test('premise — the dashboard loads a 9.x compat SDK, where the rule is enforced client-side', () => {
+test('premise — the dashboard loads the vendored compat SDK, past the 9.x client-side rule', () => {
+    // 12.x has multiple-inequality support (10.11 and later), so the ordering
+    // above is belt-and-braces; on 9.x it was what kept the read from throwing.
     const page = read('ar-app/analytics/teacher-dashboard.html');
-    assert.match(page, /firebasejs\/9\.\d+\.\d+\/firebase-firestore-compat\.js/,
-        'if the SDK moves to a major with multiple-inequality support, the ordering becomes belt-and-braces');
+    const m = /vendor\/firebase\/(\d+)\.\d+\.\d+\/firebase-firestore-compat\.js/.exec(page);
+    assert.ok(m, 'the dashboard loads the self-hosted Firestore compat SDK');
+    assert.ok(Number(m[1]) >= 11, 'a major with multiple-inequality support; on 9.x the ordering is load-bearing again');
 });

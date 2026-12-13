@@ -72,6 +72,16 @@ const CACHE_FILES = [
     // MV.fb.ensure, which starts Firebase: every page that loads
     // firebase-config.js loads it right after.
     '/js/fb/fb-init.js',
+    // The Firebase SDK, served from this site since it was self-hosted
+    // (vendor/firebase/<version>/). Every precached page that uses Firebase
+    // loads these four as parser-blocking tags, so they are cached with the
+    // shell; offline, a page without them stops at its first Firebase call.
+    // The folder is versioned, so an upgrade changes these paths here too.
+    // (Storage, the fifth file, is loaded on demand by teacher pages only.)
+    '/vendor/firebase/12.19.0/firebase-app-compat.js',
+    '/vendor/firebase/12.19.0/firebase-app-check-compat.js',
+    '/vendor/firebase/12.19.0/firebase-auth-compat.js',
+    '/vendor/firebase/12.19.0/firebase-firestore-compat.js',
     // Core JS modules
     // The «ΕΛ | EN» language switch of every student page, and its style.
     '/js/lang-switch.js',
@@ -506,7 +516,8 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // Skip cross-origin requests (CDN libs, Firebase SDK, fonts).
+    // Skip cross-origin requests (CDN libs, fonts). The Firebase SDK is
+    // same-origin now (vendor/firebase/) and goes through the handler below.
     if (url.origin !== self.location.origin) {
         return;
     }

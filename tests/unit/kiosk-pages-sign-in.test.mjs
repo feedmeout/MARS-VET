@@ -94,7 +94,7 @@ test('both pages load the auth SDK and the helper, and the worker caches it', ()
         assert.ok(helper > authSdk, `${page}: the helper after the SDKs`);
         assert.match(src, /window\.MARSVET_ensureKioskAuth && window\.MARSVET_ensureKioskAuth\(\);/, `${page}: signs in at start-up`);
         // The same pinned SDK build, with its integrity hash, as the other pages.
-        const tag = src.match(/<script src="https:\/\/www\.gstatic\.com\/firebasejs\/9\.22\.0\/firebase-auth-compat\.js" integrity="sha384-[^"]+" crossorigin="anonymous"><\/script>/);
+        const tag = src.match(/<script src="vendor\/firebase\/[0-9.]+\/firebase-auth-compat\.js" integrity="sha384-[^"]+"><\/script>/);
         assert.ok(tag, `${page}: a pinned, hashed SDK tag`);
         assert.ok(read('ar-app/index.html').includes(tag[0]), 'the same tag index.html uses');
     }

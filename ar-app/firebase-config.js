@@ -540,12 +540,14 @@ window.APP_CHECK_SITE_KEY = window.APP_CHECK_SITE_KEY || '6Leze2ctAAAAAO4Mp6fay3
 // Optional: a debug token (string) for local dev / CI where reCAPTCHA can't
 // run. Generate one per the Console "App Check > Apps > Manage debug tokens".
 window.APP_CHECK_DEBUG_TOKEN = window.APP_CHECK_DEBUG_TOKEN || '';
-// Match the compat SDK version used by the rest of the app.
-window.APP_CHECK_SDK_URL = 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js';
+// The compat SDK the pages load, self-hosted (vendor/firebase/; absolute,
+// because this file is included from the root pages and from analytics/).
+window.APP_CHECK_SDK_URL = '/vendor/firebase/12.19.0/firebase-app-check-compat.js';
 // Subresource Integrity, as on every SDK <script> tag: the browser refuses the
-// file unless it is byte-for-byte the published 9.22.0 build, so a compromised
-// or altered CDN response cannot run with the app's privileges.
-window.APP_CHECK_SDK_INTEGRITY = 'sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj';
+// file unless it is byte-for-byte the vendored 12.19.0 build (its hash is in
+// vendor/firebase/12.19.0/manifest.json), so an altered file cannot run with
+// the app's privileges.
+window.APP_CHECK_SDK_INTEGRITY = 'sha384-B/AP4FGRp30uqxiGDJ1XO7TvHcPxaZEPR798W+ASc3xztnppTUQe2E0ThTTM2+FH';
 
 // Idempotent. Called right AFTER firebase.initializeApp() on any surface
 // that talks to Firestore, from <head> or later: by MV.fb.ensure
@@ -651,7 +653,6 @@ window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
         var s = document.createElement('script');
         s.src = window.APP_CHECK_SDK_URL;
         s.integrity = window.APP_CHECK_SDK_INTEGRITY;
-        s.crossOrigin = 'anonymous';
         s.async = false;
         s.onload = activateWhenBodyExists;
         s.onerror = function () {
@@ -688,9 +689,9 @@ window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
 // ============================================================================
 
 window.STORAGE_UPLOADS_ENABLED = window.STORAGE_UPLOADS_ENABLED || false;
-// Match the compat SDK version used by the rest of the app.
-window.STORAGE_SDK_URL = 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js';
-window.STORAGE_SDK_INTEGRITY = 'sha384-oFrOL1TiREYNET0lsYF3LjQuyi2gL7vhjH1X8vFr+umcmzAdPELopeSgbcrv4uRm';
+// The same self-hosted SDK version as the rest of the app.
+window.STORAGE_SDK_URL = '/vendor/firebase/12.19.0/firebase-storage-compat.js';
+window.STORAGE_SDK_INTEGRITY = 'sha384-nNs8DM4COXkW2uHOT9mIlScMz9tx/2JavS9iQLJPV8ETY6DmCVqvy25wR7b17hvu';
 
 // Load the Storage compat SDK on demand (idempotent). Resolves true once
 // firebase.storage is available, false if the SDK can't be loaded.
@@ -709,7 +710,6 @@ window.MARSVET_ensureStorageSDK = function () {
         var s = document.createElement('script');
         s.src = window.STORAGE_SDK_URL;
         s.integrity = window.STORAGE_SDK_INTEGRITY;
-        s.crossOrigin = 'anonymous';
         s.async = false;
         s.setAttribute('data-mv-storage-sdk', '1');
         s.onload = function () { resolve(!!(typeof firebase !== 'undefined' && firebase.storage)); };

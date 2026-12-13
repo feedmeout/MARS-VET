@@ -16,23 +16,24 @@
     <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
 
     <!-- FIRST script on the page, synchronously, before any third party.
-         With gstatic hanging rather than refusing — the ordinary school-firewall
-         behaviour — the synchronous Firebase tags below stall the parser
-         indefinitely and the page renders nothing at all. The watchdog registers a
-         timer that still fires during that stall and paints an explanation with
-         a retry. It must precede EVERY script, including a fallback written by
-         document.write, since any of them can be the one that blocks. It
-         changes no ordering and does nothing on a healthy load beyond clearing
-         its own timer. See js/boot-watchdog.js. -->
+         With a script hanging rather than refusing (a network that drops
+         packets, the ordinary school-firewall behaviour, or a first load on a
+         slow school connection), a synchronous tag below, the Firebase SDK
+         included, stalls the parser and the page renders nothing at all. The
+         watchdog registers a timer that still fires during that stall and
+         paints an explanation with a retry. It must precede EVERY script,
+         including a fallback written by document.write, since any of them can
+         be the one that blocks. It changes no ordering and does nothing on a
+         healthy load beyond clearing its own timer. See js/boot-watchdog.js. -->
     <script src="../js/boot-watchdog.js"></script>
     <script src="../js/csp-report.js"></script>
     <script src="../js/event-actions.js"></script>
     <script src="../js/actions/live-dashboard.js"></script>
     <script src="../js/shared/mv-core.js"></script>
     <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
+    <script src="../vendor/firebase/12.19.0/firebase-app-compat.js" integrity="sha384-aUtWR1iCiOCHS8pn1nKNXMZm3I/eDrV63IXWXgE+mHHqJfYTWYV+jGk0sCXz57+U"></script>
+    <script src="../vendor/firebase/12.19.0/firebase-firestore-compat.js" integrity="sha384-jxdN9nS+cvQavyzo/bNcMoHfxvk0kWtPAfPDRq3EQ/wvbCVLNheaVIphKWMD4/g0"></script>
+    <script src="../vendor/firebase/12.19.0/firebase-auth-compat.js" integrity="sha384-ZRqyA8Xkw0A6FmVya9A0Werzt9yjKKAp2TCzqVJjHK1O3oyb0z9jMxpkWPVoFtUm"></script>
     <!-- App Check, loaded SYNCHRONOUSLY like the other nine Firebase pages.
          MARSVET_initAppCheck() will lazy-load the SDK if it is missing, which
          is fine for monitoring but lets the first few requests on the page go
@@ -41,7 +42,7 @@
          lazy-loads is a page that keeps the metric permanently short of the
          bar we need to clear before enforcing. The dashboard was the only
          page of the ten still missing it. -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
+    <script src="../vendor/firebase/12.19.0/firebase-app-check-compat.js" integrity="sha384-B/AP4FGRp30uqxiGDJ1XO7TvHcPxaZEPR798W+ASc3xztnppTUQe2E0ThTTM2+FH"></script>
 
     <!-- Chart.js 4.4.1 — vendored copy first (school networks routinely
          block CDNs); the jsDelivr copy is only a fallback for a
