@@ -110,7 +110,9 @@
         const authPersistence = option(o, 'authPersistence', AUTH_PERSISTENCE, null);
         const onMissing = option(o, 'onMissingConfig', ON_MISSING, 'null');
 
-        const fb = global.firebase;
+        // The SDK by its bare name and the page's settings on window, as the
+        // copies read them (on a page the two are the same object).
+        const fb = typeof firebase !== 'undefined' ? firebase : undefined;
         const cannotStart = (error) => {
             if (onMissing === 'throw') throw error;
             if (onMissing === 'open') return handle(fb, null, false);

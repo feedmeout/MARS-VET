@@ -391,3 +391,27 @@ export function withMV(ctx) {
 export function loadMV(globals = {}) {
     return loadUmd(MV_CORE, globals).MV;
 }
+
+// ── The Firebase initialiser every Firebase page loads ──────────────────────
+
+/**
+ * js/fb/fb-init.js: MV.fb.ensure, which every page that loads
+ * firebase-config.js loads right after it (docs/ARCHITECTURE.md).
+ */
+export const FB_INIT = 'ar-app/js/fb/fb-init.js';
+
+/**
+ * withMV(ctx), then js/fb/fb-init.js in the same context, as a Firebase page
+ * loads them: for a test that runs one of the files that start Firebase
+ * through MV.fb.ensure. The initialiser reads `firebase` from the context and
+ * the page's settings (IS_FIREBASE_CONFIGURED, FIREBASE_CONFIG,
+ * MARSVET_initAppCheck) from its window, at call time.
+ */
+export function withFb(ctx) {
+    withMV(ctx);
+    if (ctx.MV && ctx.MV.fb) return ctx;
+    vm.runInContext(readFileSync(resolve(REPO, FB_INIT), 'utf8'), ctx, { filename: FB_INIT });
+    const w = ctx.window;
+    if (w && w !== ctx && w.MV && !ctx.MV) ctx.MV = w.MV;
+    return ctx;
+}
