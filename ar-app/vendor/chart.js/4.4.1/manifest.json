@@ -1,0 +1,9 @@
+{
+  "package": "chart.js",
+  "version": "4.4.1",
+  "from": "npm chart.js@4.4.1 (sha512-C74QN1bxwV1v2PEujhmKjOZ7iUM4w6BWs23Md/6aOZZSlwMzeCIDGuZay++rBgChYru7/+QFeoQW0fQoP534Dg==)",
+  "files": {
+    "chart.umd.js": "sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG",
+    "LICENSE.md": "sha384-k1B8EE6v14zYHoqN/HkFSzv0RMXE3AH1b1bT+CU5/xSU//sya1sD7Zuej8cPWRdv"
+  }
+}

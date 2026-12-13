@@ -1,0 +1,13 @@
+{
+  "package": "three",
+  "version": "0.160.1",
+  "from": "npm three@0.160.1 (sha512-Bgl2wPJypDOZ1stAxwfWAcJ0WQf7QzlptsxkjYiURPz+n5k4RBDLsq+6f9Y75TYxn6aHLcWz+JNmwTOXWrQTBQ==)",
+  "files": {
+    "three.module.min.js": "sha384-8/hf5tabFfIo0BPku31TKUvGIKpWGYaMwNtlSNqNyZzXgZCMd4lnOGWbJElML9dv",
+    "examples/jsm/loaders/GLTFLoader.js": "sha384-oxY9vSeh7Mrt5WmhN8xfWoDRnmoW9krEiRBY7vJKaK90jMUidM0fhbUwcblpBgTu",
+    "examples/jsm/utils/BufferGeometryUtils.js": "sha384-jHGXS4+FuVOBnZkNme2ury3Ccg5DWDLYK22xX/WGdZCZsjRM4J+3n6Qc4CXx1Hjf",
+    "examples/jsm/libs/meshopt_decoder.module.js": "sha384-zhZjnxc+3j2IeX2itXt+5CnnC0YleVRvu5EOaj733tRp38E9hBPnZjweEWX2kN7y",
+    "examples/jsm/renderers/CSS3DRenderer.js": "sha384-kun6Ii2gwnqbHpah2qoqybTj/X9DBYiO1XthOFhM4iWizW/hfS4yGzWrHcdJdDYa",
+    "LICENSE": "sha384-mUeSINM7srxm4QxsF/D79MqN53C5HNrAHfMITQbcYB4ik6l1vyy16IQ8CvUVdIDK"
+  }
+}

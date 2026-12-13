@@ -18,8 +18,17 @@ import map.
   two chunks they import (`dist/controller-mGt1s8dJ.js`, `dist/ui-fBadYuor.js`),
   copied byte for byte. The face-tracking and A-Frame builds are not included.
 - Licence: MIT, in `LICENSE` beside this file (copied from the package).
-- Pinned by `tests/unit/camera-ar-vendor.test.mjs`, which checks each file's
-  SHA-384. To upgrade, copy the new version into its own folder, update the
-  import path in `js/camera-mode.js` and the hashes in that test, and recompile
-  the station targets (`node scripts/compile-mind-targets.mjs`), since a
-  `.mind` file is tied to the compiler that wrote it.
+- Copied by `scripts/vendor-libs.mjs` from the version
+  `scripts/vendor-libs/package.json` pins, with a `manifest.json` of each
+  file's SHA-384 (the same bytes as jsDelivr's and unpkg's copies, checked with
+  `--check-cdn`). Pinned by `tests/unit/vendor-libs.test.mjs`, which checks the
+  files against the manifest, and by `tests/unit/camera-ar-vendor.test.mjs`,
+  which checks each file's SHA-384.
+- Served with a one-year immutable cache header (`firebase.json`): an upgrade
+  is a new folder, never a changed file.
+
+To upgrade, follow the steps at the top of `scripts/vendor-libs.mjs`: copy
+the new version into its own folder with it, update the import path in
+`js/camera-mode.js` and the hashes in `camera-ar-vendor.test.mjs`, and
+recompile the station targets (`node scripts/compile-mind-targets.mjs`), since
+a `.mind` file is tied to the compiler that wrote it.
