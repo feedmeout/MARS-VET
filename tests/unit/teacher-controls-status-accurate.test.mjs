@@ -53,7 +53,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -63,22 +63,6 @@ const HUB = hubSource();
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const I18N = read('ar-app/js/hub-i18n.js');
 
-/** A function body, brace-matched from its signature. */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    // Start INSIDE the signature's own text, so a `{}` default parameter in
-    // the argument list is not mistaken for the opening brace.
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
-
 // ── the arm change asks first ───────────────────────────────────────────────
 
 test('the arm select still runs through the guarded handler', () => {
@@ -87,7 +71,7 @@ test('the arm select still runs through the guarded handler', () => {
 });
 
 test('assigning an arm confirms before it moves anyone', () => {
-    const fn = body(HUB, 'async function mcSettingsAssignCondition(conditionValue) {');
+    const fn = fnBody(HUB, 'mcSettingsAssignCondition');
     const iConfirm = fn.indexOf('hub.mc.settings.condChangeConfirm');
     const iSave = fn.indexOf('saveConditionAssignments(assignments, [selected])');
     const iStamp = fn.indexOf('TeamManager.setClassCondition(selected, conditionValue)');
@@ -97,7 +81,7 @@ test('assigning an arm confirms before it moves anyone', () => {
 });
 
 test('cancelling repaints and applies nothing', () => {
-    const fn = body(HUB, 'async function mcSettingsAssignCondition(conditionValue) {');
+    const fn = fnBody(HUB, 'mcSettingsAssignCondition');
     const at = fn.indexOf('hub.mc.settings.condChangeConfirm');
     const branch = fn.slice(at, fn.indexOf('assignments[selected] = {', at));
     assert.match(branch, /if \(!ok\) \{/);
@@ -108,7 +92,7 @@ test('cancelling repaints and applies nothing', () => {
 });
 
 test('the three triggers are a real change, stamped teams, or a live session', () => {
-    const fn = body(HUB, 'async function mcSettingsAssignCondition(conditionValue) {');
+    const fn = fnBody(HUB, 'mcSettingsAssignCondition');
     const at = fn.indexOf('const _prevPin');
     assert.notEqual(at, -1, 'the guard no longer computes the previous pin');
     const guard = fn.slice(at, fn.indexOf('assignments[selected] = {', at));
@@ -123,7 +107,7 @@ test('the three triggers are a real change, stamped teams, or a live session', (
 test('a first assignment on a quiet class stays silent', () => {
     // The setup path. If the first assignment ever becomes a confirm, every class creation
     // grows a modal for no reason.
-    const fn = body(HUB, 'async function mcSettingsAssignCondition(conditionValue) {');
+    const fn = fnBody(HUB, 'mcSettingsAssignCondition');
     const at = fn.indexOf('const _prevPin');
     const guard = fn.slice(at, fn.indexOf('assignments[selected] = {', at));
     assert.match(guard, /if \(\(_prevPin && _prevPin !== conditionValue\) \|\| _movers\.length \|\| _liveHere\)/,
@@ -147,7 +131,7 @@ test('the confirm names the scope, in both languages', () => {
 // ── the unlock tells the truth ──────────────────────────────────────────────
 
 test('unlockClassSession reports whether it worked', () => {
-    const fn = body(HUB, 'async function unlockClassSession() {');
+    const fn = fnBody(HUB, 'unlockClassSession');
     // Every exit must carry a verdict. Previously all three were bare returns.
     assert.match(fn, /if \(!currentSession\) return false;/);
     assert.match(fn, /unlockFailed[\s\S]{0,200}?return false;/,
@@ -183,7 +167,7 @@ test('the failure says what is still true for the students', () => {
 });
 
 test('an error toast is an alert, and stays long enough to read', () => {
-    const fn = body(AQ, 'function toast(msg, tone) {');
+    const fn = fnBody(AQ, 'toast');
     assert.match(fn, /isError \? 'alert' : 'status'/,
         'a polite status is held by screen readers until the user is idle');
     assert.match(fn, /isError \? 7000 : 3200/);

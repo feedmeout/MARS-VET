@@ -20,42 +20,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
 
-// Brace-matched, skipping strings and comments. Both predicates are class
-// methods, and class-method syntax is also valid OBJECT-method syntax — so
-// each extracts verbatim and they compose into an object literal with a comma
-// between them. (Slicing to a hand-picked end marker and re-adding a closing
-// brace, which is what the first version tried, does not produce parseable JS.)
-function extractMethod(signature) {
-    const start = APP.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = APP.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    const body = APP.slice(start, i + 1);
-    assert.ok(body.length > 60, `${signature} extracted empty`);
-    return body;
-}
-
-const PREDICATES = `({ ${extractMethod('_isGuestSolo() {')}, ${extractMethod('_mayRunScenario() {')} })`;
+// Both predicates are class methods, and class-method syntax is also valid
+// OBJECT-method syntax, so each extracts verbatim and they compose into an
+// object literal with a comma between them.
+const PREDICATES = `({ ${method(APP, '_isGuestSolo')}, ${method(APP, '_mayRunScenario')} })`;
 
 /** A minimal app-like object the real predicates can run against. */
 function makeApp({ teamId = null, teamVerified = false, currentRole = null, guestMode = false } = {}) {

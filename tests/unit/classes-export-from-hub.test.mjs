@@ -25,7 +25,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn as fnOf, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -37,31 +37,6 @@ const ERASURE = read('ar-app/analytics/erasure-filter.js');
 
 // Code only: the comments quote the old read.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-match a function out of the source, skipping strings and comments. */
-function lift(src, signature) {
-    const at = src.indexOf(signature);
-    assert.notEqual(at, -1, `${signature} must still exist`);
-    let i = src.indexOf('{', at + signature.length - 1);
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(at, i + 1);
-}
 
 // ─── A Firestore with the read rules that matter here ──────────────────────
 
@@ -154,8 +129,8 @@ function hubAs(db, teacher) {
     assert.ok(keyDecl, 'the pin map key must still be declared');
     vm.runInContext([
         keyDecl[0],
-        lift(HUB, 'function saveClasses(classes) {'),
-        lift(HUB, 'function saveConditionAssignments(assignments, changed) {'),
+        fnOf(HUB, 'saveClasses'),
+        fnOf(HUB, 'saveConditionAssignments'),
         'globalThis.saveClasses = saveClasses; globalThis.saveConditionAssignments = saveConditionAssignments;',
     ].join('\n'), ctx);
     return ctx;
@@ -290,10 +265,10 @@ test('case 5: the condition filter keeps the rows of that arm', async () => {
 
 test('case 6: the export reads the collections the hub writes, and the hub writes no classes collection', () => {
     assert.ok(!/collection\('classes'\)/.test(code(RAE)), 'the export still reads the classes collection');
-    assert.match(code(lift(RAE, 'async _classRecords() {')), /collection\('teacherClasses'\)/);
-    assert.match(code(lift(RAE, 'async _classRecords() {')), /collection\('teacherConditions'\)/);
+    assert.match(code(method(RAE, '_classRecords')), /collection\('teacherClasses'\)/);
+    assert.match(code(method(RAE, '_classRecords')), /collection\('teacherConditions'\)/);
     assert.ok(!/collection\('classes'\)/.test(code(HUB)), 'the hub now writes a classes collection: re-check the export');
-    assert.match(code(lift(HUB, 'function saveClasses(classes) {')), /collection\('teacherClasses'\)/);
+    assert.match(code(fnOf(HUB, 'saveClasses')), /collection\('teacherClasses'\)/);
 });
 
 test('case 7: Download all tables ships the rows, in CSV and JSON', async () => {

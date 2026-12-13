@@ -20,28 +20,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource, repoSource } from './source.mjs';
+import { hubSource, repoSource, method, fn } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
-
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    // The signature ends with its body's `{` (a default like `= {}` comes before it).
-    let depth = 0, i = start + signature.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return src.slice(start, i + 1);
-}
 
 test('the leaderboard\'s teacher view reads the class once per refresh', async () => {
     const UI = read('ar-app/js/leaderboard-ui.js');
@@ -53,7 +34,7 @@ test('the leaderboard\'s teacher view reads the class once per refresh', async (
         assessTeamHealth: () => 'healthy',
     };
     // eslint-disable-next-line no-new-func
-    LeaderboardSystem.generateHealthAlerts = new Function(`return (${lift(SYS, 'async generateHealthAlerts(teams) {')
+    LeaderboardSystem.generateHealthAlerts = new Function(`return (${method(SYS, 'generateHealthAlerts')
         .replace('async generateHealthAlerts(teams) {', 'async function (teams) {')});`)().bind(LeaderboardSystem);
     const container = { innerHTML: '' };
     const ui = {
@@ -62,7 +43,7 @@ test('the leaderboard\'s teacher view reads the class once per refresh', async (
     };
     // eslint-disable-next-line no-new-func
     const render = new Function('document', 'LeaderboardSystem', 'console',
-        `return (${lift(UI, 'renderTeacherDashboard(containerId, options = {}) {')
+        `return (${method(UI, 'renderTeacherDashboard')
             .replace('renderTeacherDashboard(containerId, options = {}) {', 'function (containerId, options = {}) {')});`)(
         { getElementById: () => container }, LeaderboardSystem, console);
     render.call(ui, 'x');
@@ -115,7 +96,7 @@ test('after a grade the Grading tab re-reads the decisions only', async () => {
     // The cards carry each group id in a data attribute, escaped by the
     // page's mcV2Escape (cut by its indentation: its regex literals hold quotes).
     const escapeFn = HUB.match(/function mcV2Escape\(s\) \{[\s\S]*?\n {8}\}/)[0];
-    vm.runInContext(`let _mcGradingLoadGen = 0;\n${decl}\n${escapeFn}\n${lift(HUB, 'async function mcLoadPendingSubmissions() {')}\nthis.run = mcLoadPendingSubmissions;`, ctx);
+    vm.runInContext(`let _mcGradingLoadGen = 0;\n${decl}\n${escapeFn}\n${fn(HUB, 'mcLoadPendingSubmissions')}\nthis.run = mcLoadPendingSubmissions;`, ctx);
 
     await ctx.run();
     const first = db.reads.splice(0);

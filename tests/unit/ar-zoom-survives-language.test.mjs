@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,33 +33,7 @@ const SRC = readSource(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-function body(anchor) {
-    const at = SRC.indexOf(anchor);
-    assert.notEqual(at, -1, anchor + ' not found — renamed?');
-    const open = SRC.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < SRC.length; i++) {
-        const c = SRC[i], next = SRC[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, anchor + ' braces did not balance');
-    const out = SRC.slice(at, i + 1);
-    assert.ok(out.length > 60, anchor + ' extracted suspiciously short');
-    return out;
-}
-
-const toggle = () => code(body('window.toggleLanguage = function()'));
+const toggle = () => code(fn(SRC, 'toggleLanguage'));
 
 // ---------------------------------------------------------------------------
 // The behaviour under test.
@@ -115,12 +89,12 @@ test('nothing happens when the student was not zoomed in', () => {
 test('loadLocation still resets zoom for everyone else', () => {
     // A real navigation shows a different image and must refit. The fix is
     // deliberately at one call site, not in loadLocation.
-    const l = code(body('function loadLocation(index)'));
+    const l = code(fn(SRC, 'loadLocation'));
     assert.match(l, /resetZoom\(\)/);
 });
 
 test('resetZoom itself is unchanged', () => {
-    const r = code(body('function resetZoom()'));
+    const r = code(fn(SRC, 'resetZoom'));
     assert.match(r, /scale = 1;/);
     assert.match(r, /translateX = 0;/);
     assert.match(r, /translateY = 0;/);

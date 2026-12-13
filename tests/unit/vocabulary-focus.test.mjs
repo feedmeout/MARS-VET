@@ -35,7 +35,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -46,18 +46,6 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 const POPUP = code(read('ar-app/js/vocab-popup.js'));
 const VOCAB = code(read('ar-app/js/vocab.js'));
 const VIEWER = read('ar-app/scene-viewer.html');
-
-/** The body of a brace-balanced function, found by its opening line. */
-function body(src, opener) {
-    const at = src.indexOf(opener);
-    assert.notEqual(at, -1, `no longer present: ${opener}`);
-    let i = src.indexOf('{', at), depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}' && --depth === 0) return src.slice(i, j + 1);
-    }
-    assert.fail(`unbalanced braces after ${opener}`);
-}
 
 // ── why the modal matters: it is the majority path, not the fallback ────────
 
@@ -108,7 +96,7 @@ test('the modal still declares itself modal', () => {
 });
 
 test('focus is moved into the dialog when it opens', () => {
-    const fn = body(POPUP, 'function show(term, definition)');
+    const fn = fnBody(POPUP, 'show');
     assert.match(fn, /setAttribute\('tabindex', '-1'\)/,
         'the overlay must be focusable, or focus() on it is a no-op');
     assert.match(fn, /getElementById\(ROOT_ID\);\s*if \(live\) \{ try \{ live\.focus\(\)/,
@@ -116,7 +104,7 @@ test('focus is moved into the dialog when it opens', () => {
 });
 
 test('the opener is captured, and focus is handed back to it on close', () => {
-    const show = body(POPUP, 'function show(term, definition)');
+    const show = fnBody(POPUP, 'show');
     assert.match(show, /const opener = document\.activeElement;/);
     assert.match(show, /returnTo = \(opener && opener !== document\.body\) \? opener : null;/,
         '<body> is not an opener — restoring to it is the same as restoring to nothing');
@@ -125,7 +113,7 @@ test('the opener is captured, and focus is handed back to it on close', () => {
     assert.ok(show.indexOf('const opener = document.activeElement;') < show.indexOf('close(false)'),
         'the opener must be read BEFORE the replacement close runs');
 
-    const fn = body(POPUP, 'function close(restoreFocus)');
+    const fn = fnBody(POPUP, 'close');
     assert.match(fn, /if \(back && back\.isConnected && typeof back\.focus === 'function'\) back\.focus\(\);/,
         'close must hand focus back to whatever opened the dialog');
     assert.match(fn, /if \(restoreFocus === false\) return;/,
@@ -133,7 +121,7 @@ test('the opener is captured, and focus is handed back to it on close', () => {
 });
 
 test('Tab is trapped inside the card', () => {
-    const fn = body(POPUP, 'function onKeyDown(e)');
+    const fn = fnBody(POPUP, 'onKeyDown');
     assert.match(fn, /if \(e\.key !== 'Tab'\) return;/);
     assert.match(fn, /if \(!root\.contains\(at\)\) \{ first\.focus\(\); e\.preventDefault\(\); \}/,
         'focus already outside the card must be pulled back in');
@@ -146,7 +134,7 @@ test('the local handler captures, and swallows the keys it answers', () => {
     assert.match(POPUP, /document\.addEventListener\('keydown', onKeyDown, true\)/);
     assert.match(POPUP, /document\.removeEventListener\('keydown', onKeyDown, true\)/,
         'a capture listener removed without the capture flag is never removed at all');
-    const fn = body(POPUP, 'function onKeyDown(e)');
+    const fn = fnBody(POPUP, 'onKeyDown');
     assert.match(fn, /e\.stopPropagation\(\);\s*close\(\);/, 'Escape must not also reach the page');
 });
 
@@ -155,18 +143,18 @@ test('the local handler captures, and swallows the keys it answers', () => {
 test('the card registers with MarsArDialogs, and pops itself off', () => {
     // Racing the manager cannot work — it binds on document/capture at page
     // start, so it always answers first. Joining its stack is the fix.
-    const show = body(POPUP, 'function show(term, definition)');
+    const show = fnBody(POPUP, 'show');
     assert.match(show, /dialogs\.pushTransient\(root, \(\) => close\(\)\)/,
         'the card must become the TOP of the host stack, or Escape closes the panel under it');
     assert.match(show, /managed = true;/);
 
-    const fn = body(POPUP, 'function close(restoreFocus)');
+    const fn = fnBody(POPUP, 'close');
     assert.match(fn, /if \(root && dialogs && dialogs\.popTransient\) dialogs\.popTransient\(root\);/,
         'the stack must not be left holding a detached node');
     assert.ok(fn.indexOf('popTransient') < fn.indexOf('root.remove()'),
         'pop before the node leaves the DOM');
 
-    assert.match(body(POPUP, 'function onKeyDown(e)'), /^\{\s*if \(managed\) return;/,
+    assert.match(fnBody(POPUP, 'onKeyDown'), /^\{\s*if \(managed\) return;/,
         'while the manager drives, the local handler must stay out of the way entirely');
 });
 
@@ -184,7 +172,7 @@ test('both host pages are accounted for', () => {
 // ── the popover: Escape returns focus to ITS OWN opener, not an older one ───
 
 test('showForTerm records the opener it was actually called from', () => {
-    const fn = body(VOCAB, 'function showForTerm(slug)');
+    const fn = fnBody(VOCAB, 'showForTerm');
     assert.match(fn, /const opener = document\.activeElement;/);
     assert.match(fn, /state\.lastTrigger = \(opener && opener !== document\.body\) \? opener : null;/,
         'without this, Escape returns focus to a word tapped earlier, elsewhere on the page');

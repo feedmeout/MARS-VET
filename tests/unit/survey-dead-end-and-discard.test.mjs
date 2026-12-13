@@ -24,7 +24,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, method, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -37,58 +37,6 @@ const Q = read('ar-app/research-questionnaire.html');
 // ===========================================================================
 // Lifting the dismissal state machine.
 // ===========================================================================
-
-/** One top-level function of the component, by its first line, brace-matched. */
-function lift(firstLine) {
-    const at = PMS.indexOf(firstLine);
-    assert.notEqual(at, -1, firstLine + ' not found — renamed?');
-    let depth = 0, i = PMS.indexOf('{', at + firstLine.length - 1), inStr = null;
-    for (; i < PMS.length; i++) {
-        const c = PMS[i];
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return PMS.slice(at, i + 1);
-}
-
-/**
- * One class method, brace-matched, aware of strings and comments.
- *
- * The opening brace is found AFTER the parameter list: `show(stationId,
- * options = {})` has a `{}` in its signature, and starting at the first brace
- * would match that one and return a two-character function.
- */
-function method(sig) {
-    const at = PMS.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    // Step over the parameter list first.
-    let i = PMS.indexOf('(', at), parens = 0;
-    for (; i < PMS.length; i++) {
-        if (PMS[i] === '(') parens++;
-        else if (PMS[i] === ')') { parens--; if (parens === 0) break; }
-    }
-    const open = PMS.indexOf('{', i);
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (i = open; i < PMS.length; i++) {
-        const c = PMS[i], next = PMS[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return PMS.slice(at, i + 1).trim();
-}
 
 /** A survey instance with the real show/hide/dismiss/submit over a stub DOM. */
 function survey({ saveOk = true } = {}) {
@@ -103,19 +51,19 @@ function survey({ saveOk = true } = {}) {
 
     const timers = [];
     const src = [
-        method('show(stationId, options = {}) {'),
-        method('hide() {'),
-        method('handleSubmit(e) {'),
-        method('dismiss() {'),
-        method('_finishComplete() {'),
+        method(PMS, 'show'),
+        method(PMS, 'hide'),
+        method(PMS, 'handleSubmit'),
+        method(PMS, 'dismiss'),
+        method(PMS, '_finishComplete'),
     ].join(',\n');
 
     // handleSubmit stamps the owning teacher (records are isolated per
     // teacher). The real resolver and the parser it uses,
     // lifted over an empty localStorage: no owner, so no field.
     const owner = new Function('localStorage',
-        lift('function safeParseStored(key, fallback) {') + '\n' +
-        lift('function pmsOwningTeacherUid() {') + '\nreturn pmsOwningTeacherUid;')(
+        fnOf(PMS, 'safeParseStored') + '\n' +
+        fnOf(PMS, 'pmsOwningTeacherUid') + '\nreturn pmsOwningTeacherUid;')(
         { getItem: () => null });
 
     const obj = new Function(
@@ -282,7 +230,7 @@ test('the close button exists and is labelled in both languages', () => {
 });
 
 test('the close button is clickable and Escape is bound', () => {
-    const src = method('bindEvents() {');
+    const src = method(PMS, 'bindEvents');
     assert.match(src, /getElementById\('paper-micro-survey-close'\)/);
     assert.match(src, /addEventListener\('click', \(\) => this\.dismiss\(\)\)/);
     assert.match(src, /e\.key === 'Escape'/);
@@ -293,7 +241,7 @@ test('the document-level Escape listener is bound exactly once', () => {
     // paper-survey.html removes and rebuilds the modal on every language
     // toggle, which calls bindEvents() again. A listener added per rebuild
     // would stack one per toggle.
-    const src = method('bindEvents() {');
+    const src = method(PMS, 'bindEvents');
     assert.match(src, /if \(!this\._escBound\) \{/);
     assert.match(src, /this\._escBound = true;/);
     const i = src.indexOf('this._escBound = true;');
@@ -308,7 +256,7 @@ test('the backdrop is deliberately NOT a dismiss target', () => {
         'the overlay must not dismiss');
     // …and the reason is written down rather than left to look like an
     // oversight, since that is what invites someone to "finish" it.
-    assert.match(method('bindEvents() {'), /BACKDROP is deliberately inert/);
+    assert.match(method(PMS, 'bindEvents'), /BACKDROP is deliberately inert/);
 });
 
 test('the close control meets the touch-target size', () => {
@@ -323,7 +271,7 @@ test('rebuilding the modal resets the visibility flag', () => {
     // A fresh element is display:none. A stale `true` left Escape convinced an
     // invisible dialog was open — it would dismiss nothing and tell the kiosk
     // a student had walked away.
-    const src = method('createModalElement() {');
+    const src = method(PMS, 'createModalElement');
     const iEarly = src.indexOf('return;');
     const iFlag = src.indexOf('this.isVisible = false;');
     const iCreate = src.indexOf('document.createElement');

@@ -17,34 +17,22 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 
-/** Brace-matched lift of a `function name() {` declaration (no regex literals in either). */
-function lift(needle) {
-    const at = TD.indexOf(needle);
-    assert.notEqual(at, -1, needle);
-    let depth = 0, i = TD.indexOf('{', at);
-    for (; i < TD.length; i++) {
-        if (TD[i] === '{') depth++;
-        else if (TD[i] === '}') { depth--; if (depth === 0) break; }
-    }
-    return TD.slice(at, i + 1);
-}
-
 /** Both helpers, run against the same window. */
 function helpers(ResearchConfig) {
-    const src = lift('function tdStationLabels() {') + '\n' + lift('function stationsPerScenario() {')
+    const src = fn(TD, 'tdStationLabels') + '\n' + fn(TD, 'stationsPerScenario')
         + '\nreturn { tdStationLabels, stationsPerScenario };';
     return new Function('window', 'tdT', src)({ ResearchConfig }, () => 'Station');
 }
 
 test('case 1: the premise — the labels read the config key directly and agree with stationsPerScenario()', () => {
-    assert.ok(!/stationsPerScenario/.test(lift('function tdStationLabels() {')),
+    assert.ok(!/stationsPerScenario/.test(fn(TD, 'tdStationLabels')),
         'tdStationLabels does not call stationsPerScenario');
     for (const cfg of [undefined, { STATIONS_PER_SESSION: 2 }, { STATIONS_PER_SESSION: 3 }]) {
         const h = helpers(cfg);

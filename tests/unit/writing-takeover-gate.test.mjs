@@ -19,42 +19,17 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** A member of the app class, brace-matched on its DEFINITION. */
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
-
 /** The real _isDesignatedWriter and _seatHolder, with the seat module saying who holds the seat. */
 function writer({ role, roles = [role], seat = null, channel = 'T1' }) {
     const win = { MARSVET_RecorderSeat: seat ? { state: () => ({ holder: seat }) } : undefined };
     const C = new Function('window', 'return class MARSVETApp {\n'
-        + member('_isDesignatedWriter() {') + '\n' + member('_seatHolder() {') + '\n}')(win);
+        + method(APP, '_isDesignatedWriter') + '\n' + method(APP, '_seatHolder') + '\n}')(win);
     const app = new C();
     Object.assign(app, {
         currentRole: role,
@@ -103,7 +78,7 @@ test('nothing on the writing page asks the team to take the report over', () => 
 });
 
 test('the heir starts from the Recorder\'s last broadcast, with one line saying why', () => {
-    const gate = code(member('_applyWritingRoleGate() {'));
+    const gate = code(method(APP, '_applyWritingRoleGate'));
     assert.match(gate, /const seated = !!\(seat && seat !== 'recorder'\);/);
     assert.match(gate, /this\._seedFallbackFromRecorder\(writingArea, el\);/);
     assert.match(APP, /"The Recorder is away\. You write the team's report\."/);
@@ -112,8 +87,8 @@ test('the heir starts from the Recorder\'s last broadcast, with one line saying 
 });
 
 test('the writing page follows the seat, and repaints when it moves', () => {
-    const show = code(member('showWritingTask() {'));
+    const show = code(method(APP, 'showWritingTask'));
     assert.ok(show.indexOf('this._enterSeat(true);') !== -1 && show.indexOf('this._enterSeat(true);') < show.lastIndexOf('this._applyWritingRoleGate();'),
         'the seat is followed before the gate is drawn');
-    assert.match(code(member('_enterSeat(listen) {')), /document\.addEventListener\('recorder-seat-changed'/);
+    assert.match(code(method(APP, '_enterSeat')), /document\.addEventListener\('recorder-seat-changed'/);
 });

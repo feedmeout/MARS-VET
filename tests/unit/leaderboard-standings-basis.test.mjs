@@ -41,6 +41,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -53,34 +54,9 @@ const HUB = read('ar-app/js/hub-i18n.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** Brace-matched object-literal member, skipping strings and comments. */
-function member(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = src.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
-
 /** The REAL comparator, lifted. */
 function comparator() {
-    const body = member(LB, 'compareStandings(a, b)');
+    const body = method(LB, 'compareStandings');
     return new Function('return ({\n' + body + '\n}).compareStandings;')();
 }
 

@@ -40,31 +40,17 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SRC = readFileSync(resolve(repo, 'ar-app', 'teacher-dashboard', 'attention-queue.js'), 'utf8');
 
-function extractFunction(name) {
-    const at = SRC.indexOf(`function ${name}(`);
-    assert.notEqual(at, -1, `function ${name} must exist`);
-    const open = SRC.indexOf('{', at);
-    let depth = 0;
-    for (let i = open; i < SRC.length; i++) {
-        if (SRC[i] === '{') depth++;
-        else if (SRC[i] === '}') {
-            depth--;
-            if (depth === 0) return SRC.slice(at, i + 1);
-        }
-    }
-    throw new Error(`unbalanced braces in ${name}`);
-}
-
 /** Run the real attnFocusKey against a stub element. */
 function keyFor(attrs) {
     const ctx = {};
     vm.createContext(ctx);
-    vm.runInContext(extractFunction('attnFocusKey') + '\nglobalThis.__k = attnFocusKey;', ctx);
+    vm.runInContext(fn(SRC, 'attnFocusKey') + '\nglobalThis.__k = attnFocusKey;', ctx);
     const el = {
         nodeType: 1,
         getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
@@ -96,7 +82,7 @@ test('case 4: an element with no rail identity is not restored', () => {
 });
 
 test('case 5: render skips the rebuild when nothing changed, and restores focus when it does not', () => {
-    const render = extractFunction('render');
+    const render = fn(SRC, 'render');
     const guard = render.indexOf('state.lastRenderHtml === html');
     const swap = render.indexOf('state.mountEl.innerHTML = html;');
     const capture = render.indexOf('attnFocusKey(active)');

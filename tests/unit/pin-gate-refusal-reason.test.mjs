@@ -36,7 +36,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -44,20 +44,6 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const TL = read('ar-app/teacher-login.html');
 const RULES = read('firestore.rules');
-
-/** A function body including its signature, brace-matched. */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(at, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
 
 /** The PIN submit handler — the one function where the order matters. */
 function handler() {
@@ -119,7 +105,7 @@ test('the request still reports its outcomes apart', () => {
     // careful. Keep them careful: a rules refusal is 'denied' (wrong PIN or
     // none set — the rules cannot say which without revealing whether a PIN
     // exists), a dropped connection is WRITE_UNCONFIRMED, anything else false.
-    const fn = body(TL, 'async function requestActivation(userId, userData, activationProof) {');
+    const fn = fnOf(TL, 'requestActivation');
     assert.match(fn, /activationProof: activationProof,/);
     assert.match(fn, /error\.code === 'permission-denied' \? 'denied' : false/);
     assert.match(fn, /WRITE_UNCONFIRMED/);

@@ -26,6 +26,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,29 +34,8 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const OM = read('ar-app/js/offline-manager.js');
 const SW = read('ar-app/sw.js');
 
-/** Brace-match a method out of the source (same approach as the other suites). */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
-
 function makeManager({ fetchResult }) {
-    const body = lift(OM, '_confirmOffline() {');
+    const body = method(OM, '_confirmOffline');
     const calls = { restored: 0, indicator: 0 };
     const fetch = () => (fetchResult === 'ok'
         ? Promise.resolve({ ok: true, status: 200 })
@@ -97,7 +77,7 @@ test('an HTTP error is not proof of connectivity worth clearing the banner for',
 
 test('the probe is single-flight', () => {
     // The banner re-renders on every indicator update; probes must not stack.
-    const body = lift(OM, '_confirmOffline() {');
+    const body = method(OM, '_confirmOffline');
     assert.match(body, /if \(this\._offlineProbe\) return this\._offlineProbe;/,
         'concurrent calls must share one in-flight probe');
 });
@@ -106,20 +86,20 @@ test('the probe hits the one path the service worker refuses to intercept', () =
     // The whole probe is worthless if a cache can answer it. sw.js exempts
     // exactly /version.json from respondWith — the two sides are pinned
     // together so neither can drift alone.
-    assert.match(lift(OM, '_confirmOffline() {'), /fetch\('\/version\.json\?/,
+    assert.match(method(OM, '_confirmOffline'), /fetch\('\/version\.json\?/,
         'the probe must target /version.json');
     assert.match(SW, /url\.pathname === '\/version\.json'/,
         'sw.js must still bypass /version.json (the probe depends on it)');
 });
 
 test('showing the banner triggers verification', () => {
-    const body = lift(OM, 'updateOfflineIndicator() {');
+    const body = method(OM, 'updateOfflineIndicator');
     assert.match(body, /_confirmOffline\(\)/,
         'the offline branch of the indicator must verify the claim');
 });
 
 test('regaining focus re-reads the stale online/offline flag', () => {
-    const body = lift(OM, 'setupNetworkListeners() {');
+    const body = method(OM, 'setupNetworkListeners');
     assert.match(body, /addEventListener\('focus', resync\)/,
         'a missed online event must be repaired on tab focus');
     assert.match(body, /visibilitychange/,

@@ -50,7 +50,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { hubSource } from './source.mjs';
+import { hubSource, fnBody } from './source.mjs';
 
 const HUB = hubSource();
 
@@ -68,21 +68,7 @@ function hydrationBlock() {
     return HUB.slice(at, end);
 }
 
-/** A function body, brace-matched from its signature. */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
-
-const SAVE = body(HUB, 'function saveConditionAssignments(assignments, changed) {');
+const SAVE = fnBody(HUB, 'saveConditionAssignments');
 
 // ── the hydration reads the cloud every time ────────────────────────────────
 
@@ -128,7 +114,7 @@ test('the per-teacher doc is written per class, and the legacy doc is still read
 });
 
 test('the legacy doc: local wins per class, and a removal is honoured', () => {
-    const merge = body(SAVE, 'const _mergeRemote = (remote) => {');
+    const merge = fnBody(SAVE, '_mergeRemote');
     assert.match(merge, /Object\.assign\(\{\}, remote \|\| \{\}, _stored\)/,
         'this device\'s pins must sit ON TOP of the stored ones');
     assert.match(merge, /_removed\.forEach\(\(cls\) => \{ delete merged\[cls\]; \}\)/,

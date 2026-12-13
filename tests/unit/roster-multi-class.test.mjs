@@ -31,7 +31,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -43,30 +43,6 @@ const I18N = read('ar-app/js/login-i18n.js');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
-
 const AMBIGUOUS = Object.freeze({ rosterPlacement: 'ambiguous' });
 
 /** A device running the real picker. */
@@ -74,7 +50,7 @@ function device({ liveClassId = null, liveSession = null } = {}) {
     const logs = [];
     const LA = { logEvent: (t, d) => logs.push({ t, d }) };
     const C = new Function('AMBIGUOUS', 'window', 'LA', 'return class D {\n'
-        + member('_pickRosterTeam(docs)') + '\n}')(AMBIGUOUS, { LA }, LA);
+        + method(APP, '_pickRosterTeam') + '\n}')(AMBIGUOUS, { LA }, LA);
     const d = new C();
     d._liveClassId = liveClassId;
     d._liveSession = liveSession;
@@ -215,7 +191,7 @@ test('AMBIGUOUS is not null and not falsy', () => {
 });
 
 test('the caller handles AMBIGUOUS BEFORE the no-match return', () => {
-    const h = code(member('_onRosterSnapshot(snap, email)'));
+    const h = code(method(APP, '_onRosterSnapshot'));
     const iAmb = h.indexOf('if (doc === AMBIGUOUS)');
     const iNull = h.indexOf('if (!doc) return;');
     assert.ok(iAmb !== -1 && iNull !== -1, 'both branches must exist');
@@ -225,7 +201,7 @@ test('the caller handles AMBIGUOUS BEFORE the no-match return', () => {
 test('the ambiguous branch keeps LISTENING', () => {
     // The teacher removing the other roster entry must resolve it without the
     // student reloading. Tearing the watch down here would strand them.
-    const h = code(member('_onRosterSnapshot(snap, email)'));
+    const h = code(method(APP, '_onRosterSnapshot'));
     const at = h.indexOf('if (doc === AMBIGUOUS)');
     const branch = h.slice(at, h.indexOf('if (!doc) return;', at));
     assert.match(branch, /showTeamError/);

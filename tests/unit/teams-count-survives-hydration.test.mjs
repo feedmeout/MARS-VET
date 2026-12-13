@@ -14,29 +14,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource } from './source.mjs';
+import { hubSource, fn } from './source.mjs';
 
 const HUB = hubSource();
-
-/** A function, brace-matched from its signature, strings and comments aware. */
-function fn(src, sig) {
-    const at = src.indexOf(sig);
-    if (at === -1) return null;
-    let depth = 0, i = at + sig.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1);
-}
 
 /**
  * The Teams tab of one class, first visit. Returns the hub function, the
@@ -78,7 +58,7 @@ function teamsTab() {
     };
     ctx.window = ctx;
     vm.createContext(ctx);
-    vm.runInContext(fn(HUB, 'function mcRenderTeamsSubtab() {') + '\nwindow.mcRenderTeamsSubtab = mcRenderTeamsSubtab;', ctx);
+    vm.runInContext(fn(HUB, 'mcRenderTeamsSubtab') + '\nwindow.mcRenderTeamsSubtab = mcRenderTeamsSubtab;', ctx);
     return { ctx, document, hydrate: async () => { resolveHydration(); await new Promise(r => setImmediate(r)); } };
 }
 

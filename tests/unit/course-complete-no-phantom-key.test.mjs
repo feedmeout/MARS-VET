@@ -20,37 +20,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP_DIR = resolve(repo, 'ar-app');
 const APP = appSource();
-
-/** Brace-match a method out of the class, skipping strings and comments. */
-function lift(signature) {
-    const start = APP.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = APP.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return APP.slice(start, i + 1);
-}
 
 function sources(dir = APP_DIR, out = []) {
     for (const name of readdirSync(dir)) {
@@ -65,13 +40,13 @@ function sources(dir = APP_DIR, out = []) {
 
 test('app.js no longer reads marsvet-specialization', () => {
     assert.equal(APP.indexOf('marsvet-specialization'), -1);
-    assert.match(lift('_courseComplete() {'), /const track = this\.currentSpecialization;/);
+    assert.match(method(APP, '_courseComplete'), /const track = this\.currentSpecialization;/);
 });
 
 test('a stray value under that key cannot change course eligibility', () => {
     // Two real weeks, both finished — eligible IF a track can be found. With
     // no currentSpecialization there is no track, whatever localStorage says.
-    const fn = new Function(`return ({ ${lift('_courseComplete() {')} });`)(); // eslint-disable-line no-new-func
+    const fn = new Function(`return ({ ${method(APP, '_courseComplete')} });`)(); // eslint-disable-line no-new-func
     const store = {
         'marsvet-specialization': 'hvac',
         'marsvet-completed-scenarios': JSON.stringify(['h1', 'h2']),

@@ -33,23 +33,11 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SRC = readSource(resolve(repo, 'ar-app/student-progress.html'), 'utf8');
-
-/** Brace-matched lift of a top-level `function name(` declaration. */
-function lift(name) {
-    const at = SRC.indexOf('function ' + name + '(');
-    assert.notEqual(at, -1, name + ' moved');
-    let depth = 0;
-    for (let i = SRC.indexOf('{', at); i < SRC.length; i++) {
-        if (SRC[i] === '{') depth++;
-        else if (SRC[i] === '}' && --depth === 0) return SRC.slice(at, i + 1);
-    }
-    throw new Error('unbalanced ' + name);
-}
 
 const ESC = "function escHtml(s){return String(s==null?'':s)"
     + ".replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')"
@@ -58,7 +46,7 @@ const ESC = "function escHtml(s){return String(s==null?'':s)"
 /** Run renderFeedback for real and return what it assigned to #feedback-list. */
 function renderFeedback(grades) {
     const el = { innerHTML: '' };
-    const body = lift('renderFeedback') + '\n' + lift('scenarioTitleForId') + '\n' + ESC
+    const body = fnOf(SRC, 'renderFeedback') + '\n' + fnOf(SRC, 'scenarioTitleForId') + '\n' + ESC
         + '\nreturn renderFeedback;';
     const fn = new Function('document', 'tProg', 'SCENARIOS_DATA', 'window', body);
     const render = fn({ getElementById: () => el }, (k, fallback) => fallback, undefined, {});
@@ -100,13 +88,13 @@ test('case 5: a real mark still renders in the badge (control)', () => {
 });
 
 test('case 6: renderFeedback no longer references the removed /16 total', () => {
-    const body = lift('renderFeedback');
+    const body = fnOf(SRC, 'renderFeedback');
     assert.ok(!body.includes("g.total"), 'no `total` field exists on this page\'s grades');
     assert.ok(!body.includes("'/16'"), 'the /16 rubric was removed');
 });
 
 test('case 7: the Journey chapter title is escaped as well', () => {
-    const body = lift('renderChapters');
+    const body = fnOf(SRC, 'renderChapters');
     assert.match(body, /tChapterLabel\(idx, escHtml\(scenarioTitleForId\(ch\.scenario\)\)\)/,
         'the raw-id fallback must go through escHtml');
 });

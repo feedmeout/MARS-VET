@@ -18,7 +18,6 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { appSource, repoSource } from './source.mjs';
 

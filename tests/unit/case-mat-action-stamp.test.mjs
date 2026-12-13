@@ -17,7 +17,6 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve } from 'node:path';
 import { hubSource } from './source.mjs';
 
 const HUB = hubSource();

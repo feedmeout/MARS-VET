@@ -40,33 +40,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
-
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 /**
  * A student whose page has just (re)loaded: _liveSession is null and
@@ -83,9 +59,9 @@ function afterReload({ cache = null, classId = 'C03', guest = false,
         setItem: (k, v) => { cells[k] = String(v); },
         removeItem: (k) => { delete cells[k]; }
     };
-    const src = [member('_mayBrowseScenarios()'),
-                 member('_exitToScenarios()'),
-                 member('_wasClassCachedActive(classId)')].join('\n');
+    const src = [method(APP, '_mayBrowseScenarios'),
+                 method(APP, '_exitToScenarios'),
+                 method(APP, '_wasClassCachedActive')].join('\n');
     const C = new Function('shown', 'states', 'localStorage', 'return class S {\n' +
         '  constructor() { this._revisionMode = false; this._inLiveScenario = false;\n' +
         '                  this._liveSession = null; this._guest = false; this._demo = false;\n' +
@@ -165,7 +141,7 @@ test('a corrupt cache refuses instead of throwing', () => {
     // localStorage is shared and hand-editable; a throw here would escape into
     // whatever was rendering.
     const shown = [];
-    const src = [member('_mayBrowseScenarios()'), member('_wasClassCachedActive(classId)')].join('\n');
+    const src = [method(APP, '_mayBrowseScenarios'), method(APP, '_wasClassCachedActive')].join('\n');
     const localStorage = { getItem: () => '{not json', setItem() {}, removeItem() {} };
     const C = new Function('shown', 'localStorage', 'return class S {\n' +
         '  constructor() { this._revisionMode = false; this._inLiveScenario = false;\n' +
@@ -218,13 +194,13 @@ test('both gates consult the SAME cache helper', () => {
     // the same way.
     const boot = APP.slice(APP.indexOf('// HARD GATE:'), APP.indexOf('this._liveClassId = classId;'));
     assert.match(boot, /_wasClassCachedActive\(classId\)/, 'the entry gate stopped using the cache');
-    assert.match(member('_mayBrowseScenarios()'), /_wasClassCachedActive\(/,
+    assert.match(method(APP, '_mayBrowseScenarios'), /_wasClassCachedActive\(/,
         'the browse gate stopped using the cache');
 });
 
 test('the cache check remains clock-bounded at source', () => {
     // Everything above rests on the one line pinned here.
-    assert.match(member('_wasClassCachedActive(classId)'),
+    assert.match(method(APP, '_wasClassCachedActive'),
         /c\.classId === classId && typeof c\.endMs === 'number' && c\.endMs > Date\.now\(\)/,
         'the cache is no longer bounded by the session clock — the gate is now a bypass');
 });

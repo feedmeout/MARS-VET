@@ -28,39 +28,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** Brace-match a method out of the class, skipping strings and comments. */
-function lift(signature) {
-    const start = APP.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = APP.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return APP.slice(start, i + 1);
-}
-
 const methods = (() => {
-    const parts = [lift('_attemptRosterAutoPlace() {'), lift('_initConditionWatch() {')].join(',\n');
+    const parts = [method(APP, '_attemptRosterAutoPlace'), method(APP, '_initConditionWatch')].join(',\n');
     // eslint-disable-next-line no-new-func
     return new Function(`return ({ ${parts} });`)();
 })();
@@ -129,7 +104,7 @@ test('init() calls _attemptRosterAutoPlace for a restored team too', () => {
 });
 
 test('_attemptRosterAutoPlace no longer refuses a device that has a team', () => {
-    const fn = code(lift('_attemptRosterAutoPlace() {'));
+    const fn = code(method(APP, '_attemptRosterAutoPlace'));
     assert.doesNotMatch(fn, /if \(this\.teamId\) return;/);
     // The callback still routes a team to the watch and a no-team to the roster.
     assert.match(fn, /if \(this\.teamId\) \{[\s\S]{0,400}_initConditionWatch\(\);[\s\S]{0,60}return;/);

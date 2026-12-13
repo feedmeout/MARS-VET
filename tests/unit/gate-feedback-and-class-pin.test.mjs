@@ -30,37 +30,12 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP = appSource();
 const TMUI = readSource(resolve(repo, 'ar-app', 'js', 'team-manager-ui.js'), 'utf8');
-
-/** Lift one member's source text, brace-balanced, ignoring strings/comments. */
-function member(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = src.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
 
 // ---------------------------------------------------------------------------
 // 1. The waiting room explains a redirect the student did not ask for.
@@ -78,7 +53,7 @@ function waitingRoom(state, { lang = 'en', teamName = 'Test Team' } = {}) {
     const C = new Function('document', 'return class S {\n' +
         '  constructor() { this.currentLanguage = "en"; this.teamName = null; }\n' +
         '  _resolvePracticeScenarioId() { return "week0-ministry-01"; }\n' +
-        member(APP, '_renderWaitingRoom(state)').replace(/^\s*/, '') + '\n}')(doc);
+        method(APP, '_renderWaitingRoom').replace(/^\s*/, '') + '\n}')(doc);
     const s = new C();
     s.currentLanguage = lang;
     s.teamName = teamName;
@@ -124,7 +99,7 @@ test('the blocked explanation exists in Greek too', () => {
 
 test('_exitToScenarios asks for the blocked state, not the generic wait', () => {
     // The renderer can only explain if the caller tells it which kind of wait applies.
-    assert.match(member(APP, '_exitToScenarios()'), /_renderWaitingRoom\('blocked'\)/);
+    assert.match(method(APP, '_exitToScenarios'), /_renderWaitingRoom\('blocked'\)/);
 });
 
 // ---------------------------------------------------------------------------
@@ -190,7 +165,7 @@ function pinFor(classId, classes, assignments) {
         }
     };
     const obj = new Function('getClasses', 'getConditionAssignments', 'PseudonymisedIds',
-        'return { ' + member(TMUI, '_getClassPin(classId)') + ' };'
+        'return { ' + method(TMUI, '_getClassPin') + ' };'
     )(() => classes, () => assignments, PSEUDO);
     return obj._getClassPin(classId);
 }
@@ -238,14 +213,14 @@ test('a class id belonging to nobody reports no pin', () => {
 test('resolving a pin never mints a pseudonym id', () => {
     // getClassroomPseudoId ALLOCATES; lookupClassroomPseudoId does not.
     // Rendering a picker must never have that side effect.
-    assert.ok(!/getClassroomPseudoId/.test(member(TMUI, '_getClassPin(classId)')),
+    assert.ok(!/getClassroomPseudoId/.test(method(TMUI, '_getClassPin')),
         '_getClassPin must use the read-only lookup only');
 });
 
 test('createTeams still lets any class pin overrule the picker', () => {
     // The display fix is worthless if the write path stops honouring the pin:
     // that is the half that put teams in the wrong arm.
-    const src = member(TMUI, 'async createTeams(classId)');
+    const src = method(TMUI, 'createTeams');
     assert.match(src, /this\.CLASS_CONDITIONS\.includes\(pin\)\s*\?\s*pin/,
         'a pinned class must win over the picker, for every arm');
 });

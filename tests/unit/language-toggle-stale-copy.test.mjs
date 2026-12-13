@@ -35,7 +35,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource, repoSource } from './source.mjs';
+import { readSource, appSource, repoSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -45,30 +45,6 @@ const CSS = readSource(resolve(repo, 'ar-app', 'app-styles.css'), 'utf8');
 const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 /** The REAL translation for a key, straight out of login-i18n.js. */
 function real(key, lang) {
@@ -99,9 +75,9 @@ function studentApp(lang) {
         lang
     };
 
-    const src = [member('_renderTaskTypeBadge(type)'),
-                 member('_setTeamMembersInfo(state)'),
-                 member('_retranslateTeamMembersInfo()')].join('\n');
+    const src = [method(APP, '_renderTaskTypeBadge'),
+                 method(APP, '_setTeamMembersInfo'),
+                 method(APP, '_retranslateTeamMembersInfo')].join('\n');
     const C = new Function('document', 'window', 'return class S {\n' + src + '\n}')(
         sandbox.document, sandbox);
     return { app: new C(), els, setLang: (l) => { sandbox.lang = l; } };
@@ -137,7 +113,7 @@ test('the Greek label keeps its accents — the badge does NOT uppercase', () =>
 });
 
 test('the writer contains no toUpperCase at all', () => {
-    assert.ok(!/toUpperCase/.test(strip(member('_renderTaskTypeBadge(type)'))),
+    assert.ok(!/toUpperCase/.test(strip(method(APP, '_renderTaskTypeBadge'))),
         'casing belongs to the stylesheet, which applies the Greek rule');
 });
 
@@ -215,10 +191,10 @@ test('there is exactly ONE writer for #team-members-info', () => {
     const lookups = strip(APP).match(/getElementById\('team-members-info'\)/g) || [];
     assert.equal(lookups.length, 1,
         'expected a single place to reach that element, found ' + lookups.length);
-    assert.ok(strip(member('_setTeamMembersInfo(state)')).includes("getElementById('team-members-info')"),
+    assert.ok(strip(method(APP, '_setTeamMembersInfo')).includes("getElementById('team-members-info')"),
         'the one writer is not _setTeamMembersInfo');
     // And it does assign text there.
-    assert.match(strip(member('_setTeamMembersInfo(state)')), /el\.textContent\s*=/);
+    assert.match(strip(method(APP, '_setTeamMembersInfo')), /el\.textContent\s*=/);
 });
 
 test('the captain message is translated on the way in', () => {
@@ -283,7 +259,7 @@ test('the toggle survives being used twice, in both directions', () => {
 // ---------------------------------------------------------------------------
 
 test('setLanguage re-translates all three surfaces', () => {
-    const s = strip(member('setLanguage(lang)'));
+    const s = strip(method(APP, 'setLanguage'));
     assert.match(s, /_retranslateTeamMembersInfo\(\)/, 'the members line is not re-translated');
     assert.match(s, /updateConsentManagementUI\(\)/, 'the consent line is not re-translated');
     assert.match(s, /_renderTaskTypeBadge\(/, 'the genre badge is not re-translated');
@@ -294,9 +270,9 @@ test('the badge re-stamp is guarded by a remembered type', () => {
     // Calling the writer with undefined there would blank a badge that is not
     // showing, which is harmless — but the guard also documents that the type
     // is state, not something re-derivable from the DOM.
-    const s = strip(member('setLanguage(lang)'));
+    const s = strip(method(APP, 'setLanguage'));
     assert.match(s, /if \(this\._taskTypeShown\) this\._renderTaskTypeBadge\(this\._taskTypeShown\)/);
-    assert.match(strip(member('_renderTaskTypeBadge(type)')), /this\._taskTypeShown = type/,
+    assert.match(strip(method(APP, '_renderTaskTypeBadge')), /this\._taskTypeShown = type/,
         'the writer does not record the type it painted');
 });
 
@@ -304,7 +280,7 @@ test('the consent re-translate cannot break the toggle', () => {
     // updateConsentManagementUI is a free function reaching into the DOM and
     // into ConsentManager. If it throws, the language toggle must still finish
     // — a half-applied toggle is worse than a stale consent line.
-    const s = strip(member('setLanguage(lang)'));
+    const s = strip(method(APP, 'setLanguage'));
     const at = s.indexOf('updateConsentManagementUI()');
     const line = s.slice(s.lastIndexOf('\n', at), s.indexOf('\n', at));
     assert.match(line, /try \{/, 'not guarded');

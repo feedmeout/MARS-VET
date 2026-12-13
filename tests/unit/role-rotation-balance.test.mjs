@@ -34,7 +34,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -254,25 +254,6 @@ test('checkClaim stays out of the way without a roster, history or slot', () => 
 // ── app.js wiring ───────────────────────────────────────────────────────────
 
 const APP = appSource();
-// A method body, skipping braces inside strings and comments.
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found');
-    let d = 0, i = src.indexOf('{', at), s = null, l = false, b = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (l) { if (c === '\n') l = false; continue; }
-        if (b) { if (c === '*' && n === '/') { b = false; i++; } continue; }
-        if (s) { if (c === '\\') { i++; continue; } if (c === s) s = null; continue; }
-        if (c === '/' && n === '/') { l = true; i++; continue; }
-        if (c === '/' && n === '*') { b = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { s = c; continue; }
-        if (c === '{') d++;
-        else if (c === '}') { d--; if (d === 0) break; }
-    }
-    assert.equal(d, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
 
 /**
  * The real _claimRole + _rotationSeatCheck + _logForcedRepeat and the
@@ -305,12 +286,12 @@ function claimHarness({ me, members, docs, week, claims }) {
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext('var app = {\n'
-        + method(APP, 'async _claimRole(role) {') + ',\n'
-        + method(APP, '_rotationSeatCheck(role, claims) {') + ',\n'
-        + method(APP, '_logForcedRepeat(role, seat) {') + ',\n'
-        + method(APP, '_effectiveMarkedOutRoles() {') + ',\n'
-        + method(APP, '_rolesThisTeamUses(allRoles) {') + ',\n'
-        + method(APP, '_usesStandaloneCritic() {') + ',\n'
+        + method(APP, '_claimRole') + ',\n'
+        + method(APP, '_rotationSeatCheck') + ',\n'
+        + method(APP, '_logForcedRepeat') + ',\n'
+        + method(APP, '_effectiveMarkedOutRoles') + ',\n'
+        + method(APP, '_rolesThisTeamUses') + ',\n'
+        + method(APP, '_usesStandaloneCritic') + ',\n'
         + '  updateStartButton() {}, _syncMemberRole() {},\n'
         + '  getCurrentWeek() { return this._week; },\n'
         + '  _getTeamSize() { return this._members.length; },\n'
@@ -384,7 +365,7 @@ test('app.js, run for real: a 2-member team cannot take the other half of a held
 });
 
 test('app.js: _claimRole asks the matching check inside the claim transaction', () => {
-    const fn = method(APP, 'async _claimRole(role) {');
+    const fn = method(APP, '_claimRole');
     assert.match(fn, /this\._rotationSeatCheck\(role, roles\)/, 'checked against the fresh claims');
     assert.match(fn, /throw new Error\('role-reserved'\)/);
     assert.match(fn, /onboard\.role\.reservedToast/, 'a refused claim explains itself');
@@ -392,12 +373,12 @@ test('app.js: _claimRole asks the matching check inside the claim transaction', 
 });
 
 test('app.js: the history docs the query loads are kept for the teammates\' check', () => {
-    const fn = method(APP, 'async _initRoleCoordination() {');
+    const fn = method(APP, '_initRoleCoordination');
     assert.match(fn, /this\._roleHistoryDocs = docs;/);
-    const check = method(APP, '_rotationSeatCheck(role, claims) {');
+    const check = method(APP, '_rotationSeatCheck');
     assert.match(check, /RR\.markedOutByStudent\(this\._roleHistoryDocs/);
     assert.match(check, /RR\.checkClaim\(/);
-    const log = method(APP, '_logForcedRepeat(role, seat) {');
+    const log = method(APP, '_logForcedRepeat');
     assert.match(log, /logEvent\('role_repeat_forced'/);
 });
 

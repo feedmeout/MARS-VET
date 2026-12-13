@@ -30,7 +30,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -78,40 +78,6 @@ function groups(html) {
     return out;
 }
 
-/**
- * One class method, brace-matched, aware of strings and comments — the
- * survey-dead-end harness's extractor. The opening brace is found AFTER the
- * parameter list because show()'s signature carries `options = {}`.
- */
-function method(sig) {
-    const at = PMS.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let i = PMS.indexOf('(', at), parens = 0;
-    for (; i < PMS.length; i++) {
-        if (PMS[i] === '(') parens++;
-        else if (PMS[i] === ')') { parens--; if (parens === 0) break; }
-    }
-    const open = PMS.indexOf('{', i);
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (i = open; i < PMS.length; i++) {
-        const c = PMS[i], next = PMS[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return PMS.slice(at, i + 1).trim();
-}
-
 /** The real show()/hide() over a stub DOM that tracks focus. */
 function focusHarness() {
     const doc = { activeElement: null };
@@ -129,7 +95,7 @@ function focusHarness() {
     };
     const startBtn = mk('start-btn', true);
     doc.getElementById = (id) => nodes[id] || null;
-    const src = [method('show(stationId, options = {}) {'), method('hide() {')].join(',\n');
+    const src = [method(PMS, 'show'), method(PMS, 'hide')].join(',\n');
     const obj = new Function('document',
         'return ({\n'
         + '  currentStationId: null, currentStudentId: null, isVisible: false,\n'

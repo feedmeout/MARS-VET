@@ -29,32 +29,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const OM = read('ar-app/js/offline-manager.js');
-
-/** Brace-match a method out of the source (same approach as the other suites). */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 const settle = () => new Promise((r) => setTimeout(r, 5));
 
@@ -83,9 +63,9 @@ function makeManager({ onLine, probe }) {
     const navigator = { onLine };
     const fetch = (url) => { fetchCalls.push(url); return probe(); };
     const body = [
-        lift(OM, 'setupNetworkListeners() {'),
-        lift(OM, '_confirmOffline() {'),
-        lift(OM, 'updateOfflineIndicator() {'),
+        method(OM, 'setupNetworkListeners'),
+        method(OM, '_confirmOffline'),
+        method(OM, 'updateOfflineIndicator'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func
     const m = new Function('window', 'document', 'navigator', 'fetch', 'Date', 'console',

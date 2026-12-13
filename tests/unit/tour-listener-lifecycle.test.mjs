@@ -15,26 +15,15 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const TOUR = readFileSync(resolve(repo, 'ar-app/js/tour.js'), 'utf8');
 const code = (s) => s.replace(/^\s*\/\/[^\n]*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
 
-function fn(name) {
-    const at = TOUR.indexOf('function ' + name + '(');
-    assert.notEqual(at, -1, name + ' must exist');
-    const open = TOUR.indexOf('{', at);
-    let d = 0;
-    for (let i = open; i < TOUR.length; i++) {
-        if (TOUR[i] === '{') d++;
-        else if (TOUR[i] === '}') { d--; if (d === 0) return TOUR.slice(at, i + 1); }
-    }
-    throw new Error('unbalanced ' + name);
-}
-
 test('show() unhooks the previous step before drawing the next', () => {
-    const body = code(fn('show'));
+    const body = code(fn(TOUR, 'show'));
     const clean = body.indexOf('cleanInteractive();');
     assert.notEqual(clean, -1,
         'without this, Back-then-Next over the interactive step leaks a listener');
@@ -47,7 +36,7 @@ test('show() unhooks the previous step before drawing the next', () => {
 });
 
 test('cleanInteractive is null-safe end to end', () => {
-    const body = code(fn('cleanInteractive'));
+    const body = code(fn(TOUR, 'cleanInteractive'));
     assert.match(body, /if \(!state\) return;/, 'the whole body is guarded now');
     // The finger reset must sit INSIDE the guard: it dereferences state.els.
     const guardAt = body.indexOf('if (!state) return;');
@@ -61,7 +50,7 @@ test('it really does survive being called with no state', () => {
     // returns rather than throwing — the exact call teardown() makes.
     const removed = [];
     const f = new Function('state', 'document',
-        fn('cleanInteractive') + '\nreturn cleanInteractive;')(
+        fn(TOUR, 'cleanInteractive') + '\nreturn cleanInteractive;')(
         null, { removeEventListener: (...a) => removed.push(a) });
     f();  // must not throw
     assert.deepEqual(removed, [], 'nothing to remove, nothing removed');
@@ -72,7 +61,7 @@ test('it unhooks exactly the listener it bound, in capture phase', () => {
     const handler = function () {};
     const st = { interactiveHandler: handler, els: { finger: { style: {} } } };
     const f = new Function('state', 'document',
-        fn('cleanInteractive') + '\nreturn cleanInteractive;')(
+        fn(TOUR, 'cleanInteractive') + '\nreturn cleanInteractive;')(
         st, { removeEventListener: (...a) => removed.push(a) });
     f();
     assert.equal(removed.length, 1);
@@ -107,5 +96,5 @@ test('no bare state dereference is left in a deferred callback', () => {
 
 test('teardown still removes the listener — the original contract', () => {
     // Regression pin: the leak fix must not have made teardown stop cleaning.
-    assert.match(code(fn('teardown')), /cleanInteractive\(\)/);
+    assert.match(code(fn(TOUR, 'teardown')), /cleanInteractive\(\)/);
 });

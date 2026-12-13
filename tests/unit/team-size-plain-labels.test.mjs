@@ -14,27 +14,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
-
-/** A top-level function of hub.html, as source, from its signature to its brace. */
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, `${sig} must still be in hub.html`);
-    let depth = 0, i = HUB.indexOf('{', at), inStr = null;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i];
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
-}
 
 /** The hub's i18n table. */
 function table() {
@@ -66,7 +51,7 @@ test('one plain label per size, in English and Greek', () => {
     for (const n of [2, 3, 4]) assert.ok(map[`hub.team.size.${n}`].el, `size ${n} has Greek`);
     const ctx = { hubT: (k, fallback) => (map[k] && map[k].en) || fallback };
     vm.createContext(ctx);
-    vm.runInContext(fn('function mcTeamSizeLabel(n) {') + '\nthis.label = mcTeamSizeLabel;', ctx);
+    vm.runInContext(fn(HUB, 'mcTeamSizeLabel') + '\nthis.label = mcTeamSizeLabel;', ctx);
     assert.deepEqual(['2', '3', '4', 4].map((n) => ctx.label(n)), ['Pair', 'Team of 3', 'Team of 4', 'Team of 4']);
 });
 

@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,23 +33,9 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const I18N = read('ar-app/js/hub-i18n.js');
 
-/** A function body, brace-matched from its signature (no regex literals inside). */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
-
 const BUDGET_MS = 60;
 // eslint-disable-next-line no-new-func
-const hubWithTimeout = new Function('promise', 'ms', body(HUB, 'function hubWithTimeout(promise, ms) {').slice(1, -1));
+const hubWithTimeout = new Function('promise', 'ms', fnBody(HUB, 'hubWithTimeout').slice(1, -1));
 const never = () => new Promise(() => {});
 
 /** The supersede block, lifted as session-supersede-confirm does. */

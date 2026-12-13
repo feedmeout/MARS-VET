@@ -32,7 +32,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -43,37 +43,13 @@ const HUB = hubSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-function member(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = src.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
-
 /**
  * Run the REAL wrapper against a stubbed inner, capturing what it emits.
  * The inner is stubbed because its six exits depend on scenario content; the
  * wrapper is the thing the recorded decision changed.
  */
 function runWrapper(innerResult, { innerEmits = 0 } = {}) {
-    const wrapper = member(CF, 'validateInfoIntegration(locationIndex, writtenResponse, responseStats)');
+    const wrapper = method(CF, 'validateInfoIntegration');
     const emitted = [];
     const C = new Function('emitted', 'return class F {\n' +
         '  constructor() { this.infoSharing = {}; this._integrationEmits = 0; this._stubEmits = 0; this._innerResult = null; }\n' +
@@ -191,7 +167,7 @@ test('the hub carries the flag through to the grading row', () => {
 test('the wrapper counts inner emits rather than marking the result', () => {
     // The two inner emits carry different payloads and build their returns
     // separately — there is no single object to mark.
-    const w = code(member(CF, 'validateInfoIntegration(locationIndex, writtenResponse, responseStats)'));
+    const w = code(method(CF, 'validateInfoIntegration'));
     assert.match(w, /const emitsBefore = this\._integrationEmits \|\| 0;/);
     assert.match(w, /\(this\._integrationEmits \|\| 0\) === emitsBefore/);
 });
@@ -206,7 +182,7 @@ test('both pre-existing emit sites bump the counter', () => {
 
 test('the six guarded exits still return what they returned', () => {
     // The fix adds an emit; it must not have altered any score or cap.
-    const inner = code(member(CF, '_validateInfoIntegrationInner(locationIndex, writtenResponse, responseStats)'));
+    const inner = code(method(CF, '_validateInfoIntegrationInner'));
     assert.equal((inner.match(/unvalidated: true/g) || []).length, 2,
         'exactly two exits are genuinely unverifiable');
     assert.match(inner, /Math\.min\(0\.5,/, 'the 0.5 cap must survive');

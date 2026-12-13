@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -38,35 +38,6 @@ const TIMER = read('ar-app/js/writing-task-timer.js');
 const SESSION = read('ar-app/js/session-timer.js');
 const APP = appSource();
 const I18N = read('ar-app/js/login-i18n.js');
-
-/** One member of the WritingTaskTimer object literal. */
-function member(sig) {
-    const at = TIMER.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let i = TIMER.indexOf('(', at), parens = 0;
-    for (; i < TIMER.length; i++) {
-        if (TIMER[i] === '(') parens++;
-        else if (TIMER[i] === ')') { parens--; if (parens === 0) break; }
-    }
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (i = TIMER.indexOf('{', i); i < TIMER.length; i++) {
-        const c = TIMER[i], next = TIMER[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return TIMER.slice(at, i + 1).trim();
-}
 
 /** The real notification + settle pair, over a stub DOM. */
 function overlay() {
@@ -88,7 +59,7 @@ function overlay() {
         return el;
     };
     const timers = [];
-    const src = [member('showExpirationNotification() {'), member('settleExpiry(ok, reason) {')].join(',\n');
+    const src = [method(TIMER, 'showExpirationNotification'), method(TIMER, 'settleExpiry')].join(',\n');
     const obj = new Function('document', 'window', 'setTimeout', 'clearTimeout',
         'return ({ _expiryNotice: null, _expiryBackstop: null,\n' + src + '\n})')(
         { createElement: () => { const e = mk(); nodes.push(e); return e; },
@@ -236,7 +207,7 @@ test('the app starts no report clock, so no deadline reaches the student', () =>
 test('the notification still fires BEFORE the submit', () => {
     // Deliberate: the student must know the deadline hit immediately. What
     // changed is that the overlay no longer states an outcome at that point.
-    const src = member('handleExpiration() {');
+    const src = method(TIMER, 'handleExpiration');
     assert.ok(src.indexOf('showExpirationNotification()') < src.indexOf('this.onExpire('),
         'the deadline must be announced at once');
 });

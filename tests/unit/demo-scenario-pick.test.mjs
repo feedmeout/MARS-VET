@@ -15,25 +15,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource } from './source.mjs';
+import { hubSource, fn } from './source.mjs';
 
 const HUB = hubSource();
-
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, sig + ' moved');
-    let depth = 0, i = at + sig.length - 1, inStr = null, inLine = false;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i], n = HUB[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
-}
 
 function world() {
     const cls = { name: 'Class A', week: 1, track: 'hvac' };
@@ -65,10 +49,10 @@ function world() {
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext([
-        fn('function mcClassRecord(name) {'),
-        fn('function mcClassSubjectId(cls) {'),
+        fn(HUB, 'mcClassRecord'),
+        fn(HUB, 'mcClassSubjectId'),
         'var _mcScenarioChoice = Object.create(null);',
-        fn('function mcV2FillScenarioSelect(scenarioSelect, className) {'),
+        fn(HUB, 'mcV2FillScenarioSelect'),
     ].join('\n'), ctx);
     // One drawing of the Session tab: a fresh select, as the tab builds.
     const draw = () => {

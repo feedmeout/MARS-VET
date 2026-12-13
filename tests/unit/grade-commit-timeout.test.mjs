@@ -28,44 +28,15 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 
-// Brace-matched, skipping BOTH strings and comments. gradeTeamReport's title
-// is a template literal containing quotes and `${}`, so a naive scanner ends
-// the function in the middle of it.
-function extractFunction(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    const body = src.slice(start, i + 1);
-    assert.ok(body.length > 40, `extracted ${signature} is suspiciously short`);
-    return body;
-}
-
-const GRADE_FN = extractFunction(HUB, 'async function gradeTeamReport(gid)');
-const TIMEOUT_FN = extractFunction(HUB, 'function hubWithTimeout(promise, ms)');
+const GRADE_FN = fnOf(HUB, 'gradeTeamReport');
+const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 
 // A turn of the microtask queue. gradeTeamReport awaits its dialog before it
 // ever reaches the commit, so the timer does not exist until the dialog has run.

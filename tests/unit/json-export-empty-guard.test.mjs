@@ -23,41 +23,16 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const TD = readSource(resolve(repo, 'ar-app/analytics/teacher-dashboard.html'), 'utf8');
 const RAE = readSource(resolve(repo, 'ar-app/analytics/research-analytics-export.js'), 'utf8');
 
-/** Brace-match a function out of the page, skipping strings and comments. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
-
 /** Run exportAnalysisDataset(format) with the exporter returning `main`. */
 async function run(format, main) {
-    const fn = lift(TD, 'async function exportAnalysisDataset(format) {');
+    const fn = fnOf(TD, 'exportAnalysisDataset');
     const alerts = [], downloads = [];
     const ex = {
         exportAnalysisMain: async () => main,

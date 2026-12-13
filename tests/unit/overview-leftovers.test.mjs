@@ -30,25 +30,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource } from './source.mjs';
+import { hubSource, fn } from './source.mjs';
 
 const HUB = hubSource();
-
-/** A function's source, brace-matched from its signature. */
-function fnSource(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    const open = at + sig.length - 1;
-    let depth = 0;
-    for (let i = open; i < HUB.length; i++) {
-        if (HUB[i] === '{') depth++;
-        else if (HUB[i] === '}') {
-            depth--;
-            if (depth === 0) return HUB.slice(at, i + 1);
-        }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
 
 /**
  * The run of `//` comment lines immediately above a function signature,
@@ -73,7 +57,7 @@ test('case 1 (premise): the Overview tab and its panels are not in the markup', 
 });
 
 test('case 2: showTab no longer dispatches on a tab that does not exist', () => {
-    const src = fnSource('function showTab(tabId, clickedBtn) {');
+    const src = fn(HUB, 'showTab');
     assert.ok(!/tabId === 'overview'/.test(src),
         "showTab returns at 'Tab not found' before this line could ever run");
     // The live dispatches around it are untouched.
@@ -104,7 +88,7 @@ test('case 5 (preserved): updateSystemStatistics returns before touching the DOM
     // The honest comment is only honest while case 5 holds. (renderOverviewGlance
     // is not lifted: it contains a regex literal with a quote, which the
     // brace-matcher convention says not to lift; its guard is asserted textually.)
-    const src = fnSource('function updateSystemStatistics() {');
+    const src = fn(HUB, 'updateSystemStatistics');
     const lookups = [];
     const ctx = {
         SCENARIOS_DATA: { hvac: { scenarios: [{ id: 's1', week: 1, locations: [{}] }] } },
@@ -116,7 +100,7 @@ test('case 5 (preserved): updateSystemStatistics returns before touching the DOM
     assert.doesNotThrow(() => ctx.__f());
     assert.deepEqual(lookups, ['stat-scenarios'], 'one guard lookup, then return');
 
-    const glance = fnSource('function renderOverviewGlance() {');
+    const glance = fn(HUB, 'renderOverviewGlance');
     assert.match(glance, /^function renderOverviewGlance\(\) \{\s*const el = document\.getElementById\('overview-glance'\);\s*if \(!el\) return;/,
         'renderOverviewGlance must still return at its first guard');
 });

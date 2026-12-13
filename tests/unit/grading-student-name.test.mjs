@@ -17,25 +17,9 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource } from './source.mjs';
+import { hubSource, fn } from './source.mjs';
 
 const HUB = hubSource();
-
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, `${sig} must be in hub.html`);
-    let depth = 0, i = HUB.indexOf('{', at), inStr = null, inLine = false;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (!inStr && c === '/' && HUB[i + 1] === '/') { inLine = true; i++; continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
-}
 
 function namer({ pins = {}, teams = [], students = null }) {
     const window = {
@@ -44,7 +28,7 @@ function namer({ pins = {}, teams = [], students = null }) {
     };
     const ctx = { window, TeamManager: window.TeamManager, MCStudentRoster: window.MCStudentRoster, getConditionAssignments: () => pins, String, Array };
     vm.createContext(ctx);
-    vm.runInContext(fn('function mcGradingStudentName(pid, teamId, className) {') + ';window.name = mcGradingStudentName;', ctx);
+    vm.runInContext(fn(HUB, 'mcGradingStudentName') + ';window.name = mcGradingStudentName;', ctx);
     return window.name;
 }
 

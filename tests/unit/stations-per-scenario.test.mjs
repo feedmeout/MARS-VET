@@ -21,7 +21,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,38 +33,13 @@ const CONFIG = read('ar-app/js/research-config.js');
 // Code only — the fix quotes the old constants to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** Brace-match a function out of the page, skipping strings and comments. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
-
 /** The real grade pipeline, with stationsPerScenario reading a given config. */
 function gradePipeline(stationsPerSession) {
     const parts = [
-        lift(TD, 'function calculateGreekGrade(completionPct, writingScore, engagementScore) {'),
-        lift(TD, 'function wordCountForSubmission(e) {'),
-        lift(TD, 'function stationsPerScenario() {'),
-        lift(TD, 'function computeTeamGradeMetrics(allData) {'),
+        fnOf(TD, 'calculateGreekGrade'),
+        fnOf(TD, 'wordCountForSubmission'),
+        fnOf(TD, 'stationsPerScenario'),
+        fnOf(TD, 'computeTeamGradeMetrics'),
     ].join('\n');
     const win = stationsPerSession == null
         ? {}
@@ -148,7 +123,7 @@ test('the top grade band was mathematically unreachable — the real cost', () =
 test('the shared constant is what is read, and it says 2', () => {
     assert.match(CONFIG, /STATIONS_PER_SESSION: 2,/);
     assert.equal(gradePipeline(2).stationsPerScenario(), 2);
-    const fn = code(lift(TD, 'function stationsPerScenario() {'));
+    const fn = code(fnOf(TD, 'stationsPerScenario'));
     assert.match(fn, /window\.ResearchConfig && window\.ResearchConfig\.STATIONS_PER_SESSION/);
 });
 
@@ -195,7 +170,7 @@ test('the writing chart no longer draws a phantom third station', () => {
 
 test('the chart labels are built from the station count, in one place', () => {
     const body = code(TD);
-    const builder = code(lift(TD, 'function tdStationLabels() {'));
+    const builder = code(fnOf(TD, 'tdStationLabels'));
     assert.match(builder, /STATIONS_PER_SESSION\) \|\| 2/);
     assert.match(builder, /for \(var i = 1; i <= n; i\+\+\)/);
     // Construction, relabel-on-language-change, and the data refresh all use it.
@@ -205,7 +180,7 @@ test('the chart labels are built from the station count, in one place', () => {
 });
 
 test('the arc hides phases the scenario does not have, rather than drawing them empty', () => {
-    const fn = code(lift(TD, 'function updateStorytellingMetrics(allData) {'));
+    const fn = code(fnOf(TD, 'updateStorytellingMetrics'));
     assert.match(fn, /const stations = stationsPerScenario\(\);/);
     assert.match(fn, /idx >= 0 && idx < stations/);
     // Bar 4 is Resolution (scenario completion) and always applies.
@@ -215,7 +190,7 @@ test('the arc hides phases the scenario does not have, rather than drawing them 
 test('the arc still counts completion in its fourth bar', () => {
     // The hide rule must not take Resolution with it — that bar is driven by
     // scenario_completion, not by a location index.
-    const fn = code(lift(TD, 'function updateStorytellingMetrics(allData) {'));
+    const fn = code(fnOf(TD, 'updateStorytellingMetrics'));
     assert.match(fn, /scenario_completion'\)\) \{\s*phaseCompletions\[3\]\+\+;/);
 });
 

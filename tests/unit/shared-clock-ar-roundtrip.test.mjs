@@ -27,7 +27,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -35,31 +35,6 @@ const APP = appSource();
 const TIMER = readFileSync(resolve(repo, 'ar-app', 'js', 'session-timer.js'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-matched class member, skipping strings and comments. */
-function member(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    const open = APP.indexOf('{', at);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return APP.slice(at, i + 1).trim();
-}
 
 const NOW = Date.parse('2026-05-01T10:20:00Z');
 const START = NOW - 10 * 60 * 1000;          // teacher went live 10 min ago
@@ -112,11 +87,11 @@ function student({ liveSession = null, cache = undefined, revision = false,
     // leaves no clock behind at all because the lockout deletes the cache.
     // Lifted on the same terms as the others (localStorage + Date.now only),
     // along with the _liveCacheStillActive it defers to.
-    const src = [member('_startSessionClock()'), member('_cachedSharedClock()'),
-                 member('_localSessionEnded()'), member('_liveWindowSpent()'),
-                 member('_liveSessionEnded()'), member('_liveCacheStillActive()'),
-                 member('_clearLocalSessionWindow()'),
-                 member('_recordLocalSessionWindow()')].join('\n');
+    const src = [method(APP, '_startSessionClock'), method(APP, '_cachedSharedClock'),
+                 method(APP, '_localSessionEnded'), method(APP, '_liveWindowSpent'),
+                 method(APP, '_liveSessionEnded'), method(APP, '_liveCacheStillActive'),
+                 method(APP, '_clearLocalSessionWindow'),
+                 method(APP, '_recordLocalSessionWindow')].join('\n');
     // The class body is built with `new Function`, which cannot see app.js's
     // module scope, so the two consts _liveSessionEnded reads are passed in —
     // parsed out of the source, never retyped.
@@ -378,7 +353,7 @@ test('revision mode is still untimed', () => {
 // ---------------------------------------------------------------------------
 
 test('the live cache stores the two numbers the clock is built from', () => {
-    const c = code(member('_cacheActiveSession(live)'));
+    const c = code(method(APP, '_cacheActiveSession'));
     assert.match(c, /liveStartTimeMs: live\.liveStartTimeMs,/);
     assert.match(c, /durationMs: live\.durationMs,/);
     // endMs is their sum; keeping it means every existing reader is untouched.
@@ -388,7 +363,7 @@ test('the live cache stores the two numbers the clock is built from', () => {
 test('it still refuses to cache a session with no clock', () => {
     // The pre-existing guard, now load-bearing for the restore too: caching a
     // clockless session would write liveStartTimeMs: undefined.
-    const c = code(member('_cacheActiveSession(live)'));
+    const c = code(method(APP, '_cacheActiveSession'));
     assert.match(c, /if \(!live \|\| !live\.liveStartTimeMs \|\| !live\.durationMs\) return;/);
 });
 
@@ -411,7 +386,7 @@ test('the shared clock is still never persisted to the timer key', () => {
 test('the fallback order is snapshot, then cache, then per-device', () => {
     // Order matters: a cache consulted first would let a stale window override
     // the session doc the teacher just changed.
-    const c = code(member('_startSessionClock()'));
+    const c = code(method(APP, '_startSessionClock'));
     const iLive = c.indexOf('this._liveSession');
     const iCache = c.indexOf('_cachedSharedClock()');
     const iLocal = c.indexOf('SessionTimer.start()');

@@ -20,45 +20,17 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, methodBody } from './source.mjs';
 
-
-// Pull one method out of app.js by matching braces from its signature.
-function extractMethod(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} not found — has it been renamed?`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        // Comments must be skipped, not just strings: the handler body contains
-        // apostrophes inside // comments ("every WATCHER's ..."), and treating
-        // one as a string opener throws the brace matching off completely.
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance — extraction is unreliable`);
-    return src.slice(open, i + 1);
-}
 
 const APP_SRC = appSource();
-const BODY = extractMethod(APP_SRC, '_onPendingSubmissionRemoved(docId, data) {');
+const BODY = methodBody(APP_SRC, '_onPendingSubmissionRemoved');
 // The fix factored two helpers out of the handler — the role-aware button
 // restorer and the same-location predicate the fix guards on. Lifted the same
 // way and bound onto `self`, so the tests exercise the real collaborators
 // rather than stubs that could drift from them.
-const RESTORE_BTN = extractMethod(APP_SRC, '_restoreSubmitButtonAffordance() {');
-const SAME_LOCATION = extractMethod(APP_SRC, '_pendingDocIsForCurrentLocation(data) {');
+const RESTORE_BTN = methodBody(APP_SRC, '_restoreSubmitButtonAffordance');
+const SAME_LOCATION = methodBody(APP_SRC, '_pendingDocIsForCurrentLocation');
 
 // Build a callable handler plus the stub state it reads.
 function makeHandler({ studentId = 'S001', currentLocationIndex = 0,

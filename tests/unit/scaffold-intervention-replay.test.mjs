@@ -29,35 +29,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
-
-/** Brace-match a CLASS method out of app.js, string- and comment-aware. */
-function lift(signature) {
-    const at = APP.indexOf('\n    ' + signature);
-    assert.notEqual(at, -1, `${signature} must still exist`);
-    const start = at + 5;
-    let i = APP.indexOf('{', start);
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], n = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return APP.slice(start, i + 1);
-}
 
 // ---------------------------------------------------------------------------
 // A fixed clock, built from LOCAL date parts so the "same calendar day"
@@ -134,18 +108,18 @@ function device({ teamId = 'T007', week = 5, seed = null } = {}) {
         'firebase', 'localStorage', 'window', 'document', 'Date', 'Number',
         'JSON', 'console', 'Array', 'Set',
         `return ({
-            ${lift('_initTeacherInterventionsListener() {')},
-            ${lift('_hasScaffoldOverrideState() {')},
-            ${lift('_teacherChannelSinceIso(nowMs) {')},
-            ${lift('_listenTeacherChannel(db, collection, teamId, sinceIso, onSnap, onErr) {')},
-            ${lift('_teardownTeacherInterventionsListener() {')},
-            ${lift('_orderInterventions(changes) {')},
-            ${lift('_isCurrentLessonDay(createdAt) {')},
-            ${lift('_scaffoldOverrideKey() {')},
-            ${lift('_getScaffoldOverride() {')},
-            ${lift('_writeScaffoldOverride(level, week) {')},
-            ${lift('_clearScaffoldingBump(live) {')},
-            ${lift('_applyScaffoldingBump(live) {')}
+            ${method(APP, '_initTeacherInterventionsListener')},
+            ${method(APP, '_hasScaffoldOverrideState')},
+            ${method(APP, '_teacherChannelSinceIso')},
+            ${method(APP, '_listenTeacherChannel')},
+            ${method(APP, '_teardownTeacherInterventionsListener')},
+            ${method(APP, '_orderInterventions')},
+            ${method(APP, '_isCurrentLessonDay')},
+            ${method(APP, '_scaffoldOverrideKey')},
+            ${method(APP, '_getScaffoldOverride')},
+            ${method(APP, '_writeScaffoldOverride')},
+            ${method(APP, '_clearScaffoldingBump')},
+            ${method(APP, '_applyScaffoldingBump')}
         });`
     )(firebase_, localStorage_, {}, { getElementById: () => null }, FakeDate,
         Number, JSON, { log() {}, warn() {} }, Array, Set);

@@ -42,7 +42,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, fn as fnOf, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -56,19 +56,6 @@ const code = (src) => src
     .replace(/^[ \t]*\/\/.*$/gm, '')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/<!--[\s\S]*?-->/g, '');
-
-/** Balanced-brace extraction from an anchor. */
-function block(src, anchor) {
-    const at = src.indexOf(anchor);
-    assert.notEqual(at, -1, anchor + ' not found');
-    const open = src.indexOf('{', at + anchor.length - 1);
-    let depth = 0;
-    for (let i = open; i < src.length; i++) {
-        if (src[i] === '{') depth++;
-        else if (src[i] === '}') { depth--; if (depth === 0) return src.slice(at, i + 1); }
-    }
-    throw new Error('unbalanced: ' + anchor);
-}
 
 // ── 1. the shared tablet ─────────────────────────────────────────────────
 
@@ -97,7 +84,7 @@ function tablet() {
     ctx.self = ctx;
     vm.createContext(ctx);
     vm.runInContext(PID, ctx, { filename: 'pseudonymised-ids.js' });
-    vm.runInContext(block(CFG, 'window.MARSVET_clearStudentState = function (opts) {') + ';', ctx);
+    vm.runInContext(fnOf(CFG, 'MARSVET_clearStudentState') + ';', ctx);
     return {
         ctx, store,
         mint: (c) => ctx.window.PseudonymisedIds.mintStudentId(c),
@@ -197,7 +184,7 @@ test('the questionnaire refuses to submit for a withdrawn device', () => {
 test('it reads storage directly, because app.js is not on this page', () => {
     // Asking window.ConsentManager here would answer undefined and the gate
     // would be decorative.
-    const fn = block(code(RQ), 'function consentWithdrawn() {');
+    const fn = fnOf(code(RQ), 'consentWithdrawn');
     assert.match(fn, /localStorage\.getItem\('marsvet_guest_mode'\) === 'true'/);
     assert.match(fn, /c\.declined === true \|\| c\.dataCollection === false/);
     assert.ok(!/window\.ConsentManager/.test(fn));
@@ -207,13 +194,13 @@ test('absent is not refused — the paper arm consented on paper', () => {
     // The same page is the teacher-run kiosk for PAPER_* students, who have no
     // app consent record at all. A blanket "no record, no submission" gate
     // would silently delete an arm of the study.
-    const fn = block(code(RQ), 'function consentWithdrawn() {');
+    const fn = fnOf(code(RQ), 'consentWithdrawn');
     assert.match(fn, /if \(!raw\) return false;/);
     assert.match(fn, /catch \(e\) \{\s*return false;/, 'unreadable storage is not a withdrawal');
 });
 
 test('a withdrawal stops the queue from transmitting later', () => {
-    const fn = block(code(RQ), 'async function flushQueue() {');
+    const fn = fnOf(code(RQ), 'flushQueue');
     assert.match(fn, /if \(consentWithdrawn\(\)\) return;/);
     const at = fn.indexOf('consentWithdrawn()');
     const read = fn.indexOf('QUEUE_KEY');
@@ -224,7 +211,7 @@ test('the queue is left in place, not destroyed', () => {
     // It is the student's own data, and the "Delete my data" branch of
     // withdrawal already clears it. A device merely holding it has published
     // nothing.
-    const fn = block(code(RQ), 'async function flushQueue() {');
+    const fn = fnOf(code(RQ), 'flushQueue');
     const guard = fn.slice(fn.indexOf('consentWithdrawn()'), fn.indexOf('consentWithdrawn()') + 120);
     assert.ok(!/removeItem/.test(guard));
 });
@@ -232,7 +219,7 @@ test('the queue is left in place, not destroyed', () => {
 // ── 3. the pending submission ────────────────────────────────────────────
 
 test('a withdrawn student stops writing their report to Firestore', () => {
-    const fn = block(code(SL), 'async writePendingSubmission(data) {');
+    const fn = method(code(SL), 'writePendingSubmission');
     assert.match(fn, /if \(this\._consentWithdrawn\(\)\) \{/);
     const gate = fn.indexOf('_consentWithdrawn()');
     const write = fn.indexOf('.set(doc)');
@@ -243,7 +230,7 @@ test('it can answer on the AR page, where ConsentManager does not exist', () => 
     // scene-viewer.html loads session-lock.js and NOT app.js, so a gate that
     // only asked window.ConsentManager would wave everything through on the
     // surface where most of a lesson happens.
-    const fn = block(code(SL), '_consentWithdrawn() {');
+    const fn = method(code(SL), '_consentWithdrawn');
     assert.match(fn, /window\.ConsentManager/, 'prefer the real thing when it is there');
     assert.match(fn, /localStorage\.getItem\('marsvet_guest_mode'\) === 'true'/,
         'and read storage directly when it is not');
@@ -253,9 +240,9 @@ test('it can answer on the AR page, where ConsentManager does not exist', () => 
 // ── 4. the draft that crossed students ───────────────────────────────────
 
 test('a draft records WHO was answering', () => {
-    const fn = block(code(RQ), 'function saveDraft() {');
+    const fn = fnOf(code(RQ), 'saveDraft');
     assert.match(fn, /owner: draftOwner\(\)/);
-    const owner = block(code(RQ), 'function draftOwner() {');
+    const owner = fnOf(code(RQ), 'draftOwner');
     assert.match(owner, /if \(AUTO_ID\) return 'id:' \+ AUTO_ID;/);
     assert.match(owner, /return both === '\|' \? '' : 'free:' \+ both;/,
         'a kiosk student who has typed nothing yet owns nothing yet');
@@ -274,7 +261,7 @@ test('a draft that is not provably yours is never adopted silently', () => {
 test('the offer does not tell the next student whose answers they are', () => {
     // Naming the previous student to the next one would be its own leak on a
     // shared kiosk.
-    const fn = block(code(RQ), 'function offerDraft(adopt) {');
+    const fn = fnOf(code(RQ), 'offerDraft');
     assert.match(fn, /Υπάρχουν μισοσυμπληρωμένες απαντήσεις σε αυτή τη συσκευή/, 'EL');
     assert.match(fn, /There are unfinished answers on the device/, 'EN');
     assert.ok(!/AUTO_ID|student-name|draft\.owner/.test(fn),
@@ -282,12 +269,12 @@ test('the offer does not tell the next student whose answers they are', () => {
 });
 
 test('accepting the offer re-stamps the draft as the new owner\'s', () => {
-    const fn = block(code(RQ), 'function offerDraft(adopt) {');
+    const fn = fnOf(code(RQ), 'offerDraft');
     assert.match(fn, /adopt\(\);[\s\S]*saveDraft\(\);/);
 });
 
 test('declining it clears the answers, not just the bar', () => {
-    const fn = block(code(RQ), 'function offerDraft(adopt) {');
+    const fn = fnOf(code(RQ), 'offerDraft');
     const no = fn.slice(fn.indexOf('no.onclick'));
     assert.match(no, /clearDraft\(\);/);
     assert.match(no, /delete answerStash\[k\]/);
@@ -306,13 +293,13 @@ test('a teacher-set wave cannot be changed by the student', () => {
 });
 
 test('and the kiosk hand-over puts it back', () => {
-    const fn = block(code(RQ), 'function resetForNextStudent() {');
+    const fn = fnOf(code(RQ), 'resetForNextStudent');
     assert.match(fn, /restoreTeacherWave\(\);/);
 });
 
 test('with no ?t= the select stays live — that is the teacher choosing', () => {
     // Disabling it unconditionally would leave no way to pick a wave at all.
-    const fn = block(code(RQ), 'function restoreTeacherWave() {');
+    const fn = fnOf(code(RQ), 'restoreTeacherWave');
     assert.match(fn, /if \(!sel \|\| !teacherWave\) return;/);
 });
 
@@ -329,7 +316,7 @@ test('the paper-arm erasure guard is deliberately narrow — leave it', () => {
     // Pinned here so nobody "fixes" it later. The real gap — the paper arm
     // has no consent notice and no withdrawal route — is a product decision,
     // not a line change, and is recorded as open instead of guessed at here.
-    const fn = block(code(PID), 'getDeviceStudentIds(');
+    const fn = method(code(PID), 'getDeviceStudentIds');
     assert.match(fn, /if \(!this\.STUDENT_ID_REGEX\.test\(id\) && !this\.isProvisionalStudentId\(id\)\) return;/,
         'the guard stays exactly as it is');
 });

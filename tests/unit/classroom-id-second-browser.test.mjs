@@ -20,32 +20,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const HUB = hubSource();
 const IDS = readSource(resolve(repo, 'ar-app/js/pseudonymised-ids.js'), 'utf8');
-
-/** A function, brace-matched from its signature, strings and comments aware. */
-function fn(src, sig) {
-    const at = src.indexOf(sig);
-    if (at === -1) return null;
-    let depth = 0, i = at + sig.length - 1, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1);
-}
 
 /** One fresh browser of the teacher: the real PseudonymisedIds and the real saveClasses. */
 function browser() {
@@ -61,9 +41,9 @@ function browser() {
     vm.runInContext(IDS, ctx);
     const Ids = ctx.window.PseudonymisedIds;
     Ids._syncToFirebase = () => {};
-    const save = fn(HUB, 'function saveClasses(classes) {');
+    const save = fn(HUB, 'saveClasses');
     assert.ok(save, 'saveClasses must still exist');
-    const helper = fn(HUB, 'function mcBumpClassIds(classes) {') || '';
+    const helper = fn(HUB, 'mcBumpClassIds') || '';
     // eslint-disable-next-line no-new-func
     const saveClasses = new Function('window', 'localStorage', 'db', 'PseudonymisedIds', 'mcSanitiseClassSettings', 'console',
         save + '\n' + helper + '\nreturn saveClasses;')(

@@ -32,8 +32,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve } from 'node:path';
-import { appSource, hubSource, repoSource } from './source.mjs';
+import { appSource, hubSource, repoSource, fn, method } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 
@@ -53,31 +52,6 @@ const LINT = read('tests/audit-copy.mjs');
 // δείκτ- (marker), κάμερ- (camera), σαρωτ- (scanner), στρέψε/στόχευσε (point).
 const EN_BAD = /\bmarkers?\b|\bcamera\b/i;
 const EL_BAD = /δείκτ|κάμερ|σαρωτ|στρέψε|στόχευσε/i;
-
-/** Brace-match a function out of the source, skipping strings and comments. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
 
 /** One catalogue entry's { en, el } by key, read from the source text. */
 function entry(src, key) {
@@ -110,8 +84,8 @@ function runAction(actionId, signal, teams) {
             add: (data) => { writes.push({ name, id: null, data }); return Promise.resolve(); },
         }),
     };
-    const parts = [lift(AQ, 'function writeHintDoc(teamId, payload) {'),
-        lift(AQ, 'function handleAction(actionId, signal) {')].join('\n');
+    const parts = [fn(AQ, 'writeHintDoc'),
+        fn(AQ, 'handleAction')].join('\n');
     // eslint-disable-next-line no-new-func
     const handleAction = new Function('getDb', 'currentLang', 'toast', 'getTeams', 'getCurrentSession', 'stubbed',
         `${parts}; return handleAction;`)(
@@ -132,7 +106,7 @@ test('case 1: the team-stuck card says what the evaluator measured, in both lang
     for (const s of [stuck.headline.en, stuck.detail.en]) assert.ok(!EN_BAD.test(s), s);
     for (const s of [stuck.headline.el, stuck.detail.el]) assert.ok(!EL_BAD.test(s), s);
     // The minutes the copy quotes are the evaluator's idle time.
-    const ev = lift(AQ, 'function evalTeamStuck(session, teams, now) {');
+    const ev = fn(AQ, 'evalTeamStuck');
     assert.match(ev, /var IDLE_MIN = 5;/);
     assert.match(ev, /tokens: \{ minutes: String\(idleMin\) \}/);
     // The spec's own usage notes no longer describe a marker re-acquiring.
@@ -162,7 +136,7 @@ test('case 3: writeHintDoc carries textEl, and a hint without one stores null ra
         set: (data) => { writes.push({ name, id, data }); return Promise.resolve(); } }) }) };
     // eslint-disable-next-line no-new-func
     const writeHintDoc = new Function('getDb',
-        `${lift(AQ, 'function writeHintDoc(teamId, payload) {')}; return writeHintDoc;`)(() => fakeDb);
+        `${fn(AQ, 'writeHintDoc')}; return writeHintDoc;`)(() => fakeDb);
     assert.equal(await writeHintDoc('t1', { text: 'a', textEl: 'α', kind: 'hint' }), true);
     assert.equal(await writeHintDoc('t2', { text: 'b' }), true);
     assert.equal(writes[0].data.textEl, 'α');
@@ -209,13 +183,13 @@ test('case 5: every team-addressed card leads with the team name and falls back 
         teamDrafts: [], helpRequests: [], submissions: [],
     };
     const parts = [
-        lift(AQ, 'function sessionIsOpen(session) {'),
-        lift(AQ, 'function isPaperArmTeam(team) {'),
-        lift(AQ, 'function evalNotJoined(session, teams, now) {'),
-        lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
-        lift(AQ, 'function evalIdleWriter(session, teams, now) {'),
-        lift(AQ, 'function evalHelpRequested(session, teams, now) {'),
-        lift(AQ, 'function evalSubmissionFlagged(session, teams, now) {'),
+        fn(AQ, 'sessionIsOpen'),
+        fn(AQ, 'isPaperArmTeam'),
+        fn(AQ, 'evalNotJoined'),
+        fn(AQ, 'evalTeamStuck'),
+        fn(AQ, 'evalIdleWriter'),
+        fn(AQ, 'evalHelpRequested'),
+        fn(AQ, 'evalSubmissionFlagged'),
     ].join('\n');
     // eslint-disable-next-line no-new-func
     const ev = new Function('caches', 'contentText', 'L',
@@ -359,7 +333,7 @@ test('case 9: the copy linter carries the no-markers rule and reaches every surf
 });
 
 test('case 10: the student app reads textEl for Greek, and the hints rule accepts it', () => {
-    const listener = lift(APP, '_initTeacherHintsListener() {');
+    const listener = method(APP, '_initTeacherHintsListener');
     assert.match(listener,
         /const hintText = \(this\.currentLanguage === 'el' && data\.textEl\) \? data\.textEl : data\.text;/);
     assert.match(listener, /_listenTeacherChannel\(db, 'hints'/);
@@ -387,7 +361,7 @@ test('case 11: Send nudge writes English and Greek, whatever the teacher\'s chro
     assert.ok(!/text: lang ===/.test(nudge), 'text is not chosen by the teacher\'s language');
     // The student app reads nudges docs through the same handler, and the
     // nudges rule has no key lock that would refuse textEl.
-    const listener = lift(APP, '_initTeacherHintsListener() {');
+    const listener = method(APP, '_initTeacherHintsListener');
     assert.match(listener, /_listenTeacherChannel\(db, 'nudges'[\s\S]*?forEach\(handle\)/);
     const at = RULES.indexOf('match /nudges/{');
     assert.notEqual(at, -1);

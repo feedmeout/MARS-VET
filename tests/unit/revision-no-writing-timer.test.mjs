@@ -25,31 +25,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** showWritingTask, from its signature to its matching brace (quote-aware). */
-function methodBody(signature) {
-    const start = APP.indexOf('\n    ' + signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    let i = start + 5 + signature.length - 1;
-    let depth = 0, inStr = null;
-    for (; i < APP.length; i++) {
-        const c = APP[i], n = APP[i + 1];
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { i = APP.indexOf('\n', i); continue; }
-        if (c === '/' && n === '*') { i = APP.indexOf('*/', i) + 1; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) return APP.slice(start + 5, i + 1); }
-    }
-    assert.fail(`unbalanced braces extracting ${signature}`);
-}
-
-const SHOW = code(methodBody('showWritingTask() {'));
+const SHOW = code(method(APP, 'showWritingTask'));
 
 test('case 1: the writing timer is not started, on the revision screen or any other', () => {
     assert.doesNotMatch(SHOW, /WritingTaskTimer\.start\(/, 'no report clock at all');

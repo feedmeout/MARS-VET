@@ -19,30 +19,13 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const TMUI = read('ar-app/js/team-manager-ui.js');
-
-/** A function of hub.html, brace-matched from its signature, strings and line comments aware. */
-function fn(sig) {
-    const at = HUB.indexOf(sig);
-    assert.notEqual(at, -1, `${sig} must be in hub.html`);
-    let depth = 0, i = HUB.indexOf('{', at), inStr = null, inLine = false;
-    for (; i < HUB.length; i++) {
-        const c = HUB[i];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (!inStr && c === '/' && HUB[i + 1] === '/') { inLine = true; i++; continue; }
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return HUB.slice(at, i + 1);
-}
 
 const STATES = { ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' };
 
@@ -59,7 +42,7 @@ test('a class opens on Teams, on Session while its lesson runs, and a second cli
     ctx.AppState = ctx.window.AppState;
     ctx.mcRenderClassList = () => { ctx.renders++; };
     vm.createContext(ctx);
-    vm.runInContext(fn('function mcDefaultTabFor(name) {') + '\n' + fn('function mcSelectClass(name) {'), ctx);
+    vm.runInContext(fn(HUB, 'mcDefaultTabFor') + '\n' + fn(HUB, 'mcSelectClass'), ctx);
     ctx.currentSession = { className: 'Tourism', state: 'active' };
     assert.equal(ctx.mcDefaultTabFor('Tourism'), 'session');
     assert.equal(ctx.mcDefaultTabFor('HVAC'), 'teams');
@@ -78,7 +61,7 @@ test('the rail shows only while a lesson runs', () => {
     const now = Date.now();
     const ctx = { SESSION_STATES: STATES, Date, Number, currentSession: null };
     vm.createContext(ctx);
-    vm.runInContext(fn('function mcAttnRailWanted() {'), ctx);
+    vm.runInContext(fn(HUB, 'mcAttnRailWanted'), ctx);
     assert.equal(ctx.mcAttnRailWanted(), false, 'no lesson');
     ctx.currentSession = { state: 'active', startTime: new Date(now - 60000).toISOString() };
     assert.equal(ctx.mcAttnRailWanted(), true);
@@ -110,8 +93,8 @@ test('open beside the class whose lesson runs, folded beside another, until the 
     ctx.window = { AppState: { getSelectedClassName: () => ctx.selected } };
     ctx.AppState = ctx.window.AppState;
     vm.createContext(ctx);
-    vm.runInContext([fn('function mcAttnRailWanted() {'), fn('function mcSyncAttnRail() {'), fn('function mcSyncAttnCount() {'),
-        fn('function mcToggleAttnRail() {')].join('\n'), ctx);
+    vm.runInContext([fn(HUB, 'mcAttnRailWanted'), fn(HUB, 'mcSyncAttnRail'), fn(HUB, 'mcSyncAttnCount'),
+        fn(HUB, 'mcToggleAttnRail')].join('\n'), ctx);
     ctx.mcSyncAttnRail();
     assert.equal(aside.hidden, false, 'a lesson runs');
     assert.ok(aside.cls.has('mc-attn-folded'), 'folded beside a class whose lesson is not running');

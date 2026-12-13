@@ -37,7 +37,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -45,25 +45,6 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const APP = appSource();
 const INDEX = read('ar-app/index.html');
-
-function method(src, sig) {
-    const at = src.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found — renamed?');
-    let d = 0, i = src.indexOf('{', at), s = null, l = false, b = false;
-    for (; i < src.length; i++) {
-        const c = src[i], n = src[i + 1];
-        if (l) { if (c === '\n') l = false; continue; }
-        if (b) { if (c === '*' && n === '/') { b = false; i++; } continue; }
-        if (s) { if (c === '\\') { i++; continue; } if (c === s) s = null; continue; }
-        if (c === '/' && n === '/') { l = true; i++; continue; }
-        if (c === '/' && n === '*') { b = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { s = c; continue; }
-        if (c === '{') d++;
-        else if (c === '}') { d--; if (d === 0) break; }
-    }
-    assert.equal(d, 0, sig + ' braces did not balance');
-    return src.slice(at, i + 1).trim();
-}
 
 // The real role <option> values, off index.html — the same list the picker
 // reads at runtime, which is where 'critic' came from.
@@ -106,10 +87,10 @@ function picker({ myPast, claims, myId, members }) {
     ctx.globalThis = ctx;
     vm.createContext(ctx);
     vm.runInContext('var app = {\n'
-        + method(APP, '_effectiveMarkedOutRoles() {') + ',\n'
-        + method(APP, '_applyRoleAvailability() {') + ',\n'
-        + method(APP, '_rolesThisTeamUses(allRoles) {') + ',\n'
-        + method(APP, '_usesStandaloneCritic() {') + ',\n'
+        + method(APP, '_effectiveMarkedOutRoles') + ',\n'
+        + method(APP, '_applyRoleAvailability') + ',\n'
+        + method(APP, '_rolesThisTeamUses') + ',\n'
+        + method(APP, '_usesStandaloneCritic') + ',\n'
         + '  currentRole: "", _roleClaimWeek: null,\n'
         + '  updateStartButton() {},\n'
         + '  _getTeamSize() { return this._size; },\n'
@@ -224,17 +205,17 @@ test('no reachable state leaves a seated student with nothing to pick', () => {
 test('the valve and the availability pass ask the same helper', () => {
     // Separate copies of "does the team use a Critic" could answer it
     // differently, so there is one helper.
-    assert.match(method(APP, '_effectiveMarkedOutRoles() {'),
+    assert.match(method(APP, '_effectiveMarkedOutRoles'),
         /this\._rolesThisTeamUses\(allRoles\)/);
-    assert.match(method(APP, '_rolesThisTeamUses(allRoles) {'),
+    assert.match(method(APP, '_rolesThisTeamUses'),
         /this\._usesStandaloneCritic\(\)/);
-    assert.match(method(APP, '_applyRoleAvailability() {'),
+    assert.match(method(APP, '_applyRoleAvailability'),
         /const noCritic = !this\._usesStandaloneCritic\(\);/);
     // And the helper still degrades the way the old inline copy did.
-    assert.match(method(APP, '_usesStandaloneCritic() {'),
+    assert.match(method(APP, '_usesStandaloneCritic'),
         /window\.TeamSize\.usesStandaloneCritic\(this\._rosterMembers\(\), this\.teamId\)/);
     // (Updated: without TeamSize it reads capacity >= 3, since a team of
     // three seats the Critic on its own now; only a team of two does not.)
-    assert.match(method(APP, '_usesStandaloneCritic() {'),
+    assert.match(method(APP, '_usesStandaloneCritic'),
         /this\._getTeamSize\(\) >= 3/);
 });

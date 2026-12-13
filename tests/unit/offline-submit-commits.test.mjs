@@ -39,7 +39,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -49,32 +49,6 @@ const LOCK = read('ar-app/js/session-lock.js');
 
 // Code only — the fix quotes the old unreachable catch in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-match a CLASS method out of app.js (closes on `\n    }`, no comma). */
-function lift(signature) {
-    const at = APP.indexOf('\n    ' + signature);
-    assert.notEqual(at, -1, `${signature} must still exist`);
-    const start = at + 5;
-    let i = APP.indexOf('{', start);
-    let depth = 0, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], n = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && n === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && n === '/') { inLine = true; i++; continue; }
-        if (c === '/' && n === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return APP.slice(start, i + 1);
-}
 
 /** A device with the real fallback + marker methods composed on. */
 function recorder({ hasUndoUI = true } = {}) {
@@ -107,9 +81,9 @@ function recorder({ hasUndoUI = true } = {}) {
     };
     const obj = new Function('window', 'Set', 'localStorage',
         `return ({
-            ${lift('_localSubmitFallback(ctx) {')},
-            ${lift('_markWritingAnalyticsCommitted(key) {')},
-            ${lift('_persistWritingCommitted() {')}
+            ${method(APP, '_localSubmitFallback')},
+            ${method(APP, '_markWritingAnalyticsCommitted')},
+            ${method(APP, '_persistWritingCommitted')}
         });`)(window_, Set, localStorage_);
     for (const k of Object.keys(obj)) self[k] = obj[k];
     return {

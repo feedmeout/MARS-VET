@@ -21,31 +21,14 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP = appSource();
 const I18N = readFileSync(resolve(repo, 'ar-app/js/login-i18n.js'), 'utf8');
 
-/** Brace-matched source of a class method (no regex literals with quotes/braces inside). */
-function methodSource(signature) {
-    const start = APP.indexOf('\n    ' + signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    let i = start + 5 + signature.length - 1;
-    let depth = 0, inStr = null;
-    for (; i < APP.length; i++) {
-        const c = APP[i], n = APP[i + 1];
-        if (inStr) { if (c === '\\') { i++; continue; } if (c === inStr) inStr = null; continue; }
-        if (c === '/' && n === '/') { i = APP.indexOf('\n', i); continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) return APP.slice(start + 5, i + 1); }
-    }
-    assert.fail(`unbalanced braces extracting ${signature}`);
-}
-
-const SRC = methodSource('extractChecklistFromTemplate(template) {');
+const SRC = method(APP, 'extractChecklistFromTemplate');
 
 const GREEK = {
     'writing.checklistFollowTask': 'Ακολουθήστε την οδηγία της εργασίας.',

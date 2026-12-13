@@ -35,7 +35,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -44,13 +44,6 @@ const APP = appSource();
 
 const PRACTICE_ID = 'week0-ministry-01';
 const REGULAR = { id: 'hvac-refrigeration-01', week: 1 };
-
-/** A class method of app.js, from its signature to its closing brace. */
-function methodSrc(sig) {
-    const at = APP.indexOf('\n    ' + sig);
-    assert.notEqual(at, -1, sig + ' not found');
-    return APP.slice(at, APP.indexOf('\n    }\n', at) + 6).trim();
-}
 
 /** The four places a student can be, by arm and class setting. */
 const ARMS = [
@@ -88,8 +81,8 @@ function device({ condition = null, classShared = false, scenario = REGULAR, wit
     ctx.ConditionSystem.currentCondition = condition;
     if (withApp) {
         vm.runInContext('var app = {\n'
-            + methodSrc('_sharedInformation(condition) {') + ',\n'
-            + methodSrc('_visibilityCondition(condition) {') + ',\n'
+            + method(APP, '_sharedInformation') + ',\n'
+            + method(APP, '_visibilityCondition') + ',\n'
             + '  teamId: "T1", currentRole: "navigator", currentLanguage: "en",\n'
             + '  _getEffectiveRoles() { return ["navigator"]; }, _getTeamSize() { return 4; }\n'
             + '};', ctx);

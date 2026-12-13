@@ -22,7 +22,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,36 +33,11 @@ const LA_SRC = read('ar-app/analytics/la-module.js');
 // Code only — a comment quotes the old tally and the dead call to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** Brace-match a method out of the class, skipping strings and comments. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    assert.equal(depth, 0, `${signature} braces did not balance`);
-    return src.slice(start, i + 1);
-}
-
 /** The real checkConsensus, as an object method. */
 const consensusOf = (() => {
     // eslint-disable-next-line no-new-func
     const obj = new Function('Date', 'Object', 'Set', 'Math',
-        `return ({ ${lift(DEC, 'checkConsensus() {')} });`)(Date, Object, Set, Math);
+        `return ({ ${method(DEC, 'checkConsensus')} });`)(Date, Object, Set, Math);
     return (votes, teamSize, votingStartTime = null) =>
         obj.checkConsensus.call({ currentVotes: votes, teamSize, votingStartTime });
 })();
@@ -165,7 +140,7 @@ test('the OLD placement really produced ~0 — demonstrated', () => {
 // ── The bridge ──────────────────────────────────────────────────────────────
 
 test('selectOption now logs decision_made', () => {
-    const fn = code(lift(DEC, 'async selectOption(option, buttonElement) {'));
+    const fn = code(method(DEC, 'selectOption'));
     assert.match(fn, /window\.LA\.trackDecisionWithConsensus\(\{/);
 });
 
@@ -180,7 +155,7 @@ test('it was dead code before — the emitter had no callers', () => {
 
 test('the full consensus payload is carried, not a subset', () => {
     // The columns research-data-export builds from the decision_made event.
-    const fn = code(lift(DEC, 'async selectOption(option, buttonElement) {'));
+    const fn = code(method(DEC, 'selectOption'));
     for (const field of ['consensusReached', 'isUnanimous', 'isMajority',
                          'timeToConsensusSeconds', 'votingPattern', 'voteCounts',
                          'totalVotes', 'dissenterRoles', 'isOptimal',
@@ -198,7 +173,7 @@ test('the RECEIVER carries the payload too, not just the sender', () => {
     // tiedOptions: on a tie checkConsensus picks the "winner" by sorting the
     // tied option ids, so without those flags an arbitrary pick is
     // indistinguishable from a real majority in the exported record.
-    const fn = code(lift(LA_SRC, 'trackDecisionWithConsensus(decisionData) {'));
+    const fn = code(method(LA_SRC, 'trackDecisionWithConsensus'));
     for (const field of ['selectedOption', 'dissenterRoles', 'voteCounts',
                          'votingPattern', 'isTie', 'tiedOptions',
                          'discussionWindowSeconds']) {
@@ -217,7 +192,7 @@ test('dissent is measured against the SUBMITTED answer, not the plurality', () =
         'the caller has to be able to say what was actually submitted');
     assert.match(DEC, /this\.getVotingPattern\(option\.id\)/,
         'and selectOption has to pass it');
-    const fn = code(lift(DEC, 'getVotingPattern(decidedOption = null) {'));
+    const fn = code(method(DEC, 'getVotingPattern'));
     assert.match(fn, /const reference = decidedOption \|\| pattern\.consensusResult\.winningOption;/,
         'falling back to the plurality only when the caller does not know');
     assert.ok(!/vote !== pattern\.consensusResult\.winningOption/.test(fn),
@@ -228,7 +203,7 @@ test('locationIndex uses the field this object actually has', () => {
     // `currentLocationIndex` is app.js's name; on DecisionSystem the field is
     // `locationIndex`, set by the viewer. The wrong one would have written
     // null into every row while looking completely correct.
-    const fn = code(lift(DEC, 'async selectOption(option, buttonElement) {'));
+    const fn = code(method(DEC, 'selectOption'));
     assert.match(fn, /locationIndex: this\.locationIndex \?\? null,/);
     assert.ok(!/this\.currentLocationIndex/.test(code(DEC)),
         'that field does not exist on this class');
@@ -238,7 +213,7 @@ test('locationIndex uses the field this object actually has', () => {
 test('it logs on the submitting device only', () => {
     // The mirrored copies on teammates' devices carry remote=true; logging
     // there too would multiply every team's decision count by its size.
-    const fn = code(lift(DEC, 'async selectOption(option, buttonElement) {'));
+    const fn = code(method(DEC, 'selectOption'));
     const at = fn.indexOf('window.LA.trackDecisionWithConsensus({');
     const before = fn.slice(0, at);
     assert.match(before, /remote = false|remote: false/,
@@ -254,14 +229,14 @@ test('it logs on the submitting device only', () => {
 
 test('the call is guarded, so a missing LA cannot break a decision', () => {
     // decision-system.js also runs on surfaces without the analytics module.
-    const fn = code(lift(DEC, 'async selectOption(option, buttonElement) {'));
+    const fn = code(method(DEC, 'selectOption'));
     assert.match(fn,
         /if \(window\.LA && typeof window\.LA\.trackDecisionWithConsensus === 'function'\)/);
 });
 
 test('the DOM event is still dispatched — nothing downstream is dropped', () => {
     // dialogue-system.js listens for it.
-    const fn = code(lift(DEC, 'async selectOption(option, buttonElement) {'));
+    const fn = code(method(DEC, 'selectOption'));
     assert.match(fn, /window\.dispatchEvent\(new CustomEvent\('decision-made'/);
     const at = fn.indexOf('window.LA.trackDecisionWithConsensus({');
     assert.ok(at < fn.indexOf("new CustomEvent('decision-made'"),
@@ -271,7 +246,7 @@ test('the DOM event is still dispatched — nothing downstream is dropped', () =
 test('trackDecisionWithConsensus still refuses when no session is active', () => {
     // Which is why the fix had to land first: on scene-viewer the call would
     // have been one more silent no-op.
-    const fn = lift(LA_SRC, 'trackDecisionWithConsensus(decisionData) {');
+    const fn = method(LA_SRC, 'trackDecisionWithConsensus');
     assert.match(fn, /if \(!this\.isActive\) return;/);
 });
 

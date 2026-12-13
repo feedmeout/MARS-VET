@@ -36,7 +36,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -45,24 +45,10 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 
-/** A function body, brace-matched from its signature. */
-function body(src, sig) {
-    const at = src.indexOf(sig);
-    assert.notEqual(at, -1, 'missing: ' + sig);
-    let i = at + sig.length - 1;
-    while (src[i] !== '{') i++;
-    let depth = 0;
-    for (let j = i; j < src.length; j++) {
-        if (src[j] === '{') depth++;
-        else if (src[j] === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
-    }
-    throw new Error('unbalanced: ' + sig);
-}
-
 // ── the rail re-reads the roster while a lesson runs ────────────────────────
 
 test('the rail re-hydrates the class teams on its poll', () => {
-    const fn = body(AQ, 'function refresh() {');
+    const fn = fnBody(AQ, 'refresh');
     const iHydrate = fn.indexOf('hydrateTeamsIfStale()');
     const iCompute = fn.indexOf('computeSignals()');
     assert.notEqual(iHydrate, -1, 'the roster is frozen at page-load again');
@@ -70,7 +56,7 @@ test('the rail re-hydrates the class teams on its poll', () => {
 });
 
 test('only while a lesson is actually live', () => {
-    const fn = body(AQ, 'function hydrateTeamsIfStale() {');
+    const fn = fnBody(AQ, 'hydrateTeamsIfStale');
     assert.match(fn, /if \(!session\) return;/);
     assert.match(fn, /if \(!classId\) return;/,
         'a null classId would query every class in the deployment');
@@ -90,13 +76,13 @@ test('only while a lesson is actually live', () => {
 test('and the two gates cannot drift apart', () => {
     // The point of reusing isSessionCurrent rather than restating it: if the
     // rail ever decides a session is over, the query stops with it.
-    const compute = body(AQ, 'function computeSignals() {');
+    const compute = fnBody(AQ, 'computeSignals');
     assert.match(compute, /isSessionCurrent\(/,
         'computeSignals no longer uses it — re-point the hydration at whatever replaced it');
 });
 
 test('throttled, and never two in flight', () => {
-    const fn = body(AQ, 'function hydrateTeamsIfStale() {');
+    const fn = fnBody(AQ, 'hydrateTeamsIfStale');
     assert.match(fn, /if \(state\.teamHydrateInFlight\) return;/);
     assert.match(fn, /\(now - state\.lastTeamHydrateAt\) < TEAM_HYDRATE_MS/);
     // A minute has to stay well inside the join grace, or the fix does not
@@ -109,7 +95,7 @@ test('throttled, and never two in flight', () => {
 });
 
 test('it repaints when the data lands, and survives being offline', () => {
-    const fn = body(AQ, 'function hydrateTeamsIfStale() {');
+    const fn = fnBody(AQ, 'hydrateTeamsIfStale');
     assert.match(fn, /\.then\(function \(\) \{[\s\S]*?computeSignals\(\);[\s\S]*?render\(\);/,
         'the tick that asked is already over — the repaint is the point');
     assert.match(fn, /if \(!state\.mountEl\) return;/,
@@ -121,7 +107,7 @@ test('it repaints when the data lands, and survives being offline', () => {
 test('the guard order cannot fire a query it then throws away', () => {
     // The in-flight check has to come before the stamp, or a slow query
     // starts a second one on the next tick and both write the cache.
-    const fn = body(AQ, 'function hydrateTeamsIfStale() {');
+    const fn = fnBody(AQ, 'hydrateTeamsIfStale');
     assert.ok(fn.indexOf('state.teamHydrateInFlight) return') < fn.indexOf('state.lastTeamHydrateAt = now'));
 });
 
@@ -129,7 +115,7 @@ test('the guard order cannot fire a query it then throws away', () => {
 
 test('both adopt paths arm the clock through the same helper', () => {
     // The bug was a duplicate that drifted; a second copy would drift again.
-    const fn = body(HUB, 'async function loadActiveSession() {');
+    const fn = fnBody(HUB, 'loadActiveSession');
     assert.equal((fn.match(/_armAdoptedSessionClock\(\)/g) || []).length, 2,
         'the localStorage branch and the Firestore recovery branch, both');
     assert.ok(!/startSessionUpdateInterval\(\);\s*\n\s*\} else \{/.test(fn),
@@ -137,7 +123,7 @@ test('both adopt paths arm the clock through the same helper', () => {
 });
 
 test('the helper arms the tick, the auto-lock, and locks an expired one', () => {
-    const fn = body(HUB, 'function _armAdoptedSessionClock() {');
+    const fn = fnBody(HUB, '_armAdoptedSessionClock');
     assert.match(fn, /startSessionUpdateInterval\(\);/, 'the 30s readout tick');
     assert.match(fn, /sessionAutoLockTimer = setTimeout\(/, 'the auto-lock');
     // A lazy `lockClassSession[\s\S]*?\}\s*\}` would be satisfied by the call
@@ -156,12 +142,12 @@ test('the helper arms the tick, the auto-lock, and locks an expired one', () => 
 });
 
 test('it refuses to arm a session that is not there', () => {
-    const fn = body(HUB, 'function _armAdoptedSessionClock() {');
+    const fn = fnBody(HUB, '_armAdoptedSessionClock');
     assert.match(fn, /if \(!currentSession\) return;/);
 });
 
 test('the Firestore branch no longer just repaints', () => {
-    const fn = body(HUB, 'async function loadActiveSession() {');
+    const fn = fnBody(HUB, 'loadActiveSession');
     const at = fn.indexOf('const fbSession =');
     assert.notEqual(at, -1, 'the recovery branch moved — re-point this test');
     const branch = fn.slice(at, fn.indexOf('} catch (error) {', at));

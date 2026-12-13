@@ -25,7 +25,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fn as fnOf } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -36,48 +36,18 @@ const HUB = hubSource();
 // Code only — a comment quotes the discredited formulas to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** Brace-match a function out of the page, skipping strings and comments. */
-function lift(src, signature) {
-    const start = src.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = src.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < src.length; i++) {
-        const c = src[i], next = src[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    const body = src.slice(start, i + 1);
-    // Brace balance instead of a length floor: the fix added a short helper to
-    // the composition, and an arbitrary minimum rejected a correctly
-    // extracted five-line function. Balance is what "not truncated" means.
-    assert.equal(depth, 0, `${signature} braces did not balance — extraction is unreliable`);
-    assert.ok(body.endsWith('}'), `${signature} must end at its closing brace`);
-    return body;
-}
-
 // The four real functions, composed into one realm so the shared metric
 // function calls the real grade scale, the real word counter and the real
 // station count.
 const { computeTeamGradeMetrics, calculateGreekGrade } = (() => {
     const parts = [
-        lift(TD, 'function calculateGreekGrade(completionPct, writingScore, engagementScore) {'),
-        lift(TD, 'function wordCountForSubmission(e) {'),
+        fnOf(TD, 'calculateGreekGrade'),
+        fnOf(TD, 'wordCountForSubmission'),
         // The fix factored the per-scenario station count out of the metric
         // function. Lifted too, so the suite exercises the real collaborator
         // instead of a stub that could drift from it.
-        lift(TD, 'function stationsPerScenario() {'),
-        lift(TD, 'function computeTeamGradeMetrics(allData) {'),
+        fnOf(TD, 'stationsPerScenario'),
+        fnOf(TD, 'computeTeamGradeMetrics'),
     ].join('\n');
     // eslint-disable-next-line no-new-func
     return new Function('window',
@@ -242,7 +212,7 @@ test('the grade is keyed by team, and the reader still accepts the old key', () 
     // discard it silently, which is the exact failure to avoid.
     assert.match(HUB, /batch\.set\(db\.collection\('gradingDecisions'\)\.doc\(eid\), \{/);
     assert.match(HUB, /team: group\.teamName \|\| null,/);
-    const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
+    const overlay = fnOf(TD, 'fetchManualTeamGrades');
     assert.match(overlay, /const team = d\.team \|\| d\.teamName;/);
     // And the second writer really is gone, so `teamName` can only be legacy.
     assert.ok(!/collection\('gradingDecisions'\)[\s\S]{0,200}?\.set\(/.test(code(TD)),
@@ -252,7 +222,7 @@ test('the grade is keyed by team, and the reader still accepts the old key', () 
 test('a rubric with no grade string is not reported as a grade', () => {
     // A partial assessment must not appear in the gradebook as a decision the
     // teacher made.
-    const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
+    const overlay = fnOf(TD, 'fetchManualTeamGrades');
     assert.match(overlay, /if \(!team \|\| !d\.grade\) return;/);
 });
 
@@ -266,7 +236,7 @@ test('two different hand-entered grades for one team are flagged, not silently p
     // reporting a teacher's two deliberate grades as a disagreement. A conflict
     // is two different grades for the SAME report, which, with one writer, can
     // only come from a decision an older writer left behind.
-    const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
+    const overlay = fnOf(TD, 'fetchManualTeamGrades');
     assert.match(overlay, /t\.conflict = true;/, 'a same-report disagreement is still flagged');
     assert.match(overlay, /const report =/, 'and the bucket is keyed by REPORT, not by team alone');
     assert.match(code(TD), /hand\.conflict \? 'teacher \(conflicting\)'/);
@@ -282,7 +252,7 @@ test('two different hand-entered grades for one team are flagged, not silently p
  * function and drives it against fake decisions.
  */
 async function runOverlay(decisions) {
-    const body = lift(TD, 'async function fetchManualTeamGrades() {');
+    const body = fnOf(TD, 'fetchManualTeamGrades');
     const inner = body.slice(body.indexOf('{') + 1, body.lastIndexOf('}'));
     const firebase = {
         apps: [{}],
@@ -359,7 +329,7 @@ test('a team graded at several locations is not called a conflict', () => {
     // many reports they came from instead of implying an error.
     const body = code(TD);
     assert.match(body, /hand\.reportCount > 1 \? `teacher \(\$\{hand\.reportCount\} reports\)`/);
-    const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
+    const overlay = fnOf(TD, 'fetchManualTeamGrades');
     assert.match(overlay, /grades\.join\('; '\)/, 'every grade must reach the CSV, not just one');
 });
 
@@ -368,7 +338,7 @@ test('decisions written before the fix still bucket safely', () => {
     // GRADE as the report key, which cannot merge two different grades — so
     // historical data keeps exactly its old behaviour instead of silently
     // collapsing into one bucket and losing a grade.
-    const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
+    const overlay = fnOf(TD, 'fetchManualTeamGrades');
     assert.match(overlay, /`legacy::\$\{d\.grade\}`/);
     assert.match(overlay, /d\.scenarioId != null && d\.locationIndex != null/);
 });
@@ -394,7 +364,7 @@ test('the teacher\'s free-text grade does not overwrite the 1-20 column', () => 
 test('an offline or unauthenticated read still exports the auto grades', () => {
     // gradingDecisions is teacher-gated; a failed read must not take the
     // whole gradebook down with it.
-    const overlay = lift(TD, 'async function fetchManualTeamGrades() {');
+    const overlay = fnOf(TD, 'fetchManualTeamGrades');
     assert.match(overlay, /catch \(e\)/);
     assert.match(overlay, /return byTeam;/);
 });

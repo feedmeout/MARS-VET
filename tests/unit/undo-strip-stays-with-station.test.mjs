@@ -19,25 +19,12 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const APP = appSource();
-
-/** One App method's source, by its signature at class indentation. */
-function method(src, signature) {
-    const at = src.indexOf('\n    ' + signature);
-    assert.notEqual(at, -1, signature);
-    const open = src.indexOf('{', at + 5 + signature.length - 1);
-    let depth = 0;
-    for (let i = open; i < src.length; i++) {
-        if (src[i] === '{') depth++;
-        else if (src[i] === '}' && --depth === 0) return src.slice(at + 5, i + 1);
-    }
-    assert.fail('unbalanced ' + signature);
-}
 
 /** ms-states.js in a page with just enough DOM for the undo strip, and hand-driven timers. */
 function loadMarsStates() {
@@ -110,7 +97,7 @@ test('hide(): the strip leaves the page, the commit still comes on expiry, and d
 });
 
 test('the way on from the writing page takes both strips off the screen and keeps their handles', () => {
-    const body = method(APP, 'async proceedAfterWriting() {');
+    const body = method(APP, 'proceedAfterWriting');
     const at = body.indexOf('this._hideUndoStrips();');
     assert.notEqual(at, -1);
     assert.ok(at < body.indexOf('this.showCompletion();') && at < body.indexOf('this.currentLocationIndex++;'),
@@ -118,7 +105,7 @@ test('the way on from the writing page takes both strips off the screen and keep
 
     const ctx = { console };
     vm.createContext(ctx);
-    vm.runInContext('globalThis.__app = {' + method(APP, '_hideUndoStrips() {') + '};', ctx);
+    vm.runInContext('globalThis.__app = {' + method(APP, '_hideUndoStrips') + '};', ctx);
     const app = ctx.__app;
     const log = [];
     const pending = { dismiss() { log.push('dismiss'); return true; } };
@@ -134,7 +121,7 @@ test('the way on from the writing page takes both strips off the screen and keep
 });
 
 test('a device already at another station gets no strip for the report', () => {
-    const body = method(APP, '_onPendingSubmissionAppeared(docId, data, meta) {');
+    const body = method(APP, '_onPendingSubmissionAppeared');
     const render = body.indexOf('this._activePendingStrip = window.MarsStates.renderUndoStrip({');
     const guard = body.indexOf('if (!this._pendingDocIsForCurrentLocation(data) && this._activePendingStrip &&');
     assert.ok(render !== -1 && guard > render, 'dismissed right after it is drawn');

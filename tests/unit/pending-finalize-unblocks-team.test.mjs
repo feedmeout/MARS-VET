@@ -31,36 +31,12 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource } from './source.mjs';
+import { appSource, method } from './source.mjs';
 
 const APP = appSource();
 
 // Code only — the fix quotes the broken handlers in its own comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-
-/** Brace-match a method out of the class, skipping strings and comments. */
-function lift(signature) {
-    const start = APP.indexOf(signature);
-    assert.notEqual(start, -1, `${signature} must still exist`);
-    const open = APP.indexOf('{', start);
-    let depth = 0, i = open, inStr = null, inLine = false, inBlock = false;
-    for (; i < APP.length; i++) {
-        const c = APP[i], next = APP[i + 1];
-        if (inLine) { if (c === '\n') inLine = false; continue; }
-        if (inBlock) { if (c === '*' && next === '/') { inBlock = false; i++; } continue; }
-        if (inStr) {
-            if (c === '\\') { i++; continue; }
-            if (c === inStr) inStr = null;
-            continue;
-        }
-        if (c === '/' && next === '/') { inLine = true; i++; continue; }
-        if (c === '/' && next === '*') { inBlock = true; i++; continue; }
-        if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
-        if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) break; }
-    }
-    return APP.slice(start, i + 1);
-}
 
 /**
  * The two real methods under test, lifted as object methods and composed so
@@ -68,9 +44,9 @@ function lift(signature) {
  */
 const app = (() => {
     const parts = [
-        lift('_restoreSubmitButtonAffordance() {'),
-        lift('_pendingDocIsForCurrentLocation(data) {'),
-        lift('_onPendingSubmissionFinalized(docId, data) {'),
+        method(APP, '_restoreSubmitButtonAffordance'),
+        method(APP, '_pendingDocIsForCurrentLocation'),
+        method(APP, '_onPendingSubmissionFinalized'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func
     return new Function(`return ({ ${parts} });`)();
@@ -257,7 +233,7 @@ test('both handlers share one definition of "same location"', () => {
     const calls = body.match(/this\._pendingDocIsForCurrentLocation\(data\)/g) || [];
     assert.equal(calls.length, 3, 'the finalize guard, the same-location draft guard and the undo strip\'s station (R12)');
     // And the predicate itself still compares both halves.
-    const pred = lift('_pendingDocIsForCurrentLocation(data) {');
+    const pred = method(APP, '_pendingDocIsForCurrentLocation');
     assert.match(pred, /data\.locationIndex === this\.currentLocationIndex/);
     assert.match(pred, /data\.scenarioId === \(this\.currentScenario && this\.currentScenario\.id\)/);
 });
@@ -268,7 +244,7 @@ test('the restorer mirrors the role gate\'s markup, so they cannot drift', () =>
     const gate = code(APP).slice(code(APP).indexOf('const canWrite = this._isDesignatedWriter();'));
     for (const fragment of ['micon micon-circle-check', 'micon micon-arrow-right', 'Συνέχεια']) {
         assert.ok(gate.includes(fragment), `the gate must still use ${fragment}`);
-        assert.ok(code(lift('_restoreSubmitButtonAffordance() {')).includes(fragment),
+        assert.ok(code(method(APP, '_restoreSubmitButtonAffordance')).includes(fragment),
             `and the restorer must match on ${fragment}`);
     }
 });
@@ -278,7 +254,7 @@ test('watchers are NOT auto-advanced — a deliberate choice', () => {
     // but it fires ~30s after the submit, on devices that may be reading a
     // feedback panel or have navigated away. Yanking a student out of a
     // screen they chose is a worse failure than the one being fixed.
-    const fn = code(lift('_onPendingSubmissionFinalized(docId, data) {'));
+    const fn = code(method(APP, '_onPendingSubmissionFinalized'));
     assert.ok(!/proceedAfterWriting/.test(fn));
 });
 
