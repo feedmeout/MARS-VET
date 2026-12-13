@@ -102,6 +102,12 @@ and `repoSource(rel)` maps any repository path to the same reads. `fn()` and
 `method()` find a function or method in the syntax tree (acorn), not by its
 indentation, and `loadFn()`, `loadMethod()` and `loadUmd()` hand back runnable
 code. A new test uses these rather than a brace counter of its own.
+`tests/unit/goldens/` holds the byte-exact outputs of every HTML escaper and
+CSV writer over one fixed set of inputs (`html-escapers-golden`,
+`csv-writers-golden`); a change that merges those copies regenerates the files
+with `UPDATE_GOLDENS=1` and lists what changed. The research archive's writer
+has a golden of its own (`research-archive-csv-golden`) that is never
+regenerated: its output is checked against the study files' SHA-256.
 
 The brace-matcher carries a limitation documented in `docs/OPERATIONS.md`: it
 misreads regex literals containing braces or quotes (e.g. the `/"/g` in escape
