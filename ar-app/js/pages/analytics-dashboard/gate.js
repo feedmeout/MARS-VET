@@ -26,9 +26,8 @@
             } catch (e) { /* storage unavailable — fall through to auth */ }
             document.documentElement.style.visibility = 'hidden';
             try {
-                if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
-                window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-                firebase.auth().onAuthStateChanged(function (user) {
+                var fb = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
+                fb.auth.onAuthStateChanged(function (user) {
                     if (!user || user.isAnonymous) {
                         // Drop the marker too: with no signed-in
                         // teacher it must not keep skipping the gate for
