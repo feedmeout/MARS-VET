@@ -174,11 +174,8 @@
         try {
             var fb = global.firebase;
             if (!fb || typeof fb.firestore !== 'function') return null;
-            if (!fb.apps || !fb.apps.length) {
-                if (!global.IS_FIREBASE_CONFIGURED || !global.FIREBASE_CONFIG) return null;
-                fb.initializeApp(global.FIREBASE_CONFIG);
-            }
-            return fb.firestore();
+            var h = global.MV.fb.ensure({ appCheck: false, onMissingConfig: 'null' });
+            return h ? h.db : null;
         } catch (e) { return null; }
     }
     function serverTime() {

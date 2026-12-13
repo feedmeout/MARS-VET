@@ -47,7 +47,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withFb } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -240,6 +240,9 @@ function world({ quiet = QUIET } = {}) {
         ctx.window = ctx;
         ctx.globalThis = ctx;
         vm.createContext(ctx);
+        // mv-core.js and fb-init.js, as the page loads them: db() takes the
+        // Firestore through MV.fb.ensure.
+        withFb(ctx);
         vm.runInContext(SEAT, ctx, { filename: 'recorder-seat.js' });
         const S = ctx.MARSVET_RecorderSeat;
         const visibility = (v) => { document.visibilityState = v; (listeners.visibilitychange || []).forEach((f) => f()); };
