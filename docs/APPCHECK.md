@@ -128,9 +128,11 @@ a key without it would fail on login specifically.
 
 ## Current wiring
 
-`firebase-config.js` defines `window.MARSVET_initAppCheck()`, called right
-after every `firebase.initializeApp(...)` (student app, AR viewer, hub,
-dashboard, login pages, analytics). With no site key set the function returns
+`firebase-config.js` defines `window.MARSVET_initAppCheck()`. Pages start
+Firebase through `MV.fb.ensure` (`js/fb/fb-init.js`), which calls it right
+after it makes the app or finds it there (student app, AR viewer, hub,
+dashboard, login pages, analytics), unless the caller passes
+`appCheck: false`. With no site key set the function returns
 immediately and the app behaves as before. Enforcement is a separate toggle
 in the Firebase Console; until you flip it, App Check only reports metrics.
 
@@ -298,21 +300,28 @@ script names that specifically rather than printing a bare `PERMISSION_DENIED`.
 ## Files involved
 - `ar-app/firebase-config.js` — `APP_CHECK_SITE_KEY`, `APP_CHECK_DEBUG_TOKEN`,
   and the `MARSVET_initAppCheck()` bootstrap.
-- Call sites (one line after `initializeApp`): `index.html` path via
-  `analytics/firebase-service.js` + `js/session-lock.js`, `hub.html` via
-  `js/pages/hub/boot.js` + `js/pages/hub/controller.js`,
-  `teacher-dashboard/index.html` (a comment) + `teacher-dashboard/dashboard.js`,
-  `analytics/teacher-dashboard.html` via `js/pages/analytics-dashboard/gate.js`,
-  `teacher-login.html` via `js/pages/teacher-login/login.js`,
-  `student-login.html` via `js/pages/student-login/login.js`,
-  `scene-viewer.html` via `js/pages/scene-viewer/controller.js`,
-  `paper-survey.html` via `js/pages/paper-survey/kiosk.js`,
-  `research-questionnaire.html` via
-  `js/pages/research-questionnaire/questionnaire.js`, `js/ar-session-guard.js`
-  and `js/leaderboard-system.js` (×2), and `js/fb/fb-init.js` (`MV.fb.ensure`). The pages' own code sits in
-  `js/pages/<page>/` because the Content-Security-Policy refuses inline
-  script. Regenerate the list, never hand-edit it:
-  `grep -rln 'MARSVET_initAppCheck()' ar-app --include=*.js --include=*.html | grep -v firebase-config.js`
+- Call sites (through `MV.fb.ensure`): `js/fb/fb-init.js` is the one file
+  that calls `MARSVET_initAppCheck()`, right after it makes the app or finds
+  it there. The files that start Firebase with App Check (`appCheck: true`,
+  or `'ifCreated'`, only when that call made the app) are: on `index.html`,
+  `analytics/firebase-service.js` and `js/session-lock.js`; on `hub.html`,
+  `js/pages/hub/boot.js`, `js/pages/hub/controller.js` and the service; on
+  `teacher-dashboard/index.html`, `teacher-dashboard/dashboard.js`; on
+  `analytics/teacher-dashboard.html`, `js/pages/analytics-dashboard/gate.js`
+  and the service; on `teacher-login.html`, `js/pages/teacher-login/login.js`;
+  on `student-login.html`, `js/pages/student-login/login.js`; on
+  `scene-viewer.html`, `js/pages/scene-viewer/controller.js`,
+  `js/ar-session-guard.js` and the service; on `paper-survey.html`,
+  `js/pages/paper-survey/kiosk.js`; on `research-questionnaire.html`,
+  `js/pages/research-questionnaire/questionnaire.js`; and
+  `js/leaderboard-system.js` (×2, `'ifCreated'`) on `student-progress.html`,
+  the hub and the analytics dashboard. `js/pages/index/login-gate.js`,
+  `js/decision-system.js`, `js/recorder-seat.js` and the scene viewer's
+  custom-scenario overlay pass `appCheck: false`; another file on each of
+  their pages starts it. The pages' own code sits in `js/pages/<page>/`
+  because the Content-Security-Policy refuses inline script. Regenerate the
+  list, never hand-edit it:
+  `grep -rlE "MV\.fb\.ensure\(\{ appCheck: (true|'ifCreated')" ar-app --include=*.js`
   (`tests/unit/appcheck-doc-accuracy.test.mjs` checks the two agree).
 
 - `tests/unit/app-check.test.mjs` — proves the bootstrap stays a no-op until
