@@ -28,8 +28,14 @@
  *   cd ar-app && python3 -m http.server 5050
  *   cd tests && BASE_URL=http://127.0.0.1:5050 npx playwright test e2e/narrow-viewport-layout
  */
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, settled } from '../fixtures.mjs';
 import { chromium } from '@playwright/test';
+
+/** The demo hub drawn in full: its classes listed, the page at rest. */
+async function hubDrawn(page) {
+    await expect(page.locator('.mc-class-btn').first()).toBeVisible({ timeout: 20_000 });
+    await settled(page);
+}
 
 /** A context at one viewport, past both entry gates. */
 async function at(baseURL, width) {
@@ -61,7 +67,7 @@ for (const width of PHONE_WIDTHS) {
         try {
             const page = await context.newPage();
             await page.goto('/hub.html', { waitUntil: 'domcontentloaded' });
-            await page.waitForTimeout(3500);
+            await hubDrawn(page);
             const over = await page.evaluate(() => {
                 const de = document.documentElement;
                 return de.scrollWidth - de.clientWidth;
@@ -81,7 +87,7 @@ test('and the desktop two-column layout is untouched', async ({ baseURL }) => {
     try {
         const page = await context.newPage();
         await page.goto('/hub.html', { waitUntil: 'domcontentloaded' });
-        await page.waitForTimeout(3500);
+        await hubDrawn(page);
         const r = await page.evaluate(() => {
             const w = (sel) => {
                 const el = document.querySelector(sel);
@@ -112,7 +118,9 @@ for (const width of PHONE_WIDTHS) {
         try {
             const page = await context.newPage();
             await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-            await page.waitForTimeout(4000);
+            // The app up, its toggle mounted, the page drawn in its own fonts.
+            await page.waitForFunction(() => !!(window.app && document.getElementById('language-toggle-btn')), null, { timeout: 20_000 });
+            await settled(page);
             const r = await page.evaluate(() => {
                 // The demo tab passes its own consent form (js/demo-mode.js)
                 // and the first-run tour starts on Team Setup. The tour hides

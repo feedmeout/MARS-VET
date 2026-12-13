@@ -55,6 +55,32 @@ export async function installFakeFirebase(context, { user } = {}) {
     await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort('blockedbyclient'));
 }
 
+/**
+ * Wait until a page (or frame) has finished drawing what it shows: its fonts
+ * loaded, no transition or finite animation still running (a looping one,
+ * such as a ring's pulse, never ends and is not waited for), and no node or
+ * text added, removed or changed for `quiet` ms. For a check that reads the
+ * whole screen (an audit, a layout measurement) once it is at rest, where a
+ * fixed wait would guess how long the drawing takes.
+ */
+export async function settled(target, { quiet = 500, timeout = 20_000 } = {}) {
+    const call = Math.random();
+    await target.waitForFunction(({ q, call }) => {
+        const w = window.__mvSettle || (window.__mvSettle = (() => {
+            const s = { at: 0, call: null };
+            new MutationObserver(() => { s.at = performance.now(); })
+                .observe(document, { subtree: true, childList: true, characterData: true });
+            return s;
+        })());
+        // Each wait counts its quiet from its own start.
+        if (w.call !== call) { w.call = call; w.at = performance.now(); }
+        const moving = document.getAnimations().some((a) => a.playState === 'running'
+            && !(a.effect && a.effect.getComputedTiming().iterations === Infinity));
+        if (moving || document.fonts.status !== 'loaded') w.at = performance.now();
+        return performance.now() - w.at >= q;
+    }, { q: quiet, call }, { timeout, polling: 100 });
+}
+
 // PX sandbox rig (tests/px-rig.mjs, `npm run test:px`): a spec that sets
 // `test.use({ pxEmulator: true })` has its pages opted into the local
 // emulators, on the ports `firebase emulators:exec` exported to the test process.

@@ -30,7 +30,7 @@
  * resolves the overlay animation to (the frame the animated sequence ends on).
  */
 
-import { test, expect } from '../fixtures.mjs';
+import { test, expect, settled } from '../fixtures.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
 // The backend is the in-page fake, with nobody signed in, as on a student's
@@ -82,11 +82,11 @@ for (const { name, path, reducedMotion, ready, act, teacher } of PAGES_TO_AUDIT)
         if (reducedMotion) await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto(path);
 
-        // Let lazy UI settle; give it a beat.
+        // Audit the page once it has finished drawing: lazy UI in, fades done.
         await page.waitForLoadState('domcontentloaded');
         if (ready) await page.locator(ready).first().waitFor({ state: 'visible', timeout: 15000 });
         if (act) await act(page);
-        await page.waitForTimeout(500);
+        await settled(page);
 
         const results = await new AxeBuilder({ page })
             .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
