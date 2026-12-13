@@ -281,6 +281,16 @@ class FirebaseService {
             // is the promise it returned (a synchronous throw comes back as a
             // rejection), AWAITED here; init() is already async and every
             // caller goes through isInitialized, so nothing races it.
+            //
+            // Since the 12.x SDK the promise only says the cache was asked
+            // for: it resolves at once, and the SDK opens IndexedDB at the
+            // first Firestore call, where a failure (a cache left by a newer
+            // SDK, a browser without IndexedDB) falls back to the memory cache
+            // with the SDK's own console warning, "Falling back to memory
+            // cache". So persistenceEnabled says the cache was asked for and
+            // not refused at once, and the catch below fires only on an SDK
+            // that still opens IndexedDB here (9.22.0 did).
+            // tests/e2e/sdk-upgrade.spec.mjs shows both.
             this.persistenceEnabled = false;
             try {
                 if (!fb.persistence) {

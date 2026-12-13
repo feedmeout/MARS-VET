@@ -286,12 +286,14 @@ jobs:
       # tests/package-lock.json and a copy of firestore.rules, serves ar-app/
       # byte for byte on 127.0.0.1 (no apiKey neuter: the pages reach the
       # emulators through their own opt-in) and runs
-      # e2e/emulator-flows.spec.mjs on chromium with one worker. Nothing
-      # here can reach a real project: the job has no secrets and no Google
-      # credentials, the project is a demo- id no backend serves, the seed
-      # helpers refuse any host but loopback, and the spec aborts every
-      # request a page makes off loopback except the SDK's gstatic files,
-      # failing the test if a page tried a Google API host.
+      # e2e/emulator-flows.spec.mjs and e2e/sdk-upgrade.spec.mjs (the
+      # IndexedDB of a device moving between Firebase SDK versions) on
+      # chromium with one worker. Nothing here can reach a real project: the
+      # job has no secrets and no Google credentials, the project is a demo-
+      # id no backend serves, the seed helpers refuse any host but loopback,
+      # and the specs abort every request a page makes off loopback (the SDK
+      # is served from ar-app/vendor/firebase), failing the test if a page
+      # tried a Google API host.
       - name: Run the class flows on the emulators
         working-directory: tests
         run: npm run test:flows
