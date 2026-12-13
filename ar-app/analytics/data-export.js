@@ -1963,26 +1963,14 @@ class DataExportManager {
     // ==========================================
 
     /**
-     * Escape value for CSV
+     * Escape value for CSV (MV.csv.cell, js/shared/mv-core.js): blank for a
+     * missing value, a real number written as one (NaN and the infinities
+     * blank), and text that Excel/Sheets would run as a formula (a leading
+     * = + - @, tab or CR) prefixed with a quote, so attacker-supplied text
+     * (team names, free-text answers) stays inert.
      */
     escapeCSV(value) {
-        if (value === null || value === undefined) return '';
-        // A real number is written as one. The guard below is for text, and
-        // it would turn -3 into the text '-3.
-        if (typeof value === 'number') return this.csvNumber(value);
-
-        let str = value.toString();
-
-        // CSV/formula-injection guard: Excel/Sheets execute a cell beginning
-        // with = + - @ (or a leading tab/CR) as a formula. Prefix with a quote
-        // so attacker-supplied text (team names, free-text answers) stays inert.
-        if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
-
-        if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
-            return '"' + str.replace(/"/g, '""') + '"';
-        }
-
-        return str;
+        return MV.csv.cell(value);
     }
 
     /**
@@ -1992,9 +1980,7 @@ class DataExportManager {
      * could carry a formula, or a comma that moves every later column.
      */
     csvNumber(value) {
-        if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '';
-        if (typeof value === 'string' && /^\s*-?\d+(\.\d+)?(e[+-]?\d+)?\s*$/i.test(value)) return String(Number(value));
-        return '';
+        return MV.csv.cell(value, { numericOnly: true });
     }
 
     /**

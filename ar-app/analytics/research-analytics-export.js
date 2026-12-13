@@ -3871,23 +3871,12 @@ class ResearchAnalyticsExport {
         const rows = [headers.join(',')];
 
         records.forEach(record => {
-            const values = headers.map(h => {
-                const val = record[h];
-                // Missing values: empty string
-                if (val === null || val === undefined) return '';
-                // Booleans: uppercase TRUE/FALSE
-                if (typeof val === 'boolean') return val ? 'TRUE' : 'FALSE';
-                // Numbers as numbers: NaN and Infinity are no measurement.
-                if (typeof val === 'number') return Number.isFinite(val) ? val : '';
-                // Anything else is text, an array or object stored where a
-                // value was expected included, so it gets the guard too.
-                let s = String(val);
-                if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // CSV formula-injection guard
-                if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
-                    return `"${s.replace(/"/g, '""')}"`;
-                }
-                return s;
-            });
+            // MV.csv.cell (js/shared/mv-core.js): missing values blank,
+            // booleans TRUE/FALSE, numbers as numbers (NaN and Infinity are
+            // no measurement), and anything else as text with the formula
+            // guard, an array or object stored where a value was expected
+            // included.
+            const values = headers.map(h => MV.csv.cell(record[h], { booleans: ['TRUE', 'FALSE'] }));
             rows.push(values.join(','));
         });
 

@@ -306,10 +306,9 @@
      * are not negative).
      */
     function csvField(value) {
-        if (value === null || value === undefined) return '';
-        let s = typeof value === 'boolean' ? (value ? 'yes' : 'no') : String(value);
-        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        // MV.csv.cell (js/shared/mv-core.js); a boolean is yes or no, and a
+        // number is text like any other.
+        return MV.csv.cell(value, { booleans: ['yes', 'no'], numbers: 'text' });
     }
 
     /** The record as CSV: header, one row per request, LF line ends and a final LF. */
