@@ -763,9 +763,7 @@
         }
 
         function escHtml(s) {
-            return String(s == null ? '' : s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            return MV.html.escape(s);
         }
 
         // The device's saved responses for one scenario, one entry per

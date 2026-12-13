@@ -34,9 +34,7 @@
     }
 
     function escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     }
 
     function formatStr(str, values) {

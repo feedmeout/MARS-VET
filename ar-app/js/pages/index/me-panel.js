@@ -6,7 +6,8 @@
                 try { return localStorage.getItem('marsvet_language') || 'en'; } catch (_) { return 'en'; }
             }
             function t(en, el) { return lang() === 'el' ? el : en; }
-            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+            // MV.html.escape: every use is element text, so the &#39; it adds reads the same.
+            function esc(s) { return MV.html.escape(s); }
             function row(label, value, sub) {
                 return '<div style="margin-bottom:14px;">'
                     + '<div style="font-size:max(0.75rem, 0.72rem); letter-spacing:0.06em; text-transform:uppercase; color:#11657D; font-weight:700; margin-bottom:3px;">' + esc(label) + '</div>'

@@ -34,9 +34,7 @@ const LeaderboardUI = {
     // team named e.g. `<img src=x onerror=...>` would execute in the teacher's
     // leaderboard view.
     _esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     },
 
     // ========================================

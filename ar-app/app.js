@@ -9549,10 +9549,9 @@ class MARSVETApp {
         }).join('');
     }
 
+    // HTML-escape for innerHTML: MV.html.escape (js/shared/mv-core.js).
     _escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     }
 
     showRoleActions() {
@@ -12676,6 +12675,8 @@ class MARSVETApp {
             // to the most-recent label on the template, then to a
             // numbered "Fill in the blank N" so nothing reaches the
             // screen reader bare.
+            // Kept local, not MV.html.escape: it leaves ' alone and throws on a
+            // non-string, and the report form's markup must not change.
             const escape = (s) => s.replace(/&/g, '&amp;')
                                    .replace(/"/g, '&quot;')
                                    .replace(/</g, '&lt;')
@@ -13589,14 +13590,9 @@ class MARSVETApp {
         `;
     }
 
+    // HTML-escape for innerHTML: MV.html.escape (js/shared/mv-core.js).
     escapeHTML(s) {
-        if (s == null) return '';
-        return String(s)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+        return MV.html.escape(s);
     }
 
     /**

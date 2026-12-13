@@ -12,9 +12,7 @@ const TeamManagerUI = {
     // dashboard. Use data-* attributes (read via dataset) for values that feed
     // inline event handlers so they never sit inside a JS string literal.
     _esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     },
 
     // ========================================

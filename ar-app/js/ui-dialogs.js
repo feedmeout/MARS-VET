@@ -59,7 +59,8 @@
     else d.addEventListener('DOMContentLoaded', injectStyles);
 
     function mvDialog(opts) {
-        const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        // MV.html.escape: every use is element text, so the &#39; it adds reads the same.
+        const esc = (s) => MV.html.escape(s);
         return new Promise((resolve) => {
             injectStyles();
             const isConfirm = opts.kind === 'confirm', isPrompt = opts.kind === 'prompt';

@@ -3065,12 +3065,7 @@
         // response originate from the student app and are attacker-controllable,
         // so anything that reaches innerHTML here MUST pass through escapeHtml first.
         function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return MV.html.escape(value);
         }
 
         async function loadSubmissions() {

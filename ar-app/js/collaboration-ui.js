@@ -667,8 +667,9 @@ class CollaborationUI {
         // a fill-in slip does not have: p3) are not repeated.
         const generalItems = (feedback || []).filter((item) => item.type !== 'recheck' && !(item.type === 'missing' && item.role)
             && !(counted && (item.element === 'checked_answers' || item.type === 'partial')));
-        const esc = (s) => String(s == null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        // MV.html.escape: every use is element text, so the &quot; and &#39;
+        // it adds over the old & < > copy read the same.
+        const esc = (s) => MV.html.escape(s);
 
         // Each checked blank, matching, not matching or empty: the student's
         // own words beside a mismatch, and beside a mismatch or an empty
@@ -1048,8 +1049,9 @@ class CollaborationUI {
         // Teacher-typed hint/broadcast text (dashboard message box) arrives
         // here as a plain string and is concatenated into innerHTML below,
         // so it is escaped the way createIntegrationFeedback escapes its text.
-        const esc = (s) => String(s == null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        // MV.html.escape: every use is element text, so the &quot; and &#39;
+        // it adds over the old & < > copy read the same.
+        const esc = (s) => MV.html.escape(s);
 
         // Where it stands: right under the active screen's header (its
         // role="banner" row, or the top row of a screen without one), or at

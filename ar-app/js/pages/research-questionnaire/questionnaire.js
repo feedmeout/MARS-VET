@@ -520,9 +520,7 @@
      * is exactly the audience the row exists for.
      */
     function attr(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     }
 
     // ── Render ──────────────────────────────────────────────────────────

@@ -174,10 +174,9 @@
         if (el) el.remove();
     }
 
+    // MV.html.escape with null written as "null", as this copy always has.
     function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s, { nullText: true });
     }
 
     function handleAction() {
