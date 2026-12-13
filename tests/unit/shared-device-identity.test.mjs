@@ -13,10 +13,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -121,7 +121,7 @@ function loadConfig(seed = SEED()) {
         location: { href: 'https://ar-vet.web.app/student-login.html', hostname: 'ar-vet.web.app' },
     };
     vm.createContext(ctx);
-    vm.runInContext(readFileSync(resolve(repo, 'ar-app/firebase-config.js'), 'utf8'), ctx);
+    vm.runInContext(readSource(resolve(repo, 'ar-app/firebase-config.js'), 'utf8'), ctx);
     return { win, localStorage };
 }
 
@@ -207,8 +207,8 @@ test('a null / uid-less auth tick is a no-op', () => {
 });
 
 test('every student-facing exit path sweeps device state', () => {
-    const login = readFileSync(resolve(repo, 'ar-app/student-login.html'), 'utf8');
-    const index = readFileSync(resolve(repo, 'ar-app/index.html'), 'utf8');
+    const login = readSource(resolve(repo, 'ar-app/student-login.html'), 'utf8');
+    const index = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
 
     // In-app "Log out".
     assert.match(index, /MARSVET_clearStudentState\(\)/,
@@ -239,7 +239,7 @@ test('the consent-withdrawal sweep in app.js stays separate', () => {
     // `new Set([...])` line would fail whenever a legitimate key joins the set
     // (marsvet-erasure-queue did). What matters is that the consent
     // and guest keys survive and the withdrawal sweep is still its own.
-    const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
     const m = app.match(/const preserve = new Set\(\[([^\]]*)\]\);/);
     assert.ok(m, 'the withdrawal path must still build its own preserve set');
     assert.ok(m[1].includes('this.STORAGE_KEY'),

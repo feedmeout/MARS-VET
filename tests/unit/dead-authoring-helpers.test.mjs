@@ -26,13 +26,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource, isInlinedPageScript } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 const DOC = read('docs/architecture/10-i18n-content.md');
 
@@ -45,7 +46,7 @@ function appSources() {
             if (['node_modules', 'vendor'].includes(name)) continue;
             const p = join(dir, name);
             if (statSync(p).isDirectory()) walk(p);
-            else if (/\.(html|js)$/.test(name)) out.push(readFileSync(p, 'utf8'));
+            else if (/\.(html|js)$/.test(name) && !isInlinedPageScript(p)) out.push(readSource(p, 'utf8'));
         }
     };
     walk(resolve(repo, 'ar-app'));

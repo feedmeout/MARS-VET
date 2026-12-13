@@ -14,13 +14,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const HUB = readFileSync(resolve(here, '..', '..', 'ar-app', 'hub.html'), 'utf8');
+const HUB = readSource(resolve(here, '..', '..', 'ar-app', 'hub.html'), 'utf8');
 
 function fn(sig) {
     const at = HUB.indexOf(sig);

@@ -19,17 +19,17 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { unstamp, stampedCommit, compareToLive } from '../audit-deployment-drift.mjs';
 import { stripComments, intendedReadability } from '../audit-production-rules.mjs';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const RULES = read('firestore.rules');
 const DEPLOY_WF = read('.github/workflows/firebase-deploy.yml');

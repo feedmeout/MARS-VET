@@ -44,20 +44,20 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SEAT = readFileSync(resolve(repo, 'ar-app', 'js', 'recorder-seat.js'), 'utf8');
-const RULES = readFileSync(resolve(repo, 'firestore.rules'), 'utf8');
-const DS = readFileSync(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
-const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const SCENE = readFileSync(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
-const SW = readFileSync(resolve(repo, 'ar-app', 'sw.js'), 'utf8');
+const SEAT = readSource(resolve(repo, 'ar-app', 'js', 'recorder-seat.js'), 'utf8');
+const RULES = readSource(resolve(repo, 'firestore.rules'), 'utf8');
+const DS = readSource(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
+const SCENE = readSource(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
+const SW = readSource(resolve(repo, 'ar-app', 'sw.js'), 'utf8');
 
 const s = (n) => n * 1000;
 const QUIET = s(90);

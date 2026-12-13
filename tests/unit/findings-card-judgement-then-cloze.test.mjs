@@ -27,16 +27,17 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SV = readFileSync(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
+const SV = readSource(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
 // The options show in their fixed shuffled order.
-const OPTION_ORDER = readFileSync(resolve(repo, 'ar-app/js/option-order.js'), 'utf8');
+const OPTION_ORDER = readSource(resolve(repo, 'ar-app/js/option-order.js'), 'utf8');
 const SCENE_DIR = resolve(repo, 'ar-app/js/ar-scenes');
 
 /** A statement starting at `marker`, through its balanced braces and the following `;`. */
@@ -71,7 +72,7 @@ function loadScenes() {
     const ctx = { window: {}, console: { log() {}, warn() {} } };
     vm.createContext(ctx);
     for (const f of readdirSync(SCENE_DIR).filter((f) => f.endsWith('.js')).sort()) {
-        vm.runInContext(readFileSync(resolve(SCENE_DIR, f), 'utf8'), ctx, { filename: f });
+        vm.runInContext(readSource(resolve(SCENE_DIR, f), 'utf8'), ctx, { filename: f });
     }
     return ctx.window.AR_SCENES;
 }
@@ -436,7 +437,7 @@ test('every shipped clue pairs a two-option judgement with a three-word cloze', 
         ctx.window = ctx;
         vm.createContext(ctx);
         for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js']) {
-            vm.runInContext(readFileSync(resolve(repo, f), 'utf8'), ctx, { filename: f });
+            vm.runInContext(readSource(resolve(repo, f), 'utf8'), ctx, { filename: f });
         }
         for (const b of Object.values(ctx.window.SCENARIOS_DATA)) {
             for (const s of b.scenarios || []) if (s.extension === true) extension.add(s.id);

@@ -29,14 +29,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const PAGE = read('ar-app/teacher-dashboard/index.html');
 // What the page shows, without its comments (which quote the old wording).
@@ -429,7 +429,7 @@ test('case 16: named controls, a visible Cancel, and no text under 12 px', () =>
 });
 
 test('case 17: the Needs attention count leads to the list it counts', () => {
-    assert.match(PAGE, /id="kpi-alerts-card" role="button" tabindex="0"[\s\S]{0,120}onclick="Dashboard\.showNeedsAttention\(\)"/);
+    assert.match(PAGE, /id="kpi-alerts-card" role="button" tabindex="0"[\s\S]{0,120}data-on-click="Dashboard\.showNeedsAttention\(\)"/);
     const { D } = loadDashboard();
     assert.doesNotThrow(() => D.showNeedsAttention());
 });

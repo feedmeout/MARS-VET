@@ -28,13 +28,13 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const read = (rel) => readFileSync(resolve(here, '..', '..', rel), 'utf8');
+const read = (rel) => readSource(resolve(here, '..', '..', rel), 'utf8');
 const DS = read('ar-app/js/decision-system.js');
 const SV = read('ar-app/scene-viewer.html');
 

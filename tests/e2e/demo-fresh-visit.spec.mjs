@@ -35,7 +35,7 @@ async function enterAsTeacher(page) {
 
 async function removeStudent(page, email) {
     await page.evaluate(() => {
-        const b = [...document.querySelectorAll('.tab-btn')].find((x) => (x.getAttribute('onclick') || '').includes("'students'"));
+        const b = [...document.querySelectorAll('.tab-btn')].find((x) => (x.getAttribute('data-on-click') || '').includes("'students'"));
         window.showTab('students', b);
     });
     await page.locator(`button[data-mcs-act="remove"][data-mcs-email="${email}"]`).click();

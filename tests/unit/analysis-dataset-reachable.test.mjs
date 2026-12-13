@@ -26,14 +26,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const SRC = read('ar-app/analytics/research-analytics-export.js');
 const DASH = read('ar-app/analytics/teacher-dashboard.html');
 
@@ -83,8 +83,8 @@ test('the seams module still loads before it', () => {
 
 test('the dashboard has a control that calls it', () => {
     // Loading the file is not reachability. There has to be a way in.
-    assert.match(DASH, /onclick="exportAnalysisDataset\('csv'\)"/);
-    assert.match(DASH, /onclick="exportAnalysisDataset\('json'\)"/);
+    assert.match(DASH, /data-on-click="exportAnalysisDataset\('csv'\)"/);
+    assert.match(DASH, /data-on-click="exportAnalysisDataset\('json'\)"/);
     const fnAt = DASH.indexOf('async function exportAnalysisDataset(');
     assert.notEqual(fnAt, -1, 'and the handler must exist');
     const body = DASH.slice(fnAt, fnAt + 2000);

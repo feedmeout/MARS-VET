@@ -56,7 +56,7 @@ test('station cards: one A4 sheet per station, art ≥ 18 cm, labels beside the 
         await expect(box).toBeVisible();
         await expect(box.locator('#station-cards-btn')).toHaveText('Station cards');
         // The class QR the section already had is still there, unchanged.
-        await expect(page.locator('#qr-section button[onclick="generateQRs()"]')).toBeVisible();
+        await expect(page.locator('#qr-section button[data-on-click="generateQRs()"]')).toBeVisible();
 
         await page.selectOption('#station-cards-scenario', 'hvac-refrigeration-01');
         const [popup] = await Promise.all([context.waitForEvent('page'), page.click('#station-cards-btn')]);
@@ -105,7 +105,7 @@ test('station cards: one A4 sheet per station, art ≥ 18 cm, labels beside the 
 test('station cards: switched off, the QR section is as it was', async ({ baseURL }) => {
     const { browser, page } = await hub(baseURL, { switchOn: false });
     try {
-        await expect(page.locator('#qr-section button[onclick="generateQRs()"]')).toBeVisible();
+        await expect(page.locator('#qr-section button[data-on-click="generateQRs()"]')).toBeVisible();
         await expect(page.locator('#station-cards')).toHaveCount(0);
         await expect(page.locator('#qr-section')).not.toContainText('Station cards');
     } finally { await browser.close(); }

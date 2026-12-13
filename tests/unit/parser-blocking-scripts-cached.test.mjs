@@ -28,13 +28,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const SW = read('ar-app/sw.js');
 
 // Comment lines are dropped BEFORE the quote pairing. An apostrophe in prose
@@ -83,6 +84,9 @@ test('every parser-blocking script on a precached page is itself precached', () 
     for (const page of precachedPages()) {
         const file = resolve(repo, 'ar-app', page.replace(/^\//, ''));
         if (!existsSync(file)) continue;
+        // The page as served: its own code is in js/pages/ files it loads by
+        // tag (the Content-Security-Policy refuses inline script), and each
+        // of those must be precached too.
         for (const ref of blockingRefs(readFileSync(file, 'utf8'))) {
             if (!have.has(ref)) missing.push(`${page} loads ${ref}`);
         }

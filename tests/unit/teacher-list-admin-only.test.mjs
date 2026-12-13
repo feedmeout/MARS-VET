@@ -12,13 +12,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const HUB = readFileSync(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
+const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
 
 // Region, not brace-matched: the escape helper inside holds regex literals
 // with quotes, which a brace-matcher misreads.
@@ -48,8 +48,8 @@ test('the row template no longer guards on a value that is always true there', (
 
 test('the admin actions are still rendered', () => {
     const fn = loadTeacherList();
-    assert.match(fn, /onclick="makeAdmin\('\$\{t\.id\}'\)"/);
-    assert.match(fn, /onclick="revokeTeacher\('\$\{t\.id\}'\)"/);
+    assert.match(fn, /data-teacher-id="\$\{esc\(t\.id\)\}" data-on-click="makeAdmin\(this\.dataset\.teacherId\)"/);
+    assert.match(fn, /data-teacher-id="\$\{esc\(t\.id\)\}" data-on-click="revokeTeacher\(this\.dataset\.teacherId\)"/);
     assert.match(fn, /Your account/, 'the self row still hides Revoke');
 });
 

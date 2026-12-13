@@ -31,13 +31,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 /** Comments may quote code; assertions must not read prose. */
 const code = (src) => src
@@ -92,7 +92,7 @@ test('leaving is still possible — the Me panel signs out', () => {
     // replacement becomes a trap.
     const INDEX = read('ar-app/index.html');
     assert.match(INDEX, /id="landing-me-btn"/);
-    assert.match(INDEX, /onclick="openMePanel\(\)"/);
+    assert.match(INDEX, /data-on-click="openMePanel\(\)"/);
 });
 
 // ── 3. the questionnaire ─────────────────────────────────────────────────
@@ -102,8 +102,8 @@ test('both ways out of the questionnaire replace it', () => {
     // href stays as the no-script fallback and the handler does the replace,
     // the same shape student-progress uses for marsvetProgressBack.
     assert.match(QUEST, /id="back-btn"[^>]*href="student-progress\.html"/);
-    assert.match(QUEST, /onclick="return marsvetLeaveQuestionnaire\(\);"/);
-    assert.match(QUEST, /id="done-back-btn"[^>]*onclick="marsvetLeaveQuestionnaire\(\)"/);
+    assert.match(QUEST, /data-on-click="return marsvetLeaveQuestionnaire\(\);"/);
+    assert.match(QUEST, /id="done-back-btn"[^>]*data-on-click="marsvetLeaveQuestionnaire\(\)"/);
     const at = QUEST.indexOf('function marsvetLeaveQuestionnaire');
     assert.notEqual(at, -1, 'the handler must exist');
     const body = QUEST.slice(at, QUEST.indexOf('\n    }', at));
@@ -141,5 +141,5 @@ test('real navigations still push', () => {
     const APP = code(read('ar-app/app.js'));
     assert.match(APP, /window\.location\.href = 'student-progress\.html\?focus=leaderboard'/);
     const INDEX = code(read('ar-app/index.html'));
-    assert.match(INDEX, /onclick="window\.location\.href='student-progress\.html'"/);
+    assert.match(INDEX, /data-on-click="window\.location\.href='student-progress\.html'"/);
 });

@@ -39,7 +39,7 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -47,11 +47,12 @@ import vm from 'node:vm';
 import {
     parseScenariosData, repoPaths, loadNormalizer, liftFunction, liftConstExpression,
 } from '../../scripts/prescene-sources.mjs';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
 const PATHS = repoPaths(REPO);
-const HUB = readFileSync(resolve(REPO, 'ar-app/hub.html'), 'utf8');
+const HUB = readSource(resolve(REPO, 'ar-app/hub.html'), 'utf8');
 const GEN = liftFunction(HUB, 'generateCaseMats').body;
 const CJ = createRequire(import.meta.url)(resolve(REPO, 'ar-app/js/clue-judgement.js'));
 
@@ -62,13 +63,13 @@ function loadScenes() {
     const dir = resolve(REPO, 'ar-app/js/ar-scenes');
     const window = {};
     const ctx = vm.createContext({ window });
-    for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) vm.runInContext(readFileSync(join(dir, f), 'utf8'), ctx);
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) vm.runInContext(readSource(join(dir, f), 'utf8'), ctx);
     return window.AR_SCENES;
 }
 const SCENES = loadScenes();
 
 function stations() {
-    const data = parseScenariosData(readFileSync(PATHS.data, 'utf8'));
+    const data = parseScenariosData(readSource(PATHS.data, 'utf8'));
     const normalize = loadNormalizer(PATHS);
     const seen = new Map();
     for (const sector of Object.keys(data)) {
@@ -280,7 +281,7 @@ test('a check page holds every clue its role sees, by the AR arm\'s own predicat
     assert.match(body.slice(pages, pages + 200), /const clueItems = items\.filter\(it => it\.judge && sees\(it, role\)\);/,
         'clues with a judgement: every one the role sees, shared ones included');
     // The predicate the generator relies on, as js/ar-hotspots.js defines it.
-    const src = readFileSync(resolve(REPO, 'ar-app/js/ar-hotspots.js'), 'utf8');
+    const src = readSource(resolve(REPO, 'ar-app/js/ar-hotspots.js'), 'utf8');
     const ctx = vm.createContext({ window: {}, document: { querySelectorAll: () => [] }, console });
     ctx.globalThis = ctx;
     vm.runInContext(src, ctx);
@@ -357,7 +358,7 @@ test('every new label is bilingual, and the Greek speaks to one student', () => 
 test('the export discloses the change to both paper arms, by the print date', () => {
     // As an export publishes it: the seam module run as the pages load it.
     const window = {};
-    vm.runInContext(readFileSync(resolve(REPO, 'ar-app/analytics/export-seams.js'), 'utf8'), vm.createContext({ window }));
+    vm.runInContext(readSource(resolve(REPO, 'ar-app/analytics/export-seams.js'), 'utf8'), vm.createContext({ window }));
     const seam = window.MARSVET_exportSeams().knownDiscontinuities.find((d) => d.id === 'PAPER-KIT-LOUPE');
     assert.ok(seam, 'declared among the known discontinuities');
     assert.equal(seam.affectedConditions.join(','), 'PAPER_ASYMMETRIC,PAPER_SYMMETRIC');

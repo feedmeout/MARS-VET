@@ -178,7 +178,7 @@ const TeamManagerUI = {
                             <span class="tm8-create-label">${this._t('team.label.condition', 'Condition')}</span>
                             ${TeamManagerUI._conditionPickerHtml(classId)}
                         </label>
-                        <button class="tm8-btn tm8-btn--create" data-class-id="${TeamManagerUI._esc(classId)}" onclick="TeamManagerUI.createTeams(this.dataset.classId)">
+                        <button class="tm8-btn tm8-btn--create" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="TeamManagerUI.createTeams(this.dataset.classId)">
                             ${this._t('team.btn.create', 'Create Teams')}
                         </button>
                     </div>
@@ -217,17 +217,17 @@ const TeamManagerUI = {
                 <div class="tm8-create-inline">
                     <input type="number" id="tm-team-count" value="1" min="1" max="20" class="tm8-input-num" title="${this._t('team.count.title', 'Number of teams')}" />
                     <span class="mv-research-only" style="display: contents;">${TeamManagerUI._conditionPickerHtml(classId)}</span>
-                    <button class="tm8-btn tm8-btn--create-sm" data-class-id="${TeamManagerUI._esc(classId)}" onclick="TeamManagerUI.createTeams(this.dataset.classId)">${this._t('team.btn.addTeams', '+ Add Teams')}</button>
+                    <button class="tm8-btn tm8-btn--create-sm" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="TeamManagerUI.createTeams(this.dataset.classId)">${this._t('team.btn.addTeams', '+ Add Teams')}</button>
                 </div>
                 <div class="tm8-toolbar-actions">
-                    <button class="tm8-btn tm8-btn--ghost" data-class-id="${TeamManagerUI._esc(classId)}" onclick="TeamManagerUI.exportTeams(this.dataset.classId)" title="${this._t('team.btn.export', 'Export CSV')}">${this._t('team.btn.export', 'Export')}</button>
+                    <button class="tm8-btn tm8-btn--ghost" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="TeamManagerUI.exportTeams(this.dataset.classId)" title="${this._t('team.btn.export', 'Export CSV')}">${this._t('team.btn.export', 'Export')}</button>
                     <!-- "Delete All" sat in red beside Export, one slip from
                          every team of the class. It sits in its own menu now,
                          and still asks before it deletes. -->
                     <details class="tm8-more">
                         <summary class="tm8-btn tm8-btn--ghost" aria-label="${TeamManagerUI._esc(this._t('team.btn.moreAria', 'More team actions'))}">${this._t('team.btn.more', 'More')} <span aria-hidden="true">▾</span></summary>
                         <div class="tm8-more-menu">
-                            <button type="button" class="tm8-btn tm8-btn--ghost tm8-btn--danger" data-class-id="${TeamManagerUI._esc(classId)}" onclick="this.closest('details').open = false; TeamManagerUI.confirmDeleteAllTeams(this.dataset.classId)">${this._t('team.btn.deleteAllTeams', 'Delete all teams')}</button>
+                            <button type="button" class="tm8-btn tm8-btn--ghost tm8-btn--danger" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="this.closest('details').open = false; TeamManagerUI.confirmDeleteAllTeams(this.dataset.classId)">${this._t('team.btn.deleteAllTeams', 'Delete all teams')}</button>
                         </div>
                     </details>
                 </div>
@@ -333,7 +333,7 @@ const TeamManagerUI = {
                     ${memberCount > 0 ? `
                         <div class="tm8-card-members">
                             ${team.members.map(m => `
-                                <span class="tm8-member-tag tm8-chip"><span>${m.id === team.captainId ? '<b>C</b> ' : ''}${TeamManagerUI._esc(m.name || m.email)}</span>${m.email ? `<button type="button" class="tm8-x" data-team-id="${TeamManagerUI._esc(team.id)}" data-email="${TeamManagerUI._esc(m.email)}" data-name="${TeamManagerUI._esc(m.name || m.email)}" onclick="TeamManagerUI.confirmRemoveMember(this.dataset.teamId, this.dataset.email, this.dataset.name)" aria-label="${this._t('team.member.removeNamed', 'Remove {name} from team').replace('{name}', () => TeamManagerUI._esc(m.name || m.email))}" title="${this._t('team.member.remove', 'Remove from team')}"><span aria-hidden="true">×</span></button>` : ''}</span>
+                                <span class="tm8-member-tag tm8-chip"><span>${m.id === team.captainId ? '<b>C</b> ' : ''}${TeamManagerUI._esc(m.name || m.email)}</span>${m.email ? `<button type="button" class="tm8-x" data-team-id="${TeamManagerUI._esc(team.id)}" data-email="${TeamManagerUI._esc(m.email)}" data-name="${TeamManagerUI._esc(m.name || m.email)}" data-on-click="TeamManagerUI.confirmRemoveMember(this.dataset.teamId, this.dataset.email, this.dataset.name)" aria-label="${this._t('team.member.removeNamed', 'Remove {name} from team').replace('{name}', () => TeamManagerUI._esc(m.name || m.email))}" title="${this._t('team.member.remove', 'Remove from team')}"><span aria-hidden="true">×</span></button>` : ''}</span>
                             `).join('')}
                         </div>
                     ` : ''}
@@ -342,13 +342,13 @@ const TeamManagerUI = {
                     <div class="tm8-roster${rosterAllJoined ? ' tm8-roster--joined' : ''}" style="margin-top: 10px; border-top: 1px solid #E8EDF2; padding-top: 8px;">
                         <div style="font-size: 0.75rem; font-weight: 600; color: #5B6470; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;">${this._t('team.roster.heading', 'Roster')}</div>
                         <div style="display: flex; flex-direction: column; gap: 4px;">
-                            ${team.roster.map(em => `<span class="tm8-chip${rosterJoined(em) ? ' tm8-chip--joined' : ''}" style="background:#EEF3F8;border:1px solid #D6E0EA;border-radius:10px;padding:2px 4px 2px 8px;font-size:0.75rem;color:#1E2936;max-width:100%;"><span style="min-width:0;overflow-wrap:anywhere;">${TeamManagerUI._esc(em)}</span><button type="button" class="tm8-x" data-code="${TeamManagerUI._esc(team.code)}" data-email="${TeamManagerUI._esc(em)}" onclick="TeamManagerUI.removeRoster(this.dataset.code, this.dataset.email)" aria-label="${this._t('team.roster.removeNamed', 'Remove {email} from roster').replace('{email}', () => TeamManagerUI._esc(em))}" title="${this._t('team.roster.remove', 'Remove')}"><span aria-hidden="true">×</span></button></span>`).join('')}
+                            ${team.roster.map(em => `<span class="tm8-chip${rosterJoined(em) ? ' tm8-chip--joined' : ''}" style="background:#EEF3F8;border:1px solid #D6E0EA;border-radius:10px;padding:2px 4px 2px 8px;font-size:0.75rem;color:#1E2936;max-width:100%;"><span style="min-width:0;overflow-wrap:anywhere;">${TeamManagerUI._esc(em)}</span><button type="button" class="tm8-x" data-code="${TeamManagerUI._esc(team.code)}" data-email="${TeamManagerUI._esc(em)}" data-on-click="TeamManagerUI.removeRoster(this.dataset.code, this.dataset.email)" aria-label="${this._t('team.roster.removeNamed', 'Remove {email} from roster').replace('{email}', () => TeamManagerUI._esc(em))}" title="${this._t('team.roster.remove', 'Remove')}"><span aria-hidden="true">×</span></button></span>`).join('')}
                         </div>
                     </div>` : ''}
                 </div>
 
                 <div class="tm8-card-footer">
-                    <button class="tm8-icon-btn tm8-icon-btn--danger" data-team-id="${TeamManagerUI._esc(team.id)}" data-team-name="${TeamManagerUI._esc(team.name)}" onclick="TeamManagerUI.confirmDeleteTeam(this.dataset.teamId, this.dataset.teamName)" title="${TeamManagerUI._esc(TeamManagerUI._t('team.btn.deleteTeamTitle', 'Delete team'))}">
+                    <button class="tm8-icon-btn tm8-icon-btn--danger" data-team-id="${TeamManagerUI._esc(team.id)}" data-team-name="${TeamManagerUI._esc(team.name)}" data-on-click="TeamManagerUI.confirmDeleteTeam(this.dataset.teamId, this.dataset.teamName)" title="${TeamManagerUI._esc(TeamManagerUI._t('team.btn.deleteTeamTitle', 'Delete team'))}">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
                         </svg>
@@ -823,3 +823,27 @@ const TeamManagerUI = {
 };
 
 window.TeamManagerUI = TeamManagerUI;
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "TeamManagerUI.createTeams(this.dataset.classId)": function (event) {
+        TeamManagerUI.createTeams(this.dataset.classId)
+    },
+    "TeamManagerUI.exportTeams(this.dataset.classId)": function (event) {
+        TeamManagerUI.exportTeams(this.dataset.classId)
+    },
+    "this.closest('details').open = false; TeamManagerUI.confirmDeleteAllTeams(this.dataset.classId)": function (event) {
+        this.closest('details').open = false; TeamManagerUI.confirmDeleteAllTeams(this.dataset.classId)
+    },
+    "TeamManagerUI.confirmRemoveMember(this.dataset.teamId, this.dataset.email, this.dataset.name)": function (event) {
+        TeamManagerUI.confirmRemoveMember(this.dataset.teamId, this.dataset.email, this.dataset.name)
+    },
+    "TeamManagerUI.removeRoster(this.dataset.code, this.dataset.email)": function (event) {
+        TeamManagerUI.removeRoster(this.dataset.code, this.dataset.email)
+    },
+    "TeamManagerUI.confirmDeleteTeam(this.dataset.teamId, this.dataset.teamName)": function (event) {
+        TeamManagerUI.confirmDeleteTeam(this.dataset.teamId, this.dataset.teamName)
+    },
+});

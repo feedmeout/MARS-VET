@@ -257,7 +257,9 @@ export function repoPaths(repo) {
         arApp,
         data: join(arApp, 'scenarios-data.js'),
         app: join(arApp, 'app.js'),
-        hub: join(arApp, 'hub.html'),
+        // hub.html's own code, which the page loads from js/pages/hub/ (the
+        // Content-Security-Policy refuses inline script).
+        hub: join(arApp, 'js', 'pages', 'hub', 'controller.js'),
         cases: join(arApp, 'js', 'cases-framework.js'),
         roleMarker: join(arApp, 'js', 'role-marker.js'),
         briefModel: join(arApp, 'js', 'brief-model.js'),

@@ -17,13 +17,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 
 const strip = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -44,7 +45,7 @@ function appFiles() {
 
 test('premise — nothing calls togglePanel, the only path to content_interaction', () => {
     const callers = appFiles().filter((p) => {
-        const src = strip(readFileSync(p, 'utf8')).replace(/function togglePanel\(/g, '');
+        const src = strip(readSource(p, 'utf8')).replace(/function togglePanel\(/g, '');
         return /\btogglePanel\b/.test(src);
     });
     assert.deepEqual(callers, [],
@@ -53,7 +54,7 @@ test('premise — nothing calls togglePanel, the only path to content_interactio
 
 test('premise — trackContentInteraction has no caller but togglePanel', () => {
     const callers = appFiles().filter((p) => {
-        const src = strip(readFileSync(p, 'utf8'))
+        const src = strip(readSource(p, 'utf8'))
             .replace(/trackContentInteraction\(contentType, action, details = \{\}\) \{/g, '');
         return /trackContentInteraction\(/.test(src);
     }).map((p) => p.slice(p.indexOf('ar-app')).replace(/\\/g, '/'));

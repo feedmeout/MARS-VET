@@ -19,13 +19,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'tests/a11y/a11y.spec.mjs'), 'utf8');
+const SRC = readSource(resolve(repo, 'tests/a11y/a11y.spec.mjs'), 'utf8');
 const body = SRC.slice(SRC.indexOf('*/') + 2);
 
 /** The AxeBuilder chain, from construction to analyze(). */

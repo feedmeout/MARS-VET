@@ -26,13 +26,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 const HUB = read('ar-app/hub.html');
 
@@ -161,7 +161,7 @@ test('the Grade column has one shape and no /16 coercion', () => {
 
 test('the action is View, never Grade or Edit', () => {
     const body = code(TD);
-    assert.match(body, /onclick="openSubmissionModal\(\$\{i\}\)"/);
+    assert.match(body, /data-index="\$\{i\}" data-on-click="openSubmissionModal\(Number\(this\.dataset\.index\)\)"/);
     assert.match(body, /tdT\('td\.sub\.view'\)/);
     assert.ok(!/tdT\('td\.sub\.edit'\)/.test(body) && !/tdT\('td\.sub\.grade'\)/.test(body),
         'a read-only view must not offer to grade');
@@ -172,7 +172,7 @@ test('the modal is read-only — no rubric, no feedback, no save', () => {
                         'id="rubric-accuracy"', 'id="rubric-collaboration"',
                         'id="teacher-feedback"', 'id="story-impact"',
                         'id="total-score"', 'id="letter-grade"',
-                        'onclick="saveGrade()"']) {
+                        'data-on-click="saveGrade()"']) {
         assert.ok(!TD.includes(gone), `${gone} must be gone from the modal`);
     }
     assert.match(TD, /data-i18n="td\.modal\.gradeInHub"/,

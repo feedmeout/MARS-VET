@@ -96,7 +96,7 @@ openARCameraView, which navigates to scene-viewer.html".
    still fires while a synchronous gstatic `<script>` stalls the parser, and
    paints a "cannot reach Google's servers" panel with a retry. See its header
    for the measurement.
-   Then a short inline script that applies the student's stored text size
+   Then a short script (`js/pages/scene-viewer/font-scale.js`) that applies the student's stored text size
    (`marsvet-font-scale`, `'1'|'1.25'|'1.5'`) to `<html data-font-scale>`,
    read-only, the way index.html applies it.
 2. `scenarios-shared.js`, `scenarios-hvac.js`, `scenarios-tourism.js`.

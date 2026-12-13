@@ -22,13 +22,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const DASH_HTML = read('ar-app/teacher-dashboard/index.html');
 
@@ -55,7 +56,7 @@ test('no student surface reads a pause flag — the finding', () => {
     // The whole basis for removing it rather than repairing it. If a receiver
     // ever appears, the test fails and the button can come back.
     const offenders = studentSources().filter((f) => {
-        const src = code(readFileSync(f, 'utf8'));
+        const src = code(readSource(f, 'utf8'));
         return /\bpausedAt\b/.test(src) ||
                /\.paused\b/.test(src) ||
                /data\.paused/.test(src);

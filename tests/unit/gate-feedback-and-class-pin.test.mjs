@@ -28,14 +28,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
-const TMUI = readFileSync(resolve(repo, 'ar-app', 'js', 'team-manager-ui.js'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const TMUI = readSource(resolve(repo, 'ar-app', 'js', 'team-manager-ui.js'), 'utf8');
 
 /** Lift one member's source text, brace-balanced, ignoring strings/comments. */
 function member(src, sig) {
@@ -152,7 +152,7 @@ test('_exitToScenarios asks for the blocked state, not the generic wait', () => 
  * would stand people up, not protect them.
  */
 
-const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
 
 test('the two gated QR surfaces are gone, not un-gated', () => {
     // There is no QR scanner (its trigger #scan-qr-btn exists in no HTML file, and

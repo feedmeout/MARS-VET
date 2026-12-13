@@ -31,14 +31,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 /** Source with comments stripped — an assertion must not pass on prose. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
@@ -225,7 +226,7 @@ test('and nothing loads, precaches, or references it', () => {
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { walk(full); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            const src = readFileSync(full, 'utf8');
+            const src = readSource(full, 'utf8');
             const stripped = /\.html$/.test(name)
                 ? code(src.replace(/<!--[\s\S]*?-->/g, '')) : code(src);
             if (/storyFlow|StoryFlowManager/.test(stripped)) offenders.push(full.replace(repo + '/', ''));
@@ -245,7 +246,7 @@ test('the flag it waited for was never set by anything', () => {
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { walk(full); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            if (/STORY_FLOW_AUTOINIT/.test(readFileSync(full, 'utf8'))) {
+            if (/STORY_FLOW_AUTOINIT/.test(readSource(full, 'utf8'))) {
                 offenders.push(full.replace(repo + '/', ''));
             }
         }

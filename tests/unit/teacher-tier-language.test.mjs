@@ -18,14 +18,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const HUB_I18N = read('ar-app/js/hub-i18n.js');
@@ -168,7 +168,7 @@ test('the hub resolves its language through the layer, not a pin', () => {
     assert.ok(!/function getLanguage\(\)\s*\{\s*return 'en';\s*\}/.test(src), 'the English-only pin is gone');
     assert.match(src, /window\.MarsI18n\.lang\(\)/);
     assert.match(src, /window\.MarsI18n\.addTable\(i18n, 'hub'\)/);
-    assert.match(HUB, /onclick="window\.HubI18n && window\.HubI18n\.choose\('el'\)">ΕΛ</);
+    assert.match(HUB, /data-on-click="window\.HubI18n && window\.HubI18n\.choose\('el'\)">ΕΛ</);
     assert.ok(!/Language toggle removed: the teacher hub is English-only/.test(HUB));
 });
 
@@ -189,7 +189,7 @@ test('the live dashboard resolves its strings through the layer', () => {
 test('the teacher sign-in page follows the browser on a first visit, like the hub', () => {
     assert.match(LOGIN_PAGE, /<html lang="en" data-mv-teacher-page>/);
     assert.match(code(LOGIN_I18N), /hasAttribute\('data-mv-teacher-page'\)/);
-    assert.match(LOGIN_PAGE, /data-lang="el" lang="el" aria-label="Ελληνικά"[^>]*onclick="window\.LoginI18n && window\.LoginI18n\.choose\('el'\)">ΕΛ</);
+    assert.match(LOGIN_PAGE, /data-lang="el" lang="el" aria-label="Ελληνικά"[^>]*data-on-click="window\.LoginI18n && window\.LoginI18n\.choose\('el'\)">ΕΛ</);
     assert.ok(!/data-lang-toggle/.test(LOGIN_PAGE), 'the single toggle button went');
 });
 

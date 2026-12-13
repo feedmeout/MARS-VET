@@ -21,13 +21,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
 
 // Code only — the fix quotes the old render in its comments.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -444,7 +444,7 @@ test('a bump on a LOW-only scenario falls back instead of dying', () => {
 test('the OLD early return left NO writable surface — demonstrated', () => {
     // #guided-freeform ships style="display: none", so returning before the
     // reveal block meant the student could not compose or submit at all.
-    const INDEX = readFileSync(resolve(repo, 'ar-app/index.html'), 'utf8');
+    const INDEX = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
     assert.match(INDEX, /<div id="guided-freeform" class="guided-freeform" style="display: none;">/);
     assert.match(INDEX, /<textarea id="team-response"/);
 });

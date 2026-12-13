@@ -17,14 +17,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app', 'js', 'error-reporting.js'), 'utf8');
+const SRC = readSource(resolve(repo, 'ar-app', 'js', 'error-reporting.js'), 'utf8');
 
 /** Load the reporter on a consented, signed-in page and file one error. */
 function reportFrom(href, storage = {}) {
@@ -89,7 +89,7 @@ test('a joined device stamps its class teacher; any other carries no stamp', () 
 });
 
 test('the payload keeps to the keys the rules take', () => {
-    const rules = readFileSync(resolve(repo, 'firestore.rules'), 'utf8');
+    const rules = readSource(resolve(repo, 'firestore.rules'), 'utf8');
     const block = rules.slice(rules.indexOf('match /client_errors/{errorId}'));
     const keys = JSON.parse(block.match(/hasOnly\(\s*(\[[^\]]*\])/)[1].replace(/'/g, '"'));
     const p = reportFrom('https://ar-vet.web.app/index.html', LINK);
@@ -98,6 +98,6 @@ test('the payload keeps to the keys the rules take', () => {
 });
 
 test('the attention rail asks for its own teacher\'s reports, as the rules require', () => {
-    const aq = readFileSync(resolve(repo, 'ar-app', 'teacher-dashboard', 'attention-queue.js'), 'utf8');
+    const aq = readSource(resolve(repo, 'ar-app', 'teacher-dashboard', 'attention-queue.js'), 'utf8');
     assert.match(aq, /db\.collection\('client_errors'\)\s*\.where\('teacherUid', '==', authUid\(\) \|\| '__none__'\)\s*\.where\('timestamp', '>=', /);
 });

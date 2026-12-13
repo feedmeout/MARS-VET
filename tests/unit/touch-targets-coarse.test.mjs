@@ -16,13 +16,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, 'ar-app', rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, 'ar-app', rel), 'utf8');
 
 /** The body of every `@media (pointer: coarse)` / `(pointer:coarse)` block in a source, joined. */
 function coarse(src) {

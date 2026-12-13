@@ -4,7 +4,8 @@
 //
 // no-undef is left off on purpose: the pages share hundreds of globals
 // across classic <script> files, and declaring them is follow-up work.
-// Inline scripts in HTML files are not linted (needs an HTML plugin; follow-up).
+// The pages hold no inline script (the Content-Security-Policy refuses it):
+// their code is in ar-app/js/pages/ and linted with the rest.
 const rules = {
     'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
     'no-dupe-keys': 'warn',
@@ -41,9 +42,14 @@ export default [
         rules,
     },
     {
-        // The one ES module among the page scripts: ar-depth.js loads it with import().
+        // An ES module among the page scripts: ar-depth.js loads it with import().
         files: ['ar-app/js/ar-models.js'],
         languageOptions: { sourceType: 'module' },
+    },
+    {
+        // The 3D test page's own code, a module (it imports three.js).
+        files: ['ar-app/js/pages/test-3d-cooler/*.js'],
+        languageOptions: { ecmaVersion: 2022, sourceType: 'module' },
     },
     {
         files: ['**/*.mjs'],

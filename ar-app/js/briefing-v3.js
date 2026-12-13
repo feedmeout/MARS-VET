@@ -339,7 +339,7 @@
             var b = v.button;
             html += b.done
                 ? '<button type="button" class="bv3-share is-done" id="' + esc(b.id) + '" style="' + inkStyle(b.role) + '" disabled>' + esc(b.label) + '</button>'
-                : '<button type="button" class="bv3-share" id="' + esc(b.id) + '" style="' + inkStyle(b.role) + '" onclick="window.app.markInfoShared()">' + esc(b.label) + '</button>';
+                : '<button type="button" class="bv3-share" id="' + esc(b.id) + '" style="' + inkStyle(b.role) + '" data-on-click="window.app.markInfoShared()">' + esc(b.label) + '</button>';
         }
         html += '</div>';
         if (!tiles) return html;
@@ -359,7 +359,7 @@
                 var pid = 'bv3-piece-' + t.role;
                 html += '<li class="' + cls + ' has-piece" style="' + inkStyle(t.role) + '">'
                     + '<button type="button" class="bv3-tile-btn" aria-expanded="false" aria-controls="' + pid + '"'
-                    + ' onclick="window.MarsBriefingV3.togglePiece(this)">' + inner + '</button></li>';
+                    + ' data-on-click="window.MarsBriefingV3.togglePiece(this)">' + inner + '</button></li>';
                 pieces += '<div class="bv3-strip-piece" id="' + pid + '" hidden>'
                     + saidHTML(t.piece, lang)
                     + '</div>';
@@ -388,7 +388,7 @@
         v.items.forEach(function (w, i) {
             html += '<button type="button" class="vocab-item bv3-chip" data-vocab-idx="' + i + '"'
                 + ' data-def="' + esc(w.def) + '" aria-expanded="' + (i === open ? 'true' : 'false') + '"'
-                + ' aria-controls="bv3-word-def" onclick="window.app.trackVocabTapAt(this)">'
+                + ' aria-controls="bv3-word-def" data-on-click="window.app.trackVocabTapAt(this)">'
                 + '<span class="vocab-term">' + esc(w.term) + '</span></button>';
         });
         html += '</div>';
@@ -412,7 +412,7 @@
         var lang = v.lang || 'en';
         var label = L(lang, v.again ? 'doorAgain' : 'door');
         return '<button type="button" class="bv3-door' + (v.image ? ' has-image' : '') + (v.again ? ' is-again' : '') + '"'
-            + ' onclick="openARCameraView()">'
+            + ' data-on-click="openARCameraView()">'
             + (v.image ? '<img class="bv3-door-img" src="' + esc(v.image) + '" alt="" decoding="async">' : '')
             + '<span class="bv3-door-label">' + icon('micon-camera') + '<span>' + label + '</span></span>'
             + '</button>';
@@ -798,3 +798,21 @@
         T: T
     };
 })();
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "window.app.markInfoShared()": function (event) {
+        window.app.markInfoShared()
+    },
+    "window.MarsBriefingV3.togglePiece(this)": function (event) {
+        window.MarsBriefingV3.togglePiece(this)
+    },
+    "window.app.trackVocabTapAt(this)": function (event) {
+        window.app.trackVocabTapAt(this)
+    },
+    "openARCameraView()": function (event) {
+        openARCameraView()
+    },
+});

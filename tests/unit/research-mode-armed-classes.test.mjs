@@ -12,13 +12,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const HUB = readFileSync(resolve(here, '..', '..', 'ar-app/hub.html'), 'utf8');
+const HUB = readSource(resolve(here, '..', '..', 'ar-app/hub.html'), 'utf8');
 
 /** A function declaration from hub.html, whole (braces balanced, strings skipped). */
 function fnSrc(signature) {
@@ -100,7 +100,7 @@ test('it runs when the pins arrive: after the sign-in hydration and on a later p
 });
 
 test('Data Collection is research mode only: its sub-tab and its pane', () => {
-    assert.match(HUB, /<button class="data-tab-btn mv-research-only" onclick="ahSwitchSubtab\('data', this\)"/);
+    assert.match(HUB, /<button class="data-tab-btn mv-research-only" data-on-click="ahSwitchSubtab\('data', this\)"/);
     assert.match(HUB, /<div id="data" class="ah-subtab-content mv-research-only"/);
     assert.doesNotMatch(HUB, /full data collection inventory/, 'the ordinary intro no longer promises it');
 });

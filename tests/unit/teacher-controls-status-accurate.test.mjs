@@ -51,13 +51,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
@@ -82,7 +82,7 @@ function body(src, sig) {
 // ── the arm change asks first ───────────────────────────────────────────────
 
 test('the arm select still runs through the guarded handler', () => {
-    assert.match(HUB, /<select onchange="mcSettingsAssignCondition\(this\.value\)"/,
+    assert.match(HUB, /<select data-on-change="mcSettingsAssignCondition\(this\.value\)"/,
         'the control was re-wired — re-point this test at the new handler');
 });
 

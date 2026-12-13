@@ -21,14 +21,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 /** A realm with the catalogue, the normaliser and the two modules loaded. */
 function realm() {
@@ -190,7 +190,7 @@ test('the team block: the button keeps its id and handler; role and tick only in
     }));
     const button = { id: 'share-info-btn-0', done: false, label: 'Mark shared with my team', role: 'recorder' };
     const cls = V.html.strip({ lang: 'en', tiles: tiles(false), button, demo: false });
-    assert.match(cls, /<button type="button" class="bv3-share" id="share-info-btn-0"[^>]*onclick="window\.app\.markInfoShared\(\)">Mark shared with my team<\/button>/,
+    assert.match(cls, /<button type="button" class="bv3-share" id="share-info-btn-0"[^>]*data-on-click="window\.app\.markInfoShared\(\)">Mark shared with my team<\/button>/,
         'the button holds text only, so event.target is the button');
     assert.match(cls, /2 of 4 told/);
     assert.match(cls, />Told</);
@@ -217,13 +217,13 @@ test('the words: chips that keep the tap handler; one meaning open; the doorway 
     const { V } = realm();
     const words = V.html.words({ lang: 'el', items: [{ term: 'superheat', def: 'Θερμοκρασία' }, { term: 'hunting', def: 'Αστάθεια' }], open: 1 });
     assert.equal((words.match(/<button type="button" class="vocab-item bv3-chip" data-vocab-idx="\d"/g) || []).length, 2);
-    assert.equal((words.match(/onclick="window\.app\.trackVocabTapAt\(this\)"/g) || []).length, 2);
+    assert.equal((words.match(/data-on-click="window\.app\.trackVocabTapAt\(this\)"/g) || []).length, 2);
     assert.match(words, /data-vocab-idx="1"[^>]*aria-expanded="true"/);
     assert.match(words, /<div id="bv3-word-def" class="bv3-def" aria-live="polite"><p class="bv3-def-term">hunting<\/p><p class="bv3-def-text">Αστάθεια<\/p><\/div>/);
     assert.match(words, /Λέξεις/);
     const door = V.html.doorway({ lang: 'en', image: 'images/scenes/x.svg', again: true });
     assert.equal((door.match(/<button/g) || []).length, 1);
-    assert.match(door, /onclick="openARCameraView\(\)"/);
+    assert.match(door, /data-on-click="openARCameraView\(\)"/);
     assert.match(door, /alt=""/);
     assert.match(door, /Open AR View again/);
 });

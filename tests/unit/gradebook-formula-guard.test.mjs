@@ -21,14 +21,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const TD = readFileSync(resolve(repo, 'ar-app/analytics/teacher-dashboard.html'), 'utf8');
-const DX = readFileSync(resolve(repo, 'ar-app/analytics/data-export.js'), 'utf8');
+const TD = readSource(resolve(repo, 'ar-app/analytics/teacher-dashboard.html'), 'utf8');
+const DX = readSource(resolve(repo, 'ar-app/analytics/data-export.js'), 'utf8');
 
 /** Comments quote the old behaviour; assertions must not read prose. */
 const code = (src) => src

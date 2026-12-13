@@ -14,15 +14,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 // Whitespace collapsed so a cite wrapped onto the next line still follows its symbol.
-const DOC = readFileSync(resolve(repo, 'docs/architecture/01-student-flow.md'), 'utf8').replace(/\s+/g, ' ');
-const SRC = readFileSync(resolve(repo, 'ar-app/student-login.html'), 'utf8').split('\n');
+const DOC = readSource(resolve(repo, 'docs/architecture/01-student-flow.md'), 'utf8').replace(/\s+/g, ' ');
+const SRC = readSource(resolve(repo, 'ar-app/student-login.html'), 'utf8').split('\n');
 
 const CITES = [
     { doc: '`handleLogin()` (student-login.html',            src: 'async function handleLogin(' },

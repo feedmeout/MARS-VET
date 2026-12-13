@@ -16,14 +16,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DEMO = read('ar-app/demo.html');
 const STORAGE = read('ar-app/js/demo-storage.js');
 
@@ -55,7 +55,7 @@ test('three numbered paths, each with its time and what you will see', () => {
     assert.match(T.en.p2p, /^About 3 minutes\./);
     assert.match(T.en.p3p, /^Needs a phone\./);
     // The entries still set the demo flags (demo-wiring.test.mjs pins them).
-    assert.match(DEMO, /<a class="student" href="index\.html" onclick="[^"]*marsvet-demo-mode[^"]*"><span data-t="p1b">Enter as a student<\/span><\/a>/);
+    assert.match(DEMO, /<a class="student" href="index\.html" data-on-click="[^"]*marsvet-demo-mode[^"]*"><span data-t="p1b">Enter as a student<\/span><\/a>/);
 });
 
 test('every English text has its Greek, and the Greek no longer calls the teacher side English', () => {

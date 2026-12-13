@@ -85,7 +85,8 @@ the default run). After a target SVG changes, recompile its camera target:
   The `unit` job of the Tests workflow runs it too and fails on errors. The
   rules in `eslint.config.mjs` are correctness checks at warning level;
   `no-undef` is off because the pages share globals across classic scripts.
-  HTML inline scripts are not linted.
+  The pages hold no inline script (the Content-Security-Policy refuses it), so
+  all of their code is linted.
 - **Prettier is configured but ignores every file.** `.prettierignore` lists `*`
   because many unit tests match the exact layout of the source text. Opt a file
   in with a `!path` line once the tests that read it no longer depend on its layout.
@@ -124,10 +125,18 @@ the default run). After a target SVG changes, recompile its camera target:
   test of 2 December 2026; decorative uses keep it.)
 - **Answer keys ship to the client** — accepted, because the teacher's hand
   grade is the grade of record.
-- **The script policy ships Report-Only** (header in `firebase.json`) until
-  after the September pilots; test-then-enforce is the post-pilot follow-up.
-  Only `object-src`, `base-uri`, `form-action` and `frame-ancestors` are
-  enforced. All security headers go out on every path.
+- **Only the script policy is enforced** (headers in `firebase.json`):
+  `script-src` without `'unsafe-inline'`, with `worker-src` (the camera's
+  tracker is a `blob:` worker), `object-src`, `base-uri`, `form-action` and
+  `frame-ancestors`; the other directives ship Report-Only.
+  No page may hold inline script or an `on…=` handler: put page code in
+  `ar-app/js/pages/<page>/` and handlers in `data-on-<event>` attributes with
+  their functions in `ar-app/js/actions/<page>.js` (or at the end of the module
+  that writes the markup); `tests/unit/csp-no-inline-code.test.mjs` refuses
+  anything else. A changed import map needs its new hash in both headers.
+  `'unsafe-eval'` stays for three.js's MeshoptDecoder (WebAssembly on Safari
+  before 16). Violations reach `client_errors` through `ar-app/js/csp-report.js`.
+  All security headers go out on every path.
 - **App Check mints tokens but is not enforced** (key restored 2026-11-19, after
   the secret was re-pasted). The condition that keeps it on and the enforcement
   step are in [APPCHECK.md](APPCHECK.md).

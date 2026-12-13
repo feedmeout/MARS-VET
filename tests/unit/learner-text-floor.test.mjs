@@ -29,15 +29,16 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const AR = resolve(repo, 'ar-app');
-const read = (rel) => readFileSync(resolve(AR, rel), 'utf8');
+const read = (rel) => readSource(resolve(AR, rel), 'utf8');
 
 const FLOOR_PX = 12;          // 0.75rem at the default scale
 const SCENE_FLOOR_PX = 11;    // labels drawn on the AR scene itself
@@ -88,7 +89,8 @@ function sourcesOf(page) {
     for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
         const src = /\bsrc="([^"]+)"/.exec(m[1]);
         if (!src) { out.push({ label: `${page} <script> #${++n}`, text: m[2], kind: 'js' }); continue; }
-        const file = src[1];
+        // offline.html names its scripts from the site root (/js/...).
+        const file = src[1].replace(/^\//, '');
         // Data, not presentation: the scenario catalogue and the per-scene configs.
         if (/^https?:|^vendor\/|^scenarios-|^js\/ar-scenes\//.test(file)) continue;
         out.push({ label: file, file, kind: 'js' });

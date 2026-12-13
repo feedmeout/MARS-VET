@@ -34,14 +34,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const APP = read('ar-app/app.js');
 const VIEWER = read('ar-app/scene-viewer.html');
 
@@ -163,7 +163,7 @@ test('what the wrong key cost the turn-balance metric', () => {
     // data and the distortion ran one way: every team smaller than four looked
     // less balanced than it was, and the 2-person symmetric dyad — an authored
     // cell of the design — read zero however evenly it worked.
-    const LB = readFileSync(resolve(repo, 'ar-app/js/leaderboard-system.js'), 'utf8');
+    const LB = readSource(resolve(repo, 'ar-app/js/leaderboard-system.js'), 'utf8');
     const at = LB.indexOf('_giniTurnBalance(counts) {');
     assert.notEqual(at, -1, '_giniTurnBalance must still exist');
     const body = LB.slice(at, LB.indexOf('\n    },', at) + 6);

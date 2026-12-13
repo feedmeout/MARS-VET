@@ -436,9 +436,9 @@ const OfflineManager = {
         notification.setAttribute('role', 'status');
         notification.innerHTML = `
             <span>${this._statesT('update.applied', 'Updated in the background. Reload to finish.')}</span>
-            <button onclick="OfflineManager.applyUpdate(this.parentElement)">${this._statesT('update.reload', 'Reload')}</button>
+            <button data-on-click="OfflineManager.applyUpdate(this.parentElement)">${this._statesT('update.reload', 'Reload')}</button>
             <button type="button" aria-label="${this._statesT('update.dismiss', 'Not now')}"
-                onclick="this.parentElement.remove()"
+                data-on-click="this.parentElement.remove()"
                 style="background: transparent; color: #B6C0CA; border: none; font-size: 1.1em; cursor: pointer; padding: 4px 6px;">✕</button>
         `;
         notification.style.cssText = `
@@ -629,3 +629,15 @@ document.head.appendChild(style);
 
 // Export for use
 window.OfflineManager = OfflineManager;
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "OfflineManager.applyUpdate(this.parentElement)": function (event) {
+        OfflineManager.applyUpdate(this.parentElement)
+    },
+    "this.parentElement.remove()": function (event) {
+        this.parentElement.remove()
+    },
+});

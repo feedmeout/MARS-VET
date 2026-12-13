@@ -111,7 +111,7 @@ for (const lang of ['el', 'en']) {
         await expect(page.locator('.mc-class-btn').first()).toBeVisible({ timeout: 20_000 });
         await page.evaluate(() => document.body.classList.add('mv-research-mode'));
         const tab = (name) => page.evaluate((n) => {
-            const b = [...document.querySelectorAll('.tab-btn')].find((x) => (x.getAttribute('onclick') || '').includes(`'${n}'`));
+            const b = [...document.querySelectorAll('.tab-btn')].find((x) => (x.getAttribute('data-on-click') || '').includes(`'${n}'`));
             window.showTab(n, b);
         }, name);
         for (const cls of [/Tourism|Τουρισμ/, /HVAC/]) {
@@ -151,7 +151,7 @@ test('the Help tab\'s role table puts each role\'s icon and name on one line', a
     await page.waitForURL(/\/hub\.html$/);
     await expect(page.locator('.mc-class-btn').first()).toBeVisible({ timeout: 20_000 });
     await page.evaluate(() => {
-        const b = [...document.querySelectorAll('.tab-btn')].find((x) => (x.getAttribute('onclick') || '').includes("'help'"));
+        const b = [...document.querySelectorAll('.tab-btn')].find((x) => (x.getAttribute('data-on-click') || '').includes("'help'"));
         window.showTab('help', b);
     });
     const cells = await page.locator('table.help-roles td:first-child').evaluateAll((tds) => tds.map((td) => {

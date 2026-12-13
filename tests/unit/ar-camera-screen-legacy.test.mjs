@@ -20,13 +20,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 /** HTML and JS comments stripped — the trace must hold on code, not on prose. */
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -66,7 +66,7 @@ test('the retained handlers still exist for the retained buttons', () => {
     const app = code(read('ar-app/app.js'));
     const html = read('ar-app/index.html');
     const block = html.slice(html.indexOf('<div id="ar-camera-screen"'), html.indexOf('<div id="writing-screen"'));
-    for (const m of block.matchAll(/onclick="([A-Za-z]+)\(\)"/g)) {
+    for (const m of block.matchAll(/data-on-click="([A-Za-z]+)\(\)"/g)) {
         assert.match(app, new RegExp(`function ${m[1]}\\(`), `${m[1]}() must still be defined`);
     }
 });

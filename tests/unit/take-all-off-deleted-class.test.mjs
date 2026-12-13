@@ -17,14 +17,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const HUB = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
+const HUB = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
 
 /** A method of the hub's MCStudentRoster object literal, as source. */
 function liftMethod(name) {
@@ -159,6 +159,6 @@ test('the offer is in sight outside the folded group, and the delete confirmatio
     assert.match(paint, /if \(this\._mayTakeOff\(other\)\) takeable\+\+;/);
     // Placed between the new sign-ins and the folded "Placed in another class".
     assert.match(paint, /\$\{newGroup\}\s*\$\{takeAll\}\s*\$\{elsewhere\.length \? `<details/);
-    assert.match(paint, /onclick="MCStudentRoster\.takeAllOff\(\)"/);
+    assert.match(paint, /data-on-click="MCStudentRoster\.takeAllOff\(\)"/);
     assert.match(HUB, /'hub\.mc\.settings\.confirmDeleteKept',\s*'[^']*press "Take all off", or "Take off the team" for one student\.'\)/);
 });

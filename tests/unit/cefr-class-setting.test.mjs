@@ -23,14 +23,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const APP = read('ar-app/app.js');
@@ -163,7 +163,7 @@ function renderCefrRow({ cls, pin = null }) {
 
 test('case 3: Settings has a CEFR level row after the week, with plain help and the four levels', () => {
     const fn = body(HUB, 'function mcRenderSettingsSubtab() {');
-    assert.match(fn, /<select id="mc-settings-cefr" aria-label="\$\{hubT\('hub\.mc\.settings\.cefrHdr', 'English level \(CEFR\)'\)\}" onchange="mcSettingsUpdateCefrLevel\(this\.value\)" style="\$\{selectStyle\}">\$\{cefrOptions\}<\/select>/);
+    assert.match(fn, /<select id="mc-settings-cefr" aria-label="\$\{hubT\('hub\.mc\.settings\.cefrHdr', 'English level \(CEFR\)'\)\}" data-on-change="mcSettingsUpdateCefrLevel\(this\.value\)" style="\$\{selectStyle\}">\$\{cefrOptions\}<\/select>/);
     assert.match(fn, /'mc-settings-cefr-status'/);
     assert.ok(fn.indexOf('id="mc-settings-week"') < fn.indexOf('id="mc-settings-cefr"'), 'after the week');
     assert.ok(fn.indexOf('id="mc-settings-cefr"') < fn.indexOf('id="mc-settings-info"'), 'before Information');

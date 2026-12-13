@@ -24,13 +24,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const Q = readFileSync(resolve(repo, 'ar-app/research-questionnaire.html'), 'utf8');
+const Q = readSource(resolve(repo, 'ar-app/research-questionnaire.html'), 'utf8');
 
 /** A slice of the questionnaire's script, by its start and the next marker. */
 function slice(from, to) {

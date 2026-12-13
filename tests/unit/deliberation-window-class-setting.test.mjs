@@ -27,14 +27,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const APP = read('ar-app/app.js');
@@ -95,7 +95,7 @@ test('case 1: Settings has a deliberation row wired to its own handler', () => {
     assert.match(fn, /hubT\('hub\.mc\.settings\.delibHdr', 'Discussion time before a team decision'\)/);
     assert.match(fn, /<select id="mc-settings-deliberation" aria-label="\$\{hubT\('hub\.mc\.settings\.delibHdr'/,
         'the select needs an id and an accessible name');
-    assert.match(fn, /onchange="mcSettingsUpdateDeliberation\(this\.value\)"/);
+    assert.match(fn, /data-on-change="mcSettingsUpdateDeliberation\(this\.value\)"/);
     assert.match(fn, /'mc-settings-deliberation-status'/);
     // Below the week row, in the main card.
     assert.ok(fn.indexOf('id="mc-settings-week"') < fn.indexOf('id="mc-settings-deliberation"'));
@@ -274,7 +274,7 @@ test('case 13: a research-pinned class cannot change its window', () => {
     assert.match(lock, /return !!mcClassPinnedCondition\(className\);/);
     const fn = body(HUB, 'function mcRenderSettingsSubtab() {');
     assert.match(fn, /const delibLocked = mcDeliberationLocked\(selected\);/);
-    assert.match(fn, /onchange="mcSettingsUpdateDeliberation\(this\.value\)" \$\{delibLocked \? 'disabled' : ''\}/);
+    assert.match(fn, /data-on-change="mcSettingsUpdateDeliberation\(this\.value\)" \$\{delibLocked \? 'disabled' : ''\}/);
     assert.match(fn, /hub\.mc\.settings\.delibHelpLocked/, 'a locked row says why');
     // No message asks the teacher to restore 30 by hand any more: a research
     // device runs 30 whatever the class stores (case 14).

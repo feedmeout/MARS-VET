@@ -20,13 +20,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 function designatedAdminRule() {
     const rules = read('firestore.rules');
@@ -64,7 +65,7 @@ test('the rules name no address, and no served file compares the token e-mail wi
         'the rules must compare no token e-mail with a literal address');
     const files = servedTextFiles();
     assert.ok(files.length > 50, `expected the hosting tree, found ${files.length} files`);
-    const hits = files.filter((f) => /\.email\s*===?\s*['"][^'"\s]+@[^'"\s]+['"]/.test(readFileSync(f, 'utf8')))
+    const hits = files.filter((f) => /\.email\s*===?\s*['"][^'"\s]+@[^'"\s]+['"]/.test(readSource(f, 'utf8')))
         .map((f) => relative(repo, f));
     assert.deepEqual(hits, [], 'an e-mail is compared with a literal address in: ' + hits.join(', '));
 });

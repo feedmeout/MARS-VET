@@ -17,14 +17,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
-const INDEX = readFileSync(resolve(repo, 'ar-app/index.html'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
 
 /** The comment block directly above populateARContent. */
 const head = (() => {
@@ -47,7 +48,7 @@ function corpus() {
     };
     walk(resolve(repo, 'ar-app'));
     return files.map((p) => {
-        const s = readFileSync(p, 'utf8');
+        const s = readSource(p, 'utf8');
         return p.endsWith('.js') ? s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '') : s;
     }).join('\n');
 }
@@ -63,7 +64,7 @@ test('case 1: the three helpers really have no caller, and the markup really wir
     }
     const block = INDEX.slice(INDEX.indexOf('<div id="ar-camera-screen"'), INDEX.indexOf('<div id="writing-screen"'));
     for (const name of FROM_MARKUP) {
-        assert.match(block, new RegExp('onclick="' + name + '\\(\\)"'), name + ' is wired from the camera screen');
+        assert.match(block, new RegExp('data-on-click="' + name + '\\(\\)"'), name + ' is wired from the camera screen');
     }
 });
 
@@ -85,7 +86,7 @@ test('case 3: the note marks the language toggle beside them as live', () => {
 test('case 4: the language toggle is in fact live outside the camera screen', () => {
     // The «ΕΛ | EN» switch's options call it.
     assert.match(INDEX, /id="language-toggle-btn" class="mv-lang-switch"/);
-    assert.match(INDEX, /onclick="toggleLanguage\('el'\)"/);
+    assert.match(INDEX, /data-on-click="toggleLanguage\('el'\)"/);
     const cameraAt = INDEX.indexOf('<div id="ar-camera-screen"');
     const cameraEnd = INDEX.indexOf('<div id="writing-screen"');
     const btnAt = INDEX.indexOf('id="language-toggle-btn"');

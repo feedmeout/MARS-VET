@@ -19,9 +19,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -54,7 +55,7 @@ test('the pages are actually being discovered', () => {
 });
 
 test('every page declares a tab icon', () => {
-    const missing = HTML.filter((p) => !/rel="icon"/.test(readFileSync(p, 'utf8'))).map(rel);
+    const missing = HTML.filter((p) => !/rel="icon"/.test(readSource(p, 'utf8'))).map(rel);
     assert.deepEqual(missing, [], 'pages with no rel="icon": ' + missing.join(', '));
 });
 
@@ -62,7 +63,7 @@ test('every declared icon resolves from that page\'s own directory', () => {
     // The assertion that catches a copy-pasted path on the two nested pages.
     const broken = [];
     for (const p of HTML) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         for (const m of src.matchAll(/<link\s+rel="icon"[^>]*href="([^"]+)"/g)) {
             const href = m[1];
             if (/^(https?:)?\/\//.test(href) || href.startsWith('data:')) continue;
@@ -80,7 +81,7 @@ test('each page offers both an SVG and a raster icon', () => {
     // SVG favicons. Declaring only one of the two works, but leaves one family
     // of browsers back on the /favicon.ico fallback the fix addresses.
     for (const p of HTML) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         const links = [...src.matchAll(/<link\s+rel="icon"[^>]*>/g)].map((m) => m[0]);
         assert.ok(links.some((l) => /image\/svg\+xml/.test(l)), rel(p) + ' has no SVG icon');
         assert.ok(links.some((l) => /image\/png/.test(l)), rel(p) + ' has no PNG icon');
@@ -91,7 +92,7 @@ test('the PNG icon declares its size', () => {
     // Without sizes a browser may download every candidate to compare them,
     // which partly defeats the point.
     for (const p of HTML) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         const png = [...src.matchAll(/<link\s+rel="icon"[^>]*image\/png[^>]*>/g)].map((m) => m[0]);
         assert.ok(png.length > 0, rel(p) + ' has no PNG icon link');
         assert.ok(png.some((l) => /sizes="\d+x\d+"/.test(l)), rel(p) + ' PNG icon has no sizes');
@@ -102,7 +103,7 @@ test('the rewrite that made this silent is still there', () => {
     // If hosting ever stops rewriting unmatched paths, /favicon.ico would 404
     // loudly instead — the bug would change shape, and the explanation here would
     // otherwise be describing something that no longer happens.
-    const fb = JSON.parse(readFileSync(resolve(repo, 'firebase.json'), 'utf8'));
+    const fb = JSON.parse(readSource(resolve(repo, 'firebase.json'), 'utf8'));
     const rewrites = (fb.hosting && fb.hosting.rewrites) || [];
     assert.ok(rewrites.some((r) => r.source === '**' && r.destination === '/index.html'),
         'the catch-all rewrite is gone — re-read the note at the top of this file');
@@ -112,7 +113,7 @@ test('the icons are precached, and best-effort rather than shell-critical', () =
     // The shell list is all-or-nothing: anything in it that 404s fails the
     // service-worker install outright. A missing tab icon must never be able to
     // do that, so the icons belong in the optional list.
-    const SW = readFileSync(resolve(APP_DIR, 'sw.js'), 'utf8');
+    const SW = readSource(resolve(APP_DIR, 'sw.js'), 'utf8');
     const listOf = (name) => {
         const at = SW.indexOf('const ' + name + ' = [');
         assert.notEqual(at, -1, name + ' is gone from sw.js');
@@ -131,7 +132,7 @@ test('the icons are precached, and best-effort rather than shell-critical', () =
 test('the precached icon paths exist on disk', () => {
     // The shell list rejects the install if a file is missing; the optional list
     // silently skips it. So a typo here fails quietly and forever.
-    const SW = readFileSync(resolve(APP_DIR, 'sw.js'), 'utf8');
+    const SW = readSource(resolve(APP_DIR, 'sw.js'), 'utf8');
     const at = SW.indexOf('const OPTIONAL_CACHE_FILES = [');
     const list = SW.slice(at, SW.indexOf('];', at));
     const icons = [...list.matchAll(/'(\/icons\/[^']+)'/g)].map((m) => m[1]);
@@ -145,11 +146,11 @@ test('the iOS home-screen link was left alone', () => {
     // Different purpose, different sizes, already correct — and it is what
     // stops Add to Home Screen using a screenshot of the page. Regressing it
     // while adding tab icons would trade one visible defect for another.
-    const withApple = HTML.filter((p) => /rel="apple-touch-icon"/.test(readFileSync(p, 'utf8')));
+    const withApple = HTML.filter((p) => /rel="apple-touch-icon"/.test(readSource(p, 'utf8')));
     assert.ok(withApple.length >= 8,
         'the iOS icon link disappeared from pages that had it (' + withApple.length + ' left)');
     for (const p of withApple) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         assert.match(src, /rel="apple-touch-icon"\s+sizes="180x180"/, rel(p));
     }
 });

@@ -23,14 +23,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const QUEST = read('ar-app/research-questionnaire.html');
 const SURVEY = read('ar-app/components/paper-micro-survey.js');
 const HUB = read('ar-app/hub.html');
@@ -397,7 +398,7 @@ test('no page or module reads either survey collection unscoped', () => {
     walk(AR);
     const offenders = [];
     for (const f of files) {
-        const src = code(readFileSync(f, 'utf8'));
+        const src = code(readSource(f, 'utf8'));
         for (const m of src.matchAll(/collection\('(questionnaires|paper_micro_surveys)'\)([\s\S]{0,40})/g)) {
             const before = src.slice(Math.max(0, m.index - 30), m.index);
             const writer = /^\)?\.doc\([^)]*\)\.set\(/.test(m[2]);            // the two writers

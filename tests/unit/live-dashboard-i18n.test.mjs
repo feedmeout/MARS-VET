@@ -23,14 +23,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const PAGE = read('ar-app/teacher-dashboard/index.html');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
@@ -113,8 +113,8 @@ test('the layer and the table load before dashboard.js; the header has the «Ε�
     assert.match(PAGE, /<script src="\.\.\/js\/lang-switch\.js"><\/script>/);
     const header = PAGE.slice(PAGE.indexOf('<header class="dashboard-header">'), PAGE.indexOf('</header>'));
     assert.match(header, /class="mv-lang-switch[^"]*" role="group" aria-label="Language"/);
-    assert.match(header, /data-lang="el" lang="el" aria-label="Ελληνικά"[^>]*onclick="window\.MarsI18n && window\.MarsI18n\.choose\('el'\)">ΕΛ</);
-    assert.match(header, /data-lang="en" lang="en" aria-label="English"[^>]*onclick="window\.MarsI18n && window\.MarsI18n\.choose\('en'\)">EN</);
+    assert.match(header, /data-lang="el" lang="el" aria-label="Ελληνικά"[^>]*data-on-click="window\.MarsI18n && window\.MarsI18n\.choose\('el'\)">ΕΛ</);
+    assert.match(header, /data-lang="en" lang="en" aria-label="English"[^>]*data-on-click="window\.MarsI18n && window\.MarsI18n\.choose\('en'\)">EN</);
 });
 
 /** dashboard.js in a realm, with the teacher layer stubbed in `lang` (or none). */

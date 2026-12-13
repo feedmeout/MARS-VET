@@ -30,13 +30,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const APP = read('ar-app/app.js');
 const PROGRESS = read('ar-app/student-progress.html');
@@ -207,5 +207,5 @@ test('the handler never throws', () => {
 
 test('the control still has a real href to fall back to', () => {
     // Every "return true" above depends on it.
-    assert.match(PROGRESS, /<a href="index\.html" class="header-back"[^>]*onclick="return marsvetProgressBack\(\);"/);
+    assert.match(PROGRESS, /<a href="index\.html" class="header-back"[^>]*data-on-click="return marsvetProgressBack\(\);"/);
 });

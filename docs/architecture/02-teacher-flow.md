@@ -6,7 +6,7 @@ against the Firebase compat SDK 9.22.0, no bundler:
 | Surface | Files | Purpose |
 |---|---|---|
 | Teacher login | `ar-app/teacher-login.html` | Sign-in, registration, PIN activation request, pending-approval waiting room |
-| Teacher hub | `ar-app/hub.html` (~20,300 lines, HTML + inline scripts) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
+| Teacher hub | `ar-app/hub.html` (~20,300 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
 | Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~5,500) | Live monitoring and interventions |
 | Attention queue | `ar-app/teacher-dashboard/attention-queue.js` (~2,300) + `attention-spec.json` | "Who needs help now" rail, mounted on **both** the hub and the dashboard; its team-stuck rule is also the dashboard's stuck alert (`stuckTeams`) |
 | Collaboration rule | `ar-app/js/collab-trend.js` | "Collaboration dropping", one rule read by the dashboard's per-team alert and the rail's `collab-dropping` card |
@@ -155,7 +155,7 @@ shows whether a PIN is set.
 
 ---
 
-## Hub gate and bootstrap (`ar-app/hub.html`, first inline script)
+## Hub gate and bootstrap (`ar-app/js/pages/hub/boot.js`, the hub's first script of its own)
 
 The page loads with `document.documentElement.style.visibility = 'hidden'` and
 reveals only after the gate.
@@ -248,7 +248,7 @@ reveals only after the gate.
 cache, owner marker, selection and condition pins, signs out, clears the
 Firestore IndexedDB cache, and `replace()`s to login.
 
-A build badge (third inline script, `checkForUpdate()`) polls `version.json` against the
+A build badge (`checkForUpdate()`, in `ar-app/js/pages/hub/update-notice.js`) polls `version.json` against the
 page's `marsvet-build` meta and turns into a red "Update — reload" prompt when
 stale.
 

@@ -19,14 +19,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 function lift(src, signature) {
     const start = src.indexOf(signature);
@@ -116,7 +116,10 @@ test('after a grade the Grading tab re-reads the decisions only', async () => {
     };
     vm.createContext(ctx);
     const decl = HUB.slice(HUB.indexOf('let _mcGradingReads = null;'), HUB.indexOf('async function mcLoadPendingSubmissions() {'));
-    vm.runInContext(`let _mcGradingLoadGen = 0;\n${decl}\n${lift(HUB, 'async function mcLoadPendingSubmissions() {')}\nthis.run = mcLoadPendingSubmissions;`, ctx);
+    // The cards carry each group id in a data attribute, escaped by the
+    // page's mcV2Escape (cut by its indentation: its regex literals hold quotes).
+    const escapeFn = HUB.match(/function mcV2Escape\(s\) \{[\s\S]*?\n {8}\}/)[0];
+    vm.runInContext(`let _mcGradingLoadGen = 0;\n${decl}\n${escapeFn}\n${lift(HUB, 'async function mcLoadPendingSubmissions() {')}\nthis.run = mcLoadPendingSubmissions;`, ctx);
 
     await ctx.run();
     const first = db.reads.splice(0);

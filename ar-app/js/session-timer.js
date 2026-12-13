@@ -413,7 +413,7 @@ const SessionTimer = {
                 <div class="session-warning-icon">${severity === 'critical' ? '<span class="micon micon-triangle-alert" aria-hidden="true"></span>' : '<span class="micon micon-clock" aria-hidden="true"></span>'}</div>
                 <h3>${title}</h3>
                 <p>${message}</p>
-                <button class="primary-btn" onclick="this.parentElement.parentElement.remove()">
+                <button class="primary-btn" data-on-click="this.parentElement.parentElement.remove()">
                     ${(window.i18nT ? window.i18nT('sessionTimer.gotIt', 'Got it') : 'Got it')}
                 </button>
             </div>
@@ -693,7 +693,7 @@ const SessionTimer = {
                     <h2>⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>
                     <p>${this._t('Your previous session has already ended.', 'Το προηγούμενο μάθημά σου έχει ήδη τελειώσει.')}</p>
                     <p>${this._t('Any saved work is kept.', 'Ό,τι έχει αποθηκευτεί διατηρείται.')}</p>
-                    <button class="primary-btn" style="margin-top: 20px;" onclick="window.SessionTimer.startNewSession()">
+                    <button class="primary-btn" style="margin-top: 20px;" data-on-click="window.SessionTimer.startNewSession()">
                         ${this._t('Start a new session', 'Έναρξη νέας συνεδρίας')}
                     </button>
                 </div>
@@ -714,7 +714,7 @@ const SessionTimer = {
                          re-enter it — but being able to READ your own saved work
                          while you wait is not re-entering anything. -->
                     <button class="secondary-btn" style="margin-top: 18px;"
-                        onclick="window.open('student-progress.html','_blank')">
+                        data-on-click="window.open('student-progress.html','_blank')">
                         ${this._t('See my work', 'Δες την εργασία μου')}
                     </button>
                 </div>
@@ -860,3 +860,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Export for use
 window.SessionTimer = SessionTimer;
+
+// The handlers of the markup this file writes (js/event-actions.js): each
+// key is the text of one of its data-on-<event> attributes, and the function
+// under it runs that text, with `this` the element and `event` the event.
+if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
+    "this.parentElement.parentElement.remove()": function (event) {
+        this.parentElement.parentElement.remove()
+    },
+    "window.SessionTimer.startNewSession()": function (event) {
+        window.SessionTimer.startNewSession()
+    },
+    "window.open('student-progress.html','_blank')": function (event) {
+        window.open('student-progress.html','_blank')
+    },
+});

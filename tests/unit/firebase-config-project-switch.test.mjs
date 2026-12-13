@@ -22,15 +22,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app/firebase-config.js'), 'utf8');
-const WORKFLOW = readFileSync(resolve(repo, '.github/workflows/tests.yml'), 'utf8');
+const SRC = readSource(resolve(repo, 'ar-app/firebase-config.js'), 'utf8');
+const WORKFLOW = readSource(resolve(repo, '.github/workflows/tests.yml'), 'utf8');
 
 // The exact neuter CI runs, read from the workflow so the two cannot drift.
 const SED = WORKFLOW.match(/sed -i 's\/(apiKey: "\[\^"\]\*")\/(apiKey: "YOUR_API_KEY")\/'/);

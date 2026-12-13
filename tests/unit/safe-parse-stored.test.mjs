@@ -23,14 +23,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 function extractHelper(src) {
     const start = src.indexOf('function safeParseStored(');
@@ -205,7 +206,7 @@ test('every unguarded localStorage parse in the tree is gone', () => {
             const full = join(dir, name);
             if (statSync(full).isDirectory()) { walk(full); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            for (const site of parseSites(readFileSync(full, 'utf8'))) {
+            for (const site of parseSites(readSource(full, 'utf8'))) {
                 if (!site.guarded) offenders.push(`${full.replace(repo + '/', '')}:${site.line}`);
             }
         }

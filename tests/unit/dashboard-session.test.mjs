@@ -13,10 +13,10 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'dashboard.js');
@@ -87,7 +87,7 @@ function fakeDb(ops) {
 }
 
 function loadDashboard({ requestedIds } = {}) {
-    const code = readFileSync(SRC, 'utf8');
+    const code = readSource(SRC, 'utf8');
     const localStorage = fakeLocalStorage();
     const win = { localStorage, addEventListener() {}, dispatchEvent() {} };
     const ctx = {
@@ -238,7 +238,7 @@ test('updateCollaborationChart touches only element ids defined in index.html', 
         collaborationScore: 40,
     });
 
-    const html = readFileSync(HTML, 'utf8');
+    const html = readSource(HTML, 'utf8');
     const definedIds = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
     for (const id of requestedIds) {
         assert.ok(definedIds.has(id), `dashboard.js writes #${id} but index.html does not define it`);

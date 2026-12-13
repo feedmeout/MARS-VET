@@ -21,14 +21,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 
@@ -212,8 +212,8 @@ test('the batch export and the dashboard list the table with the other research 
     assert.match(body, /MARSVET_manipulation_check_\$\{exportDate\}_\$\{filterSuffix\}\.\$\{format\}/);
     assert.match(body, /await this\.exportManipulationCheck\(\{ format, conditionFilter, dateRange \}\)/);
     // The Research Export panel offers it, both formats, and ships the register beside it.
-    assert.match(TD, /onclick="exportManipulationCheckDataset\('json'\)"/);
-    assert.match(TD, /onclick="exportManipulationCheckDataset\('csv'\)"/);
+    assert.match(TD, /data-on-click="exportManipulationCheckDataset\('json'\)"/);
+    assert.match(TD, /data-on-click="exportManipulationCheckDataset\('csv'\)"/);
     const fn = TD.slice(TD.indexOf('async function exportManipulationCheckDataset(format) {'));
     assert.match(fn.slice(0, 2500), /ex\.exportManipulationCheck\(\{ format \}\)/);
     assert.match(fn.slice(0, 2500), /MARSVET_downloadDiscontinuityRegister\(/);

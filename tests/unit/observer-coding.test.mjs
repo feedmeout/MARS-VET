@@ -26,14 +26,15 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const OC_SRC = existsSync(resolve(repo, 'ar-app/js/observer-codes.js')) ? read('ar-app/js/observer-codes.js') : '';
 const RAE = read('ar-app/analytics/research-analytics-export.js');
@@ -403,7 +404,7 @@ test('one school, one SCH#, on every device; the registry holds the salted key, 
 });
 
 test('the hub: a School field on the teacher profile, stamped as SCH#, the name kept on the teacher doc', () => {
-    assert.match(HUB, /<button[^>]*id="teacher-school-btn"[^>]*onclick="hubEditSchool\(\)"/);
+    assert.match(HUB, /<button[^>]*id="teacher-school-btn"[^>]*data-on-click="hubEditSchool\(\)"/);
     const fn = HUB.slice(HUB.indexOf('async function hubEditSchool() {'));
     const body = fn.slice(0, fn.indexOf('\n        }\n'));
     assert.match(body, /P\.ensureSchoolId\(school\)/);

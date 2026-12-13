@@ -14,13 +14,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 // Comments may quote the clamp values verbatim, which would match the
@@ -143,7 +143,7 @@ test('the auto-grade suggestion and Grade button survive', () => {
     // kind of edit that takes a sibling with it.
     assert.equal((HUB.match(/\$\{autoGradeBlockOf\(g\)\}/g) || []).length, 2,
         'the auto-grade block must remain in both views');
-    assert.match(HUB, /onclick="gradeTeamReport\('\$\{g\.gid\}'\)"/,
+    assert.match(HUB, /data-gid="\$\{mcV2Escape\(g\.gid\)\}" data-on-click="gradeTeamReport\(this\.dataset\.gid\)"/,
         'the Grade team report button must remain');
     assert.match(HUB, /hub\.mc\.grading\.gradeTeamBtn/,
         'with its translated label');

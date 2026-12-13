@@ -19,14 +19,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 
@@ -74,7 +74,7 @@ const BUTTONS = { once: 'hub.pm.btn.printOnce.title', week: 'hub.pm.btn.printWee
 /** The hard-coded English title on the button that prints `subset`. */
 function htmlTitle(subset) {
     const m = HUB.match(new RegExp(
-        `<button[^>]*onclick="printPhysicalCards\\('${subset}'\\)"[^>]*\\stitle="([^"]*)"`));
+        `<button[^>]*data-on-click="printPhysicalCards\\('${subset}'\\)"[^>]*\\stitle="([^"]*)"`));
     assert.ok(m, `the '${subset}' print button must keep its title attribute`);
     return m[1];
 }
@@ -121,7 +121,7 @@ test('the hard-coded title= defaults match the catalogue and name the same sheet
     // copy there would bring the wrong sheet list straight back.
     const cat = hubCatalogue();
     for (const [subset, key] of Object.entries(BUTTONS)) {
-        assert.match(HUB, new RegExp(`onclick="printPhysicalCards\\('${subset}'\\)" data-i18n-title="${key.replace(/\./g, '\\.')}"`));
+        assert.match(HUB, new RegExp(`data-on-click="printPhysicalCards\\('${subset}'\\)" data-i18n-title="${key.replace(/\./g, '\\.')}"`));
         assert.equal(htmlTitle(subset), cat[key].en, `${subset} title= must mirror ${key}.en`);
         namesExactly(htmlTitle(subset), subsets()[subset], 'en', `hub.html ${subset} title=`);
     }

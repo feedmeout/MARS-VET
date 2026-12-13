@@ -33,16 +33,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
-const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const CSS = readFileSync(resolve(repo, 'ar-app', 'app-styles.css'), 'utf8');
-const I18N = readFileSync(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
+const CSS = readSource(resolve(repo, 'ar-app', 'app-styles.css'), 'utf8');
+const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
@@ -179,7 +179,7 @@ test('every genre the scenarios actually use has a translation', () => {
     const have = new Set([...I18N.matchAll(/'taskType\.([a-z0-9_]+)'/g)].map((m) => m[1]));
     const found = new Set();
     for (const f of ['app.js']) {
-        const s = readFileSync(resolve(repo, 'ar-app', f), 'utf8');
+        const s = readSource(resolve(repo, 'ar-app', f), 'utf8');
         for (const m of s.matchAll(/writingTask["']?\s*:\s*\{/g)) {
             const win = s.slice(m.index, m.index + 800);
             const t = /["']?(?:type|genre)["']?\s*:\s*["']([^"']+)["']/.exec(win);

@@ -21,14 +21,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const IDX = read('ar-app/teacher-dashboard/index.html');
 
@@ -70,7 +70,7 @@ function loadOpener(selectedGroupId) {
 }
 
 test('case 1: the page has a control that opens the group message modal', () => {
-    assert.match(IDX, /onclick="Dashboard\.openGroupMessageModal\(\)"/,
+    assert.match(IDX, /data-on-click="Dashboard\.openGroupMessageModal\(\)"/,
         'without an opener the modal, its presets and its two pins are dead UI');
     // It lives with the other per-team actions, not floating somewhere else.
     const at = IDX.indexOf('Dashboard.openGroupMessageModal()');
@@ -107,6 +107,6 @@ test('case 3b: a chosen team that has left counts as none', () => {
 test('case 4: the modal the opener reaches is still the one the pins exercise', () => {
     assert.ok(IDX.includes('id="group-message-modal"'));
     assert.ok(IDX.includes('id="modal-group-send-btn"'));
-    assert.ok(IDX.includes('onclick="Dashboard.sendModalGroupMessage()"'));
+    assert.ok(IDX.includes('data-on-click="Dashboard.sendModalGroupMessage()"'));
     assert.match(extractMethod('sendModalGroupMessage'), /closeModal\('group-message-modal'\)/);
 });

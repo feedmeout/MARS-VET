@@ -32,14 +32,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
+const SRC = readSource(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
 
 /** The whole `window.MarsArDialogs = (function () { … })();` statement. */
 function extractModule() {
@@ -479,7 +479,7 @@ test('every overlay keeps a visible way out', () => {
     // header's ← Back closes the page first (goBackSmart), as Escape does.
     for (const onclick of ['toggleInfoPanel()', 'closeDialogue()',
                            'toggleAgentsPanel()']) {
-        assert.ok(SRC.includes('onclick="' + onclick + '"'), 'lost the close control for ' + onclick);
+        assert.ok(SRC.includes('data-on-click="' + onclick + '"'), 'lost the close control for ' + onclick);
     }
     assert.ok(SRC.includes('aria-label="Close"'));
     assert.ok(!SRC.includes('aria-label="Minimize"'), 'no second way out on the Decide page');
@@ -603,7 +603,7 @@ test('pushing the same card twice is a no-op', () => {
 test('decision-system registers and unregisters its confirm', () => {
     // The consumer side. Guarded on MarsArDialogs existing, because
     // index.html loads decision-system.js with no AR page around it.
-    const DS = readFileSync(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
+    const DS = readSource(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
     const at = DS.indexOf('_styledConfirm(answerText, chosen) {');
     assert.notEqual(at, -1);
     // Anchor on the METHOD DEFINITION, not on `_injectConfirmStyles()` — that

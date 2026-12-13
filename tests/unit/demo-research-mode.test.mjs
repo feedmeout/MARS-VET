@@ -12,14 +12,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 const LA = read('ar-app/analytics/teacher-dashboard.html');
 const LIVE = read('ar-app/teacher-dashboard/index.html');
@@ -47,7 +47,7 @@ test('the hub, the analytics dashboard and the live dashboard all hide research-
 
 test('the switch keeps its choice in this browser, through a student sign-out on the same device', () => {
     assert.match(HUB, /function mcSetResearchMode\(on\) \{[\s\S]*?localStorage\.setItem\('mvet-research-mode', '1'\)[\s\S]*?localStorage\.removeItem\('mvet-research-mode'\)[\s\S]*?classList\.toggle\('mv-research-mode', !!on\)/);
-    assert.match(HUB, /onchange="mcSetResearchMode\(this\.checked\)"/, 'the switch is wired');
+    assert.match(HUB, /data-on-change="mcSetResearchMode\(this\.checked\)"/, 'the switch is wired');
     // The student sign-out / handover sweep removes every mvet- key it is not
     // told to keep.
     const at = CFG.indexOf('var PRESERVE = {');
@@ -59,7 +59,7 @@ test('every research control of the inventory is wrapped, never restyled in plac
     const wrapped = [
         // Settings: the research condition row (the select itself is untouched)
         [HUB, /<div class="mv-research-only">\s*\$\{row\(\s*hubT\('hub\.mc\.settings\.condHdr', 'Research condition'\)/],
-        [HUB, /<select onchange="mcSettingsAssignCondition\(this\.value\)" id="mc-settings-condition" aria-label=/],
+        [HUB, /<select data-on-change="mcSettingsAssignCondition\(this\.value\)" id="mc-settings-condition" aria-label=/],
         // the class header's research ID
         [HUB, /<span class="mv-research-only">\$\{hubT\('hub\.mc\.detail\.researchId', 'Research ID: \{id\}'\)/],
         // New class: the condition block and its locked note
@@ -71,7 +71,7 @@ test('every research control of the inventory is wrapped, never restyled in plac
         [HUB, /<span class="mv-research-only" data-i18n="hub\.pm\.tab\.qr">QR Codes \(AR Condition\)<\/span><span class="mv-ordinary-only" data-i18n="hub\.pm\.tab\.qrPlain">/],
         [HUB, /<span class="mv-research-only" data-i18n="hub\.pm\.tab\.cards">Physical Cards \(Control Condition\)<\/span><span class="mv-ordinary-only"/],
         // the research exports
-        [LA, /<span class="mv-research-only" style="display: contents;">\s*<button class="btn btn-light" onclick="showResearchExportPanel\(\)"/],
+        [LA, /<span class="mv-research-only" style="display: contents;">\s*<button class="btn btn-light" data-on-click="showResearchExportPanel\(\)"/],
         [LIVE, /<span class="mv-research-only" style="display: contents;">\s*<a class="btn btn-light" id="research-export-link"/],
         // Teams tab: the condition picker and the team cards' condition chips
         [TMUI, /<label class="mv-research-only">\s*<span class="tm8-create-label">\$\{this\._t\('team\.label\.condition', 'Condition'\)\}<\/span>/],
@@ -167,7 +167,7 @@ test('the live dashboard feed shows "Condition: …" in research mode only', () 
 });
 
 test('research mode can be switched in Help too, both switches move together, and an open dashboard follows', () => {
-    assert.match(HUB, /<input type="checkbox" id="help-research-mode-toggle" aria-describedby="help-research-mode-help" onchange="mcSetResearchMode\(this\.checked\)"/);
+    assert.match(HUB, /<input type="checkbox" id="help-research-mode-toggle" aria-describedby="help-research-mode-help" data-on-change="mcSetResearchMode\(this\.checked\)"/);
     // Each switch is named "Research mode" only; its help is its description,
     // outside the label, so no other control's name is matched by its text
     // (the PX rig's T2 looks up the "Research condition" select by label).

@@ -251,8 +251,8 @@ test('case 7: the checkbox tracking hook survives the escaping', () => {
     });
     s.app.switchScaffoldLevel('low');
     const html = s.els['checklist-items'].innerHTML;
-    assert.match(html, /onchange="window\.app\.trackChecklistItem\(0, this\.checked\)"/);
-    assert.match(html, /onchange="window\.app\.trackChecklistItem\(2, this\.checked\)"/);
+    assert.match(html, /data-index="0" data-on-change="window\.app\.trackChecklistItem\(Number\(this\.dataset\.index\), this\.checked\)"/);
+    assert.match(html, /data-index="2" data-on-change="window\.app\.trackChecklistItem\(Number\(this\.dataset\.index\), this\.checked\)"/);
 });
 
 test('case 8: both sinks escape at emission in the source itself', () => {

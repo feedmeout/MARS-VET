@@ -49,7 +49,7 @@ async function enterAsTeacher(page) {
 const box = (loc) => loc.evaluate((el) => el.getBoundingClientRect().toJSON());
 const noSidewaysScroll = async (page) =>
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
-const openTab = (page, id) => page.locator(`.tab-nav .tab-btn[onclick*="'${id}'"]`).click();
+const openTab = (page, id) => page.locator(`.tab-nav .tab-btn[data-on-click*="'${id}'"]`).click();
 
 test('phone: the hub\'s header in two rows, its tabs in one, one padding around the content', async ({ page }) => {
     await page.setViewportSize(PHONE);

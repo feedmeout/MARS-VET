@@ -25,6 +25,9 @@
          changes no ordering and does nothing on a healthy load beyond clearing
          its own timer. See js/boot-watchdog.js. -->
     <script src="../js/boot-watchdog.js"></script>
+    <script src="../js/csp-report.js"></script>
+    <script src="../js/event-actions.js"></script>
+    <script src="../js/actions/live-dashboard.js"></script>
     <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
@@ -45,11 +48,7 @@
          document.write so it stays synchronous, exactly like a plain
          script tag. Same pattern as hub.html / analytics. -->
     <script src="../vendor/chart.umd.min.js"></script>
-    <script>
-        if (typeof Chart === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"><\/script>');
-        }
-    </script>
+    <script src="../js/pages/live-dashboard/chart-fallback.js"></script>
 
     <!-- Dashboard styles -->
     <!-- Webfonts, loaded so they can NEVER block the page. The dashboard used to
@@ -59,7 +58,7 @@
          path; onload promotes it. Fallback stacks cover the case where it
          never arrives. -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+    <link rel="stylesheet" media="print" data-on-load="this.media='all'" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700;800&family=Roboto+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"></noscript>
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="../icons.css">
@@ -76,23 +75,15 @@
 <body>
     <!-- Research mode before anything paints, so the study controls never
          flash up in the ordinary view (see .mv-research-only). -->
-    <script>try { if (localStorage.getItem('mvet-research-mode') === '1') document.body.classList.add('mv-research-mode'); } catch (e) { /* storage unavailable: ordinary view */ }</script>
-    <script>
-    // Switched in the hub while this page is open in a tab of its own: follow it
-    // (the key in this page's own storage namespace, so the walkthrough's
-    // demo never switches the open demo's page).
-    window.addEventListener('storage', function (e) {
-        var p = (window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.prefix) || '';
-        if (e.key === p + 'mvet-research-mode') document.body.classList.toggle('mv-research-mode', e.newValue === '1');
-    });
-    </script>
+    <script src="../js/pages/live-dashboard/research-mode-body.js"></script>
+    <script src="../js/pages/live-dashboard/research-mode-follow.js"></script>
     <!-- Header. The hub opens the dashboard in the same tab, so the way
          back is a link that names the class and lands on its Session tab;
          dashboard.js fills in the class name (_renderHeaderContext). -->
     <header class="dashboard-header">
         <div class="header-left">
             <a class="back-link" id="back-link" href="../hub.html#class-session"
-               onclick="Dashboard.rememberClassForHub()">
+               data-on-click="Dashboard.rememberClassForHub()">
                 <span class="micon micon-arrow-left" aria-hidden="true"></span>
                 <span id="back-link-text" data-i18n="dash.back.myClasses">Back to My Classes</span>
             </a>
@@ -123,16 +114,16 @@
 ; the accessible name starts with
                  the visible word. Lock is not styled as a danger: it can be
                  undone. End can not, and its confirmation says so. -->
-            <button class="btn btn-success" id="start-session-btn" onclick="Dashboard.startNewSession()">
+            <button class="btn btn-success" id="start-session-btn" data-on-click="Dashboard.startNewSession()">
                 <span class="btn-icon"><span class="micon micon-play" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.start">Start session</span>
             </button>
-            <button class="btn btn-light" id="lock-session-btn" onclick="Dashboard.lockCurrentSession()" style="display: none;" aria-label="Lock the session" title="Pause submissions. You can unlock." data-i18n-aria-label="dash.btn.lock.aria" data-i18n-title="dash.btn.lock.title">
+            <button class="btn btn-light" id="lock-session-btn" data-on-click="Dashboard.lockCurrentSession()" style="display: none;" aria-label="Lock the session" title="Pause submissions. You can unlock." data-i18n-aria-label="dash.btn.lock.aria" data-i18n-title="dash.btn.lock.title">
                 <span class="btn-icon"><span class="micon micon-lock" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.lock">Lock</span>
             </button>
-            <button class="btn btn-success" id="unlock-session-btn" onclick="Dashboard.unlockCurrentSession()" style="display: none;" aria-label="Unlock the session" data-i18n-aria-label="dash.btn.unlock.aria">
+            <button class="btn btn-success" id="unlock-session-btn" data-on-click="Dashboard.unlockCurrentSession()" style="display: none;" aria-label="Unlock the session" data-i18n-aria-label="dash.btn.unlock.aria">
                 <span class="btn-icon"><span class="micon micon-lock-open" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.unlock">Unlock</span>
             </button>
-            <button class="btn btn-light" id="end-session-btn" onclick="Dashboard.endCurrentSession()" style="display: none;" aria-label="End the session" title="Finish the session for everyone" data-i18n-aria-label="dash.btn.end.aria" data-i18n-title="dash.btn.end.title">
+            <button class="btn btn-light" id="end-session-btn" data-on-click="Dashboard.endCurrentSession()" style="display: none;" aria-label="End the session" title="Finish the session for everyone" data-i18n-aria-label="dash.btn.end.aria" data-i18n-title="dash.btn.end.title">
                 <span class="btn-icon"><span class="micon micon-flag" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.end">End</span>
             </button>
 
@@ -140,10 +131,10 @@
                  device has ever read, so the class kept working while the
                  teacher believed it was frozen. See dashboard.js for what
                  restoring it would require. -->
-            <button class="btn btn-primary" id="broadcast-btn" onclick="Dashboard.broadcastMessage()" aria-label="Message all teams" data-i18n-aria-label="dash.btn.broadcast.aria">
+            <button class="btn btn-primary" id="broadcast-btn" data-on-click="Dashboard.broadcastMessage()" aria-label="Message all teams" data-i18n-aria-label="dash.btn.broadcast.aria">
                 <span class="btn-icon"><span class="micon micon-megaphone" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.broadcast">Message all</span>
             </button>
-            <button class="btn btn-light" id="export-btn" onclick="Dashboard.exportSession()" aria-label="Export the session data" data-i18n-aria-label="dash.btn.export.aria">
+            <button class="btn btn-light" id="export-btn" data-on-click="Dashboard.exportSession()" aria-label="Export the session data" data-i18n-aria-label="dash.btn.export.aria">
                 <span class="btn-icon"><span class="micon micon-download" aria-hidden="true"></span></span> <span class="btn-label" data-i18n="dash.btn.export">Export</span>
             </button>
             <!-- Paper 3: "Research exports and observer-coding entry points
@@ -162,7 +153,7 @@
             </span>
             <!-- The language switch «ΕΛ | EN», the same as the hub's: the choice
                  holds on every teacher page (js/i18n-core.js). -->
-            <div class="mv-lang-switch mv-lang-switch--dark" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" onclick="window.MarsI18n && window.MarsI18n.choose('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" onclick="window.MarsI18n && window.MarsI18n.choose('en')">EN</button></div>
+            <div class="mv-lang-switch mv-lang-switch--dark" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" data-on-click="window.MarsI18n && window.MarsI18n.choose('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" data-on-click="window.MarsI18n && window.MarsI18n.choose('en')">EN</button></div>
         </div>
     </header>
 
@@ -185,9 +176,9 @@
                 <p class="end-summary-facts" id="end-summary-facts"></p>
                 <div class="end-summary-actions">
                     <a class="btn btn-primary" id="end-open-grading" href="../hub.html#class-grading"
-                       onclick="Dashboard.rememberClassForHub()" data-i18n="dash.end.openGrading">Open grading</a>
+                       data-on-click="Dashboard.rememberClassForHub()" data-i18n="dash.end.openGrading">Open grading</a>
                     <a class="btn btn-secondary" id="end-new-session" href="../hub.html#class-session"
-                       onclick="Dashboard.rememberClassForHub()" data-i18n="dash.end.newSession">Start a new session</a>
+                       data-on-click="Dashboard.rememberClassForHub()" data-i18n="dash.end.newSession">Start a new session</a>
                 </div>
             </div>
         </section>
@@ -218,8 +209,8 @@
             <!-- A button: the count says how many teams need help, and a tap
                  takes the teacher to them (the "Needs attention" list). -->
             <div class="kpi-card warning kpi-link" id="kpi-alerts-card" role="button" tabindex="0"
-                 onkeydown="Dashboard._activateOnKey(event, this)"
-                 onclick="Dashboard.showNeedsAttention()">
+                 data-on-keydown="Dashboard._activateOnKey(event, this)"
+                 data-on-click="Dashboard.showNeedsAttention()">
                 <div class="kpi-icon"><span class="micon micon-triangle-alert" aria-hidden="true"></span></div>
                 <div class="kpi-content">
                     <!-- Mirrors the "Needs attention" queue's live card count
@@ -237,7 +228,7 @@
                 <div class="section-header">
                     <h2 data-i18n="dash.teams.title">Teams Overview</h2>
                     <div class="section-actions">
-                        <select id="group-filter" aria-label="Show teams" data-i18n-aria-label="dash.teams.filter.aria" onchange="Dashboard.filterGroups(this.value)">
+                        <select id="group-filter" aria-label="Show teams" data-i18n-aria-label="dash.teams.filter.aria" data-on-change="Dashboard.filterGroups(this.value)">
                             <option value="all" data-i18n="dash.teams.filter.all">All Teams</option>
                             <option value="active" data-i18n="dash.teams.filter.active">Active Only</option>
                             <option value="struggling" data-i18n="dash.teams.filter.struggling">Struggling</option>
@@ -273,13 +264,13 @@
                      over the page, titled with the team's name, when a team
                      is tapped (dashboard.js _openTeamSheet), so a hint is one
                      tap from the team list instead of several screens down. -->
-                <div class="team-panel-backdrop" id="team-panel-backdrop" hidden onclick="Dashboard.closeTeamSheet()"></div>
+                <div class="team-panel-backdrop" id="team-panel-backdrop" hidden data-on-click="Dashboard.closeTeamSheet()"></div>
                 <section class="team-panel" id="team-panel" aria-labelledby="team-panel-title" data-chosen="none">
                     <div class="team-panel-head">
                         <span class="group-dot" id="team-panel-dot" aria-hidden="true"></span>
                         <h2 id="team-panel-title" tabindex="-1" data-i18n="dash.panel.team">Team</h2>
                         <span class="group-status" id="team-panel-status"></span>
-                        <button type="button" class="team-panel-close" id="team-panel-close" onclick="Dashboard.closeTeamSheet()">
+                        <button type="button" class="team-panel-close" id="team-panel-close" data-on-click="Dashboard.closeTeamSheet()">
                             <span class="micon micon-x" aria-hidden="true"></span> <span data-i18n="dash.panel.close">Close</span>
                         </button>
                     </div>
@@ -312,7 +303,7 @@
                             <div class="intervention-section">
                                 <div class="section-caption" data-i18n="dash.actions.quick" id="quick-actions-caption">Quick Actions</div>
                                 <div class="quick-actions" role="group" aria-labelledby="quick-actions-caption">
-                                    <button type="button" class="action-btn" id="hint-btn" onclick="Dashboard.sendHint()">
+                                    <button type="button" class="action-btn" id="hint-btn" data-on-click="Dashboard.sendHint()">
                                         <span class="action-head"><span class="micon micon-lightbulb" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.hint">Send Hint</span></span>
                                         <span class="action-preview" id="hint-preview"></span>
                                     </button>
@@ -329,17 +320,17 @@
                                          locked at the original deadline mid-sentence.
                                          The real lever is the auto-lock duration
                                          chosen when the session is started. -->
-                                    <button type="button" class="action-btn" id="encourage-btn" onclick="Dashboard.sendEncouragement()">
+                                    <button type="button" class="action-btn" id="encourage-btn" data-on-click="Dashboard.sendEncouragement()">
                                         <span class="action-head"><span class="micon micon-star" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.encourage">Encourage</span></span>
                                         <span class="action-preview" id="encourage-preview"></span>
                                     </button>
-                                    <button type="button" class="action-btn warning" id="attention-btn" onclick="Dashboard.requestAttention()">
+                                    <button type="button" class="action-btn warning" id="attention-btn" data-on-click="Dashboard.requestAttention()">
                                         <span class="action-head"><span class="micon micon-bell" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.attention">Get Attention</span></span>
                                         <span class="action-preview" id="attention-preview"></span>
                                     </button>
                                     <!-- Opens #group-message-modal (the Greek preset
                                          messages below); nothing else reaches it. -->
-                                    <button type="button" class="action-btn" id="quick-message-btn" onclick="Dashboard.openGroupMessageModal()">
+                                    <button type="button" class="action-btn" id="quick-message-btn" data-on-click="Dashboard.openGroupMessageModal()">
                                         <span class="action-head"><span class="micon micon-message-circle" aria-hidden="true"></span> <span class="btn-text" data-i18n="dash.actions.quickMessage">Quick Message</span></span>
                                         <span class="action-preview" data-i18n="dash.actions.quickMessagePreview">Choose a ready-made message</span>
                                     </button>
@@ -351,7 +342,7 @@
                                 <label for="group-message" id="group-message-label" data-i18n="dash.message.label">Message to the team</label>
                                 <div class="message-input-group">
                                     <textarea id="group-message" placeholder="Type your message..." data-i18n-placeholder="dash.message.placeholder"></textarea>
-                                    <button id="group-send-btn" class="btn btn-primary" onclick="Dashboard.sendGroupMessage()" data-i18n="dash.message.send">Send</button>
+                                    <button id="group-send-btn" class="btn btn-primary" data-on-click="Dashboard.sendGroupMessage()" data-i18n="dash.message.send">Send</button>
                                 </div>
                             </div>
 
@@ -364,10 +355,10 @@
                             <div class="intervention-section">
                                 <div class="section-caption" id="scaffold-caption" data-i18n="dash.scaffold.caption">Scaffolding Level (Weeks 1–3: HIGH, Weeks 4–6: LOW)</div>
                                 <div class="scaffold-buttons" id="scaffold-buttons" role="group" aria-labelledby="scaffold-caption">
-                                    <button type="button" class="scaffold-btn" data-level="high" onclick="Dashboard.setScaffolding('high')">
+                                    <button type="button" class="scaffold-btn" data-level="high" data-on-click="Dashboard.setScaffolding('high')">
                                         <span style="color:#0D5DC1" aria-hidden="true">●</span> <span data-i18n="dash.scaffold.high">HIGH (Full Support)</span>
                                     </button>
-                                    <button type="button" class="scaffold-btn" data-level="low" onclick="Dashboard.setScaffolding('low')">
+                                    <button type="button" class="scaffold-btn" data-level="low" data-on-click="Dashboard.setScaffolding('low')">
                                         <span style="color:#1F7A4D" aria-hidden="true">●</span> <span data-i18n="dash.scaffold.low">LOW (Minimal Support)</span>
                                     </button>
                                 </div>
@@ -450,7 +441,7 @@
                     <h2 data-i18n="dash.map.title">Spatial Overview</h2>
                     <div class="section-actions">
                         <label class="toggle-label">
-                            <input type="checkbox" id="show-trails" onchange="Dashboard.toggleTrails(this.checked)">
+                            <input type="checkbox" id="show-trails" data-on-change="Dashboard.toggleTrails(this.checked)">
                             <span data-i18n="dash.map.trails">Show movement trails</span>
                         </label>
                     </div>
@@ -482,7 +473,7 @@
                 <div class="section-header">
                     <h2 data-i18n="dash.feed.title">Live Activity Feed</h2>
                     <div class="section-actions">
-                        <select id="activity-filter" aria-label="Show events" data-i18n-aria-label="dash.feed.filter.aria" onchange="Dashboard.filterActivity(this.value)">
+                        <select id="activity-filter" aria-label="Show events" data-i18n-aria-label="dash.feed.filter.aria" data-on-change="Dashboard.filterActivity(this.value)">
                             <option value="all" data-i18n="dash.feed.filter.all">All Events</option>
                             <option value="alerts" data-i18n="dash.feed.filter.alerts">Alerts Only</option>
                             <option value="progress" data-i18n="dash.feed.filter.progress">Progress Only</option>
@@ -509,7 +500,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 data-i18n="dash.broadcast.title">Message all teams</h3>
-                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" onclick="Dashboard.closeModal('broadcast-modal')">&times;</button>
+                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" data-on-click="Dashboard.closeModal('broadcast-modal')">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="form-group">
@@ -536,8 +527,8 @@
                 <!-- btn-secondary, not btn-light: btn-light is the header's
                      white-on-dark style, and in the white footer it made
                      Cancel white on white. -->
-                <button class="btn btn-secondary" onclick="Dashboard.closeModal('broadcast-modal')" data-i18n="dash.modal.cancel">Cancel</button>
-                <button id="broadcast-send-btn" class="btn btn-primary" onclick="Dashboard.sendBroadcast()" data-i18n="dash.broadcast.sendAll">Send to all teams</button>
+                <button class="btn btn-secondary" data-on-click="Dashboard.closeModal('broadcast-modal')" data-i18n="dash.modal.cancel">Cancel</button>
+                <button id="broadcast-send-btn" class="btn btn-primary" data-on-click="Dashboard.sendBroadcast()" data-i18n="dash.broadcast.sendAll">Send to all teams</button>
             </div>
         </div>
     </div>
@@ -547,7 +538,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3><span data-i18n="dash.gm.title">Send Message to</span> <span id="modal-group-name" translate="no">Team</span></h3>
-                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" onclick="Dashboard.closeModal('group-message-modal')">&times;</button>
+                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" data-on-click="Dashboard.closeModal('group-message-modal')">&times;</button>
             </div>
             <div class="modal-body">
                 <!-- Preset texts are GREEK (the recipients are Greek-first
@@ -557,16 +548,16 @@
                      teacher's, in the page's language (data-i18n); the Greek
                      text sent is the same in both. -->
                 <div class="quick-messages">
-                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Εξαιρετική ομαδική δουλειά! Συνεχίστε έτσι!')">
+                    <button class="quick-message-btn" data-on-click="Dashboard.selectQuickMessage('Εξαιρετική ομαδική δουλειά! Συνεχίστε έτσι!')">
                         <span data-i18n="dash.gm.q.teamwork">Great teamwork!</span>
                     </button>
-                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Συζητήστε μεταξύ σας τι βρήκε ο καθένας πριν συνεχίσετε.')">
+                    <button class="quick-message-btn" data-on-click="Dashboard.selectQuickMessage('Συζητήστε μεταξύ σας τι βρήκε ο καθένας πριν συνεχίσετε.')">
                         <span data-i18n="dash.gm.q.discuss">Discuss findings reminder</span>
                     </button>
-                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Με την ησυχία σας — συζητήστε πριν προχωρήσετε.')">
+                    <button class="quick-message-btn" data-on-click="Dashboard.selectQuickMessage('Με την ησυχία σας — συζητήστε πριν προχωρήσετε.')">
                         <span data-i18n="dash.gm.q.time">⏰ Take your time</span>
                     </button>
-                    <button class="quick-message-btn" onclick="Dashboard.selectQuickMessage('Κοιτάξτε ξανά τη σκηνή για στοιχεία που ίσως σας ξέφυγαν.')">
+                    <button class="quick-message-btn" data-on-click="Dashboard.selectQuickMessage('Κοιτάξτε ξανά τη σκηνή για στοιχεία που ίσως σας ξέφυγαν.')">
                         <span data-i18n="dash.gm.q.scene">Look at the scene again</span>
                     </button>
                 </div>
@@ -576,8 +567,8 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="Dashboard.closeModal('group-message-modal')" data-i18n="dash.modal.cancel">Cancel</button>
-                <button id="modal-group-send-btn" class="btn btn-primary" onclick="Dashboard.sendModalGroupMessage()" data-i18n="dash.gm.send">Send Message</button>
+                <button class="btn btn-secondary" data-on-click="Dashboard.closeModal('group-message-modal')" data-i18n="dash.modal.cancel">Cancel</button>
+                <button id="modal-group-send-btn" class="btn btn-primary" data-on-click="Dashboard.sendModalGroupMessage()" data-i18n="dash.gm.send">Send Message</button>
             </div>
         </div>
     </div>
@@ -587,14 +578,14 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h3 data-i18n="dash.alert.details">Alert Details</h3>
-                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" onclick="Dashboard.closeModal('alert-modal')">&times;</button>
+                <button class="modal-close" aria-label="Close" data-i18n-aria-label="dash.modal.close" data-on-click="Dashboard.closeModal('alert-modal')">&times;</button>
             </div>
             <div class="modal-body" id="alert-modal-body">
                 <!-- Alert details will be inserted here -->
             </div>
             <div class="modal-footer">
-                <button class="btn btn-secondary" onclick="Dashboard.dismissAlert()" data-i18n="dash.alert.dismiss">Dismiss</button>
-                <button class="btn btn-primary" onclick="Dashboard.resolveAlert()" data-i18n="dash.alert.resolve">Mark Resolved</button>
+                <button class="btn btn-secondary" data-on-click="Dashboard.dismissAlert()" data-i18n="dash.alert.dismiss">Dismiss</button>
+                <button class="btn btn-primary" data-on-click="Dashboard.resolveAlert()" data-i18n="dash.alert.resolve">Mark Resolved</button>
             </div>
         </div>
     </div>
@@ -656,18 +647,9 @@
          missing/partial deploy of ../vendor/ — document.write keeps the
          fallback synchronous, exactly like hub.html. -->
     <script src="../vendor/lucide.min.js"></script>
-    <script>
-        if (!window.lucide) {
-            document.write('<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"><\/script>');
-        }
-    </script>
+    <script src="../js/pages/live-dashboard/lucide-fallback.js"></script>
     <script src="attention-queue.js" defer></script>
 
-    <script>
-        // Initialize dashboard when DOM is ready
-        document.addEventListener('DOMContentLoaded', () => {
-            Dashboard.init();
-        });
-    </script>
+    <script src="../js/pages/live-dashboard/start.js"></script>
 </body>
 </html>

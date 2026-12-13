@@ -17,14 +17,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const app = resolve(repo, 'ar-app');
-const HUB = readFileSync(resolve(app, 'hub.html'), 'utf8');
+const HUB = readSource(resolve(app, 'hub.html'), 'utf8');
 
 /** The hub's own <style> blocks plus every local stylesheet it links. */
 function hubCss() {
@@ -32,7 +33,7 @@ function hubCss() {
     const linked = [...HUB.matchAll(/<link rel="stylesheet" href="([^"$:]+\.css)">/g)]
         .map(m => resolve(app, m[1]))
         .filter(existsSync)
-        .map(p => readFileSync(p, 'utf8'));
+        .map(p => readSource(p, 'utf8'));
     return own.concat(linked).join('\n');
 }
 
@@ -41,7 +42,7 @@ function hubScripts() {
     return [...HUB.matchAll(/<script src="([^"]+\.js)"><\/script>/g)]
         .map(m => m[1])
         .filter(src => !/^https?:/.test(src))
-        .map(src => ({ src, text: readFileSync(resolve(app, src), 'utf8') }));
+        .map(src => ({ src, text: readSource(resolve(app, src), 'utf8') }));
 }
 
 test('the hub defines .sr-only as visually hidden', () => {

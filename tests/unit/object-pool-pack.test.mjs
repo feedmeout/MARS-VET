@@ -18,10 +18,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(here, '..', '..', 'ar-app');
@@ -30,7 +31,7 @@ const POOL = join(APP, 'assets', 'object-pool');
 function loadObjectPool() {
     const ctx = { window: {}, console: { log() {}, warn() {} } };
     vm.createContext(ctx);
-    vm.runInContext(readFileSync(join(APP, 'js', 'object-pool.js'), 'utf8'), ctx);
+    vm.runInContext(readSource(join(APP, 'js', 'object-pool.js'), 'utf8'), ctx);
     return ctx.window.ObjectPool;
 }
 
@@ -40,7 +41,7 @@ const packDirs = readdirSync(POOL).filter((d) => statSync(join(POOL, d)).isDirec
 const packs = packDirs.map((d) => ({
     dir: d,
     url: `assets/object-pool/${d}/pack.json`,
-    json: JSON.parse(readFileSync(join(POOL, d, 'pack.json'), 'utf8')),
+    json: JSON.parse(readSource(join(POOL, d, 'pack.json'), 'utf8')),
 }));
 
 test('there is at least one pack, and each folder is named after its pack id', () => {
@@ -62,7 +63,7 @@ test('every object file exists, has the manifest\'s size, and carries no words, 
             const rel = OP.objectPath(p.url, o.file);
             const file = join(APP, ...rel.split('/'));
             assert.ok(existsSync(file), `${rel} is missing`);
-            const svg = readFileSync(file, 'utf8');
+            const svg = readSource(file, 'utf8');
             const parsed = OP.parseSvg(svg);
             assert.deepEqual(Array.from(parsed.viewBox), [0, 0, o.width, o.height], `${rel}: viewBox must be 0 0 ${o.width} ${o.height}`);
             const low = svg.toLowerCase();
@@ -109,7 +110,7 @@ test('the manifest names every SVG in its folder, and nothing else sits there', 
 });
 
 test('the hub offers exactly the packs that exist and loads the pool', () => {
-    const hub = readFileSync(join(APP, 'hub.html'), 'utf8');
+    const hub = readSource(join(APP, 'hub.html'), 'utf8');
     assert.match(hub, /<script src="js\/object-pool\.js"><\/script>/);
     const m = hub.match(/const SB_OBJECT_PACKS = \[([^\]]*)\]/);
     assert.ok(m, 'SB_OBJECT_PACKS not found in hub.html');

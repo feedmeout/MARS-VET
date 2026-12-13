@@ -16,24 +16,25 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const require = createRequire(import.meta.url);
 const O = require(resolve(repo, 'ar-app/js/option-order.js'));
-const SV = readFileSync(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
+const SV = readSource(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
 
 function scenes() {
     const ctx = { window: {}, console: { log() {}, warn() {} } };
     vm.createContext(ctx);
     const dir = resolve(repo, 'ar-app/js/ar-scenes');
     for (const f of readdirSync(dir).filter((f) => f.endsWith('.js')).sort()) {
-        vm.runInContext(readFileSync(resolve(dir, f), 'utf8'), ctx, { filename: f });
+        vm.runInContext(readSource(resolve(dir, f), 'utf8'), ctx, { filename: f });
     }
     // One entry per station (each config registers under its index and its id).
     const out = new Map();

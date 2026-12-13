@@ -20,16 +20,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
-const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const TIMER = readFileSync(resolve(repo, 'ar-app', 'js', 'session-timer.js'), 'utf8');
-const I18N = readFileSync(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
+const TIMER = readSource(resolve(repo, 'ar-app', 'js', 'session-timer.js'), 'utf8');
+const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
 
 // ── 1. the waiting-room trap ──────────────────────────────────────────────
 

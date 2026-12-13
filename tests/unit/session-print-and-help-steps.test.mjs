@@ -13,14 +13,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 
 function fn(sig) {
@@ -64,7 +64,7 @@ test('the live session card has one clock line, in 24-hour time', () => {
 });
 
 test('"Print materials for the lesson" opens the kit preset to the class', () => {
-    assert.match(HUB, /<button type="button" class="btn btn-outline" id="mc-session-print-btn" onclick="mcOpenPrintForClass\(\)"/);
+    assert.match(HUB, /<button type="button" class="btn btn-outline" id="mc-session-print-btn" data-on-click="mcOpenPrintForClass\(\)"/);
     const scenario = (id, extra = {}) => ({ value: JSON.stringify(Object.assign({ id }, extra)) });
     const list = { value: '', options: [{ value: '' }, scenario('tourism-03'), scenario('tourism-04'), scenario('lib-1'), scenario('lib-1', { printLevel: 'low' })] };
     const mech = { value: 'ASYMMETRIC' };
@@ -125,7 +125,7 @@ test('Help starts with the first lesson in five steps, each one press from its s
     const steps = help.indexOf('id="help-first-lesson"');
     const research = help.indexOf('id="help-research-mode-toggle"');
     assert.ok(steps !== -1 && research !== -1 && steps < research, 'the steps come before Research mode');
-    const go = [...help.matchAll(/onclick="mcHelpGo\('([\w-]+)'\)"/g)].map((m) => m[1]);
+    const go = [...help.matchAll(/data-on-click="mcHelpGo\('([\w-]+)'\)"/g)].map((m) => m[1]);
     assert.deepEqual(go, ['new-class', 'teams', 'settings', 'print', 'session']);
     // Every step's words are in the table, in English (as on screen) and Greek.
     const map = table();

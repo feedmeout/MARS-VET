@@ -28,14 +28,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
-const read = (p) => readFileSync(resolve(root, p), 'utf8');
+const read = (p) => readSource(resolve(root, p), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const APP = read('ar-app/app.js');
@@ -98,15 +98,15 @@ function sameShape(actual, expected, msg) {
 
 test('both vocabulary inputs commit through updateVocabItem', () => {
     const fn = extractFunction(HUB, 'renderVocabEditList');
-    assert.match(fn, /onchange="updateVocabItem\(\$\{index\}, 'term', this\.value\)"/,
+    assert.match(fn, /data-index="\$\{index\}" data-on-change="updateVocabItem\(Number\(this\.dataset\.index\), 'term', this\.value\)"/,
         'the term input must write back — without a handler Save serialises the untouched scenario');
-    assert.match(fn, /onchange="updateVocabItem\(\$\{index\}, 'definition', this\.value\)"/,
+    assert.match(fn, /data-index="\$\{index\}" data-on-change="updateVocabItem\(Number\(this\.dataset\.index\), 'definition', this\.value\)"/,
         'the definition input must write back too');
     // `change`, not `input`: mousedown on Save Changes blurs the field, so
     // change fires first — the Characters panel's own contract.
-    assert.ok(!/oninput="updateVocabItem/.test(fn),
+    assert.ok(!/data-on-input="updateVocabItem/.test(fn),
         'use onchange (the Characters-panel precedent), not oninput');
-    assert.match(HUB, /onchange="updateEditCharacter\(/,
+    assert.match(HUB, /data-on-change="updateEditCharacter\(/,
         'the precedent being matched must still exist');
 });
 

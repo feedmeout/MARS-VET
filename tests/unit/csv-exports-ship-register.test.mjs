@@ -26,14 +26,15 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource, isInlinedPageScript } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const code = (s) => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
 
@@ -109,7 +110,7 @@ function appFiles() {
             if (['node_modules', 'vendor'].includes(name)) continue;
             const p = join(dir, name);
             if (statSync(p).isDirectory()) walk(p);
-            else if (/\.(html|js)$/.test(name)) out.push(p.slice(repo.length + 1).replace(/\\/g, '/'));
+            else if (/\.(html|js)$/.test(name) && !isInlinedPageScript(p)) out.push(p.slice(repo.length + 1).replace(/\\/g, '/'));
         }
     };
     walk(resolve(repo, 'ar-app'));

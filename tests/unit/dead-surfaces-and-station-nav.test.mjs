@@ -25,13 +25,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const OVERLAY = read('ar-app/js/ar-overlay.js');
 const VIEWER = read('ar-app/scene-viewer.html');
 const DIALOGUE = read('ar-app/js/dialogue-system.js');
@@ -93,7 +94,7 @@ test('every scene file describes the passes that really read keepClear', () => {
     const scenes = readdirSync(dir).filter((f) => f.endsWith('.js'));
     assert.ok(scenes.length > 20, 'the scene set is still there');
     for (const f of scenes) {
-        const src = readFileSync(join(dir, f), 'utf8');
+        const src = readSource(join(dir, f), 'utf8');
         if (!src.includes('keepClear:')) continue;
         assert.ok(!/info card must not bury/.test(src),
             f + ' still says the info card is placed around keepClear');

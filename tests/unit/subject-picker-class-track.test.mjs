@@ -19,14 +19,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
-const index = readFileSync(resolve(repo, 'ar-app/index.html'), 'utf8');
+const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+const index = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
 
 // Extract _applyClassTrack's body so assertions are scoped to it.
 function applyClassTrackBody() {

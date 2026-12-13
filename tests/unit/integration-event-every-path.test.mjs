@@ -30,16 +30,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const CF = readFileSync(resolve(repo, 'ar-app', 'js', 'answer-match.js'), 'utf8') + '\n' +
-           readFileSync(resolve(repo, 'ar-app', 'js', 'cases-framework.js'), 'utf8');
-const LB = readFileSync(resolve(repo, 'ar-app', 'js', 'leaderboard-system.js'), 'utf8');
-const HUB = readFileSync(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
+const CF = readSource(resolve(repo, 'ar-app', 'js', 'answer-match.js'), 'utf8') + '\n' +
+           readSource(resolve(repo, 'ar-app', 'js', 'cases-framework.js'), 'utf8');
+const LB = readSource(resolve(repo, 'ar-app', 'js', 'leaderboard-system.js'), 'utf8');
+const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 

@@ -15,9 +15,9 @@
  *
  *   <div class="mv-lang-switch" role="group" aria-label="Language">
  *     <button type="button" class="mv-lang-opt" data-lang="el" lang="el"
- *             aria-label="Ελληνικά" aria-pressed="false" onclick="…('el')">ΕΛ</button>
+ *             aria-label="Ελληνικά" aria-pressed="false" data-on-click="…('el')">ΕΛ</button>
  *     <button type="button" class="mv-lang-opt" data-lang="en" lang="en"
- *             aria-label="English" aria-pressed="true" onclick="…('en')">EN</button>
+ *             aria-label="English" aria-pressed="true" data-on-click="…('en')">EN</button>
  *   </div>
  *
  * Each page keeps its own switching function (it logs the switch for the

@@ -1,0 +1,154 @@
+// Part of index.html, loaded by its <script> tag where the code used to sit
+// inline (the Content-Security-Policy in firebase.json refuses inline script).
+        (function () {
+            function lang() {
+                if (window.app && window.app.currentLanguage) return window.app.currentLanguage;
+                try { return localStorage.getItem('marsvet_language') || 'en'; } catch (_) { return 'en'; }
+            }
+            function t(en, el) { return lang() === 'el' ? el : en; }
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+            function row(label, value, sub) {
+                return '<div style="margin-bottom:14px;">'
+                    + '<div style="font-size:max(0.75rem, 0.72rem); letter-spacing:0.06em; text-transform:uppercase; color:#11657D; font-weight:700; margin-bottom:3px;">' + esc(label) + '</div>'
+                    + '<div style="font-size:1.05rem; color:#1F2A37; font-weight:600;">' + esc(value) + '</div>'
+                    + (sub ? '<div style="font-size:0.82rem; color:#5C6672; margin-top:2px;">' + esc(sub) + '</div>' : '')
+                    + '</div>';
+            }
+            function applyMeLang() {
+                var lbl = document.getElementById('me-btn-label'); if (lbl) lbl.textContent = t('Me', 'Εγώ');
+                var ti = document.getElementById('me-title'); if (ti) ti.textContent = t('Your profile', 'Το προφίλ σου');
+            }
+            window.logoutStudent = function () {
+                var go = function () {
+                    try { sessionStorage.removeItem('marsvet-entered'); } catch (_) {}
+                    // Shared classroom device: drop the departing student's team, S###
+                    // pseudonym, completed weeks and drafts so the next student
+                    // to sign in here does not inherit them.
+                    try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
+                    window.location.replace('student-login.html');
+                };
+                // Clear Firestore's IndexedDB cache too. On a shared
+                // classroom tablet the team drafts and session docs otherwise
+                // outlive the student who typed them. `go` navigates away, so
+                // the clear must finish first — it terminates Firestore, and
+                // nothing may use it afterwards.
+                var goCleared = function () {
+                    var clear = (window.MARSVET_clearFirestoreCache
+                        ? window.MARSVET_clearFirestoreCache() : Promise.resolve());
+                    Promise.resolve(clear).catch(function () {}).then(go);
+                };
+                try {
+                    if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+                        firebase.auth().signOut().then(goCleared).catch(goCleared);
+                    } else { goCleared(); }
+                } catch (_) { goCleared(); }
+            };
+            window.renderMePanel = function () {
+                var app = window.app || {};
+                var team = {}; try { team = JSON.parse(localStorage.getItem('marsvet-team') || '{}'); } catch (_) {}
+                // Logged-in identity (real account name/email when present).
+                var fbUser = null; try { fbUser = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null; } catch (_) {}
+                var studentName = (fbUser && (fbUser.displayName || fbUser.email))
+                    || localStorage.getItem('marsvet-student-name') || '';
+                var studentEmail = (fbUser && fbUser.email) || '';
+                var teamName = app.teamName || team.teamName || t('Not set', 'Δεν ορίστηκε');
+                var teamCode = app.teamCode || team.teamCode || '';
+                var role = app.currentRole || team.role || '';
+                var roleMap = { navigator: t('Navigator', 'Πλοηγός'), narrator: t('Narrator', 'Αφηγητής'), recorder: t('Recorder', 'Καταγραφέας'), critic: t('Critic', 'Κριτικός') };
+                var roleLabel = roleMap[role] || (role ? role.charAt(0).toUpperCase() + role.slice(1) : t('Not set', 'Δεν ορίστηκε'));
+                var done = []; try { done = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]'); } catch (_) {}
+                var week = (app && typeof app.getCurrentWeek === 'function') ? app.getCurrentWeek() : null;
+                var weekStr = (week != null && week < 900) ? (t('Week ', 'Εβδομάδα ') + week) : t('Testing sandbox', 'Δοκιμαστικό περιβάλλον');
+                var progress = done.length + ' ' + t('scenarios completed', 'σενάρια ολοκληρωμένα');
+                applyMeLang();
+                var body = document.getElementById('me-body');
+                if (body) body.innerHTML =
+                      (studentName ? row(t('Name', 'Όνομα'), studentName, (studentEmail && studentEmail !== studentName) ? studentEmail : '') : '')
+                    + row(t('Team', 'Ομάδα'), teamName, (teamCode && teamName.indexOf(teamCode) === -1) ? teamCode : '')
+                    + row(t('Your role', 'Ο ρόλος σου'), roleLabel)
+                    + row(t('Progress', 'Πρόοδος'), progress, weekStr)
+                    // Direct link to the full progress & standings page. Lived
+                    // only behind the lobby's "View standings" button before, so
+                    // students browsing courses couldn't find it — surface it in
+                    // the profile menu where they look for "my stuff".
+                    + '<a href="student-progress.html" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:4px; padding:12px 16px; background:#11657D; color:#fff; border-radius:10px; text-decoration:none; font-weight:700; font-size:0.95rem;">'
+                    + '<span class="micon micon-chart-column" aria-hidden="true"></span>'
+                    + esc(t('View full progress & leaderboard', 'Πλήρης πρόοδος & κατάταξη'))
+                    + '</a>'
+                    // Log out — lets a bugged / auto-signed-in browser be reset to
+                    // the student login screen (Firebase sign-out + clear the
+                    // session gate, then redirect).
+                    + '<button type="button" data-on-click="window.logoutStudent && window.logoutStudent()" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:10px; padding:11px 16px; background:#fff; color:#B3261E; border:1.5px solid #E2C3C1; border-radius:10px; font-weight:700; font-size:0.92rem; cursor:pointer;">'
+                    + '<span class="micon micon-log-out" aria-hidden="true"></span>'
+                    + esc(t('Log out', 'Αποσύνδεση'))
+                    + '</button>';
+            };
+            // The markup has said role="dialog" aria-modal="true" since it
+            // was written, but the JavaScript never delivered any of it: open
+            // left focus on the button behind the overlay, Tab walked out into
+            // the scenario list that aria-modal declares inert, and close
+            // dropped the student's place entirely.
+            //
+            // Note the panel has THREE close paths (the X button, the backdrop click
+            // and the Escape handler below). Restoring focus in only one of them would
+            // fix the X and leave Escape — the fastest way out, and the one a keyboard
+            // user reaches for — losing focus. They all route through
+            // closeMePanel(), which is the only reason one restore works.
+            var meReturnTo = null;
+
+            function meFocusables() {
+                var p = document.getElementById('me-panel');
+                if (!p) return [];
+                return Array.prototype.slice.call(p.querySelectorAll(
+                    'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+            }
+
+            window.openMePanel = function () {
+                var p = document.getElementById('me-panel');
+                if (!p) return;
+                window.renderMePanel();
+                p.style.display = 'flex';
+                // Whichever button opened it — there are two, in the landing
+                // header and the scenario header.
+                meReturnTo = (document.activeElement && document.activeElement !== document.body)
+                    ? document.activeElement : null;
+                var f = meFocusables();
+                if (f.length) { f[0].focus(); }
+                else { p.setAttribute('tabindex', '-1'); p.focus(); }
+            };
+
+            window.closeMePanel = function () {
+                var p = document.getElementById('me-panel');
+                if (!p || p.style.display === 'none') return;
+                p.style.display = 'none';
+                // Only if focus is still inside the panel that just closed —
+                // never drag it back from somewhere the student has moved on to.
+                if (meReturnTo && meReturnTo.focus &&
+                    (!document.activeElement || document.activeElement === document.body ||
+                     p.contains(document.activeElement))) {
+                    meReturnTo.focus();
+                }
+                meReturnTo = null;
+            };
+
+            document.addEventListener('click', function (e) { var p = document.getElementById('me-panel'); if (p && e.target === p) window.closeMePanel(); });
+
+            // Keep Tab inside the dialog. Without the trap, Tab walks straight into
+            // the scenario list behind the overlay.
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Tab') return;
+                var p = document.getElementById('me-panel');
+                if (!p || p.style.display === 'none') return;
+                var f = meFocusables();
+                if (!f.length) { e.preventDefault(); return; }
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+                else if (!p.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+            }, true);
+            // Through closeMePanel(), not a bare display flip, so Escape
+            // restores focus like the other two exits.
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var p = document.getElementById('me-panel'); if (p && p.style.display !== 'none') window.closeMePanel(); } });
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(applyMeLang, 300); });
+            else setTimeout(applyMeLang, 300);
+        })();

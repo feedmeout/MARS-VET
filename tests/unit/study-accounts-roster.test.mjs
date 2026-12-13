@@ -21,14 +21,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 
@@ -73,5 +73,5 @@ test('the group is added for the designated admin only, after the live roster', 
     assert.ok(guard > fn.lastIndexOf("`).join('');"), 'the group follows the roster rows');
     assert.equal((HUB.match(/studyAccountsHtml\(\)\)/g) || []).length, 1, 'rendered from one place');
     // No buttons: an account on another server can be neither promoted nor revoked.
-    assert.doesNotMatch(OUT, /<button|onclick=/);
+    assert.doesNotMatch(OUT, /<button|onclick=|data-on-click=/);
 });

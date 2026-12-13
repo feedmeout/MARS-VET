@@ -26,9 +26,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -41,7 +42,7 @@ function firebasePages() {
         for (const f of readdirSync(dir, { withFileTypes: true })) {
             if (f.isDirectory() && f.name === 'analytics') scan(join(dir, f.name), 'analytics/');
             if (!f.isFile() || !f.name.endsWith('.html')) continue;
-            const src = readFileSync(join(dir, f.name), 'utf8');
+            const src = readSource(join(dir, f.name), 'utf8');
             if (/src="[^"]*\/firebase-app-compat\.js"/.test(src)) out.push([prefix + f.name, src]);
         }
     };
@@ -102,7 +103,7 @@ test('the SDK version matches the core SDK on each page', () => {
  * assertion failed on a change that did not touch what it was asserting.
  */
 function bootstrapBody() {
-    const cfg = readFileSync(resolve(AR, 'firebase-config.js'), 'utf8');
+    const cfg = readSource(resolve(AR, 'firebase-config.js'), 'utf8');
     const at = cfg.indexOf('window.MARSVET_initAppCheck = function');
     assert.notEqual(at, -1, 'the bootstrap was renamed');
     let depth = 0, i = cfg.indexOf('{', at), inStr = null, inLine = false, inBlock = false;
@@ -181,7 +182,7 @@ test('the ACTIVE site key is the registered one, kept beside it for a one-line r
     // token protects nothing (enforcement is off) while making every
     // Firestore request wait on a retrying failure first, so the key is live
     // only while a real browser on the live origin gets a token.
-    const cfg = readFileSync(resolve(AR, 'firebase-config.js'), 'utf8');
+    const cfg = readSource(resolve(AR, 'firebase-config.js'), 'utf8');
     const active = cfg.match(/APP_CHECK_SITE_KEY\s*=\s*window\.APP_CHECK_SITE_KEY\s*\|\|\s*'([^']*)'/);
     assert.ok(active, 'the site key line moved');
     const parked = cfg.match(/APP_CHECK_SITE_KEY_PARKED\s*=\s*'([^']*)'/);
@@ -199,7 +200,7 @@ test('no reCAPTCHA SECRET key was committed alongside it', () => {
     // verification and belongs only in the Firebase Console. They look alike
     // enough (both `6L…`) that pasting the wrong one is a live risk, and the
     // secret would then be in git history forever.
-    const cfg = readFileSync(resolve(AR, 'firebase-config.js'), 'utf8');
+    const cfg = readSource(resolve(AR, 'firebase-config.js'), 'utf8');
     assert.ok(!/SECRET_KEY|secretKey|RECAPTCHA_SECRET/i.test(cfg),
         'something secret-shaped is named in the client config');
     // Exactly one distinct 6L… value: the site key, which appears twice (the
@@ -217,10 +218,10 @@ test('every Firebase page loads the App Check SDK synchronously', () => {
     // rollout below the bar. teacher-dashboard/index.html was the last one.
     const pages = readdirSync(AR, { recursive: true })
         .filter((p) => typeof p === 'string' && p.endsWith('.html'))
-        .filter((p) => readFileSync(resolve(AR, p), 'utf8').includes('firebase-app-compat.js'));
+        .filter((p) => readSource(resolve(AR, p), 'utf8').includes('firebase-app-compat.js'));
     assert.ok(pages.length >= 10, `only ${pages.length} Firebase pages found`);
     for (const p of pages) {
-        assert.match(readFileSync(resolve(AR, p), 'utf8'),
+        assert.match(readSource(resolve(AR, p), 'utf8'),
             /<script src="https:\/\/www\.gstatic\.com\/firebasejs\/9\.22\.0\/firebase-app-check-compat\.js" integrity="sha384-[^"]+" crossorigin="anonymous"><\/script>/,
             `${p} loads Firebase but not the App Check SDK`);
     }
@@ -229,7 +230,7 @@ test('every Firebase page loads the App Check SDK synchronously', () => {
 test('the debug-token path for CI is still wired', () => {
     // reCAPTCHA cannot run headless, so without the debug token the e2e job
     // breaks the day enforcement is enabled.
-    const cfg = readFileSync(resolve(AR, 'firebase-config.js'), 'utf8');
+    const cfg = readSource(resolve(AR, 'firebase-config.js'), 'utf8');
     assert.match(cfg, /APP_CHECK_DEBUG_TOKEN/);
     assert.match(cfg, /FIREBASE_APPCHECK_DEBUG_TOKEN/);
 });
