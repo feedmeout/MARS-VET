@@ -106,6 +106,12 @@ function compare(page, eye, against) {
     }, { eye, against });
 }
 
+/**
+ * Two screen frames: the view draws the room each frame (camera-mode.js), and
+ * an eye set by the test is drawn on the next one, with no easing.
+ */
+const drawn = (p) => p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
 for (const st of STATIONS) {
     test(`${st.key}: the models wait for "Tap to see in 3D"; after it every model loads, the room at rest is still the print, and turned the models show their sides`, async ({ page, baseURL }) => {
         test.setTimeout(150000);
@@ -113,6 +119,8 @@ for (const st of STATIONS) {
         const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc);
         try {
             await p.waitForFunction(() => window.CameraAR.state().depth.button === true, null, { timeout: 30000 });
+            // A fixed wait on purpose: time for a model to load, were one
+            // going to before the tap. None must.
             await p.waitForTimeout(1500);
             const before = await p.evaluate(() => window.CameraAR.state().depth.models);
             expect(before.want).toBe(true);
@@ -148,7 +156,7 @@ for (const st of STATIONS) {
 
             const stage = p.locator('.cam-stage');
             await p.evaluate(() => { window.CameraAR._depth()._eye = { x: -480, y: -160 }; });
-            await p.waitForTimeout(800);
+            await drawn(p);
             await test.info().attach(`${st.key}-models-turned.png`, { body: await stage.screenshot(), contentType: 'image/png' });
             expect(errors).toEqual([]);
         } finally { await browser.close(); }
@@ -165,6 +173,8 @@ test('a browser that never asks for motion access still waits for the tap, and t
     try {
         expect(await p.evaluate(() => typeof DeviceOrientationEvent.requestPermission)).toBe('undefined');
         await p.waitForFunction(() => window.CameraAR.state().depth.button === true, null, { timeout: 30000 });
+        // A fixed wait on purpose: time for a model or the hint to come,
+        // were either going to before the tap. Neither must.
         await p.waitForTimeout(2500);
         const s = await p.evaluate(() => window.CameraAR.state().depth);
         expect(s.motion, 'the tilt listens without asking').toBe(true);
@@ -178,6 +188,8 @@ test('a browser that never asks for motion access still waits for the tap, and t
         expect(await p.evaluate(() => window.ARDepth.tapped()), 'the tap, for ar_camera_time').toBe(true);
         await p.waitForFunction(() => window.CameraAR.state().depth.models.on === true, null, { timeout: 60000 });
         // No reading from the sensors (a desktop browser): no hint, and the view holds its rest.
+        // A fixed wait on purpose: the models' time must run past a second,
+        // and a hint have the time to show, were one going to.
         await p.waitForTimeout(2500);
         expect(await p.evaluate(() => window.__hints), 'no hint without the sensors').toBe(0);
         expect(await p.evaluate(() => window.CameraAR.state().depth.source)).toBe('none');
@@ -188,6 +200,8 @@ test('a browser that never asks for motion access still waits for the tap, and t
         await p.evaluate(() => { window.__tick = setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 90, gamma: 0 })), 50); });
         await p.waitForFunction(() => window.__hints === 1, null, { timeout: 10000 });
         expect(await p.evaluate(() => window.CameraAR.state().depth.source)).toBe('gyro');
+        // A fixed wait on purpose: time for a second hint, which must not
+        // come, and for the tilt time to run past half a second.
         await p.waitForTimeout(1500);
         expect(await p.evaluate(() => window.__hints), 'once').toBe(1);
         expect((await p.evaluate(() => window.CameraAR.state().times)).tilt, 'the sensors turn the room: tilt time').toBeGreaterThan(0.5);
@@ -202,6 +216,8 @@ test('with ?models=off the room loads neither the models nor three.js, even afte
     const file = await cardFile(page, baseURL, st.key);
     const { browser, page: p, errors, asked } = await open(baseURL, file, st.loc, '&models=off');
     try {
+        // A fixed wait on purpose: time for the models or three.js to load,
+        // were they going to. Neither must.
         await p.waitForTimeout(3000);
         const s = await p.evaluate(() => window.CameraAR.state().depth);
         expect(s.models.want).toBe(false);
@@ -209,6 +225,7 @@ test('with ?models=off the room loads neither the models nor three.js, even afte
         // A browser that asks for motion access (an iPhone, recent Chrome) still has the button, for that alone.
         const asks = await p.evaluate(() => typeof window.DeviceOrientationEvent?.requestPermission === 'function' || typeof window.DeviceMotionEvent?.requestPermission === 'function');
         expect(s.button).toBe(asks);
+        // After a tap too (a fixed wait on purpose: nothing must load).
         if (s.button) { await p.locator('.cam-3d-btn').click(); await p.waitForTimeout(1500); }
         expect((await p.evaluate(() => window.CameraAR.state().depth.models)).tapped, 'no models to tap for').toBe(false);
         expect(asked.filter((u) => u.startsWith('/assets/models/') || u.startsWith('/vendor/three/') || u.endsWith('/js/ar-models.js'))).toEqual([]);

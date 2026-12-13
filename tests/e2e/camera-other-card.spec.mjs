@@ -96,7 +96,8 @@ test('in the camera demo, the card of the scenario\'s other station opens it in 
         expect(st.locked, 'on its own card now').toBe(true);
         expect(await p.evaluate(() => window.AROverlay._state.root.style.visibility)).toBe('');
         expect(new URL(p.url()).pathname).toBe('/scene-viewer.html');
-        // The trackers of Station 1 were stopped and are freed 3 s after.
+        // The trackers of Station 1 were stopped and are freed 3 s after: a
+        // fixed wait on purpose, past that, and the card must still be locked.
         await p.waitForTimeout(4000);
         expect((await camState(p)).locked).toBe(true);
         expect(errors).toEqual([]);
