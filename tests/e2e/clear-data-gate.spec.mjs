@@ -27,7 +27,7 @@ async function installFakeFirebase(context) {
         contentType: 'application/javascript',
         body: FAKE_FIREBASE,
     }));
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript',
         body: '/* stubbed by clear-data-gate.spec */',
     }));

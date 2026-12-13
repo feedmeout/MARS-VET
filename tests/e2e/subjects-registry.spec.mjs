@@ -13,8 +13,8 @@
  *
  * Firebase is replaced with tests/e2e/fixtures/fake-firebase.js (an
  * in-page compat stub over localStorage) so the hub page and the student
- * page in the same browser context share one "Firestore". The real
- * gstatic SDK scripts are stubbed to empty responses.
+ * page in the same browser context share one "Firestore". The real SDK
+ * scripts (vendor/firebase/) are stubbed to empty responses.
  *
  * Also covers the offline contract: with Firebase unconfigured the student
  * picker still offers exactly the two built-ins.
@@ -33,7 +33,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const FAKE_FIREBASE = readFileSync(resolve(here, 'fixtures', 'fake-firebase.js'), 'utf8');
 
-/** Route firebase-config.js → the fake; gstatic SDK scripts → empty. */
+/** Route firebase-config.js → the fake; the vendored SDK scripts → empty. */
 async function installFakeFirebase(context) {
     await context.route('**/firebase-config.js', (route) => route.fulfill({
         contentType: 'application/javascript',
@@ -50,7 +50,7 @@ async function installFakeFirebase(context) {
     await context.addInitScript(() => {
         try { sessionStorage.setItem('marsvet-entered', '1'); } catch (e) {}
     });
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript',
         body: '/* stubbed by subjects-registry.spec */',
     }));

@@ -34,7 +34,7 @@ const MANIFEST = JSON.parse(readFileSync(resolve(here, '..', '..', 'ar-app', 'as
 // The CDN copies are not what is tested here: answer them empty, as the
 // specs that load these pages do, so a page does not wait on the network.
 test.beforeEach(async ({ context }) => {
-    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|apis\.google\.com|www\.google\.com)\//,
+    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|apis\.google\.com|www\.google\.com)\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 

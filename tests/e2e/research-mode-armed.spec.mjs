@@ -25,7 +25,7 @@ test.beforeEach(async ({}, testInfo) => {
 
 async function openHub(context, page, assignments) {
     await context.route('**/firebase-config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript', body: '/* stubbed by research-mode-armed.spec */',
     }));
     await context.addInitScript((assignments) => {

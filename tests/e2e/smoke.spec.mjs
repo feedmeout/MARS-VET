@@ -68,14 +68,14 @@ for (const { path, title, teacher } of PAGES) test.describe(() => {
                     txt.includes('SSL certificate error') ||
                     txt.includes('Service worker registration failed') ||
                     // Sandboxed proxies drop/refuse third-party requests
-                    // (gstatic, fonts) with connection-level errors rather
+                    // (fonts, CDNs) with connection-level errors rather
                     // than ERR_BLOCKED. Same class of environmental noise as
                     // the SSL line above, not a regression in our code.
                     txt.includes('net::ERR_CONNECTION_RESET') ||
                     txt.includes('net::ERR_TUNNEL_CONNECTION_FAILED') ||
-                    // …and when the gstatic SDK script itself never loads,
+                    // …and when the SDK script itself never loads,
                     // firebase-service.js mechanically logs the error below on boot.
-                    // Downstream fallout of the unreachable CDN, not a
+                    // Downstream fallout of a missing SDK, not a
                     // script-order regression (the live deployment loads the
                     // SDK synchronously before any consumer).
                     txt.includes('firebase is not defined')

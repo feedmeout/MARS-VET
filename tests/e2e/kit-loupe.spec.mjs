@@ -105,7 +105,7 @@ const sees = (h, role, mech) => mech === 'SYMMETRIC' || !Array.isArray(h.roleVis
 async function openHub(browser, baseURL) {
     const context = await browser.newContext({ viewport: { width: 1380, height: 1000 } });
     await context.route('**/firebase-config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript', body: '/* stubbed by kit-loupe.spec */',
     }));
     const page = await context.newPage();

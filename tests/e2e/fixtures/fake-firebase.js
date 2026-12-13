@@ -2,7 +2,7 @@
  * fake-firebase.js — in-page Firebase compat stub for e2e tests.
  *
  * Served IN PLACE OF ar-app/firebase-config.js via Playwright route
- * interception (the gstatic firebase-*-compat.js scripts are kept from
+ * interception (the vendored firebase-*-compat.js scripts are kept from
  * loading by the same route set; installFakeFirebase in tests/fixtures.mjs
  * does both, or test.use({ fakeFirebase: true })). Implements just enough of the
  * firebase compat surface for the MARS-VET pages to boot and exercise

@@ -5,7 +5,7 @@
  * (mind-ar@1.2.5, MIT). It is served from ar-app/vendor/mindar/1.2.5/ — the
  * image build and the two chunks it imports, byte for byte from the npm
  * package — never from a CDN, and its licence ships beside it. The hashes
- * below pin each file, as tests/unit/sdk-integrity.test.mjs pins the Firebase
+ * below pin each file, as tests/unit/firebase-sdk-vendored.test.mjs pins the Firebase
  * SDK: a changed file means a changed tracker, and the station targets
  * (assets/mind/*.mind) are tied to the compiler that wrote them.
  *

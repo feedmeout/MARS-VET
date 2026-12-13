@@ -383,7 +383,7 @@ const STUDENT_ID = 'S901';
  */
 async function openDevice(context, page, { condition = 'AR_ASYMMETRIC', teamSize = 4, role = 'navigator', guest = false, specialization = 'hvac-refrigeration' } = {}) {
     await context.route('**/firebase-config.js', (r) => r.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
-    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
+    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/|\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
     await context.route('**/scene-viewer.html*', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><title>AR view (stub)</title><p>AR view</p>' }));
     await context.addInitScript(recorder);

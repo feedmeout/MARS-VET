@@ -100,7 +100,7 @@ async function installFakeFirebase(context) {
     await context.addInitScript(() => {
         try { sessionStorage.setItem('marsvet-entered', '1'); } catch (e) {}
     });
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript',
         body: '/* stubbed by scene-builder.spec */',
     }));

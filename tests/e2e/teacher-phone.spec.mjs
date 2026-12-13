@@ -32,7 +32,7 @@ test.skip(({ isMobile }) => isMobile, 'sets its own phone and laptop sizes, in t
 
 test.beforeEach(async ({ context }) => {
     // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
-    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
+    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/|\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 
