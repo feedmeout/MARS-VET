@@ -487,11 +487,12 @@ on `**/*.html` and on `/` (the root URL matches no `*.html` glob):
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
 `Referrer-Policy: strict-origin-when-cross-origin`,
 `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`,
-`Strict-Transport-Security: max-age=31536000; includeSubDomains`, and CSP as
-**`Content-Security-Policy-Report-Only`** — deliberate, per `docs/OPERATIONS.md`:
-test-then-enforce is the post-pilot follow-up. A narrow enforced
-`Content-Security-Policy` (`object-src`, `base-uri`, `form-action`,
-`frame-ancestors`) goes out beside it.
+`Strict-Transport-Security: max-age=31536000; includeSubDomains`, and an
+enforced `Content-Security-Policy` (`script-src` without `'unsafe-inline'`,
+`worker-src`, `object-src`, `base-uri`, `form-action`, `frame-ancestors`) beside the
+**`Content-Security-Policy-Report-Only`** policy, which still only reports the
+other directives. The Playwright fixture (`tests/fixtures.mjs`) serves every
+page with both headers, word for word, and fails a test on any violation.
 
 ### The deploy gate
 
@@ -792,9 +793,12 @@ Run from `tests/` unless noted.
   SDK talk to whichever Firebase project the served page is configured for.
 - **`storage.rules` has no workflow.** It ships only with a manual
   `firebase deploy --only storage` (or a full `firebase deploy`).
-- **The script policy is Report-Only.** `firebase.json` ships
-  `Content-Security-Policy-Report-Only`; enforcing it is a post-pilot follow-up.
-  Only `object-src`, `base-uri`, `form-action` and `frame-ancestors` are enforced.
+- **Only the script policy is enforced.** `firebase.json` enforces `script-src`
+  (without `'unsafe-inline'`), `worker-src`, `object-src`, `base-uri`,
+  `form-action` and `frame-ancestors`; the other directives ship as
+  `Content-Security-Policy-Report-Only`. `'unsafe-eval'` stays while three.js's
+  MeshoptDecoder compiles WebAssembly (Safari before 16 allows that only under
+  `'unsafe-eval'`).
 - **App Check is not enforced.** `ar-app/firebase-config.js` ships the registered
   site key again since 2026-11-19 (kept beside it as `APP_CHECK_SITE_KEY_PARKED`, so
   a rollback is one line), so pages mint tokens, but Firestore does not require

@@ -950,11 +950,22 @@ Additional non-rules controls, for completeness:
 - **Transport and browser headers** — `firebase.json` (the `**/*.html` and `/` header blocks): HSTS,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
   `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy`
-  that grants nothing (`camera=()` among the rest), and a CSP that ships
-  **`Content-Security-Policy-Report-Only`** — deliberately not enforcing until
-  after the September pilots (`docs/OPERATIONS.md`, §Deliberate product decisions);
-  a narrow enforced `Content-Security-Policy` (`object-src`, `base-uri`,
-  `form-action`, `frame-ancestors`) goes out beside it, and every header on every path.
+  that grants nothing (`camera=()` among the rest), and an enforced
+  `Content-Security-Policy`: a `script-src` without `'unsafe-inline'` (the
+  site, the two import maps by hash, `'unsafe-eval'` for three.js's
+  MeshoptDecoder, which compiles WebAssembly, and the named script origins),
+  `worker-src 'self' blob:` (the camera's MindAR tracker runs in a `blob:`
+  worker), `object-src`, `base-uri`, `form-action` and `frame-ancestors`. The rest
+  of the policy (`default-src`, `style-src`, `img-src` and so on) ships as
+  **`Content-Security-Policy-Report-Only`**, with the same `script-src`
+  (`docs/OPERATIONS.md`, §Deliberate product decisions); every header goes out
+  on every path. The pages hold no inline script and no `on…=` handler: each
+  page's code is in `ar-app/js/pages/`, and markup names its handlers in
+  `data-on-<event>` attributes that `ar-app/js/event-actions.js` runs from a
+  registry (`tests/unit/csp-no-inline-code.test.mjs`). With no server to
+  receive reports, `ar-app/js/csp-report.js` sends each violation (directive,
+  blocked origin, file and line, page path; no query strings, no code sample)
+  through the error reports, `client_errors`.
 - **Supply chain** — no bundler. `ar-app/vendor/` self-hosts `qrcode.min.js`,
   `chart.umd.min.js` and `lucide.min.js`; the only remaining CDN copies of the
   latter two are `document.write` fallbacks, pinned to an exact version with SRI

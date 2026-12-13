@@ -366,7 +366,7 @@ safe, and will be sent as soon as you are back online"), a primary
 `location.reload()` retry button and a link back to `/index.html`.
 
 Language handling is inverted relative to the rest of the app and deliberately
-so: the markup ships **Greek**, and the inline script swaps to English unless
+so: the markup ships **Greek**, and the page's script (`/js/pages/offline/language.js`) swaps to English unless
 `localStorage.getItem('marsvet_language') === 'el'`. That mirrors `app.js` /
 `scene-viewer.html`, which read `… || 'en'`, so the fallback never speaks a
 different language from the page the student was trying to reach. The storage
@@ -700,7 +700,7 @@ rather than as drift.
 
 | Source | Cache-Control | Other |
 |---|---|---|
-| `**` | — | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy-Report-Only: …`, `Content-Security-Policy: object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` |
+| `**` | — | `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Content-Security-Policy-Report-Only: …`, `Content-Security-Policy: script-src …; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` (the script policy enforced, without `'unsafe-inline'`) |
 | `**/*.html` | `no-cache, must-revalidate` | — |
 | `**/*.js` | `no-cache, must-revalidate` | — |
 | `**/*.css` | `no-cache, must-revalidate` | — |
@@ -738,7 +738,7 @@ How the headers interact with the worker:
   deliberate decision — test-then-enforce after the September pilots. The headers,
   the enforced `object-src`/`base-uri`/`form-action`/`frame-ancestors` policy
   included, apply to every path.
-- `worker-src 'self' blob:` in the CSP is what permits the service worker at all.
+- `worker-src 'self' blob:`, enforced, is what permits the service worker and the camera's `blob:` tracker worker.
 
 ---
 
@@ -824,7 +824,7 @@ rewrite-masked 200 as a missing file rather than as drift.
 | `tests/unit/service-worker-cache.test.mjs` | Artwork cached, `ignoreSearch` + query-stripped cache key + `/version.json` bypass, cache preferred over a 4xx/5xx, install failure not swallowed. Lifts the handlers into a VM with fakes that enforce real semantics (fetch resolves on a 500). |
 | `tests/unit/offline-and-pwa-shell.test.mjs` | Questionnaire precached, real offline page; manifest link, apple-touch-icon, theme-color on each of the eight landing pages. |
 | `tests/unit/parser-blocking-scripts-cached.test.mjs` | Every same-origin blocking subresource of a precached page is itself cached; the uncached-blocking ceiling exists. |
-| `tests/unit/webfont-never-blocks.test.mjs` | No `@import` in any HTML or CSS; the `media="print"`/`onload` link, `noscript`, `preconnect`, CSP allowance and fallback stacks. |
+| `tests/unit/webfont-never-blocks.test.mjs` | No `@import` in any HTML or CSS; the `media="print"`/`data-on-load` link, `noscript`, `preconnect`, CSP allowance and fallback stacks. |
 | `tests/unit/sw-update-prompt.test.mjs` | The worker auto-activates, so the prompt says "updated in the background, reload to finish". |
 | `tests/unit/boot-watchdog.test.mjs` | The measured baseline (9 of 11 pages stuck in `readyState "loading"`, 4 rendering nothing, with every third-party origin hung) and the watchdog's timer, panel and stand-down condition. |
 | `tests/unit/pwa-icons.test.mjs` | Raster icons present, PNG first in the manifest, apple-touch-icon link; PNG dimensions read from the IHDR, not trusted from the manifest. |

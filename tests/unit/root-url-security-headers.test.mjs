@@ -19,21 +19,22 @@
  * compare the two URLs of the same document.
  *
  * The security headers come from one block on every path (directory requests such as /teacher-dashboard/ and the
- * nosniff on JS/CSS included), with a narrow enforced Content-Security-Policy beside the Report-Only one.
+ * nosniff on JS/CSS included), with an enforced Content-Security-Policy (the script and worker policy and four
+ * narrow directives) beside the Report-Only one.
  *
  * Run via:  cd tests && npm run test:unit
  */
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import minimatch from 'minimatch';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const FB = JSON.parse(readFileSync(resolve(repo, 'firebase.json'), 'utf8'));
+const FB = JSON.parse(readSource(resolve(repo, 'firebase.json'), 'utf8'));
 
 /** Hosting's resolution: every matching block in order, later keys overwrite. */
 function headersFor(pathname) {
@@ -77,15 +78,26 @@ test('"/" revalidates like every other page, rather than re-downloading', () => 
         '/index.html takes **/*.html\'s rule');
 });
 
-test('the Report-Only policy stays as it is, beside a narrow enforced one', () => {
-    // The Report-Only policy still gathers evidence; the enforced one carries
-    // only the directives that break nothing.
+test('the enforced policy carries the script policy; the Report-Only one keeps gathering evidence for the rest', () => {
+    // The pages hold no inline script and no inline handler any more
+    // (tests/unit/csp-no-inline-code.test.mjs), so script-src is enforced,
+    // without 'unsafe-inline', with the worker-src the workers need (without
+    // it they would fall back to script-src). The other directives the
+    // Report-Only policy lists (default-src, style-src, img-src, ...) are
+    // still only reported.
     const root = headersFor('/');
-    assert.ok(root['Content-Security-Policy-Report-Only']);
-    assert.equal(root['Content-Security-Policy'],
-        "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
-    assert.doesNotMatch(root['Content-Security-Policy'], /default-src|script-src|unsafe-/,
-        'a script policy would need the inline handlers rewritten first');
+    const enforced = root['Content-Security-Policy'];
+    const reportOnly = root['Content-Security-Policy-Report-Only'];
+    assert.ok(reportOnly);
+    const directives = (policy) => policy.split(';').map((d) => d.trim().split(/\s+/)[0]);
+    assert.deepEqual(directives(enforced), ['script-src', 'worker-src', 'object-src', 'base-uri', 'form-action', 'frame-ancestors']);
+    assert.match(enforced, /object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'$/);
+    assert.doesNotMatch(enforced, /default-src|style-src|'unsafe-inline'/,
+        'only the script policy is enforced, and it lets in no inline script');
+    const scriptSrc = (policy) => policy.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src '));
+    assert.equal(scriptSrc(reportOnly), scriptSrc(enforced),
+        'the Report-Only policy names the same scripts, so it reports nothing the enforced one allows');
+    assert.match(reportOnly, /style-src 'self' 'unsafe-inline' https:\/\/fonts\.googleapis\.com/, 'style-src stays as it was');
 });
 
 test('the Report-Only policy lets in the sign-in frame of every project the app signs in to', () => {
@@ -93,7 +105,7 @@ test('the Report-Only policy lets in the sign-in frame of every project the app 
     // project's authDomain (https://<project>.firebaseapp.com/__/auth/iframe).
     // Without it in frame-src, every sign-in is reported as a violation, and
     // the policy, once enforced, would block Google sign-in.
-    const config = readFileSync(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
+    const config = readSource(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
     const domains = [...config.matchAll(/authDomain:\s*["']([a-z0-9-]+\.firebaseapp\.com)["']/g)].map((m) => m[1]);
     assert.ok(domains.includes('ar-vet.firebaseapp.com'), 'the research project signs in on its firebaseapp.com domain');
     const frameSrc = headersFor('/')['Content-Security-Policy-Report-Only']
