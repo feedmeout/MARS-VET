@@ -14,6 +14,10 @@
  * analytics/firebase-service.js). With gstatic blocked, neither page raises
  * anything, the script runs to completion, and the notice appears.
  *
+ * The pages start Firebase through MV.fb.ensure (js/fb/fb-init.js), which
+ * reads firebase.apps itself, so its call counts as the first read off the
+ * SDK as much as a direct `firebase.apps.length` does.
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -53,9 +57,15 @@ const PAGES = ['ar-app/student-login.html', 'ar-app/teacher-login.html'];
 
 const HUB = hubSource();
 
+/** Where a page first reads off the SDK: a direct firebase.apps.length, or MV.fb.ensure, which reads it. */
+function firstSdkRead(src) {
+    const at = ['firebase.apps.length', 'MV.fb.ensure('].map((s) => src.indexOf(s)).filter((i) => i !== -1);
+    return at.length ? Math.min(...at) : -1;
+}
+
 test('hub: the auth gate probes for the SDK before reading off it', () => {
     const guardAt = HUB.indexOf("typeof firebase !== 'undefined'");
-    const useAt = HUB.indexOf('firebase.apps.length');
+    const useAt = firstSdkRead(HUB);
     assert.ok(guardAt !== -1, 'the pre-render auth gate must probe');
     assert.ok(guardAt < useAt, 'the probe must precede the first property read');
 });
@@ -118,7 +128,7 @@ for (const page of PAGES) {
         assert.match(src, /typeof firebase !== 'undefined'/,
             'must not assume the CDN script arrived');
         const guardAt = src.indexOf("typeof firebase !== 'undefined'");
-        const useAt = src.indexOf('firebase.apps.length');
+        const useAt = firstSdkRead(src);
         assert.ok(guardAt !== -1 && useAt !== -1);
         assert.ok(guardAt < useAt,
             'the probe has to come before the first property read, or it cannot help');
