@@ -16,14 +16,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP_DIR = resolve(repo, 'ar-app');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const WD = read('ar-app/js/boot-watchdog.js');
 
 /** Every shipped page, the way boot-watchdog.test.mjs discovers them. */
@@ -48,7 +49,7 @@ function standDown() {
 test('case 1: the premise — the only deferred scripts are same-origin, on the dashboard', () => {
     const deferred = [];
     for (const p of pages()) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         for (const m of src.matchAll(/<script[^>]*\bdefer\b[^>]*>/g)) {
             deferred.push({ page: relative(APP_DIR, p).replace(/\\/g, '/'), tag: m[0] });
         }

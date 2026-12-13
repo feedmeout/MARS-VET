@@ -46,14 +46,14 @@ function extractMethod(name) {
 function markupFor(cls) {
     const at = SRC.indexOf(`class="${cls}`);
     assert.notEqual(at, -1, `${cls} must still be rendered`);
-    return SRC.slice(at, SRC.indexOf('>', SRC.indexOf('onclick=', at)) + 1);
+    return SRC.slice(at, SRC.indexOf('>', SRC.indexOf('data-on-click=', at)) + 1);
 }
 
 test('case 1: the group card is a focusable button that reports selection', () => {
     const m = markupFor('group-card');
     assert.match(m, /role="button"/);
     assert.match(m, /tabindex="0"/);
-    assert.match(m, /onkeydown="Dashboard\._activateOnKey\(event, this\)"/);
+    assert.match(m, /data-on-keydown="Dashboard\._activateOnKey\(event, this\)"/);
     assert.match(m, /aria-pressed=/,
         'which team is selected must not be carried by a CSS class alone');
 });
@@ -62,14 +62,14 @@ test('case 2: the spatial-map dot is operable too', () => {
     const m = markupFor('group-position');
     assert.match(m, /role="button"/);
     assert.match(m, /tabindex="0"/);
-    assert.match(m, /onkeydown="Dashboard\._activateOnKey\(event, this\)"/);
+    assert.match(m, /data-on-keydown="Dashboard\._activateOnKey\(event, this\)"/);
 });
 
 test('case 3: the alert bar item is operable too', () => {
     const m = markupFor('alert-item');
     assert.match(m, /role="button"/);
     assert.match(m, /tabindex="0"/);
-    assert.match(m, /onkeydown="Dashboard\._activateOnKey\(event, this\)"/);
+    assert.match(m, /data-on-keydown="Dashboard\._activateOnKey\(event, this\)"/);
 });
 
 test('case 4: Enter and Space activate, other keys do not', () => {
@@ -95,8 +95,8 @@ test('case 5: activation still routes through the escaped data-* attribute', () 
     // not have introduced a second place where it is interpolated.
     const m = markupFor('group-card');
     assert.match(m, /data-group-id="\$\{groupIdEsc\}"/, 'the escaped id must still carry the name');
-    assert.match(m, /onclick="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/,
+    assert.match(m, /data-on-click="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/,
         'the click handler must still read it from data-*, not from an inline string');
-    assert.ok(!/onkeydown="[^"]*groupId[^"]*"/.test(m),
+    assert.ok(!/data-on-keydown="[^"]*groupId[^"]*"/.test(m),
         'the key handler must not interpolate the team name at all');
 });

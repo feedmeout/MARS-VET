@@ -26,13 +26,13 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 const I18N = read('ar-app/js/hub-i18n.js');
 
@@ -166,7 +166,7 @@ test('another class’s Session tab says one lesson runs at a time, names it, an
     const html = noteFn({ className: 'Demo · Tourism & Hospitality', state: 'active', sessionId: 's1' })('Demo · HVAC & Refrigeration');
     assert.match(html, /One live lesson at a time\./);
     assert.match(html, /<strong>Demo · Tourism &amp; Hospitality<\/strong> is running a lesson now; starting one here ends it\./);
-    assert.match(html, /<button[^>]*onclick="mcOpenLiveClass\(\)"[^>]*>Open Demo · Tourism &amp; Hospitality<\/button>/);
+    assert.match(html, /<button[^>]*data-on-click="mcOpenLiveClass\(\)"[^>]*>Open Demo · Tourism &amp; Hospitality<\/button>/);
     assert.match(html, /min-height: 44px/, 'a touch-sized button');
 });
 

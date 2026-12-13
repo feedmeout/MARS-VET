@@ -24,14 +24,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP_DIR = resolve(repo, 'ar-app');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const OM = read('ar-app/js/offline-manager.js');
 const WD = read('ar-app/js/boot-watchdog.js');
 const INDEX = read('ar-app/index.html');
@@ -78,7 +79,7 @@ test('the stand-down comment in boot-watchdog.js says the same', () => {
 test('the gstatic tag count in boot-watchdog.js matches the HTML', () => {
     let count = 0, deferred = 0;
     for (const p of pages()) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         for (const m of src.matchAll(/<script src="https:\/\/www\.gstatic\.com\/firebasejs[^>]*>/g)) {
             count++;
             if (/\bdefer\b/.test(m[0])) deferred++;

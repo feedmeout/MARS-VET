@@ -20,13 +20,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 const TMUI = read('ar-app/js/team-manager-ui.js');
 const HUB_I18N = read('ar-app/js/hub-i18n.js');
@@ -222,7 +222,7 @@ test('the teacher’s leaderboard loads its sample teams at once, and has no "Ex
     const fn = LB_UI.slice(at, LB_UI.indexOf('\n    },', at));
     assert.match(fn, /if \(demoModeEnabled && !LeaderboardSystem\.hasMockData\(\)\) LeaderboardSystem\.loadMockData\(8\);/);
     assert.match(LB_UI, /platformDemo = sessionStorage\.getItem\(LeaderboardSystem\.PLATFORM_DEMO_KEY\) === '1';/);
-    assert.match(LB_UI, /\$\{platformDemo \? '' : `<button class="lb8-btn-text lb8-btn-text--danger" onclick="LeaderboardUI\.disableDemoMode\(\)">/);
+    assert.match(LB_UI, /\$\{platformDemo \? '' : `<button class="lb8-btn-text lb8-btn-text--danger" data-on-click="LeaderboardUI\.disableDemoMode\(\)">/);
 });
 
 test('at phone width the print kit, the live dashboard’s header and the LA dashboard’s header wrap', () => {

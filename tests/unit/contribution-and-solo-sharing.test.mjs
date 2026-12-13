@@ -230,7 +230,7 @@ test('a team student still gets the button', () => {
     // The row must not remove the affordance the study depends on.
     const p = stationPage();
     p.V.renderStrip(seat(false), SOLO_LOC, null);
-    assert.match(p.drawn(), /<button type="button" class="bv3-share" id="share-info-btn-2"[^>]*onclick="window\.app\.markInfoShared\(\)">Mark shared with my team<\/button>/);
+    assert.match(p.drawn(), /<button type="button" class="bv3-share" id="share-info-btn-2"[^>]*data-on-click="window\.app\.markInfoShared\(\)">Mark shared with my team<\/button>/);
 });
 
 test('both team-framing strings have a solo variant, EN and EL', () => {

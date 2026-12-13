@@ -31,15 +31,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const HUB = readFileSync(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
-const I18N = readFileSync(resolve(repo, 'ar-app', 'js', 'hub-i18n.js'), 'utf8');
-const LINT = readFileSync(resolve(repo, 'tests', 'audit-copy.mjs'), 'utf8');
+const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
+const I18N = readSource(resolve(repo, 'ar-app', 'js', 'hub-i18n.js'), 'utf8');
+const LINT = readSource(resolve(repo, 'tests', 'audit-copy.mjs'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 

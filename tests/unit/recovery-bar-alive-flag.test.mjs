@@ -13,14 +13,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const INDEX = readFileSync(resolve(repo, 'ar-app/index.html'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
 
 /** The recovery-bar IIFE: the inline script that owns window.__marsvetAlive. */
 function recoveryScript() {

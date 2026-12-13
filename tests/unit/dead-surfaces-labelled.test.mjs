@@ -22,13 +22,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const LS = read('ar-app/js/living-story.js');
 const CU = read('ar-app/js/collaboration-ui.js');
@@ -67,7 +68,7 @@ test('no file produces or reads the five AR modification keys', () => {
     const KEYS = ['sceneRichness', 'colorSaturation', 'ambientMood'];
     const hits = [];
     for (const file of appSources()) {
-        const src = code(readFileSync(file, 'utf8'));
+        const src = code(readSource(file, 'utf8'));
         for (const k of KEYS) if (src.includes(k)) hits.push(file.slice(repo.length + 1) + ':' + k);
     }
     assert.deepEqual(hits, [],

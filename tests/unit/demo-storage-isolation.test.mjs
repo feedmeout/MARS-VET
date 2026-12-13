@@ -17,14 +17,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app/js/demo-storage.js'), 'utf8');
+const SRC = readSource(resolve(repo, 'ar-app/js/demo-storage.js'), 'utf8');
 const PREFIX = 'demo-open:';
 // The open demo's seed version (demo-storage.js, DEMO_SEED_VERSION).
 const SEED_VERSION = (SRC.match(/var DEMO_SEED_VERSION = '([^']+)';/) || [])[1];
@@ -139,11 +140,11 @@ test('a browser that will not replace the property keeps the shared store, and s
 });
 
 test('firebase-config.js loads it before the demo stand-in, and the service worker keeps both', () => {
-    const cfg = readFileSync(resolve(repo, 'ar-app/firebase-config.js'), 'utf8');
+    const cfg = readSource(resolve(repo, 'ar-app/firebase-config.js'), 'utf8');
     const storageAt = cfg.indexOf("document.write('<script src=\"/js/demo-storage.js\"");
     const demoAt = cfg.indexOf("document.write('<script src=\"/js/demo-mode.js\"");
     assert.ok(storageAt !== -1 && demoAt !== -1 && storageAt < demoAt, 'demo-storage.js must be written first');
-    const sw = readFileSync(resolve(repo, 'ar-app/sw.js'), 'utf8');
+    const sw = readSource(resolve(repo, 'ar-app/sw.js'), 'utf8');
     for (const f of ['/js/demo-storage.js', '/js/demo-walkthrough.js', '/js/demo-mode.js']) {
         assert.ok(sw.includes(`'${f}'`), `${f} must be cached`);
     }
@@ -188,19 +189,19 @@ test('a real tab\u2019s clean-ups leave a running demo alone', () => {
     };
     ctx.window = ctx;
     vm.createContext(ctx);
-    vm.runInContext(readFileSync(resolve(repo, 'ar-app/firebase-config.js'), 'utf8'), ctx);
+    vm.runInContext(readSource(resolve(repo, 'ar-app/firebase-config.js'), 'utf8'), ctx);
     ctx.window.MARSVET_clearStudentState();
     assert.equal(store.has('marsvet-team'), false, 'the sweep still runs');
     for (const k of ['demo-walk:__fakefs', 'demo-walk:marsvet-walkthrough', 'demo-open:__fakefs']) {
         assert.equal(store.has(k), true, `${k} was swept`);
     }
     // The other two clean-ups match app prefixes with the patterns read below.
-    const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
     const withdraw = app.match(/if \((\/\^marsvet[^\n]*?\/i)\.test\(k\)\)/);
     assert.ok(withdraw, 'the consent-withdrawal sweep moved');
     const re = new Function('return ' + withdraw[1])();
     assert.equal(re.test('demo-walk:__fakefs') || re.test('demo-open:__fakefs'), false);
-    const hub = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
+    const hub = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
     const reset = hub.slice(hub.indexOf('const SHOULD_REMOVE = (key) => {'), hub.indexOf('const toRemove = [];', hub.indexOf('const SHOULD_REMOVE = (key) => {')));
     for (const p of [...reset.matchAll(/startsWith\('([^']+)'\)/g)].map((m) => m[1])) {
         assert.ok(!'demo-walk:'.startsWith(p) && !'demo-open:'.startsWith(p), `the sandbox reset sweeps ${p}`);
@@ -224,7 +225,7 @@ test('the first script on every page installs the demo\u2019s storage before the
     walk(app);
     let checked = 0;
     for (const page of pages) {
-        const html = readFileSync(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+        const html = readSource(page, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
         if (!html.includes('firebase-config.js')) continue;
         checked++;
         const first = html.match(/<script\b[^>]*>/);
@@ -233,7 +234,7 @@ test('the first script on every page installs the demo\u2019s storage before the
     }
     assert.ok(checked >= 8, `only ${checked} pages load firebase-config.js`);
 
-    const watchdog = readFileSync(resolve(repo, 'ar-app/js/boot-watchdog.js'), 'utf8');
+    const watchdog = readSource(resolve(repo, 'ar-app/js/boot-watchdog.js'), 'utf8');
     const run = (flag) => {
         const written = [];
         const ctx = {

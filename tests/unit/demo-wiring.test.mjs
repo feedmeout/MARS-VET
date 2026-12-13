@@ -12,12 +12,12 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const app = (f) => readFileSync(resolve(here, '..', '..', 'ar-app', f), 'utf8');
+const app = (f) => readSource(resolve(here, '..', '..', 'ar-app', f), 'utf8');
 
 test('firebase-config swaps in the stand-in for demo tabs and sweeps residue for real ones', () => {
     const cfg = app('firebase-config.js');

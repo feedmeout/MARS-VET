@@ -27,14 +27,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
 const FS_SRC = read('ar-app/analytics/firebase-service.js');
@@ -130,6 +130,10 @@ const decision = (teacherUid, over = {}) => ({
 // ── the hub's Grading tab ───────────────────────────────────────────────────
 
 const LOAD_FN = lift(HUB, 'async function mcLoadPendingSubmissions() {');
+// The cards carry each group id in a data attribute, escaped by the page's
+// mcV2Escape (its regex literals hold quotes, so it is cut by its indentation,
+// not brace-matched).
+const ESCAPE_FN = HUB.match(/function mcV2Escape\(s\) \{[\s\S]*?\n {8}\}/)[0];
 
 /**
  * Teacher A's class: two teams, one report each. Team 1's is graded, Team 2's
@@ -179,7 +183,7 @@ async function runGradingTab(caller) {
         MarsErasure: { keep: (docs) => docs },
     };
     vm.createContext(ctx);
-    vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
+    vm.runInContext(`let _mcGradingLoadGen = 0;\nlet _mcGradingReads = null;\nconst MC_GRADING_REUSE_MS = 600000;\n${ESCAPE_FN}\n${LOAD_FN}\nthis.run = mcLoadPendingSubmissions;`, ctx);
     await ctx.run();
     return {
         pending: els['mc-pending-submissions'].innerHTML,

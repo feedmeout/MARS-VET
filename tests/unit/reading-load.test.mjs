@@ -34,15 +34,16 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const AR = resolve(repo, 'ar-app');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const APP = read('ar-app/app.js');
 const SV = read('ar-app/scene-viewer.html');
@@ -107,7 +108,7 @@ test('1. no shipped script uses a regular expression look-behind (Safari before 
     assert.ok(files.length > 40, 'the walk found the app: ' + files.length + ' files');
     const bad = [];
     for (const f of files) {
-        const src = readFileSync(f, 'utf8');
+        const src = readSource(f, 'utf8');
         // Regex literals and RegExp strings alike: (?<= and (?<! never parse
         // there. A named group, (?<name>, is a different, older feature.
         if (/\(\?<[=!]/.test(src)) bad.push(relative(repo, f));

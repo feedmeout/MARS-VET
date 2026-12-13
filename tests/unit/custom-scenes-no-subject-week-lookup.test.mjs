@@ -16,14 +16,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (p) => readFileSync(resolve(repo, p), 'utf8');
+const read = (p) => readSource(resolve(repo, p), 'utf8');
 
 const CS_SRC = read('ar-app/js/custom-scenes.js');
 const HUB = read('ar-app/hub.html');
@@ -123,6 +124,6 @@ test('case 6: the Scene Builder still stamps the field (stored docs keep their s
 test('case 7: nothing anywhere in the repo references getForSubjectWeek', () => {
     const hits = walk(['ar-app', 'tests', 'scripts', 'docs'])
         .filter((p) => !p.endsWith('custom-scenes-no-subject-week-lookup.test.mjs'))
-        .filter((p) => /getForSubjectWeek/.test(readFileSync(p, 'utf8')));
+        .filter((p) => /getForSubjectWeek/.test(readSource(p, 'utf8')));
     assert.deepEqual(hits, [], 'a caller would have to be owner-scoped first');
 });

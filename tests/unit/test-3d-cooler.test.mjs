@@ -22,11 +22,12 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { readSource, isInlinedPageScript } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const app = resolve(repo, 'ar-app');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const PAGE = read('ar-app/test-3d-cooler.html');
 const CODE = PAGE.replace(/<!--[\s\S]*?-->/g, '');   // the page without its comments
 
@@ -43,7 +44,9 @@ function files(dir) {
 test('no other page or script links to the 3D test page', () => {
     const linking = files(app)
         .filter((p) => !p.endsWith('test-3d-cooler.html'))
-        .filter((p) => readFileSync(p, 'utf8').includes('test-3d-cooler'))
+        // The page's own module, written back into it by readSource().
+        .filter((p) => !isInlinedPageScript(p))
+        .filter((p) => readSource(p, 'utf8').includes('test-3d-cooler'))
         .map((p) => relative(repo, p));
     assert.deepEqual(linking, []);
 });
@@ -219,7 +222,10 @@ test('the tracker gets a phone camera\'s focal length before it is given the car
     const three = read('ar-app/vendor/mindar/1.2.5/mindar-image-three.prod.js');
     assert.match(three, /\bC as Fd \} from "\.\/controller-mGt1s8dJ\.js";/, 'MindARThree builds that controller');
     assert.match(three, /await this\.controller\.addImageTargets\(this\.imageTargetSrc\)/);
-    assert.match(CODE, /setLens\(\(await import\('\.\/vendor\/mindar\/1\.2\.5\/controller-mGt1s8dJ\.js'\)\)\.C\);\s*const mindar = new MindARThree\(/, 'the lens is set before MindAR starts');
+    // The page's module is js/pages/test-3d-cooler/main.js, so the import
+    // climbs three folders to the same vendor file MindARThree imports.
+    assert.match(CODE, /setLens\(\(await import\('\.\.\/\.\.\/\.\.\/vendor\/mindar\/1\.2\.5\/controller-mGt1s8dJ\.js'\)\)\.C\);\s*const mindar = new MindARThree\(/, 'the lens is set before MindAR starts');
+    assert.ok(existsSync(resolve(app, 'js/pages/test-3d-cooler', '../../../vendor/mindar/1.2.5/controller-mGt1s8dJ.js')), 'the import resolves to the vendor file');
     assert.match(CODE, /await mindar\.start\(\);\s*mindar\.resize\(\);/, 'and the camera view sized again after');
 
     // The lens, set on a stand-in for MindAR's controller.

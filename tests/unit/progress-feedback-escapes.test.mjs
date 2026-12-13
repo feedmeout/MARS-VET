@@ -31,13 +31,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app/student-progress.html'), 'utf8');
+const SRC = readSource(resolve(repo, 'ar-app/student-progress.html'), 'utf8');
 
 /** Brace-matched lift of a top-level `function name(` declaration. */
 function lift(name) {

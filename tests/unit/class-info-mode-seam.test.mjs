@@ -32,14 +32,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const APP = read('ar-app/app.js');
@@ -85,7 +85,7 @@ test('case 1: Settings has an Information row, locked by a pinned research condi
     const fn = body(HUB, 'function mcRenderSettingsSubtab() {');
     assert.match(fn, /const infoPin = mcClassPinnedCondition\(selected\);/);
     assert.match(fn, /const infoLocked = !!infoPin;/);
-    assert.match(fn, /<select id="mc-settings-info" aria-label="\$\{hubT\('hub\.mc\.settings\.infoHdr', 'Information'\)\}" onchange="mcSettingsUpdateInfoMode\(this\.value\)" \$\{infoLocked \? 'disabled' : ''\}/);
+    assert.match(fn, /<select id="mc-settings-info" aria-label="\$\{hubT\('hub\.mc\.settings\.infoHdr', 'Information'\)\}" data-on-change="mcSettingsUpdateInfoMode\(this\.value\)" \$\{infoLocked \? 'disabled' : ''\}/);
     assert.match(fn, /hubT\('hub\.mc\.settings\.info\.role', 'Role-divided information'\)/);
     assert.match(fn, /hubT\('hub\.mc\.settings\.info\.shared', 'Shared information'\)/);
     assert.match(fn, /hub\.mc\.settings\.infoHelpLocked/, 'a locked row says why');
@@ -144,7 +144,7 @@ test('case 4: saveClasses drops an infoMode the rules would refuse', () => {
 test('case 5: the New class modal offers it, and a chosen arm locks both settings', () => {
     assert.match(HUB, /<label for="mc-v2-new-info"[^>]*data-i18n="hub\.mc\.modal\.info">Information<\/label>/);
     assert.match(HUB, /<select id="mc-v2-new-info"/);
-    assert.match(HUB, /onchange="mcV2SyncNewClassLocks\(\)"/, 'the condition radios drive the lock');
+    assert.match(HUB, /data-on-change="mcV2SyncNewClassLocks\(\)"/, 'the condition radios drive the lock');
     const sync = body(HUB, 'function mcV2SyncNewClassLocks() {');
     assert.match(sync, /const locked = !!CONDITION_LABELS\[mcV2GetSelectedRadio\('mc-v2-condition'\)\];/);
     assert.match(sync, /infoSel\.disabled = locked;/);
@@ -165,7 +165,7 @@ test('case 5: the New class modal offers it, and a chosen arm locks both setting
 test('case 6: the Settings controls have accessible names, the legacy pin kept', () => {
     const fn = body(HUB, 'function mcRenderSettingsSubtab() {');
     // The prefix teacher-controls-status-accurate pins, then the new name.
-    assert.match(fn, /<select onchange="mcSettingsAssignCondition\(this\.value\)" id="mc-settings-condition" aria-label="\$\{hubT\('hub\.mc\.settings\.condHdr', 'Research condition'\)\}"/);
+    assert.match(fn, /<select data-on-change="mcSettingsAssignCondition\(this\.value\)" id="mc-settings-condition" aria-label="\$\{hubT\('hub\.mc\.settings\.condHdr', 'Research condition'\)\}"/);
     assert.match(fn, /<select id="mc-settings-week" aria-label="\$\{hubT\('hub\.mc\.settings\.weekHdr', 'Curriculum week'\)\}"/);
     assert.match(fn, /id="mc-settings-rename-input" value="\$\{safeSelected\}" aria-label="\$\{hubT\('hub\.mc\.settings\.renameHdr', 'Class name'\)\}"/);
     // A new pin repaints the pane, so the two dependent rows lock at once.

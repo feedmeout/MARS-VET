@@ -117,8 +117,8 @@ test('report entry: the band CTA navigates; the suppressed on-scene CTA is inert
     // Regression for the "tapping a marker sometimes jumps to the report" bug:
     // the on-scene .arov-cta is hidden under suppressCallout but its button used
     // to keep pointer-events:auto — an invisible tap-catcher over the lower
-    // scene that fired goToReport. And the band's own CTA used inline
-    // onclick="goToReport()" while goToReport wasn't global, so it silently did
+    // scene that fired goToReport. And the band's own CTA used an inline
+    // handler calling goToReport() while goToReport wasn't global, so it silently did
     // nothing. Lock both: phantom inert, band CTA works.
     await page.goto(viewer('navigator'));
     await waitActive(page);

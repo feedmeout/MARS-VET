@@ -17,13 +17,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
+const SRC = readSource(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
 // Comment-stripped copy, for the proximity assertions below. A span limit
 // measured in characters counts explanatory comments too, so a later fix that
 // documents itself between two pinned lines fails a check about the CODE.

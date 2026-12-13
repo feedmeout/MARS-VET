@@ -19,13 +19,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const KIOSK = read('ar-app/paper-survey.html');
 const COMP = read('ar-app/components/paper-micro-survey.js');
@@ -69,7 +70,7 @@ test('case 4: and there is still no export path to describe', () => {
             const p = join(dir, name);
             if (statSync(p).isDirectory()) { if (name !== 'node_modules') walk(p); continue; }
             if (!/\.(js|html)$/.test(name)) continue;
-            if (readFileSync(p, 'utf8').includes(key)) hits.push(p.slice(repo.length + 1).replace(/\\/g, '/'));
+            if (readSource(p, 'utf8').includes(key)) hits.push(p.slice(repo.length + 1).replace(/\\/g, '/'));
         }
     };
     walk(resolve(repo, 'ar-app'));

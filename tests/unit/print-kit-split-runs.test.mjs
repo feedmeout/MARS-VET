@@ -30,13 +30,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const HUB = read('ar-app/hub.html');
 const HUB_I18N = read('ar-app/js/hub-i18n.js');
@@ -164,9 +164,9 @@ test('every generated sheet marker is accounted for', () => {
 // ---------------------------------------------------------------------------
 
 test('the buttons pass the subset through', () => {
-    assert.match(HUB, /onclick="printPhysicalCards\('once'\)"/);
-    assert.match(HUB, /onclick="printPhysicalCards\('week'\)"/);
-    assert.match(HUB, /onclick="printPhysicalCards\(\)"/, 'and the whole-kit button takes none');
+    assert.match(HUB, /data-on-click="printPhysicalCards\('once'\)"/);
+    assert.match(HUB, /data-on-click="printPhysicalCards\('week'\)"/);
+    assert.match(HUB, /data-on-click="printPhysicalCards\(\)"/, 'and the whole-kit button takes none');
 });
 
 test('filtering happens on a CLONE, never on the preview', () => {

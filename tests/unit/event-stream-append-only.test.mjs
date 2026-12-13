@@ -24,14 +24,15 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const RULES = read('firestore.rules');
 const APP = read('ar-app/app.js');
 const TD = read('ar-app/analytics/teacher-dashboard.html');
@@ -172,13 +173,13 @@ test('hints_used counts requests: every hint_usage call is a student\'s act', ()
     });
     assert.deepEqual([...callers].sort(), ['insertStarter', 'toggleWritingSupport']);
     // Each runs from the student's own control, and from nothing automatic.
-    assert.match(APP, /onclick="window\.app && window\.app\.toggleWritingSupport\('\$\{k\}'\)"/);
+    assert.match(APP, /data-support="\$\{k\}"[^>]*data-on-click="window\.app && window\.app\.toggleWritingSupport\(this\.dataset\.support\)"/);
     const starterCalls = [...APP.matchAll(/\.insertStarter\(/g)].length;
     assert.equal(starterCalls, 2, 'insertStarter: from the word-bank chip and the starter chip only');
     assert.match(fnSource(APP, '    insertWordBankTerm(index) {'), /this\.insertStarter\(entry\.term, 'word_bank'\)/);
     assert.match(fnSource(APP, '    insertSentenceStarter(index) {'), /this\.insertStarter\(starter, 'sentence_starter'\)/);
-    assert.match(APP, /onclick="window\.app && window\.app\.insertWordBankTerm\(\$\{i\}\)"/);
-    assert.match(APP, /onclick="window\.app && window\.app\.insertSentenceStarter\(\$\{i\}\)"/);
+    assert.match(APP, /data-index="\$\{i\}" data-on-click="window\.app && window\.app\.insertWordBankTerm\(Number\(this\.dataset\.index\)\)"/);
+    assert.match(APP, /data-index="\$\{i\}" data-on-click="window\.app && window\.app\.insertSentenceStarter\(Number\(this\.dataset\.index\)\)"/);
     // Opening the hints logs; closing them does not.
     const toggle = fnSource(APP, '    toggleWritingSupport(name) {');
     assert.match(toggle, /if \(name === 'hints' && state\.shown\.hints && state\.hints\.length\)/);
@@ -188,7 +189,7 @@ test('hints_used counts requests: every hint_usage call is a student\'s act', ()
 
 test('a checklist tick is the student checking their text, not a hint: its own event', () => {
     // Ticks do not count toward hints_used.
-    assert.match(APP, /onchange="window\.app\.trackChecklistItem\(\$\{idx\}, this\.checked\)"/);
+    assert.match(APP, /data-index="\$\{idx\}" data-on-change="window\.app\.trackChecklistItem\(Number\(this\.dataset\.index\), this\.checked\)"/);
     const tick = fnSource(APP, '    trackChecklistItem(index, checked) {');
     assert.doesNotMatch(tick, /trackHintUsage/);
     assert.match(tick, /window\.LA\.trackChecklistTick\(this\.currentLocationIndex, index, checked\)/);

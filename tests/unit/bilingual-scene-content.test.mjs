@@ -33,14 +33,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource, isInlinedPageScript } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const SCENE_DIR = resolve(repo, 'ar-app', 'js', 'ar-scenes');
 
 // ── loaders ────────────────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ function loadScenes() {
     const ctx = { window: {}, console: { log() {}, warn() {} } };
     vm.createContext(ctx);
     for (const f of readdirSync(SCENE_DIR).filter((x) => x.endsWith('.js')).sort()) {
-        vm.runInContext(readFileSync(join(SCENE_DIR, f), 'utf8'), ctx, { filename: f });
+        vm.runInContext(readSource(join(SCENE_DIR, f), 'utf8'), ctx, { filename: f });
     }
     const out = [];
     for (const [scenarioId, locs] of Object.entries(ctx.window.AR_SCENES || {})) {
@@ -177,8 +178,9 @@ test('no page reads scenario characters besides the readers pinned above', () =>
         for (const ent of readdirSync(dir, { withFileTypes: true })) {
             const p = join(dir, ent.name);
             if (ent.isDirectory()) { if (ent.name !== 'vendor' && ent.name !== 'node_modules') walk(p); continue; }
+            if (isInlinedPageScript(p)) continue;
             if (!/\.(js|html)$/.test(ent.name) || /^scenarios-(data|hvac|tourism)\.js$/.test(ent.name)) continue;
-            const src = readFileSync(p, 'utf8');
+            const src = readSource(p, 'utf8');
             if (/[\w$)\]]\.characters\b(?![\w'"-])/.test(src)) found.push(relative(repo, p).replace(/\\/g, '/'));
         }
     };

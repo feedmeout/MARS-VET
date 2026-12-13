@@ -35,15 +35,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import minimatch from 'minimatch';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const CONFIG = read('ar-app/js/camera-ar-config.js');
 const SWITCH_LINE = /^( {4}var CAMERA_AR_ENABLED = )(true|false);$/m;
 // The config as it ships, with the one switch line set to false.
@@ -227,7 +228,7 @@ test('getUserMedia appears only in js/camera-mode.js', () => {
             const full = join(d, n);
             if (statSync(full).isDirectory()) { if (n !== 'vendor' && n !== 'node_modules') walk(full); continue; }
             if (!/\.(js|html)$/.test(n)) continue;
-            if (/getUserMedia|mediaDevices|enumerateDevices/.test(readFileSync(full, 'utf8'))) hits.push(relative(repo, full).split('\\').join('/'));
+            if (/getUserMedia|mediaDevices|enumerateDevices/.test(readSource(full, 'utf8'))) hits.push(relative(repo, full).split('\\').join('/'));
         }
     };
     walk(resolve(repo, 'ar-app'));

@@ -26,16 +26,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const LBS = readFileSync(resolve(repo, 'ar-app', 'js', 'leaderboard-system.js'), 'utf8');
-const LBU = readFileSync(resolve(repo, 'ar-app', 'js', 'leaderboard-ui.js'), 'utf8');
-const DEMO = readFileSync(resolve(repo, 'ar-app', 'demo.html'), 'utf8');
+const LBS = readSource(resolve(repo, 'ar-app', 'js', 'leaderboard-system.js'), 'utf8');
+const LBU = readSource(resolve(repo, 'ar-app', 'js', 'leaderboard-ui.js'), 'utf8');
+const DEMO = readSource(resolve(repo, 'ar-app', 'demo.html'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 

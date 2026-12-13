@@ -31,13 +31,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const VIEWER = read('ar-app/scene-viewer.html');
 const INDEX = read('ar-app/index.html');
 const I18N = read('ar-app/js/login-i18n.js');
@@ -131,7 +131,7 @@ test('every dismiss button is named Close, in the page\'s language', () => {
     const body = fnBody(code(VIEWER), 'applyChromeLang');
     assert.match(body, /querySelectorAll\('\.dialogue-close'\),\s*function \(b\) \{ b\.setAttribute\('aria-label', t\('a11yClose'\)\); \}/);
     assert.ok(!/b\.title === 'Minimize'|a11yMinimize/.test(body), 'no label-based discriminator, no Minimize');
-    assert.ok(!/onclick="minimizeDecision\(\)"/.test(VIEWER), 'no "−" left to name');
+    assert.ok(!/(?:data-on-|\bon)click="minimizeDecision\(\)"/.test(VIEWER), 'no "−" left to name');
 });
 
 test('the language toggle says what it does', () => {

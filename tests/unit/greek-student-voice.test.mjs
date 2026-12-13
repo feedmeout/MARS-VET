@@ -34,14 +34,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
-const read = (p) => readFileSync(resolve(root, p), 'utf8');
+const read = (p) => readSource(resolve(root, p), 'utf8');
 
 const DIALOGUE = read('ar-app/js/dialogue-system.js');
 const LOGIN = read('ar-app/js/login-i18n.js');

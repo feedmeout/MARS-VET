@@ -30,14 +30,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const GM = read('ar-app/js/guest-mode.js');
 const APP = read('ar-app/app.js');
@@ -174,7 +175,7 @@ const PAGES = [];
         const full = join(dir, name);
         if (statSync(full).isDirectory()) { walk(full); continue; }
         if (name.endsWith('.html')) PAGES.push([relative(resolve(repo, 'ar-app'), full).replace(/\\/g, '/'),
-                                                readFileSync(full, 'utf8')]);
+                                                readSource(full, 'utf8')]);
     }
 })(resolve(repo, 'ar-app'));
 

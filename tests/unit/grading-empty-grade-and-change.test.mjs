@@ -17,14 +17,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const HUB = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
+const HUB = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
 
 function extractFunction(src, signature) {
     const start = src.indexOf(signature);
@@ -165,7 +165,7 @@ test('R18: anything else is refused and nothing is saved', async () => {
 });
 
 test('a graded report has a "Change grade" button, and one graded report reads "1 graded report."', () => {
-    assert.match(HUB, /onclick="gradeTeamReport\('\$\{g\.gid\}'\)">\$\{hubT\('hub\.mc\.grading\.changeGradeBtn', 'Change grade'\)\}<\/button>/);
+    assert.match(HUB, /data-gid="\$\{mcV2Escape\(g\.gid\)\}" data-on-click="gradeTeamReport\(this\.dataset\.gid\)">\$\{hubT\('hub\.mc\.grading\.changeGradeBtn', 'Change grade'\)\}<\/button>/);
     assert.match(HUB, /current: \(allGraded && gradedRef && gradedRef\.grade\) \? String\(gradedRef\.grade\) : ''/);
     assert.match(HUB, /graded\.length === 1\s*\? hubT\('hub\.mc\.grading\.showingCountOne', '1 graded report\.'\)/);
 });

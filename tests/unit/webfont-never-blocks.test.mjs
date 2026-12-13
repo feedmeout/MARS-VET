@@ -24,13 +24,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const PAGES = [
     'ar-app/scene-viewer.html',
@@ -73,7 +73,7 @@ test('the pages that lost their stylesheet @import kept their fonts', () => {
     // Stripping the import must not silently drop the typeface: the two pages
     // that relied on it need their own non-blocking link.
     for (const f of ['ar-app/index.html', 'ar-app/teacher-dashboard/index.html']) {
-        assert.match(read(f), /<link rel="stylesheet" media="print" onload="this\.media='all'" href="https:\/\/fonts\.googleapis\.com/,
+        assert.match(read(f), /<link rel="stylesheet" media="print" data-on-load="this\.media='all'" href="https:\/\/fonts\.googleapis\.com/,
             `${f} used to get its font from a stylesheet @import and now needs its own link`);
     }
 });
@@ -81,7 +81,7 @@ test('the pages that lost their stylesheet @import kept their fonts', () => {
 test('every page that wants the webfont loads it without blocking', () => {
     for (const f of PAGES) {
         const src = read(f);
-        assert.match(src, /<link rel="stylesheet" media="print" onload="this\.media='all'" href="https:\/\/fonts\.googleapis\.com/,
+        assert.match(src, /<link rel="stylesheet" media="print" data-on-load="this\.media='all'" href="https:\/\/fonts\.googleapis\.com/,
             `${f} must load the font non-blockingly`);
     }
 });
@@ -91,7 +91,7 @@ test('the font still arrives for people who can reach it', () => {
     // "all" on load, and a noscript copy covers scripting-disabled browsers.
     for (const f of PAGES) {
         const src = read(f);
-        assert.match(src, /onload="this\.media='all'"/, `${f} must promote the stylesheet once loaded`);
+        assert.match(src, /data-on-load="this\.media='all'"/, `${f} must promote the stylesheet once loaded`);
         assert.match(src, /<noscript><link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com/,
             `${f} needs a noscript fallback`);
     }
@@ -132,6 +132,6 @@ test('index.html — the student entry point — cannot be frozen by a font', ()
         'no blocking import in the page');
     assert.ok(!/@import\s+url\(['"]https:\/\/fonts\.googleapis\.com/.test(read('ar-app/app-styles.css')),
         'and none in the stylesheet it loads — that is where it hid');
-    assert.match(src, /media="print" onload="this\.media='all'"/,
+    assert.match(src, /media="print" data-on-load="this\.media='all'"/,
         'the font it does want must stay off the critical path');
 });

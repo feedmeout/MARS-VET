@@ -23,15 +23,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const DEMO = readFileSync(resolve(repo, 'ar-app', 'js', 'demo-mode.js'), 'utf8');
-const IDS = readFileSync(resolve(repo, 'ar-app', 'js', 'pseudonymised-ids.js'), 'utf8');
-const TEAMS = readFileSync(resolve(repo, 'ar-app', 'js', 'team-manager.js'), 'utf8');
+const DEMO = readSource(resolve(repo, 'ar-app', 'js', 'demo-mode.js'), 'utf8');
+const IDS = readSource(resolve(repo, 'ar-app', 'js', 'pseudonymised-ids.js'), 'utf8');
+const TEAMS = readSource(resolve(repo, 'ar-app', 'js', 'team-manager.js'), 'utf8');
 
 /** The allocator's real ceiling, read from the module instead of assumed. */
 const MAX_TEAMS = (() => {
@@ -354,8 +354,8 @@ test('the residue sweep still names the hub\u2019s pin key', () => {
     // condition in research mode. Research state left behind by a
     // demonstration, inherited by a real teacher on a shared staff-room browser,
     // would be a far worse fault than the field being blank.
-    const CFG = readFileSync(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
-    const HUB = readFileSync(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
+    const CFG = readSource(resolve(repo, 'ar-app', 'firebase-config.js'), 'utf8');
+    const HUB = readSource(resolve(repo, 'ar-app', 'hub.html'), 'utf8');
     const key = /const CONDITION_STORAGE_KEY = '([^']+)'/.exec(HUB)[1];
     const at = CFG.indexOf('MARSVET_clearDemoResidue');
     assert.notEqual(at, -1, 'the demo residue sweep is gone');

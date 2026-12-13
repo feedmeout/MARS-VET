@@ -16,10 +16,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(here, '..', '..', 'ar-app');
@@ -29,7 +30,7 @@ function loadSceneLibrary() {
     const win = {};
     const ctx = { window: win, console: { log() {}, warn() {} } };
     vm.createContext(ctx);
-    vm.runInContext(readFileSync(join(APP, 'js', 'scene-library.js'), 'utf8'), ctx);
+    vm.runInContext(readSource(join(APP, 'js', 'scene-library.js'), 'utf8'), ctx);
     return ctx.window.SceneLibrary;
 }
 
@@ -39,7 +40,7 @@ const packDirs = readdirSync(LIB).filter((d) => statSync(join(LIB, d)).isDirecto
 const packs = packDirs.map((d) => ({
     dir: d,
     url: `assets/scene-library/${d}/pack.json`,
-    json: JSON.parse(readFileSync(join(LIB, d, 'pack.json'), 'utf8')),
+    json: JSON.parse(readSource(join(LIB, d, 'pack.json'), 'utf8')),
 }));
 
 test('there is at least one pack, and each folder is named after its pack id', () => {
@@ -63,7 +64,7 @@ test('every scene file exists, is 1200x800, and carries no words or outside reso
                 const rel = SL.scenePath(p.url, scene[variant]);
                 const file = join(APP, ...rel.split('/'));
                 assert.ok(existsSync(file), `${rel} is missing`);
-                const svg = readFileSync(file, 'utf8');
+                const svg = readSource(file, 'utf8');
                 texts[variant] = svg;
                 const where = `${rel}`;
                 assert.match(svg.trimStart(), /^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg\b/, `${where} is not an SVG`);
@@ -106,11 +107,11 @@ test('the manifest names every SVG in its folder, and nothing else sits there', 
 });
 
 test('the hub offers exactly the packs that exist and loads the picker', () => {
-    const hub = readFileSync(join(APP, 'hub.html'), 'utf8');
+    const hub = readSource(join(APP, 'hub.html'), 'utf8');
     assert.match(hub, /<script src="js\/scene-library\.js"><\/script>/);
     const m = hub.match(/const SB_LIBRARY_PACKS = \[([^\]]*)\]/);
     assert.ok(m, 'SB_LIBRARY_PACKS not found in hub.html');
     const listed = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort();
     assert.deepEqual(listed, packs.map((p) => p.url).sort());
-    assert.match(hub, /id="sb-library-btn"[^>]*onclick="sbOpenLibrary\(this\)"/);
+    assert.match(hub, /id="sb-library-btn"[^>]*data-on-click="sbOpenLibrary\(this\)"/);
 });

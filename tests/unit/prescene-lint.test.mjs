@@ -33,7 +33,7 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +43,7 @@ import {
     sentenceLengths, numberTokens, wordCount, budgetFor, stationsOf, tokenFound, findAnswer, main,
 } from '../../scripts/prescene-lint.mjs';
 import { matchBracket, liftMethod, skipRegex, parseScenariosData } from '../../scripts/prescene-sources.mjs';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -840,14 +841,14 @@ function appWhole() {
         navigator: window.navigator, location: window.location, setTimeout, clearTimeout, setInterval, clearInterval,
         alert() {}, URLSearchParams, CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
     });
-    vm.runInContext(readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8'), vctx, { filename: 'app.js' });
+    vm.runInContext(readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8'), vctx, { filename: 'app.js' });
     appSandbox = vctx;
     return vctx;
 }
 
 test('the grading terms lifted from app.js are the ones app.js loaded whole computes, at every location', () => {
     const app = vm.runInContext('Object.create(MARSVETApp.prototype)', appWhole());
-    const data = parseScenariosData(readFileSync(resolve(repo, 'ar-app', 'scenarios-data.js'), 'utf8'));
+    const data = parseScenariosData(readSource(resolve(repo, 'ar-app', 'scenarios-data.js'), 'utf8'));
     let n = 0;
     for (const st of stationsOf(data)) {
         const whole = JSON.stringify(app.extractRequiredInfoElements(st.loc));

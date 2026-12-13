@@ -21,13 +21,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const TD = readFileSync(resolve(repo, 'ar-app/analytics/teacher-dashboard.html'), 'utf8');
+const TD = readSource(resolve(repo, 'ar-app/analytics/teacher-dashboard.html'), 'utf8');
 
 /** A function body, brace-matched from its signature, strings and comments aware. */
 function fn(sig) {

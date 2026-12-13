@@ -17,14 +17,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 
 /** A function of hub.html, brace-matched from its signature, strings and line comments aware. */
@@ -57,10 +57,10 @@ test('the three print buttons sit in one box, hidden until a scenario is chosen'
     const box = /<span id="cards-print-actions"[^>]*style="display: none;[^"]*">([\s\S]*?)<\/span>\s*<\/div>/.exec(section);
     assert.ok(box, 'the print box, hidden at first');
     for (const call of ["printPhysicalCards()", "printPhysicalCards('once')", "printPhysicalCards('week')"]) {
-        assert.ok(box[1].includes(`onclick="${call}"`), `${call} is in the box`);
+        assert.ok(box[1].includes(`data-on-click="${call}"`), `${call} is in the box`);
     }
     assert.doesNotMatch(box[1], /generatePrintKit/, 'Generate stays in sight, outside the box');
-    assert.match(section, /<select id="cards-scenario-select" onchange="pmSyncPrintButtons\(\)">/);
+    assert.match(section, /<select id="cards-scenario-select" data-on-change="pmSyncPrintButtons\(\)">/);
     assert.match(fn('function populateCardsScenarioDropdown() {'), /pmSyncPrintButtons\(\);\s*\}$/, 'and after the list is rebuilt');
 });
 

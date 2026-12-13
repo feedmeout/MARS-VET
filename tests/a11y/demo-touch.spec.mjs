@@ -63,7 +63,7 @@ test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no cri
     await settle(page);
     bad.push(...await blocking(page, 'Teams'));
     // The scenario editor's form, and Print Materials.
-    await page.locator('.tab-btn[onclick*="\'content-library\'"]').click();
+    await page.locator('.tab-btn[data-on-click*="\'content-library\'"]').click();
     await page.locator('[data-cl-tab="content-editor"]').click();
     await page.locator('#btn-create-story').click();
     await expect(page.locator('#story-specialization')).toBeVisible();
@@ -76,13 +76,13 @@ test('a11y: the open demo\'s teacher screens, the DEMO bar included, have no cri
     await settle(page);
     bad.push(...await blocking(page, 'Print Materials'));
     // Analytics: the learning-analytics frame.
-    await page.locator('.tab-btn[onclick*="\'analytics-hub\'"]').click();
+    await page.locator('.tab-btn[data-on-click*="\'analytics-hub\'"]').click();
     await page.locator('[data-ah-tab="analytics"]').click();
     await expect(page.locator('#dashboard-frame')).toHaveAttribute('title', 'Learning Analytics Dashboard');
     await settle(page);
     bad.push(...await blocking(page, 'Analytics'));
     // The live dashboard of the running lesson.
-    await page.locator('.tab-btn[onclick*="\'my-classes\'"]').click();
+    await page.locator('.tab-btn[data-on-click*="\'my-classes\'"]').click();
     await page.locator('.mc-class-btn').nth(1).click();
     await page.locator('#mc-class-tabs').getByText('Session', { exact: true }).click();
     await page.locator('#mc-open-live-dashboard-btn').click();
@@ -160,7 +160,7 @@ test('on a 390 x 844 touch phone the DEMO bar covers nothing and the controls a 
     await expect(page.locator('#mc-class-tabs')).toBeVisible();
     expect(small(await boxes('#mc-class-tabs [role="tab"], #mc-class-tabs button')), 'class tabs').toEqual([]);
     expect(small(await boxes('.attn-filters button')), 'attention filter').toEqual([]);
-    await page.locator('.tab-btn[onclick*="\'content-library\'"]').click();
+    await page.locator('.tab-btn[data-on-click*="\'content-library\'"]').click();
     expect(small(await boxes('#content-library .data-tab-btn')), 'sub-tabs').toEqual([]);
 
     // The student: the back link, the station page's own controls, "Need help?" in the page.

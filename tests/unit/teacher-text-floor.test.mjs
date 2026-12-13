@@ -17,13 +17,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const AR = resolve(here, '..', '..', 'ar-app');
-const read = (rel) => readFileSync(resolve(AR, rel), 'utf8');
+const read = (rel) => readSource(resolve(AR, rel), 'utf8');
 const FLOOR = 12;
 
 /** hub.html without the generators of its printed sheets (paper sizes, in mm for A4). */

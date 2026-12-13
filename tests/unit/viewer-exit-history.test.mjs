@@ -19,13 +19,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const VIEWER = readFileSync(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
+const VIEWER = readSource(resolve(repo, 'ar-app/scene-viewer.html'), 'utf8');
 
 /** The file with every comment removed, so prose about `location.href` in the
  *  notes below cannot pass or fail an assertion about the code. */

@@ -33,14 +33,15 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const AR = resolve(repo, 'ar-app');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const rel = (abs) => abs.slice(AR.length + 1).replace(/\\/g, '/');
 
 const LOGIN_TABLE = resolve(AR, 'js/login-i18n.js');
@@ -81,7 +82,7 @@ const HUB_TABLE = resolve(AR, 'js/hub-i18n.js');
  * perfectly good keys on the first run of the suite.
  */
 function definedIn(absPath) {
-    const src = readFileSync(absPath, 'utf8');
+    const src = readSource(absPath, 'utf8');
     const out = new Map();
     const re = /'([a-zA-Z0-9_.]+)':\s*\{/g;
     let m;
@@ -125,7 +126,7 @@ function pageReach() {
     const map = new Map();
     for (const page of allFiles().filter(f => f.endsWith('.html'))) {
         const set = new Set([page]);
-        for (const m of readFileSync(page, 'utf8').matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
+        for (const m of readSource(page, 'utf8').matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
             const src = m[1];
             if (/^https?:|^\/\//.test(src)) continue;      // CDN
             set.add(resolve(dirname(page), src.split('?')[0]));
@@ -150,7 +151,7 @@ function tableForPage(page, reach) {
 function usedKeys() {
     const found = new Map();
     for (const full of allFiles()) {
-        const src = readFileSync(full, 'utf8');
+        const src = readSource(full, 'utf8');
         for (const m of src.matchAll(/(?:i18nT|_t|tdT|hubT)\(\s*'([a-zA-Z0-9_.]+)'/g)) {
             if (!found.has(m[1])) found.set(m[1], new Set());
             found.get(m[1]).add(full);
@@ -259,7 +260,7 @@ test('the paper-condition notice is fully Greek, buttons and footnote too', () =
         assert.equal(entry.el, true, `${key} needs Greek — the modal is the whole point`);
     }
     // And the modal actually reads them, instead of carrying its own copy.
-    const app = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
     for (const key of ['paper.notice.profile', 'paper.notice.rankings',
                        'paper.notice.surveyHint2']) {
         assert.ok(app.includes(`window.i18nT('${key}'`), `${key} must be used by the notice`);
@@ -334,7 +335,7 @@ test('the one genuinely inline-dictionary page is still skipped', () => {
     const td = [...reach.keys()].find(p => rel(p) === INLINE_DICT_PAGE);
     assert.ok(td, INLINE_DICT_PAGE + ' must still exist');
     assert.equal(tableForPage(td, reach), null, 'it loads neither shared table');
-    assert.match(readFileSync(td, 'utf8'), /const TD_I18N = \{/,
+    assert.match(readSource(td, 'utf8'), /const TD_I18N = \{/,
         'and it must really have an inline dictionary — otherwise the skip is a hole');
 });
 

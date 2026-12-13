@@ -114,5 +114,5 @@ test('dashboard: student-controlled team name is escaped at the group-card and s
     assert.ok(!src.includes("selectGroup('${group.id}')"),
         'spatial-map onclick must not embed the raw team name in a JS string');
     // Both handlers read the value back from the parsed data-* attribute.
-    assert.match(src, /onclick="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/);
+    assert.match(src, /data-on-click="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/);
 });

@@ -52,7 +52,7 @@ async function enterAsTeacher(page) {
 }
 
 async function showTab(page, id) {
-    await page.locator(`.tab-nav .tab-btn[onclick*="'${id}'"]`).click();
+    await page.locator(`.tab-nav .tab-btn[data-on-click*="'${id}'"]`).click();
     await settle(page);
 }
 
@@ -89,7 +89,7 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     // The dialogs of a lesson: starting one (it would end the other class's
     // lesson), and grading a team's report.
     await page.locator('.mc-class-btn', { hasText: 'HVAC' }).click();
-    await page.locator(`#mc-class-tabs [role="tab"][onclick*="'session'"]`).click();
+    await page.locator(`#mc-class-tabs [role="tab"][data-tab="session"]`).click();
     await page.locator('#mc-start-session-btn').click();
     const startDialog = page.getByRole('dialog');
     await expect(startDialog).toBeVisible();
@@ -97,9 +97,9 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     await startDialog.locator('[data-act="cancel"]').click();
     await settle(page);
     await expectNoEnglish(page, 'Start lesson: cancelled', phrases);
-    await page.locator(`#mc-class-tabs [role="tab"][onclick*="'grading'"]`).click();
+    await page.locator(`#mc-class-tabs [role="tab"][data-tab="grading"]`).click();
     await settle(page, 900);
-    await page.locator('#mc-sub-grading button[onclick^="gradeTeamReport"]').first().click();
+    await page.locator('#mc-sub-grading button[data-on-click^="gradeTeamReport"]').first().click();
     const gradeDialog = page.getByRole('dialog');
     await expect(gradeDialog).toBeVisible();
     await expectNoEnglish(page, 'Grading: the grade question', phrases);
@@ -116,16 +116,16 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
         await expectNoEnglish(page, `Content Library: ${sub}`, phrases);
         if (sub === 'content-editor') {
             for (const mode of ['templates', 'create', 'edit']) {
-                await page.locator(`button[onclick="showStoryMode('${mode}')"]`).first().click();
+                await page.locator(`button[data-on-click="showStoryMode('${mode}')"]`).first().click();
                 await settle(page);
                 await expectNoEnglish(page, `Content Library: scenarios, ${mode}`, phrases);
             }
         }
         if (sub === 'instructional-materials') {
-            await page.locator('#qr-section button[onclick="generateQRs()"]').click();
+            await page.locator('#qr-section button[data-on-click="generateQRs()"]').click();
             await settle(page);
             await expectNoEnglish(page, 'Print materials: QR code', phrases);
-            await page.locator('.materials-sub-tab[onclick*="cards-section"]').click();
+            await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
             await settle(page);
             await expectNoEnglish(page, 'Print materials: station kits', phrases);
         }
@@ -153,7 +153,7 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     }
 
     // The live dashboard of the running lesson.
-    await page.locator('.tab-nav .tab-btn[onclick*="\'my-classes\'"]').click();
+    await page.locator('.tab-nav .tab-btn[data-on-click*="\'my-classes\'"]').click();
     await page.locator('.mc-class-btn', { hasText: 'Tourism' }).click();
     await page.locator('#mc-class-tabs [role="tab"]').nth(1).click();
     await page.locator('#mc-open-live-dashboard-btn').click();
@@ -207,7 +207,7 @@ test('research mode: the study controls are in Greek too', async ({ page, isMobi
     await page.locator('.cl-subtabs [data-cl-tab="instructional-materials"]').click();
     await settle(page);
     await expectNoEnglish(page, 'research mode: print materials', phrases);
-    await page.locator('.materials-sub-tab[onclick*="cards-section"]').click();
+    await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
     await settle(page);
     await expectNoEnglish(page, 'research mode: station kits', phrases);
     await page.goto('/teacher-dashboard/index.html');

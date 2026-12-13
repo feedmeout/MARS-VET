@@ -12,13 +12,13 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, 'ar-app', rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, 'ar-app', rel), 'utf8');
 
 const HUB = read('hub.html');
 const ANALYTICS = read('analytics/teacher-dashboard.html');
@@ -68,7 +68,7 @@ test('the four role accents read 4.5:1 as text and under white text, the same in
 });
 
 test('a scenario-editor step not reached yet is faded but readable', () => {
-    const marks = HUB.match(/class="wizard-step" data-step="\d" onclick="goToStep\(\d\)" style="[^"]*opacity: ([\d.]+);"/g) || [];
+    const marks = HUB.match(/class="wizard-step" data-step="\d" data-on-click="goToStep\(\d\)" style="[^"]*opacity: ([\d.]+);"/g) || [];
     assert.equal(marks.length, 5, 'steps 2 to 6');
     const js = HUB.slice(HUB.indexOf('function goToStep(step) {'), HUB.indexOf('currentStoryStep = step;'));
     const faded = Number(/el\.style\.opacity = '([\d.]+)';\s*\}/.exec(js)[1]);

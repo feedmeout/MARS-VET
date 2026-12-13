@@ -71,7 +71,7 @@ test('case 3: the card still carries the inline handler the dialog fix keys into
     // listener was redundant instead of load-bearing.
     const { D } = loadDashboard();
     const html = D.createGroupCardHTML('Team A');
-    assert.match(html, /onclick="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/);
-    assert.match(html, /onkeydown="Dashboard\._activateOnKey\(event, this\)"/);
-    assert.equal((html.match(/onclick=/g) || []).length, 1, 'one handler, on the card');
+    assert.match(html, /data-on-click="Dashboard\.selectGroup\(this\.dataset\.groupId\)"/);
+    assert.match(html, /data-on-keydown="Dashboard\._activateOnKey\(event, this\)"/);
+    assert.equal((html.match(/data-on-click=/g) || []).length, 1, 'one handler, on the card');
 });

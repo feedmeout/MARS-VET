@@ -35,14 +35,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const DATA = read('ar-app/scenarios-data.js');
 const SPLIT = ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js'].map((f) => read('ar-app/' + f)).join('\n');
@@ -146,7 +146,7 @@ test('3. the AR view has no Vocabulary panel, no More row for it and nothing tha
         assert.ok(!c.includes(gone), 'the AR view still has ' + gone);
     }
     const menu = SV.slice(SV.indexOf('<div class="more-menu" id="more-menu"'));
-    const rows = menu.slice(0, menu.indexOf('</div>')).match(/<button type="button" onclick="openFromMore\('([a-z]+)'\)"/g) || [];
+    const rows = menu.slice(0, menu.indexOf('</div>')).match(/<button type="button" data-on-click="openFromMore\('([a-z]+)'\)"/g) || [];
     assert.deepEqual(rows.map((r) => r.match(/'([a-z]+)'/)[1]), ['info', 'characters'], 'More opens Station Info and Characters');
 });
 

@@ -31,17 +31,18 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { parseScenariosData, repoPaths, loadNormalizer } from '../../scripts/prescene-sources.mjs';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
 const PATHS = repoPaths(REPO);
-const read = (rel) => readFileSync(resolve(REPO, rel), 'utf8');
+const read = (rel) => readSource(resolve(REPO, rel), 'utf8');
 const SCENES_DIR = resolve(REPO, 'ar-app/js/ar-scenes');
 const CJ_SRC = read('ar-app/js/clue-judgement.js');
 const VIEWER = read('ar-app/scene-viewer.html');
@@ -53,14 +54,14 @@ const CONFIG_FILES = readdirSync(SCENES_DIR).filter((f) => f.endsWith('.js')).so
 function loadScenes() {
     const window = {};
     const ctx = vm.createContext({ window });
-    for (const f of CONFIG_FILES) vm.runInContext(readFileSync(join(SCENES_DIR, f), 'utf8'), ctx, { filename: f });
+    for (const f of CONFIG_FILES) vm.runInContext(readSource(join(SCENES_DIR, f), 'utf8'), ctx, { filename: f });
     return window.AR_SCENES;
 }
 const SCENES = loadScenes();
 
 /** Every built-in station (Week 0 sits in both subjects: once), normalised as the hub does. */
 function stations() {
-    const data = parseScenariosData(readFileSync(PATHS.data, 'utf8'));
+    const data = parseScenariosData(readSource(PATHS.data, 'utf8'));
     const normalize = loadNormalizer(PATHS);
     const seen = new Map();
     for (const sector of Object.keys(data)) {
@@ -87,7 +88,7 @@ test('every built-in station is checked, and every one has its scene config', ()
 
 test('verify 3: a config registers with nothing but an empty window, and touches no other global', () => {
     for (const f of CONFIG_FILES) {
-        const src = readFileSync(join(SCENES_DIR, f), 'utf8');
+        const src = readSource(join(SCENES_DIR, f), 'utf8');
         const window = {};
         vm.runInContext(src, vm.createContext({ window }), { filename: f });
         const sid = Object.keys(window.AR_SCENES || {})[0];
@@ -100,7 +101,7 @@ test('verify 3: a config registers with nothing but an empty window, and touches
 
 test('verify 2: one Finding Builder per clue; the extra "note:" matches are hotspot ids', () => {
     for (const f of CONFIG_FILES) {
-        const src = readFileSync(join(SCENES_DIR, f), 'utf8');
+        const src = readSource(join(SCENES_DIR, f), 'utf8');
         const window = {};
         vm.runInContext(src, vm.createContext({ window }), { filename: f });
         const sid = Object.keys(window.AR_SCENES)[0];
@@ -112,7 +113,7 @@ test('verify 2: one Finding Builder per clue; the extra "note:" matches are hots
         assert.equal((src.match(/^\s*note:\s*\{/gm) || []).length, clues.length, `${f}: one note block per clue`);
     }
     for (const [f, id] of [['tourism-03_tourism_03_loc2.js', 'handwritten_desk_note'], ['tourism-05_tourism_05_loc2.js', 'tour05_mobility_note']]) {
-        const src = readFileSync(join(SCENES_DIR, f), 'utf8');
+        const src = readSource(join(SCENES_DIR, f), 'utf8');
         assert.equal((src.match(new RegExp('\\b' + id + ':\\s*\\{', 'g')) || []).length, 2, `${f}: ${id} is a key of visuals and of lively.visuals`);
     }
 });

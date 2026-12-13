@@ -23,14 +23,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readFileSync(resolve(repo, 'ar-app/app.js'), 'utf8');
-const HUB = readFileSync(resolve(repo, 'ar-app/hub.html'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+const HUB = readSource(resolve(repo, 'ar-app/hub.html'), 'utf8');
 
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
@@ -196,7 +196,7 @@ test('a restored session arms the watch once auth resolves', () => {
 });
 
 test('the membership-loss copy is bilingual', () => {
-    const I18N = readFileSync(resolve(repo, 'ar-app/js/login-i18n.js'), 'utf8');
+    const I18N = readSource(resolve(repo, 'ar-app/js/login-i18n.js'), 'utf8');
     for (const key of ['team.membershipLost', 'team.membershipLostTitle',
                        'writing.undoReopenedScenario', 'writing.undoReopenedTitle']) {
         const at = I18N.indexOf(`'${key}'`);

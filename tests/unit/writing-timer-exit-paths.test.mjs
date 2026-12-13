@@ -28,14 +28,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const APP = read('ar-app/app.js');
 const TIMER_SRC = read('ar-app/js/writing-task-timer.js');
@@ -199,7 +199,7 @@ test('the Back button is still a bare showScreen — which is the point', () => 
     const at = INDEX.indexOf('data-i18n="writing.backToLocation"');
     assert.notEqual(at, -1, 'the Back to Location button is gone');
     const tag = INDEX.slice(INDEX.lastIndexOf('<button', at), at);
-    assert.match(tag, /onclick="showScreen\('ar-screen'\)"/);
+    assert.match(tag, /data-on-click="showScreen\('ar-screen'\)"/);
 });
 
 test('proceedAfterWriting stops the timer for EVERY exit', () => {

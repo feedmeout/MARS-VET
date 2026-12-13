@@ -27,13 +27,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const exists = (rel) => existsSync(resolve(repo, rel));
 
 const SW = read('ar-app/sw.js');
@@ -94,7 +95,22 @@ test('and it fetches NOTHING to render', () => {
     // It is displayed precisely when the network is unavailable. A stylesheet,
     // font or script it had to fetch would be the one thing guaranteed not to
     // arrive.
-    assert.ok(!/<script[^>]+src=/i.test(OFFLINE), 'no external script');
+    // Its scripts (the language switch and the CSP reporter, kept out of the
+    // page because the Content-Security-Policy refuses inline script) are
+    // same-origin files the service worker precaches with the page itself,
+    // so they arrive from the cache exactly when the page does.
+    const precache = SW.slice(SW.indexOf('const CACHE_FILES = ['), SW.indexOf('];', SW.indexOf('const CACHE_FILES = [')));
+    // The page as served, without its scripts written back into it.
+    const served = readFileSync(resolve(repo, 'ar-app/offline.html'), 'utf8');
+    const scripts = [...served.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+    assert.ok(scripts.length > 0, 'the page still has its language switch');
+    for (const [, attrs, body] of scripts) {
+        const src = /\ssrc="([^"]+)"/.exec(attrs);
+        assert.ok(src, 'no inline script (the policy refuses it)');
+        assert.equal(body.trim(), '', 'a script with a src carries no code');
+        assert.match(src[1], /^\/js\/[\w/.-]+\.js$/, `${src[1]}: a same-origin file, named from the site root`);
+        assert.ok(precache.includes(`'${src[1]}'`), `${src[1]} is precached with the page`);
+    }
     assert.ok(!/<link[^>]+rel=["']stylesheet/i.test(OFFLINE), 'no external stylesheet');
     assert.ok(!/@import/i.test(OFFLINE), 'no CSS @import');
     assert.ok(!/https?:\/\//i.test(OFFLINE.replace(/<!--[\s\S]*?-->/g, '')),

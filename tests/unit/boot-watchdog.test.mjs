@@ -46,15 +46,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP_DIR = resolve(repo, 'ar-app');
-const WD = readFileSync(resolve(APP_DIR, 'js', 'boot-watchdog.js'), 'utf8');
-const SW = readFileSync(resolve(APP_DIR, 'sw.js'), 'utf8');
+const WD = readSource(resolve(APP_DIR, 'js', 'boot-watchdog.js'), 'utf8');
+const SW = readSource(resolve(APP_DIR, 'sw.js'), 'utf8');
 
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 const CODE = strip(WD);
@@ -75,7 +76,7 @@ const rel = (p) => p.slice(APP_DIR.length + 1);
 const THIRD_PARTY = /https?:\/\/(?:www\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|www\.google\.com|aframe\.io|fonts\.googleapis\.com|fonts\.gstatic\.com)/;
 
 /** Pages that can actually be blocked by a third party — the ones that need it. */
-const AT_RISK = HTML.filter((p) => THIRD_PARTY.test(readFileSync(p, 'utf8')));
+const AT_RISK = HTML.filter((p) => THIRD_PARTY.test(readSource(p, 'utf8')));
 
 // ---------------------------------------------------------------------------
 // Placement. The part a browser cannot tell you about once it is wrong.
@@ -87,7 +88,7 @@ test('the at-risk pages are identified, and it is most of them', () => {
 });
 
 test('every page that loads a third party loads the watchdog', () => {
-    const missing = AT_RISK.filter((p) => !/boot-watchdog\.js/.test(readFileSync(p, 'utf8'))).map(rel);
+    const missing = AT_RISK.filter((p) => !/boot-watchdog\.js/.test(readSource(p, 'utf8'))).map(rel);
     assert.deepEqual(missing, [], 'pages with no watchdog: ' + missing.join(', '));
 });
 
@@ -98,8 +99,8 @@ test('and the pages that load NO third party do not get one', () => {
     // Adding the watchdog everywhere by reflex broke exactly that, which is why
     // the rule is scoped to pages that can actually be blocked instead of
     // applied to all of them.
-    const safe = HTML.filter((p) => !THIRD_PARTY.test(readFileSync(p, 'utf8')));
-    const pointless = safe.filter((p) => /boot-watchdog\.js/.test(readFileSync(p, 'utf8'))).map(rel);
+    const safe = HTML.filter((p) => !THIRD_PARTY.test(readSource(p, 'utf8')));
+    const pointless = safe.filter((p) => /boot-watchdog\.js/.test(readSource(p, 'utf8'))).map(rel);
     assert.deepEqual(pointless, [],
         'watchdog added to a page with nothing to watch for: ' + pointless.join(', '));
 });
@@ -126,7 +127,7 @@ test('it is the FIRST script on every page', () => {
     // <script> element on the page.
     const late = [];
     for (const p of AT_RISK) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         const first = src.search(/<script\b/);
         if (first === -1) continue;
         const tags = [...src.matchAll(/<script\b[^>]*>/g)];
@@ -150,7 +151,7 @@ test('and before every third-party URL, however it is injected', () => {
     // a search for markup tags misses.
     const late = [];
     for (const p of AT_RISK) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         const wd = src.indexOf('boot-watchdog.js');
         for (const m of src.matchAll(/https?:\/\/(?:www\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|www\.google\.com|aframe\.io)/g)) {
             if (m.index < wd) { late.push(rel(p) + ' → ' + m[0]); break; }
@@ -163,7 +164,7 @@ test('it is loaded synchronously — no defer, no async', () => {
     // A deferred watchdog runs after parsing, which is exactly the moment it is
     // supposed to be reporting on. An async one is a race.
     for (const p of AT_RISK) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         const m = /<script[^>]*boot-watchdog\.js[^>]*>/.exec(src);
         assert.ok(m, rel(p) + ' has no watchdog tag');
         assert.ok(!/\bdefer\b/.test(m[0]), rel(p) + ': watchdog must not be deferred');
@@ -175,7 +176,7 @@ test('it is loaded same-origin, and the path resolves per page', () => {
     // A watchdog fetched from the origin that is down would be pointless — and
     // two pages sit a directory down, where a copied path silently 404s.
     for (const p of AT_RISK) {
-        const src = readFileSync(p, 'utf8');
+        const src = readSource(p, 'utf8');
         const m = /<script[^>]*src="([^"]*boot-watchdog\.js)"/.exec(src);
         assert.ok(m, rel(p) + ' has no watchdog src');
         const href = m[1];

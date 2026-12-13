@@ -22,14 +22,14 @@
  */
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DEMO = read('ar-app/js/demo-mode.js');
 // The open demo's sample class, and the boot IIFE's simple constants the
 // lifted seed block may use (DEMO_TEACHER_UID, DEMO_CLASS_NAME).
@@ -133,7 +133,7 @@ test('demo.html: "Enter as a teacher" prepares the class in the open demo\u2019s
     assert.notEqual(at, -1);
     const block = code(DEMO_HTML.slice(at, DEMO_HTML.indexOf('})();', at)));
     // The link still sets the flags itself (demo-wiring.test.mjs pins it).
-    assert.match(DEMO_HTML, /<a class="teacher" href="hub\.html" onclick="try\{sessionStorage\.setItem\('marsvet-demo-mode','1'\);sessionStorage\.removeItem\('marsvet-demo-walkthrough'\)\}catch\(e\)\{\}">/);
+    assert.match(DEMO_HTML, /<a class="teacher" href="hub\.html" data-on-click="try\{sessionStorage\.setItem\('marsvet-demo-mode','1'\);sessionStorage\.removeItem\('marsvet-demo-walkthrough'\)\}catch\(e\)\{\}">/);
     // Isolation first: nothing is written unless the tab has the open demo's own storage.
     const iso = block.indexOf("if (!api || !api.isolated || api.prefix !== 'demo-open:') throw new Error('isolation');");
     const write = block.indexOf("localStorage.setItem('__fakefs'");

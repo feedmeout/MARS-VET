@@ -26,13 +26,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
 const I18N = read('ar-app/js/hub-i18n.js');
 const DOC = read('docs/APPCHECK.md');
@@ -61,7 +62,7 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 
 test('the dead button is gone', () => {
     const body = code(HUB);
-    assert.ok(!/onclick="exportDataXAPI\(\)"/.test(body));
+    assert.ok(!/data-on-click="exportDataXAPI\(\)"/.test(body));
     assert.ok(!/Export xAPI/.test(body));
 });
 
@@ -94,8 +95,8 @@ test('the button label key went with the button', () => {
 
 test('the two exports that DO work are untouched', () => {
     // Removing one dead control must not thin out the row it sat in.
-    assert.match(HUB, /onclick="exportDataCSV\(\)"/);
-    assert.match(HUB, /onclick="exportDataJSON\(\)"/);
+    assert.match(HUB, /data-on-click="exportDataCSV\(\)"/);
+    assert.match(HUB, /data-on-click="exportDataJSON\(\)"/);
     assert.match(code(HUB), /async function exportDataCSV\(\)/);
     assert.match(code(HUB), /async function exportDataJSON\(\)/);
     // And they really do build a download, which is why the stub stood out.

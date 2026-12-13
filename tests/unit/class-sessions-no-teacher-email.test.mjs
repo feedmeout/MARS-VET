@@ -22,13 +22,14 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
+const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 /** Every source file the app ships, so a third writer cannot slip in. */
 function appSources(dir = resolve(repo, 'ar-app'), out = []) {
@@ -44,7 +45,7 @@ function appSources(dir = resolve(repo, 'ar-app'), out = []) {
 test('nothing in the app writes teacherEmail any more', () => {
     const offenders = [];
     for (const file of appSources()) {
-        const src = readFileSync(file, 'utf8');
+        const src = readSource(file, 'utf8');
         // The FIELD being set, not the word in a comment explaining why it is
         // gone — the two call sites both carry that explanation.
         if (/^\s*teacherEmail\s*:/m.test(src)) offenders.push(file.slice(repo.length + 1));
@@ -58,7 +59,7 @@ test('and nothing ever read it — the field was pure exposure', () => {
     // appears, the test fails and the removal has to be reconsidered.
     const readers = [];
     for (const file of appSources()) {
-        const src = readFileSync(file, 'utf8');
+        const src = readSource(file, 'utf8');
         if (/\.teacherEmail\b/.test(src) || /\[['"]teacherEmail['"]\]/.test(src)) {
             readers.push(file.slice(repo.length + 1));
         }

@@ -26,16 +26,16 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const INDEX = readFileSync(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const APP = readFileSync(resolve(repo, 'ar-app', 'app.js'), 'utf8');
-const I18N = readFileSync(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
-const STATES = readFileSync(resolve(repo, 'ar-app', 'js', 'ms-states.js'), 'utf8');
+const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
+const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
+const STATES = readSource(resolve(repo, 'ar-app', 'js', 'ms-states.js'), 'utf8');
 
 /** Comments stripped — both fixes quote the code they replaced. */
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -122,7 +122,7 @@ test('ALL THREE close paths go through closeMePanel', () => {
         'the backdrop click must route through closeMePanel');
     assert.match(src, /e\.key === 'Escape'[\s\S]{0,140}window\.closeMePanel\(\)/,
         'Escape must route through closeMePanel');
-    assert.ok(INDEX.includes('onclick="closeMePanel()"'), 'the X must still call it');
+    assert.ok(INDEX.includes('data-on-click="closeMePanel()"'), 'the X must still call it');
     // And no path may still flip display behind its back.
     const strays = (src.match(/p\.style\.display = 'none'/g) || []).length;
     assert.equal(strays, 1, 'only closeMePanel itself may hide the panel');
