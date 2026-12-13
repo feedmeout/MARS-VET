@@ -22,7 +22,18 @@
  *
  * Specs import `{ test, expect }` from fixtures.mjs instead of
  * `@playwright/test` so the fixture applies everywhere automatically.
+ *
+ * The site's Content-Security-Policy
+ * ----------------------------------
+ * The suite runs against a plain local server, which sends no headers. So
+ * every same-origin page a spec's context opens is served here with the two
+ * Content-Security-Policy headers firebase.json gives the live site, word for
+ * word, and a test FAILS if any page reports a violation of either (the
+ * enforced one refuses inline script and inline handlers; see
+ * tests/unit/csp-no-inline-code.test.mjs). A spec that answers a page with its
+ * own route, or opens its own browser, runs without the headers.
  */
+import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 
 const APP_CHECK_DEBUG_TOKEN = process.env.APP_CHECK_DEBUG_TOKEN || '';
@@ -55,6 +66,70 @@ export async function cameraSwitchOff(context) {
  * opens a second context itself (a student device beside the teacher's, say),
  * so that context starts exactly like the fixture's.
  */
+// The two policies, read from firebase.json's every-path header block.
+const CSP_HEADERS = (() => {
+    const hosting = JSON.parse(readFileSync(new URL('../firebase.json', import.meta.url), 'utf8')).hosting;
+    const block = hosting.headers.find((h) => h.source === '**');
+    const value = (key) => (block.headers.find((h) => h.key === key) || {}).value;
+    const out = {
+        'content-security-policy': value('Content-Security-Policy'),
+        'content-security-policy-report-only': value('Content-Security-Policy-Report-Only'),
+    };
+    if (!out['content-security-policy'] || !out['content-security-policy-report-only']) {
+        throw new Error('fixtures.mjs: firebase.json no longer has both CSP headers on "**"');
+    }
+    return out;
+})();
+
+/**
+ * Serve every same-origin page of `context` with the site's CSP headers, and
+ * collect every violation its pages report. Returns the list, filled as the
+ * pages run; assertNoCspViolations() checks it.
+ */
+export async function enforceSiteCsp(context, baseURL) {
+    const origin = baseURL ? new URL(baseURL).origin : null;
+    const violations = [];
+    await context.exposeBinding('__marsvetCspViolation', ({ page }, v) => {
+        violations.push({ page: page ? page.url() : '', ...v });
+    });
+    await context.addInitScript(() => {
+        document.addEventListener('securitypolicyviolation', (e) => {
+            try {
+                window.__marsvetCspViolation({
+                    directive: e.effectiveDirective || e.violatedDirective,
+                    blocked: e.blockedURI,
+                    source: e.sourceFile + ':' + e.lineNumber + ':' + e.columnNumber,
+                    disposition: e.disposition,
+                    sample: e.sample,
+                });
+            } catch (err) { /* the page is closing */ }
+        });
+    });
+    if (!origin) return violations;
+    // Only what can be a page of the site (an .html file or a path without an
+    // extension); scripts, styles and pictures go straight to the server.
+    const maybePage = (url) => url.origin === origin
+        && (/\.html$/i.test(url.pathname) || !/\.[a-z0-9]+$/i.test(url.pathname));
+    await context.route(maybePage, async (route) => {
+        if (route.request().resourceType() !== 'document') return route.fallback();
+        let response;
+        // A redirect (a folder without its slash) goes back to the browser as
+        // it came, so the page loads from its own address. A busy local server
+        // can drop one request; the second try is the last.
+        for (let attempt = 0; attempt < 2 && !response; attempt++) {
+            try { response = await route.fetch({ maxRedirects: 0 }); } catch (e) { /* try again */ }
+        }
+        if (!response) return route.fallback();
+        await route.fulfill({ response, headers: { ...response.headers(), ...CSP_HEADERS } });
+    });
+    return violations;
+}
+
+/** Fail the test if any page reported a CSP violation. */
+export function assertNoCspViolations(violations) {
+    expect(violations, 'pages reported Content-Security-Policy violations').toEqual([]);
+}
+
 export async function prepareContext(context, { pxEmulator = false, cameraSwitch = 'off' } = {}) {
     // The camera AR mode ships switched on:
     // a student in an AR class sees each station through the camera, with the
@@ -90,9 +165,11 @@ export async function prepareContext(context, { pxEmulator = false, cameraSwitch
 export const test = base.extend({
     pxEmulator: [false, { option: true }],
     cameraSwitch: ['off', { option: true }],
-    context: async ({ context, pxEmulator, cameraSwitch }, use) => {
+    context: async ({ context, pxEmulator, cameraSwitch, baseURL }, use) => {
         await prepareContext(context, { pxEmulator, cameraSwitch });
+        const violations = await enforceSiteCsp(context, baseURL);
         await use(context);
+        assertNoCspViolations(violations);
     },
 });
 
