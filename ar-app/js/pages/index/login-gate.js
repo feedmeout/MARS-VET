@@ -51,11 +51,11 @@
             // which loads AFTER the login gate. Without initialising it here,
             // firebase.auth() below throws "No Firebase App", the gate's
             // catch fails open, and login is NEVER enforced. Initialise it
-            // ourselves — idempotent, guarded on firebase.apps.length, exactly
-            // as firebase-service.js and student-login.html both do.
-            if ((!firebase.apps || !firebase.apps.length) && window.FIREBASE_CONFIG) {
-                firebase.initializeApp(window.FIREBASE_CONFIG);
-            }
+            // ourselves — idempotent, guarded on firebase.apps.length, through
+            // MV.fb.ensure as firebase-service.js and student-login.html do.
+            // No App Check here (firebase-service.js starts it), and with no
+            // config the gate carries on without an app, to that fail-open.
+            var fb = MV.fb.ensure({ appCheck: false, onMissingConfig: 'open' });
 
             // Order should be login → consent → app. A visitor who is about to be
             // bounced to login must not first SEE the consent screen flash. Hide the
@@ -143,7 +143,7 @@
 
             // app.js signs in anonymously during init, so an anonymous user
             // is NOT proof of login — only a persisted real account passes.
-            firebase.auth().onAuthStateChanged(function (user) {
+            fb.auth.onAuthStateChanged(function (user) {
                 if (decided) return;
                 if (user && !user.isAnonymous) {
                     // We now KNOW the browser holds a real (logged-in)
