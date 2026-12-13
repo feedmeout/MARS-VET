@@ -3014,11 +3014,7 @@
         // Initialize Firebase for hub
         let db = null;
         if (typeof firebase !== 'undefined' && window.IS_FIREBASE_CONFIGURED) {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(window.FIREBASE_CONFIG);
-            }
-            window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-            db = firebase.firestore();
+            db = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' }).db;
         }
 
         // ==================== CLASS-BASED WEEK SETTINGS ====================
