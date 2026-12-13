@@ -8,6 +8,7 @@
     "test": "npm run test:unit && npm run test:adversarial && npm run test:rules && npm run test:e2e",
     "test:unit": "node --test unit/*.test.mjs",
     "test:copy": "node audit-copy.mjs",
+    "lint": "eslint ../ar-app ../scripts .",
     "test:rules": "firebase emulators:exec --only firestore --project=demo-test \"node --test --test-concurrency=1 firestore-rules/*.test.mjs\"",
     "test:e2e": "playwright test",
     "test:live": "node audit-live-surfaces.mjs",

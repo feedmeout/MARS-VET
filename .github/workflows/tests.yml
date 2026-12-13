@@ -3,9 +3,9 @@ name: Tests
 # Runs on every PR + every push to main.
 #
 # Jobs:
-#   0. unit — node --test suites, copy lint, adversarial grading agreement
-#      and build-scenarios --check. Runs on every PR and push; the only job
-#      that gates a PR without the `full-ci` label.
+#   0. unit — node --test suites, copy lint, ESLint, adversarial grading
+#      agreement and build-scenarios --check. Runs on every PR and push; the
+#      only job that gates a PR without the `full-ci` label.
 #   1. firestore-rules — unit tests against firestore.rules using the
 #      Firebase emulator. Catches rule regressions before merge.
 #   2. e2e-smoke — Playwright smoke tests, always against a local static
@@ -60,6 +60,13 @@ jobs:
       - name: Lint user-facing copy (backend names / dev-speak / hype)
         working-directory: tests
         run: npm run test:copy
+
+      # ESLint (the version in tests/package-lock.json) over ar-app/, scripts/
+      # and tests/ with the root eslint.config.mjs. Its rules are warnings, so
+      # only an error fails the job, such as a file that does not parse.
+      - name: Lint JavaScript (ESLint, errors fail)
+        working-directory: tests
+        run: npm run lint
 
       # Guards the teacher-facing grading mirror: adversarial-mirror and
       # adversarial-grade-agreement are self-contained Node scripts (no

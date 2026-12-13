@@ -443,7 +443,7 @@ with `cancel-in-progress: true`.
 
 | Job | When | Steps |
 |---|---|---|
-| `unit` | every PR and push | `npm ci` → `test:unit` → `test:copy` → `test:adversarial` → `node scripts/build-scenarios.mjs --check` (run from the repo root) |
+| `unit` | every PR and push | `npm ci` → `test:unit` → `test:copy` → `lint` (ESLint; errors fail, warnings do not) → `test:adversarial` → `node scripts/build-scenarios.mjs --check` (run from the repo root) |
 | `firestore-rules` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | Temurin 21 + `npm ci` → `test:rules` |
 | `e2e-smoke` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | `playwright install --with-deps chromium` → local static server → `npx playwright test --project=chromium` → `node audit-live-surfaces.mjs` → upload `playwright-report/` on failure |
 
