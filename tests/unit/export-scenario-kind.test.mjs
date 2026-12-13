@@ -42,6 +42,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -82,7 +83,7 @@ function dataExport() {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/research-config.js'), ctx);
     vm.runInContext(read('ar-app/js/pseudonymised-ids.js'), ctx);
     vm.runInContext(read('ar-app/analytics/export-seams.js'), ctx);
@@ -102,7 +103,7 @@ function researchExport({ sessions = [], events = [], paperSurveys = [] } = {}) 
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/research-config.js'), ctx);
     vm.runInContext(read('ar-app/js/pseudonymised-ids.js'), ctx);
     vm.runInContext(read('ar-app/js/contribution-types.js'), ctx);
@@ -125,7 +126,7 @@ function researchExport({ sessions = [], events = [], paperSurveys = [] } = {}) 
 function catalogue() {
     const ctx = { console: { log() {}, warn() {}, error() {} }, module: undefined };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js']) {
         vm.runInContext(read(f), ctx, { filename: f });
     }

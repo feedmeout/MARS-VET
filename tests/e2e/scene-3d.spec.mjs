@@ -47,6 +47,10 @@ function joinedPicture() {
     const ctx = { window: {} };
     ctx.window.window = ctx.window;
     vm.createContext(ctx);
+    // js/shared/mv-core.js first, as every page loads it: object-pool.js
+    // calls MV by name.
+    vm.runInContext(readFileSync(resolve(APP, 'js', 'shared', 'mv-core.js'), 'utf8'), ctx);
+    ctx.MV = ctx.window.MV;
     vm.runInContext(readFileSync(resolve(APP, 'js', 'object-pool.js'), 'utf8'), ctx);
     const OP = ctx.window.ObjectPool;
     const pack = JSON.parse(readFileSync(resolve(APP, 'assets', 'object-pool', 'marsvet-stem', 'pack.json'), 'utf8'));

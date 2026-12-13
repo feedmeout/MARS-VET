@@ -198,6 +198,9 @@ const CACHE_FILES = [
     // parser-blocking tags, after js/csp-report.js and js/event-actions.js.
     '/js/csp-report.js',
     '/js/event-actions.js',
+    // The helpers every page shares (window.MV), loaded right after the
+    // handlers file on every page.
+    '/js/shared/mv-core.js',
     '/js/actions/index.js',
     '/js/pages/index/camera-demo-report.js',
     '/js/pages/index/consent-decided.js',

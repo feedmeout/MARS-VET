@@ -32,6 +32,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -88,7 +89,7 @@ function realm(behaviour) {
     ctx.window = ctx;
     ctx.window.addEventListener = () => {};
     ctx.LA = null;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(SRC, ctx);
     return {
         writes, timers,

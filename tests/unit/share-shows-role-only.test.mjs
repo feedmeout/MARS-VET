@@ -28,7 +28,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -130,7 +130,7 @@ function device({ lang = 'en', withDialogue = false } = {}) {
         ConditionSystem: { isAsymmetric: () => true, shouldShowTimelineAssembly: () => true },
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(RN, ctx, { filename: 'rashomon-narrative.js' });
     if (withDialogue) {
         vm.runInContext(DLG, ctx, { filename: 'dialogue-system.js' });
@@ -170,7 +170,7 @@ function storyTimeline(R, lang = 'en') {
     };
     page.window = page;
     page.globalThis = page;
-    vm.createContext(page);
+    withMV(vm.createContext(page));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), page);
     const fn = new Function('window', 'return function ' + body(APP, '    renderTimelineAssembly() {'));
     const app = {
@@ -208,7 +208,7 @@ function timelineCards(R) {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.ConditionSystem = { shouldShowTimelineAssembly: () => true, isAsymmetric: () => true };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(COLLAB, ctx, { filename: 'collaboration-ui.js' });
     return ctx.window.CollabUI.createTimelineAssemblyPanel(R.assemblePerspectives('en')).innerHTML;
 }

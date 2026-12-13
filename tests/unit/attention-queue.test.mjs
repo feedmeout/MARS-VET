@@ -16,6 +16,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'attention-queue.js');
@@ -69,7 +70,7 @@ function loadQueue({ storage = {}, teams = [] } = {}) {
         fetch: () => Promise.resolve({ ok: false }),
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(code, ctx);
+    vm.runInNewContext(code, withMV(ctx));
     return { api: win.AttentionQueue, store, win, doc, calls };
 }
 

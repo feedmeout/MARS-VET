@@ -183,9 +183,7 @@
         'update.dismiss': { en: 'Not now', el: 'Όχι τώρα' }
     };
     window.i18nT = function (key, fallback) {
-        const entry = OFFLINE_I18N[key];
-        if (entry) return entry[lang] || entry.en;
-        return fallback;
+        return MV.i18n.makeT(OFFLINE_I18N, { lang: () => lang, missing: 'falsy' })(key, fallback);
     };
 
     // ── Automatic identity. A student who has signed into the platform on
@@ -520,9 +518,7 @@
      * is exactly the audience the row exists for.
      */
     function attr(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     }
 
     // ── Render ──────────────────────────────────────────────────────────

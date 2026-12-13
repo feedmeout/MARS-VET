@@ -102,10 +102,17 @@ and `repoSource(rel)` maps any repository path to the same reads. `fn()` and
 `method()` find a function or method in the syntax tree (acorn), not by its
 indentation, and `loadFn()`, `loadMethod()` and `loadUmd()` hand back runnable
 code. A new test uses these rather than a brace counter of its own.
+The app's files call the shared helpers of `ar-app/js/shared/mv-core.js`
+(`MV`, `safeParseStored`) by name, as every page loads it first, so a test
+that runs one of them gives it those too: `withMV(ctx)` runs `mv-core.js` in
+a vm context before the file, and `loadMV(globals)` returns an `MV` to pass
+in the scope of `loadFn()`, `loadMethod()` or `new Function()`.
 `tests/unit/goldens/` holds the byte-exact outputs of every HTML escaper and
 CSV writer over one fixed set of inputs (`html-escapers-golden`,
 `csv-writers-golden`); a change that merges those copies regenerates the files
-with `UPDATE_GOLDENS=1` and lists what changed. The research archive's writer
+with `UPDATE_GOLDENS=1` and lists what changed. Most of them now call
+`MV.html.escape` and `MV.csv.cell` in `mv-core.js`, with options where a copy
+had rules of its own, and the goldens keep each caller's output pinned. The research archive's writer
 has a golden of its own (`research-archive-csv-golden`) that is never
 regenerated: its output is checked against the study files' SHA-256.
 

@@ -45,6 +45,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -175,7 +176,7 @@ function exporter(who, { data = DATA(), withDb = true, teamsFail = false } = {})
         },
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(PSEUDO, ctx);
     vm.runInContext(ERASURE, ctx);
     vm.runInContext(RAE, ctx);

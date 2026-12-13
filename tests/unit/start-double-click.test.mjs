@@ -18,7 +18,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource, fn } from './source.mjs';
+import { readSource, hubSource, fn, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -57,7 +57,7 @@ function loadDialogs() {
         addEventListener() {}, removeEventListener() {},
     };
     const ctx = { window: {}, document, setTimeout, clearTimeout, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(DIALOGS, ctx);
     return { mvConfirm: ctx.window.mvConfirm, document };
 }

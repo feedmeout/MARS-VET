@@ -32,7 +32,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -115,7 +115,7 @@ function loadDashboard({ narrow = false } = {}) {
         _alerts: [], _confirms: [],
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(DASH, ctx);
+    vm.runInNewContext(DASH, withMV(ctx));
     const D = win.Dashboard;
     D.WRITE_TIMEOUT_MS = 200;
     D.SEND_HOLD_MS = 80;

@@ -46,7 +46,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -252,7 +252,7 @@ function realm({ who, data = DATA(), withService = true, onGet } = {}) {
         __skew: 0,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('(() => { const now = Date.now; Date.now = () => now() + globalThis.__skew; })();', ctx);
     vm.runInContext(PSEUDO, ctx);
     vm.runInContext(ERASURE, ctx);
@@ -481,7 +481,7 @@ function hubRealm({ who, data = DATA() }) {
             flattenIdCrosswalk: (rows) => rows,
         },
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('(() => { const now = Date.now; Date.now = () => now() + globalThis.__skew; })();', ctx);
     const consts = HUB.match(/const ADMIN_EXPORT_READ_TTL_MS = [^\n]+\n\s*const adminExportReads = new Map\(\);/);
     assert.ok(consts, 'the Admin Export read memo must exist');

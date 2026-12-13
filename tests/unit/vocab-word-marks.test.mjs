@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,7 +33,7 @@ const method = (name) => {
     return APP.slice(i, APP.indexOf('\n    }\n', i) + 6);
 };
 const ctx = { window: { __vocabSpec: SPEC } };
-vm.createContext(ctx);
+withMV(vm.createContext(ctx));
 vm.runInContext('var window = this.window; var W = { ' + method('_wrapVocabTargets') + ',\n' + method('_escapeHtml') + ' };', ctx);
 const wrap = (t) => vm.runInContext('W._wrapVocabTargets(' + JSON.stringify(t) + ')', ctx);
 
@@ -68,7 +68,7 @@ test('the text stays text: markup in it is escaped, and each paragraph marks its
 test('every station line, in English and in Greek, is its own text with whole spans round its terms', () => {
     const c = { console: { log() {}, warn() {}, error() {} } };
     c.window = c;
-    vm.createContext(c);
+    withMV(vm.createContext(c));
     for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js']) vm.runInContext(read(f), c, { filename: f });
     let lines = 0, marks = 0;
     for (const sector of Object.values(c.window.SCENARIOS_DATA)) {

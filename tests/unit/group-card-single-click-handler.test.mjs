@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -42,7 +43,7 @@ function loadDashboard() {
         setTimeout: () => 1, clearTimeout() {}, setInterval: () => 0,
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(DASH, ctx);
+    vm.runInNewContext(DASH, withMV(ctx));
     const D = win.Dashboard;
     D.groups['Team A'] = { id: 'Team A', sessions: [], color: '#000', status: 'active',
         hasProgress: false, progress: null, lastSignalMs: 0 };

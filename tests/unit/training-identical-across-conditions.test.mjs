@@ -27,7 +27,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource, method, fn as fnOf } from './source.mjs';
+import { readSource, appSource, hubSource, method, fn as fnOf, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -52,7 +52,7 @@ function realm(files) {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.self = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', ...files]) {
         vm.runInContext(read('ar-app/' + f), ctx);
     }
@@ -309,7 +309,7 @@ test('paper classes: the training week is neither graded in the progress log nor
 test('LA dashboard: the scoring panels and the gradebook export read a practice-free set', () => {
     const ctx = { window: { LeaderboardSystem: { isPracticeScenario: (id) => String(id || '').indexOf('week0-') === 0 } },
         console: { warn() {} }, Set, Object, Array, String };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     const seen = {};
     vm.runInContext(fnOf(TD, 'isPracticeSession')
         + fnOf(TD, 'scoredSessions')

@@ -30,6 +30,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -112,7 +113,7 @@ function loadDashboard() {
         _alerts: [], _popups: [],
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(DASH, ctx);
+    vm.runInNewContext(DASH, withMV(ctx));
     return { D: win.Dashboard, win, ctx, localStorage };
 }
 

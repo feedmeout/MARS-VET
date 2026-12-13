@@ -25,6 +25,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -36,7 +37,7 @@ function realm() {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.document = { addEventListener() {}, getElementById() { return null; } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js',
         'js/scenario-normalize.js', 'js/team-composition.js', 'js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });

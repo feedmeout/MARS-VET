@@ -352,3 +352,42 @@ export function loadUmd(paths, globals = {}) {
     }
     return ctx;
 }
+
+// ── The shared helpers every page loads first ───────────────────────────────
+
+/**
+ * js/shared/mv-core.js: window.MV and the global safeParseStored, which every
+ * page loads before the scripts that call them (docs/ARCHITECTURE.md).
+ */
+export const MV_CORE = 'ar-app/js/shared/mv-core.js';
+
+/**
+ * Run js/shared/mv-core.js in a vm context first, as every page does, and
+ * return the context (contextified if it was a plain object). A test that
+ * runs one of the app's files in a context of its own wraps that context:
+ * `vm.runInContext(code, withMV(ctx))`. The helpers resolve what they read
+ * (localStorage, LoginI18n) in that same context, as on the page. When the
+ * context's `window` is an object of its own, MV and safeParseStored are put
+ * on the context's global too, since the files call them by bare name.
+ */
+export function withMV(ctx) {
+    if (!vm.isContext(ctx)) vm.createContext(ctx);
+    if (ctx.MV) return ctx;
+    vm.runInContext(readFileSync(resolve(REPO, MV_CORE), 'utf8'), ctx, { filename: MV_CORE });
+    const w = ctx.window;
+    if (w && w !== ctx && w.MV) {
+        if (!('MV' in ctx)) ctx.MV = w.MV;
+        if (!('safeParseStored' in ctx)) ctx.safeParseStored = w.safeParseStored;
+    }
+    return ctx;
+}
+
+/**
+ * window.MV as js/shared/mv-core.js defines it, in a context of its own
+ * holding `globals` (for instance the localStorage MV.json.parseStored reads):
+ * for code a test compiles with new Function() or loadFn(), which takes MV as
+ * a free variable.
+ */
+export function loadMV(globals = {}) {
+    return loadUmd(MV_CORE, globals).MV;
+}

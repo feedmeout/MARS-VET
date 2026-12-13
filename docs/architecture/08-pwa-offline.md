@@ -59,7 +59,8 @@ the student HTML pages (`/index.html`, `/scene-viewer.html`,
 library's extension scenarios `tourism-x1` and `hvac-refrigeration-x1` included,
 `js/vocab-spec.json`, and the camera AR mode's `js/camera-ar-config.js` and
 `js/camera-mode.js`, which every precached page that loads them needs to boot
-even with the camera switch off), `components/paper-micro-survey.js`,
+even with the camera switch off, and `js/shared/mv-core.js`, the shared
+helpers every page loads before its own code), `components/paper-micro-survey.js`,
 `analytics/la-module.js`, `analytics/firebase-service.js` and
 `analytics/erasure-filter.js`. The camera mode's MindAR build
 (`vendor/mindar/`) and station targets (`assets/mind/`) are deliberately not

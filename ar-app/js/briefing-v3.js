@@ -104,9 +104,7 @@
         return String(s).replace(/\{(\w+)\}/g, function (m, k) { return map[k] != null ? map[k] : m; });
     }
     function esc(s) {
-        return String(s == null ? '' : s)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return MV.html.escape(s);
     }
     function meta(role) { return ROLE[role] || ROLE.navigator; }
     function roleName(role, lang) { return meta(role).name[lang] || meta(role).name.en; }

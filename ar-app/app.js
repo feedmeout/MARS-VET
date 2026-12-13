@@ -450,16 +450,17 @@ function acceptConsent() {
 
 /**
  * thin i18n adapter the MarsTour controller calls with
- * (key, fallback). Mirrors the LoginI18n lookup pattern used by
- * session-resume.js / ms-states.js so EN/EL strings come through the
- * same translation file.
+ * (key, fallback). The LoginI18n lookup session-resume.js / ms-states.js
+ * use (MV.i18n.makeT, js/shared/mv-core.js), so EN/EL strings come through
+ * the same translation file: the entry in LoginI18n's language, its English
+ * when that is null or undefined, and for a key the map lacks the fallback,
+ * or the key itself when there is none.
  */
 window.i18nT = function (key, fallback) {
-    if (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) {
-        const lang = window.LoginI18n.getLanguage();
-        return window.LoginI18n.map[key][lang] ?? window.LoginI18n.map[key].en;
-    }
-    return fallback != null ? fallback : key;
+    return MV.i18n.makeT(MV.i18n.loginMap, {
+        lang: MV.i18n.loginLang,
+        onMissingKey: MV.i18n.keyIfNoFallback,
+    })(key, fallback);
 };
 
 /**
@@ -8455,11 +8456,9 @@ class MARSVETApp {
      * @private
      */
     _statesT(key, fallback) {
-        if (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) {
-            const lang = this.currentLanguage || window.LoginI18n.getLanguage() || 'en';
-            return window.LoginI18n.map[key][lang] ?? window.LoginI18n.map[key].en;
-        }
-        return fallback;
+        return MV.i18n.makeT(MV.i18n.loginMap, {
+            lang: () => this.currentLanguage || window.LoginI18n.getLanguage() || 'en',
+        })(key, fallback);
     }
 
     getText(obj) {
@@ -9549,10 +9548,9 @@ class MARSVETApp {
         }).join('');
     }
 
+    // HTML-escape for innerHTML: MV.html.escape (js/shared/mv-core.js).
     _escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     }
 
     showRoleActions() {
@@ -12676,6 +12674,8 @@ class MARSVETApp {
             // to the most-recent label on the template, then to a
             // numbered "Fill in the blank N" so nothing reaches the
             // screen reader bare.
+            // Kept local, not MV.html.escape: it leaves ' alone and throws on a
+            // non-string, and the report form's markup must not change.
             const escape = (s) => s.replace(/&/g, '&amp;')
                                    .replace(/"/g, '&quot;')
                                    .replace(/</g, '&lt;')
@@ -13589,14 +13589,9 @@ class MARSVETApp {
         `;
     }
 
+    // HTML-escape for innerHTML: MV.html.escape (js/shared/mv-core.js).
     escapeHTML(s) {
-        if (s == null) return '';
-        return String(s)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+        return MV.html.escape(s);
     }
 
     /**

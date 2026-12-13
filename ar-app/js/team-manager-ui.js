@@ -12,9 +12,7 @@ const TeamManagerUI = {
     // dashboard. Use data-* attributes (read via dataset) for values that feed
     // inline event handlers so they never sit inside a JS string literal.
     _esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     },
 
     // ========================================
@@ -787,14 +785,10 @@ const TeamManagerUI = {
         // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
         // RFC-4180 quote (the previous "${team.name}" neither escaped internal
         // quotes nor guarded formulas). team.name is attacker-supplied.
-        const csvCell = (val) => {
-            let s = String(val == null ? '' : val);
-            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-            if (s.includes(',') || s.includes('"') || s.includes('\n')) {
-                return '"' + s.replace(/"/g, '""') + '"';
-            }
-            return s;
-        };
+        // MV.csv.cell (js/shared/mv-core.js), as this export has always
+        // written a cell: a number is text like any other, and a lone CR does
+        // not make the cell quoted.
+        const csvCell = (val) => MV.csv.cell(val, { numbers: 'text', quoteCR: false });
         const csv = [
             ['Team Name', 'Code', 'Condition', 'Size', 'Members', 'Status'].join(','),
             ...teams.map(team => [

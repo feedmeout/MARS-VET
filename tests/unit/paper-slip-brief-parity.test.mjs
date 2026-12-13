@@ -28,7 +28,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { liftFunction, liftConstExpression } from '../../scripts/prescene-sources.mjs';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -43,7 +43,7 @@ function realm() {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.document = { addEventListener() {}, getElementById() { return null; } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/scenario-normalize.js',
         'js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) {
         vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
@@ -73,8 +73,8 @@ function kitSlips(location, cardLang, { symmetric, paper }) {
         const showTasksOnSlip = paper !== 'a3';
         ${parts}
         return { slipTextHtml, deAR };`;
-    return new Function('window', 'location', 'cardLang', 'symmetric', 'paper', body)(
-        { MARSVET_BriefModel: R.M }, location, cardLang, symmetric, paper);
+    return new Function('window', 'location', 'cardLang', 'symmetric', 'paper', 'MV', body)(
+        { MARSVET_BriefModel: R.M }, location, cardLang, symmetric, paper, loadMV());
 }
 
 const unescape = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")

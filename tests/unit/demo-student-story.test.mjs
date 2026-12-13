@@ -53,7 +53,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -148,7 +148,7 @@ function appRealm({ demo = true, lang = 'en', role = 'navigator', scenarioId = '
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.self = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js', 'js/role-marker.js',
         // The station page (the team block is drawn by briefing-v3.js).
         'js/brief-model.js', 'js/briefing-v3.js',
@@ -404,7 +404,7 @@ function writingGate({ demo, role }) {
     ctx.window = ctx;
     if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
     ctx.i18nT = (k, f) => f;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('globalThis.__g = {' + ['_applyWritingRoleGate', '_isDesignatedWriter', '_seatHolder', '_penLine']
         .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__g, {
@@ -524,7 +524,7 @@ function openDemo({ role = 'navigator', page = '/scene-viewer.html', decisions =
         URLSearchParams, Object, Array, String, JSON, Date, Math, parseInt,
     };
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(block(DEMO, 'function installOpenDemoStudent() {') + '\ninstallOpenDemoStudent();', ctx);
     const suggest = (id, sug) => window.MARSVET_DEMO_DB.mutate((s) => {
         s.teamDecisions[id] = Object.assign(s.teamDecisions[id] || { teamId: 'T001', decisionId: id.split('__').pop() }, { suggestions: sug });
@@ -646,7 +646,7 @@ test('the decision says the simulated Recorder confirmed the visitor’s suggest
         ctx.window = ctx;
         ctx.dispatchEvent = () => {};
         if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('globalThis.__d = {' + ['_applyRemoteAnswer', '_noteDemoRecorderConfirmed', '_t', '_optionLetter'].map((n) => methodSource(DS, n)).join(',\n') + '};', ctx);
         const ds = Object.assign(ctx.__d, {
             language: 'en', answerSelected: false, optionsElement: null, decisionHistory: [],
@@ -677,7 +677,7 @@ function completion({ demo, role = 'navigator' }) {
     ctx.window = ctx;
     if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
     ctx.i18nT = (k, f) => f;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('globalThis.__c = {' + ['_demoRunCounts', '_completionTileMetrics', '_hadCompanyThisRun', '_safeTeamDrafts',
         '_renderClosingLine', 'getText'].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     const app = Object.assign(ctx.__c, {
@@ -747,7 +747,7 @@ test('the team card lists the visitor and the three simulated teammates, in the 
         if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
         ctx.i18nT = (k, f) => f;
         ctx.MarsStates = { showCompletionScreen: (host, o) => { opts = o; } };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('globalThis.__s = {' + ['_renderCompletionStamp', 'getText'].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
         Object.assign(ctx.__s, {
             currentRole: 'narrator', currentLanguage: 'en', studentId: 'stu_S001', _roleClaims: { narrator: 'stu_S001' },
@@ -771,7 +771,7 @@ test('the team card lists the visitor and the three simulated teammates, in the 
         const ctx = { window: {}, console, Promise, setTimeout, Number, Date, Map };
         ctx.window = ctx;
         if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('globalThis.__f = {' + ['async _fetchTeamCompletionTruth', '_demoRunCounts'].map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
         const app = Object.assign(ctx.__f, {
             teamId: 'T001', currentRole: 'navigator', currentScenario: { id: 'week0-ministry-01', locations: [{}, {}] },
@@ -797,7 +797,7 @@ test('the simulated teammates’ shares count in the visitor’s teamwork score,
         ctx.window = ctx;
         if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
         ctx.CASES = { trackInfoSharing: (...a) => tracked.push(a) };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('globalThis.__t = {' + methodSource(APP, '_trackDemoTeammateShares') + '};', ctx);
         Object.assign(ctx.__t, { casesEnabled: true, currentRole: 'navigator', currentLocationIndex: 1, _getEffectiveRoles: () => ['navigator'] });
         ctx.__t._trackDemoTeammateShares(shares);
@@ -821,7 +821,7 @@ test('the demo leaderboard is an example class: a sample team is "(You)" only un
     };
     ctx.window.localStorage = ctx.localStorage;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/leaderboard-system.js'), ctx);
     vm.runInContext(read('ar-app/js/leaderboard-ui.js'), ctx);
     const UI = ctx.window.LeaderboardUI;
@@ -864,7 +864,7 @@ test('once the station’s report is sent the demo shows no phase notice (nor, s
         ctx.window = ctx;
         if (demo) ctx.MARSVET_DEMO_SIMULATED_TEAM = true;
         ctx.i18nT = (k, f) => f;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('globalThis.__p = {' + ['_phaseNoticeText', '_reportSentHere', '_writingSubmitKey', '_writingSubmitKeyFor', 'getText']
             .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
         const app = Object.assign(ctx.__p, {

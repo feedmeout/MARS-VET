@@ -25,7 +25,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -64,7 +64,7 @@ function withStored({ uid, teacherId }) {
         Date, JSON, Math, Number, Object, Array, Promise, String, Set, Map, isFinite, parseInt,
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(DASH, ctx);
+    vm.runInNewContext(DASH, withMV(ctx));
     const D = win.Dashboard;
     D.teacherScope = uid ? { uid, isAdmin: false } : null;
     // A Firestore with nothing to recover, so what the page shows is

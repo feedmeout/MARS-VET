@@ -370,9 +370,11 @@
         };
         if (typeof window.i18nT !== 'function') {
             window.i18nT = function (key, fallback) {
-                var entry = DECISION_I18N[key];
-                if (entry) return entry[currentLang] || entry.en || fallback;
-                return fallback;
+                return MV.i18n.makeT(DECISION_I18N, {
+                    lang: function () { return currentLang; },
+                    missing: 'falsy',
+                    fallbackLast: true,
+                })(key, fallback);
             };
         }
 
@@ -2338,10 +2340,10 @@
             };
             // customScenarios overlays make every field here teacher-entered
             // free text — escape at the sink (mirrors ms-states/ui-dialogs).
+            // MV.html.escape: every use is element text or a double-quoted
+            // attribute, so the &#39; it adds reads the same.
             var esc = function (s) {
-                return String(s == null ? '' : s)
-                    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                return MV.html.escape(s);
             };
             for (var i = 0; i < arContent.length; i++) {
                 var ac = arContent[i];
@@ -2660,10 +2662,10 @@
         // Custom-scenario characters are teacher-entered free text — escaped
         // at the card sink below. Top-level (not inside populateAgentsPanel)
         // so the panel function keeps its original extractable shape.
+        // MV.html.escape: every use is element text, so the &#39; it adds
+        // reads the same.
         function escC(s) {
-            return String(s == null ? '' : s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            return MV.html.escape(s);
         }
 
         function populateAgentsPanel() {

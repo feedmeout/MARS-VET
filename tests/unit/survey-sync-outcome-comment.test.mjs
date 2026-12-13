@@ -19,6 +19,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -49,7 +50,7 @@ function boot({ firebase } = {}) {
     if (firebase) ctx.firebase = firebase;
     ctx.window = ctx;
     ctx.window.addEventListener = () => {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(PMS, ctx);
     // Seeded after boot so nothing at load time touches the entry.
     store[KEY] = JSON.stringify([{ id: 'A', stationId: 's1', _synced: false, _tries: 0 }]);

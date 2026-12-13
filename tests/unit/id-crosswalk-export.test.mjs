@@ -24,7 +24,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -49,7 +49,7 @@ function realm({ withPseudo = true } = {}) {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     if (withPseudo) vm.runInContext(PSEUDO, ctx);
     vm.runInContext(DE, ctx);
     return ctx.window.DataExport;
@@ -166,7 +166,7 @@ test('adopting a final id records what it superseded', () => {
     };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(PSEUDO, ctx);
     const P = ctx.window.PseudonymisedIds;
 
@@ -190,7 +190,7 @@ test('…and adopting the same final id twice is stable', () => {
     };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(PSEUDO, ctx);
     const P = ctx.window.PseudonymisedIds;
     P.adoptStudentId('S001-k3f9x2q');

@@ -478,9 +478,7 @@
             _unsubRemoved: null,
 
             _esc(s) {
-                return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                }[c]));
+                return MV.html.escape(s);
             },
 
             _db() {
@@ -1028,7 +1026,8 @@
         function renderOverviewGlance() {
             const el = document.getElementById('overview-glance');
             if (!el) return;
-            const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            // MV.html.escape: every use is element text, so the &#39; it adds reads the same.
+            const esc = (s) => MV.html.escape(s);
 
             let classCount = 0, teamCount = 0;
             try { classCount = ((typeof getClasses === 'function') ? (getClasses() || []) : []).length; } catch (e) {}
@@ -3237,7 +3236,8 @@
             return names.some(n => lower.indexOf(n) !== -1) ? '' : label;
         }
         function mcClassWeekBadge(cls, opts) {
-            const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\x22/g, '&quot;');
+            // ' stays as it is, as it always has: the badge goes to other functions' markup.
+            const esc = (s) => MV.html.escape(s, { apostrophe: false });
             // The badge is read out by its full name ("Week 1"), not "W 1".
             if (mcIsSandboxClass(cls)) {
                 const t = hubT('hub.mc.cls.sandboxBadge', 'Testing sandbox');
@@ -3258,7 +3258,8 @@
         // The name (escaped), its sector note, and the week badge, as HTML.
         function mcClassLabelHtml(name, opts) {
             const o = opts || {};
-            const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\x22/g, '&quot;');
+            // ' stays as it is, as it always has: the label goes to other functions' markup.
+            const esc = (s) => MV.html.escape(s, { apostrophe: false });
             const cls = mcClassRecord(name) || { name: name };
             const note = o.sector === false ? '' : mcClassSectorNote(cls);
             const label = `<span class="mc-class-label">${o.icon ? '<span class="micon micon-book-open" aria-hidden="true"></span> ' : ''}${esc(name)}`
@@ -3388,7 +3389,8 @@
             titleEl.innerHTML = mcClassLabelHtml(selected, { longBadge: true });
             titleEl.style.color = 'var(--text)';
             titleEl.style.fontWeight = '600';
-            // The research ID is a study control: research mode only.
+            // The research ID is a study control: research mode only. Its inline
+            // & < escape is left as written (element text needs no more).
             subtitleEl.innerHTML = specId && specId !== selected
                 ? `<span class="mv-research-only">${hubT('hub.mc.detail.researchId', 'Research ID: {id}').replace('{id}', String(specId).replace(/&/g, '&amp;').replace(/</g, '&lt;'))}</span>`
                 : '';
@@ -5703,9 +5705,7 @@
             STALE_MS: 15000,
 
             _esc(s) {
-                return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                }[c]));
+                return MV.html.escape(s);
             },
 
             _className() {
@@ -7762,7 +7762,8 @@
             } catch (e) { /* ignore */ }
 
             // Quote-escaped too: the name lands in the rename input's value="…"
-            // attribute, where a bare quote ended the value early.
+            // attribute, where a bare quote ended the value early. Left inline,
+            // not MV.html.escape: it writes a missing name as "null".
             const safeSelected = String(selected)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
@@ -8748,8 +8749,8 @@
         let _ppNames = {};      // id -> display name (from roster; NOT persisted)
 
         async function mcRenderPaperProgress(pane, className, specId) {
-            const esc = (s) => String(s == null ? '' : s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            // ' stays as it is, as it always has: mcPpPaint writes with it too.
+            const esc = (s) => MV.html.escape(s, { apostrophe: false });
 
             // Do not re-hydrate over unsaved work.
             //
@@ -8942,8 +8943,8 @@
                 host.querySelector('#ppo-fields').innerHTML = `<p style="color: var(--text-light); font-style: italic;">${hubT('hub.ppo.missing', 'The observer coding scheme did not load. Reload the page.')}</p>`;
                 return;
             }
-            const esc = (v) => String(v == null ? '' : v)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            // ' stays as it is, as it always has.
+            const esc = (v) => MV.html.escape(v, { apostrophe: false });
             const teamSel = document.getElementById('ppo-team');
             const teams = mcPpoTeams();
             teamSel.innerHTML = teams.length
@@ -8999,8 +9000,8 @@
             const d = docData || {};
             const lang = (window.HubI18n && HubI18n.getLanguage) ? HubI18n.getLanguage() : 'en';
             const tx = (o) => (o && (o[lang] || o.en)) || '';
-            const esc = (v) => String(v == null ? '' : v)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            // ' stays as it is, as it always has.
+            const esc = (v) => MV.html.escape(v, { apostrophe: false });
             const num = (field, max, label) => `<input type="number" inputmode="numeric" min="0" max="${max}" step="1" data-ppo="${field}"
                 value="${Number.isInteger(d[field]) ? d[field] : ''}" aria-label="${esc(label)}"
                 style="width: 76px; padding: 5px 6px; border: 1px solid #D0D7DE; border-radius: 5px; text-align: center;">`;
@@ -9129,8 +9130,8 @@
         function mcPpPaintGrid() {
             const host = document.getElementById('pp-grid');
             if (!host || !_ppDoc) return;
-            const esc = (s) => String(s == null ? '' : s)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            // ' stays as it is, as it always has.
+            const esc = (s) => MV.html.escape(s, { apostrophe: false });
             const students = _ppDoc.students || [];
             if (!students.length) {
                 host.innerHTML = `<p style="color: var(--text-light); font-style: italic;">${hubT('hub.pp.empty2', 'No students. Roster your paper students by email in the Teams tab — once they sign in (to fill the questionnaire) they appear here automatically. Then use “Refresh roster”.')}</p>`;
@@ -9323,12 +9324,8 @@
             // in hub.html: one of the escaped values lands in an ATTRIBUTE
             // (the mark's aria-label), where a double quote would break out of
             // it. The rest land in text nodes, where the extra escaping is
-            // merely harmless.
-            const esc = (val) => String(val == null ? '' : val)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            // merely harmless. ' stays as it is, as it always has.
+            const esc = (val) => MV.html.escape(val, { apostrophe: false });
             const lang = (window.HubI18n && typeof window.HubI18n.getLanguage === 'function')
                 ? window.HubI18n.getLanguage() : 'en';
 
@@ -9967,11 +9964,9 @@
                     return tb - ta;
                 });
 
-                // Minimal HTML-escape for fields that land in innerHTML below.
-                const esc = (val) => String(val == null ? '' : val)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;');
+                // Minimal HTML-escape for fields that land in innerHTML below:
+                // & < > only, as it always has been.
+                const esc = (val) => MV.html.escape(val, { quote: false, apostrophe: false });
                 const tsMs = (ts) => ts && typeof ts.toDate === 'function'
                     ? ts.toDate().getTime()
                     : (ts ? new Date(ts).getTime() : 0);
@@ -10370,13 +10365,10 @@
             `;
         }
 
-        // Escape HTML for safe use inside innerHTML string interpolation.
+        // Escape HTML for safe use inside innerHTML string interpolation. '
+        // stays as it is, as it always has: forty-odd call sites use it.
         function mcV2Escape(s) {
-            return String(s == null ? '' : s)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+            return MV.html.escape(s, { apostrophe: false });
         }
 
         // Back-compat shim. The class detail view no longer has a separate
@@ -12547,9 +12539,7 @@
                     // Teacher name/email are free-text the teacher sets on their
                     // own /teachers doc; the teacher list renders in the ADMIN console,
                     // so escape to prevent a teacher->admin stored-XSS escalation.
-                    const esc = (val) => String(val == null ? '' : val)
-                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                    const esc = (val) => MV.html.escape(val);
                     // You cannot revoke your OWN access — that would lock the
                     // console out / leave no admin. Hide the self Revoke button.
                     // NOTE: currentTeacher is keyed by .uid (set from the auth
@@ -12721,9 +12711,7 @@
                 if (pending.length === 0) { wrap.style.display = 'none'; listEl.innerHTML = ''; return; }
                 // Teacher name/email are free-text the teacher set on their own
                 // doc; escape before rendering in the admin console (stored-XSS).
-                const esc = (val) => String(val == null ? '' : val)
-                    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                const esc = (val) => MV.html.escape(val);
                 // The admin needs the real name + email to recognise who they're
                 // approving (unlike the activated list's GDPR handle) — that is
                 // the whole point of the approval gate. The e-mail is the
@@ -14857,11 +14845,9 @@
         function previewFullStory() {
             const story = collectStoryData();
 
-            // Escape teacher-entered text before it goes into innerHTML.
-            const esc = (val) => String(val == null ? '' : val)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
+            // Escape teacher-entered text before it goes into innerHTML: & < >
+            // only, as it always has been.
+            const esc = (val) => MV.html.escape(val, { quote: false, apostrophe: false });
             const muted = 'color: var(--text-light); font-size: 0.9em;';
             const h3 = "margin: 20px 0 8px; padding-top: 14px; border-top: 1px solid #E1E7ED; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #57626E;";
             const tag = "display: inline-block; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid #B6C0CA; border-radius: 3px; padding: 2px 8px; color: #3E4A57;";

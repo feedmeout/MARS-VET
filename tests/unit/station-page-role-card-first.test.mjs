@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -121,7 +121,7 @@ function stationApp(arm, opts) {
     ctx.i18nT = (k, f) => f;
     ctx.ConditionSystem = { getCondition: () => arm, isPracticeScenario: () => true };
     ctx.TeamManager = { getTeamById: () => ({}) };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext('globalThis.app = {' + ['_placeRoleCard', '_renderTrainingGuide', '_hasResearchArm']
         .map((n) => methodSource(APP, n)).join(',\n') + '};', ctx);
     Object.assign(ctx.app, {
@@ -217,7 +217,7 @@ test('the training guide: in full at the first station, one folded line after it
 
 function catalogue() {
     const ctx = { window: {}, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) vm.runInContext(read('ar-app/' + f), ctx);
     return ctx.SCENARIOS_DATA || ctx.window.SCENARIOS_DATA;
 }
@@ -229,7 +229,7 @@ function briefRenderer({ arm, phone, lang = 'en' }) {
     ctx.window = ctx;
     ctx.globalThis = ctx;
     ctx.matchMedia = (q) => ({ matches: !!phone && /max-width/.test(q) });
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx);
     // The class, with its static _teamWordedPiece, as teamBrief reaches it.
     vm.runInContext('globalThis.MARSVETApp = class { static ' + methodSource(APP, '_teamWordedPiece') + ' };', ctx);
@@ -288,7 +288,7 @@ function dialogue(withContext) {
     const els = { name: { textContent: 'Maria Papadopoulos' }, role: { textContent: 'Senior HVAC Technician' }, avatar: { textContent: '' } };
     const ctx = { console, Array, Object, String, JSON };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/guide-lines.js'), ctx);
     vm.runInContext('globalThis.ds = {' + ['_presentAsGuide', '_guideSpeaker', '_guidePaintHeader']
         .map((n) => methodSource(DS, n)).join(',\n') + '};', ctx);

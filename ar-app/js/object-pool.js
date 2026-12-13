@@ -97,8 +97,9 @@
     function isNum(v) { return typeof v === 'number' && isFinite(v); }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
     function n(v) { return String(Math.round(v * 100) / 100); }
+    // MV.html.escape with ' left alone and null written as "null", as this copy always has.
     function attr(v) {
-        return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return MV.html.escape(v, { apostrophe: false, nullText: true });
     }
 
     /** Problems with a manifest, as short English sentences (for tests and logs). */

@@ -20,7 +20,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { appSource, hubSource, repoSource, fn as fnOf } from './source.mjs';
+import { appSource, hubSource, repoSource, fn as fnOf, loadMV } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 const HUB = hubSource();
@@ -303,7 +303,7 @@ test('the live feed shows the newest events first, folds a team’s arrival, and
     const doc = { getElementById: (id) => (id === 'activity-feed' ? feed : null) };
     const methods = ['renderActivityFeed() {', '_groupActivity(items) {', '_activityMs(ts) {', '_normalizeActivityEvent(event) {',
         '_activityMatchesFilter(normalized) {', '_activityItemHtml(normalized) {', '_escapeHtml(s) {'].map(grab).join(', ');
-    const D = new Function('document', `const Dashboard = ({ activityLog: [], activityFilter: 'all', ${methods} }); return Dashboard;`)(doc);
+    const D = new Function('document', 'MV', `const Dashboard = ({ activityLog: [], activityFilter: 'all', ${methods} }); return Dashboard;`)(doc, loadMV());
     const t0 = Date.parse('2026-12-02T09:00:00.000Z');
     const at = (s) => new Date(t0 + s * 1000).toISOString();
     const log = [{ eventType: 'location_visit', data: { locationName: 'Station 2' }, teamId: 'T002', timestamp: at(10) }];

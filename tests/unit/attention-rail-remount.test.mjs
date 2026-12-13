@@ -28,7 +28,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -76,7 +76,7 @@ function loadQueue() {
         fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(SPEC) }),
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(AQ, ctx);
+    vm.runInNewContext(AQ, withMV(ctx));
     return win.AttentionQueue;
 }
 

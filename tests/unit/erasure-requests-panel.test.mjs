@@ -29,7 +29,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -149,7 +149,7 @@ function page({ teacher, requests = [], audits = [], seams = null, fail = null, 
         console,
     };
     if (seams) win.MARSVET_exportSeams = seams;
-    const ctx = vm.createContext(Object.assign(win, { Date, JSON, Math, Map, Set, Promise, Object, Array, String, Number, RegExp, Error }));
+    const ctx = withMV(vm.createContext(Object.assign(win, { Date, JSON, Math, Map, Set, Promise, Object, Array, String, Number, RegExp, Error })));
     ctx.window = ctx;
     vm.runInContext(SRC, ctx);
     const activate = () => { admin.className = 'tab-content active'; observers.forEach((o) => o.fn()); };
@@ -406,7 +406,7 @@ test('the download is CSV and JSON, with the discontinuity register beside them 
     assert.deepEqual(plain(M.recordFiles(rows, now).map((f) => f.name)),
         ['erasure_record_2026-10-30.csv', 'erasure_record_2026-10-30.json']);
     // With the real register module loaded, as hub.html loads it.
-    const ctx = vm.createContext({ console });
+    const ctx = withMV(vm.createContext({ console }));
     ctx.window = ctx;
     vm.runInContext(read('ar-app/analytics/export-seams.js'), ctx);
     vm.runInContext(SRC, ctx);
@@ -599,7 +599,7 @@ test('every line of the section\'s copy is in the hub table in both languages, t
     };
     ctx.window = ctx;
     const i18nSrc = read('ar-app/js/hub-i18n.js');
-    vm.runInNewContext(i18nSrc, ctx);
+    vm.runInNewContext(i18nSrc, withMV(ctx));
     const calls = [...SRC.matchAll(/_t\('([a-zA-Z0-9_.]+)',\s*'((?:[^'\\]|\\.)*)'\)/g)].map((m) => [m[1], m[2].replace(/\\'/g, "'")]);
     assert.ok(calls.length >= 35);
     const english = new Map();

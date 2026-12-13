@@ -941,9 +941,7 @@
     };
 
     function escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
-        });
+        return MV.html.escape(s);
     }
 
     // Render minutes-ago at display time (language can change between

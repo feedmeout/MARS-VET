@@ -42,10 +42,13 @@ import { INPUTS, outputs, matchGolden } from './goldens/inputs.mjs';
 const quiet = { log() {}, info() {}, warn() {}, error() {} };
 const storage = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
 
-const DE = loadUmd('ar-app/analytics/data-export.js', { console: quiet, localStorage: storage() }).DataExport;
-const RAE = loadUmd(['ar-app/analytics/erasure-filter.js', 'ar-app/analytics/research-analytics-export.js'],
+const MV_CORE = 'ar-app/js/shared/mv-core.js';
+const DE = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js'], { console: quiet, localStorage: storage() }).DataExport;
+const RAE = loadUmd([MV_CORE, 'ar-app/analytics/erasure-filter.js', 'ar-app/analytics/research-analytics-export.js'],
     { console: quiet, localStorage: storage() }).ResearchAnalyticsExport;
-const ER = loadUmd('ar-app/js/erasure-requests.js', { console: quiet }).MARSVET_ErasureRequests;
+const ER = loadUmd([MV_CORE, 'ar-app/js/erasure-requests.js'], { console: quiet }).MARSVET_ErasureRequests;
+// The writers found with loadFn() call MV.csv.cell: their scope holds it.
+const MV = loadUmd(MV_CORE).MV;
 const LBS = repoSource('ar-app/js/leaderboard-system.js');
 const TMUI = repoSource('ar-app/js/team-manager-ui.js');
 const TD = repoSource('ar-app/analytics/teacher-dashboard.html');
@@ -69,6 +72,7 @@ async function gradebookLine(value) {
             completionPct: 75, writingScore: 12.5, engagementScore: 9, grade: 14,
         }],
         getGradeLabel: () => 'Good',
+        MV,
         downloadFile: (content) => { csv = content; },
         window: { MARSVET_downloadDiscontinuityRegister() {} },
     });
@@ -84,8 +88,8 @@ const WRITERS = {
     // The whole file for a one-column, one-row table: header, LF, the cell.
     'analytics/research-analytics-export.js formatExport': (v) => RAE.formatExport('golden', [{ value: v }], 'csv'),
     'js/erasure-requests.js csvField': (v) => ER.csvField(v),
-    'js/leaderboard-system.js exportToCSV csvCell': loadFn(LBS, 'csvCell', {}, { in: 'exportToCSV' }),
-    'js/team-manager-ui.js exportTeams csvCell': loadFn(TMUI, 'csvCell', {}, { in: 'exportTeams' }),
+    'js/leaderboard-system.js exportToCSV csvCell': loadFn(LBS, 'csvCell', { MV }, { in: 'exportToCSV' }),
+    'js/team-manager-ui.js exportTeams csvCell': loadFn(TMUI, 'csvCell', { MV }, { in: 'exportTeams' }),
 };
 
 test('every writer is found and guards a formula the same way', async () => {

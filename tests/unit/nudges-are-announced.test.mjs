@@ -29,7 +29,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -75,7 +75,7 @@ function renderNudge(type) {
     };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(SRC, ctx, { filename: 'collaboration-ui.js' });
     const CollabUI = ctx.window.CollabUI;
     assert.ok(CollabUI && typeof CollabUI.showNudge === 'function',

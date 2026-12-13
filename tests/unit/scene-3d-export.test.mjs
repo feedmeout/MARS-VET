@@ -33,6 +33,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -48,7 +49,7 @@ function researchExport({ sessions = [], events = [] } = {}) {
         module: undefined,
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['ar-app/js/research-config.js', 'ar-app/js/pseudonymised-ids.js', 'ar-app/js/contribution-types.js',
         'ar-app/js/observer-codes.js', 'ar-app/analytics/erasure-filter.js', 'ar-app/analytics/research-analytics-export.js']) {
         vm.runInContext(read(f), ctx, { filename: f });

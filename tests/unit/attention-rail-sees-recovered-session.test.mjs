@@ -18,7 +18,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { hubSource, fn } from './source.mjs';
+import { hubSource, fn, withMV } from './source.mjs';
 
 const HUB = hubSource();
 
@@ -28,7 +28,8 @@ const LIVE = {
 };
 
 /**
- * One hub page: the real safeParseStored and loadActiveSession, a cloud
+ * One hub page: the real safeParseStored (js/shared/mv-core.js, loaded by
+ * withMV as the hub loads it) and loadActiveSession, a cloud
  * holding `cloudSession` (or nothing), and a rail that records what it saw
  * each time it was refreshed.
  */
@@ -61,13 +62,12 @@ function hub({ cloudSession, signedIn = true, rail = true }) {
             refresh() { seen.push(localStorage.getItem('marsvet-active-session')); },
         };
     }
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext([
         'let currentSession = null;',
         'let _mcLastAnnouncedState = null;',
         'let sessionAutoLockTimer = null;',
         "const SESSION_STATES = { NOT_STARTED: 'not_started', ACTIVE: 'active', LOCKED: 'locked', ENDED: 'ended' };",
-        fn(HUB, 'safeParseStored'),
         fn(HUB, 'loadActiveSession'),
         'window.loadActiveSession = loadActiveSession;',
     ].join('\n'), ctx);

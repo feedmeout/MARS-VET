@@ -5,31 +5,8 @@
  * and UI indicators for network status.
  */
 
-// Read a JSON blob from localStorage without ever throwing.
-//
-// The plan's own anchors ('marsvet-team', 'marsvet-active-session') turned
-// out to be guarded already; the module's own keys were not. An unguarded
-// parse here is a white screen: the throw escapes into whatever was rendering.
-//
-// Two failure modes, and the second is the one a plain try/catch misses:
-// invalid JSON throws, but VALID JSON OF THE WRONG SHAPE does not —
-// JSON.parse('42') succeeds and the caller's .forEach/.includes throws one
-// line later. So the parsed value is checked against the fallback's shape.
-function safeParseStored(key, fallback) {
-    try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : fallback;
-        if (fallback && typeof fallback === 'object') {
-            return (parsed && typeof parsed === 'object' && !Array.isArray(parsed))
-                ? parsed : fallback;
-        }
-        return parsed == null ? fallback : parsed;
-    } catch (e) {
-        return fallback;
-    }
-}
+// safeParseStored, the guarded read of a JSON value in localStorage, is
+// MV.json.parseStored in js/shared/mv-core.js.
 
 const OfflineManager = {
     // State
@@ -209,17 +186,16 @@ const OfflineManager = {
         return this._offlineProbe;
     },
 
+    // The LoginI18n lookup (MV.i18n.makeT, js/shared/mv-core.js).
     _statesT(key, fallback) {
-        if (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) {
-            const lang = window.LoginI18n.getLanguage();
-            return window.LoginI18n.map[key][lang] ?? window.LoginI18n.map[key].en;
-        }
-        // scene-viewer.html has no LoginI18n; it ships a page-local i18nT
-        // shim instead (see its DECISION_I18N table). Without the fallback
-        // the offline banner and reconnect toast rendered English inside
-        // Greek sessions on the page students spend most of their time on.
-        if (typeof window.i18nT === 'function') return window.i18nT(key, fallback);
-        return fallback;
+        return MV.i18n.makeT(MV.i18n.loginMap, {
+            lang: MV.i18n.loginLang,
+            // scene-viewer.html has no LoginI18n; it ships a page-local i18nT
+            // shim instead (see its DECISION_I18N table). Without the fallback
+            // the offline banner and reconnect toast rendered English inside
+            // Greek sessions on the page students spend most of their time on.
+            onMissingKey: (k, f) => (typeof window.i18nT === 'function' ? window.i18nT(k, f) : f),
+        })(key, fallback);
     },
 
     /**

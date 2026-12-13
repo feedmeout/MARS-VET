@@ -21,12 +21,7 @@ const LeaderboardUI = {
 
     _t(key, fallback) {
         if (typeof window.i18nT === 'function') return window.i18nT(key, fallback);
-        const L = window.LoginI18n;
-        if (L && L.map && L.map[key]) {
-            const lang = L.getLanguage();
-            return L.map[key][lang] ?? L.map[key].en;
-        }
-        return fallback;
+        return MV.i18n.loginT(key, fallback);
     },
 
     // HTML-escape untrusted strings (team names come from Firestore, which is
@@ -34,9 +29,7 @@ const LeaderboardUI = {
     // team named e.g. `<img src=x onerror=...>` would execute in the teacher's
     // leaderboard view.
     _esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[c]));
+        return MV.html.escape(s);
     },
 
     // ========================================

@@ -31,7 +31,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -84,7 +84,7 @@ function engine(ls = storage(), extra = {}) {
     Object.assign(win, extra);
     win.localStorage = ls;
     ctx.globalThis = ctx;
-    vm.runInNewContext(LBS, ctx, { filename: 'leaderboard-system.js' });
+    vm.runInNewContext(LBS, withMV(ctx), { filename: 'leaderboard-system.js' });
     return win.LeaderboardSystem;
 }
 
@@ -332,7 +332,7 @@ test('case 9: app.js caches the class preset, removes anything else, and nothing
         const ctx = getTeamById
             ? { localStorage: ls, window: { TeamManager: { getTeamById } } }
             : { localStorage: ls, Number, String };
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext('var o = { teamId: "t", ' + method + ' };', ctx);
         ctx.o._applyClassSettings(cls);
         return ls;
@@ -370,7 +370,7 @@ function ui(LBinit = {}) {
     };
     win.localStorage = ls;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(LBS, ctx, { filename: 'leaderboard-system.js' });
     vm.runInContext(LBUI, ctx, { filename: 'leaderboard-ui.js' });
     vm.runInContext('globalThis.LeaderboardSystem = window.LeaderboardSystem;', ctx);
@@ -577,7 +577,7 @@ test('case 13: Settings has a Leaderboard scoring row; its handler saves the cla
             hubT: (k, d) => d,
         };
         ctx.window = ctx;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext([
             body(HUB, 'const CONDITION_LABELS = {') + ';',
             body(HUB, 'function mcClassPinnedCondition(className) {'),
@@ -630,7 +630,7 @@ function renderWeightsRow({ cls, pin = null, teams = [] }) {
         getConditionAssignments: () => (pin ? { [cls.name]: { condition: pin } } : {}),
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/js/hub-i18n.js'), ctx);
     vm.runInContext([
         body(HUB, 'function hubT(key, fallback) {'),
@@ -709,7 +709,7 @@ test('case 14: the row offers three plainly named presets, lists their weights, 
 
 test('case 15: saveClasses drops a preset the rules would refuse; the pane scores with the class\'s preset', () => {
     const ctx = { getClasses: () => [], getConditionAssignments: () => ({}) };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext([
         body(HUB, 'function mcValidDeliberationSeconds(n) {'),
         body(HUB, 'function mcValidLeaderboardWeights(id) {'),
@@ -729,7 +729,7 @@ test('case 15: saveClasses drops a preset the rules would refuse; the pane score
     assert.match(pane, /LeaderboardSystem\.init\(\{ classId: lbSpec \|\| 'default-class', className: lbName,\s*\n\s*weights: mcLeaderboardPresetFor\(lbName\) \}\);/);
     const presetFor = (className, classes, pins = {}) => {
         const c = { getClasses: () => classes, getConditionAssignments: () => pins };
-        vm.createContext(c);
+        withMV(vm.createContext(c));
         vm.runInContext([
             body(HUB, 'const CONDITION_LABELS = {') + ';',
             body(HUB, 'function mcClassPinnedCondition(className) {'),
@@ -781,7 +781,7 @@ test('case 16: the New class modal offers it, stores only a change, and none und
             Date, JSON,
         };
         ctx.window = ctx;
-        vm.createContext(ctx);
+        withMV(vm.createContext(ctx));
         vm.runInContext([
             'var mcActiveSubtab = null;',
             body(HUB, 'const CONDITION_LABELS = {') + ';',
@@ -813,7 +813,7 @@ test('case 17: the engine, the rules, the hub and the student cache name the sam
     assert.deepEqual(rulesList[1].split(',').map((x) => x.trim().replace(/'/g, '')), ids);
     assert.match(RULES, /c\.get\('leaderboardWeights', 'default'\)/);
     const ctx = {};
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(body(HUB, 'function mcValidLeaderboardWeights(id) {'), ctx);
     for (const id of ids) assert.equal(ctx.mcValidLeaderboardWeights(id), true, id);
     for (const bad of ['Default', 'standard', '', null, undefined, 35]) {

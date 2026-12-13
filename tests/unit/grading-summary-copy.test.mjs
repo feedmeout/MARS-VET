@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -50,7 +51,7 @@ function loadCatalogue(rel, global) {
         },
         CustomEvent: class { constructor(t, i) { this.type = t; Object.assign(this, i); } },
     };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(`${read(rel)}\nthis.__map = window.${global}.map;`, ctx);
     return ctx.__map;
 }
@@ -73,7 +74,7 @@ function loadCollabUI({ lang = 'en' } = {}) {
         LoginI18n: null, ConditionSystem: null, addEventListener() {},
     };
     const ctx = { window, document, console };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(`${read('ar-app/js/collaboration-ui.js')}\nthis.__ui = window.CollabUI;`, ctx);
     return ctx.__ui;
 }

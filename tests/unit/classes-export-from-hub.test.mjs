@@ -25,7 +25,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource, fn as fnOf, method } from './source.mjs';
+import { readSource, hubSource, fn as fnOf, method, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -124,7 +124,7 @@ function hubAs(db, teacher) {
         mcBumpClassIds: () => {},
     };
     ctx.window = { currentTeacher: teacher };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     const keyDecl = HUB.match(/const CONDITION_STORAGE_KEY = '[^']+';/);
     assert.ok(keyDecl, 'the pin map key must still be declared');
     vm.runInContext([
@@ -182,7 +182,7 @@ function exporter(db, who) {
         },
     };
     ctx.window = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(PSEUDO, ctx);
     vm.runInContext(ERASURE, ctx);
     vm.runInContext(RAE, ctx);

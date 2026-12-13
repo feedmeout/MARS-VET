@@ -2469,8 +2469,10 @@
             // CSV/formula-injection guard, as in data-export.js escapeCSV:
             // Excel/Sheets execute a cell beginning with = + - @ (or a
             // leading tab/CR) as a formula, quoted or not. Team names and
-            // grade strings are free text, so prefix them with a quote.
-            const inert = (s) => (/^[=+\-@\t\r]/.test(s) ? "'" + s : s);
+            // grade strings are free text, so they get the guard, and are
+            // always quoted (MV.csv.cell, js/shared/mv-core.js); a missing
+            // name is written as "null", as it always has been.
+            const textCell = (v) => MV.csv.cell(v, { quote: 'always', numbers: 'text', nullText: true });
             computeTeamGradeMetrics(allData).forEach(m => {
                 const hand = manual.get(m.teamName);
                 // `teacher (conflicting)` means two
@@ -2482,7 +2484,7 @@
                     : hand.reportCount > 1 ? `teacher (${hand.reportCount} reports)`
                     : 'teacher';
                 csv += [
-                    `"${inert(String(m.teamName).replace(/"/g, '""'))}"`,
+                    textCell(m.teamName),
                     m.sessionCount,
                     m.participantCount,
                     m.submissionCount,
@@ -2491,9 +2493,9 @@
                     m.engagementScore,
                     m.grade,
                     getGradeLabel(m.grade),
-                    hand ? `"${inert(hand.grade.replace(/"/g, '""'))}"` : '',
+                    hand ? textCell(hand.grade) : '',
                     source,
-                    hand ? `"${inert(String(hand.gradedBy).replace(/"/g, '""'))}"` : ''
+                    hand ? textCell(hand.gradedBy) : ''
                 ].join(',') + '\n';
             });
 
@@ -3065,12 +3067,7 @@
         // response originate from the student app and are attacker-controllable,
         // so anything that reaches innerHTML here MUST pass through escapeHtml first.
         function escapeHtml(value) {
-            return String(value ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return MV.html.escape(value);
         }
 
         async function loadSubmissions() {

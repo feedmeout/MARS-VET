@@ -29,6 +29,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -93,7 +94,7 @@ async function mountRail({ open = TOURISM, className = TOURISM, locked = 0 } = {
         fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(SPEC) }),
     };
     ctx.globalThis = ctx;
-    vm.runInNewContext(AQ_SRC, ctx);
+    vm.runInNewContext(AQ_SRC, withMV(ctx));
     const api = win.AttentionQueue;
     api._caches.recentEvents.push(
         { teamId: 'demo-team-A', eventType: 'location_visit', timestamp: iso(now - 12 * MIN) },

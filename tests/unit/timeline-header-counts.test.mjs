@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, withMV, loadMethod, loadMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -42,8 +42,8 @@ function body(src, sig) {
     throw new Error('unbalanced: ' + sig);
 }
 
-/** The page's own escaper, lifted from app.js. */
-const escapeHtml = new Function('return function ' + body(APP, '    _escapeHtml(s) {'))();
+/** The page's own escaper, lifted from app.js (it calls MV.html.escape, js/shared/mv-core.js). */
+const escapeHtml = loadMethod(APP, '_escapeHtml', { MV: loadMV() });
 
 /** The inverse of _escapeHtml, for the round trip. */
 const unescapeHtml = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g,
@@ -52,7 +52,7 @@ const unescapeHtml = (s) => s.replace(/&(amp|lt|gt|quot|#39);/g,
 /** The canonical catalogue, run the way the pages run it. */
 function scenarios() {
     const ctx = { window: {}, console: { log() {}, warn() {}, error() {} } };
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     vm.runInContext(read('ar-app/scenarios-data.js') + '\n;this.__D = SCENARIOS_DATA;', ctx);
     return ctx.__D;
 }

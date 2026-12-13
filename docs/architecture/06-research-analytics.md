@@ -1101,7 +1101,10 @@ leaves real numbers alone, and every numeric column (scores, durations, location
 indices, counts) goes through `csvNumber`, a number or a blank, because those
 values come from the pupils' devices and a string stored there must not reach a
 spreadsheet as a formula or as a comma that moves the later columns. The
-leaderboard, team, gradebook and erasure-record CSVs guard their text too. The
+leaderboard, team, gradebook and erasure-record CSVs guard their text too. All
+of them write their cells through `MV.csv.cell` (`ar-app/js/shared/mv-core.js`),
+with options for the rules each writer has of its own (the words for true and
+false, a number written as text, every cell quoted). The
 research archive's tables are the one exception: they are rebuilt byte for byte
 and checked against the original files' SHA-256, so they are written as stored.
 

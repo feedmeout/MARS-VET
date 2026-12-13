@@ -26,7 +26,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -40,7 +40,7 @@ function catalogue() {
     const ctx = { window: {}, console: { log() {}, warn() {}, error() {} } };
     ctx.globalThis = ctx;
     ctx.self = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) {
         vm.runInContext(read('ar-app/' + f), ctx);
     }
@@ -62,7 +62,7 @@ function briefRealm() {
     const ctx = { console: { log() {}, warn() {}, error() {} }, document: { addEventListener() {}, getElementById: () => null } };
     ctx.window = ctx;
     ctx.globalThis = ctx;
-    vm.createContext(ctx);
+    withMV(vm.createContext(ctx));
     for (const f of ['js/role-marker.js', 'js/brief-model.js', 'js/briefing-v3.js']) vm.runInContext(read('ar-app/' + f), ctx, { filename: f });
     const brief = (loc, lang, role = 'navigator') => ctx.MarsBriefingV3.teamBrief({
         currentLanguage: lang, currentRole: role, currentLocationIndex: 0, currentScenario: { id: 'sym-01' },
