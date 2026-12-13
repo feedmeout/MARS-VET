@@ -25,6 +25,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withFb } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = readFileSync(resolve(here, '..', '..', 'ar-app/js/session-lock.js'), 'utf8');
@@ -64,6 +65,9 @@ function realm({ configured = true, user = { uid: 'u1' } } = {}) {
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
+    // mv-core.js and fb-init.js, as the page loads them: init() takes the
+    // database through MV.fb.ensure.
+    withFb(ctx);
     vm.runInContext(SRC, ctx);
     const SL = ctx.window.SessionLock;
     const tick = (u = { uid: 'u1' }) => { auth.currentUser = u; [...waits].forEach((cb) => cb(u)); };
