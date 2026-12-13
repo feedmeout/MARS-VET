@@ -441,3 +441,48 @@ test('the service worker precaches fb-init.js with firebase-config.js', () => {
     assert.match(list, /'\/firebase-config\.js',/);
     assert.match(list, /'\/js\/fb\/fb-init\.js',/);
 });
+
+test('every file that calls MV.fb.ensure runs only on pages that load fb-init.js before it', () => {
+    const callers = SCRIPTS.filter((f) => f !== resolve(REPO, FB_INIT) && /MV\.fb\.ensure\(/.test(readFileSync(f, 'utf8')));
+    assert.ok(callers.length >= 15, `only ${callers.length} callers`);
+    for (const f of callers) {
+        const r = rel(f);
+        const pages = PAGES.filter((p) => scriptsOf(p).includes(r));
+        assert.ok(pages.length > 0, r + ' is loaded by some page');
+        for (const p of pages) {
+            const s = scriptsOf(p);
+            assert.ok(s.indexOf('js/fb/fb-init.js') !== -1 && s.indexOf('js/fb/fb-init.js') < s.indexOf(r),
+                `${rel(p)} loads fb-init.js before ${r}`);
+        }
+    }
+});
+
+/** The app's code with its comments taken out, so a sentence about a call is not a call. */
+function code(src) {
+    return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+}
+
+test('no file but fb-init.js starts Firebase: initializeApp, enablePersistence, setPersistence, App Check', () => {
+    // firebase-config.js defines MARSVET_initAppCheck (and wraps
+    // initializeApp for the emulators without calling it); the demo stand-in
+    // defines its own initializeApp and enablePersistence as properties.
+    // Neither starts a page.
+    const allowed = {
+        'firebase-config.js': ['MARSVET_initAppCheck'],
+        'js/fb/fb-init.js': ['initializeApp', 'enablePersistence', 'setPersistence', 'MARSVET_initAppCheck'],
+    };
+    const found = [];
+    for (const f of SCRIPTS) {
+        const r = rel(f);
+        const c = code(readFileSync(f, 'utf8'));
+        for (const [what, re] of [
+            ['initializeApp', /\b(?:firebase|fb)\.initializeApp\(/],
+            ['enablePersistence', /\.enablePersistence\(/],
+            ['setPersistence', /\.setPersistence\(/],
+            ['MARSVET_initAppCheck', /MARSVET_initAppCheck\(\)/],
+        ]) {
+            if (re.test(c) && !(allowed[r] || []).includes(what)) found.push(`${r}: ${what}`);
+        }
+    }
+    assert.deepEqual(found, []);
+});

@@ -443,10 +443,12 @@ if (MARSVET_EFFECTIVE_CONFIG !== firebaseConfig) {
         : ' (PX usability sandbox)'));
 }
 
-// Every page calls firebase.initializeApp(window.FIREBASE_CONFIG) itself,
-// after firebase-config.js, and touches Firestore and Auth right after. Wrapping that
+// Every page starts Firebase through MV.fb.ensure (js/fb/fb-init.js, loaded
+// right after this file), which calls firebase.initializeApp(window.FIREBASE_CONFIG)
+// when there is no app yet, and touches Firestore and Auth right after. Wrapping that
 // one call points both services at the emulators before any page code can
-// read or sign in, without editing the seventeen call sites. The wired flag
+// read or sign in. ensure reads firebase.initializeApp when it is called, so
+// it goes through this wrapper. The wired flag
 // is set only once both calls have gone through.
 if (MARSVET_EMULATOR_INFO && typeof firebase !== 'undefined' && firebase &&
     typeof firebase.initializeApp === 'function') {
@@ -545,9 +547,10 @@ window.APP_CHECK_SDK_URL = 'https://www.gstatic.com/firebasejs/9.22.0/firebase-a
 // or altered CDN response cannot run with the app's privileges.
 window.APP_CHECK_SDK_INTEGRITY = 'sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj';
 
-// Idempotent. Call once right AFTER firebase.initializeApp() on any surface
-// that talks to Firestore, from <head> or later. No-op unless
-// APP_CHECK_SITE_KEY is set.
+// Idempotent. Called right AFTER firebase.initializeApp() on any surface
+// that talks to Firestore, from <head> or later: by MV.fb.ensure
+// (js/fb/fb-init.js), the one caller, unless its caller passes
+// appCheck: false. No-op unless APP_CHECK_SITE_KEY is set.
 window.MARSVET_initAppCheck = function MARSVET_initAppCheck() {
     if (window.__APP_CHECK_STARTED) return;
     var siteKey = window.APP_CHECK_SITE_KEY;
