@@ -265,19 +265,16 @@
 
         // Initialize Firebase
         if (window.IS_FIREBASE_CONFIGURED && SDK_READY) {
-            if (!firebase.apps.length) {
-                firebase.initializeApp(window.FIREBASE_CONFIG);
-            }
-            window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
-            auth = firebase.auth();
-            db = firebase.firestore();
-
-            // Keep the teacher signed in across browser restarts so a returning
-            // teacher resolves to the SAME uid (and the SAME teachers/{uid}
-            // record) instead of re-activating and minting a duplicate row each
-            // session. (LOCAL is Firebase's default, but set it explicitly so a
-            // stricter cached config can't silently drop to SESSION/NONE.)
-            try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) { /* non-fatal */ }
+            // authPersistence 'local': keep the teacher signed in across
+            // browser restarts so a returning teacher resolves to the SAME uid
+            // (and the SAME teachers/{uid} record) instead of re-activating and
+            // minting a duplicate row each session. (LOCAL is Firebase's
+            // default, but it is set explicitly so a stricter cached config
+            // can't silently drop to SESSION/NONE; a throw from it is
+            // non-fatal.)
+            const fb = MV.fb.ensure({ appCheck: true, authPersistence: 'local', onMissingConfig: 'throw' });
+            auth = fb.auth;
+            db = fb.db;
 
             // One-shot handoff bookkeeping for the read-failure branch
             // below. sessionStorage, not localStorage: a genuinely unactivated
