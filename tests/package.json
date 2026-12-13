@@ -8,6 +8,7 @@
     "test": "npm run test:unit && npm run test:adversarial && npm run test:rules && npm run test:e2e",
     "test:unit": "node --test unit/*.test.mjs",
     "test:copy": "node audit-copy.mjs",
+    "lint": "eslint ../ar-app ../scripts .",
     "test:rules": "firebase emulators:exec --only firestore --project=demo-test \"node --test --test-concurrency=1 firestore-rules/*.test.mjs\"",
     "test:e2e": "playwright test",
     "test:live": "node audit-live-surfaces.mjs",
@@ -19,11 +20,13 @@
     "test:px": "node px-rig.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.11.2",
-    "@firebase/rules-unit-testing": "^4.0.1",
-    "@playwright/test": "^1.49.0",
-    "firebase": "^11.0.0",
-    "firebase-tools": "15.35.0",
-    "js-yaml": "^4.1.0"
+    "@axe-core/playwright": "~4.13.0",
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@playwright/test": "~1.62.1",
+    "eslint": "^10.17.0",
+    "firebase": "^12.19.0",
+    "firebase-tools": "15.39.0",
+    "js-yaml": "^4.3.3",
+    "minimatch": "^3.1.5"
   }
 }

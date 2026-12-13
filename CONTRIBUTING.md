@@ -45,9 +45,10 @@ so some rules are stricter than usual. Set-up steps are in
 
 - Branch from `origin/main` and target `main`. Use one branch per change.
 - Add the `full-ci` label to a pull request that touches app code, rules or
-  tests. Without it, only the unit job runs (unit tests, copy lint, grading
-  agreement and the scenario check). With it, the Firestore rules tests and
-  the browser tests run as well. They run on every push to `main` regardless.
+  tests. Without it, only the unit job runs (unit tests, copy lint, ESLint,
+  grading agreement and the scenario check). With it, the Firestore rules
+  tests and the browser tests run as well. They run on every push to `main`
+  regardless.
 - The tests on a pull request run against a local server with the API key
   disabled. They do not write to the live project.
 - Several merges in quick succession deploy once, because each new push

@@ -3,9 +3,9 @@ name: Tests
 # Runs on every PR + every push to main.
 #
 # Jobs:
-#   0. unit — node --test suites, copy lint, adversarial grading agreement
-#      and build-scenarios --check. Runs on every PR and push; the only job
-#      that gates a PR without the `full-ci` label.
+#   0. unit — node --test suites, copy lint, ESLint, adversarial grading
+#      agreement and build-scenarios --check. Runs on every PR and push; the
+#      only job that gates a PR without the `full-ci` label.
 #   1. firestore-rules — unit tests against firestore.rules using the
 #      Firebase emulator. Catches rule regressions before merge.
 #   2. e2e-smoke — Playwright smoke tests, always against a local static
@@ -61,6 +61,13 @@ jobs:
         working-directory: tests
         run: npm run test:copy
 
+      # ESLint (the version in tests/package-lock.json) over ar-app/, scripts/
+      # and tests/ with the root eslint.config.mjs. Its rules are warnings, so
+      # only an error fails the job, such as a file that does not parse.
+      - name: Lint JavaScript (ESLint, errors fail)
+        working-directory: tests
+        run: npm run lint
+
       # Guards the teacher-facing grading mirror: adversarial-mirror and
       # adversarial-grade-agreement are self-contained Node scripts (no
       # emulator, no browser) that fail if a change to answer-key.js or
@@ -114,10 +121,12 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' ||
       contains(github.event.pull_request.labels.*.name, 'full-ci')
-    # Pinned rather than ubuntu-latest: Playwright 1.59 cannot install
+    # Pinned rather than ubuntu-latest: Playwright before 1.61 cannot install
     # browsers on ubuntu 26.04 ("Playwright does not support chromium on
-    # ubuntu26.04-x64"), and a failed Tests run blocks the deploy. Move the
-    # runner image together with Playwright.
+    # ubuntu26.04-x64"), and a failed Tests run blocks the deploy. Playwright
+    # 1.61 and later support 26.04, so the runner can move to ubuntu-latest
+    # once a `full-ci` run there passes. Move the runner image together with
+    # Playwright.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7

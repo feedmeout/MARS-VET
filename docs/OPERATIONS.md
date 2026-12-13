@@ -80,11 +80,12 @@ the default run). After a target SVG changes, recompile its camera target:
 - **Editor and line-ending settings are in the repo.** `.editorconfig` sets
   indentation, charset and trailing whitespace; `.gitattributes` stores text
   files with LF line endings.
-- **Lint with a pinned ESLint.** From the repo root run
-  `npx --yes eslint@9.17.0 ar-app scripts tests`. The rules in
-  `eslint.config.mjs` are correctness checks at warning level; `no-undef` is off
-  because the pages share globals across classic scripts. HTML inline scripts
-  are not linted.
+- **Lint with a pinned ESLint.** From `tests/` run `npm run lint`, which runs
+  the ESLint in `tests/package-lock.json` over `ar-app`, `scripts` and `tests`.
+  The `unit` job of the Tests workflow runs it too and fails on errors. The
+  rules in `eslint.config.mjs` are correctness checks at warning level;
+  `no-undef` is off because the pages share globals across classic scripts.
+  HTML inline scripts are not linted.
 - **Prettier is configured but ignores every file.** `.prettierignore` lists `*`
   because many unit tests match the exact layout of the source text. Opt a file
   in with a `!path` line once the tests that read it no longer depend on its layout.

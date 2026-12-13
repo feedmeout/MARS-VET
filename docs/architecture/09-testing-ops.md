@@ -36,9 +36,29 @@ Firestore and Auth emulators as `demo-ar-vet-px` and runs only the PX specs
 (below).
 
 Dev dependencies are `@axe-core/playwright`, `@firebase/rules-unit-testing`,
-`@playwright/test`, `firebase` and `firebase-tools` — the last is why the
-emulator is available on `PATH` from `tests/node_modules/.bin` without a global
-install (`docs/OPERATIONS.md` shows that invocation).
+`@playwright/test`, `eslint`, `firebase`, `js-yaml`, `minimatch` and
+`firebase-tools` — the last is why the emulator is available on `PATH` from
+`tests/node_modules/.bin` without a global install (`docs/OPERATIONS.md` shows
+that invocation). `js-yaml` and `minimatch` are declared because unit suites
+import them.
+
+Some are held below their latest release; check these before bumping them:
+
+- `@playwright/test` stays on 1.62.x. Its Chromium (151) has no
+  `DeviceOrientationEvent.requestPermission`; Chromium 152 and later have it,
+  so `js/ar-depth.js` treats the browser like an iPhone and waits for a tap
+  before it reads the tilt, and two `e2e/camera-depth.spec.mjs` tests fail.
+- `@axe-core/playwright` stays on 4.13.x. axe 4.14 turns on
+  `label-content-name-mismatch`, which flags the language buttons (visible
+  "ΕΛ", accessible name "Ελληνικά") and fails the `a11y/` specs.
+- `firebase` stays on 12.x and `@firebase/rules-unit-testing` on 5.x: the next
+  majors need Node 24.12, and the repository runs on Node 22 (`.nvmrc`).
+- `js-yaml` stays on 4.x: 5.x has no default export, which
+  `unit/set-admin-claim.test.mjs` imports.
+- `minimatch` stays on 3.x, whose default export
+  `unit/root-url-security-headers.test.mjs` and `unit/camera-ar-switch.test.mjs`
+  import. Undeclared, it resolved to the copy firebase-tools and ESLint hoist,
+  a major without that export.
 
 ### The unit layer — `tests/unit/`
 
@@ -423,7 +443,7 @@ with `cancel-in-progress: true`.
 
 | Job | When | Steps |
 |---|---|---|
-| `unit` | every PR and push | `npm ci` → `test:unit` → `test:copy` → `test:adversarial` → `node scripts/build-scenarios.mjs --check` (run from the repo root) |
+| `unit` | every PR and push | `npm ci` → `test:unit` → `test:copy` → `lint` (ESLint; errors fail, warnings do not) → `test:adversarial` → `node scripts/build-scenarios.mjs --check` (run from the repo root) |
 | `firestore-rules` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | Temurin 21 + `npm ci` → `test:rules` |
 | `e2e-smoke` | push to `main`, `workflow_dispatch`, or a PR labelled `full-ci` | `playwright install --with-deps chromium` → local static server → `npx playwright test --project=chromium` → `node audit-live-surfaces.mjs` → upload `playwright-report/` on failure |
 
@@ -718,7 +738,7 @@ on next login. That is expected. With `--include-secure`, re-run
 daily at `15 3 * * *` UTC: MARK, then PURGE (skippable via the `skip_purge`
 dispatch input; both accept `dry_run`). `concurrency: erasure-processor` with
 `cancel-in-progress: false` so two runs never interleave. It installs
-`firebase-admin` with `npm ci` in `scripts/` (`scripts/package.json` pins 13.10.0,
+`firebase-admin` with `npm ci` in `scripts/` (`scripts/package.json` pins 14.6.0,
 an exact version), and signs in through `scripts/ci-google-auth.sh`
 (keyless Workload Identity Federation from `main`, with no key fallback since
 the key secret was deleted on 2026-11-19), failing loudly when the federation

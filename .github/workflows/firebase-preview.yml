@@ -49,7 +49,7 @@ jobs:
           # Channel id from the branch name, sanitized to [a-z0-9-].
           CHANNEL="$(printf '%s' "$REF_NAME" | tr '/.' '--' | tr -cd 'a-zA-Z0-9-' | cut -c1-28)"
           [ -z "$CHANNEL" ] && CHANNEL="manual"
-          npx --yes firebase-tools@15.35.0 hosting:channel:deploy "$CHANNEL" \
+          npx --yes firebase-tools@15.39.0 hosting:channel:deploy "$CHANNEL" \
             --project ar-vet --expires 2d
           status=$?
           if [ "$status" -ne 0 ]; then
