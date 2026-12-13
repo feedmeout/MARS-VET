@@ -17,7 +17,8 @@
     "test:deployed": "npm run test:drift && npm run test:prod-rules",
     "test:e2e:install": "playwright install --with-deps chromium",
     "test:adversarial": "node adversarial-mirror.mjs && node adversarial-grade-agreement.mjs",
-    "test:px": "node px-rig.mjs"
+    "test:px": "node px-rig.mjs",
+    "test:flows": "node flows-rig.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "~4.13.0",
