@@ -30,6 +30,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { withFb } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -104,6 +105,9 @@ function boot({ admin = false } = {}) {
     };
     ctx.window.localStorage = ctx.localStorage;
     vm.createContext(ctx);
+    // mv-core.js and fb-init.js, as the page loads them: init() starts
+    // Firebase, and asks for the offline cache, through MV.fb.ensure.
+    withFb(ctx);
     vm.runInContext(read('ar-app/analytics/erasure-filter.js'), ctx);
     vm.runInContext(read('ar-app/analytics/firebase-service.js'), ctx);
     // The listener's debounce, shortened so a pass lands inside settle().

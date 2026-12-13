@@ -34,7 +34,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, awaitsMultiTabPersistence } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -154,8 +154,7 @@ test('a request with no identifiers is still refused', async () => {
 // ── the premise ──────────────────────────────────────────────────────────────
 
 test('persistence really is on, which is why an offline write parks', () => {
-    assert.match(read('ar-app/analytics/firebase-service.js'),
-        /enablePersistence\(\{\s*synchronizeTabs: true\s*\}\)/);
+    assert.ok(awaitsMultiTabPersistence(read('ar-app/analytics/firebase-service.js')));
 });
 
 test('the same function already deadlined its auth step, for this reason', () => {

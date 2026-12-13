@@ -29,7 +29,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, awaitsMultiTabPersistence } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -44,7 +44,7 @@ test('the premise — the hub loads a script that enables persistence', () => {
     const fs = code(FS);
     // The constructor keeps init()'s promise (resolveTeacherScope waits on it).
     assert.match(fs, /if \(window\.IS_FIREBASE_CONFIGURED\) \{\s*(?:this\._initPromise = )?this\.init\(\);/, 'the constructor self-initialises');
-    assert.match(fs, /await this\.db\.enablePersistence\(\{ synchronizeTabs: true \}\)/, 'and init asks for persistence');
+    assert.ok(awaitsMultiTabPersistence(FS), 'and init asks for persistence');
 });
 
 test('the team-grade commit no longer reasons from "no persistence"', () => {

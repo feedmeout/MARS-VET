@@ -239,13 +239,11 @@ class FirebaseService {
 
     async init() {
         try {
-            // Initialize Firebase
-            if (!firebase.apps.length) {
-                firebase.initializeApp(window.FIREBASE_CONFIG);
-            }
-            window.MARSVET_initAppCheck && window.MARSVET_initAppCheck();
+            // Initialize Firebase (js/fb/fb-init.js). It also asks for the
+            // offline cache, at once, before anything reads: see below.
+            const fb = MV.fb.ensure({ appCheck: true, persistence: 'multiTab', onMissingConfig: 'throw' });
 
-            this.db = firebase.firestore();
+            this.db = fb.db;
 
             // Offline persistence was NEVER enabled on the student app.
             //
@@ -277,18 +275,22 @@ class FirebaseService {
             // enablePersistence is the compat API, and it is what dashboard.js
             // has been using correctly all along.
             //
-            // AWAITED: it must run before any other Firestore call, or the SDK
-            // rejects it outright. init() is already async and every caller
-            // goes through isInitialized, so nothing races it.
+            // MV.fb.ensure made the call, enablePersistence({ synchronizeTabs:
+            // true }), before returning: it must run before any other
+            // Firestore call, or the SDK rejects it outright. fb.persistence
+            // is the promise it returned (a synchronous throw comes back as a
+            // rejection), AWAITED here; init() is already async and every
+            // caller goes through isInitialized, so nothing races it.
             this.persistenceEnabled = false;
             try {
-                if (typeof this.db.enablePersistence !== 'function') {
-                    // The SDK was swapped for the modular build. Say so rather
-                    // than repeating the silence described above.
+                if (!fb.persistence) {
+                    // No enablePersistence on this Firestore: the SDK was
+                    // swapped for the modular build. Say so rather than
+                    // repeating the silence described above.
                     console.error('Firebase: enablePersistence unavailable — ' +
                         'offline writes will NOT survive a reload');
                 } else {
-                    await this.db.enablePersistence({ synchronizeTabs: true });
+                    await fb.persistence;
                     this.persistenceEnabled = true;
                 }
             } catch (err) {
@@ -305,7 +307,7 @@ class FirebaseService {
                 }
             }
 
-            this.auth = firebase.auth();
+            this.auth = fb.auth;
 
             // Resolves once the persisted auth state has been restored, so
             // read-scope resolution never races the auth rehydration.

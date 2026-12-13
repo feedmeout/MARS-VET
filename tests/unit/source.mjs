@@ -415,3 +415,19 @@ export function withFb(ctx) {
     if (w && w !== ctx && w.MV && !ctx.MV) ctx.MV = w.MV;
     return ctx;
 }
+
+/**
+ * Whether a file's code asks Firestore for its multi-tab offline cache and
+ * waits for the answer: it calls MV.fb.ensure with persistence: 'multiTab'
+ * and awaits fb.persistence, and fb-init.js makes that request as
+ * enablePersistence({ synchronizeTabs: true }) before ensure returns. The
+ * premise several tests rest on; fb-init.test.mjs pins the call itself.
+ */
+export function awaitsMultiTabPersistence(src) {
+    const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/.*$/gm, '$1');
+    const code = strip(src);
+    const init = strip(readFileSync(resolve(REPO, FB_INIT), 'utf8'));
+    return /MV\.fb\.ensure\(\{[^}]*\bpersistence: 'multiTab'[^}]*\}\)/.test(code)
+        && /await fb\.persistence\b/.test(code)
+        && /if \(persistence === 'multiTab'\)[\s\S]*?db\.enablePersistence\(\{ synchronizeTabs: true \}\)/.test(init);
+}

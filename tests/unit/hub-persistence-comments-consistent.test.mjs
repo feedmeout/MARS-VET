@@ -27,7 +27,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, awaitsMultiTabPersistence } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -74,8 +74,8 @@ test('case 4: the subject copy no longer asserts a loss that may not occur', () 
 });
 
 test('case 5 (premise): firebase-service.js asks for persistence, and the hub loads it', () => {
-    assert.match(SERVICE, /await this\.db\.enablePersistence\(\{ synchronizeTabs: true \}\)/,
-        'init() must still request IndexedDB persistence — the fact every corrected comment rests on');
+    assert.ok(awaitsMultiTabPersistence(SERVICE),
+        'init() must still request IndexedDB persistence (MV.fb.ensure, persistence: multiTab) — the fact every corrected comment rests on');
     assert.match(HUB, /<script src="analytics\/firebase-service\.js"><\/script>/,
         'and hub.html must still load the module that requests it');
 });

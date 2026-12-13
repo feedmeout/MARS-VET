@@ -14,6 +14,12 @@
  * `'unimplemented'` misses a TypeError (it has no `.code`) and swallows it in
  * silence. The student app uses the compat call the teacher dashboard uses.
  *
+ * Both now ask for it through MV.fb.ensure({ persistence: 'multiTab' })
+ * (js/fb/fb-init.js), which makes the call before it returns and hands back
+ * the promise; firebase-service.js awaits it and reports the outcome. The
+ * cases below run firebase-service.js's own handling over the handle the real
+ * MV.fb.ensure gives, with the options firebase-service.js passes.
+ *
  * The stake is the offline data loss the app promises will not happen. With no
  * IndexedDB cache, a write made offline lives only in the SDK's volatile
  * in-memory mutation queue: a reload, a tab close, or a mobile background-eviction
@@ -29,6 +35,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource } from './page-source.mjs';
+import { loadUmd, MV_CORE, FB_INIT } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -37,31 +44,50 @@ const FS = read('ar-app/analytics/firebase-service.js');
 const DASH = read('ar-app/teacher-dashboard/dashboard.js');
 const INDEX = read('ar-app/index.html');
 const OM = read('ar-app/js/offline-manager.js');
+const FBI = read(FB_INIT);
 
 // Code only — a comment quotes the broken call in its own comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
+/** The options a file passes to MV.fb.ensure, as written in it. */
+function ensureOptions(src) {
+    const m = code(src).match(/MV\.fb\.ensure\((\{[^}]*\})\)/);
+    assert.ok(m, 'the file starts Firebase through MV.fb.ensure');
+    // eslint-disable-next-line no-new-func
+    return new Function(`return (${m[1]});`)();
+}
+
 /**
- * The real persistence block, lifted from init() and executed against a fake
- * db. Reports what was called and what was logged.
+ * The real persistence block, lifted from init() and executed against the
+ * handle the real MV.fb.ensure returns, with the options firebase-service.js
+ * passes, over a fake SDK whose Firestore has `enablePersistence` (or, with
+ * `missing`, none). Reports what was called and what was logged.
  */
 async function runPersistence({ enablePersistence, missing = false } = {}) {
     const start = FS.indexOf('this.persistenceEnabled = false;');
     assert.notEqual(start, -1, 'the persistence block must still exist');
-    const end = FS.indexOf('this.auth = firebase.auth();', start);
+    const end = FS.indexOf('this.auth = fb.auth;', start);
     assert.notEqual(end, -1);
     const body = FS.slice(start, end);
     assert.ok(body.length > 300, 'the extracted block must not be truncated');
 
-    const logs = { warn: [], error: [] };
-    const self = {
-        db: missing ? {} : { enablePersistence },
+    const db = missing ? {} : { enablePersistence };
+    const sdk = {
+        apps: [],
+        initializeApp() { sdk.apps.push({}); return sdk.apps[0]; },
+        firestore: () => db,
+        auth: () => ({}),
     };
+    const page = loadUmd([MV_CORE, FB_INIT], { firebase: sdk, IS_FIREBASE_CONFIGURED: true, FIREBASE_CONFIG: {} });
+    const fb = page.MV.fb.ensure(ensureOptions(FS));
+
+    const logs = { warn: [], error: [] };
+    const self = { db: fb.db };
     // eslint-disable-next-line no-new-func
-    const fn = new Function('console', `return (async function () { ${body} }).bind(this);`)
+    const run = new Function('console', 'fb', `return (async function () { ${body} }).bind(this);`)
         .call(self, { warn: (...a) => logs.warn.push(a.join(' ')),
-                      error: (...a) => logs.error.push(a.join(' ')) });
-    await fn();
+                      error: (...a) => logs.error.push(a.join(' ')) }, fb);
+    await run();
     return { self, logs };
 }
 
@@ -70,7 +96,7 @@ test('persistence is now actually enabled, with tab sync', async () => {
     const { self } = await runPersistence({
         enablePersistence: async (o) => { opts = o; },
     });
-    assert.deepEqual(opts, { synchronizeTabs: true });
+    assert.deepEqual(JSON.parse(JSON.stringify(opts)), { synchronizeTabs: true });
     assert.equal(self.persistenceEnabled, true);
 });
 
@@ -119,6 +145,21 @@ test('the two expected codes stay named, and stay warnings', async () => {
     }
 });
 
+test('"already started", which the SDK throws at once rather than rejecting, is the same warning', async () => {
+    // On the hub the sign-in gate's read can start Firestore before this
+    // script runs; the compat SDK then throws failed-precondition from the
+    // call itself. It must land in the same branch, not in init()'s outer
+    // catch, so the service still sets up its Auth.
+    const err = new Error('Firestore has already been started'); err.code = 'failed-precondition';
+    const { self, logs } = await runPersistence({
+        enablePersistence: () => { throw err; },
+    });
+    assert.equal(self.persistenceEnabled, false);
+    assert.equal(logs.error.length, 0);
+    assert.equal(logs.warn.length, 1);
+    assert.match(logs.warn[0], /another tab holds persistence/);
+});
+
 test('a swapped SDK is reported rather than silently repeating the bug', async () => {
     // If someone moves to the modular build, enablePersistence disappears.
     // The whole point of the row is that the disappearance must not be silent.
@@ -136,25 +177,32 @@ test('the modular factories are gone from the service', () => {
 });
 
 test('it uses the same compat call the dashboard has used all along', () => {
-    // The dashboard was right; the student app was the outlier. One API now.
-    assert.match(code(DASH), /this\.db\.enablePersistence\(\{ synchronizeTabs: true \}\)/);
-    assert.match(code(FS), /await this\.db\.enablePersistence\(\{ synchronizeTabs: true \}\)/);
+    // The dashboard was right; the student app was the outlier. One API now,
+    // in one place: both ask MV.fb.ensure for the multi-tab cache, and it
+    // makes the compat call.
+    assert.equal(ensureOptions(DASH).persistence, 'multiTab');
+    assert.equal(ensureOptions(FS).persistence, 'multiTab');
+    assert.match(code(FBI), /db\.enablePersistence\(\{ synchronizeTabs: true \}\)/);
 });
 
 test('it is AWAITED, and before any other Firestore call', () => {
     // The SDK rejects enablePersistence outright once other calls have run.
+    // MV.fb.ensure makes the call before it returns (fb-init.test.mjs pins
+    // that order), so the ensure call must come before any use of this.db,
+    // and its promise must be awaited before init() goes on.
     const body = code(FS);
-    // Anchored on the AWAITED call. The bare name finds the `typeof
-    // this.db.enablePersistence !== 'function'` guard a few lines earlier,
-    // which is of course not preceded by `await`.
-    const at = body.indexOf('await this.db.enablePersistence');
-    assert.notEqual(at, -1, 'the call must be awaited');
-    const dbCreated = body.indexOf('this.db = firebase.firestore();');
-    assert.ok(dbCreated !== -1 && dbCreated < at, 'db first');
+    const ensured = body.indexOf('const fb = MV.fb.ensure(');
+    assert.notEqual(ensured, -1, 'init starts Firebase through MV.fb.ensure');
+    const dbSet = body.indexOf('this.db = fb.db;');
+    assert.ok(dbSet > ensured, 'db from the handle, after the call');
+    const at = body.indexOf('await fb.persistence');
+    assert.ok(at > dbSet, 'the call must be awaited');
     // Nothing may touch this.db in between.
-    const between = body.slice(dbCreated + 'this.db = firebase.firestore();'.length, at);
+    const between = body.slice(ensured, at);
     assert.ok(!/this\.db\.(collection|doc|runTransaction|batch)/.test(between),
         'no Firestore operation may precede persistence');
+    // And the Auth is taken only once the cache has been settled, as before.
+    assert.ok(body.indexOf('this.auth = fb.auth;') > at);
 });
 
 test('the compat SDK really is what index.html loads — the premise', () => {
