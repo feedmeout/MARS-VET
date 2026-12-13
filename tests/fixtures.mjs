@@ -24,8 +24,36 @@
  * `@playwright/test` so the fixture applies everywhere automatically.
  */
 import { test as base, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const APP_CHECK_DEBUG_TOKEN = process.env.APP_CHECK_DEBUG_TOKEN || '';
+
+const FAKE_FIREBASE = readFileSync(new URL('./e2e/fixtures/fake-firebase.js', import.meta.url), 'utf8');
+
+/**
+ * Put the in-page Firebase fake (e2e/fixtures/fake-firebase.js) in place of
+ * the page's own firebase-config.js, and keep the gstatic SDK scripts from
+ * loading, on every page the context opens. Nothing the pages do can then
+ * reach a Firebase project, whatever key the served copy of the app holds.
+ *
+ * `user` is who the fake reports as signed in: its activated teacher when
+ * left out; null for a device nobody has signed in on (a student's).
+ *
+ * A spec on the fixture's own context sets `test.use({ fakeFirebase: true })`
+ * (or `{ user: null }`); one that opens a context itself calls this.
+ */
+export async function installFakeFirebase(context, { user } = {}) {
+    if (user !== undefined) {
+        await context.addInitScript((u) => { window.__FAKE_FIREBASE_USER = u; }, user);
+    }
+    await context.route('**/firebase-config.js', (route) => route.fulfill({
+        contentType: 'application/javascript',
+        body: FAKE_FIREBASE,
+    }));
+    // Refused, not answered: the pages load the SDK with an integrity hash,
+    // which a stand-in body fails with an error of its own on the console.
+    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort('blockedbyclient'));
+}
 
 // PX sandbox rig (tests/px-rig.mjs, `npm run test:px`): a spec that sets
 // `test.use({ pxEmulator: true })` has its pages opted into the local
@@ -90,8 +118,11 @@ export async function prepareContext(context, { pxEmulator = false, cameraSwitch
 export const test = base.extend({
     pxEmulator: [false, { option: true }],
     cameraSwitch: ['off', { option: true }],
-    context: async ({ context, pxEmulator, cameraSwitch }, use) => {
+    // false, true (the fake's teacher signed in) or installFakeFirebase's options.
+    fakeFirebase: [false, { option: true }],
+    context: async ({ context, pxEmulator, cameraSwitch, fakeFirebase }, use) => {
         await prepareContext(context, { pxEmulator, cameraSwitch });
+        if (fakeFirebase) await installFakeFirebase(context, fakeFirebase === true ? {} : fakeFirebase);
         await use(context);
     },
 });
