@@ -336,6 +336,20 @@
         send(buildPayload(errorType, message, stack));
     }
 
+    // A Content-Security-Policy violation, already reduced by js/csp-report.js
+    // to the directive, the blocked origin and the source file and line. It
+    // needs neither the session id nor the teacher's, so it carries neither:
+    // the report is the admin's alone (firestore.rules let a teacher read
+    // only a report that names them).
+    function reportCspViolation(message, stack) {
+        if (reportedThisSession >= SESSION_CAP) return;
+        reportedThisSession++;
+        const payload = buildPayload('csp-violation', message, stack);
+        delete payload.sessionId;
+        delete payload.teacherUid;
+        send(payload);
+    }
+
     // Is a user signed in on this page? A page without the auth SDK has no
     // way to be, so its reports wait for the next page that does.
     function hasUser() {
@@ -389,6 +403,9 @@
     window.MarsvetErrorReporting = {
         reportError: function (message, stack) {
             reportError('manual', message, stack || '');
+        },
+        reportCsp: function (message, stack) {
+            reportCspViolation(message, stack || '');
         },
         flush: flushOfflineQueue
     };
