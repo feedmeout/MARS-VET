@@ -32,12 +32,13 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const RULES = read('firestore.rules');
 
 // Code only — a comment quotes the old single-id filing in its comments.

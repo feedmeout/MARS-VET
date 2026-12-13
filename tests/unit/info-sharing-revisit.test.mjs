@@ -28,11 +28,12 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 function loadCases() {
     const logged = [];
@@ -172,7 +173,7 @@ test('no live caller bypasses the deduped entry point', () => {
     const la = read('ar-app/analytics/la-module.js');
     assert.match(la, /trackInfoSharing\(role, method, infoId, locationIndex\) \{/,
         'the un-deduped LA method still exists');
-    const callers = [read('ar-app/app.js'), read('ar-app/js/collaboration-ui.js'),
+    const callers = [appSource(), read('ar-app/js/collaboration-ui.js'),
                      read('ar-app/js/rashomon-narrative.js')].join('\n');
     assert.ok(!/LA\.trackInfoSharing\(/.test(callers),
         'nothing may call the LA tracker directly — CASES.trackInfoSharing is the one entry point');

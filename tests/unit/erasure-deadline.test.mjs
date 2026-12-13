@@ -34,6 +34,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -167,7 +168,7 @@ test('the same function already deadlined its auth step, for this reason', () =>
 
 test('and the local wipe still runs after the call, where it always did', () => {
     // The reason the deadline matters: everything below is downstream of it.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     const file = app.indexOf('await window.DataErasure.fileRequest');
     assert.notEqual(file, -1);
     const sweep = app.indexOf('marsvet_pseudonymised_ids', file);

@@ -19,14 +19,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 // Pull one method out of app.js by matching braces from its signature.
 function extractMethod(src, signature) {
@@ -56,7 +51,7 @@ function extractMethod(src, signature) {
     return src.slice(open, i + 1);
 }
 
-const APP_SRC = read('ar-app/app.js');
+const APP_SRC = appSource();
 const BODY = extractMethod(APP_SRC, '_onPendingSubmissionRemoved(docId, data) {');
 // The fix factored two helpers out of the handler — the role-aware button
 // restorer and the same-location predicate the fix guards on. Lifted the same

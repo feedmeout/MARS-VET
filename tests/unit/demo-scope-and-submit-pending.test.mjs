@@ -29,12 +29,13 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const FS_SRC = read('ar-app/analytics/firebase-service.js');
-const APP_SRC = read('ar-app/app.js');
+const APP_SRC = appSource();
 
 /** Brace-match a method out of the source, skipping strings AND comments. */
 function lift(src, signature) {

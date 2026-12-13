@@ -30,7 +30,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -254,5 +254,5 @@ test('the spec is cached, so the AR surface has vocabulary offline', () => {
 test('app.js still initialises it too — this adds a surface, not a move', () => {
     // The student shell must keep working. A "fix" that relocated the init
     // would trade one dead surface for another.
-    assert.match(read('ar-app/app.js'), /window\.MarsVocab\.init\(\{ dict: spec\.dict \|\| \{\}, lang: lang \}\)/);
+    assert.match(appSource(), /window\.MarsVocab\.init\(\{ dict: spec\.dict \|\| \{\}, lang: lang \}\)/);
 });

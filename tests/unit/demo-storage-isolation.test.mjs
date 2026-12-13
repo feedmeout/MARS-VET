@@ -21,7 +21,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -196,7 +196,7 @@ test('a real tab\u2019s clean-ups leave a running demo alone', () => {
         assert.equal(store.has(k), true, `${k} was swept`);
     }
     // The other two clean-ups match app prefixes with the patterns read below.
-    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = appSource();
     const withdraw = app.match(/if \((\/\^marsvet[^\n]*?\/i)\.test\(k\)\)/);
     assert.ok(withdraw, 'the consent-withdrawal sweep moved');
     const re = new Function('return ' + withdraw[1])();

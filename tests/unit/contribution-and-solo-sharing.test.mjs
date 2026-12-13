@@ -59,12 +59,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const COLLAB = read('ar-app/js/collaboration-ui.js');
 const BV3 = read('ar-app/js/briefing-v3.js');
 

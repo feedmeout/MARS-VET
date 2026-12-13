@@ -30,12 +30,13 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const SRC = read('ar-app/js/writing-task-timer.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const KEY = 'marsvet-writing-deadline';
 
 /** A fresh page holding the real module; `session` is the tab's sessionStorage. */

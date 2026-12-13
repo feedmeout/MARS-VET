@@ -32,7 +32,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -103,7 +103,7 @@ test('adoptSession still dedupes — the guard is the point of the id', () => {
 test('app.js still calls adoptSession on admission', () => {
     // If the call goes, the banner stops being re-pointed at all and the
     // whole area needs re-reading.
-    assert.match(read('ar-app/app.js'),
+    assert.match(appSource(),
         /window\.SessionResume\.adoptSession === 'function'\) \{\s*\n\s*window\.SessionResume\.adoptSession\(\);/);
 });
 

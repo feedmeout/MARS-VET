@@ -19,6 +19,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -70,7 +71,7 @@ test('the deprecated shim is STILL THERE — removing it is a separate decision'
 
 test('the four consent kill switches survived the rename', () => {
     // A typo here silences a GDPR path, and it fails silently, so the count is pinned.
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     const kills = (app.match(/window\.LA\.isActive = false;/g) || []).length;
     assert.equal(kills, 4, `expected 4 consent kill switches, found ${kills}`);
     assert.ok(!/window\.LearningAnalytics\.isActive/.test(app),

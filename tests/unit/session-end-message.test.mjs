@@ -16,7 +16,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -71,7 +71,7 @@ test('3. both surfaces say the same thing, and the English fallbacks match the d
 });
 
 test('4. premise: a teacher End hands the unsent reports in, as the deadline does', () => {
-    const app = read('ar-app/app.js');
+    const app = appSource();
     const at = app.indexOf('_lockOutLiveSession(lockedDoc) {');
     assert.notEqual(at, -1, '_lockOutLiveSession must still exist');
     const body = app.slice(at, at + 8000);

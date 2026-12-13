@@ -33,7 +33,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -138,7 +138,7 @@ test('real navigations still push', () => {
     // progress page or the leaderboard are places the student chose to go,
     // and Back should bring them home.
     assert.match(HUB, /window\.location\.href = 'teacher-dashboard\/index\.html'/);
-    const APP = code(read('ar-app/app.js'));
+    const APP = code(appSource());
     assert.match(APP, /window\.location\.href = 'student-progress\.html\?focus=leaderboard'/);
     const INDEX = code(read('ar-app/index.html'));
     assert.match(INDEX, /data-on-click="window\.location\.href='student-progress\.html'"/);

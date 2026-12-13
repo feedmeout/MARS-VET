@@ -22,15 +22,11 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { appSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const NB = read('ar-app/js/narrative-branching.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 /** The comment block above the reputation delta in recordDecision(). */
 function deltaComment() {

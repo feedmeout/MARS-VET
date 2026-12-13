@@ -50,13 +50,13 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = read('ar-app/hub.html');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const TIMER = read('ar-app/js/session-timer.js');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
 const SEAMS = read('ar-app/analytics/export-seams.js');

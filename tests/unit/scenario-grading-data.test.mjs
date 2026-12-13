@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const AR_APP = resolve(here, '..', '..', 'ar-app');
@@ -55,7 +56,7 @@ function makeContext() {
 
 const ctx = makeContext();
 vm.runInContext(readFileSync(resolve(AR_APP, 'scenarios-data.js'), 'utf8'), ctx, { filename: 'scenarios-data.js' });
-vm.runInContext(readFileSync(resolve(AR_APP, 'app.js'), 'utf8'), ctx, { filename: 'app.js' });
+vm.runInContext(appSource(), ctx, { filename: 'app.js' });
 
 // Bare-identifier SCENARIOS_DATA lives in the context's global lexical scope.
 const DATA = vm.runInContext('SCENARIOS_DATA', ctx);

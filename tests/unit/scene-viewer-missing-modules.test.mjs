@@ -23,7 +23,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -189,7 +189,7 @@ test('arming is guarded exactly the way app.js guards its resume path', () => {
     assert.match(guard, /!window\.LA\.isActive \|\| !window\.LA\.sessionData \|\|/);
     assert.match(guard, /window\.LA\.sessionData\.scenarioId !== scenarioId/);
     // The same shape app.js uses, so the two resume paths cannot diverge.
-    assert.match(code(read('ar-app/app.js')),
+    assert.match(code(appSource()),
         /!window\.LA\.isActive \|\|\s*!window\.LA\.sessionData \|\|\s*window\.LA\.sessionData\.scenarioId !== scenarioId/);
 });
 

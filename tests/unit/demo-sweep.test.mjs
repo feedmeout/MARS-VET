@@ -22,7 +22,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -144,7 +144,7 @@ test('the DEMO bar is nowhere near the build badge where a page has one', () => 
 // The open demo's simulated teammates, said where they matter.
 // ---------------------------------------------------------------------------
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const I18N = read('ar-app/js/login-i18n.js');
 
 test('only the open demo’s student entry says the team is simulated', () => {

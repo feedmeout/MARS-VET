@@ -20,11 +20,11 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const APP = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+const APP = appSource();
 const INDEX = readSource(resolve(repo, 'ar-app/index.html'), 'utf8');
 
 /** The comment block directly above populateARContent. */

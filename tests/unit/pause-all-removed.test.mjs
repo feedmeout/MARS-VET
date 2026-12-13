@@ -25,7 +25,7 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -105,6 +105,6 @@ test('Broadcast really does reach students — the stated alternative', () => {
     // The comment tells the teacher-facing story that Broadcast covers "tell
     // everyone something". That has to be true.
     assert.match(code(DASH), /sendMessageToGroup|collection\('hints'\)/);
-    const app = read('ar-app/app.js');
+    const app = appSource();
     assert.match(app, /_initTeacherHintsListener/);
 });

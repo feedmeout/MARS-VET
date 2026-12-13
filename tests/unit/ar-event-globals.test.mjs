@@ -22,14 +22,10 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { appSource, repoSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const read = (rel) => repoSource(rel);
+const APP = appSource();
 const LA = read('ar-app/analytics/la-module.js');
 
 const AR_EVENTS = ['ar_view_opened', 'ar_markers_launched', 'ar_capture'];

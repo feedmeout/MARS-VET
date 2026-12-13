@@ -20,6 +20,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -32,7 +33,7 @@ test('the premise — the live queue key is marsvet-fb-offline-queue, and nothin
     const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     for (const rel of ['ar-app/js/offline-manager.js', 'ar-app/analytics/firebase-service.js',
                        'ar-app/analytics/la-module.js', 'ar-app/app.js']) {
-        assert.ok(!/setItem\('marsvet-offline-queue'/.test(code(read(rel))),
+        assert.ok(!/setItem\('marsvet-offline-queue'/.test(code(repoSource(rel))),
             `${rel} writes the legacy key`);
     }
 });

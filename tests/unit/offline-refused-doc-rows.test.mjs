@@ -22,6 +22,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -29,7 +30,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const PWA = read('docs/architecture/08-pwa-offline.md');
 const FLOW = read('docs/architecture/01-student-flow.md');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const LOCK = read('ar-app/js/session-lock.js');
 
 test('case 1: 08-pwa-offline.md names all four goLocal reasons', () => {

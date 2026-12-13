@@ -37,11 +37,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 test('a sync try/catch cannot catch an async rejection — the bug, demonstrated', async () => {
     // Establishes WHY a sync try/catch is dead code here, instead of
@@ -117,7 +118,7 @@ test('no un-awaited, unhandled submitWritingTask call remains', () => {
     // The scan that stops a fourth call site appearing with the same shape.
     const offenders = [];
     for (const rel of ['ar-app/app.js', 'ar-app/js/session-timer.js']) {
-        const src = read(rel);
+        const src = repoSource(rel);
         src.split('\n').forEach((line, i) => {
             if (!/\bsubmitWritingTask\(/.test(line)) return;
             if (/async submitWritingTask|_submitWritingTaskInner/.test(line)) return;

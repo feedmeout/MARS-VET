@@ -22,7 +22,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -160,7 +160,7 @@ test('case 7: scene-viewer loads the module and initializes it', () => {
 test('case 8: the classroom entry path arms it too', () => {
     // startScenario() was the only initialize() call site, and live classes
     // do not enter through startScenario — same gap CASES/LA/LivingStory had.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     const calls = APP.match(/window\.NarrativeBranch(\.|\s*&&[\s\S]{0,400}?)initialize\(/g) || [];
     assert.ok(calls.length >= 2,
         'both entry paths must initialize the record (found ' + calls.length + ')');

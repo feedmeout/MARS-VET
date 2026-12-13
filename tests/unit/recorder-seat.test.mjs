@@ -47,14 +47,14 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const SEAT = readSource(resolve(repo, 'ar-app', 'js', 'recorder-seat.js'), 'utf8');
 const RULES = readSource(resolve(repo, 'firestore.rules'), 'utf8');
 const DS = readSource(resolve(repo, 'ar-app', 'js', 'decision-system.js'), 'utf8');
-const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const APP = appSource();
 const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
 const SCENE = readSource(resolve(repo, 'ar-app', 'scene-viewer.html'), 'utf8');
 const SW = readSource(resolve(repo, 'ar-app', 'sw.js'), 'utf8');

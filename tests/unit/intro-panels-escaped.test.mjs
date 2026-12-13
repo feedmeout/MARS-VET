@@ -22,14 +22,9 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 /** A method body, brace-matched from its signature (never byte offsets). */
 function body(src, sig) {

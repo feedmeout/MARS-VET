@@ -34,6 +34,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -252,7 +253,7 @@ test('checkClaim stays out of the way without a roster, history or slot', () => 
 
 // ── app.js wiring ───────────────────────────────────────────────────────────
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 // A method body, skipping braces inside strings and comments.
 function method(src, sig) {
     const at = src.indexOf('\n    ' + sig);

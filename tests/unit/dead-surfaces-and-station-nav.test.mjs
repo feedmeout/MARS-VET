@@ -28,11 +28,11 @@ import { strict as assert } from 'node:assert';
 import { readdirSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const OVERLAY = read('ar-app/js/ar-overlay.js');
 const VIEWER = read('ar-app/scene-viewer.html');
 const DIALOGUE = read('ar-app/js/dialogue-system.js');

@@ -42,12 +42,13 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const CASES_SRC = read('ar-app/js/cases-framework.js');
 
 // ── the class matcher ───────────────────────────────────────────────────────

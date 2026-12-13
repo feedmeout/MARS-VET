@@ -36,7 +36,7 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -260,7 +260,7 @@ test('the paper-condition notice is fully Greek, buttons and footnote too', () =
         assert.equal(entry.el, true, `${key} needs Greek — the modal is the whole point`);
     }
     // And the modal actually reads them, instead of carrying its own copy.
-    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = appSource();
     for (const key of ['paper.notice.profile', 'paper.notice.rankings',
                        'paper.notice.surveyHint2']) {
         assert.ok(app.includes(`window.i18nT('${key}'`), `${key} must be used by the notice`);

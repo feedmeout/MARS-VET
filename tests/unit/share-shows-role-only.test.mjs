@@ -28,6 +28,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -35,7 +36,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const RN = read('ar-app/js/rashomon-narrative.js');
 const DLG = read('ar-app/js/dialogue-system.js');
 const COLLAB = read('ar-app/js/collaboration-ui.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 /** A method body, brace-matched from its signature. */
 function body(src, sig) {

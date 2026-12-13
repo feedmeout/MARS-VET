@@ -37,7 +37,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
@@ -48,7 +48,7 @@ const LOGIN = read('ar-app/js/login-i18n.js');
 const SWITCH_PATH = 'ar-app/js/lang-switch.js';
 const VIEWER = read('ar-app/scene-viewer.html');
 const INDEX = read('ar-app/index.html');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const DEMO = read('ar-app/js/demo-mode.js');
 
 const ROLES = {

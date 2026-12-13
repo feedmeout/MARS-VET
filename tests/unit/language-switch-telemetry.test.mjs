@@ -24,12 +24,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const read = (p) => readSource(resolve(root, p), 'utf8');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const LA = read('ar-app/analytics/la-module.js');
 const SV = read('ar-app/scene-viewer.html');
 

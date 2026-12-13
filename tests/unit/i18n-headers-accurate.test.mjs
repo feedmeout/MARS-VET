@@ -26,7 +26,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -44,7 +44,7 @@ test('login-i18n.js header names every page that loads it', () => {
     }
     assert.match(h, /window\.LoginI18n\.map/, 'header says JS modules resolve through LoginI18n.map');
     assert.match(h, /window\.i18nT/, 'and names the app.js helper');
-    assert.match(read('ar-app/app.js'), /window\.LoginI18n\.map\[key\]/, 'app.js really does');
+    assert.match(appSource(), /window\.LoginI18n\.map\[key\]/, 'app.js really does');
 });
 
 test('login-i18n.js header no longer claims a two-page scope', () => {

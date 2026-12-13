@@ -28,13 +28,14 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
 const LOCK = read('ar-app/js/session-lock.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 // Code only — a comment quotes the old unscoped calls in its comment.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');

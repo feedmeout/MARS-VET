@@ -31,14 +31,14 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const DATA_EXPORT = read('ar-app/analytics/data-export.js');
 const RAE = read('ar-app/analytics/research-analytics-export.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const INDEX = read('ar-app/index.html');
 const I18N = read('ar-app/js/login-i18n.js');
 const DASH_JS = read('ar-app/teacher-dashboard/dashboard.js');

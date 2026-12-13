@@ -34,14 +34,14 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const GM = read('ar-app/js/guest-mode.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 
 /** The real module, executed over a stubbed localStorage. */
 function guestMode(store) {

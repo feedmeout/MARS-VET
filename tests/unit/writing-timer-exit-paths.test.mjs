@@ -31,13 +31,13 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const TIMER_SRC = read('ar-app/js/writing-task-timer.js');
 const INDEX = read('ar-app/index.html');
 

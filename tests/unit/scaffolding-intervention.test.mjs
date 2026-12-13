@@ -35,6 +35,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -126,7 +127,7 @@ test('High still emits the bump', () => {
 test('the student handler still hard-sets high and ignores delta', () => {
     // The hard-set is WHY Low is excluded. If the handler ever becomes level-aware,
     // revisit — the Low button can then be wired up.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     // Brace-match rather than slicing to the "next" method name —
     // _scaffoldOverrideKey is defined BEFORE the handler, so an indexOf boundary
     // silently produces an empty slice and the assertions vacuously pass.

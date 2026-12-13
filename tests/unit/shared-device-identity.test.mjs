@@ -16,7 +16,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -239,7 +239,7 @@ test('the consent-withdrawal sweep in app.js stays separate', () => {
     // `new Set([...])` line would fail whenever a legitimate key joins the set
     // (marsvet-erasure-queue did). What matters is that the consent
     // and guest keys survive and the withdrawal sweep is still its own.
-    const app = readSource(resolve(repo, 'ar-app/app.js'), 'utf8');
+    const app = appSource();
     const m = app.match(/const preserve = new Set\(\[([^\]]*)\]\);/);
     assert.ok(m, 'the withdrawal path must still build its own preserve set');
     assert.ok(m[1].includes('this.STORAGE_KEY'),

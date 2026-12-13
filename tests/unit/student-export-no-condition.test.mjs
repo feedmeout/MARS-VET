@@ -22,7 +22,7 @@ import { strict as assert } from 'node:assert';
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -91,12 +91,12 @@ test('the export button is still gone, by name and by label', () => {
     // the other looking sufficient.
     const html = read('ar-app/index.html');
     assert.ok(!html.includes('exportResponses'));
-    assert.ok(!read('ar-app/app.js').includes('exportResponses'));
+    assert.ok(!appSource().includes('exportResponses'));
 });
 
 test('app.js builds no research payload for the student to take away', () => {
     // The specific shape the fix removed: a serialised object carrying the arm.
-    const app = read('ar-app/app.js');
+    const app = appSource();
     assert.ok(!/JSON\.stringify\([^)]*condition/i.test(app),
         'nothing in the student app may serialise the condition into a blob');
 });

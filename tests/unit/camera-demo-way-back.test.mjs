@@ -62,7 +62,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -72,7 +72,7 @@ const VIEWER = read('ar-app/scene-viewer.html');
 const INDEX = read('ar-app/index.html');
 const DEMO_HTML = read('ar-app/camera-demo.html');
 const DEMO_JS = read('ar-app/js/camera-demo.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const DEMO_MODE = read('ar-app/js/demo-mode.js');
 
 const CAMERA_DEMO = { 'marsvet-demo-mode': '1', 'marsvet-camera-demo': '1' };

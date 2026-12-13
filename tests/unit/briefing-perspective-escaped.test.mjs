@@ -43,6 +43,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -175,7 +176,7 @@ test('case 5b: a Scene Builder perspective holding only a key detail renders, wi
     assert.ok(!html.includes('bv3-who') && !html.includes('bv3-clock'), 'and no empty who line or clock is left behind');
     // There is no second, app.js copy of the card to keep in step: the
     // method is a call into the module.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     assert.match(APP, /renderAsymmetricConditionContent\(location, roleName\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.roleCard\(this, location\) : '';\s*\}/);
 });
 

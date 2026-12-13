@@ -34,7 +34,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -42,7 +42,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const STUDENT = read('ar-app/student-login.html');
 const TEACHER = read('ar-app/teacher-login.html');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const MS = read('ar-app/js/ms-states.js');
 const CSS = read('ar-app/app-styles.css');
 const I18N = read('ar-app/js/login-i18n.js');

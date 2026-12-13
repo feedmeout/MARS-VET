@@ -44,6 +44,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -125,7 +126,7 @@ test('saveState is the choke point, so no other caller can resurrect it either',
 test('withdrawal also drops the LIVE copy, so "delete" deletes', () => {
     // Refusing to re-persist is not deletion: the log is still in memory, still
     // readable, and one bug away from being written somewhere else.
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     assert.match(app, /window\.RoleCompliance\.clearState\(\)/,
         'revokeConsent must clear the in-memory action log, not just the stored one');
     const at = app.indexOf('const preserve = new Set([');
@@ -155,7 +156,7 @@ test('a consented student is unaffected — normal logging still persists', () =
 // ── 2. the stream says what it is ───────────────────────────────────────────
 
 test('type_response is logged when the student TYPES, not when the panel opens', () => {
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
 
     // It must no longer fire from the panel-open path.
     const openBody = methodBody(app, 'showWritingTask() {');
@@ -171,7 +172,7 @@ test('type_response is logged when the student TYPES, not when the panel opens',
 });
 
 test('the log fires once per writing session, not on every keystroke', () => {
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     // The flag must be reset when a new writing task opens, or the second
     // station of the lesson silently records nothing.
     const openBody = methodBody(app, 'showWritingTask() {');
@@ -192,7 +193,7 @@ test('the declared action set IS the logged action set — a recorded decision, 
     assert.deepEqual(declared, ['submit_writing', 'type_response'],
         'the declared action set changed — that is a design decision, record it');
 
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     const logged = new Set([...app.matchAll(/RoleCompliance\.logAction\('([a-z_]+)'/g)].map((m) => m[1]));
     // Wrapper paths: a wrapper counts as logged only if app code calls it.
     const rcCode = code(rc);
@@ -213,7 +214,7 @@ test('no orphan wrapper methods survive for dropped actions', () => {
     // The seven uncalled wrappers went with their declarations; a new wrapper
     // without a caller would be dead code presented as live.
     const rcCode = code(read('ar-app/js/role-compliance.js'));
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     const wrappers = [...rcCode.matchAll(/^\s{4}(log[A-Za-z]+)\(/gm)]
         .map((m) => m[1]).filter((n) => n !== 'logAction');
     const uncalled = wrappers.filter((n) => !app.includes('RoleCompliance.' + n + '('));

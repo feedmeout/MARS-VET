@@ -20,7 +20,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -193,7 +193,7 @@ test('every surface that starts Rashomon sets its language first', () => {
     // Init AND the toggle, on BOTH pages. A student whose app is already Greek
     // never toggles, and a student who toggles mid-scene must not be left in
     // the language the page opened in.
-    const APP = read('ar-app/app.js');
+    const APP = appSource();
     const VIEWER = read('ar-app/scene-viewer.html');
     for (const [src, name] of [[APP, 'app.js'], [VIEWER, 'scene-viewer.html']]) {
         const calls = (src.match(/RashomonNarrative\.setLanguage\(/g) || []).length;

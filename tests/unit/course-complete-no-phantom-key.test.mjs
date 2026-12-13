@@ -20,11 +20,12 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP_DIR = resolve(repo, 'ar-app');
-const APP = readFileSync(resolve(APP_DIR, 'app.js'), 'utf8');
+const APP = appSource();
 
 /** Brace-match a method out of the class, skipping strings and comments. */
 function lift(signature) {

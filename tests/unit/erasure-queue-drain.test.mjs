@@ -24,6 +24,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -37,7 +38,7 @@ const QUEUE_KEY = 'marsvet-erasure-queue';
  * instead of pinning the whole literal.
  */
 function preserveSet() {
-    const src = read('ar-app/app.js');
+    const src = appSource();
     const at = src.indexOf('const preserve = new Set([');
     assert.notEqual(at, -1, "revokeConsent's preserve set is gone — re-point this test");
     const close = src.indexOf('])', at);
@@ -204,7 +205,7 @@ test('revokeConsent preserves the queue through its own sweep', () => {
 });
 
 test('revokeConsent awaits the filing before wiping', () => {
-    const src = read('ar-app/app.js');
+    const src = appSource();
     assert.match(src, /async revokeConsent\(clearData = false\)/,
         'revokeConsent must be async to await the filing');
     // The fix turned the single call into a loop over every id the device wrote
@@ -229,7 +230,7 @@ test('both sweeps preserve the queue key', () => {
     // the consent record. They must still agree about the queue key.
     assert.ok(read('ar-app/firebase-config.js').includes("'marsvet-erasure-queue': 1"),
         'the device-handover sweep must preserve the queue');
-    assert.ok(read('ar-app/app.js').includes("'marsvet-erasure-queue'"),
+    assert.ok(appSource().includes("'marsvet-erasure-queue'"),
         'the withdrawal sweep must preserve the queue');
 });
 

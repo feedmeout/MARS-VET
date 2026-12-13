@@ -17,7 +17,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -76,7 +76,7 @@ test('the cascade key is the field the app actually writes', () => {
     // do not carry deletes nothing and still reports success. app.js writes
     // the pendingSubmissions doc as a fixed literal, so the field name is
     // checkable at the write site.
-    assert.match(read('ar-app/app.js'), /recorderStudentId:\s*this\.studentId/,
+    assert.match(appSource(), /recorderStudentId:\s*this\.studentId/,
         'app.js must still write recorderStudentId onto the pending submission');
     // And the rules field allowlist must still permit it — if the field were
     // renamed there, writes would be denied and the cascade key would rot.

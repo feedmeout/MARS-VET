@@ -47,11 +47,11 @@ import { strict as assert } from 'node:assert';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, isInlinedPageScript } from './page-source.mjs';
+import { readSource, isInlinedPageScript, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
+const read = (rel) => repoSource(rel);
 const INDEXES = JSON.parse(read('firestore.indexes.json')).indexes;
 
 /** Comments quote old queries; the census must count code only. */

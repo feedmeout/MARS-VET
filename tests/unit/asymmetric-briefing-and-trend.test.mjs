@@ -51,7 +51,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -174,7 +174,7 @@ test('the premise — the role card and the shared brief take their rules from o
     // No surface strips a marker by its own pattern.
     assert.ok(!/stripAll|stripLeading/.test(b), 'the renderer leaves the rules to the model');
     // app.js draws both through the module.
-    const app = code(read('ar-app/app.js'));
+    const app = code(appSource());
     assert.match(app, /renderAsymmetricConditionContent\(location, roleName\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.roleCard\(this, location\) : '';/);
     assert.match(app, /renderSymmetricConditionContent\(location\) \{\s*return window\.MarsBriefingV3 \? window\.MarsBriefingV3\.teamBrief\(this, location\) : '';/);
 });

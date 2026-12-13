@@ -28,6 +28,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -35,7 +36,7 @@ const read = (rel) => readFileSync(resolve(repo, rel), 'utf8');
 
 const TIMER = read('ar-app/js/writing-task-timer.js');
 const SESSION = read('ar-app/js/session-timer.js');
-const APP = read('ar-app/app.js');
+const APP = appSource();
 const I18N = read('ar-app/js/login-i18n.js');
 
 /** One member of the WritingTaskTimer object literal. */

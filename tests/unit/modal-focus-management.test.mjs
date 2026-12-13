@@ -28,12 +28,12 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource } from './page-source.mjs';
+import { readSource, appSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const APP = readSource(resolve(repo, 'ar-app', 'app.js'), 'utf8');
+const APP = appSource();
 const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
 const STATES = readSource(resolve(repo, 'ar-app', 'js', 'ms-states.js'), 'utf8');
 
