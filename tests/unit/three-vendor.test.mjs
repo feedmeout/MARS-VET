@@ -41,7 +41,8 @@ function listed(dir) {
 
 test('the vendored three.js files are the pinned 0.160.1 files, and only those', () => {
     for (const [f, h] of Object.entries(PINNED)) assert.equal(sha384(f), h, `vendor/three/0.160.1/${f} changed`);
-    assert.deepEqual(listed(DIR).filter((f) => f !== 'README.md').sort(), Object.keys(PINNED).sort());
+    // README.md, and manifest.json, which scripts/vendor-libs.mjs writes (vendor-libs.test.mjs).
+    assert.deepEqual(listed(DIR).filter((f) => f !== 'README.md' && f !== 'manifest.json').sort(), Object.keys(PINNED).sort());
 });
 
 test('the licence is MIT and ships with the code', () => {

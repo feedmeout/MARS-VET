@@ -27,7 +27,7 @@ test.beforeEach(async ({ context }) => {
     // The demonstration needs no third-party script (the stand-in replaces
     // the Firebase SDK, the hub has its own copy of the icon set).
     // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
-    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\/|\/vendor\/firebase\//,
+    await context.route(/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\/|\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 

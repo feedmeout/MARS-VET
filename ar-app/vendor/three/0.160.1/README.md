@@ -18,4 +18,11 @@ imports both names.
   and `examples/jsm/libs/meshopt_decoder.module.js`, which unpacks the
   stations' meshopt-compressed models.
 - Licence: MIT, in `LICENSE` beside this file (copied from the package).
-- Pinned by `tests/unit/three-vendor.test.mjs`, which checks each file's SHA-384.
+- Copied by `scripts/vendor-libs.mjs` from the version
+  `scripts/vendor-libs/package.json` pins, with a `manifest.json` of each
+  file's SHA-384 (the same bytes as jsDelivr's and unpkg's copies, checked with
+  `--check-cdn`). Pinned by `tests/unit/vendor-libs.test.mjs`, which checks the
+  files against the manifest, and by `tests/unit/three-vendor.test.mjs`, which
+  checks each file's SHA-384.
+- Served with a one-year immutable cache header (`firebase.json`): an upgrade
+  is a new folder, never a changed file.

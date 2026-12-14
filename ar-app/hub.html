@@ -5145,12 +5145,10 @@ Remember to:
 
     <!-- Lucide icons — used by the attention queue cards. The script attaches
          window.lucide and is safe to load on a page that doesn't use it.
-         Vendored copy first (school networks routinely block CDNs); the
-         unpkg copy is only a fallback for a missing/partial deploy of
-         vendor/ — document.write keeps the fallback synchronous, exactly
-         like a plain script tag. -->
-    <script src="vendor/lucide.min.js"></script>
-    <script src="js/pages/hub/lucide-fallback.js"></script>
+         Self-hosted (school networks routinely block CDNs); the file and its
+         hash are in vendor/lucide/0.469.0/manifest.json
+         (scripts/vendor-libs.mjs). -->
+    <script src="vendor/lucide/0.469.0/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM"></script>
 
     <!-- teacher attention queue. Controller subscribes to the
          existing classSession + Firestore listeners and renders the

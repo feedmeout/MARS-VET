@@ -21,7 +21,7 @@ import { test, expect, settled } from '../fixtures.mjs';
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 test.beforeEach(async ({ context }) => {
     // Not on the fake: firebase-config.js is what puts the demo's own backend (js/demo-mode.js) in place.
-    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/|\/vendor\/firebase\//,
+    await context.route(/\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 

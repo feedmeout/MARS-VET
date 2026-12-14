@@ -16,7 +16,8 @@
  * completion, stays visible, and offers something to press.
  *
  * Not hypothetical for MARS-VET. EU schools commonly block Google Fonts on
- * GDPR grounds, CDNs like unpkg are blocked by content filters, and classroom
+ * GDPR grounds, CDNs are blocked by content filters (so every script library
+ * is self-hosted now, in vendor/, and the CSP names no CDN), and classroom
  * wifi is exactly where a third-party request stalls rather than failing fast
  * — the worst case, because a stalled request blocks for ever while a refused
  * one fails in milliseconds.
@@ -42,8 +43,6 @@ const REFUSED = [
     FIREBASE_SDK,
     '**://www.gstatic.com/**',
     '**://www.google.com/**',
-    '**://unpkg.com/**',
-    '**://cdn.jsdelivr.net/**',
 ];
 
 // HUNG — never answers at all, which is the case that actually froze pages
@@ -149,8 +148,6 @@ const HUNG_ALL = [
     FIREBASE_SDK,
     '**://www.gstatic.com/**',
     '**://www.google.com/**',
-    '**://unpkg.com/**',
-    '**://cdn.jsdelivr.net/**',
     '**://fonts.googleapis.com/**',
     '**://fonts.gstatic.com/**',
 ];

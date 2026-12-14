@@ -441,18 +441,18 @@ third-party tags everything the teacher typed was discarded by that reload.
 |---|---|---|
 | `www.google.com` / `www.gstatic.com/recaptcha/` | reCAPTCHA v3, loaded by App Check on the research hosts (not on a local host without a debug token) | every page that starts Firebase |
 | `fonts.googleapis.com` / `fonts.gstatic.com` | Commissioner + Roboto Condensed + JetBrains Mono (+ Newsreader on the scene viewer) | see webfont strategy |
-| `unpkg.com` | Lucide icons — **fallback only** | `ar-app/hub.html`, `ar-app/teacher-dashboard/index.html` |
-| `cdn.jsdelivr.net` | Chart.js 4.4.1 — **fallback only** | `ar-app/teacher-dashboard/index.html`, `ar-app/analytics/teacher-dashboard.html` |
-
-The two CDN libraries are **vendored first**. `ar-app/vendor/` holds
-`chart.umd.min.js`, `lucide.min.js` and `qrcode.min.js`; the pages load the local
-copy with a plain tag and only `document.write` the CDN tag if the global is
-still missing — "school networks routinely block CDNs; the CDN copy is only a
-fallback for a missing/partial deploy of `vendor/`". `document.write` keeps the
-fallback synchronous, exactly like a plain script tag. `ar-app/hub.html` loads
-`vendor/qrcode.min.js` with no CDN fallback at all. Of `ar-app/vendor/`, only the
-Firebase SDK files the student pages load are precached; the libraries above
-serve teacher surfaces, which the worker does not precache.
+No script comes from a CDN, and the CSP lets none in: school networks
+routinely block CDNs. `ar-app/vendor/` holds `qrcode.min.js` and one versioned
+folder per library, `chart.js/4.4.1/`, `lucide/0.469.0/`, `three/0.160.1/` and
+`mindar/1.2.5/`, copied byte for byte by `scripts/vendor-libs.mjs` from the npm
+packages `scripts/vendor-libs/package.json` pins, with a `manifest.json` of
+SHA-384 hashes; the Chart.js and Lucide tags carry theirs as `integrity`. Of
+`ar-app/vendor/`, only the Firebase SDK files the student pages load are
+precached. Chart.js and Lucide serve teacher surfaces, which the worker does not
+precache; three.js and MindAR load only when "See in 3D" or the camera is
+tapped, and the fetch handler caches them then, like any same-origin file.
+`firebase.json` serves each versioned folder with the one-year immutable
+header described below.
 
 The Firebase compat SDK is served from the site as well:
 `ar-app/vendor/firebase/<version>/`, the published build byte for byte, copied
@@ -510,7 +510,7 @@ left `ar-app/index.html` still freezing, because `ar-app/app-styles.css` carried
 `@import`. `ar-app/teacher-dashboard/dashboard.css` now opens with a comment
 saying the font must come from a non-blocking `<link>` and never an `@import`
 here. `tests/e2e/third-party-outage.spec.mjs` is the general guard: it *refuses*
-the Firebase SDK, google/unpkg/jsdelivr and *hangs* the two font origins (an aborted request
+the Firebase SDK and Google's hosts and *hangs* the two font origins (an aborted request
 resolves in milliseconds and would not reproduce the freeze), then asserts each of
 ten pages still parses to completion, stays visible and offers something to press.
 
@@ -528,8 +528,9 @@ Two rules, both pinned by `tests/unit/parser-blocking-scripts-cached.test.mjs`:
    branch of the fetch handler with no timeout, and a stalled socket froze the
    page permanently.
 
-The teacher surfaces take the other approach: put the watchdog first, vendor the
-library, and use `document.write` for the CDN fallback so it stays synchronous.
+The teacher surfaces take the other approach: put the watchdog first and load
+the self-hosted library (`vendor/<lib>/<version>/`) with a plain tag, with no CDN
+fallback.
 
 ### Firestore offline persistence
 
@@ -752,6 +753,7 @@ rather than as drift.
 | `**/*.js` | `no-cache, must-revalidate` | — |
 | `**/*.css` | `no-cache, must-revalidate` | — |
 | `**/*.json` | `no-cache, must-revalidate` | — |
+| `/vendor/firebase/**`, `/vendor/three/**`, `/vendor/mindar/**`, `/vendor/chart.js/**`, `/vendor/lucide/**` | `public, max-age=31536000, immutable` | — (after the `.js` and `.json` rules, so it wins; the version is in the path) |
 | `/sw.js` | `no-cache, no-store, max-age=0, must-revalidate` | — |
 | `/version.json` | `no-cache, no-store, max-age=0, must-revalidate` | — |
 | `/` | `no-cache, must-revalidate` | the same security set as `**/*.html` — the root URL does not match that glob, and it is the front door |

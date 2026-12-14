@@ -18,11 +18,14 @@ numbered tap rings anchored to fixed points of the artwork.
 
 Evidence (switch off):
 
-- `ar-app/vendor/` holds `chart.umd.min.js`, `lucide.min.js`, `qrcode.min.js`
-  and, for the camera mode only, `mindar/1.2.5/` (MindAR image tracking). No
-  A-Frame, AR.js, three.js or WebXR shim is vendored, nothing is loaded from a
-  CDN, and MindAR is never a script tag: `js/camera-mode.js` imports it when a
-  station starts the camera, which the switch prevents.
+- `ar-app/vendor/` holds `qrcode.min.js`, the versioned folders of the
+  teacher pages' libraries (`chart.js/4.4.1/`, `lucide/0.469.0/`), the Firebase
+  SDK, `three/0.160.1/` (the 3D models and the 3D test page) and, for the camera
+  mode only, `mindar/1.2.5/` (MindAR image tracking). No A-Frame, AR.js or
+  WebXR shim is vendored, nothing is loaded from a CDN (the
+  Content-Security-Policy lets none in), and MindAR is never a script tag:
+  `js/camera-mode.js` imports it when a station starts the camera, which the
+  switch prevents.
 - `getUserMedia` appears in one file, `ar-app/js/camera-mode.js`, and only on a
   path the switch gates (`CameraAR.forStation` returns null for every station
   while it is off). `tests/unit/camera-ar-switch.test.mjs` pins both.
@@ -1227,19 +1230,23 @@ with `error`.
 
 ## Vendored libraries and which pages load them
 
-`ar-app/vendor/` holds three files and the camera mode's MindAR folder. None
-of the three is an AR library, and **none is loaded by any student-facing AR
-page**:
+`ar-app/vendor/` holds `qrcode.min.js`, the Firebase SDK and one versioned
+folder per library, which `scripts/vendor-libs.mjs` copies byte for byte from
+the npm packages `scripts/vendor-libs/package.json` pins, with a
+`manifest.json` of SHA-384 hashes and the package's licence
+(`tests/unit/vendor-libs.test.mjs`). Of the teacher pages' libraries, **none is
+loaded by any student-facing AR page**:
 
 | File | Loaded by |
 |---|---|
 | `vendor/mindar/1.2.5/mindar-image.prod.js` (+ its two chunks) | `js/camera-mode.js`, by dynamic `import()`, only when the switch is on and a station starts the camera |
 | `vendor/qrcode.min.js` | `ar-app/hub.html` |
-| `vendor/lucide.min.js` | `ar-app/hub.html`, `ar-app/teacher-dashboard/index.html` |
-| `vendor/chart.umd.min.js` | `ar-app/teacher-dashboard/index.html`, `ar-app/analytics/teacher-dashboard.html` |
+| `vendor/lucide/0.469.0/lucide.min.js` | `ar-app/hub.html`, `ar-app/teacher-dashboard/index.html` |
+| `vendor/chart.js/4.4.1/chart.umd.js` | `ar-app/teacher-dashboard/index.html`, `ar-app/analytics/teacher-dashboard.html` |
+| `vendor/three/0.160.1/` (three.js and four add-ons) | the import maps of `ar-app/scene-viewer.html` (the stations' 3D models, `js/ar-models.js`, when "See in 3D" is tapped) and `ar-app/test-3d-cooler.html` |
 
-The two dashboard pages guard their loads with a `document.write` CDN fallback
-against a missing/partial deploy of `vendor/`.
+The Lucide and Chart.js tags carry the file's SHA-384 as `integrity`. There
+is no CDN fallback: the file ships in the same deploy as the page.
 
 AR module load map (actual `<script src>` tags, not comment mentions):
 

@@ -1,0 +1,9 @@
+{
+  "package": "lucide",
+  "version": "0.469.0",
+  "from": "npm lucide@0.469.0 (sha512-ZmMtOekJ6g1UFqTvV9aWbkk+u/QxpfDpgUrbNj8jJEK+CtBdHVQ4akCA0TcTyeOvnL8RWo271UzFTimBRT0gKw==)",
+  "files": {
+    "lucide.min.js": "sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM",
+    "LICENSE": "sha384-hfuGSCuYBGmSgUs7CeeJk85oFXSILX0BBRwQlOSBWNn6ZdsTYChq7iszLZzxdpdx"
+  }
+}

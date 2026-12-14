@@ -42,7 +42,8 @@ const PINNED = {
 
 test('the vendored MindAR files are the pinned 1.2.5 files', () => {
     for (const [f, h] of Object.entries(PINNED)) assert.equal(sha384(f), h, `vendor/mindar/1.2.5/${f} changed`);
-    const onDisk = readdirSync(DIR).filter((f) => f !== 'README.md').sort();
+    // README.md, and manifest.json, which scripts/vendor-libs.mjs writes (vendor-libs.test.mjs).
+    const onDisk = readdirSync(DIR).filter((f) => f !== 'README.md' && f !== 'manifest.json').sort();
     assert.deepEqual(onDisk, Object.keys(PINNED).sort(), 'only the image build, its three.js build, their chunks and the licence');
 });
 

@@ -44,13 +44,10 @@
          page of the ten still missing it. -->
     <script src="../vendor/firebase/12.14.0/firebase-app-check-compat.js" integrity="sha384-IX7YQk10BN9UjmUM8NTXim9wbo80yrVQUkiie+uuiOhXNmaPgIQQQkqPFG4rOlht"></script>
 
-    <!-- Chart.js 4.4.1 — vendored copy first (school networks routinely
-         block CDNs); the jsDelivr copy is only a fallback for a
-         missing/partial deploy of ../vendor/. The fallback uses
-         document.write so it stays synchronous, exactly like a plain
-         script tag. Same pattern as hub.html / analytics. -->
-    <script src="../vendor/chart.umd.min.js"></script>
-    <script src="../js/pages/live-dashboard/chart-fallback.js"></script>
+    <!-- Chart.js 4.4.1, self-hosted (school networks routinely block CDNs).
+         The file and its hash are in ../vendor/chart.js/4.4.1/manifest.json
+         (scripts/vendor-libs.mjs). Same as analytics/teacher-dashboard.html. -->
+    <script src="../vendor/chart.js/4.4.1/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"></script>
 
     <!-- Dashboard styles -->
     <!-- Webfonts, loaded so they can NEVER block the page. The dashboard used to
@@ -645,12 +642,10 @@
     <!-- teacher attention queue. Lucide provides the per-signal icons
          referenced by data-lucide; attention-queue.js exposes
          window.AttentionQueue and is mounted by dashboard.js once
-         Dashboard.init() completes. Vendored Lucide first (school
-         networks routinely block CDNs); unpkg is only a fallback for a
-         missing/partial deploy of ../vendor/ — document.write keeps the
-         fallback synchronous, exactly like hub.html. -->
-    <script src="../vendor/lucide.min.js"></script>
-    <script src="../js/pages/live-dashboard/lucide-fallback.js"></script>
+         Dashboard.init() completes. Lucide is self-hosted (school
+         networks routinely block CDNs), like hub.html's; the file and its
+         hash are in ../vendor/lucide/0.469.0/manifest.json. -->
+    <script src="../vendor/lucide/0.469.0/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM"></script>
     <script src="attention-queue.js" defer></script>
 
     <script src="../js/pages/live-dashboard/start.js"></script>
