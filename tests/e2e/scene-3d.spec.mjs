@@ -81,7 +81,7 @@ const scenarioHotspots = (loc) => HOTSPOTS.map((h) => ({
 async function seed(page, baseURL) {
     const image = joinedPicture();
     await page.context().route('**/firebase-config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
-    await page.context().route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({ contentType: 'application/javascript', body: '/* stubbed */' }));
+    await page.context().route('**/vendor/firebase/**', (route) => route.fulfill({ contentType: 'application/javascript', body: '/* stubbed */' }));
     await page.goto((baseURL || '') + '/offline.html');
     await page.evaluate(({ image, owner, scenarioId, sceneIds, lib, hs, hotspots }) => {
         const loc = (id, n) => ({

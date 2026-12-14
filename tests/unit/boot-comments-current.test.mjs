@@ -1,6 +1,6 @@
 /**
- * The boot rationale describes the page as it is, and counts the gstatic tags
- * right.
+ * The boot rationale describes the page as it is, and counts the third-party
+ * script tags right.
  *
  * Two comments justify booting on readyState instead of DOMContentLoaded: the
  * paragraph in js/offline-manager.js and the stand-down comment in
@@ -12,11 +12,11 @@
  * the hazard, so both comments say the deferred tag WAS there, that it was
  * removed, and why the gate stays.
  *
- * The count of synchronous gstatic tags in boot-watchdog.js is stated as a
- * number and pinned here against the HTML (`<script
- * src="https://www.gstatic.com/firebasejs…">` across ar-app/*.html and
- * ar-app/*\/*.html, currently 38, none deferred), so it cannot go stale
- * silently. The readyState gates in both files are pinned beside the comment that
+ * The count of synchronous third-party script tags in boot-watchdog.js is
+ * stated as a number and pinned here against the HTML (`<script
+ * src="https://…">` without defer or async across ar-app/*.html and
+ * ar-app/*\/*.html; 0 since the Firebase SDK is served from vendor/firebase/,
+ * 38 to 40 gstatic tags before), so it cannot go stale silently. The readyState gates in both files are pinned beside the comment that
  * defends them.
  *
  * Run via:  cd tests && npm run test:unit
@@ -24,7 +24,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource, appSource } from './source.mjs';
@@ -76,18 +76,20 @@ test('the stand-down comment in boot-watchdog.js says the same', () => {
         'the gate the comment says stays must still be the readyState check');
 });
 
-test('the gstatic tag count in boot-watchdog.js matches the HTML', () => {
-    let count = 0, deferred = 0;
+test('the third-party script tag count in boot-watchdog.js matches the HTML', () => {
+    let count = 0, sdk = 0;
     for (const p of pages()) {
-        const src = readSource(p, 'utf8');
-        for (const m of src.matchAll(/<script src="https:\/\/www\.gstatic\.com\/firebasejs[^>]*>/g)) {
-            count++;
-            if (/\bdefer\b/.test(m[0])) deferred++;
+        // The markup as written, comments out: not the page code inlined back
+        // in, whose CDN fallbacks are written only when a vendored copy is missing.
+        const src = readFileSync(p, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+        for (const m of src.matchAll(/<script\b[^>]*\bsrc="(?:https?:)?\/\/[^"]*"[^>]*>/g)) {
+            if (!/\b(defer|async)\b/.test(m[0])) count++;
         }
+        sdk += [...src.matchAll(/<script src="[^"]*vendor\/firebase\/[^"]+"/g)].length;
     }
-    assert.ok(count >= 30, `expected the SDK tag set, found ${count}`);
-    assert.equal(deferred, 0, 'the "none deferred" claim');
-    const m = /www\.gstatic\.com — (\d+) of them across/.exec(WD);
+    // The SDK tags are still there, now same-origin, and still synchronous.
+    assert.ok(sdk >= 30, `expected the SDK tag set from vendor/firebase/, found ${sdk}`);
+    const m = /synchronous third-party <script src> tags — (\d+) of them across/.exec(WD);
     assert.ok(m, 'boot-watchdog.js must state the count as a number');
     assert.equal(Number(m[1]), count, 'the stated count must match the tree');
 });

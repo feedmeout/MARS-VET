@@ -88,8 +88,8 @@ test('the SDK version matches the core SDK on each page', () => {
     // A mismatched pair is a runtime error, and pages here do not all have to
     // agree with each other — only with themselves.
     for (const [name, src] of firebasePages()) {
-        const app = src.match(/firebasejs\/([0-9.]+)\/firebase-app-compat\.js/);
-        const chk = src.match(/firebasejs\/([0-9.]+)\/firebase-app-check-compat\.js/);
+        const app = src.match(/vendor\/firebase\/([0-9.]+)\/firebase-app-compat\.js/);
+        const chk = src.match(/vendor\/firebase\/([0-9.]+)\/firebase-app-check-compat\.js/);
         assert.ok(app && chk, name);
         assert.equal(chk[1], app[1], name + ' App Check SDK version differs from the core SDK');
     }
@@ -222,7 +222,7 @@ test('every Firebase page loads the App Check SDK synchronously', () => {
     assert.ok(pages.length >= 10, `only ${pages.length} Firebase pages found`);
     for (const p of pages) {
         assert.match(readSource(resolve(AR, p), 'utf8'),
-            /<script src="https:\/\/www\.gstatic\.com\/firebasejs\/9\.22\.0\/firebase-app-check-compat\.js" integrity="sha384-[^"]+" crossorigin="anonymous"><\/script>/,
+            /<script src="(\.\.\/)?vendor\/firebase\/[0-9.]+\/firebase-app-check-compat\.js" integrity="sha384-[^"]+"><\/script>/,
             `${p} loads Firebase but not the App Check SDK`);
     }
 });

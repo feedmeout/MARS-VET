@@ -93,7 +93,8 @@ openARCameraView, which navigates to scene-viewer.html".
 ~5,030 lines. Head loads, in order:
 
 1. `js/boot-watchdog.js` — first script on the page. Registers a timer that
-   still fires while a synchronous gstatic `<script>` stalls the parser, and
+   still fires while a synchronous `<script>` (the Firebase SDK's, on a slow
+   or stalled connection) stalls the parser, and
    paints a "cannot reach Google's servers" panel with a retry. See its header
    for the measurement.
    Then a short script (`js/pages/scene-viewer/font-scale.js`) that applies the student's stored text size

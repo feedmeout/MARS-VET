@@ -5,8 +5,9 @@
  *
  * Every other browser test either blanks the API key (the e2e-smoke job), stubs
  * the SDK or swaps in tests/e2e/fixtures/fake-firebase.js, so none of them
- * runs the SDK the pages load from gstatic. This rig does, for
- * e2e/emulator-flows.spec.mjs:
+ * runs the SDK the pages load (vendor/firebase/) against a backend. This rig
+ * does, for e2e/emulator-flows.spec.mjs and e2e/sdk-upgrade.spec.mjs (the
+ * IndexedDB of a device moving between SDK versions):
  *
  *   1. Boots the Firestore and Auth emulators as project demo-ar-vet-px
  *      through `firebase emulators:exec` (the firebase-tools in
@@ -19,15 +20,15 @@
  *      firebase-config.js honours on a loopback host only), and the page
  *      then initialises as demo-ar-vet-px with useEmulator() on both
  *      services, the path the PX rig uses.
- *   3. Runs only that spec, on the chromium project, one worker, with
+ *   3. Runs only those specs, on the chromium project, one worker, with
  *      FLOWS_EMULATOR=1.
  *
  * It can never reach a real project: the project is a `demo-` id, which no
  * Firebase backend serves; every child gets BASE_URL on loopback and no
  * GOOGLE_APPLICATION_CREDENTIALS or App Check debug token; the seed helpers
  * (e2e/fixtures/emulator-rest.mjs) refuse any host that is not loopback; and
- * the spec aborts every request a page makes to a host other than loopback and
- * the SDK's gstatic files, and fails if a page tried a Google API host.
+ * the specs abort every request a page makes to a host other than loopback,
+ * and fail if a page tried a Google API host.
  *
  * Ports (env, defaults in brackets): FLOWS_FS_PORT [8180], FLOWS_AUTH_PORT
  * [9199], FLOWS_HUB_PORT [4410], FLOWS_LOGGING_PORT [4510], FLOWS_WS_PORT
@@ -48,7 +49,7 @@ const testsDir = join(repo, 'tests');
 const appDir = join(repo, 'ar-app');
 // The project ar-app/firebase-config.js gives a page in emulator mode.
 const PROJECT = 'demo-ar-vet-px';
-const SPEC = 'e2e/emulator-flows.spec.mjs';
+const SPECS = ['e2e/emulator-flows.spec.mjs', 'e2e/sdk-upgrade.spec.mjs'];
 const port = (name, fallback) => Number(process.env[name]) || fallback;
 const PORTS = {
     fs: port('FLOWS_FS_PORT', 8180),
@@ -151,7 +152,7 @@ async function inside(encodedArgs) {
         // Its own output folder: every Playwright run empties its output
         // folder as it starts, which would delete the traces of a regular e2e
         // run going at the same time.
-        code = await run(bin('playwright'), ['test', SPEC, '--project=chromium', '--workers=1',
+        code = await run(bin('playwright'), ['test', ...SPECS, '--project=chromium', '--workers=1',
             '--output=test-results-flows', ...playwrightArgs], {
             cwd: testsDir,
             env: childEnv({ FLOWS_EMULATOR: '1', BASE_URL: `http://127.0.0.1:${PORTS.web}` }),

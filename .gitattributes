@@ -2,3 +2,7 @@
 
 *.png binary
 *.mind binary
+
+# Vendored SDK builds are kept byte for byte (their SHA-384 is pinned).
+ar-app/vendor/firebase/** -text
+tests/e2e/fixtures/firebase-sdk/** -text

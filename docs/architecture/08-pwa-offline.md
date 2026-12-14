@@ -55,7 +55,10 @@ the student HTML pages (`/index.html`, `/scene-viewer.html`,
 `/student-progress.html`, `/student-login.html`, `/research-questionnaire.html`,
 `/paper-survey.html`, `/offline.html`), the three stylesheets, `app.js`,
 `firebase-config.js` and `js/fb/fb-init.js` (which every page that loads the
-first loads right after it), `manifest.json`, the three split scenario bundles, the
+first loads right after it), the Firebase compat SDK the precached pages load
+(`vendor/firebase/<version>/firebase-{app,app-check,auth,firestore}-compat.js`,
+about 540 KB; Storage is loaded on demand only by the teacher hub),
+`manifest.json`, the three split scenario bundles, the
 `/js/` entries (every `js/ar-scenes/*.js` overlay config, those of the
 library's extension scenarios `tourism-x1` and `hvac-refrigeration-x1` included,
 `js/vocab-spec.json`, and the camera AR mode's `js/camera-ar-config.js` and
@@ -381,12 +384,15 @@ all".
 
 The watchdog is not about offline. It is about a third-party origin that
 **accepts the connection and then drops packets** — the ordinary school content-
-filter configuration, and the case a refused request is not. Every page loads the
+filter configuration, and the case a refused request is not. Every page loaded the
 Firebase compat SDK as synchronous `<script src>` tags from `www.gstatic.com`; a
 synchronous script in the head blocks the parser, and if it never arrives the
 parser never resumes. The file header records the measurement: with every
 third-party origin hung, nine of eleven pages sat in `readyState "loading"` and
-four rendered nothing at all.
+four rendered nothing at all. The SDK is now served from the site
+(`ar-app/vendor/firebase/`), so no page has a synchronous third-party tag left;
+the watchdog stays for a stalled connection to the site itself and for the
+SDK's first load (about 540 KB) on a slow school network.
 
 Mechanism:
 
@@ -421,8 +427,8 @@ Loaded by ten pages: `index.html`, `scene-viewer.html`, `student-progress.html`,
 `offline.html` or `demo.html`, neither of which has a third-party dependency.
 
 On `ar-app/paper-survey.html` it is followed immediately by
-`js/paper-kiosk-setup.js` — the form is already typeable while gstatic
-hangs, the watchdog's only affordance is a reload, and with the saver below the
+`js/paper-kiosk-setup.js` — the form is already typeable while the Firebase
+tags hang, the watchdog's only affordance is a reload, and with the saver below the
 third-party tags everything the teacher typed was discarded by that reload.
 
 ---
@@ -433,7 +439,7 @@ third-party tags everything the teacher typed was discarded by that reload.
 
 | Origin | What | Where |
 |---|---|---|
-| `www.gstatic.com` | Firebase 9.22.0 compat SDK (`app`, `app-check`, `firestore`, and `auth` on the pages that need it), synchronous `<script src>` | every page except `demo.html` / `offline.html` |
+| `www.google.com` / `www.gstatic.com/recaptcha/` | reCAPTCHA v3, loaded by App Check on the research hosts (not on a local host without a debug token) | every page that starts Firebase |
 | `fonts.googleapis.com` / `fonts.gstatic.com` | Commissioner + Roboto Condensed + JetBrains Mono (+ Newsreader on the scene viewer) | see webfont strategy |
 | `unpkg.com` | Lucide icons — **fallback only** | `ar-app/hub.html`, `ar-app/teacher-dashboard/index.html` |
 | `cdn.jsdelivr.net` | Chart.js 4.4.1 — **fallback only** | `ar-app/teacher-dashboard/index.html`, `ar-app/analytics/teacher-dashboard.html` |
@@ -444,9 +450,25 @@ copy with a plain tag and only `document.write` the CDN tag if the global is
 still missing — "school networks routinely block CDNs; the CDN copy is only a
 fallback for a missing/partial deploy of `vendor/`". `document.write` keeps the
 fallback synchronous, exactly like a plain script tag. `ar-app/hub.html` loads
-`vendor/qrcode.min.js` with no CDN fallback at all. None of `ar-app/vendor/` is in
-either precache list, which is consistent with those being teacher surfaces that
-the worker does not precache.
+`vendor/qrcode.min.js` with no CDN fallback at all. Of `ar-app/vendor/`, only the
+Firebase SDK files the student pages load are precached; the libraries above
+serve teacher surfaces, which the worker does not precache.
+
+The Firebase compat SDK is served from the site as well:
+`ar-app/vendor/firebase/<version>/`, the published build byte for byte, copied
+by `scripts/vendor-firebase.mjs` with a `manifest.json` of SHA-384 hashes that
+the page tags carry as `integrity`. `firebase.json` serves
+`/vendor/firebase/**` with `Cache-Control: public, max-age=31536000,
+immutable`: the version is in the path, so an upgrade is a new directory and
+new tags, never a changed file.
+
+The pin is 12.14.0 on purpose, the last 12.x whose builds all parse as ES2020.
+From 12.15.0 the Firestore build needs ES2022 (public static class fields),
+which Safari before 14.1 and iOS before 14.5 cannot parse, so those devices,
+which the app supports today (its own code needs Safari 13.1 / iOS 13.4), would
+lose Firestore on every page. `tests/unit/firebase-sdk-vendored.test.mjs`
+parses every vendored build as ES2020 and refuses BigInt; raise the pin only
+together with the supported browsers.
 
 No A-Frame or AR.js script tag exists anywhere in `ar-app/*.html`, and the CSP
 in `firebase.json` does not allowlist their hosts. The AR view is SVG overlays (`ar-app/js/ar-overlay.js`,
@@ -488,7 +510,7 @@ left `ar-app/index.html` still freezing, because `ar-app/app-styles.css` carried
 `@import`. `ar-app/teacher-dashboard/dashboard.css` now opens with a comment
 saying the font must come from a non-blocking `<link>` and never an `@import`
 here. `tests/e2e/third-party-outage.spec.mjs` is the general guard: it *refuses*
-gstatic/google/unpkg/jsdelivr and *hangs* the two font origins (an aborted request
+the Firebase SDK, google/unpkg/jsdelivr and *hangs* the two font origins (an aborted request
 resolves in milliseconds and would not reproduce the freeze), then asserts each of
 ten pages still parses to completion, stays visible and offers something to press.
 
@@ -519,19 +541,35 @@ synchronous throw, such as "already started", as a rejection).
 
 - `ar-app/analytics/firebase-service.js` `init()`: `await fb.persistence`,
   awaited before any other Firestore call, with `this.persistenceEnabled`
-  recording the outcome.
+  recording the outcome. Since the 12.x SDK the promise resolves at once:
+  the SDK opens IndexedDB at the first Firestore call, and a cache it cannot
+  open (one left by a newer SDK, say) falls back to memory there, with the
+  SDK's console warning "Falling back to memory cache", not through the
+  promise.
 - `ar-app/teacher-dashboard/dashboard.js` `init()`:
   `await fb.persistence.catch(() => {})`.
 
 The comment above the student-app call is worth reading before touching it:
 the previous code used the **modular** v9 factories (`persistentLocalCache`,
 `persistentMultipleTabManager`) which do not exist on the `firebase.firestore`
-namespace of `firebase-firestore-compat.js` 9.22.0, so the expression threw a
+namespace of `firebase-firestore-compat.js` (9.22.0 then), so the expression threw a
 `TypeError` before `settings()` was reached — and the catch only handled
 `err.code === 'failed-precondition'` / `'unimplemented'`, which a `TypeError` does
 not have. No cache was ever configured and nothing said so. The catch is now
 widened: the two known codes stay named and warn, everything else logs as an
 error.
+
+**An SDK upgrade is one-way for the cache.** Firestore's IndexedDB database
+carries the SDK's schema version (15 in 9.22.0, 18 in 12.14.0). A newer SDK
+migrates it on first open and keeps the cached documents and the queued writes;
+an older SDK cannot open it again and runs on a memory cache (9.22.0 reports
+that through `enablePersistence`, so the catch above warns), while the queued
+writes wait in IndexedDB for the newer SDK. A new-SDK tab opened while an
+old-SDK tab is still open waits, without an error, on its first Firestore call
+until the old tab closes, then migrates the cache and goes on. Auth's own
+database (`firebaseLocalStorageDb`) has the same format in both, so a signed-in
+teacher stays signed in. `tests/e2e/sdk-upgrade.spec.mjs` checks each case on
+the emulators, in the `npm run test:flows` job.
 
 Ordering matters. `ar-app/js/ar-session-guard.js` deliberately
 refuses to be the first Firestore call on the AR page: it waits for
@@ -670,8 +708,11 @@ toast. All copy is bilingual via `LoginI18n`, falling back to a page-local
 `window.i18nT` shim on `scene-viewer.html`, which has no `LoginI18n`.
 
 **A cold offline boot** (device has the shell cached, no network at all): the
-gstatic tags fail in milliseconds, so the parser resumes and the watchdog stands
-down; `window.firebase` is undefined; `FirebaseService`'s constructor still runs
+Firebase SDK comes from the precache with the rest of the shell, so the page
+starts Firebase as it does online, on Firestore's offline cache. Only a page
+without the SDK (a non-precached page with nothing in the HTTP cache) takes
+the older path: the tags fail in milliseconds, so the parser resumes and the
+watchdog stands down; `window.firebase` is undefined; `FirebaseService`'s constructor still runs
 (`IS_FIREBASE_CONFIGURED` in `ar-app/firebase-config.js` only checks that the
 apiKey is not the placeholder, never the network), `init()` throws inside its own
 `try` and is caught, `isInitialized` stays false — so `logEvent()` skips the live

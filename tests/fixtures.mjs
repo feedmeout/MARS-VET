@@ -42,7 +42,7 @@ const FAKE_FIREBASE = readFileSync(new URL('./e2e/fixtures/fake-firebase.js', im
 
 /**
  * Put the in-page Firebase fake (e2e/fixtures/fake-firebase.js) in place of
- * the page's own firebase-config.js, and keep the gstatic SDK scripts from
+ * the page's own firebase-config.js, and keep the SDK scripts (vendor/firebase/) from
  * loading, on every page the context opens. Nothing the pages do can then
  * reach a Firebase project, whatever key the served copy of the app holds.
  *
@@ -62,7 +62,7 @@ export async function installFakeFirebase(context, { user } = {}) {
     }));
     // Refused, not answered: the pages load the SDK with an integrity hash,
     // which a stand-in body fails with an error of its own on the console.
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.abort('blockedbyclient'));
+    await context.route('**/vendor/firebase/**', (route) => route.abort('blockedbyclient'));
 }
 
 /**

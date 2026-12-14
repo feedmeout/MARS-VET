@@ -43,14 +43,15 @@
         html, body { overflow-x: hidden; }
     </style>
     <!-- FIRST script on the page, synchronously, before any third party.
-         With gstatic hanging rather than refusing — the ordinary school-firewall
-         behaviour — the synchronous Firebase tags further down stall the parser
-         indefinitely and the page renders nothing at all. The watchdog registers a
-         timer that still fires during that stall and paints an explanation with
-         a retry. It must precede EVERY script, including a fallback written by
-         document.write, since any of them can be the one that blocks. It
-         changes no ordering and does nothing on a healthy load beyond clearing
-         its own timer. See js/boot-watchdog.js.
+         With a script hanging rather than refusing (a network that drops
+         packets, the ordinary school-firewall behaviour, or a first load on a
+         slow school connection), a synchronous tag further down, the Firebase
+         SDK included, stalls the parser and the page renders nothing at all.
+         The watchdog registers a timer that still fires during that stall and
+         paints an explanation with a retry. It must precede EVERY script,
+         including a fallback written by document.write, since any of them can
+         be the one that blocks. It changes no ordering and does nothing on a
+         healthy load beyond clearing its own timer. See js/boot-watchdog.js.
 
          It was moved out of the body to here. It has to be the first script on
          the page, and the consent guard below has to run before #consent-screen
@@ -889,16 +890,16 @@
          Applies the saved font scale on load and exposes setFontScale() for the buttons. -->
     <script src="js/pages/index/font-scale.js"></script>
 
-    <!-- Firebase SDK (v9 compat for easier integration) -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" integrity="sha384-ViccRjS0k/lvYsrtaKXk+ES61/4PAZlFI/mPHmLC1YWzK0AIbXbI5ZXDzcm3F8gH" crossorigin="anonymous"></script>
+    <!-- Firebase SDK: the compat builds, served from this site (vendor/firebase/) -->
+    <script src="vendor/firebase/12.14.0/firebase-app-compat.js" integrity="sha384-UfdNSRKK1r6H6IkqEZFSf4spBkv9ajYfRV/wS+w6j6fdRlkETjDrU6r/xC9V50qx"></script>
     <!-- App Check (V) — loaded SYNCHRONOUSLY and BEFORE firebase-config.js so the
          very first Firestore call on the page already carries a token. The
          bootstrap lazy-loads the SDK otherwise, which is fine for metrics but
          leaves the first few requests unverified once enforcement is on.
          Inert until window.APP_CHECK_SITE_KEY is set. -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js" integrity="sha384-iF93NE9DFYjJ/GJcb4h18LKfvMn3Ppl4GSSFZ8RFvwc7OtGGQSHQXbHEdO8Rknhj" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js" integrity="sha384-+/4lqMnmLqwbdHXshvGDmBTeWlNoPRdjXi4ZsiBj10EhQXaTBe3RF5JZktdSjug6" crossorigin="anonymous"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" integrity="sha384-7TetnPNdXXu6qURzIEXWCwpXedGGBJSXIR5Cv0gOWTB34UD5TxPHx33PhjA6wFQ3" crossorigin="anonymous"></script>
+    <script src="vendor/firebase/12.14.0/firebase-app-check-compat.js" integrity="sha384-IX7YQk10BN9UjmUM8NTXim9wbo80yrVQUkiie+uuiOhXNmaPgIQQQkqPFG4rOlht"></script>
+    <script src="vendor/firebase/12.14.0/firebase-auth-compat.js" integrity="sha384-MvkMBBov3qtKnYpc+5YpnVvl5AFXw1Dig9fQGW44Ex4IghgeuEEJUEqVVkxlWq23"></script>
+    <script src="vendor/firebase/12.14.0/firebase-firestore-compat.js" integrity="sha384-hTbLpgCWxgvJYHoWYZGfLTRosY0cQEkfmTUWWoNIcKy1spZckfgha1TIZloAnWdu"></script>
 
     <!-- App Scripts -->
     <script src="firebase-config.js"></script>

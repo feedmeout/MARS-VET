@@ -17,7 +17,7 @@
  *
  * Loaded right after firebase-config.js on every page that uses Firebase,
  * after js/shared/mv-core.js. It reads nothing at load. At call time it uses
- * whatever window.firebase is then: the compat SDK from gstatic, the stand-in
+ * whatever window.firebase is then: the compat SDK (vendor/firebase/), the stand-in
  * js/demo-mode.js puts there in a demo tab, or the e2e fake
  * (tests/e2e/fixtures/fake-firebase.js). It calls only what all three have:
  * firebase.apps, initializeApp(), firestore(), auth(), the Firestore's

@@ -21,17 +21,25 @@
  * — the worst case, because a stalled request blocks for ever while a refused
  * one fails in milliseconds.
  *
- * Firebase (gstatic) is blocked here too. The app cannot FUNCTION without it,
- * and is not expected to — but it must still render and explain itself rather
- * than showing a blank page — the boot watchdog and the hub's auth-gate fix.
+ * Firebase is blocked here too. The app cannot FUNCTION without it, and is not
+ * expected to — but it must still render and explain itself rather than
+ * showing a blank page — the boot watchdog and the hub's auth-gate fix. The
+ * SDK is served from this site now (vendor/firebase/), so a firewall no longer
+ * blocks it on its own; its path is blocked and hung below beside the third
+ * parties, which is what a stalled network does to it, and www.gstatic.com
+ * stays in the lists for reCAPTCHA (App Check).
  */
 
 import { test, expect } from '../fixtures.mjs';
 
-// Not on the fake: the real SDK host blocked, hung or answering is what the spec tests.
+// Not on the fake: the real SDK blocked, hung or answering is what the spec tests.
+
+// The self-hosted Firebase SDK.
+const FIREBASE_SDK = '**/vendor/firebase/**';
 
 // REFUSED — fails in milliseconds, the friendly kind of outage.
 const REFUSED = [
+    FIREBASE_SDK,
     '**://www.gstatic.com/**',
     '**://www.google.com/**',
     '**://unpkg.com/**',
@@ -117,16 +125,17 @@ for (const [name, url] of PAGES) {
     });
 }
 
-// ── gstatic HANGING, which is a different bar ────────────────────────────────
+// ── the Firebase SDK HANGING, which is a different bar ───────────────────────
 //
-// The suite above ABORTS gstatic, and that is the friendly case: the request
+// The suite above ABORTS the SDK, and that is the friendly case: the request
 // fails in milliseconds, the parser resumes, and the page reaches "interactive"
 // like any other. It is also why the real problem hid here for so long.
 //
-// Firebase arrives as thirty-seven ordinary synchronous <script src> tags, none
-// deferred. Hang that origin instead of refusing it — a firewall dropping
-// packets, which is the ordinary school configuration — and the parser never
-// resumes. Measured before the watchdog existed: nine of eleven pages stuck in
+// Firebase arrives as forty ordinary synchronous <script src> tags, none
+// deferred. Hang them instead of refusing them — a firewall dropping packets,
+// which is the ordinary school configuration, when they came from gstatic; a
+// stalled connection to this site now that they are self-hosted — and the
+// parser never resumes. Measured before the watchdog existed: nine of eleven pages stuck in
 // readyState "loading", four of them rendering literally nothing (zero
 // characters, zero controls) — the teacher hub, the AR scene viewer and both
 // dashboards were blank white screens.
@@ -137,6 +146,7 @@ for (const [name, url] of PAGES) {
 // top of the file already states — the page must render and EXPLAIN ITSELF
 // rather than show nothing. That is what is asserted.
 const HUNG_ALL = [
+    FIREBASE_SDK,
     '**://www.gstatic.com/**',
     '**://www.google.com/**',
     '**://unpkg.com/**',
@@ -146,7 +156,7 @@ const HUNG_ALL = [
 ];
 
 for (const [name, url] of PAGES) {
-    test(`${name} explains itself when the Firebase host HANGS`, async ({ page }) => {
+    test(`${name} explains itself when the Firebase SDK HANGS`, async ({ page }) => {
         test.setTimeout(60_000);
         for (const pattern of HUNG_ALL) {
             await page.route(pattern, () => {});   // never resolved — see above

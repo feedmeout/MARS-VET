@@ -32,7 +32,7 @@ async function hub(baseURL, { switchOn }) {
     // switchOn false: the hub with the camera switch off (it ships on), the shipped config served with that line set to false.
     const context = await browser.newContext({ viewport: { width: 1380, height: 1000 } });
     await context.route('**/firebase-config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: FAKE_FIREBASE }));
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript', body: '/* stubbed by station-cards.spec */',
     }));
     if (switchOn) await context.addInitScript(() => { window.MARSVET_CAMERA_AR_TEST = true; });

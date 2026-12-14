@@ -76,7 +76,7 @@ function code(s) {
 // ── the SDK that was missing ────────────────────────────────────────────────
 
 test('the progress page loads the auth SDK', () => {
-    assert.match(PROG, /firebasejs\/9\.22\.0\/firebase-auth-compat\.js/,
+    assert.match(PROG, /vendor\/firebase\/[0-9.]+\/firebase-auth-compat\.js/,
         'without it every rule-protected read on this page is anonymous');
 });
 

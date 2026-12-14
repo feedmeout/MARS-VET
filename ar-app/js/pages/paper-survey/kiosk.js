@@ -78,8 +78,8 @@
 
         // ── Teacher setup survives a reload ────────────────────────────────
         // Moved to js/paper-kiosk-setup.js, loaded at the top of the page
-        // BEFORE the third-party tags: the form is typeable while
-        // gstatic hangs, and with the saver down here everything the teacher
+        // BEFORE the Firebase tags: the form is typeable while
+        // they hang, and with the saver down here everything the teacher
         // typed during a stall was discarded by the watchdog's retry. The
         // language toggle just re-ran; let the echo follow it.
         window.MARSVET_PaperKioskSetup && window.MARSVET_PaperKioskSetup.repaint();

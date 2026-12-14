@@ -7,9 +7,12 @@
  * and 4 of them render nothing (teacher hub, AR scene viewer, both dashboards:
  * zero characters, zero controls).
  *
- * The cause is 38 ordinary synchronous <script src> tags pointing at
- * www.gstatic.com across the app's HTML, none deferred (the count is pinned
- * against the comment in boot-watchdog.js by boot-comments-current). A
+ * The cause was 38 ordinary synchronous <script src> tags pointing at
+ * www.gstatic.com across the app's HTML, none deferred. The SDK is served from
+ * this site now (vendor/firebase/), but its tags still block the parser, and a
+ * network that stalls instead of refusing holds this site's files as well (the
+ * third-party count, 0 now, is pinned against the comment in boot-watchdog.js
+ * by boot-comments-current). A
  * synchronous script in the head blocks the parser until it arrives; if it
  * never arrives, the parser never resumes and none of the page's own code ever
  * runs. A REFUSED request is harmless: it fails in milliseconds. That is why the
@@ -38,8 +41,9 @@
  * watchdog is loaded synchronously and BEFORE any third party on every page that
  * loads one, which cannot be observed from a browser once it is wrong.
  *
- * Scoped to pages that load a third party, deliberately: offline.html is shown
- * precisely when the network is down and is required to fetch NOTHING.
+ * Scoped to pages that load a third party or the Firebase SDK, deliberately:
+ * offline.html is shown precisely when the network is down and is required to
+ * fetch NOTHING.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -75,8 +79,13 @@ const rel = (p) => p.slice(APP_DIR.length + 1);
 
 const THIRD_PARTY = /https?:\/\/(?:www\.gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|www\.google\.com|aframe\.io|fonts\.googleapis\.com|fonts\.gstatic\.com)/;
 
-/** Pages that can actually be blocked by a third party — the ones that need it. */
-const AT_RISK = HTML.filter((p) => THIRD_PARTY.test(readSource(p, 'utf8')));
+// The Firebase SDK, self-hosted: 540 KB of synchronous tags that a stalled
+// connection holds just as it held them on gstatic.
+const FIREBASE_SDK = /<script src="[^"]*vendor\/firebase\/[^"]+"/;
+const atRisk = (src) => THIRD_PARTY.test(src) || FIREBASE_SDK.test(src);
+
+/** Pages that a stalled load can freeze — the ones that need it. */
+const AT_RISK = HTML.filter((p) => atRisk(readSource(p, 'utf8')));
 
 // ---------------------------------------------------------------------------
 // Placement. The part a browser cannot tell you about once it is wrong.
@@ -87,19 +96,19 @@ test('the at-risk pages are identified, and it is most of them', () => {
         'expected most pages to load a third party, found ' + AT_RISK.length);
 });
 
-test('every page that loads a third party loads the watchdog', () => {
+test('every page that loads a third party or the Firebase SDK loads the watchdog', () => {
     const missing = AT_RISK.filter((p) => !/boot-watchdog\.js/.test(readSource(p, 'utf8'))).map(rel);
     assert.deepEqual(missing, [], 'pages with no watchdog: ' + missing.join(', '));
 });
 
-test('and the pages that load NO third party do not get one', () => {
+test('and the pages that load neither do not get one', () => {
     // Not tidiness. offline.html is displayed precisely when the network is
     // unavailable, and a separate invariant requires it to fetch NOTHING — a
     // script it had to load would be the one thing guaranteed not to arrive.
     // Adding the watchdog everywhere by reflex broke exactly that, which is why
     // the rule is scoped to pages that can actually be blocked instead of
     // applied to all of them.
-    const safe = HTML.filter((p) => !THIRD_PARTY.test(readSource(p, 'utf8')));
+    const safe = HTML.filter((p) => !atRisk(readSource(p, 'utf8')));
     const pointless = safe.filter((p) => /boot-watchdog\.js/.test(readSource(p, 'utf8'))).map(rel);
     assert.deepEqual(pointless, [],
         'watchdog added to a page with nothing to watch for: ' + pointless.join(', '));

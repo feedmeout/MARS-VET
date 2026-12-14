@@ -113,7 +113,7 @@ async function openHub(context, page, options = {}) {
     const fake = FAKE_FIREBASE.replace("email: 'teacher@test.local' }", user);
     if (fake === FAKE_FIREBASE) throw new Error('the fake user line moved; update this spec');
     await context.route('**/firebase-config.js', (route) => route.fulfill({ contentType: 'application/javascript', body: fake }));
-    await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+    await context.route('**/vendor/firebase/**', (route) => route.fulfill({
         contentType: 'application/javascript', body: '/* stubbed by research-archive.spec */',
     }));
     await context.addInitScript((seed) => {

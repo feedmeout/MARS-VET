@@ -130,9 +130,17 @@ test('the enforced policy has a script-src without unsafe-inline, and the Report
     assert.deepEqual(scriptSrc(REPORT_ONLY), enforced, 'both headers name the same scripts');
     assert.ok(enforced.includes("'self'"));
     for (const s of enforced) {
-        assert.match(s, /^('self'|'unsafe-eval'|'sha256-[A-Za-z0-9+/]+=*'|https:\/\/[a-z0-9.-]+)$/,
-            `${s}: only the site, the hashes, the eval keyword and named https origins`);
+        assert.match(s, /^('self'|'unsafe-eval'|'sha256-[A-Za-z0-9+/]+=*'|https:\/\/[a-z0-9.-]+|https:\/\/www\.gstatic\.com\/recaptcha\/)$/,
+            `${s}: only the site, the hashes, the eval keyword, named https origins and reCAPTCHA's path`);
     }
+    // The Firebase SDK is served from the site (vendor/firebase/), so the only
+    // script left on www.gstatic.com is reCAPTCHA's own, which App Check's
+    // reCAPTCHA v3 loader (www.google.com/recaptcha/api.js) fetches from
+    // www.gstatic.com/recaptcha/releases/. The source is narrowed to that
+    // path; Chrome, Firefox and Safari honour a path in a source since CSP
+    // Level 2 (after a redirect only the host is compared).
+    assert.ok(enforced.includes('https://www.gstatic.com/recaptcha/'), "reCAPTCHA's scripts are let in");
+    assert.ok(!enforced.includes('https://www.gstatic.com'), 'and nothing else on www.gstatic.com');
     // No nonce: a static site has no server to mint one per response.
     assert.ok(!enforced.some((s) => s.startsWith("'nonce-")));
 });

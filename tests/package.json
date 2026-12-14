@@ -2,7 +2,7 @@
   "name": "marsvet-tests",
   "version": "1.0.0",
   "private": true,
-  "description": "Test suite for MARS-VET AR Storytelling \u2014 Firestore rules + Playwright E2E.",
+  "description": "Test suite for MARS-VET AR Storytelling — Firestore rules + Playwright E2E.",
   "type": "module",
   "scripts": {
     "test": "npm run test:unit && npm run test:adversarial && npm run test:rules && npm run test:e2e",
@@ -20,13 +20,14 @@
     "test:px": "node px-rig.mjs",
     "test:flows": "node flows-rig.mjs"
   },
+  "//": "firebase stays at exactly 12.14.0: it is the SDK self-hosted in ar-app/vendor/firebase/. From 12.15.0 the Firestore build needs ES2022 (static class fields), which Safari before 14.1 and iOS before 14.5 cannot parse, and the app supports iOS 13.4 and later. Do not raise this pin without checking the browser floor: unit/firebase-sdk-vendored.test.mjs parses every vendored build as ES2020.",
   "devDependencies": {
     "@axe-core/playwright": "~4.13.0",
     "@firebase/rules-unit-testing": "^5.0.2",
     "@playwright/test": "~1.62.1",
     "acorn": "^8.19.2",
     "eslint": "^10.17.0",
-    "firebase": "^12.19.0",
+    "firebase": "12.14.0",
     "firebase-tools": "15.39.0",
     "js-yaml": "^4.3.3",
     "minimatch": "^3.1.5"

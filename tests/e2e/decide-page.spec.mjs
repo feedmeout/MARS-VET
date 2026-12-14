@@ -82,7 +82,7 @@ const layout = (page) => page.evaluate(() => {
 
 test.beforeEach(async ({ context }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium', 'one run; the viewport is set here');
-    await context.route(/^https:\/\/(www\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net)\//,
+    await context.route(/^https:\/\/(unpkg\.com|cdn\.jsdelivr\.net)\/|\/vendor\/firebase\//,
         (r) => r.fulfill({ contentType: 'application/javascript', body: '' }));
 });
 

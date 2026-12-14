@@ -1,10 +1,10 @@
 /**
  * The core class flows on the REAL Firebase SDK (the compat build the pages
- * load from gstatic), against the local Auth and Firestore emulators and the
- * repository's own firestore.rules.
+ * load from vendor/firebase/), against the local Auth and Firestore emulators
+ * and the repository's own firestore.rules.
  *
- * No other browser test runs that SDK: the e2e-smoke job blanks the API key,
- * and the specs that need data stub gstatic or use
+ * No other browser test runs that SDK against a backend: the e2e-smoke job
+ * blanks the API key, and the specs that need data stub the SDK or use
  * e2e/fixtures/fake-firebase.js. This spec is the safety net for changes
  * under the pages' Firebase code (a new SDK, a merged initialisation):
  *
@@ -41,9 +41,9 @@
  * The pages never reach a real project. firebase-config.js is served with its
  * real apiKey; each page is opted into the emulators (window.MARSVET_USE_EMULATOR,
  * honoured on a loopback host only), which makes it demo-ar-vet-px, a project
- * no Firebase backend serves. Every request to a host other than loopback and
- * the SDK's own gstatic files is aborted, and a test fails if a page tried a
- * Google API host at all.
+ * no Firebase backend serves. Every request to a host other than loopback is
+ * aborted (the SDK is served from loopback with the rest of the site), and a
+ * test fails if a page tried a Google API host at all.
  *
  * Runs only under `npm run test:flows` (tests/flows-rig.mjs), which boots the
  * emulators and sets FLOWS_EMULATOR=1. Everywhere else it skips, and it never
@@ -51,7 +51,7 @@
  */
 
 import { test, expect, prepareContext } from '../fixtures.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -84,8 +84,9 @@ const PAGE_PORTS = {
     fsPort: hostPort(process.env.FIRESTORE_EMULATOR_HOST, 8180),
     authPort: hostPort(process.env.FIREBASE_AUTH_EMULATOR_HOST, 9199),
 };
-// The SDK the pages load. Everything else off the loopback host is aborted.
-const SDK = /^https:\/\/www\.gstatic\.com\/firebasejs\//;
+// The SDK version the pages load (ar-app/vendor/firebase/<version>/).
+const VENDOR = resolve(here, '..', '..', 'ar-app', 'vendor', 'firebase');
+const SDK_VERSION = readdirSync(VENDOR).find((n) => /^\d+\.\d+\.\d+$/.test(n));
 // A Google API or Firebase host: a page that even tries one has left the
 // emulators. Google Fonts' stylesheet host is the one Google API host a page
 // asks for with no Firebase in it; it is aborted with the rest.
@@ -111,7 +112,7 @@ async function emulatorContext(browser, options = {}) {
     contexts.push(context);
     await prepareContext(context);
     await context.addInitScript((ports) => { window.MARSVET_USE_EMULATOR = ports; }, PAGE_PORTS);
-    await context.route((url) => !isLoopback(url) && !SDK.test(url.href), (route) => {
+    await context.route((url) => !isLoopback(url), (route) => {
         attempts.push(route.request().url());
         return route.abort('blockedbyclient');
     });
@@ -129,10 +130,10 @@ async function expectOnEmulator(page) {
         configured: window.IS_FIREBASE_CONFIGURED,
         wired: window.__MARSVET_EMULATOR_WIRED === true,
         apps: (window.firebase && firebase.apps) ? firebase.apps.length : 0,
-        // The gstatic build carries its version; the fakes and the demo stub do not.
-        sdk: /^\d+\.\d+\.\d+$/.test((window.firebase && firebase.SDK_VERSION) || ''),
+        // The real build carries its version; the fakes and the demo stub do not.
+        sdk: (window.firebase && firebase.SDK_VERSION) || null,
     })), { timeout: 20_000, message: 'the page must run the real SDK on the emulator project' })
-        .toEqual({ projectId: emu.PROJECT, configured: true, wired: true, apps: 1, sdk: true });
+        .toEqual({ projectId: emu.PROJECT, configured: true, wired: true, apps: 1, sdk: SDK_VERSION });
 }
 
 test.beforeEach(async () => {

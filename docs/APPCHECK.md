@@ -175,10 +175,15 @@ The bootstrap lazy-loads `firebase-app-check-compat.js` if it isn't already on
 the page. That's fine for monitoring, but a few of the very first requests on a
 page can fire before the token is ready. For full enforcement, add the script
 tag below **before** `firebase-config.js` on each page that loads the Firebase
-SDK. There are ten such pages:
+SDK. All ten such pages already have it, served from the site with its
+hash (the manifest is `ar-app/vendor/firebase/<version>/manifest.json`):
 ```html
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-check-compat.js"></script>
+<script src="vendor/firebase/12.14.0/firebase-app-check-compat.js" integrity="sha384-…"></script>
 ```
+reCAPTCHA itself still comes from Google: App Check loads
+`https://www.google.com/recaptcha/api.js`, which loads its release script from
+`https://www.gstatic.com/recaptcha/`. Both are in the CSP's `script-src` in
+`firebase.json`, and `www.gstatic.com` only under `/recaptcha/`.
 
 ### 4. Watch metrics — and make the traffic on demand
 

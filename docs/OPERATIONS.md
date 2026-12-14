@@ -135,7 +135,9 @@ the default run). After a target SVG changes, recompile its camera target:
   that writes the markup); `tests/unit/csp-no-inline-code.test.mjs` refuses
   anything else. A changed import map needs its new hash in both headers.
   `'unsafe-eval'` stays for three.js's MeshoptDecoder (WebAssembly on Safari
-  before 16). Violations reach `client_errors` through `ar-app/js/csp-report.js`.
+  before 16). The Firebase SDK is served from the site (`ar-app/vendor/firebase/`),
+  so `www.gstatic.com` is let in only under `/recaptcha/`, for App Check's
+  reCAPTCHA. Violations reach `client_errors` through `ar-app/js/csp-report.js`.
   All security headers go out on every path.
 - **App Check mints tokens but is not enforced** (key restored 2026-11-19, after
   the secret was re-pasted). The condition that keeps it on and the enforcement

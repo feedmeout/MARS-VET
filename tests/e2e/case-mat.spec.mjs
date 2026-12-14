@@ -50,7 +50,7 @@ test('case mat: desk/quads/report sheets, role-gated meaning only on slips, word
         await context.route('**/firebase-config.js', (route) => route.fulfill({
             contentType: 'application/javascript', body: FAKE_FIREBASE,
         }));
-        await context.route('https://www.gstatic.com/firebasejs/**', (route) => route.fulfill({
+        await context.route('**/vendor/firebase/**', (route) => route.fulfill({
             contentType: 'application/javascript', body: '/* stubbed by case-mat.spec */',
         }));
         const page = await context.newPage();
