@@ -172,7 +172,7 @@ that breaks it. File paths are relative to `ar-app/`.
 | 7 | `js/pages/index/consent-decided.js` | `MARSVET_hasDecidedConsent`; marks the page when consent was already decided | nothing |
 | 8 | `js/lang-switch.js` | `MarsvetLangSwitch` | nothing |
 | 9-11 | `js/pages/index/me-panel.js`, `js/pages/index/help-request.js`, `js/pages/index/font-scale.js` | the "me" panel (`openMePanel`, `closeMePanel`, `renderMePanel`, `logoutStudent`), `studentRequestHelp`, `setFontScale` | `window.app` and `LoginI18n`, when they exist |
-| 12-15 | Firebase SDK (app, app-check, auth, firestore), version 12.19.0 compat, from `vendor/firebase/12.19.0/` | `firebase` | nothing |
+| 12-15 | Firebase SDK (app, app-check, auth, firestore), version 12.14.0 compat, from `vendor/firebase/12.14.0/` | `firebase` | nothing |
 | 16 | `firebase-config.js` | `FIREBASE_CONFIG`, `IS_FIREBASE_CONFIGURED`, `MARSVET_initAppCheck`, `MARSVET_doNotTrack`, `MARSVET_isDesignatedAdmin`, `MARSVET_clearStudentState`, `MARSVET_claimDeviceFor`, `MARSVET_clearDemoResidue`; in a demo tab it also writes the tags for `js/demo-storage.js` and `js/demo-mode.js` | `firebase` (**at load**) |
 | 17 | `js/fb/fb-init.js` | `MV.fb` (`MV.fb.ensure`) | nothing at load; `ensure` reads `firebase`, `IS_FIREBASE_CONFIGURED`, `FIREBASE_CONFIG` and `MARSVET_initAppCheck` when called |
 | 18 | `js/pages/index/login-gate.js` (the sign-in gate) | nothing; sends a student with no consent decision to `student-login.html` | `MARSVET_hasDecidedConsent`, `MV.fb` |
@@ -231,7 +231,7 @@ disables its feature and nothing else.
 | 4 | `js/actions/hub.js` | nothing; registers the handlers of the page's markup | `MVActions` |
 | 5 | `js/shared/mv-core.js` | `MV` (`MV.json`, `MV.html`, `MV.csv`, `MV.i18n`), `safeParseStored` | nothing at load; `MV.i18n.loginT` reads `LoginI18n` when called |
 | 6 | `vendor/qrcode.min.js` | `QRCode` | nothing |
-| 7-10 | Firebase SDK (app, app-check, auth, firestore), 12.19.0 compat, from `vendor/firebase/12.19.0/` | `firebase` | nothing |
+| 7-10 | Firebase SDK (app, app-check, auth, firestore), 12.14.0 compat, from `vendor/firebase/12.14.0/` | `firebase` | nothing |
 | 11 | `firebase-config.js` | the same set as on `index.html` | `firebase` (**at load**) |
 | 12 | `js/fb/fb-init.js` | `MV.fb` (`MV.fb.ensure`) | nothing at load; `ensure` reads `firebase`, `IS_FIREBASE_CONFIGURED`, `FIREBASE_CONFIG` and `MARSVET_initAppCheck` when called |
 | 13 | `js/error-reporting.js` | `MarsvetErrorReporting` | `MARSVET_doNotTrack` |

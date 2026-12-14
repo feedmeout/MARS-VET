@@ -12,7 +12,7 @@
  * library is missing).
  * The watchdog stays: the same SDK tags still block the parser, and a network
  * that stalls rather than refuses (a captive portal, a half-open socket, a
- * first load of the SDK's 750 KB on a slow school connection) holds this
+ * first load of the SDK's 540 KB on a slow school connection) holds this
  * site's own files as well, with the same blank page as the result.
  *
  * With every third-party origin left HANGING (a request that is dropped rather

@@ -178,7 +178,7 @@ tag below **before** `firebase-config.js` on each page that loads the Firebase
 SDK. All ten such pages already have it, served from the site with its
 hash (the manifest is `ar-app/vendor/firebase/<version>/manifest.json`):
 ```html
-<script src="vendor/firebase/12.19.0/firebase-app-check-compat.js" integrity="sha384-…"></script>
+<script src="vendor/firebase/12.14.0/firebase-app-check-compat.js" integrity="sha384-…"></script>
 ```
 reCAPTCHA itself still comes from Google: App Check loads
 `https://www.google.com/recaptcha/api.js`, which loads its release script from

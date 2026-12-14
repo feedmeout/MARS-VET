@@ -337,7 +337,7 @@ the questionnaire kiosk instead.
 
 `e2e/sdk-upgrade.spec.mjs`, in the same job, checks a Firebase SDK upgrade
 against a device that ran the previous SDK. Firestore's IndexedDB cache is
-one-way (its schema version is 15 in 9.22.0 and 18 in 12.19.0), so the spec
+one-way (its schema version is 15 in 9.22.0 and 18 in 12.14.0), so the spec
 runs the published 9.22.0 build, kept under
 `tests/e2e/fixtures/firebase-sdk/9.22.0/` and served through a route, never
 from the site, beside the vendored SDK in one browser context: a write queued

@@ -977,7 +977,8 @@ Additional non-rules controls, for completeness:
   licence (MIT, or ISC for Lucide). The Chart.js and Lucide tags carry their
   hash as `integrity`; three.js and MindAR are ES modules, loaded through the
   pages' import maps and `import()` (`tests/unit/vendor-libs.test.mjs`). The
-  Firebase compat SDK (12.19.0) is self-hosted too, in
+  Firebase compat SDK (12.14.0, the last release that parses as ES2020, the
+  floor of the supported browsers) is self-hosted too, in
   `ar-app/vendor/firebase/<version>/`: the published build byte for byte,
   copied by `scripts/vendor-firebase.mjs` with a `manifest.json` of SHA-384
   hashes, and every tag carries its `integrity` (pinned by

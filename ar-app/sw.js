@@ -78,10 +78,10 @@ const CACHE_FILES = [
     // shell; offline, a page without them stops at its first Firebase call.
     // The folder is versioned, so an upgrade changes these paths here too.
     // (Storage, the fifth file, is loaded on demand by teacher pages only.)
-    '/vendor/firebase/12.19.0/firebase-app-compat.js',
-    '/vendor/firebase/12.19.0/firebase-app-check-compat.js',
-    '/vendor/firebase/12.19.0/firebase-auth-compat.js',
-    '/vendor/firebase/12.19.0/firebase-firestore-compat.js',
+    '/vendor/firebase/12.14.0/firebase-app-compat.js',
+    '/vendor/firebase/12.14.0/firebase-app-check-compat.js',
+    '/vendor/firebase/12.14.0/firebase-auth-compat.js',
+    '/vendor/firebase/12.14.0/firebase-firestore-compat.js',
     // Core JS modules
     // The «ΕΛ | EN» language switch of every student page, and its style.
     '/js/lang-switch.js',

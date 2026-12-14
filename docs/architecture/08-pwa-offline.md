@@ -57,7 +57,7 @@ the student HTML pages (`/index.html`, `/scene-viewer.html`,
 `firebase-config.js` and `js/fb/fb-init.js` (which every page that loads the
 first loads right after it), the Firebase compat SDK the precached pages load
 (`vendor/firebase/<version>/firebase-{app,app-check,auth,firestore}-compat.js`,
-about 745 KB; Storage is loaded on demand only by the teacher hub),
+about 540 KB; Storage is loaded on demand only by the teacher hub),
 `manifest.json`, the three split scenario bundles, the
 `/js/` entries (every `js/ar-scenes/*.js` overlay config, those of the
 library's extension scenarios `tourism-x1` and `hvac-refrigeration-x1` included,
@@ -392,7 +392,7 @@ third-party origin hung, nine of eleven pages sat in `readyState "loading"` and
 four rendered nothing at all. The SDK is now served from the site
 (`ar-app/vendor/firebase/`), so no page has a synchronous third-party tag left;
 the watchdog stays for a stalled connection to the site itself and for the
-SDK's first load (about 750 KB) on a slow school network.
+SDK's first load (about 540 KB) on a slow school network.
 
 Mechanism:
 
@@ -461,6 +461,14 @@ the page tags carry as `integrity`. `firebase.json` serves
 `/vendor/firebase/**` with `Cache-Control: public, max-age=31536000,
 immutable`: the version is in the path, so an upgrade is a new directory and
 new tags, never a changed file.
+
+The pin is 12.14.0 on purpose, the last 12.x whose builds all parse as ES2020.
+From 12.15.0 the Firestore build needs ES2022 (public static class fields),
+which Safari before 14.1 and iOS before 14.5 cannot parse, so those devices,
+which the app supports today (its own code needs Safari 13.1 / iOS 13.4), would
+lose Firestore on every page. `tests/unit/firebase-sdk-vendored.test.mjs`
+parses every vendored build as ES2020 and refuses BigInt; raise the pin only
+together with the supported browsers.
 
 No A-Frame or AR.js script tag exists anywhere in `ar-app/*.html`, and the CSP
 in `firebase.json` does not allowlist their hosts. The AR view is SVG overlays (`ar-app/js/ar-overlay.js`,
@@ -553,7 +561,7 @@ widened: the two known codes stay named and warn, everything else logs as an
 error.
 
 **An SDK upgrade is one-way for the cache.** Firestore's IndexedDB database
-carries the SDK's schema version (15 in 9.22.0, 18 in 12.19.0). A newer SDK
+carries the SDK's schema version (15 in 9.22.0, 18 in 12.14.0). A newer SDK
 migrates it on first open and keeps the cached documents and the queued writes;
 an older SDK cannot open it again and runs on a memory cache (9.22.0 reports
 that through `enablePersistence`, so the catch above warns), while the queued
