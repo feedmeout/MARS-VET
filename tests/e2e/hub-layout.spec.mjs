@@ -10,7 +10,7 @@
  *     team card in sight;
  *   - the counts add up ("15 students · 11 in teams · 4 waiting");
  *   - the session card has one clock line, and "Print materials for the
- *     lesson" opens the kit preset to the class;
+ *     lesson" opens station cards or the paper kit preset to the class;
  *   - Help starts with the first lesson in five steps;
  *   - "Delete all teams" waits in a menu, and the × targets are 44 px.
  *
@@ -76,20 +76,43 @@ test('a class opens on Teams with the room to show every team; the running class
     await expect(page.locator('#attn-panel')).toBeHidden();
 });
 
-test('"Print materials for the lesson" opens the station kit preset to the class', async ({ page }) => {
+async function openLessonPrint(page, condition) {
     await page.setViewportSize({ width: 1366, height: 768 });
+    await page.addInitScript(() => sessionStorage.setItem('camera-ar-test', '1')); // The ordinary demo hides station cards.
     await enterAsTeacher(page);
     await openClass(page, TOURISM);
     await expect(selectedTab(page)).toHaveText('Session');
+    await page.evaluate((condition) => {
+        const name = window.AppState.getSelectedClassName();
+        const pins = window.getConditionAssignments();
+        if (condition) pins[name] = { condition };
+        else delete pins[name];
+        localStorage.setItem('marsvet-condition-assignments', JSON.stringify(pins));
+    }, condition);
     await page.getByRole('button', { name: 'Print materials for the lesson' }).click();
     await expect(page.locator('#instructional-materials')).toBeVisible();
+}
+
+for (const condition of [null, 'AR_SYMMETRIC']) {
+    test('"Print materials for the lesson" opens camera station cards for ' + (condition || 'an unpinned class'), async ({ page }) => {
+        await openLessonPrint(page, condition);
+        await expect(page.locator('#qr-section')).toBeVisible();
+        await expect(page.locator('#cards-section')).toBeHidden();
+        await expect(page.locator('#station-cards-scenario')).toHaveValue('tourism-04');
+        await expect(page.locator('#station-cards-preset-note')).toContainText('Demo · Tourism & Hospitality');
+        await expect(page.locator('#qr-section').getByRole('button', { name: 'Station cards' })).toBeVisible();
+    });
+}
+
+test('"Print materials for the lesson" opens the paper kit for a paper-pinned class', async ({ page }) => {
+    await openLessonPrint(page, 'PAPER_SYMMETRIC');
     await expect(page.locator('#cards-section')).toBeVisible();
+    await expect(page.locator('#qr-section')).toBeHidden();
     const list = page.locator('#cards-scenario-select');
     await expect(list.locator('option:checked')).toHaveText(/^Week 4 · The Season Handover/);
     await expect(page.locator('#cards-preset-note')).toContainText('Set for Demo · Tourism & Hospitality');
     await expect(page.locator('#cards-section').getByRole('button', { name: 'Print whole kit' })).toBeVisible();
-    const infoMode = await page.evaluate(() => (window.getClasses().find((c) => /Tourism/.test(c.name)) || {}).infoMode || 'role');
-    await expect(page.locator('#print-mech-select')).toHaveValue(infoMode === 'shared' ? 'SYMMETRIC' : 'ASYMMETRIC');
+    await expect(page.locator('#print-mech-select')).toHaveValue('SYMMETRIC');
 });
 
 test('Help starts with the first lesson in five steps, Research mode below', async ({ page }) => {

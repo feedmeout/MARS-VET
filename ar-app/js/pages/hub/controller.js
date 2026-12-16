@@ -3072,7 +3072,7 @@
         }
 
         // Save classes to localStorage
-        function saveClasses(classes, changed, removed = false) {
+        function saveClasses(classes, changed, removed = false, previousName = null) {
             // Stamp each class with its pseudonymised C## spec id BEFORE
             // persisting. The student app uses cls.specId to match its
             // team.classId without needing the teacher's local pseudonym
@@ -3141,7 +3141,7 @@
                 }
                 const list = remote.slice();
                 const index = list.findIndex(c => c && (entry.specId && c.specId
-                    ? c.specId === entry.specId : c.name === entry.name));
+                    ? c.specId === entry.specId : c.name === (previousName || entry.name)));
                 if (removed) {
                     if (index >= 0) list.splice(index, 1);
                 } else if (index >= 0) list[index] = entry;
@@ -3156,7 +3156,7 @@
             return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).then(() => true, err => {
                 if (err.message === 'timeout') mvToast(hubT('hub.mc.settings.syncing', 'Saved on the device, syncing…'));
                 else mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
-                return false;
+                return err.message === 'timeout' ? null : false;
             });
         }
 
@@ -8527,7 +8527,7 @@
             } catch (e) { /* ignore */ }
 
             classes[idx].name = newName;
-            const saved = await saveClasses(classes, classes[idx]);
+            const saved = await saveClasses(classes, classes[idx], false, selected);
 
             // Migrate condition assignment so the new name keeps the same condition.
             // Both names change: the old one is cleared, so the teacher's
@@ -8661,7 +8661,7 @@
             }
 
             const removed = classes.splice(idx, 1)[0];
-            await saveClasses(classes, removed, true);
+            if (await saveClasses(classes, removed, true) === false) return;
 
             // Release the device-local name → C## mapping, mirroring the
             // rename block above. Kept, it handed a class re-created under the
@@ -9595,10 +9595,16 @@
             // mcLoadPendingSubmissions({ reuseReads: true }) after a grade.
             const _reuseRequested = !!(arguments[0] && arguments[0].reuseReads);
             const _gen = ++_mcGradingLoadGen;
-            const _stale = () => _gen !== _mcGradingLoadGen;
             const pendingEl = document.getElementById('mc-pending-submissions');
             const gradedEl = document.getElementById('mc-graded-submissions');
             if (!pendingEl || !gradedEl) return;
+            const _stale = () => {
+                if (_gen !== _mcGradingLoadGen) return true;
+                const row = pendingEl.querySelector?.('.mc-grade-row') || gradedEl.querySelector?.('.mc-grade-row');
+                if (row) row.refreshAfterClose = () => mcLoadPendingSubmissions({ reuseReads: _reuseRequested });
+                return !!row;
+            };
+            if (_stale()) return;
 
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) {
@@ -10994,7 +11000,8 @@
             // property, the same in every arm), and only when it is not B1.
             if (cefrLevel !== 'B1' && mcValidCefrLevel(cefrLevel)) newClass.cefrLevel = cefrLevel;
             classes.push(newClass);
-            const saved = saveClasses(classes, newClass);
+            const saved = await saveClasses(classes, newClass);
+            if (saved === false) return;
 
             // Condition assignment, if chosen. Mirrors mcSettingsAssignCondition.
             if (CONDITION_LABELS[condition]) {
@@ -11035,7 +11042,6 @@
                 }
             }
 
-            await saved;
             mcV2CloseCreateClassModal();
 
             // A new class lands on its Teams tab. The New class form
@@ -12268,6 +12274,7 @@
                     button.disabled = false;
                     button.focus();
                     resolve(answer);
+                    row.refreshAfterClose?.();
                 };
                 row.addEventListener('submit', event => {
                     event.preventDefault();
@@ -14421,11 +14428,19 @@
 
         let currentStoryStep = 1;
         let storyDraftId = null;
+        let savedStoryState = null;
+        function storyWizardState() {
+            return JSON.stringify([collectStoryData(true), document.getElementById('template-info-banner')?.dataset.templateId]);
+        }
         const totalSteps = 6;
 
         // Show story mode (create, edit, templates)
-        function showStoryMode(mode, keepDraft = false) {
-            if (mode === 'create' && !keepDraft && storyDraftId) fillStoryWizard();
+        async function showStoryMode(mode, keepDraft = false) {
+            if (mode === 'create' && !keepDraft && storyDraftId) {
+                if (storyWizardState() !== savedStoryState && !await mvConfirm(hubT('hub.ce.discardStory',
+                    'Discard unsaved changes and start a new story?'))) return;
+                fillStoryWizard();
+            }
             var wizard = document.getElementById('story-wizard');
             var editExisting = document.getElementById('edit-existing');
             var templates = document.getElementById('story-templates');
@@ -15193,6 +15208,7 @@
                 row.querySelector('.vocab-example').value = item.example || '';
             });
             goToStep(1);
+            savedStoryState = draft ? storyWizardState() : null;
         }
 
         // Save story draft
@@ -15207,6 +15223,7 @@
             const drafts = safeParseStored('storyDrafts', {});
             drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
             localStorage.setItem('storyDrafts', JSON.stringify(drafts));
+            savedStoryState = storyWizardState();
             renderStoryDrafts();
             mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));
         }
@@ -15376,6 +15393,7 @@
 
             const scenario = storyToScenario(story);
 
+            const publishingState = storyWizardState();
             try {
                 if (db) {
                     const pubOwnerUid = customScenarioOwnerUid();
@@ -15428,6 +15446,7 @@
                     if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect();
                 }
 
+                savedStoryState = publishingState;
                 mvAlert(db
                     ? hubT('hub.ce.pub.done', 'Story published! Students will see it in the app under its subject after a reload.')
                     : hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));

@@ -392,6 +392,7 @@
      * needs, and all they are entitled to.
      */
     function offerDraft(adopt) {
+        const wave = currentWave();
         const bar = document.getElementById('draft-resume');
         const txt = document.getElementById('draft-resume-text');
         const yes = document.getElementById('draft-resume-yes');
@@ -404,6 +405,7 @@
         no.textContent = lang === 'el' ? 'Όχι, ξεκίνα από την αρχή' : 'No, start fresh';
         bar.style.display = '';
         yes.onclick = () => {
+            if (wave !== currentWave()) return hideDraftOffer();
             adopt();
             bar.style.display = 'none';
             // The host is emptied FIRST, for the same reason
@@ -1214,7 +1216,10 @@
             if (!hint || !manual) return;
             hint.style.display = manual.style.display === 'none' ? 'none' : '';
         })();
-        document.getElementById('timepoint').addEventListener('change', renderForm);
+        document.getElementById('timepoint').addEventListener('change', () => {
+            hideDraftOffer();
+            renderForm();
+        });
         applyLang();
         flushQueue();
     })();

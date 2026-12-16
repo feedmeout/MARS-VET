@@ -174,6 +174,44 @@ test('a successful batch queues nothing', () => {
     });
 });
 
+test('R2-MV-04: a full device cannot interrupt replay or undo a successful upload', async () => {
+    const { svc, store, committed } = loadService({ seed: {
+        la_sessions: '["s1","s2","s3"]',
+        la_session_s1: JSON.stringify({ session: { endTime: new Date().toISOString() }, events: [evt(1)] }),
+        la_session_s2: JSON.stringify({ session: {}, events: [evt(2)] }),
+        la_session_s3: JSON.stringify({ session: {}, events: [evt(3)] }),
+    } });
+    svc.saveSession = async () => {};
+    store.set = (key, value) => {
+        if (key === 'la_session_s1' || key === 'la_session_s2') throw new Error('quota');
+        Map.prototype.set.call(store, key, value);
+    };
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(committed.map(e => e.eventId), ['e1', 'e2', 'e3']);
+    assert.deepEqual(JSON.parse(store.get('la_synced_sessions')), ['s1']);
+    assert.equal(svc.offlineQueue.length, 0);
+    delete store.set;
+    await svc.syncLocalStorageToFirebase();
+    assert.equal(committed.length, 3);
+    assert.equal(JSON.parse(store.get('la_session_s2')).events[0]._synced, true);
+});
+
+test('R2-MV-07: replay migrates legacy counts even when every event was sent', async () => {
+    const { svc, store, committed } = loadService({ seed: {
+        la_sessions: '["s1","s2"]', la_synced_count_s1: '2', la_synced_count_s2: '1',
+        la_session_s1: JSON.stringify({ session: {}, events: [evt(1), { ...evt(2), _synced: false }, evt(3), { ...evt(4), _synced: true }] }),
+        la_session_s2: JSON.stringify({ session: {}, events: [evt(5)] }),
+    } });
+    svc.saveSession = async () => {};
+    await svc.syncLocalStorageToFirebase();
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(committed.map(e => e.eventId), ['e2', 'e3']);
+    for (const id of ['s1', 's2']) {
+        assert.ok(JSON.parse(store.get('la_session_' + id)).events.every(e => e._synced));
+        assert.equal(store.has('la_synced_count_' + id), false);
+    }
+});
+
 test('a failed batch leaves the same events available for retry', () => {
     // The second loss path: those events were marked already-sent and never
     // retried by anything.

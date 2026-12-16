@@ -747,7 +747,7 @@ test('case 15: saveClasses drops a preset the rules would refuse; the pane score
     assert.equal(presetFor('K', list, { K: { condition: 'AR_SYMMETRIC' } }), 'default', 'a pinned class');
 });
 
-test('case 16: the New class modal offers it, stores only a change, and none under a research condition', () => {
+test('case 16: the New class modal offers it, stores only a change, and none under a research condition', async () => {
     assert.match(HUB, /<label for="mc-v2-new-weights"[^>]*data-i18n="hub\.mc\.modal\.weights">Leaderboard scoring<\/label>/);
     assert.match(HUB, /<select id="mc-v2-new-weights"/);
     assert.match(body(HUB, 'function mcV2OpenCreateClassModal() {'),
@@ -758,7 +758,7 @@ test('case 16: the New class modal offers it, stores only a change, and none und
         '"Not assigned" again gives back the teacher\'s choice');
 
     const submit = body(HUB, 'async function mcV2SubmitCreateClass() {');
-    const create = ({ weights, condition = '' }) => {
+    const create = async ({ weights, condition = '' }) => {
         const saved = [];
         const pins = [];
         const el = (value) => ({ value, focus() {}, style: {}, textContent: '' });
@@ -782,7 +782,7 @@ test('case 16: the New class modal offers it, stores only a change, and none und
         };
         ctx.window = ctx;
         withMV(vm.createContext(ctx));
-        vm.runInContext([
+        await vm.runInContext([
             'var mcActiveSubtab = null;',
             body(HUB, 'const CONDITION_LABELS = {') + ';',
             body(HUB, 'function mcValidDeliberationSeconds(n) {'),
@@ -792,12 +792,12 @@ test('case 16: the New class modal offers it, stores only a change, and none und
         ].join('\n'), ctx);
         return { cls: saved[0][0], pins };
     };
-    assert.equal(create({ weights: 'collaboration' }).cls.leaderboardWeights, 'collaboration');
-    assert.equal(create({ weights: 'writing' }).cls.leaderboardWeights, 'writing');
-    assert.equal('leaderboardWeights' in create({ weights: 'default' }).cls, false, 'the default is left implicit');
-    assert.equal('leaderboardWeights' in create({ weights: 'bogus' }).cls, false);
+    assert.equal((await create({ weights: 'collaboration' })).cls.leaderboardWeights, 'collaboration');
+    assert.equal((await create({ weights: 'writing' })).cls.leaderboardWeights, 'writing');
+    assert.equal('leaderboardWeights' in (await create({ weights: 'default' })).cls, false, 'the default is left implicit');
+    assert.equal('leaderboardWeights' in (await create({ weights: 'bogus' })).cls, false);
     for (const condition of ARMS) {
-        const r = create({ weights: 'collaboration', condition });
+        const r = await create({ weights: 'collaboration', condition });
         assert.equal('leaderboardWeights' in r.cls, false, condition + ': the arm scores with the default');
         assert.equal(r.pins.length, 1, 'the condition itself is still assigned as before');
     }

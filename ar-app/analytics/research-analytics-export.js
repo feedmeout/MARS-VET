@@ -145,8 +145,12 @@ class ResearchAnalyticsExport {
 
     // One check per download, including all tables and companion files.
     async checkedExport(build) {
+        if (this._exporting) throw new Error('Export already running');
+        this._exporting = true;
         this._readErrors.clear();
-        const files = await build();
+        let files;
+        try { files = await build(); }
+        finally { this._exporting = false; }
         if (this._readErrors.size) {
             const collections = [...this._readErrors].join(', ');
             throw Object.assign(new Error('Export read failed: ' + collections), { collections });
@@ -1394,6 +1398,7 @@ class ResearchAnalyticsExport {
         // and never was. The real denominator is how many weeks the student's
         // CLASS ran, so a student present for 3 of 5 scores 0.6.
         const weeksByClass = new Map();
+        const weeksByTeacher = new Map();
         const weeksOverall = new Set();
         const weekOf = (s) => {
             const w = s.weekNumber ?? this.extractWeekNumber(s.scenarioId);
@@ -1403,6 +1408,10 @@ class ResearchAnalyticsExport {
             const w = weekOf(s);
             if (w === null) continue;
             weeksOverall.add(w);
+            if (s.teacherUid) {
+                if (!weeksByTeacher.has(s.teacherUid)) weeksByTeacher.set(s.teacherUid, new Set());
+                weeksByTeacher.get(s.teacherUid).add(w);
+            }
             const cls = s.classId || s.classCode;
             if (!cls) continue;
             const classKey = `${s.teacherUid || ''}|${cls}`;
@@ -1446,7 +1455,8 @@ class ResearchAnalyticsExport {
                 if (w !== null) weeksAttended.add(w);
             }
             const cls = latest && (latest.classId || latest.classCode);
-            const expectedWeeks = (cls && weeksByClass.get(`${latest.teacherUid || ''}|${cls}`)) || weeksOverall;
+            const expectedWeeks = (cls && weeksByClass.get(`${latest.teacherUid || ''}|${cls}`))
+                || (teacherUid ? weeksByTeacher.get(teacherUid) || new Set() : weeksOverall);
             let sessionsAttended = weeksAttended.size;
             let sessionsExpected = expectedWeeks.size || null;
             // Which register the two numbers above were counted from, so a 0
@@ -3772,7 +3782,7 @@ class ResearchAnalyticsExport {
             ecl_mean: 'Cognitive load: extraneous, mean',
             gcl_mean: 'Cognitive load: germane, mean',
             sessions_attended: 'Sessions attended',
-            sessions_expected: 'Weeks run by the owning teacher for this class or weeks recorded for the student in the paper log',
+            sessions_expected: 'Distinct weeks for the class, then the teacher, then all sessions, or weeks recorded for the student in the paper log',
             attendance_rate: 'Attendance rate (attended / expected)',
             attendance_source: 'Where attendance was read from (AR sessions vs paper log)',
             avg_word_count: 'Mean words of student-authored content per session — AR ARMS ONLY',

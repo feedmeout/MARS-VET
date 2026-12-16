@@ -4441,6 +4441,7 @@ class MARSVETApp {
         // station is still the one they were typed for.
         if (screenId !== 'writing-screen') {
             try { this._flushDraftPublish(); } catch (e) { /* non-fatal */ }
+            this._cancelSubmitReview?.();
             this._flushDraftAutosave();
         }
         // Returning to the location screen must re-read what the student has
@@ -8005,7 +8006,7 @@ class MARSVETApp {
                         placed = true;
                     }
                 }
-                if (!placed && custom.specialization) {
+                if (!placed && custom.specialization && window.CustomScenes.forStudent(custom)) {
                     // Registry subjects get their bucket created on demand —
                     // the step that lets a teacher-authored subject ship a
                     // course without any code change.
@@ -8736,6 +8737,7 @@ class MARSVETApp {
             resumeAt = savedPointer.locationIndex;
         }
 
+        this._cancelSubmitReview?.();
         this.currentScenario = this._normalizeScenarioShape(scenario);
         // Clamp, for the same reason loadScenarioById clamps: a remembered
         // index can outlive an edit that removes locations, and an
@@ -10064,6 +10066,7 @@ class MARSVETApp {
     navigateLocation(direction) {
         const newIndex = this.currentLocationIndex + direction;
         if (newIndex >= 0 && newIndex < this.currentScenario.locations.length) {
+            this._cancelSubmitReview?.();
             this._flushDraftAutosave();
             // Track navigation
             if (window.LA) {
@@ -12926,8 +12929,7 @@ class MARSVETApp {
                 // opened; offline, both are still waiting to flush. Retract
                 // them the way the online Undo does, so the report the
                 // student took back is not filed once the network returns:
-                // a plain (queueable) delete of the pending doc — the
-                // transactional undo cannot run offline — plus the shared
+                // wait for the pending write before checking its version, plus the shared
                 // teamDrafts roll-back and the local submitted-location
                 // release. The id leaves _localFallbackDocIds so a later
                 // resubmit of the same location renders its strip normally.
@@ -12936,10 +12938,18 @@ class MARSVETApp {
                     const docId = (this.teamId && sid)
                         ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
                     if (docId && this._localFallbackDocIds) this._localFallbackDocIds.delete(docId);
-                    if (docId && window.SessionLock && window.SessionLock.db &&
-                        typeof window.SessionLock.db.collection === 'function') {
+                    if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.db) {
+                        const db = window.SessionLock.db;
                         const coll = window.SessionLock.PENDING_COLLECTION || 'pendingSubmissions';
-                        window.SessionLock.db.collection(coll).doc(docId).delete()
+                        ctx.pendingWrite.then(writtenId => {
+                            if (writtenId !== docId) return;
+                            const ref = db.collection(coll).doc(docId);
+                            return db.runTransaction(async tx => {
+                                const snap = await tx.get(ref);
+                                const data = snap.exists && snap.data();
+                                if (data && data.status === 'pending' && data.version === ctx.version) return tx.delete(ref);
+                            });
+                        })
                             .catch((err) => {
                                 // The rules refuse the delete for one reason
                                 // only: the doc is already 'final' (a doc that
@@ -13939,6 +13949,7 @@ class MARSVETApp {
             // half-empty slip without a word (p3, p4). The student decides.
             const askEmpty = emptyBlanks > 0;
             const choice = await window.MarsStates.showSubmitReview({
+                onOpen: cancel => { this._cancelSubmitReview = cancel; },
                 title: askEmpty
                     ? (emptyBlanks === 1
                         ? tt('submit-review.empty-one', '1 blank is still empty. Send anyway?')
@@ -13967,7 +13978,8 @@ class MARSVETApp {
                     lengthRow
                 ]
             });
-            if (choice !== 'submit') {
+            this._cancelSubmitReview = null;
+            if (choice !== 'submit' || submitKey !== this._writingSubmitKey()) {
                 // User chose Keep editing (or Esc'd) — abort silently
                 return;
             }
@@ -14109,7 +14121,9 @@ class MARSVETApp {
                 pendingBtn.dataset.pending = 'true';
             }
 
+            const version = Date.now();
             const pendingWrite = window.SessionLock.writePendingSubmission({
+                version,
                 teamId: this.teamId,
                 recorderStudentId: this.studentId,
                 // The seat the device is actually in. Not assumed to be
@@ -14147,6 +14161,7 @@ class MARSVETApp {
             // has not settled by then is treated as offline, which is the only
             // thing it can be.
             const submitContext = {
+                version, pendingWrite,
                 key: submitKey, response, wordCount, timeSpent,
                 userText: userTextForCount,
                 locationIndex: this.currentLocationIndex,
@@ -15657,6 +15672,7 @@ class MARSVETApp {
         for (const specData of Object.values(SCENARIOS_DATA)) {
             const scenario = specData.scenarios.find(s => s.id === scenarioId);
             if (scenario) {
+                this._cancelSubmitReview?.();
                 this.currentScenario = this._normalizeScenarioShape(scenario);
                 // Register CASES tracking + per-location role requirements.
                 // The by-id path (QR scan / URL resume / live-session join) used

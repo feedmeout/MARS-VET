@@ -984,8 +984,8 @@ checks against the teachers' records, `arm_check` and `never_joined_class` (belo
 Attendance is auditable rather than assumed:
 `sessions_attended` counts **distinct weeks** with a session,
 `sessions_expected` is the number of distinct weeks that student's class ran
-(falling back to the distinct weeks seen across all sessions when the class
-cannot be resolved),
+(falling back to the weeks run by the student's teacher when the class
+cannot be resolved, and to all sessions only when `teacherUid` is also missing),
 `attendance_rate = round(attended/expected·100)/100`, and `attendance_source` is
 `'sessions' | 'paper_log' | 'none'`. When `medium === 'PAPER'` **or** the student
 has no session documents at all, attendance is re-read from

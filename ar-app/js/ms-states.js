@@ -297,6 +297,7 @@
                 resolve(result);
             };
 
+            options.onOpen?.(() => close('cancel', false));
             modal.querySelector('[data-ms-submit]').addEventListener('click', () => close('submit'));
             modal.querySelector('[data-ms-cancel]').addEventListener('click', () => close('cancel'));
 

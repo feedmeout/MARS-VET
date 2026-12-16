@@ -846,6 +846,7 @@
         'hub.ce.pub.needTitle':    { en: 'Please enter a story title before publishing.',                          el: 'Γράψτε τίτλο ιστορίας πριν από τη δημοσίευση.' },
         'hub.ce.draftSaved':       { en: 'Draft saved! You can continue editing later.',                           el: 'Το πρόχειρο αποθηκεύτηκε! Μπορείτε να συνεχίσετε την επεξεργασία αργότερα.' },
         'hub.ce.drafts':           { en: 'Saved drafts',                                                           el: 'Αποθηκευμένα πρόχειρα' },
+        'hub.ce.discardStory':     { en: 'Discard unsaved changes and start a new story?',                         el: 'Να απορριφθούν οι μη αποθηκευμένες αλλαγές και να ξεκινήσει μια νέα ιστορία;' },
         'hub.ce.openDraft':        { en: 'Open',                                                                   el: 'Άνοιγμα' },
         'hub.ce.draftSignIn':      { en: 'Sign in to save a draft.',                                              el: 'Συνδεθείτε για να αποθηκεύσετε ένα πρόχειρο.' },
         'hub.ce.englishOnly':      { en: 'The story is in English only.',                                          el: 'Η ιστορία είναι μόνο στα αγγλικά.' },

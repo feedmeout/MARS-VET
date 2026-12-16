@@ -28,7 +28,7 @@ const RENAME = (() => {
 test('the mapping migration runs BEFORE the class is saved', () => {
     // The whole defect in one assertion.
     const migrateAt = RENAME.indexOf("mappings.classrooms[newName] = mappings.classrooms[selected]");
-    const saveAt = RENAME.indexOf('saveClasses(classes, classes[idx]);');
+    const saveAt = RENAME.indexOf('saveClasses(classes, classes[idx], false, selected);');
     assert.ok(migrateAt !== -1, 'the classroom-mapping migration must still exist');
     assert.ok(saveAt !== -1, 'the save must still exist');
     assert.ok(migrateAt < saveAt,
@@ -73,7 +73,7 @@ test('the guards that make a rename safe are all still in front of it', () => {
 test('saveClasses still allocates only as a last resort', () => {
     // If saveClasses ever stopped preferring the read-only lookup, every save would
     // start minting ids and the ordering above would stop being enough.
-    const at = HUB.indexOf('function saveClasses(classes, changed, removed = false)');
+    const at = HUB.indexOf('function saveClasses(classes, changed, removed = false, previousName = null)');
     const body = HUB.slice(at, at + 3000);
     const lookupAt = body.indexOf('lookupClassroomPseudoId(c.name)');
     const allocAt = body.indexOf('getClassroomPseudoId(c.name)');

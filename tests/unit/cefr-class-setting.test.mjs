@@ -107,7 +107,7 @@ test('case 2: saveClasses drops a level the rules would refuse, and keeps a vali
     for (const l of LEVELS) assert.equal(ctx.mcSanitiseClassSettings({ name: 'B', cefrLevel: l }).cefrLevel, l);
     const none = { name: 'C' };
     assert.equal(ctx.mcSanitiseClassSettings(none), none, 'an untouched class passes through as itself');
-    assert.match(body(HUB, 'function saveClasses(classes, changed, removed = false) {'), /mcSanitiseClassSettings\(c\)/);
+    assert.match(body(HUB, 'function saveClasses(classes, changed, removed = false, previousName = null) {'), /mcSanitiseClassSettings\(c\)/);
 });
 
 /** The hub's real Settings pane for one class, rendered into a stand-in. */

@@ -35,6 +35,21 @@ test('a signed-in student sees only their own draft, a kiosk still offers a draf
     assert.equal(kiosk.answerStash.item, 3);
 });
 
+test('MV-C-17: accepting a kiosk offer after a wave change dismisses it without adopting', () => {
+    const fields = { timepoint: { value: 'T1' } };
+    const context = {
+        lang: 'en', document: { getElementById: id => fields[id] ||= { style: {} } },
+        renderForm() {}, saveDraft() {},
+    };
+    vm.runInNewContext(['currentWave', 'offerDraft', 'hideDraftOffer'].map(n => fn(src, n)).join('\n'), context);
+    let adopted = false;
+    context.offerDraft(() => { adopted = true; });
+    fields.timepoint.value = 'T2';
+    fields['draft-resume-yes'].onclick();
+    assert.equal(adopted, false);
+    assert.equal(fields['draft-resume'].style.display, 'none');
+});
+
 test('only the selected wave can be restored or offered, including the default wave', () => {
     for (const r of [open('id:S002', 'T1', 'S002', '?t=2'), open('id:S002', 'T2', 'S002'), open('', 'T1', '', '?t=3')]) {
         assert.deepEqual(r.answerStash, {});

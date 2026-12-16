@@ -32,10 +32,60 @@ for (const page of ['app', 'viewer']) {
             await overlay();
             assert.deepEqual(scenarios[0].locations[0], condition?.startsWith('AR_') ? builtin : edited, condition);
             assert.equal(scenarios[0].locations[1].name, 'Updated');
-            assert.deepEqual(scenarios[1], custom[1]);
+            if (!condition?.startsWith('AR_')) assert.deepEqual(scenarios[1], custom[1]);
         }
     });
 }
+
+test('MV-X-05: neither student loader adds a teacher story to an AR class', async () => {
+    for (const page of ['app', 'viewer']) {
+        for (const condition of ['AR_ASYM', 'AR_SYMMETRIC']) {
+            const scenarios = [{ id: 's', locations: [builtin] }];
+            const ctx = loadUmd(['ar-app/js/research-config.js', 'ar-app/js/custom-scenes.js'], {
+                SCENARIOS_DATA: { hvac: { scenarios } }, IS_FIREBASE_CONFIGURED: true,
+                document: { getElementById: () => null }, MV: { fb: { ensure() {} } },
+                localStorage: { getItem: () => JSON.stringify({ teacherUid: 'teacher', condition }) },
+                firebase: { apps: [{}], firestore: () => ({ collection: () => ({ where: () => ({
+                    get: async () => [{ data: () => ({ id: 'new', specialization: 'hvac', locations: [edited] }) }]
+                }) }) }) }
+            });
+            const overlay = page === 'app' ? loadMethod(appSource(), 'loadCustomScenarios', ctx)
+                : loadFn(viewer, 'overlayCustomScenarios', ctx);
+            await overlay();
+            assert.deepEqual(scenarios.map(s => s.id), ['s'], page);
+        }
+    }
+});
+
+test('R2-MV-06: the built-in photo and overlay survive a failed or missing lookup and a retry can load', async () => {
+    let reads = 0, active = false;
+    const imgEl = { style: {} };
+    const ctx = loadUmd(['ar-app/js/custom-scenes.js'], {
+        firebase: { apps: [{}], firestore: () => ({ collection: () => ({ doc: () => ({
+            async get() {
+                if (++reads === 1) throw new Error('offline');
+                return { exists: reads > 2, data: () => ({ image: 'photo' }) };
+            }
+        }) }) }) }
+    });
+    const window = { AROverlay: { deactivate() { active = false; } }, CustomScenes: ctx.CustomScenes };
+    const loadLocation = loadFn(viewer, 'loadLocation', {
+        window, ...window, locations: [{ ...edited, content: {} }], currentScenario: { id: 's' },
+        currentLocation: 0, currentRole: 'navigator', seatRolesFor: () => [],
+        imgEl, wrapperEl: { querySelector: () => null, querySelectorAll: () => [] },
+        scene3dFor: null, scene3dSeq: 0, titleEl: null, badgeEl: null,
+        showPlaceholder() {}, syncObservationUIFromState() {}, resetZoom() {}, armGuide() {}, updateCameraButton() {},
+        Findings: { setScene() {} }, offerScene3d() {}, activateOverlayForLocation() { active = true; }
+    });
+    for (let i = 0; i < 3; i++) {
+        loadLocation(0);
+        assert.equal(imgEl.src, 'card');
+        assert.equal(active, true);
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(imgEl.src, i === 2 ? 'photo' : 'card');
+        assert.equal(active, i !== 2);
+    }
+});
 
 test('MV-X-25 a teacher photo takes priority over an inherited image and overlay, with or without animation', async () => {
     for (const animated of [false, true]) {
@@ -60,6 +110,6 @@ test('MV-X-25 a teacher photo takes priority over an inherited image and overlay
         loadLocation(0);
         await Promise.resolve();
         assert.equal(imgEl.src, 'photo');
-        assert.deepEqual(activations, animated ? ['teacher'] : []);
+        assert.deepEqual(activations, animated ? ['built-in', 'teacher'] : ['built-in']);
     }
 });

@@ -383,15 +383,17 @@
             start: function () {
                 if (state !== 'idle') return;
                 if (!fx.hasCamera()) { fail('unavailable'); return; }
-                state = 'prompting';
+                state = 'starting';
+                timer = fx.setTimeout(function () { fail('error'); }, 20000);
                 fx.onPrompt();
                 var opened;
                 try { opened = Promise.resolve(fx.openCamera()); } catch (e) { opened = Promise.reject(e); }
                 opened.then(function (s) {
+                    if (done) {
+                        if (s !== liveStream) s.getTracks().forEach(function (t) { t.stop(); });
+                        return null;
+                    }
                     stream = s;
-                    if (done) return null;
-                    state = 'starting';
-                    timer = fx.setTimeout(function () { fail('error'); }, 20000);
                     fx.onStarting(s);
                     return track(s);
                 }, function (err) { fail(reasonForCameraError(err)); })
@@ -673,12 +675,6 @@
         return global.navigator.mediaDevices.getUserMedia({
             audio: false,
             video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
-        }).then(function (s) {
-            // The camera turned off (the AR view's button) or the station left
-            // while the browser asked: the camera stops at once, never kept.
-            if (!cur) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* gone */ } return s; }
-            liveStream = s;
-            return s;
         });
     }
 
@@ -1672,7 +1668,7 @@
                 }).then(function (t) { c.tracker = t; return t; });
             },
             onPrompt: function () { setCaption(''); },
-            onStarting: function () { setCaption(copy(lang, 'starting')); },
+            onStarting: function (s) { liveStream = s; setCaption(copy(lang, 'starting')); },
             onLive: function () {
                 if (c.liveAt == null) c.liveAt = global.performance.now();
                 if (c.stage) c.stage.classList.add('is-scanning');

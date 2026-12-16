@@ -695,13 +695,21 @@ class FirebaseService {
                     }
 
                     // Both writers mark confirmed events on the object so truncation cannot shift the mark.
+                    const countKey = `la_synced_count_${sessionId}`;
+                    const legacyCount = localStorage.getItem(countKey);
+                    const remembered = this._unpersistedEventMarks?.get(sessionId);
+                    if (legacyCount !== null || remembered) {
+                        (parsed.events || []).forEach((e, i) => {
+                            if (e && (remembered?.has(e.eventId) || (i < Number(legacyCount) && e._synced === undefined))) e._synced = true;
+                        });
+                    }
                     const freshEvents = (parsed.events || [])
                         .filter((e) => !(e && e._synced));
                     let batchOk = true;
-                    if (freshEvents.length > 0) {
-                        batchOk = await this.saveEventsBatch(freshEvents, { requeue: false }) === true;
+                    if (freshEvents.length > 0 || legacyCount !== null || remembered) {
+                        if (freshEvents.length) batchOk = await this.saveEventsBatch(freshEvents, { requeue: false }) === true;
                         if (batchOk) {
-                            const sent = new Set(freshEvents.map(e => e.eventId).filter(Boolean));
+                            const sent = new Set((parsed.events || []).map(e => e.eventId).filter(Boolean));
                             const mark = events => {
                                 for (const e of events || []) {
                                     if (e && sent.has(e.eventId)) e._synced = true;
@@ -711,7 +719,15 @@ class FirebaseService {
                             if (window.LA && window.LA.sessionId === sessionId) mark(window.LA.events);
                             if (current) {
                                 mark(current.events);
-                                localStorage.setItem(`la_session_${sessionId}`, JSON.stringify(current));
+                                try {
+                                    localStorage.setItem(`la_session_${sessionId}`, JSON.stringify(current));
+                                    this._unpersistedEventMarks?.delete(sessionId);
+                                    if (legacyCount !== null) localStorage.removeItem(countKey);
+                                } catch (error) {
+                                    if (!this._unpersistedEventMarks) this._unpersistedEventMarks = new Map();
+                                    this._unpersistedEventMarks.set(sessionId, sent);
+                                    console.warn('Firebase: could not store event marks', sessionId, error);
+                                }
                             }
                         }
                     }
@@ -733,7 +749,11 @@ class FirebaseService {
                         // session la-module un-retired meanwhile must stay so.
                         const retired = JSON.parse(localStorage.getItem('la_synced_sessions') || '[]');
                         if (!retired.includes(sessionId)) retired.push(sessionId);
-                        localStorage.setItem('la_synced_sessions', JSON.stringify(retired));
+                        try {
+                            localStorage.setItem('la_synced_sessions', JSON.stringify(retired));
+                            this._unpersistedEventMarks?.delete(sessionId);
+                        }
+                        catch (error) { console.warn('Firebase: could not retire session', sessionId, error); }
                     }
                 }
             }

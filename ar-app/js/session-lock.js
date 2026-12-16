@@ -403,7 +403,7 @@ const SessionLock = {
             // tolerates any realistic clock skew.
             pendingUntilMs: now + this.PENDING_WINDOW_MS,
             status: 'pending',
-            version: now
+            version: data.version ?? now
         };
         try {
             await this.db.collection(this.PENDING_COLLECTION).doc(id).set(doc);

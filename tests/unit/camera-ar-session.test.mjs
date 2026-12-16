@@ -313,6 +313,22 @@ for (const [reason, setup] of Object.entries(REASONS)) {
     });
 }
 
+test('MV-C-41: a stalled camera request times out and releases a late stream', async () => {
+    const p = page();
+    let opened, stopped = 0;
+    p.win.CameraAR._deps.openCamera = () => new Promise(resolve => { opened = resolve; });
+    await p.enter('hvac-refrigeration-01', 0);
+    await p.advance(19999);
+    assert.equal(p.win.CameraAR.state().session, 'starting');
+    await p.advance(1);
+    onScreen(p);
+    opened({ getTracks: () => [{ stop() { stopped++; } }] });
+    await p.flush();
+    assert.equal(stopped, 1);
+    assert.equal(p.cam.tracked.length, 0);
+    assert.equal(p.fallbackEvents().length, 1);
+});
+
 test('MV-C-41: a tracker that never starts falls back once after 20 seconds', async () => {
     const p = page();
     p.win.CameraAR._deps.startTracking = () => new Promise(() => {});

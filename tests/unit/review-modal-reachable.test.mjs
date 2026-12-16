@@ -10,7 +10,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appSource } from './source.mjs';
+import { appSource, loadMethod } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -143,7 +143,7 @@ test('the meta panel may shrink rather than squeeze the footer out', () => {
 // The review in the writing page.
 // ---------------------------------------------------------------------------
 
-function review() {
+function review(open = true) {
     const listeners = {};
     let section;
     const bar = { insertAdjacentElement(where, el) { assert.equal(where, 'afterend'); section = el; el.parentNode = bar; } };
@@ -160,9 +160,40 @@ function review() {
     const window = {};
     const MV = { i18n: { loginT: (_, fallback) => fallback }, html: { escape: s => s } };
     new Function('window', 'document', 'MV', 'requestAnimationFrame', MS_STATES)(window, document, MV, () => {});
+    if (!open) return { window, document, listeners, get section() { return section; } };
     const result = window.MarsStates.showSubmitReview({ checklist: [{ label: 'A report' }] });
     return { result, listeners, get section() { return section; } };
 }
+
+test('R2-MV-01: leaving writing or changing station cancels review and a stale confirmation cannot submit', async () => {
+    for (const action of ['leave', 'move', 'confirm']) {
+        const r = review(false);
+        const screen = { classList: { add() {} } };
+        Object.assign(r.document, { getElementById: id => id === 'ar-screen' ? screen : null, querySelectorAll: () => [] });
+        r.window.scrollTo = () => {};
+        const app = {
+            currentScenario: { id: 's', locations: [{}, {}] }, currentLocationIndex: 0,
+            _revisionReadOnly: () => false, _isScenarioCompleted: () => false, _isDesignatedWriter: () => true,
+            _getWritingResponseStats: () => ({ mode: 'text', userText: 'Report' }), saveDraft: assert.fail,
+            _isPaperStudent: () => false, _flushDraftAutosave() {}, _relocateChromeIntoScreen() {}, renderCurrentLocation() {}
+        };
+        for (const name of ['submitWritingTask', '_submitWritingTaskInner', '_writingSubmitKey', '_writingSubmitKeyFor', 'showScreen', 'navigateLocation']) {
+            app[name] = loadMethod(appSource(), name, { window: r.window, document: r.document });
+        }
+        const result = app.submitWritingTask();
+        assert.ok(r.section);
+        if (action === 'leave') app.showScreen('ar-screen');
+        if (action === 'move') app.navigateLocation(1);
+        if (action === 'confirm') {
+            r.listeners['[data-ms-submit]']();
+            app.currentLocationIndex++;
+        }
+        assert.equal(r.section, null, action);
+        await result;
+        assert.equal(app._submitting, false);
+        assert.equal(r.listeners.input, undefined);
+    }
+});
 
 test('the labelled review follows the Submit bar without a modal or a Tab trap', async () => {
     const r = review();

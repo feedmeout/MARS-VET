@@ -130,7 +130,7 @@ test('case 3: the hub accepts exactly the integers 10 to 60', () => {
 });
 
 test('case 4: saveClasses drops a value the rules would refuse, without mutating the input', () => {
-    const save = body(HUB, 'function saveClasses(classes, changed, removed = false) {');
+    const save = body(HUB, 'function saveClasses(classes, changed, removed = false, previousName = null) {');
     assert.match(save, /let out = mcSanitiseClassSettings\(c\);/,
         'one bad value would get the whole fire-and-forget write refused');
     const ctx = {};

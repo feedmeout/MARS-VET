@@ -75,6 +75,19 @@ async function editor(original = scenario(), cloud) {
     return { ctx, field, actions, alerts, save };
 }
 
+test('the scenario editor names all four basic fields in both languages', () => {
+    const { HubI18n } = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js'], {
+        document: { readyState: 'loading', addEventListener() {} }
+    });
+    const labels = hubSource().match(/<label\b[^>]*>/g);
+    for (const id of ['edit-name-en', 'edit-desc-en', 'edit-specialization', 'edit-week']) {
+        const label = labels.find(tag => tag.includes('for="' + id + '"'));
+        assert.ok(label, id);
+        const key = label.match(/data-i18n="([^"]+)"/)[1];
+        for (const lang of ['en', 'el']) assert.match(HubI18n.map[key][lang], /\S/, id);
+    }
+});
+
 test('MV-X-27 normalises the merged HVAC-05/06 stations before an untouched save', async () => {
     const data = loadUmd('ar-app/scenarios-hvac.js').SCENARIOS_DATA['hvac-refrigeration'];
     for (const id of ['hvac-refrigeration-05', 'hvac-refrigeration-06']) {

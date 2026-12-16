@@ -118,7 +118,10 @@
                     console.warn('[CustomScenes] lookup failed:', err && err.message);
                     return null;
                 });
-        })();
+        })().then(function (doc) {
+            if ((!doc || !doc.image) && cache.get(key) === p) cache.delete(key);
+            return doc;
+        });
         cache.set(key, p);
         return p;
     }
@@ -245,6 +248,7 @@
             condition = (JSON.parse(global.localStorage.getItem('marsvet-condition') || 'null') || {}).condition;
         } catch (e) { return custom; }
         if (typeof condition !== 'string' || !global.ResearchConfig.isARCondition(condition)) return custom;
+        if (!original) return null;
         return {
             ...custom,
             locations: custom.locations.map(function (loc) {

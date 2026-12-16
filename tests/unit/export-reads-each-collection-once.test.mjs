@@ -612,6 +612,32 @@ test('MV-C-13: one teacher’s session cannot absorb another’s paper week or s
     assert.deepEqual(rows.map((r) => [r.condition, r.speaking_amount]), [['PAPER_SYM', 2], ['PAPER_ASYM', 3]]);
 });
 
+test('MV-C-37: reopening the export panel cannot erase an in-flight read error', async () => {
+    const { ex } = realm({ who: { current: ADMIN } });
+    let finish;
+    const first = ex.checkedExport(() => new Promise(resolve => {
+        ex._readErrors.add('sessions');
+        finish = resolve;
+    }));
+    let started = false;
+    await assert.rejects(ex.checkedExport(() => { started = true; }));
+    assert.equal(started, false);
+    finish();
+    await assert.rejects(first, /sessions/);
+    assert.equal(await ex.checkedExport(() => 'retry'), 'retry');
+});
+
+test('MV-C-38: attendance without a class counts only the owning teacher’s weeks', async () => {
+    const data = DATA();
+    data.sessions[0].data.classId = null;
+    data.sessions.push(session('sa2', 'S003', 'teacherA', { weekNumber: 2 }));
+    data.sessions.push(session('sb2', 'S002', 'teacherB', { weekNumber: 3 }));
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.equal(rows[0].sessions_expected, 2);
+    assert.equal(rows[0].attendance_rate, 0.5);
+});
+
 test('MV-C-38: two teachers’ C01 classes have independent attendance denominators', async () => {
     const data = DATA();
     data.sessions.push(session('sb2', 'S002', 'teacherB', { weekNumber: 2 }));

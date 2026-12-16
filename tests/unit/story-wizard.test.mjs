@@ -96,6 +96,23 @@ test('two drafts with colliding titles publish separately and a repeated publish
     assert.deepEqual(prompts, []);
 });
 
+test('R2-MV-05: Create New Story asks before discarding a preview or edits to a saved draft', async () => {
+    const { hub, field, prompts } = wizard();
+    hub.collectStoryData();
+    hub.showStoryMode('templates');
+    hub.mvConfirm = async message => { prompts.push(message); return false; };
+    await hub.showStoryMode('create');
+    assert.equal(prompts.length, 1);
+    assert.equal(field('story-title').value, 'Cold room!');
+    hub.saveStoryDraft();
+    field('scaffold-high').value = 'New work';
+    hub.mvConfirm = async message => { prompts.push(message); return true; };
+    await hub.showStoryMode('create');
+    assert.equal(prompts.length, 2);
+    assert.equal(field('story-title').value, '');
+    assert.equal(field('scaffold-high').value, '');
+});
+
 test('changing a published title asks before overwriting and respects cancel', async () => {
     const { hub, field, docs, prompts } = wizard();
     await hub.publishStory();

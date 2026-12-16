@@ -613,8 +613,6 @@
             // their photo in the customScenes doc — resolve it lazily and
             // swap it in if the student is still on the same location.
             if (loc.customSceneId && !loc.customSceneLoaded && window.CustomScenes) {
-                loc.sceneImage = '';
-                showPlaceholder();
                 (function (locIndex, locRef) {
                     CustomScenes.getForLocation(currentScenario.id, locRef.id).then(function (doc) {
                         if (!doc || !doc.image) return;
@@ -652,10 +650,12 @@
                         // only; the registration above already happened).
                         try {
                             if (engineScene) activateOverlayForLocation(locRef, locIndex);
+                            else clearLocationOverlay();
                         } catch (e) { console.warn('[SceneViewer] custom-scene overlay activate failed:', e); }
                     });
                 })(currentLocation, loc);
-            } else if (loc.sceneImage) {
+            }
+            if (loc.sceneImage) {
                 imgEl.style.display = 'block';
                 imgEl.src = loc.sceneImage;
                 var existing = wrapperEl.querySelector('.placeholder');
@@ -796,11 +796,14 @@
             // sequence; for a scene with no config the call is a no-op (plain photo
             // + dots). Teacher-authored scenes register lazily once their doc
             // resolves (see the customSceneId branch above), then re-activate.
-            if (loc.customSceneId && !loc.customOverlay) {
+            function clearLocationOverlay() {
                 if (window.AROverlay) window.AROverlay.deactivate();
                 if (window.CameraAR) window.CameraAR.leave();
                 camStation = null;
                 updateCameraButton();
+            }
+            if (loc.customSceneId && (loc.customSceneLoaded || !loc.sceneImage) && !loc.customOverlay) {
+                clearLocationOverlay();
             } else {
                 activateOverlayForLocation(loc, currentLocation);
             }
@@ -830,6 +833,7 @@
         var scene3dFor = null, scene3dSeq = 0;
         function offerScene3d(locRef) {
             if (!window.Scene3D) return;
+            if (locRef && !locRef.customSceneLoaded) locRef = null;
             try {
                 window.Scene3D.offer({
                     image: (locRef && locRef.customSceneId && locRef.sceneImage) || null,
@@ -3568,7 +3572,7 @@
                                     }
                                 }
                             });
-                            if (!placed && custom.specialization) {
+                            if (!placed && custom.specialization && window.CustomScenes.forStudent(custom)) {
                                 if (!SCENARIOS_DATA[custom.specialization] &&
                                     window.SubjectsRegistry && SubjectsRegistry.get(custom.specialization)) {
                                     SCENARIOS_DATA[custom.specialization] = {

@@ -41,8 +41,63 @@ function classes(run) {
         mcValidCefrLevel: () => true, getClasses: () => [{ name: 'New', specId: 'C01' }]
     };
     scope.saveClasses = loadFn(hub, 'saveClasses', scope);
-    return { scope, writes, messages };
+    return { scope, writes, messages, remote };
 }
+
+test('R2-MV-03: renaming an unstamped cloud class replaces its previous name', async () => {
+    const { scope, writes, remote } = classes();
+    delete remote[0].specId;
+    scope.AppState.getSelectedClassName = () => 'Old';
+    scope.AppState.setSelectedClass = noop;
+    await loadFn(hub, 'mcSettingsRenameClass', {
+        ...scope, getClasses: () => [{ name: 'Old', specId: 'C01' }],
+        document: { getElementById: () => ({ value: 'New' }) }
+    })();
+    assert.deepEqual(writes[0].classes.map(c => [c.name, c.specId]), [['New', 'C01'], ['Other', 'C02']]);
+});
+
+test('MV-X-17: creating and deleting stop on refusal and continue after a sync timeout', async () => {
+    for (const create of [true, false]) {
+        for (const timeout of [false, true]) {
+            const { scope, messages } = classes(timeout ? pending : async () => { throw new Error('denied'); });
+            const selected = [], status = {};
+            scope.AppState.setSelectedClass = name => selected.push(name);
+            const ids = { 'mc-v2-new-name': { value: 'Created' }, 'mc-new-class-status': status };
+            const pins = { New: {} };
+            await loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
+                ...scope, mvConfirm: async () => true, mcV2GetSelectedRadio: noop, mcValidDeliberationSeconds: () => true,
+                mcV2CloseCreateClassModal: noop, mcV2ApplyMode: noop, mcV2RenderClassScreen: noop,
+                CONDITION_LABELS: {}, getConditionAssignments: () => pins, saveConditionAssignments: noop,
+                document: { getElementById: id => ids[id], querySelectorAll: () => [] }, setTimeout: noop,
+                mcActiveSubtab: '', mcTabChosen: false
+            })();
+            assert.match(messages[0], timeout ? /syncing/i : /could not/i);
+            assert.deepEqual(selected, timeout ? [create ? 'Created' : null] : []);
+            if (!create) assert.equal('New' in pins, !timeout);
+            if (!timeout) assert.equal(status.textContent, undefined);
+        }
+    }
+});
+
+test('R2-MV-02: the grade and feedback survive a list refresh until the row closes', async () => {
+    let row;
+    const fields = {}, pending = { querySelector: () => row }, graded = {};
+    const button = { insertAdjacentElement(_, el) { row = el; }, focus: noop };
+    const document = {
+        getElementById: id => id === 'mc-pending-submissions' ? pending : graded,
+        querySelector: () => button,
+        createElement: () => ({ ...node(), remove() { row = null; }, querySelector: key => fields[key] ||= { ...node(), focus: noop } })
+    };
+    const scope = { document, hubT: t, window: {}, _mcGradingLoadGen: 0 };
+    const answer = loadFn(hub, 'mcGradeRow', scope)('Grade', '', { gid: 'g0', note: { value: '' } });
+    fields.input.value = '18/20';
+    fields.textarea.value = 'Specific feedback';
+    await loadFn(hub, 'mcLoadPendingSubmissions', scope)();
+    assert.equal(pending.innerHTML, undefined);
+    row.submit({ preventDefault: noop });
+    assert.deepEqual(await answer, { value: '18/20', note: 'Specific feedback' });
+    assert.match(pending.innerHTML, /Pick a class/);
+});
 
 test('MV-X-07 merges a renamed class by id and removes only the deleted class', async () => {
     const { scope, writes } = classes();
