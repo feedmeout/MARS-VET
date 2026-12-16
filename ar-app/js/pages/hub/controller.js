@@ -12789,7 +12789,29 @@
 
         let currentEditScenario = null;
         let editedContent = {};
+        let currentWritingLocationIndex = 0;
+        let displayedWritingTask;
         let currentEditTab = 1;
+        const editTranslations = new Map();
+
+        function trackEditTranslation(input, owner, key, original = owner?.[key]) {
+            if (!input) return;
+            if (input.nextElementSibling?.className === 'edit-el-stale') input.nextElementSibling.remove();
+            if (!owner || typeof original?.en !== 'string') return;
+
+            const badge = document.createElement('small');
+            badge.className = 'edit-el-stale';
+            badge.style.cssText = 'background: #F5EDDC; color: #704300; padding: 2px 6px; border-radius: 5px;';
+            badge.dataset.i18n = 'hub.ee.elStale';
+            badge.textContent = hubT('hub.ee.elStale', 'Greek not updated');
+            badge.hidden = !original.elStale;
+            input.after(badge);
+
+            // A station switch or row redraw must keep the English loaded before any edits.
+            if (!editTranslations.has(owner)) editTranslations.set(owner, {});
+            const fields = editTranslations.get(owner);
+            fields[key] = { en: fields[key]?.en ?? original.en, badge };
+        }
 
         // Edit Tab Navigation
         function goToEditTab(tabNum) {
@@ -12801,6 +12823,10 @@
             // Show selected panel
             const panel = document.getElementById('edit-panel-' + tabNum);
             if (panel) panel.style.display = 'block';
+            if (tabNum === 5 || tabNum === 6) {
+                const fields = document.getElementById(tabNum === 5 ? 'edit-writing-fields' : 'vocab-edit-list');
+                fields.before(document.getElementById('writing-location-label'));
+            }
 
             // Update tab styling
             document.querySelectorAll('.edit-tab').forEach(tab => {
@@ -12993,6 +13019,12 @@
                 currentEditScenario = originalScenario;
             }
 
+            window.MARSVET_normalizeScenarioShape(currentEditScenario);
+            editedContent = {};
+            editTranslations.clear();
+            currentWritingLocationIndex = 0;
+            populateWritingLocationSelector();
+
             // Populate basic info - with null checks
             const nameEl = document.getElementById('edit-name-en');
             const descEl = document.getElementById('edit-desc-en');
@@ -13001,6 +13033,8 @@
 
             if (nameEl) nameEl.value = currentEditScenario.name?.en || '';
             if (descEl) descEl.value = currentEditScenario.description?.en || '';
+            trackEditTranslation(nameEl, currentEditScenario, 'name');
+            trackEditTranslation(descEl, currentEditScenario, 'description');
             if (specEl) specEl.value = currentEditScenario.specialization || data.specId || '';
             if (weekEl) weekEl.value = scenarioLibraryLabel(currentEditScenario) || (Number(currentEditScenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', (currentEditScenario.week ?? 1)));
 
@@ -13085,6 +13119,7 @@
                                style="flex: 1; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
                         <button data-index="${index}" data-on-click="removeARImage(Number(this.dataset.index))" style="padding: 8px; background: #B3261E; color: white; border: none; border-radius: 6px; cursor: pointer;" aria-label="Remove AR image" data-i18n-aria-label="hub.ee.media.aria.remove">✕</button>
                     `;
+                trackEditTranslation(div.querySelector('input:last-of-type'), item, 'caption');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13168,7 +13203,7 @@
             const container = document.getElementById('vocab-edit-list');
             container.innerHTML = '';
 
-            const vocab = currentEditScenario.locations?.[0]?.content?.vocabulary || [];
+            const vocab = currentEditScenario.locations?.[currentWritingLocationIndex]?.content?.vocabulary || [];
 
             if (vocab.length === 0) {
                 container.innerHTML = `<p style="color: var(--text-light);">${hubT('hub.ee.vocab.empty', 'No vocabulary terms.')}</p>`;
@@ -13190,9 +13225,10 @@
                     : (item.definition?.en || '');
                 div.innerHTML = `
                     <input type="text" value="${mcV2Escape(item.term || '')}" data-index="${index}" data-on-change="updateVocabItem(Number(this.dataset.index), 'term', this.value)" placeholder="Term" data-i18n-placeholder="hub.ce.row.ph.vocabTerm" style="padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
-                    <input type="text" value="${mcV2Escape(defVal)}" data-index="${index}" data-on-change="updateVocabItem(Number(this.dataset.index), 'definition', this.value)" placeholder="Definition" data-i18n-placeholder="hub.ce.row.ph.vocabDef" style="padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
+                    <div><input type="text" value="${mcV2Escape(defVal)}" data-index="${index}" data-on-change="updateVocabItem(Number(this.dataset.index), 'definition', this.value)" placeholder="Definition" data-i18n-placeholder="hub.ce.row.ph.vocabDef" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;"></div>
                     <button data-index="${index}" data-on-click="removeVocabItem(Number(this.dataset.index))" style="padding: 8px; background: #B3261E; color: white; border: none; border-radius: 6px; cursor: pointer;" aria-label="Remove vocabulary item" data-i18n-aria-label="hub.ee.vocab.aria.remove">✕</button>
                 `;
+                trackEditTranslation(div.querySelector('input[data-i18n-placeholder="hub.ce.row.ph.vocabDef"]'), item, 'definition');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13205,10 +13241,11 @@
                 return;
             }
             if (!currentEditScenario.locations) currentEditScenario.locations = [{ content: {} }];
-            if (!currentEditScenario.locations[0].content) currentEditScenario.locations[0].content = {};
-            if (!currentEditScenario.locations[0].content.vocabulary) currentEditScenario.locations[0].content.vocabulary = [];
+            const loc = currentEditScenario.locations[currentWritingLocationIndex];
+            if (!loc.content) loc.content = {};
+            if (!loc.content.vocabulary) loc.content.vocabulary = [];
 
-            currentEditScenario.locations[0].content.vocabulary.push({
+            loc.content.vocabulary.push({
                 term: '',
                 definition: { en: '', el: '' },
                 example: ''
@@ -13227,7 +13264,7 @@
         // (updateEditCharacter) — `change`, not `input`, so a mousedown on
         // Save Changes blurs the field and commits the value first.
         function updateVocabItem(index, field, value) {
-            const v = currentEditScenario?.locations?.[0]?.content?.vocabulary?.[index];
+            const v = currentEditScenario?.locations?.[currentWritingLocationIndex]?.content?.vocabulary?.[index];
             if (!v) return;
             if (field === 'term') { v.term = value; return; }
             if (field !== 'definition') return;
@@ -13246,7 +13283,7 @@
         // the array, so a bare filter would leave the next
         // removeVocabItem(index) deleting the wrong term.
         function pruneBlankVocabRows() {
-            const content = currentEditScenario?.locations?.[0]?.content;
+            const content = currentEditScenario?.locations?.[currentWritingLocationIndex]?.content;
             const vocab = content && content.vocabulary;
             if (!Array.isArray(vocab)) return;
             const kept = vocab.filter((v) => v && String(v.term || '').trim() !== '');
@@ -13257,7 +13294,7 @@
 
         // Remove vocabulary item
         function removeVocabItem(index) {
-            currentEditScenario.locations[0].content.vocabulary.splice(index, 1);
+            currentEditScenario.locations[currentWritingLocationIndex].content.vocabulary.splice(index, 1);
             renderVocabEditList();
         }
 
@@ -13403,6 +13440,9 @@
                         </div>
                     </div>
                 `;
+                trackEditTranslation(div.querySelector('input'), loc, 'name');
+                trackEditTranslation(div.querySelector('textarea[data-i18n-placeholder="hub.ee.scene.ph.intro"]'), loc.content, 'introduction');
+                trackEditTranslation(div.querySelector('textarea[data-i18n-placeholder="hub.ee.scene.ph.scenario"]'), loc.content, 'scenario');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13547,6 +13587,10 @@
             if (narratorEl) narratorEl.value = getRoleExclusiveInfo('narrator');
             if (recorderEl) recorderEl.value = getRoleExclusiveInfo('recorder');
             if (criticEl) criticEl.value = getRoleExclusiveInfo('critic');
+            trackEditTranslation(navigatorEl, originalRoleInfo, 'navigator');
+            trackEditTranslation(narratorEl, originalRoleInfo, 'narrator');
+            trackEditTranslation(recorderEl, originalRoleInfo, 'recorder');
+            trackEditTranslation(criticEl, originalRoleInfo, 'critic');
 
             // Trigger auto-expand for all collaboration textareas
             setTimeout(() => {
@@ -13633,15 +13677,7 @@
                     ? (resolved.en || resolved.el || '') : (resolved || '');
 
                 // Handle options as array of objects with text.en or simple array of strings
-                let optionsText = '';
-                if (Array.isArray(dp.options)) {
-                    optionsText = dp.options.map(opt => {
-                        if (typeof opt === 'object' && opt.text) {
-                            return typeof opt.text === 'object' ? (opt.text.en || opt.text.el || '') : opt.text;
-                        }
-                        return typeof opt === 'string' ? opt : '';
-                    }).filter(o => o).join(', ');
-                }
+                const optionsText = (dp.options || []).map((opt, i) => renderEditDecisionOption(opt, i, index)).join('');
 
                 // Get location value
                 const locValue = dp.location || dp.locationId || '';
@@ -13668,11 +13704,14 @@
                         </div>
                         <div style="flex: 1;">
                             <input type="text" value="${mcV2Escape(questionText)}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'question', this.value)" placeholder="What must the team decide?" data-i18n-placeholder="hub.ee.dp.ph.question" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.85rem; margin-bottom: 5px;">
-                            <input type="text" value="${mcV2Escape(optionsText)}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value)" placeholder="Options (comma-separated)" data-i18n-placeholder="hub.ee.dp.ph.options" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;">
+                            ${optionsText}
+                            <button class="btn btn-outline" data-index="${index}" data-on-click="addEditDecisionOption(Number(this.dataset.index))" data-i18n="hub.ee.dp.addOption">+ Add option</button>
                         </div>
                         <button data-index="${index}" data-on-click="removeEditDecisionPoint(Number(this.dataset.index))" style="background: #B3261E; color: white; border: none; padding: 5px 8px; border-radius: 5px; cursor: pointer; font-size: 0.8rem;" aria-label="Remove decision point" data-i18n-aria-label="hub.ce.row.aria.removeDp">×</button>
                     </div>
                 `;
+                trackEditTranslation(div.querySelector('input'), dp, 'question', dp.question || resolved);
+                (dp.options || []).forEach((opt, i) => trackEditTranslation(div.querySelector(`input[data-option="${i}"]`), opt, 'text'));
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13711,16 +13750,44 @@
             }
         }
 
-        function updateEditDecisionPoint(index, field, value) {
+        function renderEditDecisionOption(opt, i, index) {
+            return `
+                <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+                    <input type="text" value="${mcV2Escape(getText(opt.text || opt))}" data-index="${index}" data-option="${i}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))" placeholder="Option" data-i18n-placeholder="hub.ee.dp.ph.options" aria-label="Option" data-i18n-aria-label="hub.ee.dp.ph.options" style="flex: 1; min-width: 0; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;">
+                    <button data-index="${index}" data-option="${i}" data-on-click="removeEditDecisionOption(Number(this.dataset.index), Number(this.dataset.option))" aria-label="Remove option" data-i18n-aria-label="hub.ee.dp.removeOption" class="btn btn-outline">×</button>
+                </div>
+            `;
+        }
+
+        function addEditDecisionOption(index) {
+            const dp = (currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints)[index];
+            if (!dp.options) dp.options = [];
+            let n = Date.now();
+            while (dp.options.some(opt => opt.id === 'opt' + n) || dp.feedbackByOptionId?.['opt' + n]) n++;
+            dp.options.push({ id: 'opt' + n, text: { en: '', el: '' } });
+            renderEditDecisionPointsList();
+        }
+
+        function removeEditDecisionOption(index, optionIndex) {
+            const dp = (currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints)[index];
+            const [removed] = dp.options.splice(optionIndex, 1);
+            if (removed?.id && removed.id === dp.correctAnswer) {
+                delete dp.correctAnswer;
+                mvAlert(hubT('hub.ee.dp.answerCleared', 'The correct answer has been cleared.'));
+            }
+            renderEditDecisionPointsList();
+        }
+
+        function updateEditDecisionPoint(index, field, value, optionIndex) {
             const targetArray = currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints;
             if (!targetArray?.[index]) return;
 
             if (field === 'options') {
-                // Convert comma-separated string to array of option objects
-                targetArray[index].options = value.split(',').map((o, i) => ({
-                    id: 'opt' + (i + 1),
-                    text: { en: o.trim(), el: '' }
-                })).filter(o => o.text.en);
+                const options = targetArray[index].options;
+                const option = options[optionIndex];
+                if (typeof option === 'string') options[optionIndex] = value;
+                else if (typeof option.text === 'object') option.text.en = value;
+                else option.text = value;
             } else if (field === 'question') {
                 // Support bilingual structure
                 if (typeof targetArray[index].question === 'object') {
@@ -13755,10 +13822,42 @@
         // WRITING TASK EDIT FUNCTIONS
         // ==========================================
 
+        function populateWritingLocationSelector() {
+            const select = document.getElementById('writing-location-select');
+            if (!select || !currentEditScenario?.locations) return;
+
+            select.innerHTML = '';
+            currentEditScenario.locations.forEach((loc, idx) => {
+                const option = document.createElement('option');
+                option.value = idx;
+                const locName = getText(loc.name) || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
+                option.textContent = `${idx + 1}: ${locName}`;
+                if (idx === currentWritingLocationIndex) option.selected = true;
+                select.appendChild(option);
+            });
+        }
+
+        function rememberEditWritingTask() {
+            const task = collectEditWritingTask();
+            const loc = currentEditScenario.locations?.[currentWritingLocationIndex];
+            const values = JSON.stringify(task);
+            if (values !== displayedWritingTask || loc?.writingTask?.scaffolding?.low?.template !== undefined) {
+                editedContent[currentWritingLocationIndex] = task;
+                displayedWritingTask = values;
+            }
+        }
+
+        function switchWritingLocation(newIndex) {
+            rememberEditWritingTask();
+            pruneBlankVocabRows();
+            currentWritingLocationIndex = parseInt(newIndex);
+            renderEditWritingTask();
+            renderVocabEditList();
+        }
+
         function renderEditWritingTask() {
-            // Get writing task from first location or scenario level
-            const loc = currentEditScenario.locations?.[0];
-            const writingTask = loc?.writingTask || currentEditScenario.writingTask || {};
+            const loc = currentEditScenario.locations?.[currentWritingLocationIndex];
+            const writingTask = editedContent[currentWritingLocationIndex] || loc?.writingTask || currentEditScenario.writingTask || {};
 
             const typeEl = document.getElementById('edit-writing-type');
             const registerEl = document.getElementById('edit-writing-register');
@@ -13766,13 +13865,25 @@
             const scaffoldHighEl = document.getElementById('edit-scaffold-high');
             const scaffoldLowEl = document.getElementById('edit-scaffold-low');
 
-            if (typeEl) typeEl.value = writingTask.type || 'diagnostic_report';
+            if (typeEl) {
+                if (writingTask.type && !Array.from(typeEl.options).some(option => option.value === writingTask.type)) {
+                    const option = document.createElement('option');
+                    option.value = writingTask.type;
+                    option.dataset.i18n = writingTask.type === 'handover_notes' ? 'hub.ce.opt.handover'
+                        : writingTask.type === 'writing_task' ? 'hub.ce.h.writingTask' : 'hub.ee.type.' + writingTask.type;
+                    option.textContent = hubT(option.dataset.i18n, writingTask.type.replace(/_/g, ' '));
+                    typeEl.appendChild(option);
+                }
+                typeEl.value = writingTask.type || 'diagnostic_report';
+            }
             if (registerEl) registerEl.value = writingTask.register || 'formal';
             if (instructionsEl) instructionsEl.value = writingTask.instruction?.en || writingTask.instructions || '';
+            trackEditTranslation(instructionsEl, loc?.writingTask, 'instruction');
 
             const scaffolding = writingTask.scaffolding || {};
             if (scaffoldHighEl) scaffoldHighEl.value = scaffolding.high?.template || '';
-            if (scaffoldLowEl) scaffoldLowEl.value = scaffolding.low?.template || scaffolding.low?.hints?.[0] || '';
+            if (scaffoldLowEl) scaffoldLowEl.value = (scaffolding.low?.hints || []).map(h => typeof h === 'string' ? h : h.en || '').join('\n');
+            displayedWritingTask = JSON.stringify(collectEditWritingTask());
             // The block editor only re-parses when the teacher ENTERS
             // blocks mode. A teacher already in that mode who opens another
             // scenario would keep the previous scenario's rows on screen, and
@@ -13798,8 +13909,7 @@
                         hints: []
                     },
                     low: {
-                        template: document.getElementById('edit-scaffold-low')?.value || '',
-                        hints: []
+                        hints: (document.getElementById('edit-scaffold-low')?.value || '').split('\n').filter(line => line.trim())
                     }
                 }
             };
@@ -13869,32 +13979,46 @@
                 // 1. User switches locations in the editor
                 // 2. User saves (above call)
 
-                // Update the Writing Task. The single form is loaded from
-                // location 0 (see renderEditWritingTask), so its values are
-                // written back to location 0 ONLY — broadcasting them to
-                // every location replaced each station's own template and
-                // instruction with station 1's. The merge is field-scoped for
-                // the same reason: the form has no Greek instruction and no
-                // hints fields, so rebuilding those subtrees wholesale wiped
-                // the authored Greek instruction and every scaffolding hint
-                // (the material the report auto-check keys off).
-                const writingTask = collectEditWritingTask();
-                const wtLoc = currentEditScenario.locations && currentEditScenario.locations[0];
-                if (wtLoc) {
+                // Merge each station's writing form into its own task, preserving unedited fields.
+                rememberEditWritingTask();
+                const checkingOff = [];
+                for (const [index, writingTask] of Object.entries(editedContent)) {
+                    const wtLoc = currentEditScenario.locations?.[index];
+                    if (!wtLoc) continue;
                     const wt = wtLoc.writingTask = wtLoc.writingTask || {};
                     wt.type = writingTask.type;
                     wt.register = writingTask.register;
                     const prevInstr = (wt.instruction && typeof wt.instruction === 'object') ? wt.instruction : {};
                     wt.instruction = { ...prevInstr, en: writingTask.instruction.en };
                     wt.scaffolding = wt.scaffolding || {};
-                    wt.scaffolding.high = { ...(wt.scaffolding.high || {}), template: writingTask.scaffolding.high.template };
-                    wt.scaffolding.low = { ...(wt.scaffolding.low || {}), template: writingTask.scaffolding.low.template };
+                    const template = writingTask.scaffolding.high.template;
+                    if (template !== (wt.scaffolding.high?.template || '')) {
+                        wt.scaffolding.high = { ...(wt.scaffolding.high || {}), template };
+                        delete wt.scaffolding.high.answers;
+                        delete wt.scaffolding.high.example;
+                        checkingOff.push(hubT('hub.ee.checkingOff', 'Automatic checking is off for station {n}.').replace('{n}', Number(index) + 1));
+                    }
+                    const low = wt.scaffolding.low = { ...(wt.scaffolding.low || {}) };
+                    delete low.template;
+                    const previous = (low.hints || []).slice();
+                    low.hints = writingTask.scaffolding.low.hints.map(en => {
+                        const match = previous.findIndex(h => (typeof h === 'string' ? h : h.en) === en);
+                        return match === -1 ? { en, el: '' } : previous.splice(match, 1)[0];
+                    });
                 }
 
                 // Vocabulary edits land in memory through updateVocabItem's
                 // onchange; drop any row the teacher added and left blank
                 // before it reaches students.
                 pruneBlankVocabRows();
+
+                for (const [owner, fields] of editTranslations) {
+                    for (const [key, field] of Object.entries(fields)) {
+                        const text = owner[key];
+                        if (typeof text?.en === 'string' && text.en !== field.en) text.elStale = true;
+                        field.badge.hidden = !text?.elStale;
+                    }
+                }
 
                 // Save as the SIGNED-IN teacher's own copy (owner-keyed doc + ownerUid
                 // stamp). The built-in is never touched; only the teacher's
@@ -13930,6 +14054,7 @@
                 }
 
                 statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).</span>';
+                if (checkingOff.length) statusEl.innerHTML += ' ' + mcV2Escape(checkingOff.join(' '));
                 setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
             } catch (error) {
                 console.error('Save error:', error);
