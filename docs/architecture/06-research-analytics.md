@@ -1167,8 +1167,10 @@ sites.
 dropping docs whose `_erasurePending === true`. It must stay a **post-fetch**
 filter: `where('_erasurePending','!=',true)` matches only documents where the
 field exists, so it would return an empty export. `scripts/process-deletion-requests.mjs`
-marks docs (grace window, default 7 days, `ERASURE_GRACE_DAYS`) and purges them
-later; the cascade is keyed per collection —
+marks docs (grace window, default 7 days, `ERASURE_GRACE_DAYS`). `purgeExpired`
+repeats `markRequest` before deletion to catch late records. A `P_` code
+spanning different `teacherUid` values returns to review, with missing teachers
+counted separately. The cascade is keyed per collection —
 `events.participantId`, `sessions.participantId`, `questionnaires.studentId`,
 `paper_micro_surveys.studentId`, `pseudonymised_ids.pseudoId`, and others.
 

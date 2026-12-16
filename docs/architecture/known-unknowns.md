@@ -51,7 +51,7 @@ authoritative.
 - Whether secureSettings/teacherActivation is currently populated in the live project. teacher-login.html distinguishes an 'unconfigured' verdict, so the first-run state is handled, but the deployed state is not in the repo.
 - How many Content-Security-Policy violations real devices report. firebase.json names no report-uri/report-to (no server on the Spark plan); js/csp-report.js sends each violation through the error reports (client_errors, errorType csp-violation), from consented devices only, so what the live site reports is in that collection, not in the repo.
 - Whether any documents remain in the legacy collections the rules deliberately leave read-only or unmatched — writingSubmissions, users, learnerProfiles, sessionControl, messages, settings/classes. Each is described in the rules as empty or legacy, but live data is not visible from the repo.
-- Whether the erasure cascade covers every collection that can carry a pseudonym. The two implementations enumerate 10 keyed collections, 2 uid-keyed and 6 redactors, and both name learnerProfiles as a deliberate exclusion; whether some write path in ar-app/ carries a pseudonym-bearing field that neither list reaches is an open question.
+- Whether a write path in `ar-app/` stores a pseudonym outside the cascade and redactors in `scripts/process-deletion-requests.mjs` (`markRequest` and `purgeExpired`). `learnerProfiles` is deliberately excluded. `eraseRecord` in `scripts/backup-lib.mjs` mirrors the processor for backups.
 
 ## PWA and offline
 

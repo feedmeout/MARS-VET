@@ -49,6 +49,7 @@ async function mark({ failOn = null, failUsers = false, authUid = 'uid-1', dryRu
     const auditWrites = [];
     const db = {
         collection: (name) => ({
+            where: () => ({ limit: () => ({ get: async () => ({ empty: true, size: 0, docs: [] }) }) }),
             doc: () => ({
                 set: async (data, opts) => { auditWrites.push({ name, data, opts }); },
             }),
@@ -83,10 +84,10 @@ async function mark({ failOn = null, failUsers = false, authUid = 'uid-1', dryRu
     };
     // eslint-disable-next-line no-new-func
     const fn = new Function('reqDoc', 'CASCADE', 'markWhere', 'markUidDoc', 'UID_KEYED',
-        'db', 'FieldValue', 'GRACE_DAYS', 'dryRun', 'console', 'Date', 'JSON', 'Object',
+        'db', 'FieldValue', 'GRACE_DAYS', 'dryRun', 'console', 'Date', 'JSON', 'Object', 'FINAL_ID',
         `return (async function () { ${body} })();`);
     await fn(reqDoc, CASCADE, markWhere, markUidDoc, UID_KEYED, db, FieldValue, 7, dryRun,
-        { log() {}, error() {} }, Date, JSON, Object);
+        { log() {}, error() {}, warn() {} }, Date, JSON, Object, /^S\d{3}$/);
 
     return {
         requestUpdates,
@@ -173,9 +174,11 @@ test('a users-doc failure counts too', async () => {
     assert.match(audit.data.failures.join(''), /^users: users write denied/);
 });
 
-test('a request with no authUid is unaffected', async () => {
+test('a request with no authUid and no matching claim still marks the pseudonym', async () => {
     const r = await mark({ authUid: null });
     assert.equal(r.advanced, true);
+    assert.equal(r.auditWrites[0].data.authUid, null);
+    assert.equal(r.auditWrites[0].data.counts.users, undefined);
 });
 
 test('--dry-run still writes nothing', async () => {

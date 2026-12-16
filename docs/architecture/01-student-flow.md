@@ -204,6 +204,9 @@ app.js).
   the student's rows out of the shared offline queues, then sweeps every
   `marsvet*`/`mvet*`/`la_*` localStorage key except the withdrawal record,
   guest flag, erasure queue and shared survey queues) or **Give Consent**.
+  `ConsentManager.revokeConsent` and `handleRevokeConsent` clear local data
+  and Firestore persistence only if `fileRequest` confirms or queues every
+  request. Otherwise the app keeps the ids and asks the student to retry online.
 - `js/guest-mode.js` is the single cross-page answer to "has the person
   declined?" (`window.MARSVET_isGuestMode`), loaded by every page so analytics
   on `scene-viewer.html` obey the same answer.
