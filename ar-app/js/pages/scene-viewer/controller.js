@@ -610,17 +610,14 @@
             // Set scene image. Teacher-authored scenes (Scene Builder) keep
             // their photo in the customScenes doc — resolve it lazily and
             // swap it in if the student is still on the same location.
-            if (loc.sceneImage) {
-                imgEl.style.display = 'block';
-                imgEl.src = loc.sceneImage;
-                var existing = wrapperEl.querySelector('.placeholder');
-                if (existing) existing.remove();
-            } else if (loc.customSceneId && window.CustomScenes) {
+            if (loc.customSceneId && !loc.customSceneLoaded && window.CustomScenes) {
+                loc.sceneImage = '';
                 showPlaceholder();
                 (function (locIndex, locRef) {
                     CustomScenes.getForLocation(currentScenario.id, locRef.id).then(function (doc) {
                         if (!doc || !doc.image) return;
                         locRef.sceneImage = doc.image; // cache for re-entry
+                        locRef.customSceneLoaded = true;
                         // Register the engine scene BEFORE the
                         // staleness guard: registration is
                         // location-independent, and skipping it when the
@@ -636,6 +633,7 @@
                                 if (engineScene) {
                                     engineScene.locationIndex = locIndex;
                                     AROverlay.registerScene(engineScene);
+                                    locRef.customOverlay = true;
                                 }
                             }
                         } catch (e) { console.warn('[SceneViewer] custom-scene register failed:', e); }
@@ -655,6 +653,11 @@
                         } catch (e) { console.warn('[SceneViewer] custom-scene overlay activate failed:', e); }
                     });
                 })(currentLocation, loc);
+            } else if (loc.sceneImage) {
+                imgEl.style.display = 'block';
+                imgEl.src = loc.sceneImage;
+                var existing = wrapperEl.querySelector('.placeholder');
+                if (existing) existing.remove();
             } else {
                 showPlaceholder();
             }
@@ -790,7 +793,14 @@
             // sequence; for a scene with no config the call is a no-op (plain photo
             // + dots). Teacher-authored scenes register lazily once their doc
             // resolves (see the customSceneId branch above), then re-activate.
-            activateOverlayForLocation(loc, currentLocation);
+            if (loc.customSceneId && !loc.customOverlay) {
+                if (window.AROverlay) window.AROverlay.deactivate();
+                if (window.CameraAR) window.CameraAR.leave();
+                camStation = null;
+                updateCameraButton();
+            } else {
+                activateOverlayForLocation(loc, currentLocation);
+            }
 
             // A teacher's scene in 3D (js/scene-3d.js): a new visit on a fresh
             // entry; a language flip keeps the view as it is.
@@ -3556,7 +3566,7 @@
                                 if (!specData || !Array.isArray(specData.scenarios)) return;
                                 for (var i = 0; i < specData.scenarios.length; i++) {
                                     if (specData.scenarios[i].id === custom.id) {
-                                        specData.scenarios[i] = custom;
+                                        specData.scenarios[i] = window.CustomScenes.forStudent(custom, specData.scenarios[i]);
                                         placed = true;
                                         return;
                                     }

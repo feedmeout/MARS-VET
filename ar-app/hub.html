@@ -3752,7 +3752,11 @@ Remember to:
                                 Configure the main writing challenge and its writing help.
                             </p>
 
-                            <div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                            <label id="writing-location-label" style="display: block; margin-bottom: 12px;">
+                                <span data-i18n="hub.ppo.station">Station</span>
+                                <select id="writing-location-select" data-on-change="switchWritingLocation(this.value)" style="padding: 6px 10px; border: 2px solid #11657D; border-radius: 6px; max-width: 100%;"></select>
+                            </label>
+                            <div id="edit-writing-fields" style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
                                     <div>
                                         <label style="display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.85rem;" data-i18n="hub.ce.f.documentType" for="edit-writing-type">Document Type</label>

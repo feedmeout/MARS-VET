@@ -7999,7 +7999,11 @@ class MARSVETApp {
                 for (const specData of Object.values(SCENARIOS_DATA)) {
                     if (!specData || !Array.isArray(specData.scenarios)) continue;
                     const idx = specData.scenarios.findIndex(s => s.id === custom.id);
-                    if (idx !== -1) { specData.scenarios[idx] = custom; if (!placed) merged++; placed = true; }
+                    if (idx !== -1) {
+                        specData.scenarios[idx] = window.CustomScenes.forStudent(custom, specData.scenarios[idx]);
+                        if (!placed) merged++;
+                        placed = true;
+                    }
                 }
                 if (!placed && custom.specialization) {
                     // Registry subjects get their bucket created on demand —
