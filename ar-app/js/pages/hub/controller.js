@@ -3468,6 +3468,7 @@
             const active = document.getElementById(name);
             if (active) active.style.display = '';
 
+            if (name === 'content-editor') renderStoryDrafts();
             if (name === 'subjects-manager') renderSubjectsManager();
             if (name === 'scene-builder') renderSceneBuilder();
         }
@@ -13030,7 +13031,9 @@
             const descEl = document.getElementById('edit-desc-en');
             const specEl = document.getElementById('edit-specialization');
             const weekEl = document.getElementById('edit-week');
+            const englishOnly = document.getElementById('edit-story-english-only');
 
+            if (englishOnly) englishOnly.hidden = !currentEditScenario.id.startsWith('custom-') || !!currentEditScenario.name?.el;
             if (nameEl) nameEl.value = currentEditScenario.name?.en || '';
             if (descEl) descEl.value = currentEditScenario.description?.en || '';
             trackEditTranslation(nameEl, currentEditScenario, 'name');
@@ -14360,10 +14363,12 @@
         // ==========================================
 
         let currentStoryStep = 1;
+        let storyDraftId = null;
         const totalSteps = 6;
 
         // Show story mode (create, edit, templates)
-        function showStoryMode(mode) {
+        function showStoryMode(mode, keepDraft = false) {
+            if (mode === 'create' && !keepDraft && storyDraftId) fillStoryWizard();
             var wizard = document.getElementById('story-wizard');
             var editExisting = document.getElementById('edit-existing');
             var templates = document.getElementById('story-templates');
@@ -14483,7 +14488,6 @@
             const confirmed = await mvConfirm(
                 `${hubT('hub.ce.tpl.week', 'Week')}: ${selectedTemplate.week}\n` +
                 `${hubT('hub.ce.tpl.flow', 'Narrative Flow')}: ${hubT(`hub.ce.tpl.flowName.${selectedTemplate.narrativeFlow}`, selectedTemplate.narrativeFlow)}\n` +
-                `${hubT('hub.ce.tpl.scenes', 'Scenes')}: ${selectedTemplate.scenes}\n` +
                 `${hubT('hub.ce.tpl.scaffolding', 'Writing help')}: ${hubT(`hub.ce.tpl.level.${selectedTemplate.scaffolding}`, selectedTemplate.scaffolding)}\n\n` +
                 `${hubTemplateText(selectedTemplate, 'description')}`,
                 { title: hubT('hub.ce.tpl.useTitle', 'Use template: ') + hubTemplateText(selectedTemplate, 'name') + '?',
@@ -14494,7 +14498,7 @@
                 // Pre-configure the wizard based on template
                 applyTemplateToWizard(selectedTemplate);
                 // Switch to create mode
-                showStoryMode('create');
+                showStoryMode('create', true);
             }
         }
 
@@ -14510,10 +14514,7 @@
                 wizardTitle.innerHTML = `${template.icon} ${hubT('hub.ce.tpl.creatingWith', 'Creating with: {name} Template').replace('{name}', hubTemplateText(template, 'name'))}`;
             }
 
-            // Exposed for inspection only — nothing in the page reads it
-            // (clearTemplate nulls it). The template's scenes / phases /
-            // roles / writingTasks metadata is displayed in the banner
-            // below, not applied to the wizard.
+            // Exposed for inspection only — nothing in the page reads it.
             window.currentTemplate = template;
 
             // Show template info banner
@@ -14525,6 +14526,7 @@
                 const wizard = document.getElementById('story-wizard');
                 if (wizard) wizard.insertBefore(banner, wizard.firstChild);
             }
+            banner.dataset.templateId = Object.keys(TEMPLATE_DEFINITIONS).find(id => TEMPLATE_DEFINITIONS[id] === template);
             banner.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
@@ -14533,17 +14535,19 @@
                     </div>
                     <button data-on-click="clearTemplate()" style="background: none; border: 1px solid var(--primary); color: var(--primary-text); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem;">${hubT('hub.ce.tpl.change', 'Change Template')}</button>
                 </div>
+                <p style="margin-top: 8px;" data-i18n="hub.ce.tpl.guide">${hubT('hub.ce.tpl.guide', 'Planning guide for phases, roles and language focus')}</p>
                 <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-light);">${hubTemplateText(template, 'description')}</p>
             `;
         }
 
         // Clear template selection
-        function clearTemplate() {
+        function clearTemplate(showTemplates = true) {
             selectedTemplate = null;
             window.currentTemplate = null;
             const banner = document.getElementById('template-info-banner');
             if (banner) banner.remove();
-            showStoryMode('templates');
+            document.querySelector('#story-wizard h3').innerHTML = `<span class="micon micon-book-open" aria-hidden="true"></span> <span data-i18n="hub.ce.step.basics">${hubT('hub.ce.step.basics', 'Story Basics')}</span>`;
+            if (showTemplates) showStoryMode('templates');
         }
 
         // Navigate to specific step
@@ -14582,6 +14586,10 @@
             updateNavButtons();
         }
 
+        function storyCharId(name, idx) {
+            return name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || `char_${idx + 1}`;
+        }
+
         // Populate character dropdowns in Step 3 from characters defined in Step 2
         function populateSceneCharacterDropdowns() {
             const characters = [];
@@ -14589,7 +14597,7 @@
                 const name = input.value.trim();
                 if (name) {
                     // Create a simple ID from the name (lowercase, no spaces, ascii only)
-                    const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || `char_${idx + 1}`;
+                    const id = storyCharId(name, idx);
                     characters.push({ id, name });
                 }
             });
@@ -14860,9 +14868,10 @@
         }
 
         // Collect all story data
-        function collectStoryData() {
+        function collectStoryData(forDraft = false) {
+            if (!storyDraftId) storyDraftId = 'custom-' + window.MARSVET_uuid();
             const story = {
-                id: 'story_' + Date.now(),
+                id: storyDraftId,
                 meta: {
                     title: document.getElementById('story-title')?.value || '',
                     specialization: (document.getElementById('story-specialization')?.value === 'other'
@@ -14897,9 +14906,11 @@
             // (.char-name, .char-role, .char-description) must be read, or the
             // saved/exported story JSON would hold only
             // `{ name: "Maria Papadopoulos" }` and lose the role and description.
-            document.querySelectorAll('.character-card').forEach(card => {
+            document.querySelectorAll('.character-card').forEach((card, idx) => {
+                const name = card.querySelector('.char-name')?.value || '';
                 story.characters.push({
-                    name: card.querySelector('.char-name')?.value || '',
+                    id: storyCharId(name, idx),
+                    name,
                     role: card.querySelector('.char-role')?.value || '',
                     description: card.querySelector('.char-description')?.value || ''
                 });
@@ -14927,7 +14938,7 @@
             // Collect vocabulary
             document.querySelectorAll('.vocab-item').forEach(item => {
                 const term = item.querySelector('.vocab-term')?.value;
-                if (term) {
+                if (term || forDraft) {
                     story.vocabulary.push({
                         term: term,
                         definition: item.querySelector('.vocab-definition')?.value || '',
@@ -14944,7 +14955,7 @@
                 if (mediaList) {
                     mediaList.querySelectorAll('div').forEach(row => {
                         const url = row.querySelector('.media-url')?.value;
-                        if (url) {
+                        if (url || forDraft) {
                             story.media.push({
                                 scene: s,
                                 type: row.querySelector('.media-type')?.value || 'image',
@@ -15004,6 +15015,7 @@
 
             const body =
                 `<div style="display: flex; gap: 8px; margin: 0 0 6px;"><span style="${tag}">${esc((typeof scenarioSubjectLabel === 'function' ? scenarioSubjectLabel({ specialization: story.meta.specialization }) : story.meta.specialization)) || '—'}</span><span style="${tag}">Week ${esc(story.meta.week)}</span></div>` +
+                `<p style="${muted}">${esc(hubT('hub.ce.englishOnly', 'The story is in English only.'))}</p>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.characters', 'Characters'))}</h3><ul style="margin: 0; padding-left: 20px; line-height: 1.6;">${charList}</ul>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.scenes', 'Scenes'))}</h3><ol style="margin: 0; padding-left: 20px; line-height: 1.6;">${sceneList}</ol>` +
                 dpBlock + writingBlock + vocabBlock;
@@ -15034,12 +15046,108 @@
             document.body.appendChild(overlay);
         }
 
+        function renderStoryDrafts() {
+            const list = document.getElementById('story-draft-list');
+            const ownerUid = customScenarioOwnerUid();
+            list.textContent = '';
+            const drafts = ownerUid ? Object.values(safeParseStored('storyDrafts', {})) : [];
+            drafts.filter(draft => draft?.ownerUid === ownerUid).forEach(draft => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0;';
+                row.innerHTML = `
+                    <div>${mcV2Escape(draft.meta.title || hubT('hub.ce.pv.untitled', 'Untitled Story'))}
+                        <div data-i18n="hub.ce.englishOnly">${hubT('hub.ce.englishOnly', 'The story is in English only.')}</div>
+                    </div>
+                    <button type="button" class="btn btn-outline" data-i18n="hub.ce.openDraft">${hubT('hub.ce.openDraft', 'Open')}</button>`;
+                row.querySelector('button').addEventListener('click', () => {
+                    if (draft.ownerUid === customScenarioOwnerUid()) fillStoryWizard(draft);
+                });
+                list.appendChild(row);
+            });
+            document.getElementById('story-drafts').hidden = !list.children.length;
+        }
+
+        function fillStoryWizard(draft) {
+            const field = id => document.getElementById(id);
+            storyDraftId = draft?.id || null;
+            selectedTemplate = draft?.templateId ? TEMPLATE_DEFINITIONS[draft.templateId] : null;
+            if (selectedTemplate) {
+                applyTemplateToWizard(selectedTemplate);
+            } else if (field('template-info-banner')) {
+                clearTemplate(false);
+            }
+            field('story-title').value = draft?.meta.title || '';
+            field('story-specialization').value = draft?.meta.specialization || field('story-specialization').options[0].value;
+            field('story-week').value = draft?.meta.week || 1;
+
+            const rows = (list, items, add, fill) => {
+                list.textContent = '';
+                items.forEach(item => {
+                    add();
+                    fill(list.lastElementChild, item);
+                });
+            };
+            rows(field('characters-list'), draft?.characters || [{}], addCharacter, (row, char) => {
+                row.querySelector('.char-name').value = char.name || '';
+                row.querySelector('.char-role').value = char.role || '';
+                row.querySelector('.char-description').value = char.description || '';
+            });
+            populateSceneCharacterDropdowns();
+            document.querySelectorAll('.scene-card').forEach((card, idx) => {
+                const scene = draft?.scenes[idx];
+                card.querySelector('.scene-location').value = scene?.location || '';
+                card.querySelector('.scene-description').value = scene?.description || '';
+                card.querySelector('.scene-narrative').value = scene?.narrative || '';
+                card.querySelector('.scene-character').value = scene?.characterId || '';
+            });
+            const collaboration = draft?.collaboration;
+            ['navigator', 'narrator', 'recorder', 'critic'].forEach(role => {
+                field(`collab-${role}-info`).value = collaboration?.roleInfo[role].exclusiveInfo || '';
+            });
+            rows(field('decision-points-list'), collaboration?.decisionPoints || [{}], addDecisionPoint, (row, dp) => {
+                row.querySelector('.decision-location').value = dp.location || 1;
+                row.querySelector('.decision-question').value = dp.question || '';
+                row.querySelector('.decision-options').value = (dp.options || []).join(', ');
+            });
+
+            const task = draft?.writingTask;
+            field('writing-type').value = task?.type || field('writing-type').options[0].value;
+            field('writing-instructions').value = task?.instructions || '';
+            ['high', 'low'].forEach(level => {
+                field('scaffold-' + level).value = task?.scaffolding[level].template || '';
+                field('scaffold-' + level + '-hints').value = task?.scaffolding[level].hints || '';
+            });
+            window.TemplateBlockEditor?.resync(field('scaffold-high'));
+
+            document.querySelectorAll('.scene-media-list').forEach((list, idx) => {
+                const scene = idx + 1;
+                rows(list, draft?.media.filter(m => m.scene === scene) || [{}], () => addMediaItem(scene), (row, item) => {
+                    row.querySelector('.media-type').value = item.type || 'image';
+                    row.querySelector('.media-url').value = item.url || '';
+                    row.querySelector('.media-caption').value = item.caption || '';
+                });
+            });
+            rows(field('vocab-list'), draft?.vocabulary || [{}], addVocabItemNew, (row, item) => {
+                row.querySelector('.vocab-term').value = item.term || '';
+                row.querySelector('.vocab-definition').value = item.definition || '';
+                row.querySelector('.vocab-example').value = item.example || '';
+            });
+            goToStep(1);
+        }
+
         // Save story draft
         function saveStoryDraft() {
-            const story = collectStoryData();
+            const ownerUid = customScenarioOwnerUid();
+            if (!ownerUid) {
+                mvAlert(hubT('hub.ce.draftSignIn', 'Sign in to save a draft.'));
+                return;
+            }
+            const story = collectStoryData(true);
+            const templateId = document.getElementById('template-info-banner')?.dataset.templateId;
             const drafts = safeParseStored('storyDrafts', {});
-            drafts[story.id] = { ...story, savedAt: new Date().toISOString() };
+            drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
             localStorage.setItem('storyDrafts', JSON.stringify(drafts));
+            renderStoryDrafts();
             mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));
         }
 
@@ -15047,43 +15155,8 @@
         // format the student app consumes (same shape as the built-ins in
         // scenarios-data.js). Single conversion shared by JSON export,
         // preview and publish, so what a teacher exports IS what students
-        // get. The scenario id is a stable slug of the title — republishing
-        // the same story overwrites its previous version instead of
-        // duplicating it in the student picker.
+        // get. The scenario keeps the draft id across edits and publishes.
         function storyToScenario(story) {
-            // Transliterate Greek before the ASCII filter.
-            //
-            // Greek titles are the norm in the study — the placeholder in the
-            // Story Creator is itself Greek — and Greek letters are not
-            // [a-z0-9], so the slug collapsed to '' for every one of them. The
-            // id then fell back to story.id, which is 'story_' + Date.now()
-            // and is REMINTED on every collectStoryData call: each publish of
-            // the same story created a brand-new scenario instead of
-            // overwriting, and the teacher's edits piled up as duplicates.
-            //
-            // Worse, the fallback dropped the 'custom-' prefix that
-            // scene-viewer keys on to suppress the built-in HVAC fallback
-            // quiz — so a Greek-titled tourism scenario could serve
-            // refrigeration questions.
-            const GREEK_MAP = { α:'a', β:'v', γ:'g', δ:'d', ε:'e', ζ:'z', η:'i',
-                θ:'th', ι:'i', κ:'k', λ:'l', μ:'m', ν:'n', ξ:'x', ο:'o', π:'p',
-                ρ:'r', σ:'s', ς:'s', τ:'t', υ:'y', φ:'f', χ:'ch', ψ:'ps', ω:'o' };
-            const rawTitle = String(story.meta.title || '');
-            const titleSlug = rawTitle
-                .toLowerCase()
-                .normalize('NFD').replace(/[̀-ͯ]/g, '')
-                .replace(/[α-ω]/g, (ch) => GREEK_MAP[ch] || '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '')
-                .slice(0, 50);
-            // Any other non-Latin script still slugs to '' — hash the title so
-            // the id is STABLE for that title instead of a fresh timestamp,
-            // and the prefix below stays unconditional.
-            const titleHash = () => {
-                let h = 0;
-                for (let i = 0; i < rawTitle.length; i++) h = (h * 31 + rawTitle.charCodeAt(i)) | 0;
-                return 't' + Math.abs(h).toString(36);
-            };
             const subject = window.SubjectsRegistry
                 ? SubjectsRegistry.get(story.meta.specialization) : null;
 
@@ -15106,7 +15179,7 @@
                 (s.location || '').trim() || (s.description || '').trim() || (s.narrative || '').trim());
 
             return {
-                id: `custom-${titleSlug || titleHash()}`,
+                id: story.id,
                 version: '1.0.0',
                 sector: subject ? (subject.name.en || story.meta.specialization) : story.meta.specialization,
                 specialization: story.meta.specialization,
@@ -15232,6 +15305,14 @@
                 goToStep(1);
                 return;
             }
+            const fullHelp = window.ResearchConfig?.getScaffoldingLevel
+                ? String(ResearchConfig.getScaffoldingLevel(story.meta.week)).toUpperCase() === 'HIGH'
+                : story.meta.week <= 3;
+            if (fullHelp && !story.writingTask.scaffolding.high.template.includes('___')) {
+                mvAlert(hubT('hub.ce.pub.needBlank', 'For full writing help, add a template with at least one ___ blank in Step 5.'));
+                goToStep(5);
+                return;
+            }
 
             const scenario = storyToScenario(story);
 
@@ -15240,12 +15321,29 @@
                     const pubOwnerUid = customScenarioOwnerUid();
                     const pubDocId = customScenarioDocId(scenario.id);
                     if (!pubOwnerUid || !pubDocId) { throw new Error('You must be signed in to publish a story.'); }
-                    await db.collection('customScenarios').doc(pubDocId).set({
+                    const ref = db.collection('customScenarios').doc(pubDocId);
+                    const data = {
                         ...scenario,
                         ownerUid: pubOwnerUid,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         updatedBy: pubOwnerUid
-                    });
+                    };
+                    let confirmedTitle;
+                    while (true) {
+                        const conflict = await hubWithTimeout(db.runTransaction(async tx => {
+                            const existing = await tx.get(ref);
+                            if (existing.exists) {
+                                const title = getText(existing.data().name);
+                                if (title !== story.meta.title && title !== confirmedTitle) return title;
+                            }
+                            tx.set(ref, data);
+                            return null;
+                        }), HUB_SAVE_TIMEOUT_MS);
+                        if (conflict === null) break;
+                        if (!await mvConfirm(hubT('hub.ce.pub.overwrite',
+                            'Replace the published story “{title}” with your draft?').replace('{title}', () => conflict))) return;
+                        confirmedTitle = conflict;
+                    }
                 } else {
                     // Local/demo mode — keep the legacy stash.
                     const customScenarios = safeParseStored('customScenarios', []);
@@ -15275,7 +15373,8 @@
                     : hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));
             } catch (err) {
                 console.error('[publishStory] failed:', err);
-                mvAlert(hubT('hub.ce.pub.fail', 'Publishing failed: ') + (err && err.message));
+                mvAlert(err?.message === 'timeout' ? hubT('hub.pp.saveFail', 'Save failed — check your connection.')
+                    : hubT('hub.ce.pub.fail', 'Publishing failed: ') + (err && err.message));
             }
         }
 
