@@ -372,7 +372,7 @@ Firestore enforced the previous rules.
 | `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isTeacher()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
 | "Collections that only the teacher console writes are gated to `isTeacher()`: `classSessions`, `interventions`, …" | Additionally: `classSessions` writes are owner-scoped and the owner cannot be reassigned (`match /classSessions/{sessionId}`); `interventions` allows create only (`match /interventions/{interventionId}`); `hints`, `nudges` and `interventions` are **publicly readable**. |
 | "Keep the two processor implementations in sync." | There is one processor, `scripts/process-deletion-requests.mjs`; the repository holds no Cloud Function. On a mark failure it leaves the request `approved` for retry, and it acts only on an approved request. |
-| The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | Additionally: `pendingSubmissions` is keyed by `recorderStudentId`, `help-requests` by `studentId`, and six collections are reached by purge-time **redactors** rather than any key at all (`teams`, `paperProgress`, `roleRotationHistory`, `teamShares`, `pendingSubmissions.finalizedBy`, `deletedStudents`). |
+| The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | `help-requests` uses `studentId`. At purge `redactReportField` strips author identifiers from `pendingSubmissions` and `teamDrafts` while keeping both copies of the report. |
 
 One more gap the rules file names about itself (`help-requests` update and
 delete used to be `request.auth != null`, so any signed-in student could
@@ -600,8 +600,10 @@ button is chosen.
 2. Writes a revocation record (`declined:true, revoked:true, revokedAt`,
    `previousConsentTimestamp`) over the consent key.
 3. Sets `LA.isActive = false`.
-4. If `clearData` — files the server-side deletion request **before** touching
-   local storage, while the participant id still exists (below).
+4. If `clearData`, attempts each deletion request while the ids still exist.
+   If any request lacks both server confirmation and a saved retry, the sweep
+   stops here. `handleRevokeConsent` keeps Firestore persistence and the retry
+   button available and asks the student to try again online.
 5. Still under `clearData` — `_dropOwnEntriesFromSharedQueues()` removes the student's own rows from
    `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys` — two arrays
    that span students on a shared classroom tablet and hold the **only** copy of
@@ -610,7 +612,7 @@ button is chosen.
    `/^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i` — preserving exactly five keys:
    the consent record, the guest flag, `marsvet-erasure-queue`, and the two
    shared queues. Then `sessionStorage.clear()`.
-7. Unconditionally, calls `RoleCompliance.clearState()`, because a module
+7. Calls `RoleCompliance.clearState()`, because a module
    holding an in-memory copy writes it straight back on the next save.
 
 **What withdrawal stops:** all analytics collection (LA and every
@@ -654,10 +656,9 @@ and guest mode is set first. Both the sign-in and the `add()` are raced against
 timeouts (6 s and `FILE_TIMEOUT_MS = 6000`), because an offline Firestore write
 never resolves nor rejects, and everything the student is waiting for happens
 after that await: the local wipe of the on-device identity map, and the
-confirmation. A timed-out write is **not** abandoned — Firestore still delivers
-it on reconnect — and `enqueue()` adds a durable localStorage retry
-(`marsvet-erasure-queue`), drained on `online` and 5 s after load
-(`drainQueue()`). Duplicates are harmless; the processor keys on the pseudonym.
+confirmation. Clearing Firestore persistence can discard a timed-out write.
+`enqueue` reports whether `writeQueue` saved the retry in localStorage
+(`marsvet-erasure-queue`). `drainQueue` runs on `online` and 5 s after load.
 
 The document shape, matching the rule's `hasOnly` lock exactly:
 
@@ -675,13 +676,9 @@ The document shape, matching the rule's `hasOnly` lock exactly:
 No PII flows through `deletionRequests`. Create requires `request.auth != null`
 because the cascade keys off `pseudonym` and no rule can prove a caller owns
 one; the queue pairs pseudonyms with auth uids, so reads are admin-only
-(`match /deletionRequests/{requestId}` in `firestore.rules`). Client update and delete are both `false` — an
-earlier rule let any signed-in caller change `status`, which could make the
-processor skip a request forever (`markPending` selects `status == 'pending'`,
-`scripts/process-deletion-requests.mjs`) or strand data tagged but never
-purged (`purgeExpired` selects `status == 'marked'`, in `scripts/process-deletion-requests.mjs`; the rules
-comment names it `purgeExpiredErasures`, the name of a Cloud Function the
-repository does not hold).
+(`match /deletionRequests/{requestId}` in `firestore.rules`). An admin can
+approve or reject a pending request in the hub. Only the processor advances
+an approved request.
 
 ### The processor
 
@@ -693,14 +690,21 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 | Mode | Command | Effect |
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
-| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'`, dropping the request's pseudonym and account id; `ERASURE_KEEP_PAIR_DAYS` (35) after a purge, drop them from its `erasureAudit` record too |
+| PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). |
 | CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
 
-Soft-delete is the whole design: nothing can prove the filer owns the pseudonym
-they named, so the first pass must be reversible and only the second destroys
-data.
+For an approved `S###` without `authUid`, `markRequest` looks up
+`studentIdClaims.pseudoId`. Exactly one match supplies the account uid for the
+request, audit and purge. Zero or multiple matches are logged by request id
+and only the pseudonym is processed. This lookup runs after approval.
+
+For `P_` codes, `markWhere` collects `teacherUid` across every matching page of
+the cascade before any batch commits. A missing teacher counts as its own value.
+If values differ, `markRequest` returns the request to `pending` for an admin.
+The same check at purge catches collisions that arrived during the grace period.
+`unmarkRequest` releases earlier tags for that request.
 
 The GitHub Actions workflow `.github/workflows/erasure-processor.yml` runs
 REVIEW + MARK then PURGE daily at 03:15 UTC, with a `concurrency` group so two
@@ -726,7 +730,6 @@ marked, then hard-deleted:
 | `paper_micro_surveys` | `studentId` |
 | `diagnosticResults` | `pseudonym` |
 | `writingSubmissions` | `pseudonym` |
-| `pendingSubmissions` | `recorderStudentId` |
 | `help-requests` | `studentId` |
 | `pseudonymised_ids` | `pseudoId` |
 
@@ -734,7 +737,7 @@ The field names are **not** uniformly `pseudonym`, and once were: the cascade
 queried a field `events` and `sessions` never had, so the two collections
 holding all the research data were silently skipped.
 
-**Uid-keyed** (`UID_KEYED`): `users`, `students`. `students` matters most
+**Uid-keyed** (`UID_KEYED`) includes `users`, `students` and `studentIdClaims`. `students` matters most
 — it is the only collection reached by *key* that holds a real identity (name +
 email) rather than a pseudonym. Two more carry identity and are reached only by
 the redactors below: `teams.roster` (emails, `redactTeamMembership`) and `deletedStudents`
@@ -750,11 +753,12 @@ documents are **never marked**, only redacted at purge, and the document is kept
 
 | Function | Collection | What it removes |
 |---|---|---|
-| `redactTeamMembership` | `teams` | the leaver's `members[]` entry and their `roster` email (taken from the member entry itself, not from `students`, which may already be gone). Teams are shared — deleting one would erase three other learners' membership. A team whose members all withdraw is left empty. |
+| `redactTeamMembership` | `teams` | the leaver's `members[]` entry and any roster e-mail matched from that entry. A teacher's roster-only e-mail stays. A team whose members all withdraw is left empty. |
 | `redactPaperProgress` | `paperProgress` | the pseudonym from `students[]` and the `weeks.<W>.<pseudonym>` sub-map (attendance, grades, teacher's free-text note) |
 | `redactRoleRotation` | `roleRotationHistory` | `roles.<role>` entries whose **value** is the pseudonym |
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
-| `redactFinalizedBy` | `pendingSubmissions` | the `finalizedBy` field on **teammates'** submissions, which the keyed cascade reaches only by `recorderStudentId` |
+| `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
+| `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 
 The `teams` cost is stated rather than hidden: for the seven-day grace window
@@ -780,7 +784,8 @@ never marked, never purged, and exported as normal once the request read `done`.
 per-collection catch (so the failing collection is named) but collects
 `failures`, and on any failure writes an `erasureAudit` record with
 `phase:'mark-failed'`, bumps `attempts`, and **leaves the request `approved`** so
-the next run retries. It never reaches `marked`, nor a terminal `failed`.
+the next run retries. A failure during the repeat mark stops the purge and leaves
+the request `marked` for retry.
 
 **Audit.** One `erasureAudit/{requestId}` document per request. MARK writes it
 with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
@@ -795,13 +800,12 @@ counts, phase and a `namedAccount` yes/no stay.
 **Supervision: the hub's Erasure requests section.** The owner is the admin who
 supervises the erasure, and the point is a kept record. The hub's Admin tab
 carries an Erasure requests section (`ar-app/js/erasure-requests.js`, admins
-only) that reads `deletionRequests` and `erasureAudit` and writes nothing. It
+only) that reads `deletionRequests` and `erasureAudit` and lets an admin review pending requests. It
 lists the open requests (pending, marked, failed) with the date each becomes
 final — the grace deadline `purgeAfter` once marked, an estimate (next 03:15
 UTC run plus seven days) while still waiting, and a flag when a request has
 waited past two days — and the completed ones from `erasureAudit` (purged,
-cancelled). **Cancel** cannot write either collection (both are client
-write-false, and un-marking touches the immutable event log), so it shows and
+cancelled). **Cancel** needs the Admin SDK to remove marks, so it shows and
 copies the processor's own command, `node scripts/process-deletion-requests.mjs
 --cancel <requestId>`, with the deadline to run it by. **Download the erasure
 record** saves `erasure_record_<date>.csv` and `.json` (every request joined

@@ -189,7 +189,9 @@ const ConsentManager = {
         // below would leave a window where analytics still run. DataErasure
         // signs in on its own rather than via FirebaseService.ensureAuth(),
         // which returns null once the flag is set.
-        localStorage.setItem(this.GUEST_MODE_KEY, 'true');
+        try { localStorage.setItem(this.GUEST_MODE_KEY, 'true'); } catch (_) {
+            if (window.FirebaseService) window.FirebaseService.guestMode = true;
+        }
 
         // Update stored consent to reflect revocation
         const previousConsent = this.getStoredConsent();
@@ -204,7 +206,9 @@ const ConsentManager = {
             timestamp: new Date().toISOString(),
             version: '1.0'
         };
-        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(revocationRecord));
+        try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(revocationRecord)); } catch (_) {
+            try { localStorage.setItem(this.STORAGE_KEY, '{"dataCollection":false,"declined":true,"revoked":true}'); } catch (_) {}
+        }
 
         // Immediately disable all analytics modules
         if (window.LA) {
@@ -277,11 +281,14 @@ const ConsentManager = {
                             pseudonym: id, authUid,
                         }));
                     }
+                    if (!results.every((r) => r.requestId || r.queued === true)) return false;
                 } catch (err) {
                     console.warn('[ConsentManager] Could not initiate erasure request:', err);
+                    return false;
                 }
             } else {
                 console.warn('[ConsentManager] window.DataErasure not loaded; deletion request not filed');
+                return false;
             }
 
             // Then remove every LOCAL trace of the participant. Sweep the whole
@@ -353,6 +360,7 @@ const ConsentManager = {
         } catch (e) { /* best-effort: never block a withdrawal */ }
 
         // Log revocation for compliance (the log line is a compliance record, not analytics)
+        return true;
     },
 
     /**
@@ -726,9 +734,9 @@ function updateConsentManagementUI() {
         grantBtn.style.display = 'none';
         return;
     }
-    if (ConsentManager.isGuestMode()) {
+    if (ConsentManager.erasureSaveFailed || ConsentManager.isGuestMode()) {
         statusText.textContent = window.i18nT('app.consentStatus.guest', 'Guest mode — no data is being collected.');
-        revokeBtn.style.display = 'none';
+        revokeBtn.style.display = ConsentManager.erasureSaveFailed ? 'inline-block' : 'none';
         grantBtn.style.display = 'inline-block';
     } else if (ConsentManager.hasConsent()) {
         statusText.textContent = window.i18nT('app.consentStatus.active', 'Data collection is active.');
@@ -769,7 +777,7 @@ async function handleRevokeConsent() {
 
     // Awaited: revokeConsent now files the server-side deletion request before
     // wiping local storage.
-    await ConsentManager.revokeConsent(deleteData);
+    const saved = await ConsentManager.revokeConsent(deleteData);
 
     // Update all analytics modules
     if (window.LA) {
@@ -780,8 +788,12 @@ async function handleRevokeConsent() {
     }
 
     // Update UI
+    ConsentManager.erasureSaveFailed = saved === false;
     updateConsentManagementUI();
     if (window.app) window.app.refreshGuestLandingState();
+    if (ConsentManager.erasureSaveFailed) {
+        return mvAlert(window.i18nT('app.erasureSaveFailed', 'Your deletion request could not be saved. Please try again with an internet connection.'));
+    }
 
     // "Delete my data" takes Firestore's copy on this device too, cleared as
     // sign-out clears it. That ends Firestore for the page, so it reloads, in
@@ -806,6 +818,7 @@ async function handleRevokeConsent() {
  */
 function handleGrantConsent() {
     // Clear guest mode and consent data to start fresh
+    ConsentManager.erasureSaveFailed = false;
     localStorage.removeItem(ConsentManager.GUEST_MODE_KEY);
     localStorage.removeItem(ConsentManager.STORAGE_KEY);
 

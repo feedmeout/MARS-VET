@@ -17,7 +17,8 @@
  * cascade — its CASCADE and UID_KEYED lists
  * name every collection erased by pseudonym or auth uid, and its redactors
  * cover the shared docs (teams, paperProgress, roleRotationHistory,
- * teamShares, pendingSubmissions.finalizedBy) that are scrubbed rather
+ * teamShares, teamDrafts, pendingSubmissions.recorderStudentId and
+ * pendingSubmissions.finalizedBy) that are scrubbed rather
  * than deleted. That file is the single source of truth; the list is
  * deliberately not duplicated here.
  *
@@ -47,13 +48,14 @@
     function writeQueue(queue) {
         try {
             localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-        } catch (_) { /* storage full or disabled — nothing else to do */ }
+            return true;
+        } catch (_) { return false; }
     }
 
     function enqueue(pseudonym, authUid) {
         const queue = readQueue();
         queue.push({ pseudonym, authUid, queuedAt: new Date().toISOString() });
-        writeQueue(queue);
+        return writeQueue(queue);
     }
 
     /**
@@ -106,9 +108,9 @@
         // Firestore must be initialised. If we're offline or Firebase is
         // not configured, queue locally and let the next online load retry.
         if (!window.firebase || !window.firebase.firestore) {
-            enqueue(pseudonym, authUid);
-            console.warn('[DataErasure] Firestore not available; queued locally');
-            return { ok: true, queued: true };
+            const queued = enqueue(pseudonym, authUid);
+            console.warn('[DataErasure] Firestore not available; queued locally:', queued);
+            return { ok: queued, queued };
         }
 
         // The rules require an authenticated caller, and by the time fileRequest()
@@ -138,10 +140,7 @@
             // next child. The multi-id filing was truncated too: the caller
             // awaits each id in turn, so only the first was ever attempted.
             //
-            // The parked write is not abandoned — it still delivers on
-            // reconnect — and enqueue() below adds a durable retry that
-            // survives the tab closing. A duplicate request is harmless: the
-            // processor keys on the pseudonym.
+            // Clearing persistence can drop a parked write, so the retry must be saved first.
             const ref = await Promise.race([
                 db.collection(COLLECTION).add({
                     pseudonym: pseudonym || null,
@@ -154,16 +153,15 @@
                 new Promise((resolve) => setTimeout(() => resolve(null), FILE_TIMEOUT_MS)),
             ]);
             if (!ref) {
-                enqueue(pseudonym, authUid);
-                console.warn('[DataErasure] Deletion request did not confirm in time; queued locally');
-                return { ok: true, queued: true, timedOut: true };
+                const queued = enqueue(pseudonym, authUid);
+                console.warn('[DataErasure] Deletion request did not confirm in time; queued locally:', queued);
+                return { ok: queued, queued, timedOut: true };
             }
             return { ok: true, requestId: ref.id };
         } catch (err) {
             console.error('[DataErasure] Failed to file deletion request:', err);
             // Fall back to the local queue so the request isn't lost.
-            enqueue(pseudonym, authUid);
-            return { ok: false, reason: err.message, queued: true };
+            return { ok: false, reason: err.message, queued: enqueue(pseudonym, authUid) };
         }
     }
 

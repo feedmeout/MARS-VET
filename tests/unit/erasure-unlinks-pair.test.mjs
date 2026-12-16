@@ -165,10 +165,11 @@ function purgeHarness({ authUid = 'uid-7', dryRun = false } = {}) {
     const none = async () => ({});
     const params = ['db', 'FieldValue', 'dryRun', 'console', 'auth', 'redactTeamMembership', 'redactPaperProgress',
         'redactRoleRotation', 'redactFinalizedBy', 'redactTeamShares', 'scrubDeletedStudentTombstone',
-        'purgeByRequestId', 'deleteAuthAccount'];
+        'purgeByRequestId', 'deleteAuthAccount', 'markRequest', 'redactReportField', 'unmarkRequest'];
     const fn = new Function(...params, `return (async () => {${bodyOf('async function purgeExpired() {')}})();`);
     const run = () => fn(db, FieldValue, dryRun, quiet, {}, none, none, none, none, none, none,
-        async () => ({ events: 2 }), async () => (authUid ? 'deleted' : 'no-account'));
+        async () => ({ events: 2 }), async () => (authUid ? 'deleted' : 'no-account'),
+        async () => true, async () => 0, none);
     return { run, writes };
 }
 

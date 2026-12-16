@@ -1334,6 +1334,8 @@
                                           el: 'Δεν ήταν δυνατή η αποθήκευση του προχείρου — ο αποθηκευτικός χώρος της συσκευής σου ίσως είναι γεμάτος. Ελευθέρωσε χώρο ή αντίγραψε την απάντησή σου κάπου ασφαλές.' },
         'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.',
                                           el: 'Η συγκατάθεσή σου έχει αποσυρθεί. Η εφαρμογή θα συνεχίσει να λειτουργεί κανονικά, αλλά δεν θα συλλέγονται δεδομένα.' },
+        'app.erasureSaveFailed':      { en: 'Your deletion request could not be saved. Please try again with an internet connection.',
+                                          el: 'Το αίτημα διαγραφής σου δεν αποθηκεύτηκε. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.' },
         'app.noWritingTask':          { en: 'No writing task for the current location',                       el: 'Δεν υπάρχει εργασία γραφής για αυτόν τον σταθμό.' },
         'app.scenarioNotFound':       { en: 'Scenario not found',                                             el: 'Το σενάριο δεν βρέθηκε.' },
         'app.arMomentCaptured':       { en: 'AR moment captured! (Screenshot saved to your device)',          el: 'Η στιγμή AR αποτυπώθηκε! (Το στιγμιότυπο αποθηκεύτηκε στη συσκευή σου)' },

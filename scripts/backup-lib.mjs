@@ -87,7 +87,6 @@ export const CASCADE = [
     { collection: 'paper_micro_surveys',    keyField: 'studentId' },
     { collection: 'diagnosticResults',      keyField: 'pseudonym' },
     { collection: 'writingSubmissions',     keyField: 'pseudonym' },
-    { collection: 'pendingSubmissions',     keyField: 'recorderStudentId' },
     { collection: 'help-requests',          keyField: 'studentId' },
     { collection: 'pseudonymised_ids',      keyField: 'pseudoId' },
 ];
@@ -341,7 +340,16 @@ export function eraseRecord(rec, erasures) {
     if (coll === 'teamShares' && d.shares && typeof d.shares === 'object') {
         for (const r of Object.keys(d.shares)) if (d.shares[r] && pseudos.has(d.shares[r].by)) { copy(); delete d.shares[r]; }
     }
-    if (coll === 'pendingSubmissions' && pseudos.has(d.finalizedBy)) { copy(); delete d.finalizedBy; }
+    if (coll === 'teamDrafts' && uids.has(d.writerUid)) { copy(); delete d.writerUid; }
+    if (coll === 'pendingSubmissions') {
+        for (const field of ['recorderStudentId', 'finalizedBy']) {
+            if (pseudos.has(d[field]) || uids.has(d[field])) { copy(); delete d[field]; }
+        }
+        if (ids.has(d._erasureRequestId)) {
+            copy();
+            delete d._erasurePending; delete d._erasureRequestId; delete d._erasureMarkedAt;
+        }
+    }
     if (coll === 'deletedStudents' && uids.has(parts[1]) && ('name' in d || 'email' in d)) {
         copy(); delete d.name; delete d.email;
     }

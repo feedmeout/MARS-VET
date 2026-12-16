@@ -4,8 +4,7 @@
  * index.html's "Need help?" button writes to `help-requests`:
  *     studentId: String(ctx.studentId || ''),
  *     note: { en: …, el: … },        // FREE TEXT the student typed
- * `ctx.studentId` is `app.studentId`, the same spec-format pseudonym the cascade
- * erases from `pendingSubmissions` as `recorderStudentId`. The collection is in
+ * `ctx.studentId` is `app.studentId`, also redacted from shared reports. The collection is in
  * the cascade, so a processed erasure leaves no free text a student wrote when
  * they were stuck attached to their pseudonym. In a study with minors that is
  * close to the centre of what a right-to-erasure request is for, and an erasure
@@ -81,15 +80,11 @@ test('the keyField is the field the app actually writes', () => {
 
 test('the id it stores is the one the cascade can actually match', () => {
     // ctx.studentId is app.studentId — the same value written as
-    // pendingSubmissions.recorderStudentId, which the cascade already treats
-    // as an erasable pseudonym. If the two ever diverge, the new entry silently
-    // matches nothing.
+    // pendingSubmissions.recorderStudentId, now redacted at purge.
     const at = INDEX.indexOf('var studentId = app.studentId');
     assert.notEqual(at, -1,
         'ctx.studentId is no longer app.studentId — re-verify the cascade key');
-    const proc = cascadeOf(PROCESSOR, 'processor');
-    assert.equal(proc['pendingSubmissions'], 'recorderStudentId',
-        'the collection this key was cross-checked against has changed');
+    assert.match(PROCESSOR, /redactReportField\('pendingSubmissions', 'recorderStudentId', reqDoc\.get\('pseudonym'\)/);
 });
 
 test('purge/cancel can find the tagged docs too', () => {
