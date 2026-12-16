@@ -165,7 +165,7 @@ test('the end page’s verdict reads the reports: the lowest station score, and 
 });
 
 test('the stamp counts the word lists’ words the reports used, not the form’s own words', () => {
-    const { app, ctx } = lift(['_completionVocabUsed(teamTruth) {', '_resolveLocationResponse(scenarioResponses, idx, teamTruth) {',
+    const { app, ctx } = lift(['_completionVocabUsed(teamTruth) {', '_resolveLocationResponse(scenarioResponses, idx, teamTruth, submittedOnly = false) {',
         '_vocabularyUsed(text) {'], ['static _wordStem(word) {', 'static _sameWordFamily(a, b) {']);
     ctx.AnswerKey = AK;
     const tpl = 'Gasket condition: ___\nFan: ___';

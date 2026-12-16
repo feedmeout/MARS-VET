@@ -215,6 +215,7 @@
         'writing.supports.label':     { en: 'Writing supports',                                       el: 'Βοηθήματα γραφής' },
         'writing.supports.wordBank':  { en: 'Word bank',                                              el: 'Τράπεζα λέξεων' },
         'writing.supports.starters':  { en: 'Sentence starters',                                      el: 'Για να ξεκινήσεις' },
+        'writing.supports.tapBlank':  { en: 'Tap a blank first',                                        el: 'Πάτα πρώτα ένα κενό' },
         'writing.supports.example':   { en: 'Worked example',                                         el: 'Υπόδειγμα' },
         'writing.supports.hints':     { en: 'Hints',                                                  el: 'Υποδείξεις' },
         'writing.supports.wordBankHelp': { en: 'Tap a word to add it where you are writing.',        el: 'Πάτησε μια λέξη για να την προσθέσεις εκεί που γράφεις.' },

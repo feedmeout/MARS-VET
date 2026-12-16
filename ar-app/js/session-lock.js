@@ -403,7 +403,7 @@ const SessionLock = {
             // tolerates any realistic clock skew.
             pendingUntilMs: now + this.PENDING_WINDOW_MS,
             status: 'pending',
-            version: 1
+            version: now
         };
         try {
             await this.db.collection(this.PENDING_COLLECTION).doc(id).set(doc);
@@ -419,7 +419,7 @@ const SessionLock = {
      * with the commit transaction can't double-process. Logs undoneByRole
      * for research analytics even though the doc itself is deleted.
      */
-    async undoSubmission(docId, undoneByRole) {
+    async undoSubmission(docId, undoneByRole, expectedVersion) {
         if (!this.db || !docId) return { undone: false, reason: 'no-db' };
         const ref = this.db.collection(this.PENDING_COLLECTION).doc(docId);
         try {
@@ -428,6 +428,7 @@ const SessionLock = {
                 if (!snap.exists) return { undone: false, reason: 'already-deleted' };
                 const data = snap.data();
                 if (data.status !== 'pending') return { undone: false, reason: 'already-final' };
+                if (data.version !== expectedVersion) return { undone: false, reason: 'replaced' };
                 tx.delete(ref);
                 return { undone: true, data };
             });
@@ -453,7 +454,7 @@ const SessionLock = {
      * passed runs the commit. Re-reads inside the txn so two devices can't both
      * flip; only the winner's transaction commits.
      */
-    async commitSubmission(docId) {
+    async commitSubmission(docId, expectedVersion) {
         if (!this.db || !docId) return { committed: false, reason: 'no-db' };
         const ref = this.db.collection(this.PENDING_COLLECTION).doc(docId);
         const myStudentId = this._pendingListenerCtx ? this._pendingListenerCtx.studentId : 'unknown';
@@ -463,6 +464,7 @@ const SessionLock = {
                 if (!snap.exists) return { committed: false, reason: 'already-deleted' };
                 const data = snap.data();
                 if (data.status !== 'pending') return { committed: false, reason: 'already-final' };
+                if (data.version !== expectedVersion) return { committed: false, reason: 'replaced' };
                 tx.update(ref, {
                     status: 'final',
                     finalizedAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -557,7 +559,7 @@ const SessionLock = {
                                     ? data.recordedAt.toMillis() + this.PENDING_WINDOW_MS
                                     : data.pendingUntilMs;
                                 if (isInitial && typeof deadline === 'number' && deadline < Date.now()) {
-                                    this.commitSubmission(docId).catch(() => { /* noop */ });
+                                    this.commitSubmission(docId, data.version).catch(() => { /* noop */ });
                                 }
                             } else if (data.status === 'final') {
                                 if (typeof cb.onFinal === 'function') cb.onFinal(docId, data);
