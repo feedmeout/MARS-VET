@@ -85,8 +85,7 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
         }
     }
 
-    // The dialogs of a lesson: starting one (it would end the other class's
-    // lesson), and grading a team's report.
+    // Start lesson confirmation and the inline grade row.
     await page.locator('.mc-class-btn', { hasText: 'HVAC' }).click();
     await page.locator(`#mc-class-tabs [role="tab"][data-tab="session"]`).click();
     await page.locator('#mc-start-session-btn').click();
@@ -99,7 +98,7 @@ test('the teacher hub, both dashboards and the switch, in Greek with no English 
     await page.locator(`#mc-class-tabs [role="tab"][data-tab="grading"]`).click();
     await settled(page);
     await page.locator('#mc-sub-grading button[data-on-click^="gradeTeamReport"]').first().click();
-    const gradeDialog = page.getByRole('dialog');
+    const gradeDialog = page.locator('#mc-sub-grading .mc-grade-row');
     await expect(gradeDialog).toBeVisible();
     await expectNoEnglish(page, 'Grading: the grade question', phrases);
     await gradeDialog.locator('[data-act="cancel"]').click();

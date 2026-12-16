@@ -5234,7 +5234,7 @@ h1,
    collaboration-ui.js, etc.) already track.
 
      §1  Empty / error / offline states           — .ms-state
-     §2  Submit-review modal                       — .ms-submit-review
+     §2  Submit review                            — .ms-submit-review
      §3  Scenario completion stamp                 — .ms-completion
      §4  Vocabulary-mastered ribbon                — .ms-vocab-ribbon
      §5  AR tracking-lost HUD strip                — .ms-tracking-strip
@@ -5451,7 +5451,7 @@ h1,
    one-way commit, surface what they're about to send and give
    the team 30 seconds to object.
 
-   <div class="ms-submit-review" role="dialog">
+   <section class="ms-submit-review">
      <header>…</header>
      <ul class="ms-review-checklist">…</ul>
      <div class="ms-review-meta">…</div>
@@ -5459,31 +5459,17 @@ h1,
        <button class="ms-review-cancel">…</button>
        <button class="ms-review-submit">…</button>
      </footer>
-     <div class="ms-review-undo">…</div>   <!-- after submit -->
-   </div>
+   </section>
+   <div class="ms-review-undo">…</div>   <!-- after submit -->
    ============================================================ */
 
-/* The scrim (built inline in ms-states.js) is `position:fixed; inset:0`
-   and centres .ms-submit-review with no scroll of its own, and the box had no
-   max-height. On a short viewport — small phone in landscape, or a student
-   who has zoomed in — the dialog grew taller than the screen and hung off
-   BOTH ends, so the footer holding "Submit response" was off-screen with
-   nothing to scroll to it. Esc and a scrim tap still cancelled, so the only
-   reachable outcome of the core submit flow was to back out of it.
-
-   Bound to the scrim's content box (inset 0 minus its 24px padding) and lay
-   the dialog out as a column so the CHECKLIST scrolls rather than the whole
-   dialog: the actions then stay pinned and visible at any height, instead of
-   being merely reachable after a scroll the student has no reason to expect.
-
+/* Keep the actions visible while a long checklist scrolls.
    `vh` first as the fallback, `dvh` second where supported — iOS reports
    100vh as the address-bar-hidden height, which is exactly the case the
    `dvh` value fixes. */
 .ms-submit-review {
     width: 100%;
     max-width: 520px;
-    /* `auto` (not `0 auto`): as a flex item the auto margin also centres the box
-       vertically when there is room, and yields without clipping when there is not. */
     margin: auto;
     background: var(--bg-card-raised, #FFFFFF);
     border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
@@ -5602,6 +5588,7 @@ h1,
 .ms-submit-review > footer {
     padding: 14px 20px 18px;
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     justify-content: flex-end;
     border-top: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
@@ -6322,101 +6309,25 @@ h1,
 
    Components (all prefixed .ms-tour-):
 
-     .ms-tour-scrim        — fullscreen dim layer
-     .ms-tour-spotlight    — animated ring around the highlighted target
      .ms-tour-tooltip      — card with title, body, controls
      .ms-tour-progress     — step pips (1/5, 2/5…)
-     .ms-tour-pulse-finger — finger-tap SVG used on the interactive step
 
    No DOM changes — the tour.js controller injects the
    markup at runtime.
    ============================================================ */
 
 
-/* ─── scrim — dims everything except the spotlight ─────────── */
-
-.ms-tour-scrim {
-    position: fixed;
-    inset: 0;
-    background: transparent;
-    z-index: 9990;
-    pointer-events: auto;        /* swallow background clicks */
-    transition: background var(--dur-2, 240ms) ease;
-}
-.ms-tour-scrim[data-show] {
-    background: rgba(11, 16, 24, 0.68);
-}
-/* While a spotlight is up, the spotlight's own 9999px ring shadow IS the dim
-   (same colour, same alpha). Two stacked layers left the spotlit target at
-   32% and its surround at 10% — so the control the tour points at was itself
-   two-thirds obscured. The scrim stays for click-swallowing and goes clear;
-   tour.js toggles the .no-dim class per step. */
-.ms-tour-scrim.no-dim[data-show] {
-    background: transparent;
-}
-
-
-/* ─── spotlight — uses big inset box-shadow as the dim ──────
-   The element itself sits OVER the target with a transparent
-   centre; the massive outward box-shadow creates the dim. */
-
-.ms-tour-spotlight {
-    position: fixed;
-    z-index: 9991;
-    border-radius: 6px;
-    border: 2px solid var(--beacon-500, #0D5DC1);
-    box-shadow:
-        0 0 0 9999px rgba(11, 16, 24, 0.68),
-        0 0 0 0 rgba(13, 93, 193, 0.55);
-    pointer-events: none;
-    transition:
-        top var(--dur-3, 320ms) cubic-bezier(.2, .8, .2, 1),
-        left var(--dur-3, 320ms) cubic-bezier(.2, .8, .2, 1),
-        width var(--dur-3, 320ms) cubic-bezier(.2, .8, .2, 1),
-        height var(--dur-3, 320ms) cubic-bezier(.2, .8, .2, 1);
-    animation: ms-tour-pulse 2.2s ease-in-out infinite;
-}
-@keyframes ms-tour-pulse {
-    0%, 100% {
-        box-shadow:
-            0 0 0 9999px rgba(11, 16, 24, 0.68),
-            0 0 0 0 rgba(13, 93, 193, 0.55);
-    }
-    50% {
-        box-shadow:
-            0 0 0 9999px rgba(11, 16, 24, 0.68),
-            0 0 0 12px rgba(13, 93, 193, 0);
-    }
-}
-
-/* Square corners variant — for elements that need a sharper fit
-   (the start button, the segmented controls). Add .square. */
-.ms-tour-spotlight.square { border-radius: 4px; }
-
-/* Hidden state — when the tour shows a welcome/exit card with
-   no target. Spotlight is null, scrim stays. */
-.ms-tour-spotlight.hidden { opacity: 0; pointer-events: none; transform: scale(0.85); }
-
-
-/* ─── tooltip — the coachmark card ─────────────────────────── */
-
 .ms-tour-tooltip {
-    position: fixed;
-    z-index: 9999;
-    width: min(320px, calc(100vw - 28px));
+    width: 100%;
+    max-width: 500px;
+    margin: 12px auto;
+    text-align: center;
     background: var(--bg-card, var(--chalk-100, #F7F9FB));
     border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
     border-radius: 6px;
-    box-shadow: 0 12px 32px rgba(11, 16, 24, 0.28);
     padding: 16px 18px 14px;
     color: var(--ink-800, #121A24);
-    transition:
-        top var(--dur-3, 320ms) cubic-bezier(.2, .8, .2, 1),
-        left var(--dur-3, 320ms) cubic-bezier(.2, .8, .2, 1),
-        opacity var(--dur-2, 240ms) ease;
-    opacity: 0;
 }
-.ms-tour-tooltip[data-show] { opacity: 1; }
 
 /* The controller focuses the card on each step (tabindex="-1"); style that
    focus instead of leaving the UA default ring (orange on Chrome/Android). */
@@ -6424,16 +6335,6 @@ h1,
 .ms-tour-tooltip:focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
-}
-
-/* When the tour is in welcome/exit mode (no target), centre on screen */
-.ms-tour-tooltip.centred {
-    top: 50% !important;
-    left: 50% !important;
-    transform: translate(-50%, -50%);
-    width: min(380px, calc(100vw - 32px));
-    text-align: center;
-    padding: 28px 26px 22px;
 }
 
 .ms-tour-tooltip .ms-tour-eyebrow {
@@ -6466,6 +6367,7 @@ h1,
 
 .ms-tour-tooltip .ms-tour-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     align-items: center;
     justify-content: space-between;
@@ -6490,6 +6392,7 @@ h1,
 
 .ms-tour-btn-row {
     display: inline-flex; gap: 8px;
+    flex-wrap: wrap;
 }
 .ms-tour-btn {
     font-family: var(--font-ui);
@@ -6517,52 +6420,8 @@ h1,
     box-shadow: 0 0 0 3px rgba(13, 93, 193, 0.4);
 }
 
-/* Arrow tether — points from the tooltip toward the spotlight */
-.ms-tour-tooltip::before {
-    content: "";
-    position: absolute;
-    width: 16px; height: 16px;
-    background: var(--bg-card, var(--chalk-100, #F7F9FB));
-    border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
-    transform: rotate(45deg);
-}
-.ms-tour-tooltip[data-arrow="up"]::before    { top: -9px;   left: 28px;  border-right: none;  border-bottom: none; }
-.ms-tour-tooltip[data-arrow="down"]::before  { bottom: -9px;left: 28px;  border-top: none;    border-left: none; }
-.ms-tour-tooltip[data-arrow="left"]::before  { left: -9px;  top: 26px;   border-top: none;    border-right: none; }
-.ms-tour-tooltip[data-arrow="right"]::before { right: -9px; top: 26px;   border-bottom: none; border-left: none; }
-.ms-tour-tooltip.centred::before             { display: none; }
-
-
-/* ─── finger-tap pulse · interactive step ────────────────────
-   On the practice step the user has to actually click the
-   highlighted element. The finger SVG floats over it with a
-   tap animation to invite the interaction. */
-
-.ms-tour-finger {
-    position: fixed;
-    z-index: 9998;
-    width: 56px; height: 56px;
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-    animation: ms-tour-finger-tap 1.6s ease-in-out infinite;
-    color: var(--beacon-500, #0D5DC1);
-}
-@keyframes ms-tour-finger-tap {
-    0%, 100% { transform: translate(-50%, -50%) scale(1); }
-    35%      { transform: translate(-50%, -50%) scale(0.78); }
-    55%      { transform: translate(-50%, -50%) scale(1); }
-}
-
-
-/* ─── tour-only top bar · for skip-all link ──────────────────
-   When the tour is active we want a tiny floating "skip tour"
-   link in the top-right that lives ABOVE the scrim. */
-
 .ms-tour-skip-all {
-    position: fixed;
-    top: calc(14px + var(--mv-demo-bar-h, 0px));
-    right: 14px;
-    z-index: 10000;
+    margin-top: 10px;
     background: rgba(247, 249, 251, 0.92);
     border: 1px solid var(--ink-300, #D0D7DE);
     border-radius: 4px;
@@ -6577,63 +6436,6 @@ h1,
     transition: background var(--dur-1, 120ms) ease;
 }
 .ms-tour-skip-all:hover { background: #F7F9FB; color: var(--ink-800, #121A24); }
-
-/* While the tour is running, hide the floating language toggle: it is fixed
-   in the same top-right corner as the "Skip tour" pill and would overlap it.
-   Language can't be changed mid-tour anyway, and the toggle returns on
-   teardown. The inline `position:fixed` on #language-toggle-btn needs the
-   !important to win.
-   EXCEPT during the language step (body.ms-tour-lang-step, set by
-   tour-steps.js): the toggle is that step's spotlight target, so it must be
-   visible — the Skip pill drops below it for the duration instead. */
-body.ms-tour-running:not(.ms-tour-lang-step) #language-toggle-btn {
-    display: none !important;
-}
-body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
-    top: calc(56px + var(--mv-demo-bar-h, 0px));
-}
-
-/* The pill is a CHILD of the tooltip so that aria-modal="true" does not hide
-   it from assistive tech (see tour.js buildDom). On a centred step the
-   tooltip carries a transform, which makes it the containing block for its
-   fixed-position children — so the pill would anchor to the card instead of
-   the viewport. Anchor it to the card deliberately in that one case: the
-   welcome and exit cards are the two steps with no spotlight target, and the
-   pill sits just above the card rather than drifting into its padding. */
-.ms-tour-tooltip.centred > .ms-tour-skip-all {
-    top: auto;
-    right: 0;
-    bottom: calc(100% + 8px);
-}
-
-
-/* ─── reduced-motion fallback ──────────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-    .ms-tour-spotlight { animation: none; }
-    .ms-tour-finger    { animation: none; }
-    .ms-tour-tooltip,
-    .ms-tour-spotlight { transition: opacity var(--dur-1, 120ms) ease; }
-}
-
-
-/* ─── below the mobile breakpoint, tooltip centres at bottom ─
-   Coachmark-next-to-target is unreliable on narrow phones.
-   Below 480 px we pin the tooltip to the bottom and the
-   spotlight ring still highlights the target above it. */
-
-@media (max-width: 480px) {
-    .ms-tour-tooltip {
-        top: auto !important;
-        bottom: 16px;
-        left: 16px !important;
-        right: 16px;
-        width: auto;
-        transform: none;
-    }
-    .ms-tour-tooltip::before { display: none; }
-    .ms-tour-tooltip.centred { bottom: auto; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%); }
-}
 
 /* end tour.css */
 
@@ -7109,30 +6911,20 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 /* ─── §2 tap-to-translate popover ─────────────────────────── */
 
 .vocab-popover {
-    position: absolute;
-    z-index: 9000;
-    width: min(280px, calc(100vw - 28px));
+    display: none;
+    max-width: 68ch;
+    margin-top: 10px;
     background: var(--bg-card-raised, #FFFFFF);
     border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
     border-radius: 6px;
-    box-shadow: 0 12px 32px rgba(11, 16, 24, 0.22);
     padding: 14px 16px 12px;
     color: var(--ink-800, #121A24);
-    opacity: 0;
-    transform: translateY(-4px);
-    transition:
-        opacity var(--dur-2, 240ms) ease,
-        transform var(--dur-2, 240ms) cubic-bezier(.2, .8, .2, 1);
-    pointer-events: none;
 }
-.vocab-popover[data-show] {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-}
+.vocab-popover[data-show] { display: block; }
 
 .vocab-popover .term-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     gap: 10px;
     margin-bottom: 6px;
@@ -7160,7 +6952,9 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
     margin-bottom: 6px;
 }
 
+.vocab-popover .definition:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
 .vocab-popover .definition {
+    text-align: justify;
     font-family: var(--font-ui);
     font-size: 0.85rem;
     line-height: 1.5;
@@ -7201,26 +6995,6 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
     color: var(--chalk-100, #F7F9FB);
 }
 
-/* tail arrow (above the popover) */
-.vocab-popover::before {
-    content: "";
-    position: absolute;
-    top: -7px;
-    left: var(--arrow-x, 24px);
-    width: 14px; height: 14px;
-    background: var(--bg-card-raised, #FFFFFF);
-    border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
-    border-right: none; border-bottom: none;
-    transform: rotate(45deg);
-}
-.vocab-popover[data-arrow="below"]::before {
-    top: auto;
-    bottom: -7px;
-    border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
-    border-left: none; border-top: none;
-}
-
-
 /* ─── §3 speak button + speed toggle ──────────────────────── */
 
 .vocab-speak {
@@ -7260,7 +7034,7 @@ body.ms-tour-running.ms-tour-lang-step .ms-tour-skip-all {
 
 /* ─── Reduced motion ──────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-    .vocab-popover, .vocab-word { transition: none; }
+    .vocab-word { transition: none; }
 }
 
 /* end vocab.css */

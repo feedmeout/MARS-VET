@@ -139,7 +139,8 @@
         if (document.readyState !== 'loading') return;
         if (document.getElementById(PANEL_ID)) return;
 
-        var t = COPY[pickLang()];
+        var lang = pickLang();
+        var t = COPY[lang];
 
         // Built with DOM calls and inline styles on purpose. The stylesheet may
         // not have applied, innerHTML with translated copy invites escaping
@@ -147,6 +148,11 @@
         // to rely on.
         var wrap = document.createElement('div');
         wrap.id = PANEL_ID;
+        wrap.lang = lang;
+        var style = document.createElement('style');
+        style.textContent = '#' + PANEL_ID + ' p{text-align:justify;text-align-last:center}' +
+            '#' + PANEL_ID + ' p:lang(el){-webkit-hyphens:auto;hyphens:auto}';
+        wrap.appendChild(style);
         wrap.setAttribute('role', 'alert');
         wrap.style.cssText = [
             'position:fixed', 'inset:0', 'z-index:2147483647',

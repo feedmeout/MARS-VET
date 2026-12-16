@@ -182,39 +182,31 @@
         if (state.popover) return state.popover;
         const pop = document.createElement('div');
         pop.className = 'vocab-popover';
-        pop.setAttribute('role', 'dialog');
+        pop.setAttribute('role', 'group');
         pop.setAttribute('aria-live', 'polite');
-        document.body.appendChild(pop);
-        ensurePopoverStyles(pop);
         state.popover = pop;
         return pop;
     }
 
-    // The designed .vocab-popover rules live in app-styles.css. Host pages
-    // that don't ship that stylesheet (the scene viewer) rendered the card as
-    // raw block text jammed into the page flow — permanently visible,
-    // squeezing the flex layout. Detect the miss at runtime (an unstyled
-    // card is position:static) and inject the same rules, values inlined
-    // since those pages define none of the theme variables.
+    // The scene viewer does not load app-styles.css.
     function ensurePopoverStyles(pop) {
         if (document.getElementById('vocab-popover-fallback-style')) return;
         let styled = false;
-        try { styled = getComputedStyle(pop).position === 'absolute'; } catch (_) {}
+        try { styled = getComputedStyle(pop).display === 'none'; } catch (_) {}
         if (styled) return;
         const st = document.createElement('style');
         st.id = 'vocab-popover-fallback-style';
         st.textContent = `
-            .vocab-popover { position: absolute; z-index: 9000; width: min(280px, calc(100vw - 28px)); background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 6px; box-shadow: 0 12px 32px rgba(11,16,24,0.22); padding: 14px 16px 12px; color: #121A24; opacity: 0; transform: translateY(-4px); transition: opacity 240ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); pointer-events: none; }
-            .vocab-popover[data-show] { opacity: 1; transform: translateY(0); pointer-events: auto; }
-            .vocab-popover .term-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+            .vocab-popover { display: none; margin-top: 10px; background: #FFFFFF; border: 1px solid #DDE3EA; border-radius: 6px; padding: 14px 16px 12px; color: #121A24; }
+            .vocab-popover[data-show] { display: block; }
+            .vocab-popover .term-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 6px; }
             .vocab-popover .term { font-weight: 600; font-size: 1.1rem; color: #0B1018; }
             .vocab-popover .ipa { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #57626E; letter-spacing: 0.02em; }
             .vocab-popover .translation { font-style: italic; font-weight: 500; color: #0C4759; font-size: 0.98rem; margin-bottom: 6px; }
-            .vocab-popover .definition { font-size: 0.85rem; line-height: 1.5; color: #3E4A57; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dotted #DDE3EA; }
+            .vocab-popover .definition { text-align: justify; font-size: 0.85rem; line-height: 1.5; color: #3E4A57; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dotted #DDE3EA; }
             .vocab-popover .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
             .vocab-popover .controls .right { margin-left: auto; display: inline-flex; gap: 6px; }
-            .vocab-popover::before { content: ""; position: absolute; top: -7px; left: var(--arrow-x, 24px); width: 14px; height: 14px; background: #FFFFFF; border: 1px solid #DDE3EA; border-right: none; border-bottom: none; transform: rotate(45deg); }
-            .vocab-popover[data-arrow="below"]::before { top: auto; bottom: -7px; border: 1px solid #DDE3EA; border-left: none; border-top: none; }
+            .vocab-popover .definition:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
             .vocab-mark-known { font-weight: 700; font-size: 0.78rem; color: #0C4759; background: transparent; border: 1px solid #6FA0B8; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
             .vocab-mark-known:hover { background: #D8E6ED; }
             .vocab-mark-known[data-active] { background: #11657D; border-color: #11657D; color: #F7F9FB; }
@@ -224,7 +216,6 @@
             .vocab-speak .play-btn svg { width: 14px; height: 14px; }
             .vocab-speak .speed-btn { border-left: 1px solid rgba(247,249,251,0.2); }
             .vocab-speak .speed-btn[data-slow] { background: #0D5DC1; color: #fff; }
-            @media (prefers-reduced-motion: reduce) { .vocab-popover { transition: none; } }
         `;
         (document.head || document.documentElement).appendChild(st);
     }
@@ -270,53 +261,10 @@
             </div>
         `;
 
-        // position
-        //
-        // getBoundingClientRect returns VIEWPORT coordinates, but the
-        // popover is appended to document.body and styled `position: absolute`
-        // (app-styles.css .vocab-popover), so left/top are DOCUMENT-relative.
-        // With the page scrolled by S px the word sits at document-y
-        // scrollY + r.top while the popover was placed at r.top — S px above
-        // it, and off the top of the viewport entirely once S exceeds the
-        // word's offset. Tap-to-translate looked dead exactly when students
-        // are reading, which is the only time they scroll a long Read tab.
-        //
-        // The `window scroll -> hidePopover` listener does not cover the case: it
-        // dismisses on ACTIVE scrolling, and a tap after scrolling does not
-        // re-scroll, so the mispositioned popover renders and stays.
-        const r = anchor.getBoundingClientRect();
-        const scrollX = window.pageXOffset || window.scrollX || 0;
-        const scrollY = window.pageYOffset || window.scrollY || 0;
-        const popWidth = 280;
-        // Measure the REAL height (content is already assigned and the card
-        // is laid out — opacity:0, not display:none). The old 180px guess
-        // under-measured the Greek card (~240-250px with its wrapped
-        // controls row), so cards near the bottom edge rendered clipped —
-        // and scrolling to reach the cut-off "mark as known" row fired the
-        // scroll listener, which dismisses the popover. Accessibility font
-        // scales widened the failure band further.
-        const h = pop.offsetHeight;
-        // Clamping stays in VIEWPORT space — it is about what is on screen —
-        // and the scroll offset is added once, at the end, to convert.
-        const leftVp = clamp(r.left + r.width / 2 - 30, 14, window.innerWidth - popWidth - 14);
-        const above = r.bottom + 14 + h > window.innerHeight;
-        let topVp;
-        if (above) {
-            pop.setAttribute('data-arrow', 'below');
-            topVp = r.top - 14 - h;
-            if (topVp < 14) topVp = 14;
-        } else {
-            pop.removeAttribute('data-arrow');
-            topVp = r.bottom + 14;
-        }
-        pop.style.left = (leftVp + scrollX) + 'px';
-        pop.style.top  = (topVp + scrollY) + 'px';
-        // The arrow offset is a difference between two viewport values, so it
-        // is scroll-independent and must NOT be shifted.
-        pop.style.setProperty('--arrow-x', Math.max(8, (r.left + r.width / 2) - leftVp - 7) + 'px');
-
-        // show
-        requestAnimationFrame(() => pop.setAttribute('data-show', ''));
+        if (anchor) (anchor.closest('p') || anchor).after(pop);
+        else document.body.appendChild(pop);
+        if (!pop.hasAttribute('data-show')) ensurePopoverStyles(pop);
+        pop.setAttribute('data-show', '');
 
         // wire actions
         // Speak controls exist only when speechSynthesis does — an
@@ -338,12 +286,7 @@
         pop.querySelector('[data-action="toggle-known"]').addEventListener('click', () => {
             if (state.known.has(slug)) mark(slug, 'unknown');
             else                       mark(slug, 'known');
-            // Re-open to refresh the button — but only against a LIVE
-            // anchor. A showForTerm anchor is dropped a frame after opening,
-            // and re-measuring a detached element yields a zero rect that
-            // teleported the card to the page's top-left corner. For a dead
-            // anchor, refresh the button in place instead.
-            if (anchor.isConnected) { openPopover(anchor, slug); return; }
+            // Refresh in place so the click stays inside the card.
             const btn = pop.querySelector('[data-action="toggle-known"]');
             const nowKnown = state.known.has(slug);
             if (nowKnown) btn.setAttribute('data-active', '');
@@ -360,10 +303,7 @@
 
     // Public helper for callers that go through VocabPopup.show(term, def)
     // — in practice the Vocab panel's term chips in scene-viewer.html.
-    // When the term is in
-    // the dictionary, anchor the popover to the centre of the viewport
-    // with a tiny invisible reference rect so the existing positioning
-    // logic works unchanged. Returns true iff the popover took the call.
+    // Put the meaning after the opener when there is one.
     function showForTerm(slug) {
         if (!slug || !state.dict[slug]) return false;
         // Escape hands focus back to state.lastTrigger. Only the two inline
@@ -373,21 +313,11 @@
         // it. The opener of the CURRENT popover is whatever holds focus now.
         const opener = document.activeElement;
         state.lastTrigger = (opener && opener !== document.body) ? opener : null;
-        const anchor = document.createElement('span');
-        anchor.style.cssText =
-            'position:fixed; top:50%; left:50%; width:1px; height:1px;' +
-            ' transform:translate(-50%,-50%); pointer-events:none; opacity:0;';
-        document.body.appendChild(anchor);
         markSeen(slug);
         applyStatesToInlineWords(document);
-        openPopover(anchor, slug);
-        // Drop the anchor on the next frame — the popover already cached
-        // its absolute position.
-        requestAnimationFrame(() => anchor.remove());
+        openPopover(state.lastTrigger, slug);
         return true;
     }
-
-    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
 
 
     // ────────────────────────────────────────────────────────

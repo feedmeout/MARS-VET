@@ -11690,7 +11690,7 @@ class MARSVETApp {
             // '' not 'false': the release guard in submitWritingTask's
             // finally block tests `!btn.dataset.submitted`, and the string
             // 'false' is truthy, so after any refused submit (empty
-            // template, hotspot gate, "Keep editing" on the review modal)
+            // template, hotspot gate, "Keep editing" on the review)
             // the button would stay disabled with no message until the student
             // left and re-opened the writing screen.
             submitBtnReset.dataset.submitted = '';
@@ -13843,13 +13843,12 @@ class MARSVETApp {
             }
         }
 
-        // surface the pre-submit review modal so the Recorder
-        // sees a checklist (vocab matches, role contributions, length)
+        // Show the checklist below Submit
         // before the response goes out. Skip on auto-submit (the lesson
         // clock's) because we can't pause a hard deadline waiting for a tap.
         // Skip if the helper module isn't loaded either.
         if (!isAutoSubmit && window.MarsStates) {
-            // Stop the writing timer BEFORE suspending on the modal, not
+            // Stop the writing timer BEFORE awaiting the review, not
             // after: a deadline that elapsed while the student was reading
             // the review sheet would fire onExpire → submitWritingTask(true),
             // which would run all the way to proceedAfterWriting and advance

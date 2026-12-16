@@ -340,7 +340,7 @@ async function orientationCompletedStation(p) {
 async function t1(p) {
     const { page, s } = p;
     await page.getByRole('button', { name: '+ New class', exact: true }).click();
-    const modal = page.getByRole('dialog', { name: 'New class' });
+    const modal = page.getByRole('form', { name: 'New class' });
     await expect(modal).toBeVisible();
     await modal.getByLabel('Class name').fill(NEW_CLASS);
     await modal.getByRole('radio', { name: /Tourism & Hospitality/ }).check();

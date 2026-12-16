@@ -1,13 +1,8 @@
 /**
  * First-time tour regressions — the three issues found in manual QA:
  *
- *  1. The language step must spotlight the REAL toggle. The page hides the
- *     floating toggle while the tour runs (it shares the top-right corner
- *     with the Skip pill), so the step re-shows it via a body class
- *     (ms-tour-lang-step) — without that, the spotlight anchored to a
- *     display:none element, i.e. a zero rect at the top-LEFT corner.
- *  2. The "pick your subject and role" step must spotlight BOTH selects
- *     (.subject-role-group), not just the role.
+ *  1. The language step leaves the toggle available above the card.
+ *  2. The subject and role step sits beside both selects.
  *  3. The last step is interactive (tap Start to finish) but Start is
  *     disabled until a team code verifies — so the Done button must stay
  *     visible as the guaranteed close.
@@ -38,46 +33,36 @@ async function openTour(page) {
 
 const next = (page) => page.locator('.ms-tour-btn.primary').click();
 
-// The spotlight animates top/left/width/height for 320ms on every step
-// change — geometry must be asserted with a poll, not a one-shot read.
-test('tour: language step spotlights the visible toggle, not the 0,0 corner', async ({ page }) => {
+test('tour: language step is below the visible toggle', async ({ page }) => {
     await openTour(page);
     await next(page); // step 1 → 2
 
-    // The toggle is re-shown for the language step…
     await expect(page.locator('#language-toggle-btn')).toBeVisible();
+    await expect(page.locator('.ms-tour-scrim, .ms-tour-spotlight')).toHaveCount(0);
+    await expect(page.locator('.landing-content > .ms-tour-tooltip')).toBeVisible();
 
-    // …the spotlight hugs it (8px pad on non-square steps)…
-    await expect.poll(() => page.evaluate(() => {
-        const spot = document.querySelector('.ms-tour-spotlight').getBoundingClientRect();
-        const tgt = document.querySelector('#language-toggle-btn').getBoundingClientRect();
-        return Math.abs(spot.left + 8 - tgt.left) < 2 && Math.abs(spot.top + 8 - tgt.top) < 2;
-    })).toBe(true);
-
-    // …and it sits in the right half of the viewport, not the corner.
+    // The toggle sits in the right half of the viewport, not the corner.
     const { tgtLeft, tgtBottom, vw } = await page.evaluate(() => {
         const r = document.querySelector('#language-toggle-btn').getBoundingClientRect();
         return { tgtLeft: r.left, tgtBottom: r.bottom, vw: window.innerWidth };
     });
     expect(tgtLeft).toBeGreaterThan(vw / 2);
 
-    // The Skip pill yields the corner: it sits below the toggle, no overlap.
+    // The whole card follows the toggle.
     const skip = await page.locator('.ms-tour-skip-all').boundingBox();
     expect(skip.y).toBeGreaterThanOrEqual(tgtBottom - 1);
+    expect((await page.locator('.ms-tour-tooltip').boundingBox()).y).toBeGreaterThanOrEqual(tgtBottom - 1);
 });
 
-test('tour: subject-and-role step spotlights both selects', async ({ page }) => {
+test('tour: subject-and-role step precedes both selects', async ({ page }) => {
     await openTour(page);
     await next(page); await next(page); await next(page); // step 1 → 4
 
-    await expect.poll(() => page.evaluate(() => {
-        const spot = document.querySelector('.ms-tour-spotlight').getBoundingClientRect();
-        const subj = document.querySelector('#specialization-select').getBoundingClientRect();
-        const role = document.querySelector('#role-select').getBoundingClientRect();
-        const contains = (o, i) =>
-            o.top <= i.top && o.bottom >= i.bottom && o.left <= i.left && o.right >= i.right;
-        return contains(spot, subj) && contains(spot, role);
-    })).toBe(true);
+    const group = page.locator('.ms-tour-tooltip + .subject-role-group');
+    await expect(group.locator('#specialization-select')).toBeVisible();
+    await expect(group.locator('#role-select')).toBeVisible();
+    const card = await page.locator('.ms-tour-tooltip').boundingBox();
+    expect((await group.boundingBox()).y).toBeGreaterThanOrEqual(card.y + card.height - 1);
 });
 
 test('tour: last step keeps a visible Done button that closes the tour', async ({ page }) => {
@@ -93,6 +78,5 @@ test('tour: last step keeps a visible Done button that closes the tour', async (
     await expect(done).toHaveText(/Done|Τέλος/);
     await done.click();
     await expect(page.locator('.ms-tour-tooltip')).toHaveCount(0);
-    // teardown also restores the page chrome class
-    await expect(page.locator('body.ms-tour-running')).toHaveCount(0);
+    await expect(page.locator('#language-toggle-btn')).toBeVisible();
 });

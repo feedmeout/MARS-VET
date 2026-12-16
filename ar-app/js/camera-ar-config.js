@@ -115,17 +115,8 @@
 
     function enabled() { return (switchOn() && !ordinaryDemo()) || testOptIn() || cameraDemo(); }
 
-    // ── THE STUDENT'S CHOICE ────────────────────────────────────────────
-    // In the AR view a student can turn
-    // the camera on or off. available() says where the camera can run at
-    // all: the switch (the ordinary demo too), a local test opt-in or the
-    // camera demo; the scene viewer shows its camera button there, at a
-    // station with a printed card. The choice holds for the tab
-    // (sessionStorage 'marsvet-camera-choice': 'on' or 'off'). With none
-    // made, a station opens as enabled() says: in the camera in an AR class
-    // and in the camera demo, on the screen in the ordinary demo. wanted()
-    // is the result. With the switch off nothing changes: available() is
-    // false on every real host outside the camera demo.
+    // Only the two demos and opted-in local tests remember a view for the tab.
+    function canChoose() { return cameraDemo() || ordinaryDemo() || testOptIn(); }
     var CHOICE_KEY = 'marsvet-camera-choice';
     var choiceMemo = null;   // the choice where the tab's storage refuses it
     function available() { return switchOn() || testOptIn() || cameraDemo(); }
@@ -142,7 +133,7 @@
     }
     function wanted() {
         if (!available()) return false;
-        var c = choice();
+        var c = canChoose() ? choice() : null;
         if (c === 'on') return true;
         if (c === 'off') return false;
         return enabled();
@@ -411,7 +402,7 @@
         copy: copy,
         COPY: COPY,
         addConsentLine: addConsentLine,
-        // The student's choice.
+        canChoose: canChoose,
         available: available,
         choice: choice,
         setChoice: setChoice,

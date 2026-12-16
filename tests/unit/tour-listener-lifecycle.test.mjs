@@ -1,5 +1,5 @@
 /**
- * The tour's interactive listener does not leak past its step, or past teardown.
+ * The tour's interactive listener does not leak past its step, or past teardown. MV-X-13. Fails against the unmodified tree: 2 of 7.
  *
  * The interactive step binds a DOCUMENT-LEVEL capture click listener, so cleanInteractive() runs on a target hit, in teardown(), and when
  * show() LEAVES the step. Otherwise Back-then-Next would bind a second handler while the first stayed live and unreferenced. After teardown
@@ -38,11 +38,8 @@ test('show() unhooks the previous step before drawing the next', () => {
 test('cleanInteractive is null-safe end to end', () => {
     const body = code(fn(TOUR, 'cleanInteractive'));
     assert.match(body, /if \(!state\) return;/, 'the whole body is guarded now');
-    // The finger reset must sit INSIDE the guard: it dereferences state.els.
-    const guardAt = body.indexOf('if (!state) return;');
-    const finger = body.indexOf('finger');
-    assert.ok(finger > guardAt, 'the finger reset must be inside the guard');
-    assert.match(body, /state\.els && state\.els\.finger/, 'and defensive about els itself');
+    assert.ok(body.indexOf('state.interactiveHandler') > body.indexOf('if (!state) return;'));
+    assert.doesNotMatch(body, /finger/);
 });
 
 test('it really does survive being called with no state', () => {
@@ -59,7 +56,7 @@ test('it really does survive being called with no state', () => {
 test('it unhooks exactly the listener it bound, in capture phase', () => {
     const removed = [];
     const handler = function () {};
-    const st = { interactiveHandler: handler, els: { finger: { style: {} } } };
+    const st = { interactiveHandler: handler };
     const f = new Function('state', 'document',
         fn(TOUR, 'cleanInteractive') + '\nreturn cleanInteractive;')(
         st, { removeEventListener: (...a) => removed.push(a) });
@@ -69,7 +66,7 @@ test('it unhooks exactly the listener it bound, in capture phase', () => {
     assert.equal(removed[0][1], handler, 'the same function reference');
     assert.equal(removed[0][2], true, 'capture — it was bound with capture');
     assert.equal(st.interactiveHandler, null, 'and the slot is cleared');
-    assert.equal(st.els.finger.style.display, 'none');
+    assert.doesNotMatch(code(TOUR), /showFingerOver/);
 });
 
 test('the handler and both deferred callbacks refuse a dead tour', () => {

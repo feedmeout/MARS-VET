@@ -41,6 +41,8 @@
         #landing-screen #team-code { flex: 1 1 0; min-width: 0; }
         #landing-screen .team-input > div { flex-wrap: wrap; }
         html, body { overflow-x: hidden; }
+        #waiting-room-sub { text-align: justify; text-align-last: center; }
+        #waiting-room-sub:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
     </style>
     <!-- FIRST script on the page, synchronously, before any third party.
          With a script hanging rather than refusing (a network that drops
@@ -257,7 +259,7 @@
                     <h2 data-i18n="onboard.teamSetup">Team Setup</h2>
 
                     <!-- Wrapper exists so the quick tour's "subject and role"
-                         step can spotlight both fields as one block
+                         step can sit beside both fields
                          (tour-steps.js targets .subject-role-group). -->
                     <div class="subject-role-group">
                     <div class="specialization-selection">

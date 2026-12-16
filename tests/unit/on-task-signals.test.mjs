@@ -15,15 +15,7 @@
  * again on every advanceLocation, which resets shares to 0. The arithmetic is pinned
  * below instead of quoted.
  *
- * The vocab popover opens next to the word after the page is scrolled. openPopover
- * computes its position from getBoundingClientRect (VIEWPORT coordinates) and
- * writes it into style.left/top on an element appended to document.body and styled
- * `position: absolute`, so those are DOCUMENT coordinates and must include the
- * scroll offset; otherwise with the page scrolled by S px the popover lands S px
- * above the word, off the viewport once S exceeds the word's offset, and
- * tap-to-translate looks dead exactly when students are reading. The
- * `window scroll -> hidePopover` listener does not cover it: that dismisses on
- * ACTIVE scrolling, and a tap after scrolling does not re-scroll.
+ * Each word's meaning follows its paragraph regardless of the viewport. MV-X-13. Fails against the unmodified tree: 8 of 16.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -205,86 +197,102 @@ test('the sharing handler still stamps activity as well', () => {
 // The popover position.
 // ---------------------------------------------------------------------------
 
-/** The real positioning block, run against a chosen scroll offset. */
-function place({ scrollY = 0, scrollX = 0, rect, popHeight = 180, innerHeight = 800, innerWidth = 400 }) {
-    const start = VOCAB.indexOf('        const r = anchor.getBoundingClientRect();');
-    assert.notEqual(start, -1, 'the positioning block must still exist');
-    const end = VOCAB.indexOf("pop.style.setProperty('--arrow-x'", start);
-    assert.notEqual(end, -1);
-    const body = VOCAB.slice(start, VOCAB.indexOf(';', end) + 1);
-    assert.ok(body.length > 400, 'the extracted block must not be truncated');
-
-    const style = { setProperty(k, v) { this[k] = v; } };
+function place() {
+    const doc = {}, win = {}, taps = [], controls = {};
+    let after, focus;
     const pop = {
-        style, offsetHeight: popHeight,
-        setAttribute() {}, removeAttribute() {},
+        style: { setProperty() {} }, attrs: {}, contains: el => el === pop, offsetHeight: 180,
+        setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
+        hasAttribute(k) { return k in this.attrs; },
+        querySelector(sel) { return controls[sel] ||= { setAttribute() {}, removeAttribute() {}, addEventListener(k, f) { this[k] = f; } }; },
     };
-    const anchor = { getBoundingClientRect: () => rect };
-    const window_ = { innerHeight, innerWidth, pageXOffset: scrollX, pageYOffset: scrollY };
-    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-    // eslint-disable-next-line no-new-func
-    new Function('anchor', 'pop', 'window', 'clamp', 'Math', body)(anchor, pop, window_, clamp, Math);
-    return { top: parseFloat(style.top), left: parseFloat(style.left), arrowX: style['--arrow-x'] };
+    const word = slug => ({
+        dataset: { term: slug }, isConnected: true,
+        closest(sel) { return sel === 'p' ? this.paragraph : sel === '.vocab-word' ? this : null; },
+        paragraph: { after(el) { assert.equal(el, pop); after = this; } },
+        focus() { focus = this; }, getBoundingClientRect: () => ({ top: 300, bottom: 320, left: 40, width: 60 }),
+    });
+    const words = [word('one'), word('two')];
+    const document = {
+        addEventListener(k, f) { doc[k] = f; }, querySelectorAll: () => words,
+        createElement: () => pop, getElementById: () => null, body: { appendChild() {} }, head: { appendChild() {} },
+    };
+    const window = {
+        pageYOffset: 500, innerWidth: 390, innerHeight: 700, addEventListener(k, f) { win[k] = f; },
+        LA: { trackVocabularyInteraction: (...args) => taps.push(args) },
+    };
+    new Function('document', 'window', 'requestAnimationFrame', 'getComputedStyle', VOCAB)(
+        document, window, f => f(), () => ({ display: 'none', position: 'absolute' }));
+    window.MarsVocab.init({ dict: { one: { en: 'One', el: 'Ένα', def: { en: 'First' } }, two: { en: 'Two' } } });
+    const tap = target => doc.click({ target, stopPropagation() {}, preventDefault() {} });
+    tap(words[0]);
+    return { words, taps, pop, doc, win, tap, controls, get after() { return after; }, get focus() { return focus; } };
 }
 
-// A word 300px down the viewport, on a page scrolled 500px.
-const WORD = { top: 300, bottom: 320, left: 40, width: 60 };
-
-test('a popover opens next to the word after scrolling', () => {
-    // Document coordinates, so the scroll offset has to be in them.
-    const p = place({ scrollY: 500, rect: WORD });
-    assert.equal(p.top, 500 + 320 + 14, 'document-y of the word, plus the gap');
+test('after scrolling, the meaning opens immediately under the tapped paragraph', () => {
+    const p = place();
+    assert.equal(p.after, p.words[0].paragraph);
+    assert.match(p.pop.innerHTML, /Ένα/);
+    assert.match(p.pop.innerHTML, /First/);
 });
 
-test('the OLD placement put it a full scroll-height too high — demonstrated', () => {
-    const scrollY = 500;
-    const oldTop = WORD.bottom + 14;            // viewport value written as document value
-    const wordDocumentY = scrollY + WORD.top;
-    assert.ok(oldTop < wordDocumentY - 400, `${oldTop} vs ${wordDocumentY}`);
-    assert.ok(oldTop < scrollY, 'above the top of the visible page entirely');
+test('the card has no viewport offset or arrow to go stale', () => {
+    const { pop } = place();
+    assert.equal(pop.style.top, undefined);
+    assert.equal(pop.style.left, undefined);
+    assert.equal(pop.style['--arrow-x'], undefined);
 });
 
-test('an unscrolled page is unchanged', () => {
-    // The case that always worked, and the only one anyone had tested.
-    const p = place({ scrollY: 0, rect: WORD });
-    assert.equal(p.top, WORD.bottom + 14);
+test('a second word moves the same meaning card to its own paragraph', () => {
+    const p = place();
+    p.tap(p.words[1]);
+    assert.equal(p.after, p.words[1].paragraph);
+    assert.match(p.pop.innerHTML, /Two/);
 });
 
-test('the flip-above branch is offset too', () => {
-    // A word near the bottom of the viewport opens upward. Both branches
-    // wrote a viewport value.
-    const low = { top: 700, bottom: 720, left: 40, width: 60 };
-    const p = place({ scrollY: 500, rect: low, innerHeight: 800 });
-    assert.equal(p.top, 500 + (700 - 14 - 180));
+test('keyboard activation moves the card and Escape returns to that word', () => {
+    const p = place();
+    p.doc.keydown({ key: 'Enter', target: p.words[1], preventDefault() {} });
+    assert.equal(p.after, p.words[1].paragraph);
+    p.doc.keydown({ key: 'Escape' });
+    assert.equal(p.focus, p.words[1]);
+    assert.ok(!p.pop.hasAttribute('data-show'));
 });
 
-test('the top clamp stays in VIEWPORT space', () => {
-    // `if (top < 14) top = 14` keeps the popover on screen. Applying it after
-    // adding the scroll offset would pin it to the top of the DOCUMENT
-    // instead — visible only if the student scrolls all the way back up.
-    const high = { top: 20, bottom: 40, left: 40, width: 60 };
-    const p = place({ scrollY: 500, rect: high, innerHeight: 100, popHeight: 180 });
-    assert.equal(p.top, 500 + 14, 'clamped to 14 from the top of the VIEWPORT');
+test('clicks inside keep the inline card open and outside clicks dismiss it', () => {
+    const p = place();
+    assert.equal(p.after, p.words[0].paragraph);
+    p.tap(p.pop);
+    assert.ok(p.pop.hasAttribute('data-show'));
+    p.tap({ closest: () => null });
+    assert.ok(!p.pop.hasAttribute('data-show'));
 });
 
-test('horizontal scroll is handled the same way', () => {
-    const p = place({ scrollX: 120, scrollY: 0, rect: WORD });
-    assert.equal(p.left, 120 + Math.max(14, 40 + 30 - 30));
+test('resize and scroll dismiss the inline card', () => {
+    const p = place();
+    for (const event of ['resize', 'scroll']) {
+        p.tap(p.words[1]);
+        assert.equal(p.after, p.words[1].paragraph);
+        p.win[event]();
+        assert.ok(!p.pop.hasAttribute('data-show'));
+    }
 });
 
-test('the arrow offset is NOT shifted', () => {
-    // It is a difference between two viewport values, so it is already
-    // scroll-independent — adding the offset would point the arrow off the
-    // side of the popover.
-    const a = place({ scrollY: 0, rect: WORD });
-    const b = place({ scrollY: 900, rect: WORD });
-    assert.equal(a.arrowX, b.arrowX);
+test('marking the inline word known refreshes in place without another lookup', () => {
+    const p = place();
+    p.controls['[data-action="toggle-known"]'].click();
+    assert.equal(p.after, p.words[0].paragraph);
+    assert.equal(p.words[0].dataset.state, 'known');
+    assert.deepEqual(p.taps, [['One', 'tap']]);
 });
 
-test('the popover really is position:absolute — the premise', () => {
-    // If it ever becomes `fixed`, the fix has to be undone, not kept.
-    assert.match(CSS, /\.vocab-popover \{\s*\n\s*position: absolute;/);
-    assert.match(code(VOCAB), /document\.body\.appendChild\(/);
+test('the meaning takes space only while open, including in the fallback stylesheet', () => {
+    for (const source of [CSS, VOCAB]) {
+        const rule = source.split('.vocab-popover {')[1].split('}')[0];
+        assert.doesNotMatch(rule, /position:\s*(fixed|absolute)/);
+        assert.match(rule, /display:\s*none/);
+        assert.match(source, /\.vocab-popover\[data-show\] \{\s*display:\s*block/);
+    }
 });
 
 test('the scroll-dismiss listener is still there', () => {
