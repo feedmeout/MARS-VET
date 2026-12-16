@@ -224,13 +224,20 @@ tombstone only ever blocked the old account).
 
 The admin scripts (`wipe-firestore`, `wipe-firebase`, `purge-auth-accounts`,
 `repair-pseudonym-ids`, `set-teacher-pin --write`, `process-deletion-requests`,
-`import-research-archive --keyless`, `backup-firestore`, `adopt-legacy-teams`) sign in through gcloud, so nobody needs to
-download a service-account key. Once per computer, with the Google Cloud CLI
-installed:
+`import-research-archive --keyless`, `backup-firestore`, `adopt-legacy-teams`,
+`px-provision`, `px-reset`, `px-teardown`, `px-sim`) sign in through gcloud, so
+nobody needs to download a service-account key. Use the Google Cloud CLI
+to sign in for `ar-vet` with the following command.
 
 ```bash
 gcloud auth application-default login \
   --impersonate-service-account=firebase-adminsdk-fbsvc@ar-vet.iam.gserviceaccount.com
+```
+
+For PX, sign in with the command printed by `px-setup create`.
+
+```bash
+gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@ar-vet-px.iam.gserviceaccount.com
 ```
 
 The scripts then act as the deploy service account, with its roles and no
@@ -238,7 +245,8 @@ more, and each run logs "Signing in without a key". Your Google account needs
 **Service Account Token Creator** on that service account (granted once, in
 Google Cloud console → IAM & Admin → Service accounts → the account →
 Permissions). Leave `GOOGLE_APPLICATION_CREDENTIALS` unset. The project is
-always named (`--project=<id>`), and a live destructive run repeats it
+always named (`FIREBASE_PROJECT_ID=ar-vet-px` for PX, `--project=<id>` otherwise),
+and a live destructive run repeats it
 (`--confirm=<id>`): those credentials work on any project the account can
 reach, so the name is the guard. A service-account key still works, and must
 belong to the named project, but should not be needed; delete any you create

@@ -32,8 +32,7 @@
  *   node scripts/px-provision.mjs --count 25
  *   node scripts/px-provision.mjs --account PX07 --out ~/somewhere/px.csv
  *
- * Target: the emulators, or FIREBASE_PROJECT_ID=ar-vet-px with
- * GOOGLE_APPLICATION_CREDENTIALS (see px-lib.mjs); anything else exits 2.
+ * Target: the emulators, or FIREBASE_PROJECT_ID=ar-vet-px (see px-lib.mjs); anything else exits 2.
  */
 
 import { pathToFileURL } from 'node:url';
