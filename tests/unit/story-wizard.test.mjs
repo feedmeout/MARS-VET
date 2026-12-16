@@ -54,6 +54,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
         document, setTimeout, clearTimeout, currentTeacher: { uid },
         localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
         MARSVET_uuid: () => 'draft-' + ++serial,
+        MARSVET_normalizeScenarioShape: (s) => s,
         SubjectsRegistry: { labelFor: () => 'Subject', get: () => ({ name: { en: 'Subject' } }) },
         mvConfirm: async message => { prompts.push(message); return true; },
         mvAlert: message => alerts.push(message),
@@ -268,7 +269,8 @@ test('the publish step and story preview card share the bilingual English-only n
 test('the published story card shows the notice for wizard stories and clears it for built-ins', async () => {
     const { hub, field } = wizard();
     for (const name of ['renderEditCharactersList', 'renderEditScenesList', 'renderEditCollaboration',
-        'renderEditWritingTask', 'renderARImagesList', 'renderVocabEditList', 'goToEditTab']) hub[name] = () => {};
+        'renderEditWritingTask', 'renderARImagesList', 'renderVocabEditList', 'goToEditTab',
+        'trackEditTranslation', 'populateWritingLocationSelector']) hub[name] = () => {};
     const scenario = hub.storyToScenario(hub.collectStoryData());
     field('edit-scenario-select').value = JSON.stringify({ scenario });
     await hub.loadScenarioForEdit();

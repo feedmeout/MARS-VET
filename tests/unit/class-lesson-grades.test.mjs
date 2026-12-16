@@ -137,7 +137,7 @@ async function mark(value, group = {}, confirm = true) {
     const grades = [], questions = [];
     await loadFn(hub, 'gradeTeamReport', {
         ...bounded, window: { currentTeacher: user, _mcGradingGroups: { g: { eventIds: ['a', 'b'], ...group } } },
-        firebase, hubT: t, mvPrompt: async () => ({ value }), mvConfirm: async q => { questions.push(q); return confirm; },
+        firebase, hubT: t, mvPrompt: async () => ({ value }), mcGradeRow: async () => ({ value, note: '' }), mvConfirm: async q => { questions.push(q); return confirm; },
         mvToast: noop, mcLoadPendingSubmissions: noop,
         db: { collection: () => ({ doc: noop }), batch: () => ({ set: (ref, data) => grades.push(data), commit: async () => {} }) }
     })('g');

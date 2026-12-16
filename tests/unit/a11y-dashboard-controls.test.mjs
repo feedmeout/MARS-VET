@@ -11,7 +11,8 @@ function navigate(cls, name) {
         dataset: { tab: String(i + 1) }, classList: { toggle() {} }, style: {}, lastElementChild: { style: {} },
         setAttribute(k, v) { this[k] = String(v); }, querySelector() { return this.lastElementChild; },
     }));
-    const document = { getElementById: () => null, querySelectorAll: (s) => s === '.' + cls ? buttons : [] };
+    const stub = { before() {} };
+    const document = { getElementById: (id) => ['edit-writing-fields', 'vocab-edit-list', 'writing-location-label'].includes(id) ? stub : null, querySelectorAll: (s) => s === '.' + cls ? buttons : [] };
     const go = loadFn(actions, name, { document, totalSteps: 6, updateNavButtons() {} });
     go(5);
     go(2);

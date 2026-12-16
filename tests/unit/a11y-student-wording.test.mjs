@@ -58,7 +58,7 @@ test('MV-X-44: the station picker has the printed-card label', () => {
         nodes.push(node);
         return node;
     }
-    const { StationCards } = loadUmd('ar-app/js/station-cards.js', { CameraARConfig: { enabled: () => true, copy: (_, k) => k } });
+    const { StationCards } = loadUmd('ar-app/js/station-cards.js', { CameraARConfig: { enabled: () => true, copy: (_, k) => k }, fetch: async () => ({ ok: true, json: async () => ({}) }) });
     StationCards.mount({ createElement, head: createElement('head'), getElementById: (id) => id === 'qr-section' && createElement('div') });
     const label = nodes.find((n) => n.textContent === 'cardsLabel');
     assert.equal(label.tag, 'label');
