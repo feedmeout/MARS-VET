@@ -268,7 +268,7 @@ test('case 7: leaving the screen or the station and Save Draft flush; submit can
     const iFlush = proceed.indexOf('this._flushDraftPublish()');
     assert.ok(iFlush !== -1 && iFlush < proceed.indexOf('this.currentLocationIndex++'),
         'flushed while the station is still the one the text was typed for');
-    const save = code(must('saveDraft(silent = false) {'));
+    const save = code(must('saveDraft(silent = false, draftKey = `${this.currentScenario.id}-loc${this.currentLocationIndex}`) {'));
     assert.match(save, /if \(!silent\) \{\s*try \{ this\._flushDraftPublish\(\); \}/,
         'an explicit Save Draft, not the 1 s silent autosave');
     const fin = code(must('_finalizeTeamDraft(finalText, wordCount, writingStats, integrationResult) {'));
@@ -506,6 +506,6 @@ test('case 16: the pendingSubmissions listener stays team-wide (rescue and final
     const fn = code(liftAt(LOCK, 'initPendingSubmissionsListener(ctx) {'));
     assert.match(fn, /\.where\('teamId', '==', ctx\.teamId\)\s*\.onSnapshot\(/,
         'a recency bound would strand a lesson-end pending doc and skip the stash/analytics replay');
-    assert.match(fn, /if \(isInitial && typeof deadline === 'number' && deadline < Date\.now\(\)\) \{\s*this\.commitSubmission\(docId\)/,
+    assert.match(fn, /if \(isInitial && typeof deadline === 'number' && deadline < Date\.now\(\)\) \{\s*this\.commitSubmission\(docId, data\.version\)/,
         'the close-tab rescue is what the history is for');
 });

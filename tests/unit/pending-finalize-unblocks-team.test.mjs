@@ -46,6 +46,7 @@ const app = (() => {
     const parts = [
         method(APP, '_restoreSubmitButtonAffordance'),
         method(APP, '_pendingDocIsForCurrentLocation'),
+        method(APP, '_onPendingSubmissionAppeared'),
         method(APP, '_onPendingSubmissionFinalized'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func
@@ -181,12 +182,14 @@ test('the strip and the commit timer are still cleaned up', () => {
     // The one thing the old handler DID do must survive the change.
     const d = device({ canWrite: false });
     let dismissed = false;
-    d.ctx._activePendingStrip = { dismiss: () => { dismissed = true; } };
-    d.ctx._activePendingDocId = 'doc_1';
-    withDom(d.btn, () => d.ctx._onPendingSubmissionFinalized('doc_1', finalDoc()));
+    withDom(d.btn, () => {
+        window.MarsStates = { renderUndoStrip: () => ({ dismiss: () => { dismissed = true; } }) };
+        d.ctx._onPendingSubmissionAppeared('doc_1', finalDoc());
+        assert.ok(d.ctx._pendingSubmissions.get('doc_1').timer);
+        d.ctx._onPendingSubmissionFinalized('doc_1', finalDoc());
+    });
     assert.equal(dismissed, true);
-    assert.equal(d.ctx._activePendingStrip, null);
-    assert.equal(d.ctx._activePendingDocId, null);
+    assert.equal(d.ctx._pendingSubmissions.has('doc_1'), false);
 });
 
 test('the Undo path no longer hands a watcher the writer\'s label', () => {

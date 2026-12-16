@@ -353,7 +353,8 @@ test('case 6: the fade is read from ResearchConfig.getScaffoldingFeatures, so it
     s = screen({ cefr: 'B1', features: RC({ hintsAvailable: false }) });
     s.app.switchScaffoldLevel('high');
     assert.equal('hints' in s.pressed(), false, 'hintsAvailable false: no hints toggle');
-    s = screen({ sector: 'tourism', id: 'tourism-05', features: RC({ fullSentenceTemplates: true }) });
+    s = screen({ sector: 'tourism', id: 'tourism-05', features: RC({ fullSentenceTemplates: true }),
+        scaffolding: { low: { template: 'Name: ___' } } });
     s.app.switchScaffoldLevel('low');
     assert.equal(s.structured(), true, 'fullSentenceTemplates decides the surface');
     s = screen({ sector: 'tourism', id: 'tourism-05', features: RC({ fullSentenceTemplates: false, checklistEnabled: false }) });
@@ -409,8 +410,21 @@ test('case 8: a chip inserts where the student writes, through insertStarter; a 
     assert.equal(fields[2].value, 'Late arrival ' + first + ' ', 'a space before the word, one after');
     assert.deepEqual(fields[2].events, ['input'], 'autosave and the live draft hear it');
     assert.deepEqual(s.log.filter((e) => e[0] === 'hint').at(-1), ['hint', 'word_bank', first]);
-    // No blank written in yet: the first empty one.
+    // MV-X-39: wait for a blank on the current form.
+    const notices = [];
+    s.ctx.mvToast = msg => notices.push(msg);
     s.app._lastWritingField = null;
+    s.app.insertSentenceStarter(0);
+    assert.equal(fields[1].value, '');
+    assert.deepEqual(notices, ['Tap a blank first']);
+    s.ctx.document.readyState = 'loading';
+    s.ctx.document.addEventListener = () => {};
+    vm.runInContext(read('ar-app/js/login-i18n.js'), s.ctx);
+    s.ctx.i18nT = key => s.ctx.LoginI18n.map[key].el;
+    s.app.insertWordBankTerm(0);
+    assert.equal(notices.at(-1), 'Πάτα πρώτα ένα κενό');
+    assert.equal(s.log.filter((e) => e[0] === 'hint').length, 1);
+    s.app._lastWritingField = fields[1];
     s.app.insertSentenceStarter(0);
     assert.equal(fields[1].value, 'We found that ');
     assert.deepEqual(s.log.filter((e) => e[0] === 'hint').at(-1), ['hint', 'sentence_starter', 'We found that']);

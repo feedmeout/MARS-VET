@@ -176,7 +176,7 @@ test('every blank sits in a label with the words before it; every checkbox with 
     const render = renderer();
     const html = render('Coil condition: ___\nTemperature status: [ ] Normal  [ ] Warning\n[ ] Other: ___\n___');
     assert.match(html, /<label class="tpl-field"><span class="tpl-words">Coil condition: <\/span><input type="text" class="template-field" aria-label="Coil condition" placeholder="\.\.\."><\/label>/);
-    assert.match(html, /<label class="tpl-check"><input type="checkbox" class="template-checkbox" aria-label="Temperature status: Normal"><span class="tpl-words"> Normal {2}<\/span><\/label>/);
+    assert.match(html, /<label class="tpl-check"><input type="checkbox" class="template-checkbox" aria-label="Temperature status: Normal" data-group="\d+"><span class="tpl-words"> Normal {2}<\/span><\/label>/);
     // A checkbox followed by the words of a blank leaves them to the blank.
     assert.match(html, /<label class="tpl-check"><input type="checkbox"[^>]*><\/label><label class="tpl-field"><span class="tpl-words"> Other: <\/span><input/);
     // A blank alone on its line (the last one here, so no <br>) still gets its label element.
@@ -306,7 +306,7 @@ test('«Γράψε στα αγγλικά» over an English form in the Greek app
     ctx.document = { getElementById: (id) => (id === 'writing-lang-note' ? note : null) };
     const greek = { 'writing.writeInEnglish': 'Γράψε στα αγγλικά' };
     ctx.i18nT = (k, f) => (app.currentLanguage === 'el' && greek[k]) || f;
-    const loc = (template) => ({ writingTask: { scaffolding: { high: { template } } } });
+    const loc = (template) => ({ writingTask: { instruction: { en: 'Write the report' }, scaffolding: template ? { high: { template } } : {} } });
     Object.assign(app, { _revisionReadOnly: () => false, currentLocationIndex: 0 });
     const run = (lang, template) => {
         app.currentLanguage = lang;
@@ -315,6 +315,7 @@ test('«Γράψε στα αγγλικά» over an English form in the Greek app
         return note.hidden ? null : note.textContent;
     };
     assert.equal(run('el', 'Team name: ___\nDate: ___'), 'Γράψε στα αγγλικά');
+    assert.equal(run('el'), 'Γράψε στα αγγλικά', 'MV-X-36: an English instruction with no HIGH form');
     assert.equal(run('en', 'Team name: ___\nDate: ___'), null, 'one language on screen: nothing in English mode');
     assert.equal(run('el', 'Όνομα ομάδας: ___\nΗμερομηνία: ___'), null, 'a teacher’s Greek form');
     assert.match(I18N, /'writing\.writeInEnglish':\s+\{ en: 'Write in English',\s+el: 'Γράψε στα αγγλικά' \}/);

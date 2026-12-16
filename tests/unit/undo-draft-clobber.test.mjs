@@ -112,11 +112,12 @@ test('a SAME-location Undo still restores the text', () => {
         'undoing the location you are on must restore what was submitted');
 });
 
-test('the submit button is re-enabled regardless of location', () => {
-    // Explicitly NOT gated on the location — otherwise a stale Undo would
-    // leave the Recorder with a permanently disabled Submit on N+1.
+test('only an Undo for the current location releases its submit button', () => {
     const h = makeHandler({ currentLocationIndex: 1 });
     h.run(pendingDoc({ locationIndex: 0 }));
+    assert.equal(h.submitBtn.disabled, true);
+    assert.equal(h.submitBtn.dataset.pending, '1');
+    h.run(pendingDoc({ locationIndex: 1 }));
     assert.equal(h.submitBtn.disabled, false, 'Submit must be re-enabled');
     assert.equal(h.submitBtn.dataset.pending, '', 'the pending marker must clear');
     // The label now goes through _restoreSubmitButtonAffordance, which
@@ -135,13 +136,13 @@ test('a WATCHER gets Continue back from an Undo, not Submit Response', () => {
 });
 
 test('the read-only state is still resolved per device', () => {
-    // A watcher must stay locked; the writer must be unlocked. Also unrelated
-    // to the location guard.
-    const writer = makeHandler({ isWriter: true, currentLocationIndex: 1 });
+    // At this location a watcher stays locked and the writer is unlocked.
+    const writer = makeHandler({ isWriter: true, currentLocationIndex: 0 });
+    writer.textarea.readOnly = true;
     writer.run(pendingDoc({ locationIndex: 0 }));
     assert.equal(writer.textarea.readOnly, false, 'the writer is unlocked');
 
-    const watcher = makeHandler({ isWriter: false, currentLocationIndex: 1 });
+    const watcher = makeHandler({ isWriter: false, currentLocationIndex: 0 });
     watcher.run(pendingDoc({ locationIndex: 0 }));
     assert.equal(watcher.textarea.readOnly, true, 'a watcher stays locked');
 });

@@ -165,7 +165,7 @@ test('case 5: any other failure still gets the generic warning', async () => {
 test('case 6: undoSubmission still refuses a final doc first; the offline Undo\'s local half is unchanged', async () => {
     // undoSubmission refuses a final doc before its transaction deletes —
     // which is why closing the rule takes nothing from the online Undo.
-    const at = LOCK.indexOf('async undoSubmission(docId, undoneByRole) {');
+    const at = LOCK.indexOf('async undoSubmission(docId, undoneByRole, expectedVersion) {');
     assert.notEqual(at, -1, 'undoSubmission is gone — re-trace the deleters');
     const body = LOCK.slice(at, LOCK.indexOf('async commitSubmission', at));
     const refuse = body.indexOf("if (data.status !== 'pending') return { undone: false, reason: 'already-final' };");
