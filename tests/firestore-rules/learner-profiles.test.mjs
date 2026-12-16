@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, getDocs, collection } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocs, deleteDoc, collection } from 'firebase/firestore';
 import { useRulesTestEnv, testEnv, unauth, authed, anonymous, seedTeacher } from './helpers.mjs';
 
 useRulesTestEnv('demo-rules-learner-profiles');
@@ -79,8 +79,16 @@ test('learnerProfiles: authed non-teacher (student) CANNOT overwrite a CEFR prof
         { cefrLevel: 'C2' }));
 });
 
-test('learnerProfiles: real teacher CAN write a CEFR profile', async () => {
+test('learnerProfiles: only an admin can create, overwrite or delete a CEFR profile', async () => {
     await seedTeacher('teacher-1', { activated: true });
-    await assertSucceeds(setDoc(doc(authed('teacher-1'), 'learnerProfiles/a__example.com'),
-        { cefrLevel: 'B1', email: 'a@example.com' }));
+    await seedTeacher('admin-1', { isAdmin: true });
+    const teacher = doc(authed('teacher-1'), 'learnerProfiles/a__example.com');
+    const admin = doc(authed('admin-1'), 'learnerProfiles/a__example.com');
+    const profile = { cefrLevel: 'B1', email: 'a@example.com' };
+    await assertFails(setDoc(teacher, profile));
+    await assertSucceeds(setDoc(admin, profile));
+    await assertFails(setDoc(teacher, { cefrLevel: 'C2' }));
+    await assertFails(deleteDoc(teacher));
+    await assertSucceeds(setDoc(admin, { cefrLevel: 'C2' }));
+    await assertSucceeds(deleteDoc(admin));
 });

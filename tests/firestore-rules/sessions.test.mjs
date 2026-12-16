@@ -29,6 +29,7 @@ import {
     anonymous,
     TEACHER_A,
     TEACHER_B,
+    seedTeacher,
     seedIsolationFixtures,
 } from './helpers.mjs';
 
@@ -76,6 +77,14 @@ test('sessions: unauth read denied', async () => {
 test('sessions isolation: teacher A CAN read their own stamped session', async () => {
     await seedIsolationFixtures();
     await assertSucceeds(getDoc(doc(authed(TEACHER_A), 'sessions/sess-a')));
+});
+
+test('sessions isolation: a revoked teacher cannot get or list their own stamped sessions', async () => {
+    await seedIsolationFixtures();
+    await seedTeacher(TEACHER_A, { activated: false });
+    const db = authed(TEACHER_A);
+    await assertFails(getDoc(doc(db, 'sessions/sess-a')));
+    await assertFails(getDocs(query(collection(db, 'sessions'), where('teacherUid', '==', TEACHER_A))));
 });
 
 test('sessions isolation: teacher A CANNOT read teacher B\'s session', async () => {

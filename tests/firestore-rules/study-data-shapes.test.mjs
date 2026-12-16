@@ -219,7 +219,10 @@ test('case 11: the paper arm and the questionnaire write signed in, anonymously 
     // before they write (js/kiosk-auth.js), so these two collections need a
     // signed-in caller (and keep their shape checks). The same documents
     // sent without a sign-in are refused.
-    const wave = { id: 'q_T1_S001_1', timepoint: 'T1', studentId: 'S001', classId: 'B1', timestamp: '2026-11-20T09:00:00.000Z', sflcas_1: 3 };
+    const wave = { id: 'q_T1_S001_1', timepoint: 'T1', studentId: 'S001', classId: 'B1', timestamp: '2026-11-20T09:00:00.000Z',
+        age: 16, gender: 'female', l1: 'greek', years_english: 8, prior_ar_experience: 0, prior_vr_experience: 1 };
+    for (let i = 1; i <= 8; i++) wave[`sflcas_${i}`] = 3;
+    for (let i = 1; i <= 5; i++) { wave[`wtc_meaning_${i}`] = 4; wave[`wtc_form_${i}`] = 4; }
     const micro = { id: 'micro_1', stationId: 'paper_B1_W1_S1', studentId: 'P_1f4a9c22', timestamp: '2026-11-20T09:00:00.000Z',
         selfSharedInfo: true, speakingAmount: 3, teamDiscussed: false };
     const unauthenticated = testEnv.unauthenticatedContext().firestore();

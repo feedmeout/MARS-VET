@@ -311,7 +311,7 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
 - **Erasure**: cascade key `participantId`, through the Admin SDK processor. No client
   deletes a session, admins included (the LA dashboard's Clear Data clears the
   device's copy only).
-- **Rules**: `read` only if `request.auth.uid == resource.data.teacherUid` or admin, so a
+- **Rules**: `read` only for an activated teacher matching `teacherUid` or an admin, so a
   non-admin list query **must** filter by `teacherUid` and legacy/unstamped docs are
   admin-only; `create` a signed-in caller (anonymous included) and `isValidSession()`
   (key count, field sizes, `userId` null or the writer; a write refused before sign-in
@@ -405,7 +405,8 @@ Immutable, append-only research log.
   listener (`where('teacherUid','==',uid).where('timestamp','>=',…)`),
   `dashboard.js`, `analytics/data-export.js`.
 - **Erasure**: cascade key `participantId`.
-- **Rules**: `read` owner-teacher or admin; `create` a signed-in caller and
+- **Rules**: `read` by the activated teacher matching `teacherUid` or an admin.
+  `create` requires a signed-in caller and
   `isValidEvent()`: at most 24 keys, an `eventType` of `[A-Za-z0-9_.:-]` (no markup: the
   dashboard renders it), capped ids, `timestamp` an ISO string or a server timestamp,
   `data` a map, `userId` null or the writer. It enumerates no key set, so a new field
@@ -622,17 +623,19 @@ The transactional 30 s team-undo window.
   leaderboard `where('classId','==',classId)`; dashboard team panels; the research export
   (the teams table, and `analysis_main`'s `never_joined_class`, which looks the rows'
   students up in `members[].id` and `captainId` and exports no member list).
-- **Rules**: `read` teacher **or** a caller whose non-null `request.auth.token.email` is
+- **Rules**: `read` by the owning teacher, any teacher for legacy unowned teams,
+  an admin **or** a verified caller whose `request.auth.token.email` is
   in `resource.data.roster`. That single clause both authorises the auto-placement query
   and blocks roster scraping; it is incompatible with anonymous code-join, which was
   retired. `create` teacher with `createdBy` the caller's uid (`createTeam` makes no
   team before the teacher's sign-in has restored); `update` owner-teacher (a legacy
-  team without an owner: the admin, or the teacher whose class holds it) **or** a signed-in account whose token e-mail
+  team without an owner: the admin, or the teacher whose class holds it) **or** a verified account whose token e-mail
   (lower-cased) is on this team's `roster` and whose diff
-  `hasOnly(['members','captainId','maxSize','isConfigured','isFull','updatedAt'])` (it
-  was any signed-in account, anonymous included, on any team); `delete` owner-teacher.
-  Any activated teacher still reads every team, names and e-mails in `members`
-  included: the `T###` mint census reads the whole collection.
+  `hasOnly(['members','captainId','maxSize','isConfigured','isFull','updatedAt'])`.
+  A student may append their own seat, leave it or change its role. Other entries
+  keep their order and content. Capacity may increase on join. The last student
+  leaving a student-formed team can clear its size. Deletion requires the owning
+  teacher or, for a legacy team, the class teacher or an admin.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -779,7 +782,8 @@ The transactional 30 s team-undo window.
 - **Readers**: none found.
 - **Rules**: `read: if true`; owner-stamped create/update/delete like `customScenarios`.
   Storage side: `storage.rules` `teacher-uploads/{ownerUid}/{fileName}` — public read,
-  owner-only write, capped at 5 MB images. `storage.rules` deploys via no workflow; the
+  uploads by the activated teacher who owns the folder, raster images under 5 MiB.
+  The signed-in folder owner can delete. `storage.rules` deploys via no workflow; the
   bucket is dormant on Spark.
 
 ### teacherClasses
@@ -1053,15 +1057,15 @@ coded", never 0.
 - **Path**: `questionnaires/{id}` — id = `'q_' + timepoint + '_' + pseudo + '_' +
   Date.now()` (`submitQuestionnaire` in `ar-app/research-questionnaire.html`), written
   with `.doc(id).set()` so an offline retry rewrites the same doc (`saveDoc`).
-- **Writer**: `research-questionnaire.html` for both study arms; kiosk mode works
-  unauthenticated. A fixed-key literal; items are Likert numbers.
+- **Writer**: `research-questionnaire.html` for both study arms. Kiosks sign in anonymously.
 - **Readers**: the hub research CSV/JSON (`scopeResearchQuery`) and
   `analytics/research-analytics-export.js` (`_surveyCollection`) — teacher surfaces only,
   each scoped `where('teacherUid','==',uid)` for a non-admin, unscoped for an admin.
 - **Erasure**: cascade key `studentId`.
-- **Rules**: `create` and an identity-pinned `update` (a retry may rewrite content but
-  cannot move `studentId`/`timepoint`/`id`/`teacherUid`) both go through
-  `isValidQuestionnaire()` (`firestore.rules`): keys locked to `id, timepoint,
+- **Rules**: `update` accepts only an identical retry. On `create`, `isValidQuestionnaire()`
+  requires the ID, wave, student ID, class ID, timestamp and all S-FLCAS and WTC items.
+  T1 also requires demographics, T2 requires cognitive load and manipulation checks,
+  and T3 requires manipulation checks. Allowed keys are `id, timepoint,
   studentId, paperStudentId, classId, condition, timestamp, teacherUid`, `sflcas_1..8`,
   `wtc_meaning_1..5`, `wtc_form_1..5`, `icl_1..2`, `ecl_1..3`, `gcl_1..2`,
   `manip_asymmetry`, `manip_sharing`, `manip_role_clarity`, `age`, `gender`, `l1`,
@@ -1124,7 +1128,7 @@ coded", never 0.
   (`marsvet_research_consent`); withdrawal files a `deletionRequests` doc. Still in the
   erasure cascade (key `pseudonym`) and the wipe list; the wipe script's `--preset=demo`
   deliberately preserves it as a compliance record.
-- **Rules**: `read` teacher; no client create (with no writer, the old signed-in create
+- **Rules**: `read` admin-only, no client create (with no writer, the old signed-in create
   only ever admitted forged rows).
 
 ### diagnosticQuizzes / diagnosticResults
@@ -1135,7 +1139,7 @@ coded", never 0.
   preserved by `scripts/wipe-firestore.mjs`; results are in the erasure cascade (key
   `pseudonym`) and the wipe list. Whether either holds documents in production was not
   established from the repo.
-- **Rules**: quizzes — `read: if true`, `write` teacher. Results — `read` teacher, no
+- **Rules**: quizzes — `read: if true`, `write` teacher. Results — `read` admin-only, no
   client create (there is no client writer; create was open to every session).
 
 ### pretest_surveys / posttest_surveys
@@ -1143,14 +1147,14 @@ coded", never 0.
 - **Paths**: `pretest_surveys/{id}`, `posttest_surveys/{id}`. No writer: the T1/T2/T3
   waves go to `questionnaires` instead, and no `collection(...)` call for either exists
   in `ar-app/`. Kept for legacy data.
-- **Rules**: `read` teacher; no client create.
+- **Rules**: `read` admin-only, no client create.
 
 ### writingSubmissions
 
 - **Path**: `writingSubmissions/{submissionId}`. No module under `ar-app/` references it;
   grading reads `events` and writes `gradingDecisions`. Historical docs may exist — the
   erasure cascade still covers it (key `pseudonym`) and the wipe script clears it.
-- **Rules**: `read` teacher-only; everything else falls to default deny.
+- **Rules**: `read` admin-only. All writes are denied.
 
 ### learnerProfiles
 
@@ -1159,7 +1163,7 @@ coded", never 0.
   `teacher-dashboard/dashboard.js`). Its would-be writer, `cefr-learner-model.js`, is not
   present in `ar-app/js/`. The erasure cascade documents its exclusion for exactly that
   reason.
-- **Rules**: `read`/`write` teacher-only, closed pre-emptively.
+- **Rules**: teachers can read. Only admins can write.
 
 ## Aggregates and legacy registries
 
@@ -1187,7 +1191,8 @@ coded", never 0.
   export; the module is loaded on the hub and the analytics dashboard.
 - **Readers**: `_getSessionFlags` reads the localStorage mirror. No Firestore read-back
   was found; whether anything consumes the cloud copy was not established.
-- **Rules**: `read` signed-in; `write` teacher.
+- **Rules**: the activated teacher named by the session's `teacherUid` or an admin
+  can get and write its flag. Only admins can list flags.
 
 ### schools / classes
 
