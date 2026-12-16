@@ -951,15 +951,7 @@
         }
 
         // ── The camera button ──
-        // Where the camera could run at the station (CameraAR.usable: the
-        // switch, the ordinary demo included, or the camera demo; a station
-        // with a printed card; a student role; not a paper arm) and the
-        // overlay has rings to show, the bar carries a button (it was in the
-        // findings panel's header until the bar had room for it, the same
-        // day). "Camera" opens the station in the camera, "Picture" goes
-        // back to the screen view. The choice holds for the tab and logs
-        // ar_camera_choice (CameraAR.choose); the station then starts a
-        // fresh camera run, logged as a visit of its own.
+        // Only demos and opted-in local tests can switch views at a station with a card.
         var camStation = null;   // { info, reactivate }: the station cameraFrameFor last asked about
         function cameraOn() {
             var st = (window.CameraAR && typeof window.CameraAR.state === 'function') ? window.CameraAR.state() : null;
@@ -971,7 +963,7 @@
             var CAM = window.CameraAR, CFG = window.CameraARConfig;
             var overlayUp = !!(window.AROverlay && window.AROverlay._state && window.AROverlay._state.active);
             var show = !!(camStation && overlayUp && CAM && typeof CAM.usable === 'function' && CAM.usable(camStation.info)
-                && CFG && typeof CFG.copy === 'function');
+                && CFG && typeof CFG.canChoose === 'function' && CFG.canChoose() && typeof CFG.copy === 'function');
             btn.hidden = !show;
             if (show) {
                 var on = cameraOn();
@@ -984,6 +976,7 @@
         }
         function toggleStationCamera() {
             if (!camStation || !window.CameraAR || typeof window.CameraAR.choose !== 'function') return;
+            if (!window.CameraARConfig || typeof window.CameraARConfig.canChoose !== 'function' || !window.CameraARConfig.canChoose()) return;
             window.CameraAR.choose(!cameraOn(), camStation.info);
             freshCameraEntry = true;
             camStation.reactivate();

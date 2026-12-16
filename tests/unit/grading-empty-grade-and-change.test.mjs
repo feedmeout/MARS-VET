@@ -4,10 +4,10 @@
  * gradeTeamReport checks for Cancel (null) and for an empty or blank grade: '' and
  * '   ' must not go into the batch as `grade` with `graded: true` (a report would
  * move to Graded with a badge that reads just "Graded" and no way to change it).
- * The grade dialog asks again, with a line saying why, until it gets a grade on
+ * The grade row asks again, with a line saying why, until it gets a grade on
  * the scale or the teacher cancels (a grade such as "banana" is refused, and what
  * was typed is kept); the grade is trimmed. A graded report shows a "Change grade"
- * button that opens the same dialogs with its own grade and feedback (the rules let
+ * button that opens the same row with its own grade and feedback (the rules let
  * a teacher update their own decisions). The example reads "for example 17/20 or
  * 85/100" (Greek schools grade out of 20), and the count says "1 graded report."
  * for one.
@@ -27,7 +27,7 @@ const TIMEOUT_FN = fn(HUB, 'hubWithTimeout');
 
 /**
  * The real gradeTeamReport over fakes; `answers` are what the teacher enters
- * in the one grade-and-feedback dialog, in order: { value, note }, or null
+ * in the one grade-and-feedback row, in order: { value, note }, or null
  * for Cancel.
  */
 function realm(answers, group = {}) {
@@ -37,7 +37,7 @@ function realm(answers, group = {}) {
         console: { warn() {}, error() {}, log() {} },
         setTimeout, clearTimeout, Promise,
         hubT: (key, fallback) => fallback,
-        mvPrompt: async (msg, def, opts) => {
+        mcGradeRow: async (msg, def, opts) => {
             calls.prompts.push({ msg, def, note: opts && opts.note ? opts.note.value : undefined });
             return queue.length ? queue.shift() : null;
         },
@@ -67,10 +67,10 @@ function realm(answers, group = {}) {
 
 // ── an empty grade ──────────────────────────────────────────────────────────────
 
-test('an empty grade is not saved: the dialog asks again, then saves the grade typed', async () => {
+test('an empty grade is not saved: the row asks again, then saves the grade typed', async () => {
     const r = realm([{ value: '', note: 'Good teamwork.' }, { value: '17/20', note: 'Good teamwork.' }]);
     await r.run();
-    assert.equal(r.calls.prompts.length, 2, 'the dialog, then the dialog again');
+    assert.equal(r.calls.prompts.length, 2, 'the row, then the row again');
     assert.match(r.calls.prompts[1].msg, /Type a grade to save it, or press Cancel\./);
     assert.equal(r.calls.prompts[1].note, 'Good teamwork.', 'the feedback typed is kept');
     assert.equal(r.calls.commits, 1);
@@ -104,7 +104,7 @@ test('"Change grade" opens with the saved grade and feedback, and saves the new 
 
 // ── a grade off the scale ("banana") ─────────────
 
-test('R18: a grade off the scale is refused, the dialog says what is allowed and keeps what was typed', async () => {
+test('R18: a grade off the scale is refused, the row says what is allowed and keeps what was typed', async () => {
     const r = realm([{ value: 'banana', note: 'Nice work.' }, { value: '17/20', note: 'Nice work.' }]);
     await r.run();
     assert.equal(r.calls.prompts.length, 2);

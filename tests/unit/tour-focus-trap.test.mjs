@@ -1,15 +1,5 @@
 /**
- * The tour's coachmark is a real modal: it traps focus, and Skip lives inside it.
- *
- *   1. FOCUS TRAP. The card carries role="dialog" aria-modal="true", so focus is held inside it. Without a trap, Tab would walk straight out into
- *      the page behind the scrim, into controls the user cannot see and that their screen reader has been told to ignore, with no way back. That is
- *      not merely cosmetic: the tour drives that page (an interactive step forwards a real click to the spotlit control), so those controls are live.
- *
- *   2. SKIP INSIDE THE DIALOG. `skipAll` is a child of the tooltip, not of <body>: aria-modal="true" tells assistive tech to ignore everything
- *      outside the dialog, and the one control whose job is "let me out" must be perceivable to a screen-reader user. Escape works, and is announced.
- *
- * The pill stays position:fixed, so it paints where it would anyway. The single case where DOM parentage changes painting is
- * `.ms-tour-tooltip.centred`, whose transform makes it the containing block for fixed children, covered by a scoped CSS rule.
+ * Each step stays in the page and leaves normal keyboard navigation available. MV-X-13. Fails against the unmodified tree: 10 of 17.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -29,179 +19,126 @@ const CSS = read('ar-app/app-styles.css');
 
 const code = (s) => s.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/**
- * The real onKeyDown + focusables, over a fake DOM. Each control declares
- * whether it is currently rendered, so the hidden-button cases are real.
- */
-function harness({ backVisible = true, nextVisible = true, skipVisible = true } = {}) {
-    const mk = (name, visible, fixed) => ({
-        name,
-        disabled: false,
-        // A position:fixed element reports offsetParent === null. The pill is
-        // fixed; the two buttons are not.
-        offsetParent: fixed ? null : (visible ? {} : null),
-        getClientRects: () => (visible ? [{ width: 84, height: 28 }] : []),
-        _visibility: visible ? 'visible' : 'hidden',
-        focus() { harness.focused = this; },
-    });
-    const btnBack = mk('back', backVisible, false);
-    const btnNext = mk('next', nextVisible, false);
-    const skipAll = mk('skip', skipVisible, true);
-    const tooltip = mk('tooltip', true, false);
-
+function harness() {
     const calls = [];
-    const state = {
-        active: true, i: 1, steps: [{}, {}, {}],
-        els: { btnBack, btnNext, skipAll, tooltip },
-    };
-    let activeElement = tooltip;
-    const ctx = {
-        state,
-        getComputedStyle: (n) => ({ visibility: n._visibility }),
-        document: { get activeElement() { return activeElement; } },
-        skip: () => calls.push('skip'),
-        onNext: () => calls.push('next'),
-        show: (i) => calls.push('show:' + i),
-        cancelAnimationFrame: () => {},
-    };
-    const src = fnOf(TOUR, 'focusables') + '\n' +
-                fnOf(TOUR, 'onKeyDown');
-    const made = new Function(
-        'state', 'getComputedStyle', 'document', 'skip', 'onNext', 'show',
-        `${src}; return { focusables, onKeyDown };`
-    )(ctx.state, ctx.getComputedStyle, ctx.document, ctx.skip, ctx.onNext, ctx.show);
-
+    const tooltip = { contains: target => target.inside, focus() {} };
+    const btnBack = {}, skipAll = {};
+    const state = { active: true, i: 1, els: { tooltip, btnBack, skipAll } };
+    const press = new Function('state', 'skip', 'onNext', 'show', 'focusables',
+        fnOf(TOUR, 'onKeyDown') + '\nreturn onKeyDown;')(
+        state, () => calls.push('skip'), () => calls.push('next'), i => calls.push('show:' + i), () => []);
     return {
-        focusables: made.focusables,
         press(key, shiftKey = false, target = null) {
             let prevented = false;
-            made.onKeyDown({
-                key, shiftKey,
-                // `closest` is what the Enter guard consults. A null target
-                // models a synthetic event; the card models focus resting on
-                // the dialog itself (tabindex="-1").
-                target: target || { closest: () => null },
-                preventDefault: () => { prevented = true; },
-            });
+            press({ key, shiftKey, target: target || { inside: true, closest: () => null },
+                preventDefault() { prevented = true; } });
             return prevented;
         },
-        button: (n) => ({ closest: (sel) => (sel === 'button' ? n : null) }),
-        setFocus(n) { activeElement = n; },
-        get focused() { return harness.focused; },
-        els: { btnBack, btnNext, skipAll, tooltip },
-        calls,
+        button: n => ({ inside: true, closest: sel => sel === 'button' ? n : null }),
+        els: state.els, calls,
     };
 }
 
-test('the Skip pill is inside the aria-modal dialog, not beside it', () => {
-    const build = fnOf(TOUR, 'buildDom');
-    assert.match(build, /tooltip\.appendChild\(skipAll\)/,
-        'aria-modal hides everything outside the dialog — Skip must be inside it');
-    assert.doesNotMatch(build, /document\.body\.appendChild\(skipAll\)/,
-        'the old placement made Skip imperceptible to a screen reader');
-    // And the dialog still declares itself one.
-    assert.match(build, /role: 'dialog', 'aria-modal': 'true'/);
+function openTour() {
+    const listeners = {};
+    const node = () => ({
+        style: {}, attrs: {}, children: [], events: {}, classList: { add() {}, remove() {}, toggle() {} },
+        appendChild(el) { this.children.push(el); el.parentNode = this; },
+        prepend(el) { this.children.unshift(el); el.parentNode = this; },
+        removeChild(el) { this.children.splice(this.children.indexOf(el), 1); },
+        remove() { this.parentNode.removeChild(this); },
+        setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
+        addEventListener(k, cb) { this.events[k] = cb; }, focus() {},
+        getBoundingClientRect: () => ({ top: 50, bottom: 80, width: 100, height: 30 }),
+    });
+    const body = node(), landing = node(), start = node();
+    body.appendChild(landing);
+    landing.appendChild(start);
+    start.before = el => { el.remove(); landing.prepend(el); };
+    const document = {
+        body, createElement: node, querySelector: sel => sel === '.landing-content' ? landing : sel === '#start-btn' ? start : null,
+        addEventListener(k, cb) { listeners[k] = cb; }, removeEventListener(k) { delete listeners[k]; },
+    };
+    const window = { addEventListener() {}, removeEventListener() {}, innerHeight: 700 };
+    new Function('window', 'document', 'requestAnimationFrame', 'setTimeout', TOUR)(window, document, f => f(), f => f());
+    window.MarsTour.start({ steps: [{ title: 'Welcome' }, { title: 'Start', target: '#start-btn', interactive: true }] });
+    const card = landing.children.find(el => el.attrs.class === 'ms-tour-tooltip');
+    return { card, landing, start, body, listeners, window };
+}
+
+test('the labelled card includes Skip and leaves the rest of the page available', () => {
+    const { card } = openTour();
+    assert.ok(card);
+    assert.equal(card.attrs['aria-labelledby'], 'ms-tour-title');
+    assert.equal(card.attrs['aria-modal'], undefined);
+    assert.equal(card.children.at(-1).textContent, 'Skip tour');
 });
 
-test('the centred card gets a scoped rule for the fixed child', () => {
-    // .ms-tour-tooltip.centred has a transform, so it becomes the containing
-    // block for its fixed children — without the scoped rule the pill would land inside
-    // the card's padding.
-    assert.match(CSS, /\.ms-tour-tooltip\.centred > \.ms-tour-skip-all \{/);
-    assert.match(CSS, /\.ms-tour-tooltip\.centred \{[^}]*transform: translate\(-50%, -50%\)/,
-        'if the transform ever goes, the scoped rule above is no longer needed');
+test('both the card and Skip take space in the page', () => {
+    for (const selector of ['.ms-tour-tooltip', '.ms-tour-skip-all']) {
+        const rule = CSS.split(selector + ' {')[1].split('}')[0];
+        assert.doesNotMatch(rule, /position:\s*(fixed|absolute)|translate/);
+    }
 });
 
-test('the pill is in the tab cycle even though offsetParent is null', () => {
-    // position:fixed reports offsetParent === null, so filtering on it
-    // would drop Skip from the cycle on every step whose card is not
-    // transformed — which is all of them but welcome and exit.
+test('Skip is a normal button inside the card and closes it', () => {
+    const { card, landing } = openTour();
+    assert.ok(card);
+    const skip = card.children.at(-1);
+    assert.equal(skip.attrs.type, 'button');
+    skip.events.click();
+    assert.ok(!landing.children.includes(card));
+});
+
+test('Tab leaves the last control normally', () => {
     const h = harness();
-    const names = h.focusables().map((n) => n.name);
-    assert.deepEqual(names, ['back', 'next', 'skip'],
-        'all three controls, in visual order');
+    assert.equal(h.press('Tab', false, h.button(h.els.skipAll)), false);
 });
 
-test('Tab cycles forward and wraps, never leaving the dialog', () => {
+test('Shift+Tab leaves the first control normally', () => {
     const h = harness();
-    // Focus starts on the card itself (tabindex="-1").
-    assert.equal(h.press('Tab'), true, 'Tab must be intercepted');
-    assert.equal(h.focused.name, 'back', 'first Tab enters at the first control');
-    h.setFocus(h.els.btnBack);
-    h.press('Tab');
-    assert.equal(h.focused.name, 'next');
-    h.setFocus(h.els.btnNext);
-    h.press('Tab');
-    assert.equal(h.focused.name, 'skip');
-    h.setFocus(h.els.skipAll);
-    h.press('Tab');
-    assert.equal(h.focused.name, 'back', 'and wraps rather than escaping to the page');
+    assert.equal(h.press('Tab', true, h.button(h.els.btnBack)), false);
 });
 
-test('Shift+Tab cycles backward and wraps', () => {
+test('Back is hidden on the first step and available on the second', () => {
+    const { card } = openTour();
+    assert.ok(card);
+    const [back, next] = card.children[3].children[1].children;
+    assert.equal(back.style.visibility, 'hidden');
+    next.events.click();
+    assert.equal(back.style.visibility, 'visible');
+    assert.equal(next.textContent, 'Done');
+});
+
+test('Enter and arrows on a page control are left to that control', () => {
     const h = harness();
-    h.press('Tab', true);
-    assert.equal(h.focused.name, 'skip', 'from the card, backward enters at the last control');
-    h.setFocus(h.els.skipAll);
-    h.press('Tab', true);
-    assert.equal(h.focused.name, 'next');
-    h.setFocus(h.els.btnNext);
-    h.press('Tab', true);
-    assert.equal(h.focused.name, 'back');
-    h.setFocus(h.els.btnBack);
-    h.press('Tab', true);
-    assert.equal(h.focused.name, 'skip', 'and wraps the other way');
+    for (const key of ['Enter', 'ArrowLeft', 'ArrowRight']) assert.equal(h.press(key, false, { inside: false }), false);
+    assert.deepEqual(h.calls, []);
 });
 
-test('a hidden control is skipped, not trapped onto', () => {
-    // Back is hidden on step 0; Next is hidden for an interactive step. Both
-    // use `visibility`, which removes them from the tab order.
-    const noBack = harness({ backVisible: false });
-    assert.deepEqual(noBack.focusables().map((n) => n.name), ['next', 'skip']);
-    noBack.press('Tab');
-    assert.equal(noBack.focused.name, 'next');
-
-    const interactive = harness({ nextVisible: false });
-    assert.deepEqual(interactive.focusables().map((n) => n.name), ['back', 'skip']);
-    interactive.setFocus(interactive.els.btnBack);
-    interactive.press('Tab');
-    assert.equal(interactive.focused.name, 'skip',
-        'Tab must jump the hidden Next, not land on it');
+test('interactive Start closes the tour and removes the capture listener', () => {
+    const { card, listeners, start, landing } = openTour();
+    assert.ok(card);
+    card.children[3].children[1].children[1].events.click();
+    listeners.click({ target: start });
+    assert.equal(listeners.click, undefined);
+    assert.ok(!landing.children.includes(card));
 });
 
-test('with nothing focusable, focus is parked on the card', () => {
-    const h = harness({ backVisible: false, nextVisible: false, skipVisible: false });
-    assert.deepEqual(h.focusables(), []);
-    assert.equal(h.press('Tab'), true, 'still intercepted');
-    assert.equal(h.focused.name, 'tooltip',
-        'better a dead-end inside the dialog than an escape out of it');
-});
-
-test('the trap is recomputed per keystroke, not cached', () => {
-    // A cached list would trap focus onto a control a later step hides.
-    const fn = fnOf(TOUR, 'onKeyDown');
-    assert.match(fn, /const items = focusables\(\);/,
-        'the list must be rebuilt on each Tab');
-    assert.doesNotMatch(code(TOUR), /state\.focusables\s*=/,
-        'nothing may stash it on state');
-});
-
-test('the other tour keys still work, and Tab is handled last', () => {
+test('the other tour keys still work in the card', () => {
     const h = harness();
     h.press('Escape');
     h.press('ArrowRight');
     h.press('ArrowLeft');
     h.press('Enter');
-    assert.deepEqual(h.calls, ['skip', 'next', 'show:0', 'next'],
-        'Escape/arrows/Enter must be untouched by the trap');
+    assert.deepEqual(h.calls, ['skip', 'next', 'show:0', 'next']);
 });
 
 test('Enter on a focused button activates THAT button, not Next', () => {
     // Confirmed in Chromium before the fix: step 3, focus Back, press Enter,
     // land on step 4. The Enter handler is a document-level listener, so its
     // preventDefault() also cancelled the browser's synthesised click — the
-    // button did nothing AND the tour advanced. Adding the Tab trap is what
-    // makes the tour buttons reliably reachable, so it stops being a corner case.
+    // button did nothing AND the tour advanced.
     const h = harness();
     const prevented = h.press('Enter', false, h.button(h.els.btnBack));
     assert.equal(prevented, false, 'the click must be allowed through');
@@ -221,7 +158,7 @@ test('Enter on Skip leaves the tour instead of advancing past it', () => {
 });
 
 test('show() re-stamps Back and Skip, not only Next', () => {
-    // A mid-tour language flip is a DESIGNED path: step 2 spotlights the
+    // A mid-tour language flip is a DESIGNED path: step 2 points to the
     // language toggle and invites the student to press it. Back and Skip
     // were the only text on the card that stayed in the old language.
     const show = fnOf(TOUR, 'show');
@@ -243,52 +180,20 @@ test('a language flip re-renders the current step, and unhooks on teardown', () 
         'a leaked listener would re-render a torn-down tour on the next flip');
 });
 
-test('the scrim stops double-dimming the thing the tour points at', () => {
-    // Both dims are rgba(11,16,24,.68). Stacked, the surround transmits
-    // .32 × .32 ≈ 10% — but the target inside the cut-out still sat under the
-    // scrim's single layer at 32%, so the spotlit control was itself
-    // two-thirds obscured. The spotlight's own ring shadow is now the sole
-    // dim for the duration of a spotlight step.
-    const show = fnOf(TOUR, 'show');
-    assert.match(show, /const spotlit = !\(!targetEl \|\| !targetUsable \|\| step\.centred\);/,
-        'the same three-way test that hides the spotlight must drive the scrim');
-    assert.match(show, /if \(!spotlit\) state\.els\.spot\.classList\.add\('hidden'\);/);
-    assert.match(show, /state\.els\.scrim\.classList\.toggle\('no-dim', spotlit\)/,
-        'toggle, not add — a centred card after a spotlight step must dim again');
-
-    assert.match(CSS, /\.ms-tour-scrim\.no-dim\[data-show\] \{\s*background: transparent;/);
-    // The scrim's job of swallowing background clicks must survive.
-    const scrim = CSS.slice(CSS.indexOf('.ms-tour-scrim {'));
-    assert.match(scrim.slice(0, scrim.indexOf('}')), /pointer-events: auto/,
-        'going transparent must not make the scrim click-through');
+test('no scrim, spotlight or finger covers the landing page', () => {
+    const { body, landing } = openTour();
+    assert.equal(body.children.length, 1);
+    assert.equal(body.children[0], landing);
+    assert.doesNotMatch(code(TOUR) + CSS, /ms-tour-(scrim|spotlight|finger)/);
 });
 
-test('the spotlight follows a reflow the page does on its own', () => {
-    // Measured before the fix: insert 120px of content above the spotlit
-    // control and the ring stays put, 124px adrift, circling empty space.
-    // resize and scroll were the only triggers, and a Firestore snapshot
-    // landing on the landing screen fires neither.
-    const start = fnOf(TOUR, 'start');
-    assert.match(start, /new ResizeObserver\(\(\) => state\.onResize\(\)\)/,
-        'body growth must re-measure');
-    assert.match(start, /state\.resizeObs\.observe\(document\.body\)/);
-    assert.match(start, /new MutationObserver\(\(\) => state\.onResize\(\)\)/,
-        'a same-height swap does not resize the body');
-    assert.match(start, /observe\(landing, \{ childList: true, subtree: true \}\)/);
-    assert.match(start, /typeof ResizeObserver === 'function'/,
-        'guarded — an observer is an enhancement, not a dependency');
-
-    const down = fnOf(TOUR, 'teardown');
-    assert.match(down, /state\.resizeObs && state\.resizeObs\.disconnect\(\)/);
-    assert.match(down, /state\.mutationObs && state\.mutationObs\.disconnect\(\)/,
-        'a live observer would reposition a torn-down tour');
-
-    // Both must share the existing debounce or a mutation burst thrashes.
-    const onResize = fnOf(TOUR, 'onResize');
-    assert.match(onResize, /cancelAnimationFrame\(resizeRaf\)/);
-    assert.match(onResize, /resizeRaf = requestAnimationFrame\(/);
-    assert.match(onResize, /if \(!state \|\| !state\.active\) return;/,
-        'an observer can fire during teardown');
+test('on a target step the same card sits beside the target and reflows with it', () => {
+    const { card, landing, start } = openTour();
+    assert.ok(card);
+    card.children[3].children[1].children[1].events.click();
+    assert.equal(landing.children.indexOf(card) + 1, landing.children.indexOf(start));
+    assert.equal(card.children[1].textContent, 'Start');
+    assert.doesNotMatch(code(TOUR), /ResizeObserver|MutationObserver/);
 });
 
 test('an inactive tour swallows nothing', () => {

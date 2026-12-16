@@ -1,15 +1,5 @@
 /**
- * The pre-submit review modal could push "Submit response" off-screen
- * with no way to scroll to it.
- *
- * The dialog is the last step of the core student flow: the Recorder taps
- * Submit, the modal lists the checklist and asks them to confirm. Its scrim
- * is built inline in ms-states.js as `position:fixed; inset:0` with
- * `align-items:center` and no overflow, and `.ms-submit-review` had no
- * max-height. So a dialog taller than the viewport hung off BOTH ends and
- * neither end could be scrolled to. Esc and a scrim tap still cancelled —
- * meaning on a short viewport the only reachable outcome of the submit flow
- * was to back out of it.
+ * The pre-submit review follows the Submit bar and keeps both actions reachable.
  *
  * The checks are layout assertions, so they need a real browser: the unit test in
  * tests/unit/review-modal-reachable.test.mjs pins the CSS contract on every
@@ -43,7 +33,7 @@ const LONG_CHECKLIST = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 /**
- * Open the review modal directly. Driving the whole writing task to its
+ * Open the review section directly. Driving the whole writing task to its
  * submit button would need auth, a team and a scenario; the dialog under
  * test is a pure MarsStates entry point, and app.js reaches it through
  * exactly the call openReview() makes.
@@ -52,6 +42,8 @@ async function openReview(page, checklist, meta) {
     await page.goto('/');
     await page.waitForFunction(() => !!(window.MarsStates && window.MarsStates.showSubmitReview));
     await page.evaluate(([rows, metaRows]) => {
+        document.querySelector('.screen.active')?.classList.remove('active');
+        document.getElementById('writing-screen').classList.add('active');
         window.__reviewOutcome = null;
         window.MarsStates.showSubmitReview({ checklist: rows, meta: metaRows })
             .then((r) => { window.__reviewOutcome = r; });
@@ -79,6 +71,7 @@ test.describe('the submit action stays reachable', () => {
     test('the real checklist: Submit is on-screen and actually submits', async ({ page }) => {
         await openReview(page, REAL_CHECKLIST);
 
+        await expect(page.locator('.ms-review-submit')).toBeFocused();
         const seen = await fullyInViewport(page, '.ms-review-submit');
         expect(seen.ok, `submit button at ${JSON.stringify(seen.box)} in ${JSON.stringify(seen.view)}`)
             .toBe(true);
@@ -97,6 +90,7 @@ test.describe('the submit action stays reachable', () => {
             { label: 'Station', value: '3 of 3' },
         ]);
 
+        await expect(page.locator('.ms-review-submit')).toBeFocused();
         const seen = await fullyInViewport(page, '.ms-review-submit');
         expect(seen.ok, `submit button at ${JSON.stringify(seen.box)} in ${JSON.stringify(seen.view)}`)
             .toBe(true);
@@ -134,24 +128,25 @@ test.describe('the submit action stays reachable', () => {
         expect(lastRowVisible).toBe(true);
     });
 
-    test('the dialog never grows past the viewport', async ({ page }) => {
+    test('the review never grows past the viewport', async ({ page }) => {
         await openReview(page, LONG_CHECKLIST);
         const box = await page.locator('.ms-submit-review').boundingBox();
         expect(box.height).toBeLessThanOrEqual(LANDSCAPE_PHONE.height);
     });
 });
 
-test.describe('a roomy screen is unchanged', () => {
+test.describe('a roomy screen', () => {
     test.use({ viewport: { width: 1024, height: 900 } });
 
-    test('the short dialog is still centred, and nothing scrolls', async ({ page }) => {
+    test('the short review follows Submit in the page, and nothing scrolls', async ({ page }) => {
         await openReview(page, REAL_CHECKLIST);
 
-        const { box, view } = await fullyInViewport(page, '.ms-submit-review');
-        const gapTop = box.y;
-        const gapBottom = view.height - (box.y + box.height);
-        // Centred to within a pixel of rounding.
-        expect(Math.abs(gapTop - gapBottom)).toBeLessThanOrEqual(2);
+        const review = page.locator('#writing-actions + .ms-submit-review');
+        await expect(review).toBeVisible();
+        const bar = await page.locator('#writing-actions').boundingBox();
+        const box = await review.boundingBox();
+        expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+        await expect(page.locator('.ms-modal-scrim')).toHaveCount(0);
 
         const scrolls = await page.locator('.ms-review-checklist')
             .evaluate((el) => el.scrollHeight > el.clientHeight + 1);

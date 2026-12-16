@@ -144,7 +144,7 @@
         'hub.mc.loading':          { en: 'Loading…',                                                               el: 'Φόρτωση…' },
         'hub.mc.newClass':         { en: '+ New class',                                                            el: '+ Νέα τάξη' },
         'hub.mc.detailPlaceholder':{ en: 'Select a class to begin',                                                el: 'Επιλέξτε μια τάξη για να ξεκινήσετε' },
-        // Create Class modal
+        // Create Class form
         'hub.mc.modal.title':      { en: 'New class',                                                              el: 'Νέα τάξη' },
         'hub.mc.modal.close':      { en: 'Close',                                                                  el: 'Κλείσιμο' },
         'hub.mc.modal.name':       { en: 'Class name',                                                             el: 'Όνομα τάξης' },
@@ -2210,8 +2210,7 @@
                                     'study arm. Log their weekly progress in the Grading tab.',
                                     el: 'Προσθέστε παρακάτω τους μαθητές της τάξης με χαρτί, με το e-mail τους. Δημιουργούν λογαριασμό και συνδέονται μόνο για να συμπληρώσουν το ερευνητικό ερωτηματολόγιο — η εφαρμογή τους δείχνει μια ειδοποίηση αντί για τα μαθήματα AR. Η καταχώρισή τους εδώ συνδέει τα ψυχομετρικά δεδομένα κάθε μαθητή με την τάξη και την ερευνητική της συνθήκη. Καταγράψτε την εβδομαδιαία πρόοδό τους στην καρτέλα Βαθμολόγηση.' },
 
-        // hub.html — the team-grading dialog. Two grading paths were collapsed into the
-        // dialog, so the strings below are what a teacher now reads while grading.
+        // hub.html — the team report and inline grade row.
         'hub.mc.grading.teamNote': { en: 'Each card is one team’s report. Where the app auto-checked the ' +
                                     'answers, a suggested grade is shown — confirm or edit it. The ' +
                                     'grade is recorded once for the whole team; collaborative work is ' +

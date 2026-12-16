@@ -307,8 +307,8 @@ test('every decision the hub writes carries the signed-in teacher\'s uid', async
         console: { log() {}, warn() {}, error() {} },
         setTimeout, clearTimeout, Promise,
         hubT: (key, fallback) => fallback,
-        // One dialog: the grade and the feedback together (R18).
-        mvPrompt: async () => (++prompts, { value: '90/100', note: 'Well argued.' }),
+        // One row: the grade and the feedback together (R18).
+        mcGradeRow: async () => (++prompts, { value: '90/100', note: 'Well argued.' }),
         mvAlert: () => {},
         mvToast: (msg) => toasts.push(msg),
         mcLoadPendingSubmissions: () => {},

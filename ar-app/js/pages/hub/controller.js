@@ -1106,7 +1106,7 @@
         //
         // A built-in's display string is not the registry's name, though:
         // the Tourism scenarios say "Tourism & Hospitality Management" while
-        // the New class dialog (and every other subject picker) says
+        // the New class form (and every other subject picker) says
         // "Tourism & Hospitality". So a built-in is named by the
         // SCENARIOS_DATA bucket it sits in, whose key is its registry id
         // (subjects-registry.js BUILTINS). Only when it sits in exactly one:
@@ -10659,7 +10659,7 @@
         // The class detail pane is navigated by a persistent horizontal tab
         // strip (#mc-class-tabs). Tabs follow a lesson — Teams (make teams)
         // → Session (run it) → Grading — with Settings last (the New class
-        // dialog sets a class up), and each maps 1:1 to an mc-sub-* section
+        // form sets a class up), and each maps 1:1 to an mc-sub-* section
         // pane. Every
         // section is one click away with the active tab underlined; there is
         // no separate "overview" tab (it only duplicated the others).
@@ -10729,8 +10729,7 @@
         window.mcV2ReturnToClassScreen = mcV2ReturnToClassScreen;
 
         // ======================================================================
-        // Create Class modal. One form captures name + track +
-        // condition + starting week, replacing the classic name-only input.
+        // Create Class form: name, track, condition and starting week.
         // ======================================================================
 
         // Rebuild the Subject/Track radio group from the Subjects registry.
@@ -10805,7 +10804,7 @@
         // held while a research condition locks the three fields.
         let mcV2NewClassOwnChoice = null;
 
-        // A research condition chosen in the New class modal decides the
+        // A research condition chosen in the New class form decides the
         // information distribution and keeps the default deliberation time
         // and leaderboard scoring, exactly as a pinned class's Settings rows
         // do, so the three fields reset to their defaults and lock while one
@@ -10813,7 +10812,7 @@
         // had chosen before.
         function mcV2SyncNewClassLocks() {
             // Outside research mode the condition block is hidden and the
-            // dialog opens on "Not assigned" (mcV2OpenCreateClassModal), so
+            // form opens on "Not assigned" (mcV2OpenCreateClassModal), so
             // nothing locks; a hidden choice is never sent either
             // (mcV2SubmitCreateClass).
             const locked = !!CONDITION_LABELS[mcV2GetSelectedRadio('mc-v2-condition')];
@@ -10993,7 +10992,7 @@
 
             mcV2CloseCreateClassModal();
 
-            // A brand-new class lands on its Teams tab: the New class dialog
+            // A new class lands on its Teams tab. The New class form
             // has just set its week and settings, and teams come next.
             mcActiveSubtab = 'teams';
             mcTabChosen = false;
@@ -12217,6 +12216,47 @@
             document.getElementById(`data-tab-${tabName}`).classList.add('active');
         }
 
+        function mcGradeRow(msg, typed, opts) {
+            const button = document.querySelector(`button[data-gid="${opts.gid}"]`);
+            if (!button || button.disabled) return Promise.resolve(null);
+            return new Promise(resolve => {
+                const row = document.createElement('form');
+                row.className = 'mc-grade-row';
+                row.setAttribute('aria-label', opts.title);
+                row.innerHTML = `
+                    <label><span></span><input type="text"></label>
+                    <label><span></span><textarea rows="3"></textarea></label>
+                    <button type="button" class="btn btn-outline" data-act="cancel"></button>
+                    <button type="submit" class="btn btn-primary"></button>`;
+                const input = row.querySelector('input');
+                const note = row.querySelector('textarea');
+                const cancel = row.querySelector('[data-act="cancel"]');
+                row.querySelector('label:first-child span').textContent = msg;
+                row.querySelector('label:nth-child(2) span').textContent = opts.note.label;
+                input.value = typed;
+                note.value = opts.note.value;
+                cancel.textContent = hubT('hub.common.cancel', 'Cancel');
+                row.querySelector('[type="submit"]').textContent = opts.okText;
+                const close = answer => {
+                    row.remove();
+                    button.disabled = false;
+                    button.focus();
+                    resolve(answer);
+                };
+                row.addEventListener('submit', event => {
+                    event.preventDefault();
+                    close({ value: input.value, note: note.value });
+                });
+                cancel.addEventListener('click', () => close(null));
+                row.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') { event.preventDefault(); close(null); }
+                });
+                button.disabled = true;
+                button.insertAdjacentElement('afterend', row);
+                input.focus();
+            });
+        }
+
         // Grade a TEAM report. A collaborative report is one shared artifact,
         // so one grade covers the whole team — collaborative success/failure is
         // shared, not scored per student. `gid` references a group built by
@@ -12253,24 +12293,19 @@
                 const outOf = m[2] === '/20' ? 20 : (m[2] ? 100 : (n <= 20 ? 20 : 100));
                 return (isFinite(n) && n <= outOf) ? n + '/' + outOf : null;
             };
-            // ONE dialog asks for the grade and the optional feedback, not two
-            // pop-ups in a row over the report. It asks again, with
-            // what the teacher typed, until the grade is on the scale or the
-            // teacher cancels. An empty grade is refused too: it would be
-            // saved as "graded" with no grade and could not be changed.
+            // Keep the grade and feedback in one row until the grade is valid or the teacher cancels.
             let grade = null;
             let typed = current || suggested;
             let feedback = group.currentFeedback || '';
             let msg = gradeMsg;
             for (;;) {
-                const answer = await mvPrompt(msg, typed, {
+                const answer = await mcGradeRow(msg, typed, {
+                    gid,
                     title: `${hubT('hub.mc.grading.gradeTeamTitle', 'Grade team report')} — ${teamLbl}`,
                     okText: hubT('hub.mc.grading.saveGrade', 'Save grade'),
                     note: { label: hubT('hub.mc.grading.enterFeedback', 'Feedback for the team (optional):'), value: feedback },
                 });
-                // Cancel saves nothing. The dialog's OK button says "Save
-                // grade", so the other one means do not — for the feedback
-                // too: a cancelled feedback prompt once committed the grade.
+                // Cancel saves neither the grade nor the feedback.
                 if (answer === null) return;
                 typed = String((answer && answer.value) || '').trim();
                 feedback = String((answer && answer.note) || '').trim();

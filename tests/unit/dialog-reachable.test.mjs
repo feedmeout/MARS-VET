@@ -87,13 +87,10 @@ test('a confirm and a prompt still take their SAFE default', () => {
     assert.match(SRC, /isConfirm \|\| isPrompt \? cancelVal : true/);
 });
 
-test('this is the same shape ms-states.js already settled on', () => {
-    // Two dialogs on one platform should not disagree about how they behave
-    // when they do not fit. If that file's approach ever changes, ui-dialogs.js
-    // should be revisited with it instead of quietly diverging.
-    const MS = read('ar-app/js/ms-states.js');
+test('a dialog that does not fit scrolls from its top', () => {
+    // The submit review was ms-states.js's modal with the same shape; it is an
+    // in-page section now (one-layer rule), so only this overlay keeps it.
     for (const prop of ['align-items:flex-start', 'overflow-y:auto']) {
-        assert.ok(MS.includes(prop), `ms-states no longer uses ${prop}`);
         assert.ok(rule('.mv-dialog-overlay').includes(prop));
     }
 });

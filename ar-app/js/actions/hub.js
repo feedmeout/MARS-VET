@@ -48,9 +48,6 @@ MVActions.define({
     "mcToggleAttnRail()": function (event) {
         mcToggleAttnRail()
     },
-    "if (event.target === this) mcV2CloseCreateClassModal()": function (event) {
-        if (event.target === this) mcV2CloseCreateClassModal()
-    },
     "mcV2CloseCreateClassModal()": function (event) {
         mcV2CloseCreateClassModal()
     },

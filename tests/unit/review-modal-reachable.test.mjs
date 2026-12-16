@@ -1,18 +1,6 @@
 /**
- * The pre-submit review modal keeps "Submit response" reachable.
- *
- * `.ms-submit-review` sits inside a scrim that ms-states.js builds inline as
- * `position:fixed; inset:0; display:flex; align-items:center; padding:24px` with no overflow, so the dialog
- * itself needs a max-height: a dialog taller than the viewport would hang off BOTH ends of a fixed,
- * unscrollable box. Esc and a scrim tap still cancel, so on a small phone in landscape the only reachable
- * outcome of the app's core submit flow would be to back out of it.
- *
- * The layout proof lives in tests/e2e/review-modal-reachable.spec.mjs, which renders the dialog at 720x320
- * and reads the button's real bounding box. That suite only runs on merges to main (and on a `full-ci` PR),
- * so the unit file is the gate that runs on every PR: it pins the CSS contract the browser result depends on.
- *
- * The contract is pinned on `ar-app/app-styles.css`, the shipped rules, which is the only copy of the
- * component.
+ * The pre-submit review stays reachable in the writing page. MV-X-12.
+ * Fails against the unmodified tree: 4 of 14.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -64,7 +52,7 @@ const COPIES = Object.entries(CSS);
 // The dialog is bounded.
 // ---------------------------------------------------------------------------
 
-test('the dialog cannot grow taller than the viewport', () => {
+test('the review cannot grow taller than the viewport', () => {
     // A max-height is declared.
     for (const [name, css] of COPIES) {
         const values = decls(block(css, '.ms-submit-review'), 'max-height');
@@ -76,16 +64,10 @@ test('the dialog cannot grow taller than the viewport', () => {
     }
 });
 
-test('the bound leaves room for the scrim\'s own padding', () => {
-    // The scrim pads 24px on every side. A flat 100vh would size the dialog
-    // to the whole screen and then be pushed down by the padding — putting
-    // the bottom 48px, footer included, back off-screen.
-    const scrim = scrimStyle();
-    assert.match(scrim, /padding:\s*24px/, 'the scrim padding this subtracts');
+test('the bound leaves room around the review on a short screen', () => {
     for (const [name, css] of COPIES) {
         for (const v of decls(block(css, '.ms-submit-review'), 'max-height')) {
-            assert.match(v, /calc\(\s*100d?vh\s*-\s*48px\s*\)/,
-                `${name}: "${v}" does not subtract the scrim's 24px top+bottom`);
+            assert.match(v, /calc\(\s*100d?vh\s*-\s*48px\s*\)/, name);
         }
     }
 });
@@ -107,7 +89,7 @@ test('dvh is offered but vh is still declared first', () => {
 // ...and the footer is what stays.
 // ---------------------------------------------------------------------------
 
-test('the dialog is a column, so a region can be chosen to scroll', () => {
+test('the review is a column, so a region can be chosen to scroll', () => {
     for (const [name, css] of COPIES) {
         const rule = block(css, '.ms-submit-review');
         assert.deepEqual(decls(rule, 'display'), ['flex'], name);
@@ -158,44 +140,64 @@ test('the meta panel may shrink rather than squeeze the footer out', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The scrim.
+// The review in the writing page.
 // ---------------------------------------------------------------------------
 
-/** The inline cssText showSubmitReview assigns to its scrim. */
-function scrimStyle() {
-    const at = MS_STATES.indexOf("overlay.className = 'ms-modal-scrim'");
-    assert.notEqual(at, -1, 'the scrim must still be built here');
-    const from = MS_STATES.indexOf('overlay.style.cssText', at);
-    assert.notEqual(from, -1);
-    const end = MS_STATES.indexOf(';\n', MS_STATES.indexOf('=', from));
-    return MS_STATES.slice(from, end);
+function review() {
+    const listeners = {};
+    let section;
+    const bar = { insertAdjacentElement(where, el) { assert.equal(where, 'afterend'); section = el; el.parentNode = bar; } };
+    const screen = { querySelector: sel => sel === '#writing-actions' ? bar : null };
+    const node = tag => ({
+        tag, attrs: {}, style: {}, setAttribute(k, v) { this.attrs[k] = v; },
+        querySelector: sel => ({ addEventListener(k, cb) { listeners[sel] = cb; }, focus() {} }),
+        addEventListener(k, cb) { listeners[k] = cb; }, remove() { section = null; }, appendChild() {},
+    });
+    const document = {
+        createElement: node, body: node('body'), querySelector: sel => sel === '.screen.active' ? screen : null,
+        addEventListener(k, cb) { listeners[k] = cb; }, removeEventListener(k) { delete listeners[k]; },
+    };
+    const window = {};
+    const MV = { i18n: { loginT: (_, fallback) => fallback }, html: { escape: s => s } };
+    new Function('window', 'document', 'MV', 'requestAnimationFrame', MS_STATES)(window, document, MV, () => {});
+    const result = window.MarsStates.showSubmitReview({ checklist: [{ label: 'A report' }] });
+    return { result, listeners, get section() { return section; } };
 }
 
-test('the scrim scrolls instead of clipping', () => {
-    const scrim = scrimStyle();
-    assert.match(scrim, /overflow-y:\s*auto/);
-    // A flex item centred by align-items overflows its container equally at
-    // both ends, and the top half of that overflow cannot be scrolled to.
-    assert.ok(!/align-items:\s*center/.test(scrim),
-        'align-items:center puts half the overflow out of reach');
-    assert.match(scrim, /align-items:\s*flex-start/);
+test('the labelled review follows the Submit bar without a modal or a Tab trap', async () => {
+    const r = review();
+    assert.equal(r.section?.tag, 'section');
+    assert.equal(r.section.attrs['aria-modal'], undefined);
+    assert.ok(r.section.innerHTML.includes(r.section.attrs['aria-labelledby']));
+    assert.match(r.section.innerHTML, /A report/);
+    r.listeners.keydown({ key: 'Tab', preventDefault: assert.fail });
+    r.listeners['[data-ms-submit]']();
+    assert.equal(await r.result, 'submit');
+    assert.equal(r.section, null);
 });
 
-test('these styles are INLINE, which is why they were changed in the JS', () => {
-    // There is no `.ms-modal-scrim` rule in either stylesheet, and an inline
-    // style would outrank one anyway — so a stylesheet-only fix would have
-    // silently done nothing.
-    assert.match(MS_STATES, /overlay\.style\.cssText\s*=/);
-    for (const [name, css] of COPIES) {
-        assert.ok(!/(?:^|\})\s*\.ms-modal-scrim\s*\{/.test(css),
-            `${name}: a .ms-modal-scrim rule here would be dead weight`);
+test('Keep editing and Escape remove the review and resolve as cancel', async () => {
+    for (const esc of [true, false]) {
+        const r = review();
+        assert.ok(r.section);
+        if (esc) r.listeners.keydown({ key: 'Escape', preventDefault() {} });
+        else r.listeners['[data-ms-cancel]']();
+        assert.equal(await r.result, 'cancel');
+        assert.equal(r.section, null);
     }
 });
 
+test('editing the report dismisses the old checklist before it can be confirmed', async () => {
+    const r = review();
+    assert.ok(r.section);
+    r.listeners.input({ target: { closest: sel => sel === '.writing-area' } });
+    assert.equal(await r.result, 'cancel');
+    assert.equal(r.section, null);
+    assert.equal(r.listeners.input, undefined);
+});
+
 test('centring survives on a screen with room for it', () => {
-    // `margin:auto` (not `0 auto`) — with align-items:flex-start it is what
-    // still centres the dialog vertically when the space exists, and it
-    // yields without clipping when it does not.
+    assert.doesNotMatch(MS_STATES, /ms-modal-scrim/);
     for (const [name, css] of COPIES) {
         assert.deepEqual(decls(block(css, '.ms-submit-review'), 'margin'), ['auto'], name);
     }
@@ -205,7 +207,7 @@ test('centring survives on a screen with room for it', () => {
 // Guards.
 // ---------------------------------------------------------------------------
 
-test('the dialog this fixes is still the one the submit flow shows', () => {
+test('the review this fixes is still the one the submit flow shows', () => {
     // A geometry contract on a dialog nothing renders would tick the row
     // without helping anyone.
     const app = appSource();
@@ -215,7 +217,7 @@ test('the dialog this fixes is still the one the submit flow shows', () => {
     assert.match(MS_STATES, /class="ms-review-submit"/);
 });
 
-test('the undo strip is untouched — it is not inside the dialog', () => {
+test('the undo strip is untouched — it is not inside the review', () => {
     // .ms-review-undo is documented in the component header as if it were a
     // child of .ms-submit-review, but showUndoWindow puts it in the page as
     // its own strip (placeInPage: after the Submit bar, or under a screen's
