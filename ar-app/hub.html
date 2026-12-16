@@ -3210,6 +3210,10 @@
 
                 <!-- STEP 1: Story Basics -->
                 <div id="step-1" class="wizard-panel" style="display: block;">
+                    <div id="story-drafts" hidden style="margin-bottom: 20px;">
+                        <h4 data-i18n="hub.ce.drafts">Saved drafts</h4>
+                        <div id="story-draft-list"></div>
+                    </div>
                     <div style="background: #121A2420; padding: 25px; border-radius: 6px; margin-bottom: 20px;">
                         <h3 style="margin-bottom: 20px; color: var(--primary-text);"><span class="micon micon-book-open" aria-hidden="true"></span> <span data-i18n="hub.ce.step.basics">Story Basics</span></h3>
 
@@ -3578,6 +3582,7 @@ Remember to:
                         <p style="margin-bottom: 20px; opacity: 0.9;" data-i18n="hub.ce.i.storyComplete">
                             Review your story and export it for use in the MARS-VET system.
                         </p>
+                        <p style="margin-bottom: 20px;" data-i18n="hub.ce.englishOnly">The story is in English only.</p>
 
                         <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                             <button class="btn" data-on-click="previewFullStory()" style="background: transparent; color: white; border: 1px solid rgba(255,255,255,0.45);"><span class="micon micon-eye" aria-hidden="true"></span> <span data-i18n="hub.ce.btn.preview">Preview Story</span></button>
@@ -3638,6 +3643,7 @@ Remember to:
                     <div id="edit-panel-1" class="edit-panel" style="display: block;">
                         <div style="background: #F7F9FB; padding: 20px; border-radius: 6px;">
                             <h3 style="margin-bottom: 15px;"><span class="micon micon-pencil-line" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.basicInfo">Basic Information</span></h3>
+                            <p id="edit-story-english-only" hidden data-i18n="hub.ce.englishOnly">The story is in English only.</p>
                             <div style="display: grid; gap: 15px;">
                                 <div>
                                     <label style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.edit.nameEn">Scenario Name (English)</label>
