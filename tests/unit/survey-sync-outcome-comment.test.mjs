@@ -1,14 +1,11 @@
 /**
  * _syncToCloud's contract comment says which 'failed' outcomes count a try.
  *
- * Two of the three 'failed' paths increment _tries: the catch around a write that could not be started, and the rejection handler. The
- * first branch, taken when there is no Firebase app at all, returns 'failed' without touching the stored response, so the comment says
- * only the first two count a try. Observed by booting the real component in a realm with no `firebase` global and a stored
- * {id:'A', _synced:false, _tries:0}: _syncToCloud resolved 'failed' and _tries stayed 0.
+ * Only a rejected write counts a try. Fails against the unmodified tree: 2 of 3.
  *
  * That behaviour is right: with no app nothing was attempted, _flushPass() returns 0 before its loop in that state, and charging a try
  * there would burn PMS_MAX_SYNC_TRIES on a page that never had a chance. Cases 1 and 2 pin the bookkeeping the comment describes and
- * case 3 pins the comment. No code in _syncToCloud or _flushPass changes.
+ * case 3 pins the comment.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -64,12 +61,12 @@ test('case 1: no Firebase app — "failed", and no try is charged', async () => 
     assert.equal(await pms.flushUnsynced(), 0, 'and the flush pass stops before its loop');
 });
 
-test('case 2: a write that could not be started — "failed", and a try IS charged', async () => {
+test('case 2: a write that could not be started costs no try', async () => {
     const { pms, tries } = boot({
         firebase: { apps: [{}], firestore() { throw new Error('SDK not initialised'); } },
     });
     assert.equal(await pms._syncToCloud({ id: 'A' }), 'failed');
-    assert.equal(tries(), 1);
+    assert.equal(tries(), 0);
 });
 
 test('case 3: the contract comment matches that bookkeeping', () => {
@@ -78,6 +75,5 @@ test('case 3: the contract comment matches that bookkeeping', () => {
     const head = PMS.slice(PMS.lastIndexOf('/**', at), at);
     assert.doesNotMatch(head, /Both failures count a try/,
         'the no-app branch returns "failed" without counting a try');
-    assert.match(head, /the no-Firebase-app case[\s\S]*does not/);
-    assert.match(head, /A rejection or a[\s\S]*failed start counts a try/);
+    assert.match(head, /Only a rejection counts a try/);
 });

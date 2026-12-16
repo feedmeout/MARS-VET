@@ -6116,6 +6116,8 @@ class MARSVETApp {
                 teamClassId = team.classId || null;
                 if (Array.isArray(team.roster) && team.roster.length) {
                     teamRosterSize = team.roster.length;
+                } else if (team.teamRosterSize > 0) {
+                    teamRosterSize = team.teamRosterSize;
                 }
             }
         }

@@ -44,8 +44,8 @@ name-only routes were removed:
    profile into `students/{uid}`.
 3. **Continue as Guest** — `continueAsGuest()` (student-login.html)
    signs out any lingering account, calls `window.MARSVET_clearStudentState()`
-   (shared-device sweep, `ar-app/firebase-config.js`), sets
-   `sessionStorage.isGuest='true'` and `sessionStorage['marsvet-entered']='1'`,
+   (shared-device sweep, `ar-app/firebase-config.js`), calls `MARSVET_setGuestMode()`
+   to record declined consent and sets `sessionStorage['marsvet-entered']='1'`,
    clears the Firestore IndexedDB cache (`MARSVET_clearFirestoreCache`,
    `firebase-config.js`), and `location.replace('index.html')`.
 
@@ -1117,7 +1117,6 @@ to localStorage.
 | Key | Written by | Meaning |
 |---|---|---|
 | `marsvet-entered` | login page / gate / demo | passed the student login gate in the current tab |
-| `isGuest` | `student-login.html` guest button | guest entry marker; nothing reads it (the app uses `ConsentManager.isGuestMode()`) |
 | `marsvet-demo-mode` | `demo.html` | per-tab demo flag; drives `demo-mode.js` injection |
 | `marsvet-teacher-entered` | demo bootstrap | passes the hub gate in demo |
 

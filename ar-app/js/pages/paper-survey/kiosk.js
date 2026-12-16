@@ -39,10 +39,23 @@
         } catch (e) { console.warn('[paper-survey] firebase init failed:', e); }
         if (!dbReady) document.getElementById('offline-warn').style.display = 'block';
 
+        let statusMessage = '';
+        function updateStatus(message = statusMessage) {
+            statusMessage = message;
+            const n = window.PaperMicroSurvey.getResponses().filter(r => r && r._synced === false).length;
+            const pending = document.documentElement.lang === 'el'
+                ? (n === 1 ? '1 απάντηση σε αναμονή για αποστολή' : `${n} απαντήσεις σε αναμονή για αποστολή`)
+                : (n === 1 ? '1 answer waiting to upload' : `${n} answers waiting to upload`);
+            document.getElementById('status').textContent = [message, n ? pending : ''].filter(Boolean).join(' · ');
+        }
+        window.PaperMicroSurvey.onSynced = updateStatus;
+        if (dbReady) window.PaperMicroSurvey.flushUnsynced().catch(() => {});
+
         // ── EL/EN toggle (shares marsvet_language with the rest of the app;
         //    the survey component reads the same key). ──
         function applyLang(lang) {
             document.documentElement.lang = lang;
+            updateStatus();
             document.querySelectorAll('[data-en]').forEach(el => {
                 const t = el.getAttribute('data-' + lang);
                 if (t) el.textContent = t;
@@ -90,8 +103,8 @@
             const statusEl = document.getElementById('status');
             if (!name) {
                 statusEl.style.color = '#B3261E';
-                statusEl.textContent = document.documentElement.lang === 'el'
-                    ? 'Γράψε πρώτα το όνομα ή τον αριθμό σου.' : 'Enter your name or number first.';
+                updateStatus(document.documentElement.lang === 'el'
+                    ? 'Γράψε πρώτα το όνομα ή τον αριθμό σου.' : 'Enter your name or number first.');
                 return;
             }
             // The class is NOT optional, whatever the old label said.
@@ -103,13 +116,13 @@
             const rawCls = document.getElementById('class-name').value.trim();
             if (!rawCls) {
                 statusEl.style.color = '#B3261E';
-                statusEl.textContent = document.documentElement.lang === 'el'
+                updateStatus(document.documentElement.lang === 'el'
                     ? 'Συμπλήρωσε πρώτα την τάξη — είναι μέρος του ερευνητικού κωδικού.'
-                    : 'Enter the class first — it is part of the research code.';
+                    : 'Enter the class first — it is part of the research code.');
                 document.getElementById('class-name').focus();
                 return;
             }
-            statusEl.textContent = '';
+            updateStatus('');
             const cls = (rawCls || 'class')
                 .replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40);
             const week = document.getElementById('week-select').value;
@@ -139,9 +152,9 @@
             savedCount++;
             const statusEl = document.getElementById('status');
             statusEl.style.color = '#1F7A4D';
-            statusEl.textContent = (document.documentElement.lang === 'el'
+            updateStatus((document.documentElement.lang === 'el'
                 ? '✓ Αποθηκεύτηκε — έτοιμο για τον επόμενο μαθητή '
-                : '✓ Saved — ready for the next student ') + `(${savedCount})`;
+                : '✓ Saved — ready for the next student ') + `(${savedCount})`);
             const nameEl = document.getElementById('student-name');
             nameEl.value = '';
             nameEl.focus();
@@ -161,9 +174,9 @@
         window.addEventListener('paper-micro-survey-dismissed', () => {
             const statusEl = document.getElementById('status');
             statusEl.style.color = '#5B6573';
-            statusEl.textContent = document.documentElement.lang === 'el'
+            updateStatus(document.documentElement.lang === 'el'
                 ? 'Κλείσιμο χωρίς απάντηση — δεν αποθηκεύτηκε τίποτα.'
-                : 'Closed without answering — nothing was saved.';
+                : 'Closed without answering — nothing was saved.');
             const nameEl = document.getElementById('student-name');
             nameEl.value = '';
             nameEl.focus();

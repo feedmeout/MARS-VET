@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 1 of 18.
  * The paper micro-survey says "✓ Saved" only when it was saved.
  *
  * Three guarantees behind one thank-you card:
@@ -265,7 +266,7 @@ test('an offline write no longer hangs forever with nothing recorded', async () 
 
     const stored = r.stored();
     assert.equal(stored[0]._synced, false, 'kept for retry, not marked done');
-    assert.equal(stored[0]._tries, 1);
+    assert.equal(stored[0]._tries, 0, 'a timeout is not a rejection');
     assert.ok(r.calls.warns.some((w) => /kept for retry/.test(w)));
 });
 

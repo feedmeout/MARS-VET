@@ -34,8 +34,7 @@ const PMS_SYNC_TIMEOUT_MS = 10000;
 // `paper_micro_surveys` collection allows `create` but not `update`, so a
 // response whose create landed without us seeing the ack is DENIED on
 // retry — permanently unsynced and re-attempted at every station otherwise.
-// Five attempts covers a bad lesson's worth of connectivity; past that the
-// local copy is still intact and the console says why.
+// Five rejections per page load leave the local copy intact.
 const PMS_MAX_SYNC_TRIES = 5;
 
 // The teacher who owns a kiosk answer, or null.
@@ -80,6 +79,16 @@ class PaperMicroSurvey {
         this._restoreFocus = null;
         // The flush pass in progress, so overlapping callers share it.
         this._flushing = null;
+
+        try {
+            const cutoff = Date.now() - 3 * 86400000;
+            const stored = this.getResponses();
+            const keep = stored.filter(r => !(r && r._synced && Date.parse(r.timestamp) < cutoff));
+            for (const r of keep) {
+                if (r && r._synced === false) r._tries = 0;
+            }
+            if (stored.length) localStorage.setItem(PMS_LOCAL_KEY, JSON.stringify(keep));
+        } catch (_) { /* keep the original queue */ }
 
         // Multilingual support.
         //
@@ -847,9 +856,7 @@ class PaperMicroSurvey {
      *   'synced'  — the server acknowledged the write; marked locally.
      *   'timeout' — no ack within PMS_SYNC_TIMEOUT_MS; the network is down.
      *   'failed'  — rejected (rules, a create that already landed), or a
-     *               write that could not be started. A rejection or a
-     *               failed start counts a try; the no-Firebase-app case
-     *               does not, because nothing was attempted.
+     *               write that could not be started. Only a rejection counts a try.
      */
     _syncToCloud(response) {
         if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) {
@@ -894,7 +901,6 @@ class PaperMicroSurvey {
             write = firebase.firestore().collection('paper_micro_surveys').doc(doc.id).set(doc);
         } catch (e) {
             console.warn('[paper-survey] cloud save could not start:', e);
-            this._updateLocal(response.id, (r) => { r._tries = (r._tries || 0) + 1; });
             return Promise.resolve('failed');
         }
         return this._withTimeout(write, PMS_SYNC_TIMEOUT_MS)
@@ -904,8 +910,9 @@ class PaperMicroSurvey {
             })
             .catch((e) => {
                 console.warn('[paper-survey] cloud save failed, kept for retry:', e && e.message);
+                if (e && e.message === 'timeout') return 'timeout';
                 this._updateLocal(response.id, (r) => { r._tries = (r._tries || 0) + 1; });
-                return (e && e.message === 'timeout') ? 'timeout' : 'failed';
+                return 'failed';
             });
     }
 
@@ -917,6 +924,7 @@ class PaperMicroSurvey {
             if (!entry) return;
             mutate(entry);
             localStorage.setItem(PMS_LOCAL_KEY, JSON.stringify(stored));
+            if (entry._synced && this.onSynced) this.onSynced();
         } catch (e) {
             // A full device cannot record the bookkeeping either. The answer
             // itself is already stored; losing a _synced flag only costs a
@@ -934,7 +942,7 @@ class PaperMicroSurvey {
     flushUnsynced() {
         // One pass at a time. show() and the 'online' listener both call
         // flushUnsynced(), and two passes over the same queue re-issued every
-        // pending write and charged each timeout twice against PMS_MAX_SYNC_TRIES.
+        // pending write and charged each rejection twice against PMS_MAX_SYNC_TRIES.
         // A caller arriving mid-pass shares the one already running.
         if (this._flushing) return this._flushing;
         this._flushing = this._flushPass().finally(() => { this._flushing = null; });

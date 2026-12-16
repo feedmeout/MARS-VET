@@ -189,6 +189,9 @@ class FirebaseService {
     }
 
     _enqueueOffline(item) {
+        const { userId, ...data } = item.data;
+        if (data.teacherUid === undefined) data.teacherUid = this._activeClassTeacherUid();
+        item.data = data;
         this.offlineQueue.push(item);
         this._persistOfflineQueue();
     }
@@ -480,9 +483,7 @@ class FirebaseService {
             const docRef = await this.db.collection('sessions').doc(sessionData.sessionId).set({
                 ...sessionData,
                 // Ownership stamp for server-side per-teacher isolation.
-                // Re-resolve when the record carries none, so legacy
-                // localStorage replays get attributed too.
-                teacherUid: sessionData.teacherUid ?? this._activeClassTeacherUid(),
+                teacherUid: sessionData.teacherUid === undefined ? this._activeClassTeacherUid() : sessionData.teacherUid,
                 userId: this._writerUid(),
                 savedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
@@ -536,7 +537,7 @@ class FirebaseService {
         const { _synced, ...rest } = event || {};
         return {
             ...rest,
-            teacherUid: rest.teacherUid ?? this._activeClassTeacherUid(),
+            teacherUid: rest.teacherUid === undefined ? this._activeClassTeacherUid() : rest.teacherUid,
             userId: this._writerUid(),
             savedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
@@ -572,8 +573,8 @@ class FirebaseService {
             } catch (error) {
                 // A failed chunk is re-enqueued, not dropped;
                 // committed chunks stay committed. The localStorage
-                // replay opts OUT of the re-enqueue: its unmoved high-water
-                // mark already guarantees the retry, and holding the same
+                // replay opts OUT of the re-enqueue: unsynced events
+                // will be retried, and holding the same
                 // events in the offline queue too would land them twice as
                 // separate documents with random ids. The exports drop the
                 // copies by eventId, but the copies still cost writes and
@@ -631,8 +632,10 @@ class FirebaseService {
         const sessions = [];
 
         this.offlineQueue.forEach(item => {
-            if (item.type === 'event') events.push(item.data);
-            else if (item.type === 'session') sessions.push(item.data);
+            // Legacy rows without an owner must stay ownerless across handovers.
+            const data = { ...item.data, teacherUid: item.data.teacherUid ?? null };
+            if (item.type === 'event') events.push(data);
+            else if (item.type === 'session') sessions.push(data);
         });
 
         // Drain first so a failing save can re-enqueue without being
@@ -691,44 +694,26 @@ class FirebaseService {
                         await this.saveSession(parsed.session);
                     }
 
-                    // Batch save only the events past the session's sync
-                    // high-water mark. Event docs get random ids, so a blind
-                    // re-push of the whole list on every load would mint
-                    // duplicates without bound for a still-open session.
-                    const hwKey = `la_synced_count_${sessionId}`;
-                    const already = parseInt(localStorage.getItem(hwKey) || '0', 10) || 0;
-                    // The mark alone never prevented the duplication it
-                    // was written for, because it is not the only writer.
-                    //
-                    // logEvent sends every event to saveEvent() the moment it
-                    // happens AND appends it to the localStorage array. Only
-                    // the localStorage replay ever advanced the mark, so on the very next
-                    // page load every event since the last load was past the
-                    // mark, was re-pushed here, and — event docs get random
-                    // ids — landed as a SECOND document. Measured on the
-                    // emulator: one student shares once, one rashomon_sharing
-                    // row; they open the AR view and come back, having
-                    // pressed nothing, and there are two. The AR round trip is
-                    // the core per-location loop, so the re-push ran several times a
-                    // lesson and inflated every count in the study.
-                    //
-                    // _synced is stamped on the event OBJECT by logEvent when
-                    // the live write is confirmed, so it survives in the
-                    // stored array and stays correct under the quota
-                    // truncation that shifts every index the mark depends on.
-                    // The mark stays as the backstop for events written by an
-                    // older build, which carry no flag.
-                    const freshEvents = (parsed.events || []).slice(already)
+                    // Both writers mark confirmed events on the object so truncation cannot shift the mark.
+                    const freshEvents = (parsed.events || [])
                         .filter((e) => !(e && e._synced));
-                    // The high-water mark below must not advance when the
-                    // batch fails, or those events would count as already-sent
-                    // and never be retried. Track the outcome and only move
-                    // the mark on success.
                     let batchOk = true;
                     if (freshEvents.length > 0) {
-                        // requeue:false — on failure the unmoved high-water
-                        // mark IS the retry; see saveEventsBatch.
-                        batchOk = await this.saveEventsBatch(freshEvents, { requeue: false }) !== false;
+                        batchOk = await this.saveEventsBatch(freshEvents, { requeue: false }) === true;
+                        if (batchOk) {
+                            const sent = new Set(freshEvents.map(e => e.eventId).filter(Boolean));
+                            const mark = events => {
+                                for (const e of events || []) {
+                                    if (e && sent.has(e.eventId)) e._synced = true;
+                                }
+                            };
+                            const current = this._readLocalSession(sessionId);
+                            if (window.LA && window.LA.sessionId === sessionId) mark(window.LA.events);
+                            if (current) {
+                                mark(current.events);
+                                localStorage.setItem(`la_session_${sessionId}`, JSON.stringify(current));
+                            }
+                        }
                     }
 
                     // Mark as synced — but only FINISHED sessions: ended, or
@@ -749,14 +734,6 @@ class FirebaseService {
                         const retired = JSON.parse(localStorage.getItem('la_synced_sessions') || '[]');
                         if (!retired.includes(sessionId)) retired.push(sessionId);
                         localStorage.setItem('la_synced_sessions', JSON.stringify(retired));
-                        localStorage.removeItem(hwKey);
-                    } else if (batchOk) {
-                        // Everything in the stored array has now been dealt
-                        // with — sent live, or sent by the batch above.
-                        // `already + freshEvents.length` was the count before
-                        // the filter and would leave the skipped ones to be
-                        // re-examined (harmlessly) on every later load.
-                        localStorage.setItem(hwKey, String((parsed.events || []).length));
                     }
                 }
             }

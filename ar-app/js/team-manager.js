@@ -706,7 +706,7 @@ const TeamManager = {
         }
 
         // Check if student already in the team
-        if (team.members.some(m => m.id === student.id || m.email === student.email)) {
+        if (team.members.some(m => m.id === student.id || (m.email && m.email === student.email))) {
             return { success: true, team, message: TM_T('team.join.already', 'You are already in the team.'), isCaptain: team.captainId === student.id };
         }
 
@@ -1268,6 +1268,21 @@ const TeamManager = {
 
     setStoredData(data) {
         try {
+            if (!(window.currentTeacher && window.currentTeacher.uid)) {
+                data = { ...data, teams: data.teams.map(team => {
+                    if (!team) return team;
+                    const { roster, ...copy } = team;
+                    if (Array.isArray(roster)) copy.teamRosterSize = roster.length;
+                    if (Array.isArray(copy.members)) {
+                        copy.members = copy.members.map(m => {
+                            if (!m) return m;
+                            const { email, ...member } = m;
+                            return member;
+                        });
+                    }
+                    return copy;
+                }) };
+            }
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
         } catch (error) {
             console.error('[TeamManager] Error writing storage:', error);

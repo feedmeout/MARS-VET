@@ -409,8 +409,9 @@
                             // exactly as clean as the normal one.
                             try {
                                 const cachedOwner = localStorage.getItem('marsvet-classes-owner-uid');
-                                if (cachedOwner && cachedOwner !== user.uid) {
-                                    console.warn('[hub] cached classes belong to a different teacher — dropping them (degraded reveal)');
+                                const unclaimed = !cachedOwner && localStorage.getItem('marsvet-classes');
+                                if ((cachedOwner && cachedOwner !== user.uid) || (unclaimed && unclaimed !== '[]')) {
+                                    console.warn('[hub] cached classes have no matching owner — dropping them (degraded reveal)');
                                     localStorage.removeItem('marsvet-classes');
                                     localStorage.removeItem('marsvet-selected-class');
                                     localStorage.removeItem('marsvet-condition-assignments');
@@ -438,13 +439,7 @@
                                         try { mcRenderSettingsSubtab(); } catch (_) {}
                                     }
                                 } else if (!cachedOwner) {
-                                    // A cache no teacher has claimed (a first
-                                    // sign-in on the browser, or the first since
-                                    // a logout) is claimed too, as the sweep below
-                                    // does. The pin listener attached at the end
-                                    // of the branch applies the cloud only to a
-                                    // cache the signed-in teacher owns, so unclaimed it
-                                    // never caught up until a reload.
+                                    // Claim an empty cache so the pin listener can update it.
                                     localStorage.setItem('marsvet-classes-owner-uid', user.uid);
                                 }
                             } catch (_) { /* storage unavailable */ }

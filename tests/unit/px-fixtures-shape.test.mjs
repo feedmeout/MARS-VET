@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 1 of 11.
  * scripts/px-fixtures.mjs builds every document the PX sandbox seeds: the
  * generic teacher slots, their demo students, the Demo class, the simulated
  * teams and their session, and the shapes the simulator writes for those
@@ -27,7 +28,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, loadMethod } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -178,7 +179,14 @@ test('the Demo session has startClassSession\'s keys and the class entry\'s name
 
 test('events carry logEvent\'s envelope, an ISO timestamp and a top-level teamId', () => {
     const laKeys = literalKeys(LA, 'const event = {', LA.indexOf('logEvent(eventType, data) {'));
-    assert.match(FS, /userId: this\._writerUid\(\),\s*savedAt:/, '_eventDoc adds userId and savedAt');
+    const eventDoc = loadMethod(FS, '_eventDoc', {
+        firebase: { firestore: { FieldValue: { serverTimestamp: () => 'ts' } } },
+    });
+    const writer = { _writerUid: () => 'current', _activeClassTeacherUid: () => 'later' };
+    const doc = eventDoc.call(writer, { userId: 'old', teacherUid: null });
+    assert.equal(doc.userId, 'current');
+    assert.equal(doc.teacherUid, null);
+    assert.equal(doc.savedAt, 'ts');
     const sc = fx.loadScenario(repo);
     const e = fx.eventEnvelope({ s: s1, letter: 'C', memberIndex: 2, classSessionId: 'session_1', eventType: 'hotspot_tap',
         data: fx.hotspotTapData(sc, 0, 1, 2, 'recorder', 'AR_ASYM'), atMs: 1777777777000, random: () => 0.25 });

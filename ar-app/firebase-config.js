@@ -166,6 +166,7 @@ window.MARSVET_clearDemoResidue = function () {
 // policy and keeps its own sweep in app.js, which preserves that record on
 // purpose. Callers can re-add keys via opts.preserve.
 window.MARSVET_clearStudentState = function (opts) {
+    try { sessionStorage.removeItem('marsvet_questionnaire_draft'); } catch (_) {}
     try {
         var PRESERVE = {
             // Device/browser preferences — not owned by any one student.
@@ -173,6 +174,7 @@ window.MARSVET_clearStudentState = function (opts) {
             'marsvet-font-scale': 1,
             // Teacher-hub state on the shared origin.
             'marsvet-classes': 1,
+            'marsvet-classes-owner-uid': 1,
             'marsvet-classes-v2': 1,
             'marsvet-selected-class': 1,
             'marsvet-current-week': 1,

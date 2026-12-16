@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 1 of 11.
  * The offline card's promise is kept by real mechanisms.
  *
  * The writing screen shows: "You can keep writing. We're holding your team's
@@ -28,7 +29,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { repoSource } from './source.mjs';
+import { repoSource, loadMethod } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -86,7 +87,7 @@ test('a failing drain is caught, so the queue survives to retry', async () => {
 test('the real queue persists to localStorage and re-sends', () => {
     // Why delegating is enough. The queue is the mechanism the card's promise
     // actually rests on when IndexedDB is unavailable.
-    assert.match(FS, /_enqueueOffline\(item\) \{\s*this\.offlineQueue\.push\(item\);\s*this\._persistOfflineQueue\(\);/);
+    assert.match(FS, /_enqueueOffline\(item\) \{[\s\S]*?this\.offlineQueue\.push\(item\);\s*this\._persistOfflineQueue\(\);/);
     assert.match(FS, /localStorage\.setItem\(FirebaseService\.OFFLINE_QUEUE_KEY,/);
     assert.match(FS, /async processOfflineQueue\(\) \{/);
     // And it is fed by the write paths that matter.
@@ -94,12 +95,22 @@ test('the real queue persists to localStorage and re-sends', () => {
     assert.match(FS, /this\._enqueueOffline\(\{ type: 'event', data: event \}\);/);
 });
 
-test('the drain empties before re-saving, so a failure re-enqueues', () => {
+test('the drain empties before re-saving and keeps absent owners null', async () => {
     // Pre-existing and load-bearing: clearing after the saves would wipe an
     // item that just failed and re-queued itself.
-    const at = FS.indexOf('async processOfflineQueue() {');
-    const body = FS.slice(at, at + 1200);
-    assert.ok(body.indexOf('this.offlineQueue = [];') < body.indexOf('await this.saveSession(session);'));
+    const seen = [];
+    const service = {
+        offlineQueue: [{ type: 'session', data: { userId: 'old' } }, { type: 'event', data: { teacherUid: 'original' } }],
+        _persistOfflineQueue() {},
+        _writerUid: () => 'current',
+        async saveSession(session) {
+            assert.equal(this.offlineQueue.length, 0);
+            seen.push(session.teacherUid);
+        },
+        async saveEventsBatch(events) { seen.push(events[0].teacherUid); },
+    };
+    await loadMethod(FS, 'processOfflineQueue', { navigator: { onLine: true } }).call(service);
+    assert.deepEqual(seen, [null, 'original']);
 });
 
 test('QUEUE_ANALYTICS is gone from both sides', () => {

@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 2 of 16.
  * Each event and each sharing row is written once.
  *
  * Walking one student in a real AR_ASYMMETRIC team through "Mark shared with my
@@ -88,20 +89,17 @@ test('saveEvent says whether the event actually landed', () => {
 
 test('the replay skips what the live write already landed', () => {
     const fs = code(FS);
-    const at = fs.indexOf('const hwKey = `la_synced_count_${sessionId}`;');
+    const at = fs.indexOf('const freshEvents = (parsed.events || [])');
     assert.notEqual(at, -1);
     const region = fs.slice(at, at + 700);
     assert.match(region, /\.filter\(\(e\) => !\(e && e\._synced\)\)/);
-    assert.match(region, /\.slice\(already\)/, 'the mark stays as the legacy backstop');
+    assert.doesNotMatch(region, /\.slice\(/, 'a stale index must not hide unsent events');
 });
 
-test('and the mark then covers everything it examined', () => {
-    // The mark counts what was examined, not only what was sent
-    // (`already + freshEvents.length` is the count BEFORE the filter), or the
-    // skipped events would be re-examined on every later load forever.
+test('and the replay marks confirmed ids in the current copy', () => {
     const fs = code(FS);
-    assert.match(fs, /localStorage\.setItem\(hwKey, String\(\(parsed\.events \|\| \[\]\)\.length\)\)/);
-    assert.ok(!/setItem\(hwKey, String\(already \+ freshEvents\.length\)\)/.test(fs));
+    assert.match(fs, /sent\.has\(e\.eventId\)\) e\._synced = true/);
+    assert.match(fs, /mark\(current\.events\)/);
 });
 
 test('the flag is writer bookkeeping and never reaches the research data', () => {
