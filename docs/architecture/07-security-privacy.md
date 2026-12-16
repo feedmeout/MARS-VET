@@ -197,7 +197,7 @@ the device has not sent stays) and deletes nothing in the database
 | `isValidTeamDecision()` | 277 | 8-key lock + caps |
 | `isOpaqueToken(v)` | 1683 | allowlist of pseudonym shapes: `S###`, `P###`, `P_<hex8>`, `T###`, `C##`, `SCH#`, `TCH#`, `S###-<suffix>`, `k_<hex8>` |
 | `pseudonymMapValueIsOpaque()` | 1726 | 5-key lock + both id fields must be opaque tokens + `entityType` enum |
-| `isValidQuestionnaire()` | — | 42-key lock (`teacherUid` included), `timepoint ∈ {T1,T2,T3}`, caps on the free strings, `ownerUidOk`, and `questionnaireValuesOk()`: every scale answer an integer in its range (1–5, or 1–7 for cognitive load), the demographics in range, `gender`/`l1`/`condition` from their fixed options |
+| `isValidQuestionnaire()` | — | Allowed keys, required fields for T1, T2 or T3, string caps, `ownerUidOk` and `questionnaireValuesOk()` for scale ranges, demographics and fixed options |
 | `ownerUidOk(data)` | 170 | `teacherUid` absent, or a non-empty string of at most 128 characters (a list would pass `strUnder`, so the type is checked directly) |
 | `ownsResponseOrAdmin()` | 182 | read of a stamped research response: `isTeacher()` **and** `resource.data.teacherUid == uid`, or `isExistingAdmin()`; an unstamped doc is admin-only |
 
@@ -214,12 +214,12 @@ deny.
 | `teachers/{id}` | `get`: self or admin; `list`: admin | self, `isAdmin`+`activated` locked | self (same locks) **or** any admin | — | field locks |
 | `students/{id}` | `get`: self or teacher; `list`: teacher **and** `studentIsListableBy` | owner, blocked while a tombstone exists | same | `isTeacher()` | — |
 | `deletedStudents/{id}` | `get`: self or teacher; `list`: teacher **and** `deletedBy == uid` | teacher | teacher | teacher (= Restore) | — |
-| `sessions` | owner-stamp (`uid == resource.teacherUid`) or admin | **`true`** | no auth check; passes only if `teacherUid` is absent/null or unchanged (write-once) | admin | stamp immutability |
+| `sessions` | activated teacher matching `teacherUid` or admin | `auth`, own `userId` | `auth`, writer and ownership checks | — | `isValidSession()`, write-once stamps |
 | `classSessions` | `auth` | teacher, `teacherId == uid` | teacher, owner or legacy-null, owner not reassignable | teacher, owner or legacy-null | ownership |
-| `events` | owner-stamp or admin | **`true`** | — (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
+| `events` | activated teacher matching `teacherUid` or admin | `auth`, `isValidEvent()` | — (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
 | `conditions` | `isTeacher()` | **`true`** | — | — | — |
 | `interventions` | **`true`** | teacher | — | — | — |
-| `writingSubmissions` | `isTeacher()` | — | — | — | legacy, no live writer |
+| `writingSubmissions` | `isExistingAdmin()` | — | — | — | legacy, no live writer |
 | `pendingSubmissions` | **`true`** | shape + `status=='pending'` | full valid overwrite **only while not `final`**, or a `{status,finalizedAt,finalizedBy}` diff that lands on `final` | **only while not `final`** (or no doc) | key-lock + caps |
 | `teamDrafts` | **`true`** | shape | shape | teacher | key-lock + caps |
 | `teamDecisions` | **`true`** | shape | shape; `optionId` and `submittedByRole` kept as first written | teacher | key-lock + caps |
@@ -230,21 +230,21 @@ deny.
 | `assets/{uuid}` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
 | `subjects/{id}` | **`true`** | teacher, id not `hvac-refrigeration`/`tourism`, `name.en/el` strings, `shortCode` 2–6, `trackColor` `#RRGGBB` | same | teacher, non-reserved id | shape |
 | `customScenes/{id}` | **`true`** | teacher, id matches `^cs__<uid>__.*`, `createdBy == uid`, `image` < 400 000 chars, ≤8 hotspots | same | own id **or** `createdBy == uid`, or admin | id + field ownership |
-| `teams/{id}` | teacher, **or** token email in `roster` | teacher, `createdBy == uid` | teacher-owner (with `createdBy` lock; a legacy team: the admin or the class's teacher) **or** any `auth` changing only `members,captainId,maxSize,isConfigured,isFull,updatedAt` | teacher-owner | affected-key lock |
+| `teams/{id}` | owning teacher, any teacher for legacy unowned teams, admin, or verified roster member | teacher, `createdBy == uid` | owning teacher (admin or class teacher for legacy teams) or verified roster member joining, leaving, updating their own role or marking a full team | teacher-owner | affected keys and `studentMembershipOk` |
 | `roleRotationHistory` | `auth` | `auth` | teacher, or `auth` with `roles` `changedKeys() == 0` — an existing holder cannot be rewritten, but adds **and removals** pass | teacher | map diff |
 | `teamShares` | `auth` | `auth` | teacher, or `auth` with `changedKeys()==0` **and** `removedKeys()==0` | teacher | map diff |
 | `diagnosticQuizzes` | **`true`** | teacher | teacher | teacher | — |
-| `diagnosticResults` | `isTeacher()` | `auth` | — | — | — |
-| `learnerProfiles` | `isTeacher()` | teacher | teacher | teacher | never populated |
-| `consents` | `isTeacher()` | `auth` | — | — | — |
-| `pretest_surveys` | `isTeacher()` | `auth` | — | — | — |
-| `posttest_surveys` | `isTeacher()` | `auth` | — | — | — |
+| `diagnosticResults` | `isExistingAdmin()` | — | — | — | — |
+| `learnerProfiles` | `isTeacher()` | admin | admin | admin | never populated |
+| `consents` | `isExistingAdmin()` | — | — | — | — |
+| `pretest_surveys` | `isExistingAdmin()` | — | — | — | — |
+| `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `paper_micro_surveys` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | 7-key lock + optional `teacherUid` + caps (**no auth**) | — | — | key-lock, owner stamp |
-| `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `isValidQuestionnaire()` (**no auth**) | same + `studentId`/`timepoint`/`id`/`teacherUid` pinned to the existing values | — | key-lock, identity pin, owner stamp |
+| `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `auth` and `isValidQuestionnaire()` | `auth` and identical document only | — | required wave items, owner stamp |
 | `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
 | `aggregates` | `auth` | teacher | teacher | teacher | — |
 | `team_metrics` | `auth` | `auth` | — | — | writer removed |
-| `session_flags` | `auth` | teacher | teacher | teacher | — |
+| `session_flags` | `get` by session owner or admin, `list` by admin | session owner or admin | session owner or admin | session owner or admin | `sessions/{sessionId}.teacherUid` |
 | `schools` | `auth` | teacher | teacher | teacher | — |
 | `classes` | `auth` | teacher | teacher | teacher | legacy |
 | `teacherClasses/{uid}` | **`true`** | owner teacher, or admin; per-class `deliberationSeconds` (int 10–60), `infoMode` (`role`/`shared`), `leaderboardWeights` (`default`/`writing`/`collaboration`) and `cefrLevel` (`A1`/`A2`/`B1`/`B2`) checked on entries 0..9 | same | owner teacher, or admin | doc id == uid; settings range check |
@@ -274,10 +274,9 @@ rule that was written as though it meant "a staff member": `users`,
 `client_errors`, `help-requests`. A further note in the file covers the
 research response collections — `diagnosticResults`, `consents`,
 `pretest_surveys`, `posttest_surveys`, `paper_micro_surveys`, `questionnaires`
-(the RESEARCH RESPONSE COLLECTIONS note in `firestore.rules`) — not `sessions`/`events`. Nine collections still read on
-`auth` today: `classSessions`, `roleRotationHistory`, `teamShares`,
-`aggregates`, `team_metrics`, `session_flags`, `schools`, `classes` and
-`pseudonymised_ids_meta`.
+(the RESEARCH RESPONSE COLLECTIONS note in `firestore.rules`). A session flag follows
+the owning session's teacher stamp for individual reads and writes. Only admins
+can list flags or access flags for missing or unstamped sessions.
 
 **The teacher-scoped read model.** `sessions` and `events` carry `teacherUid`,
 stamped at write time from the `classSessions` doc resolved at class-join
@@ -369,7 +368,7 @@ Firestore enforced the previous rules.
 | The security model says | The code says |
 |---|---|
 | lists `teams` among the team-scoped writes | `teams` create is `isTeacher()` only (`match /teams`). Students get the update branch, restricted to six membership fields and to a caller whose token e-mail is on that team's roster. |
-| `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isTeacher()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
+| `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isExistingAdmin()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
 | "Collections that only the teacher console writes are gated to `isTeacher()`: `classSessions`, `interventions`, …" | Additionally: `classSessions` writes are owner-scoped and the owner cannot be reassigned (`match /classSessions/{sessionId}`); `interventions` allows create only (`match /interventions/{interventionId}`); `hints`, `nudges` and `interventions` are **publicly readable**. |
 | "Keep the two processor implementations in sync." | There is one processor, `scripts/process-deletion-requests.mjs`; the repository holds no Cloud Function. On a mark failure it leaves the request `approved` for retry, and it acts only on an approved request. |
 | The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | `help-requests` uses `studentId`. At purge `redactReportField` strips author identifiers from `pendingSubmissions` and `teamDrafts` while keeping both copies of the report. |
@@ -388,27 +387,27 @@ matching the block's own comment):
 
 ## storage.rules
 
-Forty lines, and dormant. Firebase Storage needs the Blaze plan; the project is
-on Spark.
+Storage is dormant. No workflow deploys these rules.
 
 ```
 match /teacher-uploads/{ownerUid}/{fileName} {
   allow read:   if true;
   allow write:  if request.auth != null
+                && request.auth.token.firebase.sign_in_provider != 'anonymous'
                 && request.auth.uid == ownerUid
+                && firestore.get(/databases/(default)/documents/teachers/$(request.auth.uid)).data.activated == true
                 && request.resource.size < 5 * 1024 * 1024
-                && request.resource.contentType.matches('image/.*');
+                && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
   allow delete: if request.auth != null && request.auth.uid == ownerUid;
 }
 match /{allPaths=**} { allow read, write: if false; }
 ```
 
-Reads are public because students join anonymously and must display the images,
-and the download URLs are public links anyway. **Storage rules cannot read
-Firestore**, so "is a teacher" is not expressible there — writes are bound to
-the authenticated owner of the uid folder and capped to images under 5 MB so the
-endpoint cannot be used as free bulk storage. The file names App Check as the
-intended companion guard before going public (header comment of `storage.rules`).
+Reads are public so students can display the images. Students also sign in
+with e-mail or Google. Uploads require an activated teacher writing to their own
+folder, which requires cross-service access to Firestore when Storage is enabled.
+The separate delete rule allows the signed-in folder owner to delete files.
+The `storage.rules` header recommends App Check before going public.
 
 Nothing writes here today. `MARSVET_uploadImageAsset()`
 (`ar-app/firebase-config.js`) returns the inline base64 data URL

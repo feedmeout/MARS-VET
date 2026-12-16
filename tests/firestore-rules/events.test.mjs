@@ -31,6 +31,7 @@ import {
     designatedAdmin,
     TEACHER_A,
     TEACHER_B,
+    seedTeacher,
     seedIsolationFixtures,
 } from './helpers.mjs';
 
@@ -88,6 +89,14 @@ test('events isolation: teacher A CAN read own event, CANNOT read teacher B\'s',
     await seedIsolationFixtures();
     await assertSucceeds(getDoc(doc(authed(TEACHER_A), 'events/evt-a')));
     await assertFails(getDoc(doc(authed(TEACHER_A), 'events/evt-b')));
+});
+
+test('events isolation: a revoked teacher cannot get or list their own stamped events', async () => {
+    await seedIsolationFixtures();
+    await seedTeacher(TEACHER_A, { activated: false });
+    const db = authed(TEACHER_A);
+    await assertFails(getDoc(doc(db, 'events/evt-a')));
+    await assertFails(getDocs(query(collection(db, 'events'), where('teacherUid', '==', TEACHER_A))));
 });
 
 test('events isolation: anonymous-authed student CANNOT read events', async () => {

@@ -18,17 +18,25 @@ useRulesTestEnv('demo-rules-questionnaires');
 // Key-locked to the dataset variable codes + wave whitelist + size caps.
 // =====================================================================
 
-// Mirrors the literal research-questionnaire.html builds for a T2 wave.
+// Mirrors the literal research-questionnaire.html builds for each wave.
 function validQuestionnaire(overrides = {}) {
+    const timepoint = overrides.timepoint || 'T2';
     const doc = {
-        id: `q_T2_S014_${Date.now()}`,
-        timepoint: 'T2',
+        id: `q_${timepoint}_S014_${Date.now()}`,
+        timepoint,
         studentId: 'S014',
         classId: 'B2',
         timestamp: '2026-07-12T09:00:00.000Z',
-        manip_asymmetry: 4, manip_sharing: 5, manip_role_clarity: 3,
-        icl_1: 4, icl_2: 3, ecl_1: 2, ecl_2: 2, ecl_3: 1, gcl_1: 6, gcl_2: 5,
     };
+    if (timepoint === 'T1') Object.assign(doc, {
+        age: 16, gender: 'female', l1: 'greek', years_english: 8, prior_ar_experience: 0, prior_vr_experience: 1,
+    });
+    if (timepoint === 'T2' || timepoint === 'T3') Object.assign(doc, {
+        manip_asymmetry: 4, manip_sharing: 5, manip_role_clarity: 3,
+    });
+    if (timepoint === 'T2') Object.assign(doc, {
+        icl_1: 4, icl_2: 3, ecl_1: 2, ecl_2: 2, ecl_3: 1, gcl_1: 6, gcl_2: 5,
+    });
     for (let i = 1; i <= 8; i++) doc[`sflcas_${i}`] = 3;
     for (let i = 1; i <= 5; i++) { doc[`wtc_meaning_${i}`] = 4; doc[`wtc_form_${i}`] = 4; }
     return { ...doc, ...overrides };
@@ -49,13 +57,26 @@ test('questionnaires: an unauthenticated create, or retry, is refused', async ()
 });
 
 test('questionnaires: T1 wave with demographics is accepted', async () => {
-    const t1 = validQuestionnaire({ timepoint: 'T1', age: 16, gender: 'female', l1: 'greek',
-        years_english: 8, prior_ar_experience: 0, prior_vr_experience: 1 });
-    delete t1.icl_1; delete t1.icl_2; delete t1.ecl_1; delete t1.ecl_2; delete t1.ecl_3;
-    delete t1.gcl_1; delete t1.gcl_2;
-    delete t1.manip_asymmetry; delete t1.manip_sharing; delete t1.manip_role_clarity;
+    const t1 = validQuestionnaire({ timepoint: 'T1' });
     await assertSucceeds(addDoc(collection(anonymous(), 'questionnaires'), t1));
 });
+
+test('questionnaires: T3 with checks and no cognitive load or demographics is accepted', async () => {
+    await assertSucceeds(addDoc(collection(anonymous(), 'questionnaires'), validQuestionnaire({ timepoint: 'T3' })));
+});
+
+for (const timepoint of ['T1', 'T2', 'T3']) {
+    test(`questionnaires: ${timepoint} requires the complete wave even if only one field is missing`, async () => {
+        const responses = collection(anonymous(), 'questionnaires');
+        await assertFails(addDoc(responses, { timepoint }));
+        const wave = validQuestionnaire({ timepoint });
+        for (const key of Object.keys(wave)) {
+            const partial = { ...wave };
+            delete partial[key];
+            await assertFails(addDoc(responses, partial));
+        }
+    });
+}
 
 test('questionnaires: unknown wave value is rejected', async () => {
     await assertFails(addDoc(collection(anonymous(), 'questionnaires'),
@@ -90,13 +111,21 @@ test('questionnaires: the same student may re-set their OWN wave (idempotent ret
     await assertSucceeds(setDoc(ref, q));          // the retry the client makes
 });
 
-test('questionnaires: a retry may correct its own answers', async () => {
-    // The retry re-sends the whole document, so a legitimate edit of the same
-    // wave by the same student is the same operation.
+test('questionnaires: even the original caller cannot change an answer on retry', async () => {
     const q = validQuestionnaire();
     const ref = doc(anonymous(), 'questionnaires', q.id);
     await assertSucceeds(setDoc(ref, q));
-    await assertSucceeds(setDoc(ref, validQuestionnaire({ id: q.id, sflcas_1: 5 })));
+    await assertFails(setDoc(ref, { ...q, sflcas_1: 5 }));
+});
+
+test('questionnaires: another signed-in caller cannot change the timestamp, class, condition or answers', async () => {
+    const q = validQuestionnaire({ condition: 'AR_SYMMETRIC' });
+    await assertSucceeds(setDoc(doc(anonymous(), 'questionnaires', q.id), q));
+    const ref = doc(anonymous('another'), 'questionnaires', q.id);
+    for (const change of [{ timestamp: '2020-01-01T00:00:00.000Z' }, { classId: 'C02' },
+        { condition: 'PAPER_SYMMETRIC' }, { icl_1: 1 }]) {
+        await assertFails(setDoc(ref, { ...q, ...change }));
+    }
 });
 
 test('questionnaires: an update may NOT move the row to another student', async () => {
@@ -122,9 +151,7 @@ test('questionnaires: an update may NOT rewrite the document id field', async ()
     await assertFails(setDoc(ref, validQuestionnaire({ id: 'q_T2_S014_999' })));
 });
 
-test('questionnaires: an update is validated as strictly as a create', async () => {
-    // The shared validator is the point — an update must not be a back door
-    // around the key allowlist or the wave whitelist.
+test('questionnaires: an update cannot add an unexpected key or an oversized studentId', async () => {
     const q = validQuestionnaire();
     const ref = doc(anonymous(), 'questionnaires', q.id);
     await assertSucceeds(setDoc(ref, q));
