@@ -1,5 +1,6 @@
 /**
  * One export click reads each Firestore collection once.
+ * MV-C-15 fails against the unmodified tree: 1 of 1 new cases.
  *
  * The project runs on the Spark plan: 50,000 document reads a day, and when they
  * run out every class is locked out until 10:00 Athens time. Without a shared
@@ -610,6 +611,27 @@ test('MV-C-13: one teacher’s session cannot absorb another’s paper week or s
     const { ex } = realm({ who: { current: ADMIN }, data });
     const rows = JSON.parse(await ex.exportAnalysisLongitudinal({ format: 'json' }));
     assert.deepEqual(rows.map((r) => [r.condition, r.speaking_amount]), [['PAPER_SYM', 2], ['PAPER_ASYM', 3]]);
+});
+
+test('MV-C-15: micro-surveys count repeats and keep the first answer per teacher, station and student', async () => {
+    const data = DATA();
+    const row = (id, day, extra = {}) => ({ id, data: {
+        teacherUid: 'teacherA', studentId: 'P_11223344', stationId: 'paper_C01_W1_S1',
+        timestamp: '2026-10-0' + day + 'T09:00:00.000Z', speakingAmount: day, ...extra,
+    } });
+    data.paper_micro_surveys = [
+        row('a', 3), row('c', 2), row('b', 2), row('erased', 1, { _erasurePending: true }),
+        row('teacher', 1, { teacherUid: 'teacherB' }), row('station', 1, { stationId: 'paper_C01_W1_S2' }),
+        row('student', 1, { studentId: 'P_55667788' }), row('loose1', 1, { studentId: '' }), row('loose2', 2, { studentId: '' }),
+    ];
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = await ex.getPaperMicroSurveys();
+    assert.deepEqual(Object.fromEntries(rows.map(r => [r.id, r.duplicate_survey_count])),
+        { b: 3, teacher: 1, station: 1, student: 1, loose1: 1, loose2: 1 });
+    assert.equal(rows.find(r => r.id === 'b').speakingAmount, 2);
+    const exported = JSON.parse(await ex.exportPaperMicroSurveys({ format: 'json' }));
+    assert.equal(exported.find(r => r.micro_survey_id === 'b').duplicate_survey_count, 3);
+    assert.match(await ex.exportPaperMicroSurveysCSV(), /duplicate_survey_count/);
 });
 
 test('MV-C-37: reopening the export panel cannot erase an in-flight read error', async () => {

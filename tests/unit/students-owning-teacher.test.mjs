@@ -127,7 +127,7 @@ test('the student already owns this doc — no new permission is needed', () => 
     // field needs no rules change. If a hasOnly() ever appears there,
     // teacherUids has to be in it or every join starts failing.
     const block = RULES.slice(RULES.indexOf('match /students/{studentId}'));
-    const own = block.slice(0, block.indexOf('\n    }'));
+    const own = block.slice(0, block.indexOf('allow delete:'));
     // Split into create/update and delete; still uid == studentId, still no
     // key allowlist (the new checks name fields, they do not enumerate keys).
     assert.match(own, /allow create, update: if request\.auth != null && request\.auth\.uid == studentId/);

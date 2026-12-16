@@ -101,6 +101,11 @@ service cloud.firestore {
         uid in resource.data.teacherUids;
     }
 
+    function teacherCanRemoveStudent(student) {
+      return student.teacherUids == [request.auth.uid] ||
+        (student.teacherUids == [] && seenWithin30Days(student.lastSeen));
+    }
+
     // Seen in the last 30 days: student-login.html stamps lastSeen with the
     // server's clock on every sign-in (the students rule allows no other
     // value). The hub asks for the last 14 days, so a list it keeps open
@@ -656,9 +661,8 @@ service cloud.firestore {
     // research export's getStudents() still issues an unfiltered list that
     // the rule denies; nothing in the app calls it.)
     match /students/{studentId} {
-      // A teacher reads a student's doc (a real name and e-mail) on the same
-      // terms as deleting it: their own student, an unclaimed one seen in the
-      // last 30 days, or as an admin. Every teacher read the hub makes is the
+      // Teachers can read their students, including shared ones, and recent unclaimed students.
+      // Every teacher read the hub makes is the
       // scoped list below or a self-get, so nothing more is needed. This
       // stops a teacher from taking a writerUid from a draft and reading the
       // name and e-mail behind it.
@@ -723,16 +727,13 @@ service cloud.firestore {
           (resource != null && request.resource.data.lastSeen == resource.data.get('lastSeen', null)));
       allow delete: if request.auth != null && request.auth.uid == studentId &&
         !exists(/databases/$(database)/documents/deletedStudents/$(studentId));
-      // A teacher may REMOVE a student record (Students tab → Remove). The
-      // student still owns create/update of their own doc (the write rule
-      // above); only delete is extended to teachers so they can clean up the
-      // roster. Scoped to delete so a teacher can't rewrite a student's PII.
-      // And only a student the teacher owns or a recently seen unclaimed one
-      // (the two lists the hub shows); an admin removes anyone. A doc already
-      // gone (a stale tab re-removing) is a no-op and allowed.
-      allow delete: if isExistingAdmin() || (isTeacher() && (resource == null ||
-        (resource.data.get('teacherUids', []).size() == 0 && studentSeenRecently()) ||
-        request.auth.uid in resource.data.get('teacherUids', [])));
+      // On a shared record the hub's Remove unlinks only the calling teacher.
+      allow update: if isTeacher() &&
+        request.auth.uid in resource.data.teacherUids &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teacherUids']) &&
+        request.resource.data.teacherUids == resource.data.teacherUids.removeAll([request.auth.uid]);
+      allow delete: if isExistingAdmin() || (isTeacher() &&
+        (resource == null || teacherCanRemoveStudent(resource.data)));
     }
 
     // Removal tombstones for student accounts — the client-side substitute
@@ -779,8 +780,7 @@ service cloud.firestore {
       // Never a tombstone on a teacher's account: scripts/purge-auth-accounts.mjs
       // deletes the Auth account behind every tombstone, so this keeps a
       // teacher from getting another teacher's (or the admin's) login
-      // deleted. A teacher tombstones only a student they may remove (one
-      // they own or a recently seen unclaimed one), read from the students
+      // deleted. A teacher tombstones only a student they may remove, read from the students
       // doc BEFORE the hub's batch deletes it; once that doc is gone, only
       // the teacher who removed the student re-writes the tombstone. Restore
       // (delete) is the remover's or an admin's; the admin Purge is an admin
@@ -788,12 +788,10 @@ service cloud.firestore {
       allow create, update: if isTeacher() &&
         !exists(/databases/$(database)/documents/teachers/$(studentId)) && (
           isExistingAdmin() ||
-          (exists(/databases/$(database)/documents/students/$(studentId)) && (
-            (get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []).size() == 0 &&
-              seenWithin30Days(get(/databases/$(database)/documents/students/$(studentId)).data.lastSeen)) ||
-            request.auth.uid in get(/databases/$(database)/documents/students/$(studentId)).data.get('teacherUids', []))) ||
+          (exists(/databases/$(database)/documents/students/$(studentId)) &&
+            teacherCanRemoveStudent(get(/databases/$(database)/documents/students/$(studentId)).data)) ||
           (!exists(/databases/$(database)/documents/students/$(studentId)) &&
-            (resource == null || resource.data.get('deletedBy', '') == request.auth.uid)));
+            resource != null && resource.data.get('deletedBy', '') == request.auth.uid));
       allow delete: if isExistingAdmin() ||
         (isTeacher() && (resource == null || resource.data.get('deletedBy', '') == request.auth.uid));
     }
