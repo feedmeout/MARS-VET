@@ -1158,6 +1158,40 @@
         },
         notFolded: 'No correction is applied: the change is to the interface, not an error. Split or control AR ' +
             'rows on the date as the analysis needs; paper rows are untouched.'
+    }, {
+        id: 'CAMERA-CLASS-FIXED',
+        metric: 'which view an AR station uses and how often a student changes it (ar_camera_choice, ar_overlay_activated)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The 15 December decision supersedes CAMERA-AR-CHOICE. Class tabs lose the Camera/Picture ' +
+            'button and ignore saved choices. The screen view remains the automatic fallback with Try camera ' +
+            'again. Both demos and opted-in local tests keep the button.',
+        fixCommittedUtc: '2026-12-16',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'ar_camera_choice stops in class tabs. ar_overlay_activated still records data.view and ' +
+            'ar_camera_fallback still records a fallback.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Use data.view for the actual view and split choice counts by date.'
+    }, {
+        id: 'SUBMIT-REVIEW-INLINE',
+        metric: 'what the student sees before sending the team report (writing_submission)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The review checklist and confirmation buttons now appear after the Submit bar on the writing ' +
+            'page. Previously a dialog covered the report while the student decided whether to send it.',
+        fixCommittedUtc: '2026-12-16',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'The review has no event of its own. writing_submission is logged as before.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Only the placement of the review changed.'
     }],
     };
     }

@@ -1,9 +1,6 @@
 /**
- * `pendingSubmissions` is in the right-to-erasure cascade.
- *
- * The Recorder's submitted report text, and the `recorderStudentId` that
- * identifies its author, live in `status:'final'` docs that an erasure request
- * must reach. The cascade of scripts/process-deletion-requests.mjs names a
+ * Shared reports keep their text and lose the withdrawn author's id.
+ * The cascade of scripts/process-deletion-requests.mjs names a
  * `keyField` per collection, the field that actually CARRIES the pseudonym, and it
  * is NOT uniformly named. A wrong keyField produces a query that matches nothing:
  * the cascade reports success and deletes none of it. So the suite asserts that
@@ -44,11 +41,9 @@ const SCRIPT = 'scripts/process-deletion-requests.mjs';
 
 const scriptCascade = extractCascade(SCRIPT);
 
-test('pendingSubmissions is in the cascade, keyed by recorderStudentId', () => {
-    const entry = scriptCascade.find((c) => c.collection === 'pendingSubmissions');
-    assert.ok(entry, `${SCRIPT} must cascade pendingSubmissions`);
-    assert.equal(entry.keyField, 'recorderStudentId',
-        `${SCRIPT} must key pendingSubmissions by recorderStudentId`);
+test('pendingSubmissions stays outside the cascade and its recorderStudentId is redacted', () => {
+    assert.ok(!scriptCascade.some((c) => c.collection === 'pendingSubmissions'));
+    assert.match(code(read(SCRIPT)), /await redactReportField\('pendingSubmissions', 'recorderStudentId'/);
 });
 
 test('the pseudonym mapping is still deleted last', () => {
@@ -67,7 +62,7 @@ test('purge follows the cascade automatically', () => {
         `${SCRIPT} must derive TAGGED_COLLECTIONS from CASCADE`);
 });
 
-test('the cascade key is the field the app actually writes', () => {
+test('the redaction key is the field the app actually writes', () => {
     // The failure mode the test guards is silent: cascading by a field the docs
     // do not carry deletes nothing and still reports success. app.js writes
     // the pendingSubmissions doc as a fixed literal, so the field name is

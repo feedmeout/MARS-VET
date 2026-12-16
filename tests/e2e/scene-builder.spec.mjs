@@ -306,9 +306,7 @@ test.describe('scene builder', () => {
                     dataCollection: true, timestamp: new Date().toISOString(), version: '1.0',
                 }));
                 localStorage.setItem('marsvet-tour-done', '1');
-                localStorage.setItem('marsvet-condition', JSON.stringify({
-                    condition: 'AR_ASYMMETRIC', assignedAt: new Date().toISOString(), method: 'manual',
-                }));
+                localStorage.removeItem('marsvet-condition'); // Teacher stories require a class outside the AR arms.
             });
             await student.reload({ waitUntil: 'load' });
             await student.waitForFunction(() =>

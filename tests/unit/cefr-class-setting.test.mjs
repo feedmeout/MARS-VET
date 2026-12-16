@@ -107,7 +107,7 @@ test('case 2: saveClasses drops a level the rules would refuse, and keeps a vali
     for (const l of LEVELS) assert.equal(ctx.mcSanitiseClassSettings({ name: 'B', cefrLevel: l }).cefrLevel, l);
     const none = { name: 'C' };
     assert.equal(ctx.mcSanitiseClassSettings(none), none, 'an untouched class passes through as itself');
-    assert.match(body(HUB, 'function saveClasses(classes) {'), /mcSanitiseClassSettings\(c\)/);
+    assert.match(body(HUB, 'function saveClasses(classes, changed, removed = false, previousName = null) {'), /mcSanitiseClassSettings\(c\)/);
 });
 
 /** The hub's real Settings pane for one class, rendered into a stand-in. */
@@ -205,18 +205,18 @@ test('case 4: DECISION — a pinned research condition does not lock the CEFR ro
         assert.match(r.html, /<select id="mc-settings-weights"[^>]*disabled/, pin + ': scoring is locked');
     }
     // The handler has no lock branch, and the comment records why.
-    const handler = body(HUB, 'function mcSettingsUpdateCefrLevel(value) {');
+    const handler = body(HUB, 'async function mcSettingsUpdateCefrLevel(value) {');
     assert.doesNotMatch(handler, /mcClassPinnedCondition|Locked\(/);
     assert.match(HUB, /DECISION: the row is NOT locked while a research condition is\s*\n\s*\/\/ pinned/);
 });
 
-test('case 5: the handler saves the class entry and nothing of the research apparatus', () => {
-    const handler = body(HUB, 'function mcSettingsUpdateCefrLevel(value) {');
+test('case 5: the handler saves the class entry and nothing of the research apparatus', async () => {
+    const handler = body(HUB, 'async function mcSettingsUpdateCefrLevel(value) {');
     for (const forbidden of [/saveConditionAssignments/, /setClassCondition/, /condition_assigned/,
         /marsvet-condition['"]/, /setCondition\(/, /events'\)\.add/, /teacherConditions/, /logEvent|trackEvent/]) {
         assert.doesNotMatch(handler, forbidden, 'a level change touches no research apparatus');
     }
-    const exec = ({ pin = null, value, stored = {} }) => {
+    const exec = async ({ pin = null, value, stored = {} }) => {
         const saved = [];
         const status = [];
         const ctx = {
@@ -229,30 +229,30 @@ test('case 5: the handler saves the class entry and nothing of the research appa
         };
         ctx.window = ctx;
         withMV(vm.createContext(ctx));
-        vm.runInContext([
+        await vm.runInContext([
             body(HUB, 'function mcValidCefrLevel(level) {'),
             handler,
             'mcSettingsUpdateCefrLevel(' + JSON.stringify(value) + ');',
         ].join('\n'), ctx);
         return { saved, status };
     };
-    let r = exec({ value: 'A2' });
+    let r = await exec({ value: 'A2' });
     assert.deepEqual(r.saved, [[{ name: 'K', week: 2, cefrLevel: 'A2' }, { name: 'Other', week: 1, cefrLevel: 'B2' }]],
         'only the selected class\'s field changes');
     assert.deepEqual(r.status, [['mc-settings-cefr-status', 'Set to A2', 'success']]);
     // B1 removes the field: the record is again that of an untouched class.
-    r = exec({ value: 'B1', stored: { cefrLevel: 'A1' } });
+    r = await exec({ value: 'B1', stored: { cefrLevel: 'A1' } });
     assert.deepEqual(r.saved[0][0], { name: 'K', week: 2 });
     assert.equal(r.status[0][1], 'Set to B1');
     // Anything else is refused without a save.
     for (const bad of ['C1', 'b1', '', 'default']) {
-        r = exec({ value: bad });
+        r = await exec({ value: bad });
         assert.equal(r.saved.length, 0, bad);
         assert.equal(r.status[0][2], 'error');
     }
     // Under every research pin the change is saved like any other.
     for (const pin of ARMS) {
-        r = exec({ pin, value: 'B2', stored: { cefrLevel: 'A1' } });
+        r = await exec({ pin, value: 'B2', stored: { cefrLevel: 'A1' } });
         assert.equal(r.saved[0][0].cefrLevel, 'B2', pin);
     }
 });
@@ -265,7 +265,7 @@ test('case 6: the New class modal offers it, resets it, and stores only a change
     assert.doesNotMatch(body(HUB, 'function mcV2SyncNewClassLocks() {'), /cefr/i,
         'a research condition chosen in the modal leaves the level alone');
 
-    const submit = body(HUB, 'function mcV2SubmitCreateClass() {');
+    const submit = body(HUB, 'async function mcV2SubmitCreateClass() {');
     const create = ({ cefr, condition = '' }) => {
         const saved = [];
         const el = (value) => ({ value, focus() {}, style: {}, textContent: '' });

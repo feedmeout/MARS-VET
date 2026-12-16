@@ -10,11 +10,7 @@
  * client path that deletes from pendingSubmissions:
  *   - session-lock.js undoSubmission: a transaction that returns 'already-final' for
  *     anything not 'pending' before tx.delete;
- *   - app.js _localSubmitFallback's offline Undo: a plain, queueable delete of the
- *     deterministic id, which reaches a final doc only when it races a commit the
- *     listener has not delivered, or retracts a resubmit the week-lock refused over an
- *     earlier final report (both deletes of a report the finalize path has already
- *     logged);
+ *   - app.js _localSubmitFallback checks status and version after the write lands.
  *   - hub.html, the LA dashboard, the attention queue and the analytics modules: none
  *     deletes here (grading reads `events` and writes `gradingDecisions`; Clear Data
  *     clears the device's copy only);
@@ -67,6 +63,10 @@ const DOC_ID = 'T1__hvac-refrigeration-01__loc2';
 function harness(deleteError) {
     const trace = { deleted: [], retracted: [], events: [], warnings: [], strip: null };
     const db = {
+        runTransaction: fn => fn({
+            get: async () => ({ exists: true, data: () => ({ status: 'pending', version: 1 }) }),
+            delete: ref => ref.delete(),
+        }),
         collection: (name) => ({
             doc: (id) => ({
                 delete: () => {
@@ -104,7 +104,7 @@ function harness(deleteError) {
     };`)(window_, console_);
     app._trace = trace;
     app._localSubmitFallback({ key: 'hvac-refrigeration-01:2', response: 'text', wordCount: 3,
-        timeSpent: 40, userText: 'text', locationIndex: 2 });
+        timeSpent: 40, userText: 'text', locationIndex: 2, version: 1, pendingWrite: Promise.resolve(DOC_ID) });
     assert.ok(trace.strip && typeof trace.strip.onUndo === 'function', 'the local strip must render');
     return trace;
 }
@@ -165,7 +165,7 @@ test('case 5: any other failure still gets the generic warning', async () => {
 test('case 6: undoSubmission still refuses a final doc first; the offline Undo\'s local half is unchanged', async () => {
     // undoSubmission refuses a final doc before its transaction deletes —
     // which is why closing the rule takes nothing from the online Undo.
-    const at = LOCK.indexOf('async undoSubmission(docId, undoneByRole) {');
+    const at = LOCK.indexOf('async undoSubmission(docId, undoneByRole, expectedVersion) {');
     assert.notEqual(at, -1, 'undoSubmission is gone — re-trace the deleters');
     const body = LOCK.slice(at, LOCK.indexOf('async commitSubmission', at));
     const refuse = body.indexOf("if (data.status !== 'pending') return { undone: false, reason: 'already-final' };");

@@ -626,11 +626,11 @@ const LeaderboardUI = {
                                     const scoreColor = team.compositeScore >= 70 ? 'green' : team.compositeScore >= 50 ? 'amber' : 'red';
 
                                     return `
-                                        <tr class="lb8-row ${health !== 'ok' ? 'lb8-row--' + health : ''}" data-on-click="LeaderboardUI.toggleDetail(this)">
+                                        <tr class="lb8-row ${health !== 'ok' ? 'lb8-row--' + health : ''}">
                                             <td class="lb8-td-rank">${team.rank <= 3
                                                 ? `<span class="lb8-medal lb8-medal--${team.rank}">${team.rank}</span>`
                                                 : team.rank}</td>
-                                            <td class="lb8-td-name">${this._esc(team.teamName)}</td>
+                                            <td class="lb8-td-name"><button type="button" aria-expanded="false" data-on-click="LeaderboardUI.toggleDetail(this)">${this._esc(team.teamName)}</button></td>
                                             <td>
                                                 <div class="lb8-score-cell">
                                                     <span class="lb8-score-pill lb8-score-pill--${scoreColor}">${team.compositeScore}%</span>
@@ -684,9 +684,9 @@ const LeaderboardUI = {
     // ========================================
 
     toggleDetail(row) {
-        const detail = row.nextElementSibling;
+        const detail = row.closest('tr').nextElementSibling;
         if (!detail || !detail.classList.contains('lb8-detail-row')) return;
-        detail.classList.toggle('open');
+        row.setAttribute('aria-expanded', String(detail.classList.toggle('open')));
     },
 
     toggleLeaderboard() {

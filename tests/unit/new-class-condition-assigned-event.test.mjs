@@ -96,7 +96,7 @@ function harness({ teacher = TEACHER, dbMode = 'ok' } = {}) {
         body(HUB, 'const CONDITION_LABELS = {') + ';',
         body(HUB, 'function mcValidDeliberationSeconds(n) {'),
         body(HUB, 'function mcValidLeaderboardWeights(id) {'),
-        body(HUB, 'function mcV2SubmitCreateClass() {'),
+        body(HUB, 'async function mcV2SubmitCreateClass() {'),
         body(HUB, 'async function mcSettingsAssignCondition(conditionValue) {'),
     ].join('\n'), ctx);
     return { ctx, log, errors };
@@ -111,7 +111,7 @@ function createFromDialog(h, { name = 'Tourism 2B', condition = '' } = {}) {
     };
     h.ctx.document = { getElementById: (id) => fields[id] || null, querySelectorAll: () => [] };
     h.ctx.mcV2GetSelectedRadio = (g) => (g === 'mc-v2-condition' ? condition : 'tourism');
-    h.ctx.mcV2SubmitCreateClass();
+    return h.ctx.mcV2SubmitCreateClass();
 }
 
 /** Assign from an existing class's Settings tab. */
@@ -124,10 +124,10 @@ const events = (log) => log.filter((w) => w.kind === 'add');
 const plain = (o) => JSON.parse(JSON.stringify(o));
 const tick = () => new Promise((r) => setImmediate(r));
 
-test('case 1: a condition chosen in the New class dialog writes one condition_assigned event, after the pin', () => {
+test('case 1: a condition chosen in the New class dialog writes one condition_assigned event, after the pin', async () => {
     for (const condition of ARMS) {
         const h = harness();
-        createFromDialog(h, { name: 'Tourism 2B', condition });
+        await createFromDialog(h, { name: 'Tourism 2B', condition });
         const evs = events(h.log);
         assert.equal(evs.length, 1, condition + ': exactly one event');
         assert.equal(evs[0].collection, 'events');
@@ -148,10 +148,10 @@ test('case 1: a condition chosen in the New class dialog writes one condition_as
     }
 });
 
-test('case 2: "Not assigned" writes neither a pin nor an event', () => {
+test('case 2: "Not assigned" writes neither a pin nor an event', async () => {
     for (const condition of ['', 'NOT_A_CONDITION']) {
         const h = harness();
-        createFromDialog(h, { condition });
+        await createFromDialog(h, { condition });
         assert.deepEqual(h.log.map((w) => w.kind), ['classes'], JSON.stringify(condition));
     }
 });
@@ -160,7 +160,7 @@ test('case 3: the dialog event is the Settings event, field for field', async ()
     for (const teacher of [TEACHER, null]) {
         for (const condition of ARMS) {
             const fromDialog = harness({ teacher });
-            createFromDialog(fromDialog, { name: 'Electricians A', condition });
+            await createFromDialog(fromDialog, { name: 'Electricians A', condition });
             const fromSettings = harness({ teacher });
             await assignFromSettings(fromSettings, { name: 'Electricians A', condition });
             const a = events(fromDialog.log);
@@ -173,7 +173,7 @@ test('case 3: the dialog event is the Settings event, field for field', async ()
     }
     // Signed out, both stamp the same fallbacks.
     const h = harness({ teacher: null });
-    createFromDialog(h, { condition: 'AR_SYMMETRIC' });
+    await createFromDialog(h, { condition: 'AR_SYMMETRIC' });
     const doc = events(h.log)[0].doc;
     assert.equal(doc.assignedBy, 'unknown');
     assert.equal(doc.teacherUid, null);
@@ -193,7 +193,7 @@ test('case 4: a failed event write is logged and never stops the class being cre
     // collection() throws, or db is not there yet: swallowed, class and pin kept.
     for (const dbMode of ['throw', 'none']) {
         const h = harness({ dbMode });
-        assert.doesNotThrow(() => createFromDialog(h, { condition: 'AR_ASYMMETRIC' }), dbMode);
+        await assert.doesNotReject(() => createFromDialog(h, { condition: 'AR_ASYMMETRIC' }), dbMode);
         assert.deepEqual(h.log.map((w) => w.kind), ['classes', 'pin'], dbMode);
         assert.equal(h.ctx.mcActiveSubtab, 'teams', dbMode);
     }

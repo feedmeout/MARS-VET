@@ -210,7 +210,7 @@ Body regions (ids as rendered):
   and Characters, and closes on a row, a tap elsewhere, Escape or
   another panel opening; while it is open `#inspection-findings` carries
   `.has-menu`, which hides its content in place, so the menu sits over an
-  empty space, seam `ONE-LAYER`), the camera (`#fd-cam`, where the station can use it)
+  empty space, seam `ONE-LAYER`), the camera (`#fd-cam`, only at eligible stations in demos and opted-in local tests)
   and Decide (`#decide-btn`), which carries a dot while a decision is opened
   and left, said by `#decide-state` to a screen reader, and reads "See answer"
   once the team's answer is in and not yet looked at ("Send answer" where the
@@ -959,16 +959,18 @@ GPU tensors (each card's tracking picture, about 0.4 MB), which MindAR's own
 `dispose` leaves, are freed 3 s after it stops, once its loop cannot reach
 them.
 
-**The student's camera button** (owner's request of 7 December 2026). Wherever
-the camera could run at a station (`CameraAR.usable`: the switch, the ordinary
-demo included, or the camera demo; a station with a printed card; a student
-role; not a paper arm) and the overlay has rings to show, the bar carries a
-button (in the findings panel's header until the bar had room for it, the same
-day): "Camera" from the screen view, "Picture" from the camera. It turns the camera off, back to the screen view, or on where it did
-not start by itself (the ordinary demo, after a fallback). The choice holds for
-the tab (`CameraARConfig.setChoice`, sessionStorage `marsvet-camera-choice`);
-with none made, a station opens as before (`CameraARConfig.wanted()`: in the
-camera in an AR class and the camera demo, on the screen in the ordinary demo).
+**The camera button** (owner's decision of 15 December 2026, superseding
+7 December). In class, stations with a printed card open in the camera
+when the switch is on. The screen view is the automatic fallback, with
+"Try camera again" in the notice. Class tabs have no Camera/Picture button,
+ignore any stored choice and no longer log `ar_camera_choice`.
+
+Only the ordinary demo, the camera demo and opted-in local tests offer
+"Camera" and "Picture" where `CameraAR.usable` and the overlay's rings
+allow it. The choice holds for the tab (`CameraARConfig.setChoice`,
+sessionStorage `marsvet-camera-choice`). Without a choice,
+`CameraARConfig.wanted()` starts the ordinary demo on the screen and
+the camera demo in the camera.
 Each press logs `ar_camera_choice` {scenario, location, role, on} and starts a
 fresh camera run for the station, logged as a visit of its own. A camera turned
 off while the browser still asks for it is stopped the moment it opens. Its

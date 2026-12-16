@@ -48,9 +48,6 @@ MVActions.define({
     "mcToggleAttnRail()": function (event) {
         mcToggleAttnRail()
     },
-    "if (event.target === this) mcV2CloseCreateClassModal()": function (event) {
-        if (event.target === this) mcV2CloseCreateClassModal()
-    },
     "mcV2CloseCreateClassModal()": function (event) {
         mcV2CloseCreateClassModal()
     },
@@ -176,6 +173,9 @@ MVActions.define({
     },
     "switchRoleInfoLocation(this.value)": function (event) {
         switchRoleInfoLocation(this.value)
+    },
+    "switchWritingLocation(this.value)": function (event) {
+        switchWritingLocation(this.value)
     },
     "addEditDecisionPoint()": function (event) {
         addEditDecisionPoint()
@@ -595,8 +595,14 @@ MVActions.define({
     "updateEditDecisionPoint(Number(this.dataset.index), 'question', this.value)": function (event) {
         updateEditDecisionPoint(Number(this.dataset.index), 'question', this.value)
     },
-    "updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value)": function (event) {
-        updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value)
+    "updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))": function (event) {
+        updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))
+    },
+    "addEditDecisionOption(Number(this.dataset.index))": function (event) {
+        addEditDecisionOption(Number(this.dataset.index))
+    },
+    "removeEditDecisionOption(Number(this.dataset.index), Number(this.dataset.option))": function (event) {
+        removeEditDecisionOption(Number(this.dataset.index), Number(this.dataset.option))
     },
     "removeEditDecisionPoint(Number(this.dataset.index))": function (event) {
         removeEditDecisionPoint(Number(this.dataset.index))

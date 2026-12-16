@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 2 of 4.
  * student-login.html hands the app one session flag and writes no identity keys.
  *
  * goToApp() sets sessionStorage 'marsvet-entered'. The app identifies the student
@@ -10,10 +11,8 @@
  * docs/architecture/01-student-flow.md say what is actually handed over and that
  * `userEmail` has no writer.
  *
- * The `isGuest` write in continueAsGuest() is equally unread but stays:
- * tests/unit/shared-device-identity.test.mjs pins its position relative to the
- * device sweep and two architecture docs describe it (they say nothing reads
- * it). Making login write `userEmail` for the survey would put the student's
+ * continueAsGuest() records declined consent in localStorage after the sweep.
+ * Making login write `userEmail` for the survey would put the student's
  * email in sessionStorage, a privacy and data-model decision.
  *
  * Test 2 guards against a future reader or writer appearing.
@@ -86,12 +85,13 @@ test('DATA_MODEL.md no longer describes a studentId/studentName/userEmail handof
     // component no longer performs.
     assert.match(table, /`userEmail` \| no reader and no writer/, 'the userEmail row must say it has no reader');
     assert.doesNotMatch(table, /`userEmail` \| read as a fallback/, 'the row must not present the removed read as live');
-    assert.match(table, /`isGuest`[^\n]*nothing reads it/, 'the isGuest row must say it has no reader');
+    assert.doesNotMatch(table, /`isGuest`/, 'guest mode is stored in localStorage');
 });
 
 test('01-student-flow.md matches', () => {
     const doc = read('docs/architecture/01-student-flow.md');
     assert.ok(!/sessionStorage\.studentId/.test(doc));
     assert.ok(!/`studentId`, `studentName` \| `student-login\.html goToApp\(\)`/.test(doc));
-    assert.match(doc, /`isGuest` \| `student-login\.html` guest button \| guest entry marker; nothing reads it/);
+    assert.match(doc, /MARSVET_setGuestMode\(\)/);
+    assert.doesNotMatch(doc, /sessionStorage\.isGuest|`isGuest`/);
 });

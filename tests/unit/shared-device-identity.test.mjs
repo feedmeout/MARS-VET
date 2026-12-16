@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 4 of 12.
  * Shared-device identity: a sign-out sweep, and what survives it.
  *
  * On a shared classroom tablet, student A signs in, joins a team and works a week; A logs out and B signs in. B must not inherit
@@ -16,7 +17,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -122,8 +123,22 @@ function loadConfig(seed = SEED()) {
     };
     vm.createContext(ctx);
     vm.runInContext(readSource(resolve(repo, 'ar-app/firebase-config.js'), 'utf8'), ctx);
-    return { win, localStorage };
+    return { win, localStorage, sessionStorage };
 }
+
+test('a handover discards the tab questionnaire draft', () => {
+    const { win, sessionStorage } = loadConfig();
+    sessionStorage.setItem('marsvet_questionnaire_draft', '{"wave":"T1"}');
+    win.MARSVET_clearStudentState();
+    assert.equal(sessionStorage.getItem('marsvet_questionnaire_draft'), null);
+});
+
+test('a handover preserves the class owner alongside the classes', () => {
+    const { win, localStorage } = loadConfig();
+    localStorage.setItem('marsvet-classes-owner-uid', 'teacher-A');
+    win.MARSVET_clearStudentState();
+    assert.equal(localStorage.getItem('marsvet-classes-owner-uid'), 'teacher-A');
+});
 
 test('the sweep clears the signed-in student\'s identity and progress', () => {
     const { win, localStorage } = loadConfig();
@@ -225,9 +240,32 @@ test('every student-facing exit path sweeps device state', () => {
     // clears the flags it just set and dead-ends the guest.
     const guestBody = login.slice(login.indexOf('async function continueAsGuest'));
     const sweepAt = guestBody.indexOf('MARSVET_clearStudentState');
-    const flagAt = guestBody.indexOf("sessionStorage.setItem('isGuest'");
+    const flagAt = guestBody.indexOf('MARSVET_setGuestMode()');
     assert.ok(sweepAt > -1 && flagAt > -1 && sweepAt < flagAt,
-        'continueAsGuest must sweep before setting isGuest/marsvet-entered');
+        'continueAsGuest must sweep before recording the guest decision');
+});
+
+test('guest entry reaches the app with consent declined after the sweep', async () => {
+    const { win, localStorage, sessionStorage } = loadConfig();
+    const login = readSource(resolve(repo, 'ar-app/js/pages/student-login/login.js'), 'utf8');
+    let destination;
+    win.localStorage = localStorage;
+    win.location = { replace(url) {
+        destination = url;
+        assert.equal(win.MARSVET_isGuestMode(), true);
+        assert.equal(localStorage.getItem('marsvet_guest_mode'), 'true');
+        const c = JSON.parse(localStorage.getItem('marsvet_research_consent'));
+        assert.equal(c.declined, true);
+        assert.equal(c.dataCollection, false);
+        assert.equal(c.anonymizedPublication, false);
+        assert.equal(c.audioRecording, false);
+        assert.equal(sessionStorage.getItem('marsvet-entered'), '1');
+        assert.equal(sessionStorage.getItem('isGuest'), null);
+    } };
+    vm.runInNewContext(readSource(resolve(repo, 'ar-app/js/guest-mode.js'), 'utf8'), { window: win });
+    await loadFn(login, 'continueAsGuest', { window: win, sessionStorage, auth: null })();
+    assert.equal(destination, 'index.html');
+    assert.match(readSource(resolve(repo, 'ar-app/student-login.html'), 'utf8'), /src="js\/guest-mode\.js"/);
 });
 
 test('the consent-withdrawal sweep in app.js stays separate', () => {

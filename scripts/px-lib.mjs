@@ -14,8 +14,7 @@
  *             GOOGLE_APPLICATION_CREDENTIALS, so a real key can never ride
  *             along with a run that later loses its emulator variables.
  *   sandbox   FIREBASE_PROJECT_ID exactly "ar-vet-px", no emulator variables,
- *             and GOOGLE_APPLICATION_CREDENTIALS naming a service-account key
- *             whose own project_id is ar-vet-px.
+ *             and application-default credentials or a matching key.
  *
  * Anything else exits 2 before firebase-admin is imported, so a refused run
  * cannot open a connection. After connecting, the app's project id is checked
@@ -33,6 +32,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomInt } from 'node:crypto';
+import { adminCredential, describeCredential } from './project-guard.mjs';
 
 export const PX_PROJECT_ID = 'ar-vet-px';
 export const EMULATOR_DEFAULT_PROJECT_ID = 'demo-ar-vet-px';
@@ -106,10 +106,7 @@ export function resolveTarget(env = {}) {
         if (projectEnv !== PX_PROJECT_ID) {
             return { ok: false, reason: `FIREBASE_PROJECT_ID is "${projectEnv}"; the only real project this tool accepts is "${PX_PROJECT_ID}"` };
         }
-        if (!creds) {
-            return { ok: false, reason: `GOOGLE_APPLICATION_CREDENTIALS must point at the ${PX_PROJECT_ID} service-account key` };
-        }
-        target = { ok: true, mode: 'sandbox', projectId: PX_PROJECT_ID, credentialsPath: creds, firestoreHost: null, authHost: null };
+        target = { ok: true, mode: 'sandbox', projectId: PX_PROJECT_ID, credentialsPath: creds || null, firestoreHost: null, authHost: null };
     }
 
     // Ambient project settings firebase-admin or the Google client libraries
@@ -133,25 +130,17 @@ export function resolveTarget(env = {}) {
 }
 
 /**
- * Cross-check the service-account key against the target, so a key for the
- * research project cannot be used under a sandbox project id.
- * @returns {{ok: true, serviceAccount: object} | {ok: false, reason: string}}
+ * Use application-default credentials unless a matching key is supplied.
+ * @returns {{ok: true, kind?: string, serviceAccount: object|null} | {ok: false, reason: string}}
  */
-export function checkCredentials(target, read = (p) => readFileSync(p, 'utf8')) {
+export function checkCredentials(target, read) {
     if (target.mode !== 'sandbox') return { ok: true, serviceAccount: null };
-    let json;
     try {
-        json = JSON.parse(read(target.credentialsPath));
+        const cred = adminCredential(target.credentialsPath, target.projectId, read);
+        return { ok: true, kind: cred.kind, serviceAccount: cred.serviceAccount || null };
     } catch (e) {
-        return { ok: false, reason: `cannot read the key at GOOGLE_APPLICATION_CREDENTIALS (${e.message})` };
+        return { ok: false, reason: e.message };
     }
-    if (!json || json.type !== 'service_account') {
-        return { ok: false, reason: 'GOOGLE_APPLICATION_CREDENTIALS is not a service-account key' };
-    }
-    if (json.project_id !== target.projectId) {
-        return { ok: false, reason: `the key belongs to project "${json.project_id}", not "${target.projectId}"` };
-    }
-    return { ok: true, serviceAccount: json };
 }
 
 /** Resolve the target or exit 2. Runs before any firebase-admin import. */
@@ -166,6 +155,7 @@ export function guardOrExit(env = process.env) {
         console.error(`refusing: ${creds.reason}`);
         process.exit(2);
     }
+    if (target.mode === 'sandbox') console.log(describeCredential(creds, target.projectId));
     target.serviceAccount = creds.serviceAccount;
     return target;
 }
@@ -183,9 +173,7 @@ export function printBanner(target, script, dryRun) {
  * `requireMarker` is false for `px-provision --init-sandbox` alone.
  */
 export async function connect(target, { requireMarker = true } = {}) {
-    // Credentials are explicit (a key, or none for the emulators), so the
-    // Google client libraries have no reason to probe for a GCE metadata
-    // server; without the setting they do, and print a lookup warning.
+    // Avoid a GCE metadata lookup warning on local runs.
     if (!process.env.METADATA_SERVER_DETECTION) process.env.METADATA_SERVER_DETECTION = 'none';
     let appMod, fsMod, authMod;
     try {
@@ -200,7 +188,7 @@ export async function connect(target, { requireMarker = true } = {}) {
         process.exit(2);
     }
     const options = { projectId: target.projectId };
-    if (target.mode === 'sandbox') options.credential = appMod.cert(target.serviceAccount);
+    if (target.mode === 'sandbox') options.credential = target.serviceAccount ? appMod.cert(target.serviceAccount) : appMod.applicationDefault();
     const app = appMod.initializeApp(options, `px-${process.pid}`);
     if (app.options.projectId !== target.projectId) {
         console.error(`refusing: the Admin app resolved project "${app.options.projectId}", not "${target.projectId}"`);

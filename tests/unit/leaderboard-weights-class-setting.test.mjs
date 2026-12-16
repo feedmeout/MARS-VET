@@ -549,7 +549,7 @@ test('case 12: the published standings use each class\'s preset, the default for
 
 // ── the hub ─────────────────────────────────────────────────────────────────
 
-test('case 13: Settings has a Leaderboard scoring row; its handler saves the class entry and nothing else', () => {
+test('case 13: Settings has a Leaderboard scoring row; its handler saves the class entry and nothing else', async () => {
     const fn = body(HUB, 'function mcRenderSettingsSubtab() {');
     assert.match(fn, /hubT\('hub\.mc\.settings\.weightsHdr', 'Leaderboard scoring'\)/);
     assert.match(fn, /<select id="mc-settings-weights" aria-label="\$\{hubT\('hub\.mc\.settings\.weightsHdr', 'Leaderboard scoring'\)\}" data-on-change="mcSettingsUpdateWeights\(this\.value\)" \$\{weightsLocked \? 'disabled' : ''\}/);
@@ -558,12 +558,12 @@ test('case 13: Settings has a Leaderboard scoring row; its handler saves the cla
     assert.ok(fn.indexOf('id="mc-settings-deliberation"') < fn.indexOf('id="mc-settings-weights"'));
     assert.ok(fn.indexOf('id="mc-settings-weights"') < fn.indexOf('id="mc-settings-rename-input"'));
 
-    const handler = body(HUB, 'function mcSettingsUpdateWeights(value) {');
+    const handler = body(HUB, 'async function mcSettingsUpdateWeights(value) {');
     for (const forbidden of [/saveConditionAssignments/, /setClassCondition/, /condition_assigned/,
         /marsvet-condition['"]/, /setCondition\(/, /events'\)\.add/, /teacherConditions/]) {
         assert.doesNotMatch(handler, forbidden, 'a scoring change touches no research apparatus');
     }
-    const exec = ({ pin = null, value, stored = {} }) => {
+    const exec = async ({ pin = null, value, stored = {} }) => {
         const saved = [];
         const status = [];
         let repaints = 0;
@@ -578,7 +578,7 @@ test('case 13: Settings has a Leaderboard scoring row; its handler saves the cla
         };
         ctx.window = ctx;
         withMV(vm.createContext(ctx));
-        vm.runInContext([
+        await vm.runInContext([
             body(HUB, 'const CONDITION_LABELS = {') + ';',
             body(HUB, 'function mcClassPinnedCondition(className) {'),
             body(HUB, 'function mcValidLeaderboardWeights(id) {'),
@@ -588,25 +588,25 @@ test('case 13: Settings has a Leaderboard scoring row; its handler saves the cla
         ].join('\n'), ctx);
         return { saved, status, repaints };
     };
-    let r = exec({ value: 'collaboration' });
+    let r = await exec({ value: 'collaboration' });
     assert.equal(r.saved.length, 1);
     assert.deepEqual(r.saved[0], [{ name: 'K', week: 2, leaderboardWeights: 'collaboration' },
         { name: 'Other', week: 1, leaderboardWeights: 'writing' }], 'only the selected class\'s field changes');
     assert.deepEqual(r.status, [['mc-settings-weights-status', 'Set to Collaboration first', 'success']]);
-    r = exec({ value: 'writing' });
+    r = await exec({ value: 'writing' });
     assert.deepEqual(r.status[0][1], 'Set to Writing first');
     // Standard removes the field: the record is again that of an untouched class.
-    r = exec({ value: 'default', stored: { leaderboardWeights: 'collaboration' } });
+    r = await exec({ value: 'default', stored: { leaderboardWeights: 'collaboration' } });
     assert.deepEqual(r.saved[0][0], { name: 'K', week: 2 });
     assert.equal(r.status[0][1], 'Set to Standard');
     // Anything else is refused without a save.
-    r = exec({ value: 'standard' });
+    r = await exec({ value: 'standard' });
     assert.equal(r.saved.length, 0);
     assert.equal(r.status[0][2], 'error');
     // Locked by a research pin: nothing saved, whatever is picked; the row snaps back.
     for (const pin of ARMS) {
         for (const value of ['default', 'writing', 'collaboration']) {
-            r = exec({ pin, value, stored: { leaderboardWeights: 'collaboration' } });
+            r = await exec({ pin, value, stored: { leaderboardWeights: 'collaboration' } });
             assert.equal(r.saved.length, 0, `${pin} ${value}: the stored preset is kept, not changed`);
             assert.equal(r.repaints, 1);
         }
@@ -747,7 +747,7 @@ test('case 15: saveClasses drops a preset the rules would refuse; the pane score
     assert.equal(presetFor('K', list, { K: { condition: 'AR_SYMMETRIC' } }), 'default', 'a pinned class');
 });
 
-test('case 16: the New class modal offers it, stores only a change, and none under a research condition', () => {
+test('case 16: the New class modal offers it, stores only a change, and none under a research condition', async () => {
     assert.match(HUB, /<label for="mc-v2-new-weights"[^>]*data-i18n="hub\.mc\.modal\.weights">Leaderboard scoring<\/label>/);
     assert.match(HUB, /<select id="mc-v2-new-weights"/);
     assert.match(body(HUB, 'function mcV2OpenCreateClassModal() {'),
@@ -757,8 +757,8 @@ test('case 16: the New class modal offers it, stores only a change, and none und
     assert.match(sync, /if \(weightsSel\) weightsSel\.value = mcV2NewClassOwnChoice\.weights;/,
         '"Not assigned" again gives back the teacher\'s choice');
 
-    const submit = body(HUB, 'function mcV2SubmitCreateClass() {');
-    const create = ({ weights, condition = '' }) => {
+    const submit = body(HUB, 'async function mcV2SubmitCreateClass() {');
+    const create = async ({ weights, condition = '' }) => {
         const saved = [];
         const pins = [];
         const el = (value) => ({ value, focus() {}, style: {}, textContent: '' });
@@ -782,7 +782,7 @@ test('case 16: the New class modal offers it, stores only a change, and none und
         };
         ctx.window = ctx;
         withMV(vm.createContext(ctx));
-        vm.runInContext([
+        await vm.runInContext([
             'var mcActiveSubtab = null;',
             body(HUB, 'const CONDITION_LABELS = {') + ';',
             body(HUB, 'function mcValidDeliberationSeconds(n) {'),
@@ -792,12 +792,12 @@ test('case 16: the New class modal offers it, stores only a change, and none und
         ].join('\n'), ctx);
         return { cls: saved[0][0], pins };
     };
-    assert.equal(create({ weights: 'collaboration' }).cls.leaderboardWeights, 'collaboration');
-    assert.equal(create({ weights: 'writing' }).cls.leaderboardWeights, 'writing');
-    assert.equal('leaderboardWeights' in create({ weights: 'default' }).cls, false, 'the default is left implicit');
-    assert.equal('leaderboardWeights' in create({ weights: 'bogus' }).cls, false);
+    assert.equal((await create({ weights: 'collaboration' })).cls.leaderboardWeights, 'collaboration');
+    assert.equal((await create({ weights: 'writing' })).cls.leaderboardWeights, 'writing');
+    assert.equal('leaderboardWeights' in (await create({ weights: 'default' })).cls, false, 'the default is left implicit');
+    assert.equal('leaderboardWeights' in (await create({ weights: 'bogus' })).cls, false);
     for (const condition of ARMS) {
-        const r = create({ weights: 'collaboration', condition });
+        const r = await create({ weights: 'collaboration', condition });
         assert.equal('leaderboardWeights' in r.cls, false, condition + ': the arm scores with the default');
         assert.equal(r.pins.length, 1, 'the condition itself is still assigned as before');
     }
@@ -828,7 +828,7 @@ test('case 18: the setting writes no research-condition event and leaves the con
     // No settings change except a research arm is logged in the hub; the weights
     // setting is not either. The engine only reads arms.
     const hubCode = [
-        body(HUB, 'function mcSettingsUpdateWeights(value) {'),
+        body(HUB, 'async function mcSettingsUpdateWeights(value) {'),
         body(HUB, 'function mcLeaderboardPresetFor(className) {'),
         body(HUB, 'function mcLeaderboardWeightsLocked(className) {'),
     ].join('\n');

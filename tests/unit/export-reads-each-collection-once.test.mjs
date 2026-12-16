@@ -55,6 +55,8 @@ const RAE = read('ar-app/analytics/research-analytics-export.js');
 const PSEUDO = read('ar-app/js/pseudonymised-ids.js');
 const ERASURE = read('ar-app/analytics/erasure-filter.js');
 const HUB = hubSource();
+const DASH = read('ar-app/js/pages/analytics-dashboard/controller.js');
+const DE = read('ar-app/analytics/data-export.js');
 
 // Code only — the comments quote the old calls.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -483,11 +485,14 @@ function hubRealm({ who, data = DATA() }) {
     };
     withMV(vm.createContext(ctx));
     vm.runInContext('(() => { const now = Date.now; Date.now = () => now() + globalThis.__skew; })();', ctx);
+    const stub = ctx.window.DataExport;
+    vm.runInContext(DE, ctx);
+    Object.assign(ctx.window.DataExport, stub);
     const consts = HUB.match(/const ADMIN_EXPORT_READ_TTL_MS = [^\n]+\n\s*const adminExportReads = new Map\(\);/);
     assert.ok(consts, 'the Admin Export read memo must exist');
     vm.runInContext([
         consts[0],
-        lift(HUB, 'function adminExportRead(query, read) {'),
+        HUB.slice(HUB.indexOf('function adminExportRead(query, read) {'), HUB.indexOf('async function exportDataCSV() {')),
         lift(HUB, 'function scopeResearchQuery(query) {'),
         lift(HUB, 'async function fetchOwnedPaperProgress(db) {'),
         lift(HUB, 'async function fetchIdCrosswalk(db) {'),
@@ -513,7 +518,7 @@ test('hub: Export CSV then Export JSON read each collection once, and build from
         'both formats carry the same sessions and events');
     const ids = Array.from(h.merged[0], (m) => m.session.sessionId).sort();
     assert.deepEqual(ids, ['sess_S001_1', 'sess_S002_1'], 'the learner mid-erasure stays out');
-    assert.ok(!h.bundles[0].questionnaires.some((q) => q.studentId === 'S003'));
+    assert.deepEqual(h.bundles[0].questionnaires.map((q) => q.student_id), ['S001', 'S001', 'S001', 'S002']);
 });
 
 test('hub: a teacher is never served the admin\'s read, and a minute later the hub reads fresh data', async () => {
@@ -532,3 +537,244 @@ test('hub: a teacher is never served the admin\'s read, and a minute later the h
     await h.ctx.exportDataJSON();
     assert.equal(h.db.gets.filter((g) => g.name === 'sessions').length, 3, 'past the minute the admin reads again');
 });
+
+test('MV-C-28: only the scoped Firestore rows survive on a shared browser, even on an id collision', async () => {
+    const { ex, ctx } = realm({ who: { current: TEACHER_A } });
+    const local = {
+        la_sessions: '["stale"]',
+        la_session_stale: JSON.stringify({ session: { sessionId: 'sess_S001_1', teacherUid: 'other' },
+            events: [{ eventId: 'ev1', teacherUid: 'other' }, { eventId: 'withdrawn' }] }),
+    };
+    ctx.localStorage.getItem = (key) => local[key] || null;
+    const sessions = await ex.getSessions();
+    const events = await ex.getEvents();
+    assert.deepEqual(Array.from(sessions, (s) => s.teacherUid), ['teacherA']);
+    assert.deepEqual(Array.from(events, (e) => e.teacherUid), ['teacherA', 'teacherA', 'teacherA']);
+    ex.db = null;
+    assert.equal((await ex.getSessions())[0].teacherUid, 'other');
+    assert.equal((await ex.getEvents()).length, 2);
+});
+
+test('MV-C-40: station writing uses the last timestamp with eventId breaking ties', async () => {
+    const data = DATA();
+    const writing = (id, time, words) => {
+        const row = event(id, 'sess_S001_1', 'teacherA', 'writing_submission', { wordCount: words });
+        row.data.timestamp = '2026-03-02T09:' + time + ':00.000Z';
+        return row;
+    };
+    data.events = [writing('b', '15', 30), writing('a', '15', 20), writing('z', '05', 10)];
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    assert.deepEqual(Array.from(await ex.getEvents(), (e) => e.eventId), ['z', 'a', 'b']);
+    assert.equal(JSON.parse(await ex.exportStations({ format: 'json' }))[0].word_count, 30);
+});
+
+test('MV-C-13: a shared P_ code keeps separate waves, stations and teams per teacher', async () => {
+    const data = DATA();
+    const code = 'P_11223344';
+    data.sessions = [session('sa', code, 'teacherA', { teamId: 'T001' }),
+        session('sb', code, 'teacherB', { teamId: 'T002' })];
+    data.events = [event('a', 'sa', 'teacherA', 'writing_submission', { wordCount: 10 }),
+        event('b', 'sb', 'teacherB', 'writing_submission', { wordCount: 20 })];
+    data.questionnaires = [wave('a', code, 'T2', 'teacherA', { manip_sharing: 1 }),
+        wave('b', code, 'T2', 'teacherB', { manip_sharing: 5 }), wave('c', code, 'T2', 'teacherA'),
+        wave('d', code, 'T2', undefined)];
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.student_id, r.teacher_id, r.avg_word_count, r.duplicate_waves_post]),
+        [[code, 'TCH1', 10, 2], [code, 'TCH2', 20, 1], [code, null, null, 1]]);
+    assert.doesNotMatch(await ex.exportStations({ format: 'json' }), /teacherA|teacherB|participantKey/);
+    const teams = JSON.parse(await ex.exportManipulationCheck({ format: 'json' }));
+    assert.deepEqual(teams.map((r) => [r.team_id, r.t2_manip_sharing]), [['T001', 1], ['T002', 5]]);
+});
+
+test('MV-C-13: paper attendance and team membership cannot cross teacher boundaries', async () => {
+    const data = DATA();
+    data.sessions = [];
+    data.questionnaires = [wave('a', 'S004', 'T1', 'teacherA'), wave('b', 'S004', 'T1', 'teacherB'),
+        wave('c', 'S004', 'T1', undefined)];
+    data.teams[0].data.members = [{ id: 'S004' }];
+    const { ex } = realm({ who: { current: { uid: 'teacherA', isAdmin: true } }, data });
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.attendance_rate, r.never_joined_class]), [[1, false], [null, true], [null, true]]);
+});
+
+test('MV-C-13: one teacher’s session cannot absorb another’s paper week or supply its condition', async () => {
+    const data = DATA();
+    const code = 'P_11223344';
+    data.sessions = [session('sa', code, 'teacherA', { condition: 'PAPER_SYMMETRIC' })];
+    data.questionnaires = [wave('a', code, 'T1', 'teacherA', { condition: 'PAPER_SYMMETRIC' }),
+        wave('b', code, 'T1', 'teacherB', { condition: 'PAPER_ASYMMETRIC' })];
+    data.paper_micro_surveys = ['teacherA', 'teacherB'].map((teacherUid, i) => ({
+        id: 'm' + i, data: { teacherUid, studentId: code, stationId: 'paper_C01_W1_S1', speakingAmount: i + 2 },
+    }));
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = JSON.parse(await ex.exportAnalysisLongitudinal({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.condition, r.speaking_amount]), [['PAPER_SYM', 2], ['PAPER_ASYM', 3]]);
+});
+
+test('MV-C-37: reopening the export panel cannot erase an in-flight read error', async () => {
+    const { ex } = realm({ who: { current: ADMIN } });
+    let finish;
+    const first = ex.checkedExport(() => new Promise(resolve => {
+        ex._readErrors.add('sessions');
+        finish = resolve;
+    }));
+    let started = false;
+    await assert.rejects(ex.checkedExport(() => { started = true; }));
+    assert.equal(started, false);
+    finish();
+    await assert.rejects(first, /sessions/);
+    assert.equal(await ex.checkedExport(() => 'retry'), 'retry');
+});
+
+test('MV-C-38: attendance without a class counts only the owning teacher’s weeks', async () => {
+    const data = DATA();
+    data.sessions[0].data.classId = null;
+    data.sessions.push(session('sa2', 'S003', 'teacherA', { weekNumber: 2 }));
+    data.sessions.push(session('sb2', 'S002', 'teacherB', { weekNumber: 3 }));
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.equal(rows[0].sessions_expected, 2);
+    assert.equal(rows[0].attendance_rate, 0.5);
+});
+
+test('MV-C-38: two teachers’ C01 classes have independent attendance denominators', async () => {
+    const data = DATA();
+    data.sessions.push(session('sb2', 'S002', 'teacherB', { weekNumber: 2 }));
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.deepEqual(rows.map((r) => [r.sessions_expected, r.attendance_rate]), [[1, 1], [2, 1]]);
+});
+
+test('MV-C-39: any single questionnaire wave supplies class, condition and both owner stamps', async () => {
+    const data = DATA();
+    data.sessions = [];
+    data.questionnaires = ['T1', 'T2', 'T3'].map((tp, i) =>
+        wave(tp, 'S00' + (i + 1), tp, 'teacherB', { classId: 'C02', condition: 'PAPER_SYMMETRIC' }));
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    const rows = JSON.parse(await ex.exportAnalysisMain({ format: 'json' }));
+    assert.equal(rows.length, 3);
+    for (const r of rows) {
+        assert.deepEqual([r.teacher_id, r.school_id, r.class_id, r.condition], ['TCH2', 'SCH2', 'C02', 'PAPER_SYM']);
+    }
+});
+
+test('MV-C-29: no typed class leaves the three waves or either research paper export', async () => {
+    const data = DATA();
+    data.questionnaires.forEach((q) => { q.data.classId = 'Typed_Class'; });
+    data.paper_micro_surveys = ['paper_Typed_Class_W3_S2', 'paper_C02_W2_S1', 'bad_Typed_Class'].map(
+        (stationId, i) => ({ id: 'm' + i, data: { stationId, studentId: 'S001' } }));
+    const { ex } = realm({ who: { current: ADMIN }, data });
+    for (const fn of ['exportPretestSurveys', 'exportPosttestSurveys', 'exportDelayedSurveys']) {
+        assert.equal(JSON.parse(await ex[fn]({ format: 'json' }))[0].class_id, null);
+    }
+    for (const file of [await ex.exportPaperMicroSurveys({ format: 'json' }), await ex.exportPaperMicroSurveysCSV()]) {
+        assert.doesNotMatch(file, /Typed_Class/);
+        assert.match(file, /W3_S2/);
+        assert.match(file, /paper_C02_W2_S1/);
+    }
+});
+
+test('MV-C-29 and MV-C-13: hub JSON and CSV share safe columns and teacher-specific duplicate counts', async () => {
+    const data = DATA();
+    data.questionnaires = ['teacherA', 'teacherB'].map((uid, i) =>
+        wave('q' + i, 'P_11223344', 'T1', uid, { classId: 'Typed_Class', extra: 'private' }));
+    Object.assign(data.paper_micro_surveys[0].data, { stationId: 'paper_Typed_Class_W4_S1', extra: 'private' });
+    const { ctx, bundles } = hubRealm({ who: { current: ADMIN }, data });
+    await ctx.exportDataJSON();
+    const de = ctx.window.DataExport;
+    const q = de.questionnairesToCSV(data.questionnaires.map((r) => r.data));
+    const m = de.paperMicroSurveysToCSV(data.paper_micro_surveys.map((r) => r.data));
+    const { questionnaires, paper_micro_surveys } = bundles[0];
+    assert.doesNotMatch(JSON.stringify([questionnaires, paper_micro_surveys, q, m]), /teacherUid|Typed_Class|private/);
+    assert.deepEqual(Object.keys(questionnaires[0]), q.split('\n')[0].split(','));
+    assert.deepEqual(Object.keys(paper_micro_surveys[0]), m.split('\n')[0].split(','));
+    assert.deepEqual(questionnaires.map((r) => r.duplicate_wave_count), [1, 1]);
+    assert.match(paper_micro_surveys[0].station_id, /W4_S1$/);
+    assert.match(m, /W4_S1/);
+    assert.equal(paper_micro_surveys[0].speaking_amount, 3);
+});
+
+test('MV-C-36: an obsolete condition option cannot narrow or label the full batch', async () => {
+    const { ex } = realm({ who: { current: ADMIN } });
+    const files = await ex.exportAllTables({ format: 'json', conditionFilter: 'AR_ASYM' });
+    assert.ok(Object.keys(files).some((f) => f.startsWith('MARSVET_paper_progress_')));
+    for (const name of Object.keys(files)) assert.match(name, /_\d{4}-\d{2}-\d{2}\.json$/);
+    const stations = Object.entries(files).find(([name]) => name.startsWith('MARSVET_stations_'));
+    assert.deepEqual(JSON.parse(stations[1]).map((r) => r.condition), ['AR_ASYM', 'AR_SYM']);
+});
+
+for (const action of ['exportDataCSV', 'exportDataJSON']) {
+    test('MV-C-37: ' + action + ' reports all failed collections before saving any file', async () => {
+        const data = DATA();
+        const failed = ['questionnaires', 'paper_micro_surveys', 'paperProgress', 'pseudonymised_ids'];
+        if (action === 'exportDataJSON') failed.push('sessions', 'events');
+        data.failNext = Object.fromEntries(failed.map((name) => [name, 1]));
+        const { ctx, bundles, merged } = hubRealm({ who: { current: ADMIN }, data });
+        const alerts = [];
+        ctx.mvAlert = (message) => alerts.push(message);
+        await ctx[action]();
+        assert.equal(merged.length, 0, 'all reads must succeed before building either format');
+        assert.equal(bundles.length, 0);
+        assert.equal(alerts.length, 1);
+        for (const name of failed) assert.ok(alerts[0].includes(name), name);
+        await ctx[action]();
+        assert.equal(merged.length, 1, 'a successful retry can download');
+    });
+}
+
+test('MV-C-37: a failed three-file export withholds the register and a retry starts clean', async () => {
+    const data = DATA();
+    data.failNext = { paper_micro_surveys: 1 };
+    const { ctx, ex } = realm({ who: { current: TEACHER_A }, data });
+    const saved = [];
+    ctx.setTimeout = (fn, delay) => { if (delay < 60000) fn(); };
+    ex.downloadFile = (_, name) => saved.push(name);
+    ctx.MARSVET_downloadDiscontinuityRegister = () => saved.push('register');
+    await assert.rejects(ex.downloadResearchExports(), /paper_micro_surveys/);
+    assert.deepEqual(saved, []);
+    await ex.downloadResearchExports();
+    assert.equal(saved.length, 4);
+});
+
+test('MV-C-37: a denied admin list is a failed read even when the own document is readable', async () => {
+    const { ex } = realm({ who: { current: ADMIN }, onGet(name) {
+        if (name === 'teachers') throw Object.assign(new Error('denied'), { code: 'permission-denied' });
+    } });
+    await assert.rejects(ex.downloadAllExports(), /teachers/);
+});
+
+test('MV-C-37: corrupt local data cannot be downloaded as a complete offline batch', async () => {
+    const { ctx, ex } = realm({ who: { current: null } });
+    ex.db = null;
+    ctx.localStorage.getItem = (key) => key === 'marsvet_teams' ? '{broken' : null;
+    await assert.rejects(ex.downloadAllExports(), /teams/);
+});
+
+for (const [action, failed] of [
+    ['exportAnalysisDataset', ['sessions', 'events', 'paperProgress', 'paper_micro_surveys']],
+    ['exportManipulationCheckDataset', ['questionnaires']],
+    ['exportObserverCodingDataset', ['observer_codes']],
+    ['downloadAllResearchTables', ['sessions', 'events', 'questionnaires', 'paper_micro_surveys', 'paperProgress',
+        'teacherClasses', 'teacherConditions', 'teachers', 'teams']],
+]) {
+    test('MV-C-37: ' + action + ' names failed collections and saves nothing', async () => {
+        const data = DATA();
+        data.failNext = Object.fromEntries(failed.map((name) => [name, 1]));
+        const { ctx, ex } = realm({ who: { current: ADMIN }, data });
+        const alerts = [], saved = [];
+        ctx.document.querySelectorAll = () => [];
+        ctx.mvAlert = (message) => alerts.push(message);
+        ctx.closeResearchExportPanel = () => {};
+        ctx.setTimeout = (fn, delay) => { if (delay < 60000) fn(); };
+        ctx.downloadFile = ex.downloadFile = (_, name) => saved.push(name);
+        ctx.MARSVET_downloadDiscontinuityRegister = () => saved.push('register');
+        vm.runInContext(DASH.slice(DASH.indexOf('let TD_LANG ='), DASH.indexOf('// The table joins')) +
+            lift(DASH, 'function tdT(key, fallbackEn) {') +
+            DASH.slice(DASH.indexOf('async function exportAnalysisDataset('), DASH.indexOf('// Load submissions on page load')), ctx);
+        await ctx[action]('json');
+        assert.deepEqual(saved, []);
+        assert.equal(alerts.length, 1);
+        for (const name of failed) assert.ok(alerts[0].includes(name), alerts[0]);
+    });
+}

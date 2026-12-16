@@ -110,23 +110,24 @@ test('the way on from the writing page takes both strips off the screen and keep
     const log = [];
     const pending = { dismiss() { log.push('dismiss'); return true; } };
     const local = { hide() { log.push('hide'); }, dispose() { log.push('dispose'); } };
-    Object.assign(app, { _activePendingStrip: pending, _activePendingDocId: 'T__s__loc0', _localFallbackUndo: { strip: local, key: 'k' } });
+    const report = { strip: pending, timer: 1 };
+    Object.assign(app, { _pendingSubmissions: new Map([['T__s__loc0', report]]), _localFallbackUndo: { strip: local, key: 'k' } });
     app._hideUndoStrips();
     assert.deepEqual(log, ['dismiss', 'hide'], 'the local strip is hidden, not disposed: its commit must still run');
-    assert.equal(app._activePendingStrip, pending, 'the handle stays, so the listener does not draw the strip again');
-    assert.equal(app._activePendingDocId, 'T__s__loc0', 'and the commit timer still finds its doc');
+    assert.equal(app._pendingSubmissions.get('T__s__loc0'), report, 'the handle stays, so the listener does not draw the strip again');
+    assert.equal(report.timer, 1, 'and the commit timer still finds its doc');
     // Nothing to hide is fine.
-    Object.assign(app, { _activePendingStrip: null, _localFallbackUndo: null });
+    Object.assign(app, { _pendingSubmissions: null, _localFallbackUndo: null });
     app._hideUndoStrips();
 });
 
 test('a device already at another station gets no strip for the report', () => {
     const body = method(APP, '_onPendingSubmissionAppeared');
-    const render = body.indexOf('this._activePendingStrip = window.MarsStates.renderUndoStrip({');
-    const guard = body.indexOf('if (!this._pendingDocIsForCurrentLocation(data) && this._activePendingStrip &&');
-    assert.ok(render !== -1 && guard > render, 'dismissed right after it is drawn');
-    assert.match(body.slice(guard, guard + 200), /this\._activePendingStrip\.dismiss\(\);/);
-    assert.ok(body.indexOf('this._pendingCommitTimer = setTimeout(') > guard, 'the commit is scheduled all the same');
+    const ctx = { window: { MarsStates: { renderUndoStrip: () => assert.fail('off-station strip') } }, setTimeout: () => 1 };
+    const app = vm.runInNewContext('({' + body + '})', ctx);
+    app._pendingDocIsForCurrentLocation = () => false;
+    app._onPendingSubmissionAppeared('T__s__loc0', { version: 1 });
+    assert.equal(app._pendingSubmissions.get('T__s__loc0').timer, 1, 'the commit is scheduled all the same');
 });
 
 test('"Share what you saw!" is not shown once the station\'s report is sent', () => {

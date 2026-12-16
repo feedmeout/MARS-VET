@@ -2613,6 +2613,7 @@ const Dashboard = {
         // that waits for a round-trip before moving feels broken. What was
         // missing is the other half of the contract: put it back if the write
         // does not land.
+        const groupId = this.selectedGroupId;
         const previous = this._activeScaffoldLevel();
         const paint = (lvl) => document.querySelectorAll('.scaffold-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.level === lvl);
@@ -2620,7 +2621,10 @@ const Dashboard = {
         paint(level);
 
         const applied = await this._writeScaffolding(level);
-        if (!applied) paint(previous);
+        if (!applied) {
+            this._scaffoldSet[groupId] = previous;
+            if (this.selectedGroupId === groupId) paint(previous);
+        }
         return applied;
     },
 
@@ -2683,6 +2687,12 @@ const Dashboard = {
             // one that did — and unlike a missed message, the teacher then
             // believes support is in place and stops watching.
             const groupId = this.selectedGroupId;
+            const scenario = this._findScenario(this._activeScenarioId());
+            const week = scenario?.week ?? this._resolveTeacherClass()?.week;
+            const task = scenario?.locations?.[this.groups[groupId]?.currentLocation ?? 0]?.writingTask;
+            const high = task?.scaffolding?.high || task?.highScaffolding;
+            const low = task?.scaffolding?.low || task?.lowScaffolding;
+            const applied = high && (level === 'high' || week <= 3 || !low) ? 'high' : low ? 'low' : null;
             // Deadlined: an offline write never settles, and the caller's
             // button and optimistic paint wait on the returned promise.
             return this._withTimeout(this.db.collection('interventions').add({
@@ -2694,8 +2704,9 @@ const Dashboard = {
                 this.addActivityItem({
                     type: 'intervention',
                     groupId,
-                    message: T('dash.do.scaffoldSet', `Scaffolding set to ${level} for ${groupId}`,
-                        { team: groupId, level: T('dash.scaffold.level.' + level, String(level)) }),
+                    message: applied ? T('dash.do.scaffoldSet', `Scaffolding set to ${applied} for ${groupId}`,
+                        { team: groupId, level: T('dash.scaffold.level.' + applied, applied) })
+                        : T('dash.do.scaffoldSent', `Writing support request sent to ${groupId}`, { team: groupId }),
                     timestamp: Date.now()
                 });
                 return true;
@@ -3465,6 +3476,7 @@ const Dashboard = {
         };
 
         if (this.db) {
+            const batch = this.db.batch();
             // One active session per class (mirrors hub.html): end any prior
             // ACTIVE session so an orphaned doc can't keep admitting students.
             //
@@ -3484,14 +3496,7 @@ const Dashboard = {
                 try {
                     const priorSnap = await this.db.collection('classSessions')
                         .where('teacherId', '==', _ownerUid).get();
-                    // Bounded by the same budget as the publish below (as
-                    // hub.html does). Offline the get() is served from cache
-                    // — the dashboard listens to its own prior session doc — and
-                    // an offline update never settles, so an unbounded await
-                    // here parked Start with no message at all, before the
-                    // honest "NOT started" path was reached. On timeout:
-                    // warn and carry on to it.
-                    await this._withTimeout(Promise.all(priorSnap.docs
+                    priorSnap.docs
                         .filter(d => (d.data() || {}).state === 'active')
                         .filter(d => d.id !== session.sessionId)
                         .filter(d => {
@@ -3500,7 +3505,7 @@ const Dashboard = {
                             return (prior != null && session.classId != null && prior === session.classId)
                                 || (!!priorName && priorName === session.className);
                         })
-                        .map(d => d.ref.update({ state: 'ended', endedReason: 'superseded' }))), this.WRITE_TIMEOUT_MS);
+                        .forEach(d => batch.update(d.ref, { state: 'ended', endedReason: 'superseded' }));
                 } catch (e) {
                     console.warn('Could not end prior active sessions:', e);
                 }
@@ -3514,7 +3519,10 @@ const Dashboard = {
             // a phantom record would leave the teacher no way to retry; a
             // write that lands late is recovered by _initClassSession on
             // reload and superseded by the sweep on the next Start.
-            const published = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).set(session));
+            const published = await this._sessionWrite(() => {
+                batch.set(this.db.collection('classSessions').doc(session.sessionId), session);
+                return batch.commit();
+            });
             if (!published) {
                 this.updateSessionLockUI();
                 this.addActivityItem({

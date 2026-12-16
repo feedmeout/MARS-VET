@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 2 of 12.
  * saveToLocalStorage survives a full localStorage.
  *
  * logEvent() calls it on every event, and logEvent has 41 callers outside the
@@ -129,6 +130,30 @@ test('a trimmed session is FLAGGED, not silently short', () => {
     LA.events = Array.from({ length: 200 }, (_, i) => evt(i));
     LA.saveToLocalStorage();
     assert.equal(saved(store).session._truncated, true);
+});
+
+test('an old unsent event takes priority over newer confirmed events', () => {
+    const { LA, store } = loadLA({ limitBytes: 1200 });
+    LA.isActive = true;
+    LA.events = [evt(0), ...Array.from({ length: 10 }, (_, i) => ({ ...evt(i + 1), _synced: true }))];
+    LA.saveToLocalStorage();
+    assert.ok(saved(store).events.some(e => e.data.index === 0));
+    assert.equal(saved(store).session._truncated, undefined);
+    assert.ok(!LA.events.some(e => e.eventType === 'storage_truncated'));
+});
+
+test('losing unsent events logs storage_truncated once across repeated saves', () => {
+    const { LA, store } = loadLA({ limitBytes: 2000 });
+    LA.isActive = true;
+    LA.events = Array.from({ length: 30 }, (_, i) => evt(i));
+    LA.saveToLocalStorage();
+    assert.equal(saved(store).events.filter(e => e.eventType === 'storage_truncated').length, 1);
+    for (let i = 0; i < 2; i++) LA.saveToLocalStorage();
+    assert.equal(LA.events.filter(e => e.eventType === 'storage_truncated').length, 1);
+    const out = saved(store);
+    assert.equal(out.session._truncated, true);
+    assert.equal(out.events.filter(e => e.eventType === 'storage_truncated').length, 1);
+    assert.ok(out.events.some(e => e.data.index === 29));
 });
 
 test('a normal write is untouched and carries no flag', () => {

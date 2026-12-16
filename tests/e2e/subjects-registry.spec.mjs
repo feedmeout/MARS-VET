@@ -146,7 +146,11 @@ test.describe('subjects registry', () => {
             await firstScene.locator('.scene-narrative').fill('The customer reports a grinding noise when braking. Inspect the brake assembly and document the worn components.');
 
             // Publish (accepts the success alert via the dialog handler).
-            await hub.evaluate(() => window.publishStory());
+            await hub.evaluate(() => {
+                window.MARSVET_uuid = () => 'brake-inspection-bay';
+                document.getElementById('scaffold-high').value = 'The worn component is ___.';
+                return window.publishStory();
+            });
 
             // Published docs are per-teacher copies: keyed
             // `${ownerUid}__${scenarioId}` and stamped with ownerUid so one
@@ -175,9 +179,7 @@ test.describe('subjects registry', () => {
                     dataCollection: true, timestamp: new Date().toISOString(), version: '1.0',
                 }));
                 localStorage.setItem('marsvet-tour-done', '1');
-                localStorage.setItem('marsvet-condition', JSON.stringify({
-                    condition: 'AR_ASYMMETRIC', assignedAt: new Date().toISOString(), method: 'manual',
-                }));
+                localStorage.removeItem('marsvet-condition'); // Teacher stories require a class outside the AR arms.
                 // Custom-scenario overlays are scoped to the JOINED CLASS's
                 // teacher (app.loadCustomScenarios filters ownerUid ==
                 // link.teacherUid; no class link → built-ins only). Simulate

@@ -4,8 +4,8 @@
  * Exporting one student's session and four events stamped with teacherA's uid
  * must give admin and teacherA the same rows:
  *     sessions=1  events=4  stations_export rows=1  team_id="T001"
- *  1. SCOPE. firestore.rules allows reading `sessions` / `events` only where
- *     `request.auth.uid == resource.data.teacherUid`, or for an admin. Rules are
+ *  1. SCOPE. Only the activated teacher matching `teacherUid` or an admin reads
+ *     `sessions` and `events`. Rules are
  *     not filters: an unconstrained LIST is denied outright ("Property teacherUid
  *     is undefined on object. for 'list'"). A bare collection query swallowed in a
  *     catch with a console.warn would give a non-admin teacher a structurally
@@ -51,7 +51,7 @@ test('the premise — the rules really do deny an unscoped list', () => {
         const at = RULES.indexOf(`match /${coll}/{`);
         assert.notEqual(at, -1, `${coll} must have a rule`);
         const block = RULES.slice(at, at + 400);
-        assert.match(block, /allow read: if \(request\.auth != null &&\s*\n\s*request\.auth\.uid == resource\.data\.teacherUid\) \|\|\s*\n\s*isExistingAdmin\(\);/,
+        assert.match(block, /allow read: if \(isTeacher\(\) &&\s*\n\s*request\.auth\.uid == resource\.data\.teacherUid\) \|\|\s*\n\s*isExistingAdmin\(\);/,
             `${coll} read is scoped to the owning teacher or an admin`);
     }
 });
@@ -184,7 +184,7 @@ test('an unknown arm stays unknown rather than being guessed', () => {
     const body = CODE.slice(at, CODE.indexOf('\n    }', at));
     assert.match(body, /return undefined;/,
         'a shared kiosk stamps no condition; mapCondition resolves that to UNKNOWN');
-    assert.match(body, /this\.anonymizeId\(r\.studentId\) === studentKey/);
+    assert.match(body, /this\._participantKey\(r\.studentId, r\.teacherUid\) === studentKey/);
 });
 
 test('the paper pass has the questionnaires it needs in scope', () => {

@@ -11,9 +11,8 @@
  *   teamDrafts/{...}  { submitted: true, ... }    (_finalizeTeamDraft)
  *
  * So the strip's onUndo must do the whole clean-up the ONLINE Undo path
- * (_onPendingSubmissionRemoved -> _retractTeamSubmission) does: a plain, queueable
- * delete of the pending doc (the transactional undoSubmission cannot run
- * offline), _retractTeamSubmission for the shared teamDrafts roll-back and the
+ * (_onPendingSubmissionRemoved -> _retractTeamSubmission) does: a version-checked
+ * delete after the write lands, _retractTeamSubmission for the shared teamDrafts roll-back and the
  * local key release, and the doc id leaves _localFallbackDocIds so a later
  * resubmit of the same location renders its listener strip normally. Otherwise,
  * when the network returns, the pending doc flushes, every teammate finalizes it
@@ -35,9 +34,13 @@ const SRC = method(APP, '_localSubmitFallback');
 const DOC_ID = 'T1__hvac-refrigeration-01__loc2';
 
 /** The real _localSubmitFallback over fakes; returns the strip's callbacks and the traces. */
-function harness({ withDb = true } = {}) {
+function harness({ withDb = true, pendingWrite = Promise.resolve(DOC_ID), version = 1 } = {}) {
     const trace = { deleted: [], retracted: [], events: [], commits: [], strip: null };
     const db = {
+        runTransaction: fn => fn({
+            get: async () => ({ exists: true, data: () => ({ status: 'pending', version }) }),
+            delete: ref => ref.delete(),
+        }),
         collection: (name) => ({
             doc: (id) => ({
                 delete: () => { trace.deleted.push(name + '/' + id); return Promise.resolve(); },
@@ -68,15 +71,30 @@ function harness({ withDb = true } = {}) {
     };`)(window_, { warn() {}, log() {}, error() {} });
     app._trace = trace;
     const ctx = { key: 'hvac-refrigeration-01:2', response: 'text', wordCount: 3, timeSpent: 40,
-                  userText: 'text', locationIndex: 2 };
+                  userText: 'text', locationIndex: 2, version: 1, pendingWrite };
     app._localSubmitFallback(ctx);
     assert.ok(trace.strip && typeof trace.strip.onUndo === 'function', 'the local strip must render');
     return { app, trace, ctx };
 }
 
-test('case 1: local Undo deletes the queued pendingSubmissions doc', () => {
+test('MV-C-25: offline Undo waits for reconnection and spares a replacement version', async () => {
+    let reconnect;
+    const pendingWrite = new Promise(resolve => { reconnect = resolve; });
+    const matching = harness({ pendingWrite }), replaced = harness({ pendingWrite, version: 2 });
+    matching.trace.strip.onUndo();
+    replaced.trace.strip.onUndo();
+    assert.deepEqual(matching.trace.deleted, []);
+    reconnect(DOC_ID);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(matching.trace.deleted, ['pendingSubmissions/' + DOC_ID]);
+    assert.deepEqual(replaced.trace.deleted, []);
+    assert.deepEqual(matching.trace.events.map(e => e.name), ['writing_submission_undone']);
+});
+
+test('case 1: local Undo deletes the queued pendingSubmissions doc', async () => {
     const { trace } = harness();
     trace.strip.onUndo();
+    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(trace.deleted, ['pendingSubmissions/' + DOC_ID],
         'the doc Firestore is still holding for this submission must be retracted');
 });

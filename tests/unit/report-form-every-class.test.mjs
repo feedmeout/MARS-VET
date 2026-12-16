@@ -31,6 +31,7 @@
  * against the port of the serializer the hub's answer key relies on; the blank list against the CASES
  * grader itself.
  *
+ * MV-X-46. Fails against the unmodified tree: 1 of 1.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -157,7 +158,7 @@ function flattenRendered(html, values, checks) {
 }
 
 function renderer() {
-    const { app } = lift(['renderStructuredTemplate'], ['_groupTemplateParts'], { i18nT: (k, f) => f });
+    const { app } = lift(['renderStructuredTemplate'], ['_groupTemplateParts', '_isEnglishText'], { i18nT: (k, f) => f });
     return (tpl) => app.renderStructuredTemplate(tpl);
 }
 
@@ -167,7 +168,8 @@ test('the form flows in the page: no scroll box, no monospace, one block per lin
     const render = renderer();
     const html = render('Team name: ___\nDate: ___');
     assert.ok(!/max-height|overflow-y|monospace/.test(html), 'no box of its own');
-    assert.match(html, /^<div class="structured-template" role="group" aria-label="[^"]+"><div class="tpl-line">/);
+    assert.match(html, /^<div class="structured-template" role="group" lang="en" aria-label="[^"]+"><div class="tpl-line">/);
+    assert.doesNotMatch(render('Όνομα ομάδας: ___'), /lang="en"/);
     assert.equal((html.match(/<div class="tpl-line">/g) || []).length, 2);
     assert.ok(!/>\s+</.test(html.replace(/<div class="tpl-line">/g, '')), 'no whitespace between the tags');
 });
@@ -176,7 +178,7 @@ test('every blank sits in a label with the words before it; every checkbox with 
     const render = renderer();
     const html = render('Coil condition: ___\nTemperature status: [ ] Normal  [ ] Warning\n[ ] Other: ___\n___');
     assert.match(html, /<label class="tpl-field"><span class="tpl-words">Coil condition: <\/span><input type="text" class="template-field" aria-label="Coil condition" placeholder="\.\.\."><\/label>/);
-    assert.match(html, /<label class="tpl-check"><input type="checkbox" class="template-checkbox" aria-label="Temperature status: Normal"><span class="tpl-words"> Normal {2}<\/span><\/label>/);
+    assert.match(html, /<label class="tpl-check"><input type="checkbox" class="template-checkbox" aria-label="Temperature status: Normal" data-group="\d+"><span class="tpl-words"> Normal {2}<\/span><\/label>/);
     // A checkbox followed by the words of a blank leaves them to the blank.
     assert.match(html, /<label class="tpl-check"><input type="checkbox"[^>]*><\/label><label class="tpl-field"><span class="tpl-words"> Other: <\/span><input/);
     // A blank alone on its line (the last one here, so no <br>) still gets its label element.
@@ -306,7 +308,7 @@ test('«Γράψε στα αγγλικά» over an English form in the Greek app
     ctx.document = { getElementById: (id) => (id === 'writing-lang-note' ? note : null) };
     const greek = { 'writing.writeInEnglish': 'Γράψε στα αγγλικά' };
     ctx.i18nT = (k, f) => (app.currentLanguage === 'el' && greek[k]) || f;
-    const loc = (template) => ({ writingTask: { scaffolding: { high: { template } } } });
+    const loc = (template) => ({ writingTask: { instruction: { en: 'Write the report' }, scaffolding: template ? { high: { template } } : {} } });
     Object.assign(app, { _revisionReadOnly: () => false, currentLocationIndex: 0 });
     const run = (lang, template) => {
         app.currentLanguage = lang;
@@ -315,6 +317,7 @@ test('«Γράψε στα αγγλικά» over an English form in the Greek app
         return note.hidden ? null : note.textContent;
     };
     assert.equal(run('el', 'Team name: ___\nDate: ___'), 'Γράψε στα αγγλικά');
+    assert.equal(run('el'), 'Γράψε στα αγγλικά', 'MV-X-36: an English instruction with no HIGH form');
     assert.equal(run('en', 'Team name: ___\nDate: ___'), null, 'one language on screen: nothing in English mode');
     assert.equal(run('el', 'Όνομα ομάδας: ___\nΗμερομηνία: ___'), null, 'a teacher’s Greek form');
     assert.match(I18N, /'writing\.writeInEnglish':\s+\{ en: 'Write in English',\s+el: 'Γράψε στα αγγλικά' \}/);

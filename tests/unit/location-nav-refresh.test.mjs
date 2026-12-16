@@ -77,7 +77,7 @@ test('Next stays blocked while the report is genuinely missing', () => {
     // The fix must not become a bypass of the unfinished-report guard — walking past a location
     // without writing its report is what that guard exists to stop.
     assert.match(NAV, /!!loc\.writingTask &&/);
-    assert.match(NAV, /!this\._resolveLocationResponse\(responses, this\.currentLocationIndex, null\)/);
+    assert.match(NAV, /!this\._resolveLocationResponse\(responses, this\.currentLocationIndex, null, true\)/);
     assert.match(NAV, /nextBtn\.disabled = isLast \|\| needsReport;/);
 });
 

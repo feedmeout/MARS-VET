@@ -187,17 +187,19 @@
 
         var box = el(doc, 'div', null);
         box.id = 'station-cards';
-        box.appendChild(el(doc, 'span', 'materials-label', t('cardsLabel')));
+        var note = el(doc, 'div', null);
+        note.id = 'station-cards-preset-note';
+        note.setAttribute('role', 'status');
+        box.appendChild(note);
+        var label = el(doc, 'label', 'materials-label', t('cardsLabel'));
+        label.htmlFor = 'station-cards-scenario';
+        box.appendChild(label);
         var controls = el(doc, 'div', 'sc-controls');
         var select = el(doc, 'select');
         select.id = 'station-cards-scenario';
         select.appendChild(el(doc, 'option', null, '—'));
         select.firstChild.value = '';
-        scenarioList().forEach(function (s) {
-            var o = el(doc, 'option', null, scenarioName(s));
-            o.value = s.id;
-            select.appendChild(o);
-        });
+        var manifest = null;
         var btn = el(doc, 'button', 'btn btn-primary', t('cardsButton'));
         btn.type = 'button';
         btn.id = 'station-cards-btn';
@@ -212,11 +214,29 @@
         box.appendChild(out);
         section.appendChild(box);
 
+        function noCards() {
+            msg.textContent = typeof global.hubT === 'function'
+                ? global.hubT('hub.pm.noStations', 'The scenario has no station cards.')
+                : 'The scenario has no station cards.';
+        }
+        loadManifest().then(function (data) {
+            manifest = data;
+            scenarioList().forEach(function (s) {
+                if (!stationsFor(data, s.id).length) return;
+                var o = el(doc, 'option', null, scenarioName(s));
+                o.value = s.id;
+                select.appendChild(o);
+            });
+            if (select.dataset && select.dataset.preset) select.value = select.dataset.preset;
+            if (!select.value && ((select.dataset && select.dataset.preset) || select.children.length === 1)) noCards();
+        }).catch(noCards);
+
         btn.addEventListener('click', function () {
             msg.textContent = '';
             var id = select.value;
             var scenario = scenarioList().filter(function (s) { return s.id === id; })[0];
             if (!scenario) { msg.textContent = t('cardsPick'); return; }
+            if (!stationsFor(manifest, id).length) { noCards(); return; }
             // Opened inside the click so a pop-up blocker lets it through; the
             // sheets are written once they are built.
             var win = null;

@@ -6,8 +6,7 @@
  * Each public function below renders one of the .ms-* surfaces from an
  * existing live-state hook (offline, marker-lost, completion, undo
  * window, vocabulary-mastered). The CSS does the visual work; the
- * module just produces the markup, wires accessibility (aria-live,
- * role="dialog", focus trap), and hides itself when the underlying
+ * module produces the markup and hides it when the underlying
  * state clears.
  *
  *   MarsStates.renderStateCard(target, variant, { title, body, cta, … })
@@ -47,7 +46,7 @@
     }
 
     /**
-     * Put an undo strip in the page, never over it. On the writing page it goes right
+     * Put the review or undo strip in the page. On the writing page it goes right
      * after the Submit bar, where the report was just sent, ahead of the
      * feedback and its Continue; on any other screen right under the
      * header, where the coaching notes stand. Until then it was fixed over
@@ -224,10 +223,10 @@
         setTimeout(() => { if (el && el.parentNode) el.remove(); }, 320);
     }
 
-    // ===== §2  Submit-review modal ===========================================
+    // ===== §2  Submit review ================================================
 
     /**
-     * Render the pre-submit review modal. Returns a Promise that resolves
+     * Render the pre-submit review section. Returns a Promise that resolves
      * to 'submit' (user confirmed) or 'cancel' (user backed out / Esc).
      *
      * @param {object} options
@@ -242,32 +241,9 @@
      */
     function showSubmitReview(options = {}) {
         return new Promise((resolve) => {
-            // Backdrop scrim — reuse the legacy session-locked overlay class
-            // (it already exists in app-styles.css) and overlay the modal on top.
-            const overlay = document.createElement('div');
-            overlay.className = 'ms-modal-scrim';
-            // The scrim's styles are INLINE, so they beat any `.ms-modal-scrim`
-            // rule a stylesheet could add; the scroll behaviour has to be set
-            // here or not at all.
-            //
-            // `align-items:flex-start` + `overflow-y:auto` rather than
-            // `center`: a flex item centred by `align-items` overflows its
-            // container equally at both ends, and the top half of that
-            // overflow cannot be scrolled to. The modal carries `margin:auto`,
-            // which still centres it whenever there is room. Belt and braces
-            // for the modal's own `max-height` — that is expressed in `dvh`,
-            // and on a browser old enough to ignore `dvh` the `vh` fallback
-            // can still exceed the visible area on iOS.
-            overlay.style.cssText =
-                'position:fixed; inset:0; background:rgba(15,22,38,0.72); z-index:10000;' +
-                ' display:flex; align-items:flex-start; justify-content:center; padding:24px;' +
-                ' overflow-y:auto;';
-
             const titleId = 'ms-review-title-' + Date.now();
-            const modal = document.createElement('div');
+            const modal = document.createElement('section');
             modal.className = 'ms-submit-review';
-            modal.setAttribute('role', 'dialog');
-            modal.setAttribute('aria-modal', 'true');
             modal.setAttribute('aria-labelledby', titleId);
 
             const checklist = (options.checklist || []).map((row) => {
@@ -298,52 +274,36 @@
                     <button type="button" class="ms-review-submit" data-ms-submit>${escapeHtml(options.submitLabel || t('submit-review.submit', 'Submit response'))}</button>
                 </footer>
             `;
-            overlay.appendChild(modal);
-            document.body.appendChild(overlay);
+            placeInPage(modal);
 
-            // Focus trap — gather the focusable nodes inside the modal and cycle
-            // Tab / Shift+Tab between first and last. Stash the previously
-            // focused element so we can restore on close.
             const previouslyFocused = document.activeElement;
-            const focusables = () => modal.querySelectorAll(
-                'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
-            );
-            const first = () => focusables()[0];
-            const last = () => {
-                const list = focusables();
-                return list[list.length - 1];
-            };
             const onKeyDown = (e) => {
-                if (e.key === 'Escape') { e.preventDefault(); close('cancel'); return; }
-                if (e.key !== 'Tab') return;
-                const focusableList = focusables();
-                if (focusableList.length === 0) return;
-                if (e.shiftKey && document.activeElement === first()) {
-                    e.preventDefault(); last().focus();
-                } else if (!e.shiftKey && document.activeElement === last()) {
-                    e.preventDefault(); first().focus();
-                }
+                if (e.key === 'Escape') { e.preventDefault(); close('cancel'); }
             };
+            // The checklist and word count belong to the draft as it was when Submit was pressed.
+            const onEdit = (e) => {
+                if (e.target.closest('.writing-area')) close('cancel', false);
+            };
+            document.addEventListener('input', onEdit);
             document.addEventListener('keydown', onKeyDown);
 
-            const close = (result) => {
+            const close = (result, restoreFocus = true) => {
+                document.removeEventListener('input', onEdit);
                 document.removeEventListener('keydown', onKeyDown);
-                overlay.remove();
-                if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+                takeOut(modal);
+                if (restoreFocus && previouslyFocused && typeof previouslyFocused.focus === 'function') {
                     try { previouslyFocused.focus(); } catch (_) { /* noop */ }
                 }
                 resolve(result);
             };
 
+            options.onOpen?.(() => close('cancel', false));
             modal.querySelector('[data-ms-submit]').addEventListener('click', () => close('submit'));
             modal.querySelector('[data-ms-cancel]').addEventListener('click', () => close('cancel'));
-            // Click on scrim (outside modal) cancels
-            overlay.addEventListener('click', (e) => { if (e.target === overlay) close('cancel'); });
 
-            // Focus the primary action on next paint (gives screen readers
-            // time to announce the dialog title first).
             requestAnimationFrame(() => {
                 modal.querySelector('[data-ms-submit]')?.focus();
+                modal.scrollIntoView({ block: 'nearest' });
             });
         });
     }

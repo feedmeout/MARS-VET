@@ -31,7 +31,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, loadUmd, MV_CORE } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -52,8 +52,14 @@ const stripHtmlComments = (s) => s.replace(/<!--[\s\S]*?-->/g, '');
 // ---------------------------------------------------------------------------
 
 test('the questionnaire CSV pseudonymises the class', () => {
-    assert.match(code(DATA_EXPORT),
-        /if \(c === 'class_id'\) return this\.escapeCSV\(this\.pseudonymiseId\(r\.classId\) \|\| ''\);/);
+    const { DataExport } = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js'], {
+        PseudonymisedIds: { translate: (v) => v === 'Typed_Class' ? 'C02' : v },
+    });
+    const csv = DataExport.questionnairesToCSV([{ classId: 'Typed_Class' }, { classId: 'Unknown_Class' }]);
+    const [header, ...rows] = csv.split('\n');
+    const col = header.split(',').indexOf('class_id');
+    assert.deepEqual(rows.map((line) => line.split(',')[col]), ['C02', '']);
+    assert.doesNotMatch(csv, /Typed_Class|Unknown_Class/);
 });
 
 test('it now agrees with the value space analysis_main uses', () => {

@@ -811,10 +811,7 @@ service cloud.firestore {
     // firebase-service.js stamp it on every write). A teacher may read only
     // sessions stamped with their own uid; verified admins read everything.
     //
-    //   - `request.auth != null` is not a teacher check: every student signs
-    //     in anonymously. The owner check below means an anonymous student's
-    //     uid never equals a teacher's uid, and another teacher's uid never
-    //     matches the stamp.
+    //   - A matching stamp alone grants no access after teacher activation is revoked.
     //   - LEGACY DOCS (written before stamping) have no teacherUid: the owner
     //     comparison errors → denied, so they are ADMIN-ONLY by design. A
     //     backfill (Admin SDK bypasses rules) can attribute them later.
@@ -889,7 +886,7 @@ service cloud.firestore {
         d.get('userId', null) in [null, request.auth.uid];
     }
     match /sessions/{sessionId} {
-      allow read: if (request.auth != null &&
+      allow read: if (isTeacher() &&
           request.auth.uid == resource.data.teacherUid) ||
         isExistingAdmin();
       allow create: if request.auth != null && isValidSession() &&
@@ -1115,7 +1112,7 @@ service cloud.firestore {
       return m.size() > 40 ? 1000000 : m.keys().concat(m.values()).join('').size();
     }
     match /events/{eventId} {
-      allow read: if (request.auth != null &&
+      allow read: if (isTeacher() &&
           request.auth.uid == resource.data.teacherUid) ||
         isExistingAdmin();
       allow create: if request.auth != null && isValidEvent();
@@ -1192,9 +1189,9 @@ service cloud.firestore {
     // reads `events` and writes `gradingDecisions` (see hub.html), and no
     // module under ar-app/ references the collection. Historical docs may
     // still exist (the erasure cascade still covers them via the Admin SDK,
-    // which bypasses rules), so teacher read stays; everything else is denied.
+    // which bypasses rules). Only admins can read them.
     match /writingSubmissions/{submissionId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin();
     }
 
     // Pending submissions - transactional submit window.
@@ -1470,10 +1467,7 @@ service cloud.firestore {
       // it), so the exists()/get() pair resolves to a single cached document
       // access rather than one per grade.
       //
-      // `gradedBy` is the grading teacher's e-mail, and the rule exposes it
-      // to a student on a decision for their own team, so it is their own
-      // teacher's school address. The roster scope keeps a colleague's from
-      // being exposed.
+      // `gradedBy` holds the grading teacher's sign-in e-mail, with no domain check.
       allow read: if (isTeacher() && resource.data.teacherUid == request.auth.uid)
         || isExistingAdmin()
         || (request.auth != null
@@ -1678,6 +1672,41 @@ service cloud.firestore {
 
       allow delete: if isTeacher() && teamOwnedByCaller();
 
+      // TeamManager allows at most four seats. A role claim or release changes only the caller's role.
+      function studentMembershipOk(old, next, email) {
+        let before = old.get('members', []);
+        let after = next.members;
+        let n = before.size();
+        let i = n > 0 && before[0].get('email', '').lower() == email ? 0 :
+                n > 1 && before[1].get('email', '').lower() == email ? 1 :
+                n > 2 && before[2].get('email', '').lower() == email ? 2 :
+                n > 3 && before[3].get('email', '').lower() == email ? 3 : -1;
+        let captain = old.get('captainId', null);
+        let newCaptain = next.get('captainId', null);
+        let size = old.get('maxSize', null);
+        let newSize = next.get('maxSize', null);
+        let reset = after.size() == 0 && captain != 'teacher' && newCaptain == null;
+        let configured = old.get('isConfigured', false);
+        return before is list && after is list &&
+          (next.get('isFull', false) == old.get('isFull', false) ||
+            next.isFull == (after.size() >= (newSize == null ? 4 : newSize))) && (
+          (i == -1 && n < 4 && after.size() == n + 1 && (n == 0 || after[0:n] == before) &&
+            after[n].email.lower() == email && !(after[n].get('id', '') in ['teacher', captain]) &&
+            (newCaptain == captain || (n == 0 && captain == null && newCaptain == after[n].id)) &&
+            (newSize == size || (newSize in [2, 3, 4] && (size == null || newSize > size))) &&
+            (next.get('isConfigured', false) == configured || (n == 0 && next.isConfigured == true))) ||
+          (i >= 0 && after.size() == n - 1 && after == before.removeAll([before[i]]) &&
+            (newCaptain == captain || (captain == before[i].id && newCaptain == (after.size() == 0 ? null : after[0].id))) &&
+            (newSize == size || (reset && newSize == null)) &&
+            (next.get('isConfigured', false) == configured || (reset && next.isConfigured == false))) ||
+          (after.size() == n && newCaptain == captain && newSize == size &&
+            next.get('isConfigured', false) == configured && (after == before ||
+              (i >= 0 && (i == 0 || after[0:i] == before[0:i]) &&
+                (i + 1 == n || after[i + 1:n] == before[i + 1:n]) &&
+                after[i].diff(before[i]).affectedKeys().hasOnly(['role']))))
+        );
+      }
+
       // The roster is the trust anchor for auto-placement. A student (any
       // authenticated non-teacher) joining or leaving may change ONLY the
       // membership-related fields — never roster / code / classId / name /
@@ -1696,7 +1725,8 @@ service cloud.firestore {
         || (verifiedPerson()
             && request.auth.token.email.lower() in resource.data.get('roster', [])
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['members', 'captainId', 'maxSize', 'isConfigured', 'isFull', 'updatedAt']));
+                 .hasOnly(['members', 'captainId', 'maxSize', 'isConfigured', 'isFull', 'updatedAt'])
+            && studentMembershipOk(resource.data, request.resource.data, request.auth.token.email.lower()));
     }
 
     // Role rotation history - tracking learner role assignments. One doc per
@@ -1796,9 +1826,7 @@ service cloud.firestore {
     // pretest_surveys, posttest_surveys, paper_micro_surveys and
     // questionnaires hold respondents' age, gender, L1, years_english and
     // S-FLCAS / WTC / cognitive-load scores, keyed by a pseudonym that joins
-    // across all of them. Every student signs in anonymously, so an
-    // `auth != null` read would be effectively public. Reads are
-    // teacher-gated, matching the /paperProgress rule below.
+    // across all of them. Only admins read the legacy collections.
     //
     // No shipped client writes diagnosticResults, consents, pretest_surveys,
     // posttest_surveys or team_metrics: the only module referencing the
@@ -1814,10 +1842,9 @@ service cloud.firestore {
 
     // Diagnostic results - quiz result storage
     // No client writes it, so there is no create rule; an open create would
-    // only admit forged rows. Historical docs stay teacher-readable (the
-    // erasure cascade reaches them through the Admin SDK).
+    // only admit forged rows. Historical docs are admin-only.
     match /diagnosticResults/{resultId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin();
     }
 
     // Learner profiles - CEFR learner model data.
@@ -1825,11 +1852,7 @@ service cloud.firestore {
     // CEFR level + level history, so an open read would expose
     // identity-linked assessment data, the opposite of the pseudonymisation
     // the rest of the app enforces.
-    // Write is gated to real teachers: CEFR levels are teacher-set (see
-    // scenarios-shared.js, "CEFR levels are set by TEACHERS, not estimated
-    // from student writing"), and there is no client web-SDK writer. An
-    // `auth != null` write would let any anonymous student overwrite any
-    // learner's profile (doc id = sanitised email).
+    // Only admins may write. There is no client web-SDK writer.
     match /learnerProfiles/{profileId} {
       // Read is teacher-only. `auth != null` is true for the entire cohort
       // because every student signs in anonymously, and `read` grants list
@@ -1841,7 +1864,7 @@ service cloud.firestore {
       // for that reason. The rule keeps it closed for when something starts
       // writing it.
       allow read: if isTeacher();
-      allow write: if isTeacher();
+      allow write: if isExistingAdmin();
     }
 
     // ==========================================
@@ -1850,26 +1873,23 @@ service cloud.firestore {
 
     // Consents - research consent tracking
     // No client writes it, so there is no create rule; an open create would
-    // only admit forged rows. Historical docs stay teacher-readable (the
-    // erasure cascade reaches them through the Admin SDK).
+    // only admit forged rows. Historical docs are admin-only.
     match /consents/{consentId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin();
     }
 
     // Pre-test surveys
     // No client writes it, so there is no create rule; an open create would
-    // only admit forged rows. Historical docs stay teacher-readable (the
-    // erasure cascade reaches them through the Admin SDK).
+    // only admit forged rows. Historical docs are admin-only.
     match /pretest_surveys/{surveyId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin();
     }
 
     // Post-test surveys
     // No client writes it, so there is no create rule; an open create would
-    // only admit forged rows. Historical docs stay teacher-readable (the
-    // erasure cascade reaches them through the Admin SDK).
+    // only admit forged rows. Historical docs are admin-only.
     match /posttest_surveys/{surveyId} {
-      allow read: if isTeacher();
+      allow read: if isExistingAdmin();
     }
 
     // Paper micro-surveys - in-session quick feedback (create by any signed-in
@@ -1931,50 +1951,28 @@ service cloud.firestore {
       // the key links the two. It must be in the allowlist, since an unlisted
       // key rejects the whole document.
       //
-      // Create and update share one validator, and both need a signed-in
-      // caller, anonymous included: the page signs in before it writes
-      // (js/kiosk-auth.js), so an unauthenticated write can only come from
-      // outside the app.
-      //
-      // The writer uses a deterministic doc id and .set(), so a retry
-      // rewrites the same document rather than filing a second copy
-      // (research-questionnaire.html saveDoc). That retry is an update, so
-      // update has to be allowed: if it were denied, the caller would treat
-      // the wave as unsent and re-queue it, the app would keep offering a
-      // form the student already completed, and a second fill-in (with a new
-      // id) would put two contradictory rows for one participant and
-      // timepoint in the export, which does not dedupe on
-      // (student_id, timepoint).
-      //
-      // The update is identity-pinned: a retry may rewrite its own content but
-      // may not move the row to another student, another wave or another
-      // teacher (nor claim an older, owner-less row for one). Same
-      // create-and-update-share-a-validator shape as isValidTeamDraft and
-      // isValidTeamDecision above.
-      allow update: if request.auth != null && isValidQuestionnaire() &&
-        request.resource.data.get('studentId', '') == resource.data.get('studentId', '') &&
-        request.resource.data.get('timepoint', '') == resource.data.get('timepoint', '') &&
-        request.resource.data.get('id', '') == resource.data.get('id', '') &&
-        request.resource.data.get('teacherUid', null) == resource.data.get('teacherUid', null);
+      // saveDoc retries a timed-out .set() with the identical queued document.
+      allow update: if request.auth != null && request.resource.data == resource.data;
       allow create: if request.auth != null && isValidQuestionnaire();
     }
 
     function isValidQuestionnaire() {
-      return request.resource.data.keys().hasOnly(
-          ['id', 'timepoint', 'studentId', 'paperStudentId', 'classId', 'condition', 'timestamp',
-           'teacherUid',
+      let wave = request.resource.data.get('timepoint', '');
+      let common = ['id', 'timepoint', 'studentId', 'classId', 'timestamp',
            'sflcas_1', 'sflcas_2', 'sflcas_3', 'sflcas_4',
            'sflcas_5', 'sflcas_6', 'sflcas_7', 'sflcas_8',
            'wtc_meaning_1', 'wtc_meaning_2', 'wtc_meaning_3',
            'wtc_meaning_4', 'wtc_meaning_5',
            'wtc_form_1', 'wtc_form_2', 'wtc_form_3',
-           'wtc_form_4', 'wtc_form_5',
-           'icl_1', 'icl_2', 'ecl_1', 'ecl_2', 'ecl_3', 'gcl_1', 'gcl_2',
-           'manip_asymmetry', 'manip_sharing', 'manip_role_clarity',
-           'age', 'gender', 'l1', 'years_english',
-           'prior_ar_experience', 'prior_vr_experience']
-        ) &&
-        request.resource.data.get('timepoint', '') in ['T1', 'T2', 'T3'] &&
+           'wtc_form_4', 'wtc_form_5'];
+      let demographics = ['age', 'gender', 'l1', 'years_english', 'prior_ar_experience', 'prior_vr_experience'];
+      let followup = common.concat(['manip_asymmetry', 'manip_sharing', 'manip_role_clarity']);
+      let load = ['icl_1', 'icl_2', 'ecl_1', 'ecl_2', 'ecl_3', 'gcl_1', 'gcl_2'];
+      return request.resource.data.keys().hasOnly(followup.concat(load).concat(demographics)
+          .concat(['teacherUid', 'paperStudentId', 'condition'])) &&
+        ((wave == 'T1' && request.resource.data.keys().hasAll(common.concat(demographics))) ||
+         (wave == 'T2' && request.resource.data.keys().hasAll(followup.concat(load))) ||
+         (wave == 'T3' && request.resource.data.keys().hasAll(followup))) &&
         strUnder(request.resource.data, 'id', 256) &&
         strUnder(request.resource.data, 'studentId', 256) &&
         strUnder(request.resource.data, 'paperStudentId', 256) &&
@@ -2153,14 +2151,12 @@ service cloud.firestore {
     // Session flags - data-export QA annotations on sessions. Written only by
     // the teacher hub's data-export tool (loaded only in hub.html). Gate to
     // real teachers so an anonymous student can't annotate/flag research data.
-    // A flag is read by the teacher who owns its session (the doc id is the
-    // session id) or an admin; a list is an admin's.
+    // The session owner or an admin can read and write a flag. Only admins can list.
     match /session_flags/{sessionId} {
-      allow get: if isExistingAdmin() || (isTeacher() &&
+      allow get, write: if isExistingAdmin() || (isTeacher() &&
         exists(/databases/$(database)/documents/sessions/$(sessionId)) &&
         get(/databases/$(database)/documents/sessions/$(sessionId)).data.get('teacherUid', null) == request.auth.uid);
       allow list: if isExistingAdmin();
-      allow write: if isTeacher();
     }
 
     // ==========================================

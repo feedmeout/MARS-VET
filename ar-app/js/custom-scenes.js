@@ -118,7 +118,10 @@
                     console.warn('[CustomScenes] lookup failed:', err && err.message);
                     return null;
                 });
-        })();
+        })().then(function (doc) {
+            if ((!doc || !doc.image) && cache.get(key) === p) cache.delete(key);
+            return doc;
+        });
         cache.set(key, p);
         return p;
     }
@@ -238,11 +241,31 @@
         };
     }
 
+    // Both student pages must keep the original station behind a printed AR card.
+    function forStudent(custom, original) {
+        var condition;
+        try {
+            condition = (JSON.parse(global.localStorage.getItem('marsvet-condition') || 'null') || {}).condition;
+        } catch (e) { return custom; }
+        if (typeof condition !== 'string' || !global.ResearchConfig.isARCondition(condition)) return custom;
+        if (!original) return null;
+        return {
+            ...custom,
+            locations: custom.locations.map(function (loc) {
+                if (!loc.customSceneId) return loc;
+                return original.locations.find(function (station) {
+                    return station.id === loc.id && station.sceneImage && !station.customSceneId;
+                }) || loc;
+            })
+        };
+    }
+
     function clearCache() { cache.clear(); }
 
     global.CustomScenes = {
         docIdFor: docIdFor,
         getForLocation: getForLocation,
+        forStudent: forStudent,
         toSpecScene: toSpecScene,
         toScenarioHotspots: toScenarioHotspots,
         toEngineScene: toEngineScene,

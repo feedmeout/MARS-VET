@@ -46,11 +46,7 @@
  * clue, so a student who lowers the phone to answer still sees it, until the
  * card is found again (with the hold off, also until the clue is closed).
  *
- * The student's choice: wherever the
- * camera could run at a station (usable(): the switch, the ordinary demo
- * included, or the camera demo, at a station fit for it), the AR view has a
- * camera button. It turns the camera off, back to the screen view, or on
- * where it did not start by itself (the ordinary demo, after a fallback).
+ * Only demos and opted-in local tests have the camera button at usable stations.
  * The choice holds for the tab (CameraARConfig.wanted()), and each press
  * logs ar_camera_choice {scenario, location, role, on} (choose()).
  *
@@ -166,7 +162,7 @@
     function cfg() { return global.CameraARConfig || null; }
     function enabled() { var c = cfg(); return !!(c && c.enabled()); }
     // Where the camera can run in this tab at all, and whether a station
-    // opens in it: the student's choice for the tab, else the switch
+    // opens in it: a demo or test choice, else the switch
     // (CameraARConfig.available and wanted). A config without them answers with enabled(), as before.
     function available() { var c = cfg(); return !!(c && (typeof c.available === 'function' ? c.available() : c.enabled())); }
     function wanted() { var c = cfg(); return !!(c && (typeof c.wanted === 'function' ? c.wanted() : c.enabled())); }
@@ -197,9 +193,7 @@
     // ── decisions ───────────────────────────────────────────────────────
 
     /**
-     * Whether a station opens in the camera. The student's choice for the
-     * tab, else the switch (or a camera-demo tab, js/camera-ar-config.js),
-     * then the station (stationFits).
+     * Whether the tab wants the camera and the station fits.
      */
     function eligible(info) {
         if (!info || !wanted()) return false;
@@ -208,8 +202,7 @@
 
     /**
      * Whether the camera could run at a station: the camera mode available
-     * in the tab and the station fit for it. The AR view's camera button
-     * shows wherever it is true.
+     * in the tab and the station fit for it.
      */
     function usable(info) { return !!info && available() && stationFits(info); }
 
@@ -381,7 +374,7 @@
             return fx.startTracking(s, events).then(function (t) {
                 if (done) { try { t.stop(); } catch (e) { /* gone */ } return; }
                 tracker = t;
-                if (state === 'starting') state = 'searching';
+                if (state === 'starting') { clearTimer(); state = 'searching'; }
                 fx.onLive();
                 armNoLock();
             }, function () { fail('error'); });
@@ -390,14 +383,17 @@
             start: function () {
                 if (state !== 'idle') return;
                 if (!fx.hasCamera()) { fail('unavailable'); return; }
-                state = 'prompting';
+                state = 'starting';
+                timer = fx.setTimeout(function () { fail('error'); }, 20000);
                 fx.onPrompt();
                 var opened;
                 try { opened = Promise.resolve(fx.openCamera()); } catch (e) { opened = Promise.reject(e); }
                 opened.then(function (s) {
+                    if (done) {
+                        if (s !== liveStream) s.getTracks().forEach(function (t) { t.stop(); });
+                        return null;
+                    }
                     stream = s;
-                    if (done) return null;
-                    state = 'starting';
                     fx.onStarting(s);
                     return track(s);
                 }, function (err) { fail(reasonForCameraError(err)); })
@@ -679,12 +675,6 @@
         return global.navigator.mediaDevices.getUserMedia({
             audio: false,
             video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } }
-        }).then(function (s) {
-            // The camera turned off (the AR view's button) or the station left
-            // while the browser asked: the camera stops at once, never kept.
-            if (!cur) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* gone */ } return s; }
-            liveStream = s;
-            return s;
         });
     }
 
@@ -783,6 +773,16 @@
                 });
             }, TENSORS_FREE_MS);
         }
+        async function fetchCards(list) {
+            var bufs = [];
+            for (var i = 0; i < list.length && !stopped; i += 4) {
+                var batch = await Promise.all(list.slice(i, i + 4).map(function (t) {
+                    return global.fetch(t.mind).then(function (r) { return r.ok ? r.arrayBuffer() : null; }, function () { return null; });
+                }));
+                bufs.push(...batch);
+            }
+            return bufs;
+        }
         return Promise.all([loadMindAR(), fetch(mindUrl).then(function (r) {
             if (!r.ok) throw new Error('target ' + r.status);
             return r.arrayBuffer();
@@ -800,9 +800,7 @@
             if (!start && cards && cards.list) {
                 Promise.resolve(cards.list).then(function (list) {
                     if (stopped || !list || !list.length) return null;
-                    return Promise.all(list.map(function (t) {
-                        return global.fetch(t.mind).then(function (r) { return r.ok ? r.arrayBuffer() : null; }, function () { return null; });
-                    })).then(function (bufs) {
+                    return fetchCards(list).then(function (bufs) {
                         if (stopped) return;
                         var ks = [mindUrl], bs = [own];
                         bufs.forEach(function (b, i) { if (b) { ks.push(list[i].key); bs.push(b); } });
@@ -923,7 +921,8 @@
             '.cam-stage.is-held.is-zoomed .cam-caption{left:8px;top:8px;bottom:auto;transform:none;max-width:calc(100% - 150px);text-align:left;padding:6px 10px;font-size:12px}',
             '.cam-notice{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:40;width:min(92%,460px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(11,16,24,.95);color:#F7F9FB;border:1px solid rgba(247,249,251,.16);border-left:4px solid #0D5DC1;border-radius:9px;padding:9px 34px 9px 12px;font:500 clamp(12px,3.2vw,14px)/1.3 "Commissioner",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)}',
             '.cam-notice.cam-notice--inline{position:relative;left:auto;top:auto;transform:none;z-index:auto;width:auto;margin:0 0 8px;box-shadow:none;flex:none}',
-            '.cam-notice .cam-msg{flex:1 1 200px}',
+            '.cam-notice .cam-msg{flex:1 1 200px;text-align:justify}',
+            '.cam-notice .cam-msg:lang(el){-webkit-hyphens:auto;hyphens:auto}',
             '.cam-notice .cam-retry{flex:0 0 auto;border:0;border-radius:6px;background:#0D5DC1;color:#fff;font:700 13px/1 "Commissioner",system-ui,sans-serif;padding:10px 12px;min-height:40px;cursor:pointer}',
             '.cam-notice .cam-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:rgba(247,249,251,.16);color:#F7F9FB;font:700 15px/1 sans-serif;cursor:pointer}',
             // 44 px targets on a touch screen: "Try
@@ -1669,7 +1668,7 @@
                 }).then(function (t) { c.tracker = t; return t; });
             },
             onPrompt: function () { setCaption(''); },
-            onStarting: function () { setCaption(copy(lang, 'starting')); },
+            onStarting: function (s) { liveStream = s; setCaption(copy(lang, 'starting')); },
             onLive: function () {
                 if (c.liveAt == null) c.liveAt = global.performance.now();
                 if (c.stage) c.stage.classList.add('is-scanning');
@@ -1754,7 +1753,7 @@
     function startCurrent() { if (cur && cur.start) cur.start(); }
 
     /**
-     * The student pressed the AR view's camera button: on opens the station in the camera, off goes back to
+     * The demo or test camera button opens the camera or returns to
      * the screen view. The choice holds for the tab (CameraARConfig.setChoice)
      * and logs ar_camera_choice. Off leaves the camera at once (its time is
      * logged and the stream stops). Either way the scene viewer then

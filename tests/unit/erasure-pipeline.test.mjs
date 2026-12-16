@@ -1,0 +1,240 @@
+// Fails against the unmodified tree: 11 of 14.
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { repoSource } from './source.mjs';
+import { eraseRecord } from '../../scripts/backup-lib.mjs';
+import { deleteAuthAccount } from '../../scripts/erasure-auth-account.mjs';
+
+const source = repoSource('scripts/process-deletion-requests.mjs');
+const body = source.slice(source.indexOf('const CASCADE ='), source.indexOf('async function main()'));
+const removed = Symbol('delete');
+const FieldValue = { delete: () => removed, serverTimestamp: () => 'now', increment: () => 1 };
+
+function processor(request, docs, dryRun = false) {
+    const logs = [];
+    const deleted = [];
+    const log = (...args) => logs.push(args.join(' '));
+    docs.deletionRequests = { req: { status: 'approved', ...request } };
+    const req = docs.deletionRequests.req;
+    const db = {
+        collection(name) {
+            const rows = docs[name] ||= {};
+            function doc(id) {
+                const ref = {
+                    get: async () => ({
+                        id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => rows[id]?.[k],
+                    }),
+                    update(data) {
+                        assert.ok(rows[id]);
+                        for (const [k, v] of Object.entries(data)) {
+                            if (v === removed) delete rows[id][k];
+                            else rows[id][k] = v;
+                        }
+                    },
+                    set(data, opts) {
+                        if (!opts?.merge || !rows[id]) rows[id] = {};
+                        ref.update(data);
+                    },
+                    delete() { delete rows[id]; },
+                };
+                return ref;
+            }
+            const filters = [];
+            let limit = Infinity;
+            return {
+                doc,
+                where(k, op, v) {
+                    assert.ok(['==', '<='].includes(op));
+                    filters.push((id) => op === '==' ? rows[id][k] === v : rows[id][k] <= v);
+                    return this;
+                },
+                orderBy() { return this; },
+                limit(n) { limit = n; return this; },
+                startAfter(cursor) { filters.push((id) => id > cursor.id); return this; },
+                async get() {
+                    const ids = Object.keys(rows).sort().filter((id) => filters.every((f) => f(id))).slice(0, limit);
+                    return { empty: !ids.length, size: ids.length, docs: await Promise.all(ids.map((id) => doc(id).get())) };
+                },
+            };
+        },
+        batch() {
+            const ops = [];
+            return {
+                update: (ref, data) => ops.push(() => ref.update(data)),
+                delete: (ref) => ops.push(() => ref.delete()),
+                commit: async () => ops.forEach((op) => op()),
+            };
+        },
+    };
+    const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS',
+        body + '\nreturn { markRequest, purgeExpired, cancelRequest };');
+    const api = load(db, FieldValue, { deleteUser: (uid) => deleted.push(uid) }, deleteAuthAccount, dryRun,
+        { log, warn: log, error: log }, 7);
+    return {
+        req, deleted, logs,
+        mark: async () => api.markRequest(await db.collection('deletionRequests').doc('req').get()),
+        purge: () => { req.purgeAfter = new Date(0); return api.purgeExpired(); },
+        cancel: () => api.cancelRequest('req'),
+    };
+}
+
+test('one claim supplies the missing uid for marking, purge and the audit', async () => {
+    const docs = {
+        studentIdClaims: { account: { pseudoId: 'S007' }, other: { pseudoId: 'S008' } },
+        students: { account: { name: 'Student' }, other: {} }, users: { account: {} },
+        teamDrafts: { t: { writerUid: 'account', text: 'report' } },
+    };
+    const h = processor({ pseudonym: 'S007' }, docs);
+    await h.mark();
+    for (const key of ['users', 'students', 'studentIdClaims']) assert.equal(docs[key].account._erasureRequestId, 'req');
+    assert.equal(docs.erasureAudit.req.authUid, 'account');
+    await h.purge();
+    for (const key of ['users', 'students', 'studentIdClaims']) assert.equal(docs[key].account, undefined);
+    assert.deepEqual(docs.students.other, {});
+    assert.deepEqual(docs.teamDrafts.t, { text: 'report' });
+    assert.deepEqual(h.deleted, ['account']);
+    assert.equal(h.req.namedAccount, true);
+    assert.equal(h.req.authUid, undefined);
+});
+
+for (const n of [0, 2]) {
+    test(`${n} claims leave accounts untouched and log the reason without identifiers`, async () => {
+        const docs = {
+            studentIdClaims: n ? { acctA: { pseudoId: 'S007' }, acctB: { pseudoId: 'S007' } } : {},
+            users: { acctA: {}, acctB: {} }, events: { e: { participantId: 'S007' } },
+        };
+        const h = processor({ pseudonym: 'S007', authUid: null }, docs);
+        await h.mark();
+        assert.deepEqual(docs.users, { acctA: {}, acctB: {} });
+        assert.equal(docs.events.e._erasureRequestId, 'req');
+        assert.match(h.logs.join(' '), n ? /multiple|more than one/i : /no claim|no account/i);
+        assert.doesNotMatch(h.logs.join(' '), /S007|acctA|acctB/);
+    });
+}
+
+test('shared reports stay visible through mark and lose only matching authors at purge', async () => {
+    const docs = {
+        teamDrafts: { a: { text: 'ours', writerUid: 'u' }, b: { writerUid: 'other' } },
+        pendingSubmissions: {
+            a: { responseText: 'ours', userText: 'words', recorderStudentId: 'S001', finalizedBy: 'S002' },
+            b: { recorderStudentId: 'S002', finalizedBy: 'S001', status: 'final' },
+            c: { recorderStudentId: 'S001', finalizedBy: 'S001', submittedByRole: 'recorder' },
+            d: { recorderStudentId: 'u', finalizedBy: 'u', responseText: 'fallback' },
+        },
+    };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    const before = structuredClone([docs.teamDrafts, docs.pendingSubmissions]);
+    await h.mark();
+    assert.deepEqual([docs.teamDrafts, docs.pendingSubmissions], before);
+    await h.purge();
+    assert.deepEqual(docs.teamDrafts, { a: { text: 'ours' }, b: { writerUid: 'other' } });
+    assert.deepEqual(docs.pendingSubmissions, {
+        a: { responseText: 'ours', userText: 'words', finalizedBy: 'S002' },
+        b: { recorderStudentId: 'S002', status: 'final' }, c: { submittedByRole: 'recorder' },
+        d: { responseText: 'fallback' },
+    });
+});
+
+const tagged = { _erasurePending: true, _erasureRequestId: 'req', _erasureMarkedAt: 'then' };
+for (const action of ['cancel', 'purge']) {
+    test(`${action} clears old submission tags and keeps the text`, async () => {
+        const doc = { responseText: 'ours', recorderStudentId: 'S001' };
+        const docs = { pendingSubmissions: { old: { ...doc, ...tagged } } };
+        const h = processor({ pseudonym: 'S001', status: 'marked' }, docs);
+        await h[action]();
+        assert.deepEqual(docs.pendingSubmissions.old, action === 'cancel' ? doc : { responseText: 'ours' });
+    });
+}
+
+test('backups preserve both report copies without the author or old tags', () => {
+    const done = [{ requestId: 'req', pseudonym: 'S001', authUid: 'u' }];
+    const draft = { p: 'teamDrafts/a', d: { text: 'ours', writerUid: 'u' } };
+    const report = { p: 'pendingSubmissions/a', d: { ...tagged, responseText: 'ours', recorderStudentId: 'S001', finalizedBy: 'S002' } };
+    assert.deepEqual(eraseRecord(draft, done).d, { text: 'ours' });
+    assert.deepEqual(eraseRecord(report, done).d, { responseText: 'ours', finalizedBy: 'S002' });
+    assert.deepEqual(eraseRecord({ p: report.p, d: { recorderStudentId: 'u', finalizedBy: 'u', status: 'final' } }, done).d,
+        { status: 'final' });
+});
+
+test('purge catches late rows past a page of marks, new uid docs and a late submission', async () => {
+    const docs = { events: {}, students: {}, pendingSubmissions: {} };
+    for (let i = 0; i < 500; i++) docs.events[i] = { participantId: 'S001' };
+    const h = processor({ pseudonym: 'S001', authUid: 'u' }, docs);
+    await h.mark();
+    docs.events.late = { participantId: 'S001' };
+    docs.events.other = { participantId: 'S002' };
+    docs.students.u = {};
+    docs.pendingSubmissions.new = { recorderStudentId: 'S001', responseText: 'ours' };
+    await h.purge();
+    assert.deepEqual(docs.events, { other: { participantId: 'S002' } });
+    assert.deepEqual(docs.students, {});
+    assert.deepEqual(docs.pendingSubmissions.new, { responseText: 'ours' });
+    assert.equal(h.req.status, 'done');
+    assert.equal(docs.erasureAudit.req.purgeCounts.events, 501);
+});
+
+for (const second of [{ teacherUid: 'schoolB' }, {}]) {
+    test(`paper id spanning schoolA and ${second.teacherUid || 'missing teacher'} is held before any mark`, async () => {
+        const docs = {
+            questionnaires: { a: { studentId: 'P_same', teacherUid: 'schoolA' } },
+            paper_micro_surveys: { b: { studentId: 'P_same', ...second } }, users: { u: {} },
+        };
+        const h = processor({ pseudonym: 'P_same', authUid: 'u' }, docs);
+        await h.mark();
+        assert.equal(h.req.status, 'pending');
+        assert.equal(h.req.autoReview.verified, false);
+        assert.match(h.logs.join(' '), /teacher/i);
+        assert.doesNotMatch(h.logs.join(' '), /P_same|schoolA|schoolB/);
+        assert.doesNotMatch(JSON.stringify(docs), /_erasure/);
+        assert.equal(await h.purge(), 0);
+    });
+}
+
+test('a late paper collision returns to review and releases earlier tags', async () => {
+    const a = { studentId: 'P_same', teacherUid: 't1' };
+    const docs = { questionnaires: { a: { ...a } } };
+    const h = processor({ pseudonym: 'P_same' }, docs);
+    await h.mark();
+    assert.equal(docs.questionnaires.a._erasureRequestId, 'req');
+    docs.questionnaires.b = { studentId: 'P_same', teacherUid: 't2' };
+    assert.equal(await h.purge(), 0);
+    assert.equal(h.req.status, 'pending');
+    assert.deepEqual(docs.questionnaires.a, a);
+    assert.equal(docs.questionnaires.b.teacherUid, 't2');
+});
+
+test('a different teacher past the first page blocks the whole paper request', async () => {
+    const docs = { events: {} };
+    for (let i = 0; i < 500; i++) docs.events[i] = { participantId: 'P_same', teacherUid: 't1' };
+    docs.events.last = { participantId: 'P_same', teacherUid: 't2' };
+    const h = processor({ pseudonym: 'P_same' }, docs);
+    await h.mark();
+    assert.equal(h.req.status, 'pending');
+    assert.doesNotMatch(JSON.stringify(docs.events), /_erasure/);
+});
+
+test('a dry run leaves a paper collision and a shared report unchanged', async () => {
+    const docs = { questionnaires: { a: { studentId: 'P_one' }, b: { studentId: 'P_one', teacherUid: 't' } } };
+    const h = processor({ pseudonym: 'P_one' }, docs, true);
+    await h.mark();
+    assert.equal(h.req.status, 'approved');
+    assert.doesNotMatch(JSON.stringify(docs), /_erasure/);
+    const report = { teamDrafts: { t: { text: 'ours', writerUid: 'u' } }, pendingSubmissions: { t: { recorderStudentId: 'S007' } } };
+    const dry = processor({ pseudonym: 'S007', authUid: 'u', status: 'marked' }, report, true);
+    assert.equal(await dry.purge(), 0);
+    assert.equal(dry.req.status, 'marked');
+    assert.equal(report.teamDrafts.t.writerUid, 'u');
+    assert.equal(report.pendingSubmissions.t.recorderStudentId, 'S007');
+    assert.deepEqual(dry.deleted, []);
+});
+
+test('a single paper scope, including all missing teachers, still purges', async () => {
+    for (const scope of [{ teacherUid: 't' }, {}]) {
+        const docs = { questionnaires: { a: { studentId: 'P_one', ...scope }, b: { studentId: 'P_one', ...scope } } };
+        const h = processor({ pseudonym: 'P_one' }, docs);
+        await h.mark();
+        assert.equal(h.req.status, 'marked');
+        await h.purge();
+        assert.deepEqual(docs.questionnaires, {});
+    }
+});

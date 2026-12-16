@@ -61,8 +61,9 @@ The GDPR processor is `scripts/process-deletion-requests.mjs`, run daily by
 (`GRACE_DAYS`, env `ERASURE_GRACE_DAYS`, default 7).
 
 Phase 1 tags matching docs `_erasurePending: true`, `_erasureRequestId: <deletionRequests
-doc id>`, `_erasureMarkedAt: <serverTimestamp>`. Phase 2 hard-deletes them after the
-window. Readers filter tagged docs through `ar-app/analytics/erasure-filter.js`
+doc id>`, `_erasureMarkedAt: <serverTimestamp>`. After the window, `purgeExpired`
+calls `markRequest` again under the same request id to include late arrivals, then
+`purgeByRequestId` hard-deletes tagged documents. Readers filter tagged docs through `ar-app/analytics/erasure-filter.js`
 (`window.MarsErasure.keep`), loaded by `index.html`, `scene-viewer.html`,
 `student-progress.html`, `hub.html`, `teacher-dashboard/index.html` and
 `analytics/teacher-dashboard.html`.
@@ -75,16 +76,22 @@ learner's pseudonym:
 | `participantId` | `events`, `sessions` |
 | `pseudonym` | `consents`, `diagnosticResults`, `writingSubmissions` |
 | `studentId` | `questionnaires`, `paper_micro_surveys`, `help-requests` |
-| `recorderStudentId` | `pendingSubmissions` |
 | `pseudoId` | `pseudonymised_ids` |
-| auth uid (doc id) | `users`, `students` — `UID_KEYED` |
+| auth uid (doc id) | `users`, `students`, `studentIdClaims` — `UID_KEYED` |
 
-Five shapes hold the pseudonym inside arrays or map keys, where no
-`where(keyField,'==',value)` can reach it. Those are **redacted in place at purge time**,
-never tagged: `redactTeamMembership` (`teams`), `redactPaperProgress` (`paperProgress`),
-`redactRoleRotation` (`roleRotationHistory`), `redactTeamShares` (`teamShares`),
-`redactFinalizedBy` (`pendingSubmissions.finalizedBy`), plus
-`scrubDeletedStudentTombstone` for the name/email on a `deletedStudents` doc.
+For an approved final `S###` without `authUid`, `markRequest` uses the document id
+of a unique `studentIdClaims.pseudoId` match. It records that uid on the request
+and audit. With no match or multiple matches it logs why and skips the uid marks.
+For `P_` codes it checks `teacherUid` across the whole cascade before writing
+marks, including when it repeats the scan. Mixed values return the request to
+`pending` for admin review. A missing teacher counts as a separate value.
+
+Shared documents are **redacted in place at purge time**. `redactReportField`
+removes the leaver's identifiers from `teamDrafts` and `pendingSubmissions`.
+Other redactors include `redactTeamMembership` (`teams`), `redactPaperProgress`
+(`paperProgress`), `redactRoleRotation` (`roleRotationHistory`),
+`redactTeamShares` (`teamShares`) and `scrubDeletedStudentTombstone` for the
+name and e-mail on a `deletedStudents` doc. Roster-only e-mails stay.
 `redactTeamMembership` also hands a team's `captainId` on, by the rule a teacher's
 removal of the student follows, and retires the team's `T###` in `pseudonymised_ids`.
 
@@ -100,15 +107,17 @@ data until the erasures are re-applied to them: every backup run does that, and
 `--apply-erasures` does only that, to be run after each completed erasure (the erasure
 workflow's run summary says when; docs/DEPLOY.md, "Monthly backup"). In a backup the
 erased learner's `captainId` becomes `null` and the erasure records lose the pair.
+`eraseRecord` in `scripts/backup-lib.mjs` applies the same report redactions.
 
-On the device, "Delete my data" removes the app's local storage and Firestore's offline
-cache (`MARSVET_clearFirestoreCache`, as sign-out does), then reloads the page.
+On the device, `ConsentManager.revokeConsent` and `handleRevokeConsent` in
+`ar-app/app.js` clear local data and Firestore's offline cache only after each
+request is confirmed or saved in `marsvet-erasure-queue`. Otherwise they preserve
+the ids and ask the student to retry with a connection.
 
-**Outside per-pupil erasure, by decision**: the team-written text in `teamDrafts` and
-`teamDecisions`, and the research archive (`researchArchive`). The team text is the
-team's joint work, keyed by team, scenario and role, with no pupil's pseudonym on it,
-so one pupil's erasure leaves it to the teammates who wrote it with them; the team id it
-is keyed by is retired, never re-used. The archive holds the records of a finished study
+**Outside per-pupil erasure, by decision** are the team's joint work in `teamDrafts`,
+`pendingSubmissions` and `teamDecisions` and the research archive (`researchArchive`).
+Teammates keep the text. The team id is retired and never reused.
+The archive holds the records of a finished study
 keyed by study codes, not platform users.
 
 ## App Check
@@ -311,7 +320,7 @@ Client-side substitute for an Admin-SDK account delete (Cloud Functions are not 
 - **Erasure**: cascade key `participantId`, through the Admin SDK processor. No client
   deletes a session, admins included (the LA dashboard's Clear Data clears the
   device's copy only).
-- **Rules**: `read` only if `request.auth.uid == resource.data.teacherUid` or admin, so a
+- **Rules**: `read` only for an activated teacher matching `teacherUid` or an admin, so a
   non-admin list query **must** filter by `teacherUid` and legacy/unstamped docs are
   admin-only; `create` a signed-in caller (anonymous included) and `isValidSession()`
   (key count, field sizes, `userId` null or the writer; a write refused before sign-in
@@ -405,7 +414,8 @@ Immutable, append-only research log.
   listener (`where('teacherUid','==',uid).where('timestamp','>=',…)`),
   `dashboard.js`, `analytics/data-export.js`.
 - **Erasure**: cascade key `participantId`.
-- **Rules**: `read` owner-teacher or admin; `create` a signed-in caller and
+- **Rules**: `read` by the activated teacher matching `teacherUid` or an admin.
+  `create` requires a signed-in caller and
   `isValidEvent()`: at most 24 keys, an `eventType` of `[A-Za-z0-9_.:-]` (no markup: the
   dashboard renders it), capped ids, `timestamp` an ISO string or a server timestamp,
   `data` a map, `userId` null or the writer. It enumerates no key set, so a new field
@@ -487,8 +497,9 @@ The transactional 30 s team-undo window.
   run as recovery for stale pending docs on the initial listener snapshot.
 - **Readers**: every teammate via `where('teamId','==',ctx.teamId).onSnapshot`
   (`initPendingSubmissionsListener`), driving the undo strip and final markers.
-- **Erasure**: cascade key `recorderStudentId`; `finalizedBy` is redacted separately
-  because it can carry a *teammate's* pseudonym.
+- **Erasure** keeps the document and text. At purge `redactReportField` removes
+  `recorderStudentId` and, via `redactFinalizedBy`, `finalizedBy` independently
+  when the field matches the leaver's pseudonym or uid.
 - **Rules**: TEAM-SCOPED — every read and write needs the caller's token e-mail on the
   team's teacher-written roster (`onTeamRoster`; a teamId with no `/teams` doc is a
   legacy channel any signed-in person may use), and the data's `teamId` must be the doc
@@ -503,7 +514,7 @@ The transactional 30 s team-undo window.
 | Field | Type | Meaning |
 |---|---|---|
 | `teamId` | string | team channel (rules cap 256) |
-| `recorderStudentId` | string \| null | submitter's `S###` — erasure key |
+| `recorderStudentId` | string \| null \| deleted | submitter's id, removed at purge |
 | `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars) |
 | `scenarioId` | string | scenario |
 | `locationIndex` | number | station index |
@@ -515,10 +526,12 @@ The transactional 30 s team-undo window.
 | `pendingUntilMs` | number | client-computed undo deadline (now + 30 000) |
 | `status` | `'pending'` \| `'final'` | lifecycle |
 | `version` | number `1` | shape version |
-| `finalizedAt`, `finalizedBy` | server timestamp, string | commit-transaction stamps (update-only) |
+| `finalizedAt`, `finalizedBy` | server timestamp, string | commit stamps. The finalizer's id can be redacted. |
 
 ### teamDrafts
 
+- **Erasure** keeps the draft or submitted text. At purge `redactReportField`
+  removes only `writerUid` where it matches the account uid.
 - **Path**: `teamDrafts/{channel}__{scenarioId}__loc{N}`, where `channel` =
   `marsvetTeamChannelKey(teamId, teamCode)` → the teamId, else `'code_' + CODE`, else
   `'noteam'` (`ar-app/app.js` `marsvetTeamChannelKey`; id built in `_teamDraftIdFor`).
@@ -622,17 +635,19 @@ The transactional 30 s team-undo window.
   leaderboard `where('classId','==',classId)`; dashboard team panels; the research export
   (the teams table, and `analysis_main`'s `never_joined_class`, which looks the rows'
   students up in `members[].id` and `captainId` and exports no member list).
-- **Rules**: `read` teacher **or** a caller whose non-null `request.auth.token.email` is
+- **Rules**: `read` by the owning teacher, any teacher for legacy unowned teams,
+  an admin **or** a verified caller whose `request.auth.token.email` is
   in `resource.data.roster`. That single clause both authorises the auto-placement query
   and blocks roster scraping; it is incompatible with anonymous code-join, which was
   retired. `create` teacher with `createdBy` the caller's uid (`createTeam` makes no
   team before the teacher's sign-in has restored); `update` owner-teacher (a legacy
-  team without an owner: the admin, or the teacher whose class holds it) **or** a signed-in account whose token e-mail
+  team without an owner: the admin, or the teacher whose class holds it) **or** a verified account whose token e-mail
   (lower-cased) is on this team's `roster` and whose diff
-  `hasOnly(['members','captainId','maxSize','isConfigured','isFull','updatedAt'])` (it
-  was any signed-in account, anonymous included, on any team); `delete` owner-teacher.
-  Any activated teacher still reads every team, names and e-mails in `members`
-  included: the `T###` mint census reads the whole collection.
+  `hasOnly(['members','captainId','maxSize','isConfigured','isFull','updatedAt'])`.
+  A student may append their own seat, leave it or change its role. Other entries
+  keep their order and content. Capacity may increase on join. The last student
+  leaving a student-formed team can clear its size. Deletion requires the owning
+  teacher or, for a legacy team, the class teacher or an admin.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -779,7 +794,8 @@ The transactional 30 s team-undo window.
 - **Readers**: none found.
 - **Rules**: `read: if true`; owner-stamped create/update/delete like `customScenarios`.
   Storage side: `storage.rules` `teacher-uploads/{ownerUid}/{fileName}` — public read,
-  owner-only write, capped at 5 MB images. `storage.rules` deploys via no workflow; the
+  uploads by the activated teacher who owns the folder, raster images under 5 MiB.
+  The signed-in folder owner can delete. `storage.rules` deploys via no workflow; the
   bucket is dormant on Spark.
 
 ### teacherClasses
@@ -1053,15 +1069,15 @@ coded", never 0.
 - **Path**: `questionnaires/{id}` — id = `'q_' + timepoint + '_' + pseudo + '_' +
   Date.now()` (`submitQuestionnaire` in `ar-app/research-questionnaire.html`), written
   with `.doc(id).set()` so an offline retry rewrites the same doc (`saveDoc`).
-- **Writer**: `research-questionnaire.html` for both study arms; kiosk mode works
-  unauthenticated. A fixed-key literal; items are Likert numbers.
+- **Writer**: `research-questionnaire.html` for both study arms. Kiosks sign in anonymously.
 - **Readers**: the hub research CSV/JSON (`scopeResearchQuery`) and
   `analytics/research-analytics-export.js` (`_surveyCollection`) — teacher surfaces only,
   each scoped `where('teacherUid','==',uid)` for a non-admin, unscoped for an admin.
 - **Erasure**: cascade key `studentId`.
-- **Rules**: `create` and an identity-pinned `update` (a retry may rewrite content but
-  cannot move `studentId`/`timepoint`/`id`/`teacherUid`) both go through
-  `isValidQuestionnaire()` (`firestore.rules`): keys locked to `id, timepoint,
+- **Rules**: `update` accepts only an identical retry. On `create`, `isValidQuestionnaire()`
+  requires the ID, wave, student ID, class ID, timestamp and all S-FLCAS and WTC items.
+  T1 also requires demographics, T2 requires cognitive load and manipulation checks,
+  and T3 requires manipulation checks. Allowed keys are `id, timepoint,
   studentId, paperStudentId, classId, condition, timestamp, teacherUid`, `sflcas_1..8`,
   `wtc_meaning_1..5`, `wtc_form_1..5`, `icl_1..2`, `ecl_1..3`, `gcl_1..2`,
   `manip_asymmetry`, `manip_sharing`, `manip_role_clarity`, `age`, `gender`, `l1`,
@@ -1124,7 +1140,7 @@ coded", never 0.
   (`marsvet_research_consent`); withdrawal files a `deletionRequests` doc. Still in the
   erasure cascade (key `pseudonym`) and the wipe list; the wipe script's `--preset=demo`
   deliberately preserves it as a compliance record.
-- **Rules**: `read` teacher; no client create (with no writer, the old signed-in create
+- **Rules**: `read` admin-only, no client create (with no writer, the old signed-in create
   only ever admitted forged rows).
 
 ### diagnosticQuizzes / diagnosticResults
@@ -1135,7 +1151,7 @@ coded", never 0.
   preserved by `scripts/wipe-firestore.mjs`; results are in the erasure cascade (key
   `pseudonym`) and the wipe list. Whether either holds documents in production was not
   established from the repo.
-- **Rules**: quizzes — `read: if true`, `write` teacher. Results — `read` teacher, no
+- **Rules**: quizzes — `read: if true`, `write` teacher. Results — `read` admin-only, no
   client create (there is no client writer; create was open to every session).
 
 ### pretest_surveys / posttest_surveys
@@ -1143,14 +1159,14 @@ coded", never 0.
 - **Paths**: `pretest_surveys/{id}`, `posttest_surveys/{id}`. No writer: the T1/T2/T3
   waves go to `questionnaires` instead, and no `collection(...)` call for either exists
   in `ar-app/`. Kept for legacy data.
-- **Rules**: `read` teacher; no client create.
+- **Rules**: `read` admin-only, no client create.
 
 ### writingSubmissions
 
 - **Path**: `writingSubmissions/{submissionId}`. No module under `ar-app/` references it;
   grading reads `events` and writes `gradingDecisions`. Historical docs may exist — the
   erasure cascade still covers it (key `pseudonym`) and the wipe script clears it.
-- **Rules**: `read` teacher-only; everything else falls to default deny.
+- **Rules**: `read` admin-only. All writes are denied.
 
 ### learnerProfiles
 
@@ -1159,7 +1175,7 @@ coded", never 0.
   `teacher-dashboard/dashboard.js`). Its would-be writer, `cefr-learner-model.js`, is not
   present in `ar-app/js/`. The erasure cascade documents its exclusion for exactly that
   reason.
-- **Rules**: `read`/`write` teacher-only, closed pre-emptively.
+- **Rules**: teachers can read. Only admins can write.
 
 ## Aggregates and legacy registries
 
@@ -1187,7 +1203,8 @@ coded", never 0.
   export; the module is loaded on the hub and the analytics dashboard.
 - **Readers**: `_getSessionFlags` reads the localStorage mirror. No Firestore read-back
   was found; whether anything consumes the cloud copy was not established.
-- **Rules**: `read` signed-in; `write` teacher.
+- **Rules**: the activated teacher named by the session's `teacherUid` or an admin
+  can get and write its flag. Only admins can list flags.
 
 ### schools / classes
 
@@ -1312,10 +1329,9 @@ The GDPR right-to-erasure queue.
   serverTimestamp, requestedAtIso, status:'pending', source: 'client-revoke-consent' |
   'client-drain-queue'}`, deadlined and backed by the localStorage
   queue `marsvet-erasure-queue`.
-- **Review**: a new request is `pending` until an admin approves or rejects it in the hub
-  (`status` → `approved` | `rejected`, stamping `reviewedBy` and `reviewedAt`). Nothing
-  can prove a filer owns the pseudonym and S### ids are sequential, so nothing is erased
-  without that approval.
+- **Review** starts at `pending`. `autoReview` approves requests that prove ownership.
+  An admin decides the rest in the hub. A `P_` collision at mark or purge returns
+  the request to `pending` with the reason in `lastError`.
 - **Consumer** (Admin SDK, bypassing rules): `scripts/process-deletion-requests.mjs`
   flips `status` `approved → marked` (adding `markedAt`, `purgeAfter`, `processedBy`),
   then after the grace window to `done` (adding `processedAt` and `namedAccount`, and
@@ -1482,7 +1498,7 @@ Both default-deny and exist only in the wipe script's lists:
 
 | Script | Touches |
 |---|---|
-| `scripts/process-deletion-requests.mjs` | The erasure processor: marks the cascade, writes `erasureAudit`, redacts teams / paperProgress / roleRotationHistory / teamShares / finalizedBy / tombstones, purges, progresses `deletionRequests.status`, and later drops the pseudonym and account id from finished erasures' records. `--cancel <id>` undoes a mark within the grace window |
+| `scripts/process-deletion-requests.mjs` | `markRequest` tags the cascade and writes `erasureAudit`. `purgeExpired` repeats the mark, redacts shared documents including both team reports, scrubs tombstones and deletes tagged documents. `unlinkFinishedErasures` later drops the audit's identifiers. `--cancel <id>` undoes a mark within the grace window. |
 | `scripts/wipe-firestore.mjs` | Deletes every doc in `WIPE_COLLECTIONS`; preserves `secureSettings`, `diagnosticQuizzes`, `customScenarios`, `settings`, `sessionControl`, `subjects`, `assets`, `researchArchive` and `researchStages` (`PRESERVED_BY_DEFAULT`). `--preset=demo` clears session/progress/team state while keeping identities, config, compliance records and the research archive. Never deletes the archive: an `--only=` naming `researchArchive` or `researchStages`, or a path inside one, is refused |
 | `scripts/wipe-firebase.mjs` | The scorched-earth wipe — can clear every collection including the preserved ones, and every Auth user. Keeps `researchArchive` and `researchStages` (and refuses `--collections` naming either or a path inside one) unless `--include-archive` is passed, and then deletes them recursively |
 | `scripts/import-research-archive.mjs` | Writes `researchArchive/{study}` from a study folder outside the repository, then reads it back; dry run by default, `--confirm=archive-<study>` to write |
@@ -1566,7 +1582,6 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `marsvet-demo-mode` | `'1'` = the tab runs the demo Firebase stand-in (`ar-app/js/demo-mode.js`, swapped in by `firebase-config.js`) |
 | `marsvet-demo-walkthrough` | `'teacher-evaluation'` = the demo tab is the walkthrough of the teachers' evaluation session (set by `ar-app/demo.html`) |
 | `marsvet-walkthrough-guide-collapsed` | `'1'` = the walkthrough's guide bar is shrunk to one line in the tab |
-| `isGuest` | `'true'` written by `continueAsGuest()` (`ar-app/student-login.html`) alongside `marsvet-entered`; nothing reads it — the app decides guest mode via `ConsentManager.isGuestMode()` |
 | `userEmail` | no reader and no writer: `ar-app/components/paper-micro-survey.js` once read it as a fallback id, but nothing writes it, so that fallback always yielded `'anonymous'` and the read was removed |
 | `la-session-id` | legacy fallback read by `ar-app/js/error-reporting.js`; nothing writes it |
 

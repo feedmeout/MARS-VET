@@ -110,9 +110,10 @@ function makeCloud() {
                 const writes = [];
                 const out = await fn({
                     get: (ref) => ref.get(),
-                    update: (ref, data) => { writes.push([ref, data]); },
+                    update: (ref, data) => { writes.push(() => ref.update(data)); },
+                    set: (ref, data) => { writes.push(() => ref.set(data)); },
                 });
-                for (const [ref, data] of writes) await ref.update(data);
+                for (const write of writes) await write();
                 return out;
             },
             collection: (name) => ({
@@ -162,13 +163,19 @@ function joinFromPhone(cloud, teamId, id = 'S001', email = 's1@school.gr') {
     if (!t.captainId) { t.captainId = id; t.isConfigured = true; t.maxSize = 4; }
 }
 
+async function createTeams(TM, count) {
+    const teams = TM.createMultipleTeams(count, { classId: 'C01' });
+    assert.ok((await Promise.all(teams.map(t => t.synced))).every(Boolean));
+    return teams;
+}
+
 const ids = (teams) => teams.map((t) => t.id).join(',');
 const registry = (cloud, teamId) => cloud.col('pseudonymised_ids').get('team_' + teamId);
 
 test('a team that played keeps its number after it is deleted', async () => {
     const cloud = makeCloud();
     const a = browser(cloud);
-    assert.equal(ids(a.TM.createMultipleTeams(4, { classId: 'C01' })), 'T001,T002,T003,T004');
+    assert.equal(ids(await createTeams(a.TM, 4)), 'T001,T002,T003,T004');
     joinFromPhone(cloud, 'T004');
     assert.equal(await a.TM.deleteTeam('T004'), true);
     assert.equal(cloud.col('teams').has('T004'), false, 'the team doc is gone');
@@ -182,7 +189,7 @@ test('a fresh browser does not hand the retired number out either', async () => 
     // The counter is device-local; the mark has to live in the cloud.
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(3, { classId: 'C01' });
+    await createTeams(a.TM, 3);
     joinFromPhone(cloud, 'T003');
     await a.TM.deleteTeam('T003');
 
@@ -194,7 +201,7 @@ test('a fresh browser does not hand the retired number out either', async () => 
 test('the registry doc is marked by an update and keeps its identity fields', async () => {
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(2, { classId: 'C01' });
+    await createTeams(a.TM, 2);
     joinFromPhone(cloud, 'T002');
     await a.TM.deleteTeam('T002');
 
@@ -226,7 +233,7 @@ test('each trace of a student counts: a seat, a captain, a roster entry', async 
     for (const [trace, place] of Object.entries(cases)) {
         const cloud = makeCloud();
         const a = browser(cloud);
-        a.TM.createMultipleTeams(2, { classId: 'C01' });
+        await createTeams(a.TM, 2);
         place(cloud, a, 'T002');
         await a.TM.deleteTeam('T002');
         assert.equal((registry(cloud, 'T002') || {}).retired, true, trace + ' did not retire the id');
@@ -241,7 +248,7 @@ test('a team nobody was ever placed on is still reclaimed', async () => {
     // would hold the number for good.
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(4, { classId: 'C01' });
+    await createTeams(a.TM, 4);
     await a.TM.deleteTeam('T004');
     assert.equal(registry(cloud, 'T004'), undefined, 'not retired, and out of the registry');
     assert.ok(registry(cloud, 'T003'), 'the live teams keep theirs');
@@ -255,7 +262,7 @@ test('a never-played delete frees its registry doc, so a full registry does not 
     // after 150 never-played mints; each such delete removes its doc again.
     const cloud = makeCloud();
     const a = browser(cloud);
-    const made = a.TM.createMultipleTeams(150, { classId: 'C01' });
+    const made = await createTeams(a.TM, 150);
     assert.equal(made.length, 150);
     assert.equal(cloud.col('pseudonymised_ids').size, 150, 'every mint registered its number');
     await Promise.all(made.map((t) => a.TM.deleteTeam(t.id)));
@@ -279,7 +286,7 @@ test('a never-played delete frees its registry doc, so a full registry does not 
 test('a retired number below a live one changes nothing', async () => {
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(5, { classId: 'C01' });
+    await createTeams(a.TM, 5);
     joinFromPhone(cloud, 'T002');
     await a.TM.deleteTeam('T002');
     await a.TM.syncTeamCounterFromCloud();
@@ -292,7 +299,7 @@ test('when the registry cannot be read, the census only raises the counter', asy
     // outright and the counter stays where it was.
     const cloud = makeCloud();
     const a = browser(cloud);
-    const made = a.TM.createMultipleTeams(9, { classId: 'C01' });
+    const made = await createTeams(a.TM, 9);
     joinFromPhone(cloud, 'T009');
     await Promise.all(made.map((t) => a.TM.deleteTeam(t.id)));
     cloud.fail.registryRead = 'permission-denied';
@@ -304,7 +311,7 @@ test('when the registry cannot be read, the census only raises the counter', asy
     // above every live one, all deleted, so a lowering pass would mint T001.
     const cloud2 = makeCloud();
     const b = browser(cloud2);
-    const made2 = b.TM.createMultipleTeams(9, { classId: 'C01' });
+    const made2 = await createTeams(b.TM, 9);
     await Promise.all(made2.map((t) => b.TM.deleteTeam(t.id)));
     cloud2.fail.retiredRead = 'unavailable';
     assert.equal(await b.TM.syncTeamCounterFromCloud(), true, 'the registry and teams reads landed');
@@ -314,7 +321,7 @@ test('when the registry cannot be read, the census only raises the counter', asy
 test('a T### whose mint-time registry write never landed is registered, then marked', async () => {
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(2, { classId: 'C01' });
+    await createTeams(a.TM, 2);
     cloud.col('pseudonymised_ids').delete('team_T002');
     joinFromPhone(cloud, 'T002');
     await a.TM.deleteTeam('T002');
@@ -328,7 +335,7 @@ test('a retire that fails never blocks the delete', async () => {
     // teacher cannot remove.
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(2, { classId: 'C01' });
+    await createTeams(a.TM, 2);
     joinFromPhone(cloud, 'T002');
     cloud.fail.update = 'permission-denied';
     assert.equal(await a.TM.deleteTeam('T002'), true);
@@ -342,7 +349,7 @@ test('a team emptied through the hub keeps its number after it is deleted', asyn
     // the delete reads shows nobody; the student's data still carries T004.
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(4, { classId: 'C01' });
+    await createTeams(a.TM, 4);
     const t = a.TM.getTeamById('T004');
     assert.equal(await a.TM.addToRoster(t.code, 's1@school.gr').synced, true);
     joinFromPhone(cloud, 'T004');
@@ -366,7 +373,7 @@ test("a removal from a team that stays costs no other team's number", async () =
     // deleted above it, so those are still reclaimed.
     const cloud = makeCloud();
     const a = browser(cloud);
-    a.TM.createMultipleTeams(5, { classId: 'C01' });
+    await createTeams(a.TM, 5);
     joinFromPhone(cloud, 'T003');
     await a.TM.stripMemberFromTeamCloud('T003', 's1@school.gr');
     await a.TM.deleteTeam('T004');

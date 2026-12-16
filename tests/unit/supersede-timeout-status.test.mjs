@@ -1,22 +1,7 @@
 /**
  * The supersede path does not say "Ended the previous live session" for an update that never landed.
  *
- * startClassSession races the cross-class supersede update against HUB_SAVE_TIMEOUT_MS so an offline Start does not hang. On timeout
- * the rejection is swallowed by the enclosing "best effort" catch, and control would fall through to the unconditional
- *
- *     mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', ...), 'info')
- *
- * The ENDED update is merely queued in the SDK, or rejected, so the prior class's doc stays ACTIVE and its students are NOT locked
- * out, yet the teacher would be told they were, in the words the confirm uses ("Its students are locked out straight away"). Observed
- * by lifting the supersede block with a never-settling update and a short budget (and again with an update that rejects
- * permission-denied).
- *
- * So the block tracks whether the bounded update landed (a rejection is seen too, with no inner `.catch(() => {})`) and, when it did
- * not, shows hub.mc.session.endedPriorUnconfirmed as an error, mirroring the startUnconfirmed treatment of the publish below it. The
- * start-sweep-bounded pin asserts that honest copy.
- *
- * Unchanged: the flow still goes on to publish the new session (the single-slot model), the settled path shows what it always showed
- * (case 3), and with no cloud configured the local slot is all there is, so that still reads as ended (case 4).
+ * The publish batch decides whether the earlier lesson ended.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -25,7 +10,8 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource, fnBody } from './source.mjs';
+import { readSource, hubSource, fn } from './source.mjs';
+import { startLesson } from './session-start.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -33,40 +19,19 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const I18N = read('ar-app/js/hub-i18n.js');
 
-const BUDGET_MS = 60;
-// eslint-disable-next-line no-new-func
-const hubWithTimeout = new Function('promise', 'ms', fnBody(HUB, 'hubWithTimeout').slice(1, -1));
 const never = () => new Promise(() => {});
 
-/** The supersede block, lifted as session-supersede-confirm does. */
 function supersedeSource() {
-    const start = HUB.indexOf('            if (currentSession && currentSession.className && currentSession.className !== className');
-    assert.notEqual(start, -1, 'the supersede block must still exist');
-    const msgAt = HUB.indexOf("hubT('hub.mc.session.endedPriorMsg'", start);
-    assert.notEqual(msgAt, -1);
-    const closeMarker = '\n            }';
-    const end = HUB.indexOf(closeMarker, msgAt);
-    assert.notEqual(end, -1);
-    return HUB.slice(start, end + closeMarker.length);
+    return fn(HUB, 'startClassSession');
 }
 
-async function supersede({ update, db: dbOverride }) {
-    const src = supersedeSource() + '\nreturn { completed: true };';
-    const messages = [];
-    const db = dbOverride !== undefined ? dbOverride : { collection: () => ({ doc: () => ({ update }) }) };
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('currentSession', 'className', 'SESSION_STATES', 'db',
-        'sessionAutoLockTimer', 'clearTimeout', 'mvConfirm', 'mcShowSessionMessage',
-        'hubT', 'Date', 'hubWithTimeout', 'HUB_SAVE_TIMEOUT_MS', 'console',
-        `return (async function () { ${src} })();`);
+async function supersede(options) {
+    const { p, messages, published } = startLesson(options);
     const out = await Promise.race([
-        fn({ className: 'B2', sessionId: 'sess_prior', state: 'active' }, 'B3',
-            { ACTIVE: 'active', ENDED: 'ended' }, db, null, () => {}, async () => true,
-            (msg, kind) => messages.push({ msg, kind }), (_k, fb) => fb, Date, hubWithTimeout, BUDGET_MS,
-            { warn() {}, error() {}, log() {} }),
+        p.then(() => ({ completed: published.length === 1 })),
         new Promise((r) => setTimeout(() => r('hung'), 1500)),
     ]);
-    return { out, messages };
+    return { out, messages: messages.filter(m => /previous live session/.test(m.msg)) };
 }
 
 const ENDED = /Ended the previous live session/;
@@ -118,7 +83,8 @@ test('case 6: the supersede update no longer hides a rejection behind an inner c
     const src = supersedeSource();
     const at = src.indexOf("endedReason: 'superseded-by-other-class'");
     assert.notEqual(at, -1);
-    const stmt = src.slice(src.lastIndexOf('await hubWithTimeout(', at), src.indexOf(';', at) + 1);
+    const stmt = src.slice(src.lastIndexOf('batch.update(', at));
     assert.ok(!/\.catch\(\(\) => \{\}\)/.test(stmt), 'a real rejection must reach the outcome tracking');
-    assert.match(stmt, /, HUB_SAVE_TIMEOUT_MS\);/, 'still on the shared budget');
+    assert.match(stmt, /await _sessionWrite\([\s\S]*return batch.commit\(\)/);
+    assert.match(fn(HUB, '_sessionWrite'), /, HUB_SAVE_TIMEOUT_MS\);/, 'still on the shared budget');
 });

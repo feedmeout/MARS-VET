@@ -116,7 +116,7 @@ test('the definition box renders a plain-string definition', () => {
 });
 
 test('updateVocabItem writes term and definition, normalising the string form', () => {
-    const ctx = { currentEditScenario: null };
+    const ctx = { currentEditScenario: null, currentWritingLocationIndex: 0 };
     vm.createContext(ctx);
     vm.runInContext(extractFunction(HUB, 'updateVocabItem'), ctx);
 
@@ -156,6 +156,7 @@ test('blank vocabulary rows are pruned AND the list re-rendered', () => {
     let rendered = 0;
     const ctx = {
         currentEditScenario: null,
+        currentWritingLocationIndex: 0,
         renderVocabEditList: () => { rendered++; },
         document: { getElementById: () => ({}) },
     };

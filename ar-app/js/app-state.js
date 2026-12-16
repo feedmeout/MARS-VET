@@ -168,7 +168,7 @@
                 if (cls && typeof saveClasses === 'function') {
                     try {
                         cls.specId = legacy;
-                        saveClasses(classes);
+                        saveClasses(classes, cls);
                     } catch (e) { /* best effort — resolution still succeeds */ }
                 }
                 return legacy;

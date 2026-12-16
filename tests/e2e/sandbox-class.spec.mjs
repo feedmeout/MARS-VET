@@ -80,10 +80,10 @@ test('sandbox class opens on Teams, its Settings tab with Reset-sandbox; real cl
     await expect(myClasses).not.toContainText('Unlock Week');
 
     // ── A real class shares the same Settings flow, minus sandbox affordances ──
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
         const classes = window.getClasses() || [];
         classes.push({ name: 'Real Class', week: 1, track: 'hvac' });
-        window.saveClasses(classes);
+        await window.saveClasses(classes, classes.at(-1));
         window.mcSelectClass('Real Class');
         window.mcV2ShowTab('settings');
     });
@@ -112,16 +112,17 @@ test('sandbox class opens on Teams, its Settings tab with Reset-sandbox; real cl
 test('class settings: Information, deliberation time and leaderboard scoring save to the class and lock under a research condition', async ({ context, page }) => {
     await installFakeFirebase(context);
     await page.goto('/hub.html', { waitUntil: 'load' });
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
         window.gotoTab('my-classes');
         const classes = window.getClasses() || [];
         classes.push({ name: 'Open Class', week: 2, track: 'tourism' });
+        await window.saveClasses(classes, classes.at(-1));
         // 20 s and a scoring preset stored before the pin: the locked rows
         // show what its students get, the study's 30 s and the Standard
         // weights, and the stored values are left alone.
         classes.push({ name: 'Pinned Class', week: 1, track: 'hvac', deliberationSeconds: 20,
             leaderboardWeights: 'collaboration' });
-        window.saveClasses(classes);
+        await window.saveClasses(classes, classes.at(-1));
         const pins = window.getConditionAssignments() || {};
         pins['Pinned Class'] = { condition: 'AR_ASYMMETRIC', assignedAt: new Date().toISOString(), assignedBy: 'e2e' };
         localStorage.setItem('marsvet-condition-assignments', JSON.stringify(pins));

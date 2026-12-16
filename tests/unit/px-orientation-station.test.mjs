@@ -145,7 +145,7 @@ test('the orientation pending doc has writePendingSubmission\'s keys plus commit
     assert.ok(doc, 'the pending doc is written under the deterministic id');
 
     const written = literalKeys(LOCK, 'const doc = {', LOCK.indexOf('async writePendingSubmission(data) {'));
-    const committed = literalKeys(LOCK, 'tx.update(ref, {', LOCK.indexOf('async commitSubmission(docId) {'));
+    const committed = literalKeys(LOCK, 'tx.update(ref, {', LOCK.indexOf('async commitSubmission(docId, expectedVersion) {'));
     assert.deepEqual(committed, ['finalizedAt', 'finalizedBy', 'status']);
     assert.deepEqual(Object.keys(doc).sort(), [...new Set(written.concat(committed))].sort());
     assert.equal(doc.status, 'final');

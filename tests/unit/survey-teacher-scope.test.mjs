@@ -304,10 +304,11 @@ test('hub export: scopeResearchQuery filters a teacher on her uid and leaves an 
 });
 
 test('hub export: both CSV and JSON read the two survey collections through scopeResearchQuery', () => {
+    const body = code(lift(HUB, 'async function readAdminExport(db)'));
+    assert.match(body, /scopeResearchQuery\(db\.collection\('questionnaires'\)\)\.get\(\)/);
+    assert.match(body, /scopeResearchQuery\(db\.collection\('paper_micro_surveys'\)\)\.get\(\)/);
     for (const fn of ['async function exportDataCSV()', 'async function exportDataJSON()']) {
-        const body = code(lift(HUB, fn));
-        assert.match(body, /scopeResearchQuery\(db\.collection\('questionnaires'\)\)\.get\(\)/, fn);
-        assert.match(body, /scopeResearchQuery\(db\.collection\('paper_micro_surveys'\)\)\.get\(\)/, fn);
+        assert.match(code(lift(HUB, fn)), /await readAdminExport\(db\)/, fn);
     }
     assert.doesNotMatch(code(HUB), /[^(]db\.collection\('(questionnaires|paper_micro_surveys)'\)/,
         'no unscoped read of either collection is left in the hub');

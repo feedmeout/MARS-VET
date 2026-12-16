@@ -199,7 +199,7 @@ const classTab = (page, name) => page.locator('#mc-class-tabs').getByRole('tab',
 
 async function newClass(page, name) {
     await page.getByRole('button', { name: '+ New class', exact: true }).click();
-    const modal = page.getByRole('dialog', { name: 'New class' });
+    const modal = page.getByRole('form', { name: 'New class' });
     await modal.getByLabel('Class name').fill(name);
     await modal.getByRole('radio', { name: /HVAC & Refrigeration/ }).check();
     await modal.getByRole('button', { name: 'Create class', exact: true }).click();
@@ -372,9 +372,9 @@ test('a lesson: sign-ins, a team, role claims, the live draft, a report, its gra
         await expect(card.locator('.mc-grading-report')).toContainText('WALK-IN COOLER INSPECTION REPORT');
         await expect(card.locator('.mc-grading-report')).toContainText('worn and torn');
         await card.getByRole('button', { name: 'Grade team report' }).click();
-        const dialog = hub.getByRole('dialog').filter({ hasText: 'Grade team report' });
-        await dialog.locator('.mv-dialog-input').fill('17/20');
-        await dialog.locator('.mv-dialog-note').fill('A clear start.');
+        const dialog = card.getByRole('form', { name: /Grade team report/ });
+        await dialog.locator('input').fill('17/20');
+        await dialog.locator('textarea').fill('A clear start.');
         await dialog.getByRole('button', { name: 'Save grade', exact: true }).click();
         // One batch, one decision per submission in the team report.
         await expect.poll(async () => (await emu.listDocs('gradingDecisions'))

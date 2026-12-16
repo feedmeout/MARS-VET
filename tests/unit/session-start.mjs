@@ -1,0 +1,45 @@
+import { hubSource, loadFn } from './source.mjs';
+
+const hub = hubSource();
+const noop = () => {};
+
+export function sessionBatch() {
+    const ops = [];
+    return {
+        update: (ref, data) => ops.push(() => ref.update(data)),
+        set: (ref, data) => ops.push(() => ref.set(data)),
+        commit: () => Promise.all(ops.map(write => write()))
+    };
+}
+
+export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = true, update = noop, db: override } = {}) {
+    const updates = [], messages = [], confirmsAsked = [], warnings = [], published = [];
+    const docs = priorClass === newClass
+        ? [{ id: 'sess_prior', ref: { id: 'sess_prior' }, data: () => ({ state: 'active', classId: 'C01' }) }] : [];
+    const db = override === null ? null : {
+        collection: () => ({ doc: id => ({ id }), where: () => ({ get: async () => ({ docs }) }) }),
+        batch: () => ({
+            update: (ref, data) => updates.push({ id: ref.id, data }),
+            set: (ref, data) => published.push(data),
+            commit: async () => {
+                if (published.length !== 1 || updates.length !== 1) throw new Error('incomplete batch');
+                await update(updates[0].data);
+            }
+        })
+    };
+    const scope = {
+        db, currentSession: { className: priorClass, sessionId: 'sess_prior', state: 'active' },
+        SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, window: { currentTeacher: { uid: 'teacher' } },
+        console: { warn: m => warnings.push(m), error: m => warnings.push(m) },
+        sessionAutoLockTimer: null, clearTimeout: noop, setTimeout: noop, getClasses: () => [],
+        generateSessionCode: () => 'code', localStorage: { setItem: noop },
+        mcUpdateSessionUI: noop, startSessionUpdateInterval: noop, watchClassSessionDoc: noop,
+        mvConfirm: async (msg, opts) => { confirmsAsked.push({ msg, opts }); return confirms; },
+        mcShowSessionMessage: (msg, kind) => messages.push({ msg, kind }),
+        hubT: (_k, fallback) => fallback,
+        hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 60
+    };
+    scope._sessionWrite = loadFn(hub, '_sessionWrite', scope);
+    const p = loadFn(hub, 'startClassSession', scope)({ className: newClass, scenarioId: 's', classId: 'C01' });
+    return { p, updates, messages, confirmsAsked, warnings, published };
+}

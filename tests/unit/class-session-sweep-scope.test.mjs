@@ -68,18 +68,15 @@ async function sweep({ uid = 'teacher-1', classId = 'C01', docs = [] } = {}) {
             },
         }),
     };
-    // The fix bounded the sweep's updates with hubWithTimeout (an offline update
-    // never settles). The budget is not under test here — the fakes settle
-    // at once — so it is a pass-through; start-sweep-bounded.test.mjs
-    // runs the real one.
+    // The sweep now queues the matching updates in the publish batch.
     // eslint-disable-next-line no-new-func
     const fn = new Function('db', 'classId', 'session', 'window', 'console',
-        'SESSION_STATES', 'Promise', 'hubWithTimeout', 'HUB_SAVE_TIMEOUT_MS',
+        'SESSION_STATES', 'batch', 'priorId',
         `return (async function () { ${body} })();`);
     await fn(db, classId, { sessionId: 'sess-new' },
         { currentTeacher: uid ? { uid } : null },
         { warn() {}, error() {} },
-        { ACTIVE: 'ACTIVE', ENDED: 'ENDED' }, Promise, (p) => p, 10000);
+        { ACTIVE: 'ACTIVE', ENDED: 'ENDED' }, { update: (ref, data) => ref.update(data) }, null);
     return { queries, ended: ended.map(e => e.id), patches: ended };
 }
 

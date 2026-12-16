@@ -1,0 +1,298 @@
+// Story Creator with local form controls and an in-memory Firestore. Fails against the unmodified tree: 10 of 10.
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import vm from 'node:vm';
+import { hubSource, loadMethod, loadUmd, MV_CORE, repoSource } from './source.mjs';
+
+function control() {
+    const fields = new Map();
+    return {
+        value: '', style: {}, dataset: {}, children: [], options: [{ value: 'first' }],
+        set textContent(value) { this.text = value; this.children = []; },
+        get textContent() { return this.text; },
+        get lastElementChild() { return this.children.at(-1); },
+        appendChild(el) { this.children.push(el); },
+        insertBefore(el) { this.children.unshift(el); },
+        setAttribute() {}, remove() {},
+        addEventListener(event, handler) { this[event] = handler; },
+        querySelector(key) {
+            if (!fields.has(key)) fields.set(key, control());
+            return fields.get(key);
+        },
+        querySelectorAll() { return this.children; }
+    };
+}
+
+function wizard(storage = new Map(), uid = 'teacher') {
+    const body = control();
+    const field = id => body.querySelector('#' + id);
+    const media = n => body.querySelector(`.scene-media-list[data-scene="${n}"]`);
+    const scenes = [control(), control()];
+    const chars = field('characters-list');
+    const decisions = field('decision-points-list');
+    const vocab = field('vocab-list');
+    const document = {
+        body, readyState: 'loading', documentElement: {}, addEventListener() {},
+        createElement: control,
+        getElementById: id => id === 'template-info-banner' || id === 'story-preview-modal'
+            ? [...field('story-wizard').children, ...body.children].find(el => el.id === id) : field(id),
+        querySelector: key => key === 'title[data-i18n]' ? null : body.querySelector(key),
+        querySelectorAll: key => ({
+            '.character-card': chars.children,
+            '.character-card .char-name': chars.children.map(c => c.querySelector('.char-name')),
+            '.scene-card': scenes,
+            '.scene-character': scenes.map(s => s.querySelector('.scene-character')),
+            '.decision-point': decisions.children,
+            '.scene-media-list': [media(1), media(2)],
+            '.vocab-item': vocab.children
+        })[key] || []
+    };
+    const docs = new Map(), prompts = [], alerts = [];
+    let serial = 0;
+    const hub = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js', 'ar-app/js/pages/hub/controller.js'], {
+        document, setTimeout, clearTimeout, currentTeacher: { uid },
+        localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+        MARSVET_uuid: () => 'draft-' + ++serial,
+        MARSVET_normalizeScenarioShape: (s) => s,
+        SubjectsRegistry: { labelFor: () => 'Subject', get: () => ({ name: { en: 'Subject' } }) },
+        mvConfirm: async message => { prompts.push(message); return true; },
+        mvAlert: message => alerts.push(message),
+        firebase: { firestore: { FieldValue: { serverTimestamp: () => 1 } } },
+        store: {
+            collection: name => ({ doc: id => {
+                assert.equal(name, 'customScenarios');
+                return {
+                    get: async () => ({ exists: docs.has(id), data: () => docs.get(id) }),
+                    set: async value => docs.set(id, value)
+                };
+            } }),
+            runTransaction: fn => fn({ get: ref => ref.get(), set: (ref, value) => ref.set(value) })
+        }
+    });
+    vm.runInContext('db = store', hub);
+    field('story-title').value = 'Cold room!';
+    field('story-week').value = '3';
+    field('story-specialization').value = 'subject';
+    field('scaffold-high').value = 'Note ___';
+    scenes[0].querySelector('.scene-location').value = 'First';
+    return { hub, field, scenes, chars, decisions, media, vocab, docs, prompts, alerts, storage };
+}
+
+test('two drafts with colliding titles publish separately and a repeated publish keeps the draft id', async () => {
+    const { hub, field, docs, prompts } = wizard();
+    const first = hub.collectStoryData().id;
+    await hub.publishStory();
+    await hub.publishStory();
+    assert.deepEqual([...docs.keys()], ['teacher__' + first]);
+    assert.deepEqual(prompts, []);
+    hub.showStoryMode('create');
+    field('story-title').value = 'Cold room?';
+    field('scaffold-high').value = '___';
+    hub.document.querySelectorAll('.scene-card')[0].querySelector('.scene-location').value = 'Second';
+    await hub.publishStory();
+    assert.equal(docs.size, 2);
+    assert.equal(docs.get('teacher__' + first).name.en, 'Cold room!');
+    assert.deepEqual(prompts, []);
+});
+
+test('R2-MV-05: Create New Story asks before discarding a preview or edits to a saved draft', async () => {
+    const { hub, field, prompts } = wizard();
+    hub.collectStoryData();
+    hub.showStoryMode('templates');
+    hub.mvConfirm = async message => { prompts.push(message); return false; };
+    await hub.showStoryMode('create');
+    assert.equal(prompts.length, 1);
+    assert.equal(field('story-title').value, 'Cold room!');
+    hub.saveStoryDraft();
+    field('scaffold-high').value = 'New work';
+    hub.mvConfirm = async message => { prompts.push(message); return true; };
+    await hub.showStoryMode('create');
+    assert.equal(prompts.length, 2);
+    assert.equal(field('story-title').value, '');
+    assert.equal(field('scaffold-high').value, '');
+});
+
+test('changing a published title asks before overwriting and respects cancel', async () => {
+    const { hub, field, docs, prompts } = wizard();
+    await hub.publishStory();
+    const [key] = docs.keys();
+    field('story-title').value = 'Cold room?';
+    const confirm = hub.mvConfirm;
+    hub.mvConfirm = async message => { prompts.push(message); return false; };
+    await hub.publishStory();
+    assert.match(prompts[0], /Cold room!/);
+    assert.equal(docs.get(key).name.en, 'Cold room!');
+    hub.mvConfirm = confirm;
+    await hub.publishStory();
+    assert.equal(docs.get(key).name.en, 'Cold room?');
+    assert.equal(docs.size, 1);
+});
+
+test('confirmation applies only to the published title the teacher saw', async () => {
+    const { hub, field, docs, prompts } = wizard();
+    await hub.publishStory();
+    const [key] = docs.keys();
+    field('story-title').value = 'New';
+    hub.mvConfirm = async message => {
+        prompts.push(message);
+        docs.set(key, { name: { en: 'Concurrent edit' } });
+        return prompts.length === 1;
+    };
+    await hub.publishStory();
+    assert.match(prompts[1], /Concurrent edit/);
+    assert.equal(docs.get(key).name.en, 'Concurrent edit');
+});
+
+test('the start screen shows only owned drafts, and re-saving replaces one entry', () => {
+    const { hub, field, storage } = wizard();
+    storage.set('storyDrafts', JSON.stringify({
+        other: { ownerUid: 'other', meta: { title: 'Private' } },
+        legacy: { meta: { title: 'Unknown' } }
+    }));
+    field('story-title').value = '<em>Test</em>';
+    hub.saveStoryDraft();
+    hub.saveStoryDraft();
+    const saved = JSON.parse(storage.get('storyDrafts'));
+    assert.equal(Object.keys(saved).length, 3);
+    assert.equal(saved[hub.collectStoryData().id]?.ownerUid, 'teacher');
+    hub.clSwitchSubtab('content-editor');
+    const rows = field('story-draft-list').children;
+    assert.equal(rows.length, 1);
+    assert.match(rows[0].innerHTML, /&lt;em&gt;Test/);
+    assert.match(rows[0].innerHTML, /Open/);
+    assert.match(rows[0].innerHTML, /English only/);
+    assert.doesNotMatch(rows[0].innerHTML, /Private|Unknown/);
+    hub.currentTeacher.uid = 'other';
+    field('story-title').value = '';
+    rows[0].querySelector('button').click();
+    assert.equal(field('story-title').value, '');
+    hub.currentTeacher = null;
+    hub.clSwitchSubtab('content-editor');
+    assert.equal(field('story-draft-list').children.length, 0);
+    const before = storage.get('storyDrafts');
+    hub.saveStoryDraft();
+    assert.equal(storage.get('storyDrafts'), before);
+});
+
+test('Open restores six steps, dynamic rows and guide selections after reload and republishes under the saved id', async () => {
+    const { hub, field, chars, scenes, decisions, media, vocab, storage } = wizard();
+    await hub.selectTemplate('ripple');
+    field('story-week').value = '4';
+    for (const name of ['First', 'Second']) {
+        hub.addCharacter();
+        for (const prop of ['name', 'role', 'description']) chars.lastElementChild.querySelector('.char-' + prop).value = name + prop;
+        hub.addDecisionPoint();
+        decisions.lastElementChild.querySelector('.decision-location').value = '2';
+        decisions.lastElementChild.querySelector('.decision-question').value = name;
+        decisions.lastElementChild.querySelector('.decision-options').value = 'one, two';
+        hub.addVocabItemNew();
+        for (const prop of ['term', 'definition', 'example']) vocab.lastElementChild.querySelector('.vocab-' + prop).value = name + prop;
+    }
+    hub.goToStep(3);
+    scenes.forEach((scene, i) => {
+        for (const prop of ['location', 'description', 'narrative']) scene.querySelector('.scene-' + prop).value = prop + i;
+        scene.querySelector('.scene-character').value = i ? 'firstname' : 'secondname';
+        hub.addMediaItem(i + 1);
+        const row = media(i + 1).lastElementChild;
+        row.querySelector('.media-url').value = 'file' + i;
+        row.querySelector('.media-caption').value = 'caption' + i;
+        row.querySelector('.media-type').value = 'video';
+    });
+    for (const role of ['navigator', 'narrator', 'recorder', 'critic']) field('collab-' + role + '-info').value = role;
+    field('writing-type').value = 'service_report';
+    for (const id of ['writing-instructions', 'scaffold-high-hints', 'scaffold-low', 'scaffold-low-hints']) field(id).value = id;
+    hub.addMediaItem(2);
+    media(2).lastElementChild.querySelector('.media-caption').value = 'URL pending';
+    hub.addVocabItemNew();
+    vocab.lastElementChild.querySelector('.vocab-definition').value = 'Term pending';
+    hub.saveStoryDraft();
+    const saved = JSON.parse(JSON.stringify(hub.collectStoryData(true)));
+    const next = wizard(storage);
+    next.hub.addCharacter();
+    next.hub.addMediaItem(1);
+    next.hub.clSwitchSubtab('content-editor');
+    const row = next.field('story-draft-list').children[0];
+    assert.ok(row);
+    row.querySelector('button').click();
+    next.hub.goToStep(3);
+    assert.deepEqual(JSON.parse(JSON.stringify(next.hub.collectStoryData(true))), saved);
+    assert.equal(next.hub.currentTemplate.week, 5);
+    assert.equal(next.media(2).lastElementChild.querySelector('.media-caption').value, 'URL pending');
+    assert.equal(next.vocab.lastElementChild.querySelector('.vocab-definition').value, 'Term pending');
+    next.field('story-title').value = 'Revision';
+    next.hub.saveStoryDraft();
+    assert.deepEqual(Object.keys(JSON.parse(storage.get('storyDrafts'))), [saved.id]);
+    await next.hub.publishStory();
+    assert.equal(next.docs.get('teacher__' + saved.id).name.en, 'Revision');
+});
+
+test('full writing help needs a ___ blank in Step 5, while light help accepts an empty template', async () => {
+    const { hub, field, alerts, docs } = wizard();
+    for (const template of ['', 'Notes __']) {
+        field('scaffold-high').value = template;
+        await hub.publishStory();
+        assert.equal(docs.size, 0);
+        assert.match(alerts.at(-1), /___/);
+        assert.equal(field('step-5').style.display, 'block');
+    }
+    field('story-week').value = '4';
+    field('scaffold-high').value = '';
+    await hub.publishStory();
+    assert.equal(docs.size, 1);
+    hub.ResearchConfig = { getScaffoldingLevel: () => 'HIGH' };
+    await hub.publishStory();
+    assert.match(alerts.at(-1), /___/);
+});
+
+test('the dialogue guide matches the selected character, including a non-ASCII fallback id', () => {
+    const { hub, chars, scenes } = wizard();
+    const speaker = loadMethod(repoSource('ar-app/js/dialogue-system.js'), '_guideSpeaker', { window: {} });
+    for (const name of ['First', '  A. Guide  ', 'Άννα']) {
+        hub.addCharacter();
+        chars.lastElementChild.querySelector('.char-name').value = name;
+    }
+    hub.goToStep(3);
+    const select = scenes[0].querySelector('.scene-character');
+    for (const [index, id] of [[1, 'a_guide'], [2, 'char_3']]) {
+        assert.equal(select.children[index].value, id);
+        select.value = id;
+        const scenario = hub.storyToScenario(hub.collectStoryData());
+        const _guide = { characters: scenario.characters, locationCharacterId: scenario.locations[0].characterId };
+        assert.equal(speaker.call({ _guide, resolveAvatarGlyph() {} }).name, scenario.characters[index].name);
+    }
+});
+
+test('templates promise no scene count and the banner describes a planning guide', async () => {
+    const { hub, prompts } = wizard();
+    await hub.selectTemplate('ripple');
+    assert.doesNotMatch(prompts[0], /Scenes:/);
+    assert.match(hub.document.getElementById('template-info-banner').innerHTML, /planning guide.*phases.*roles.*language focus/i);
+});
+
+test('the publish step and story preview card share the bilingual English-only notice', () => {
+    const { hub, storage } = wizard();
+    hub.previewFullStory();
+    const preview = hub.document.body.lastElementChild.innerHTML;
+    assert.match(preview, /English only/);
+    const html = hubSource();
+    const publish = html.slice(html.indexOf('id="step-6"'), html.indexOf('data-on-click="publishStory()"'));
+    assert.match(publish, /data-i18n="hub.ce.englishOnly"/);
+    storage.set('marsvet_language', 'el');
+    hub.previewFullStory();
+    assert.match(hub.document.body.lastElementChild.innerHTML, /μόνο στα αγγλικά/);
+});
+
+test('the published story card shows the notice for wizard stories and clears it for built-ins', async () => {
+    const { hub, field } = wizard();
+    for (const name of ['renderEditCharactersList', 'renderEditScenesList', 'renderEditCollaboration',
+        'renderEditWritingTask', 'renderARImagesList', 'renderVocabEditList', 'goToEditTab',
+        'trackEditTranslation', 'populateWritingLocationSelector']) hub[name] = () => {};
+    const scenario = hub.storyToScenario(hub.collectStoryData());
+    field('edit-scenario-select').value = JSON.stringify({ scenario });
+    await hub.loadScenarioForEdit();
+    assert.equal(field('edit-story-english-only').hidden, false);
+    field('edit-scenario-select').value = JSON.stringify({ scenario: { id: 'built-in', name: { en: 'Example' } } });
+    await hub.loadScenarioForEdit();
+    assert.equal(field('edit-story-english-only').hidden, true);
+});

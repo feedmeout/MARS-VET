@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 1 of 5.
  * The hub's fail-open path does not show one teacher's classes to the next.
  *
  * A sweep drops the previous teacher's cached classes, selected class and
@@ -60,10 +61,23 @@ test('case 2: the stale admin verdict goes too', () => {
     assert.match(failOpenBranch(), /localStorage\.removeItem\('marsvet-admin'\)/);
 });
 
-test('case 3: the cache is claimed for the teacher who is actually here', () => {
+test('case 3: only an empty or owned cache is claimed on a degraded reveal', () => {
     const b = failOpenBranch();
     assert.match(b, /localStorage\.setItem\('marsvet-classes-owner-uid', user\.uid\)/,
         'classes made during a degraded session must not read as the previous teacher\'s later');
+    const reveal = new Function('localStorage', 'user', 'window', 'document', 'watchConditionPins',
+        'const readFailed = true; ' + b);
+    for (const owner of [null, 'A', 'B']) {
+        const store = new Map([['marsvet-classes', '[{"id":"C01"}]'], ['marsvet-selected-class', 'C01']]);
+        if (owner) store.set('marsvet-classes-owner-uid', owner);
+        const doc = { documentElement: { style: {} } };
+        reveal({ getItem: k => store.get(k), setItem: (k, v) => store.set(k, v),
+            removeItem: k => store.delete(k) }, { uid: 'B' }, {}, doc, () => {});
+        assert.equal(doc.documentElement.style.visibility, 'visible');
+        assert.equal(store.has('marsvet-classes'), owner === 'B');
+        assert.equal(store.has('marsvet-selected-class'), owner === 'B');
+        assert.equal(store.get('marsvet-classes-owner-uid'), 'B');
+    }
 });
 
 test('case 4: the constraint that shaped the fix — no earlier const, no return', () => {

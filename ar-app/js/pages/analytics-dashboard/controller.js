@@ -206,6 +206,7 @@
                 'td.modal.viewSubmission': 'Submission',
                 'td.modal.teamGrade': 'Team grade:',
                 'td.modal.gradeInHub': "Grades are entered in the Hub's Grading tab, once for the whole team.",
+                'td.modal.you': 'you',
                 'td.modal.gradedBy': 'Graded by',
                 'td.modal.unknown': 'Unknown',
                 // Rubric options
@@ -245,6 +246,7 @@
                 'td.alert.manipExportEmpty': 'No team has AR sessions to export yet. The manipulation check is built from the teams\' AR sessions — sign in as a teacher and check that at least one exists.',
                 'td.alert.observerExportEmpty': 'No observer codes to export yet. They are typed in under Grading in the hub, for a paper class, from the observer coding sheet of the print kit.',
                 'td.alert.researchExportFailed': 'The export could not be built. Reading it needs a signed-in teacher account — sign in and try again.',
+                'td.alert.readFailed': 'Export stopped. Could not read {collections}.',
                 'td.confirm.clearData': 'Clear Data removes the sample data and the copy of the session records the dashboard keeps on the device. Nothing in the database is deleted: the research record only grows, and the dashboard reloads it. Sessions the device has not sent yet stay on it until they are sent.\n\nContinue?',
                 'td.alert.clearPartial': 'Some of the data on the device may not have been cleared. Reload the page and try again.'
             },
@@ -430,6 +432,7 @@
                 'td.modal.viewSubmission': 'Αναφορά',
                 'td.modal.teamGrade': 'Βαθμός ομάδας:',
                 'td.modal.gradeInHub': 'Οι βαθμοί μπαίνουν στην καρτέλα «Βαθμολόγηση» του κόμβου, μία φορά για όλη την ομάδα.',
+                'td.modal.you': 'εσάς',
                 'td.modal.gradedBy': 'Βαθμολόγηση από',
                 'td.modal.unknown': 'Άγνωστη',
                 // Rubric options
@@ -469,6 +472,7 @@
                 'td.alert.manipExportEmpty': 'Καμία ομάδα δεν έχει ακόμη συνεδρίες AR για εξαγωγή. Ο Έλεγχος Χειρισμού φτιάχνεται από τις συνεδρίες AR των ομάδων: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον μία.',
                 'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη Βαθμολόγηση του κόμβου, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
                 'td.alert.researchExportFailed': 'Η εξαγωγή δεν φτιάχτηκε. Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού: συνδεθείτε και δοκιμάστε ξανά.',
+                'td.alert.readFailed': 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
                 'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα: το αρχείο της έρευνας μόνο μεγαλώνει, και η σελίδα το φορτώνει ξανά. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
                 'td.alert.clearPartial': 'Ίσως δεν καθαρίστηκαν όλα τα δεδομένα της συσκευής. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.'
             }
@@ -3128,7 +3132,7 @@
                     // The overlay applied a decision ONLY when it carried a
                     // `rubric`, and the hub's team-grading tool does not
                     // write one: gradeTeamReport stores
-                    // { graded, grade, feedback, team, gradedAt, gradedBy }.
+                    // { graded, grade, feedback, team, gradedAt, teacherUid }.
                     // So a report the teacher had already graded in the hub
                     // came back here with a "Grade" button, as if untouched,
                     // inviting a second and conflicting grade.
@@ -3145,13 +3149,21 @@
                     // `Number(s.grade.total) || 0}/16`, so pointing it at a
                     // hub grade of "85" would have displayed a confident 0/16.
                     // One column, one shape, no coercion.
-                    submissions.forEach(s => {
+                    const myUid = (firebase.auth().currentUser || {}).uid;
+                    const names = new Map();
+                    await Promise.all(submissions.map(async s => {
                         const dec = (s.docId && byId[s.docId]) ||
                             (s.eventId && byId[s.eventId]) || null;
                         if (!dec) return;
                         if (dec.grade) s.teacherGrade = String(dec.grade);
-                        if (dec.gradedBy) s.gradedBy = String(dec.gradedBy);
-                    });
+                        const uid = dec.teacherUid;
+                        if (uid && !names.has(uid)) {
+                            names.set(uid, uid === myUid ? tdT('td.modal.you') :
+                                firebase.firestore().collection('teachers').doc(uid).get()
+                                    .then(doc => (doc.data() || {}).name).catch(() => null));
+                        }
+                        s.gradedBy = (await names.get(uid)) || dec.gradedBy || '';
+                    }));
                 }
             } catch (e) {
                 // Unauthenticated / offline — local grades still render.
@@ -3251,8 +3263,7 @@
             document.getElementById('grade-content').textContent = submission.content || tdT('td.modal.noContent');
 
             // Say so when the report already carries a grade.
-            // textContent, not innerHTML: gradedBy is a teacher-supplied email
-            // and the grade is free text.
+            // textContent keeps the grader's name and grade as plain text.
             const gradeBanner = document.getElementById('grade-team-grade');
             if (submission.teacherGrade) {
                 document.getElementById('grade-team-grade-value').textContent = submission.teacherGrade;
@@ -3276,16 +3287,19 @@
         // ==========================================
 
         function showResearchExportPanel() {
+            if (window.__LA_PUBLIC_DEMO) return;
             // Remove existing panel if any
             const existing = document.getElementById('research-export-panel');
             if (existing) existing.remove();
 
-            const panel = document.createElement('div');
+            const panel = document.createElement('section');
             panel.id = 'research-export-panel';
-            panel.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;';
+            panel.tabIndex = -1;
+            panel.setAttribute('aria-labelledby', 'research-export-title');
+            panel.style.cssText = 'max-width:760px;margin:0 auto 24px;';
             panel.innerHTML = `
-                <div style="background:white;border-radius:8px;padding:32px;max-width:560px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
-                    <h2 style="margin-bottom:8px;font-size:1.3rem;">${tdT('td.research.title')}</h2>
+                <div style="background:white;border-radius:8px;padding:16px;">
+                    <h2 id="research-export-title" style="margin-bottom:8px;font-size:1.3rem;">${tdT('td.research.title')}</h2>
                     <p style="color:#3E4A57;font-size:0.9rem;margin-bottom:24px;">
                         ${tdT('td.research.intro')}
                     </p>
@@ -3390,15 +3404,17 @@
                     </div>
                 </div>
             `;
-            document.body.appendChild(panel);
-            panel.addEventListener('click', function(e) {
-                if (e.target === panel) closeResearchExportPanel();
-            });
+            document.querySelector('.dashboard-container').prepend(panel);
+            panel.focus();
+            panel.scrollIntoView({ block: 'start' });
         }
 
         function closeResearchExportPanel() {
             const panel = document.getElementById('research-export-panel');
-            if (panel) panel.remove();
+            if (panel) {
+                panel.remove();
+                document.getElementById('research-export-button')?.focus();
+            }
         }
 
         // The dashboard's data lives in Firestore (merged into _lastMergedData),
@@ -3537,8 +3553,10 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const main = await ex.exportAnalysisMain({ format });
-                const longitudinal = await ex.exportAnalysisLongitudinal({ format });
+                const [main, longitudinal] = await ex.checkedExport(async () => [
+                    await ex.exportAnalysisMain({ format }),
+                    await ex.exportAnalysisLongitudinal({ format })
+                ]);
                 // formatExport returns the literal string "No <table> data"
                 // for an empty CSV and "[]" for empty JSON, so say so
                 // instead of saving either.
@@ -3568,10 +3586,14 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[analysis export] failed:', e);
-                mvAlert(tdT('td.alert.analysisExportFailed'));
+                reportResearchExportError(e, 'td.alert.analysisExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
+        }
+
+        function reportResearchExportError(error, fallback) {
+            mvAlert(error?.collections ? tdT('td.alert.readFailed').replace('{collections}', error.collections) : tdT(fallback));
         }
 
         // The manipulation check (research-analytics-export.js), one row per
@@ -3592,7 +3614,7 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const data = await ex.exportManipulationCheck({ format });
+                const data = await ex.checkedExport(() => ex.exportManipulationCheck({ format }));
                 if (typeof data === 'string' &&
                     (data.indexOf('No manipulation_check') === 0 || data.trim() === '[]')) {
                     mvAlert(tdT('td.alert.manipExportEmpty'));
@@ -3604,7 +3626,7 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[manipulation check export] failed:', e);
-                mvAlert(tdT('td.alert.researchExportFailed'));
+                reportResearchExportError(e, 'td.alert.researchExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
@@ -3626,7 +3648,7 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const data = await ex.exportObserverCodes({ format });
+                const data = await ex.checkedExport(() => ex.exportObserverCodes({ format }));
                 if (typeof data === 'string' &&
                     (data.indexOf('No observer_codes') === 0 || data.trim() === '[]')) {
                     mvAlert(tdT('td.alert.observerExportEmpty'));
@@ -3638,7 +3660,7 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[observer coding export] failed:', e);
-                mvAlert(tdT('td.alert.researchExportFailed'));
+                reportResearchExportError(e, 'td.alert.researchExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
@@ -3662,7 +3684,7 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[research export] download all failed:', e);
-                mvAlert(tdT('td.alert.researchExportFailed'));
+                reportResearchExportError(e, 'td.alert.researchExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
@@ -3679,6 +3701,7 @@
         // the research exports and the observer-coding export are one click
         // from the live view as well as from the button above.
         function openResearchExportFromHash() {
+            if (window.__LA_PUBLIC_DEMO) return;
             if (window.location.hash === '#research-export') showResearchExportPanel();
         }
         document.addEventListener('DOMContentLoaded', openResearchExportFromHash);

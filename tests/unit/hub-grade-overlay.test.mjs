@@ -3,7 +3,7 @@
  *
  *  1. A graded report shows as graded in the analytics "Grades & Submissions" tab.
  *     The overlay applies a grading decision that carries the hub's shape:
- *     gradeTeamReport stores { graded, grade, feedback, team, gradedAt, gradedBy }
+ *     gradeTeamReport stores { graded, grade, feedback, team, gradedAt, teacherUid }
  *     and no `rubric`, so `if (dec && dec.rubric) s.grade = dec.rubric;` alone would
  *     leave a report the teacher had graded in the hub with a "Grade" button, as if
  *     untouched. The trap: `s.grade = dec.rubric || dec.grade` applied verbatim is
@@ -28,7 +28,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -39,22 +39,18 @@ const HUB = hubSource();
 // Code only — a comment quotes the broken line and the naive fix to explain them.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
-/** The real overlay loop, lifted from the page. */
-const applyDecision = (() => {
-    const start = TD.indexOf('submissions.forEach(s => {\n                        const dec =');
-    assert.notEqual(start, -1, 'the overlay must still exist');
-    const end = TD.indexOf('});', TD.indexOf('if (dec.gradedBy)', start));
-    assert.notEqual(end, -1);
-    const body = TD.slice(start, end + 3);
-    assert.ok(body.length > 200, 'the extracted overlay must not be truncated');
-    // eslint-disable-next-line no-new-func
-    const run = new Function('submissions', 'byId', 'String', body);
-    return (submission, decision) => {
-        const s = { ...submission };
-        run([s], { [s.docId || s.eventId]: decision }, String);
-        return s;
-    };
-})();
+async function applyDecision(submission, decision) {
+    let result;
+    const db = { collection: () => ({ get: async () => ({ docs: [{ id: submission.docId, data: () => decision }] }) }) };
+    await loadFn(TD, 'loadSubmissions', {
+        window: {}, firebase: { apps: [{}], auth: () => ({ currentUser: { uid: 'teacher' } }), firestore: () => db },
+        tdT: () => 'you', renderSubmissions: rows => { result = rows[0]; },
+        gatherAllSessionData: async () => [{ session: submission, events: [
+            { eventType: 'writing_submission', id: submission.docId, data: submission }
+        ] }]
+    })();
+    return result;
+}
 
 const sub = (over = {}) => ({
     sessionId: 'sess_1', eventId: 'ev_1', docId: 'ev_1',
@@ -66,7 +62,7 @@ const sub = (over = {}) => ({
 /** Exactly what hub.html gradeTeamReport writes — the only writer left. */
 const HUB_DECISION = {
     graded: true, grade: '85', feedback: 'Good work',
-    team: 'Team Alpha', gradedBy: 'teacher@school.gr',
+    team: 'Team Alpha', teacherUid: 'teacher',
 };
 
 /** The shape the analytics rubric modal once wrote. Nothing produces it now. */
@@ -80,10 +76,10 @@ const LEGACY_RUBRIC_DECISION = {
 // The overlay reads what the hub writes.
 // ---------------------------------------------------------------------------
 
-test('a hub team-grade surfaces in the analytics tab', () => {
-    const s = applyDecision(sub(), HUB_DECISION);
+test('a hub team-grade surfaces in the analytics tab', async () => {
+    const s = await applyDecision(sub(), HUB_DECISION);
     assert.equal(s.teacherGrade, '85');
-    assert.equal(s.gradedBy, 'teacher@school.gr');
+    assert.equal(s.gradedBy, 'you');
 });
 
 test('the OLD guard skipped it entirely — demonstrated', () => {
@@ -112,13 +108,13 @@ test('the naive fix would have rendered a hub grade as 0/16 — the trap', () =>
         'a string has no .total — every hub-graded report would read 0/16');
 });
 
-test('a decision with no grade string changes nothing', () => {
-    const s = applyDecision(sub(), { graded: true, feedback: 'note only' });
+test('a decision with no grade string changes nothing', async () => {
+    const s = await applyDecision(sub(), { graded: true, feedback: 'note only' });
     assert.equal(s.teacherGrade, undefined);
 });
 
-test('no decision at all leaves the submission untouched', () => {
-    const s = applyDecision(sub(), null);
+test('no decision at all leaves the submission untouched', async () => {
+    const s = await applyDecision(sub(), null);
     assert.equal(s.teacherGrade, undefined);
 });
 
@@ -140,11 +136,11 @@ test('the analytics page writes no grading decision at all', () => {
     }
 });
 
-test('a legacy rubric decision is still shown, as text', () => {
+test('a legacy rubric decision is still shown, as text', async () => {
     // Nothing writes one now, but a decision an earlier build may have left is
     // still a grade a teacher entered. It carries its letter in `grade`, so it
     // surfaces through the one remaining branch instead of vanishing.
-    const s = applyDecision(sub(), LEGACY_RUBRIC_DECISION);
+    const s = await applyDecision(sub(), LEGACY_RUBRIC_DECISION);
     assert.equal(s.teacherGrade, 'A');
     assert.equal(s.grade, undefined, 'and the rubric object is not read back');
 });

@@ -1,13 +1,12 @@
 /**
  * The grading surface honours Cancel and shows when its list is capped.
  *
- * Cancelling the grade dialog does not commit the grade. gradeTeamReport asks one
- * dialog for grade and feedback and guards before the commit:
+ * Cancelling the grade row stops the commit:
  *     if (answer === null) return;             // Cancelled
  * Otherwise `feedback: null || ''` would sail into the batch and the grade would
  * be written across every contributor in the team report, since the commit fans
  * out. Feedback is OPTIONAL, so an empty string is a legitimate answer and `null`
- * can look like one, but Cancel is unambiguous: the OK button on that dialog is
+ * can look like one, but Cancel is unambiguous: the OK button on that row is
  * labelled "Save grade", so the other one means do not save.
  *
  * The graded list is capped at ten:
@@ -49,10 +48,7 @@ function gradeFn() {
 }
 
 /**
- * The real two-prompt cancel sequence, run.
- *
- * mvPrompt is stubbed to return the queued answers; the assertion is whether
- * a batch commit is reached.
+ * Run the grade row with queued answers up to the batch commit.
  */
 async function gradeRun(answers) {
     const src = gradeFn();
@@ -60,7 +56,7 @@ async function gradeRun(answers) {
     // subject here. Running the commit would need the whole Firestore batch.
     const upToTry = src.slice(0, src.indexOf('\n            try {'));
     const calls = [];
-    const fn = new Function('mvPrompt', 'hubT', 'window', 'group_', 'calls',
+    const fn = new Function('mcGradeRow', 'hubT', 'window', 'group_', 'calls',
         upToTry.replace('async function gradeTeamReport(gid) {', 'return (async function (gid) {')
             .replace("const group = (window._mcGradingGroups || {})[gid];", 'const group = group_;')
         + '\n calls.push("REACHED_COMMIT"); });')(
@@ -77,14 +73,14 @@ async function gradeRun(answers) {
 // Cancel means cancel.
 // ---------------------------------------------------------------------------
 
-test('Cancel on the grade-and-feedback dialog commits nothing', async () => {
+test('Cancel on the grade-and-feedback row commits nothing', async () => {
     // A cancelled feedback prompt fell through and wrote the grade;
-    // grade and feedback are one dialog now, with one Cancel.
+    // grade and feedback are one row now, with one Cancel.
     assert.deepEqual(await gradeRun([null]), []);
 });
 
 test('Cancel after a refused grade still commits nothing', async () => {
-    // The dialog asks again when the grade is not on the scale (R18).
+    // The row asks again when the grade is not on the scale (R18).
     assert.deepEqual(await gradeRun([{ value: 'banana', note: 'Nice.' }, null]), []);
 });
 
@@ -108,10 +104,11 @@ test('the guard checks null EXPLICITLY, not falsiness', async () => {
         'an empty string must not be treated as a cancel');
 });
 
-test('one dialog asks for grade and feedback, and guards before the commit', async () => {
+test('one inline row asks for grade and feedback, and guards before the commit', async () => {
     const src = gradeFn();
     // Two pop-ups in a row over the report would hide it.
-    assert.equal(src.split('mvPrompt(').length - 1, 1, 'one dialog, not two');
+    assert.doesNotMatch(src, /mvPrompt\(/);
+    assert.equal(src.split('mcGradeRow(').length - 1, 1, 'one inline grade row');
     assert.match(src, /note: \{ label: hubT\('hub\.mc\.grading\.enterFeedback'/);
     const iCancel = src.indexOf('if (answer === null) return;');
     const iTry = src.indexOf('try {');

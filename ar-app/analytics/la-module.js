@@ -368,9 +368,7 @@ class LearningAnalytics {
      * The id is therefore held in sessionStorage for the life of the TAB,
      * which is the closest thing the browser has to "the current lesson on the
      * current device": it survives navigation and reload, and dies when the tab does.
-     * Resuming is refused unless the participant AND the scenario match, so a
-     * shared classroom device never lets one student inherit another's
-     * session and next week's scenario always starts a fresh one.
+     * The participant, scenario, class session and teacher must all match.
      */
     _resumableSession(scenarioId) {
         try {
@@ -383,6 +381,8 @@ class LearningAnalytics {
             if (rec.participantId !== this.participantId) return null;
             // A different scenario is a different lesson.
             if (String(rec.scenarioId || '') !== String(scenarioId || '')) return null;
+            if ((rec.classSessionId ?? null) !== (this._classSessionId ?? null) ||
+                (rec.teacherUid ?? null) !== (this._teacherUid ?? null)) return null;
             // And a tab left open overnight is not still in yesterday's lesson.
             const age = Date.now() - Number(rec.lastSeenAt || 0);
             if (!(age >= 0 && age < LA_SESSION_RESUME_MAX_AGE_MS)) return null;
@@ -399,6 +399,8 @@ class LearningAnalytics {
                 sessionId: this.sessionId,
                 startTime: this.sessionData ? this.sessionData.startTime : null,
                 participantId: this.participantId,
+                classSessionId: this._classSessionId,
+                teacherUid: this._teacherUid,
                 scenarioId: scenarioId === undefined
                     ? (this.sessionData && this.sessionData.scenarioId) : scenarioId,
                 lastSeenAt: Date.now()
@@ -439,9 +441,9 @@ class LearningAnalytics {
             this.ensurePseudonymisedId();
         }
 
-        // Same student, same scenario, same tab → the same session continuing
-        // across a navigation. See _resumableSession above for the count the resume
-        // fixes.
+        // Freeze the lesson for subsequent heartbeat writes.
+        this._classSessionId = this.getActiveClassSessionId();
+        this._teacherUid = this.getOwningTeacherUid();
         const resumed = this._resumableSession(scenarioId);
         this.sessionId = (resumed && resumed.sessionId) || this.generateSessionId();
         // A resumed session continues from the events the previous page
@@ -453,7 +455,9 @@ class LearningAnalytics {
         const storedEvents = resumed
             ? safeParseStored(`la_session_${this.sessionId}`, {}).events : null;
         this.events = Array.isArray(storedEvents) ? storedEvents : [];
-        if (resumed) this._reopenRetiredSession(this.events.length);
+        const storedSession = resumed ? safeParseStored(`la_session_${this.sessionId}`, {}).session || {} : {};
+        if (storedSession._truncated) this._truncatedSessionId = this.sessionId;
+        if (resumed) this._reopenRetiredSession();
         this._endedForUnload = null;
 
         // Get condition from ConditionSystem if available
@@ -510,7 +514,7 @@ class LearningAnalytics {
             // firestore.rules lets a teacher read only sessions/events
             // carrying their own uid. Without a class-session link the stamp is
             // null and the record is admin-only on the server.
-            teacherUid: this.getOwningTeacherUid(),
+            teacherUid: this._teacherUid,
             // RESEARCH CRITICAL: Condition field for AR_ASYMMETRIC vs AR_SYMMETRIC
             condition: resolvedCondition || 'not_assigned',
             device: this.getDeviceInfo(),
@@ -540,13 +544,14 @@ class LearningAnalytics {
             // The trackers stay: an explicit call still overrides the value
             // read here, which is what they are for.
             weekNumber: this._currentWeekNumber(),
-            scaffoldingLevelPerSession: null, // Set via trackScaffoldingLevelForSession()
+            scaffoldingLevelPerSession: storedSession.scaffoldingLevelPerSession ?? null, // Set via trackScaffoldingLevelForSession()
             // The class's CEFR level, read here like the week so every page's
             // session carries it (the AR page re-saves the same doc with
             // merge:true, and a null there would erase the app's stamp).
             // trackCEFRLevelForSession() logs the event and may restate it.
             cefrLevelPerSession: this._currentCefrLevel(),
-            scaffoldingIntensityDelivered: [] // Tracks actual scaffolding shown
+            scaffoldingIntensityDelivered: Array.isArray(storedSession.scaffoldingIntensityDelivered)
+                ? storedSession.scaffoldingIntensityDelivered : [] // Tracks actual scaffolding shown
         };
         this.isActive = true;
         this._touchResumableSession(scenarioId);
@@ -777,16 +782,16 @@ class LearningAnalytics {
      * browser that fired beforeunload — and with pagehide, that is every
      * browser.
      *
-     * So it is un-retired, with its high-water mark set to what it holds now:
-     * everything stored so far was sent before it was retired, and only what
-     * this page adds is the replay's to send.
+     * Everything stored before retirement has already been sent.
      */
-    _reopenRetiredSession(storedCount) {
+    _reopenRetiredSession() {
         try {
             const retired = safeParseStored('la_synced_sessions', []);
             const at = retired.indexOf(this.sessionId);
             if (at === -1) return;
-            localStorage.setItem(`la_synced_count_${this.sessionId}`, String(storedCount));
+            for (const event of this.events) {
+                if (event) event._synced = true;
+            }
             retired.splice(at, 1);
             localStorage.setItem('la_synced_sessions', JSON.stringify(retired));
         } catch (e) { /* storage blocked — nothing was retired here either */ }
@@ -1956,8 +1961,7 @@ class LearningAnalytics {
      * "all telemetry stops forever" is the other half of the problem:
      *
      *   1. write normally
-     *   2. on quota failure, drop the OLDEST events from the CURRENT session and
-     *      retry — recent events are the ones a teacher is watching
+     *   2. drop synced events, then the oldest unsent events of the CURRENT session
      *   3. still failing: write session metadata with no events at all, so
      *      the session is at least known to exist
      *   4. still failing: give up for the current call and try again on the next
@@ -1967,14 +1971,12 @@ class LearningAnalytics {
      * were never uploaded, and destroying someone else's un-flushed data to
      * make room for ours is the mistake the ordering exists to avoid.
      *
-     * `_truncated` is stamped on the session whenever events were dropped, so
-     * an analysis that reads the device does not mistake a trimmed session
-     * for a short one.
+     * `_truncated` records a loss of unsent events.
      */
     saveToLocalStorage() {
         const key = `la_session_${this.sessionId}`;
         const write = (events, truncated) => {
-            const session = truncated
+            const session = truncated || this._truncatedSessionId === this.sessionId
                 ? Object.assign({}, this.sessionData, { _truncated: true })
                 : this.sessionData;
             localStorage.setItem(key, JSON.stringify({ session, events }));
@@ -1984,13 +1986,21 @@ class LearningAnalytics {
             write(this.events, false);
         } catch (e) {
             if (!this._isQuotaError(e)) { this._warnStorage(e); return; }
-            // Step 2 — halve repeatedly and keep the newest that fit. A fixed
-            // pair of attempts (a quarter, an eighth) saves NOTHING on a
-            // device where only a handful of events fit; halving down to one
-            // keeps whatever the device can still hold.
+            // Step 2 — keep all unsent events if possible, then halve down to one.
+            const pending = this.events.filter(event => !event._synced);
             let saved = false;
-            for (let keep = Math.floor(this.events.length / 2); keep >= 1; keep = Math.floor(keep / 2)) {
-                try { write(this.events.slice(-keep), true); saved = true; break; }
+            if (pending.length < this.events.length) {
+                try { write(pending, false); saved = true; }
+                catch (inner) { if (!this._isQuotaError(inner)) { this._warnStorage(inner); return; } }
+            }
+            if (!saved && pending.length && this._truncatedSessionId !== this.sessionId) {
+                this._truncatedSessionId = this.sessionId;
+                const before = this.events.length;
+                this.logEvent('storage_truncated', {});
+                if (this.events.length > before) return; // logEvent saved the list including the marker.
+            }
+            for (let keep = Math.floor(pending.length / 2); !saved && keep >= 1; keep = Math.floor(keep / 2)) {
+                try { write(pending.slice(-keep), true); saved = true; break; }
                 catch (inner) { if (!this._isQuotaError(inner)) { this._warnStorage(inner); return; } }
             }
             if (!saved) {

@@ -25,9 +25,7 @@
  *      scene-viewer.html and on the 3D test page (test-3d-cooler.html, which
  *      no student page links to), camera=() on every other
  *      route;
- *   8. the student's camera button:
- *      available wherever the camera can run, the ordinary demo included;
- *      its choice holds for the tab; switched off, neither button nor camera.
+ *   8. only demos and local test opt-ins can choose the view.
  * "Switched off" is the shipped config with that one line set to false.
  *
  * Run via:  cd tests && npm run test:unit
@@ -40,7 +38,7 @@ import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import minimatch from 'minimatch';
-import { readSource, repoSource } from './source.mjs';
+import { fn, readSource, repoSource } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -289,17 +287,15 @@ test('camera=(self) on scene-viewer.html and the 3D test page only, camera=() ev
     assert.deepEqual(blocks.map((b) => b.source), ['**']);
 });
 
-// ── 7. the student's choice ─────────
-// The AR view's camera button shows wherever the camera can run
-// (available()); a station opens in the camera when the student chose it,
-// else as the switch says (wanted()). The choice holds for the tab.
-test('as shipped, the camera button\'s choice decides, wherever the camera can run', () => {
+// ── 7. the camera button (MV-X-03). Fails against the unmodified tree: 2 of 3.
+test('class tabs ignore a stored choice while demo and local test choices hold', () => {
     for (const host of ['ar-vet.web.app', '127.0.0.1']) {
         const student = load({ host, config: CONFIG }).win.CameraARConfig;
-        assert.equal(student.available(), true, `${host}: a student has the button`);
-        assert.equal(student.wanted(), true, `${host}: ...and the station opens in the camera`);
-        assert.equal(load({ host, config: CONFIG, session: { 'marsvet-camera-choice': 'off' } }).win.CameraARConfig.wanted(), false,
-            `${host}: turned off, it stays off for the tab`);
+        assert.equal(student.available(), true, host);
+        assert.equal(student.wanted(), true, host);
+        assert.equal(load({ host, config: CONFIG, session: { 'marsvet-camera-choice': 'off' } }).win.CameraARConfig.wanted(), true,
+            host + ': an earlier choice cannot turn off the class camera');
+        assert.equal(load({ host, config: CONFIG, session: { 'marsvet-demo-mode': '1', 'marsvet-camera-demo': '1', 'marsvet-camera-choice': 'off' } }).win.CameraARConfig.wanted(), false);
         const demo = load({ host, config: CONFIG, session: { 'marsvet-demo-mode': '1' } }).win.CameraARConfig;
         assert.equal(demo.available(), true, `${host}: the ordinary demo has the button`);
         assert.equal(demo.wanted(), false, `${host}: ...and opens on the screen`);
@@ -307,12 +303,36 @@ test('as shipped, the camera button\'s choice decides, wherever the camera can r
             true, `${host}: turned on, the ordinary demo opens in the camera`);
     }
     // A tab whose storage refuses the write keeps the choice for the page.
-    const memo = load({ config: CONFIG }).win.CameraARConfig;
+    const memo = load({ host: 'localhost', optIn: true, config: CONFIG }).win.CameraARConfig;
     memo.setChoice(false);
     assert.equal(memo.choice(), 'off');
     assert.equal(memo.wanted(), false);
     memo.setChoice(true);
     assert.equal(memo.wanted(), true);
+});
+
+test('the scene viewer shows the button only in demos and opted-in local tests', () => {
+    const viewer = read('ar-app/js/pages/scene-viewer/controller.js');
+    const update = fn(viewer, 'updateCameraButton');
+    for (const [options, visible] of [
+        [{}, false], [{ host: 'localhost' }, false], [{ optIn: true }, false],
+        [{ session: { 'marsvet-demo-mode': '1' } }, true],
+        [{ session: { 'marsvet-demo-mode': '1', 'marsvet-camera-demo': '1' } }, true],
+        [{ host: 'localhost', storageOptIn: true }, true],
+    ]) {
+        const { win } = load({ config: CONFIG, ...options });
+        const btn = { hidden: false, classList: { toggle() {} }, querySelector() {} };
+        win.document.getElementById = id => id === 'fd-cam' ? btn : null;
+        win.AROverlay = { _state: { active: true } };
+        let choices = 0;
+        win.CameraAR = { usable: () => true, choose: () => { choices++; } };
+        vm.runInNewContext(update + '\nupdateCameraButton()', { window: win, document: win.document, camStation: { info: {} }, cameraOn: () => true });
+        assert.equal(btn.hidden, !visible, JSON.stringify(options));
+        vm.runInNewContext(fn(viewer, 'toggleStationCamera') + '\ntoggleStationCamera()', {
+            window: win, camStation: { info: {}, reactivate() {} }, cameraOn: () => true,
+        });
+        assert.equal(choices, visible ? 1 : 0);
+    }
 });
 
 test('switched off, no camera button and no camera, whatever the tab chose', () => {

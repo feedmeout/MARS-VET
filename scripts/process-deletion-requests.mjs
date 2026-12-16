@@ -21,7 +21,7 @@
  *                        `_erasurePending` + `_erasureRequestId` + a timestamp,
  *                        write an `erasureAudit` record, and move the request
  *                        to status="marked" with a `purgeAfter` deadline.
- *   --purge            — hard-delete the docs tagged for any request whose
+ *   --purge            — repeat the mark and delete tagged docs for requests whose
  *                        grace window has elapsed (status="marked",
  *                        purgeAfter <= now), delete the learner's Firebase
  *                        Auth account (never a teacher's), then status="done".
@@ -137,9 +137,6 @@ const CASCADE = [
     { collection: 'paper_micro_surveys',    keyField: 'studentId' },
     { collection: 'diagnosticResults',      keyField: 'pseudonym' },
     { collection: 'writingSubmissions',     keyField: 'pseudonym' },
-    // pendingSubmissions holds the Recorder's submitted text keyed by
-    // `recorderStudentId`, the same spec-format pseudonym.
-    { collection: 'pendingSubmissions',     keyField: 'recorderStudentId' },
     // `help-requests` carries `studentId` — the same spec-format
     // pseudonym as pendingSubmissions.recorderStudentId — AND `note`, the
     // free text a student types when they are stuck. It was never in the
@@ -187,7 +184,7 @@ const TAGGED_COLLECTIONS = [...CASCADE.map((c) => c.collection), ...UID_KEYED];
 // first 500 was never marked, never purged, and exported as normal once the
 // request read 'done'. The cursor advances over the last RAW doc of each
 // page, so the walk always reaches the end regardless of tag state.
-async function markWhere(collection, keyField, value, requestId) {
+async function markWhere(collection, keyField, value, requestId, paper) {
     let total = 0;
     let cursor = null;
     for (;;) {
@@ -196,6 +193,9 @@ async function markWhere(collection, keyField, value, requestId) {
         if (cursor) q = q.startAfter(cursor);
         const plain = await q.get();
         if (plain.empty) break;
+        if (paper) {
+            for (const doc of plain.docs) paper.teachers.add(doc.get('teacherUid') || null);
+        }
         const docs = plain.docs.filter((d) => d.get('_erasurePending') !== true);
         if (docs.length > 0) {
             if (dryRun) {
@@ -207,7 +207,9 @@ async function markWhere(collection, keyField, value, requestId) {
                     _erasureRequestId: requestId,
                     _erasureMarkedAt: FieldValue.serverTimestamp(),
                 }));
-                await batch.commit();
+                // A paper code can belong to several schools. Commit only after checking every collection.
+                if (paper) paper.batches.push({ collection, batch });
+                else await batch.commit();
                 total += docs.length;
             }
         }
@@ -233,7 +235,8 @@ async function markUidDoc(collection, authUid, requestId) {
 }
 
 async function markRequest(reqDoc) {
-    const { pseudonym, authUid } = reqDoc.data();
+    let { pseudonym, authUid, status, attempts } = reqDoc.data();
+    const refreshing = status === 'marked';
     const requestId = reqDoc.id;
     // By id only: see the header on why the pseudonym and uid stay out of logs.
     console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] MARK ${requestId}`);
@@ -254,10 +257,20 @@ async function markRequest(reqDoc) {
     // failed, which a single try/catch around the loop would lose — but a
     // failure now stops the advance.
     const failures = [];
+    if (!refreshing && !authUid && FINAL_ID.test(pseudonym)) {
+        try {
+            const claims = await db.collection('studentIdClaims').where('pseudoId', '==', pseudonym).limit(2).get();
+            if (claims.size === 1) authUid = claims.docs[0].id;
+            else console.warn(`  request ${requestId}: ${claims.empty ? 'no claim' : 'multiple claims'}, skipping uid marks`);
+        } catch (err) {
+            failures.push(`studentIdClaims: ${err.message}`);
+        }
+    }
+    const paper = /^P_/.test(pseudonym) ? { teachers: new Set(), batches: [] } : null;
     if (pseudonym) {
         for (const { collection, keyField } of CASCADE) {
             try {
-                counts[collection] = await markWhere(collection, keyField, pseudonym, requestId);
+                counts[collection] = await markWhere(collection, keyField, pseudonym, requestId, paper);
             } catch (err) {
                 console.error(`  mark failure on ${collection}:`, err.message);
                 counts[collection] = `ERROR: ${err.message}`;
@@ -265,7 +278,30 @@ async function markRequest(reqDoc) {
             }
         }
     }
-    if (authUid) {
+    if (paper && paper.teachers.size > 1) {
+        const reason = 'Paper code matches multiple teacher scopes';
+        console.warn(`  request ${requestId}: ${reason}, held for admin review`);
+        if (!dryRun) {
+            if (refreshing || attempts) await unmarkRequest(requestId);
+            await reqDoc.ref.update({
+                status: 'pending', lastError: reason,
+                autoReview: { verified: false, reason, checkedAt: FieldValue.serverTimestamp() },
+                markedAt: FieldValue.delete(), purgeAfter: FieldValue.delete(),
+            });
+        }
+        return false;
+    }
+    if (paper && !failures.length) {
+        for (const { collection, batch } of paper.batches) {
+            try {
+                await batch.commit();
+            } catch (err) {
+                counts[collection] = `ERROR: ${err.message}`;
+                failures.push(`${collection}: ${err.message}`);
+            }
+        }
+    }
+    if (authUid && !(paper && failures.length)) {
         for (const collection of UID_KEYED) {
             try {
                 counts[collection] = await markUidDoc(collection, authUid, requestId);
@@ -275,6 +311,11 @@ async function markRequest(reqDoc) {
                 failures.push(`${collection}: ${err.message}`);
             }
         }
+    }
+
+    if (refreshing) {
+        if (failures.length) throw new Error(`Re-mark failed for ${requestId}: ${failures.join('; ')}`);
+        return true;
     }
 
     if (failures.length) {
@@ -313,6 +354,7 @@ async function markRequest(reqDoc) {
         });
         await reqDoc.ref.update({
             status: 'marked',
+            ...(authUid ? { authUid } : {}),
             markedAt: FieldValue.serverTimestamp(),
             purgeAfter,
             processedBy: 'process-deletion-requests.mjs',
@@ -353,17 +395,21 @@ async function purgeExpired() {
     let done = 0;
     for (const reqDoc of snap.docs) {
         console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] PURGE ${reqDoc.id}`);
+        if (!await markRequest(reqDoc)) continue;
         // The redactions first, by pseudonym/uid rather than by tag:
         // none of the redacted docs are ever marked (they are shared or map-keyed —
         // see each redactor), so purgeByRequestId cannot find them.
         const teams = await redactTeamMembership(reqDoc.get('pseudonym'));
         const paper = await redactPaperProgress(reqDoc.get('pseudonym'));
         const rotation = await redactRoleRotation(reqDoc.get('pseudonym'));
-        const finalized = await redactFinalizedBy(reqDoc.get('pseudonym'));
+        const finalized = await redactFinalizedBy(reqDoc.get('pseudonym'), reqDoc.get('authUid'));
+        const recorderStudentIdRedacted = await redactReportField('pendingSubmissions', 'recorderStudentId', reqDoc.get('pseudonym'), reqDoc.get('authUid'));
+        const writerUidRedacted = await redactReportField('teamDrafts', 'writerUid', reqDoc.get('authUid'));
+        await unmarkRequest(reqDoc.id, ['pendingSubmissions']);
         const shares = await redactTeamShares(reqDoc.get('pseudonym'));
         const tombstone = await scrubDeletedStudentTombstone(reqDoc.get('authUid'));
         const counts = await purgeByRequestId(reqDoc.id);
-        Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone);
+        Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone, { recorderStudentIdRedacted, writerUidRedacted });
         // Last, the learner's sign-in account, which keeps an e-mail address
         // and a display name. An error here is thrown before the request is
         // marked done, so the next run retries it.
@@ -709,33 +755,37 @@ async function redactTeamShares(pseudonym) {
 
 // ---- FINALIZED-BY REDACTION --------------------------------------------
 
-/**
- * commitSubmission stamps `finalizedBy: <pseudonym of whichever teammate's
- * device won the commit race>` onto pendingSubmissions docs. The cascade
- * reaches that collection only by recorderStudentId, so a withdrawing
- * learner's pseudonym survives in the finalizedBy field of TEAMMATES'
- * submissions. Queryable by field, so the redactor pages like markWhere and
- * deletes just the field — the doc belongs to the teammate.
- */
-async function redactFinalizedBy(pseudonym) {
-    if (!pseudonym) return { finalizedByRedacted: 0 };
+// The teammate who won the commit race may differ from the Recorder.
+async function redactFinalizedBy(pseudonym, authUid) {
+    return { finalizedByRedacted: await redactReportField('pendingSubmissions', 'finalizedBy', pseudonym, authUid) };
+}
+
+async function redactReportField(collection, field, ...values) {
+    let total = 0;
+    for (const value of new Set(values.filter(Boolean))) {
+        total += await redactMatchingField(collection, field, value);
+    }
+    return total;
+}
+
+async function redactMatchingField(collection, field, value) {
     let total = 0;
     let cursor = null;
     for (;;) {
-        let q = db.collection('pendingSubmissions')
-            .where('finalizedBy', '==', pseudonym)
+        let q = db.collection(collection)
+            .where(field, '==', value)
             .orderBy('__name__').limit(200);
         if (cursor) q = q.startAfter(cursor);
         const snap = await q.get();
         if (snap.empty) break;
         for (const doc of snap.docs) {
-            if (!dryRun) await doc.ref.update({ finalizedBy: FieldValue.delete() });
+            if (!dryRun) await doc.ref.update({ [field]: FieldValue.delete() }, { lastUpdateTime: doc.updateTime });
             total++;
         }
         cursor = snap.docs[snap.docs.length - 1];
         if (snap.size < 200) break;
     }
-    return { finalizedByRedacted: total };
+    return total;
 }
 
 // ---- TOMBSTONE SCRUB ---------------------------------------------------
@@ -761,10 +811,10 @@ async function scrubDeletedStudentTombstone(authUid) {
 
 // ---- CANCEL -----------------------------------------------------------
 
-async function cancelRequest(requestId) {
-    console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] CANCEL ${requestId} — un-marking tagged docs`);
+// Earlier runs could tag pendingSubmissions before reports became redaction-only.
+async function unmarkRequest(requestId, collections = [...TAGGED_COLLECTIONS, 'pendingSubmissions']) {
     const counts = {};
-    for (const collection of TAGGED_COLLECTIONS) {
+    for (const collection of collections) {
         let total = 0;
         for (;;) {
             const snap = await db.collection(collection)
@@ -783,6 +833,12 @@ async function cancelRequest(requestId) {
         }
         if (total) counts[collection] = total;
     }
+    return counts;
+}
+
+async function cancelRequest(requestId) {
+    console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] CANCEL ${requestId} — un-marking tagged docs`);
+    const counts = await unmarkRequest(requestId);
     console.log('  un-marked:', JSON.stringify(counts));
     if (!dryRun) {
         await db.collection('erasureAudit').doc(requestId).set({

@@ -215,6 +215,7 @@
         'writing.supports.label':     { en: 'Writing supports',                                       el: 'Βοηθήματα γραφής' },
         'writing.supports.wordBank':  { en: 'Word bank',                                              el: 'Τράπεζα λέξεων' },
         'writing.supports.starters':  { en: 'Sentence starters',                                      el: 'Για να ξεκινήσεις' },
+        'writing.supports.tapBlank':  { en: 'Tap a blank first',                                        el: 'Πάτα πρώτα ένα κενό' },
         'writing.supports.example':   { en: 'Worked example',                                         el: 'Υπόδειγμα' },
         'writing.supports.hints':     { en: 'Hints',                                                  el: 'Υποδείξεις' },
         'writing.supports.wordBankHelp': { en: 'Tap a word to add it where you are writing.',        el: 'Πάτησε μια λέξη για να την προσθέσεις εκεί που γράφεις.' },
@@ -459,7 +460,7 @@
         // Symmetric-condition variants: that card has no “Your job” tab and
         // no share button, so the steps must not name them.
         'train.s1.sym':               { en: 'Everyone sees all four report pieces below; read yours aloud when it is your turn', el: 'Όλοι βλέπουν και τα τέσσερα κομμάτια της αναφοράς πιο κάτω· διάβασε το δικό σου δυνατά όταν έρθει η σειρά σου' },
-        'train.s2':                   { en: 'Open AR View and tap the flagged spots to mark what you observe',    el: 'Άνοιξε την Προβολή AR και πάτα τους αριθμημένους κύκλους για να σημειώσεις τι βλέπεις' },
+        'train.s2':                   { en: 'Open AR View and tap each numbered circle. Make the call, choose a word in the Finding Builder, then record the finding.',    el: 'Άνοιξε την Προβολή AR και πάτα κάθε αριθμημένο κύκλο. Πάρε απόφαση. Στο «Συμπλήρωσε το εύρημα» διάλεξε τη λέξη και πάτα «Κατάγραψε το εύρημα».' },
         'train.s3':                   { en: 'Tell the team what your report piece says, then press “Mark shared with my team”', el: 'Πες στην ομάδα τι γράφει το κομμάτι σου και μετά πάτα «Το είπα στην ομάδα»' },
         'train.s3.sym':               { en: 'Talk through what you observed with your team before writing',       el: 'Συζήτησε με την ομάδα σου όσα είδες, πριν αρχίσει το γράψιμο' },
         'train.s4':                   { en: 'The Recorder types the form — everyone else watches it fill in live', el: 'Ο Καταγραφέας γράφει στη φόρμα — οι άλλοι τη βλέπουν να γεμίζει την ίδια ώρα' },
@@ -556,6 +557,7 @@
         'auth.err.nameTooShort':      { en: 'Please enter your real full name (at least 3 letters) — your teacher uses it to find you.', el: 'Γράψε το πραγματικό σου ονοματεπώνυμο (τουλάχιστον 3 γράμματα) — ο/η εκπαιδευτικός σε βρίσκει με αυτό.' },
         'auth.err.emailShape':        { en: 'That email address does not look complete. Use a real address like name@school.gr.', el: 'Η διεύθυνση email δεν φαίνεται πλήρης. Χρησιμοποίησε μια πραγματική διεύθυνση, π.χ. onoma@school.gr.' },
         'auth.err.passwordShort':     { en: 'The password needs at least 6 characters.',                   el: 'Ο κωδικός χρειάζεται τουλάχιστον 6 χαρακτήρες.' },
+        'auth.err.connectionUnavailable': { en: 'Cannot reach the sign-in service', el: 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή' },
         'auth.err.firebaseUnavailable': { en: 'Cloud sign-in is unavailable. Continue as guest instead.',   el: 'Η σύνδεση δεν είναι διαθέσιμη τώρα. Συνέχισε ως επισκέπτης.' },
         // Google-specific guard: a student account tried to sign in as a
         // teacher (or vice versa). The two login flows want the message
@@ -627,7 +629,7 @@
         'progress.section.feedback':  { en: 'Teacher Feedback',                                         el: 'Σχόλια εκπαιδευτικού' },
 
         // Competency labels (emoji + name via data-i18n-html)
-        'progress.comp.communication': { en: 'Communication',                                          el: 'Επικοινωνία' },
+        'progress.comp.communication': { en: 'Words written',                                          el: 'Λέξεις που έγραψες' },
         'progress.comp.technical':    { en: 'Technical Skills',                                         el: 'Τεχνικές δεξιότητες' },
         'progress.comp.collaboration': { en: 'Collaboration',                                           el: 'Συνεργασία' },
         'progress.comp.professional': { en: 'Professionalism',                                          el: 'Επαγγελματισμός' },
@@ -650,6 +652,7 @@
         // student-progress.html renders it, so the grade appears on this page
         // and the text must not send students to a gradebook. It means:
         // nothing here YET, because the report has not been marked.
+        'progress.feedbackFailed':    { en: 'Could not load your grades. Please try again.', el: 'Δεν ήταν δυνατή η φόρτωση των βαθμών σου. Δοκίμασε ξανά.' },
         'progress.empty.feedback':    { en: 'Your grade and your teacher’s comments appear here once they have marked your team’s report.', el: 'Ο βαθμός σου και τα σχόλια του/της εκπαιδευτικού εμφανίζονται εδώ μόλις βαθμολογηθεί η αναφορά της ομάδας σου.' },
 
         // Leaderboard widget states (rendered by leaderboard-ui.js, shown on
@@ -1334,6 +1337,8 @@
                                           el: 'Δεν ήταν δυνατή η αποθήκευση του προχείρου — ο αποθηκευτικός χώρος της συσκευής σου ίσως είναι γεμάτος. Ελευθέρωσε χώρο ή αντίγραψε την απάντησή σου κάπου ασφαλές.' },
         'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.',
                                           el: 'Η συγκατάθεσή σου έχει αποσυρθεί. Η εφαρμογή θα συνεχίσει να λειτουργεί κανονικά, αλλά δεν θα συλλέγονται δεδομένα.' },
+        'app.erasureSaveFailed':      { en: 'Your deletion request could not be saved. Please try again with an internet connection.',
+                                          el: 'Το αίτημα διαγραφής σου δεν αποθηκεύτηκε. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.' },
         'app.noWritingTask':          { en: 'No writing task for the current location',                       el: 'Δεν υπάρχει εργασία γραφής για αυτόν τον σταθμό.' },
         'app.scenarioNotFound':       { en: 'Scenario not found',                                             el: 'Το σενάριο δεν βρέθηκε.' },
         'app.arMomentCaptured':       { en: 'AR moment captured! (Screenshot saved to your device)',          el: 'Η στιγμή AR αποτυπώθηκε! (Το στιγμιότυπο αποθηκεύτηκε στη συσκευή σου)' },

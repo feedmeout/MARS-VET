@@ -12,7 +12,7 @@ import { useRulesTestEnv, testEnv, unauth, authed, anonymous, seedTeacher } from
 useRulesTestEnv('demo-rules-research-responses');
 
 // =====================================================================
-// The research response collections are teacher-read-only.
+// Only admins read legacy records. Teachers read their own survey responses.
 //
 // All six used `allow read: if request.auth != null`. Every student signs in
 // anonymously, so that was effectively public: one console query returned the
@@ -26,7 +26,7 @@ useRulesTestEnv('demo-rules-research-responses');
 
 const RESEARCH_COLLECTIONS = [
     'questionnaires', 'paper_micro_surveys', 'consents',
-    'pretest_surveys', 'posttest_surveys', 'diagnosticResults',
+    'pretest_surveys', 'posttest_surveys', 'diagnosticResults', 'writingSubmissions',
 ];
 
 // Seed one doc per collection with rules disabled, so the read tests below
@@ -61,7 +61,7 @@ test('a signed-in non-teacher cannot read or enumerate them', async () => {
     }
 });
 
-test('a teacher can still read and list them', async () => {
+test('a teacher reads and lists only their stamped surveys, an admin also reads the legacy collections', async () => {
     // hub.html and analytics/research-analytics-export.js both read the docs as
     // a teacher; locking reads down must not break the research export.
     //
@@ -72,10 +72,13 @@ test('a teacher can still read and list them', async () => {
     // survey-teacher-scope.test.mjs holds the full matrix.
     const ids = await seedResearchDocs();
     await seedTeacher('teacher-research');
+    await seedTeacher('admin-research', { isAdmin: true });
     const OWNER_SCOPED = ['questionnaires', 'paper_micro_surveys'];
     for (const coll of RESEARCH_COLLECTIONS.filter((c) => !OWNER_SCOPED.includes(c))) {
-        await assertSucceeds(getDoc(doc(authed('teacher-research'), `${coll}/${ids[coll]}`)));
-        await assertSucceeds(getDocs(collection(authed('teacher-research'), coll)));
+        await assertFails(getDoc(doc(authed('teacher-research'), `${coll}/${ids[coll]}`)));
+        await assertFails(getDocs(collection(authed('teacher-research'), coll)));
+        await assertSucceeds(getDoc(doc(authed('admin-research'), `${coll}/${ids[coll]}`)));
+        await assertSucceeds(getDocs(collection(authed('admin-research'), coll)));
     }
     for (const coll of OWNER_SCOPED) {
         let own;

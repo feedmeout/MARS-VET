@@ -1,0 +1,226 @@
+// Fails against the unmodified tree: 8 of 8.
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import vm from 'node:vm';
+import { hubSource, loadUmd, MV_CORE } from './source.mjs';
+
+const pair = (en) => ({ en, el: 'ΕΛ ' + en });
+const station = (id) => ({
+    id, name: pair(id),
+    content: {
+        introduction: pair('Intro'), scenario: pair('Story'),
+        roleExclusiveInfo: { navigator: pair('Brief') },
+        vocabulary: [{ term: id, definition: pair('Meaning') }]
+    },
+    writingTask: {
+        type: 'status_report', instruction: pair('Write ' + id),
+        scaffolding: {
+            high: { template: id + ' ___', answers: ['key'], example: 'example' },
+            low: { hints: [pair('First'), pair('Second')] }
+        }
+    }
+});
+const scenario = () => ({
+    id: 's', name: pair('Title'), description: pair('Description'),
+    locations: [station('one'), station('two')],
+    decisionPoints: [{
+        question: pair('Choose'), correctAnswer: 'a', feedbackByOptionId: { a: pair('Good') },
+        options: [{ id: 'a', text: pair('One, two') }, { id: 'opt3', text: pair('Three') }]
+    }]
+});
+
+function element() {
+    return {
+        value: '', style: {}, dataset: {}, children: [],
+        set innerHTML(html) { this.html = html; this.children = []; },
+        get innerHTML() { return this.html || ''; },
+        appendChild(el) { this.children.push(el); },
+        after(el) { this.nextElementSibling = el; }, before() {}, remove() {},
+        querySelector: () => element(), querySelectorAll: () => []
+    };
+}
+
+async function editor(original = scenario(), cloud) {
+    const fields = {};
+    const field = id => fields[id] ||= element();
+    const actions = {}, alerts = [];
+    const ctx = loadUmd([MV_CORE, 'ar-app/js/scenario-normalize.js', 'ar-app/js/decision-text.js',
+        'ar-app/js/pages/hub/controller.js', 'ar-app/js/actions/hub.js'], {
+        document: { readyState: 'loading', addEventListener() {}, getElementById: field, createElement: element, querySelectorAll: () => [] },
+        setTimeout() {}, currentTeacher: { uid: 'teacher' },
+        MVActions: { define: handlers => Object.assign(actions, handlers) },
+        mvAlert: message => alerts.push(message),
+        firebase: { firestore: { FieldValue: { serverTimestamp: () => 1 } } },
+        fakeDb: { collection: () => ({ doc: () => ({
+            get: async () => ({ exists: !!cloud, data: () => cloud }),
+            set: async data => { ctx.saved = JSON.parse(JSON.stringify(data)); }
+        }) }) }
+    });
+    vm.runInContext('db = fakeDb', ctx);
+    field('edit-scenario-select').value = JSON.stringify({ scenario: original });
+    const type = field('edit-writing-type');
+    const markup = hubSource().match(/<select id="edit-writing-type"[^>]*>([\s\S]*?)<\/select>/)[1];
+    type.options = type.children;
+    for (const [, value] of markup.matchAll(/<option value="([^"]+)"/g)) type.appendChild({ value });
+    Object.defineProperty(type, 'value', {
+        set(value) { this.selected = this.options.some(o => o.value === value) ? value : ''; },
+        get() { return this.selected; }
+    });
+    await ctx.loadScenarioForEdit();
+    const save = async () => {
+        await ctx.saveScenarioToFirebase();
+        assert.ok(ctx.saved, field('save-status').innerHTML);
+        return ctx.saved;
+    };
+    return { ctx, field, actions, alerts, save };
+}
+
+test('the scenario editor names all four basic fields in both languages', () => {
+    const { HubI18n } = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js'], {
+        document: { readyState: 'loading', addEventListener() {} }
+    });
+    const labels = hubSource().match(/<label\b[^>]*>/g);
+    for (const id of ['edit-name-en', 'edit-desc-en', 'edit-specialization', 'edit-week']) {
+        const label = labels.find(tag => tag.includes('for="' + id + '"'));
+        assert.ok(label, id);
+        const key = label.match(/data-i18n="([^"]+)"/)[1];
+        for (const lang of ['en', 'el']) assert.match(HubI18n.map[key][lang], /\S/, id);
+    }
+});
+
+test('MV-X-27 normalises the merged HVAC-05/06 stations before an untouched save', async () => {
+    const data = loadUmd('ar-app/scenarios-hvac.js').SCENARIOS_DATA['hvac-refrigeration'];
+    for (const id of ['hvac-refrigeration-05', 'hvac-refrigeration-06']) {
+        const { locations } = data.scenarios.find(s => s.id === id);
+        const { save } = await editor({ id }, { locations });
+        const saved = await save();
+        locations.forEach((loc, i) => {
+            const wt = saved.locations[i].writingTask;
+            assert.equal(wt.instruction.en, loc.writingTask.prompt.en);
+            assert.equal(wt.scaffolding.low.hints[0].el, loc.writingTask.lowScaffolding.promptQuestions[0].el);
+            assert.equal(saved.locations[i].content.vocabulary.length, loc.vocabulary.length);
+        });
+    }
+});
+
+test('MV-X-27 retains a type absent from the HTML select', async () => {
+    const { save, field } = await editor();
+    assert.equal(field('edit-writing-type').value, 'status_report');
+    assert.equal((await save()).locations[0].writingTask.type, 'status_report');
+});
+
+test('MV-X-27 switching stations keeps writing drafts and scopes all vocabulary operations', async () => {
+    const { ctx, field, actions, save } = await editor();
+    const select = field('writing-location-select');
+    assert.equal(select.children.length, 2);
+    const change = value => actions['switchWritingLocation(this.value)'].call({ value });
+    field('edit-writing-instructions').value = 'First draft';
+    change('1');
+    assert.equal(field('edit-writing-instructions').value, 'Write two');
+    assert.match(field('vocab-edit-list').children[0].innerHTML, /value="two"/);
+    field('edit-writing-instructions').value = 'Second draft';
+    ctx.addVocabItem();
+    ctx.updateVocabItem(1, 'term', 'new');
+    ctx.updateVocabItem(1, 'definition', 'meaning');
+    ctx.removeVocabItem(0);
+    ctx.addVocabItem();
+    change('0');
+    assert.equal(field('edit-writing-instructions').value, 'First draft');
+    const [one, two] = (await save()).locations;
+    assert.equal(one.content.vocabulary[0].term, 'one');
+    assert.deepEqual(two.content.vocabulary.map(v => v.term), ['new']);
+    assert.equal(two.content.vocabulary[0].definition.en, 'meaning');
+    assert.equal(two.writingTask.instruction.en, 'Second draft');
+    assert.equal(two.writingTask.instruction.elStale, true);
+
+    const secondOnly = await editor();
+    secondOnly.ctx.switchWritingLocation('1');
+    secondOnly.field('edit-writing-instructions').value = 'Only station two';
+    const saved = await secondOnly.save();
+    assert.deepEqual(saved.locations[0].writingTask, station('one').writingTask);
+    assert.equal(saved.locations[1].writingTask.instruction.en, 'Only station two');
+});
+
+test('MV-X-09 editing one option preserves commas, ids, Greek, feedback and scoring', async () => {
+    const { field, actions, save } = await editor();
+    const row = field('edit-decision-points-list').children[1].innerHTML;
+    assert.match(row, /value="One, two"/);
+    const inputs = [...row.matchAll(/data-on-change="([^"]*'options'[^"]*)"/g)];
+    assert.equal(inputs.length, 2);
+    actions[inputs[0][1]].call({ dataset: { index: '0', option: '0' }, value: 'New, answer' });
+    const [dp] = (await save()).decisionPoints;
+    assert.deepEqual(dp.options.map(o => o.id), ['a', 'opt3']);
+    assert.deepEqual(dp.options[0].text, { en: 'New, answer', el: 'ΕΛ One, two', elStale: true });
+    assert.deepEqual(dp.options[1].text, pair('Three'));
+    assert.equal(dp.correctAnswer, 'a');
+    assert.deepEqual(dp.feedbackByOptionId, { a: pair('Good') });
+});
+
+test('MV-X-09 add assigns a fresh id and only removing the correct option clears the answer and alerts', async () => {
+    const { ctx, alerts, save } = await editor();
+    ctx.addEditDecisionOption(0);
+    const [dp] = (await save()).decisionPoints;
+    assert.equal(new Set(dp.options.map(o => o.id)).size, 3);
+    assert.ok(dp.options[2].id);
+    ctx.removeEditDecisionOption(0, 1);
+    assert.equal((await save()).decisionPoints[0].correctAnswer, 'a');
+    assert.equal(alerts.length, 0);
+    ctx.removeEditDecisionOption(0, 0);
+    assert.equal((await save()).decisionPoints[0].correctAnswer, undefined);
+    assert.match(alerts[0], /correct answer/i);
+});
+
+test('MV-X-28 lines round-trip as hints and unchanged translations follow their lines', async () => {
+    const original = scenario();
+    original.locations[0].writingTask.scaffolding.low.template = '[object Object]';
+    const { field, save } = await editor(original);
+    assert.equal(field('edit-scaffold-low').value, 'First\nSecond');
+    field('edit-scaffold-low').value = 'Second\nNew hint\n';
+    const low = (await save()).locations[0].writingTask.scaffolding.low;
+    assert.equal(low.template, undefined);
+    assert.deepEqual(low.hints[0], pair('Second'));
+    assert.equal(low.hints[1].en, 'New hint');
+    assert.equal(low.hints.length, 2);
+});
+
+test('MV-X-29 only a changed high template loses its answers and example and reports the station', async () => {
+    const { field, save } = await editor();
+    assert.deepEqual((await save()).locations[0].writingTask.scaffolding.high, station('one').writingTask.scaffolding.high);
+    assert.doesNotMatch(field('save-status').innerHTML, /automatic checking/i);
+    field('edit-scaffold-high').value = 'Changed ___';
+    const [one, two] = (await save()).locations;
+    assert.deepEqual(one.writingTask.scaffolding.high, { template: 'Changed ___' });
+    assert.deepEqual(two.writingTask.scaffolding.high, station('two').writingTask.scaffolding.high);
+    assert.match(field('save-status').innerHTML, /automatic checking.*station 1/i);
+    field('edit-scaffold-high').value = 'one ___';
+    assert.equal((await save()).locations[0].writingTask.scaffolding.high.template, 'one ___');
+});
+
+test('MV-X-30 only changed English fields flag Greek and the badge survives reload', async () => {
+    const { ctx, field, save } = await editor();
+    ctx.updateVocabItem(0, 'definition', 'Temporary');
+    ctx.updateVocabItem(0, 'definition', 'Meaning');
+    assert.doesNotMatch(JSON.stringify(await save()), /elStale/);
+    field('edit-name-en').value = 'New';
+    field('edit-desc-en').value = 'Updated';
+    field('edit-collab-navigator').value = 'Revised';
+    field('edit-writing-instructions').value = 'Explain';
+    ctx.updateEditScene(0, 'name', 'Station');
+    ctx.updateEditScene(0, 'introduction', 'Arrival');
+    ctx.updateEditScene(0, 'scenario', 'Event');
+    ctx.updateVocabItem(0, 'definition', 'Another');
+    const saved = await save();
+    const [loc] = saved.locations;
+    const c = loc.content;
+    for (const text of [saved.name, saved.description, loc.name, c.introduction, c.scenario,
+        c.roleExclusiveInfo.navigator, loc.writingTask.instruction, c.vocabulary[0].definition]) {
+        assert.equal(text.elStale, true, text.en);
+        assert.match(text.el, /^ΕΛ /);
+    }
+    assert.doesNotMatch(JSON.stringify(saved.locations[1]), /elStale/);
+    for (const view of [field, (await editor(saved)).field]) {
+        const badge = view('edit-name-en').nextElementSibling;
+        assert.equal(badge.textContent, 'Greek not updated');
+        assert.ok(!badge.hidden);
+    }
+});

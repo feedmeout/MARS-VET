@@ -128,5 +128,5 @@ test('the questionnaire and paper-survey pages sign in anonymously, and their ru
     assert.match(block('paper_micro_surveys/{surveyId}'), /allow create: if request\.auth != null &&/);
     const quest = block('questionnaires/{responseId}');
     assert.match(quest, /allow create: if request\.auth != null && isValidQuestionnaire\(\);/);
-    assert.match(quest, /allow update: if request\.auth != null && isValidQuestionnaire\(\) &&/);
+    assert.match(quest, /allow update: if request\.auth != null && request\.resource\.data == resource\.data;/);
 });

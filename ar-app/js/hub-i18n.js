@@ -144,7 +144,7 @@
         'hub.mc.loading':          { en: 'Loading…',                                                               el: 'Φόρτωση…' },
         'hub.mc.newClass':         { en: '+ New class',                                                            el: '+ Νέα τάξη' },
         'hub.mc.detailPlaceholder':{ en: 'Select a class to begin',                                                el: 'Επιλέξτε μια τάξη για να ξεκινήσετε' },
-        // Create Class modal
+        // Create Class form
         'hub.mc.modal.title':      { en: 'New class',                                                              el: 'Νέα τάξη' },
         'hub.mc.modal.close':      { en: 'Close',                                                                  el: 'Κλείσιμο' },
         'hub.mc.modal.name':       { en: 'Class name',                                                             el: 'Όνομα τάξης' },
@@ -581,8 +581,8 @@
         // server. Each names the state the CLASS is actually in, because that
         // is the thing the teacher has to act on: whether students can join,
         // submit, or are locked out right now.
-        'hub.mc.session.startUnconfirmed': { en: 'The session was not published, so students cannot join yet. Check your connection and press Start again — the code stays the same.',
-                                             el: 'Το μάθημα δεν δημοσιεύτηκε, οπότε οι μαθητές δεν μπορούν ακόμη να μπουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Έναρξη» — ο κωδικός μένει ο ίδιος.' },
+        'hub.mc.session.startUnconfirmed': { en: 'The session was not published, so students cannot join yet. Check your connection and press Start again.',
+                                             el: 'Το μάθημα δεν δημοσιεύτηκε, οπότε οι μαθητές δεν μπορούν ακόμη να μπουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Έναρξη».' },
         'hub.mc.session.lockFailed':   { en: 'The session was NOT locked — students can still submit. Check your connection and try again.',
                                          el: 'Το μάθημα ΔΕΝ κλείδωσε — οι μαθητές μπορούν ακόμη να στείλουν εργασία. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'hub.mc.session.unlockFailed': { en: 'The session was NOT unlocked — students still cannot submit. Check your connection and try again.',
@@ -599,6 +599,8 @@
         // The two ways saving a team grade can end badly. Both were
         // reachable before and neither had a Greek string; the timeout case
         // had no string at all, because the code could not detect it.
+        'hub.mc.grading.you':      { en: 'you', el: 'εσείς' },
+        'hub.mc.grading.confirm20': { en: 'Saved as {grade}. Confirm?', el: 'Αποθήκευση ως {grade}. Επιβεβαιώνετε;' },
         'hub.mc.grading.saveFail':  { en: 'The grade could not be saved. Please try again.',
                                       el: 'Δεν ήταν δυνατή η αποθήκευση του βαθμού. Δοκιμάστε ξανά.' },
         'hub.mc.grading.saveTimeoutTitle': { en: 'Grade not confirmed',
@@ -843,10 +845,15 @@
         'hub.ce.opt.createSubject':{ en: '+ Create new subject…',                                                  el: '+ Δημιουργία νέας ειδικότητας…' },
         'hub.ce.pub.needTitle':    { en: 'Please enter a story title before publishing.',                          el: 'Γράψτε τίτλο ιστορίας πριν από τη δημοσίευση.' },
         'hub.ce.draftSaved':       { en: 'Draft saved! You can continue editing later.',                           el: 'Το πρόχειρο αποθηκεύτηκε! Μπορείτε να συνεχίσετε την επεξεργασία αργότερα.' },
+        'hub.ce.drafts':           { en: 'Saved drafts',                                                           el: 'Αποθηκευμένα πρόχειρα' },
+        'hub.ce.discardStory':     { en: 'Discard unsaved changes and start a new story?',                         el: 'Να απορριφθούν οι μη αποθηκευμένες αλλαγές και να ξεκινήσει μια νέα ιστορία;' },
+        'hub.ce.openDraft':        { en: 'Open',                                                                   el: 'Άνοιγμα' },
+        'hub.ce.draftSignIn':      { en: 'Sign in to save a draft.',                                              el: 'Συνδεθείτε για να αποθηκεύσετε ένα πρόχειρο.' },
+        'hub.ce.englishOnly':      { en: 'The story is in English only.',                                          el: 'Η ιστορία είναι μόνο στα αγγλικά.' },
         'hub.ce.tpl.notFound':     { en: 'Template not found',                                                     el: 'Το πρότυπο δεν βρέθηκε' },
         'hub.ce.tpl.week':         { en: 'Week',                                                                   el: 'Εβδομάδα' },
         'hub.ce.tpl.flow':         { en: 'Narrative Flow',                                                         el: 'Πορεία της ιστορίας' },
-        'hub.ce.tpl.scenes':       { en: 'Scenes',                                                                 el: 'Σκηνές' },
+        'hub.ce.tpl.guide':        { en: 'Planning guide for phases, roles and language focus',                    el: 'Οδηγός σχεδιασμού για τις φάσεις, τους ρόλους και τη γλωσσική εστίαση' },
         'hub.ce.tpl.scaffolding':  { en: 'Writing help',                                                            el: 'Βοήθεια στο γράψιμο' },
         'hub.ce.tpl.useTitle':     { en: 'Use template: ',                                                         el: 'Χρήση προτύπου: ' },
         'hub.ce.tpl.useOk':        { en: 'Use template',                                                           el: 'Χρήση προτύπου' },
@@ -865,6 +872,10 @@
         'hub.tbe.add.checkbox':    { en: '+ Checkbox',                                                             el: '+ Πλαίσιο επιλογής' },
         'hub.tbe.add.spacer':      { en: '+ Blank line',                                                           el: '+ Κενή γραμμή' },
         'hub.ce.pub.needScene':    { en: 'Add at least one scene (Step 3) before publishing.',                     el: 'Προσθέστε τουλάχιστον μία σκηνή (Βήμα 3) πριν από τη δημοσίευση.' },
+        'hub.ce.pub.needBlank':    { en: 'For full writing help, add a template with at least one ___ blank in Step 5.',
+                                     el: 'Για πλήρη βοήθεια στο γράψιμο, προσθέστε στο Βήμα 5 ένα πρότυπο με τουλάχιστον ένα κενό ___.' },
+        'hub.ce.pub.overwrite':    { en: 'Replace the published story “{title}” with your draft?',
+                                     el: 'Να αντικατασταθεί η δημοσιευμένη ιστορία «{title}» με το πρόχειρό σας;' },
         'hub.ce.pub.needSubject':  { en: 'Pick a subject from the list (or use "+ Create new subject…" to register yours) before publishing.',
                                      el: 'Διαλέξτε ειδικότητα από τη λίστα (ή χρησιμοποιήστε το «+ Δημιουργία νέας ειδικότητας…») πριν από τη δημοσίευση.' },
         'hub.ce.pub.done':         { en: 'Story published! Students will see it in the app under its subject after a reload.',
@@ -965,6 +976,28 @@
         'hub.ce.opt.diagnosticNotes': { en: 'Diagnostic Notes',                                                  el: 'Διαγνωστικές σημειώσεις' },
         'hub.ce.opt.customerComm':    { en: 'Customer Communication',                                            el: 'Επικοινωνία με πελάτη' },
         'hub.ce.opt.other':           { en: 'Other',                                                             el: 'Άλλο' },
+        'hub.ee.type.professional_document': { en: 'Professional Document', el: 'Επαγγελματικό έγγραφο' },
+        'hub.ee.type.initial_findings': { en: 'Initial Findings', el: 'Αρχικά ευρήματα' },
+        'hub.ee.type.technical_analysis': { en: 'Technical Analysis', el: 'Τεχνική ανάλυση' },
+        'hub.ee.type.perspective_summary': { en: 'Perspective Summary', el: 'Σύνοψη οπτικής γωνίας' },
+        'hub.ee.type.status_report': { en: 'Status Report', el: 'Αναφορά κατάστασης' },
+        'hub.ee.type.detailed_status': { en: 'Detailed Status Report', el: 'Αναλυτική αναφορά κατάστασης' },
+        'hub.ee.type.decision_justification_email': { en: 'Decision Justification Email', el: 'E-mail αιτιολόγησης απόφασης' },
+        'hub.ee.type.incident_report_entry': { en: 'Incident Report Entry', el: 'Καταχώριση αναφοράς συμβάντος' },
+        'hub.ee.type.technical_coordination_email': { en: 'Technical Coordination Email', el: 'E-mail τεχνικού συντονισμού' },
+        'hub.ee.type.joint_technical_recommendation_and_meeting_summary': { en: 'Joint Technical Recommendation & Meeting Summary', el: 'Κοινή τεχνική εισήγηση και σύνοψη σύσκεψης' },
+        'hub.ee.type.guest_arrival_record': { en: 'Guest Arrival Record', el: 'Δελτίο άφιξης πελάτη' },
+        'hub.ee.type.service_recovery_report': { en: 'Service Recovery Report', el: 'Έκθεση αποκατάστασης εξυπηρέτησης' },
+        'hub.ee.type.complaint_investigation_report': { en: 'Complaint Investigation Report', el: 'Έκθεση διερεύνησης παραπόνου' },
+        'hub.ee.type.service_failure_analysis': { en: 'Service Failure Analysis', el: 'Ανάλυση αστοχίας εξυπηρέτησης' },
+        'hub.ee.type.guest_incident_report': { en: 'Guest Incident Report', el: 'Αναφορά συμβάντος πελάτη' },
+        'hub.ee.type.incident_resolution_report': { en: 'Incident Resolution Report', el: 'Έκθεση επίλυσης συμβάντος' },
+        'hub.ee.type.situation_assessment': { en: 'Situation Assessment', el: 'Εκτίμηση κατάστασης' },
+        'hub.ee.type.decision_report': { en: 'Decision Report', el: 'Έκθεση απόφασης' },
+        'hub.ee.type.coordination_brief': { en: 'Coordination Brief', el: 'Ενημερωτικό σημείωμα συντονισμού' },
+        'hub.ee.type.event_action_plan': { en: 'Event Action Plan', el: 'Σχέδιο δράσης εκδήλωσης' },
+        'hub.ee.type.management_response': { en: 'Management Response', el: 'Απάντηση της διεύθυνσης' },
+        'hub.ee.type.service_recovery_note': { en: 'Service Recovery Note', el: 'Σημείωμα αποκατάστασης εξυπηρέτησης' },
         'hub.ce.f.register':          { en: 'Language Register',                                                 el: 'Ύφος γλώσσας' },
         'hub.ce.opt.regFormal':       { en: 'Formal Professional',                                               el: 'Επίσημο επαγγελματικό' },
         'hub.ce.opt.regSemiformal':   { en: 'Semi-formal (Client-friendly)',                                     el: 'Λιγότερο επίσημο (φιλικό προς τον πελάτη)' },
@@ -1209,6 +1242,7 @@
         'hub.students.badge.unassigned': { en: 'Unassigned', el: 'Χωρίς ομάδα' },
         'hub.students.noName':         { en: '(no name)', el: '(χωρίς όνομα)' },
         'hub.students.remove':         { en: 'Remove', el: 'Αφαίρεση' },
+        'hub.students.unlinkConfirm': { en: 'Remove the student from your list? They can still sign in and work with their other teachers.', el: 'Να αφαιρεθεί ο μαθητής από τη λίστα σας; Θα μπορεί ακόμη να συνδεθεί και να εργαστεί με τους άλλους εκπαιδευτικούς του.' },
         'hub.students.removeConfirm':  { en: 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.', el: 'Αφαίρεση του μαθητή; Ο λογαριασμός δεν θα μπορεί να συνδεθεί, η εγγραφή του διαγράφεται και βγαίνει από κάθε ομάδα. Μπορείτε να τον επαναφέρετε από την καρτέλα «Αφαιρεμένοι».' },
         'hub.students.removeFail':     { en: 'Could not remove the student record: ', el: 'Δεν ήταν δυνατή η αφαίρεση της εγγραφής: ' },
         'hub.students.removed.hint':   { en: 'Removed accounts are blocked from signing in. Restore an account to let the student back in.', el: 'Οι λογαριασμοί που αφαιρέθηκαν δεν μπορούν να συνδεθούν. Πατήστε «Επαναφορά» για να μπορεί ο μαθητής να συνδεθεί ξανά.' },
@@ -1360,6 +1394,7 @@
         // Fewer teams than requested. Keeps both counts, because "some
         // of them" is the one thing the teacher needs to know before they
         // hand out codes.
+        'team.notSavedOnline':     { en: 'Teams not saved online: {teams}. Check your connection and try again.', el: 'Ομάδες που δεν αποθηκεύτηκαν στο διαδίκτυο: {teams}. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'team.createdPartial':     { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.', el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — διάγραψε ομάδες που δεν χρησιμοποιούνται και δοκίμασε ξανά.' },
         'team.notSignedIn':        { en: 'Your sign-in has not finished loading. Wait a moment, then try again.', el: 'Η σύνδεσή σας δεν έχει ολοκληρωθεί ακόμη. Περιμένετε λίγο και δοκιμάστε ξανά.' },
         'team.rosterRemoveUnsynced': { en: "Couldn't update the cloud roster — the student may still be auto-placed onto the team. Check your connection and remove them again.", el: 'Δεν ήταν δυνατή η ενημέρωση της ομάδας στο διαδίκτυο — ο μαθητής μπορεί να μπει ξανά αυτόματα σε αυτή την ομάδα. Ελέγξτε τη σύνδεση και αφαιρέστε τον ξανά.' },
@@ -1441,8 +1476,8 @@
         'hub.help.rc.psym.title':  { en: 'Paper + Symmetric',                                                     el: 'Χαρτί + Συμμετρική' },
         'hub.help.rc.psym.p1':     { en: '<strong>Everyone gets the same printed materials — no app.</strong> All four students see the full printed station kit; nothing is role-exclusive. Collaboration without forced information-sharing, on paper. <strong>Set Mechanism to “Symmetric” in Print Materials before you generate the kit</strong> — the generator defaults to Asymmetric, and the two kits differ.',
                                      el: '<strong>Όλοι παίρνουν το ίδιο έντυπο υλικό — χωρίς εφαρμογή.</strong> Και οι τέσσερις μαθητές βλέπουν ολόκληρο το έντυπο σετ του σταθμού· τίποτα δεν ανήκει σε έναν μόνο ρόλο. Συνεργασία στο χαρτί, χωρίς υποχρεωτικό μοίρασμα πληροφοριών. <strong>Στο Υλικό εκτύπωσης, ορίστε «Τα ίδια για όλους» πριν δημιουργήσετε το σετ</strong> — η προεπιλογή είναι «Ανά ρόλο», και τα δύο σετ διαφέρουν.' },
-        'hub.help.rc.scaffold':    { en: '<strong><span class="micon micon-calendar" aria-hidden="true"></span> Scaffolding</strong> is set automatically by week, not by condition: weeks 1–3 use HIGH scaffolding (full templates, sentence frames, word bank, six guided decision points); weeks 4–6 use LOW scaffolding (minimal checklist, hints on demand only). HIGH/LOW is the same in both Asymmetric and Symmetric conditions.',
-                                     el: '<strong><span class="micon micon-calendar" aria-hidden="true"></span> Η βοήθεια στο γράψιμο</strong> ορίζεται αυτόματα ανά εβδομάδα, όχι ανά συνθήκη: οι εβδομάδες 1–3 έχουν πλήρη βοήθεια (πλήρη πρότυπα, αρχές προτάσεων, λέξεις για το γράψιμο, έξι σημεία απόφασης με καθοδήγηση)· οι εβδομάδες 4–6 έχουν λίγη βοήθεια (σύντομη λίστα ελέγχου, υποδείξεις μόνο όταν ζητηθούν). Η πλήρης και η λίγη βοήθεια είναι ίδιες και στις δύο συνθήκες, Ασύμμετρη και Συμμετρική.' },
+        'hub.help.rc.scaffold':    { en: '<strong><span class="micon micon-calendar" aria-hidden="true"></span> Scaffolding</strong> is set automatically by week, not by condition: weeks 1–3 use HIGH scaffolding (full templates, sentence frames, word bank); weeks 4–6 use LOW scaffolding (minimal checklist, hints on demand only). HIGH/LOW is the same in both Asymmetric and Symmetric conditions.',
+                                     el: '<strong><span class="micon micon-calendar" aria-hidden="true"></span> Η βοήθεια στο γράψιμο</strong> ορίζεται αυτόματα ανά εβδομάδα, όχι ανά συνθήκη: οι εβδομάδες 1–3 έχουν πλήρη βοήθεια (πλήρη πρότυπα, αρχές προτάσεων, λέξεις για το γράψιμο)· οι εβδομάδες 4–6 έχουν λίγη βοήθεια (σύντομη λίστα ελέγχου, υποδείξεις μόνο όταν ζητηθούν). Η πλήρης και η λίγη βοήθεια είναι ίδιες και στις δύο συνθήκες, Ασύμμετρη και Συμμετρική.' },
         // How the system works
         'hub.help.sys.title':      { en: 'How the System Works in Practice',                                      el: 'Πώς λειτουργεί το σύστημα στην πράξη' },
         'hub.help.sys.workflow':   { en: 'Student Workflow',                                                      el: 'Τα βήματα των μαθητών' },
@@ -2134,7 +2169,12 @@
                                      el: '<strong>Συμβουλή:</strong> Προσθέστε 2 σημεία απόφασης ανά σταθμό ({total} συνολικά για {n} σταθμούς). Εμφανίζονται όταν οι μαθητές πατούν το κουμπί της απόφασης (DECIDE).' },
         'hub.ee.dp.empty':         { en: 'No decision points defined. Add 2 per location.',                      el: 'Δεν έχουν οριστεί σημεία απόφασης. Προσθέστε 2 ανά σταθμό.' },
         'hub.ee.dp.ph.question':   { en: 'What must the team decide?',                                          el: 'Τι πρέπει να αποφασίσει η ομάδα;' },
-        'hub.ee.dp.ph.options':    { en: 'Options (comma-separated)',                                           el: 'Επιλογές (χωρισμένες με κόμμα)' },
+        'hub.ee.dp.ph.options':    { en: 'Option',                                                              el: 'Επιλογή' },
+        'hub.ee.dp.addOption':     { en: '+ Add option',                                                        el: '+ Προσθήκη επιλογής' },
+        'hub.ee.dp.removeOption':  { en: 'Remove option',                                                       el: 'Αφαίρεση επιλογής' },
+        'hub.ee.dp.answerCleared': { en: 'The correct answer has been cleared.',                               el: 'Η σωστή απάντηση διαγράφηκε.' },
+        'hub.ee.checkingOff':      { en: 'Automatic checking is off for station {n}.',                         el: 'Ο αυτόματος έλεγχος είναι απενεργοποιημένος στον σταθμό {n}.' },
+        'hub.ee.elStale':          { en: 'Greek not updated',                                                   el: 'Τα ελληνικά δεν ενημερώθηκαν' },
 
         // ── Edit-existing mode › Vocabulary list ───────────────────────
         'hub.ee.vocab.empty':      { en: 'No vocabulary terms.',                                            el: 'Δεν υπάρχουν όροι λεξιλογίου ακόμη.' },
@@ -2210,8 +2250,7 @@
                                     'study arm. Log their weekly progress in the Grading tab.',
                                     el: 'Προσθέστε παρακάτω τους μαθητές της τάξης με χαρτί, με το e-mail τους. Δημιουργούν λογαριασμό και συνδέονται μόνο για να συμπληρώσουν το ερευνητικό ερωτηματολόγιο — η εφαρμογή τους δείχνει μια ειδοποίηση αντί για τα μαθήματα AR. Η καταχώρισή τους εδώ συνδέει τα ψυχομετρικά δεδομένα κάθε μαθητή με την τάξη και την ερευνητική της συνθήκη. Καταγράψτε την εβδομαδιαία πρόοδό τους στην καρτέλα Βαθμολόγηση.' },
 
-        // hub.html — the team-grading dialog. Two grading paths were collapsed into the
-        // dialog, so the strings below are what a teacher now reads while grading.
+        // hub.html — the team report and inline grade row.
         'hub.mc.grading.teamNote': { en: 'Each card is one team’s report. Where the app auto-checked the ' +
                                     'answers, a suggested grade is shown — confirm or edit it. The ' +
                                     'grade is recorded once for the whole team; collaborative work is ' +
@@ -2321,6 +2360,8 @@
                                     'cloud — students may still get the OLD condition. Check your ' +
                                     'connection, then reopen the class\'s Teams tab to retry.',
                                     el: 'Η ερευνητική συνθήκη της τάξης δεν συγχρονίστηκε σε ορισμένες ομάδες στο διαδίκτυο — οι μαθητές μπορεί να έχουν ακόμη την ΠΑΛΙΑ συνθήκη. Ελέγξτε τη σύνδεσή σας και ανοίξτε ξανά την καρτέλα Ομάδες της τάξης για νέα προσπάθεια.' },
+        'hub.mc.settings.syncing': { en: 'Saved on the device, syncing…', el: 'Αποθηκεύτηκε σε αυτή τη συσκευή, γίνεται συγχρονισμός…' },
+        'hub.mc.settings.saveFailed': { en: 'Could not save the class online. Please try again.', el: 'Δεν ήταν δυνατή η αποθήκευση της τάξης στο διαδίκτυο. Δοκιμάστε ξανά.' },
         'hub.mc.settings.condSyncFailed': { en: 'Saved, but syncing to some teams failed — students may still get ' +
                                     'the old condition. Check your connection and reopen the Teams ' +
                                     'tab to retry.',
@@ -2445,8 +2486,11 @@
         'hub.mc.session.running':       { en: 'Running {n} min',                                      el: 'Σε εξέλιξη {n} λεπτά' },
         'hub.mc.session.locksAt':       { en: 'locks automatically at {time}',                        el: 'κλειδώνει αυτόματα στις {time}' },
         'hub.mc.session.printLink':     { en: 'Print materials for the lesson',                       el: 'Εκτύπωση υλικού για το μάθημα' },
-        'hub.mc.session.printHint':     { en: 'Opens Print Materials on the class’s scenario and Information: the QR code to the app, or the printed station kit.',
-                                          el: 'Ανοίγει το Υλικό εκτύπωσης με το σενάριο της τάξης και τη ρύθμισή της «Τι βλέπει κάθε μαθητής»: τον κωδικό QR για την εφαρμογή ή το έντυπο σετ σταθμών.' },
+        'hub.mc.session.printHint':     { en: 'Opens the station cards for the lesson, or the printed kit for a class that works on paper.',
+                                          el: 'Ανοίγει τις κάρτες σταθμών για αυτό το μάθημα ή το έντυπο σετ για μια τάξη που δουλεύει σε χαρτί.' },
+        'hub.pm.stationPresetFor':      { en: 'For {class}, press Station cards to print.',
+                                          el: 'Για την τάξη {class}, πατήστε «Κάρτες σταθμών» για εκτύπωση.' },
+        'hub.pm.noStations':            { en: 'The scenario has no station cards.', el: 'Δεν υπάρχουν κάρτες σταθμών για αυτό το σενάριο.' },
         'hub.pm.presetFor':             { en: 'Set for {class}: choose the print language, then Generate Printable Cards.',
                                           el: 'Ρυθμισμένο για την τάξη {class}: διαλέξτε τη γλώσσα εκτύπωσης και πατήστε «Δημιουργία καρτών για εκτύπωση».' },
         'team.btn.more':                { en: 'More',                                                 el: 'Περισσότερα' },
@@ -2630,6 +2674,8 @@
             el: 'Το εργαλείο εξαγωγής (analytics/data-export.js) δεν φόρτωσε. Ανανεώστε τη σελίδα.' },
         'hub.export.tablesDone': { en: 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — 7 CSV files and the register of known dataset discontinuities.',
             el: 'Εξάγονται οι ερευνητικοί πίνακες για {n} συνεδρίες και {q} απαντήσεις ερωτηματολογίων: 7 αρχεία CSV και το μητρώο των γνωστών ασυνεχειών των δεδομένων.' },
+        'hub.export.readFailed': { en: 'Export stopped. Could not read {collections}.',
+                                   el: 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.' },
         'hub.export.failed': { en: 'Error exporting data: {msg}',
             el: 'Σφάλμα στην εξαγωγή των δεδομένων: {msg}' },
         'hub.export.bundleDone': { en: 'Exported research bundle for {n} sessions, plus {q} questionnaire response(s).',

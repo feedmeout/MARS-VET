@@ -113,6 +113,7 @@ const session = (participantId, over = {}) => ({
 const survey = (studentId, timepoint, over = {}) => ({
     id: 'q_' + timepoint + '_' + studentId + '_1',
     studentId,
+    teacherUid: 'uid_teacher_1',
     timepoint,
     classId: 'class_a',
     sflcas_1: 3, sflcas_2: 3, sflcas_3: 3, sflcas_4: 3,

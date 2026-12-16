@@ -106,10 +106,10 @@ test('case 1: Settings has a deliberation row wired to its own handler', () => {
 });
 
 test('case 2: the handler validates, writes the class entry, and only saves classes', () => {
-    const fn = body(HUB, 'function mcSettingsUpdateDeliberation(value) {');
+    const fn = body(HUB, 'async function mcSettingsUpdateDeliberation(value) {');
     assert.match(fn, /if \(!mcValidDeliberationSeconds\(secs\)\)/);
     const iWrite = fn.indexOf('classes[idx].deliberationSeconds = secs;');
-    const iSave = fn.indexOf('saveClasses(classes);');
+    const iSave = fn.indexOf('await saveClasses(classes, classes[idx])');
     assert.notEqual(iWrite, -1, 'the value must land on the class entry');
     assert.ok(iWrite < iSave, 'and be written before the save');
     assert.match(fn, /hub\.mc\.settings\.delibSet/);
@@ -130,7 +130,7 @@ test('case 3: the hub accepts exactly the integers 10 to 60', () => {
 });
 
 test('case 4: saveClasses drops a value the rules would refuse, without mutating the input', () => {
-    const save = body(HUB, 'function saveClasses(classes) {');
+    const save = body(HUB, 'function saveClasses(classes, changed, removed = false, previousName = null) {');
     assert.match(save, /let out = mcSanitiseClassSettings\(c\);/,
         'one bad value would get the whole fire-and-forget write refused');
     const ctx = {};
@@ -155,7 +155,7 @@ test('case 5: the New class modal offers it, defaulting to 30, and stores only a
     const submit = body(HUB, 'function mcV2SubmitCreateClass() {');
     assert.match(submit, /if \(!mcValidDeliberationSeconds\(deliberationSeconds\)\)/);
     assert.match(submit, /if \(deliberationSeconds !== 30\) newClass\.deliberationSeconds = deliberationSeconds;/);
-    assert.ok(submit.indexOf('newClass.deliberationSeconds') < submit.indexOf('saveClasses(classes);'));
+    assert.ok(submit.indexOf('newClass.deliberationSeconds') < submit.indexOf('saveClasses(classes, newClass);'));
 });
 
 // ── the student device ─────────────────────────────────────────────────────
@@ -281,10 +281,10 @@ test('case 13: a research-pinned class cannot change its window', () => {
     for (const src of [HUB, read('ar-app/js/hub-i18n.js')]) {
         assert.ok(!src.includes('delibHelpStray') && !src.includes('delibStray'));
     }
-    const handler = body(HUB, 'function mcSettingsUpdateDeliberation(value) {');
+    const handler = body(HUB, 'async function mcSettingsUpdateDeliberation(value) {');
     const iLock = handler.indexOf('if (mcDeliberationLocked(selected)) {');
     assert.notEqual(iLock, -1, 'the handler refuses while locked');
-    assert.ok(iLock < handler.indexOf('saveClasses(classes);'));
+    assert.ok(iLock < handler.indexOf('await saveClasses(classes, classes[idx])'));
     assert.doesNotMatch(handler, /delete classes\[idx\]\.deliberationSeconds/,
         'a value stored before the pin is kept');
     const ctx = {};
@@ -444,7 +444,7 @@ test('case 16: the locked row shows what research students get, 30 seconds, and 
 });
 
 test('case 17: while locked the handler saves nothing, whatever is picked', () => {
-    const handler = body(HUB, 'function mcSettingsUpdateDeliberation(value) {');
+    const handler = body(HUB, 'async function mcSettingsUpdateDeliberation(value) {');
     const run = ({ pin, value }) => {
         const saved = [];
         let repaints = 0;

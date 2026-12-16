@@ -65,7 +65,8 @@ function load() {
         location: { href: 'http://127.0.0.1/hub.html' },
         setTimeout,
     };
-    const ctx = vm.createContext({ window, URL, Promise, console: { log() {}, warn() {}, error() {} } });
+    const fetch = async () => ({ ok: true, json: async () => ({ targets: { one: { scenarioId: PROSE.id } } }) });
+    const ctx = vm.createContext({ window, URL, Promise, fetch, console: { log() {}, warn() {}, error() {} } });
     vm.runInContext(SRC, ctx, { filename: 'station-cards.js' });
     return window;
 }
@@ -86,7 +87,7 @@ const PROSE = {
     }],
 };
 
-test('the cards read a scenario\'s id and name, and nothing else', () => {
+test('the cards read a scenario\'s id and name, and nothing else', async () => {
     const window = load();
     const reads = new Set();
     const scenario = recording(JSON.parse(JSON.stringify(PROSE)), reads);
@@ -104,6 +105,7 @@ test('the cards read a scenario\'s id and name, and nothing else', () => {
     const demo = SC.buildSheets(doc, list[0], [{ locationIndex: 0, art: 'images/scenes/x_target.svg' }], () => 'https://example.test/camera-demo.html?station=x');
     assert.equal(demo.fragment.children.length, 1);
     SC.mount(doc);
+    await SC.loadManifest();
 
     const allowed = new Set(['id', 'name', 'name.en', 'name.el']);
     const other = [...reads].filter((p) => !allowed.has(p));

@@ -727,14 +727,14 @@ class DataExportManager {
                   // box empty.
                   'paper_student_id',
                   // APPENDED for the same reason. How many responses
-                  // exist for the row's (student_id, timepoint), and which
+                  // exist for this teacher, student and timepoint, and which
                   // one the row is in submission order. See _markWaveDuplicates.
                   'duplicate_wave_count', 'duplicate_wave_rank');
         return cols;
     }
 
     /**
-     * (student_id, timepoint) is supposed to be unique, and nothing
+     * (teacher, student_id, timepoint) is supposed to be unique, and nothing
      * enforces it.
      *
      * research-questionnaire.html locks a wave once it has been answered, but
@@ -778,8 +778,9 @@ class DataExportManager {
             // content search over the repo skipped it silently unless
             // someone thought to pass -a.
             const key = sid + '\u0000' + wave;
-            if (!groups.has(key)) groups.set(key, []);
-            groups.get(key).push(r);
+            const scoped = `${r.teacherUid || ''}|${key}`;
+            if (!groups.has(scoped)) groups.set(scoped, []);
+            groups.get(scoped).push(r);
         });
         const info = new Map();
         groups.forEach((group) => {
@@ -796,19 +797,25 @@ class DataExportManager {
         if (!rows || rows.length === 0) return 'No questionnaire data';
         const cols = this._questionnaireColumns();
         const header = cols.join(',');
+        const lines = this.flattenQuestionnaires(rows).map(r => cols.map(c => this.escapeCSV(r[c])).join(','));
+        return [header, ...lines].join('\n');
+    }
+
+    // Both formats use the same columns. Only CSV applies cell escaping.
+    flattenQuestionnaires(rows) {
+        const cols = this._questionnaireColumns();
         const dupes = this._markWaveDuplicates(rows);
         const dupeRows = Array.from(dupes.values()).filter((d) => d.count > 1).length;
         if (dupeRows > 0) {
             console.warn(`questionnaires export: ${dupeRows} row(s) share a ` +
-                '(student_id, timepoint) with another response — see duplicate_wave_count');
+                '(teacher, student_id, timepoint) with another response — see duplicate_wave_count');
         }
-        const lines = rows.map(r => cols.map(c => {
+        const value = (r, c) => {
             if (c === 'duplicate_wave_count') return (dupes.get(r) || {}).count || 1;
             if (c === 'duplicate_wave_rank') return (dupes.get(r) || {}).rank || 1;
-            if (c === 'response_id') return this.escapeCSV(r.id || '');
-            if (c === 'student_id') return this.escapeCSV(r.studentId || '');
-            if (c === 'paper_student_id') return this.escapeCSV(r.paperStudentId || '');
-            if (c === 'timestamp') return this.escapeCSV(r.timestamp || '');
+            if (c === 'response_id') return r.id || null;
+            if (c === 'student_id') return r.studentId || null;
+            if (c === 'paper_student_id') return r.paperStudentId || null;
             // The class here is FREE TEXT (the questionnaire's own
             // "π.χ. Β2" box, shown to the whole paper arm and required at the
             // kiosk), and it sits on a row that also carries age, gender, l1
@@ -820,26 +827,34 @@ class DataExportManager {
             // C##, passes an already-spec id through, and fails closed to null
             // for anything it cannot resolve; a visible gap an analyst can ask
             // about beats a reversible token they cannot see.
-            if (c === 'class_id') return this.escapeCSV(this.pseudonymiseId(r.classId) || '');
-            if (c === 'condition') return this.escapeCSV(r.condition || '');
-            const v = r[c];
-            return v === undefined || v === null ? '' : this.escapeCSV(v);
-        }).join(','));
-        return [header, ...lines].join('\n');
+            if (c === 'class_id') return this.pseudonymiseId(r.classId) || null;
+            return r[c] ?? null;
+        };
+        return rows.map(r => Object.fromEntries(cols.map(c => [c, value(r, c)])));
+    }
+
+    flattenPaperMicroSurveys(rows) {
+        return rows.map(r => {
+            const p = /^paper_(.+)_W(\d+)_S(\d+)$/.exec(String(r.stationId || ''));
+            const cls = p && this.pseudonymiseId(p[1]);
+            return {
+                id: r.id || null,
+                station_id: p ? `paper_${cls ? cls + '_' : ''}W${Number(p[2])}_S${Number(p[3])}` : null,
+                student_id: r.studentId || null,
+                timestamp: r.timestamp || null,
+                self_shared_info: r.selfSharedInfo === undefined ? null : !!r.selfSharedInfo,
+                speaking_amount: r.speakingAmount ?? null,
+                team_discussed: r.teamDiscussed === undefined ? null : !!r.teamDiscussed
+            };
+        });
     }
 
     paperMicroSurveysToCSV(rows) {
         if (!rows || rows.length === 0) return 'No paper micro-survey data';
-        const cols = ['id', 'station_id', 'student_id', 'timestamp', 'self_shared_info', 'speaking_amount', 'team_discussed'];
-        const lines = rows.map(r => [
-            this.escapeCSV(r.id || ''),
-            this.escapeCSV(r.stationId || ''),
-            this.escapeCSV(r.studentId || ''),
-            this.escapeCSV(r.timestamp || ''),
-            r.selfSharedInfo === undefined ? '' : (r.selfSharedInfo ? 'true' : 'false'),
-            this.csvNumber(r.speakingAmount),
-            r.teamDiscussed === undefined ? '' : (r.teamDiscussed ? 'true' : 'false')
-        ].join(','));
+        const flat = this.flattenPaperMicroSurveys(rows);
+        const cols = Object.keys(flat[0]);
+        const lines = flat.map(r => cols.map(c =>
+            c === 'speaking_amount' ? this.csvNumber(r[c]) : this.escapeCSV(r[c])).join(','));
         return [cols.join(','), ...lines].join('\n');
     }
 

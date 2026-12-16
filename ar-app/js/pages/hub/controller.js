@@ -513,7 +513,7 @@
                         // firebase-service apply.
                         window.MarsErasure.keep(snap.docs).forEach(doc => {
                             const d = doc.data() || {};
-                            list.push({ docId: doc.id, uid: d.uid || doc.id, name: (d.name || '').trim(), email: (d.email || '').trim().toLowerCase() });
+                            list.push({ docId: doc.id, uid: d.uid || doc.id, name: (d.name || '').trim(), email: (d.email || '').trim().toLowerCase(), teacherUids: d.teacherUids });
                         });
                         const seen = Object.create(null);
                         this._students = list
@@ -781,13 +781,18 @@
 
             async remove(docId, email) {
                 const e = (email || '').trim().toLowerCase();
-                const msg = hubT('hub.students.removeConfirm', 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.');
+                const rec = (this._students || []).find(s => s.docId === docId) || {};
+                const uid = (firebase.auth().currentUser || {}).uid;
+                const shared = s => Array.isArray(s.teacherUids) && s.teacherUids.some(id => id !== uid);
+                const msg = shared(rec)
+                    ? hubT('hub.students.unlinkConfirm', 'Remove the student from your list? They can still sign in and work with their other teachers.')
+                    : hubT('hub.students.removeConfirm', 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.');
                 const ok = await mvConfirm(msg, { title: hubT('hub.students.remove', 'Remove'), okText: hubT('hub.students.remove', 'Remove'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
                 if (!ok) return;
                 const db = this._db();
                 if (!db || !docId) return;
 
-                // Tombstone + record delete in ONE batch, both keyed on the
+                // Tombstone + record delete in ONE transaction, both keyed on the
                 // student's Firestore DOC ID — which is their auth uid (the
                 // login page writes students/{user.uid}). The tombstone MUST
                 // be keyed on the doc id, NOT the doc's `uid` field: that
@@ -796,22 +801,31 @@
                 // upsert by checking deletedStudents/{sameDocPath}. Keying on
                 // a spoofable field would tombstone the wrong path and leave
                 // the account un-removable.
-                const rec = (this._students || []).find(s => s.docId === docId) || {};
                 // set(..., {merge:true}) so re-removing an already-tombstoned
                 // student (stale tab / second teacher) is an idempotent update,
                 // not a create that the batch would reject — and never fails
                 // the accompanying students delete.
                 try {
-                    const batch = db.batch();
-                    batch.set(db.collection('deletedStudents').doc(docId), {
-                        uid: docId,
-                        email: e || null,
-                        name: rec.name || '',
-                        deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        deletedBy: (firebase.auth().currentUser || {}).uid || null
-                    }, { merge: true });
-                    batch.delete(db.collection('students').doc(docId));
-                    await batch.commit();
+                    const ref = db.collection('students').doc(docId);
+                    const unlinked = await hubWithTimeout(db.runTransaction(async batch => {
+                        const student = (await batch.get(ref)).data() || {};
+                        if (shared(student) || shared(rec)) {
+                            if (uid && (student.teacherUids || []).includes(uid)) {
+                                batch.update(ref, { teacherUids: firebase.firestore.FieldValue.arrayRemove(uid) });
+                            }
+                            return true;
+                        }
+                        batch.set(db.collection('deletedStudents').doc(docId), {
+                            uid: docId,
+                            email: e || null,
+                            name: rec.name || '',
+                            deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            deletedBy: (firebase.auth().currentUser || {}).uid || null
+                        }, { merge: true });
+                        batch.delete(ref);
+                        return false;
+                    }), HUB_SAVE_TIMEOUT_MS);
+                    if (unlinked) return;
                     // No manual list surgery here: the live listeners repaint
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
@@ -1106,7 +1120,7 @@
         //
         // A built-in's display string is not the registry's name, though:
         // the Tourism scenarios say "Tourism & Hospitality Management" while
-        // the New class dialog (and every other subject picker) says
+        // the New class form (and every other subject picker) says
         // "Tourism & Hospitality". So a built-in is named by the
         // SCENARIOS_DATA bucket it sits in, whose key is its registry id
         // (subjects-registry.js BUILTINS). Only when it sits in exactly one:
@@ -3058,7 +3072,7 @@
         }
 
         // Save classes to localStorage
-        function saveClasses(classes) {
+        function saveClasses(classes, changed, removed = false, previousName = null) {
             // Stamp each class with its pseudonymised C## spec id BEFORE
             // persisting. The student app uses cls.specId to match its
             // team.classId without needing the teacher's local pseudonym
@@ -3069,10 +3083,7 @@
             const stamped = (Array.isArray(classes) ? classes : []).map(c => {
                 if (!c || typeof c !== 'object' || !c.name) return c;
                 // firestore.rules range-checks the per-class settings, and one
-                // bad value refuses the WHOLE list. The cloud write is
-                // fire-and-forget, so an out-of-range value is dropped here
-                // (the class falls back to the default) rather than letting
-                // every later save fail without a word.
+                // bad value refuses the WHOLE list.
                 let out = mcSanitiseClassSettings(c);
                 // Stamp ownership so a future merge/repair can tell whose
                 // class an entry is (the per-teacher doc already implies it,
@@ -3116,20 +3127,37 @@
             // array, so one teacher's save clobbered every other teacher's
             // classes (and their next-device login hydrated the clobbered
             // list). teacherClasses/{uid} is owner-writable only — see
-            // firestore.rules. Fire-and-forget but log failures: without the
-            // catch, a denial or network blip silently leaves localStorage
-            // and Firestore out of sync.
-            if (db && window.currentTeacher?.uid) {
-                db.collection('teacherClasses').doc(window.currentTeacher.uid)
-                    .set({
-                        classes: stamped,
-                        ownerUid: window.currentTeacher.uid,
-                        updatedAt: new Date().toISOString()
-                    })
-                    .catch((err) => {
-                        console.error('[saveClasses] Firebase sync failed:', err);
-                    });
-            }
+            // firestore.rules. Merge only the changed class into the latest list.
+            if (!db || !ownerUid) return Promise.resolve(true);
+            const ref = db.collection('teacherClasses').doc(ownerUid);
+            const entry = removed ? changed : stamped.find(c => c && c.name === changed.name);
+            const payload = list => ({ classes: list, ownerUid, updatedAt: new Date().toISOString() });
+            const write = db.runTransaction(async tx => {
+                const snap = await tx.get(ref);
+                const remote = snap.exists && snap.data().classes;
+                if (!Array.isArray(remote)) {
+                    tx.set(ref, payload(stamped));
+                    return;
+                }
+                const list = remote.slice();
+                const index = list.findIndex(c => c && (entry.specId && c.specId
+                    ? c.specId === entry.specId : c.name === (previousName || entry.name)));
+                if (removed) {
+                    if (index >= 0) list.splice(index, 1);
+                } else if (index >= 0) list[index] = entry;
+                else list.push(entry);
+                tx.set(ref, payload(list));
+            }).catch(err => {
+                if (err.code === 'unavailable' || (typeof navigator !== 'undefined' && navigator.onLine === false && err.code !== 'permission-denied')) {
+                    return ref.set(payload(stamped));
+                }
+                throw err;
+            });
+            return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).then(() => true, err => {
+                if (err.message === 'timeout') mvToast(hubT('hub.mc.settings.syncing', 'Saved on the device, syncing…'));
+                else mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
+                return err.message === 'timeout' ? null : false;
+            });
         }
 
         // Raise the device's C## mint counter past every in-range id the
@@ -3468,6 +3496,7 @@
             const active = document.getElementById(name);
             if (active) active.style.display = '';
 
+            if (name === 'content-editor') renderStoryDrafts();
             if (name === 'subjects-manager') renderSubjectsManager();
             if (name === 'scene-builder') renderSceneBuilder();
         }
@@ -6805,7 +6834,7 @@
                     //    reach the cloud keeps its place (null), so every
                     //    group goes to the team made at its own size.
                     let made = TeamManager.createMultipleTeams(sizes.length, { classId: pre.specId, condition, sizes }) || [];
-                    const landed = await Promise.all(made.map(t => TeamManager.syncToFirebase(t).catch(() => false)));
+                    const landed = await Promise.all(made.map(t => t.synced));
                     made = made.map((t, i) => (landed[i] === true ? t : null));
                     // 2. Then the students, a team at a time.
                     const failed = [], unplaced = [], syncs = [];
@@ -6963,7 +6992,7 @@
                     <button type="button" class="btn btn-outline" id="mc-session-print-btn" data-on-click="mcOpenPrintForClass()" style="min-height: 44px;">
                         <span class="micon micon-printer" aria-hidden="true"></span> ${hubT('hub.mc.session.printLink', 'Print materials for the lesson')}
                     </button>
-                    <span style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--text-light);">${hubT('hub.mc.session.printHint', 'Opens Print Materials on the class’s scenario and Information: the QR code to the app, or the printed station kit.')}</span>
+                    <span style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--text-light);">${hubT('hub.mc.session.printHint', 'Opens the station cards for the lesson, or the printed kit for a class that works on paper.')}</span>
                 </div>
             `;
 
@@ -6977,12 +7006,7 @@
             mcUpdateSessionUI();
         }
 
-        // "Print materials for the lesson" (Session tab): Print Materials,
-        // opened on the printed station kits and preset to the class: the
-        // running lesson's scenario, else the one the Session tab offers for
-        // the class's week, and the Information that matches the class (its
-        // research arm when it has one, else its own setting). The QR code
-        // tab is one click away there. Nothing is printed or generated.
+        // Open the class's camera cards or paper kit, preset to the lesson.
         function mcOpenPrintForClass() {
             const className = window.AppState ? AppState.getSelectedClassName() : null;
             if (!className) return;
@@ -7003,6 +7027,22 @@
 
             if (typeof gotoTab === 'function') gotoTab('content-library');
             if (typeof clSwitchSubtab === 'function') clSwitchSubtab('instructional-materials');
+            if (!/^PAPER_/.test(arm)) {
+                if (typeof switchMaterialsTab === 'function') {
+                    switchMaterialsTab('qr-section', document.querySelector('.materials-sub-tab[data-on-click*="qr-section"]'));
+                }
+                const select = document.getElementById('station-cards-scenario');
+                if (select) {
+                    select.value = scenarioId || '';
+                    if (select.dataset) select.dataset.preset = scenarioId || '';
+                }
+                const note = document.getElementById('station-cards-preset-note');
+                if (note) note.textContent = hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.')
+                    .replace('{class}', className);
+                const cards = document.getElementById('station-cards');
+                if (cards && typeof cards.scrollIntoView === 'function') cards.scrollIntoView({ block: 'start' });
+                return;
+            }
             if (typeof switchMaterialsTab === 'function') {
                 switchMaterialsTab('cards-section', document.querySelector('.materials-sub-tab[data-on-click*="cards-section"]'));
             }
@@ -7099,6 +7139,8 @@
         function mcV2FillScenarioSelect(scenarioSelect, className) {
             const cls = mcClassRecord(className);
             const own = mcClassSubjectId(cls);
+            const pin = typeof getConditionAssignments === 'function' && (getConditionAssignments() || {})[className];
+            const ar = /^AR_/.test(typeof pin === 'string' ? pin : pin && pin.condition);
             const lang = (window.HubI18n && HubI18n.getLanguage) ? HubI18n.getLanguage() : 'en';
             const title = (s) => (s && s.name && (s.name[lang] || s.name.en)) || (s && s.id) || '';
             const weekLabel = (w) => hubT('hub.mc.session.weekN', 'Week {n}').replace('{n}', w);
@@ -7112,6 +7154,7 @@
             for (const [key, specData] of Object.entries(SCENARIOS_DATA)) {
                 for (const s of (specData && specData.scenarios) || []) {
                     if (!s || seen.has(s.id)) continue;   // Week 0 lives in every bucket
+                    if (ar && /^custom-/.test(s.id)) continue;
                     seen.add(s.id);
                     if (scenarioLibraryLabel(s)) {
                         library.push({ id: s.id, text: `${scenarioSubjectLabel(s) || groupLabel(key)} · ${title(s)}` });
@@ -8037,21 +8080,21 @@
             }
 
             classes[idx].week = week;
-            saveClasses(classes);
+            const saved = await saveClasses(classes, classes[idx]);
 
             // Refresh the My Classes sidebar so the W# chip updates, and
             // the detail header so its "Week N" label updates.
             mcRenderClassList();
             mcRenderDetailHeader();
 
-            mcSettingsShowStatus('mc-settings-week-status', hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
+            if (saved) mcSettingsShowStatus('mc-settings-week-status', hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
         }
 
         // Save the class's deliberation time. No live-session confirm, unlike
         // the week: a student device picks the value up the next time it opens
         // the AR scene, and a decision already open keeps the window it
         // started with, so nothing changes under a team mid-decision.
-        function mcSettingsUpdateDeliberation(value) {
+        async function mcSettingsUpdateDeliberation(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
@@ -8076,7 +8119,7 @@
             }
 
             classes[idx].deliberationSeconds = secs;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             mcSettingsShowStatus('mc-settings-deliberation-status', hubT('hub.mc.settings.delibSet', 'Set to {n} seconds').replace('{n}', secs), 'success');
         }
@@ -8088,7 +8131,7 @@
         // record is again exactly that of a class that never touched the
         // setting. The Leaderboard pane scores with it the next time it opens;
         // students' standings follow on the dashboard's next publish.
-        function mcSettingsUpdateWeights(value) {
+        async function mcSettingsUpdateWeights(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
@@ -8113,7 +8156,7 @@
 
             if (value === 'default') delete classes[idx].leaderboardWeights;
             else classes[idx].leaderboardWeights = value;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             const done = value === 'writing'
                 ? hubT('hub.mc.settings.weightsSetWriting', 'Set to Writing first')
@@ -8131,7 +8174,7 @@
         // the level up through teacherClasses and applies it the next time the
         // writing screen opens; each session records the level it started
         // with, and each writing-support event the level it ran under.
-        function mcSettingsUpdateCefrLevel(value) {
+        async function mcSettingsUpdateCefrLevel(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
             if (!mcValidCefrLevel(value)) {
@@ -8148,7 +8191,7 @@
 
             if (value === 'B1') delete classes[idx].cefrLevel;
             else classes[idx].cefrLevel = value;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             mcSettingsShowStatus('mc-settings-cefr-status',
                 hubT('hub.mc.settings.cefrSet', 'Set to {level}').replace('{level}', value), 'success');
@@ -8161,7 +8204,7 @@
         // is read-only while a research condition is pinned. No settings
         // change except a research arm is logged anywhere in the hub, so the
         // Information change is not either.
-        function mcSettingsUpdateInfoMode(value) {
+        async function mcSettingsUpdateInfoMode(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
             if (value !== 'role' && value !== 'shared') {
@@ -8186,7 +8229,7 @@
             }
 
             classes[idx].infoMode = value;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             mcSettingsShowStatus('mc-settings-info-status', value === 'shared'
                 ? hubT('hub.mc.settings.infoSetShared', 'Set to Shared information')
@@ -8419,7 +8462,7 @@
         // migrates the condition assignment, migrates the PseudonymisedIds
         // classroom mapping so teams still resolve to the same C##, and
         // updates the active session (if any) so its header stays correct.
-        function mcSettingsRenameClass() {
+        async function mcSettingsRenameClass() {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
@@ -8484,7 +8527,7 @@
             } catch (e) { /* ignore */ }
 
             classes[idx].name = newName;
-            saveClasses(classes);
+            const saved = await saveClasses(classes, classes[idx], false, selected);
 
             // Migrate condition assignment so the new name keeps the same condition.
             // Both names change: the old one is cleared, so the teacher's
@@ -8525,6 +8568,7 @@
             // Refresh the sidebar so the row label updates.
             mcRenderClassList();
 
+            if (!saved) return;
             // Defer to after the synchronous re-render so the success
             // message appears on the freshly-rendered status element.
             setTimeout(() => {
@@ -8616,8 +8660,8 @@
                 return;
             }
 
-            classes.splice(idx, 1);
-            saveClasses(classes);
+            const removed = classes.splice(idx, 1)[0];
+            if (await saveClasses(classes, removed, true) === false) return;
 
             // Release the device-local name → C## mapping, mirroring the
             // rename block above. Kept, it handed a class re-created under the
@@ -9551,10 +9595,16 @@
             // mcLoadPendingSubmissions({ reuseReads: true }) after a grade.
             const _reuseRequested = !!(arguments[0] && arguments[0].reuseReads);
             const _gen = ++_mcGradingLoadGen;
-            const _stale = () => _gen !== _mcGradingLoadGen;
             const pendingEl = document.getElementById('mc-pending-submissions');
             const gradedEl = document.getElementById('mc-graded-submissions');
             if (!pendingEl || !gradedEl) return;
+            const _stale = () => {
+                if (_gen !== _mcGradingLoadGen) return true;
+                const row = pendingEl.querySelector?.('.mc-grade-row') || gradedEl.querySelector?.('.mc-grade-row');
+                if (row) row.refreshAfterClose = () => mcLoadPendingSubmissions({ reuseReads: _reuseRequested });
+                return !!row;
+            };
+            if (_stale()) return;
 
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) {
@@ -9950,7 +10000,8 @@
                         grade: dec ? dec.grade : null,
                         feedback: dec ? dec.feedback : null,
                         gradedAt: dec ? dec.gradedAt : null,
-                        gradedBy: dec ? dec.gradedBy : null,
+                        gradedBy: dec && dec.teacherUid && dec.teacherUid === _selfUid
+                            ? hubT('hub.mc.grading.you', 'you') : (dec ? dec.gradedBy : null),
                     };
                 }).sort((a, b) => {
                     const ta = a.timestamp && typeof a.timestamp.toDate === 'function' ? a.timestamp.toDate().getTime() :
@@ -10416,7 +10467,7 @@
         // Advance the selected class's current week by one (class-wide unlock).
         // Persists through the same saveClasses() path the Settings sub-tab
         // uses, so the Firestore mirror at settings/classes updates too.
-        function mcV2UnlockNextWeek() {
+        async function mcV2UnlockNextWeek() {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
             const classes = getClasses() || [];
@@ -10425,7 +10476,7 @@
             const current = Number.isInteger(classes[idx].week) ? classes[idx].week : 1;
             if (current >= 6) return;
             classes[idx].week = current + 1;
-            saveClasses(classes);
+            await saveClasses(classes, classes[idx]);
             mcRenderClassList();
             mcRenderDetailHeader();
             mcV2RenderClassScreen();
@@ -10659,7 +10710,7 @@
         // The class detail pane is navigated by a persistent horizontal tab
         // strip (#mc-class-tabs). Tabs follow a lesson — Teams (make teams)
         // → Session (run it) → Grading — with Settings last (the New class
-        // dialog sets a class up), and each maps 1:1 to an mc-sub-* section
+        // form sets a class up), and each maps 1:1 to an mc-sub-* section
         // pane. Every
         // section is one click away with the active tab underlined; there is
         // no separate "overview" tab (it only duplicated the others).
@@ -10729,8 +10780,7 @@
         window.mcV2ReturnToClassScreen = mcV2ReturnToClassScreen;
 
         // ======================================================================
-        // Create Class modal. One form captures name + track +
-        // condition + starting week, replacing the classic name-only input.
+        // Create Class form: name, track, condition and starting week.
         // ======================================================================
 
         // Rebuild the Subject/Track radio group from the Subjects registry.
@@ -10805,7 +10855,7 @@
         // held while a research condition locks the three fields.
         let mcV2NewClassOwnChoice = null;
 
-        // A research condition chosen in the New class modal decides the
+        // A research condition chosen in the New class form decides the
         // information distribution and keeps the default deliberation time
         // and leaderboard scoring, exactly as a pinned class's Settings rows
         // do, so the three fields reset to their defaults and lock while one
@@ -10813,7 +10863,7 @@
         // had chosen before.
         function mcV2SyncNewClassLocks() {
             // Outside research mode the condition block is hidden and the
-            // dialog opens on "Not assigned" (mcV2OpenCreateClassModal), so
+            // form opens on "Not assigned" (mcV2OpenCreateClassModal), so
             // nothing locks; a hidden choice is never sent either
             // (mcV2SubmitCreateClass).
             const locked = !!CONDITION_LABELS[mcV2GetSelectedRadio('mc-v2-condition')];
@@ -10874,7 +10924,7 @@
         // Validate inputs, persist a new class with name + track + week, and
         // write the matching condition through saveConditionAssignments, then
         // refresh the sidebar + Class screen so the new entry is visible.
-        function mcV2SubmitCreateClass() {
+        async function mcV2SubmitCreateClass() {
             const nameInput = document.getElementById('mc-v2-new-name');
             const weekSel = document.getElementById('mc-v2-new-week');
             const name = ((nameInput && nameInput.value) || '').trim();
@@ -10950,7 +11000,8 @@
             // property, the same in every arm), and only when it is not B1.
             if (cefrLevel !== 'B1' && mcValidCefrLevel(cefrLevel)) newClass.cefrLevel = cefrLevel;
             classes.push(newClass);
-            saveClasses(classes);
+            const saved = await saveClasses(classes, newClass);
+            if (saved === false) return;
 
             // Condition assignment, if chosen. Mirrors mcSettingsAssignCondition.
             if (CONDITION_LABELS[condition]) {
@@ -10993,7 +11044,7 @@
 
             mcV2CloseCreateClassModal();
 
-            // A brand-new class lands on its Teams tab: the New class dialog
+            // A new class lands on its Teams tab. The New class form
             // has just set its week and settings, and teams come next.
             mcActiveSubtab = 'teams';
             mcTabChosen = false;
@@ -11350,14 +11401,16 @@
 
             // Single-slot session model: the hub tracks ONE live session at a
             // time (one currentSession / 'marsvet-active-session'). If a
-            // DIFFERENT class still has an ACTIVE session, end it first — once we
+            // DIFFERENT class still has an ACTIVE session, end it with the publish — once we
             // overwrite the slot its Firestore doc would otherwise stay ACTIVE
             // and keep admitting that class's students as a silent orphan with no
             // way to stop it from the hub.
+            let priorName = null;
+            let priorId = null;
             if (currentSession && currentSession.className && currentSession.className !== className
                 && currentSession.state === SESSION_STATES.ACTIVE) {
-                const priorName = currentSession.className;
-                const priorId = currentSession.sessionId;
+                priorName = currentSession.className;
+                priorId = currentSession.sessionId;
 
                 // Ask first. Ending the other class's session locks its
                 // students out immediately (app.js _lockOutLiveSession fires
@@ -11392,37 +11445,6 @@
                             'Kept the live session running. Nothing was started.')
                             .replace('{prior}', priorName), 'info');
                     return;
-                }
-                // Whether the ENDED update actually landed. The bound
-                // made the block reachable offline, and the "Ended the
-                // previous live session" message below then reported an
-                // update still queued in the SDK (or rejected) as done, while
-                // the prior doc stayed ACTIVE and its students were not locked
-                // out. With no cloud configured there is nothing to confirm
-                // and the local slot is all there is, so that still reads as
-                // ended.
-                let priorEnded = true;
-                try {
-                    if (db && priorId) {
-                        // Bounded: an offline update never settles, and a bare
-                        // await here would stall Start before the guarded publish
-                        // below could report "not published". No inner catch:
-                        // a rejection must be seen here too.
-                        await hubWithTimeout(db.collection('classSessions').doc(priorId)
-                            .update({ state: SESSION_STATES.ENDED, endTime: new Date().toISOString(), endedReason: 'superseded-by-other-class' }), HUB_SAVE_TIMEOUT_MS);
-                    }
-                } catch (e) {
-                    priorEnded = false;
-                    console.warn('[session] could not confirm the prior session was ended:', e && e.message);
-                }
-                if (typeof sessionAutoLockTimer !== 'undefined' && sessionAutoLockTimer) {
-                    clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null;
-                }
-                if (priorEnded) {
-                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', 'Ended the previous live session for {name}.').replace('{name}', priorName), 'info');
-                } else {
-                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorUnconfirmed',
-                        'Could not confirm the previous live session for {name} was ended — its students may still be able to join and submit. Check your connection.').replace('{name}', priorName), 'error');
                 }
             }
 
@@ -11493,6 +11515,11 @@
             };
 
             // Save to Firebase if available
+            const batch = db && db.batch();
+            if (batch && priorId) {
+                batch.update(db.collection('classSessions').doc(priorId),
+                    { state: SESSION_STATES.ENDED, endTime: new Date().toISOString(), endedReason: 'superseded-by-other-class' });
+            }
             if (db) {
                 try {
                     // One active session per class. End any prior ACTIVE sessions
@@ -11528,16 +11555,9 @@
                         try {
                             const priorSnap = await db.collection('classSessions')
                                 .where('teacherId', '==', _ownerUid).get();
-                            // Bounded by the same budget as the publish below.
-                            // The get() is served from cache offline (the hub
-                            // listens to its own prior session doc), and an
-                            // offline update never settles — so an unbounded
-                            // await here would stall Start with no message at all,
-                            // before the honest "not published" path was
-                            // reached. On timeout: warn and carry on to it.
-                            await hubWithTimeout(Promise.all(priorSnap.docs
+                            priorSnap.docs
                                 .filter(d => (d.data() || {}).state === SESSION_STATES.ACTIVE)
-                                .filter(d => d.id !== session.sessionId)
+                                .filter(d => d.id !== session.sessionId && d.id !== priorId)
                                 // Same class only. Compared in code so a null on
                                 // either side never matches — two of the
                                 // teacher's own unresolvable classes must not
@@ -11558,7 +11578,7 @@
                                     return (prior != null && classId != null && prior === classId)
                                         || (!!priorName && priorName === className);
                                 })
-                                .map(d => d.ref.update({ state: SESSION_STATES.ENDED, endedReason: 'superseded' }))), HUB_SAVE_TIMEOUT_MS);
+                                .forEach(d => batch.update(d.ref, { state: SESSION_STATES.ENDED, endedReason: 'superseded' }));
                         } catch (e) { console.warn('Could not end prior active sessions:', e); }
                     }
                 } catch (error) {
@@ -11567,8 +11587,18 @@
             }
 
             // The publish that decides whether ANY student can join.
-            const published = await _sessionWrite(() =>
-                db.collection('classSessions').doc(session.sessionId).set(session));
+            const published = await _sessionWrite(() => {
+                batch.set(db.collection('classSessions').doc(session.sessionId), session);
+                return batch.commit();
+            });
+            if (priorName) {
+                if (published || !db) {
+                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', 'Ended the previous live session for {name}.').replace('{name}', priorName), 'info');
+                } else {
+                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorUnconfirmed',
+                        'Could not confirm the previous live session for {name} was ended — its students may still be able to join and submit. Check your connection.').replace('{name}', priorName), 'error');
+                }
+            }
 
             // The local record is kept even when the publish failed, and
             // deliberately so: on a TIMEOUT the write may still land, and
@@ -11583,6 +11613,7 @@
             // (Each student device ALSO locks itself off the same liveStartTimeMs,
             // so the class still ends on time even if the tab is closed; the timer just
             // keeps the teacher UI + session state in step.)
+            clearTimeout(sessionAutoLockTimer);
             if (session.durationMs) {
                 sessionAutoLockTimer = setTimeout(() => {
                     lockClassSession({ silent: true });
@@ -11597,7 +11628,7 @@
                 mcShowSessionMessage(hubT('hub.mc.session.started', 'Session started — students join automatically.'), 'success');
             } else {
                 mcShowSessionMessage(hubT('hub.mc.session.startUnconfirmed',
-                    'The session was not published, so students cannot join yet. Check your connection and press Start again — the code stays the same.'), 'error');
+                    'The session was not published, so students cannot join yet. Check your connection and press Start again.'), 'error');
             }
         }
 
@@ -12217,6 +12248,48 @@
             document.getElementById(`data-tab-${tabName}`).classList.add('active');
         }
 
+        function mcGradeRow(msg, typed, opts) {
+            const button = document.querySelector(`button[data-gid="${opts.gid}"]`);
+            if (!button || button.disabled) return Promise.resolve(null);
+            return new Promise(resolve => {
+                const row = document.createElement('form');
+                row.className = 'mc-grade-row';
+                row.setAttribute('aria-label', opts.title);
+                row.innerHTML = `
+                    <label><span></span><input type="text"></label>
+                    <label><span></span><textarea rows="3"></textarea></label>
+                    <button type="button" class="btn btn-outline" data-act="cancel"></button>
+                    <button type="submit" class="btn btn-primary"></button>`;
+                const input = row.querySelector('input');
+                const note = row.querySelector('textarea');
+                const cancel = row.querySelector('[data-act="cancel"]');
+                row.querySelector('label:first-child span').textContent = msg;
+                row.querySelector('label:nth-child(2) span').textContent = opts.note.label;
+                input.value = typed;
+                note.value = opts.note.value;
+                cancel.textContent = hubT('hub.common.cancel', 'Cancel');
+                row.querySelector('[type="submit"]').textContent = opts.okText;
+                const close = answer => {
+                    row.remove();
+                    button.disabled = false;
+                    button.focus();
+                    resolve(answer);
+                    row.refreshAfterClose?.();
+                };
+                row.addEventListener('submit', event => {
+                    event.preventDefault();
+                    close({ value: input.value, note: note.value });
+                });
+                cancel.addEventListener('click', () => close(null));
+                row.addEventListener('keydown', event => {
+                    if (event.key === 'Escape') { event.preventDefault(); close(null); }
+                });
+                button.disabled = true;
+                button.insertAdjacentElement('afterend', row);
+                input.focus();
+            });
+        }
+
         // Grade a TEAM report. A collaborative report is one shared artifact,
         // so one grade covers the whole team — collaborative success/failure is
         // shared, not scored per student. `gid` references a group built by
@@ -12233,44 +12306,34 @@
             // edits one grade instead of scoring from scratch. A report graded
             // before opens with its own grade and feedback ("Change grade").
             const current = group.current || '';
-            // The auto-check scores out of 100, and says so in the field: a
-            // bare "15" would be read as 15/20 below.
+            // A bare number keeps a pre-filled /100 scale.
             const suggested = group.suggested ? group.suggested + '/100' : '';
             const gradeMsg = current
                 ? hubT('hub.mc.grading.changeTeamGrade', 'Change the team’s grade (now {g}):').replace('{g}', current)
                 : suggested
                     ? hubT('hub.mc.grading.enterTeamGradeSuggested', 'The auto-check suggests {n}/100. Confirm or edit the team’s grade:').replace('{n}', group.suggested)
                     : hubT('hub.mc.grading.enterTeamGrade', 'Enter one grade for the whole team (for example 17/20 or 85/100):');
-            // A grade is a number out of 20 (the school scale) or out of 100
-            // (the auto-check's): "17", "17/20", "17,5", "85/100", "85%". A
-            // bare number up to 20 is out of 20, above that out of 100. It is
-            // saved as "17/20" or "85/100", so every grade reads one way.
-            // Anything else ("banana") is refused.
+            const outOf100 = /\/100$/.test(current || suggested);
             const gradeOnScale = (text) => {
                 const m = /^(\d{1,3}(?:[.,]\d{1,2})?)(\/20|\/100|%)?$/.exec(String(text).replace(/\s+/g, ''));
                 if (!m) return null;
                 const n = parseFloat(m[1].replace(',', '.'));
-                const outOf = m[2] === '/20' ? 20 : (m[2] ? 100 : (n <= 20 ? 20 : 100));
+                const outOf = m[2] === '/20' ? 20 : (m[2] || outOf100 || n > 20 ? 100 : 20);
                 return (isFinite(n) && n <= outOf) ? n + '/' + outOf : null;
             };
-            // ONE dialog asks for the grade and the optional feedback, not two
-            // pop-ups in a row over the report. It asks again, with
-            // what the teacher typed, until the grade is on the scale or the
-            // teacher cancels. An empty grade is refused too: it would be
-            // saved as "graded" with no grade and could not be changed.
+            // Keep the grade and feedback in one row until the grade is valid or the teacher cancels.
             let grade = null;
             let typed = current || suggested;
             let feedback = group.currentFeedback || '';
             let msg = gradeMsg;
             for (;;) {
-                const answer = await mvPrompt(msg, typed, {
+                const answer = await mcGradeRow(msg, typed, {
+                    gid,
                     title: `${hubT('hub.mc.grading.gradeTeamTitle', 'Grade team report')} — ${teamLbl}`,
                     okText: hubT('hub.mc.grading.saveGrade', 'Save grade'),
                     note: { label: hubT('hub.mc.grading.enterFeedback', 'Feedback for the team (optional):'), value: feedback },
                 });
-                // Cancel saves nothing. The dialog's OK button says "Save
-                // grade", so the other one means do not — for the feedback
-                // too: a cancelled feedback prompt once committed the grade.
+                // Cancel saves neither the grade nor the feedback.
                 if (answer === null) return;
                 typed = String((answer && answer.value) || '').trim();
                 feedback = String((answer && answer.note) || '').trim();
@@ -12284,8 +12347,11 @@
                     .replace('{g}', typed) + '\n\n' + gradeMsg;
             }
 
+            if (grade.endsWith('/20') && !typed.includes('/') && !await mvConfirm(
+                hubT('hub.mc.grading.confirm20', 'Saved as {grade}. Confirm?').replace('{grade}', grade),
+                { okText: hubT('hub.mc.grading.saveGrade', 'Save grade'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
+
             try {
-                const gradedBy = window.currentTeacher?.email || 'Unknown teacher';
                 // One decision, fanned out across every submission in the team
                 // report. A batch keeps it atomic — all contributors get the
                 // grade together or none do.
@@ -12311,7 +12377,6 @@
                         locationIndex: (typeof group.locationIndex === 'number')
                             ? group.locationIndex : null,
                         gradedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        gradedBy: gradedBy,
                         // Ownership + stable identity. The gradebook joined
                         // by bare display name — so two teachers'
                         // identically-named teams ("Team 1") merged into one
@@ -12789,7 +12854,29 @@
 
         let currentEditScenario = null;
         let editedContent = {};
+        let currentWritingLocationIndex = 0;
+        let displayedWritingTask;
         let currentEditTab = 1;
+        const editTranslations = new Map();
+
+        function trackEditTranslation(input, owner, key, original = owner?.[key]) {
+            if (!input) return;
+            if (input.nextElementSibling?.className === 'edit-el-stale') input.nextElementSibling.remove();
+            if (!owner || typeof original?.en !== 'string') return;
+
+            const badge = document.createElement('small');
+            badge.className = 'edit-el-stale';
+            badge.style.cssText = 'background: #F5EDDC; color: #704300; padding: 2px 6px; border-radius: 5px;';
+            badge.dataset.i18n = 'hub.ee.elStale';
+            badge.textContent = hubT('hub.ee.elStale', 'Greek not updated');
+            badge.hidden = !original.elStale;
+            input.after(badge);
+
+            // A station switch or row redraw must keep the English loaded before any edits.
+            if (!editTranslations.has(owner)) editTranslations.set(owner, {});
+            const fields = editTranslations.get(owner);
+            fields[key] = { en: fields[key]?.en ?? original.en, badge };
+        }
 
         // Edit Tab Navigation
         function goToEditTab(tabNum) {
@@ -12801,17 +12888,21 @@
             // Show selected panel
             const panel = document.getElementById('edit-panel-' + tabNum);
             if (panel) panel.style.display = 'block';
+            if (tabNum === 5 || tabNum === 6) {
+                const fields = document.getElementById(tabNum === 5 ? 'edit-writing-fields' : 'vocab-edit-list');
+                fields.before(document.getElementById('writing-location-label'));
+            }
 
             // Update tab styling
             document.querySelectorAll('.edit-tab').forEach(tab => {
                 const isActive = parseInt(tab.dataset.tab) === tabNum;
                 tab.classList.toggle('active', isActive);
-                tab.style.opacity = isActive ? '1' : '0.5';
+                tab.setAttribute('aria-current', String(isActive));
                 tab.style.background = isActive ? '#D0D7DE' : 'transparent';
-                const label = tab.querySelector('div:last-child');
+                const label = tab.lastElementChild;
                 if (label) {
                     label.style.fontWeight = isActive ? '600' : '400';
-                    label.style.color = isActive ? 'var(--primary)' : 'inherit';
+                    label.style.color = isActive ? 'var(--primary)' : 'var(--text)';
                 }
             });
 
@@ -12993,14 +13084,24 @@
                 currentEditScenario = originalScenario;
             }
 
+            window.MARSVET_normalizeScenarioShape(currentEditScenario);
+            editedContent = {};
+            editTranslations.clear();
+            currentWritingLocationIndex = 0;
+            populateWritingLocationSelector();
+
             // Populate basic info - with null checks
             const nameEl = document.getElementById('edit-name-en');
             const descEl = document.getElementById('edit-desc-en');
             const specEl = document.getElementById('edit-specialization');
             const weekEl = document.getElementById('edit-week');
+            const englishOnly = document.getElementById('edit-story-english-only');
 
+            if (englishOnly) englishOnly.hidden = !currentEditScenario.id.startsWith('custom-') || !!currentEditScenario.name?.el;
             if (nameEl) nameEl.value = currentEditScenario.name?.en || '';
             if (descEl) descEl.value = currentEditScenario.description?.en || '';
+            trackEditTranslation(nameEl, currentEditScenario, 'name');
+            trackEditTranslation(descEl, currentEditScenario, 'description');
             if (specEl) specEl.value = currentEditScenario.specialization || data.specId || '';
             if (weekEl) weekEl.value = scenarioLibraryLabel(currentEditScenario) || (Number(currentEditScenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', (currentEditScenario.week ?? 1)));
 
@@ -13085,6 +13186,7 @@
                                style="flex: 1; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
                         <button data-index="${index}" data-on-click="removeARImage(Number(this.dataset.index))" style="padding: 8px; background: #B3261E; color: white; border: none; border-radius: 6px; cursor: pointer;" aria-label="Remove AR image" data-i18n-aria-label="hub.ee.media.aria.remove">✕</button>
                     `;
+                trackEditTranslation(div.querySelector('input:last-of-type'), item, 'caption');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13168,7 +13270,7 @@
             const container = document.getElementById('vocab-edit-list');
             container.innerHTML = '';
 
-            const vocab = currentEditScenario.locations?.[0]?.content?.vocabulary || [];
+            const vocab = currentEditScenario.locations?.[currentWritingLocationIndex]?.content?.vocabulary || [];
 
             if (vocab.length === 0) {
                 container.innerHTML = `<p style="color: var(--text-light);">${hubT('hub.ee.vocab.empty', 'No vocabulary terms.')}</p>`;
@@ -13190,9 +13292,10 @@
                     : (item.definition?.en || '');
                 div.innerHTML = `
                     <input type="text" value="${mcV2Escape(item.term || '')}" data-index="${index}" data-on-change="updateVocabItem(Number(this.dataset.index), 'term', this.value)" placeholder="Term" data-i18n-placeholder="hub.ce.row.ph.vocabTerm" style="padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
-                    <input type="text" value="${mcV2Escape(defVal)}" data-index="${index}" data-on-change="updateVocabItem(Number(this.dataset.index), 'definition', this.value)" placeholder="Definition" data-i18n-placeholder="hub.ce.row.ph.vocabDef" style="padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
+                    <div><input type="text" value="${mcV2Escape(defVal)}" data-index="${index}" data-on-change="updateVocabItem(Number(this.dataset.index), 'definition', this.value)" placeholder="Definition" data-i18n-placeholder="hub.ce.row.ph.vocabDef" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;"></div>
                     <button data-index="${index}" data-on-click="removeVocabItem(Number(this.dataset.index))" style="padding: 8px; background: #B3261E; color: white; border: none; border-radius: 6px; cursor: pointer;" aria-label="Remove vocabulary item" data-i18n-aria-label="hub.ee.vocab.aria.remove">✕</button>
                 `;
+                trackEditTranslation(div.querySelector('input[data-i18n-placeholder="hub.ce.row.ph.vocabDef"]'), item, 'definition');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13205,10 +13308,11 @@
                 return;
             }
             if (!currentEditScenario.locations) currentEditScenario.locations = [{ content: {} }];
-            if (!currentEditScenario.locations[0].content) currentEditScenario.locations[0].content = {};
-            if (!currentEditScenario.locations[0].content.vocabulary) currentEditScenario.locations[0].content.vocabulary = [];
+            const loc = currentEditScenario.locations[currentWritingLocationIndex];
+            if (!loc.content) loc.content = {};
+            if (!loc.content.vocabulary) loc.content.vocabulary = [];
 
-            currentEditScenario.locations[0].content.vocabulary.push({
+            loc.content.vocabulary.push({
                 term: '',
                 definition: { en: '', el: '' },
                 example: ''
@@ -13227,7 +13331,7 @@
         // (updateEditCharacter) — `change`, not `input`, so a mousedown on
         // Save Changes blurs the field and commits the value first.
         function updateVocabItem(index, field, value) {
-            const v = currentEditScenario?.locations?.[0]?.content?.vocabulary?.[index];
+            const v = currentEditScenario?.locations?.[currentWritingLocationIndex]?.content?.vocabulary?.[index];
             if (!v) return;
             if (field === 'term') { v.term = value; return; }
             if (field !== 'definition') return;
@@ -13246,7 +13350,7 @@
         // the array, so a bare filter would leave the next
         // removeVocabItem(index) deleting the wrong term.
         function pruneBlankVocabRows() {
-            const content = currentEditScenario?.locations?.[0]?.content;
+            const content = currentEditScenario?.locations?.[currentWritingLocationIndex]?.content;
             const vocab = content && content.vocabulary;
             if (!Array.isArray(vocab)) return;
             const kept = vocab.filter((v) => v && String(v.term || '').trim() !== '');
@@ -13257,7 +13361,7 @@
 
         // Remove vocabulary item
         function removeVocabItem(index) {
-            currentEditScenario.locations[0].content.vocabulary.splice(index, 1);
+            currentEditScenario.locations[currentWritingLocationIndex].content.vocabulary.splice(index, 1);
             renderVocabEditList();
         }
 
@@ -13403,6 +13507,9 @@
                         </div>
                     </div>
                 `;
+                trackEditTranslation(div.querySelector('input'), loc, 'name');
+                trackEditTranslation(div.querySelector('textarea[data-i18n-placeholder="hub.ee.scene.ph.intro"]'), loc.content, 'introduction');
+                trackEditTranslation(div.querySelector('textarea[data-i18n-placeholder="hub.ee.scene.ph.scenario"]'), loc.content, 'scenario');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13547,6 +13654,10 @@
             if (narratorEl) narratorEl.value = getRoleExclusiveInfo('narrator');
             if (recorderEl) recorderEl.value = getRoleExclusiveInfo('recorder');
             if (criticEl) criticEl.value = getRoleExclusiveInfo('critic');
+            trackEditTranslation(navigatorEl, originalRoleInfo, 'navigator');
+            trackEditTranslation(narratorEl, originalRoleInfo, 'narrator');
+            trackEditTranslation(recorderEl, originalRoleInfo, 'recorder');
+            trackEditTranslation(criticEl, originalRoleInfo, 'critic');
 
             // Trigger auto-expand for all collaboration textareas
             setTimeout(() => {
@@ -13633,15 +13744,7 @@
                     ? (resolved.en || resolved.el || '') : (resolved || '');
 
                 // Handle options as array of objects with text.en or simple array of strings
-                let optionsText = '';
-                if (Array.isArray(dp.options)) {
-                    optionsText = dp.options.map(opt => {
-                        if (typeof opt === 'object' && opt.text) {
-                            return typeof opt.text === 'object' ? (opt.text.en || opt.text.el || '') : opt.text;
-                        }
-                        return typeof opt === 'string' ? opt : '';
-                    }).filter(o => o).join(', ');
-                }
+                const optionsText = (dp.options || []).map((opt, i) => renderEditDecisionOption(opt, i, index)).join('');
 
                 // Get location value
                 const locValue = dp.location || dp.locationId || '';
@@ -13668,11 +13771,14 @@
                         </div>
                         <div style="flex: 1;">
                             <input type="text" value="${mcV2Escape(questionText)}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'question', this.value)" placeholder="What must the team decide?" data-i18n-placeholder="hub.ee.dp.ph.question" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.85rem; margin-bottom: 5px;">
-                            <input type="text" value="${mcV2Escape(optionsText)}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value)" placeholder="Options (comma-separated)" data-i18n-placeholder="hub.ee.dp.ph.options" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;">
+                            ${optionsText}
+                            <button class="btn btn-outline" data-index="${index}" data-on-click="addEditDecisionOption(Number(this.dataset.index))" data-i18n="hub.ee.dp.addOption">+ Add option</button>
                         </div>
                         <button data-index="${index}" data-on-click="removeEditDecisionPoint(Number(this.dataset.index))" style="background: #B3261E; color: white; border: none; padding: 5px 8px; border-radius: 5px; cursor: pointer; font-size: 0.8rem;" aria-label="Remove decision point" data-i18n-aria-label="hub.ce.row.aria.removeDp">×</button>
                     </div>
                 `;
+                trackEditTranslation(div.querySelector('input'), dp, 'question', dp.question || resolved);
+                (dp.options || []).forEach((opt, i) => trackEditTranslation(div.querySelector(`input[data-option="${i}"]`), opt, 'text'));
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13711,16 +13817,44 @@
             }
         }
 
-        function updateEditDecisionPoint(index, field, value) {
+        function renderEditDecisionOption(opt, i, index) {
+            return `
+                <div style="display: flex; gap: 5px; margin-bottom: 5px;">
+                    <input type="text" value="${mcV2Escape(getText(opt.text || opt))}" data-index="${index}" data-option="${i}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))" placeholder="Option" data-i18n-placeholder="hub.ee.dp.ph.options" aria-label="Option" data-i18n-aria-label="hub.ee.dp.ph.options" style="flex: 1; min-width: 0; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;">
+                    <button data-index="${index}" data-option="${i}" data-on-click="removeEditDecisionOption(Number(this.dataset.index), Number(this.dataset.option))" aria-label="Remove option" data-i18n-aria-label="hub.ee.dp.removeOption" class="btn btn-outline">×</button>
+                </div>
+            `;
+        }
+
+        function addEditDecisionOption(index) {
+            const dp = (currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints)[index];
+            if (!dp.options) dp.options = [];
+            let n = Date.now();
+            while (dp.options.some(opt => opt.id === 'opt' + n) || dp.feedbackByOptionId?.['opt' + n]) n++;
+            dp.options.push({ id: 'opt' + n, text: { en: '', el: '' } });
+            renderEditDecisionPointsList();
+        }
+
+        function removeEditDecisionOption(index, optionIndex) {
+            const dp = (currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints)[index];
+            const [removed] = dp.options.splice(optionIndex, 1);
+            if (removed?.id && removed.id === dp.correctAnswer) {
+                delete dp.correctAnswer;
+                mvAlert(hubT('hub.ee.dp.answerCleared', 'The correct answer has been cleared.'));
+            }
+            renderEditDecisionPointsList();
+        }
+
+        function updateEditDecisionPoint(index, field, value, optionIndex) {
             const targetArray = currentEditScenario.decisionPoints || currentEditScenario.collaboration?.decisionPoints;
             if (!targetArray?.[index]) return;
 
             if (field === 'options') {
-                // Convert comma-separated string to array of option objects
-                targetArray[index].options = value.split(',').map((o, i) => ({
-                    id: 'opt' + (i + 1),
-                    text: { en: o.trim(), el: '' }
-                })).filter(o => o.text.en);
+                const options = targetArray[index].options;
+                const option = options[optionIndex];
+                if (typeof option === 'string') options[optionIndex] = value;
+                else if (typeof option.text === 'object') option.text.en = value;
+                else option.text = value;
             } else if (field === 'question') {
                 // Support bilingual structure
                 if (typeof targetArray[index].question === 'object') {
@@ -13755,10 +13889,42 @@
         // WRITING TASK EDIT FUNCTIONS
         // ==========================================
 
+        function populateWritingLocationSelector() {
+            const select = document.getElementById('writing-location-select');
+            if (!select || !currentEditScenario?.locations) return;
+
+            select.innerHTML = '';
+            currentEditScenario.locations.forEach((loc, idx) => {
+                const option = document.createElement('option');
+                option.value = idx;
+                const locName = getText(loc.name) || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
+                option.textContent = `${idx + 1}: ${locName}`;
+                if (idx === currentWritingLocationIndex) option.selected = true;
+                select.appendChild(option);
+            });
+        }
+
+        function rememberEditWritingTask() {
+            const task = collectEditWritingTask();
+            const loc = currentEditScenario.locations?.[currentWritingLocationIndex];
+            const values = JSON.stringify(task);
+            if (values !== displayedWritingTask || loc?.writingTask?.scaffolding?.low?.template !== undefined) {
+                editedContent[currentWritingLocationIndex] = task;
+                displayedWritingTask = values;
+            }
+        }
+
+        function switchWritingLocation(newIndex) {
+            rememberEditWritingTask();
+            pruneBlankVocabRows();
+            currentWritingLocationIndex = parseInt(newIndex);
+            renderEditWritingTask();
+            renderVocabEditList();
+        }
+
         function renderEditWritingTask() {
-            // Get writing task from first location or scenario level
-            const loc = currentEditScenario.locations?.[0];
-            const writingTask = loc?.writingTask || currentEditScenario.writingTask || {};
+            const loc = currentEditScenario.locations?.[currentWritingLocationIndex];
+            const writingTask = editedContent[currentWritingLocationIndex] || loc?.writingTask || currentEditScenario.writingTask || {};
 
             const typeEl = document.getElementById('edit-writing-type');
             const registerEl = document.getElementById('edit-writing-register');
@@ -13766,13 +13932,25 @@
             const scaffoldHighEl = document.getElementById('edit-scaffold-high');
             const scaffoldLowEl = document.getElementById('edit-scaffold-low');
 
-            if (typeEl) typeEl.value = writingTask.type || 'diagnostic_report';
+            if (typeEl) {
+                if (writingTask.type && !Array.from(typeEl.options).some(option => option.value === writingTask.type)) {
+                    const option = document.createElement('option');
+                    option.value = writingTask.type;
+                    option.dataset.i18n = writingTask.type === 'handover_notes' ? 'hub.ce.opt.handover'
+                        : writingTask.type === 'writing_task' ? 'hub.ce.h.writingTask' : 'hub.ee.type.' + writingTask.type;
+                    option.textContent = hubT(option.dataset.i18n, writingTask.type.replace(/_/g, ' '));
+                    typeEl.appendChild(option);
+                }
+                typeEl.value = writingTask.type || 'diagnostic_report';
+            }
             if (registerEl) registerEl.value = writingTask.register || 'formal';
             if (instructionsEl) instructionsEl.value = writingTask.instruction?.en || writingTask.instructions || '';
+            trackEditTranslation(instructionsEl, loc?.writingTask, 'instruction');
 
             const scaffolding = writingTask.scaffolding || {};
             if (scaffoldHighEl) scaffoldHighEl.value = scaffolding.high?.template || '';
-            if (scaffoldLowEl) scaffoldLowEl.value = scaffolding.low?.template || scaffolding.low?.hints?.[0] || '';
+            if (scaffoldLowEl) scaffoldLowEl.value = (scaffolding.low?.hints || []).map(h => typeof h === 'string' ? h : h.en || '').join('\n');
+            displayedWritingTask = JSON.stringify(collectEditWritingTask());
             // The block editor only re-parses when the teacher ENTERS
             // blocks mode. A teacher already in that mode who opens another
             // scenario would keep the previous scenario's rows on screen, and
@@ -13798,8 +13976,7 @@
                         hints: []
                     },
                     low: {
-                        template: document.getElementById('edit-scaffold-low')?.value || '',
-                        hints: []
+                        hints: (document.getElementById('edit-scaffold-low')?.value || '').split('\n').filter(line => line.trim())
                     }
                 }
             };
@@ -13869,32 +14046,46 @@
                 // 1. User switches locations in the editor
                 // 2. User saves (above call)
 
-                // Update the Writing Task. The single form is loaded from
-                // location 0 (see renderEditWritingTask), so its values are
-                // written back to location 0 ONLY — broadcasting them to
-                // every location replaced each station's own template and
-                // instruction with station 1's. The merge is field-scoped for
-                // the same reason: the form has no Greek instruction and no
-                // hints fields, so rebuilding those subtrees wholesale wiped
-                // the authored Greek instruction and every scaffolding hint
-                // (the material the report auto-check keys off).
-                const writingTask = collectEditWritingTask();
-                const wtLoc = currentEditScenario.locations && currentEditScenario.locations[0];
-                if (wtLoc) {
+                // Merge each station's writing form into its own task, preserving unedited fields.
+                rememberEditWritingTask();
+                const checkingOff = [];
+                for (const [index, writingTask] of Object.entries(editedContent)) {
+                    const wtLoc = currentEditScenario.locations?.[index];
+                    if (!wtLoc) continue;
                     const wt = wtLoc.writingTask = wtLoc.writingTask || {};
                     wt.type = writingTask.type;
                     wt.register = writingTask.register;
                     const prevInstr = (wt.instruction && typeof wt.instruction === 'object') ? wt.instruction : {};
                     wt.instruction = { ...prevInstr, en: writingTask.instruction.en };
                     wt.scaffolding = wt.scaffolding || {};
-                    wt.scaffolding.high = { ...(wt.scaffolding.high || {}), template: writingTask.scaffolding.high.template };
-                    wt.scaffolding.low = { ...(wt.scaffolding.low || {}), template: writingTask.scaffolding.low.template };
+                    const template = writingTask.scaffolding.high.template;
+                    if (template !== (wt.scaffolding.high?.template || '')) {
+                        wt.scaffolding.high = { ...(wt.scaffolding.high || {}), template };
+                        delete wt.scaffolding.high.answers;
+                        delete wt.scaffolding.high.example;
+                        checkingOff.push(hubT('hub.ee.checkingOff', 'Automatic checking is off for station {n}.').replace('{n}', Number(index) + 1));
+                    }
+                    const low = wt.scaffolding.low = { ...(wt.scaffolding.low || {}) };
+                    delete low.template;
+                    const previous = (low.hints || []).slice();
+                    low.hints = writingTask.scaffolding.low.hints.map(en => {
+                        const match = previous.findIndex(h => (typeof h === 'string' ? h : h.en) === en);
+                        return match === -1 ? { en, el: '' } : previous.splice(match, 1)[0];
+                    });
                 }
 
                 // Vocabulary edits land in memory through updateVocabItem's
                 // onchange; drop any row the teacher added and left blank
                 // before it reaches students.
                 pruneBlankVocabRows();
+
+                for (const [owner, fields] of editTranslations) {
+                    for (const [key, field] of Object.entries(fields)) {
+                        const text = owner[key];
+                        if (typeof text?.en === 'string' && text.en !== field.en) text.elStale = true;
+                        field.badge.hidden = !text?.elStale;
+                    }
+                }
 
                 // Save as the SIGNED-IN teacher's own copy (owner-keyed doc + ownerUid
                 // stamp). The built-in is never touched; only the teacher's
@@ -13930,6 +14121,7 @@
                 }
 
                 statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).</span>';
+                if (checkingOff.length) statusEl.innerHTML += ' ' + mcV2Escape(checkingOff.join(' '));
                 setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
             } catch (error) {
                 console.error('Save error:', error);
@@ -13992,29 +14184,19 @@
             if (!db || !uid) return { docs: [] };
             // Shared with the other Admin Export for a minute (adminExportRead).
             return adminExportRead(['paperProgress', 'teacherUid', uid], () => db.collection('paperProgress')
-                .where('teacherUid', '==', uid).get())
-                .catch((e) => {
-                    console.warn('[paperProgress] export read failed:', e);
-                    return { docs: [] };
-                });
+                .where('teacherUid', '==', uid).get());
         }
 
         // The provisional→final id crosswalk. Rows written before a
         // device's central reservation landed are keyed on a PROVISIONAL id,
         // and the link to the student's final S### lived only in the crosswalk
         // collection, which no export emitted — so from the CSVs those rows
-        // belonged to a student who appeared nowhere else. `list` is
-        // teacher-only by rules, hence the catch: a denied read must degrade
-        // to an empty table, not abort the whole export.
+        // belonged to a student who appeared nowhere else.
         async function fetchIdCrosswalk(db) {
             if (!db) return { docs: [] };
             // Shared with the other Admin Export for a minute (adminExportRead).
             return adminExportRead(['pseudonymised_ids', 'entityType', 'student'], () => db.collection('pseudonymised_ids')
-                .where('entityType', '==', 'student').get())
-                .catch((e) => {
-                    console.warn('[idCrosswalk] export read failed:', e);
-                    return { docs: [] };
-                });
+                .where('entityType', '==', 'student').get());
         }
 
         // Export data as CSV
@@ -14108,14 +14290,34 @@
             return entry.promise;
         }
 
+        // Wait for all six collections before starting even the first download.
+        async function readAdminExport(db) {
+            const reads = {
+                sessions: adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get()),
+                events: adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get()),
+                questionnaires: adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get()),
+                paper_micro_surveys: adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get()),
+                paperProgress: fetchOwnedPaperProgress(db),
+                pseudonymised_ids: fetchIdCrosswalk(db),
+            };
+            const results = await Promise.allSettled(Object.values(reads));
+            const failed = Object.keys(reads).filter((name, i) => results[i].status === 'rejected');
+            if (failed.length) {
+                mvAlert(hubT('hub.export.readFailed', 'Export stopped. Could not read {collections}.').replace('{collections}', failed.join(', ')));
+                return null;
+            }
+            return results.map((r) => r.value);
+        }
+
         async function exportDataCSV() {
             if (!window.DataExport) {
                 mvAlert(hubT('hub.export.noModule', 'DataExport module not loaded. Please include analytics/data-export.js.'));
                 return;
             }
             try {
-                const sessionsSnap = await adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
-                const eventsSnap = await adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get());
+                const snapshots = await readAdminExport(db);
+                if (!snapshots) return;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
                 // Drop docs mid-erasure before they reach an export.
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
@@ -14132,14 +14334,6 @@
                 // missing from the download entirely. Pseudonymous by
                 // construction; paper progress is de-identified in the
                 // converter. Scoped like sessions: a teacher reads her own.
-                const [qSnap, pmSnap, ppSnap, xwSnap] = await Promise.all([
-                    adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get())
-                        .catch(() => ({ docs: [] })),
-                    adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get())
-                        .catch(() => ({ docs: [] })),
-                    fetchOwnedPaperProgress(db),
-                    fetchIdCrosswalk(db),
-                ]);
                 const questionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const microSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const paperProgress = window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() }));
@@ -14183,8 +14377,9 @@
                 return;
             }
             try {
-                const sessionsSnap = await adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
-                const eventsSnap = await adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get());
+                const snapshots = await readAdminExport(db);
+                if (!snapshots) return;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 // And the e2e suite's probe fixtures, as on every service read.
@@ -14195,16 +14390,10 @@
 
                 // Add the research instruments (psychometrics + paper measures)
                 // to the same bundle, so the JSON export is complete too.
-                const [qSnap, pmSnap, ppSnap, xwSnap] = await Promise.all([
-                    adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get())
-                        .catch(() => ({ docs: [] })),
-                    adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get())
-                        .catch(() => ({ docs: [] })),
-                    fetchOwnedPaperProgress(db),
-                    fetchIdCrosswalk(db),
-                ]);
-                bundle.questionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
-                bundle.paper_micro_surveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
+                bundle.questionnaires = window.DataExport.flattenQuestionnaires(
+                    window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                bundle.paper_micro_surveys = window.DataExport.flattenPaperMicroSurveys(
+                    window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() })));
                 bundle.paper_progress = window.DataExport.flattenPaperProgress(
                     window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })));
                 bundle.id_crosswalk = window.DataExport.flattenIdCrosswalk(
@@ -14238,10 +14427,20 @@
         // ==========================================
 
         let currentStoryStep = 1;
+        let storyDraftId = null;
+        let savedStoryState = null;
+        function storyWizardState() {
+            return JSON.stringify([collectStoryData(true), document.getElementById('template-info-banner')?.dataset.templateId]);
+        }
         const totalSteps = 6;
 
         // Show story mode (create, edit, templates)
-        function showStoryMode(mode) {
+        async function showStoryMode(mode, keepDraft = false) {
+            if (mode === 'create' && !keepDraft && storyDraftId) {
+                if (storyWizardState() !== savedStoryState && !await mvConfirm(hubT('hub.ce.discardStory',
+                    'Discard unsaved changes and start a new story?'))) return;
+                fillStoryWizard();
+            }
             var wizard = document.getElementById('story-wizard');
             var editExisting = document.getElementById('edit-existing');
             var templates = document.getElementById('story-templates');
@@ -14361,7 +14560,6 @@
             const confirmed = await mvConfirm(
                 `${hubT('hub.ce.tpl.week', 'Week')}: ${selectedTemplate.week}\n` +
                 `${hubT('hub.ce.tpl.flow', 'Narrative Flow')}: ${hubT(`hub.ce.tpl.flowName.${selectedTemplate.narrativeFlow}`, selectedTemplate.narrativeFlow)}\n` +
-                `${hubT('hub.ce.tpl.scenes', 'Scenes')}: ${selectedTemplate.scenes}\n` +
                 `${hubT('hub.ce.tpl.scaffolding', 'Writing help')}: ${hubT(`hub.ce.tpl.level.${selectedTemplate.scaffolding}`, selectedTemplate.scaffolding)}\n\n` +
                 `${hubTemplateText(selectedTemplate, 'description')}`,
                 { title: hubT('hub.ce.tpl.useTitle', 'Use template: ') + hubTemplateText(selectedTemplate, 'name') + '?',
@@ -14372,7 +14570,7 @@
                 // Pre-configure the wizard based on template
                 applyTemplateToWizard(selectedTemplate);
                 // Switch to create mode
-                showStoryMode('create');
+                showStoryMode('create', true);
             }
         }
 
@@ -14388,10 +14586,7 @@
                 wizardTitle.innerHTML = `${template.icon} ${hubT('hub.ce.tpl.creatingWith', 'Creating with: {name} Template').replace('{name}', hubTemplateText(template, 'name'))}`;
             }
 
-            // Exposed for inspection only — nothing in the page reads it
-            // (clearTemplate nulls it). The template's scenes / phases /
-            // roles / writingTasks metadata is displayed in the banner
-            // below, not applied to the wizard.
+            // Exposed for inspection only — nothing in the page reads it.
             window.currentTemplate = template;
 
             // Show template info banner
@@ -14403,6 +14598,7 @@
                 const wizard = document.getElementById('story-wizard');
                 if (wizard) wizard.insertBefore(banner, wizard.firstChild);
             }
+            banner.dataset.templateId = Object.keys(TEMPLATE_DEFINITIONS).find(id => TEMPLATE_DEFINITIONS[id] === template);
             banner.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
@@ -14411,17 +14607,19 @@
                     </div>
                     <button data-on-click="clearTemplate()" style="background: none; border: 1px solid var(--primary); color: var(--primary-text); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem;">${hubT('hub.ce.tpl.change', 'Change Template')}</button>
                 </div>
+                <p style="margin-top: 8px;" data-i18n="hub.ce.tpl.guide">${hubT('hub.ce.tpl.guide', 'Planning guide for phases, roles and language focus')}</p>
                 <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-light);">${hubTemplateText(template, 'description')}</p>
             `;
         }
 
         // Clear template selection
-        function clearTemplate() {
+        function clearTemplate(showTemplates = true) {
             selectedTemplate = null;
             window.currentTemplate = null;
             const banner = document.getElementById('template-info-banner');
             if (banner) banner.remove();
-            showStoryMode('templates');
+            document.querySelector('#story-wizard h3').innerHTML = `<span class="micon micon-book-open" aria-hidden="true"></span> <span data-i18n="hub.ce.step.basics">${hubT('hub.ce.step.basics', 'Story Basics')}</span>`;
+            if (showTemplates) showStoryMode('templates');
         }
 
         // Navigate to specific step
@@ -14440,10 +14638,13 @@
 
             // Update step indicators
             document.querySelectorAll('.wizard-step').forEach((el, idx) => {
+                const isActive = idx + 1 === step;
+                el.classList.toggle('active', isActive);
+                el.setAttribute('aria-current', isActive ? 'step' : 'false');
+                el.lastElementChild.style.fontWeight = isActive ? '600' : '400';
+                el.lastElementChild.style.color = isActive ? 'var(--primary)' : 'var(--text)';
                 if (idx + 1 <= step) {
                     el.style.opacity = '1';
-                    el.querySelector('div:last-child').style.fontWeight = idx + 1 === step ? '600' : '400';
-                    el.querySelector('div:last-child').style.color = idx + 1 === step ? 'var(--primary)' : 'var(--text)';
                 } else {
                     // A step not reached yet is faded, but its name still
                     // reads 7.5:1 (at 0.5 it read 3.29:1: axe).
@@ -14460,6 +14661,10 @@
             updateNavButtons();
         }
 
+        function storyCharId(name, idx) {
+            return name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || `char_${idx + 1}`;
+        }
+
         // Populate character dropdowns in Step 3 from characters defined in Step 2
         function populateSceneCharacterDropdowns() {
             const characters = [];
@@ -14467,7 +14672,7 @@
                 const name = input.value.trim();
                 if (name) {
                     // Create a simple ID from the name (lowercase, no spaces, ascii only)
-                    const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || `char_${idx + 1}`;
+                    const id = storyCharId(name, idx);
                     characters.push({ id, name });
                 }
             });
@@ -14738,9 +14943,10 @@
         }
 
         // Collect all story data
-        function collectStoryData() {
+        function collectStoryData(forDraft = false) {
+            if (!storyDraftId) storyDraftId = 'custom-' + window.MARSVET_uuid();
             const story = {
-                id: 'story_' + Date.now(),
+                id: storyDraftId,
                 meta: {
                     title: document.getElementById('story-title')?.value || '',
                     specialization: (document.getElementById('story-specialization')?.value === 'other'
@@ -14775,9 +14981,11 @@
             // (.char-name, .char-role, .char-description) must be read, or the
             // saved/exported story JSON would hold only
             // `{ name: "Maria Papadopoulos" }` and lose the role and description.
-            document.querySelectorAll('.character-card').forEach(card => {
+            document.querySelectorAll('.character-card').forEach((card, idx) => {
+                const name = card.querySelector('.char-name')?.value || '';
                 story.characters.push({
-                    name: card.querySelector('.char-name')?.value || '',
+                    id: storyCharId(name, idx),
+                    name,
                     role: card.querySelector('.char-role')?.value || '',
                     description: card.querySelector('.char-description')?.value || ''
                 });
@@ -14805,7 +15013,7 @@
             // Collect vocabulary
             document.querySelectorAll('.vocab-item').forEach(item => {
                 const term = item.querySelector('.vocab-term')?.value;
-                if (term) {
+                if (term || forDraft) {
                     story.vocabulary.push({
                         term: term,
                         definition: item.querySelector('.vocab-definition')?.value || '',
@@ -14822,7 +15030,7 @@
                 if (mediaList) {
                     mediaList.querySelectorAll('div').forEach(row => {
                         const url = row.querySelector('.media-url')?.value;
-                        if (url) {
+                        if (url || forDraft) {
                             story.media.push({
                                 scene: s,
                                 type: row.querySelector('.media-type')?.value || 'image',
@@ -14882,6 +15090,7 @@
 
             const body =
                 `<div style="display: flex; gap: 8px; margin: 0 0 6px;"><span style="${tag}">${esc((typeof scenarioSubjectLabel === 'function' ? scenarioSubjectLabel({ specialization: story.meta.specialization }) : story.meta.specialization)) || '—'}</span><span style="${tag}">Week ${esc(story.meta.week)}</span></div>` +
+                `<p style="${muted}">${esc(hubT('hub.ce.englishOnly', 'The story is in English only.'))}</p>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.characters', 'Characters'))}</h3><ul style="margin: 0; padding-left: 20px; line-height: 1.6;">${charList}</ul>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.scenes', 'Scenes'))}</h3><ol style="margin: 0; padding-left: 20px; line-height: 1.6;">${sceneList}</ol>` +
                 dpBlock + writingBlock + vocabBlock;
@@ -14912,12 +15121,110 @@
             document.body.appendChild(overlay);
         }
 
+        function renderStoryDrafts() {
+            const list = document.getElementById('story-draft-list');
+            const ownerUid = customScenarioOwnerUid();
+            list.textContent = '';
+            const drafts = ownerUid ? Object.values(safeParseStored('storyDrafts', {})) : [];
+            drafts.filter(draft => draft?.ownerUid === ownerUid).forEach(draft => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0;';
+                row.innerHTML = `
+                    <div>${mcV2Escape(draft.meta.title || hubT('hub.ce.pv.untitled', 'Untitled Story'))}
+                        <div data-i18n="hub.ce.englishOnly">${hubT('hub.ce.englishOnly', 'The story is in English only.')}</div>
+                    </div>
+                    <button type="button" class="btn btn-outline" data-i18n="hub.ce.openDraft">${hubT('hub.ce.openDraft', 'Open')}</button>`;
+                row.querySelector('button').addEventListener('click', () => {
+                    if (draft.ownerUid === customScenarioOwnerUid()) fillStoryWizard(draft);
+                });
+                list.appendChild(row);
+            });
+            document.getElementById('story-drafts').hidden = !list.children.length;
+        }
+
+        function fillStoryWizard(draft) {
+            const field = id => document.getElementById(id);
+            storyDraftId = draft?.id || null;
+            selectedTemplate = draft?.templateId ? TEMPLATE_DEFINITIONS[draft.templateId] : null;
+            if (selectedTemplate) {
+                applyTemplateToWizard(selectedTemplate);
+            } else if (field('template-info-banner')) {
+                clearTemplate(false);
+            }
+            field('story-title').value = draft?.meta.title || '';
+            field('story-specialization').value = draft?.meta.specialization || field('story-specialization').options[0].value;
+            field('story-week').value = draft?.meta.week || 1;
+
+            const rows = (list, items, add, fill) => {
+                list.textContent = '';
+                items.forEach(item => {
+                    add();
+                    fill(list.lastElementChild, item);
+                });
+            };
+            rows(field('characters-list'), draft?.characters || [{}], addCharacter, (row, char) => {
+                row.querySelector('.char-name').value = char.name || '';
+                row.querySelector('.char-role').value = char.role || '';
+                row.querySelector('.char-description').value = char.description || '';
+            });
+            populateSceneCharacterDropdowns();
+            document.querySelectorAll('.scene-card').forEach((card, idx) => {
+                const scene = draft?.scenes[idx];
+                card.querySelector('.scene-location').value = scene?.location || '';
+                card.querySelector('.scene-description').value = scene?.description || '';
+                card.querySelector('.scene-narrative').value = scene?.narrative || '';
+                card.querySelector('.scene-character').value = scene?.characterId || '';
+            });
+            const collaboration = draft?.collaboration;
+            ['navigator', 'narrator', 'recorder', 'critic'].forEach(role => {
+                field(`collab-${role}-info`).value = collaboration?.roleInfo[role].exclusiveInfo || '';
+            });
+            rows(field('decision-points-list'), collaboration?.decisionPoints || [{}], addDecisionPoint, (row, dp) => {
+                row.querySelector('.decision-location').value = dp.location || 1;
+                row.querySelector('.decision-question').value = dp.question || '';
+                row.querySelector('.decision-options').value = (dp.options || []).join(', ');
+            });
+
+            const task = draft?.writingTask;
+            field('writing-type').value = task?.type || field('writing-type').options[0].value;
+            field('writing-instructions').value = task?.instructions || '';
+            ['high', 'low'].forEach(level => {
+                field('scaffold-' + level).value = task?.scaffolding[level].template || '';
+                field('scaffold-' + level + '-hints').value = task?.scaffolding[level].hints || '';
+            });
+            window.TemplateBlockEditor?.resync(field('scaffold-high'));
+
+            document.querySelectorAll('.scene-media-list').forEach((list, idx) => {
+                const scene = idx + 1;
+                rows(list, draft?.media.filter(m => m.scene === scene) || [{}], () => addMediaItem(scene), (row, item) => {
+                    row.querySelector('.media-type').value = item.type || 'image';
+                    row.querySelector('.media-url').value = item.url || '';
+                    row.querySelector('.media-caption').value = item.caption || '';
+                });
+            });
+            rows(field('vocab-list'), draft?.vocabulary || [{}], addVocabItemNew, (row, item) => {
+                row.querySelector('.vocab-term').value = item.term || '';
+                row.querySelector('.vocab-definition').value = item.definition || '';
+                row.querySelector('.vocab-example').value = item.example || '';
+            });
+            goToStep(1);
+            savedStoryState = draft ? storyWizardState() : null;
+        }
+
         // Save story draft
         function saveStoryDraft() {
-            const story = collectStoryData();
+            const ownerUid = customScenarioOwnerUid();
+            if (!ownerUid) {
+                mvAlert(hubT('hub.ce.draftSignIn', 'Sign in to save a draft.'));
+                return;
+            }
+            const story = collectStoryData(true);
+            const templateId = document.getElementById('template-info-banner')?.dataset.templateId;
             const drafts = safeParseStored('storyDrafts', {});
-            drafts[story.id] = { ...story, savedAt: new Date().toISOString() };
+            drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
             localStorage.setItem('storyDrafts', JSON.stringify(drafts));
+            savedStoryState = storyWizardState();
+            renderStoryDrafts();
             mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));
         }
 
@@ -14925,43 +15232,8 @@
         // format the student app consumes (same shape as the built-ins in
         // scenarios-data.js). Single conversion shared by JSON export,
         // preview and publish, so what a teacher exports IS what students
-        // get. The scenario id is a stable slug of the title — republishing
-        // the same story overwrites its previous version instead of
-        // duplicating it in the student picker.
+        // get. The scenario keeps the draft id across edits and publishes.
         function storyToScenario(story) {
-            // Transliterate Greek before the ASCII filter.
-            //
-            // Greek titles are the norm in the study — the placeholder in the
-            // Story Creator is itself Greek — and Greek letters are not
-            // [a-z0-9], so the slug collapsed to '' for every one of them. The
-            // id then fell back to story.id, which is 'story_' + Date.now()
-            // and is REMINTED on every collectStoryData call: each publish of
-            // the same story created a brand-new scenario instead of
-            // overwriting, and the teacher's edits piled up as duplicates.
-            //
-            // Worse, the fallback dropped the 'custom-' prefix that
-            // scene-viewer keys on to suppress the built-in HVAC fallback
-            // quiz — so a Greek-titled tourism scenario could serve
-            // refrigeration questions.
-            const GREEK_MAP = { α:'a', β:'v', γ:'g', δ:'d', ε:'e', ζ:'z', η:'i',
-                θ:'th', ι:'i', κ:'k', λ:'l', μ:'m', ν:'n', ξ:'x', ο:'o', π:'p',
-                ρ:'r', σ:'s', ς:'s', τ:'t', υ:'y', φ:'f', χ:'ch', ψ:'ps', ω:'o' };
-            const rawTitle = String(story.meta.title || '');
-            const titleSlug = rawTitle
-                .toLowerCase()
-                .normalize('NFD').replace(/[̀-ͯ]/g, '')
-                .replace(/[α-ω]/g, (ch) => GREEK_MAP[ch] || '')
-                .replace(/[^a-z0-9]+/g, '-')
-                .replace(/^-+|-+$/g, '')
-                .slice(0, 50);
-            // Any other non-Latin script still slugs to '' — hash the title so
-            // the id is STABLE for that title instead of a fresh timestamp,
-            // and the prefix below stays unconditional.
-            const titleHash = () => {
-                let h = 0;
-                for (let i = 0; i < rawTitle.length; i++) h = (h * 31 + rawTitle.charCodeAt(i)) | 0;
-                return 't' + Math.abs(h).toString(36);
-            };
             const subject = window.SubjectsRegistry
                 ? SubjectsRegistry.get(story.meta.specialization) : null;
 
@@ -14984,7 +15256,7 @@
                 (s.location || '').trim() || (s.description || '').trim() || (s.narrative || '').trim());
 
             return {
-                id: `custom-${titleSlug || titleHash()}`,
+                id: story.id,
                 version: '1.0.0',
                 sector: subject ? (subject.name.en || story.meta.specialization) : story.meta.specialization,
                 specialization: story.meta.specialization,
@@ -15110,20 +15382,46 @@
                 goToStep(1);
                 return;
             }
+            const fullHelp = window.ResearchConfig?.getScaffoldingLevel
+                ? String(ResearchConfig.getScaffoldingLevel(story.meta.week)).toUpperCase() === 'HIGH'
+                : story.meta.week <= 3;
+            if (fullHelp && !story.writingTask.scaffolding.high.template.includes('___')) {
+                mvAlert(hubT('hub.ce.pub.needBlank', 'For full writing help, add a template with at least one ___ blank in Step 5.'));
+                goToStep(5);
+                return;
+            }
 
             const scenario = storyToScenario(story);
 
+            const publishingState = storyWizardState();
             try {
                 if (db) {
                     const pubOwnerUid = customScenarioOwnerUid();
                     const pubDocId = customScenarioDocId(scenario.id);
                     if (!pubOwnerUid || !pubDocId) { throw new Error('You must be signed in to publish a story.'); }
-                    await db.collection('customScenarios').doc(pubDocId).set({
+                    const ref = db.collection('customScenarios').doc(pubDocId);
+                    const data = {
                         ...scenario,
                         ownerUid: pubOwnerUid,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                         updatedBy: pubOwnerUid
-                    });
+                    };
+                    let confirmedTitle;
+                    while (true) {
+                        const conflict = await hubWithTimeout(db.runTransaction(async tx => {
+                            const existing = await tx.get(ref);
+                            if (existing.exists) {
+                                const title = getText(existing.data().name);
+                                if (title !== story.meta.title && title !== confirmedTitle) return title;
+                            }
+                            tx.set(ref, data);
+                            return null;
+                        }), HUB_SAVE_TIMEOUT_MS);
+                        if (conflict === null) break;
+                        if (!await mvConfirm(hubT('hub.ce.pub.overwrite',
+                            'Replace the published story “{title}” with your draft?').replace('{title}', () => conflict))) return;
+                        confirmedTitle = conflict;
+                    }
                 } else {
                     // Local/demo mode — keep the legacy stash.
                     const customScenarios = safeParseStored('customScenarios', []);
@@ -15148,12 +15446,14 @@
                     if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect();
                 }
 
+                savedStoryState = publishingState;
                 mvAlert(db
                     ? hubT('hub.ce.pub.done', 'Story published! Students will see it in the app under its subject after a reload.')
                     : hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));
             } catch (err) {
                 console.error('[publishStory] failed:', err);
-                mvAlert(hubT('hub.ce.pub.fail', 'Publishing failed: ') + (err && err.message));
+                mvAlert(err?.message === 'timeout' ? hubT('hub.pp.saveFail', 'Save failed — check your connection.')
+                    : hubT('hub.ce.pub.fail', 'Publishing failed: ') + (err && err.message));
             }
         }
 

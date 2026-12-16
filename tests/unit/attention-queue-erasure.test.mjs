@@ -15,9 +15,7 @@
  * pseudonym, with whatever they typed when they were stuck) for a week after
  * the request was honoured everywhere else.
  *
- * There is one guard at each of the module's four snapshot handlers, three of
- * which are erasure-tagged and one (client_errors) which is not. The rule is
- * "every read is filtered", precisely so it cannot rot when the cascade grows.
+ * Every read stays filtered, including reports tagged by earlier runs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -110,12 +108,14 @@ const ERASING = { _erasurePending: true, purgeAfter: '2026-05-08T00:00:00.000Z' 
 
 // ─── The premise ──────────────────────────────────────────────────────────
 
-test('the three collections really are in the erasure cascade', () => {
+test('help requests and events are tagged, shared reports are redacted', () => {
     // The guard is needed only while they are in the cascade.
-    for (const name of ['help-requests', 'pendingSubmissions', 'events']) {
+    for (const name of ['help-requests', 'events']) {
         assert.match(CASCADE, new RegExp(`collection: '${name}',`),
             `${name} must be in the cascade for this guard to be needed`);
     }
+    assert.doesNotMatch(CASCADE, /collection: 'pendingSubmissions',/);
+    assert.match(CASCADE, /redactReportField\('pendingSubmissions', 'recorderStudentId'/);
     // And client_errors is deliberately NOT — it is filtered anyway, so the check
     // pins that the extra guard is extra, not a silent cascade entry.
     assert.ok(!/collection: 'client_errors'/.test(CASCADE),

@@ -79,9 +79,17 @@ A student can ask for their data to be erased. The request is a document in
 the `deletionRequests` collection. `scripts/process-deletion-requests.mjs`
 handles it in three steps. The review step approves requests whose own fields
 prove that the requester owns the pseudonym, and leaves the rest for an admin
-to decide in the hub. The mark step tags the matching documents and starts a
-grace window (7 days by default). The purge step deletes the tagged documents
-once the window has passed. `.github/workflows/erasure-processor.yml` runs the
+to decide in the hub. For an approved `S###` without an account, `markRequest`
+uses the uid only if exactly one `studentIdClaims` document matches. A `P_`
+code spanning different `teacherUid` values goes back to `pending` for review.
+A missing teacher counts as a separate value.
+
+The mark step tags the matching documents and starts a grace window (7 days
+by default). When it expires, `purgeExpired` repeats the checks and marks
+late arrivals under the same request before deleting tagged documents.
+`redactReportField` keeps the team's text in `teamDrafts` and
+`pendingSubmissions` and removes only matching author identifiers. A teacher's
+roster-only e-mail stays. `.github/workflows/erasure-processor.yml` runs the
 review, mark and purge steps every day on `main`, then checks whether any request has
 waited more than 14 days for review and fails the run if so. It can also be
 run by hand, with a dry-run option. Marked data still exists during the

@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 3 of 7.
  * The paper micro-survey's retry flush does not waste its budget.
  *
  * A denied response does not block the ones behind it. flushUnsynced() stops only
@@ -16,8 +17,7 @@
  * window "online" listener both fire-and-forget a flush, so flushUnsynced keeps
  * the running pass on the instance and hands it to any caller arriving mid-pass.
  * Otherwise two calls before the first settled would re-issue .set() for the same
- * document id (writes ["A", "A"]) and each timeout would charge _tries separately
- * (2 from one overlapping pair, against a cap of 5).
+ * document id (writes ["A", "A"]). Only refusals cost a try.
  *
  * Kept: the stop-at-first-timeout rule, and the try cap. The pin for the former
  * is fixtured with a hanging write in paper-survey-save-status.test.mjs; its
@@ -45,8 +45,9 @@ const tick = () => new Promise((r) => setImmediate(r));
  * A realm holding the real component, with a Firestore fake whose behaviour
  * is decided per document id: 'ok' | 'deny' | 'hang'.
  */
-function realm(behaviour) {
+function realm(behaviour, rows = []) {
     const store = new Map();
+    store.set(LOCAL_KEY, JSON.stringify(rows));
     const writes = [];
     const timers = new Map();
     const ctx = {
@@ -157,7 +158,7 @@ test('case 4: once a pass has settled the next call starts a fresh one', async (
     assert.deepEqual(r.writes, ['A', 'B']);
 });
 
-test('case 5: an overlapping pair charges one try, not two', async () => {
+test('case 5: overlapping timeouts cost no tries', async () => {
     const r = realm(() => 'hang');
     r.seed([response('A')]);
     const p1 = r.survey.flushUnsynced();
@@ -167,6 +168,46 @@ test('case 5: an overlapping pair charges one try, not two', async () => {
     for (let i = 0; i < 6; i++) await tick();
     r.fireTimers();                                 // nothing left to fire
     await p1; await p2;
-    assert.equal(r.stored()[0]._tries, 1,
-        'five attempts must mean five flushes, not two and a half');
+    assert.equal(r.stored()[0]._tries, 0);
+});
+
+test('load frees stranded answers once and prunes only old uploaded copies', async () => {
+    const r = realm(() => 'deny', [
+        response('stranded', 5),
+        { ...response('old'), _synced: true, timestamp: new Date(Date.now() - 10 * 86400000).toISOString() },
+        { ...response('recent'), _synced: true, timestamp: new Date().toISOString() },
+    ]);
+    assert.deepEqual(r.stored().map(x => x.id), ['stranded', 'recent']);
+    await r.survey.flushUnsynced();
+    await r.survey.flushUnsynced();
+    assert.deepEqual(r.writes, ['stranded', 'stranded']);
+    assert.equal(r.stored()[0]._tries, 2);
+});
+
+test('kiosk status counts pending answers on load, language change and completion', () => {
+    const status = { style: {} }, listeners = {};
+    let flushes = 0;
+    const rows = [response('A', 5), { ...response('B'), _synced: true }];
+    const ctx = {
+        navigator: {}, localStorage: { getItem: () => 'en' },
+        document: { documentElement: {}, querySelectorAll: () => [],
+            getElementById: id => id === 'status' ? status : { style: {}, focus() {} } },
+        IS_FIREBASE_CONFIGURED: true, MV: { fb: { ensure() {} } },
+        PaperMicroSurvey: { getResponses: () => rows, async flushUnsynced() { flushes++; } },
+        addEventListener: (name, f) => { listeners[name] = f; },
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(readFileSync(resolve(repo, 'ar-app/js/pages/paper-survey/kiosk.js'), 'utf8'), ctx);
+    assert.match(status.textContent, /1 answer waiting to upload/);
+    assert.equal(flushes, 1);
+    ctx.applyLang('el');
+    assert.match(status.textContent, /1 απάντηση σε αναμονή για αποστολή/);
+    rows.push(response('C'));
+    listeners['paper-micro-survey-complete']();
+    assert.match(status.textContent, /Αποθηκεύτηκε.*2 απαντήσεις σε αναμονή για αποστολή/);
+    ctx.applyLang('en');
+    assert.match(status.textContent, /2 answers waiting to upload/);
+    rows.forEach(r => { r._synced = true; });
+    ctx.PaperMicroSurvey.onSynced();
+    assert.doesNotMatch(status.textContent, /waiting to upload/);
 });

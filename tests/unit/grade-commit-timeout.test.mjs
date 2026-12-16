@@ -6,7 +6,7 @@
  *     mvToast('Team report graded.');
  * A Firestore write promise settles on SERVER ACK. Offline it neither resolves nor
  * rejects, so an unbounded `await` is permanent: the toast never fires, the catch
- * never runs because nothing is thrown, the dialog closes, and the app goes
+ * never runs because nothing is thrown, the grade row closes, and the app goes
  * silent. No page in the hub calls enableIndexedDbPersistence, so the queued
  * mutation lives only in the SDK's memory, and a teacher who concludes the button
  * is broken and closes the tab destroys the grade.
@@ -38,8 +38,8 @@ const HUB = hubSource();
 const GRADE_FN = fnOf(HUB, 'gradeTeamReport');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 
-// A turn of the microtask queue. gradeTeamReport awaits its dialog before it
-// ever reaches the commit, so the timer does not exist until the dialog has run.
+// A turn of the microtask queue. gradeTeamReport awaits the grade row before it
+// ever reaches the commit, so the timer does not exist until the teacher saves.
 const tick = () => new Promise((r) => setImmediate(r));
 
 /**
@@ -68,8 +68,8 @@ function realm({ commit, source = GRADE_FN }) {
         // The fallback IS the string under test: hubT resolves through
         // window.i18nT at runtime, which is not loaded in a unit realm.
         hubT: (key, fallback) => { calls.keys.push(key); return fallback; },
-        // One dialog asks for the grade and the feedback together (R18).
-        mvPrompt: async (msg, def) => (calls.prompts = (calls.prompts || 0) + 1, { value: '17/20', note: 'Good teamwork.' }),
+        // One row asks for the grade and the feedback together (R18).
+        mcGradeRow: async (msg, def) => (calls.prompts = (calls.prompts || 0) + 1, { value: '17/20', note: 'Good teamwork.' }),
         mvAlert: (msg, opts) => calls.alert.push({ msg, opts }),
         mvToast: (msg) => calls.toast.push(msg),
         mcLoadPendingSubmissions: () => { calls.refresh++; },
@@ -243,7 +243,8 @@ test('the grade is still fanned out atomically to every contributor', async () =
     for (const s of r.calls.sets) {
         assert.equal(s.data.grade, '17/20');
         assert.equal(s.data.graded, true);
-        assert.equal(s.data.gradedBy, 'teacher@school.gr');
+        assert.equal(s.data.teacherUid, 'teacher-uid-1');
+        assert.equal('gradedBy' in s.data, false);
     }
 });
 

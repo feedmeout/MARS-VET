@@ -215,6 +215,7 @@
                 decisionAnswered: 'The team\'s answer is in',
                 loading: 'Loading…',
                 location: 'Station',
+                scene: 'Scene',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
                 // The header's count: "Findings 1/3".
@@ -230,7 +231,7 @@
                 logged: 'Logged',
                 change: 'change',
                 findNudge: 'Look again — compare it to the expected value.',
-                findPrefill: 'Your report will be built from the logged findings.',
+                findPrefill: 'Use these findings when you write your report.',
                 findLocked: 'Log every finding to unlock the report.',
                 findReport: 'Begin inspection report',
                 findClues: 'Clues',
@@ -279,6 +280,7 @@
                 decisionAnswered: 'Ήρθε η απάντηση της ομάδας',
                 loading: 'Φόρτωση…',
                 location: 'Σταθμός',
+                scene: 'Σκηνή',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
                 findCount: 'Ευρήματα',
@@ -610,17 +612,12 @@
             // Set scene image. Teacher-authored scenes (Scene Builder) keep
             // their photo in the customScenes doc — resolve it lazily and
             // swap it in if the student is still on the same location.
-            if (loc.sceneImage) {
-                imgEl.style.display = 'block';
-                imgEl.src = loc.sceneImage;
-                var existing = wrapperEl.querySelector('.placeholder');
-                if (existing) existing.remove();
-            } else if (loc.customSceneId && window.CustomScenes) {
-                showPlaceholder();
+            if (loc.customSceneId && !loc.customSceneLoaded && window.CustomScenes) {
                 (function (locIndex, locRef) {
                     CustomScenes.getForLocation(currentScenario.id, locRef.id).then(function (doc) {
                         if (!doc || !doc.image) return;
                         locRef.sceneImage = doc.image; // cache for re-entry
+                        locRef.customSceneLoaded = true;
                         // Register the engine scene BEFORE the
                         // staleness guard: registration is
                         // location-independent, and skipping it when the
@@ -636,6 +633,7 @@
                                 if (engineScene) {
                                     engineScene.locationIndex = locIndex;
                                     AROverlay.registerScene(engineScene);
+                                    locRef.customOverlay = true;
                                 }
                             }
                         } catch (e) { console.warn('[SceneViewer] custom-scene register failed:', e); }
@@ -652,9 +650,16 @@
                         // only; the registration above already happened).
                         try {
                             if (engineScene) activateOverlayForLocation(locRef, locIndex);
+                            else clearLocationOverlay();
                         } catch (e) { console.warn('[SceneViewer] custom-scene overlay activate failed:', e); }
                     });
                 })(currentLocation, loc);
+            }
+            if (loc.sceneImage) {
+                imgEl.style.display = 'block';
+                imgEl.src = loc.sceneImage;
+                var existing = wrapperEl.querySelector('.placeholder');
+                if (existing) existing.remove();
             } else {
                 showPlaceholder();
             }
@@ -771,6 +776,7 @@
                 titleEl.textContent = (loc.nameI18n && typeof loc.nameI18n === 'object')
                     ? (loc.nameI18n[currentLang] || loc.nameI18n.en || loc.name)
                     : loc.name;
+                imgEl.alt = t('scene') + ': ' + titleEl.textContent;
             }
             if (badgeEl) badgeEl.textContent = t('location') + ' ' + (currentLocation + 1) + '/' + locations.length;
 
@@ -790,7 +796,17 @@
             // sequence; for a scene with no config the call is a no-op (plain photo
             // + dots). Teacher-authored scenes register lazily once their doc
             // resolves (see the customSceneId branch above), then re-activate.
-            activateOverlayForLocation(loc, currentLocation);
+            function clearLocationOverlay() {
+                if (window.AROverlay) window.AROverlay.deactivate();
+                if (window.CameraAR) window.CameraAR.leave();
+                camStation = null;
+                updateCameraButton();
+            }
+            if (loc.customSceneId && (loc.customSceneLoaded || !loc.sceneImage) && !loc.customOverlay) {
+                clearLocationOverlay();
+            } else {
+                activateOverlayForLocation(loc, currentLocation);
+            }
 
             // A teacher's scene in 3D (js/scene-3d.js): a new visit on a fresh
             // entry; a language flip keeps the view as it is.
@@ -817,6 +833,7 @@
         var scene3dFor = null, scene3dSeq = 0;
         function offerScene3d(locRef) {
             if (!window.Scene3D) return;
+            if (locRef && !locRef.customSceneLoaded) locRef = null;
             try {
                 window.Scene3D.offer({
                     image: (locRef && locRef.customSceneId && locRef.sceneImage) || null,
@@ -951,15 +968,7 @@
         }
 
         // ── The camera button ──
-        // Where the camera could run at the station (CameraAR.usable: the
-        // switch, the ordinary demo included, or the camera demo; a station
-        // with a printed card; a student role; not a paper arm) and the
-        // overlay has rings to show, the bar carries a button (it was in the
-        // findings panel's header until the bar had room for it, the same
-        // day). "Camera" opens the station in the camera, "Picture" goes
-        // back to the screen view. The choice holds for the tab and logs
-        // ar_camera_choice (CameraAR.choose); the station then starts a
-        // fresh camera run, logged as a visit of its own.
+        // Only demos and opted-in local tests can switch views at a station with a card.
         var camStation = null;   // { info, reactivate }: the station cameraFrameFor last asked about
         function cameraOn() {
             var st = (window.CameraAR && typeof window.CameraAR.state === 'function') ? window.CameraAR.state() : null;
@@ -971,7 +980,7 @@
             var CAM = window.CameraAR, CFG = window.CameraARConfig;
             var overlayUp = !!(window.AROverlay && window.AROverlay._state && window.AROverlay._state.active);
             var show = !!(camStation && overlayUp && CAM && typeof CAM.usable === 'function' && CAM.usable(camStation.info)
-                && CFG && typeof CFG.copy === 'function');
+                && CFG && typeof CFG.canChoose === 'function' && CFG.canChoose() && typeof CFG.copy === 'function');
             btn.hidden = !show;
             if (show) {
                 var on = cameraOn();
@@ -984,6 +993,7 @@
         }
         function toggleStationCamera() {
             if (!camStation || !window.CameraAR || typeof window.CameraAR.choose !== 'function') return;
+            if (!window.CameraARConfig || typeof window.CameraARConfig.canChoose !== 'function' || !window.CameraARConfig.canChoose()) return;
             window.CameraAR.choose(!cameraOn(), camStation.info);
             freshCameraEntry = true;
             camStation.reactivate();
@@ -1428,7 +1438,7 @@
                         + '“' + pick(note.gloss) + '”'));
                 }
                 els.build.appendChild(gl);
-                var s = document.createElement('div'); s.className = 'fd-sentence';
+                var s = document.createElement('div'); s.className = 'fd-sentence'; s.lang = 'en';
                 s.appendChild(document.createTextNode(task(note.pre)));
                 var blank = document.createElement('span');
                 if (judged) { blank.className = 'fd-blank filled'; blank.textContent = task((note.options[verdicts[active]] || {}).word); }
@@ -1437,10 +1447,10 @@
                 s.appendChild(document.createTextNode(task(note.post)));
                 els.build.appendChild(s);
                 if (!judged) {
-                    var wrap = document.createElement('div'); wrap.className = 'fd-words';
+                    var wrap = document.createElement('div'); wrap.className = 'fd-words'; wrap.lang = 'en';
                     optionOrder((note.options || []).length, 'cloze').forEach(function (i) {
                         var o = note.options[i];
-                        var b = document.createElement('button'); b.type = 'button'; b.className = 'fd-word';
+                        var b = document.createElement('button'); b.type = 'button'; b.className = 'fd-word'; b.lang = 'en';
                         b.setAttribute('data-i', String(i));   // the authored index: what is logged
                         b.textContent = task(o.word);
                         if (wrongPick === i) {
@@ -2712,7 +2722,7 @@
                                     '<div style="font-weight: 600; font-size: 0.95em; color: #121A24;">' + escC(name) + '</div>' +
                                     '<div style="font-size: 0.8em; color: #3E4A57;">' + escC(role) + '</div>' +
                                 '</div>' +
-                                '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: white; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
+                                '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: ' + (typeKey === 'antagonist' ? '#121A24' : 'white') + '; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
                                 // Name, job and type only: what a character
                                 // says is one line, a tap away (no bio to
                                 // read first).
@@ -3556,13 +3566,13 @@
                                 if (!specData || !Array.isArray(specData.scenarios)) return;
                                 for (var i = 0; i < specData.scenarios.length; i++) {
                                     if (specData.scenarios[i].id === custom.id) {
-                                        specData.scenarios[i] = custom;
+                                        specData.scenarios[i] = window.CustomScenes.forStudent(custom, specData.scenarios[i]);
                                         placed = true;
                                         return;
                                     }
                                 }
                             });
-                            if (!placed && custom.specialization) {
+                            if (!placed && custom.specialization && window.CustomScenes.forStudent(custom)) {
                                 if (!SCENARIOS_DATA[custom.specialization] &&
                                     window.SubjectsRegistry && SubjectsRegistry.get(custom.specialization)) {
                                     SCENARIOS_DATA[custom.specialization] = {

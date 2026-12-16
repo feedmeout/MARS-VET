@@ -441,7 +441,7 @@
         async function handlePasswordReset(event) {
             event.preventDefault();
             if (!auth) {
-                showAlert('Firebase not configured. Please contact your teacher.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -467,7 +467,7 @@
         async function handleLogin(event) {
             event.preventDefault();
             if (!auth) {
-                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -522,7 +522,7 @@
         async function handleRegister(event) {
             event.preventDefault();
             if (!auth) {
-                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -602,7 +602,7 @@
         // Handle Google Login
         async function handleGoogleLogin() {
             if (!auth) {
-                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -716,10 +716,9 @@
             try { if (auth) await auth.signOut(); } catch (_) {}
             // Same reason as handleLogout: the previous occupant's device-local
             // team/pseudonym/progress must not follow them into the guest
-            // session. Must run BEFORE the two flags below — sweeping after
-            // would clear the entry flags just written and dead-end the guest.
+            // session. Sweep before recording the guest decision.
             try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
-            sessionStorage.setItem('isGuest', 'true');
+            try { window.MARSVET_setGuestMode(); } catch (_) {}
             sessionStorage.setItem('marsvet-entered', '1');
             // clearStudentState sweeps localStorage; Firestore's IndexedDB
             // cache is a different store and kept the previous occupant's team

@@ -5,20 +5,17 @@
  * pending write that, on a slow-but-working connection, HAS landed. The local
  * strip it opens runs 30 s (until t0+36 s) while the doc's pendingUntilMs is
  * t0+30 s, so every online teammate's commit timer flips it to status:'final' at
- * about t0+30 s and the finalize winner logs the writing_submission. The strip's
- * onUndo is a plain, queueable delete of the pending doc (the transactional
- * undoSubmission cannot run offline) with no status check, so
+ * about t0+30 s and the finalize winner logs the writing_submission.
  * _onPendingSubmissionFinalized must close the strip: when the finalized doc is
  * for the same scenario and location as the live local strip, it disposes the
  * strip and drops _localFallbackUndo (the same match _onPendingSubmissionRemoved
- * makes for a teammate's Undo). Otherwise Undo after finalize would delete a FINAL
- * pendingSubmissions doc and un-submit the teamDrafts doc, leaving a retracted
+ * makes for a teammate's Undo). Otherwise Undo after finalize would
+ * un-submit the teamDrafts doc, leaving a retracted
  * report whose writing_submission event stands. The finalize winner records the
  * submission under the same key, so the local commit is not needed and the marker
  * is left to the finalize path.
  *
- * Unchanged: onUndo still uses the plain delete (the offline case cannot run a
- * transaction); a finalized doc for a DIFFERENT location leaves the strip alone
+ * A finalized doc for a DIFFERENT location leaves the strip alone
  * (case 3); and the strip is closed without clearing _writingAnalyticsCommitted
  * (case 5), which the finalize path owns.
  *
@@ -44,6 +41,10 @@ const DOC_ID = 'T1__' + SID + '__loc2';
 function harness() {
     const trace = { deleted: [], retracted: [], events: [], commits: [], strip: null, disposed: 0 };
     const db = {
+        runTransaction: fn => fn({
+            get: async () => ({ exists: true, data: () => ({ status: 'pending', version: 1 }) }),
+            delete: ref => ref.delete(),
+        }),
         collection: (name) => ({
             doc: (id) => ({
                 delete: () => { trace.deleted.push(name + '/' + id); return Promise.resolve(); },
@@ -97,7 +98,7 @@ function harness() {
     };`)(window_, { warn() {}, log() {}, error() {} }, localStorage_, { querySelector: () => null });
     app._trace = trace;
     const ctx = { key: SID + ':2', response: 'text', wordCount: 3, timeSpent: 40,
-                  userText: 'text', locationIndex: 2 };
+                  userText: 'text', locationIndex: 2, version: 1, pendingWrite: Promise.resolve(DOC_ID) };
     app._localSubmitFallback(ctx);
     assert.ok(trace.strip && typeof trace.strip.onUndo === 'function', 'the local strip must render');
     assert.ok(app._localFallbackUndo, 'the strip is remembered for a remote retraction');
@@ -117,24 +118,27 @@ test('case 1: a finalized doc for the same location closes the local strip', () 
     assert.equal(app._localFallbackUndo, null, 'and forgotten, as after a teammate Undo');
 });
 
-test('case 2: no Undo can delete the finalized doc', () => {
+test('case 2: no Undo can delete the finalized doc', async () => {
     const { trace, tap } = harness();
     tap();   // sanity: before finalize the strip's Undo retracts as the earlier fix made it
+    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(trace.deleted, ['pendingSubmissions/' + DOC_ID]);
 
     const late = harness();
     late.app._onPendingSubmissionFinalized(DOC_ID, finalDoc());
     late.tap();
+    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(late.trace.deleted, [], 'a final doc is never plain-deleted');
     assert.deepEqual(late.trace.retracted, [], 'and the team truth stays submitted');
 });
 
-test('case 3: a finalized doc for another location leaves the strip alone', () => {
+test('case 3: a finalized doc for another location leaves the strip alone', async () => {
     const { app, trace, tap } = harness();
     app._onPendingSubmissionFinalized('T1__' + SID + '__loc1', finalDoc({ locationIndex: 1 }));
     assert.equal(trace.disposed, 0);
     assert.ok(app._localFallbackUndo, 'the strip for location 2 is still live');
     tap();
+    await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(trace.deleted, ['pendingSubmissions/' + DOC_ID], 'and its Undo still works');
 });
 

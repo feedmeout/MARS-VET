@@ -159,14 +159,7 @@ const TeamManager = {
         // the caller should migrate via tools/migrate-pseudonymised-ids.
         let teamId;
         if (window.PseudonymisedIds) {
-            // Collision safety: the mint counter is device-local, so a fresh
-            // browser restarts at T001 and would re-mint ids that already
-            // exist in Firestore — syncToFirebase's set() then silently
-            // OVERWRITES those cloud teams (new code, wiped roster). Advance
-            // the counter past every T### already in the local store, which
-            // includes cloud-hydrated teams (refreshClassTeamsFromCloud /
-            // loadTeamsFromFirebase; the UI create path additionally syncs
-            // the counter against the whole cloud collection first).
+            // Advance past cached teams before checking the candidate in Firestore.
             if (typeof window.PseudonymisedIds.bumpTeamCounterTo === 'function') {
                 const maxNum = this._maxSpecTeamNum(this.getAllTeams());
                 if (maxNum > 0) window.PseudonymisedIds.bumpTeamCounterTo(maxNum + 1);
@@ -257,8 +250,10 @@ const TeamManager = {
         stored.teams.push(team);
         this.setStoredData(stored);
 
-        // Sync to Firebase
-        this.syncToFirebase(team);
+        // Keep the result off the stored and exported team record.
+        const save = this.syncToFirebase(team, true);
+        const result = typeof hubWithTimeout === 'function' ? hubWithTimeout(save, HUB_SAVE_TIMEOUT_MS) : save;
+        Object.defineProperty(team, 'synced', { value: result.catch(() => false) });
 
         return team;
     },
@@ -711,7 +706,7 @@ const TeamManager = {
         }
 
         // Check if student already in the team
-        if (team.members.some(m => m.id === student.id || m.email === student.email)) {
+        if (team.members.some(m => m.id === student.id || (m.email && m.email === student.email))) {
             return { success: true, team, message: TM_T('team.join.already', 'You are already in the team.'), isCaptain: team.captainId === student.id };
         }
 
@@ -1273,6 +1268,21 @@ const TeamManager = {
 
     setStoredData(data) {
         try {
+            if (!(window.currentTeacher && window.currentTeacher.uid)) {
+                data = { ...data, teams: data.teams.map(team => {
+                    if (!team) return team;
+                    const { roster, ...copy } = team;
+                    if (Array.isArray(roster)) copy.teamRosterSize = roster.length;
+                    if (Array.isArray(copy.members)) {
+                        copy.members = copy.members.map(m => {
+                            if (!m) return m;
+                            const { email, ...member } = m;
+                            return member;
+                        });
+                    }
+                    return copy;
+                }) };
+            }
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
         } catch (error) {
             console.error('[TeamManager] Error writing storage:', error);
@@ -1384,7 +1394,7 @@ const TeamManager = {
      *   the student's device will see the change (roster assignment) must
      *   check the result instead of assuming the write happened.
      */
-    async syncToFirebase(team) {
+    async syncToFirebase(team, creating = false) {
         const db = this._getDb();
         if (!db) return false;
 
@@ -1402,6 +1412,29 @@ const TeamManager = {
         this._claimUnownedTeam(team);
 
         try {
+            if (creating) {
+                for (;;) {
+                    const ref = db.collection('teams').doc(team.id);
+                    const saved = await db.runTransaction(async tx => {
+                        try {
+                            if ((await tx.get(ref)).exists) return false;
+                        } catch (err) {
+                            if (err.code === 'permission-denied') return false;
+                            throw err;
+                        }
+                        tx.set(ref, JSON.parse(JSON.stringify(team)));
+                        return true;
+                    });
+                    if (saved) return true;
+                    const stored = this.getStoredData();
+                    const cached = stored.teams.find(t => t.id === team.id && t.code === team.code);
+                    if (!cached) return false;
+                    const next = window.PseudonymisedIds && window.PseudonymisedIds.mintTeamId(team.classId);
+                    if (!next) return false;
+                    cached.id = team.id = next;
+                    this.setStoredData(stored);
+                }
+            }
             // Use a sanitized copy (Firestore doesn't like undefined values)
             const data = JSON.parse(JSON.stringify(team));
             await db.collection('teams').doc(team.id).set(data, { merge: true });

@@ -1,8 +1,8 @@
 /**
+ * Fails against the unmodified tree: 1 of 12.
  * `scaffolding_level_assigned` is filled in the research export wherever `week_number` is.
  *
- * Nothing in the app writes `scaffoldingLevel` or `scaffoldingLevelPerSession` onto a session (firebase-service.js has no
- * scaffolding field, and trackScaffoldingLevelForSession has no callers), so the export derives the value from the week:
+ * A resume can restore a stored level, but the setter has no callers, so the export derives the value from the week:
  * weeks 0-3 HIGH, 4-6 LOW. That is the study design's rule, and an empty column would lose an experimental factor, since an
  * analyst cannot cross scaffolding with condition on a null column.
  *
@@ -173,10 +173,10 @@ test('every reachable table derives the level, none reads a raw field', () => {
     }
 });
 
-test('the premise — nothing ever writes the field', () => {
+test('a fresh session has no assigned level and a resume only restores the stored value', () => {
     // If a writer appears, the derivation becomes a fallback rather than the
     // only source, and the row deserves revisiting.
-    assert.match(LA, /scaffoldingLevelPerSession: null, \/\/ Set via trackScaffoldingLevelForSession\(\)/,
+    assert.match(LA, /scaffoldingLevelPerSession: storedSession\.scaffoldingLevelPerSession \?\? null, \/\/ Set via trackScaffoldingLevelForSession\(\)/,
         'the LA module still names a setter');
     const callers = [appSource(), read('ar-app/analytics/firebase-service.js')].join('\n');
     assert.ok(!/trackScaffoldingLevelForSession\(/.test(callers),

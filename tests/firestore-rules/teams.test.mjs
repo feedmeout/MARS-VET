@@ -13,6 +13,7 @@ import {
     getDoc,
     getDocs,
     updateDoc,
+    deleteField,
     deleteDoc,
     collection,
     query,
@@ -26,6 +27,7 @@ import {
     authed,
     anonymous,
     authedEmail,
+    seedTeam,
     seedTeacher,
 } from './helpers.mjs';
 
@@ -253,7 +255,8 @@ test('teams: a student join still works on another teacher\'s team', async () =>
     });
     const student = authedEmail('student-1', 's@test.com');
     await assertSucceeds(updateDoc(doc(student, 'teams/T005'), {
-        members: [{ id: 'S001', name: 'S001' }], updatedAt: 'now',
+        members: [{ id: 'S001', name: 'S001', email: 's@test.com', role: null }], updatedAt: 'now',
+        captainId: 'S001', maxSize: 3, isConfigured: true, isFull: false,
     }));
 });
 
@@ -264,7 +267,7 @@ test('teams: only a rostered student may change a team\'s members', async () => 
     await testEnv.withSecurityRulesDisabled(async (ctx) => {
         await setDoc(doc(ctx.firestore(), 'teams/T006'), {
             id: 'T006', classId: 'C01', createdBy: 'teacher-a',
-            members: [{ id: 'S001', name: 'S001' }], roster: ['s@test.com'], isActive: true,
+            members: [{ id: 'S001', name: 'S001', email: 's@test.com' }], roster: ['s@test.com'], isActive: true,
         });
     });
     for (const db of [anonymous('anon-x'), authedEmail('other', 'other@test.com'), unauth()]) {
@@ -272,5 +275,85 @@ test('teams: only a rostered student may change a team\'s members', async () => 
     }
     // The token e-mail is compared case-insensitively with the lower-cased roster.
     await assertSucceeds(updateDoc(doc(authedEmail('student-1', 'S@Test.com'), 'teams/T006'),
-        { captainId: 'S001', updatedAt: 'now' }));
+        { members: [], captainId: null, updatedAt: 'now' }));
+});
+
+const first = { id: 'S001', email: 'first@example.org', name: 'Student 1', role: null };
+const self = { id: 'S002', email: 'self@example.org', name: 'Student 2', role: null };
+const third = { id: 'S003', email: 'third@example.org', name: 'Student 3', role: null };
+
+async function membership(members, extra = {}) {
+    await seedTeam('T007', [first.email, self.email, third.email], {
+        createdBy: 'teacher-a', members, maxSize: 4, isFull: false, captainId: first.id, isConfigured: true, ...extra,
+    });
+    return doc(authedEmail('student-2', self.email), 'teams/T007');
+}
+
+test('teams: a rostered student appends only their own seat and can raise capacity on a full team', async () => {
+    const ref = await membership([first, third], { maxSize: 2, isFull: true });
+    for (const members of [[first, third, first], [first, third, { id: self.id }], [first, third, self, self],
+        [first, third, { ...self, id: first.id }], [first, third, { ...self, id: 'teacher' }],
+        [third, first, self], [{ ...first, name: 'changed' }, third, self], [first, self, third]]) {
+        await assertFails(updateDoc(ref, { members, maxSize: 3 }));
+    }
+    await assertSucceeds(updateDoc(ref, { members: [first, third, self], maxSize: 3, isFull: true,
+        captainId: first.id, isConfigured: true, updatedAt: 'now' }));
+    await assertFails(updateDoc(ref, { members: [first, third, self, self], maxSize: 4 }));
+});
+
+test('teams: a join cannot shrink capacity, take the captaincy or falsely mark a team full', async () => {
+    const ref = await membership([first]);
+    for (const change of [{ maxSize: 2 }, { maxSize: null }, { maxSize: deleteField() },
+        { captainId: self.id }, { isFull: true }, { isConfigured: false }]) {
+        await assertFails(updateDoc(ref, change));
+        await assertFails(updateDoc(ref, { members: [first, self], ...change }));
+    }
+    await assertSucceeds(updateDoc(ref, { members: [first, self], updatedAt: 'now' }));
+});
+
+test('teams: a leave removes only the caller and preserves the order and data of everyone else', async () => {
+    const ref = await membership([first, self, third], { isFull: true, maxSize: 3 });
+    for (const members of [[first, self], [self, third], [third, first], [first], [], [first, { ...third, role: 'critic' }]]) {
+        await assertFails(updateDoc(ref, { members, isFull: false }));
+    }
+    await assertFails(updateDoc(ref, { members: [first, third], maxSize: 2, isFull: false }));
+    await assertFails(updateDoc(ref, { members: deleteField() }));
+    await assertSucceeds(updateDoc(ref, { members: [first, third], isFull: false, updatedAt: 'now' }));
+});
+
+test('teams: a departing captain hands off to the first remaining member, or resets an empty team', async () => {
+    const ref = await membership([self, first, third], { captainId: self.id });
+    await assertFails(updateDoc(ref, { members: [first, third], captainId: third.id }));
+    await assertSucceeds(updateDoc(ref, { members: [first, third], captainId: first.id }));
+    await membership([self], { captainId: self.id });
+    await assertSucceeds(updateDoc(ref, { members: [], captainId: null, maxSize: null, isConfigured: false, isFull: false }));
+});
+
+test('teams: a teacher-formed team keeps its captain marker and size on first join and last leave', async () => {
+    const ref = await membership([], { captainId: 'teacher' });
+    await assertFails(updateDoc(ref, { members: [self], captainId: self.id }));
+    await assertSucceeds(updateDoc(ref, { members: [self], captainId: 'teacher', maxSize: 4 }));
+    await assertFails(updateDoc(ref, { members: [], captainId: null, maxSize: null, isConfigured: false }));
+    await assertSucceeds(updateDoc(ref, { members: [], captainId: 'teacher', maxSize: 4 }));
+});
+
+test('teams: app.js can mirror a role claim and release only on the caller\'s seat', async () => {
+    const fourth = { id: 'S004', email: 'fourth@example.org', role: null };
+    for (const members of [[self], [first, self, third], [first, third, self], [first, third, fourth, self]]) {
+        const ref = await membership(members, { captainId: members[0].id, isFull: members.length === 4 });
+        const claimed = members.map(m => m === self ? { ...m, role: 'critic' } : m);
+        await assertSucceeds(updateDoc(ref, { members: claimed, updatedAt: 'now' }));
+        await assertSucceeds(updateDoc(ref, { members, updatedAt: 'later' }));
+    }
+    const ref = await membership([first, self, third]);
+    for (const members of [[{ ...first, role: 'critic' }, self, third], [first, { ...self, name: 'changed' }, third],
+        [first, { ...self, email: third.email }, third], [third, { ...self, role: 'critic' }, first]]) {
+        await assertFails(updateDoc(ref, { members }));
+    }
+});
+
+test('teams: the local join fallback can mark a team full only at capacity', async () => {
+    const ref = await membership([first, third], { maxSize: 2 });
+    await assertSucceeds(updateDoc(ref, { members: [first, third], maxSize: 2, captainId: first.id,
+        isConfigured: true, isFull: true, updatedAt: 'now' }));
 });

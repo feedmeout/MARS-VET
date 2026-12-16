@@ -258,10 +258,10 @@ async function orientationLearnerStation(browser) {
         await toggle.click();
         await phone.getByRole('button', { name: greek('continueAsGuest'), exact: true }).click();
         await phone.waitForURL(/\/index\.html/);
-        // The consent page: guests decline, and confirm it.
-        await phone.locator('#consent-screen').getByRole('button', { name: greek('consent.btn.decline'), exact: true }).click();
-        const guest = phone.getByRole('dialog', { name: 'Συνέχεια ως επισκέπτης;' });
-        await guest.getByRole('button', { name: 'Συνέχεια ως επισκέπτης', exact: true }).click();
+        // Guest entry already declined data collection.
+        await expect(phone.locator('#landing-screen')).toBeVisible();
+        await expect(phone.locator('#consent-screen')).toBeHidden();
+        expect(await phone.evaluate(() => window.MARSVET_isGuestMode())).toBe(true);
         await phone.getByLabel(greek('onboard.subject.label')).selectOption({ label: greek('onboard.subject.tourism') });
         await phone.getByLabel(greek('onboard.role.label')).selectOption({ label: greek('onboard.role.navigator') });
         await phone.getByRole('button', { name: greek('onboard.startBtn'), exact: true }).click();
@@ -340,7 +340,7 @@ async function orientationCompletedStation(p) {
 async function t1(p) {
     const { page, s } = p;
     await page.getByRole('button', { name: '+ New class', exact: true }).click();
-    const modal = page.getByRole('dialog', { name: 'New class' });
+    const modal = page.getByRole('form', { name: 'New class' });
     await expect(modal).toBeVisible();
     await modal.getByLabel('Class name').fill(NEW_CLASS);
     await modal.getByRole('radio', { name: /Tourism & Hospitality/ }).check();

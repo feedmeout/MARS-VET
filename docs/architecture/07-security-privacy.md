@@ -197,7 +197,7 @@ the device has not sent stays) and deletes nothing in the database
 | `isValidTeamDecision()` | 277 | 8-key lock + caps |
 | `isOpaqueToken(v)` | 1683 | allowlist of pseudonym shapes: `S###`, `P###`, `P_<hex8>`, `T###`, `C##`, `SCH#`, `TCH#`, `S###-<suffix>`, `k_<hex8>` |
 | `pseudonymMapValueIsOpaque()` | 1726 | 5-key lock + both id fields must be opaque tokens + `entityType` enum |
-| `isValidQuestionnaire()` | — | 42-key lock (`teacherUid` included), `timepoint ∈ {T1,T2,T3}`, caps on the free strings, `ownerUidOk`, and `questionnaireValuesOk()`: every scale answer an integer in its range (1–5, or 1–7 for cognitive load), the demographics in range, `gender`/`l1`/`condition` from their fixed options |
+| `isValidQuestionnaire()` | — | Allowed keys, required fields for T1, T2 or T3, string caps, `ownerUidOk` and `questionnaireValuesOk()` for scale ranges, demographics and fixed options |
 | `ownerUidOk(data)` | 170 | `teacherUid` absent, or a non-empty string of at most 128 characters (a list would pass `strUnder`, so the type is checked directly) |
 | `ownsResponseOrAdmin()` | 182 | read of a stamped research response: `isTeacher()` **and** `resource.data.teacherUid == uid`, or `isExistingAdmin()`; an unstamped doc is admin-only |
 
@@ -214,12 +214,12 @@ deny.
 | `teachers/{id}` | `get`: self or admin; `list`: admin | self, `isAdmin`+`activated` locked | self (same locks) **or** any admin | — | field locks |
 | `students/{id}` | `get`: self or teacher; `list`: teacher **and** `studentIsListableBy` | owner, blocked while a tombstone exists | same | `isTeacher()` | — |
 | `deletedStudents/{id}` | `get`: self or teacher; `list`: teacher **and** `deletedBy == uid` | teacher | teacher | teacher (= Restore) | — |
-| `sessions` | owner-stamp (`uid == resource.teacherUid`) or admin | **`true`** | no auth check; passes only if `teacherUid` is absent/null or unchanged (write-once) | admin | stamp immutability |
+| `sessions` | activated teacher matching `teacherUid` or admin | `auth`, own `userId` | `auth`, writer and ownership checks | — | `isValidSession()`, write-once stamps |
 | `classSessions` | `auth` | teacher, `teacherId == uid` | teacher, owner or legacy-null, owner not reassignable | teacher, owner or legacy-null | ownership |
-| `events` | owner-stamp or admin | **`true`** | — (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
+| `events` | activated teacher matching `teacherUid` or admin | `auth`, `isValidEvent()` | — (immutable log) | — (append-only: no client, admins included; erasure runs on the Admin SDK) | — |
 | `conditions` | `isTeacher()` | **`true`** | — | — | — |
 | `interventions` | **`true`** | teacher | — | — | — |
-| `writingSubmissions` | `isTeacher()` | — | — | — | legacy, no live writer |
+| `writingSubmissions` | `isExistingAdmin()` | — | — | — | legacy, no live writer |
 | `pendingSubmissions` | **`true`** | shape + `status=='pending'` | full valid overwrite **only while not `final`**, or a `{status,finalizedAt,finalizedBy}` diff that lands on `final` | **only while not `final`** (or no doc) | key-lock + caps |
 | `teamDrafts` | **`true`** | shape | shape | teacher | key-lock + caps |
 | `teamDecisions` | **`true`** | shape | shape; `optionId` and `submittedByRole` kept as first written | teacher | key-lock + caps |
@@ -230,21 +230,21 @@ deny.
 | `assets/{uuid}` | **`true`** | teacher, `ownerUid == uid` | owner or admin | owner or admin | owner stamp |
 | `subjects/{id}` | **`true`** | teacher, id not `hvac-refrigeration`/`tourism`, `name.en/el` strings, `shortCode` 2–6, `trackColor` `#RRGGBB` | same | teacher, non-reserved id | shape |
 | `customScenes/{id}` | **`true`** | teacher, id matches `^cs__<uid>__.*`, `createdBy == uid`, `image` < 400 000 chars, ≤8 hotspots | same | own id **or** `createdBy == uid`, or admin | id + field ownership |
-| `teams/{id}` | teacher, **or** token email in `roster` | teacher, `createdBy == uid` | teacher-owner (with `createdBy` lock; a legacy team: the admin or the class's teacher) **or** any `auth` changing only `members,captainId,maxSize,isConfigured,isFull,updatedAt` | teacher-owner | affected-key lock |
+| `teams/{id}` | owning teacher, any teacher for legacy unowned teams, admin, or verified roster member | teacher, `createdBy == uid` | owning teacher (admin or class teacher for legacy teams) or verified roster member joining, leaving, updating their own role or marking a full team | teacher-owner | affected keys and `studentMembershipOk` |
 | `roleRotationHistory` | `auth` | `auth` | teacher, or `auth` with `roles` `changedKeys() == 0` — an existing holder cannot be rewritten, but adds **and removals** pass | teacher | map diff |
 | `teamShares` | `auth` | `auth` | teacher, or `auth` with `changedKeys()==0` **and** `removedKeys()==0` | teacher | map diff |
 | `diagnosticQuizzes` | **`true`** | teacher | teacher | teacher | — |
-| `diagnosticResults` | `isTeacher()` | `auth` | — | — | — |
-| `learnerProfiles` | `isTeacher()` | teacher | teacher | teacher | never populated |
-| `consents` | `isTeacher()` | `auth` | — | — | — |
-| `pretest_surveys` | `isTeacher()` | `auth` | — | — | — |
-| `posttest_surveys` | `isTeacher()` | `auth` | — | — | — |
+| `diagnosticResults` | `isExistingAdmin()` | — | — | — | — |
+| `learnerProfiles` | `isTeacher()` | admin | admin | admin | never populated |
+| `consents` | `isExistingAdmin()` | — | — | — | — |
+| `pretest_surveys` | `isExistingAdmin()` | — | — | — | — |
+| `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `paper_micro_surveys` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | 7-key lock + optional `teacherUid` + caps (**no auth**) | — | — | key-lock, owner stamp |
-| `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `isValidQuestionnaire()` (**no auth**) | same + `studentId`/`timepoint`/`id`/`teacherUid` pinned to the existing values | — | key-lock, identity pin, owner stamp |
+| `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `auth` and `isValidQuestionnaire()` | `auth` and identical document only | — | required wave items, owner stamp |
 | `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
 | `aggregates` | `auth` | teacher | teacher | teacher | — |
 | `team_metrics` | `auth` | `auth` | — | — | writer removed |
-| `session_flags` | `auth` | teacher | teacher | teacher | — |
+| `session_flags` | `get` by session owner or admin, `list` by admin | session owner or admin | session owner or admin | session owner or admin | `sessions/{sessionId}.teacherUid` |
 | `schools` | `auth` | teacher | teacher | teacher | — |
 | `classes` | `auth` | teacher | teacher | teacher | legacy |
 | `teacherClasses/{uid}` | **`true`** | owner teacher, or admin; per-class `deliberationSeconds` (int 10–60), `infoMode` (`role`/`shared`), `leaderboardWeights` (`default`/`writing`/`collaboration`) and `cefrLevel` (`A1`/`A2`/`B1`/`B2`) checked on entries 0..9 | same | owner teacher, or admin | doc id == uid; settings range check |
@@ -274,10 +274,9 @@ rule that was written as though it meant "a staff member": `users`,
 `client_errors`, `help-requests`. A further note in the file covers the
 research response collections — `diagnosticResults`, `consents`,
 `pretest_surveys`, `posttest_surveys`, `paper_micro_surveys`, `questionnaires`
-(the RESEARCH RESPONSE COLLECTIONS note in `firestore.rules`) — not `sessions`/`events`. Nine collections still read on
-`auth` today: `classSessions`, `roleRotationHistory`, `teamShares`,
-`aggregates`, `team_metrics`, `session_flags`, `schools`, `classes` and
-`pseudonymised_ids_meta`.
+(the RESEARCH RESPONSE COLLECTIONS note in `firestore.rules`). A session flag follows
+the owning session's teacher stamp for individual reads and writes. Only admins
+can list flags or access flags for missing or unstamped sessions.
 
 **The teacher-scoped read model.** `sessions` and `events` carry `teacherUid`,
 stamped at write time from the `classSessions` doc resolved at class-join
@@ -369,10 +368,10 @@ Firestore enforced the previous rules.
 | The security model says | The code says |
 |---|---|
 | lists `teams` among the team-scoped writes | `teams` create is `isTeacher()` only (`match /teams`). Students get the update branch, restricted to six membership fields and to a caller whose token e-mail is on that team's roster. |
-| `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isTeacher()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
+| `docs/APPCHECK.md` (opening paragraph) lists `writingSubmissions` as an ingest collection that must accept anonymous writes | `writingSubmissions` has only `allow read: if isExistingAdmin()` (`match /writingSubmissions/{submissionId}` in `firestore.rules`). No create rule; the collection has no live client. |
 | "Collections that only the teacher console writes are gated to `isTeacher()`: `classSessions`, `interventions`, …" | Additionally: `classSessions` writes are owner-scoped and the owner cannot be reassigned (`match /classSessions/{sessionId}`); `interventions` allows create only (`match /interventions/{interventionId}`); `hints`, `nudges` and `interventions` are **publicly readable**. |
 | "Keep the two processor implementations in sync." | There is one processor, `scripts/process-deletion-requests.mjs`; the repository holds no Cloud Function. On a mark failure it leaves the request `approved` for retry, and it acts only on an approved request. |
-| The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | Additionally: `pendingSubmissions` is keyed by `recorderStudentId`, `help-requests` by `studentId`, and six collections are reached by purge-time **redactors** rather than any key at all (`teams`, `paperProgress`, `roleRotationHistory`, `teamShares`, `pendingSubmissions.finalizedBy`, `deletedStudents`). |
+| The erasure section names four `keyField` mappings (`participantId`, `studentId`, `pseudoId`, "`pseudonym` elsewhere") | `help-requests` uses `studentId`. At purge `redactReportField` strips author identifiers from `pendingSubmissions` and `teamDrafts` while keeping both copies of the report. |
 
 One more gap the rules file names about itself (`help-requests` update and
 delete used to be `request.auth != null`, so any signed-in student could
@@ -388,27 +387,27 @@ matching the block's own comment):
 
 ## storage.rules
 
-Forty lines, and dormant. Firebase Storage needs the Blaze plan; the project is
-on Spark.
+Storage is dormant. No workflow deploys these rules.
 
 ```
 match /teacher-uploads/{ownerUid}/{fileName} {
   allow read:   if true;
   allow write:  if request.auth != null
+                && request.auth.token.firebase.sign_in_provider != 'anonymous'
                 && request.auth.uid == ownerUid
+                && firestore.get(/databases/(default)/documents/teachers/$(request.auth.uid)).data.activated == true
                 && request.resource.size < 5 * 1024 * 1024
-                && request.resource.contentType.matches('image/.*');
+                && request.resource.contentType.matches('image/(png|jpeg|webp|gif)');
   allow delete: if request.auth != null && request.auth.uid == ownerUid;
 }
 match /{allPaths=**} { allow read, write: if false; }
 ```
 
-Reads are public because students join anonymously and must display the images,
-and the download URLs are public links anyway. **Storage rules cannot read
-Firestore**, so "is a teacher" is not expressible there — writes are bound to
-the authenticated owner of the uid folder and capped to images under 5 MB so the
-endpoint cannot be used as free bulk storage. The file names App Check as the
-intended companion guard before going public (header comment of `storage.rules`).
+Reads are public so students can display the images. Students also sign in
+with e-mail or Google. Uploads require an activated teacher writing to their own
+folder, which requires cross-service access to Firestore when Storage is enabled.
+The separate delete rule allows the signed-in folder owner to delete files.
+The `storage.rules` header recommends App Check before going public.
 
 Nothing writes here today. `MARSVET_uploadImageAsset()`
 (`ar-app/firebase-config.js`) returns the inline base64 data URL
@@ -571,11 +570,12 @@ pass through that module, which is also why Do Not Track is honoured on the
 same gate and nowhere else (the `MARSVET_doNotTrack` check in `firebase-service.js`).
 
 A guest is not signed in at all: `continueAsGuest()` signs the browser out, runs
-`MARSVET_clearStudentState()`, sets `sessionStorage['isGuest'] = 'true'` and
+`MARSVET_clearStudentState()`, calls `MARSVET_setGuestMode()` to store the guest
+flag and declined consent in localStorage, and sets
 `sessionStorage['marsvet-entered'] = '1'` so the login gate lets them through,
 and only then awaits `MARSVET_clearFirestoreCache()` before
-`location.replace('index.html')` — the sweep must run before the two flags or it
-clears them (`ar-app/student-login.html` `continueAsGuest()`). Guests are never rostered — the landing
+`location.replace('index.html')`. The sweep runs before the guest decision
+so the app skips the consent screen. Guests are never rostered — the landing
 copy and the tour's last step swap to guest variants
 (`app.js`, `tour.s5.body.guest`).
 
@@ -600,8 +600,10 @@ button is chosen.
 2. Writes a revocation record (`declined:true, revoked:true, revokedAt`,
    `previousConsentTimestamp`) over the consent key.
 3. Sets `LA.isActive = false`.
-4. If `clearData` — files the server-side deletion request **before** touching
-   local storage, while the participant id still exists (below).
+4. If `clearData`, attempts each deletion request while the ids still exist.
+   If any request lacks both server confirmation and a saved retry, the sweep
+   stops here. `handleRevokeConsent` keeps Firestore persistence and the retry
+   button available and asks the student to try again online.
 5. Still under `clearData` — `_dropOwnEntriesFromSharedQueues()` removes the student's own rows from
    `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys` — two arrays
    that span students on a shared classroom tablet and hold the **only** copy of
@@ -610,7 +612,7 @@ button is chosen.
    `/^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i` — preserving exactly five keys:
    the consent record, the guest flag, `marsvet-erasure-queue`, and the two
    shared queues. Then `sessionStorage.clear()`.
-7. Unconditionally, calls `RoleCompliance.clearState()`, because a module
+7. Calls `RoleCompliance.clearState()`, because a module
    holding an in-memory copy writes it straight back on the next save.
 
 **What withdrawal stops:** all analytics collection (LA and every
@@ -654,10 +656,9 @@ and guest mode is set first. Both the sign-in and the `add()` are raced against
 timeouts (6 s and `FILE_TIMEOUT_MS = 6000`), because an offline Firestore write
 never resolves nor rejects, and everything the student is waiting for happens
 after that await: the local wipe of the on-device identity map, and the
-confirmation. A timed-out write is **not** abandoned — Firestore still delivers
-it on reconnect — and `enqueue()` adds a durable localStorage retry
-(`marsvet-erasure-queue`), drained on `online` and 5 s after load
-(`drainQueue()`). Duplicates are harmless; the processor keys on the pseudonym.
+confirmation. Clearing Firestore persistence can discard a timed-out write.
+`enqueue` reports whether `writeQueue` saved the retry in localStorage
+(`marsvet-erasure-queue`). `drainQueue` runs on `online` and 5 s after load.
 
 The document shape, matching the rule's `hasOnly` lock exactly:
 
@@ -675,13 +676,9 @@ The document shape, matching the rule's `hasOnly` lock exactly:
 No PII flows through `deletionRequests`. Create requires `request.auth != null`
 because the cascade keys off `pseudonym` and no rule can prove a caller owns
 one; the queue pairs pseudonyms with auth uids, so reads are admin-only
-(`match /deletionRequests/{requestId}` in `firestore.rules`). Client update and delete are both `false` — an
-earlier rule let any signed-in caller change `status`, which could make the
-processor skip a request forever (`markPending` selects `status == 'pending'`,
-`scripts/process-deletion-requests.mjs`) or strand data tagged but never
-purged (`purgeExpired` selects `status == 'marked'`, in `scripts/process-deletion-requests.mjs`; the rules
-comment names it `purgeExpiredErasures`, the name of a Cloud Function the
-repository does not hold).
+(`match /deletionRequests/{requestId}` in `firestore.rules`). An admin can
+approve or reject a pending request in the hub. Only the processor advances
+an approved request.
 
 ### The processor
 
@@ -693,14 +690,21 @@ Three modes, all idempotent, all needing Google credentials (keyless federation 
 | Mode | Command | Effect |
 |---|---|---|
 | MARK (default) | `node scripts/process-deletion-requests.mjs` | tag matching docs `_erasurePending` / `_erasureRequestId` / `_erasureMarkedAt`, write an `erasureAudit` record, move the request to `status:'marked'` with a `purgeAfter` deadline |
-| PURGE | `… --purge` | hard-delete docs tagged for any request with `status=='marked' && purgeAfter <= now`, run the redactors, then `status:'done'`, dropping the request's pseudonym and account id; `ERASURE_KEEP_PAIR_DAYS` (35) after a purge, drop them from its `erasureAudit` record too |
+| PURGE | `… --purge` | `purgeExpired` repeats `markRequest` for each expired request using its original id and deadline. It redacts shared documents, deletes tagged records and the learner's account, then sets `status:'done'` and drops the request's identifiers. The audit loses them after `ERASURE_KEEP_PAIR_DAYS` (35 days by default). |
 | CANCEL | `… --cancel <requestId>` | strip the three tags from every doc marked for that request, `status:'cancelled'` |
 
 `--dry-run` works in all three. `ERASURE_GRACE_DAYS` defaults to 7.
 
-Soft-delete is the whole design: nothing can prove the filer owns the pseudonym
-they named, so the first pass must be reversible and only the second destroys
-data.
+For an approved `S###` without `authUid`, `markRequest` looks up
+`studentIdClaims.pseudoId`. Exactly one match supplies the account uid for the
+request, audit and purge. Zero or multiple matches are logged by request id
+and only the pseudonym is processed. This lookup runs after approval.
+
+For `P_` codes, `markWhere` collects `teacherUid` across every matching page of
+the cascade before any batch commits. A missing teacher counts as its own value.
+If values differ, `markRequest` returns the request to `pending` for an admin.
+The same check at purge catches collisions that arrived during the grace period.
+`unmarkRequest` releases earlier tags for that request.
 
 The GitHub Actions workflow `.github/workflows/erasure-processor.yml` runs
 REVIEW + MARK then PURGE daily at 03:15 UTC, with a `concurrency` group so two
@@ -726,7 +730,6 @@ marked, then hard-deleted:
 | `paper_micro_surveys` | `studentId` |
 | `diagnosticResults` | `pseudonym` |
 | `writingSubmissions` | `pseudonym` |
-| `pendingSubmissions` | `recorderStudentId` |
 | `help-requests` | `studentId` |
 | `pseudonymised_ids` | `pseudoId` |
 
@@ -734,7 +737,7 @@ The field names are **not** uniformly `pseudonym`, and once were: the cascade
 queried a field `events` and `sessions` never had, so the two collections
 holding all the research data were silently skipped.
 
-**Uid-keyed** (`UID_KEYED`): `users`, `students`. `students` matters most
+**Uid-keyed** (`UID_KEYED`) includes `users`, `students` and `studentIdClaims`. `students` matters most
 — it is the only collection reached by *key* that holds a real identity (name +
 email) rather than a pseudonym. Two more carry identity and are reached only by
 the redactors below: `teams.roster` (emails, `redactTeamMembership`) and `deletedStudents`
@@ -750,11 +753,12 @@ documents are **never marked**, only redacted at purge, and the document is kept
 
 | Function | Collection | What it removes |
 |---|---|---|
-| `redactTeamMembership` | `teams` | the leaver's `members[]` entry and their `roster` email (taken from the member entry itself, not from `students`, which may already be gone). Teams are shared — deleting one would erase three other learners' membership. A team whose members all withdraw is left empty. |
+| `redactTeamMembership` | `teams` | the leaver's `members[]` entry and any roster e-mail matched from that entry. A teacher's roster-only e-mail stays. A team whose members all withdraw is left empty. |
 | `redactPaperProgress` | `paperProgress` | the pseudonym from `students[]` and the `weeks.<W>.<pseudonym>` sub-map (attendance, grades, teacher's free-text note) |
 | `redactRoleRotation` | `roleRotationHistory` | `roles.<role>` entries whose **value** is the pseudonym |
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
-| `redactFinalizedBy` | `pendingSubmissions` | the `finalizedBy` field on **teammates'** submissions, which the keyed cascade reaches only by `recorderStudentId` |
+| `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
+| `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 
 The `teams` cost is stated rather than hidden: for the seven-day grace window
@@ -780,7 +784,8 @@ never marked, never purged, and exported as normal once the request read `done`.
 per-collection catch (so the failing collection is named) but collects
 `failures`, and on any failure writes an `erasureAudit` record with
 `phase:'mark-failed'`, bumps `attempts`, and **leaves the request `approved`** so
-the next run retries. It never reaches `marked`, nor a terminal `failed`.
+the next run retries. A failure during the repeat mark stops the purge and leaves
+the request `marked` for retry.
 
 **Audit.** One `erasureAudit/{requestId}` document per request. MARK writes it
 with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
@@ -795,13 +800,12 @@ counts, phase and a `namedAccount` yes/no stay.
 **Supervision: the hub's Erasure requests section.** The owner is the admin who
 supervises the erasure, and the point is a kept record. The hub's Admin tab
 carries an Erasure requests section (`ar-app/js/erasure-requests.js`, admins
-only) that reads `deletionRequests` and `erasureAudit` and writes nothing. It
+only) that reads `deletionRequests` and `erasureAudit` and lets an admin review pending requests. It
 lists the open requests (pending, marked, failed) with the date each becomes
 final — the grace deadline `purgeAfter` once marked, an estimate (next 03:15
 UTC run plus seven days) while still waiting, and a flag when a request has
 waited past two days — and the completed ones from `erasureAudit` (purged,
-cancelled). **Cancel** cannot write either collection (both are client
-write-false, and un-marking touches the immutable event log), so it shows and
+cancelled). **Cancel** needs the Admin SDK to remove marks, so it shows and
 copies the processor's own command, `node scripts/process-deletion-requests.mjs
 --cancel <requestId>`, with the deadline to run it by. **Download the erasure
 record** saves `erasure_record_<date>.csv` and `.json` (every request joined

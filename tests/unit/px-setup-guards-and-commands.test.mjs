@@ -174,14 +174,19 @@ test('a project variable, FIREBASE_CONFIG, FIREBASE_TOKEN or an emulator variabl
     assert.ok(!r.thrown, r.thrown && r.thrown.message);
 });
 
-test('a GOOGLE_APPLICATION_CREDENTIALS key for another project, or none at all, is refused', () => {
+test('setup accepts application-default credentials and refuses invalid files or a key for another project', () => {
     const files = {
         '/keys/research.json': JSON.stringify({ type: 'service_account', project_id: 'ar-vet' }),
         '/keys/user.json': JSON.stringify({ type: 'authorized_user' }),
+        '/keys/adc.json': JSON.stringify({ type: 'impersonated_service_account' }),
+        '/keys/invalid.json': JSON.stringify({ type: 'unknown' }),
     };
-    refused(run(['check'], { env: { GOOGLE_APPLICATION_CREDENTIALS: '/keys/research.json' }, files }), /key for project "ar-vet"/);
-    refused(run(['check'], { env: { GOOGLE_APPLICATION_CREDENTIALS: '/keys/user.json' }, files }), /service-account key/);
-    refused(run(['check'], { env: { GOOGLE_APPLICATION_CREDENTIALS: '/keys/missing.json' }, files }), /service-account key/);
+    for (const env of [{}, { GOOGLE_APPLICATION_CREDENTIALS: '/keys/user.json' }, { GOOGLE_APPLICATION_CREDENTIALS: '/keys/adc.json' }]) {
+        assert.equal(run(['check', '--dry-run'], { env, files }).code, 0);
+    }
+    refused(run(['check'], { env: { GOOGLE_APPLICATION_CREDENTIALS: '/keys/research.json' }, files }), /belongs to project "ar-vet"/);
+    refused(run(['check'], { env: { GOOGLE_APPLICATION_CREDENTIALS: '/keys/invalid.json' }, files }), /not a Google credentials file/);
+    refused(run(['check'], { env: { GOOGLE_APPLICATION_CREDENTIALS: '/keys/missing.json' }, files }), /Could not read/);
 });
 
 test('a .firebaserc that sets a default project or any alias is refused', () => {
@@ -293,7 +298,9 @@ test('create on a fresh account runs exactly the commands its dry run lists, in 
     assert.ok(r.calls.every((c) => c.capture), 'create reads every reply');
     assert.match(r.out, /const MARSVET_PX_FIREBASE_CONFIG = \{\n {4}apiKey: "AIzaB{35}",\n/);
     assert.match(r.out, new RegExp(`appId: "${APP_ID}"\n\\};`));
-    assert.ok(r.out.includes(setup.CONSOLE.authProviders) && r.out.includes(setup.CONSOLE.serviceAccount));
+    assert.ok(r.out.includes(setup.CONSOLE.authProviders));
+    assert.ok(r.out.includes(`gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@${PX}.iam.gserviceaccount.com`));
+    assert.doesNotMatch(r.out, /Generate new private key|Generate key/);
     assert.match(r.out, /untick "Enable create \(sign-up\)"/);
 
     const dry = run(['create', '--location', 'eur3', '--dry-run'], { responses: FRESH });

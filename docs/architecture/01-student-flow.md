@@ -44,8 +44,8 @@ name-only routes were removed:
    profile into `students/{uid}`.
 3. **Continue as Guest** — `continueAsGuest()` (student-login.html)
    signs out any lingering account, calls `window.MARSVET_clearStudentState()`
-   (shared-device sweep, `ar-app/firebase-config.js`), sets
-   `sessionStorage.isGuest='true'` and `sessionStorage['marsvet-entered']='1'`,
+   (shared-device sweep, `ar-app/firebase-config.js`), calls `MARSVET_setGuestMode()`
+   to record declined consent and sets `sessionStorage['marsvet-entered']='1'`,
    clears the Firestore IndexedDB cache (`MARSVET_clearFirestoreCache`,
    `firebase-config.js`), and `location.replace('index.html')`.
 
@@ -204,6 +204,9 @@ app.js).
   the student's rows out of the shared offline queues, then sweeps every
   `marsvet*`/`mvet*`/`la_*` localStorage key except the withdrawal record,
   guest flag, erasure queue and shared survey queues) or **Give Consent**.
+  `ConsentManager.revokeConsent` and `handleRevokeConsent` clear local data
+  and Firestore persistence only if `fileRequest` confirms or queues every
+  request. Otherwise the app keeps the ids and asks the student to retry online.
 - `js/guest-mode.js` is the single cross-page answer to "has the person
   declined?" (`window.MARSVET_isGuestMode`), loaded by every page so analytics
   on `scene-viewer.html` obey the same answer.
@@ -1114,7 +1117,6 @@ to localStorage.
 | Key | Written by | Meaning |
 |---|---|---|
 | `marsvet-entered` | login page / gate / demo | passed the student login gate in the current tab |
-| `isGuest` | `student-login.html` guest button | guest entry marker; nothing reads it (the app uses `ConsentManager.isGuestMode()`) |
 | `marsvet-demo-mode` | `demo.html` | per-tab demo flag; drives `demo-mode.js` injection |
 | `marsvet-teacher-entered` | demo bootstrap | passes the hub gate in demo |
 

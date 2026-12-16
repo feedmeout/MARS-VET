@@ -210,8 +210,8 @@ test('exportManipulationCheck fetches, builds and formats; CSV header in column 
 test('the batch export and the dashboard list the table with the other research tables', () => {
     const at = RAE.indexOf('async exportAllTables(options = {}) {');
     const body = RAE.slice(at, RAE.indexOf('\n    }\n', at));
-    assert.match(body, /MARSVET_manipulation_check_\$\{exportDate\}_\$\{filterSuffix\}\.\$\{format\}/);
-    assert.match(body, /await this\.exportManipulationCheck\(\{ format, conditionFilter, dateRange \}\)/);
+    assert.match(body, /MARSVET_manipulation_check_\$\{exportDate\}\.\$\{format\}/);
+    assert.match(body, /await this\.exportManipulationCheck\(\{ format, dateRange \}\)/);
     // The Research Export panel offers it, both formats, and ships the register beside it.
     assert.match(TD, /data-on-click="exportManipulationCheckDataset\('json'\)"/);
     assert.match(TD, /data-on-click="exportManipulationCheckDataset\('csv'\)"/);

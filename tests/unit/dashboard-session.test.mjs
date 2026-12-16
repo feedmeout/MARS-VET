@@ -12,6 +12,7 @@
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
+import { sessionBatch } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -67,6 +68,7 @@ function fakeDb(ops) {
         };
     }
     return {
+        batch: sessionBatch,
         collection(col) {
             return {
                 where: (...a) => { void a; return query(); },

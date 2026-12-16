@@ -183,8 +183,18 @@ test('case 6: the documented example — an angle-bracket placeholder — no lon
     });
     s.app.switchScaffoldLevel('low');
     const html = s.els['checklist-items'].innerHTML;
-    assert.ok(html.includes('<span>Recipient &lt;head of department&gt;</span>'));
+    assert.ok(html.includes('<span>Recipient: &lt;head of department&gt;</span>'));
     assert.ok(!html.includes('<head of department>'));
+});
+
+test('MV-X-40: table rows take no checklist slots and times and ranges keep their punctuation', () => {
+    const template = '  | ROOM | FAN |\n'.repeat(8) + 'Time of Handover: 6:00 PM\nODU-1 (Floors 1-3):';
+    const s = screen({ high: { template }, low: {} });
+    s.app.switchScaffoldLevel('low');
+    const html = s.els['checklist-items'].innerHTML;
+    assert.ok(html.includes('<span>Time of Handover: 6:00 PM</span>'));
+    assert.ok(html.includes('<span>ODU-1 (Floors 1-3)</span>'));
+    assert.ok(!html.includes('|'));
 });
 
 test('case 7: the checkbox tracking hook survives the escaping', () => {
@@ -201,7 +211,7 @@ test('case 7: the checkbox tracking hook survives the escaping', () => {
 test('case 8: both sinks escape at emission in the source itself', () => {
     assert.ok(SRC.switchScaffoldLevel.includes('${this.escapeHTML(this.getText(h))}'),
         'the hint <li> must escape the resolved text');
-    assert.ok(SRC.extractChecklist.includes("${this.escapeHTML(s.replace(/[:\\-═─│]/g, '').trim())}"),
+    assert.ok(SRC.extractChecklist.includes('<span>${this.escapeHTML('),
         'the checklist <span> must escape the section text');
     // The hint_usage content is the rendered text, logged where the student
     // asks for the hints. (Moved from the render, which logs nothing now.)

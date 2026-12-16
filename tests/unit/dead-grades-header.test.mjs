@@ -49,8 +49,8 @@ test('case 1: the page reads the team\'s grading decisions and hands them to ren
     assert.match(PROGRESS, /firebase\.auth\(\)\.onAuthStateChanged/,
         'the read must wait for the restored session, or it is an anonymous read the rule denies');
     assert.match(PROGRESS, /if \(g\.graded !== true\) return;/, 'only committed decisions are shown');
-    assert.match(PROGRESS, /renderFeedback\(grades\)/, 'and the result must reach renderFeedback');
-    assert.match(PROGRESS, /function renderFeedback\(grades\)/, 'which still exists to receive it');
+    assert.match(PROGRESS, /renderFeedback\(grades, gradesFailed\)/, 'and the result must reach renderFeedback');
+    assert.match(PROGRESS, /function renderFeedback\(grades, gradesFailed\)/, 'which still exists to receive it');
 });
 
 test('case 2: the rule opens gradingDecisions to the owning team by roster membership, and to nobody else', () => {

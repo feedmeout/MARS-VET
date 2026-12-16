@@ -35,6 +35,7 @@ async function run(format, main) {
     const fn = fnOf(TD, 'exportAnalysisDataset');
     const alerts = [], downloads = [];
     const ex = {
+        checkedExport: (build) => build(),
         exportAnalysisMain: async () => main,
         exportAnalysisLongitudinal: async () => main,
         exportSeams: () => '{"seams":[]}',

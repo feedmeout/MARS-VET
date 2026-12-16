@@ -24,7 +24,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, hubSource, withMV } from './source.mjs';
+import { readSource, hubSource, withMV, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -126,19 +126,18 @@ test('and an empty crosswalk is an empty array, not a string', () => {
 
 test('both hub exports read the crosswalk', () => {
     assert.match(HUB, /async function fetchIdCrosswalk\(db\)/);
-    assert.equal(HUB.split('fetchIdCrosswalk(db)').length - 1, 3,
-        'the definition plus exactly two call sites');
+    assert.match(HUB, /pseudonymised_ids: fetchIdCrosswalk\(db\)/);
+    assert.equal(HUB.split('await readAdminExport(db)').length - 1, 2,
+        'both formats use the shared reads');
     assert.match(HUB, /idCrosswalkToCSV\(idCrosswalk\)/, 'the CSV export');
     assert.match(HUB, /bundle\.id_crosswalk = window\.DataExport\.flattenIdCrosswalk/, 'the JSON bundle');
 });
 
-test('a denied read degrades to an empty table, not a failed export', () => {
-    // `list` on pseudonymised_ids is teacher-only. A non-teacher opening the
-    // export must still get their other six files.
-    const at = HUB.indexOf('async function fetchIdCrosswalk(db)');
-    const body = HUB.slice(at, at + 600);
-    assert.match(body, /\.catch\(/, 'the read has to be caught');
-    assert.match(body, /docs: \[\]/, 'and fall back to nothing');
+test('a denied crosswalk read reaches the export failure check', async () => {
+    const fetch = loadFn(HUB, 'fetchIdCrosswalk', {
+        adminExportRead: async () => { throw new Error('permission-denied'); },
+    });
+    await assert.rejects(fetch({}), /permission-denied/);
 });
 
 test('the file count in the teacher-facing message was updated', () => {

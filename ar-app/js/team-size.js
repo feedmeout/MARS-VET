@@ -178,6 +178,7 @@
                 if (t && Array.isArray(t.roster) && t.roster.length > 0) {
                     return Math.min(t.roster.length, FULL_TEAM);
                 }
+                if (t && t.teamRosterSize > 0) return Math.min(t.teamRosterSize, FULL_TEAM);
             }
         } catch (e) { /* fall through to the stored mirror */ }
         var b = blob();

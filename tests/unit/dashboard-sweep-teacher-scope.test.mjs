@@ -22,6 +22,7 @@
  */
 
 import { test } from 'node:test';
+import { sessionBatch } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -95,6 +96,7 @@ async function start({ uid = 'teacher-A', classId = 'C01', className = 'HVAC QA 
         onSnapshot: () => () => {},
     });
     D.db = {
+        batch: sessionBatch,
         collection: (col) => ({
             ...query(col, []),
             doc: () => ({ set: async () => {}, update: async () => {}, onSnapshot: () => () => {}, get: async () => ({ exists: false }) }),

@@ -29,7 +29,7 @@
  *   node scripts/px-reset.mjs --account all --confirm        # every slot
  *
  * --teacher is an alias of --account. Target: the emulators, or
- * FIREBASE_PROJECT_ID=ar-vet-px with GOOGLE_APPLICATION_CREDENTIALS.
+ * FIREBASE_PROJECT_ID=ar-vet-px.
  */
 
 import { pathToFileURL } from 'node:url';
