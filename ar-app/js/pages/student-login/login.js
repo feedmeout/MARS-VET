@@ -441,7 +441,7 @@
         async function handlePasswordReset(event) {
             event.preventDefault();
             if (!auth) {
-                showAlert('Firebase not configured. Please contact your teacher.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -467,7 +467,7 @@
         async function handleLogin(event) {
             event.preventDefault();
             if (!auth) {
-                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -522,7 +522,7 @@
         async function handleRegister(event) {
             event.preventDefault();
             if (!auth) {
-                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 
@@ -602,7 +602,7 @@
         // Handle Google Login
         async function handleGoogleLogin() {
             if (!auth) {
-                showAlert('Firebase not configured. Continue as guest instead.', 'error');
+                showAlert(joinI18n('auth.err.connectionUnavailable', 'Cannot reach the sign-in service'), 'error');
                 return;
             }
 

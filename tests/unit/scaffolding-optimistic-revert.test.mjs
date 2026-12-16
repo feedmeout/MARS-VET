@@ -12,6 +12,7 @@
  * The real setScaffolding runs against a stubbed DOM and Firestore, so the assertions are about which button is lit
  * afterwards.
  *
+ * MV-X-23. Fails against the unmodified tree: 1 of 1.
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -63,6 +64,10 @@ function dash({ writeFails = false, noDb = false, teamId = 'T1', start = 'high' 
     C.__feed = feed;
     C.db = noDb ? null : db;
     C._team = teamId;
+    C.groups = { 'Group A': { currentLocation: 0 } };
+    C._activeScenarioId = () => 'current';
+    C._resolveTeacherClass = () => ({ week: 4 });
+    C._findScenario = () => ({ week: 4, locations: [{ writingTask: { scaffolding: { high: {}, low: {} } } }] });
     const lit = () => (btns.find((b) => b._c.has('active')) || {}).dataset?.level ?? null;
     return { d: C, feed, lit };
 }
@@ -135,6 +140,24 @@ test('a successful change is still reported', async () => {
     assert.equal(feed.length, 1);
     assert.equal(feed[0].type, 'intervention');
     assert.match(feed[0].message, /Scaffolding set to high for Group A/);
+});
+
+test('MV-X-23: the feed reflects the week and the current station’s available writing support', async () => {
+    for (const [week, button, high, actual] of [[2, 'low', true, 'high'], [4, 'low', true, 'low'],
+        [4, 'high', true, 'high'], [5, 'high', false, 'low']]) {
+        const { d, feed } = dash();
+        d.groups['Group A'].currentLocation = 1;
+        d._findScenario = () => ({ week, locations: [
+            { writingTask: { scaffolding: { high: {} } } },
+            { writingTask: high ? { scaffolding: { high: {}, low: {} } } : { lowScaffolding: {} } },
+        ] });
+        await d.setScaffolding(button);
+        assert.equal(feed[0].message, `Scaffolding set to ${actual} for Group A`);
+    }
+    const { d, feed } = dash();
+    d._findScenario = () => null;
+    await d.setScaffolding('high');
+    assert.equal(feed[0].message, 'Writing support request sent to Group A');
 });
 
 test('nothing is logged before the write resolves', async () => {

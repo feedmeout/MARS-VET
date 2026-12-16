@@ -18,6 +18,11 @@ if (!isLocalTarget && process.env.E2E_ALLOW_LIVE !== '1') {
         'to the real Firebase project. Set E2E_ALLOW_LIVE=1 as well to run them there on purpose.');
 }
 
+// Workers reload this config without the CLI's --project argument.
+if (process.argv.some((arg, i) => arg === '--project=webkit' || (arg === 'webkit' && process.argv[i - 1] === '--project'))) {
+    process.env.PW_WEBKIT = '1';
+}
+
 export default defineConfig({
     testDir: '.',
     testMatch: ['e2e/**/*.spec.mjs', 'a11y/**/*.spec.mjs'],
@@ -51,5 +56,9 @@ export default defineConfig({
             name: 'mobile-chrome',
             use: { ...devices['Pixel 7'] },
         },
+        ...(!process.env.CI && isLocalTarget && process.env.PW_WEBKIT === '1' ? [{
+            name: 'webkit',
+            use: { ...devices['iPhone 13'], launchOptions: {} },
+        }] : []),
     ],
 });

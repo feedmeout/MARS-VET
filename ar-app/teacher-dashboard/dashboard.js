@@ -2687,6 +2687,12 @@ const Dashboard = {
             // one that did — and unlike a missed message, the teacher then
             // believes support is in place and stops watching.
             const groupId = this.selectedGroupId;
+            const scenario = this._findScenario(this._activeScenarioId());
+            const week = scenario?.week ?? this._resolveTeacherClass()?.week;
+            const task = scenario?.locations?.[this.groups[groupId]?.currentLocation ?? 0]?.writingTask;
+            const high = task?.scaffolding?.high || task?.highScaffolding;
+            const low = task?.scaffolding?.low || task?.lowScaffolding;
+            const applied = high && (level === 'high' || week <= 3 || !low) ? 'high' : low ? 'low' : null;
             // Deadlined: an offline write never settles, and the caller's
             // button and optimistic paint wait on the returned promise.
             return this._withTimeout(this.db.collection('interventions').add({
@@ -2698,8 +2704,9 @@ const Dashboard = {
                 this.addActivityItem({
                     type: 'intervention',
                     groupId,
-                    message: T('dash.do.scaffoldSet', `Scaffolding set to ${level} for ${groupId}`,
-                        { team: groupId, level: T('dash.scaffold.level.' + level, String(level)) }),
+                    message: applied ? T('dash.do.scaffoldSet', `Scaffolding set to ${applied} for ${groupId}`,
+                        { team: groupId, level: T('dash.scaffold.level.' + applied, applied) })
+                        : T('dash.do.scaffoldSent', `Writing support request sent to ${groupId}`, { team: groupId }),
                     timestamp: Date.now()
                 });
                 return true;

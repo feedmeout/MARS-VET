@@ -43,6 +43,22 @@ const PAGES_TO_AUDIT = [
     { path: '/teacher-login.html' },
     { path: '/hub.html', teacher: true },
     {
+        name: '/hub.html (scenario editor open)',
+        path: '/hub.html', teacher: true,
+        act: async (page) => {
+            await page.locator('.tab-nav .tab-btn[data-on-click*="content-library"]').click();
+            await page.locator('[data-cl-tab="content-editor"]').click();
+            await page.locator('#btn-edit-story').click();
+            await page.locator('#edit-scenario-select').selectOption({ index: 1 });
+            await page.locator('#editor-panels').waitFor({ state: 'visible' });
+        },
+    },
+    { path: '/analytics/teacher-dashboard.html', teacher: true },
+    { path: '/teacher-dashboard/index.html', teacher: true },
+    { path: '/paper-survey.html' },
+    { path: '/student-progress.html' },
+    { path: '/camera-demo.html' },
+    {
         path: '/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=navigator&lang=en',
         reducedMotion: true,
         // The overlay has drawn its rings and the findings band is up.

@@ -263,6 +263,7 @@
             margin: 0 auto;
             padding: 24px;
         }
+        #research-export-panel div { flex-wrap: wrap; }
 
         /* Below the old cap there is nothing to gain from 96vw — keep the
            original full-width-minus-padding behaviour so the existing mobile
@@ -836,6 +837,7 @@
             </button>
             <span class="mv-research-only" style="display: contents;">
             <button class="btn btn-light" data-on-click="showResearchExportPanel()"
+                    id="research-export-button"
                     data-i18n-title="td.btn.researchExport.title"
                     title="Analysis-ready research dataset — Learning Analytics, Rashomon Sharing, Session Log and the Analysis Dataset as CSV/JSON for statistics.">
                 <span><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span data-i18n="td.btn.researchExport">Research Export</span>

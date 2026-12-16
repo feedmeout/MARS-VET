@@ -31,6 +31,7 @@
  * against the port of the serializer the hub's answer key relies on; the blank list against the CASES
  * grader itself.
  *
+ * MV-X-46. Fails against the unmodified tree: 1 of 1.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -157,7 +158,7 @@ function flattenRendered(html, values, checks) {
 }
 
 function renderer() {
-    const { app } = lift(['renderStructuredTemplate'], ['_groupTemplateParts'], { i18nT: (k, f) => f });
+    const { app } = lift(['renderStructuredTemplate'], ['_groupTemplateParts', '_isEnglishText'], { i18nT: (k, f) => f });
     return (tpl) => app.renderStructuredTemplate(tpl);
 }
 
@@ -167,7 +168,8 @@ test('the form flows in the page: no scroll box, no monospace, one block per lin
     const render = renderer();
     const html = render('Team name: ___\nDate: ___');
     assert.ok(!/max-height|overflow-y|monospace/.test(html), 'no box of its own');
-    assert.match(html, /^<div class="structured-template" role="group" aria-label="[^"]+"><div class="tpl-line">/);
+    assert.match(html, /^<div class="structured-template" role="group" lang="en" aria-label="[^"]+"><div class="tpl-line">/);
+    assert.doesNotMatch(render('Όνομα ομάδας: ___'), /lang="en"/);
     assert.equal((html.match(/<div class="tpl-line">/g) || []).length, 2);
     assert.ok(!/>\s+</.test(html.replace(/<div class="tpl-line">/g, '')), 'no whitespace between the tags');
 });

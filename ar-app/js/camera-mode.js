@@ -374,7 +374,7 @@
             return fx.startTracking(s, events).then(function (t) {
                 if (done) { try { t.stop(); } catch (e) { /* gone */ } return; }
                 tracker = t;
-                if (state === 'starting') state = 'searching';
+                if (state === 'starting') { clearTimer(); state = 'searching'; }
                 fx.onLive();
                 armNoLock();
             }, function () { fail('error'); });
@@ -391,6 +391,7 @@
                     stream = s;
                     if (done) return null;
                     state = 'starting';
+                    timer = fx.setTimeout(function () { fail('error'); }, 20000);
                     fx.onStarting(s);
                     return track(s);
                 }, function (err) { fail(reasonForCameraError(err)); })
@@ -776,6 +777,16 @@
                 });
             }, TENSORS_FREE_MS);
         }
+        async function fetchCards(list) {
+            var bufs = [];
+            for (var i = 0; i < list.length && !stopped; i += 4) {
+                var batch = await Promise.all(list.slice(i, i + 4).map(function (t) {
+                    return global.fetch(t.mind).then(function (r) { return r.ok ? r.arrayBuffer() : null; }, function () { return null; });
+                }));
+                bufs.push(...batch);
+            }
+            return bufs;
+        }
         return Promise.all([loadMindAR(), fetch(mindUrl).then(function (r) {
             if (!r.ok) throw new Error('target ' + r.status);
             return r.arrayBuffer();
@@ -793,9 +804,7 @@
             if (!start && cards && cards.list) {
                 Promise.resolve(cards.list).then(function (list) {
                     if (stopped || !list || !list.length) return null;
-                    return Promise.all(list.map(function (t) {
-                        return global.fetch(t.mind).then(function (r) { return r.ok ? r.arrayBuffer() : null; }, function () { return null; });
-                    })).then(function (bufs) {
+                    return fetchCards(list).then(function (bufs) {
                         if (stopped) return;
                         var ks = [mindUrl], bs = [own];
                         bufs.forEach(function (b, i) { if (b) { ks.push(list[i].key); bs.push(b); } });

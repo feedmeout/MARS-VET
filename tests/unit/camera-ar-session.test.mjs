@@ -19,6 +19,7 @@
  * (activateOverlayForLocation and cameraFrameFor) is lifted from
  * scene-viewer.html and run as it is, so the wiring under test is the page's.
  *
+ * MV-C-41/42. Fails against the unmodified tree: 2 of 2.
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -29,6 +30,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -310,6 +312,19 @@ for (const [reason, setup] of Object.entries(REASONS)) {
         assert.equal(p.fallbackEvents().length, 1);
     });
 }
+
+test('MV-C-41: a tracker that never starts falls back once after 20 seconds', async () => {
+    const p = page();
+    p.win.CameraAR._deps.startTracking = () => new Promise(() => {});
+    await p.enter('hvac-refrigeration-01', 0);
+    await p.advance(19999);
+    assert.equal(p.win.CameraAR.state().session, 'starting');
+    await p.advance(1);
+    onScreen(p);
+    assert.equal(p.notice().dataset.reason, 'error');
+    await p.advance(20000);
+    assert.equal(p.fallbackEvents().length, 1);
+});
 
 test('fallback "error" also covers MindAR failing to start, and the camera stopping', async () => {
     const p = page();
@@ -1563,7 +1578,7 @@ test('a turned phone with another card in view: the line goes back to the search
     const s2 = createSession({
         hasCamera: () => true, openCamera: () => Promise.resolve({}), settle: () => Promise.resolve(),
         startTracking: (stream, events) => { ev = events; return Promise.resolve({ stop() {} }); },
-        setTimeout: () => { armed += 1; return armed; }, clearTimeout() {},
+        setTimeout: (_, ms) => { if (ms === 10000) armed += 1; return armed; }, clearTimeout() {},
         onPrompt() {}, onStarting() {}, onLive() {}, onLock() {}, onLost() {}, onFallback() {},
         onOther: (k) => seen.push('in ' + k), onOtherLost: (k) => seen.push('out ' + k),
     });
@@ -1651,6 +1666,37 @@ test('the cards the camera knows: the scenario\'s other stations in class, every
     assert.deepEqual(plain(await q.cam.opts[0].cards.list), []);
     q.cam.events.found();
     assert.equal(q.win.CameraAR.state().session, 'locked');
+});
+
+test('MV-C-42: card fetches are bounded and merge in order even with a failed card', async () => {
+    const list = Array.from({ length: 10 }, (_, i) => ({ key: String(i), mind: i }));
+    const calls = [], pending = [];
+    let merged;
+    const start = loadFn(read('ar-app/js/camera-mode.js'), 'startMindTracking', {
+        loadMindAR: async () => ({ Controller: class {
+            addImageTargetsFromBuffer() { return { dimensions: [1] }; }
+            dummyRun() {}
+            processVideo() {}
+        } }),
+        fetch: async () => ({ ok: true, arrayBuffer: () => 'own' }),
+        global: { fetch: (i) => new Promise((resolve) => {
+            calls.push(i);
+            pending.push(() => resolve({ ok: i !== 2, arrayBuffer: () => 'card' + i }));
+        }) },
+        searchInTurn() {}, mergeTargets: (_, buffers) => buffers,
+    });
+    await start({}, 'own', {}, null, { cards: { list, onMerged: (m) => { merged = m; } } });
+    const size = pending.length;
+    assert.ok(size === 3 || size === 4, 'first batch size ' + size);
+    while (pending.length) {
+        assert.ok(pending.length <= size);
+        pending.splice(0).reverse().forEach((finish) => finish());
+        await new Promise(setImmediate);
+    }
+    assert.deepEqual(calls, list.map((c) => c.mind));
+    const keys = list.filter((c) => c.mind !== 2).map((c) => c.key);
+    assert.deepEqual(merged.keys, ['own', ...keys]);
+    assert.deepEqual(merged.buffer, ['own', ...keys.map((k) => 'card' + k)]);
 });
 
 test('the other cards join the tracker only while the station\'s own card is not live', async () => {
