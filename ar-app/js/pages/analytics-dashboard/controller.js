@@ -245,6 +245,7 @@
                 'td.alert.manipExportEmpty': 'No team has AR sessions to export yet. The manipulation check is built from the teams\' AR sessions — sign in as a teacher and check that at least one exists.',
                 'td.alert.observerExportEmpty': 'No observer codes to export yet. They are typed in under Grading in the hub, for a paper class, from the observer coding sheet of the print kit.',
                 'td.alert.researchExportFailed': 'The export could not be built. Reading it needs a signed-in teacher account — sign in and try again.',
+                'td.alert.readFailed': 'Export stopped. Could not read {collections}.',
                 'td.confirm.clearData': 'Clear Data removes the sample data and the copy of the session records the dashboard keeps on the device. Nothing in the database is deleted: the research record only grows, and the dashboard reloads it. Sessions the device has not sent yet stay on it until they are sent.\n\nContinue?',
                 'td.alert.clearPartial': 'Some of the data on the device may not have been cleared. Reload the page and try again.'
             },
@@ -469,6 +470,7 @@
                 'td.alert.manipExportEmpty': 'Καμία ομάδα δεν έχει ακόμη συνεδρίες AR για εξαγωγή. Ο Έλεγχος Χειρισμού φτιάχνεται από τις συνεδρίες AR των ομάδων: συνδεθείτε ως εκπαιδευτικός και ελέγξτε ότι υπάρχει τουλάχιστον μία.',
                 'td.alert.observerExportEmpty': 'Δεν υπάρχει ακόμη κωδικοποίηση παρατήρησης για εξαγωγή. Καταχωρείται στη Βαθμολόγηση του κόμβου, για τάξη που δουλεύει σε χαρτί, από το φύλλο κωδικοποίησης παρατήρησης του έντυπου σετ σταθμών.',
                 'td.alert.researchExportFailed': 'Η εξαγωγή δεν φτιάχτηκε. Χρειάζεται συνδεδεμένο λογαριασμό εκπαιδευτικού: συνδεθείτε και δοκιμάστε ξανά.',
+                'td.alert.readFailed': 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.',
                 'td.confirm.clearData': 'Ο καθαρισμός αφαιρεί τα δοκιμαστικά δεδομένα και το αντίγραφο των συνεδριών που κρατά η σελίδα σε αυτή τη συσκευή. Από τη βάση δεδομένων δεν διαγράφεται τίποτα: το αρχείο της έρευνας μόνο μεγαλώνει, και η σελίδα το φορτώνει ξανά. Όσες συνεδρίες η συσκευή δεν έχει στείλει ακόμη μένουν σε αυτήν μέχρι να σταλούν.\n\nΝα γίνει ο καθαρισμός;',
                 'td.alert.clearPartial': 'Ίσως δεν καθαρίστηκαν όλα τα δεδομένα της συσκευής. Φορτώστε ξανά τη σελίδα και δοκιμάστε πάλι.'
             }
@@ -3276,6 +3278,7 @@
         // ==========================================
 
         function showResearchExportPanel() {
+            if (window.__LA_PUBLIC_DEMO) return;
             // Remove existing panel if any
             const existing = document.getElementById('research-export-panel');
             if (existing) existing.remove();
@@ -3537,8 +3540,10 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const main = await ex.exportAnalysisMain({ format });
-                const longitudinal = await ex.exportAnalysisLongitudinal({ format });
+                const [main, longitudinal] = await ex.checkedExport(async () => [
+                    await ex.exportAnalysisMain({ format }),
+                    await ex.exportAnalysisLongitudinal({ format })
+                ]);
                 // formatExport returns the literal string "No <table> data"
                 // for an empty CSV and "[]" for empty JSON, so say so
                 // instead of saving either.
@@ -3568,10 +3573,14 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[analysis export] failed:', e);
-                mvAlert(tdT('td.alert.analysisExportFailed'));
+                reportResearchExportError(e, 'td.alert.analysisExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
+        }
+
+        function reportResearchExportError(error, fallback) {
+            mvAlert(error?.collections ? tdT('td.alert.readFailed').replace('{collections}', error.collections) : tdT(fallback));
         }
 
         // The manipulation check (research-analytics-export.js), one row per
@@ -3592,7 +3601,7 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const data = await ex.exportManipulationCheck({ format });
+                const data = await ex.checkedExport(() => ex.exportManipulationCheck({ format }));
                 if (typeof data === 'string' &&
                     (data.indexOf('No manipulation_check') === 0 || data.trim() === '[]')) {
                     mvAlert(tdT('td.alert.manipExportEmpty'));
@@ -3604,7 +3613,7 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[manipulation check export] failed:', e);
-                mvAlert(tdT('td.alert.researchExportFailed'));
+                reportResearchExportError(e, 'td.alert.researchExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
@@ -3626,7 +3635,7 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const data = await ex.exportObserverCodes({ format });
+                const data = await ex.checkedExport(() => ex.exportObserverCodes({ format }));
                 if (typeof data === 'string' &&
                     (data.indexOf('No observer_codes') === 0 || data.trim() === '[]')) {
                     mvAlert(tdT('td.alert.observerExportEmpty'));
@@ -3638,7 +3647,7 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[observer coding export] failed:', e);
-                mvAlert(tdT('td.alert.researchExportFailed'));
+                reportResearchExportError(e, 'td.alert.researchExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
@@ -3662,7 +3671,7 @@
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[research export] download all failed:', e);
-                mvAlert(tdT('td.alert.researchExportFailed'));
+                reportResearchExportError(e, 'td.alert.researchExportFailed');
             } finally {
                 buttons.forEach((b) => { b.disabled = false; });
             }
@@ -3679,6 +3688,7 @@
         // the research exports and the observer-coding export are one click
         // from the live view as well as from the button above.
         function openResearchExportFromHash() {
+            if (window.__LA_PUBLIC_DEMO) return;
             if (window.location.hash === '#research-export') showResearchExportPanel();
         }
         document.addEventListener('DOMContentLoaded', openResearchExportFromHash);

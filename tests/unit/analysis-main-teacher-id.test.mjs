@@ -3,7 +3,7 @@
  * collisions.
  *
  * exportAnalysisMain emits the owning teacher of each student's latest
- * session. la-module stamps `teacherUid` with the owning teacher's Firebase
+ * session or questionnaire. Both stamp `teacherUid` with the owning teacher's Firebase
  * auth uid, and anonymizeId delegates to PseudonymisedIds.translate(), which
  * can only resolve a uid through `mappings.teachers` (it fails closed
  * otherwise: translate-fails-closed.test.mjs). Minting TCH# ids at export time
@@ -215,11 +215,12 @@ test('analysis_main keeps the column in its pinned position and reads the stamps
     assert.notEqual(at, -1);
     const body = RAE.slice(at, RAE.indexOf("this.formatExport('analysis_main'", at));
     assert.match(body, /const teacherStamps = await this\._teacherPseudonymsByUid\(\);/);
-    const col = body.indexOf('teacher_id: this.teacherIdOf(latest?.teacherUid, teacherStamps)');
+    assert.match(body, /const teacherUid = latest\?\.teacherUid \|\| pretest\?\.teacherUid \|\| posttest\?\.teacherUid \|\| delayed\?\.teacherUid;/);
+    const col = body.indexOf('teacher_id: this.teacherIdOf(teacherUid, teacherStamps)');
     assert.notEqual(col, -1, 'the column reads the local map, then the stamps');
     // Position: between class_id and school_id, as analysis-main-t3 pins.
     assert.ok(body.indexOf('class_id: this.anonymizeId(') < col &&
-        col < body.indexOf('school_id: this.schoolIdOf(latest?.teacherUid, schoolStamps),'));
+        col < body.indexOf('school_id: this.schoolIdOf(teacherUid, schoolStamps),'));
 });
 
 test('the SPSS codebook describes the column as filled, not EMPTY', () => {

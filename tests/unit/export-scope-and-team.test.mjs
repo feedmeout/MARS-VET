@@ -184,7 +184,7 @@ test('an unknown arm stays unknown rather than being guessed', () => {
     const body = CODE.slice(at, CODE.indexOf('\n    }', at));
     assert.match(body, /return undefined;/,
         'a shared kiosk stamps no condition; mapCondition resolves that to UNKNOWN');
-    assert.match(body, /this\.anonymizeId\(r\.studentId\) === studentKey/);
+    assert.match(body, /this\._participantKey\(r\.studentId, r\.teacherUid\) === studentKey/);
 });
 
 test('the paper pass has the questionnaires it needs in scope', () => {

@@ -287,7 +287,7 @@ test('the table is read owner-scoped, ships in exportAllTables and so with the r
     assert.match(get.slice(0, 400), /this\._readResearchCollection\('observer_codes'\)/);
     assert.match(get.slice(0, 400), /window\.MarsErasure\.keep\(/);
     const all = RAE.slice(RAE.indexOf('async exportAllTables('));
-    assert.match(all.slice(0, 12000), /exports\[`MARSVET_observer_codes_\$\{exportDate\}_\$\{filterSuffix\}\.\$\{format\}`\] =\s*await this\.exportObserverCodes\(\{ format, conditionFilter \}\);/);
+    assert.match(all.slice(0, 12000), /exports\[`MARSVET_observer_codes_\$\{exportDate\}\.\$\{format\}`\] =\s*await this\.exportObserverCodes\(\{ format \}\);/);
     // downloadAllExports writes every file of exportAllTables, then the register.
     const dl = RAE.slice(RAE.indexOf('async downloadAllExports(options = {}) {'));
     assert.match(dl.slice(0, 2500), /this\.exportAllTables\(/);
@@ -449,5 +449,5 @@ test('the export: schools from the SCH# stamps, school_id on analysis_main and t
     // analysis_main reads the stamp of the row's owning teacher.
     const main = RAE.slice(RAE.indexOf('async exportAnalysisMain(options = {}) {'));
     assert.match(main, /const schoolStamps = await this\._schoolPseudonymsByUid\(\);/);
-    assert.match(main, /school_id: this\.schoolIdOf\(latest\?\.teacherUid, schoolStamps\),/);
+    assert.match(main, /school_id: this\.schoolIdOf\(teacherUid, schoolStamps\),/);
 });

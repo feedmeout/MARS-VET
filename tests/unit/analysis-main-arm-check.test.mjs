@@ -110,8 +110,8 @@ function DATA() {
             session('S030', 'teacherB', { teamId: 'T101', condition: 'AR_SYMMETRIC' }),
         ],
         waves: [
-            // A paper student: no session, no owning teacher, no class typed.
-            wave('S010', 'T1', { condition: 'PAPER_SYMMETRIC', classId: '' }),
+            // A paper student: no session, no class typed. Only her own teacher's team can match.
+            wave('S010', 'T1', { condition: 'PAPER_SYMMETRIC', classId: '', teacherUid: 'teacherA' }),
             // On teacher A's paper log only, signed in with another arm.
             wave('S011', 'T1', { condition: 'PAPER_ASYMMETRIC', classId: 'Class P', teacherUid: 'teacherA' }),
             // A kiosk answer whose class was mistyped.

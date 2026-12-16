@@ -2630,6 +2630,8 @@
             el: 'Το εργαλείο εξαγωγής (analytics/data-export.js) δεν φόρτωσε. Ανανεώστε τη σελίδα.' },
         'hub.export.tablesDone': { en: 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — 7 CSV files and the register of known dataset discontinuities.',
             el: 'Εξάγονται οι ερευνητικοί πίνακες για {n} συνεδρίες και {q} απαντήσεις ερωτηματολογίων: 7 αρχεία CSV και το μητρώο των γνωστών ασυνεχειών των δεδομένων.' },
+        'hub.export.readFailed': { en: 'Export stopped. Could not read {collections}.',
+                                   el: 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.' },
         'hub.export.failed': { en: 'Error exporting data: {msg}',
             el: 'Σφάλμα στην εξαγωγή των δεδομένων: {msg}' },
         'hub.export.bundleDone': { en: 'Exported research bundle for {n} sessions, plus {q} questionnaire response(s).',

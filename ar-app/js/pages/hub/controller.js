@@ -13992,29 +13992,19 @@
             if (!db || !uid) return { docs: [] };
             // Shared with the other Admin Export for a minute (adminExportRead).
             return adminExportRead(['paperProgress', 'teacherUid', uid], () => db.collection('paperProgress')
-                .where('teacherUid', '==', uid).get())
-                .catch((e) => {
-                    console.warn('[paperProgress] export read failed:', e);
-                    return { docs: [] };
-                });
+                .where('teacherUid', '==', uid).get());
         }
 
         // The provisional→final id crosswalk. Rows written before a
         // device's central reservation landed are keyed on a PROVISIONAL id,
         // and the link to the student's final S### lived only in the crosswalk
         // collection, which no export emitted — so from the CSVs those rows
-        // belonged to a student who appeared nowhere else. `list` is
-        // teacher-only by rules, hence the catch: a denied read must degrade
-        // to an empty table, not abort the whole export.
+        // belonged to a student who appeared nowhere else.
         async function fetchIdCrosswalk(db) {
             if (!db) return { docs: [] };
             // Shared with the other Admin Export for a minute (adminExportRead).
             return adminExportRead(['pseudonymised_ids', 'entityType', 'student'], () => db.collection('pseudonymised_ids')
-                .where('entityType', '==', 'student').get())
-                .catch((e) => {
-                    console.warn('[idCrosswalk] export read failed:', e);
-                    return { docs: [] };
-                });
+                .where('entityType', '==', 'student').get());
         }
 
         // Export data as CSV
@@ -14108,14 +14098,34 @@
             return entry.promise;
         }
 
+        // Wait for all six collections before starting even the first download.
+        async function readAdminExport(db) {
+            const reads = {
+                sessions: adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get()),
+                events: adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get()),
+                questionnaires: adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get()),
+                paper_micro_surveys: adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get()),
+                paperProgress: fetchOwnedPaperProgress(db),
+                pseudonymised_ids: fetchIdCrosswalk(db),
+            };
+            const results = await Promise.allSettled(Object.values(reads));
+            const failed = Object.keys(reads).filter((name, i) => results[i].status === 'rejected');
+            if (failed.length) {
+                mvAlert(hubT('hub.export.readFailed', 'Export stopped. Could not read {collections}.').replace('{collections}', failed.join(', ')));
+                return null;
+            }
+            return results.map((r) => r.value);
+        }
+
         async function exportDataCSV() {
             if (!window.DataExport) {
                 mvAlert(hubT('hub.export.noModule', 'DataExport module not loaded. Please include analytics/data-export.js.'));
                 return;
             }
             try {
-                const sessionsSnap = await adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
-                const eventsSnap = await adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get());
+                const snapshots = await readAdminExport(db);
+                if (!snapshots) return;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
                 // Drop docs mid-erasure before they reach an export.
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
@@ -14132,14 +14142,6 @@
                 // missing from the download entirely. Pseudonymous by
                 // construction; paper progress is de-identified in the
                 // converter. Scoped like sessions: a teacher reads her own.
-                const [qSnap, pmSnap, ppSnap, xwSnap] = await Promise.all([
-                    adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get())
-                        .catch(() => ({ docs: [] })),
-                    adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get())
-                        .catch(() => ({ docs: [] })),
-                    fetchOwnedPaperProgress(db),
-                    fetchIdCrosswalk(db),
-                ]);
                 const questionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const microSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const paperProgress = window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() }));
@@ -14183,8 +14185,9 @@
                 return;
             }
             try {
-                const sessionsSnap = await adminExportRead('sessions', () => scopeResearchQuery(db.collection('sessions')).get());
-                const eventsSnap = await adminExportRead('events', () => scopeResearchQuery(db.collection('events')).get());
+                const snapshots = await readAdminExport(db);
+                if (!snapshots) return;
+                const [sessionsSnap, eventsSnap, qSnap, pmSnap, ppSnap, xwSnap] = snapshots;
                 const sessions = window.MarsErasure.keep(sessionsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 // And the e2e suite's probe fixtures, as on every service read.
@@ -14195,16 +14198,10 @@
 
                 // Add the research instruments (psychometrics + paper measures)
                 // to the same bundle, so the JSON export is complete too.
-                const [qSnap, pmSnap, ppSnap, xwSnap] = await Promise.all([
-                    adminExportRead('questionnaires', () => scopeResearchQuery(db.collection('questionnaires')).get())
-                        .catch(() => ({ docs: [] })),
-                    adminExportRead('paper_micro_surveys', () => scopeResearchQuery(db.collection('paper_micro_surveys')).get())
-                        .catch(() => ({ docs: [] })),
-                    fetchOwnedPaperProgress(db),
-                    fetchIdCrosswalk(db),
-                ]);
-                bundle.questionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
-                bundle.paper_micro_surveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
+                bundle.questionnaires = window.DataExport.flattenQuestionnaires(
+                    window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                bundle.paper_micro_surveys = window.DataExport.flattenPaperMicroSurveys(
+                    window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() })));
                 bundle.paper_progress = window.DataExport.flattenPaperProgress(
                     window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })));
                 bundle.id_crosswalk = window.DataExport.flattenIdCrosswalk(

@@ -11,9 +11,8 @@
  *
  * REQUIRES analytics/erasure-filter.js to be loaded first: every Firestore
  * read here goes through window.MarsErasure.keep() so docs mid-erasure never
- * reach an export. Without it the reads throw into their own catch and
- * export nothing, which fails closed rather than leaking, but it fails
- * silently. analytics/teacher-dashboard.html loads the filter, then
+ * reach an export. Without it the reads fail and the download stops.
+ * analytics/teacher-dashboard.html loads the filter, then
  * export-seams.js, then research-analytics-export.js.
  *
  * Wrapped in an IIFE, and it has to stay wrapped. The three export
@@ -140,7 +139,19 @@ const READ_MEMO_TTL_MS = 60 * 1000;
 class ResearchAnalyticsExport {
     constructor() {
         this._db = null;
+        this._readErrors = new Set();
         this.version = '2.0.0';
+    }
+
+    // One check per download, including all tables and companion files.
+    async checkedExport(build) {
+        this._readErrors.clear();
+        const files = await build();
+        if (this._readErrors.size) {
+            const collections = [...this._readErrors].join(', ');
+            throw Object.assign(new Error('Export read failed: ' + collections), { collections });
+        }
+        return files;
     }
 
     /**
@@ -728,7 +739,7 @@ class ResearchAnalyticsExport {
         const surveys = await this.getPaperMicroSurveys(options);
         const formatted = surveys.map(s => ({
             micro_survey_id: s.id,
-            station_id: s.stationId,
+            station_id: this._paperStationId(s.stationId),
             student_id: this.anonymizeId(s.studentId),
             timestamp: this.formatDate(s.timestamp),
             // Manipulation Check
@@ -771,6 +782,7 @@ class ResearchAnalyticsExport {
             return window.MarsErasure.keep(snap.docs)
                 .map(d => Object.assign({ id: d.id }, d.data() || {}));
         } catch (e) {
+            this._readErrors.add('paperProgress');
             console.warn('Error fetching paper progress:', e);
             return [];
         }
@@ -799,7 +811,7 @@ class ResearchAnalyticsExport {
             for (const wk of Object.keys(weeks)) {
                 const entries = weeks[wk] || {};
                 for (const code of Object.keys(entries)) {
-                    const key = this._participantKey(code);
+                    const key = this._participantKey(code, doc.teacherUid);
                     if (!key) continue;
                     if (!out.has(key)) out.set(key, { attended: 0, recorded: 0 });
                     const acc = out.get(key);
@@ -884,7 +896,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: s.classId,
+                class_id: this.anonymizeId(s.classId),
                 timestamp: this.formatDate(s.timestamp),
                 age: s.age, gender: s.gender, l1: s.l1,
                 years_english: s.years_english,
@@ -913,7 +925,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: s.classId,
+                class_id: this.anonymizeId(s.classId),
                 timestamp: this.formatDate(s.timestamp),
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
@@ -947,7 +959,7 @@ class ResearchAnalyticsExport {
             return {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
-                class_id: s.classId,
+                class_id: this.anonymizeId(s.classId),
                 timestamp: this.formatDate(s.timestamp),
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
@@ -998,6 +1010,7 @@ class ResearchAnalyticsExport {
             const docs = await this._readResearchCollection('observer_codes');
             return window.MarsErasure.keep(docs).map((doc) => ({ id: doc.id, ...doc.data() }));
         } catch (e) {
+            this._readErrors.add('observer_codes');
             console.warn('Error fetching observer codes:', e);
             return [];
         }
@@ -1138,7 +1151,7 @@ class ResearchAnalyticsExport {
         for (const session of latestFirst) {
             const team = teamKeyOf(session);
             if (!team) continue;
-            const pkey = this._participantKey(session.participantId);
+            const pkey = this._participantKey(session.participantId, session.teacherUid);
             // The newest session names the student's team.
             if (pkey && !teamOfParticipant.has(pkey)) teamOfParticipant.set(pkey, team);
             const week = weekOf(session);
@@ -1169,7 +1182,7 @@ class ResearchAnalyticsExport {
         const waveMeans = (rows) => {
             const byTeam = new Map();
             for (const r of rows || []) {
-                const team = teamOfParticipant.get(this._participantKey(r.studentId));
+                const team = teamOfParticipant.get(this._participantKey(r.studentId, r.teacherUid));
                 if (!team) continue;
                 if (!byTeam.has(team)) byTeam.set(team, { n: 0, sums: {}, counts: {} });
                 const t = byTeam.get(team);
@@ -1293,9 +1306,11 @@ class ResearchAnalyticsExport {
      * either. Multi-id filing remains the fix for that, and is deliberately not
      * folded in here.
      */
-    _participantKey(rawId) {
+    _participantKey(rawId, teacherUid) {
         if (!rawId) return null;
-        return this.anonymizeId(rawId);
+        const key = this.anonymizeId(rawId);
+        // P_ codes can repeat across teachers. Only the internal join uses the uid.
+        return key ? `${teacherUid || ''}|${key}` : null;
     }
 
     /**
@@ -1338,7 +1353,7 @@ class ResearchAnalyticsExport {
             delayeds = delayeds.filter(own);
         }
 
-        // Roster, keyed on the participant pseudonym. Insertion order is
+        // Roster, keyed on teacher and participant pseudonym. Insertion order is
         // sessions-then-surveys, which keeps the CSV stable across runs.
         const roster = new Map();
         const bucket = (key) => {
@@ -1350,14 +1365,14 @@ class ResearchAnalyticsExport {
 
         let unkeyed = 0;
         for (const s of sessions) {
-            const key = this._participantKey(s.participantId);
+            const key = this._participantKey(s.participantId, s.teacherUid);
             if (!key) { unkeyed++; continue; }   // dropped, not emitted under a uid
             bucket(key).sessions.push(s);
         }
         for (const [wave, rows] of [['pretest', pretests], ['posttest', posttests],
                                     ['delayed', delayeds]]) {
             for (const r of rows) {
-                const key = this._participantKey(r.studentId);
+                const key = this._participantKey(r.studentId, r.teacherUid);
                 if (!key) { unkeyed++; continue; }
                 const b = bucket(key);
                 // _dedupeWave has already collapsed each wave to one
@@ -1390,8 +1405,9 @@ class ResearchAnalyticsExport {
             weeksOverall.add(w);
             const cls = s.classId || s.classCode;
             if (!cls) continue;
-            if (!weeksByClass.has(cls)) weeksByClass.set(cls, new Set());
-            weeksByClass.get(cls).add(w);
+            const classKey = `${s.teacherUid || ''}|${cls}`;
+            if (!weeksByClass.has(classKey)) weeksByClass.set(classKey, new Set());
+            weeksByClass.get(classKey).add(w);
         }
 
         // The teacher level: uid -> TCH#, from the stamps on the teacher docs
@@ -1409,17 +1425,17 @@ class ResearchAnalyticsExport {
 
         for (const student of roster.values()) {
             const studentSessions = student.sessions;
-            const studentStations = stations.filter(s => s.student_id === student.key);
+            const studentStations = stations.filter(s => s.participantKey === student.key);
             const pretest = student.pretest;
             const posttest = student.posttest;
             const delayed = student.delayed;   // T3, the retention wave
 
             // Most recent session first — the source for the roster columns
-            // and CEFR below. Sessions arrive localStorage-then-Firestore, so
-            // the array order carries no meaning; sort explicitly.
+            // and CEFR below. The read order carries no recency information.
             const byRecency = studentSessions.slice().sort((a, b) =>
                 String(b.startTime || '').localeCompare(String(a.startTime || '')));
             const latest = byRecency[0] || null;
+            const teacherUid = latest?.teacherUid || pretest?.teacherUid || posttest?.teacherUid || delayed?.teacherUid;
 
             // Calculate session-level aggregates. Distinct WEEKS, not raw
             // session count: a student who reloaded mid-lesson has two session
@@ -1430,7 +1446,7 @@ class ResearchAnalyticsExport {
                 if (w !== null) weeksAttended.add(w);
             }
             const cls = latest && (latest.classId || latest.classCode);
-            const expectedWeeks = (cls && weeksByClass.get(cls)) || weeksOverall;
+            const expectedWeeks = (cls && weeksByClass.get(`${latest.teacherUid || ''}|${cls}`)) || weeksOverall;
             let sessionsAttended = weeksAttended.size;
             let sessionsExpected = expectedWeeks.size || null;
             // Which register the two numbers above were counted from, so a 0
@@ -1500,7 +1516,7 @@ class ResearchAnalyticsExport {
             const assigned = byRecency.map(s => s.condition)
                 .find(c => c && c !== 'not_assigned');
             const condition = this.mapCondition(
-                assigned || pretest?.condition || posttest?.condition);
+                assigned || pretest?.condition || posttest?.condition || delayed?.condition);
             const { medium, mechanism } = this.deriveFactors(condition);
 
             // PAPER-arm attendance does not live in `sessions` — the paper
@@ -1547,12 +1563,11 @@ class ResearchAnalyticsExport {
                 byRecency, [pretest, posttest, delayed]);
 
             analysisRecords.push({
-                student_id: student.key,
-                // Roster columns come from the student's own sessions. The
-                // students doc carried none of the roster columns.
+                student_id: this.anonymizeId(latest?.participantId || pretest?.studentId || posttest?.studentId || delayed?.studentId),
+                // Questionnaires also carry the class and owner for survey-only rows.
                 team_id: this.teamIdOf(latest),
                 class_id: this.anonymizeId(latest?.classId || latest?.classCode ||
-                                           pretest?.classId || posttest?.classId),
+                                           pretest?.classId || posttest?.classId || delayed?.classId),
                 // The teacher's TCH#. It was empty on every row: a Firebase
                 // uid only translates through PseudonymisedIds' teacher map,
                 // and nothing called assignTeacherId to fill it. The hub now
@@ -1562,12 +1577,12 @@ class ResearchAnalyticsExport {
                 // reads the local map first, then that stamp. Still empty for a
                 // teacher who has not opened the hub since, and fails closed
                 // as before for anything else. Same position (pinned).
-                teacher_id: this.teacherIdOf(latest?.teacherUid, teacherStamps),
+                teacher_id: this.teacherIdOf(teacherUid, teacherStamps),
                 // The SCH# of the school the owning teacher set on her hub
                 // profile (teachers/{uid}.pseudonymousSchoolId). Empty for a
                 // teacher who has set none, or a row with no owning teacher:
                 // never a hash of undefined. Same position (pinned).
-                school_id: this.schoolIdOf(latest?.teacherUid, schoolStamps),
+                school_id: this.schoolIdOf(teacherUid, schoolStamps),
                 condition,
                 medium,
                 mechanism,
@@ -1684,14 +1699,14 @@ class ResearchAnalyticsExport {
 
         const keys = new Set();
         for (const s of (sessions || [])) {
-            const k = s && this._participantKey(s.participantId);
+            const k = s && this._participantKey(s.participantId, s.teacherUid);
             if (k) keys.add(k);
         }
         const paper = paperAttendance || await this._paperAttendanceByStudent();
         paper.forEach((_, k) => keys.add(k));
         for (const r of (waves || [])) {
-            const k = r && this._participantKey(r.studentId);
-            const p = r && r.paperStudentId && this._participantKey(r.paperStudentId);
+            const k = r && this._participantKey(r.studentId, r.teacherUid);
+            const p = r && r.paperStudentId && this._participantKey(r.paperStudentId, r.teacherUid);
             if (k && p && keys.has(k)) keys.add(p);
         }
 
@@ -1699,7 +1714,7 @@ class ResearchAnalyticsExport {
             if (!r) return false;
             if (r.teacherUid && r.teacherUid === scope.uid) return true;
             return [r.studentId, r.paperStudentId].some((id) => {
-                const k = id ? this._participantKey(id) : null;
+                const k = id ? this._participantKey(id, r.teacherUid) : null;
                 return !!(k && keys.has(k));
             });
         };
@@ -1757,12 +1772,13 @@ class ResearchAnalyticsExport {
                 }
             }
         } catch (e) {
+            this._readErrors.add('teacherClasses');
             console.warn('analysis_main: the class lists could not be read; arm_check is unknown', e);
         }
 
         const members = new Set();
         const note = (id, owner, classId) => {
-            const key = (typeof id === 'string' && id) ? this._participantKey(id) : null;
+            const key = (typeof id === 'string' && id) ? this._participantKey(id, owner) : null;
             if (!key) return;
             members.add(key);
             if (!out.joined.has(key)) out.joined.set(key, []);
@@ -1781,6 +1797,7 @@ class ResearchAnalyticsExport {
             }
             teamsComplete = complete;
         } catch (e) {
+            this._readErrors.add('teams');
             console.warn('analysis_main: the teams could not be read; never_joined_class is empty', e);
         }
         // The reader's own log only: the rules list it by owner, admin or not.
@@ -1885,14 +1902,14 @@ class ResearchAnalyticsExport {
             // and two nulls must not compare equal or every unmappable survey
             // would join to every unmappable session.
             const sessionWeek = session.weekNumber ?? this.extractWeekNumber(session.scenarioId);
-            const sessionStudent = this.anonymizeId(session.participantId);
+            const sessionStudent = this._participantKey(session.participantId, session.teacherUid);
             const sessionSurveys = (sessionStudent === null ||
                                     sessionWeek === null || sessionWeek === undefined)
                 ? []
                 : paperSurveys.filter(s => {
                     const p = this._parsePaperStationId(s.stationId);
                     return p && p.week === Number(sessionWeek) &&
-                        this.anonymizeId(s.studentId) === sessionStudent;
+                        this._participantKey(s.studentId, s.teacherUid) === sessionStudent;
                 });
 
             // Aggregate station metrics for the session
@@ -1966,7 +1983,7 @@ class ResearchAnalyticsExport {
                 // extension scenario. week_number stays the class's week.
                 scenario_kind: this.scenarioKind(session.scenarioId)
             });
-            seenStudentWeeks.add(`${this.anonymizeId(session.participantId)}|${sessionWeek}`);
+            seenStudentWeeks.add(`${sessionStudent}|${sessionWeek}`);
         }
 
         // The paper arm had no row in analysis_longitudinal at all.
@@ -1996,7 +2013,7 @@ class ResearchAnalyticsExport {
         const paperByStudentWeek = new Map();
         for (const s of paperSurveys) {
             const parsed = this._parsePaperStationId(s.stationId);
-            const student = this.anonymizeId(s.studentId);
+            const student = this._participantKey(s.studentId, s.teacherUid);
             if (!parsed || student === null) continue;          // fail closed, never guess
             const key = `${student}|${parsed.week}`;
             if (seenStudentWeeks.has(key)) continue;            // the AR loop already emitted it
@@ -2011,7 +2028,7 @@ class ResearchAnalyticsExport {
             const speaking = this.calculateMean(
                 rows.map(r => r.speakingAmount).filter(v => typeof v === 'number'));
             longitudinalRecords.push({
-                student_id: student,
+                student_id: this.anonymizeId(rows[0].studentId),
                 team_id: null,
                 class_id: null,
                 condition: cond,
@@ -2055,59 +2072,56 @@ class ResearchAnalyticsExport {
         // earlier one read (see _memoRead), however long the batch takes.
         const releaseReads = this._holdReads();
         try {
-            const { conditionFilter = 'ALL', dateRange, format = 'csv' } = options;
+            const { dateRange, format = 'csv' } = options;
             const exportDate = new Date().toISOString().split('T')[0];
-            const filterSuffix = conditionFilter === 'ALL' ? 'ALL' : conditionFilter;
 
             const exports = {};
 
             // Hierarchy tables
-            exports[`MARSVET_schools_${exportDate}_${filterSuffix}.${format}`] =
+            exports[`MARSVET_schools_${exportDate}.${format}`] =
                 await this.exportSchools({ format });
-            exports[`MARSVET_teachers_${exportDate}_${filterSuffix}.${format}`] =
+            exports[`MARSVET_teachers_${exportDate}.${format}`] =
                 await this.exportTeachers({ format });
-            exports[`MARSVET_classes_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportClasses({ format, conditionFilter });
-            exports[`MARSVET_teams_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportTeams({ format, conditionFilter });
+            exports[`MARSVET_classes_${exportDate}.${format}`] =
+                await this.exportClasses({ format });
+            exports[`MARSVET_teams_${exportDate}.${format}`] =
+                await this.exportTeams({ format });
             // MARSVET_students_*.csv is deliberately NOT emitted: five of its six columns
             // would be null for every student because the source docs never held them.
 
             // Session and station data
-            exports[`MARSVET_sessions_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportSessions({ format, conditionFilter, dateRange });
-            exports[`MARSVET_stations_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportStations({ format, conditionFilter, dateRange });
+            exports[`MARSVET_sessions_${exportDate}.${format}`] =
+                await this.exportSessions({ format, dateRange });
+            exports[`MARSVET_stations_${exportDate}.${format}`] =
+                await this.exportStations({ format, dateRange });
 
             // Survey data
-            exports[`MARSVET_pretest_surveys_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportPretestSurveys({ format, conditionFilter });
-            exports[`MARSVET_posttest_surveys_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportPosttestSurveys({ format, conditionFilter });
-            exports[`MARSVET_delayed_posttest_surveys_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportDelayedSurveys({ format, conditionFilter });
+            exports[`MARSVET_pretest_surveys_${exportDate}.${format}`] =
+                await this.exportPretestSurveys({ format });
+            exports[`MARSVET_posttest_surveys_${exportDate}.${format}`] =
+                await this.exportPosttestSurveys({ format });
+            exports[`MARSVET_delayed_posttest_surveys_${exportDate}.${format}`] =
+                await this.exportDelayedSurveys({ format });
 
-            // Paper micro-surveys + teacher progress log (only if PAPER conditions)
-            if (conditionFilter === 'ALL' || conditionFilter.startsWith('PAPER_')) {
-                exports[`MARSVET_paper_micro_surveys_${exportDate}_PAPER_ONLY.${format}`] =
-                    await this.exportPaperMicroSurveys({ format, conditionFilter: 'PAPER_ONLY' });
-                exports[`MARSVET_paper_progress_${exportDate}_PAPER_ONLY.${format}`] =
-                    await this.exportPaperProgress({ format });
-            }
+            // Paper micro-surveys + teacher progress log
+            exports[`MARSVET_paper_micro_surveys_${exportDate}.${format}`] =
+                await this.exportPaperMicroSurveys({ format });
+            exports[`MARSVET_paper_progress_${exportDate}.${format}`] =
+                await this.exportPaperProgress({ format });
 
             // The manipulation check, team x week.
-            exports[`MARSVET_manipulation_check_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportManipulationCheck({ format, conditionFilter, dateRange });
+            exports[`MARSVET_manipulation_check_${exportDate}.${format}`] =
+                await this.exportManipulationCheck({ format, dateRange });
 
             // The paper arm's observer-coded process measures, team x station.
-            exports[`MARSVET_observer_codes_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportObserverCodes({ format, conditionFilter });
+            exports[`MARSVET_observer_codes_${exportDate}.${format}`] =
+                await this.exportObserverCodes({ format });
 
             // Analysis views
-            exports[`MARSVET_analysis_main_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportAnalysisMain({ format, conditionFilter });
-            exports[`MARSVET_analysis_longitudinal_${exportDate}_${filterSuffix}.${format}`] =
-                await this.exportAnalysisLongitudinal({ format, conditionFilter });
+            exports[`MARSVET_analysis_main_${exportDate}.${format}`] =
+                await this.exportAnalysisMain({ format });
+            exports[`MARSVET_analysis_longitudinal_${exportDate}.${format}`] =
+                await this.exportAnalysisLongitudinal({ format });
 
             return exports;
         } finally {
@@ -2119,7 +2133,7 @@ class ResearchAnalyticsExport {
      * Download all exports as separate files
      */
     async downloadAllExports(options = {}) {
-        const exports = await this.exportAllTables(options);
+        const exports = await this.checkedExport(() => this.exportAllTables(options));
 
         Object.entries(exports).forEach(([filename, content], index) => {
             setTimeout(() => {
@@ -2199,7 +2213,7 @@ class ResearchAnalyticsExport {
 
         const formatted = surveys.map(s => ({
             micro_survey_id: s.id || `micro_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-            station_id: s.stationId || '',
+            station_id: this._paperStationId(s.stationId),
             student_id: this.anonymizeId(s.studentId),
             timestamp: this.formatDateTime(s.timestamp),
             // RQ2 proxy metrics
@@ -2323,7 +2337,7 @@ class ResearchAnalyticsExport {
      * Download the 3 research export files
      */
     async downloadResearchExports(options = {}) {
-        const exports = await this.exportResearchData(options);
+        const exports = await this.checkedExport(() => this.exportResearchData(options));
 
         Object.entries(exports).forEach(([filename, content], index) => {
             setTimeout(() => {
@@ -2406,6 +2420,8 @@ class ResearchAnalyticsExport {
                 };
             });
         } catch (e) {
+            // Only a non-admin expects a refusal and reads their own stamps instead.
+            if (e?.code !== 'permission-denied' || (await this._classScope())?.isAdmin) this._readErrors.add('teachers');
             console.warn('Error fetching teachers:', e);
             return [];
         }
@@ -2468,6 +2484,7 @@ class ResearchAnalyticsExport {
             const filter = options.conditionFilter;
             return (filter && filter !== 'ALL') ? rows.filter((r) => r.condition === filter) : rows;
         } catch (e) {
+            this._readErrors.add('teacherClasses');
             console.warn('Error fetching classes:', e);
             return [];
         }
@@ -2498,6 +2515,7 @@ class ResearchAnalyticsExport {
                     pins.set(doc.id, (doc.data() || {}).assignments || {});
                 }
             } catch (e) {
+                this._readErrors.add('teacherConditions');
                 console.warn('classes: the research-arm pins could not be read', e);
             }
             return { lists, pins };
@@ -2512,6 +2530,7 @@ class ResearchAnalyticsExport {
                 () => this.db.collection('teacherConditions').doc(uid).get());
             if (pin && pin.exists) pins.set(uid, (pin.data() || {}).assignments || {});
         } catch (e) {
+            this._readErrors.add('teacherConditions');
             console.warn('classes: the research-arm pins could not be read', e);
         }
         return { lists, pins };
@@ -2546,10 +2565,11 @@ class ResearchAnalyticsExport {
             const { docs } = await this._teamDocs();
             const teams = window.MarsErasure.keep(docs)
                 .map(doc => this._exportableTeam(doc.id, doc.data()));
-            return teams.length > 0 ? teams : this.getLocalTeams();
+            return teams;
         } catch (e) {
+            this._readErrors.add('teams');
             console.warn('Error fetching teams:', e);
-            return this.getLocalTeams();
+            return [];
         }
     }
 
@@ -2568,12 +2588,15 @@ class ResearchAnalyticsExport {
             const snap = await this._memoRead(['teams'], () => this.db.collection('teams').get());
             return { docs: snap.docs, complete: true };
         } catch (e) {
-            if (!(e && e.code === 'permission-denied')) throw e;
+            if (e?.code !== 'permission-denied' || (await this._classScope())?.isAdmin) throw e;
         }
         const docs = [];
         let uid = null;
         try { uid = (firebase.auth().currentUser || {}).uid || null; } catch (_) { uid = null; }
-        if (!uid) return { docs, complete: false };
+        if (!uid) {
+            this._readErrors.add('teams');
+            return { docs, complete: false };
+        }
         let complete = true;
         const seen = new Set();
         for (const owner of [uid, 'teacher']) {
@@ -2583,6 +2606,7 @@ class ResearchAnalyticsExport {
             // Callers filter the documents (MarsErasure.keep).
             for (const d of snap.docs) { if (!seen.has(d.id)) { seen.add(d.id); docs.push(d); } }
         }
+        if (!complete) this._readErrors.add('teams');
         return { docs, complete };
     }
 
@@ -2598,7 +2622,7 @@ class ResearchAnalyticsExport {
                     : Object.values(parsed);
                 return list.map(t => this._exportableTeam(t && t.id, t));
             }
-        } catch (e) {}
+        } catch (e) { this._readErrors.add('teams'); }
         return [];
     }
 
@@ -2684,6 +2708,7 @@ class ResearchAnalyticsExport {
         const sid = String(id || '');
         if (!sid) return false;
         if (sid.indexOf('demo_') === 0) return true;
+        if (this.db) return false;
         try {
             const registered = JSON.parse(localStorage.getItem('la_demo_session_ids') || '[]');
             return Array.isArray(registered) && registered.indexOf(sid) !== -1;
@@ -2717,9 +2742,9 @@ class ResearchAnalyticsExport {
     async getSessions(options = {}) {
         const sessions = [];
 
-        // Get from localStorage
+        // Only a database-free export may read sessions from this browser.
         try {
-            const sessionIds = JSON.parse(localStorage.getItem('la_sessions') || '[]');
+            const sessionIds = this.db ? [] : JSON.parse(localStorage.getItem('la_sessions') || '[]');
             for (const id of sessionIds) {
                 if (this._isDemoSessionId(id)) continue;
                 const data = localStorage.getItem(`la_session_${id}`);
@@ -2728,7 +2753,7 @@ class ResearchAnalyticsExport {
                     sessions.push(parsed.session);
                 }
             }
-        } catch (e) {}
+        } catch (e) { this._readErrors.add('sessions'); }
 
         // Get from Firebase
         if (this.db) {
@@ -2758,11 +2783,10 @@ class ResearchAnalyticsExport {
                     if (this._isDemoSessionId(doc.id)) return;
                     if (this._isE2eProbe(doc.data())) { this._e2eProbeSessionIds.add(doc.id); return; }
                     const data = { id: doc.id, sessionId: doc.id, ...doc.data() };
-                    if (!sessions.find(s => s.sessionId === data.sessionId)) {
-                        sessions.push(data);
-                    }
+                    sessions.push(data);
                 });
             } catch (e) {
+                this._readErrors.add('sessions');
                 console.warn('Error fetching sessions from Firebase:', e);
             }
         }
@@ -3011,9 +3035,9 @@ class ResearchAnalyticsExport {
     async getEvents(dateRange = null) {
         const events = [];
 
-        // Get from localStorage
+        // Use the same single source as getSessions.
         try {
-            const sessionIds = JSON.parse(localStorage.getItem('la_sessions') || '[]');
+            const sessionIds = this.db ? [] : JSON.parse(localStorage.getItem('la_sessions') || '[]');
             for (const id of sessionIds) {
                 if (this._isDemoSessionId(id)) continue;
                 const data = localStorage.getItem(`la_session_${id}`);
@@ -3024,7 +3048,7 @@ class ResearchAnalyticsExport {
                     }
                 }
             }
-        } catch (e) {}
+        } catch (e) { this._readErrors.add('events'); }
 
         // Get from Firebase
         if (this.db) {
@@ -3060,26 +3084,15 @@ class ResearchAnalyticsExport {
                 });
                 kept.forEach(data => { if (!probeIds.has(data.sessionId)) events.push(data); });
             } catch (e) {
+                this._readErrors.add('events');
                 console.warn('Error fetching events from Firebase:', e);
             }
         }
 
-        // One row per event.
-        //
-        // The two sources above overlap BY CONSTRUCTION: every document in the
-        // Firestore set was written from the same localStorage array being read
-        // from disk, here or on another device. Nothing deduped them, so an
-        // export run on a machine that had itself been in a lesson counted its
-        // own events twice — and until recently the platform also wrote a
-        // second Firestore copy of every event on the next page load, which is
-        // why analytics/teacher-dashboard.html has deduped by eventId for a
-        // while and says so in its own comment. The exports never did.
-        //
-        // Kept as a belt even though the writer-side cause is fixed: the
-        // offline queue and the localStorage replay are still two retries for
-        // one failed write, and an export must not be the thing that turns a
-        // rare double-send into a wrong number in a paper.
-        return this._dedupeByEventId(events);
+        // Retries can duplicate a write. Random document ids do not order drafts.
+        return this._dedupeByEventId(events).sort((a, b) =>
+            String(a.timestamp || '').localeCompare(String(b.timestamp || '')) ||
+            String(a.eventId || '').localeCompare(String(b.eventId || '')));
     }
 
     /**
@@ -3120,6 +3133,8 @@ class ResearchAnalyticsExport {
 
             for (const [stationNum, stationData] of Object.entries(stationEvents)) {
                 const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents);
+                // Analysis only. The exported station table never receives this join key.
+                record.participantKey = this._participantKey(session.participantId, session.teacherUid);
                 stationRecords.push(record);
             }
         }
@@ -3166,6 +3181,7 @@ class ResearchAnalyticsExport {
                 .map(doc => ({ ...doc.data(), id: doc.id }));
             return this._dedupeWave(rows, timepoint);
         } catch (e) {
+            this._readErrors.add('questionnaires');
             console.warn(`Error fetching ${timepoint} questionnaires:`, e);
             return [];
         }
@@ -3174,7 +3190,7 @@ class ResearchAnalyticsExport {
     /**
      * Collapse a wave to one response per participant.
      *
-     * (studentId, timepoint) is meant to be unique, and nothing enforces it:
+     * (teacherUid, studentId, timepoint) is meant to be unique, and nothing enforces it:
      * research-questionnaire.html's one-wave-one-answer lock is device-local
      * localStorage and is deliberately disabled at the shared kiosk, so a
      * second device, a cleared browser or a kiosk double-submit all file a
@@ -3203,8 +3219,9 @@ class ResearchAnalyticsExport {
             if (!r) return;
             const sid = String(r.studentId || '').trim();
             if (!sid) { loose.push({ ...r, duplicate_wave_count: 1 }); return; }
-            if (!groups.has(sid)) groups.set(sid, []);
-            groups.get(sid).push(r);
+            const key = `${r.teacherUid || ''}|${sid}`;
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(r);
         });
         const out = [];
         let collapsed = 0;
@@ -3242,6 +3259,7 @@ class ResearchAnalyticsExport {
                 async () => (await this._surveyCollection('paper_micro_surveys')).get());
             return window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
         } catch (e) {
+            this._readErrors.add('paper_micro_surveys');
             console.warn('Error fetching paper micro surveys:', e);
             return [];
         }
@@ -3364,7 +3382,7 @@ class ResearchAnalyticsExport {
     _conditionForStudent(studentKey, pretests, posttests) {
         for (const rows of [pretests || [], posttests || []]) {
             for (const r of rows) {
-                if (this.anonymizeId(r.studentId) === studentKey && r.condition) return r.condition;
+                if (this._participantKey(r.studentId, r.teacherUid) === studentKey && r.condition) return r.condition;
             }
         }
         return undefined;
@@ -3373,6 +3391,13 @@ class ResearchAnalyticsExport {
     _parsePaperStationId(stationId) {
         const m = /^paper_(.+)_W(\d+)_S(\d+)$/.exec(String(stationId || ''));
         return m ? { classToken: m[1], week: Number(m[2]), station: Number(m[3]) } : null;
+    }
+
+    _paperStationId(stationId) {
+        const p = this._parsePaperStationId(stationId);
+        if (!p) return null;
+        const cls = this.anonymizeId(p.classToken);
+        return `paper_${cls ? cls + '_' : ''}W${p.week}_S${p.station}`;
     }
 
     extractWeekNumber(scenarioId) {
@@ -3530,7 +3555,9 @@ class ResearchAnalyticsExport {
             const snapshot = await this._teachersList();
             window.MarsErasure.keep(snapshot.docs).forEach((doc) => take(doc.id, doc.data() || {}));
             return { teachers: out, schools };
-        } catch (e) { /* not an admin: the list is denied; read the own doc below */ }
+        } catch (e) {
+            if (e?.code !== 'permission-denied' || (await this._classScope())?.isAdmin) this._readErrors.add('teachers');
+        }
         try {
             const scope = (typeof window !== 'undefined') && window.MARSVET_TEACHER_SCOPE;
             let uid = scope && scope.uid;
@@ -3542,8 +3569,9 @@ class ResearchAnalyticsExport {
                 const doc = await this._memoRead(['teachers', 'doc', uid],
                     () => this.db.collection('teachers').doc(uid).get());
                 if (doc && doc.exists) take(uid, doc.data() || {});
-            }
+            } else this._readErrors.add('teachers');
         } catch (e) {
+            this._readErrors.add('teachers');
             console.warn('teacher pseudonyms: the teacher doc could not be read', e);
         }
         return { teachers: out, schools };
@@ -3721,9 +3749,9 @@ class ResearchAnalyticsExport {
         // shipping labels for absent variables would be a confident, wrong
         // artifact, which is the class of defect the project keeps removing.
         const SHARED = {
-            student_id: 'Pseudonymised student identifier',
+            student_id: 'Pseudonymised student identifier (P_ codes can repeat across teachers)',
             team_id: 'Pseudonymised team identifier',
-            class_id: 'Pseudonymised class identifier',
+            class_id: 'Pseudonymised class identifier (empty if unmapped)',
             condition: 'Experimental cell (2x2)',
             medium: 'Factor 1: delivery medium (AR vs PAPER)',
             mechanism: 'Factor 2: information symmetry (ASYMMETRIC vs SYMMETRIC)',
@@ -3744,7 +3772,7 @@ class ResearchAnalyticsExport {
             ecl_mean: 'Cognitive load: extraneous, mean',
             gcl_mean: 'Cognitive load: germane, mean',
             sessions_attended: 'Sessions attended',
-            sessions_expected: 'Sessions expected',
+            sessions_expected: 'Weeks run by the owning teacher for this class or weeks recorded for the student in the paper log',
             attendance_rate: 'Attendance rate (attended / expected)',
             attendance_source: 'Where attendance was read from (AR sessions vs paper log)',
             avg_word_count: 'Mean words of student-authored content per session — AR ARMS ONLY',
@@ -3792,6 +3820,8 @@ class ResearchAnalyticsExport {
         return [
             '* MARS-VET ' + tableName + ' — SPSS import syntax.',
             '* Generated: ' + new Date().toISOString() + '.',
+            '* analysis_main uses session data, then T1, T2 and T3 for class, condition and teacher. The teacher determines the school.',
+            '* Questionnaire class_id is pseudonymised. Paper station_id is paper_C##_W#_S# or paper_W#_S# if the class is unmapped.',
             '',
             'VARIABLE LABELS',
             '    ' + variableLabels + '.',

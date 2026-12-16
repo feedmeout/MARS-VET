@@ -121,18 +121,14 @@ test('both writers build the document the same way', () => {
 });
 
 test('and the export collapses any duplicate that still reaches it', () => {
-    // Belt as well as braces. getEvents merges localStorage and Firestore,
-    // two sources that overlap by construction (every Firestore doc was
-    // written from the same array being read from disk), so without a dedupe
-    // an export run on a machine that had itself been in a lesson would
-    // count its own events twice, before any double-write.
+    // Either source can have duplicate events from a retried write.
     const rae = read('ar-app/analytics/research-analytics-export.js');
     const b = code(rae);
     const at = b.indexOf('async getEvents(dateRange = null) {');
     assert.notEqual(at, -1);
     const fn = b.slice(at, b.indexOf('\n    }', at));
-    assert.match(fn, /return this\._dedupeByEventId\(events\);/);
-    assert.ok(!/^\s*return events;\s*$/m.test(fn), 'the raw merge must not be returned');
+    assert.match(fn, /return this\._dedupeByEventId\(events\)\.sort\(/);
+    assert.ok(!/^\s*return events;\s*$/m.test(fn), 'raw events must not be returned');
 
     const d = body(b, '_dedupeByEventId(events) {');
     assert.match(d, /const id = e && e\.eventId;/, 'the only field stable across both copies');

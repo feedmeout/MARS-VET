@@ -96,8 +96,9 @@ test('both hub exports go through one owner-scoped read', () => {
     const helperAt = HUB.indexOf('async function fetchOwnedPaperProgress(db)');
     const helper = HUB.slice(helperAt, helperAt + 700);
     assert.match(helper, /\.where\('teacherUid', '==', uid\)/);
-    assert.equal(HUB.split('fetchOwnedPaperProgress(db)').length - 1, 3,
-        'the definition plus exactly two call sites');
+    assert.match(HUB, /paperProgress: fetchOwnedPaperProgress\(db\)/);
+    assert.equal(HUB.split('await readAdminExport(db)').length - 1, 2,
+        'both formats use the shared reads');
     for (const r of reads(HUB)) {
         assert.ok(/\.where\(/.test(r) || /\.doc\(/.test(r),
             'no bare collection read may survive: ' + r.slice(0, 80));

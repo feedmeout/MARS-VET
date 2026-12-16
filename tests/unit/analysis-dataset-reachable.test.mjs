@@ -30,6 +30,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
+import { loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -70,6 +71,26 @@ test('the teacher dashboard loads the analysis export module', () => {
     // pages, because a stale list is what let the missing script tag go unnoticed.
     assert.match(DASH, /<script src="research-analytics-export\.js"><\/script>/,
         'the analysis dataset must be producible from a real page');
+});
+
+test('MV-C-06: the public demo refuses both the research hash and the panel button', () => {
+    const window = { __LA_PUBLIC_DEMO: true, location: { hash: '#research-export' } };
+    const panels = [];
+    const show = loadFn(DASH, 'showResearchExportPanel', {
+        window, tdT: (k) => k, _remoteWindowFull: false,
+        document: { getElementById: () => null, createElement: () => ({ style: {}, addEventListener() {} }),
+            body: { appendChild: (p) => panels.push(p.id) } },
+    });
+    const open = loadFn(DASH, 'openResearchExportFromHash', {
+        window, showResearchExportPanel: () => panels.push('hash'),
+    });
+    open();
+    show();
+    assert.deepEqual(panels, []);
+    window.__LA_PUBLIC_DEMO = false;
+    open();
+    show();
+    assert.deepEqual(panels, ['hash', 'research-export-panel']);
 });
 
 test('the seams module still loads before it', () => {
@@ -174,7 +195,7 @@ test('a corrupt demo registry does not take the whole export down', () => {
 
 test('the Firestore side is filtered too, not just localStorage', () => {
     // Demo sessions are local-only today, but the filter must not be written
-    // as though that is guaranteed — the two reads merge into one array.
+    // as though that is guaranteed.
     const at = SRC.indexOf('async getSessions(');
     const body = SRC.slice(at, SRC.indexOf('async getEvents(', at));
     const guards = body.match(/_isDemoSessionId/g) || [];

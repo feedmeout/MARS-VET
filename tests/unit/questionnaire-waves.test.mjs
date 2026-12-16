@@ -32,6 +32,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource } from './page-source.mjs';
+import { loadUmd, MV_CORE } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -151,15 +152,14 @@ test('the page does not invent which wave is currently open', () => {
 // ── The RAW archive labels, never drops ──────────────────────────
 
 test('questionnairesToCSV keeps every row and labels the duplicates', () => {
-    const fn = lift(DE, 'questionnairesToCSV(rows) {');
-    assert.match(fn, /const lines = rows\.map\(r => cols\.map/,
-        'still one output row per input row — the archive must not lose responses');
-    // Specifically: the emitted rows are the INPUT rows. A filter or a
-    // reassignment between them would silently shrink the archive.
-    assert.doesNotMatch(fn, /rows\s*=\s*|rows\.filter\(/,
-        'rows must reach the output untouched');
-    assert.match(fn, /duplicate_wave_count/);
-    assert.match(fn, /duplicate_wave_rank/);
+    const { DataExport } = loadUmd([MV_CORE, 'ar-app/analytics/data-export.js']);
+    const csv = DataExport.questionnairesToCSV(['b', 'a', 'c'].map((id) => ({
+        id, teacherUid: id === 'c' ? 'second' : 'first', studentId: 'P_11223344', timepoint: 'T1',
+    })));
+    const [header, ...rows] = csv.split('\n');
+    assert.deepEqual(header.split(',').slice(-2), ['duplicate_wave_count', 'duplicate_wave_rank']);
+    assert.deepEqual(rows.map((line) => [line.split(',')[0], ...line.split(',').slice(-2)]),
+        [['b', '2', '2'], ['a', '2', '1'], ['c', '1', '1']]);
 
     const cols = lift(DE, '_questionnaireColumns() {');
     const tail = cols.slice(cols.indexOf("'paper_student_id'"));
