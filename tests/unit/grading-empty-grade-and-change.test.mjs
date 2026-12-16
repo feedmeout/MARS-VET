@@ -41,6 +41,7 @@ function realm(answers, group = {}) {
             calls.prompts.push({ msg, def, note: opts && opts.note ? opts.note.value : undefined });
             return queue.length ? queue.shift() : null;
         },
+        mvConfirm: async () => true,
         mvAlert: () => {},
         mvToast: (msg) => calls.toast.push(msg),
         mcLoadPendingSubmissions: () => {},
@@ -148,7 +149,7 @@ test('Cancel still commits nothing, and the auto-check suggestion still pre-fill
     const a = realm([null], { suggested: '82' });
     await a.run();
     assert.equal(a.calls.commits, 0);
-    // "82/100", not a bare "82": a bare 15 would be read as 15/20.
+    // The pre-fill sets the scale for a bare number.
     assert.equal(a.calls.prompts[0].def, '82/100');
     const b = realm([{ value: 'banana', note: '' }, null], { suggested: '82' });
     await b.run();

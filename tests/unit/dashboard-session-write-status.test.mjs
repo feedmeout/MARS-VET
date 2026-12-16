@@ -25,6 +25,7 @@
  */
 
 import { test } from 'node:test';
+import { sessionBatch } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -129,6 +130,7 @@ function fakeDb(mode = 'ok') {
     const query = () => ({ where: query, orderBy: query, limit: query, get: async () => ({ empty: true, docs: [] }) });
     return {
         ops,
+        batch: sessionBatch,
         collection: (col) => ({
             ...query(),
             doc: (id) => ({

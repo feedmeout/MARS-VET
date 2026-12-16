@@ -651,6 +651,7 @@
         // student-progress.html renders it, so the grade appears on this page
         // and the text must not send students to a gradebook. It means:
         // nothing here YET, because the report has not been marked.
+        'progress.feedbackFailed':    { en: 'Could not load your grades. Please try again.', el: 'Δεν ήταν δυνατή η φόρτωση των βαθμών σου. Δοκίμασε ξανά.' },
         'progress.empty.feedback':    { en: 'Your grade and your teacher’s comments appear here once they have marked your team’s report.', el: 'Ο βαθμός σου και τα σχόλια του/της εκπαιδευτικού εμφανίζονται εδώ μόλις βαθμολογηθεί η αναφορά της ομάδας σου.' },
 
         // Leaderboard widget states (rendered by leaderboard-ui.js, shown on

@@ -1,13 +1,7 @@
 /**
  * Starting a session for one class asks before it ends another class's.
  *
- * startClassSession enforces a single global slot:
- *
- *     if (currentSession && currentSession.className !== className
- *         && currentSession.state === SESSION_STATES.ACTIVE) {
- *         ...update({ state: ENDED, endedReason: 'superseded-by-other-class' })
- *         mcShowSessionMessage('Ended the previous live session for ' + priorName + '.')
- *     }
+ * startClassSession ends the prior class in the same batch as the new lesson.
  *
  * Ending that doc locks the other class's students out immediately (app.js's _lockOutLiveSession fires the moment the doc flips
  * to ended), and the hub cannot resume it. So the teacher confirms first, naming the class that will be ended. The single-slot
@@ -22,6 +16,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource, appSource, hubSource } from './source.mjs';
+import { startLesson } from './session-start.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -38,54 +33,9 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
  * was ended and what the teacher was shown.
  */
 async function supersede({ confirms, priorClass = 'Β2 Τουρισμός', newClass = 'Β3 Ψύξη' }) {
-    const start = HUB.indexOf('            if (currentSession && currentSession.className && currentSession.className !== className');
-    assert.notEqual(start, -1, 'the supersede block must still exist');
-    // The toast is wrapped in hubT (the harness's hubT stub returns the
-    // fallback, so the block still runs verbatim).
-    // The block ends at the `}` closing the supersede `if`, which follows the
-    // endedPriorMsg status line (the fix put that line inside an if/else).
-    const msgAt = HUB.indexOf("hubT('hub.mc.session.endedPriorMsg'", start);
-    assert.notEqual(msgAt, -1);
-    const closeMarker = '\n            }';
-    const end = HUB.indexOf(closeMarker, msgAt);
-    assert.notEqual(end, -1);
-    const body = HUB.slice(start, end + closeMarker.length) + '\nreturn { completed: true };';
-    assert.ok(body.length > 900, 'the extracted block must not be truncated');
-
-    const updates = [];
-    const messages = [];
-    const confirmsAsked = [];
-    const db = {
-        collection: () => ({
-            doc: (id) => ({
-                update: async (data) => { updates.push({ id, data }); return true; },
-            }),
-        }),
-    };
-    const ctx = {
-        currentSession: { className: priorClass, sessionId: 'sess_prior', state: 'active' },
-        className: newClass,
-        SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' },
-        db,
-        sessionAutoLockTimer: null,
-        clearTimeout() {},
-        mvConfirm: async (msg, opts) => { confirmsAsked.push({ msg, opts }); return confirms; },
-        mcShowSessionMessage: (msg, kind) => messages.push({ msg, kind }),
-        hubT: (_k, fallback) => fallback,
-        Date,
-    };
-    // The fix bounded the supersede update with hubWithTimeout (an offline update
-    // never settles). Pass-through here — the fake update settles at once;
-    // start-sweep-bounded.test.mjs runs the real one.
-    // eslint-disable-next-line no-new-func
-    const fn = new Function('currentSession', 'className', 'SESSION_STATES', 'db',
-        'sessionAutoLockTimer', 'clearTimeout', 'mvConfirm', 'mcShowSessionMessage',
-        'hubT', 'Date', 'hubWithTimeout', 'HUB_SAVE_TIMEOUT_MS',
-        `return (async function () { ${body} })();`);
-    const out = await fn(ctx.currentSession, ctx.className, ctx.SESSION_STATES, ctx.db,
-        ctx.sessionAutoLockTimer, ctx.clearTimeout, ctx.mvConfirm, ctx.mcShowSessionMessage,
-        ctx.hubT, ctx.Date, (p) => p, 10000);
-    return { updates, messages, confirmsAsked, reached: !!(out && out.completed) };
+    const { p, updates, messages, confirmsAsked, published } = startLesson({ confirms, priorClass, newClass });
+    await p;
+    return { updates, messages, confirmsAsked, reached: published.length > 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -162,7 +112,7 @@ test('the single-slot model is unchanged', () => {
     // that keeps admitting that class's students with no way to stop it.
     const body = code(HUB);
     assert.match(body, /state: SESSION_STATES\.ENDED, endTime: new Date\(\)\.toISOString\(\), endedReason: 'superseded-by-other-class'/);
-    assert.match(body, /clearTimeout\(sessionAutoLockTimer\); sessionAutoLockTimer = null;/,
+    assert.match(body, /clearTimeout\(sessionAutoLockTimer\);\s*if \(session.durationMs\)/,
         'and the prior auto-lock still goes with it');
 });
 

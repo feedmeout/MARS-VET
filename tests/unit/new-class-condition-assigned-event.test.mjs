@@ -96,7 +96,7 @@ function harness({ teacher = TEACHER, dbMode = 'ok' } = {}) {
         body(HUB, 'const CONDITION_LABELS = {') + ';',
         body(HUB, 'function mcValidDeliberationSeconds(n) {'),
         body(HUB, 'function mcValidLeaderboardWeights(id) {'),
-        body(HUB, 'function mcV2SubmitCreateClass() {'),
+        body(HUB, 'async function mcV2SubmitCreateClass() {'),
         body(HUB, 'async function mcSettingsAssignCondition(conditionValue) {'),
     ].join('\n'), ctx);
     return { ctx, log, errors };
@@ -111,7 +111,7 @@ function createFromDialog(h, { name = 'Tourism 2B', condition = '' } = {}) {
     };
     h.ctx.document = { getElementById: (id) => fields[id] || null, querySelectorAll: () => [] };
     h.ctx.mcV2GetSelectedRadio = (g) => (g === 'mc-v2-condition' ? condition : 'tourism');
-    h.ctx.mcV2SubmitCreateClass();
+    return h.ctx.mcV2SubmitCreateClass();
 }
 
 /** Assign from an existing class's Settings tab. */
@@ -193,7 +193,7 @@ test('case 4: a failed event write is logged and never stops the class being cre
     // collection() throws, or db is not there yet: swallowed, class and pin kept.
     for (const dbMode of ['throw', 'none']) {
         const h = harness({ dbMode });
-        assert.doesNotThrow(() => createFromDialog(h, { condition: 'AR_ASYMMETRIC' }), dbMode);
+        await assert.doesNotReject(() => createFromDialog(h, { condition: 'AR_ASYMMETRIC' }), dbMode);
         assert.deepEqual(h.log.map((w) => w.kind), ['classes', 'pin'], dbMode);
         assert.equal(h.ctx.mcActiveSubtab, 'teams', dbMode);
     }

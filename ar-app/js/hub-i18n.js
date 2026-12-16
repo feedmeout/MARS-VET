@@ -581,8 +581,8 @@
         // server. Each names the state the CLASS is actually in, because that
         // is the thing the teacher has to act on: whether students can join,
         // submit, or are locked out right now.
-        'hub.mc.session.startUnconfirmed': { en: 'The session was not published, so students cannot join yet. Check your connection and press Start again — the code stays the same.',
-                                             el: 'Το μάθημα δεν δημοσιεύτηκε, οπότε οι μαθητές δεν μπορούν ακόμη να μπουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Έναρξη» — ο κωδικός μένει ο ίδιος.' },
+        'hub.mc.session.startUnconfirmed': { en: 'The session was not published, so students cannot join yet. Check your connection and press Start again.',
+                                             el: 'Το μάθημα δεν δημοσιεύτηκε, οπότε οι μαθητές δεν μπορούν ακόμη να μπουν. Ελέγξτε τη σύνδεσή σας και πατήστε ξανά «Έναρξη».' },
         'hub.mc.session.lockFailed':   { en: 'The session was NOT locked — students can still submit. Check your connection and try again.',
                                          el: 'Το μάθημα ΔΕΝ κλείδωσε — οι μαθητές μπορούν ακόμη να στείλουν εργασία. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'hub.mc.session.unlockFailed': { en: 'The session was NOT unlocked — students still cannot submit. Check your connection and try again.',
@@ -599,6 +599,8 @@
         // The two ways saving a team grade can end badly. Both were
         // reachable before and neither had a Greek string; the timeout case
         // had no string at all, because the code could not detect it.
+        'hub.mc.grading.you':      { en: 'you', el: 'εσείς' },
+        'hub.mc.grading.confirm20': { en: 'Saved as {grade}. Confirm?', el: 'Αποθήκευση ως {grade}. Επιβεβαιώνετε;' },
         'hub.mc.grading.saveFail':  { en: 'The grade could not be saved. Please try again.',
                                       el: 'Δεν ήταν δυνατή η αποθήκευση του βαθμού. Δοκιμάστε ξανά.' },
         'hub.mc.grading.saveTimeoutTitle': { en: 'Grade not confirmed',
@@ -1239,6 +1241,7 @@
         'hub.students.badge.unassigned': { en: 'Unassigned', el: 'Χωρίς ομάδα' },
         'hub.students.noName':         { en: '(no name)', el: '(χωρίς όνομα)' },
         'hub.students.remove':         { en: 'Remove', el: 'Αφαίρεση' },
+        'hub.students.unlinkConfirm': { en: 'Remove the student from your list? They can still sign in and work with their other teachers.', el: 'Να αφαιρεθεί ο μαθητής από τη λίστα σας; Θα μπορεί ακόμη να συνδεθεί και να εργαστεί με τους άλλους εκπαιδευτικούς του.' },
         'hub.students.removeConfirm':  { en: 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.', el: 'Αφαίρεση του μαθητή; Ο λογαριασμός δεν θα μπορεί να συνδεθεί, η εγγραφή του διαγράφεται και βγαίνει από κάθε ομάδα. Μπορείτε να τον επαναφέρετε από την καρτέλα «Αφαιρεμένοι».' },
         'hub.students.removeFail':     { en: 'Could not remove the student record: ', el: 'Δεν ήταν δυνατή η αφαίρεση της εγγραφής: ' },
         'hub.students.removed.hint':   { en: 'Removed accounts are blocked from signing in. Restore an account to let the student back in.', el: 'Οι λογαριασμοί που αφαιρέθηκαν δεν μπορούν να συνδεθούν. Πατήστε «Επαναφορά» για να μπορεί ο μαθητής να συνδεθεί ξανά.' },
@@ -1390,6 +1393,7 @@
         // Fewer teams than requested. Keeps both counts, because "some
         // of them" is the one thing the teacher needs to know before they
         // hand out codes.
+        'team.notSavedOnline':     { en: 'Teams not saved online: {teams}. Check your connection and try again.', el: 'Ομάδες που δεν αποθηκεύτηκαν στο διαδίκτυο: {teams}. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'team.createdPartial':     { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.', el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — διάγραψε ομάδες που δεν χρησιμοποιούνται και δοκίμασε ξανά.' },
         'team.notSignedIn':        { en: 'Your sign-in has not finished loading. Wait a moment, then try again.', el: 'Η σύνδεσή σας δεν έχει ολοκληρωθεί ακόμη. Περιμένετε λίγο και δοκιμάστε ξανά.' },
         'team.rosterRemoveUnsynced': { en: "Couldn't update the cloud roster — the student may still be auto-placed onto the team. Check your connection and remove them again.", el: 'Δεν ήταν δυνατή η ενημέρωση της ομάδας στο διαδίκτυο — ο μαθητής μπορεί να μπει ξανά αυτόματα σε αυτή την ομάδα. Ελέγξτε τη σύνδεση και αφαιρέστε τον ξανά.' },
@@ -2356,6 +2360,8 @@
                                     'cloud — students may still get the OLD condition. Check your ' +
                                     'connection, then reopen the class\'s Teams tab to retry.',
                                     el: 'Η ερευνητική συνθήκη της τάξης δεν συγχρονίστηκε σε ορισμένες ομάδες στο διαδίκτυο — οι μαθητές μπορεί να έχουν ακόμη την ΠΑΛΙΑ συνθήκη. Ελέγξτε τη σύνδεσή σας και ανοίξτε ξανά την καρτέλα Ομάδες της τάξης για νέα προσπάθεια.' },
+        'hub.mc.settings.syncing': { en: 'Saved on the device, syncing…', el: 'Αποθηκεύτηκε σε αυτή τη συσκευή, γίνεται συγχρονισμός…' },
+        'hub.mc.settings.saveFailed': { en: 'Could not save the class online. Please try again.', el: 'Δεν ήταν δυνατή η αποθήκευση της τάξης στο διαδίκτυο. Δοκιμάστε ξανά.' },
         'hub.mc.settings.condSyncFailed': { en: 'Saved, but syncing to some teams failed — students may still get ' +
                                     'the old condition. Check your connection and reopen the Teams ' +
                                     'tab to retry.',
@@ -2480,8 +2486,11 @@
         'hub.mc.session.running':       { en: 'Running {n} min',                                      el: 'Σε εξέλιξη {n} λεπτά' },
         'hub.mc.session.locksAt':       { en: 'locks automatically at {time}',                        el: 'κλειδώνει αυτόματα στις {time}' },
         'hub.mc.session.printLink':     { en: 'Print materials for the lesson',                       el: 'Εκτύπωση υλικού για το μάθημα' },
-        'hub.mc.session.printHint':     { en: 'Opens Print Materials on the class’s scenario and Information: the QR code to the app, or the printed station kit.',
-                                          el: 'Ανοίγει το Υλικό εκτύπωσης με το σενάριο της τάξης και τη ρύθμισή της «Τι βλέπει κάθε μαθητής»: τον κωδικό QR για την εφαρμογή ή το έντυπο σετ σταθμών.' },
+        'hub.mc.session.printHint':     { en: 'Opens the station cards for the lesson, or the printed kit for a class that works on paper.',
+                                          el: 'Ανοίγει τις κάρτες σταθμών για αυτό το μάθημα ή το έντυπο σετ για μια τάξη που δουλεύει σε χαρτί.' },
+        'hub.pm.stationPresetFor':      { en: 'For {class}, press Station cards to print.',
+                                          el: 'Για την τάξη {class}, πατήστε «Κάρτες σταθμών» για εκτύπωση.' },
+        'hub.pm.noStations':            { en: 'The scenario has no station cards.', el: 'Δεν υπάρχουν κάρτες σταθμών για αυτό το σενάριο.' },
         'hub.pm.presetFor':             { en: 'Set for {class}: choose the print language, then Generate Printable Cards.',
                                           el: 'Ρυθμισμένο για την τάξη {class}: διαλέξτε τη γλώσσα εκτύπωσης και πατήστε «Δημιουργία καρτών για εκτύπωση».' },
         'team.btn.more':                { en: 'More',                                                 el: 'Περισσότερα' },

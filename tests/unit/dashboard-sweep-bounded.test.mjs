@@ -1,30 +1,14 @@
 /**
  * The dashboard's Start does not hang silently on the prior-session sweep.
  *
- * The session publish goes through _sessionWrite (WRITE_TIMEOUT_MS), so an offline
- * Start says "NOT started" instead of nothing. The prior-session sweep that runs
- * BEFORE it is bounded as well, with the hub's timeout:
- *
- *     await Promise.all(...ref.update({ state: 'ended', endedReason: 'superseded' }))
- *
- * awaited bare would never settle offline: the dashboard enables persistence and
- * listens to its own classSessions doc, so the teacherId get() resolves from cache
- * while the update() never does, and startNewSession would stop there with no
- * session, no feed item, no warning and a dead Start button. The realistic trigger
- * is the recovery story itself: a timed-out Start leaves its set() queued as a
- * pending mutation that the cache query returns as ACTIVE, so the "press Start
- * again" the teacher is told to do would park on the sweep forever.
- *
- * The Promise.all is wrapped in the file's own _withTimeout with WRITE_TIMEOUT_MS
- * (the hub's shape). On timeout the existing catch logs "Could not end prior active
- * sessions" and the flow carries on. Checked in node:vm with a prior ACTIVE doc for
- * the same teacher and class whose ref.update() never settles.
+ * The publish and supersede updates share one bounded commit.
  *
  * Run via:  cd tests && npm run test:unit
  */
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
+import { sessionBatch } from './session-start.mjs';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +54,7 @@ function start({ update = 'hang', publish = 'hang' } = {}) {
             querySelectorAll: () => [], createElement: () => stubElement('created'),
             body: { appendChild() {} },
         },
-        console: { log() {}, info() {}, warn: (m) => ctx._warns.push(String(m)), error() {} },
+        console: { log() {}, info() {}, warn: (m) => ctx._warns.push(String(m)), error: (m) => ctx._warns.push(String(m)) },
         mvAlert() {}, mvConfirm: async () => true,
         MutationObserver: function () { return { observe() {} }; },
         setInterval: () => 0,
@@ -99,7 +83,7 @@ function start({ update = 'hang', publish = 'hang' } = {}) {
     };
     const query = () => ({ where: query, orderBy: query, limit: query,
         get: async () => ({ empty: false, docs: [prior] }), onSnapshot: () => () => {} });
-    D.db = { collection: () => ({
+    D.db = { batch: sessionBatch, collection: () => ({
         ...query(),
         doc: () => ({ set: () => settle(publish), update: () => settle(publish),
             onSnapshot: () => () => {}, get: async () => ({ exists: false }) }),
@@ -121,20 +105,19 @@ const settlesWithin = (p, ms) => Promise.race([
 test('case 1: a prior doc whose update never settles no longer parks Start — it says NOT started', async () => {
     const { D, warns } = start({ update: 'hang', publish: 'hang' });
     assert.ok(await settlesWithin(D.startNewSession(), 400),
-        'Start must settle within the budget (WRITE_TIMEOUT_MS for the sweep, the same again for the publish)');
+        'Start must settle within the shared WRITE_TIMEOUT_MS budget');
     assert.equal(D.classSession, null, 'nothing adopted on a publish that never landed');
-    assert.ok(warns.some((m) => /Could not end prior active sessions/.test(m)),
-        'the timed-out sweep goes through the existing warn');
+    assert.ok(warns.some((m) => /session control write timed out/.test(m)));
     const last = D.activityLog[D.activityLog.length - 1];
     assert.ok(last && last.type === 'alert' && /NOT started/.test(last.message),
         'the honest path must be reached');
 });
 
-test('case 2: a timed-out sweep does not block a publish that lands', async () => {
+test('case 2: an unconfirmed update prevents adopting the replacement lesson', async () => {
     const { D, warns } = start({ update: 'hang', publish: 'ok' });
     assert.ok(await settlesWithin(D.startNewSession(), 400));
-    assert.ok(D.classSession && D.classSession.state === 'active', 'the session starts');
-    assert.ok(warns.some((m) => /Could not end prior active sessions/.test(m)));
+    assert.equal(D.classSession, null);
+    assert.ok(warns.some((m) => /session control write timed out/.test(m)));
 });
 
 test('case 3: a resolving sweep still ends the prior same-class doc', async () => {
@@ -149,7 +132,7 @@ test('case 4: the sweep is raced through the file\'s own _withTimeout, as the hu
     const at = DASH.indexOf('async startNewSession() {');
     assert.notEqual(at, -1);
     const body = code(DASH.slice(at, DASH.indexOf('\n    },', at)));
-    assert.match(body, /await this\._withTimeout\(Promise\.all\(priorSnap\.docs[\s\S]*?endedReason: 'superseded' \}\)\)\), this\.WRITE_TIMEOUT_MS\)/,
-        'the Promise.all of supersede updates must be bounded by WRITE_TIMEOUT_MS');
+    assert.match(body, /batch\.update\(d.ref,[\s\S]*await this\._sessionWrite\([\s\S]*batch\.set\([\s\S]*return batch.commit\(\)/);
+    assert.match(DASH, /await this\._withTimeout\(run\(\), this\.WRITE_TIMEOUT_MS\)/);
     assert.ok(!/await Promise\.all\(priorSnap/.test(body), 'no bare await on the sweep');
 });

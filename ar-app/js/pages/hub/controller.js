@@ -513,7 +513,7 @@
                         // firebase-service apply.
                         window.MarsErasure.keep(snap.docs).forEach(doc => {
                             const d = doc.data() || {};
-                            list.push({ docId: doc.id, uid: d.uid || doc.id, name: (d.name || '').trim(), email: (d.email || '').trim().toLowerCase() });
+                            list.push({ docId: doc.id, uid: d.uid || doc.id, name: (d.name || '').trim(), email: (d.email || '').trim().toLowerCase(), teacherUids: d.teacherUids });
                         });
                         const seen = Object.create(null);
                         this._students = list
@@ -781,13 +781,18 @@
 
             async remove(docId, email) {
                 const e = (email || '').trim().toLowerCase();
-                const msg = hubT('hub.students.removeConfirm', 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.');
+                const rec = (this._students || []).find(s => s.docId === docId) || {};
+                const uid = (firebase.auth().currentUser || {}).uid;
+                const shared = s => Array.isArray(s.teacherUids) && s.teacherUids.some(id => id !== uid);
+                const msg = shared(rec)
+                    ? hubT('hub.students.unlinkConfirm', 'Remove the student from your list? They can still sign in and work with their other teachers.')
+                    : hubT('hub.students.removeConfirm', 'Remove the student? Removal blocks the account from signing in, deletes their record, and unassigns them from any team. You can restore the account from the "Removed" tab.');
                 const ok = await mvConfirm(msg, { title: hubT('hub.students.remove', 'Remove'), okText: hubT('hub.students.remove', 'Remove'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true });
                 if (!ok) return;
                 const db = this._db();
                 if (!db || !docId) return;
 
-                // Tombstone + record delete in ONE batch, both keyed on the
+                // Tombstone + record delete in ONE transaction, both keyed on the
                 // student's Firestore DOC ID — which is their auth uid (the
                 // login page writes students/{user.uid}). The tombstone MUST
                 // be keyed on the doc id, NOT the doc's `uid` field: that
@@ -796,22 +801,31 @@
                 // upsert by checking deletedStudents/{sameDocPath}. Keying on
                 // a spoofable field would tombstone the wrong path and leave
                 // the account un-removable.
-                const rec = (this._students || []).find(s => s.docId === docId) || {};
                 // set(..., {merge:true}) so re-removing an already-tombstoned
                 // student (stale tab / second teacher) is an idempotent update,
                 // not a create that the batch would reject — and never fails
                 // the accompanying students delete.
                 try {
-                    const batch = db.batch();
-                    batch.set(db.collection('deletedStudents').doc(docId), {
-                        uid: docId,
-                        email: e || null,
-                        name: rec.name || '',
-                        deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        deletedBy: (firebase.auth().currentUser || {}).uid || null
-                    }, { merge: true });
-                    batch.delete(db.collection('students').doc(docId));
-                    await batch.commit();
+                    const ref = db.collection('students').doc(docId);
+                    const unlinked = await hubWithTimeout(db.runTransaction(async batch => {
+                        const student = (await batch.get(ref)).data() || {};
+                        if (shared(student) || shared(rec)) {
+                            if (uid && (student.teacherUids || []).includes(uid)) {
+                                batch.update(ref, { teacherUids: firebase.firestore.FieldValue.arrayRemove(uid) });
+                            }
+                            return true;
+                        }
+                        batch.set(db.collection('deletedStudents').doc(docId), {
+                            uid: docId,
+                            email: e || null,
+                            name: rec.name || '',
+                            deletedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                            deletedBy: (firebase.auth().currentUser || {}).uid || null
+                        }, { merge: true });
+                        batch.delete(ref);
+                        return false;
+                    }), HUB_SAVE_TIMEOUT_MS);
+                    if (unlinked) return;
                     // No manual list surgery here: the live listeners repaint
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
@@ -3058,7 +3072,7 @@
         }
 
         // Save classes to localStorage
-        function saveClasses(classes) {
+        function saveClasses(classes, changed, removed = false) {
             // Stamp each class with its pseudonymised C## spec id BEFORE
             // persisting. The student app uses cls.specId to match its
             // team.classId without needing the teacher's local pseudonym
@@ -3069,10 +3083,7 @@
             const stamped = (Array.isArray(classes) ? classes : []).map(c => {
                 if (!c || typeof c !== 'object' || !c.name) return c;
                 // firestore.rules range-checks the per-class settings, and one
-                // bad value refuses the WHOLE list. The cloud write is
-                // fire-and-forget, so an out-of-range value is dropped here
-                // (the class falls back to the default) rather than letting
-                // every later save fail without a word.
+                // bad value refuses the WHOLE list.
                 let out = mcSanitiseClassSettings(c);
                 // Stamp ownership so a future merge/repair can tell whose
                 // class an entry is (the per-teacher doc already implies it,
@@ -3116,20 +3127,37 @@
             // array, so one teacher's save clobbered every other teacher's
             // classes (and their next-device login hydrated the clobbered
             // list). teacherClasses/{uid} is owner-writable only — see
-            // firestore.rules. Fire-and-forget but log failures: without the
-            // catch, a denial or network blip silently leaves localStorage
-            // and Firestore out of sync.
-            if (db && window.currentTeacher?.uid) {
-                db.collection('teacherClasses').doc(window.currentTeacher.uid)
-                    .set({
-                        classes: stamped,
-                        ownerUid: window.currentTeacher.uid,
-                        updatedAt: new Date().toISOString()
-                    })
-                    .catch((err) => {
-                        console.error('[saveClasses] Firebase sync failed:', err);
-                    });
-            }
+            // firestore.rules. Merge only the changed class into the latest list.
+            if (!db || !ownerUid) return Promise.resolve(true);
+            const ref = db.collection('teacherClasses').doc(ownerUid);
+            const entry = removed ? changed : stamped.find(c => c && c.name === changed.name);
+            const payload = list => ({ classes: list, ownerUid, updatedAt: new Date().toISOString() });
+            const write = db.runTransaction(async tx => {
+                const snap = await tx.get(ref);
+                const remote = snap.exists && snap.data().classes;
+                if (!Array.isArray(remote)) {
+                    tx.set(ref, payload(stamped));
+                    return;
+                }
+                const list = remote.slice();
+                const index = list.findIndex(c => c && (entry.specId && c.specId
+                    ? c.specId === entry.specId : c.name === entry.name));
+                if (removed) {
+                    if (index >= 0) list.splice(index, 1);
+                } else if (index >= 0) list[index] = entry;
+                else list.push(entry);
+                tx.set(ref, payload(list));
+            }).catch(err => {
+                if (err.code === 'unavailable' || (typeof navigator !== 'undefined' && navigator.onLine === false && err.code !== 'permission-denied')) {
+                    return ref.set(payload(stamped));
+                }
+                throw err;
+            });
+            return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).then(() => true, err => {
+                if (err.message === 'timeout') mvToast(hubT('hub.mc.settings.syncing', 'Saved on the device, syncing…'));
+                else mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
+                return false;
+            });
         }
 
         // Raise the device's C## mint counter past every in-range id the
@@ -6806,7 +6834,7 @@
                     //    reach the cloud keeps its place (null), so every
                     //    group goes to the team made at its own size.
                     let made = TeamManager.createMultipleTeams(sizes.length, { classId: pre.specId, condition, sizes }) || [];
-                    const landed = await Promise.all(made.map(t => TeamManager.syncToFirebase(t).catch(() => false)));
+                    const landed = await Promise.all(made.map(t => t.synced));
                     made = made.map((t, i) => (landed[i] === true ? t : null));
                     // 2. Then the students, a team at a time.
                     const failed = [], unplaced = [], syncs = [];
@@ -6964,7 +6992,7 @@
                     <button type="button" class="btn btn-outline" id="mc-session-print-btn" data-on-click="mcOpenPrintForClass()" style="min-height: 44px;">
                         <span class="micon micon-printer" aria-hidden="true"></span> ${hubT('hub.mc.session.printLink', 'Print materials for the lesson')}
                     </button>
-                    <span style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--text-light);">${hubT('hub.mc.session.printHint', 'Opens Print Materials on the class’s scenario and Information: the QR code to the app, or the printed station kit.')}</span>
+                    <span style="display: block; margin-top: 6px; font-size: 0.8rem; color: var(--text-light);">${hubT('hub.mc.session.printHint', 'Opens the station cards for the lesson, or the printed kit for a class that works on paper.')}</span>
                 </div>
             `;
 
@@ -6978,12 +7006,7 @@
             mcUpdateSessionUI();
         }
 
-        // "Print materials for the lesson" (Session tab): Print Materials,
-        // opened on the printed station kits and preset to the class: the
-        // running lesson's scenario, else the one the Session tab offers for
-        // the class's week, and the Information that matches the class (its
-        // research arm when it has one, else its own setting). The QR code
-        // tab is one click away there. Nothing is printed or generated.
+        // Open the class's camera cards or paper kit, preset to the lesson.
         function mcOpenPrintForClass() {
             const className = window.AppState ? AppState.getSelectedClassName() : null;
             if (!className) return;
@@ -7004,6 +7027,22 @@
 
             if (typeof gotoTab === 'function') gotoTab('content-library');
             if (typeof clSwitchSubtab === 'function') clSwitchSubtab('instructional-materials');
+            if (!/^PAPER_/.test(arm)) {
+                if (typeof switchMaterialsTab === 'function') {
+                    switchMaterialsTab('qr-section', document.querySelector('.materials-sub-tab[data-on-click*="qr-section"]'));
+                }
+                const select = document.getElementById('station-cards-scenario');
+                if (select) {
+                    select.value = scenarioId || '';
+                    if (select.dataset) select.dataset.preset = scenarioId || '';
+                }
+                const note = document.getElementById('station-cards-preset-note');
+                if (note) note.textContent = hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.')
+                    .replace('{class}', className);
+                const cards = document.getElementById('station-cards');
+                if (cards && typeof cards.scrollIntoView === 'function') cards.scrollIntoView({ block: 'start' });
+                return;
+            }
             if (typeof switchMaterialsTab === 'function') {
                 switchMaterialsTab('cards-section', document.querySelector('.materials-sub-tab[data-on-click*="cards-section"]'));
             }
@@ -7100,6 +7139,8 @@
         function mcV2FillScenarioSelect(scenarioSelect, className) {
             const cls = mcClassRecord(className);
             const own = mcClassSubjectId(cls);
+            const pin = typeof getConditionAssignments === 'function' && (getConditionAssignments() || {})[className];
+            const ar = /^AR_/.test(typeof pin === 'string' ? pin : pin && pin.condition);
             const lang = (window.HubI18n && HubI18n.getLanguage) ? HubI18n.getLanguage() : 'en';
             const title = (s) => (s && s.name && (s.name[lang] || s.name.en)) || (s && s.id) || '';
             const weekLabel = (w) => hubT('hub.mc.session.weekN', 'Week {n}').replace('{n}', w);
@@ -7113,6 +7154,7 @@
             for (const [key, specData] of Object.entries(SCENARIOS_DATA)) {
                 for (const s of (specData && specData.scenarios) || []) {
                     if (!s || seen.has(s.id)) continue;   // Week 0 lives in every bucket
+                    if (ar && /^custom-/.test(s.id)) continue;
                     seen.add(s.id);
                     if (scenarioLibraryLabel(s)) {
                         library.push({ id: s.id, text: `${scenarioSubjectLabel(s) || groupLabel(key)} · ${title(s)}` });
@@ -8038,21 +8080,21 @@
             }
 
             classes[idx].week = week;
-            saveClasses(classes);
+            const saved = await saveClasses(classes, classes[idx]);
 
             // Refresh the My Classes sidebar so the W# chip updates, and
             // the detail header so its "Week N" label updates.
             mcRenderClassList();
             mcRenderDetailHeader();
 
-            mcSettingsShowStatus('mc-settings-week-status', hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
+            if (saved) mcSettingsShowStatus('mc-settings-week-status', hubT('hub.mc.settings.setToWeekN', 'Set to Week {n}').replace('{n}', week), 'success');
         }
 
         // Save the class's deliberation time. No live-session confirm, unlike
         // the week: a student device picks the value up the next time it opens
         // the AR scene, and a decision already open keeps the window it
         // started with, so nothing changes under a team mid-decision.
-        function mcSettingsUpdateDeliberation(value) {
+        async function mcSettingsUpdateDeliberation(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
@@ -8077,7 +8119,7 @@
             }
 
             classes[idx].deliberationSeconds = secs;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             mcSettingsShowStatus('mc-settings-deliberation-status', hubT('hub.mc.settings.delibSet', 'Set to {n} seconds').replace('{n}', secs), 'success');
         }
@@ -8089,7 +8131,7 @@
         // record is again exactly that of a class that never touched the
         // setting. The Leaderboard pane scores with it the next time it opens;
         // students' standings follow on the dashboard's next publish.
-        function mcSettingsUpdateWeights(value) {
+        async function mcSettingsUpdateWeights(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
@@ -8114,7 +8156,7 @@
 
             if (value === 'default') delete classes[idx].leaderboardWeights;
             else classes[idx].leaderboardWeights = value;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             const done = value === 'writing'
                 ? hubT('hub.mc.settings.weightsSetWriting', 'Set to Writing first')
@@ -8132,7 +8174,7 @@
         // the level up through teacherClasses and applies it the next time the
         // writing screen opens; each session records the level it started
         // with, and each writing-support event the level it ran under.
-        function mcSettingsUpdateCefrLevel(value) {
+        async function mcSettingsUpdateCefrLevel(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
             if (!mcValidCefrLevel(value)) {
@@ -8149,7 +8191,7 @@
 
             if (value === 'B1') delete classes[idx].cefrLevel;
             else classes[idx].cefrLevel = value;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             mcSettingsShowStatus('mc-settings-cefr-status',
                 hubT('hub.mc.settings.cefrSet', 'Set to {level}').replace('{level}', value), 'success');
@@ -8162,7 +8204,7 @@
         // is read-only while a research condition is pinned. No settings
         // change except a research arm is logged anywhere in the hub, so the
         // Information change is not either.
-        function mcSettingsUpdateInfoMode(value) {
+        async function mcSettingsUpdateInfoMode(value) {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
             if (value !== 'role' && value !== 'shared') {
@@ -8187,7 +8229,7 @@
             }
 
             classes[idx].infoMode = value;
-            saveClasses(classes);
+            if (!await saveClasses(classes, classes[idx])) return;
 
             mcSettingsShowStatus('mc-settings-info-status', value === 'shared'
                 ? hubT('hub.mc.settings.infoSetShared', 'Set to Shared information')
@@ -8420,7 +8462,7 @@
         // migrates the condition assignment, migrates the PseudonymisedIds
         // classroom mapping so teams still resolve to the same C##, and
         // updates the active session (if any) so its header stays correct.
-        function mcSettingsRenameClass() {
+        async function mcSettingsRenameClass() {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
 
@@ -8485,7 +8527,7 @@
             } catch (e) { /* ignore */ }
 
             classes[idx].name = newName;
-            saveClasses(classes);
+            const saved = await saveClasses(classes, classes[idx]);
 
             // Migrate condition assignment so the new name keeps the same condition.
             // Both names change: the old one is cleared, so the teacher's
@@ -8526,6 +8568,7 @@
             // Refresh the sidebar so the row label updates.
             mcRenderClassList();
 
+            if (!saved) return;
             // Defer to after the synchronous re-render so the success
             // message appears on the freshly-rendered status element.
             setTimeout(() => {
@@ -8617,8 +8660,8 @@
                 return;
             }
 
-            classes.splice(idx, 1);
-            saveClasses(classes);
+            const removed = classes.splice(idx, 1)[0];
+            await saveClasses(classes, removed, true);
 
             // Release the device-local name → C## mapping, mirroring the
             // rename block above. Kept, it handed a class re-created under the
@@ -9951,7 +9994,8 @@
                         grade: dec ? dec.grade : null,
                         feedback: dec ? dec.feedback : null,
                         gradedAt: dec ? dec.gradedAt : null,
-                        gradedBy: dec ? dec.gradedBy : null,
+                        gradedBy: dec && dec.teacherUid && dec.teacherUid === _selfUid
+                            ? hubT('hub.mc.grading.you', 'you') : (dec ? dec.gradedBy : null),
                     };
                 }).sort((a, b) => {
                     const ta = a.timestamp && typeof a.timestamp.toDate === 'function' ? a.timestamp.toDate().getTime() :
@@ -10417,7 +10461,7 @@
         // Advance the selected class's current week by one (class-wide unlock).
         // Persists through the same saveClasses() path the Settings sub-tab
         // uses, so the Firestore mirror at settings/classes updates too.
-        function mcV2UnlockNextWeek() {
+        async function mcV2UnlockNextWeek() {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
             const classes = getClasses() || [];
@@ -10426,7 +10470,7 @@
             const current = Number.isInteger(classes[idx].week) ? classes[idx].week : 1;
             if (current >= 6) return;
             classes[idx].week = current + 1;
-            saveClasses(classes);
+            await saveClasses(classes, classes[idx]);
             mcRenderClassList();
             mcRenderDetailHeader();
             mcV2RenderClassScreen();
@@ -10875,7 +10919,7 @@
         // Validate inputs, persist a new class with name + track + week, and
         // write the matching condition through saveConditionAssignments, then
         // refresh the sidebar + Class screen so the new entry is visible.
-        function mcV2SubmitCreateClass() {
+        async function mcV2SubmitCreateClass() {
             const nameInput = document.getElementById('mc-v2-new-name');
             const weekSel = document.getElementById('mc-v2-new-week');
             const name = ((nameInput && nameInput.value) || '').trim();
@@ -10951,7 +10995,7 @@
             // property, the same in every arm), and only when it is not B1.
             if (cefrLevel !== 'B1' && mcValidCefrLevel(cefrLevel)) newClass.cefrLevel = cefrLevel;
             classes.push(newClass);
-            saveClasses(classes);
+            const saved = saveClasses(classes, newClass);
 
             // Condition assignment, if chosen. Mirrors mcSettingsAssignCondition.
             if (CONDITION_LABELS[condition]) {
@@ -10992,6 +11036,7 @@
                 }
             }
 
+            await saved;
             mcV2CloseCreateClassModal();
 
             // A brand-new class lands on its Teams tab: the New class dialog
@@ -11351,14 +11396,16 @@
 
             // Single-slot session model: the hub tracks ONE live session at a
             // time (one currentSession / 'marsvet-active-session'). If a
-            // DIFFERENT class still has an ACTIVE session, end it first — once we
+            // DIFFERENT class still has an ACTIVE session, end it with the publish — once we
             // overwrite the slot its Firestore doc would otherwise stay ACTIVE
             // and keep admitting that class's students as a silent orphan with no
             // way to stop it from the hub.
+            let priorName = null;
+            let priorId = null;
             if (currentSession && currentSession.className && currentSession.className !== className
                 && currentSession.state === SESSION_STATES.ACTIVE) {
-                const priorName = currentSession.className;
-                const priorId = currentSession.sessionId;
+                priorName = currentSession.className;
+                priorId = currentSession.sessionId;
 
                 // Ask first. Ending the other class's session locks its
                 // students out immediately (app.js _lockOutLiveSession fires
@@ -11393,37 +11440,6 @@
                             'Kept the live session running. Nothing was started.')
                             .replace('{prior}', priorName), 'info');
                     return;
-                }
-                // Whether the ENDED update actually landed. The bound
-                // made the block reachable offline, and the "Ended the
-                // previous live session" message below then reported an
-                // update still queued in the SDK (or rejected) as done, while
-                // the prior doc stayed ACTIVE and its students were not locked
-                // out. With no cloud configured there is nothing to confirm
-                // and the local slot is all there is, so that still reads as
-                // ended.
-                let priorEnded = true;
-                try {
-                    if (db && priorId) {
-                        // Bounded: an offline update never settles, and a bare
-                        // await here would stall Start before the guarded publish
-                        // below could report "not published". No inner catch:
-                        // a rejection must be seen here too.
-                        await hubWithTimeout(db.collection('classSessions').doc(priorId)
-                            .update({ state: SESSION_STATES.ENDED, endTime: new Date().toISOString(), endedReason: 'superseded-by-other-class' }), HUB_SAVE_TIMEOUT_MS);
-                    }
-                } catch (e) {
-                    priorEnded = false;
-                    console.warn('[session] could not confirm the prior session was ended:', e && e.message);
-                }
-                if (typeof sessionAutoLockTimer !== 'undefined' && sessionAutoLockTimer) {
-                    clearTimeout(sessionAutoLockTimer); sessionAutoLockTimer = null;
-                }
-                if (priorEnded) {
-                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', 'Ended the previous live session for {name}.').replace('{name}', priorName), 'info');
-                } else {
-                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorUnconfirmed',
-                        'Could not confirm the previous live session for {name} was ended — its students may still be able to join and submit. Check your connection.').replace('{name}', priorName), 'error');
                 }
             }
 
@@ -11494,6 +11510,11 @@
             };
 
             // Save to Firebase if available
+            const batch = db && db.batch();
+            if (batch && priorId) {
+                batch.update(db.collection('classSessions').doc(priorId),
+                    { state: SESSION_STATES.ENDED, endTime: new Date().toISOString(), endedReason: 'superseded-by-other-class' });
+            }
             if (db) {
                 try {
                     // One active session per class. End any prior ACTIVE sessions
@@ -11529,16 +11550,9 @@
                         try {
                             const priorSnap = await db.collection('classSessions')
                                 .where('teacherId', '==', _ownerUid).get();
-                            // Bounded by the same budget as the publish below.
-                            // The get() is served from cache offline (the hub
-                            // listens to its own prior session doc), and an
-                            // offline update never settles — so an unbounded
-                            // await here would stall Start with no message at all,
-                            // before the honest "not published" path was
-                            // reached. On timeout: warn and carry on to it.
-                            await hubWithTimeout(Promise.all(priorSnap.docs
+                            priorSnap.docs
                                 .filter(d => (d.data() || {}).state === SESSION_STATES.ACTIVE)
-                                .filter(d => d.id !== session.sessionId)
+                                .filter(d => d.id !== session.sessionId && d.id !== priorId)
                                 // Same class only. Compared in code so a null on
                                 // either side never matches — two of the
                                 // teacher's own unresolvable classes must not
@@ -11559,7 +11573,7 @@
                                     return (prior != null && classId != null && prior === classId)
                                         || (!!priorName && priorName === className);
                                 })
-                                .map(d => d.ref.update({ state: SESSION_STATES.ENDED, endedReason: 'superseded' }))), HUB_SAVE_TIMEOUT_MS);
+                                .forEach(d => batch.update(d.ref, { state: SESSION_STATES.ENDED, endedReason: 'superseded' }));
                         } catch (e) { console.warn('Could not end prior active sessions:', e); }
                     }
                 } catch (error) {
@@ -11568,8 +11582,18 @@
             }
 
             // The publish that decides whether ANY student can join.
-            const published = await _sessionWrite(() =>
-                db.collection('classSessions').doc(session.sessionId).set(session));
+            const published = await _sessionWrite(() => {
+                batch.set(db.collection('classSessions').doc(session.sessionId), session);
+                return batch.commit();
+            });
+            if (priorName) {
+                if (published || !db) {
+                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', 'Ended the previous live session for {name}.').replace('{name}', priorName), 'info');
+                } else {
+                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorUnconfirmed',
+                        'Could not confirm the previous live session for {name} was ended — its students may still be able to join and submit. Check your connection.').replace('{name}', priorName), 'error');
+                }
+            }
 
             // The local record is kept even when the publish failed, and
             // deliberately so: on a TIMEOUT the write may still land, and
@@ -11584,6 +11608,7 @@
             // (Each student device ALSO locks itself off the same liveStartTimeMs,
             // so the class still ends on time even if the tab is closed; the timer just
             // keeps the teacher UI + session state in step.)
+            clearTimeout(sessionAutoLockTimer);
             if (session.durationMs) {
                 sessionAutoLockTimer = setTimeout(() => {
                     lockClassSession({ silent: true });
@@ -11598,7 +11623,7 @@
                 mcShowSessionMessage(hubT('hub.mc.session.started', 'Session started — students join automatically.'), 'success');
             } else {
                 mcShowSessionMessage(hubT('hub.mc.session.startUnconfirmed',
-                    'The session was not published, so students cannot join yet. Check your connection and press Start again — the code stays the same.'), 'error');
+                    'The session was not published, so students cannot join yet. Check your connection and press Start again.'), 'error');
             }
         }
 
@@ -12234,24 +12259,19 @@
             // edits one grade instead of scoring from scratch. A report graded
             // before opens with its own grade and feedback ("Change grade").
             const current = group.current || '';
-            // The auto-check scores out of 100, and says so in the field: a
-            // bare "15" would be read as 15/20 below.
+            // A bare number keeps a pre-filled /100 scale.
             const suggested = group.suggested ? group.suggested + '/100' : '';
             const gradeMsg = current
                 ? hubT('hub.mc.grading.changeTeamGrade', 'Change the team’s grade (now {g}):').replace('{g}', current)
                 : suggested
                     ? hubT('hub.mc.grading.enterTeamGradeSuggested', 'The auto-check suggests {n}/100. Confirm or edit the team’s grade:').replace('{n}', group.suggested)
                     : hubT('hub.mc.grading.enterTeamGrade', 'Enter one grade for the whole team (for example 17/20 or 85/100):');
-            // A grade is a number out of 20 (the school scale) or out of 100
-            // (the auto-check's): "17", "17/20", "17,5", "85/100", "85%". A
-            // bare number up to 20 is out of 20, above that out of 100. It is
-            // saved as "17/20" or "85/100", so every grade reads one way.
-            // Anything else ("banana") is refused.
+            const outOf100 = /\/100$/.test(current || suggested);
             const gradeOnScale = (text) => {
                 const m = /^(\d{1,3}(?:[.,]\d{1,2})?)(\/20|\/100|%)?$/.exec(String(text).replace(/\s+/g, ''));
                 if (!m) return null;
                 const n = parseFloat(m[1].replace(',', '.'));
-                const outOf = m[2] === '/20' ? 20 : (m[2] ? 100 : (n <= 20 ? 20 : 100));
+                const outOf = m[2] === '/20' ? 20 : (m[2] || outOf100 || n > 20 ? 100 : 20);
                 return (isFinite(n) && n <= outOf) ? n + '/' + outOf : null;
             };
             // ONE dialog asks for the grade and the optional feedback, not two
@@ -12285,8 +12305,11 @@
                     .replace('{g}', typed) + '\n\n' + gradeMsg;
             }
 
+            if (grade.endsWith('/20') && !typed.includes('/') && !await mvConfirm(
+                hubT('hub.mc.grading.confirm20', 'Saved as {grade}. Confirm?').replace('{grade}', grade),
+                { okText: hubT('hub.mc.grading.saveGrade', 'Save grade'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
+
             try {
-                const gradedBy = window.currentTeacher?.email || 'Unknown teacher';
                 // One decision, fanned out across every submission in the team
                 // report. A batch keeps it atomic — all contributors get the
                 // grade together or none do.
@@ -12312,7 +12335,6 @@
                         locationIndex: (typeof group.locationIndex === 'number')
                             ? group.locationIndex : null,
                         gradedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        gradedBy: gradedBy,
                         // Ownership + stable identity. The gradebook joined
                         // by bare display name — so two teachers'
                         // identically-named teams ("Team 1") merged into one

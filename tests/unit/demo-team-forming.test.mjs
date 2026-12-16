@@ -91,6 +91,7 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
             const can = opts.mintOnly === undefined ? n : Math.min(n, opts.mintOnly);
             for (let i = 0; i < can; i++) {
                 const t = { id: 'T' + (nextId++), code: 'C' + nextId, name: 'New ' + i, classId: o.classId, condition: o.condition, roster: [], members: [] };
+                t.synced = this.syncToFirebase(t);
                 allTeams.push(t);
                 made.push(t);
                 log.created.push(t);

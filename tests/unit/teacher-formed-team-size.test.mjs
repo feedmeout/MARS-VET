@@ -54,6 +54,7 @@ function fakeFirestore() {
         async runTransaction(fn) {
             return fn({
                 get: async (r) => ({ exists: !!docs[`${r.col}/${r.id}`], data: () => JSON.parse(JSON.stringify(docs[`${r.col}/${r.id}`])) }),
+                set: (r, data) => r.set(data),
                 update: (r, data) => {
                     updates.push({ col: r.col, id: r.id, data });
                     docs[`${r.col}/${r.id}`] = { ...docs[`${r.col}/${r.id}`], ...data };
@@ -87,7 +88,6 @@ function loadTeamManager() {
 }
 
 const student = (n) => ({ id: 'S00' + n, name: 'Student ' + n, email: `s${n}@school.gr` });
-const settle = () => new Promise((r) => setTimeout(r, 0));
 
 test('Form teams\' sizes become the teams\' sizes, set by the teacher', () => {
     const { TM } = loadTeamManager();
@@ -112,8 +112,8 @@ test('a team made without a size still waits for its first student\'s answer', (
 test('the first student of a team the teacher formed joins unasked, at the teacher\'s size', async () => {
     const { TM, db } = loadTeamManager();
     const [team] = TM.createMultipleTeams(1, { classId: 'C01', sizes: [3] });
-    TM.addToRoster(team.code, 's1@school.gr');
-    await settle();
+    assert.equal(await team.synced, true);
+    assert.equal(await TM.addToRoster(team.code, 's1@school.gr').synced, true);
     // The cloud copy the student's device reads, as the teacher wrote it.
     assert.equal(db.docs[`teams/${team.id}`].captainId, TM.FORMED_BY_TEACHER);
     assert.equal(db.docs[`teams/${team.id}`].maxSize, 3);

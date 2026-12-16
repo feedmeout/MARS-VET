@@ -113,7 +113,8 @@ function realm({ uid = 'teacher-A' } = {}) {
             return { docs, empty: docs.length === 0, size: docs.length, forEach: (fn) => docs.forEach(fn) };
         },
     });
-    const db = { collection: (name) => ({ ...query(name, []), doc: (id) => ref(name, id) }) };
+    const db = { collection: (name) => ({ ...query(name, []), doc: (id) => ref(name, id) }),
+        runTransaction: async f => f({ get: r => r.get(), set: (r, data) => r.set(data) }) };
     // firebase.auth().currentUser is where TeamManager finds the signed-in teacher.
     const firebase = { apps: [{}], auth: () => ({ currentUser: uid ? { uid } : null }), firestore: () => db };
     const win = { localStorage, db, firebase };
