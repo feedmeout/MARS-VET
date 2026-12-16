@@ -47,7 +47,7 @@ test('the live session card has one clock line, in 24-hour time', () => {
     assert.equal(hhmm(new Date(2026, 11, 2, 9, 30)), '09:30');
 });
 
-test('"Print materials for the lesson" opens the kit preset to the class', () => {
+test('"Print materials for the lesson" opens the kit preset to the paper class', () => {
     assert.match(HUB, /<button type="button" class="btn btn-outline" id="mc-session-print-btn" data-on-click="mcOpenPrintForClass\(\)"/);
     const scenario = (id, extra = {}) => ({ value: JSON.stringify(Object.assign({ id }, extra)) });
     const list = { value: '', options: [{ value: '' }, scenario('tourism-03'), scenario('tourism-04'), scenario('lib-1'), scenario('lib-1', { printLevel: 'low' })] };
@@ -58,7 +58,7 @@ test('"Print materials for the lesson" opens the kit preset to the class', () =>
         SESSION_STATES: { ENDED: 'ended' }, JSON,
         currentSession: null,
         cls: { name: 'Tourism 2B', week: 4, infoMode: 'shared' },
-        pins: {},
+        pins: { 'Tourism 2B': { condition: 'PAPER_SYMMETRIC' } },
         document: {
             getElementById: (id) => ({ 'cards-scenario-select': list, 'print-mech-select': mech, 'cards-preset-note': note,
                 'mc-session-scenario-select': { value: 'tourism-04' } }[id] || null),

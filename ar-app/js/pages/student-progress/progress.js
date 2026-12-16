@@ -297,6 +297,7 @@
             // them as in-progress; they do NOT count as completed).
             const sessions = safeParseStored('la_sessions', []);
             let grades = [];
+            let gradesFailed = false;
             let inProgress = [];
             const isCompletedScenario = (sid) =>
                 completedSet.has(sid) || evidence.some(r => r.scenarioId === sid);
@@ -458,6 +459,7 @@
                         if (g.graded !== true) return;
                         grades.push({
                             scenario: g.scenarioId || null,
+                            locationIndex: g.locationIndex,
                             // renderFeedback prints `letterGrade` as the card's
                             // badge and omits the badge when it is null. The
                             // hub's mark is free text ('A', '85/100'), so it
@@ -475,10 +477,7 @@
                     grades.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
                 }
             } catch (e) {
-                // A denial, an offline device or a student with no team all
-                // land here and all mean the same thing to the page: no
-                // grades to show. The empty state already says
-                // "Feedback will appear here after teachers review your work."
+                gradesFailed = true;
                 console.warn('[progress] could not load grades:', e && e.message);
             }
 
@@ -595,7 +594,7 @@
             updateAchievements(totalScenarios, totalWords);
 
             // Render feedback
-            renderFeedback(grades);
+            renderFeedback(grades, gradesFailed);
         }
 
         /**
@@ -766,21 +765,25 @@
             return MV.html.escape(s);
         }
 
-        // The device's saved responses for one scenario, one entry per
+        // Saved responses for one scenario, one entry per
         // station: `${scenarioId}-locN` keys written by the app's submit path
         // (and, on non-writer devices, by the finalize listener's team-text
         // stash). Structured-blob side keys are skipped.
         function reportsForScenario(scenarioId) {
             try {
                 const all = safeParseStored('marsvet-responses', {});
-                const bag = all && all[scenarioId];
-                if (!bag) return [];
+                const bag = (all && all[scenarioId]) || {};
                 const keyRe = new RegExp('^' +
                     String(scenarioId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-loc(\\d+)$');
-                return Object.keys(bag)
+                const reports = Object.keys(bag)
                     .map(k => { const m = keyRe.exec(k); return m ? { loc: +m[1], text: String(bag[k] || '') } : null; })
-                    .filter(r => r && r.text.trim())
-                    .sort((a, b) => a.loc - b.loc);
+                    .filter(r => r && r.text.trim());
+                const lb = window.LeaderboardSystem;
+                const team = lb && lb.getTeamSubmissionTruth && lb.getTeamSubmissionTruth().get(scenarioId);
+                for (const report of (team && team.reports) || []) {
+                    if (!reports.some(r => r.loc === report.loc)) reports.push(report);
+                }
+                return reports.sort((a, b) => a.loc - b.loc);
             } catch (e) { return []; }
         }
 
@@ -875,9 +878,21 @@
             if (scenarios >= 5) earn('risingStar');   // Rising Star
         }
 
-        function renderFeedback(grades) {
+        function renderFeedback(grades, gradesFailed) {
             const container = document.getElementById('feedback-list');
-            const feedbackGrades = grades.filter(g => g.feedback);
+            if (gradesFailed) {
+                container.textContent = tProg('progress.feedbackFailed', 'Could not load your grades. Please try again.');
+                return;
+            }
+            const seen = new Set();
+            const feedbackGrades = grades.slice().reverse().filter(g => {
+                if (!g.feedback && !g.letterGrade) return false;
+                if (!g.scenario || g.locationIndex == null) return true;
+                const key = g.scenario + '::' + g.locationIndex;
+                if (seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
 
             if (feedbackGrades.length === 0) {
                 container.innerHTML = `
@@ -896,13 +911,13 @@
                 'needs_work': tProg('progress.feedbackImpact.needs_work', 'Limited impact — keep developing your skills.')
             };
 
-            container.innerHTML = feedbackGrades.slice(-3).reverse().map(g => `
+            container.innerHTML = feedbackGrades.slice(0, 3).map(g => `
                 <div class="feedback-card">
                     <div class="feedback-header">
                         <span class="feedback-scenario">${g.scenario ? escHtml(scenarioTitleForId(g.scenario)) : 'Scenario'}</span>
                         ${g.letterGrade ? `<span class="feedback-grade">${escHtml(g.letterGrade)}</span>` : ''}
                     </div>
-                    <div class="feedback-text">"${escHtml(g.feedback)}"</div>
+                    ${g.feedback ? `<div class="feedback-text">"${escHtml(g.feedback)}"</div>` : ''}
                     ${g.storyImpact ? `<div class="feedback-impact">${impacts[g.storyImpact]}</div>` : ''}
                 </div>
             `).join('');

@@ -56,7 +56,7 @@ function dash({ writeFails = false, noDb = false, teamId = 'T1', start = 'high' 
         method(DASH, '_withTimeout'),
     ].join(',\n');
     const C = new Function('document', 'console', 'mvAlert', 'return ({\n'
-        + '  db: null, selectedGroupId: "Group A", _team: null, __feed: null, WRITE_TIMEOUT_MS: 10000,\n'
+        + '  db: null, _scaffoldSet: {}, selectedGroupId: "Group A", _team: null, __feed: null, WRITE_TIMEOUT_MS: 10000,\n'
         + '  addActivityItem(i) { this.__feed.push(i); },\n'
         + '  _realTeamId() { return this._team; },\n'
         + src + '\n})')(document_, { warn: () => {} }, () => {});

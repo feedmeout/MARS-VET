@@ -598,11 +598,16 @@ const TeamManagerUI = {
             }
 
             const teams = TeamManager.createMultipleTeams(count, { classId: specId, condition });
+            const landed = await Promise.all(teams.map(t => t.synced));
+            const failed = teams.filter((t, i) => !landed[i]);
             // createTeam refuses rather than minting a legacy id the
             // research export cannot see, and refuses a team with no owner
             // before the sign-in has restored, so fewer teams than asked for
             // is a real outcome: the message says which, and how many were made.
-            if (teams.length === 0 && !TeamManager._currentTeacherUid()) {
+            if (failed.length) {
+                mvAlert(this._t('team.notSavedOnline', 'Teams not saved online: {teams}. Check your connection and try again.')
+                    .replace('{teams}', failed.map(t => t.name).join(', ')));
+            } else if (teams.length === 0 && !TeamManager._currentTeacherUid()) {
                 mvAlert(this._t('team.notSignedIn',
                     'Your sign-in has not finished loading. Wait a moment, then try again.'));
             } else if (teams.length < count) {

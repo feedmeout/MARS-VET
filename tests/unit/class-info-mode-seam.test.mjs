@@ -101,7 +101,7 @@ test('case 2: the handler writes the class entry and nothing of the research app
     assert.match(fn, /if \(value !== 'role' && value !== 'shared'\)/);
     const iPin = fn.indexOf('if (mcClassPinnedCondition(selected)) {');
     const iWrite = fn.indexOf('classes[idx].infoMode = value;');
-    const iSave = fn.indexOf('saveClasses(classes);');
+    const iSave = fn.indexOf('await saveClasses(classes, classes[idx])');
     assert.notEqual(iPin, -1, 'a pinned class refuses the change');
     assert.ok(iPin < iWrite && iWrite < iSave, 'refuse first, then write the entry, then save');
     const live = code(fn);
@@ -158,7 +158,7 @@ test('case 5: the New class modal offers it, and a chosen arm locks both setting
     const submit = body(HUB, 'function mcV2SubmitCreateClass() {');
     assert.match(submit, /if \(!CONDITION_LABELS\[condition\]\) \{[\s\S]*?if \(infoMode === 'shared'\) newClass\.infoMode = 'shared';/,
         'stored only without an arm, and only when it differs from the default');
-    const live = code(submit.slice(submit.indexOf('const newClass'), submit.indexOf('saveClasses(classes);')));
+    const live = code(submit.slice(submit.indexOf('const newClass'), submit.indexOf('saveClasses(classes, newClass);')));
     for (const w of CONDITION_WRITERS) assert.doesNotMatch(live, w);
 });
 

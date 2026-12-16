@@ -82,6 +82,7 @@ function makeDb(cloud, uid) {
         };
     };
     const db = {
+        runTransaction: async f => f({ get: r => r.get(), set: (r, data) => r.set(data) }),
         collection: (name) => ({
             ...makeQuery(name, []),
             doc: (id) => (name !== 'teams' ? otherDoc(name, id) : {
@@ -175,7 +176,7 @@ test('ensureSandboxTeam seeds with the class pin — a PAPER-pinned class never 
     const t = TeamManager.ensureSandboxTeam('C00', 'PAPER_ASYMMETRIC');
     assert.equal(t.condition, 'PAPER_ASYMMETRIC',
         'the pin outranks the hardcoded AR_ASYMMETRIC test default');
-    await tick();
+    assert.equal(await t.synced, true);
     const cloudDoc = cloud.find((c) => c.id === t.id);
     assert.equal(cloudDoc && cloudDoc.condition, 'PAPER_ASYMMETRIC',
         'the seeded condition must reach the cloud doc the student app reads');

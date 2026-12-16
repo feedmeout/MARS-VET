@@ -243,7 +243,8 @@ test('the grade is still fanned out atomically to every contributor', async () =
     for (const s of r.calls.sets) {
         assert.equal(s.data.grade, '17/20');
         assert.equal(s.data.graded, true);
-        assert.equal(s.data.gradedBy, 'teacher@school.gr');
+        assert.equal(s.data.teacherUid, 'teacher-uid-1');
+        assert.equal('gradedBy' in s.data, false);
     }
 });
 

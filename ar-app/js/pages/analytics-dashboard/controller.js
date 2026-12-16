@@ -206,6 +206,7 @@
                 'td.modal.viewSubmission': 'Submission',
                 'td.modal.teamGrade': 'Team grade:',
                 'td.modal.gradeInHub': "Grades are entered in the Hub's Grading tab, once for the whole team.",
+                'td.modal.you': 'you',
                 'td.modal.gradedBy': 'Graded by',
                 'td.modal.unknown': 'Unknown',
                 // Rubric options
@@ -430,6 +431,7 @@
                 'td.modal.viewSubmission': 'Αναφορά',
                 'td.modal.teamGrade': 'Βαθμός ομάδας:',
                 'td.modal.gradeInHub': 'Οι βαθμοί μπαίνουν στην καρτέλα «Βαθμολόγηση» του κόμβου, μία φορά για όλη την ομάδα.',
+                'td.modal.you': 'εσάς',
                 'td.modal.gradedBy': 'Βαθμολόγηση από',
                 'td.modal.unknown': 'Άγνωστη',
                 // Rubric options
@@ -3128,7 +3130,7 @@
                     // The overlay applied a decision ONLY when it carried a
                     // `rubric`, and the hub's team-grading tool does not
                     // write one: gradeTeamReport stores
-                    // { graded, grade, feedback, team, gradedAt, gradedBy }.
+                    // { graded, grade, feedback, team, gradedAt, teacherUid }.
                     // So a report the teacher had already graded in the hub
                     // came back here with a "Grade" button, as if untouched,
                     // inviting a second and conflicting grade.
@@ -3145,13 +3147,21 @@
                     // `Number(s.grade.total) || 0}/16`, so pointing it at a
                     // hub grade of "85" would have displayed a confident 0/16.
                     // One column, one shape, no coercion.
-                    submissions.forEach(s => {
+                    const myUid = (firebase.auth().currentUser || {}).uid;
+                    const names = new Map();
+                    await Promise.all(submissions.map(async s => {
                         const dec = (s.docId && byId[s.docId]) ||
                             (s.eventId && byId[s.eventId]) || null;
                         if (!dec) return;
                         if (dec.grade) s.teacherGrade = String(dec.grade);
-                        if (dec.gradedBy) s.gradedBy = String(dec.gradedBy);
-                    });
+                        const uid = dec.teacherUid;
+                        if (uid && !names.has(uid)) {
+                            names.set(uid, uid === myUid ? tdT('td.modal.you') :
+                                firebase.firestore().collection('teachers').doc(uid).get()
+                                    .then(doc => (doc.data() || {}).name).catch(() => null));
+                        }
+                        s.gradedBy = (await names.get(uid)) || dec.gradedBy || '';
+                    }));
                 }
             } catch (e) {
                 // Unauthenticated / offline — local grades still render.
@@ -3251,8 +3261,7 @@
             document.getElementById('grade-content').textContent = submission.content || tdT('td.modal.noContent');
 
             // Say so when the report already carries a grade.
-            // textContent, not innerHTML: gradedBy is a teacher-supplied email
-            // and the grade is free text.
+            // textContent keeps the grader's name and grade as plain text.
             const gradeBanner = document.getElementById('grade-team-grade');
             if (submission.teacherGrade) {
                 document.getElementById('grade-team-grade-value').textContent = submission.teacherGrade;

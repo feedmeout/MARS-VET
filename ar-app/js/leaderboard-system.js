@@ -1659,7 +1659,7 @@ const LeaderboardSystem = {
                     const d = doc.data() || {};
                     if (d.submitted !== true || !d.scenarioId) continue;
                     const cur = perScenario.get(d.scenarioId) ||
-                        { wordCount: 0, scores: [], locs: new Set(), submittedAt: null };
+                        { wordCount: 0, scores: [], locs: new Set(), submittedAt: null, reports: [] };
                     cur.wordCount += Number(d.wordCount) || 0;
                     // When the scenario was finished, from the docs
                     // themselves. A device-switched student has no local
@@ -1680,6 +1680,9 @@ const LeaderboardSystem = {
                         ? d.locationIndex
                         : (() => { const m = /__loc(\d+)$/.exec(doc.id || ''); return m ? +m[1] : null; })();
                     if (locIdx !== null) cur.locs.add(locIdx);
+                    if (locIdx !== null && typeof d.text === 'string' && d.text.trim()) {
+                        cur.reports.push({ loc: locIdx, text: d.text });
+                    }
                     perScenario.set(d.scenarioId, cur);
                 }
                 for (const [sid, cur] of perScenario) {
@@ -1689,6 +1692,7 @@ const LeaderboardSystem = {
                             ? Math.round(cur.scores.reduce((a, b) => a + b, 0) / cur.scores.length)
                             : null,
                         locationsSubmitted: cur.locs.size,
+                        reports: cur.reports,
                         submittedAt: cur.submittedAt
                     });
                 }

@@ -199,6 +199,8 @@ test('a teacher\'s Grading tab loads, with the graded report under its grade', a
     assert.ok(!/could not be loaded/.test(r.pending), 'no "Submissions could not be loaded"');
     assert.match(r.graded, /Team 1/);
     assert.match(r.graded, /85\/100/, 'the teacher\'s own grade must come back');
+    assert.match(r.graded, /· you/);
+    assert.doesNotMatch(r.graded, /a@school\.gr/);
     assert.match(r.pending, /Team 2/, 'the ungraded report stays pending');
     assert.match(r.pending, /Grade team report/);
     assert.ok(!/10\/100/.test(r.pending + r.graded), 'a colleague\'s decision never reaches the pane');

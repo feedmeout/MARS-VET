@@ -75,6 +75,7 @@ function makeDb(cloud, uid, registry = []) {
         delete: async () => { calls.deletes.push(name + '/' + id); col(name).delete(id); },
     });
     const db = {
+        runTransaction: async f => f({ get: r => r.get(), set: (r, data) => r.set(data) }),
         collection: (name) => ({
             ...makeQuery(name, []),
             doc: (id) => (name !== 'teams' ? otherDoc(name, id) : {
@@ -159,8 +160,7 @@ test('fresh device: hydrate then create — existing cloud teams are never overw
 
     const created = TeamManager.createTeam({ classId: 'C01' });
     assert.equal(created.id, 'T003', 'fresh device must mint PAST the hydrated cloud ids, not restart at T001');
-    // give the fire-and-forget syncToFirebase a tick to land
-    await new Promise((r) => setImmediate(r));
+    assert.equal(await created.synced, true);
     assert.ok(calls.sets.every((s) => s.id !== 'T001' && s.id !== 'T002'),
         'no write may touch the pre-existing cloud teams');
     const t001 = cloud.find((t) => t.id === 'T001');

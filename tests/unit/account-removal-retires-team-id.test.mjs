@@ -52,7 +52,7 @@ function fakeDb(teams) {
     });
     const snapOf = (col, rows) => ({ docs: rows.map(([id, data]) => ({ id, data: () => data, ref: docRef(col, id) })) });
     const db = {
-        batch: () => ({ set() {}, delete() {}, commit: async () => {} }),
+        runTransaction: async f => f({ get: async () => ({ data: () => ({ teacherUids: ['teacher1'] }) }), set() {}, delete() {} }),
         collection: (col) => ({
             doc: (id) => docRef(col, id),
             get: async () => snapOf(col, col === 'teams' ? Object.entries(teams) : []),
@@ -86,7 +86,7 @@ function run(teams, retireTeamId) {
     };
     // eslint-disable-next-line no-new-func
     const make = new Function('window', 'PseudonymisedIds', 'firebase', 'mvConfirm', 'mvAlert', 'hubT', 'console', 'TeamManager',
-        `return ({ _db() { return this.db; }, _students: [], ${liftRemove()} });`);
+        `const hubWithTimeout = p => p, HUB_SAVE_TIMEOUT_MS = 10000; return ({ _db() { return this.db; }, _students: [], ${liftRemove()} });`);
     const obj = make(window, PseudonymisedIds, firebase, async () => true, (m) => alerts.push(m), (_k, fb) => fb,
         { warn() {}, log() {}, error() {} }, TeamManager);
     obj.db = db;

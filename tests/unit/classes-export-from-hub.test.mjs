@@ -100,7 +100,8 @@ function firestore(whoNow) {
         };
         return q;
     }
-    return { reads, size: (name) => col(name).size, collection: (name) => query(name, []) };
+    return { reads, size: (name) => col(name).size, collection: (name) => query(name, []),
+        runTransaction: async f => f({ get: ref => ref.get(), set: (ref, data) => ref.set(data) }) };
 }
 
 const flush = () => new Promise((r) => setImmediate(r));
@@ -112,6 +113,7 @@ function hubAs(db, teacher) {
         console: { log() {}, warn() {}, error() {} },
         JSON, Object, Array, Date, Promise,
         db,
+        hubWithTimeout: p => p, HUB_SAVE_TIMEOUT_MS: 10000,
         localStorage: {
             getItem: (k) => (store.has(k) ? store.get(k) : null),
             setItem: (k, v) => store.set(k, String(v)),
@@ -146,17 +148,19 @@ const pin = (condition, by) => ({ condition, assignedAt: '2026-02-01T09:00:00.00
 async function study(whoNow) {
     const db = firestore(whoNow);
     const a = hubAs(db, TEACHER_A);
-    a.saveClasses([
+    const first = [
         { name: 'EPAL Kalamata 2B HVAC', week: 2, specId: 'C01' },
         { name: 'EPAL Kalamata 2C', week: 2, specId: 'C02' },
-    ]);
+    ];
+    await a.saveClasses(first, first[1]);
     a.saveConditionAssignments({ 'EPAL Kalamata 2B HVAC': pin('AR_ASYMMETRIC', TEACHER_A.email) },
         ['EPAL Kalamata 2B HVAC']);
     const b = hubAs(db, TEACHER_B);
-    b.saveClasses([
+    const second = [
         { name: 'Default Class', isDefault: true, week: 1, specId: 'C00' },
         { name: 'Τμήμα Γ1 Τουρισμού', week: 4, specId: 'C03' },
-    ]);
+    ];
+    await b.saveClasses(second, second[1]);
     b.saveConditionAssignments({ 'Τμήμα Γ1 Τουρισμού': pin('PAPER_SYMMETRIC', TEACHER_B.email) },
         ['Τμήμα Γ1 Τουρισμού']);
     await flush();
