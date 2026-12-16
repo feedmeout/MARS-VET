@@ -215,6 +215,7 @@
                 decisionAnswered: 'The team\'s answer is in',
                 loading: 'Loading…',
                 location: 'Station',
+                scene: 'Scene',
                 scenarioNotFound: 'Scenario not found',
                 photoNotAdded: 'Photo not added',
                 // The header's count: "Findings 1/3".
@@ -230,7 +231,7 @@
                 logged: 'Logged',
                 change: 'change',
                 findNudge: 'Look again — compare it to the expected value.',
-                findPrefill: 'Your report will be built from the logged findings.',
+                findPrefill: 'Use these findings when you write your report.',
                 findLocked: 'Log every finding to unlock the report.',
                 findReport: 'Begin inspection report',
                 findClues: 'Clues',
@@ -279,6 +280,7 @@
                 decisionAnswered: 'Ήρθε η απάντηση της ομάδας',
                 loading: 'Φόρτωση…',
                 location: 'Σταθμός',
+                scene: 'Σκηνή',
                 scenarioNotFound: 'Το σενάριο δεν βρέθηκε',
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
                 findCount: 'Ευρήματα',
@@ -771,6 +773,7 @@
                 titleEl.textContent = (loc.nameI18n && typeof loc.nameI18n === 'object')
                     ? (loc.nameI18n[currentLang] || loc.nameI18n.en || loc.name)
                     : loc.name;
+                imgEl.alt = t('scene') + ': ' + titleEl.textContent;
             }
             if (badgeEl) badgeEl.textContent = t('location') + ' ' + (currentLocation + 1) + '/' + locations.length;
 
@@ -1428,7 +1431,7 @@
                         + '“' + pick(note.gloss) + '”'));
                 }
                 els.build.appendChild(gl);
-                var s = document.createElement('div'); s.className = 'fd-sentence';
+                var s = document.createElement('div'); s.className = 'fd-sentence'; s.lang = 'en';
                 s.appendChild(document.createTextNode(task(note.pre)));
                 var blank = document.createElement('span');
                 if (judged) { blank.className = 'fd-blank filled'; blank.textContent = task((note.options[verdicts[active]] || {}).word); }
@@ -1437,10 +1440,10 @@
                 s.appendChild(document.createTextNode(task(note.post)));
                 els.build.appendChild(s);
                 if (!judged) {
-                    var wrap = document.createElement('div'); wrap.className = 'fd-words';
+                    var wrap = document.createElement('div'); wrap.className = 'fd-words'; wrap.lang = 'en';
                     optionOrder((note.options || []).length, 'cloze').forEach(function (i) {
                         var o = note.options[i];
-                        var b = document.createElement('button'); b.type = 'button'; b.className = 'fd-word';
+                        var b = document.createElement('button'); b.type = 'button'; b.className = 'fd-word'; b.lang = 'en';
                         b.setAttribute('data-i', String(i));   // the authored index: what is logged
                         b.textContent = task(o.word);
                         if (wrongPick === i) {
@@ -2712,7 +2715,7 @@
                                     '<div style="font-weight: 600; font-size: 0.95em; color: #121A24;">' + escC(name) + '</div>' +
                                     '<div style="font-size: 0.8em; color: #3E4A57;">' + escC(role) + '</div>' +
                                 '</div>' +
-                                '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: white; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
+                                '<span style="font-size: max(0.75rem, 0.65em); background: ' + color + '; color: ' + (typeKey === 'antagonist' ? '#121A24' : 'white') + '; padding: 2px 8px; border-radius: 6px; font-weight: 600; text-transform: uppercase;">' + escC(typeLabel) + '</span>' +
                                 // Name, job and type only: what a character
                                 // says is one line, a tap away (no bio to
                                 // read first).

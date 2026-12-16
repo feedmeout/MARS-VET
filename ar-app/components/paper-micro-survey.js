@@ -603,6 +603,17 @@ class PaperMicroSurvey {
                 if (this.isVisible && (e.key === 'Escape' || e.key === 'Esc')) {
                     this.dismiss();
                 }
+                if (this.isVisible && e.key === 'Tab') {
+                    const dialog = document.getElementById('paper-micro-survey-dialog');
+                    const first = document.getElementById('paper-micro-survey-close');
+                    const last = document.getElementById('paper-micro-survey-form').style.display === 'none'
+                        ? first : dialog.querySelector('.survey-submit-btn');
+                    const active = document.activeElement;
+                    if (!dialog.contains(active) || (e.shiftKey ? active === first || active === dialog : active === last)) {
+                        e.preventDefault();
+                        (e.shiftKey ? last : first).focus();
+                    }
+                }
             });
         }
         // The BACKDROP is deliberately inert. The content box is 90% wide on

@@ -3283,12 +3283,14 @@
             const existing = document.getElementById('research-export-panel');
             if (existing) existing.remove();
 
-            const panel = document.createElement('div');
+            const panel = document.createElement('section');
             panel.id = 'research-export-panel';
-            panel.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;';
+            panel.tabIndex = -1;
+            panel.setAttribute('aria-labelledby', 'research-export-title');
+            panel.style.cssText = 'max-width:760px;margin:0 auto 24px;';
             panel.innerHTML = `
-                <div style="background:white;border-radius:8px;padding:32px;max-width:560px;width:90%;box-shadow:0 8px 32px rgba(0,0,0,0.2);">
-                    <h2 style="margin-bottom:8px;font-size:1.3rem;">${tdT('td.research.title')}</h2>
+                <div style="background:white;border-radius:8px;padding:16px;">
+                    <h2 id="research-export-title" style="margin-bottom:8px;font-size:1.3rem;">${tdT('td.research.title')}</h2>
                     <p style="color:#3E4A57;font-size:0.9rem;margin-bottom:24px;">
                         ${tdT('td.research.intro')}
                     </p>
@@ -3393,15 +3395,17 @@
                     </div>
                 </div>
             `;
-            document.body.appendChild(panel);
-            panel.addEventListener('click', function(e) {
-                if (e.target === panel) closeResearchExportPanel();
-            });
+            document.querySelector('.dashboard-container').prepend(panel);
+            panel.focus();
+            panel.scrollIntoView({ block: 'start' });
         }
 
         function closeResearchExportPanel() {
             const panel = document.getElementById('research-export-panel');
-            if (panel) panel.remove();
+            if (panel) {
+                panel.remove();
+                document.getElementById('research-export-button')?.focus();
+            }
         }
 
         // The dashboard's data lives in Firestore (merged into _lastMergedData),

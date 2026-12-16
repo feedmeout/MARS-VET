@@ -459,7 +459,7 @@
         // Symmetric-condition variants: that card has no “Your job” tab and
         // no share button, so the steps must not name them.
         'train.s1.sym':               { en: 'Everyone sees all four report pieces below; read yours aloud when it is your turn', el: 'Όλοι βλέπουν και τα τέσσερα κομμάτια της αναφοράς πιο κάτω· διάβασε το δικό σου δυνατά όταν έρθει η σειρά σου' },
-        'train.s2':                   { en: 'Open AR View and tap the flagged spots to mark what you observe',    el: 'Άνοιξε την Προβολή AR και πάτα τους αριθμημένους κύκλους για να σημειώσεις τι βλέπεις' },
+        'train.s2':                   { en: 'Open AR View and tap each numbered circle. Make the call, choose a word in the Finding Builder, then record the finding.',    el: 'Άνοιξε την Προβολή AR και πάτα κάθε αριθμημένο κύκλο. Πάρε απόφαση. Στο «Συμπλήρωσε το εύρημα» διάλεξε τη λέξη και πάτα «Κατάγραψε το εύρημα».' },
         'train.s3':                   { en: 'Tell the team what your report piece says, then press “Mark shared with my team”', el: 'Πες στην ομάδα τι γράφει το κομμάτι σου και μετά πάτα «Το είπα στην ομάδα»' },
         'train.s3.sym':               { en: 'Talk through what you observed with your team before writing',       el: 'Συζήτησε με την ομάδα σου όσα είδες, πριν αρχίσει το γράψιμο' },
         'train.s4':                   { en: 'The Recorder types the form — everyone else watches it fill in live', el: 'Ο Καταγραφέας γράφει στη φόρμα — οι άλλοι τη βλέπουν να γεμίζει την ίδια ώρα' },
@@ -556,6 +556,7 @@
         'auth.err.nameTooShort':      { en: 'Please enter your real full name (at least 3 letters) — your teacher uses it to find you.', el: 'Γράψε το πραγματικό σου ονοματεπώνυμο (τουλάχιστον 3 γράμματα) — ο/η εκπαιδευτικός σε βρίσκει με αυτό.' },
         'auth.err.emailShape':        { en: 'That email address does not look complete. Use a real address like name@school.gr.', el: 'Η διεύθυνση email δεν φαίνεται πλήρης. Χρησιμοποίησε μια πραγματική διεύθυνση, π.χ. onoma@school.gr.' },
         'auth.err.passwordShort':     { en: 'The password needs at least 6 characters.',                   el: 'Ο κωδικός χρειάζεται τουλάχιστον 6 χαρακτήρες.' },
+        'auth.err.connectionUnavailable': { en: 'Cannot reach the sign-in service', el: 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή' },
         'auth.err.firebaseUnavailable': { en: 'Cloud sign-in is unavailable. Continue as guest instead.',   el: 'Η σύνδεση δεν είναι διαθέσιμη τώρα. Συνέχισε ως επισκέπτης.' },
         // Google-specific guard: a student account tried to sign in as a
         // teacher (or vice versa). The two login flows want the message
@@ -627,7 +628,7 @@
         'progress.section.feedback':  { en: 'Teacher Feedback',                                         el: 'Σχόλια εκπαιδευτικού' },
 
         // Competency labels (emoji + name via data-i18n-html)
-        'progress.comp.communication': { en: 'Communication',                                          el: 'Επικοινωνία' },
+        'progress.comp.communication': { en: 'Words written',                                          el: 'Λέξεις που έγραψες' },
         'progress.comp.technical':    { en: 'Technical Skills',                                         el: 'Τεχνικές δεξιότητες' },
         'progress.comp.collaboration': { en: 'Collaboration',                                           el: 'Συνεργασία' },
         'progress.comp.professional': { en: 'Professionalism',                                          el: 'Επαγγελματισμός' },

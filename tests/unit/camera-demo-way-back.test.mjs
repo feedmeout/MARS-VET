@@ -54,6 +54,7 @@
  *      demo account is on Team Demo's roster, put back in a camera demo an
  *      older build seeded without it; nothing else is touched.
  *
+ * MV-X-47/48. Fails against the unmodified tree: 2 of 2.
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -298,6 +299,56 @@ test('index.html sends a camera-demo tab back to the demo page before the consen
 });
 
 // ── 4. the page a first-time visitor meets ──────────────────────────────────
+async function cardPage(search, init) {
+    const sessionStorage = store(init);
+    const node = (tag) => ({
+        tag, children: [], appendChild(el) { this.children.push(el); }, addEventListener() {},
+        setAttribute(k, v) { this[k] = v; },
+    });
+    const body = node('body');
+    body.classList = { add() {} };
+    let qr;
+    const ctx = {
+        URL, URLSearchParams, location: new URL('http://localhost/camera-demo.html?' + search), sessionStorage,
+        document: { body, createElement: node, getElementById: () => node(), addEventListener() {} },
+        StationCards: {
+            loadManifest: async () => ({ targets: { sample: { scenarioId: 's', locationIndex: 0 } } }),
+            scenarioList: () => [], scenarioName: () => 'Sample',
+        },
+        CameraARConfig: config(sessionStorage), QRCode: { toCanvas(_, url) { qr = url; } },
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(DEMO_JS, ctx);
+    await new Promise(setImmediate);
+    return { side: body.children[0]?.children.find((el) => el.className === 'side'), qr, prefs: sessionStorage.m };
+}
+
+test('MV-X-47: the named card QR has a matching link in both languages', async () => {
+    for (const lang of ['en', 'el']) {
+        const { side, qr } = await cardPage('card=sample', { 'camera-demo-lang': lang });
+        const [canvas, link] = side.children;
+        assert.equal(canvas.role, 'img');
+        assert.equal(canvas['aria-label'], lang === 'el' ? 'Κωδικός QR για τον σταθμό 1' : 'QR code for station 1');
+        assert.equal(link.tag, 'a');
+        assert.equal(link.href, qr);
+        assert.equal(link.textContent, lang === 'el' ? 'Άνοιξε αυτόν τον σταθμό' : 'Open this station');
+    }
+});
+
+test('MV-X-48: station URLs carry non-default settings into a fresh tab', async () => {
+    const defaults = await cardPage('card=sample');
+    assert.equal(new URL(defaults.qr).search, '?station=sample');
+    const { qr } = await cardPage('card=sample', { 'camera-demo-lang': 'el', 'camera-demo-arm': 'AR_SYMMETRIC' });
+    const params = new URL(qr).searchParams;
+    assert.equal(params.get('lang'), 'el');
+    assert.equal(params.get('condition'), 'AR_SYMMETRIC');
+    const { prefs } = await cardPage(params.toString());
+    assert.equal(prefs['camera-demo-lang'], 'el');
+    assert.equal(prefs['camera-demo-arm'], 'AR_SYMMETRIC');
+    const bad = await cardPage('card=sample&lang=xx&condition=unknown');
+    assert.equal(bad.qr, defaults.qr);
+});
+
 test('camera-demo.html: three steps first; every station and the research settings in folds that ship closed', () => {
     const html = DEMO_HTML.replace(/<!--[\s\S]*?-->/g, '');
     const at = (s) => { const i = html.indexOf(s); assert.notEqual(i, -1, `${s} must exist`); return i; };

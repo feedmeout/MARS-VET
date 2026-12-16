@@ -78,8 +78,8 @@ test('MV-C-06: the public demo refuses both the research hash and the panel butt
     const panels = [];
     const show = loadFn(DASH, 'showResearchExportPanel', {
         window, tdT: (k) => k, _remoteWindowFull: false,
-        document: { getElementById: () => null, createElement: () => ({ style: {}, addEventListener() {} }),
-            body: { appendChild: (p) => panels.push(p.id) } },
+        document: { getElementById: () => null, createElement: () => ({ style: {}, setAttribute() {}, focus() {}, scrollIntoView() {} }),
+            querySelector: () => ({ prepend: (p) => panels.push(p.id) }) },
     });
     const open = loadFn(DASH, 'openResearchExportFromHash', {
         window, showResearchExportPanel: () => panels.push('hash'),

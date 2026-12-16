@@ -543,6 +543,8 @@
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
+        .wizard-step, .edit-tab { font: inherit; color: var(--text); background: transparent; border: 0; padding: 0; }
+        .wizard-step > span, .edit-tab > span { display: block; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(18, 26, 36, 0.4); }
         .btn-secondary { background: var(--secondary); color: white; }
@@ -1730,7 +1732,6 @@
             white-space: nowrap;
         }
         .lb8-row {
-            cursor: pointer;
             transition: background 0.15s;
         }
         .lb8-row:hover {
@@ -1775,6 +1776,7 @@
         .lb8-medal--2 { background: #8A95A1; box-shadow: 0 2px 6px rgba(148,163,184,0.4); }
         .lb8-medal--3 { background: #A05F12; box-shadow: 0 2px 6px rgba(217,119,6,0.4); }
 
+        .lb8-td-name button { font: inherit; color: inherit; border: 0; background: none; text-decoration: underline; cursor: pointer; }
         .lb8-td-name {
             font-weight: 600;
             color: var(--text);
@@ -3182,30 +3184,30 @@
             <div id="story-wizard" style="display: block;">
                 <!-- Progress Steps -->
                 <div class="ce-steps" style="display: flex; justify-content: space-between; margin-bottom: 30px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px;">
-                    <div class="wizard-step active" data-step="1" data-on-click="goToStep(1)" style="cursor: pointer; text-align: center; flex: 1;">
-                        <div style="font-size: 1.5rem;"><span class="micon micon-book-open" aria-hidden="true"></span></div>
-                        <div style="font-size: 0.85rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basics">Story Basics</div>
-                    </div>
-                    <div class="wizard-step" data-step="2" data-on-click="goToStep(2)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
-                        <div style="font-size: 1.5rem;"><span class="micon micon-users" aria-hidden="true"></span></div>
-                        <div style="font-size: 0.85rem;" data-i18n="hub.ce.step.characters">Characters</div>
-                    </div>
-                    <div class="wizard-step" data-step="3" data-on-click="goToStep(3)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
-                        <div style="font-size: 1.5rem;"><span class="micon micon-clapperboard" aria-hidden="true"></span></div>
-                        <div style="font-size: 0.85rem;" data-i18n="hub.ce.step.scenes">Scenes</div>
-                    </div>
-                    <div class="wizard-step" data-step="4" data-on-click="goToStep(4)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
-                        <div style="font-size: 1.5rem;"><span class="micon micon-handshake" aria-hidden="true"></span></div>
-                        <div style="font-size: 0.85rem;" data-i18n="hub.ce.step.collaboration">Collaboration</div>
-                    </div>
-                    <div class="wizard-step" data-step="5" data-on-click="goToStep(5)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
-                        <div style="font-size: 1.5rem;"><span class="micon micon-target" aria-hidden="true"></span></div>
-                        <div style="font-size: 0.85rem;" data-i18n="hub.ce.step.challenges">Challenges</div>
-                    </div>
-                    <div class="wizard-step" data-step="6" data-on-click="goToStep(6)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
-                        <div style="font-size: 1.5rem;"><span class="micon micon-palette" aria-hidden="true"></span></div>
-                        <div style="font-size: 0.85rem;" data-i18n="hub.ce.step.media">Media & Vocab</div>
-                    </div>
+                    <button type="button" aria-current="step" class="wizard-step active" data-step="1" data-on-click="goToStep(1)" style="cursor: pointer; text-align: center; flex: 1;">
+                        <span style="font-size: 1.5rem;"><span class="micon micon-book-open" aria-hidden="true"></span></span>
+                        <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basics">Story Basics</span>
+                    </button>
+                    <button type="button" aria-current="false" class="wizard-step" data-step="2" data-on-click="goToStep(2)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
+                        <span style="font-size: 1.5rem;"><span class="micon micon-users" aria-hidden="true"></span></span>
+                        <span style="font-size: 0.85rem;" data-i18n="hub.ce.step.characters">Characters</span>
+                    </button>
+                    <button type="button" aria-current="false" class="wizard-step" data-step="3" data-on-click="goToStep(3)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
+                        <span style="font-size: 1.5rem;"><span class="micon micon-clapperboard" aria-hidden="true"></span></span>
+                        <span style="font-size: 0.85rem;" data-i18n="hub.ce.step.scenes">Scenes</span>
+                    </button>
+                    <button type="button" aria-current="false" class="wizard-step" data-step="4" data-on-click="goToStep(4)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
+                        <span style="font-size: 1.5rem;"><span class="micon micon-handshake" aria-hidden="true"></span></span>
+                        <span style="font-size: 0.85rem;" data-i18n="hub.ce.step.collaboration">Collaboration</span>
+                    </button>
+                    <button type="button" aria-current="false" class="wizard-step" data-step="5" data-on-click="goToStep(5)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
+                        <span style="font-size: 1.5rem;"><span class="micon micon-target" aria-hidden="true"></span></span>
+                        <span style="font-size: 0.85rem;" data-i18n="hub.ce.step.challenges">Challenges</span>
+                    </button>
+                    <button type="button" aria-current="false" class="wizard-step" data-step="6" data-on-click="goToStep(6)" style="cursor: pointer; text-align: center; flex: 1; opacity: 0.75;">
+                        <span style="font-size: 1.5rem;"><span class="micon micon-palette" aria-hidden="true"></span></span>
+                        <span style="font-size: 0.85rem;" data-i18n="hub.ce.step.media">Media & Vocab</span>
+                    </button>
                 </div>
 
                 <!-- STEP 1: Story Basics -->
@@ -3433,7 +3435,7 @@
                                 </div>
 
                                 <div>
-                                    <label style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.f.instructions">Instructions</label>
+                                    <label for="writing-instructions" style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.f.instructions">Instructions</label>
                                     <textarea id="writing-instructions" rows="2" placeholder="e.g., 'Complete the service report documenting your findings and recommendations.'" data-i18n-placeholder="hub.ce.ph.instructions" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
                                 </div>
                             </div>
@@ -3471,7 +3473,7 @@ Based on the readings, I believe the fault is ___
 RECOMMENDATION:
 I recommend that the customer ___" data-i18n-placeholder="hub.ce.ph.scaffHigh" style="width: 100%; padding: 10px; border: 2px solid #E8857C; border-radius: 8px; font-family: monospace; font-size: 0.85rem;"></textarea>
                                 <div style="margin-top: 10px;">
-                                    <label style="font-size: 0.85rem; font-weight: 500;" data-i18n="hub.ce.f.hintsHigh">Hints with full writing help:</label>
+                                    <label for="scaffold-high-hints" style="font-size: 0.85rem; font-weight: 500;" data-i18n="hub.ce.f.hintsHigh">Hints with full writing help:</label>
                                     <input type="text" id="scaffold-high-hints" placeholder="e.g., Check the temperature reading, Review the service history, Use correct technical terms" data-i18n-placeholder="hub.ce.ph.scaffHighHints" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; margin-top: 5px;">
                                 </div>
                             </div>
@@ -3608,30 +3610,30 @@ Remember to:
                 <div id="editor-panels" style="display: none;">
                     <!-- Tab Navigation -->
                     <div style="display: flex; justify-content: space-between; margin-bottom: 25px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px; flex-wrap: wrap; gap: 5px;">
-                        <div class="edit-tab active" data-tab="1" data-on-click="goToEditTab(1)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
-                            <div style="font-size: 1.3rem;"><span class="micon micon-pencil-line" aria-hidden="true"></span></div>
-                            <div style="font-size: 0.75rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basicsShort">Basics</div>
-                        </div>
-                        <div class="edit-tab" data-tab="2" data-on-click="goToEditTab(2)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; opacity: 0.5; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
-                            <div style="font-size: 1.3rem;"><span class="micon micon-users" aria-hidden="true"></span></div>
-                            <div style="font-size: 0.75rem;" data-i18n="hub.ce.step.characters">Characters</div>
-                        </div>
-                        <div class="edit-tab" data-tab="3" data-on-click="goToEditTab(3)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; opacity: 0.5; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
-                            <div style="font-size: 1.3rem;"><span class="micon micon-clapperboard" aria-hidden="true"></span></div>
-                            <div style="font-size: 0.75rem;" data-i18n="hub.ce.step.scenes">Scenes</div>
-                        </div>
-                        <div class="edit-tab" data-tab="4" data-on-click="goToEditTab(4)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; opacity: 0.5; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
-                            <div style="font-size: 1.3rem;"><span class="micon micon-handshake" aria-hidden="true"></span></div>
-                            <div style="font-size: 0.75rem;" data-i18n="hub.ce.step.collaboration">Collaboration</div>
-                        </div>
-                        <div class="edit-tab" data-tab="5" data-on-click="goToEditTab(5)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; opacity: 0.5; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
-                            <div style="font-size: 1.3rem;"><span class="micon micon-target" aria-hidden="true"></span></div>
-                            <div style="font-size: 0.75rem;" data-i18n="hub.ce.step.challenges">Challenges</div>
-                        </div>
-                        <div class="edit-tab" data-tab="6" data-on-click="goToEditTab(6)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; opacity: 0.5; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
-                            <div style="font-size: 1.3rem;"><span class="micon micon-palette" aria-hidden="true"></span></div>
-                            <div style="font-size: 0.75rem;" data-i18n="hub.ce.step.media">Media & Vocab</div>
-                        </div>
+                        <button type="button" aria-current="true" class="edit-tab active" data-tab="1" data-on-click="goToEditTab(1)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
+                            <span style="font-size: 1.3rem;"><span class="micon micon-pencil-line" aria-hidden="true"></span></span>
+                            <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basicsShort">Basics</span>
+                        </button>
+                        <button type="button" aria-current="false" class="edit-tab" data-tab="2" data-on-click="goToEditTab(2)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
+                            <span style="font-size: 1.3rem;"><span class="micon micon-users" aria-hidden="true"></span></span>
+                            <span style="font-size: 0.75rem;" data-i18n="hub.ce.step.characters">Characters</span>
+                        </button>
+                        <button type="button" aria-current="false" class="edit-tab" data-tab="3" data-on-click="goToEditTab(3)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
+                            <span style="font-size: 1.3rem;"><span class="micon micon-clapperboard" aria-hidden="true"></span></span>
+                            <span style="font-size: 0.75rem;" data-i18n="hub.ce.step.scenes">Scenes</span>
+                        </button>
+                        <button type="button" aria-current="false" class="edit-tab" data-tab="4" data-on-click="goToEditTab(4)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
+                            <span style="font-size: 1.3rem;"><span class="micon micon-handshake" aria-hidden="true"></span></span>
+                            <span style="font-size: 0.75rem;" data-i18n="hub.ce.step.collaboration">Collaboration</span>
+                        </button>
+                        <button type="button" aria-current="false" class="edit-tab" data-tab="5" data-on-click="goToEditTab(5)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
+                            <span style="font-size: 1.3rem;"><span class="micon micon-target" aria-hidden="true"></span></span>
+                            <span style="font-size: 0.75rem;" data-i18n="hub.ce.step.challenges">Challenges</span>
+                        </button>
+                        <button type="button" aria-current="false" class="edit-tab" data-tab="6" data-on-click="goToEditTab(6)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
+                            <span style="font-size: 1.3rem;"><span class="micon micon-palette" aria-hidden="true"></span></span>
+                            <span style="font-size: 0.75rem;" data-i18n="hub.ce.step.media">Media & Vocab</span>
+                        </button>
                     </div>
 
                     <!-- TAB 1: Basic Info -->
@@ -3778,7 +3780,7 @@ Remember to:
                                     </div>
                                 </div>
                                 <div>
-                                    <label style="display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.85rem;" data-i18n="hub.ce.edit.writingInstr">Writing Instructions</label>
+                                    <label for="edit-writing-instructions" style="display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.85rem;" data-i18n="hub.ce.edit.writingInstr">Writing Instructions</label>
                                     <textarea id="edit-writing-instructions" rows="2" placeholder="Clear instructions for the writing task…" data-i18n-placeholder="hub.ce.edit.ph.writingInstr" style="width: 100%; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
                                 </div>
                             </div>
@@ -4889,7 +4891,7 @@ Remember to:
             <div class="help-note" style="margin-top: 16px; padding: 12px 14px; background: #FAF6EC; border: 1px solid #EBD9A8; border-radius: 8px; font-size: 0.85rem; color: #78350f;" data-i18n-html="hub.help.rc.scaffold">
                 <strong><span class="micon micon-calendar" aria-hidden="true"></span> Scaffolding</strong> is set automatically by week, not by condition:
                 weeks 1–3 use HIGH scaffolding (full templates, sentence frames, word
-                bank, six guided decision points); weeks 4–6 use LOW scaffolding
+                bank); weeks 4–6 use LOW scaffolding
                 (minimal checklist, hints on demand only). HIGH/LOW is the same in
                 both Asymmetric and Symmetric conditions.
             </div>

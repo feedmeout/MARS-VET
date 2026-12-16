@@ -187,7 +187,9 @@
 
         var box = el(doc, 'div', null);
         box.id = 'station-cards';
-        box.appendChild(el(doc, 'span', 'materials-label', t('cardsLabel')));
+        var label = el(doc, 'label', 'materials-label', t('cardsLabel'));
+        label.htmlFor = 'station-cards-scenario';
+        box.appendChild(label);
         var controls = el(doc, 'div', 'sc-controls');
         var select = el(doc, 'select');
         select.id = 'station-cards-scenario';

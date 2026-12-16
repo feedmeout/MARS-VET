@@ -12806,12 +12806,12 @@
             document.querySelectorAll('.edit-tab').forEach(tab => {
                 const isActive = parseInt(tab.dataset.tab) === tabNum;
                 tab.classList.toggle('active', isActive);
-                tab.style.opacity = isActive ? '1' : '0.5';
+                tab.setAttribute('aria-current', String(isActive));
                 tab.style.background = isActive ? '#D0D7DE' : 'transparent';
-                const label = tab.querySelector('div:last-child');
+                const label = tab.lastElementChild;
                 if (label) {
                     label.style.fontWeight = isActive ? '600' : '400';
-                    label.style.color = isActive ? 'var(--primary)' : 'inherit';
+                    label.style.color = isActive ? 'var(--primary)' : 'var(--text)';
                 }
             });
 
@@ -14437,10 +14437,13 @@
 
             // Update step indicators
             document.querySelectorAll('.wizard-step').forEach((el, idx) => {
+                const isActive = idx + 1 === step;
+                el.classList.toggle('active', isActive);
+                el.setAttribute('aria-current', isActive ? 'step' : 'false');
+                el.lastElementChild.style.fontWeight = isActive ? '600' : '400';
+                el.lastElementChild.style.color = isActive ? 'var(--primary)' : 'var(--text)';
                 if (idx + 1 <= step) {
                     el.style.opacity = '1';
-                    el.querySelector('div:last-child').style.fontWeight = idx + 1 === step ? '600' : '400';
-                    el.querySelector('div:last-child').style.color = idx + 1 === step ? 'var(--primary)' : 'var(--text)';
                 } else {
                     // A step not reached yet is faded, but its name still
                     // reads 7.5:1 (at 0.5 it read 3.29:1: axe).

@@ -72,6 +72,9 @@
 
     function pref(key, fallback) { try { return sessionStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
     function setPref(key, v) { try { sessionStorage.setItem(key, v); } catch (e) { /* the default stays */ } }
+    var params = new URLSearchParams(location.search);
+    if (['en', 'el'].includes(params.get('lang'))) setPref('camera-demo-lang', params.get('lang'));
+    if (['AR_ASYMMETRIC', 'AR_SYMMETRIC'].includes(params.get('condition'))) setPref('camera-demo-arm', params.get('condition'));
     var lang = pref('camera-demo-lang', 'en');
     var arm = pref('camera-demo-arm', 'AR_ASYMMETRIC');
     // The camera view's steady view (js/camera-mode.js), on unless the viewer
@@ -109,11 +112,20 @@
     var changed = [arm !== 'AR_ASYMMETRIC', steady === 'off', lively === 'off', depth !== 'on'].filter(Boolean).length;
     var advN = document.getElementById('cd-adv-n');
     if (advN && changed) advN.textContent = changed === 1 ? '· 1 setting changed' : '· ' + changed + ' settings changed';
+    function reloadSetting(key, value) {
+        setPref(key, value);
+        var param = key === 'camera-demo-lang' ? 'lang' : key === 'camera-demo-arm' ? 'condition' : null;
+        if (param && params.has(param)) {
+            params.set(param, value);
+            history.replaceState(null, '', '?' + params + location.hash);
+        }
+        location.reload();
+    }
     function setting(sel, key) {
         if (!sel) return;
-        sel.addEventListener('change', function () { setPref('camera-demo-adv', 'open'); setPref(key, sel.value); location.reload(); });
+        sel.addEventListener('change', function () { setPref('camera-demo-adv', 'open'); reloadSetting(key, sel.value); });
     }
-    langSel.addEventListener('change', function () { setPref('camera-demo-lang', langSel.value); location.reload(); });
+    langSel.addEventListener('change', function () { reloadSetting('camera-demo-lang', langSel.value); });
     setting(armSel, 'camera-demo-arm');
     setting(steadySel, 'camera-demo-steady');
     setting(livelySel, 'camera-demo-lively');
@@ -219,7 +231,10 @@
         return 'scene-viewer.html?' + p.toString();
     }
     function demoUrl(view, key) {
-        return new URL('camera-demo.html?' + view + '=' + encodeURIComponent(key), location.href).href;
+        var url = new URL('camera-demo.html?' + view + '=' + encodeURIComponent(key), location.href);
+        if (lang !== 'en') url.searchParams.set('lang', lang);
+        if (arm !== 'AR_ASYMMETRIC') url.searchParams.set('condition', arm);
+        return url.href;
     }
 
     // ── the way back ────────────────────────────────────────────────────
@@ -378,7 +393,10 @@
         art.src = t.art; art.alt = '';
         var side = el('div', 'side');
         var c = document.createElement('canvas');
+        c.setAttribute('role', 'img');
+        c.setAttribute('aria-label', window.CameraARConfig.copy(lang, 'cardsQrAlt').replace('{n}', t.locationIndex + 1));
         side.appendChild(c);
+        side.appendChild(link('card-link', lang === 'el' ? 'Άνοιξε αυτόν τον σταθμό' : 'Open this station', demoUrl('station', t.key)));
         side.appendChild(el('strong', null, 'Station ' + (t.locationIndex + 1)));
         side.appendChild(el('div', null, SC.scenarioName(scenario)));
         var how = el('p', 'how-card');
@@ -504,7 +522,6 @@
         var scenarios = SC.scenarioList();
         var find = function (key) { return targets[key] ? targets[key] : null; };
         var scenarioOf = function (t) { return scenarios.filter(function (s) { return s.id === t.scenarioId; })[0] || { id: t.scenarioId, name: t.scenarioId }; };
-        var params = new URLSearchParams(location.search);
         var card = find(params.get('card') || ''), station = find(params.get('station') || '');
         if (card) showCard(card, scenarioOf(card));
         else if (station) showStation(station, scenarioOf(station));

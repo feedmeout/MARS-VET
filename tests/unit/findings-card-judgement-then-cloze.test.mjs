@@ -23,6 +23,7 @@
  * Case 11 pins the scene data the card stands on (124 clues, each a two-option
  * judgement and a three-word bank).
  *
+ * MV-C-46/MV-X-46. Fails against the unmodified tree: 1 of 1.
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
@@ -406,6 +407,9 @@ test('Greek mode: the English task stays English, the instructions and buttons a
     w.opt(w.callIdx(true)).click();
     const build = w.$('fd-build');
     // The word choices and the sentence: English only.
+    for (const node of [build.querySelector('.fd-sentence'), build.querySelector('.fd-words'), ...w.words()]) {
+        assert.equal(node.lang, 'en');
+    }
     assert.deepEqual(w.words().map((b) => b.textContent).sort(), w.v.note.options.map((o) => o.word.en).sort());
     assert.equal(build.querySelector('.fd-sentence').textContent,
         w.v.note.pre.en + build.querySelector('.fd-blank').textContent + w.v.note.post.en);

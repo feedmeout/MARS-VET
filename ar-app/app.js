@@ -10218,7 +10218,7 @@ class MARSVETApp {
             ['micon-book-open-text', asym
                 ? t('train.s1', 'Read your card below. It is different for every role, on purpose')
                 : t('train.s1.sym', 'Everyone sees all four report pieces below; read yours aloud when it is your turn')],
-            ['micon-camera',         t('train.s2', 'Open AR View and tap the flagged spots to mark what you observe')],
+            ['micon-camera',         t('train.s2', 'Open AR View and tap each numbered circle. Make the call, choose a word in the Finding Builder, then record the finding.')],
             ['micon-mic',            asym
                 ? t('train.s3', 'Tell the team what your report piece says, then press “Mark shared with my team”')
                 : t('train.s3.sym', 'Talk through what you observed with your team before writing')],
@@ -12777,7 +12777,7 @@ class MARSVETApp {
             '<div class="tpl-line">' + line + (i < rendered.length - 1 ? '<br>' : '') + '</div>').join('');
         // No fixed height and no scroll box of its own: the form flows in the
         // page (app-styles.css, "The report form, every class").
-        return `<div class="structured-template" role="group" aria-label="${window.i18nT('writing.templateAria', 'Fill in the team response template')}">${html}</div>`;
+        return `<div class="structured-template" role="group"${MARSVETApp._isEnglishText(template) ? ' lang="en"' : ''} aria-label="${window.i18nT('writing.templateAria', 'Fill in the team response template')}">${html}</div>`;
     }
 
     /**
