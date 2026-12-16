@@ -18,8 +18,7 @@
  *   node scripts/px-teardown.mjs              # preview
  *   node scripts/px-teardown.mjs --confirm    # delete
  *
- * Target: the emulators, or FIREBASE_PROJECT_ID=ar-vet-px with
- * GOOGLE_APPLICATION_CREDENTIALS.
+ * Target: the emulators, or FIREBASE_PROJECT_ID=ar-vet-px.
  */
 
 import { pathToFileURL } from 'node:url';

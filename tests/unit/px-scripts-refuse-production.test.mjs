@@ -5,7 +5,7 @@
  * pinned here from three sides.
  *
  * 1. resolveTarget, the pure decision: an allowlist of exactly two targets
- *    (loopback emulators under a demo- project, or ar-vet-px with a key) and a
+ *    (loopback emulators under a demo- project, or ar-vet-px) and a
  *    refusal for everything else, the research project first of all.
  * 2. checkCredentials: a key for any project but the target is refused, so
  *    a research key cannot be used under the sandbox's name.
@@ -66,17 +66,20 @@ test('no project, or any real project but ar-vet-px, is refused', () => {
         { FIREBASE_PROJECT_ID: 'ar-vet-px-2', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' },
         { FIREBASE_PROJECT_ID: 'AR-VET-PX', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' },
         { FIREBASE_PROJECT_ID: 'demo-ar-vet-px', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' },
-        { FIREBASE_PROJECT_ID: 'ar-vet-px' },
+        { FIREBASE_PROJECT_ID: 'ar-vet-px-2' },
     ]) {
         assert.equal(resolveTarget(env).ok, false, JSON.stringify(env));
     }
 });
 
-test('the sandbox needs exactly ar-vet-px and a key', () => {
-    const r = resolveTarget({ FIREBASE_PROJECT_ID: 'ar-vet-px', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' });
+test('the sandbox needs exactly ar-vet-px, with or without a credentials file', () => {
+    const r = resolveTarget({ FIREBASE_PROJECT_ID: 'ar-vet-px' });
     assert.equal(r.ok, true);
     assert.equal(r.mode, 'sandbox');
     assert.equal(r.projectId, 'ar-vet-px');
+    assert.equal(r.credentialsPath, null);
+    assert.deepEqual(resolveTarget({ FIREBASE_PROJECT_ID: 'ar-vet-px', GOOGLE_APPLICATION_CREDENTIALS: '/k.json' }),
+        { ...r, credentialsPath: '/k.json' });
 });
 
 test('the emulator needs both hosts on loopback, a demo- project and no key', () => {
@@ -123,7 +126,11 @@ test('a key for another project is refused under the sandbox id', () => {
     const key = (project_id) => () => JSON.stringify({ type: 'service_account', project_id });
     assert.equal(checkCredentials(target, key('ar-vet')).ok, false);
     assert.match(checkCredentials(target, key('ar-vet')).reason, /belongs to project "ar-vet"/);
-    assert.equal(checkCredentials(target, () => '{"type":"authorized_user"}').ok, false);
+    for (const type of ['authorized_user', 'impersonated_service_account', 'external_account']) {
+        assert.deepEqual(checkCredentials(target, () => JSON.stringify({ type })),
+            { ok: true, kind: 'adc', serviceAccount: null }, type);
+    }
+    assert.equal(checkCredentials(target, () => '{"type":"unknown"}').ok, false);
     assert.equal(checkCredentials(target, () => { throw new Error('ENOENT'); }).ok, false);
     assert.equal(checkCredentials(target, key('ar-vet-px')).ok, true);
 });
@@ -273,7 +280,7 @@ test('a research key under the sandbox id is refused before any import', () => {
     const r = spawnScript('px-reset.mjs', ['--account', 'PX01', '--confirm'],
         { FIREBASE_PROJECT_ID: 'ar-vet-px', GOOGLE_APPLICATION_CREDENTIALS: key });
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /the key belongs to project "ar-vet"/);
+    assert.match(r.stderr, /the key belongs to project "ar-vet"/i);
     assert.ok(!existsSync(sentinel));
 });
 

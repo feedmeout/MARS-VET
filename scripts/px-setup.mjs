@@ -2,9 +2,8 @@
 /**
  * One-time setup of the PX usability sandbox's own Firebase project,
  * ar-vet-px, through the Firebase CLI that `cd tests && npm ci` installs
- * (tests/node_modules/.bin/firebase, firebase.cmd on Windows). The steps the
- * CLI cannot take (Email/Password sign-in, turning off sign-up, the
- * service-account key) are printed as console links.
+ * (tests/node_modules/.bin/firebase, firebase.cmd on Windows). It prints the
+ * remaining Firebase console steps and the gcloud sign-in command.
  *
  * Usage, from the repo root (Windows cmd: node scripts\px-setup.mjs …):
  *   node scripts/px-setup.mjs check                    what exists so far
@@ -44,6 +43,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { PX_PROJECT_ID, RESEARCH_PROJECT_ID, REPO_ROOT, UsageError, parseArgs, runMain } from './px-lib.mjs';
+import { adminCredential } from './project-guard.mjs';
 
 export const DISPLAY_NAME = 'MARS-VET PX';
 export const DEPLOY_ONLY = 'firestore:rules,firestore:indexes,hosting';
@@ -55,7 +55,6 @@ const SPEC = { flags: { 'dry-run': 'boolean', location: 'string' } };
 export const CONSOLE = {
     authProviders: `https://console.firebase.google.com/project/${PX_PROJECT_ID}/authentication/providers`,
     authSettings: `https://console.firebase.google.com/project/${PX_PROJECT_ID}/authentication/settings`,
-    serviceAccount: `https://console.firebase.google.com/project/${PX_PROJECT_ID}/settings/serviceaccounts/adminsdk`,
     firestore: `https://console.firebase.google.com/project/${PX_PROJECT_ID}/firestore`,
     hosting: `https://console.firebase.google.com/project/${PX_PROJECT_ID}/hosting`,
 };
@@ -225,16 +224,10 @@ export function checkEnvironment(env = {}, read = (p) => readFileSync(p, 'utf8')
     for (const name of EMULATOR_VARS) {
         if (env[name]) return `${name} is set (the local emulators): ${unset(name)}`;
     }
-    const creds = env.GOOGLE_APPLICATION_CREDENTIALS;
-    if (creds) {
-        let key = null;
-        try { key = JSON.parse(read(creds)); } catch (e) { key = null; }
-        if (!key || key.type !== 'service_account') {
-            return `GOOGLE_APPLICATION_CREDENTIALS does not name a readable service-account key: ${unset('GOOGLE_APPLICATION_CREDENTIALS')}`;
-        }
-        if (key.project_id !== PX_PROJECT_ID) {
-            return `GOOGLE_APPLICATION_CREDENTIALS is a key for project "${key.project_id}", not ${PX_PROJECT_ID}: ${unset('GOOGLE_APPLICATION_CREDENTIALS')}`;
-        }
+    try {
+        adminCredential(env.GOOGLE_APPLICATION_CREDENTIALS, PX_PROJECT_ID, read);
+    } catch (e) {
+        return `GOOGLE_APPLICATION_CREDENTIALS: ${e.message} ${unset('GOOGLE_APPLICATION_CREDENTIALS')}`;
     }
     return null;
 }
@@ -439,15 +432,14 @@ function printConfig(ctx, appId) {
 
 function printConsoleSteps(ctx) {
     ctx.out(`
-Two things only the Firebase console can do (sign in there with the same Google account):
+Use the same Google account for both steps.
 
   1. Sign-in: ${CONSOLE.authProviders}
      "Get started" if it shows, then Email/Password > Enable > Save (leave "Email link" off).
      Then the "Settings" tab (${CONSOLE.authSettings}):
      User actions > untick "Enable create (sign-up)" > Save.
-  2. Service-account key: ${CONSOLE.serviceAccount}
-     "Generate new private key" > "Generate key". Save the file OUTSIDE this folder
-     (the PX runbook suggests where); never commit it or send it to anyone.`);
+  2. Sign in for the PX scripts with GOOGLE_APPLICATION_CREDENTIALS unset.
+     gcloud auth application-default login --impersonate-service-account=firebase-adminsdk-fbsvc@${PX_PROJECT_ID}.iam.gserviceaccount.com`);
 }
 
 function check(ctx) {
@@ -500,7 +492,7 @@ function check(ctx) {
     out(`  Config in repo  ${problem ? 'not yet (MARSVET_PX_FIREBASE_CONFIG has placeholders or is wrong)'
         : !appsListed ? 'could not list the web apps'
             : known ? `MARSVET_PX_FIREBASE_CONFIG, app ${committed.appId}` : `MARSVET_PX_FIREBASE_CONFIG names app ${committed.appId}, which is not one of ${PX_PROJECT_ID}'s web apps: tell the maintainer`}`);
-    out('  Not checked     Email/Password sign-in, sign-up off, the service-account key (console only)');
+    out('  Not checked     Email/Password sign-in, sign-up off, gcloud application-default credentials');
 
     if (missing) {
         out(`\nNext: ${create}`);
