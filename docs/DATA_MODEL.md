@@ -1566,7 +1566,6 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `marsvet-demo-mode` | `'1'` = the tab runs the demo Firebase stand-in (`ar-app/js/demo-mode.js`, swapped in by `firebase-config.js`) |
 | `marsvet-demo-walkthrough` | `'teacher-evaluation'` = the demo tab is the walkthrough of the teachers' evaluation session (set by `ar-app/demo.html`) |
 | `marsvet-walkthrough-guide-collapsed` | `'1'` = the walkthrough's guide bar is shrunk to one line in the tab |
-| `isGuest` | `'true'` written by `continueAsGuest()` (`ar-app/student-login.html`) alongside `marsvet-entered`; nothing reads it — the app decides guest mode via `ConsentManager.isGuestMode()` |
 | `userEmail` | no reader and no writer: `ar-app/components/paper-micro-survey.js` once read it as a fallback id, but nothing writes it, so that fallback always yielded `'anonymous'` and the read was removed |
 | `la-session-id` | legacy fallback read by `ar-app/js/error-reporting.js`; nothing writes it |
 

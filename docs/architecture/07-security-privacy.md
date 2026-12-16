@@ -571,11 +571,12 @@ pass through that module, which is also why Do Not Track is honoured on the
 same gate and nowhere else (the `MARSVET_doNotTrack` check in `firebase-service.js`).
 
 A guest is not signed in at all: `continueAsGuest()` signs the browser out, runs
-`MARSVET_clearStudentState()`, sets `sessionStorage['isGuest'] = 'true'` and
+`MARSVET_clearStudentState()`, calls `MARSVET_setGuestMode()` to store the guest
+flag and declined consent in localStorage, and sets
 `sessionStorage['marsvet-entered'] = '1'` so the login gate lets them through,
 and only then awaits `MARSVET_clearFirestoreCache()` before
-`location.replace('index.html')` — the sweep must run before the two flags or it
-clears them (`ar-app/student-login.html` `continueAsGuest()`). Guests are never rostered — the landing
+`location.replace('index.html')`. The sweep runs before the guest decision
+so the app skips the consent screen. Guests are never rostered — the landing
 copy and the tour's last step swap to guest variants
 (`app.js`, `tour.s5.body.guest`).
 

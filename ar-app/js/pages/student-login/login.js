@@ -716,10 +716,9 @@
             try { if (auth) await auth.signOut(); } catch (_) {}
             // Same reason as handleLogout: the previous occupant's device-local
             // team/pseudonym/progress must not follow them into the guest
-            // session. Must run BEFORE the two flags below — sweeping after
-            // would clear the entry flags just written and dead-end the guest.
+            // session. Sweep before recording the guest decision.
             try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
-            sessionStorage.setItem('isGuest', 'true');
+            try { window.MARSVET_setGuestMode(); } catch (_) {}
             sessionStorage.setItem('marsvet-entered', '1');
             // clearStudentState sweeps localStorage; Firestore's IndexedDB
             // cache is a different store and kept the previous occupant's team

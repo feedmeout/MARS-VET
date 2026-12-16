@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 5 of 13.
  * saveEventsBatch re-enqueues on failure, so offline events are not dropped.
  *
  * saveSession already does
@@ -7,10 +8,7 @@
  * save can re-enqueue without being immediately wiped", so a failed save must be
  * put back or it is gone.
  *
- * syncLocalStorageToFirebase keeps a per-session high-water mark
- * (`la_synced_count_<id>`) and marks a finished session fully synced. Both
- * advance only when the batch landed; otherwise a failed sync would mark its
- * events as already sent and nothing would retry them.
+ * syncLocalStorageToFirebase marks events and retires finished sessions only on success.
  *
  * Re-enqueueing the whole batch is safe because batch.commit() is atomic, every
  * document or none, so a retry cannot duplicate a subset. (Event docs get random
@@ -68,7 +66,81 @@ function loadService({ commitFails = false, seed = {} } = {}) {
     return { svc, store, committed };
 }
 
-const evt = (i) => ({ eventType: 'writing_event', sessionId: 's1', n: i });
+const evt = (i) => ({ eventId: 'e' + i, eventType: 'writing_event', sessionId: 's1', n: i });
+
+test('a session replays after handover with its original teacher and the current writer', async () => {
+    const { svc, store } = loadService();
+    const writes = [];
+    svc.db.collection = () => ({ doc: () => ({ set: async doc => writes.push(doc) }) });
+    svc.currentUser = { uid: 'A' };
+    svc._enqueueOffline({ type: 'session', data: { sessionId: 's1', participantId: 'S001' } });
+    const queued = JSON.parse(store.get('marsvet-fb-offline-queue'))[0].data;
+    assert.equal(queued.teacherUid, 'teacher-1');
+    assert.ok(!('userId' in queued));
+    svc.offlineQueue = [];
+    svc._loadOfflineQueue();
+    svc.currentUser = { uid: 'B' };
+    svc._activeClassTeacherUid = () => 'teacher-2';
+    svc._enqueueOffline({ type: 'session', data: { sessionId: 's2', teacherUid: 'explicit' } });
+    await svc.processOfflineQueue();
+    assert.deepEqual(writes.map(d => d.sessionId), ['s1', 's2']);
+    assert.deepEqual(writes.map(d => d.teacherUid), ['teacher-1', 'explicit']);
+    assert.equal(writes[0].participantId, 'S001');
+    assert.ok(writes.every(d => d.userId === 'B'));
+    assert.equal(store.has('marsvet-fb-offline-queue'), false);
+});
+
+test('queued events upload under the next account with their own participant and teacher', async () => {
+    const { svc, committed } = loadService();
+    svc.currentUser = { uid: 'A' };
+    svc._enqueueOffline({ type: 'event', data: { ...evt(1), participantId: 'S001' } });
+    assert.ok(!('userId' in svc.offlineQueue[0].data));
+    svc.currentUser = { uid: 'B' };
+    svc._activeClassTeacherUid = () => 'teacher-2';
+    svc._enqueueOffline({ type: 'event', data: { ...evt(2), participantId: 'S002' } });
+    await svc.processOfflineQueue();
+    assert.deepEqual(committed.map(d => [d.eventId, d.userId, d.participantId, d.teacherUid]), [
+        ['e1', 'B', 'S001', 'teacher-1'], ['e2', 'B', 'S002', 'teacher-2'],
+    ]);
+    assert.equal(svc.offlineQueue.length, 0);
+});
+
+test('retries and legacy queued rows never borrow a later teacher', async () => {
+    const { svc, committed } = loadService();
+    svc.currentUser = { uid: 'A' };
+    svc._enqueueOffline({ type: 'event', data: { ...evt(1), teacherUid: null } });
+    svc._activeClassTeacherUid = () => null;
+    svc._enqueueOffline({ type: 'event', data: evt(2) });
+    svc.offlineQueue.push({ type: 'event', data: { ...evt(3), userId: 'old' } });
+    svc._activeClassTeacherUid = () => 'later';
+    await svc.processOfflineQueue();
+    assert.deepEqual(committed.map(d => d.teacherUid), [null, null, null]);
+    assert.ok(committed.every(d => d.userId === 'A' && !('writerUid' in d)));
+});
+
+test('a refused session re-enqueues without acquiring the current teacher or writer', async () => {
+    const { svc, store } = loadService();
+    svc.offlineQueue.push({ type: 'session', data: { sessionId: 's', userId: 'A' } });
+    svc.currentUser = { uid: 'B' };
+    svc._activeClassTeacherUid = () => 'later';
+    const writes = [];
+    svc.db.collection = () => ({ doc: () => ({ set: async doc => {
+        writes.push(doc);
+        if (writes.length === 1) throw new Error('permission-denied');
+    } }) });
+    await svc.processOfflineQueue();
+    assert.equal(writes.length, 1, 'a different account still attempts the write');
+    assert.equal(writes[0].userId, 'B');
+    assert.equal(writes[0].teacherUid, null);
+    assert.deepEqual(JSON.parse(store.get('marsvet-fb-offline-queue')), [
+        { type: 'session', data: { sessionId: 's', teacherUid: null } },
+    ]);
+    svc.currentUser = { uid: 'C' };
+    await svc.processOfflineQueue();
+    assert.equal(writes[1].userId, 'C');
+    assert.equal(writes[1].teacherUid, null);
+    assert.equal(svc.offlineQueue.length, 0);
+});
 
 test('a failed batch re-enqueues every event instead of dropping them', () => {
     const { svc } = loadService({ commitFails: true });
@@ -102,7 +174,7 @@ test('a successful batch queues nothing', () => {
     });
 });
 
-test('the sync high-water mark does NOT advance past a failed batch', () => {
+test('a failed batch leaves the same events available for retry', () => {
     // The second loss path: those events were marked already-sent and never
     // retried by anything.
     const session = { sessionId: 's1', endTime: null };
@@ -117,27 +189,29 @@ test('the sync high-water mark does NOT advance past a failed batch', () => {
     });
     svc.saveSession = async () => ({});
     return svc.syncLocalStorageToFirebase().then(() => {
-        assert.equal(store.get('la_synced_count_s1'), undefined,
-            'a failed batch must leave the mark where it was');
+        assert.deepEqual(JSON.parse(store.get('la_session_s1')).events, events);
     });
 });
 
-test('a SUCCESSFUL sync still advances the mark', () => {
-    // Otherwise every load re-pushes the same events and mints duplicates —
-    // the exact thing the high-water mark exists to prevent.
+test('a successful replay remembers event ids across truncation and appends during the write', async () => {
     const session = { sessionId: 's1', endTime: null };
     const events = [evt(1), evt(2), evt(3)];
-    const { svc, store } = loadService({
+    const { svc, store, committed } = loadService({
         seed: {
             la_sessions: JSON.stringify(['s1']),
             la_synced_sessions: '[]',
             la_session_s1: JSON.stringify({ session, events }),
         },
     });
+    svc.saveSession = async () => {
+        store.set('la_session_s1', JSON.stringify({ session, events: [evt(3), evt(4)] }));
+    };
+    await svc.syncLocalStorageToFirebase();
     svc.saveSession = async () => ({});
-    return svc.syncLocalStorageToFirebase().then(() => {
-        assert.equal(store.get('la_synced_count_s1'), '3', 'the mark must move on success');
-    });
+    await svc.syncLocalStorageToFirebase();
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(committed.map(e => e.eventId), ['e1', 'e2', 'e3', 'e4']);
+    assert.ok(committed.every(e => !('_synced' in e)));
 });
 
 test('a finished session is not retired when its events failed', () => {

@@ -1140,9 +1140,7 @@
             // reads it with .value in collect(), so the value still reaches
             // the row — the only thing lost is the student's ability to move it.
         }
-        // Restore a same-tab draft (see saveDraft). The wave from the
-        // draft is only adopted when the URL did not name one: a teacher's
-        // ?t= link stays authoritative.
+        // Restore a same-tab draft only for the selected wave.
         try {
             const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
             // Only if it is the SAME student's draft. A draft written
@@ -1154,12 +1152,10 @@
                 && draft.owner !== '' && draft.owner === draftOwner();
             const adopt = () => {
                 Object.assign(answerStash, draft.a);
-                if (!(t === '1' || t === '2' || t === '3') &&
-                    ['T1', 'T2', 'T3'].includes(draft.wave)) {
-                    document.getElementById('timepoint').value = draft.wave;
-                }
             };
-            if (mine && draft.a && typeof draft.a === 'object') {
+            if (draft && (draft.wave !== currentWave() || (AUTO_ID && !mine))) {
+                clearDraft();
+            } else if (mine && draft.a && typeof draft.a === 'object') {
                 adopt();
             } else if (draft && draft.a && Object.keys(draft.a).length) {
                 // Not provably the current student's — and a kiosk draft written

@@ -60,4 +60,15 @@
     }
 
     global.MARSVET_isGuestMode = isGuestMode;
+    global.MARSVET_setGuestMode = function () {
+        global.localStorage.setItem(GUEST_MODE_KEY, 'true');
+        global.localStorage.setItem(CONSENT_KEY, JSON.stringify({
+            dataCollection: false,
+            anonymizedPublication: false,
+            audioRecording: false,
+            declined: true,
+            timestamp: new Date().toISOString(),
+            version: '1.0'
+        }));
+    };
 })(typeof window !== 'undefined' ? window : this);

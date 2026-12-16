@@ -1,4 +1,5 @@
 /**
+ * Fails against the unmodified tree: 3 of 9.
  * Resuming a session keeps the previous page's events.
  *
  * startSession() reuses the sessionId from the tab's resume record so the AR round trip continues ONE
@@ -108,6 +109,40 @@ test('resuming continues from the stored events instead of wiping them', () => {
     assert.deepEqual(types(blobOf(ls, id).events),
         ['session_start', 'writing_submission', 'hint_usage', 'session_resume'],
         'and the blob under the shared id must be the union, not the tail');
+});
+
+test('a different class session or teacher starts a new lesson, even in the same tab', () => {
+    for (const change of [{ sessionId: 'lesson-2' }, { teacherUid: 'teacher-2' }]) {
+        const ls = store(), ss = store();
+        const link = { sessionId: 'lesson-1', teacherUid: 'teacher-1' };
+        ls.setItem('marsvet-active-class-session', JSON.stringify(link));
+        const { la, id } = walkPageOne(ls, ss);
+        ls.setItem('marsvet-active-class-session', JSON.stringify({ ...link, ...change }));
+        la._persistSessionDoc();
+        assert.notEqual(pageLoad(ls, ss).startSession('Team A', 'recorder', 'hvac-refrigeration-01'), id);
+    }
+});
+
+test('the first save after resume retains scaffolding across team and role changes', () => {
+    const ls = store(), ss = store();
+    ls.setItem('marsvet-active-class-session', '{"sessionId":"lesson","teacherUid":"teacher"}');
+    const { la, id } = walkPageOne(ls, ss);
+    la.sessionData.scaffoldingIntensityDelivered = [{ level: 2 }];
+    la.sessionData.scaffoldingLevelPerSession = 0;
+    la.saveToLocalStorage();
+    const next = pageLoad(ls, ss);
+    assert.equal(next.startSession('Team B', 'critic', 'hvac-refrigeration-01'), id);
+    const saved = blobOf(ls, id).session;
+    assert.deepEqual(saved.scaffoldingIntensityDelivered, [{ level: 2 }]);
+    assert.equal(saved.scaffoldingLevelPerSession, 0);
+});
+
+test('a retired session reopens with its previously uploaded events marked', () => {
+    const ls = store(), ss = store();
+    const { id } = walkPageOne(ls, ss);
+    ls.setItem('la_synced_sessions', JSON.stringify([id]));
+    pageLoad(ls, ss).startSession('Team A', 'recorder', 'hvac-refrigeration-01');
+    assert.deepEqual(types(blobOf(ls, id).events.filter(e => !e._synced)), ['session_resume']);
 });
 
 test('live per-location metrics survive the navigation', () => {
