@@ -277,7 +277,7 @@
             `;
             placeInPage(modal);
 
-            const previouslyFocused = document.activeElement;
+            const previouslyFocused = MV.html.opener();
             const onKeyDown = (e) => {
                 if (e.key === 'Escape') { e.preventDefault(); close('cancel'); }
             };

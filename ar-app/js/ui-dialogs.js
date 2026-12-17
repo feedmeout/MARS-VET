@@ -123,7 +123,7 @@
     // Follow screen switches and keep newly rendered controls inert while an answer is pending.
     const watch = typeof MutationObserver === 'function' ? new MutationObserver(refreshCards) : null;
     w.mvPageCard = (card, { initial = card, before, cancel, screen = false } = {}) => {
-        const entry = { card, initial, before, cancel, screen, opener: d.activeElement };
+        const entry = { card, initial, before, cancel, screen, opener: w.MV && w.MV.html.opener ? w.MV.html.opener() : d.activeElement };
         if (!cards.length) {
             d.addEventListener('keydown', cardKey, true);
             d.addEventListener('focusin', keepFocus, true);

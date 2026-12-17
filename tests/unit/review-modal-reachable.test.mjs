@@ -158,7 +158,7 @@ function review(open = true) {
         addEventListener(k, cb) { listeners[k] = cb; }, removeEventListener(k) { delete listeners[k]; },
     };
     const window = {};
-    const MV = { i18n: { loginT: (_, fallback) => fallback }, html: { escape: s => s } };
+    const MV = { i18n: { loginT: (_, fallback) => fallback }, html: { escape: s => s, opener: () => document.activeElement } };
     new Function('window', 'document', 'MV', 'requestAnimationFrame', MS_STATES)(window, document, MV, () => {});
     if (!open) return { window, document, listeners, get section() { return section; } };
     const result = window.MarsStates.showSubmitReview({ checklist: [{ label: 'A report' }] });

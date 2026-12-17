@@ -8,8 +8,13 @@
  * copied into each of them, and the copies drifted. This file holds one copy
  * of each, and every page loads it near the top, right after its CSP reporter
  * and its handlers file, before any script that uses it. Nothing here runs at
- * load beyond defining the functions, and nothing here reads another script's
- * global except at call time.
+ * load beyond defining the functions and one click listener (MV.html.opener),
+ * and nothing here reads another script's global except at call time.
+ *
+ *   MV.html.opener()
+ *       The control a card should hand focus back to: the focused element, or,
+ *       when focus is on the page itself (Safari does not focus a button it
+ *       clicks or taps), the control clicked in the last 3 seconds.
  *
  *   MV.json.parseStored(key, fallback)
  *       Read a JSON value from localStorage without ever throwing. Invalid
@@ -165,8 +170,26 @@
     const loginMap = () => global.LoginI18n && global.LoginI18n.map;
     const loginLang = () => global.LoginI18n.getLanguage();
 
+    // Safari does not focus a button it clicks or taps, so a card opened by a click asks for
+    // the control pressed last; focus wins where there is one, and the press is kept 3 s.
+    let pressed = null;
+    let pressedAt = 0;
+    if (global.document && typeof global.document.addEventListener === 'function') {
+        global.document.addEventListener('click', (e) => {
+            const el = e.target && e.target.closest
+                && e.target.closest('button, a[href], summary, [role="button"], input, select, textarea');
+            if (el) { pressed = el; pressedAt = Date.now(); }
+        }, true);
+    }
+    function currentOpener() {
+        const doc = global.document;
+        const active = doc.activeElement;
+        if (active && active !== doc.body) return active;
+        return pressed && pressed.isConnected && Date.now() - pressedAt < 3000 ? pressed : active;
+    }
+
     // Only undo inert attributes added by the card, including on siblings of its ancestors.
-    function focusCard(card, target, opener = global.document.activeElement) {
+    function focusCard(card, target, opener = currentOpener()) {
         const paused = [];
         for (let node = card; node.parentElement && node !== global.document.body; node = node.parentElement) {
             for (const sibling of node.parentElement.children) {
@@ -186,7 +209,7 @@
 
     const MV = {
         json: { parseStored },
-        html: { escape: escapeHtml, focusCard },
+        html: { escape: escapeHtml, focusCard, opener: currentOpener },
         csv: { cell: csvCell },
         i18n: {
             makeT,

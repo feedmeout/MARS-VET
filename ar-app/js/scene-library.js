@@ -219,7 +219,7 @@
         var packs = [];
 
         return new Promise(function (resolve) {
-            var opener = opts.opener || doc.activeElement;
+            var opener = opts.opener || global.MV.html.opener();
             var dialog = doc.createElement('section');
             dialog.setAttribute('data-scene-library', '');
             dialog.className = 'slib-dialog';

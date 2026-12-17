@@ -5099,7 +5099,7 @@ const Dashboard = {
         const items = this._modalFocusables(el);
         const target = items.find((n) => !n.classList.contains('modal-close')) || items[0];
         const opener = modalId === 'session-code-modal' && document.activeElement === document.body
-            ? document.getElementById('lock-session-btn') : document.activeElement;
+            ? document.getElementById('lock-session-btn') : MV.html.opener();
         const restore = MV.html.focusCard(el, target || el, opener);
         el._restoreFocus = () => {
             restore();
