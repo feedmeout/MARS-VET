@@ -1228,7 +1228,7 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'A session keeps the device type, language setting, screen size and touch support, as the consent ' +
             'notice lists them. It no longer keeps the full browser string (userAgent).',
-        fixCommittedUtc: '2026-12-18',
+        fixCommittedUtc: '2026-12-17',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
         detection: 'A session written since the change has no device.userAgent.',
@@ -1244,7 +1244,7 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'A signed-in student\'s refusal is kept with the account (consentRecords) and stops collection on ' +
             'every device they sign in on. Before, it stopped collection only on the device where it was made.',
-        fixCommittedUtc: '2026-12-18',
+        fixCommittedUtc: '2026-12-17',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment and the student signs in.',
         detection: 'No event marks it. After a refusal, no new rows are written for that student on any device.',
@@ -1260,7 +1260,7 @@
         affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'A kiosk sends an answer only when a teacher owns it (the teacher signed in to the hub on the device, ' +
             'or the class session the device joined). Before, an answer with no owner was saved as admin-only.',
-        fixCommittedUtc: '2026-12-18',
+        fixCommittedUtc: '2026-12-17',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
         detection: 'Kiosk answers written since the change all carry teacherUid.',
