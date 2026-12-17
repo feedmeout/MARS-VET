@@ -38,6 +38,8 @@ async function run(format, main) {
         checkedExport: (build) => build(),
         exportAnalysisMain: async () => main,
         exportAnalysisLongitudinal: async () => main,
+        // No studies to check for learners seen in two (study-windows.js).
+        exportStudyOverlap: async () => null,
         exportSeams: () => '{"seams":[]}',
     };
     const fake = {

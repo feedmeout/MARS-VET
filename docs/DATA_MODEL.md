@@ -1411,7 +1411,10 @@ The GDPR right-to-erasure queue.
   (platform, `YYYY-MM-DD`, each only when given), updatedAt: serverTimestamp, updatedBy:
   uid}`.
 - **Reader**: the same section, which shows the visible studies in `order`, then any
-  archive study with no document yet, then any programme study with none (as planned).
+  archive study with no document yet, then any programme study with none (as planned);
+  and the study selector of both research export panels
+  (`ar-app/analytics/study-windows.js` `readWindows`), which lists every platform study
+  with a day set and cuts an export to its days.
   A platform study's days come only from `from` and `to` here; `PROGRAMME` holds no days,
   so a study whose days are not set yet reads "Dates to be set" under a Planned badge.
   Every read in the section, of the layout and of the archive, is

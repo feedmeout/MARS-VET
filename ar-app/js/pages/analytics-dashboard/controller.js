@@ -237,6 +237,12 @@
                 'td.research.exportAllJson': 'Export All (JSON)',
                 'td.research.exportAllCsv': 'Export All (CSV)',
                 'td.research.truncated': 'Only the newest 500 sessions (and the newest 500 events of each) are loaded here, and the events of older sessions load a few lessons at a time on each visit, so the three tables leave out data. For the complete tables, use the export in the hub\'s Admin tab.',
+                'td.research.study.label': 'Study',
+                'td.research.study.all': 'All dates',
+                'td.research.study.hint': 'A study keeps only the records dated on its days, in every table that has dates. The list shows the studies the admin has given days in the hub\'s Research programme. With two or more, the analysis files also list any learner seen in two studies.',
+                'td.research.study.programme.formative-evaluation': 'Formative evaluation (experts and learners)',
+                'td.research.study.programme.classroom-evaluation-1': 'Classroom evaluation 1',
+                'td.research.study.programme.classroom-evaluation-2': 'Classroom evaluation 2',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
                 'td.alert.dataExportMissing': 'DataExport module not loaded. Please include data-export.js.',
@@ -463,6 +469,12 @@
                 'td.research.exportAllJson': 'Εξαγωγή όλων (JSON)',
                 'td.research.exportAllCsv': 'Εξαγωγή όλων (CSV)',
                 'td.research.truncated': 'Εδώ φορτώνονται μόνο οι 500 πιο πρόσφατες συνεδρίες (και τα 500 πιο πρόσφατα συμβάντα της καθεμιάς), και τα συμβάντα των παλαιότερων συνεδριών φορτώνονται λίγα μαθήματα τη φορά σε κάθε επίσκεψη· γι’ αυτό οι τρεις πίνακες παραλείπουν δεδομένα. Για τους πλήρεις πίνακες, χρησιμοποιήστε την εξαγωγή στην καρτέλα Διαχείριση του κόμβου.',
+                'td.research.study.label': 'Μελέτη',
+                'td.research.study.all': 'Όλες οι ημερομηνίες',
+                'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του κόμβου. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
+                'td.research.study.programme.formative-evaluation': 'Διαμορφωτική αξιολόγηση (ειδικοί και μαθητές)',
+                'td.research.study.programme.classroom-evaluation-1': 'Αξιολόγηση στην τάξη 1',
+                'td.research.study.programme.classroom-evaluation-2': 'Αξιολόγηση στην τάξη 2',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
                 'td.alert.dataExportMissing': 'Η μονάδα εξαγωγής (data-export.js) δεν φορτώθηκε. Φορτώστε ξανά τη σελίδα.',
@@ -3305,6 +3317,14 @@
                     </p>
                     ${_remoteWindowFull ? `<p role="status" style="color:#8A4B00;background:#FFF4E5;border:1px solid #F0C58A;border-radius:6px;padding:10px 12px;font-size:0.85rem;margin:-12px 0 20px;">${tdT('td.research.truncated')}</p>` : ''}
 
+                    <div style="margin:0 0 20px;">
+                        <label for="research-study" style="display:block;font-weight:600;font-size:0.9rem;margin-bottom:4px;">${tdT('td.research.study.label')}</label>
+                        <select id="research-study" aria-describedby="research-study-hint" style="min-width:240px;max-width:100%;padding:6px 8px;border:1px solid #D0D7DE;border-radius:6px;font-size:0.9rem;">
+                            <option value="">${tdT('td.research.study.all')}</option>
+                        </select>
+                        <p id="research-study-hint" style="font-size:0.8rem;color:#3E4A57;margin:4px 0 0;">${tdT('td.research.study.hint')}</p>
+                    </div>
+
                     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
                         <div style="border:1px solid #D0D7DE;border-radius:6px;padding:16px;">
                             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -3407,6 +3427,23 @@
             document.querySelector('.dashboard-container').prepend(panel);
             panel.focus();
             panel.scrollIntoView({ block: 'start' });
+            // The studies the export can be cut to (analytics/study-windows.js),
+            // from researchStages: only the designated admin may read them, so
+            // for anyone else the selector stays on All dates. The analysis
+            // export reads its scope from here; the panel opens on All dates.
+            const SW = window.MARSVET_StudyWindows;
+            const ex = window.ResearchAnalyticsExport;
+            if (ex) ex.setStudyScope(null);
+            if (SW) {
+                SW.load(window.firebase && firebase.apps && firebase.apps.length ? firebase.firestore() : null).then((windows) => {
+                    const select = document.getElementById('research-study');
+                    if (!select) return;
+                    SW.fillSelect(select, windows, (w) => tdT(`td.research.study.programme.${w.id}`, w.label || w.id));
+                    const scope = () => { if (ex) ex.setStudyScope(SW.scopeOf(select)); };
+                    scope();
+                    select.addEventListener('change', scope);
+                });
+            }
         }
 
         function closeResearchExportPanel() {
@@ -3454,7 +3491,10 @@
                 return;
             }
             const dateStr = new Date().toISOString().split('T')[0];
-            const sessions = getExportSessions();
+            // Cut to the chosen study (analytics/study-windows.js).
+            const SW = window.MARSVET_StudyWindows;
+            const sessions = SW ? SW.cutRecords(getExportSessions(), SW.scopeOf(document.getElementById('research-study')).study)
+                : getExportSessions();
             let data;
             switch (tableName) {
                 case 'learning_analytics':
@@ -3479,7 +3519,10 @@
                 return;
             }
             const dateStr = new Date().toISOString().split('T')[0];
-            const sessions = getExportSessions();
+            // Cut to the chosen study (analytics/study-windows.js).
+            const SW = window.MARSVET_StudyWindows;
+            const study = SW ? SW.scopeOf(document.getElementById('research-study')).study : null;
+            const sessions = SW ? SW.cutRecords(getExportSessions(), study) : getExportSessions();
             let data;
             switch (tableName) {
                 case 'learning_analytics':
@@ -3496,7 +3539,7 @@
             }
             downloadFile(data, `${tableName}_${dateStr}.csv`, 'text/csv');
             // A CSV has no metadata block: the register goes beside it.
-            window.MARSVET_downloadDiscontinuityRegister({ files: [`${tableName}_${dateStr}.csv`], delayMs: 500 });
+            window.MARSVET_downloadDiscontinuityRegister({ files: [`${tableName}_${dateStr}.csv`], delayMs: 500, study });
             warnIfWindowFull();
         }
 
@@ -3506,14 +3549,19 @@
                 return;
             }
             const dateStr = new Date().toISOString().split('T')[0];
-            let bundle = window.DataExport.exportAllTables('json', getExportSessions());
+            // Cut to the chosen study (analytics/study-windows.js).
+            const SW = window.MARSVET_StudyWindows;
+            const study = SW ? SW.scopeOf(document.getElementById('research-study')).study : null;
+            let bundle = window.DataExport.exportAllTables('json', SW ? SW.cutRecords(getExportSessions(), study) : getExportSessions());
             // Stamped either way, so a file without the key is a pre-flag one.
             try {
                 const parsed = JSON.parse(bundle);
                 parsed.exportMetadata = Object.assign({}, parsed.exportMetadata, {
                     truncated: !!_remoteWindowFull,
                     sessionWindow: LA_SESSION_WINDOW,
-                    eventsPerSessionWindow: LA_EVENTS_WINDOW
+                    eventsPerSessionWindow: LA_EVENTS_WINDOW,
+                    // The study the tables are cut to; null for all dates.
+                    study
                 });
                 bundle = JSON.stringify(parsed, null, 2);
             } catch (_) { /* the warning below still says so */ }
@@ -3527,7 +3575,10 @@
                 mvAlert(tdT('td.alert.dataExportMissing'));
                 return;
             }
-            window.DataExport.exportAllTables('csv', getExportSessions());
+            // Cut to the chosen study (analytics/study-windows.js).
+            const SW = window.MARSVET_StudyWindows;
+            const study = SW ? SW.scopeOf(document.getElementById('research-study')).study : null;
+            window.DataExport.exportAllTables('csv', SW ? SW.cutRecords(getExportSessions(), study) : getExportSessions(), { study });
             closeResearchExportPanel();
             warnIfWindowFull();
         }
@@ -3553,9 +3604,9 @@
                 const dateStr = new Date().toISOString().split('T')[0];
                 const ext = format === 'json' ? 'json' : 'csv';
                 const mime = format === 'json' ? 'application/json' : 'text/csv';
-                const [main, longitudinal] = await ex.checkedExport(async () => [
+                const [main, longitudinal, overlap] = await ex.checkedExport(async () => [
                     await ex.exportAnalysisMain({ format }),
-                    await ex.exportAnalysisLongitudinal({ format })
+                    await ex.exportAnalysisLongitudinal({ format }), await ex.exportStudyOverlap({ format })
                 ]);
                 // formatExport returns the literal string "No <table> data"
                 // for an empty CSV and "[]" for empty JSON, so say so
@@ -3582,6 +3633,11 @@
                 if (typeof ex.exportSeams === 'function') {
                     setTimeout(() => downloadFile(
                         ex.exportSeams(), `analysis_seams_${dateStr}.json`, 'application/json'), 1200);
+                }
+                // The learners seen in two studies (null with fewer than two
+                // studies), for the analyst to leave out.
+                if (overlap !== null) {
+                    setTimeout(() => downloadFile(overlap, `study_overlap_${dateStr}.${ext}`, mime), 1500);
                 }
                 closeResearchExportPanel();
             } catch (e) {
@@ -3622,7 +3678,7 @@
                 }
                 const file = `manipulation_check_${dateStr}.${ext}`;
                 downloadFile(data, file, mime);
-                window.MARSVET_downloadDiscontinuityRegister({ files: [file], delayMs: 600 });
+                window.MARSVET_downloadDiscontinuityRegister({ files: [file], delayMs: 600, study: ex.study });
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[manipulation check export] failed:', e);
@@ -3656,7 +3712,7 @@
                 }
                 const file = `observer_codes_${dateStr}.${ext}`;
                 downloadFile(data, file, mime);
-                window.MARSVET_downloadDiscontinuityRegister({ files: [file], delayMs: 600 });
+                window.MARSVET_downloadDiscontinuityRegister({ files: [file], delayMs: 600, study: ex.study });
                 closeResearchExportPanel();
             } catch (e) {
                 console.error('[observer coding export] failed:', e);

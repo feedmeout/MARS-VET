@@ -1604,6 +1604,10 @@
         'hub.admin.export.intro':  { en: 'Export student learning data for analysis.',                            el: 'Εξαγωγή δεδομένων μάθησης μαθητών για ανάλυση.' },
         'hub.admin.export.csv':    { en: 'Export CSV',                                                            el: 'Εξαγωγή CSV' },
         'hub.admin.export.json':   { en: 'Export JSON',                                                           el: 'Εξαγωγή JSON' },
+        'hub.admin.export.study.label': { en: 'Study', el: 'Μελέτη' },
+        'hub.admin.export.study.all': { en: 'All dates', el: 'Όλες οι ημερομηνίες' },
+        'hub.admin.export.study.hint': { en: 'A study keeps only the records dated on its days. The list shows the studies given days in the Research programme. With two or more, the export also lists any learner seen in two studies.',
+            el: 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της. Η λίστα δείχνει τις μελέτες που έχουν ημέρες στο Ερευνητικό πρόγραμμα. Όταν είναι δύο ή περισσότερες, η εξαγωγή δείχνει επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.' },
         // The "Export xAPI" BUTTON is gone (it downloaded nothing). Its
         // guidance survives as a note beside the working exports.
         'hub.admin.export.xapiNote':{ en: 'For xAPI, use the JSON export and convert it with your LRS tools.',
@@ -2670,8 +2674,8 @@
             el: 'Επαναφορά' },
         'hub.export.noModule': { en: 'DataExport module not loaded. Please include analytics/data-export.js.',
             el: 'Το εργαλείο εξαγωγής (analytics/data-export.js) δεν φόρτωσε. Ανανεώστε τη σελίδα.' },
-        'hub.export.tablesDone': { en: 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — 7 CSV files and the register of known dataset discontinuities.',
-            el: 'Εξάγονται οι ερευνητικοί πίνακες για {n} συνεδρίες και {q} απαντήσεις ερωτηματολογίων: 7 αρχεία CSV και το μητρώο των γνωστών ασυνεχειών των δεδομένων.' },
+        'hub.export.tablesDone': { en: 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — {files} CSV files and the register of known dataset discontinuities.',
+            el: 'Εξάγονται οι ερευνητικοί πίνακες για {n} συνεδρίες και {q} απαντήσεις ερωτηματολογίων: {files} αρχεία CSV και το μητρώο των γνωστών ασυνεχειών των δεδομένων.' },
         'hub.export.readFailed': { en: 'Export stopped. Could not read {collections}.',
                                    el: 'Η εξαγωγή διακόπηκε. Δεν ήταν δυνατή η ανάγνωση των συλλογών {collections}.' },
         'hub.export.failed': { en: 'Error exporting data: {msg}',

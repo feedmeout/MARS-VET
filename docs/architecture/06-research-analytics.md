@@ -834,8 +834,8 @@ observed `locationIndex` (never defaulted to 0), `total_words_written` sums the
 `collaborationMetrics.interdependenceScore` and is never reconstructed.
 
 **The instrument tables** — converters the hub calls with docs it fetched
-(`exportDataCSV()` in `ar-app/hub.html` downloads seven CSVs; `exportDataJSON()`
-builds one bundle):
+(`exportDataCSV()` in `ar-app/hub.html` downloads seven CSVs, eight with the
+study overlap list; `exportDataJSON()` builds one bundle):
 
 | Table | Columns |
 |---|---|
@@ -843,6 +843,7 @@ builds one bundle):
 | `paper_micro_surveys` | `id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
 | `paper_progress` | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` — the free-text teacher `note` is dropped |
 | `id_crosswalk` | `pseudo_id, provisional_id, assigned_at` |
+| `study_overlap` | `teacher_id, student_id, studies, first_day, last_day` (`studyOverlapToCSV`): the learners seen in two studies' windows, with two or more studies; see "Cutting an export to one study" |
 
 Column order is a contract: every added column in `data-export.js` is
 **appended**, and the source says so at each site.
@@ -1182,7 +1183,9 @@ tables: the hub's seven-file Admin export (once, for all seven; it passes
 `{register: false}` to `exportAllTables`), `exportAllTables('csv')`, the
 dashboard's per-table CSVs and student-grades CSV, the leaderboard CSV,
 `interaction_logs.csv`, and `ResearchAnalyticsExport.downloadAllExports` /
-`downloadResearchExports`. The analysis pair keeps its own register,
+`downloadResearchExports`. When the files are cut to a study, the register also
+carries `study: {id, label, from, to, cut}`, `cut` saying which tables are cut
+and which hold every date. The analysis pair keeps its own register,
 `analysis_seams_<date>.json`. Outside it by design: the research archive's
 tables (records collected outside the platform) and the Teams tab's roster CSV
 (class management, not the event stream).
@@ -1201,6 +1204,48 @@ counted separately. The cascade is keyed per collection —
 `paper_micro_surveys.studentId`, `pseudonymised_ids.pseudoId`, and others.
 
 ---
+
+### Cutting an export to one study
+
+No learner takes part in two studies, and no platform record carries a study
+id: on the platform a study is its days (owner's decision of 18 December 2026).
+The designated admin sets each platform study's first and last days in the
+hub's Research programme (Arrange studies, `researchStages`). Both research
+export panels, the hub's Admin **Data Export** and the LA dashboard's Research
+Export panel, offer a **Study** selector: **All dates** (the default, which
+cuts nothing) or each platform study with a day set, in the admin's
+order (`ar-app/analytics/study-windows.js`: `readWindows`, `load`,
+`fillSelect`, `scopeOf`). Only the designated admin may read `researchStages`,
+so for anyone else the selector holds All dates alone. `researchStages` holds no
+teacher set, so a study cuts by days alone.
+
+A chosen study keeps only the records dated on its days, both days included,
+each date read as a calendar day in the exporting browser's time zone; a study
+with one day set is that day, as its card reads. Cut: `sessions` by
+`startTime`, `events` by `timestamp`, the questionnaire waves and the paper
+micro-surveys by `timestamp`, and every table built from them (stations,
+sessions, the survey tables, the manipulation check, `analysis_main`,
+`analysis_longitudinal`; the hub's and dashboard's `learning_analytics`,
+`rashomon_sharing`, `session_log` through `cutRecords`, which keeps a session
+started on the days, with its events dated on them). The waves and
+micro-surveys are cut before `_dedupeWave`, so a learner's answer from another
+study's days cannot be the "first" one kept. Not cut, having no date of their
+own: `schools`, `teachers`, `classes`, `teams`, `paper_progress`,
+`observer_codes` and `id_crosswalk`. In `ResearchAnalyticsExport` the page sets
+the scope with `setStudyScope({study, studies})` (the dashboard does it when its
+selector changes); the getters cut with `_cutToStudy`.
+
+With two or more studies the export also lists every participant key (teacher
+and pseudonym) seen in two studies' windows, `study_overlap`
+(`MARSVET_StudyWindows.overlaps`; `ResearchAnalyticsExport.getStudyOverlap`,
+in **Download all tables** and beside the analysis pair; the hub's
+`studyOverlapForExport`, an eighth CSV and `study_overlap` in the JSON bundle),
+built from every date's sessions, questionnaires and micro-surveys whatever
+study is chosen, so an analyst can leave those learners out. A key is listed
+when it has a record on a day of one study that is not a day of the other and
+a record on a day of the other that is not a day of the first: two studies set
+to the same days are one data collection, and a learner seen only on shared
+days cannot be told apart by date. No write and no rules change.
 
 ## The LA dashboard (`ar-app/analytics/teacher-dashboard.html`)
 
@@ -1280,10 +1325,13 @@ JSON and CSV:
 |---|---|
 | Learning Analytics / Rashomon Sharing / Session Log | `DataExport.exportTable*` over `getExportSessions()` (the demo-stripped `_lastMergedData`, or `null` to fall back to localStorage) |
 | Export all (JSON / CSV) | `DataExport.exportAllTables` |
-| Analysis dataset | `ResearchAnalyticsExport.exportAnalysisMain()` + `exportAnalysisLongitudinal()` + `exportSeams()` — three files, staggered 0/600/1200 ms |
+| Analysis dataset | `ResearchAnalyticsExport.exportAnalysisMain()` + `exportAnalysisLongitudinal()` + `exportSeams()` — three files, staggered 0/600/1200 ms, and with two or more studies `exportStudyOverlap()` at 1500 ms |
 | Manipulation check (JSON / CSV) | `exportManipulationCheckDataset` → `ResearchAnalyticsExport.exportManipulationCheck()`, plus `known_discontinuities_<date>.json` |
 | Observer coding (JSON / CSV) | `exportObserverCodingDataset` → `ResearchAnalyticsExport.exportObserverCodes()`, plus `known_discontinuities_<date>.json`; an empty result is reported, pointing to the Grading pane where the codes are typed in |
-| All research tables — **Download all tables** | `downloadAllResearchTables` → `ResearchAnalyticsExport.downloadAllExports({format: 'csv'})`: every table of `exportAllTables()` (schools, teachers, classes, teams, sessions, stations, the three survey waves, the paper tables, the manipulation check, the observer coding, the analysis views), then the register |
+| All research tables — **Download all tables** | `downloadAllResearchTables` → `ResearchAnalyticsExport.downloadAllExports({format: 'csv'})`: every table of `exportAllTables()` (schools, teachers, classes, teams, sessions, stations, the three survey waves, the paper tables, the manipulation check, the observer coding, the analysis views, and with two or more studies the study overlap list), then the register |
+
+Every export of the panel is cut to the study its **Study** selector names
+(All dates by default; see "Cutting an export to one study").
 
 The panel also opens on arrival when the page is loaded with `#research-export`
 (`openResearchExportFromHash`, on `DOMContentLoaded` and `hashchange`). The live

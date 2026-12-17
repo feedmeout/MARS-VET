@@ -141,6 +141,45 @@ class ResearchAnalyticsExport {
         this._db = null;
         this._readErrors = new Set();
         this.version = '2.0.0';
+        // The study the tables are cut to (null: all dates) and every study
+        // with days, for the overlap list. See setStudyScope.
+        this._study = null;
+        this._studies = [];
+        this._windows = null;
+    }
+
+    /**
+     * Cut the next exports to one study's days (analytics/study-windows.js).
+     *
+     * `study` is a window from MARSVET_StudyWindows.readWindows, or null for
+     * "All dates", which leaves every table as it is. `studies` is every
+     * window, for the participants seen in two of them (getStudyOverlap). The
+     * page sets the scope from its study selector before each export.
+     * Every dated record is cut: sessions by startTime, events by timestamp,
+     * the questionnaire waves and the paper micro-surveys by timestamp, and
+     * so every table built from them. The tables with no date of their own
+     * (schools, teachers, classes, teams, paper_progress, observer_codes) are
+     * exported whole.
+     */
+    setStudyScope(scope) {
+        const study = (scope && scope.study) || null;
+        const SW = (typeof window !== 'undefined') && window.MARSVET_StudyWindows;
+        if ((study || (scope && scope.studies && scope.studies.length)) && !SW) {
+            throw new Error('analytics/study-windows.js is not loaded, so no study can be chosen');
+        }
+        this._windows = SW || null;
+        this._study = study;
+        this._studies = Array.isArray(scope && scope.studies) ? scope.studies.slice() : [];
+    }
+
+    /** The study the exports are cut to, or null for all dates. */
+    get study() {
+        return this._study;
+    }
+
+    /** The rows whose `field` falls in the chosen study's days; every row for all dates. @private */
+    _cutToStudy(rows, field) {
+        return this._study ? this._windows.cut(rows, this._study, field) : rows;
     }
 
     // One check per download, including all tables and companion files.
@@ -2135,6 +2174,12 @@ class ResearchAnalyticsExport {
             exports[`MARSVET_analysis_longitudinal_${exportDate}.${format}`] =
                 await this.exportAnalysisLongitudinal({ format });
 
+            // The participants seen in two studies' windows, whatever study
+            // the tables above are cut to (getStudyOverlap); none to check
+            // with fewer than two studies.
+            const overlap = await this.exportStudyOverlap({ format });
+            if (overlap !== null) exports[`MARSVET_study_overlap_${exportDate}.${format}`] = overlap;
+
             return exports;
         } finally {
             releaseReads();
@@ -2375,7 +2420,7 @@ class ResearchAnalyticsExport {
     downloadDiscontinuityRegister(files, delayMs) {
         if (typeof window !== 'undefined' &&
             typeof window.MARSVET_downloadDiscontinuityRegister === 'function') {
-            return window.MARSVET_downloadDiscontinuityRegister({ files, delayMs });
+            return window.MARSVET_downloadDiscontinuityRegister({ files, delayMs, study: this._study });
         }
         console.error('[ResearchAnalyticsExport] analytics/data-export.js is not loaded — ' +
             'the tables were saved without their discontinuity register');
@@ -2804,7 +2849,8 @@ class ResearchAnalyticsExport {
             }
         }
 
-        return sessions;
+        // The chosen study's days (setStudyScope); allDates for the overlap list.
+        return options.allDates ? sessions : this._cutToStudy(sessions, 'startTime');
     }
 
     /**
@@ -3106,7 +3152,7 @@ class ResearchAnalyticsExport {
         const ordered = this._dedupeByEventId(events).sort((a, b) =>
             String(a.timestamp || '').localeCompare(String(b.timestamp || '')) ||
             String(a.eventId || '').localeCompare(String(b.eventId || '')));
-        return this._creditTeamReports(ordered, dateRange);
+        return this._creditTeamReports(this._cutToStudy(ordered, 'timestamp'), dateRange);
     }
 
     /**
@@ -3205,20 +3251,30 @@ class ResearchAnalyticsExport {
     async _getQuestionnaireWave(timepoint) {
         if (!this.db) return [];
         try {
-            // Read once per export (_memoRead): analysis_main, the
-            // longitudinal view and the manipulation check ask for the waves too.
-            const snapshot = await this._memoRead(
-                ['survey', 'questionnaires', await this._readScopeKey(), [['where', 'timepoint', '==', timepoint]]],
-                async () => (await this._surveyCollection('questionnaires'))
-                    .where('timepoint', '==', timepoint).get());
-            const rows = window.MarsErasure.keep(snapshot.docs)
-                .map(doc => ({ ...doc.data(), id: doc.id }));
+            // Cut to the chosen study BEFORE the dedupe: a learner's answer
+            // from another study's days must not be the "first" one kept.
+            const rows = this._cutToStudy(await this._readWave(timepoint), 'timestamp');
             return this._dedupeWave(rows, timepoint);
         } catch (e) {
             this._readErrors.add('questionnaires');
             console.warn(`Error fetching ${timepoint} questionnaires:`, e);
             return [];
         }
+    }
+
+    /**
+     * One wave's rows as stored, every date, mid-erasure rows left out. Read
+     * once per export (_memoRead): analysis_main, the longitudinal view, the
+     * manipulation check and the overlap list ask for the waves too.
+     * @private
+     */
+    async _readWave(timepoint) {
+        const snapshot = await this._memoRead(
+            ['survey', 'questionnaires', await this._readScopeKey(), [['where', 'timepoint', '==', timepoint]]],
+            async () => (await this._surveyCollection('questionnaires'))
+                .where('timepoint', '==', timepoint).get());
+        return window.MarsErasure.keep(snapshot.docs)
+            .map(doc => ({ ...doc.data(), id: doc.id }));
     }
 
     /**
@@ -3278,16 +3334,65 @@ class ResearchAnalyticsExport {
     async getPaperMicroSurveys(options = {}) {
         if (!this.db) return [];
         try {
-            const snapshot = await this._memoRead(
-                ['survey', 'paper_micro_surveys', await this._readScopeKey(), []],
-                async () => (await this._surveyCollection('paper_micro_surveys')).get());
-            const rows = window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
+            // Cut to the chosen study before the dedupe, as the waves are.
+            const rows = this._cutToStudy(await this._readMicroSurveys(), 'timestamp');
             return this._dedupeWave(rows, 'paper_micro_surveys');
         } catch (e) {
             this._readErrors.add('paper_micro_surveys');
             console.warn('Error fetching paper micro surveys:', e);
             return [];
         }
+    }
+
+    /** The paper micro-surveys as stored, every date, mid-erasure rows left out. @private */
+    async _readMicroSurveys() {
+        const snapshot = await this._memoRead(
+            ['survey', 'paper_micro_surveys', await this._readScopeKey(), []],
+            async () => (await this._surveyCollection('paper_micro_surveys')).get());
+        return window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
+    }
+
+    /**
+     * The participants seen in two studies' windows
+     * (MARSVET_StudyWindows.overlaps), whatever study the tables are cut to,
+     * so an analyst can leave them out: a learner takes part in one study
+     * only. From the sessions, the three questionnaire waves and the paper
+     * micro-surveys, every date. One row per teacher and pseudonym:
+     * teacher_id, student_id, the studies (ids, ';'-separated) and the first
+     * and last day seen in them. Empty with fewer than two studies.
+     */
+    async getStudyOverlap() {
+        if (this._studies.length < 2 || !this._windows) return [];
+        const sessions = await this.getSessions({ allDates: true });
+        const surveys = [];
+        if (this.db) {
+            try {
+                for (const tp of ['T1', 'T2', 'T3']) surveys.push(...await this._readWave(tp));
+            } catch (e) {
+                this._readErrors.add('questionnaires');
+            }
+            try {
+                surveys.push(...await this._readMicroSurveys());
+            } catch (e) {
+                this._readErrors.add('paper_micro_surveys');
+            }
+        }
+        const records = sessions.map((s) => ({ teacherUid: s.teacherUid, participant: s.participantId, at: s.startTime }))
+            .concat(surveys.map((r) => ({ teacherUid: r.teacherUid, participant: r.studentId, at: r.timestamp })));
+        const stamps = await this._teacherPseudonymsByUid();
+        return this._windows.overlaps(records, this._studies).map((o) => ({
+            teacher_id: this.teacherIdOf(o.teacherUid, stamps),
+            student_id: this.anonymizeId(o.participant),
+            studies: o.studies.join(';'),
+            first_day: o.firstDay,
+            last_day: o.lastDay,
+        }));
+    }
+
+    /** The overlap list as a table; null with fewer than two studies, when there is nothing to check. */
+    async exportStudyOverlap(options = {}) {
+        if (this._studies.length < 2) return null;
+        return this.formatExport('study_overlap', await this.getStudyOverlap(), options.format || 'csv');
     }
 
     // ==========================================
