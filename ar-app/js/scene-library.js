@@ -164,8 +164,7 @@
     // ── Dialog ──────────────────────────────────────────────────────────
 
     var CSS = '' +
-        '.slib-overlay{position:fixed;inset:0;background:rgba(15,22,38,.55);display:flex;align-items:flex-start;justify-content:center;z-index:100000;padding:20px;overflow-y:auto}' +
-        '.slib-dialog{background:#fff;border-radius:14px;width:100%;max-width:980px;margin:auto;box-shadow:0 18px 50px -12px rgba(0,0,0,.45);padding:20px 22px 22px;font-family:inherit;color:#1a2233}' +
+        '.slib-dialog{background:#fff;border-radius:14px;width:100%;max-width:980px;margin:16px auto;scroll-margin-top:80px;border:1px solid #cdd4de;box-sizing:border-box;padding:20px 22px 22px;font-family:inherit;color:#1a2233}' +
         '.slib-head{display:flex;align-items:center;justify-content:space-between;gap:12px}' +
         '.slib-head h2{margin:0;font-size:1.15rem}' +
         '.slib-close{border:1px solid #cdd4de;background:#fff;border-radius:9px;width:36px;height:36px;font-size:1.3rem;line-height:1;cursor:pointer;color:#1a2233}' +
@@ -220,15 +219,12 @@
         var packs = [];
 
         return new Promise(function (resolve) {
-            var overlay = doc.createElement('div');
-            overlay.className = 'slib-overlay';
-            overlay.setAttribute('data-scene-library', '');
-            var dialog = doc.createElement('div');
+            var opener = opts.opener || doc.activeElement;
+            var dialog = doc.createElement('section');
+            dialog.setAttribute('data-scene-library', '');
             dialog.className = 'slib-dialog';
             dialog.setAttribute('role', 'dialog');
-            dialog.setAttribute('aria-modal', 'true');
             dialog.setAttribute('aria-labelledby', 'slib-title');
-            overlay.appendChild(dialog);
 
             var head = doc.createElement('div');
             head.className = 'slib-head';
@@ -410,20 +406,20 @@
                 done = true;
                 openDialog = null;
                 doc.removeEventListener('keydown', onKey, true);
-                if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
-                try { if (opts.opener && opts.opener.focus) opts.opener.focus(); } catch (e) { /* gone */ }
+                dialog.remove();
+                restore();
                 resolve(result);
             }
 
             closeBtn.addEventListener('click', function () { finish(null); });
-            overlay.addEventListener('click', function (e) { if (e.target === overlay) finish(null); });
             doc.addEventListener('keydown', onKey, true);
             openDialog = { close: finish };
 
             setVariant('normal');
             state(label(L, 'loading', 'Loading scenes…'));
-            doc.body.appendChild(overlay);
-            radios[0].focus();
+            if (opener && opener !== doc.body) (opener.closest('#sb-upload-row') || opener).after(dialog);
+            else doc.body.prepend(dialog);
+            var restore = global.MV.html.focusCard(dialog, radios[0], opener);
 
             loadPacks(opts.packs).then(function (loaded) {
                 if (done) return;

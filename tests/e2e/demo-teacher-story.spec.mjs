@@ -178,3 +178,83 @@ test('the QR code the teacher prints leads to the demo', async ({ page }) => {
     await expect(page.locator('#qr-output')).toContainText('Scan to open the MARS-VET demo');
     await expect(page.locator('#qr-output .qr-url')).toHaveText(/\/demo\.html$/);
 });
+
+async function checkCard(card, opener) {
+    await expect(card).toHaveCSS('position', 'static');
+    await expect(card).toHaveAccessibleName(/.+/);
+    await expect(card).toBeInViewport();
+    expect(await card.evaluate(el => !el.closest('[inert]') && el.contains(document.activeElement))).toBe(true);
+    expect(await opener.evaluate(el => !!el.closest('[inert]'))).toBe(true);
+}
+
+test('consent opens above the demo paths and stays closed when loading finishes', async ({ page }) => {
+    await page.goto('/demo.html');
+    let resume;
+    const pending = new Promise(resolve => { resume = resolve; });
+    await page.route('**/index.html', async route => { await pending; await route.fallback(); });
+    const opener = page.locator('#consent-open');
+    const card = page.locator('#consent-dialog');
+    await opener.click();
+    await checkCard(card, opener);
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    resume();
+    await expect(card.locator('.consent-section').first()).toBeAttached();
+    await expect(card).toBeHidden();
+    await opener.click();
+    await checkCard(card, opener);
+    expect(await card.evaluate(el => el.getBoundingClientRect().bottom <=
+        document.getElementById('open').getBoundingClientRect().top)).toBe(true);
+    await card.locator('#consent-close').click();
+    await expect(opener).toBeFocused();
+});
+
+test('story preview opens in the wizard and Escape returns to Preview Story', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.tab-nav .tab-btn', { hasText: 'Content Library' }).click();
+    await page.locator('[data-cl-tab="content-editor"]').click();
+    await page.locator('.wizard-step[data-step="6"]').click();
+    const opener = page.locator('[data-on-click="previewFullStory()"]');
+    await opener.click();
+    const card = page.locator('#story-preview-modal');
+    await checkCard(card, opener);
+    await expect(page.locator('#story-wizard > :first-child')).toHaveId('story-preview-modal');
+    await page.keyboard.press('Escape');
+    await expect(card).toHaveCount(0);
+    await expect(opener).toBeFocused();
+});
+
+test('team confirmation is beside the action and returns to the current controls', async ({ page }) => {
+    await enterAsTeacher(page);
+    await openClass(page, HVAC, 'Teams');
+    const opener = page.locator('.tm8-icon-btn--danger').first();
+    await opener.click();
+    const card = page.locator('.tm-confirm-dialog');
+    await checkCard(card, opener);
+    await expect(page.locator('.tm8-card .tm-confirm-dialog')).toHaveCount(1);
+    await expect(page.locator('#tm-confirm-cancel')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    const more = page.locator('.tm8-more summary');
+    await more.click();
+    await page.locator('.tm8-more-menu button').click();
+    await checkCard(card, more);
+    await page.locator('#tm-confirm-cancel').click();
+    await expect(more).toBeFocused();
+});
+
+test('the unwired session summary fits in the leaderboard and Continue returns focus', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.tab-nav .tab-btn', { hasText: 'Analytics' }).click();
+    const opener = page.locator('[data-ah-tab="leaderboard"]');
+    await opener.click();
+    await opener.focus();
+    await page.evaluate(() => LeaderboardUI.showSessionSummary({ compositeScore: 85, breakdown: {
+        wordCount: 85, turnBalance: 80, infoSharing: 90
+    } }, []));
+    const card = page.locator('#leaderboard [role="region"]', { has: page.locator('.lb-modal') });
+    await checkCard(card, opener);
+    await card.getByRole('button', { name: 'Continue' }).click();
+    await expect(card).toHaveCount(0);
+    await expect(opener).toBeFocused();
+});

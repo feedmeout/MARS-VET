@@ -1291,61 +1291,27 @@ body {
     max-width: 300px;
 }
 
-/* ==================== MODALS ==================== */
 .modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
     display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-    padding: 20px;
+    scroll-margin-top: calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h, 0px) + 12px);
+    margin: 0 auto 20px;
 }
 
 .modal.active {
-    display: flex;
+    display: block;
 }
 
-/* JS-created overlays (session-code popup, diagnostic modal) — same
-   backdrop as .modal but shown as soon as they are appended. Previously
-   unstyled: the session-code popup rendered as plain in-flow content at
-   the bottom of the page. */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-    padding: 20px;
-}
-
-.modal-overlay .modal-content {
+#session-code-modal .modal-content {
     padding: 24px;
+    overflow-wrap: anywhere;
 }
 
 .modal-content {
     background: white;
     border-radius: var(--radius-xl);
-    width: 100%;
+    border: 1px solid var(--border);
     max-width: 500px;
-    max-height: 90vh;
-    overflow: hidden;
-    box-shadow: var(--shadow-lg);
-    animation: modalSlide 0.3s ease;
-}
-
-@keyframes modalSlide {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    margin: auto;
 }
 
 .modal-header {
@@ -1380,11 +1346,10 @@ body {
 
 .modal-body {
     padding: 20px;
-    max-height: 400px;
-    overflow-y: auto;
 }
 
 .modal-footer {
+    flex-wrap: wrap;
     display: flex;
     justify-content: flex-end;
     gap: 12px;
@@ -1711,15 +1676,6 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     gap: 16px;
 }
 
-/* Each card keeps its height: in the sheet (a capped height that scrolls)
-   the cards would otherwise shrink to fit and clip their own content. */
-.team-panel > * {
-    flex-shrink: 0;
-}
-
-/* The panel's title bar names the chosen team; Close belongs to the sheet
-   (narrow screens, below). With a team chosen, what can be sent to it comes
-   first, then its details and figures. */
 .team-panel-head {
     display: none;
 }
@@ -1752,10 +1708,6 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 .team-panel[data-chosen="team"] .team-actions { order: 1; }
 .team-panel[data-chosen="team"] .team-details { order: 2; }
 .team-panel[data-chosen="team"] .team-analytics { order: 3; }
-
-.team-panel-backdrop[hidden] {
-    display: none;
-}
 
 .team-panel .detail-card {
     scroll-margin-top: calc(var(--header-height) + 16px);
@@ -2046,54 +1998,27 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     font-size: 12px;
 }
 
-/* --- Narrower than 1200 px: the chosen team opens as a sheet ------------- */
 @media (max-width: 1200px) {
-    /* What needs attention comes before the list of teams; while the list
-       is empty ("All teams making progress") it waits below the teams. */
     .details-section {
-        display: block;
+        display: contents;
+    }
+
+    .details-section .hub-aside {
         order: -1;
     }
 
-    .details-section:has(.attn-count[data-zero]) {
-        order: 0;
+    .details-section:has(.attn-count[data-zero]) .hub-aside {
+        order: 1;
     }
 
     .team-panel {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        margin: 0 auto;
-        max-width: 720px;
-        max-height: 88vh;
-        max-height: 88dvh;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        background: var(--bg);
-        border-radius: 16px 16px 0 0;
-        box-shadow: 0 -8px 30px rgba(11, 16, 24, 0.28);
-        padding: 0 16px 24px;
-        gap: 12px;
-        z-index: 1500;
-        transform: translateY(105%);
-        visibility: hidden;
-        transition: transform 0.25s ease, visibility 0.25s;
+        display: none;
+        min-width: 0;
+        scroll-margin-top: calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h, 0px) + 12px);
     }
 
     .team-panel.open {
-        transform: none;
-        visibility: visible;
-    }
-
-    /* The sheet's title bar stays at its top while the sheet scrolls. */
-    .team-panel[data-chosen="team"] .team-panel-head {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-        background: var(--bg);
-        padding: 14px 0 10px;
-        border-bottom: 1px solid var(--border);
+        display: flex;
     }
 
     .team-panel-close {
@@ -2109,23 +2034,6 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
         font: inherit;
         font-weight: 600;
         cursor: pointer;
-    }
-
-    .team-panel-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(11, 16, 24, 0.45);
-        z-index: 1400;
-    }
-
-    /* In the sheet the actions come first: a hint is one tap away. */
-    .team-panel .team-actions { order: 1; }
-    .team-panel .team-details { order: 2; }
-    .team-panel .team-analytics { order: 3; }
-
-    html.sheet-open,
-    html.sheet-open body {
-        overflow: hidden;
     }
 }
 
@@ -2223,12 +2131,6 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
         font-size: 1rem;
     }
 
-    .team-panel {
-        padding: 0 12px 20px;
-        max-height: 92vh;
-        max-height: 92dvh;
-    }
-
     .end-summary {
         padding: 16px;
         gap: 12px;
@@ -2276,14 +2178,11 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     padding: 6px 0;
 }
 .report-dialog {
-    margin: auto;
+    background: white;
     max-width: min(640px, 92vw);
     border: none;
     border-radius: 12px;
     padding: 24px;
-}
-.report-dialog::backdrop {
-    background: rgba(18, 26, 36, 0.5);
 }
 .report-dialog h2 {
     margin: 0 0 12px;
@@ -2292,8 +2191,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 .report-text {
     white-space: pre-wrap;
     line-height: 1.55;
-    max-height: 55vh;
-    overflow-y: auto;
+    overflow-wrap: anywhere;
     margin-bottom: 16px;
 }
 .report-actions {

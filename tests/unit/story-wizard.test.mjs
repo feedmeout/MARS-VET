@@ -14,7 +14,7 @@ function control() {
         get lastElementChild() { return this.children.at(-1); },
         appendChild(el) { this.children.push(el); },
         insertBefore(el) { this.children.unshift(el); },
-        setAttribute() {}, remove() {},
+        setAttribute() {}, remove() {}, focus() { this.focused = true; }, scrollIntoView() { this.scrolled = true; },
         addEventListener(event, handler) { this[event] = handler; },
         querySelector(key) {
             if (!fields.has(key)) fields.set(key, control());
@@ -33,9 +33,9 @@ function wizard(storage = new Map(), uid = 'teacher') {
     const decisions = field('decision-points-list');
     const vocab = field('vocab-list');
     const document = {
-        body, readyState: 'loading', documentElement: {}, addEventListener() {},
+        body, readyState: 'loading', documentElement: {}, addEventListener() {}, removeEventListener() {},
         createElement: control,
-        getElementById: id => id === 'template-info-banner' || id === 'story-preview-modal'
+        getElementById: id => id === 'template-info-banner' || id === 'story-preview-modal' || id === 'story-preview-close'
             ? [...field('story-wizard').children, ...body.children].find(el => el.id === id) : field(id),
         querySelector: key => key === 'title[data-i18n]' ? null : body.querySelector(key),
         querySelectorAll: key => ({
@@ -272,15 +272,23 @@ test('templates promise no scene count and the banner describes a planning guide
 
 test('the publish step and story preview card share the bilingual English-only notice', () => {
     const { hub, storage } = wizard();
+    const opener = control();
+    hub.document.activeElement = opener;
     hub.previewFullStory();
-    const preview = hub.document.body.lastElementChild.innerHTML;
+    const card = hub.document.getElementById('story-wizard').children[0];
+    assert.ok(card && card.scrolled);
+    const close = card.querySelector('#story-preview-close');
+    assert.ok(close.focused);
+    const preview = card.innerHTML;
+    close.click();
+    assert.ok(opener.focused);
     assert.match(preview, /English only/);
     const html = hubSource();
     const publish = html.slice(html.indexOf('id="step-6"'), html.indexOf('data-on-click="publishStory()"'));
     assert.match(publish, /data-i18n="hub.ce.englishOnly"/);
     storage.set('marsvet_language', 'el');
     hub.previewFullStory();
-    assert.match(hub.document.body.lastElementChild.innerHTML, /μόνο στα αγγλικά/);
+    assert.match(hub.document.getElementById('story-wizard').children[0].innerHTML, /μόνο στα αγγλικά/);
 });
 
 test('the published story card shows the notice for wizard stories and clears it for built-ins', async () => {
