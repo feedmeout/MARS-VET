@@ -582,6 +582,15 @@ writer, the `'noteam'` channel, and empty or all-blank content; it also cancels
 the debounced keystroke publish first, since a queued publish landing afterwards
 would strip the `submitted` flag again.
 
+After a reload or on a teammate's device, `_reportInputMode` uses the
+submitted `wordCount` or its local copy when available. A textarea counts all
+words. A form counts only typed entries, so a smaller count than the full
+text identifies a structured response when a template exists. Without a
+usable count, saved fields and checks must reproduce the text. A pasted
+template alone cannot establish the mode. Uncertain responses get the
+same neutral display as open writing. The stored `integrationScore` and
+teacher grading are unchanged.
+
 The team-channel heal (around `app.js`) re-points the draft channel when the
 cached team id diverges from the canonical team document and, in one call,
 re-arms pendingSubmissions plus hints plus interventions; role coordination
@@ -785,10 +794,11 @@ completion screen.
 ## NPC dialogue — `ar-app/js/dialogue-system.js`
 
 `window.dialogueSystem`, initialised at DOMContentLoaded; DOM ids
-`#dialogue-container/-text/-options`, `#npc-avatar/-name/-role`. It ships
-hardcoded bilingual NPC greetings for HVAC Week 1 only; other scenarios'
-Talk/Characters dialogue arrives through per-character data on the
-scene-viewer side.
+`#dialogue-container/-text/-options`, `#npc-avatar/-name/-role`. Only HVAC
+Week 1 has built-in bilingual greetings. The scene viewer uses each
+character's scenario data for other lines. `populateAgentsPanel` invites
+students to read what the character says and discuss any questions with
+their team.
 
 **The guide character.** `js/guide-lines.js` (`window.GuideLines`) holds, for
 all thirteen built-in scenarios (training included) and every station, 2-3
@@ -883,9 +893,10 @@ Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
   (it was a fixed toast over the header); a coaching nudge is shown, and
   counted, only while that place is in view (`{ onlyInView: true }`), and a
   teacher's hint further down the page is scrolled into view.
-- `createIntegrationFeedback(validationResult)` — the bilingual
-  post-submission summary, with a role-integration-only deduction attributed as
-  such rather than blaming correct answers.
+- `createIntegrationFeedback(validationResult, { blanks, mode })` gives
+  open writing a bilingual receipt and explains the teacher's role in
+  assessment. Structured forms retain the score, checked blanks and
+  explanation of any deduction due solely to role integration.
 
 ---
 

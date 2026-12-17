@@ -200,6 +200,7 @@
                 characters: 'Characters',
                 info: 'Station Info',
                 decide: 'Decide',
+                checkEvidence: 'Check the evidence together first.',
                 done: 'Done',
                 locationInfo: 'Station Info',
                 charactersPanel: 'Characters',
@@ -221,7 +222,8 @@
                 // The header's count: "Findings 1/3".
                 findCount: 'Findings',
                 noCharacters: 'No characters available for the current scenario.',
-                tapToTalk: 'Tap to talk →',
+                tapToTalk: 'Read what the character says',
+                characterHelp: 'Choose a character to read what they say. Discuss any questions with your team.',
                 unknown: 'Unknown',
                 greetingPrefix: 'Hi, I’m ',
                 findH: 'Inspection findings',
@@ -269,6 +271,7 @@
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
+                checkEvidence: 'Δες πρώτα τα στοιχεία με την ομάδα σου.',
                 done: 'Ολοκληρώθηκε',
                 locationInfo: 'Πληροφορίες σταθμού',
                 charactersPanel: 'Χαρακτήρες',
@@ -285,7 +288,8 @@
                 photoNotAdded: 'Η φωτογραφία δεν έχει προστεθεί ακόμη',
                 findCount: 'Ευρήματα',
                 noCharacters: 'Δεν υπάρχουν διαθέσιμοι χαρακτήρες για αυτό το σενάριο.',
-                tapToTalk: 'Πάτα για να μιλήσεις →',
+                tapToTalk: 'Διάβασε τι λέει ο χαρακτήρας',
+                characterHelp: 'Διάλεξε έναν χαρακτήρα για να διαβάσεις τι λέει. Αν κάνει ερώτηση, συζήτησέ τη με την ομάδα σου.',
                 unknown: 'Άγνωστο',
                 greetingPrefix: 'Γεια, είμαι ο/η ',
                 findH: 'Ευρήματα ελέγχου',
@@ -2104,6 +2108,7 @@
                 closeAllPanels();
             }
             loadLocation(currentLocation);
+            updateDecideButtonState();
         }
 
         // Advances if possible, never wraps.
@@ -2666,8 +2671,8 @@
 
         // Split out of toggleAgentsPanel so an open panel can be rebuilt
         // in the new language without being closed and reopened. Every card is
-        // language-dependent (char.role[currentLang], the description, the
-        // "tap to talk" hint), so before the split the Characters panel had exactly
+        // language-dependent (char.role[currentLang] and the reading cue),
+        // so before the split the Characters panel had exactly
         // the same half-translated state the Info panel had.
         // Custom-scenario characters are teacher-entered free text — escaped
         // at the card sink below. Top-level (not inside populateAgentsPanel)
@@ -2692,6 +2697,8 @@
                     return !(c && Array.isArray(c.stations) && c.stations.length && here && here.id && c.stations.indexOf(here.id) === -1);
                 });
 
+                var help = document.getElementById('agents-help');
+                if (help) help.textContent = characters.length ? t('characterHelp') : '';
                 if (characters.length === 0) {
                     list.innerHTML = '<p style="color: #3E4A57; padding: 10px; text-align: center;">' + t('noCharacters') + '</p>';
                 } else {
@@ -2729,11 +2736,8 @@
                                 // read first).
                                 '<span class="micon micon-message-circle" aria-hidden="true" style="flex-shrink: 0; font-size: 1.2em; color: ' + color + ';"></span>' +
                             '</div>';
-                        // The keyboard-affordance idiom, applied to the cards it skipped.
                         // A plain div with onclick is invisible to the
-                        // keyboard: the cards carry a "Tap to talk" caption and
-                        // nothing else, so a keyboard or screen-reader student
-                        // could not talk to any character in the scene.
+                        // keyboard. Enter and Space open the same line as a tap.
                         var openCharacter = function() {
                             panel.style.display = 'none';
                             panel.classList.remove('active');
@@ -2863,6 +2867,31 @@
             if (btn) btn.classList.toggle('is-pending', left);
             var state = document.getElementById('decide-state');
             if (state) state.textContent = !left ? '' : t(answered ? 'decisionAnswered' : (sends ? 'sendChip' : 'decisionPending'));
+
+            // Preview the station of the very same action the button opens.
+            // Reopening a pending question takes precedence over the next one.
+            var cue = document.getElementById('decide-cue');
+            if (cue) {
+                var ds = window.decisionSystem;
+                var next = !ds || answered || allDone ? null
+                    : left ? ds.currentDecision : ds.getNextUnansweredDecision?.();
+                var target = next && (next.locationId || next.location);
+                // Some custom questions use locationId on the authored
+                // point. Normalisation only copies the location spelling.
+                if (next && !target && Array.isArray(currentScenario?.decisionPoints)) {
+                    target = currentScenario.decisionPoints.find(function (p) { return p?.id === next.id; })?.locationId;
+                }
+                var index = target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
+                var message = '';
+                if (index > currentLocation) {
+                    var station = locations[index];
+                    var name = station.nameI18n?.[currentLang] || station.name;
+                    message = t('location') + ' ' + (index + 1) + (name ? ' · ' + name : '')
+                        + ' — ' + t('checkEvidence');
+                }
+                cue.textContent = message;
+                if (btn) btn.classList.toggle('has-cue', !!message);
+            }
         }
         window.addEventListener('decision-complete', updateDecideButtonState);
 
@@ -3237,6 +3266,7 @@
                 if (decisions.length > 0) {
                     console.log('[SceneViewer] Decision system initialized:', decisions.length, 'decision points');
                 }
+                updateDecideButtonState();
             }
 
             // Arm the narrative record on the page where decisions are

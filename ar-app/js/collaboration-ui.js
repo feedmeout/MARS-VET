@@ -535,6 +535,7 @@ class CollaborationUI {
      *
      * @param {object} validationResult  CASES.validateInfoIntegration's result
      * @param {object} [extra]
+     *   .mode    the submitted input surface (textarea gets a receipt)
      *   .blanks  Array<{ label, value, status: 'correct'|'wrong'|'empty', expected }>,
      *            the checked blanks in form order (app.js _checkedBlanks)
      */
@@ -558,6 +559,24 @@ class CollaborationUI {
             if (entry) return entry[lang] ?? entry.en;
             return el ? fallbackEl : fallbackEn;
         };
+
+        const container = document.createElement('div');
+        container.className = 'integration-feedback';
+        container.id = 'integration-feedback';
+        const esc = (s) => MV.html.escape(s, { quote: false, apostrophe: false });
+
+        // A role-information match cannot judge free writing. Leave the
+        // validation result intact and keep the entire verdict off the receipt.
+        if (extra?.mode === 'textarea') {
+            container.innerHTML = `
+                <div class="integration-details">
+                    <div class="integration-headline" style="font-weight: 600; font-size: 1.1em;" data-i18n="writing.open.received">${esc(t('writing.open.received', 'Response submitted', 'Η απάντηση υποβλήθηκε'))}</div>
+                    <div data-i18n="writing.open.scope">${esc(t('writing.open.scope',
+                        'Your teacher will assess how well your writing meets the task.',
+                        'Ο/Η εκπαιδευτικός σου θα αξιολογήσει πόσο καλά ανταποκρίνεται το κείμενό σου στο ζητούμενο.'))}</div>
+                </div>`;
+            return container;
+        }
 
         // Honest header tiers. The old copy congratulated any score ≥ 0.5
         // ("Good Teamwork!") — including junk that only scored on presence.
@@ -647,10 +666,6 @@ class CollaborationUI {
             scoreHow = how.replace('{score}', String(scorePercent));
         }
 
-        const container = document.createElement('div');
-        container.className = 'integration-feedback';
-        container.id = 'integration-feedback';
-
         // The Next-steps remediation block was removed outright (by
         // design: it only makes sense if resubmission is possible, and it
         // isn't). What remains is a SUMMARY of a final submission.
@@ -667,9 +682,6 @@ class CollaborationUI {
         // a fill-in slip does not have: p3) are not repeated.
         const generalItems = (feedback || []).filter((item) => item.type !== 'recheck' && !(item.type === 'missing' && item.role)
             && !(counted && (item.element === 'checked_answers' || item.type === 'partial')));
-        // MV.html.escape, & < > only, as it always has been.
-        const esc = (s) => MV.html.escape(s, { quote: false, apostrophe: false });
-
         // Each checked blank, matching, not matching or empty: the student's
         // own words beside a mismatch, and beside a mismatch or an empty
         // blank one answer that matches, in English.

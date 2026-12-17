@@ -677,10 +677,11 @@ class, so the writing gate and the decision gate cannot drift.
   scene-viewer.html) reopens a decision that was opened and left (← Back,
   Escape, or another panel) through `reopen()`, which also shows a team answer
   that came in meanwhile with its Continue; otherwise it calls
-  `triggerDecision(next.id)` for the next unanswered decision. A decision left
-  open marks the button with a dot, said to a screen reader as "Decision
-  pending" (`updateDecideButtonState`); until 7 Dec 2026 a pulsing "Decision
-  Pending" button of its own floated over the bar. In team mode
+  `triggerDecision(next.id)` for the next unanswered decision. A dot marks a
+  pending decision. If the question belongs to a later station,
+  `updateDecideButtonState` names that station on Decide and asks the team
+  to check its evidence first. The cue leaves the question hidden until
+  the usual tap and preserves the shared decision order. In team mode
   (`teamId` and team size > 1) a **discussion window** holds even the
   submitter's options disabled; the hold lifts when the timer ends or every
   teammate's suggestion is in. The window is 30 seconds
@@ -788,8 +789,13 @@ line, with the button to write unchanged.
   (`js/research-config.js`): week 0 HIGH, weeks 1–3 HIGH, weeks 4–6 LOW,
   anything out of range HIGH. There is no MEDIUM. A teacher "Add scaffolding"
   intervention can raise it per team (`_getScaffoldOverride`, app.js).
-- **HIGH** renders a fill-in-the-blank structured template; **LOW** shows the
-  guided freeform textarea plus a checklist distilled from the high template.
+- **HIGH** renders a fill-in-the-blank template. **LOW** shows a textarea.
+  `extractChecklistFromTemplate` builds the checklist from the HIGH template.
+  It skips underscore dividers, keeps each
+  checkbox's original tracking index and shows displaced headings beyond
+  the first eight slots as plain text. With a task prompt and no template,
+  the full instruction stands alone. For open writing, `renderSceneObservations`
+  reminds students to choose details appropriate for the reader.
   A mid-task bump preserves in-progress work (`switchScaffoldLevel` with
   `preserveWork`).
 - **Writing supports** (`_resolveWritingSupports`, `_renderWritingSupports`):
@@ -881,15 +887,15 @@ drafts everywhere. If the write is not acknowledged within
 `MARSVETApp.OFFLINE_SUBMIT_TIMEOUT_MS` (6 s, app.js), rejects, or resolves
 `null` (refused: no Firestore handle, consent withdrawn, missing field or a
 failed `set()`), `_localSubmitFallback` commits locally so offline work is
-never lost. CASES
-then grades info-integration (`validateInfoIntegration`), CollabUI shows the
-feedback panel (`createIntegrationFeedback`: "Report check: 3 of 5 checked
-answers match" on a report graded against its answer key, a low score in a
-neutral colour, and each checked blank as matching, not matching or left
-empty from `_checkedBlanks`, graded by the same `CASES.gradeAnswerBlank`;
-never the expected answer), and `_finalizeTeamDraft` (app.js) overwrites the shared
-`teamDrafts` doc with the finalized text and scores — the "team truth" every
-teammate's completion summary reads.
+never lost. `CASES.validateInfoIntegration` computes the integration result.
+`_finalizeTeamDraft` stores the submitted text and original `integrationScore`
+in the shared `teamDrafts` document.
+
+`CollabUI.createIntegrationFeedback` uses the actual input mode. Open writing
+gets a bilingual receipt and an explanation of teacher assessment, without
+a percentage or automatic verdict. Structured forms keep their percentage
+and checked answers (`_checkedBlanks`), even when some fields have no answer
+key. A wrong or empty blank can show an accepted answer.
 
 `proceedAfterWriting()` (app.js) advances to the next location, or —
 before completing — sends the team back to any skipped report
@@ -904,6 +910,13 @@ stamp and a team-truth summary fetched from the shared docs (so non-recorders
 see the real submitted work, not their empty local copy), and offers "View the
 weekly leaderboard" (`student-progress.html?focus=leaderboard`) and "Start New
 Scenario" (`_exitToScenarios`, which re-applies the live-session gate).
+
+`_renderClosingLine` lists available structured report scores and gives
+"Great work!" only when every station has a structured score of at least
+80%. With no scores to show, it simply confirms completion.
+`_renderCompletionSummary` shows the teacher assessment note if any response
+is open or its input mode is uncertain. With no readable response it omits
+the writing verdict. Teamwork measures and decision counts remain separate.
 
 `ar-app/student-progress.html` is a standalone page with five tabs — Growth,
 Journey, Standings, Feedback, Research (`?tab=` deep-linkable;
@@ -1053,9 +1066,7 @@ role chosen for the station (`placeCameraVisitor`). It adds seven things:
   the visitor leaves the report page. A visitor who taps Continue before the
   report is sent has it write every teammate's piece and send the report at
   once, with its score (`MARSVET_DEMO_ON_DRAFT_LEAVE`, from
-  `proceedAfterWriting`), so Scenario Complete shows every station's score.
-  Until 13 Dec 2026 it wrote only while the visitor watched, and a report the
-  visitor left early stayed unsent ("–" on Scenario Complete).
+  `proceedAfterWriting`).
 - **The demo's decisions** (owner's test of 7 Dec 2026): on each decision the
   simulated teammates who do not hold the Recorder's seat suggest, 3 s apart,
   through the same `teamDecisions` record a real tap writes, so the options
@@ -1064,15 +1075,9 @@ role chosen for the station (`placeCameraVisitor`). It adds seven things:
   never chosen for being right. The simulated Recorder waits for those
   suggestions (twelve seconds at most) before it confirms the visitor's. The
   demo never passes the Recorder's seat: its Recorder always answers.
-- **Every class** (the report-form work of the same day): the station's
-  phase notices stop once its report is sent, from this device or a
-  teammate's (`_reportSentHere`, `_noteTeamReportSent` from the
-  pending-submission listener; the phases are logged as before), and
-  Scenario Complete closes with each station's report score from the team's
-  records ("You completed …. Report scores: Station 1: 21% · Station 2: 36%",
-  "Great work!" only when every report scored 80 % or more, the plain line
-  when no score can be read: `_renderClosingLine`) instead of "Great work,
-  {team}!" whatever the scores. The stamp counts stations and the scenario's
+- In **every class**, the station's phase notices stop once any teammate
+  sends the report (`_reportSentHere`, `_noteTeamReportSent` from the
+  pending-submission listener). The stamp counts stations and the scenario's
   "new words", and its route has a stop per station (`routeSvg`,
   js/ms-states.js).
   The progress page says its numbers are a sample, and its leaderboard is an

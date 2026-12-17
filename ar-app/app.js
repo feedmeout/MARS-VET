@@ -10165,9 +10165,12 @@ class MARSVETApp {
         if (!findings.length) { host.style.display = 'none'; host.innerHTML = ''; return; }
         const lang = this.currentLanguage || 'en';
         const title = lang === 'el' ? 'Παρατηρήσεις που κατέγραψες στη σκηνή' : 'Observations you logged in the scene';
-        const sub = lang === 'el'
-            ? 'Χρησιμοποίησέ τες για να συμπληρώσεις την αναφορά σου.'
-            : 'Use the observations to fill in your report below.';
+        const openWriting = document.getElementById('structured-response')?.style.display === 'none';
+        const sub = openWriting
+            ? (lang === 'el' ? 'Σκέψου ποιος θα διαβάσει το κείμενο και διάλεξε μόνο τις κατάλληλες λεπτομέρειες.'
+                : 'Choose only the details that are appropriate for your reader.')
+            : (lang === 'el' ? 'Χρησιμοποίησέ τες για να συμπληρώσεις την αναφορά σου.'
+                : 'Use the observations to fill in your report below.');
         const rows = findings.map((x) =>
             `<li style="margin: 4px 0; line-height: 1.5;">${this.escapeHTML(x.text)}</li>`).join('');
         host.innerHTML = `
@@ -10660,11 +10663,13 @@ class MARSVETApp {
     _applyResponsePlaceholder(canWrite) {
         const ta = document.getElementById('team-response');
         if (!ta) return;
-        ta.placeholder = canWrite
-            ? window.i18nT('writing.teamResponse.placeholder',
-                'Work together as a team to complete the writing task. Use the checklist above to guide your response.')
-            : window.i18nT('writing.teamResponse.watching',
-                'Your Recorder writes here. Their answer appears as they type — share what you found so it goes in.');
+        const noList = document.getElementById('writing-checklist')?.style.display === 'none';
+        const [key, fallback] = !canWrite
+            ? ['writing.teamResponse.watching', 'Your Recorder writes here. Their answer appears as they type — share what you found so it goes in.']
+            : noList ? ['writing.teamResponse.noList', 'Write your team’s response here.']
+            : ['writing.teamResponse.placeholder', 'Work together as a team to complete the writing task. Use the checklist above to guide your response.'];
+        if (ta.dataset) ta.dataset.i18nPlaceholder = key;
+        ta.placeholder = window.i18nT(key, fallback);
     }
 
     _applyWritingRoleGate() {
@@ -11653,15 +11658,13 @@ class MARSVETApp {
         // writing screen no longer re-surfaces the narrative — keeps their time
         // and attention on writing the response.
 
-        // Carry the student's logged AR findings into the report screen so
-        // "Logged to the report" is finally true (the in-scene Finding Builder
-        // and the report screen are separate pages sharing same-origin localStorage).
-        this.renderSceneObservations();
         // The open demo: what the simulated teammates say, above the form.
         this._renderDemoTeamShared();
 
         // Load scaffolding
         this.loadScaffolding(task.scaffolding);
+        // The note under the logged findings follows the actual writing surface.
+        this.renderSceneObservations();
         // The task line, now that the template's place is known.
         this._renderTaskInstruction();
         // «Γράψε στα αγγλικά» over an English form in the Greek app, and
@@ -12374,12 +12377,15 @@ class MARSVETApp {
             structuredResponse.style.display = 'none';
             guidedFreeform.style.display = 'block';
 
-            // Build minimal checklist from template (extract key sections)
-            const checklistItems = this.extractChecklistFromTemplate(this.currentScaffolding?.high?.template);
+            // With a full prompt but no form, the task above already gives
+            // the instruction. Don't add a second, generic instruction.
+            const template = this.currentScaffolding?.high?.template;
+            const task = this.currentScenario?.locations?.[this.currentLocationIndex]?.writingTask;
+            const checklistItems = !template && task?.instruction ? '' : this.extractChecklistFromTemplate(template);
             document.getElementById('checklist-items').innerHTML = checklistItems;
             // The fade's checklistEnabled (true at both levels in the study).
             const checklistBox = document.getElementById('writing-checklist');
-            if (checklistBox && supports) checklistBox.style.display = supports.checklist ? '' : 'none';
+            if (checklistBox) checklistBox.style.display = checklistItems && (!supports || supports.checklist) ? '' : 'none';
 
             // Reset here; _renderWritingSupports below shows the sentence
             // starters, the word bank and the hints as the supports say.
@@ -12406,6 +12412,7 @@ class MARSVETApp {
         }
 
         if (supports) this._renderWritingSupports(supports);
+        if (opts.preserveWork) this.renderSceneObservations?.();
         // The form was rebuilt (a new level, a teacher's bump, a language
         // switch): the count beside Submit follows it.
         if (typeof this._updateFillCount === 'function') this._updateFillCount();
@@ -13179,10 +13186,14 @@ class MARSVETApp {
         // headers. Section headers are either ALL CAPS or "Label: …" lines.
         const BOX_CHARS = /[┌┐└┘─│┬┴├┤┼═║╔╗╚╝]/;
         const lines = template.split('\n').filter(line => !BOX_CHARS.test(line) && !/^\s*\|/.test(line));
+        // Assign the original event index before removing divider rows.
+        // Only the original first eight slots ever had tick events.
         const sections = lines.filter(line =>
             (line === line.toUpperCase() && line.trim().length > 3) ||
             (line.includes(':') && !line.includes('___'))
-        ).slice(0, 8); // Max 8 items
+        ).map((line, idx) => ({ line, idx }))
+            .filter(({ line }) => !/^(?:[-•]|\d+[.)])?_+$/.test(line.replace(/\s/g, '')))
+            .slice(0, 8);
 
         if (sections.length === 0) {
             const includeAll = window.i18nT ? window.i18nT('writing.checklistIncludeAll', 'Include all required information from the task.') : 'Include all required information from the task.';
@@ -13192,12 +13203,15 @@ class MARSVETApp {
         // The HIGH template is teacher-authored (content editor / story
         // wizard → customScenarios), so the section text is escaped at the
         // sink, as renderStructuredTemplate already does for the same text.
-        return sections.map((s, idx) => `
-            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9em; cursor: pointer;">
-                <input type="checkbox" style="width: 16px; height: 16px;" data-index="${idx}" data-on-change="window.app.trackChecklistItem(Number(this.dataset.index), this.checked)">
-                <span>${this.escapeHTML(s.replace(/[═─│]/g, '').replace(/:\s*$/, '').trim())}</span>
-            </label>
-        `).join('');
+        return sections.map(({ line, idx }) => {
+            const title = line.replace(/:\s*$/, '').trim();
+            if (idx >= 8) return `<div style="font-size: 0.9em; margin-bottom: 6px;">${this.escapeHTML(title)}</div>`;
+            return `
+                <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.9em; cursor: pointer;">
+                    <input type="checkbox" style="width: 16px; height: 16px;" data-index="${idx}" data-on-change="window.app.trackChecklistItem(Number(this.dataset.index), this.checked)">
+                    <span>${this.escapeHTML(title)}</span>
+                </label>`;
+        }).join('');
     }
 
     getSentenceStarters() {
@@ -14273,6 +14287,14 @@ class MARSVETApp {
 
         this._finalizeTeamDraft(response, wordCount, writingStats, integrationResult);
 
+        // Only the live input knows the mode for certain (a support change
+        // can keep the textarea). Keep it in memory for the same submission.
+        const location = this.currentScenario?.locations?.[this.currentLocationIndex];
+        if (location) {
+            if (!this._submittedSurfaces) this._submittedSurfaces = new WeakMap();
+            this._submittedSurfaces.set(location, { text: response, mode: writingStats.mode });
+        }
+
         if (integrationResult) {
             // Show integration feedback before proceeding
             if (window.CollabUI && this.collaborationEnabled) {
@@ -14282,7 +14304,7 @@ class MARSVETApp {
                     // empty: the list under "Report check: 3 of 5 …".
                     const blanks = (typeof this._checkedBlanks === 'function')
                         ? this._checkedBlanks(writingStats, integrationResult) : [];
-                    const integrationFeedback = window.CollabUI.createIntegrationFeedback(integrationResult, { blanks });
+                    const integrationFeedback = window.CollabUI.createIntegrationFeedback(integrationResult, { blanks, mode: writingStats.mode });
 
                     // Clear and show feedback
                     feedbackSection.innerHTML = '';
@@ -14663,8 +14685,10 @@ class MARSVETApp {
         const summary = document.getElementById('responses-summary');
         const scenarioResponses = this.responses[this.currentScenario.id] || {};
         let summaryHtml = '';
-        if (typeof this._renderClosingLine === 'function') this._renderClosingLine(teamTruth);
+        const reportMode = this._renderClosingLine(teamTruth);
+        const openWriting = reportMode === 'textarea';
 
+        let showedOutcome = false;
         // CASES: Show collaboration and narrative summary
         if (window.CASES && this.casesEnabled) {
             const researchData = window.CASES.exportResearchData();
@@ -14708,6 +14732,7 @@ class MARSVETApp {
 
             // Narrative outcome if available
             if (narrativeSummary) {
+                showedOutcome = true;
                 // HONEST outcome: derived from the team's ACTUAL info-integration
                 // score (the real writing/collaboration measure shown above),
                 // NOT the narrative reputation defaults — which started at 50/50
@@ -14730,7 +14755,9 @@ class MARSVETApp {
                     : intgScore >= 50 ? 'satisfactory'
                     : intgScore >= 30 ? 'needs_improvement'
                     : 'challenging');
-                const outcomeKey = {
+                // In a mixed run even the teamwork fallback includes the
+                // open response. Give no automatic verdict on the reports.
+                const outcomeKey = openWriting ? 'writing.open.scope' : {
                     exceptional: 'comp.outcome.exceptional',
                     satisfactory: 'comp.outcome.satisfactory',
                     needs_improvement: 'comp.outcome.needsImprovement',
@@ -14740,7 +14767,9 @@ class MARSVETApp {
                 // it must not ask for a revision the UI cannot accept.
                 // No score (nothing could be checked) has its own key: with
                 // none the line fell back to English on a Greek screen.
-                const outcomeText = window.i18nT(outcomeKey || 'comp.outcome.teacherReview',
+                // With no readable report, neither a teamwork tile nor a
+                // missing team read can tell us what the team submitted.
+                const outcomeText = !reportMode ? '' : window.i18nT(outcomeKey || 'comp.outcome.teacherReview',
                     'Your teacher will review the report your team submitted.');
                 const outcomeColors = {
                     exceptional: '#11657D',
@@ -14748,7 +14777,7 @@ class MARSVETApp {
                     needs_improvement: '#0D5DC1',
                     challenging: '#B3261E'
                 };
-                const outcomeColor = outcomeColors[outcomeTier] || '#121A24';
+                const outcomeColor = reportMode === 'structured' ? outcomeColors[outcomeTier] || '#121A24' : '#121A24';
 
                 // Decisions are made in the AR scene and mirrored between
                 // devices via the shared teamDecisions docs — the local
@@ -14776,10 +14805,10 @@ class MARSVETApp {
                             .replace('{a}', decAnswered)
                         : '';
 
-                summaryHtml += `
+                if (outcomeText || decisionsLine) summaryHtml += `
                     <div style="background: ${outcomeColor}15; border-left: 4px solid ${outcomeColor}; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
                         <h4 style="margin: 0 0 10px 0; color: ${outcomeColor};">${window.i18nT('comp.storyOutcome', 'Story Outcome')}</h4>
-                        <p style="margin: 0; font-size: 0.95em; line-height: 1.5;">${outcomeText}</p>
+                        ${outcomeText ? `<p style="margin: 0; font-size: 0.95em; line-height: 1.5;">${outcomeText}</p>` : ''}
                         ${decisionsLine ? `<div style="margin-top: 10px; font-size: 0.85em; color: #3E4A57;">
                             ${decisionsLine}
                         </div>` : ''}
@@ -14793,6 +14822,9 @@ class MARSVETApp {
         // real student content (a serialized template skeleton with zero
         // user-filled fields is NOT written work).
         summaryHtml += `<h4 style="margin-bottom: 15px;">${window.i18nT('comp.writtenWork', 'Your Written Work')}</h4>`;
+        if (openWriting && !showedOutcome) {
+            summaryHtml += `<p>${window.i18nT('writing.open.scope', 'Your teacher will assess how well your writing meets the task.')}</p>`;
+        }
         // Say WHY a watcher's summary can be empty.
         //
         // "Not completed" is literally true (nothing was submitted for that
@@ -15119,9 +15151,49 @@ class MARSVETApp {
         return { youShared, teammateShares, contributions: youShared + reports + decided };
     }
 
+    // A pasted form can match every template label, and adjacent blanks
+    // cannot always be reconstructed. Use the same word split as submission:
+    // a textarea counts the whole text, a form only what went in the fields.
+    // Treat indistinguishable responses like free writing for display.
+    _reportInputMode(loc, i, draft) {
+        const id = this.currentScenario.id;
+        const key = `${id}-loc${i}`;
+        const local = this.responses?.[id];
+        const text = draft?.submitted ? draft.text : local?.[key];
+        if (typeof text !== 'string' || !text.trim()) return null;
+        const live = this._submittedSurfaces?.get(loc);
+        if (live?.text === text) return live.mode;
+
+        const forms = loc.writingTask.scaffolding;
+        const templates = [forms?.high?.template, forms?.low?.template]
+            .filter(t => typeof t === 'string' && /___|\[[ X]\]/.test(t));
+        if (!templates.length) return 'textarea';
+        const count = draft?.submitted ? draft.wordCount : local[key + '__userWords'];
+        if (Number.isSafeInteger(count) && count >= 0) {
+            const whole = text.trim().split(/\s+/).filter(Boolean).length;
+            return count < whole ? 'structured' : 'textarea';
+        }
+
+        // A writer's local copy has raw fields instead of a word count.
+        // Fill forward as _serializeStructuredTemplate does: this checks for
+        // stale fields without guessing where adjacent answers split.
+        const saved = draft?.submitted ? draft : local[key + '__structured'];
+        if (Array.isArray(saved?.fields) && templates.some(tpl => {
+            let field = 0, check = 0;
+            const filled = tpl.replace(/___+|\[[ X]\]|═+/g, token => {
+                if (token[0] === '═') return '\n---\n';
+                if (token[0] === '[') return saved.checks?.[check++] ? '[X]' : '[ ]';
+                return saved.fields[field++] || '___';
+            });
+            return field === saved.fields.length && check === (saved.checks?.length || 0)
+                && filled.replace(/\n{3,}/g, '\n\n').trim() === text;
+        })) return 'structured';
+        return 'textarea';
+    }
+
     /**
      * The closing line on Scenario Complete, in every class: what was done
-     * and each station's report score, the numbers shown after each report
+     * and each structured report's score, the numbers shown after each report
      * ("Station 1: 21% · Station 2: 36%"). "Great work, {team}!" stood there
      * whatever the scores; the praise now
      * comes only when every station's report scored 80 % or more, the
@@ -15131,31 +15203,47 @@ class MARSVETApp {
      * scores are the team's own records (teamDrafts.integrationScore), read
      * for the summary anyway; nothing is written. Repainted with the summary,
      * so the EN/EL toggle rewords it.
+     * @returns {'textarea'|'structured'|null} open or uncertain writing takes
+     * precedence in a mixed run. No report means no verdict.
      * @private
      */
     _renderClosingLine(teamTruth) {
         const el = document.getElementById('completion-message');
-        if (!el || !this.currentScenario) return;
+        if (!this.currentScenario) return null;
         const tr = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
         const drafts = this._safeTeamDrafts(teamTruth) || [];
+        const open = new Set();
+        let hasStructured = false;
         const values = (this.currentScenario.locations || []).map((loc, i) => {
             const d = drafts[i];
+            if (loc?.writingTask) {
+                const mode = this._reportInputMode(loc, i, d);
+                if (!mode) return null;
+                if (mode === 'textarea') {
+                    open.add(i);
+                    return null;
+                }
+                hasStructured = true;
+            }
             return (d && d.submitted === true && typeof d.integrationScore === 'number' && isFinite(d.integrationScore))
                 ? Math.max(0, Math.min(1, d.integrationScore)) : null;
         });
+        const reportMode = open.size ? 'textarea' : hasStructured ? 'structured' : null;
+        if (!el) return reportMode;
         const name = this.getText(this.currentScenario.name) || '';
         if (!values.some((v) => v !== null)) {
             el.textContent = tr('comp.closing.plain', 'You completed "{scenario}".').replace('{scenario}', () => name);
-            return;
+            return reportMode;
         }
         const scores = values.map((v, i) => tr('comp.locationFmt', 'Station {n}').replace('{n}', String(i + 1)) + ': '
-            + (v === null ? '–' : Math.round(v * 100) + '%')).join(' · ');
+            + (v === null ? '–' : Math.round(v * 100) + '%')).filter((_, i) => !open.has(i)).join(' · ');
         const strong = values.every((v) => v !== null && v >= 0.8);
         el.textContent = (strong
             ? tr('comp.closing.strong', 'Great work! You completed "{scenario}". Report scores: {scores}.')
             : tr('comp.closing', 'You completed "{scenario}". Report scores: {scores}.'))
             .replace('{scenario}', () => name)
             .replace('{scores}', () => scores);
+        return reportMode;
     }
 
     /**
