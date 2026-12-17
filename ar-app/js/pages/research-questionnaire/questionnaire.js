@@ -273,11 +273,7 @@
         // uses to decide whether a wave that just landed may re-render the
         // page. Permanently false meant the "you have already completed the
         // wave" lock never appeared, so a student whose queued response
-        // flushed in the background was re-offered a form they had finished —
-        // and a second submission mints a new doc id (it carries Date.now()),
-        // landing as a genuine create. The researcher then finds two
-        // contradictory S-FLCAS/WTC rows for one participant at one timepoint,
-        // with no dedupe anywhere in the export.
+        // flushed in the background was re-offered a form they had finished.
         return !Array.from(host.querySelectorAll('input:not([type="radio"]), select, textarea'))
             .some((el) => el.value);
     }
@@ -745,14 +741,15 @@
         // resolves null, the write below fails as it always did, and the
         // queue keeps the answer.
         if (typeof window !== 'undefined' && window.MARSVET_ensureKioskAuth) await window.MARSVET_ensureKioskAuth();
-        // A timeout here can only ever cause a DUPLICATE WRITE, never a lost
-        // or doubled response: doc.id is computed once per submission
-        // ('q_<wave>_<pseudo>_<ts>'), so if the original write lands later the
-        // queued copy re-sets the same document with the same content.
-        await withTimeout(
-            firebase.firestore().collection('questionnaires').doc(doc.id).set(doc),
-            SAVE_TIMEOUT_MS
-        );
+        const ref = firebase.firestore().collection('questionnaires').doc(doc.id);
+        try {
+            await withTimeout(ref.set(doc), SAVE_TIMEOUT_MS);
+        } catch (e) {
+            if (!e || e.code !== 'permission-denied') throw e;
+            // Only an existing answer accepts its unchanged id, so a failed sign-in still queues.
+            await withTimeout(ref.update({ id: doc.id }), SAVE_TIMEOUT_MS);
+            return 'already-submitted';
+        }
     }
 
     // Returns whether the answers actually reached the device queue.
@@ -870,16 +867,15 @@
         // while the form is already on screen: a queued response flushing in
         // the background sets doneMap, and flushQueue deliberately does NOT
         // re-render over a student who has started answering (that would
-        // eat their work). Without the check the student could complete the form
-        // and submit, and because the doc id carries Date.now() the second
-        // submission lands as a genuine CREATE, not an idempotent re-set. The
-        // researcher then has two contradictory rows for one participant at one
-        // timepoint, and nothing in the export dedupes them.
-        if (waveLocked()) {
+        // eat their work).
+        function alreadySubmitted(wave) {
             status.className = 'status err';
             status.textContent = lang === 'el'
-                ? 'Έχεις ήδη υποβάλει αυτό το ερωτηματολόγιο (' + currentWave() + ').'
-                : 'You have already submitted the questionnaire (' + currentWave() + ').';
+                ? 'Έχεις ήδη υποβάλει αυτό το ερωτηματολόγιο (' + wave + ').'
+                : 'You have already submitted the questionnaire (' + wave + ').';
+        }
+        if (waveLocked()) {
+            alreadySubmitted(currentWave());
             return;
         }
         // The questionnaire had no consent gate of any kind.
@@ -981,7 +977,6 @@
                 ? window.PseudonymisedIds.resolveFreeTextStudentId(cls, name)
                 : '';
         }
-        doc.id = 'q_' + doc.timepoint + '_' + pseudo + '_' + Date.now();
         doc.studentId = String(pseudo);
         doc.classId = cls;
         // Signed-in students: tag the response with the class + study arm their
@@ -1003,15 +998,20 @@
         // response is then admin-only, like an answer written before the stamp.
         const owner = owningTeacherUid(!AUTO_ID);
         if (owner) doc.teacherUid = owner;
+        doc.id = 'q_' + doc.timepoint + '_' + (owner || 'none') + '_' + doc.studentId;
         doc.timestamp = new Date().toISOString();
 
         const btn = document.getElementById('submit-btn');
         btn.disabled = true;
-        // Which of the two outcomes happened: the catch must not fall
-        // straight through to the success card.
+        // Only a confirmed save may show the success card.
         let queued = false;
         try {
-            await saveDoc(doc);
+            if (await saveDoc(doc) === 'already-submitted') {
+                if (AUTO_ID) markDone(doc.timepoint);
+                alreadySubmitted(doc.timepoint);
+                btn.disabled = false;
+                return;
+            }
             status.className = 'status ok';
             status.textContent = '';
         } catch (e) {

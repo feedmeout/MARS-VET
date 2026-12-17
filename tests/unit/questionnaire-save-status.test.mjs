@@ -1,6 +1,7 @@
 /**
  * The questionnaire says "Your answers were recorded" only when they were, and
  * locks the wave only then.
+ * MV-C-15 fails against the unmodified tree: 2 of 3 new cases.
  *
  * `submitQuestionnaire()` catches a failed save, queues the response to localStorage and reveals
  * an offline warning, and must NOT then fall through to the success path. Two consequences, both on
@@ -124,10 +125,7 @@ function load({ save = 'resolve', queueOk = true, autoId = 'S042' } = {}) {
         markMissing: () => {},
         markDone: (wave) => marked.push(wave),
         // submitQuestionnaire now refuses a wave that locked while the
-        // form was on screen (a background flush can set doneMap under a
-        // student who is part-way through, and a second submission mints a new
-        // doc id, so it lands as a real duplicate row). Unlocked here; the
-        // guard itself is exercised by its own case below.
+        // form was on screen because of a background flush.
         waveLocked: () => false,
         currentWave: () => 'T1',
         queueDoc: (d) => { if (!queueOk) return false; queuedDocs.push(d); return true; },
@@ -206,6 +204,58 @@ test('a write the server acknowledges still says "recorded"', async () => {
     assert.equal(dom.get('done-mark').textContent, '✓');
     assert.ok(!dom.get('done-mark').classes.has('pending'));
     assert.deepEqual(marked, ['T1'], 'a confirmed wave is locked, as before');
+});
+
+test('MV-C-15: the questionnaire id includes the wave, owner and pseudonym, including at a kiosk', async () => {
+    const { ctx, writes } = load();
+    await ctx.submitQuestionnaire();
+    assert.equal(writes[0].id, 'q_T1_none_S042');
+    ctx.localStorage.getItem = key => key === 'marsvet-active-class-session' ? '{"teacherUid":"teacherA"}' : null;
+    await ctx.submitQuestionnaire();
+    assert.equal(writes[1].id, 'q_T1_teacherA_S042');
+    const kiosk = load({ autoId: '' });
+    kiosk.dom.get('student-name').value = '12';
+    kiosk.dom.get('class-name').value = 'B2';
+    kiosk.ctx.window.PseudonymisedIds = { resolveFreeTextStudentId: () => 'P_12345678' };
+    kiosk.ctx.localStorage.getItem = key => key === 'marsvet-classes-owner-uid' ? 'teacherK' : null;
+    kiosk.ctx.collect = () => ({ doc: { timepoint: 'T3' }, missing: [] });
+    await kiosk.ctx.submitQuestionnaire();
+    assert.equal(kiosk.writes[0].id, 'q_T3_teacherK_P_12345678');
+});
+
+test('MV-C-15: a refused second sitting reports the submitted wave in both languages and never queues it', async () => {
+    const first = load();
+    await first.ctx.submitQuestionnaire();
+    const [saved] = first.writes;
+    for (const [lang, message] of [
+        ['en', 'You have already submitted the questionnaire (T1).'],
+        ['el', 'Έχεις ήδη υποβάλει αυτό το ερωτηματολόγιο (T1).'],
+    ]) {
+        const { ctx, dom, marked, queuedDocs } = load();
+        ctx.lang = lang;
+        ctx.collect = () => ({ doc: { timepoint: 'T1', sflcas_1: 5 }, missing: [] });
+        ctx.firebase.firestore = () => ({ collection: () => ({ doc: id => ({
+            set: async d => {
+                if (id === saved.id && d.sflcas_1 !== saved.sflcas_1) throw { code: 'permission-denied' };
+            },
+            update: async fields => assert.deepEqual({ ...fields }, { id: saved.id }),
+        }) }) });
+        await ctx.submitQuestionnaire();
+        assert.equal(dom.get('status').textContent, message);
+        assert.equal(shownMessage(dom), 'none');
+        assert.deepEqual(queuedDocs, []);
+        assert.deepEqual(marked, ['T1']);
+    }
+});
+
+test('MV-C-15: a permission denial without an existing wave keeps the first answer queued', async () => {
+    const { ctx, dom, marked, queuedDocs } = load();
+    const denied = async () => { throw { code: 'permission-denied' }; };
+    ctx.firebase.firestore = () => ({ collection: () => ({ doc: () => ({ set: denied, update: denied }) }) });
+    await ctx.submitQuestionnaire();
+    assert.equal(shownMessage(dom), 'queued');
+    assert.equal(queuedDocs.length, 1);
+    assert.deepEqual(marked, []);
 });
 
 // ---------------------------------------------------------------------------

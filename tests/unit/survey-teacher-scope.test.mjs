@@ -402,7 +402,9 @@ test('no page or module reads either survey collection unscoped', () => {
         const src = code(readSource(f, 'utf8'));
         for (const m of src.matchAll(/collection\('(questionnaires|paper_micro_surveys)'\)([\s\S]{0,40})/g)) {
             const before = src.slice(Math.max(0, m.index - 30), m.index);
-            const writer = /^\)?\.doc\([^)]*\)\.set\(/.test(m[2]);            // the two writers
+            const writer = /^\)?\.doc\([^)]*\)\.set\(/.test(m[2]) ||
+                (m[1] === 'questionnaires' && before.endsWith('ref = firebase.firestore().') &&
+                    /^\.doc\(doc\.id\);/.test(m[2]) && !/\bref\.(get|onSnapshot)\(/.test(src));
             const scoped = /scopeResearchQuery\(db\.$/.test(before);          // hub.html
             if (!writer && !scoped) offenders.push(`${f.slice(AR.length + 1)}: ${m[0].replace(/\s+/g, ' ')}`);
         }

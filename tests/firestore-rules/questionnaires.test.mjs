@@ -5,8 +5,9 @@
  */
 
 import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, collection, addDoc } from 'firebase/firestore';
+import { doc, setDoc, updateDoc, getDoc, collection, addDoc } from 'firebase/firestore';
 import { useRulesTestEnv, testEnv, unauth, authed, anonymous, seedTeacher } from './helpers.mjs';
 
 useRulesTestEnv('demo-rules-questionnaires');
@@ -22,7 +23,7 @@ useRulesTestEnv('demo-rules-questionnaires');
 function validQuestionnaire(overrides = {}) {
     const timepoint = overrides.timepoint || 'T2';
     const doc = {
-        id: `q_${timepoint}_S014_${Date.now()}`,
+        id: `q_${timepoint}_${overrides.teacherUid || 'none'}_S014`,
         timepoint,
         studentId: 'S014',
         classId: 'B2',
@@ -95,14 +96,7 @@ test('questionnaires: extra/unexpected fields are rejected', async () => {
 
 // ── The client's own idempotent retry must be allowed ──────────────
 //
-// research-questionnaire.html writes with a DETERMINISTIC doc id and .set(),
-// deliberately, so a timed-out write that actually landed is re-set rather
-// than filed twice. Create-only rules denied that retry forever, and the
-// caller treats only 'timeout' as a network failure — so permission-denied
-// left the wave unlocked, the app kept offering a form the student had already
-// completed, and re-answering minted a NEW id (it carries Date.now()) that
-// landed as a genuine create. Two contradictory rows for one participant at
-// one timepoint, with no dedupe anywhere in the export.
+// The same wave, teacher and student share an id across retries and sittings.
 
 test('questionnaires: the same student may re-set their OWN wave (idempotent retry)', async () => {
     const q = validQuestionnaire();
@@ -116,6 +110,16 @@ test('questionnaires: even the original caller cannot change an answer on retry'
     const ref = doc(anonymous(), 'questionnaires', q.id);
     await assertSucceeds(setDoc(ref, q));
     await assertFails(setDoc(ref, { ...q, sflcas_1: 5 }));
+});
+
+test('questionnaires: an unchanged id confirms an existing answer without reading it or creating one', async () => {
+    const q = validQuestionnaire();
+    const ref = doc(anonymous('second'), 'questionnaires', q.id);
+    await assert.rejects(updateDoc(ref, { id: q.id }), e => ['not-found', 'permission-denied'].includes(e.code));
+    await assertSucceeds(setDoc(doc(anonymous('first'), 'questionnaires', q.id), q));
+    await assertFails(setDoc(ref, { ...q, sflcas_1: 5 }));
+    await assertSucceeds(updateDoc(ref, { id: q.id }));
+    await assertFails(updateDoc(ref, { id: 'other' }));
 });
 
 test('questionnaires: another signed-in caller cannot change the timestamp, class, condition or answers', async () => {

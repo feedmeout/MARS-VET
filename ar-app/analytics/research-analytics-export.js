@@ -751,7 +751,8 @@ class ResearchAnalyticsExport {
             // Turn Balance Proxy
             speaking_amount: s.speakingAmount,
             // Collaboration Proxy
-            team_discussed: s.teamDiscussed
+            team_discussed: s.teamDiscussed,
+            duplicate_survey_count: s.duplicate_survey_count
         }));
 
         return this.formatExport('paper_micro_surveys', formatted, options.format || 'csv');
@@ -2229,7 +2230,8 @@ class ResearchAnalyticsExport {
             // RQ2 proxy metrics
             self_shared_info: s.selfSharedInfo,      // Boolean
             speaking_amount: s.speakingAmount,       // Integer 1-5
-            team_discussed: s.teamDiscussed          // Boolean
+            team_discussed: s.teamDiscussed,         // Boolean
+            duplicate_survey_count: s.duplicate_survey_count
         }));
 
         return this.formatExport('paper_micro_surveys', formatted, 'csv');
@@ -3198,38 +3200,28 @@ class ResearchAnalyticsExport {
     }
 
     /**
-     * Collapse a wave to one response per participant.
-     *
-     * (teacherUid, studentId, timepoint) is meant to be unique, and nothing enforces it:
-     * research-questionnaire.html's one-wave-one-answer lock is device-local
-     * localStorage and is deliberately disabled at the shared kiosk, so a
-     * second device, a cleared browser or a kiosk double-submit all file a
-     * genuine second document (the doc id carries Date.now()). Everything
-     * downstream of here is analysis-ready — SPSS syntax, the four-cell
-     * comparisons, the paired T1→T2→T3 change scores — and every one of them
-     * silently double-weights a participant who has two rows.
+     * Older waves and paper micro-surveys can have multiple ids for one answer.
      *
      * FIRST WINS, by submission time then doc id. First rather than last
      * because a repeat pass over the same items is contaminated by having
      * just read them; deterministic on (timestamp, id) rather than trusting
      * whatever order Firestore returned, so two exports of the same data
-     * cannot disagree. The count rides along on the surviving row as
-     * `duplicate_wave_count` so a collapsed conflict is visible in the
-     * output rather than inferred from a row that quietly went missing; the
-     * raw `questionnaires.csv` still carries every response.
+     * cannot disagree. Each surviving row carries its group's count.
      *
      * A row with no studentId cannot be attributed to a participant, so it is
      * never grouped — merging two unattributable kiosk responses would be
      * inventing a duplicate, not removing one.
      */
     _dedupeWave(rows, timepoint) {
+        const micro = timepoint === 'paper_micro_surveys';
+        const count = micro ? 'duplicate_survey_count' : 'duplicate_wave_count';
         const groups = new Map();
         const loose = [];
         (rows || []).forEach((r) => {
             if (!r) return;
             const sid = String(r.studentId || '').trim();
-            if (!sid) { loose.push({ ...r, duplicate_wave_count: 1 }); return; }
-            const key = `${r.teacherUid || ''}|${sid}`;
+            if (!sid || (micro && !r.stationId)) { loose.push({ ...r, [count]: 1 }); return; }
+            const key = JSON.stringify([r.teacherUid || '', sid, micro ? r.stationId : null]);
             if (!groups.has(key)) groups.set(key, []);
             groups.get(key).push(r);
         });
@@ -3240,11 +3232,11 @@ class ResearchAnalyticsExport {
             const ordered = group.slice().sort((a, b) =>
                 String(a.timestamp || '').localeCompare(String(b.timestamp || '')) ||
                 String(a.id || '').localeCompare(String(b.id || '')));
-            out.push({ ...ordered[0], duplicate_wave_count: group.length });
+            out.push({ ...ordered[0], [count]: group.length });
         });
         if (collapsed > 0) {
             console.warn(`${timepoint}: ${collapsed} duplicate response(s) collapsed — ` +
-                'see duplicate_wave_count, and questionnaires.csv for the full set');
+                (micro ? 'see duplicate_survey_count' : 'see duplicate_wave_count, and questionnaires.csv for the full set'));
         }
         return out.concat(loose);
     }
@@ -3267,7 +3259,8 @@ class ResearchAnalyticsExport {
             const snapshot = await this._memoRead(
                 ['survey', 'paper_micro_surveys', await this._readScopeKey(), []],
                 async () => (await this._surveyCollection('paper_micro_surveys')).get());
-            return window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
+            const rows = window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
+            return this._dedupeWave(rows, 'paper_micro_surveys');
         } catch (e) {
             this._readErrors.add('paper_micro_surveys');
             console.warn('Error fetching paper micro surveys:', e);

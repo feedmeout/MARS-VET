@@ -16,6 +16,8 @@ import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import {
     doc,
     setDoc,
+    updateDoc,
+    arrayRemove,
     getDoc,
     getDocs,
     deleteDoc,
@@ -72,9 +74,65 @@ test('students: teacher CAN delete a student record (the Remove path)', async ()
 
 test('deletedStudents: teacher CAN create and delete a tombstone (Remove / Restore)', async () => {
     await seedTeacher('teacher-1', { activated: true });
+    await assertFails(setDoc(doc(authed('teacher-1'), 'deletedStudents/maria-uid'),
+        { uid: 'maria-uid', deletedBy: 'teacher-1' }));
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'students/maria-uid'), { teacherUids: ['teacher-1'] });
+    });
     await assertSucceeds(setDoc(doc(authed('teacher-1'), 'deletedStudents/maria-uid'),
         { uid: 'maria-uid', email: 'maria@school.gr', name: 'Maria', deletedBy: 'teacher-1' }));
     await assertSucceeds(deleteDoc(doc(authed('teacher-1'), 'deletedStudents/maria-uid')));
+});
+
+test('students: only an admin can tombstone or delete a shared student', async () => {
+    await seedTeacher('teacher-1');
+    await seedTeacher('teacher-2');
+    await seedTeacher('admin', { isAdmin: true });
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'students/shared'), { teacherUids: ['teacher-1', 'teacher-2'] });
+    });
+    for (const uid of ['teacher-1', 'teacher-2']) {
+        const db = authed(uid);
+        await assertSucceeds(getDoc(doc(db, 'students/shared')));
+        await assertFails(setDoc(doc(db, 'deletedStudents/shared'), { deletedBy: uid }, { merge: true }));
+        await assertFails(deleteDoc(doc(db, 'students/shared')));
+    }
+    const admin = authed('admin');
+    const batch = writeBatch(admin);
+    batch.set(doc(admin, 'deletedStudents/shared'), { deletedBy: 'admin' });
+    batch.delete(doc(admin, 'students/shared'));
+    await assertSucceeds(batch.commit());
+});
+
+test('students: a missing ownership list is not an empty list for removal', async () => {
+    await seedTeacher('teacher-1');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'students/legacy'), { lastSeen: new Date() });
+    });
+    const db = authed('teacher-1');
+    await assertFails(setDoc(doc(db, 'deletedStudents/legacy'), { deletedBy: 'teacher-1' }));
+    await assertFails(deleteDoc(doc(db, 'students/legacy')));
+});
+
+test('students: a teacher can unlink only themselves and change nothing else', async () => {
+    await seedTeacher('teacher-1');
+    await seedTeacher('teacher-2', { activated: false });
+    await seedTeacher('other');
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'students/shared'),
+            { name: 'Student', teacherUids: ['teacher-1', 'teacher-2', 'teacher-3'] });
+    });
+    const ref = doc(authed('teacher-1'), 'students/shared');
+    await assertFails(updateDoc(doc(authed('teacher-2'), 'students/shared'), { teacherUids: arrayRemove('teacher-2') }));
+    await assertFails(updateDoc(doc(authed('other'), 'students/shared'), { teacherUids: arrayRemove('other') }));
+    await assertFails(updateDoc(ref, { teacherUids: arrayRemove('teacher-2') }));
+    await assertFails(updateDoc(ref, { teacherUids: ['teacher-2'] }));
+    await assertFails(updateDoc(ref, { teacherUids: ['teacher-2', 'other'] }));
+    await assertFails(updateDoc(ref, { teacherUids: ['teacher-3', 'teacher-2'] }));
+    await assertFails(updateDoc(ref, { teacherUids: arrayRemove('teacher-1'), name: 'Changed' }));
+    await assertFails(setDoc(ref, { teacherUids: ['teacher-2', 'teacher-3'] }));
+    await assertSucceeds(updateDoc(ref, { teacherUids: arrayRemove('teacher-1') }));
+    await assertFails(deleteDoc(ref));
 });
 
 test('deletedStudents: teacher CAN re-tombstone an already-removed student (set-merge update — stale tab / 2nd teacher)', async () => {
