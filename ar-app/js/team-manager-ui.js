@@ -363,7 +363,7 @@ const TeamManagerUI = {
     // CONFIRMATION DIALOGS
     // ========================================
 
-    showConfirmDialog(title, message, onConfirm, confirmLabel = 'Delete', opener = document.activeElement) {
+    showConfirmDialog(title, message, onConfirm, confirmLabel = 'Delete', opener = MV.html.opener()) {
         if (this._closeConfirm) this._closeConfirm();
         const uid = 'tmc-' + Date.now();
 

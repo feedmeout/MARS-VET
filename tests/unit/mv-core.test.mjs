@@ -41,6 +41,7 @@ const MV = loadMV();
 test('MV has its four parts, and safeParseStored is MV.json.parseStored', () => {
     const ctx = loadUmd(MV_CORE);
     assert.deepEqual(Object.keys(ctx.MV).sort(), ['csv', 'html', 'i18n', 'json']);
+    assert.equal(typeof ctx.MV.html.opener, 'function');
     assert.equal(typeof ctx.MV.json.parseStored, 'function');
     assert.equal(typeof ctx.MV.html.escape, 'function');
     assert.equal(typeof ctx.MV.csv.cell, 'function');
@@ -81,6 +82,28 @@ test('MV.html.escape: the five characters by default, and less with options', ()
     assert.equal(e('&amp;'), '&amp;amp;');
     // Handed to .map(), the index in the place of opts changes nothing.
     assert.deepEqual(['<', '"', "'"].map(e), ['&lt;', '&quot;', '&#39;']);
+});
+
+test('MV.html.opener: Safari leaves focus on the page after a click, so a card goes back to the control clicked', () => {
+    let onClick = null;
+    const body = { isConnected: true };
+    const document = { body, activeElement: body, addEventListener: (type, fn, capture) => { if (type === 'click' && capture) onClick = fn; } };
+    const button = { isConnected: true, closest: () => button };
+    const field = { isConnected: true };
+    const now = { t: 1000 };
+    const { MV: mv } = loadUmd(MV_CORE, { document, Date: { now: () => now.t } });
+    assert.equal(typeof onClick, 'function', 'the click is heard before any handler runs');
+    assert.equal(mv.html.opener(), body, 'no click yet: the page');
+    onClick({ target: button });
+    assert.equal(mv.html.opener(), button, 'Safari: focus stayed on the page, the button clicked');
+    document.activeElement = field;
+    assert.equal(mv.html.opener(), field, 'what has focus wins');
+    document.activeElement = body;
+    now.t += 3000;
+    assert.equal(mv.html.opener(), body, 'a click 3 s old no longer counts');
+    now.t -= 3000;
+    button.isConnected = false;
+    assert.equal(mv.html.opener(), body, 'a button no longer on the page is never the opener');
 });
 
 test('MV.csv.cell: the formula guard, the quoting, and each writer\'s options', () => {
