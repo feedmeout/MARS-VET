@@ -225,7 +225,7 @@ test('every seam is published, including the two that were stranded', () => {
     // DECIDE-CLOSES: a suggestion closes the Decide card, and the team's
     // answer is said when it comes in; dated by the deploy.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,DECIDE-CLOSES,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D,SUBMIT-REVIEW-INLINE');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,DECIDE-CLOSES,DECIDE-PAGE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE');
 });
 
 // MV-X-03 and MV-X-12. Fails against the unmodified tree: 1 of 1.
@@ -238,6 +238,15 @@ test('the class camera and review changes have approximate boundaries and disclo
         assert.equal(change.boundaryIsApproximate, true);
         assert.match(change.detection, evidence);
     }
+});
+
+test('student dialog placement is dated without a change to logging', () => {
+    const seams = loadForReal().MARSVET_exportSeams().knownDiscontinuities;
+    const change = seams.find(s => s.id === 'STUDENT-DIALOGS-INLINE');
+    assert.equal(change.fixCommittedUtc, '2026-12-17');
+    assert.equal(change.boundaryIsApproximate, true);
+    assert.match(change.summary, /in-page cards/);
+    assert.match(change.detection, /logging is unchanged/);
 });
 
 test('a REAL load publishes the live O-07 constants, not "unknown"', () => {

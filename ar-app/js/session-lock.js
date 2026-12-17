@@ -126,27 +126,25 @@ const SessionLock = {
      * Show session locked message to student
      */
     showLockedMessage() {
-        // Remove any existing modal
-        const existing = document.getElementById('session-locked-modal');
-        if (existing) existing.remove();
+        if (document.getElementById('session-expired-modal')) return;
 
         const _t = (k, f) => (window.i18nT ? window.i18nT(k, f) : f);
-        const modal = document.createElement('div');
+        const modal = document.createElement('main');
         modal.id = 'session-locked-modal';
-        modal.className = 'session-locked-overlay';
         modal.innerHTML = `
             <div class="session-locked-content">
-                <h2><span class="micon micon-lock" aria-hidden="true"></span> ${_t('sessionLock.title', 'Session Ended')}</h2>
+                <h2 id="session-screen-heading"><span class="micon micon-lock" aria-hidden="true"></span> ${_t('sessionLock.title', 'Session Ended')}</h2>
                 <p>${_t('sessionLock.lockedBy', 'The session has been locked by your teacher.')}</p>
                 <p>${_t('sessionLock.noSubmissions', 'Submissions are no longer accepted.')}</p>
                 ${this.lockTime ? `<p style="font-size: 0.85em; color: #3E4A57;">${_t('sessionLock.lockedAt', 'Locked at:')} ${new Date(this.lockTime).toLocaleTimeString()}</p>` : ''}
                 <p style="margin-top: 20px;"><strong>${_t('sessionLock.contactTeacher', 'If you need to submit, please contact your teacher.')}</strong></p>
-                <button class="primary-btn" style="margin-top: 20px;" data-on-click="document.getElementById('session-locked-modal').remove()">
+                <button class="primary-btn" style="margin-top: 20px;" type="button">
                     ${_t('sessionLock.understood', 'Understood')}
                 </button>
             </div>
         `;
-        document.body.appendChild(modal);
+        const restore = window.mvSessionScreen(modal);
+        modal.querySelector('button').addEventListener('click', restore);
     },
 
     /**
@@ -595,12 +593,3 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Export for use
 window.SessionLock = SessionLock;
-
-// The handlers of the markup this file writes (js/event-actions.js): each
-// key is the text of one of its data-on-<event> attributes, and the function
-// under it runs that text, with `this` the element and `event` the event.
-if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
-    "document.getElementById('session-locked-modal').remove()": function (event) {
-        document.getElementById('session-locked-modal').remove()
-    },
-});

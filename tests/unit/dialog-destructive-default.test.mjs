@@ -18,80 +18,76 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadCards } from './page-cards.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const SRC = readFileSync(resolve(repo, 'ar-app', 'js', 'ui-dialogs.js'), 'utf8');
-
-test('Enter does not act while an action button has focus', () => {
-    // The heart of it: a focused Cancel must cancel, not confirm.
-    assert.match(SRC, /closest\('\.mv-dialog-actions button'\)/,
-        'the Enter shortcut must stand aside for a focused action button');
-    const handler = SRC.slice(SRC.indexOf('const onKey ='), SRC.indexOf('ov.querySelector(\'[data-act="ok"]\').addEventListener'));
-    const guardAt = handler.indexOf('onActionBtn');
-    const okAt = handler.lastIndexOf('ok();');
-    assert.ok(guardAt !== -1 && okAt !== -1);
-    assert.ok(guardAt < okAt, 'the guard has to be checked before ok() is called');
+test('Enter leaves the focused action button in charge', async () => {
+    const { card, mvConfirm, document } = loadCards();
+    const result = mvConfirm('Delete?', { danger: true });
+    const cancel = document.activeElement;
+    card().fire('keydown', { key: 'Enter', target: cancel });
+    cancel.fire('click');
+    assert.equal(await result, false);
 });
 
 test('a destructive dialog opens with Cancel focused', () => {
-    assert.match(SRC, /opts\.danger && cb \? cb :/,
-        'danger:true must put initial focus on Cancel, not on the destroying button');
+    const { card, mvConfirm, document } = loadCards();
+    mvConfirm('Delete?', { danger: true });
+    assert.equal(document.activeElement, card().querySelector('[data-act="cancel"]'));
 });
 
-test('prompts still focus their input, and ordinary dialogs still focus OK', () => {
-    // It must not move focus for the non-destructive cases.
-    const initial = SRC.slice(SRC.indexOf('const initial ='), SRC.indexOf('setTimeout(() => initial'));
-    assert.match(initial, /^const initial = input/m, 'a prompt still focuses its input first');
-    assert.match(initial, /\[data-act="ok"\]/, 'and everything else still lands on OK');
+test('prompts focus their input and ordinary dialogs focus OK', async () => {
+    const { card, mvConfirm, mvPrompt, document } = loadCards();
+    const confirm = mvConfirm('Continue?');
+    assert.equal(document.activeElement, card().querySelector('[data-act="ok"]'));
+    document.activeElement.fire('click');
+    assert.equal(await confirm, true);
+    const prompt = mvPrompt('Grade', 'A', { note: { label: 'Feedback', value: 'Good' } });
+    assert.equal(document.activeElement, card().querySelector('.mv-dialog-input'));
+    card().fire('keydown', { key: 'Enter', target: card().querySelector('.mv-dialog-note') });
+    assert.equal(card().className, 'mv-dialog');
+    card().fire('keydown', { key: 'Enter', target: document.activeElement });
+    assert.deepEqual({ ...await prompt }, { value: 'A', note: 'Good' });
 });
 
-test('Escape still cancels a confirm and a prompt', () => {
-    // Escape also dismisses an ALERT, which needs an exit other than an OK
-    // button a tall dialog could push off-screen. So the test pins the
-    // guarantee, not one condition: whatever Escape resolves for a confirm or a prompt, it is the CANCEL
-    // value, not the OK one.
-    assert.match(SRC, /if \(e\.key === 'Escape'\) \{ fin\(isConfirm \|\| isPrompt \? cancelVal : true\); return; \}/,
-        'confirm and prompt cancel; an alert acknowledges');
+test('Escape still cancels a confirm and a prompt', async () => {
+    const { mvConfirm, mvPrompt, document } = loadCards();
+    const confirm = mvConfirm('Delete?');
+    document.fire('keydown', { key: 'Escape' });
+    assert.equal(await confirm, false);
+    const prompt = mvPrompt('Name', 'Example');
+    document.fire('keydown', { key: 'Escape' });
+    assert.equal(await prompt, null);
 });
 
-test('and an alert can be dismissed at all', () => {
-    // Both of an alert's exits resolve the same value its OK button does —
-    // there is no cancel semantics to get wrong, because both buttons mean
-    // "I have read it".
-    assert.match(SRC, /fin\(isConfirm \|\| isPrompt \? cancelVal : true\)/);
-    const backdrop = SRC.slice(SRC.indexOf("ov.addEventListener('click'"));
-    assert.match(backdrop.slice(0, 300), /if \(e\.target !== ov\) return;/,
-        'still only the backdrop itself, never a click inside the dialog');
-    assert.match(backdrop.slice(0, 300), /fin\(isConfirm \|\| isPrompt \? cancelVal : true\)/);
+test('an alert acknowledges only on dismissal', async () => {
+    const { mvAlert, card, document } = loadCards();
+    const result = mvAlert('Message');
+    card().fire('click');
+    assert.equal(card().className, 'mv-dialog');
+    document.fire('keydown', { key: 'Escape' });
+    assert.equal(await result, true);
 });
 
-test('a prompt cancels to null and a confirm to false', () => {
-    // Callers distinguish "cancelled" from "empty string", so the two values
-    // must not collapse into one another.
-    assert.match(SRC, /const cancelVal = isPrompt \? null : false;/);
+test('a prompt cancels to null and a confirm to false', async () => {
+    const { mvConfirm, mvPrompt, card } = loadCards();
+    const confirm = mvConfirm('Continue?');
+    card().querySelector('[data-act="cancel"]').fire('click');
+    assert.equal(await confirm, false);
+    const prompt = mvPrompt('Name');
+    card().querySelector('[data-act="cancel"]').fire('click');
+    assert.equal(await prompt, null);
 });
 
-test('dialog text is still escaped before any newline conversion', () => {
-    // The body is built with innerHTML; escaping has to happen first, since
-    // team names and free text reach the dialogs.
-    assert.match(SRC, /esc\(opts\.message\)\.replace\(\/\\n\/g, '<br>'\)/,
-        'escape first, then convert newlines — never the other way round');
+test('dialog text is escaped before newline conversion', () => {
+    const { mvAlert, card } = loadCards();
+    mvAlert('<b>Team</b>\nReport');
+    assert.match(card().innerHTML, /&lt;b&gt;Team&lt;\/b&gt;<br>Report/);
 });
 
-test('the listener is removed when the dialog closes', () => {
-    // It is a document-level listener; leaking one per dialog would make
-    // every later Enter press hit a stale handler.
-    // `fin` is a block (it also restores focus to the opener), so pin the
-    // GUARANTEE, that the teardown happens inside fin, and not its formatting.
-    const finAt = SRC.indexOf('const fin = (v) =>');
-    assert.notEqual(finAt, -1, 'fin must still exist');
-    const finBody = SRC.slice(finAt, finAt + 600);
-    assert.match(finBody, /d\.removeEventListener\('keydown', onKey\)/,
-        'the document listener must be detached on every close');
-    assert.ok(finBody.indexOf('resolve(v)') > finBody.indexOf("removeEventListener('keydown', onKey)"),
-        'detach before resolving, so no stale handler outlives the promise');
+test('the document listener is removed on close', async () => {
+    const { mvAlert, document } = loadCards();
+    const result = mvAlert('Message');
+    document.fire('keydown', { key: 'Escape' });
+    await result;
+    document.fire('keydown', { key: 'Escape', preventDefault() { assert.fail('listener still attached'); } });
 });

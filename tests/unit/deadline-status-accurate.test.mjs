@@ -63,8 +63,8 @@ function overlay() {
     const obj = new Function('document', 'window', 'setTimeout', 'clearTimeout',
         'return ({ _expiryNotice: null, _expiryBackstop: null,\n' + src + '\n})')(
         { createElement: () => { const e = mk(); nodes.push(e); return e; },
-          body: { appendChild: () => {} } },
-        { i18nT: (k, d) => d },
+          querySelector: () => null },
+        { i18nT: (k, d) => d, mvPageCard: el => () => el.remove() },
         (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
         (id) => { if (id) timers[id - 1] = null; });
     return {

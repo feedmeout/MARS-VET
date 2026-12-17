@@ -1,97 +1,29 @@
-/**
- * A double-click on "Start Session" must not close the supersede confirm as Cancel, and
- * must not start the session twice.
- *
- * The overlay is appended synchronously by the first click, and the second click of a double-click lands on the backdrop outside the
- * 440 px dialog box, which ui-dialogs.js would resolve as Cancel ("Kept the live session running. Nothing was started."). With no
- * confirm in the way (no other class live), the second click would run startClassSession again and publish two ACTIVE classSessions
- * docs 1 ms apart, of which End ends only one.
- *
- * 1. The backdrop handler ignores a click whose e.detail > 1.
- * 2. mcStartClassSession is single-flight while startClassSession runs.
- *
- * Run via:  cd tests && npm run test:unit
- */
-
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
-import { readSource, hubSource, fn, withMV } from './source.mjs';
+import { loadCards } from './page-cards.mjs';
+import { hubSource, fn } from './source.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const DIALOGS = readSource(resolve(repo, 'ar-app/js/ui-dialogs.js'), 'utf8');
 const HUB = hubSource();
 
-// ── 1. the dialog backdrop ──────────────────────────────────────────────────
-
-/** Just enough DOM for ui-dialogs.js: elements record their listeners. */
-function element(tag) {
-    const e = {
-        tag, children: [], listeners: {}, attrs: {}, style: {}, isConnected: true,
-        classList: { add() {}, remove() {} },
-        setAttribute(k, v) { e.attrs[k] = v; },
-        appendChild(c) { e.children.push(c); c.parentNode = e; return c; },
-        remove() { e.removed = true; },
-        focus() { e.focused = true; },
-        addEventListener(t, f) { (e.listeners[t] = e.listeners[t] || []).push(f); },
-        removeEventListener(t, f) { e.listeners[t] = (e.listeners[t] || []).filter((x) => x !== f); },
-        querySelector(sel) {
-            if (sel === '.mv-dialog-input') return null;
-            if (sel.indexOf('data-act="ok"') !== -1) return (e.okBtn = e.okBtn || element('button'));
-            if (sel.indexOf('data-act="cancel"') !== -1) return (e.cancelBtn = e.cancelBtn || element('button'));
-            return null;
-        },
-        querySelectorAll() { return []; },
-    };
-    return e;
-}
-
-function loadDialogs() {
-    const document = {
-        readyState: 'complete', activeElement: null,
-        head: element('head'), body: element('body'),
-        getElementById: () => null, createElement: element,
-        addEventListener() {}, removeEventListener() {},
-    };
-    const ctx = { window: {}, document, setTimeout, clearTimeout, console };
-    withMV(vm.createContext(ctx));
-    vm.runInContext(DIALOGS, ctx);
-    return { mvConfirm: ctx.window.mvConfirm, document };
-}
-
-const settledWithin = (p, ms) => Promise.race([
-    p.then(() => 'settled', () => 'settled'),
-    new Promise((r) => setTimeout(() => r('open'), ms)),
-]);
-
-test('the second click of a double-click on the backdrop leaves the confirm open', async () => {
-    const { mvConfirm, document } = loadDialogs();
-    const p = mvConfirm('Starting a session for Tourism 2B will END the live session for Demo class (Tourism).',
-        { title: "End the other class's live session?", okText: 'End it and start', danger: true });
-    const ov = document.body.children[document.body.children.length - 1];
-    assert.equal(ov.className, 'mv-dialog-overlay');
-    const click = ov.listeners.click[0];
-    // The double-click's second click: same screen point as the Start button,
-    // which is now covered by the backdrop.
-    click({ target: ov, detail: 2 });
-    assert.equal(await settledWithin(p, 60), 'open',
-        'the confirm was closed by the second click of the double-click');
-    assert.ok(!ov.removed, 'the overlay must still be on screen');
+test('the second click of a double-click leaves the in-page confirm open', async () => {
+    const { mvConfirm, opener, card } = loadCards();
+    const p = mvConfirm('Start the new session?', { okText: 'End it and start', danger: true });
+    const question = card();
+    assert.ok(opener.hasAttribute('inert'));
+    question.fire('click', { detail: 2 });
+    assert.equal(card(), question);
+    question.querySelector('[data-act="cancel"]').fire('click');
+    assert.equal(await p, false);
 });
 
-test('a deliberate backdrop click still cancels', async () => {
-    const { mvConfirm, document } = loadDialogs();
-    const p = mvConfirm('Delete this class?', { okText: 'Delete', danger: true });
-    const ov = document.body.children[document.body.children.length - 1];
-    ov.listeners.click[0]({ target: ov, detail: 1 });
-    assert.equal(await p, false, 'a confirm dismissed from the backdrop takes its safe default');
-    assert.ok(ov.removed);
+test('a deliberate Cancel still dismisses the card safely', async () => {
+    const { mvConfirm, card } = loadCards();
+    const p = mvConfirm('Delete the class?', { okText: 'Delete', danger: true });
+    const question = card();
+    question.querySelector('[data-act="cancel"]').fire('click');
+    assert.equal(await p, false);
+    assert.ok(!question.isConnected);
 });
-
-// ── 2. the Start handler ────────────────────────────────────────────────────
 
 function liftStart(startClassSession) {
     const calls = [];

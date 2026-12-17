@@ -20,24 +20,8 @@
         const s = d.createElement('style');
         s.id = 'mv-dialog-styles';
         s.textContent = `
-        /* A tall dialog put its own buttons out of reach.
-           There was no max-height here and no overflow on the scrim, and a
-           flex item centred by align-items overflows its container equally at
-           BOTH ends — inside a position:fixed box with overflow:visible, which
-           contributes nothing to document scroll. So the overflow was
-           unreachable by touch, and .mv-dialog-actions is the last child: the
-           bottom half of it ate the buttons.
-           The dialog this matters for is the consent WITHDRAWAL confirm
-           (~500 characters over four paragraphs in both languages). On a phone
-           in landscape, or with Android font scaling up, "Delete my data" and
-           "Keep my data" were simply off-screen.
-           Same shape ms-states.js settled on for its own modal — flex-start
-           plus overflow-y on the scrim, margin:auto to keep it centred when
-           there IS room, and a dvh max-height with a vh fallback for browsers
-           that ignore dvh. */
-        .mv-dialog-overlay{position:fixed;inset:0;background:rgba(15,22,38,.55);display:flex;align-items:flex-start;justify-content:center;z-index:100000;padding:20px;overflow-y:auto;animation:mvFade .12s ease}
-        @keyframes mvFade{from{opacity:0}to{opacity:1}}
-        .mv-dialog{background:#fff;border-radius:14px;max-width:440px;width:100%;margin:auto;max-height:90vh;max-height:90dvh;overflow-y:auto;box-shadow:0 18px 50px -12px rgba(0,0,0,.45);padding:22px 22px 18px;font-family:inherit}
+        .mv-dialog{background:#fff;border:1px solid #cdd4de;border-radius:14px;max-width:440px;width:100%;margin:16px auto;box-sizing:border-box;overflow-wrap:anywhere;grid-column:1/-1;padding:22px 22px 18px;font-family:inherit}
+        @media(min-width:1101px){.dashboard-main>.mv-dialog{scroll-margin-top:calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h,0px))}}
         .mv-dialog-title{margin:0 0 10px;font-size:1.1rem;color:var(--text,#1a2233)}
         /* The message is running text, justified; Greek breaks at syllables where the browser can. */
         .mv-dialog-body{font-size:.95rem;line-height:1.5;color:var(--text-light,#5b6470);text-align:justify}
@@ -45,7 +29,7 @@
         .mv-dialog-input{width:100%;margin-top:14px;padding:9px 11px;border:1px solid #cdd4de;border-radius:9px;font-size:.95rem;box-sizing:border-box}
         .mv-dialog-note-label{display:block;margin-top:14px;font-size:.9rem;color:var(--text-light,#5b6470)}
         .mv-dialog-note{width:100%;margin-top:6px;padding:9px 11px;border:1px solid #cdd4de;border-radius:9px;font-size:.95rem;font-family:inherit;box-sizing:border-box;resize:vertical}
-        .mv-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+        .mv-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px}
         .mv-btn{padding:9px 18px;border-radius:9px;border:1px solid transparent;font-weight:600;font-size:.9rem;cursor:pointer;font-family:inherit}
         .mv-btn-primary{background:var(--accent,#1F7A4D);color:#fff}
         .mv-btn-danger{background:#B3261E;color:#fff}
@@ -58,24 +42,154 @@
     if (d.readyState !== 'loading') injectStyles();
     else d.addEventListener('DOMContentLoaded', injectStyles);
 
+    const cards = [];
+    const blocked = new Set();
+
+    function placeCard(entry) {
+        const { card, before } = entry;
+        const screen = d.querySelector('.session-locked-screen') || d.querySelector('.screen.active');
+        const host = screen || d.querySelector('main, [role="main"], .tab-content.active, .dashboard-container, body > .container') || d.body;
+        const anchor = before && (!screen || screen.contains(before)) ? before : null;
+        const parent = anchor ? anchor.parentNode : host;
+        if (card.parentNode === parent) return false;
+        const header = host.querySelector(':scope > [role="banner"], :scope > .screen-topbar');
+        parent.insertBefore(card, anchor || (header ? header.nextSibling : host.firstChild));
+        return true;
+    }
+
+    function focusCard(entry) {
+        const nav = d.querySelector('.tab-nav');
+        if (nav) entry.card.style.scrollMarginTop = nav.offsetHeight + 'px';
+        entry.initial.focus({ preventScroll: true });
+        entry.card.scrollIntoView({ block: 'start' });
+    }
+
+    let shown = null;
+    function refreshCards() {
+        const entry = cards[cards.length - 1];
+        const needed = new Set();
+        let moved = false;
+        if (entry) {
+            if (!entry.screen) moved = placeCard(entry);
+            for (let child = entry.card; child !== d.body && child.id !== 'app' && child.parentNode; child = child.parentNode) {
+                for (const sibling of child.parentNode.children) {
+                    if (sibling === child || /^(SCRIPT|STYLE|LINK)$/.test(sibling.tagName)) continue;
+                    if (child.parentNode === d.body && sibling.matches('.mv-toast, .session-warning-card, #offline-indicator, .reconnected-message, .update-notification, #update-banner, #marsvet-demo-ribbon')) continue;
+                    if (blocked.has(sibling) || !sibling.hasAttribute('inert')) needed.add(sibling);
+                }
+            }
+        }
+        for (const node of blocked) {
+            if (!needed.has(node)) {
+                node.removeAttribute('inert');
+                blocked.delete(node);
+            }
+        }
+        for (const node of needed) {
+            if (!blocked.has(node)) {
+                node.setAttribute('inert', '');
+                blocked.add(node);
+            }
+        }
+        // Only a new or moved card takes focus; later page changes leave the reader where they are.
+        if (entry && (moved || entry !== shown) && !entry.card.contains(d.activeElement)) focusCard(entry);
+        shown = entry || null;
+    }
+
+    function keepFocus(e) {
+        const entry = cards[cards.length - 1];
+        if (entry && !entry.card.contains(e.target)) entry.initial.focus();
+    }
+
+    function cardKey(e) {
+        const entry = cards[cards.length - 1];
+        if (!entry) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            if (entry.cancel) entry.cancel();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const items = Array.from(entry.card.querySelectorAll('input, textarea, button, [href], select'))
+            .filter(el => !el.disabled && el.getClientRects().length);
+        const first = items[0], last = items[items.length - 1];
+        if (!first || !items.includes(d.activeElement) || d.activeElement === (e.shiftKey ? first : last)) {
+            e.preventDefault();
+            ((e.shiftKey ? last : first) || entry.initial).focus();
+        }
+    }
+
+    // Follow screen switches and keep newly rendered controls inert while an answer is pending.
+    const watch = typeof MutationObserver === 'function' ? new MutationObserver(refreshCards) : null;
+    w.mvPageCard = (card, { initial = card, before, cancel, screen = false } = {}) => {
+        const entry = { card, initial, before, cancel, screen, opener: d.activeElement };
+        if (!cards.length) {
+            d.addEventListener('keydown', cardKey, true);
+            d.addEventListener('focusin', keepFocus, true);
+            if (watch) {
+                watch.observe(d.body, { childList: true, subtree: true });
+                d.querySelectorAll('.screen, .tab-content').forEach(el =>
+                    watch.observe(el, { attributes: true, attributeFilter: ['class'] }));
+            }
+        }
+        cards.push(entry);
+        refreshCards();
+        return () => {
+            const index = cards.indexOf(entry);
+            if (index < 0) return;
+            const next = cards[index + 1];
+            if (next && card.contains(next.opener)) next.opener = entry.opener;
+            cards.splice(index, 1);
+            card.remove();
+            if (!cards.length) {
+                d.removeEventListener('keydown', cardKey, true);
+                d.removeEventListener('focusin', keepFocus, true);
+                if (watch) watch.disconnect();
+            }
+            refreshCards();
+            if (index === cards.length && entry.opener && entry.opener.isConnected) entry.opener.focus();
+        };
+    };
+
+    let restoreScreen;
+    w.mvSessionScreen = (page) => {
+        if (restoreScreen) restoreScreen();
+        const app = d.getElementById('app');
+        page.className = 'session-locked-screen';
+        page.setAttribute('tabindex', '-1');
+        page.setAttribute('aria-labelledby', 'session-screen-heading');
+        app.parentNode.insertBefore(page, app);
+        const close = w.mvPageCard(page, { screen: true });
+        app.hidden = true;
+        restoreScreen = () => {
+            app.hidden = false;
+            restoreScreen = null;
+            close();
+        };
+        return restoreScreen;
+    };
+
+    const pending = [];
+    let busy = false;
     function mvDialog(opts) {
-        // MV.html.escape: every use is element text, so the &#39; it adds reads the same.
         const esc = (s) => MV.html.escape(s);
         return new Promise((resolve) => {
+            if (busy) {
+                pending.push(() => mvDialog(opts).then(resolve));
+                return;
+            }
+            busy = true;
             injectStyles();
             const isConfirm = opts.kind === 'confirm', isPrompt = opts.kind === 'prompt';
             const ov = d.createElement('div');
-            ov.className = 'mv-dialog-overlay';
-            // An accessible NAME and DESCRIPTION. role="dialog" alone
-            // announced only "dialog": the teacher heard neither the title
-            // ("Delete class?") nor the body, and the prompt's input —
-            // which asks the grading question — had no label at all. Ids are
-            // per-dialog so nested/rapid dialogs can't cross-reference.
+            ov.className = 'mv-dialog';
             const uid = 'mvd-' + Math.random().toString(36).slice(2, 9);
             const labelId = opts.title ? uid + '-t' : uid + '-b';
+            ov.setAttribute('role', 'dialog');
+            ov.setAttribute('aria-labelledby', labelId);
+            ov.setAttribute('aria-describedby', uid + '-b');
             ov.innerHTML = `
-              <div class="mv-dialog" role="dialog" aria-modal="true"
-                   aria-labelledby="${labelId}" aria-describedby="${uid}-b">
                 ${opts.title ? `<h3 class="mv-dialog-title" id="${uid}-t">${esc(opts.title)}</h3>` : ''}
                 <div class="mv-dialog-body" id="${uid}-b">${esc(opts.message).replace(/\n/g, '<br>')}</div>
                 ${isPrompt ? `<input class="mv-dialog-input" type="text" aria-labelledby="${uid}-b">` : ''}
@@ -83,9 +197,7 @@
                 <div class="mv-dialog-actions">
                   ${(isConfirm || isPrompt) ? `<button type="button" class="mv-btn mv-btn-ghost" data-act="cancel">${esc(opts.cancelText || ((w.MarsI18n && typeof w.MarsI18n.t === 'function') ? w.MarsI18n.t('common.cancel', 'Cancel') : 'Cancel'))}</button>` : ''}
                   <button type="button" class="mv-btn ${opts.danger ? 'mv-btn-danger' : 'mv-btn-primary'}" data-act="ok">${esc(opts.okText || 'OK')}</button>
-                </div>
-              </div>`;
-            d.body.appendChild(ov);
+                </div>`;
             const input = ov.querySelector('.mv-dialog-input');
             if (input && opts.defaultValue) input.value = opts.defaultValue;
             // A prompt with a `note` asks two things in ONE dialog (a grade
@@ -93,100 +205,31 @@
             // report) and resolves { value, note }.
             const note = ov.querySelector('.mv-dialog-note');
             if (note && opts.note.value) note.value = opts.note.value;
-            // Restore focus to whatever opened the dialog; without it
-            // every dismissal dropped the teacher on <body> and they had to
-            // tab back through the whole hub.
-            const returnTo = d.activeElement;
             const fin = (v) => {
-                d.removeEventListener('keydown', onKey);
-                ov.remove();
-                try {
-                    if (returnTo && returnTo.isConnected && typeof returnTo.focus === 'function') {
-                        returnTo.focus();
-                    }
-                } catch (e) { /* focus restore is best-effort */ }
+                if (!ov.isConnected) return;
+                close();
                 resolve(v);
+                busy = false;
+                if (pending.length) pending.shift()();
             };
             const cancelVal = isPrompt ? null : false;
+            const cancel = () => fin(isConfirm || isPrompt ? cancelVal : true);
             const ok = () => {
                 if (!isPrompt) return fin(true);
                 const value = input ? input.value : '';
                 fin(note ? { value, note: note.value } : value);
             };
-            // Enter must not call ok() from a DOCUMENT listener whatever has
-            // focus. Because a document keydown handler runs before the
-            // browser activates the focused button, pressing Enter while
-            // Cancel was focused resolved TRUE — on "Delete All Teams?" and
-            // "Delete class?" that confirms the thing the user was
-            // reaching for Cancel to avoid. A focused action button
-            // activates itself; Enter stays a shortcut only from elsewhere
-            // (notably the prompt input, where submitting is the point).
-            const onKey = (e) => {
-                // An alert could not be dismissed at all.
-                //
-                // Escape and the backdrop were wired for confirm and prompt
-                // only, on the reasoning that an alert has an OK button and
-                // needs no second way out. That holds right up until the OK
-                // button is the thing you cannot reach — which is exactly the
-                // overflow case the scrim CSS above was just fixed for, and
-                // mvAlert carries scenario and teacher-authored text of
-                // unbounded length (showHotspotInfo passes it straight
-                // through). A confirm at least resolved to its safe default;
-                // an alert was a page reload.
-                //
-                // For an alert there is no cancel semantics to get wrong:
-                // both buttons mean "I have read it", so Escape resolving the
-                // same value the OK button resolves is not a decision made on
-                // the user's behalf.
-                if (e.key === 'Escape') { fin(isConfirm || isPrompt ? cancelVal : true); return; }
-                if (e.key !== 'Enter') return;
-                const onActionBtn = e.target && typeof e.target.closest === 'function'
-                    && e.target.closest('.mv-dialog-actions button');
-                if (onActionBtn) return;
-                if (e.target === note) return;   // a new line in the note, not "save"
+            ov.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' || e.target !== input) return;
+                e.preventDefault();
                 ok();
-            };
-            // Keep Tab inside the modal. Without a trap, tabbing off
-            // the last button walked into the page behind an aria-modal
-            // dialog, where a screen reader announces nothing.
-            const trapKey = (e) => {
-                if (e.key !== 'Tab') return;
-                const items = Array.prototype.slice.call(
-                    ov.querySelectorAll('input, textarea, button')).filter((el) => !el.disabled);
-                if (!items.length) return;
-                const first = items[0], last = items[items.length - 1];
-                if (e.shiftKey && d.activeElement === first) { last.focus(); e.preventDefault(); }
-                else if (!e.shiftKey && d.activeElement === last) { first.focus(); e.preventDefault(); }
-            };
-            ov.addEventListener('keydown', trapKey);
+            });
             ov.querySelector('[data-act="ok"]').addEventListener('click', ok);
             const cb = ov.querySelector('[data-act="cancel"]');
-            if (cb) cb.addEventListener('click', () => fin(cancelVal));
-            // The backdrop matters more than Escape here, because the device
-            // an alert gets stuck on is a phone and a phone has no Escape key.
-            // An alert dismisses to the same value its OK button gives, for
-            // the reason in onKey; a confirm or prompt still takes the safe
-            // default, which is the pre-existing behaviour.
-            //
-            // The overlay is appended synchronously by the click that opens
-            // the dialog, so the SECOND click of a double-click on that
-            // button lands on the backdrop (e.detail 2) and closed a confirm
-            // as Cancel before it could be read. Only a deliberate click
-            // (detail 1) dismisses.
-            ov.addEventListener('click', (e) => {
-                if (e.detail > 1) return;
-                if (e.target !== ov) return;
-                fin(isConfirm || isPrompt ? cancelVal : true);
-            });
-            d.addEventListener('keydown', onKey);
-            // A destructive dialog opens with CANCEL focused, not the button
-            // that does the destroying. The safe choice should be the one a
-            // stray Enter or Space lands on; the user has to travel to reach
-            // "Delete". Prompts still focus their input, and ordinary
-            // dialogs still focus OK.
+            if (cb) cb.addEventListener('click', cancel);
             const initial = input
                 || (opts.danger && cb ? cb : ov.querySelector('[data-act="ok"]'));
-            setTimeout(() => initial && initial.focus(), 0);
+            const close = w.mvPageCard(ov, { initial, cancel });
         });
     }
     // Default chrome localizes through i18nT when a table is loaded (student

@@ -845,7 +845,7 @@
     "><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" data-on-click="toggleLanguage('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" data-on-click="toggleLanguage('en')">EN</button></div>
 
     <!--
-        "Need help?" link (low-key, bottom-left corner). Tap
+        "Need help?" at the end of the screen. Tap
         prompts for a one-line note and writes a help-requests/{id} doc
         which the teacher attention queue listens to. The button is hidden
         if no team / class context is available — there's nothing for the
@@ -856,16 +856,10 @@
             aria-label="Need help?"
             data-i18n-aria-label="a11y.needHelp"
             style="
-        position: fixed;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        left: 12px;
-        z-index: 9998;
         background: #fff;
         border: 1px solid rgba(179, 38, 30, 0.5);
         color: #B3261E;
-        padding: 6px 12px;
         border-radius: 4px;
-        font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
         box-shadow: 0 1px 2px rgba(11,16,24,0.07);
@@ -879,13 +873,6 @@
     <!-- Audio element for TTS -->
     <audio id="tts-audio"></audio>
 
-    <!--
-        "Need help?" handler. Re-uses the ms-modal-scrim
-        pattern from ms-states.js for the prompt, and writes a
-        help-requests/{id} doc that the teacher attention queue listens
-        to. Show the button only when the student has a team + class
-        context to attach the request to.
-    -->
     <script src="js/pages/index/help-request.js"></script>
 
     <!-- Accessibility: font-scale persistence.

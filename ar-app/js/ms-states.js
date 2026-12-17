@@ -157,8 +157,9 @@
             <span class="label">${escapeHtml(label)}</span>
             <button type="button" class="see" data-ms-see>${escapeHtml(see)}</button>
         `;
-        document.body.appendChild(el);
-        // Trigger the slide-in via the data attribute the CSS keys on.
+        const supports = document.getElementById('scaffolding-section');
+        if (supports) supports.after(el);
+        else placeInPage(el);
         requestAnimationFrame(() => el.setAttribute('data-show', ''));
 
         const seeBtn = el.querySelector('[data-ms-see]');
@@ -168,7 +169,7 @@
             seeBtn.addEventListener('click', () => _scrollToTermInWritingArea(term));
         }
 
-        // Hold 4s then slide out, then remove.
+        // Hold 4s then fade out, then remove.
         setTimeout(() => {
             el.removeAttribute('data-show');
             setTimeout(() => el.remove(), 320);
