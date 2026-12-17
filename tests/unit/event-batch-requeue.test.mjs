@@ -68,6 +68,19 @@ function loadService({ commitFails = false, seed = {} } = {}) {
 
 const evt = (i) => ({ eventId: 'e' + i, eventType: 'writing_event', sessionId: 's1', n: i });
 
+test('MV-C-19: local session replay preserves each owner and leaves missing owners unassigned', async () => {
+    const { svc, committed } = loadService({ seed: {
+        la_sessions: '["s1","s2"]',
+        la_session_s1: JSON.stringify({ session: { sessionId: 's1' }, events: [evt(1), { ...evt(2), teacherUid: 'old' }] }),
+        la_session_s2: JSON.stringify({ session: { sessionId: 's2', teacherUid: 'old' }, events: [{ ...evt(3), sessionId: 's2' }] }),
+    } });
+    const sessions = [];
+    svc.db.collection = () => ({ doc: () => ({ set: async doc => sessions.push(doc) }) });
+    await svc.syncLocalStorageToFirebase();
+    assert.deepEqual(sessions.map(s => s.teacherUid), [null, 'old']);
+    assert.deepEqual(committed.map(e => e.teacherUid), [null, 'old', null]);
+});
+
 test('a session replays after handover with its original teacher and the current writer', async () => {
     const { svc, store } = loadService();
     const writes = [];

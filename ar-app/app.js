@@ -5544,7 +5544,7 @@ class MARSVETApp {
         const stripUntil = Date.now() + remainingMs;
         const here = this._pendingDocIsForCurrentLocation(data);
         const pending = { version: data.version };
-        pending.strip = here ? window.MarsStates.renderUndoStrip({
+        pending.renderStrip = () => window.MarsStates.renderUndoStrip({
             // WHOSE submission the doc holds, and whether it is MINE.
             //
             // The strip is read off the doc, not off this.currentRole (the role of
@@ -5564,22 +5564,9 @@ class MARSVETApp {
                     window.SessionLock.undoSubmission(docId, this.currentRole || 'unknown', pending.version);
                 }
             }
-        }) : null;
+        });
+        if (here) this._showPendingSubmission(pending);
         // Only the station on screen gets the strip and lock. Every report gets a timer.
-        const ta = here && document.getElementById('team-response');
-        if (ta) {
-            ta.dataset.prePendingValue = ta.value;
-            ta.readOnly = true;
-        }
-        const submitBtn = here && document.getElementById('submit-btn');
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.dataset.pending = 'true';
-            submitBtn.textContent = window.i18nT('writing.submittedBtn', '✓ Submitted');
-            submitBtn.style.background = '#D0D7DE';
-            submitBtn.style.color = '#475569';
-            submitBtn.style.cursor = 'not-allowed';
-        }
         // Schedule the commit transaction on the local device for when the
         // pendingUntilMs deadline passes. All four devices schedule the
         // same commit; the Firestore transaction in commitSubmission
@@ -5605,6 +5592,22 @@ class MARSVETApp {
             this._pendingSubmissions.delete(docId);
         };
         this._pendingSubmissions.set(docId, pending);
+    }
+
+    _showPendingSubmission(pending) {
+        pending.strip = pending.renderStrip();
+        const ta = document.getElementById('team-response');
+        if (ta) ta.dataset.prePendingValue = ta.value;
+        this._setWritingSurfacesReadOnly(true);
+        const submitBtn = document.getElementById('submit-btn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.dataset.pending = 'true';
+            submitBtn.textContent = window.i18nT('writing.submittedBtn', '✓ Submitted');
+            submitBtn.style.background = '#D0D7DE';
+            submitBtn.style.color = '#475569';
+            submitBtn.style.cursor = 'not-allowed';
+        }
     }
 
     /**
@@ -5638,16 +5641,14 @@ class MARSVETApp {
         // stand — for work the team explicitly took back.
         try {
             if (this._localFallbackDocIds) this._localFallbackDocIds.delete(docId);
-            const lf = this._localFallbackUndo;
-            if (lf && data &&
-                lf.scenarioId === data.scenarioId &&
-                lf.locationIndex === data.locationIndex) {
+            const lf = this._localFallbackUndo?.get(docId);
+            if (lf) {
                 if (lf.strip && typeof lf.strip.dispose === 'function') lf.strip.dispose();
                 if (this._writingAnalyticsCommitted) {
                     this._writingAnalyticsCommitted.delete(lf.key);
                     this._persistWritingCommitted();
                 }
-                this._localFallbackUndo = null;
+                this._localFallbackUndo.delete(docId);
             }
         } catch (e) { /* the shared retraction above already ran */ }
         this._pendingSubmissions?.get(docId)?.clear();
@@ -5720,12 +5721,10 @@ class MARSVETApp {
         // doc. The finalize winner records the submission under the same
         // key, so nothing is lost by closing the strip without its commit.
         try {
-            const lf = this._localFallbackUndo;
-            if (lf && data &&
-                lf.scenarioId === data.scenarioId &&
-                lf.locationIndex === data.locationIndex) {
+            const lf = this._localFallbackUndo?.get(docId);
+            if (lf) {
                 if (lf.strip && typeof lf.strip.dispose === 'function') lf.strip.dispose();
-                this._localFallbackUndo = null;
+                this._localFallbackUndo.delete(docId);
             }
         } catch (e) { /* the finalize below still runs */ }
         this._pendingSubmissions?.get(docId)?.clear();
@@ -10728,7 +10727,7 @@ class MARSVETApp {
             // who subscribed before the first keystroke — and any text carried
             // over when the Recorder's seat passed — appear without waiting for
             // the writer to type again.
-            this._publishDraft();
+            if (!this._pendingSubmissions?.has(this._teamDraftId())) this._publishDraft();
             return;
         }
 
@@ -11889,6 +11888,9 @@ class MARSVETApp {
         // so the gate knows who writes when the Recorder is not there.
         this._enterSeat(true);
         this._applyWritingRoleGate();
+        this._hideUndoStrips();
+        const pending = this._pendingSubmissions?.get(this._teamDraftId());
+        if (pending) this._showPendingSubmission(pending);
 
         // "4 of 10 blanks filled" beside Submit, kept up to date as the form
         // fills (from either surface, a word-bank chip, or the Recorder's
@@ -12870,7 +12872,10 @@ class MARSVETApp {
      * offline Firestore write never settles, so only this path covers it.
      * @private
      */
-    _localSubmitFallback(ctx) {
+    _localSubmitFallback(ctx, here = true) {
+        const sid = ctx.scenarioId || (this.currentScenario && this.currentScenario.id) || null;
+        const docId = (this.teamId && sid)
+            ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
         const commit = () => {
             if (!this._markWritingAnalyticsCommitted(ctx.key)) return;
             if (!window.LA) return;
@@ -12896,10 +12901,12 @@ class MARSVETApp {
             commit();
             return;
         }
+        this._localFallbackUndo = this._localFallbackUndo || new Map();
+        this._localFallbackUndo.get(docId)?.strip?.dispose?.();
         const strip = window.MarsStates.showUndoWindow({
             seconds: 30,
             onUndo: () => {
-                this._localFallbackUndo = null;
+                this._localFallbackUndo.delete(docId);
                 if (window.LA && typeof window.LA.logEvent === 'function') {
                     window.LA.logEvent('writing_submission_undone', {
                         locationIndex: ctx.locationIndex,
@@ -12924,9 +12931,6 @@ class MARSVETApp {
                 // release. The id leaves _localFallbackDocIds so a later
                 // resubmit of the same location renders its strip normally.
                 try {
-                    const sid = (this.currentScenario && this.currentScenario.id) || null;
-                    const docId = (this.teamId && sid)
-                        ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
                     if (docId && this._localFallbackDocIds) this._localFallbackDocIds.delete(docId);
                     if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.db) {
                         const db = window.SessionLock.db;
@@ -12964,17 +12968,13 @@ class MARSVETApp {
             },
             onExpire: commit,
         });
+        if (!here) strip?.hide?.();
         // Remember the live local strip so a TEAMMATE's Undo (arriving
         // via the pending-doc removal on a slow-but-working connection) can
         // retract the device's local fallback too: without the handle, the
         // teammate's retraction deleted the shared doc while the device's
         // local commit stood, silently diverging its analytics and truth.
-        this._localFallbackUndo = {
-            strip,
-            key: ctx.key,
-            scenarioId: (this.currentScenario && this.currentScenario.id) || null,
-            locationIndex: ctx.locationIndex
-        };
+        this._localFallbackUndo.set(docId, { strip, key: ctx.key });
     }
 
     _markWritingAnalyticsCommitted(key) {
@@ -13003,9 +13003,10 @@ class MARSVETApp {
     }
 
     _saveSubmissionReceipt(docId) {
-        this._submissionReceipts = this._submissionReceipts || new Set();
-        this._submissionReceipts.add(docId);
-        localStorage.setItem('marsvet-submitted-' + docId, '1');
+        const at = Date.now();
+        this._submissionReceipts = this._submissionReceipts || new Map();
+        this._submissionReceipts.set(docId, at);
+        localStorage.setItem('marsvet-submitted-' + docId, String(at));
     }
 
     _writingSubmitKey() {
@@ -14152,6 +14153,7 @@ class MARSVETApp {
             // thing it can be.
             const submitContext = {
                 version, pendingWrite,
+                scenarioId: this.currentScenario.id,
                 key: submitKey, response, wordCount, timeSpent,
                 userText: userTextForCount,
                 locationIndex: this.currentLocationIndex,
@@ -14162,6 +14164,7 @@ class MARSVETApp {
                 settled = true;
                 console.warn('[App] pending submission not confirmed (' + why +
                     ') — committing locally so the work is not lost');
+                const here = this._pendingDocIsForCurrentLocation(submitContext);
                 // The LOCAL flow owns the submission's UI from here.
                 // Remember the deterministic doc id so the Firestore echo
                 // (hard offline) or late ack (timeout) can't stack a second,
@@ -14169,7 +14172,7 @@ class MARSVETApp {
                 // the listener strip beat us up (timeout ordering), tear it
                 // down and give the surfaces back to the local flow.
                 try {
-                    const sid = (this.currentScenario && this.currentScenario.id) || null;
+                    const sid = submitContext.scenarioId;
                     const localDocId = (this.teamId && sid)
                         ? `${this.teamId}__${sid}__loc${submitContext.locationIndex}` : null;
                     if (localDocId) {
@@ -14177,7 +14180,7 @@ class MARSVETApp {
                         this._localFallbackDocIds.add(localDocId);
                         if (this._pendingSubmissions?.has(localDocId)) {
                             this._pendingSubmissions.get(localDocId).clear();
-                            this._setWritingSurfacesReadOnly(!this._isDesignatedWriter());
+                            if (here) this._setWritingSurfacesReadOnly(!this._isDesignatedWriter());
                         }
                     }
                 } catch (e) { /* the local strip still renders */ }
@@ -14195,8 +14198,8 @@ class MARSVETApp {
                 // (The offline case usually DOES echo, from Firestore's
                 // optimistic local write — see the offline-fallback note. Restoring here is
                 // harmless in that case: the listener re-locks immediately.)
-                this._restoreSubmitButtonAffordance();
-                this._localSubmitFallback(submitContext);
+                if (here) this._restoreSubmitButtonAffordance();
+                this._localSubmitFallback(submitContext, here);
             };
             // A null RESOLUTION is a refusal, not a success.
             // writePendingSubmission resolves null (never rejects) when it
@@ -14497,8 +14500,7 @@ class MARSVETApp {
     _hideUndoStrips() {
         try {
             this._pendingSubmissions?.forEach(pending => pending.strip?.dismiss());
-            const lf = this._localFallbackUndo;
-            if (lf && lf.strip && typeof lf.strip.hide === 'function') lf.strip.hide();
+            this._localFallbackUndo?.forEach(lf => lf.strip?.hide?.());
         } catch (e) { /* display only */ }
     }
 
@@ -15583,8 +15585,14 @@ class MARSVETApp {
         if (submittedOnly) {
             if (teamDoc && teamDoc.submitted) return { text: teamText, fromTeam: true };
             const docId = this._teamDraftIdFor(scenId, idx);
-            let submitted = this._submissionReceipts?.has(docId);
-            try { submitted = submitted || localStorage.getItem('marsvet-submitted-' + docId) === '1'; } catch (e) {}
+            let submitted = this._submissionReceipts?.get(docId);
+            try { submitted = submitted || Number(localStorage.getItem('marsvet-submitted-' + docId)); } catch (e) {}
+            // A receipt from before receipts carried a time ("1") cannot be compared, so it stands.
+            if (submitted > 1 && teamDoc && !teamTruth.degraded && teamDoc.updatedAt > submitted) {
+                this._submissionReceipts?.delete(docId);
+                try { localStorage.removeItem('marsvet-submitted-' + docId); } catch (e) {}
+                return null;
+            }
             return submitted ? { text: localText, fromTeam: false } : null;
         }
 

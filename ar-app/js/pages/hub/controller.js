@@ -14665,14 +14665,32 @@
             return name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || `char_${idx + 1}`;
         }
 
+        function storyCharacterCards() {
+            const cards = document.querySelectorAll('.character-card');
+            const used = new Set();
+            cards.forEach(card => {
+                const id = card.dataset.characterId;
+                if (id && !used.has(id)) used.add(id);
+                else delete card.dataset.characterId;
+            });
+            cards.forEach((card, idx) => {
+                if (card.dataset.characterId) return;
+                const base = storyCharId(card.querySelector('.char-name').value, idx);
+                let id = base;
+                for (let n = 2; used.has(id); n++) id = base + '_' + n;
+                card.dataset.characterId = id;
+                used.add(id);
+            });
+            return cards;
+        }
+
         // Populate character dropdowns in Step 3 from characters defined in Step 2
         function populateSceneCharacterDropdowns() {
             const characters = [];
-            document.querySelectorAll('.character-card .char-name').forEach((input, idx) => {
-                const name = input.value.trim();
+            storyCharacterCards().forEach(card => {
+                const name = card.querySelector('.char-name').value.trim();
                 if (name) {
-                    // Create a simple ID from the name (lowercase, no spaces, ascii only)
-                    const id = storyCharId(name, idx);
+                    const id = card.dataset.characterId;
                     characters.push({ id, name });
                 }
             });
@@ -14981,10 +14999,10 @@
             // (.char-name, .char-role, .char-description) must be read, or the
             // saved/exported story JSON would hold only
             // `{ name: "Maria Papadopoulos" }` and lose the role and description.
-            document.querySelectorAll('.character-card').forEach((card, idx) => {
+            storyCharacterCards().forEach(card => {
                 const name = card.querySelector('.char-name')?.value || '';
                 story.characters.push({
-                    id: storyCharId(name, idx),
+                    id: card.dataset.characterId,
                     name,
                     role: card.querySelector('.char-role')?.value || '',
                     description: card.querySelector('.char-description')?.value || ''
@@ -15166,6 +15184,7 @@
                 });
             };
             rows(field('characters-list'), draft?.characters || [{}], addCharacter, (row, char) => {
+                if (char.id) row.dataset.characterId = char.id;
                 row.querySelector('.char-name').value = char.name || '';
                 row.querySelector('.char-role').value = char.role || '';
                 row.querySelector('.char-description').value = char.description || '';

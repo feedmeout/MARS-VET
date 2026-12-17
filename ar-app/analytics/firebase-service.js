@@ -691,7 +691,7 @@ class FirebaseService {
 
                     // Save session
                     if (parsed.session) {
-                        await this.saveSession(parsed.session);
+                        await this.saveSession({ ...parsed.session, teacherUid: parsed.session.teacherUid ?? null });
                     }
 
                     // Both writers mark confirmed events on the object so truncation cannot shift the mark.
@@ -704,7 +704,8 @@ class FirebaseService {
                         });
                     }
                     const freshEvents = (parsed.events || [])
-                        .filter((e) => !(e && e._synced));
+                        .filter((e) => !(e && e._synced))
+                        .map(e => ({ ...e, teacherUid: e?.teacherUid ?? null }));
                     let batchOk = true;
                     if (freshEvents.length > 0 || legacyCount !== null || remembered) {
                         if (freshEvents.length) batchOk = await this.saveEventsBatch(freshEvents, { requeue: false }) === true;
