@@ -5,9 +5,7 @@
  *    the LIST and sends them to the waiting room, whose only controls (Try the training mission, View leaderboard, Change role) all
  *    lead AWAY from the work they had open. So the gate keeps a student who is already inside a scenario in it.
  *
- * 2. "Session complete" with something to press. The end-of-session modal covers the screen and cannot be dismissed, so it carries a
- *    control to look at the saved work. Waiting for the teacher is still the instruction; reading your own saved work while you wait is
- *    not re-entering the run.
+ * 2. Students can still read their saved work from the session end screen.
  *
  * 3. "Relying on each other: 8%" for a student who was alone. The arithmetic is right and the number meaningless: one role shared
  *    something, the denominator is the team's CAPACITY (four slots, not four people), and integration and negotiation are structurally
@@ -23,12 +21,12 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource, appSource } from './source.mjs';
+import { loadCards } from './page-cards.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
 const APP = appSource();
 const INDEX = readSource(resolve(repo, 'ar-app', 'index.html'), 'utf8');
-const TIMER = readSource(resolve(repo, 'ar-app', 'js', 'session-timer.js'), 'utf8');
 const I18N = readSource(resolve(repo, 'ar-app', 'js', 'login-i18n.js'), 'utf8');
 
 // ── 1. the waiting-room trap ──────────────────────────────────────────────
@@ -70,26 +68,29 @@ test('the waiting room stays bilingual', () => {
 
 // ── 2. the Session Complete dead end ──────────────────────────────────────
 
-test('the Session Complete modal has something to press', () => {
-    const at = TIMER.indexOf("this._t('Session Complete'");
-    const modal = TIMER.slice(at, TIMER.indexOf('document.body.appendChild(modal)', at));
-    assert.match(modal, /<button/, 'a full-screen undismissable modal with no control is a dead end');
-    assert.match(modal, /student-progress\.html/, 'the way out should reach the work it just said was saved');
+function endScreen(language = 'en') {
+    const { SessionTimer, document } = loadCards('session-timer');
+    SessionTimer._lang = () => language;
+    SessionTimer.showExpirationModal();
+    return document.getElementById('session-expired-modal');
+}
+
+test('the Session Complete screen has a way to see the saved work', () => {
+    const page = endScreen();
+    assert.equal(page.tagName, 'MAIN');
+    assert.match(page.innerHTML, /<button/);
+    assert.match(page.innerHTML, /student-progress\.html/);
 });
 
-test('the modal still tells the student to wait', () => {
-    // The instruction is correct — the run is over and must not be re-entered.
-    // Only the absence of any affordance was the bug.
-    const at = TIMER.indexOf("this._t('Session Complete'");
-    const modal = TIMER.slice(at, TIMER.indexOf('document.body.appendChild(modal)', at));
-    assert.match(modal, /Please wait for your teacher's instructions\./);
-    assert.ok(!/startNewSession/.test(modal), 'the ended state must not offer a restart');
+test('the session screen still tells the student to wait', () => {
+    const page = endScreen();
+    assert.match(page.innerHTML, /Please wait for your teacher's instructions\./);
+    assert.doesNotMatch(page.innerHTML, /startNewSession/);
 });
 
 test('the exit is bilingual', () => {
-    const at = TIMER.indexOf("this._t('Session Complete'");
-    const modal = TIMER.slice(at, TIMER.indexOf('document.body.appendChild(modal)', at));
-    assert.match(modal, /Δες την εργασία μου/);
+    assert.match(endScreen().innerHTML, /See my work/);
+    assert.match(endScreen('el').innerHTML, /Δες την εργασία μου/);
 });
 
 // ── 3. a teamwork score for a student with no team ────────────────────────

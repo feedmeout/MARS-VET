@@ -368,8 +368,8 @@ Start runs `enterAfterTeamSetup()` (app.js):
    `js/session-join.js`). That stamp is what the analytics layer copies
    onto every `sessions`/`events` write, and the `match /sessions/{sessionId}` and `match /events/{eventId}` blocks of `firestore.rules`
    scope teacher reads to `resource.data.teacherUid`. `SessionLock.adoptSession`
-   and `SessionResume.adoptSession` re-point; a stale "Session Complete" modal
-   comes down; then `_dropIntoLiveScenario(live)` (app.js) aligns
+   and `SessionResume.adoptSession` re-point. The app closes any stale "Session Complete"
+   screen, then `_dropIntoLiveScenario(live)` (app.js) aligns
    `currentSpecialization` to the teacher's scenario, retries via
    `loadCustomScenarios()` if the scenario is not in the catalogue yet, refuses
    re-entry to an already-completed scenario, resumes at the saved station from
@@ -382,7 +382,7 @@ Start runs `enterAfterTeamSetup()` (app.js):
    ended marker **`marsvet-live-session-ended`** (`MV_LIVE_ENDED_KEY`,
    app.js), runs the deadline capture (`SessionTimer.handleExpiration()`
    when the lock *is* the deadline), closes the phase log, stops the timer and
-   raises the non-dismissable "Session Complete" modal.
+   shows the "Session Complete" page until the teacher reopens the session.
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
@@ -635,7 +635,7 @@ when `ConditionSystem.getCondition()` returns one).
 - **`js/ar-session-guard.js`** is the page's miniature session gate: every 5 s
   (`POLL_MS`) it re-reads `marsvet-live-cache.endMs`,
   `marsvet-local-session-window` and `marsvet-live-session-ended` → a
-  non-dismissable "Session Complete" overlay plus
+  "Session Complete" page plus
   `window.MARSVET_SESSION_OVER=true` (which `decision-system`'s submit check
   and `la-module.logEvent` consult). It also follows the linked `classSessions`
   doc, so a teacher Lock or End mid-clock `location.replace`s the student into
@@ -818,12 +818,10 @@ line, with the button to write unchanged.
   beside the button (Greek on a phone) the button takes a row of its own
   below it. Until the owner's phone test of 8 December 2026 (seam
   `ONE-LAYER`, third sweep) the bar was fixed at the foot of the screen with
-  the form scrolling under it. Up to 900 px wide "Need help?" is not floating
-  at all: `_relocateChromeIntoScreen` puts it at the end of each screen's
-  content (here the end of `.writing-content`, after "Help me write"), where
-  it covers nothing, 44 px tall; the open demo's DEMO bar is at the top of
-  the page. The writing supports follow
-  it in "Help me write" (`<details id="scaffolding-section">`), open on
+  the form scrolling under it. At every width, `_relocateChromeIntoScreen` puts
+  "Need help?" at the end of each screen's content. On the writing screen
+  it follows "Help me write" and the glossary ribbon in `.writing-content`.
+  The writing supports follow the Submit bar in "Help me write" (`<details id="scaffolding-section">`), open on
   arrival in a class with a research arm (`_hasResearchArm`), so every support
   the week shows on arrival is shown there as before, and folded in a class
   without one and in the demo (`_setWritingHelpOnArrival`); a teacher's live

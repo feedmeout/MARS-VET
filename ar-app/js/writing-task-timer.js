@@ -355,7 +355,7 @@ const WritingTaskTimer = {
     /**
      * Show the deadline, and then tell the truth about it.
      *
-     * The overlay must not assert "Your work has been saved automatically."
+     * The card must not assert "Your work has been saved automatically."
      * or fade out after a couple of seconds: handleExpiration() calls the method
      * BEFORE onExpire, and onExpire is where the submit actually happens, so
      * the claim would come before the work had been attempted, let alone
@@ -368,7 +368,7 @@ const WritingTaskTimer = {
      *
      * ON "no undo": deliberately NOT added. The deadline is the study's
      * fixed time-on-task, so an undo that let a student keep writing past it
-     * would change the manipulation. The overlay
+     * would change the manipulation. The card
      * stays until the outcome is in, and a
      * FAILURE stays until it is dismissed — a student whose report did not
      * make it needs to be able to tell their teacher, which is the recoverable
@@ -378,17 +378,10 @@ const WritingTaskTimer = {
         const notification = document.createElement('div');
         notification.className = 'writing-timer-expired-notification';
         const T = (k, d) => (window.i18nT ? window.i18nT(k, d) : d);
-        // Dialog semantics live in the markup, not in setAttribute
-        // calls: the deadline-status-accurate unit test builds a stub element
-        // that has no setAttribute. The notification is a BLOCKING full-screen overlay
-        // that decides whether the student's report reached the study, and it
-        // had no role, no name, took no focus, and rewrote its outcome line
-        // ("Sending…" → sent or failed) with no live region — so the one
-        // thing the student needed to know was never announced.
         notification.innerHTML = `
-            <div id="writing-timer-card" role="alertdialog" aria-modal="true" tabindex="-1"
+            <div id="writing-timer-card" role="alertdialog" tabindex="-1"
                  aria-labelledby="writing-timer-title" aria-describedby="writing-timer-status"
-                 style="background: white; padding: 20px 30px; border-radius: 6px; text-align: center; box-shadow: 0 4px 16px rgba(11,16,24,0.14); max-width: 420px;">
+                 style="margin: 16px auto; background: white; padding: 20px 30px; border-radius: 6px; text-align: center; box-shadow: 0 4px 16px rgba(11,16,24,0.14); max-width: 420px;">
                 <div style="font-size: 2rem; margin-bottom: 10px;" aria-hidden="true">⏰</div>
                 <h3 id="writing-timer-title" style="margin: 0 0 10px 0; color: #B3261E;">${T('writing.timer.expired', "Time's Up!")}</h3>
                 <p style="margin: 0; color: #3E4A57;" id="writing-timer-status"
@@ -398,39 +391,10 @@ const WritingTaskTimer = {
                         style="margin-top: 16px; display: none;">${T('writing.timer.dismiss', 'OK')}</button>
             </div>
         `;
-        notification.style.cssText = `
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10000;
-        `;
-
-        document.body.appendChild(notification);
-
-        // Move focus into the overlay so a keyboard or screen-reader student
-        // is actually inside the thing that is blocking them, and so the
-        // Dismiss button — revealed later by settleExpiry — is one Tab away
-        // rather than somewhere behind the scrim. Guarded for the stub DOMs.
-        const card = typeof notification.querySelector === 'function'
-            ? notification.querySelector('#writing-timer-card')
-            : null;
-        if (card && typeof card.focus === 'function') {
-            try { card.focus(); } catch (e) { /* non-fatal */ }
-        }
-
-        // Remove after 2 seconds
-        // No timer here any more. The overlay stays up until
-        // settleExpiry() says what happened. If nothing ever calls it (a
-        // handler that neither resolves nor throws — which should be
-        // impossible, but a student stuck under a permanent modal is the worst
-        // outcome available) the backstop below reports the honest thing and lets
-        // them out.
+        const card = notification.querySelector('#writing-timer-card');
+        notification.dismiss = window.mvPageCard(notification, {
+            initial: card, before: document.querySelector('#writing-screen .writing-area')
+        });
         this._expiryNotice = notification;
         this._expiryBackstop = setTimeout(() => {
             this.settleExpiry(false, 'unknown');
@@ -474,7 +438,7 @@ const WritingTaskTimer = {
             setTimeout(() => {
                 notification.style.opacity = '0';
                 notification.style.transition = 'opacity 0.3s';
-                setTimeout(() => notification.remove(), 300);
+                setTimeout(() => notification.dismiss(), 300);
             }, 4000);
             return;
         }
@@ -483,9 +447,9 @@ const WritingTaskTimer = {
         if (status) status.style.color = '#B3261E';
         if (dismiss) {
             dismiss.style.display = '';
-            dismiss.addEventListener('click', () => notification.remove());
+            dismiss.addEventListener('click', () => notification.dismiss());
         } else {
-            notification.remove();              // no button to offer: don't trap them
+            notification.dismiss();              // no button to offer: don't trap them
         }
     },
 

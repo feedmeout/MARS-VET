@@ -1192,6 +1192,21 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only the placement of the review changed.'
+    }, {
+        id: 'STUDENT-DIALOGS-INLINE',
+        metric: 'how students see questions, warnings and session end messages',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Student-facing dialogs became in-page cards. Session end messages replace the working screen.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Research logging is unchanged. The change in presentation has no event of its own.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Only presentation and focus changed.'
     }],
     };
     }

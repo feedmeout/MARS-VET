@@ -1,33 +1,4 @@
-/**
- * The vocabulary modal is a real modal, and story-flow.js is gone.
- *
- * `VocabPopup.show()` builds an overlay with `role="dialog"` and `aria-modal="true"`, a promise to assistive technology that everything outside is inert, so
- * it keeps that promise: focus moves into the card, Tab is trapped, and focus is handed back on close. (Measured in Chromium against the real index.html, an
- * unkept promise let the first Tab leave the dialog and the fifth reach the consent form behind the overlay.)
- *
- * The popup is not an edge case. It is the fallback for terms outside the MarsVocab dictionary, and the card serves custom-scene terms and any future gap,
- * so it is a vocabulary surface a student can meet in any scenario and in both tracks, and the students it matters most to are the ones looking words up. The
- * dictionary coverage is measured below and not quoted, so the claim cannot go stale.
- *
- * Two more focus rules, both browser-confirmed:
- *
- *   - `MarsVocab.showForTerm` records an opener, so opening the popover from a chip does not leave a word tapped EARLIER on record and Escape does not throw
- *     focus across the page to it.
- *   - the Vocab panel's chips were keyboard-operable (role, tabindex, Enter and Space); the station page's Words chips are <button>s.
- *
- * The interaction with scene-viewer.html matters: it runs its own dialog-stack manager (MarsArDialogs) bound on document/CAPTURE at page start. Its Escape would
- * close the Vocab PANEL underneath the card (one press dismissing both, and focus falling to <body> because the chip to return to was hidden with it). A
- * capture-phase listener in vocab-popup.js cannot win that race, because the manager is bound first and `stopPropagation` never reaches a listener that already
- * ran. So the card REGISTERS with the manager (pushTransient/popTransient, the idiom decision-system.js's confirm card uses) to become the top of its stack, and
- * keeps the local handler only for index.html, which has no manager at all.
- *
- * `story-flow.js` (487 lines no code path could reach) is deleted. `window.STORY_FLOW_AUTOINIT`, the flag its own DOMContentLoaded handler required, was set by
- * nothing, and `window.storyFlow` had zero references outside the file. What was left was a hard-coded duplicate of one week's HVAC content, shipped to every
- * student device and precached offline by the service worker. There is no behaviour to choose, so it is deleted and not documented. The inertness guards assert
- * the stronger property: it is gone, and no HVAC content bleeds into a tourism scene.
- *
- * Run via:  cd tests && npm run test:unit
- */
+// Custom definitions keep the keyboard behaviour of the vocabulary card.
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
@@ -35,6 +6,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { loadCards } from './page-cards.mjs';
 import { readSource, fnBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -88,36 +60,33 @@ test('the dictionary now covers the catalogue — the modal is genuinely the fal
 
 // ── the focus contract the modal now actually keeps ─────────────────────────
 
-test('the modal still declares itself modal', () => {
-    // The premise. Drop the claim and the obligations below become optional —
-    // so if the claim ever goes, the whole suite should be revisited on purpose.
-    assert.match(POPUP, /setAttribute\('role', 'dialog'\)/);
-    assert.match(POPUP, /setAttribute\('aria-modal', 'true'\)/);
+test('the custom term appears after its opener with no scrim', () => {
+    const { VocabPopup, screen, opener } = loadCards('vocab-popup');
+    VocabPopup.show('Unlisted', 'Meaning');
+    assert.equal(screen.children[0], opener);
+    const card = screen.children[1];
+    assert.equal(card.id, 'vocab-popup-root');
+    assert.equal(card.getAttribute('role'), 'dialog');
+    assert.equal(card.getAttribute('aria-label'), 'Unlisted');
+    assert.equal(card.getAttribute('aria-modal'), null);
 });
 
-test('focus is moved into the dialog when it opens', () => {
-    const fn = fnBody(POPUP, 'show');
-    assert.match(fn, /setAttribute\('tabindex', '-1'\)/,
-        'the overlay must be focusable, or focus() on it is a no-op');
-    assert.match(fn, /getElementById\(ROOT_ID\);\s*if \(live\) \{ try \{ live\.focus\(\)/,
-        'the dialog itself must take focus, so the term and definition are announced');
+test('focus moves into the definition and returns on Escape', () => {
+    const { VocabPopup, document, opener } = loadCards('vocab-popup');
+    VocabPopup.show('Unlisted', 'Meaning');
+    assert.equal(document.activeElement.id, 'vocab-popup-root');
+    document.fire('keydown', { key: 'Escape' });
+    assert.equal(document.activeElement, opener);
 });
 
-test('the opener is captured, and focus is handed back to it on close', () => {
-    const show = fnBody(POPUP, 'show');
-    assert.match(show, /const opener = document\.activeElement;/);
-    assert.match(show, /returnTo = \(opener && opener !== document\.body\) \? opener : null;/,
-        '<body> is not an opener — restoring to it is the same as restoring to nothing');
-    // Order matters: the teardown of a previous card must not consume the
-    // activeElement reading meant for the new card.
-    assert.ok(show.indexOf('const opener = document.activeElement;') < show.indexOf('close(false)'),
-        'the opener must be read BEFORE the replacement close runs');
-
-    const fn = fnBody(POPUP, 'close');
-    assert.match(fn, /if \(back && back\.isConnected && typeof back\.focus === 'function'\) back\.focus\(\);/,
-        'close must hand focus back to whatever opened the dialog');
-    assert.match(fn, /if \(restoreFocus === false\) return;/,
-        'the replacement close inside show() must NOT restore, or it fights the focus being set');
+test('replacing a definition keeps the original opener for the close action', () => {
+    const { VocabPopup, screen, opener, document } = loadCards('vocab-popup');
+    VocabPopup.show('First', 'Definition');
+    VocabPopup.show('Second', 'Definition');
+    assert.equal(screen.children.length, 2);
+    assert.equal(screen.children[1].getAttribute('aria-label'), 'Second');
+    VocabPopup.close();
+    assert.equal(document.activeElement, opener);
 });
 
 test('Tab is trapped inside the card', () => {

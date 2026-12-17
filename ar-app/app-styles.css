@@ -2322,31 +2322,36 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 }
 
 /* ==========================================
-   Role Required Modal
+   Role and session cards
    ========================================== */
 
-.role-required-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    animation: fadeIn 0.2s ease-out;
-}
-
-.role-required-content {
+.role-required-content,
+.session-warning-content {
+    margin: 16px auto;
     background: white;
     border-radius: var(--radius);
     padding: 30px;
     max-width: 400px;
     width: 90%;
     text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border: 1px solid #D0D7DE;
+}
+
+.session-warning-card {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(400px, calc(100% - 24px));
+    z-index: 10001;
+}
+
+.session-warning-card .session-warning-content {
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px 20px;
+    box-shadow: 0 8px 24px rgba(11, 16, 24, 0.18);
 }
 
 .role-required-icon {
@@ -2438,31 +2443,6 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     50% { transform: scale(1.05); }
 }
 
-/* Session Warning Modal */
-.session-warning-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10001;
-    animation: fadeIn 0.2s ease-out;
-}
-
-.session-warning-content {
-    background: white;
-    border-radius: var(--radius);
-    padding: 30px;
-    max-width: 400px;
-    width: 90%;
-    text-align: center;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-}
-
 .session-warning-content.warning {
     border-top: 5px solid #A05F12;
 }
@@ -2486,21 +2466,13 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     margin-bottom: 20px;
 }
 
-/* Session Locked Overlay */
-.session-locked-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.9);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10002;
+.session-locked-screen {
+    min-height: 100vh;
+    padding: 24px 0;
 }
 
 .session-locked-content {
+    margin: 0 auto;
     background: white;
     border-radius: var(--radius);
     padding: 40px;
@@ -5892,10 +5864,6 @@ h1,
 /* ============================================================
    §4  .ms-vocab-ribbon — word-mastered inline ribbon
    ------------------------------------------------------------
-   Appears in the writing-task area when a student uses a target
-   vocabulary word. Slides in from the right, holds for ~3s, slides
-   out. Includes a tiny chevron to scroll back to it later.
-
    <div class="ms-vocab-ribbon" data-show>
      <span class="check">✓</span>
      <span class="term">refrigerant</span>
@@ -5905,11 +5873,12 @@ h1,
    ============================================================ */
 
 .ms-vocab-ribbon {
-    position: fixed;
-    right: 20px;
-    bottom: 80px;
-    z-index: 60;
-    display: inline-flex;
+    display: flex;
+    width: fit-content;
+    margin-top: 12px;
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     align-items: center;
     gap: 10px;
     padding: 8px 12px 8px 8px;
@@ -5919,14 +5888,10 @@ h1,
     box-shadow: 0 8px 24px rgba(11, 16, 24, 0.25);
     font-family: var(--font-ui);
     font-size: 0.88rem;
-    transform: translateX(calc(100% + 24px));
     opacity: 0;
-    transition:
-        transform var(--dur-2, 240ms) cubic-bezier(.2, .8, .2, 1),
-        opacity   var(--dur-2, 240ms) ease;
+    transition: opacity var(--dur-2, 240ms) ease;
 }
 .ms-vocab-ribbon[data-show] {
-    transform: translateX(0);
     opacity: 1;
 }
 
@@ -7228,19 +7193,12 @@ h1,
 .writing-status .writing-timer-display {
     font-variant-numeric: tabular-nums;
 }
-/* "Need help?" on a phone: in the page, at the end of the screen's content
-   (app.js _relocateChromeIntoScreen puts it there), 44 px tall. Floating in
-   the bottom-left corner it covered option C of a decision, the word bank
-   and the text-size buttons. Up to 900 px, where
-   the screens' content columns reach the corner it floated in. */
-@media (max-width: 900px) {
-    #student-help-btn {
-        position: static !important;
-        margin: 24px 0 8px;
-        min-height: 44px;
-        padding: 8px 16px !important;
-        font-size: 0.9rem !important;
-    }
+#student-help-btn {
+    width: max-content;
+    margin: 24px 0 8px;
+    min-height: 44px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
 }
 
 /* On the writing screen the lesson clock is small and quiet, labelled

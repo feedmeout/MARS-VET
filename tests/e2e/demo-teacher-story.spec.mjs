@@ -55,7 +55,9 @@ test('one live lesson, said before any click; the first Start asks about it, not
     await expect(note).toContainText(`${TOURISM} is running a lesson now; starting one here ends it.`);
 
     await page.locator('#mc-start-session-btn').click();
-    const dialog = page.getByRole('dialog');
+    const dialog = page.locator('#my-classes > .mv-dialog');
+    await expect(dialog).toHaveCSS('position', 'static');
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
     await expect(dialog).toContainText('One live lesson at a time');
     await expect(dialog).toContainText('its students can no longer send work');
     await expect(dialog).not.toContainText('The class has no teams');

@@ -148,7 +148,9 @@ test('desktop: the header names the class, a hint answers, Message all and End s
 
     // Lock and End ask different things.
     await page.getByRole('button', { name: 'Lock the session' }).click();
-    await expect(page.locator('.mv-dialog')).toContainText('Pause submissions');
+    const question = page.locator('main > .mv-dialog');
+    await expect(question).toHaveCSS('position', 'static');
+    await expect(question).toContainText('Pause submissions');
     await expect(page.locator('.mv-dialog')).toContainText('You can unlock');
     await page.locator('.mv-dialog [data-act="cancel"]').click();
     await page.getByRole('button', { name: 'End the session' }).click();

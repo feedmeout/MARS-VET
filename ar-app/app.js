@@ -754,10 +754,7 @@ function updateConsentManagementUI() {
  * Asks whether to also delete previously collected data.
  */
 async function handleRevokeConsent() {
-    // Explicit button labels ("Delete my data" / "Keep my data") replace the
-    // native confirm's ambiguous OK/Cancel, where OK meant delete. Cancel,
-    // Escape, and click-outside all resolve to false → keep data (the safe
-    // default — never delete unless the destructive button is chosen).
+    // Cancel and Escape keep existing data.
     const deleteData = await mvConfirm(
         window.i18nT('consent.withdraw.body',
             'You are withdrawing your consent for data collection.\n\n'
@@ -4583,14 +4580,7 @@ class MARSVETApp {
             if (slot && lang.parentElement !== slot) slot.appendChild(lang);
             else if (!slot && lang.parentElement !== document.body) document.body.appendChild(lang);
         }
-        // "Need help?" goes with the screen, to the end of its content (on
-        // the writing screen, inside .writing-content, after the form, the
-        // Submit bar and "Help me write"). On a phone it sits there in the
-        // page and covers nothing (app-styles.css, "Need help?" on a phone);
-        // it would float in the bottom-left corner over option C, the word bank
-        // and the text-size buttons. Wider screens keep it floating in
-        // that corner: no ancestor here makes a containing block for it.
-        // Display only.
+        // Keep help after the screen’s content at every width.
         const help = document.getElementById('student-help-btn');
         if (help) {
             const end = screen.querySelector('.writing-content') || screen;
@@ -15777,31 +15767,33 @@ class MARSVETApp {
 
         // Show informative message
         const message = document.createElement('div');
-        message.className = 'role-required-modal';
+        message.className = 'role-required-card';
+        message.setAttribute('role', 'dialog');
+        message.setAttribute('aria-labelledby', 'role-required-title');
         message.innerHTML = `
             <div class="role-required-content">
                 <div class="role-required-icon"><span class="micon micon-user-round" aria-hidden="true"></span></div>
-                <h3>${window.i18nT('qr.roleRequired.title', 'Role Selection Required')}</h3>
+                <h3 id="role-required-title">${window.i18nT('qr.roleRequired.title', 'Role Selection Required')}</h3>
                 <p>${window.i18nT('qr.roleRequired.intro', 'Before scanning a QR code, you need to:')}</p>
                 <ol>
                     <li>${window.i18nT('qr.roleRequired.step1', 'Select your <strong>subject area</strong>')}</li>
                     <li>${window.i18nT('qr.roleRequired.step2', 'Choose your <strong>team role</strong>')}</li>
                     <li>${window.i18nT('qr.roleRequired.step3', 'Enter your <strong>team name</strong>')}</li>
                 </ol>
-                <button class="primary-btn" data-on-click="this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');">
+                <button class="primary-btn" type="button">
                     ${window.i18nT('qr.roleRequired.goToSetup', 'Go to Team Setup')}
                 </button>
             </div>
         `;
-        document.body.appendChild(message);
-
-        // Auto-remove after 10 seconds if not clicked
-        setTimeout(() => {
-            if (message.parentElement) {
-                message.remove();
-                this.showScreen('landing-screen');
-            }
-        }, 10000);
+        const button = message.querySelector('button');
+        const close = window.mvPageCard(message, { initial: button });
+        const goToSetup = () => {
+            if (!message.isConnected) return;
+            close();
+            this.showScreen('landing-screen');
+        };
+        button.addEventListener('click', goToSetup);
+        setTimeout(goToSetup, 10000);
     }
 }
 
@@ -16453,8 +16445,5 @@ if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
     },
     "window.app.trackChecklistItem(Number(this.dataset.index), this.checked)": function (event) {
         window.app.trackChecklistItem(Number(this.dataset.index), this.checked)
-    },
-    "this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');": function (event) {
-        this.parentElement.parentElement.remove(); window.app.showScreen('landing-screen');
     },
 });

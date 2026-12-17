@@ -348,7 +348,7 @@ test('the student notes: the tour waits in the open demo, room at the bottom, th
     // phone, "Need help?" sits in the page (app-styles.css): nothing floats at
     // the foot, so no screen needs the room.
     assert.doesNotMatch(DEMO, /padding-bottom:56px/);
-    assert.match(CSS_APP, /@media \(max-width: 900px\) \{\s*#student-help-btn \{\s*position: static !important;/);
+    assert.match(CSS_APP, /#student-help-btn \{[^}]*min-height: 44px;/);
     // After Submit the page shows what follows the Submit bar from the bar
     // down: the bar, the "Response sent · undo" strip (in the page right
     // after the bar), then the feedback from its top down to

@@ -235,3 +235,120 @@ test('«Γράψε στα αγγλικά» over the English form in Greek, the l
     await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="en"]').click();
     await expect(note).toBeHidden();
 });
+
+test('shared questions take turns above the report and scroll with the page', async ({ page }) => {
+    await openWriting(page);
+    await page.setViewportSize({ width: 640, height: 320 });
+    const opener = page.locator('#structured-response input.template-field').first();
+    await opener.focus();
+    await page.evaluate(() => {
+        window.questions = [
+            mvConfirm('Keep the report? '.repeat(350), { danger: true, cancelText: 'Keep', okText: 'Delete' }),
+            mvPrompt('Grade', 'A', { note: { label: 'Feedback', value: 'Good' } }),
+            mvAlert('Done')
+        ];
+    });
+    const card = page.locator('#writing-screen .mv-dialog');
+    await expect(card).toHaveCount(1);
+    await expect(page.locator('.mv-dialog-overlay')).toHaveCount(0);
+    await expect(card).toHaveCSS('position', 'static');
+    await expect(card).toHaveCSS('overflow-y', 'visible');
+    await expect(card).toHaveAccessibleName('Please confirm');
+    await expect(card.getByText('Keep', { exact: true })).toBeFocused();
+    expect(await opener.evaluate(el => !!el.closest('[inert]'))).toBe(true);
+    await expect.poll(() => card.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBeLessThan(80);
+    await page.keyboard.press('Shift+Tab');
+    await expect(card.getByText('Delete')).toBeFocused();
+    await expect(card.getByText('Delete')).toBeInViewport();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await expect(card.getByRole('textbox').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(card).toContainText('Done');
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => Promise.all(window.questions))).toEqual([false, null, true]);
+    await expect(opener).toBeFocused();
+    await expect(opener).toBeEditable();
+});
+
+test('the clock warning floats without taking focus; the role card enters the active screen', async ({ page }) => {
+    await openWriting(page);
+    const opener = page.locator('#structured-response input.template-field').first();
+    await opener.focus();
+    await page.evaluate(() => SessionTimer.showWarning('One minute', 'Finish now.'));
+    const warning = page.locator('.session-warning-card .session-warning-content');
+    await expect(warning).toBeVisible();
+    await expect(opener).toBeFocused();
+    expect(await opener.evaluate(el => !!el.closest('[inert]'))).toBe(false);
+    await warning.getByRole('button').click();
+    await expect(warning).toHaveCount(0);
+    await opener.focus();
+    await page.evaluate(() => app.showRoleRequiredPrompt());
+    const role = page.locator('#writing-screen .role-required-content');
+    await expect(role.getByRole('button')).toBeFocused();
+    await expect(role).toHaveCSS('position', 'static');
+    expect(await opener.evaluate(el => !!el.closest('[inert]'))).toBe(true);
+    await role.getByRole('button').click();
+    await expect(page.locator('#landing-screen')).toBeVisible();
+});
+
+test('the session screen replaces the app and restores the same writing form on return', async ({ page }) => {
+    await openWriting(page);
+    const opener = page.locator('#structured-response input.template-field').first();
+    await opener.fill('draft');
+    for (const id of ['session-locked-modal', 'session-expired-modal']) {
+        await opener.focus();
+        await page.evaluate(key => key === 'session-locked-modal'
+            ? SessionLock.showLockedMessage() : SessionTimer.showExpirationModal(), id);
+        const state = page.locator('#' + id);
+        await expect(state).toBeFocused();
+        await expect(state).toHaveCSS('position', 'static');
+        await expect(page.locator('#app')).toBeHidden();
+        await page.keyboard.press('Escape');
+        await expect(state).toBeVisible();
+        if (id === 'session-locked-modal') await state.getByRole('button').click();
+        else await page.evaluate(() => SessionTimer.clearExpirationModal());
+        await expect(opener).toBeFocused();
+        await expect(opener).toHaveValue('draft');
+    }
+});
+
+test('time up stays above the form until failure is acknowledged', async ({ page }) => {
+    await openWriting(page);
+    const opener = page.locator('#structured-response input.template-field').first();
+    await opener.focus();
+    await page.evaluate(() => WritingTaskTimer.showExpirationNotification());
+    const notice = page.locator('#writing-screen .writing-timer-expired-notification');
+    await expect(notice).toHaveCSS('position', 'static');
+    await expect(page.locator('#writing-timer-card')).toBeFocused();
+    await expect(page.locator('.writing-timer-expired-notification + .writing-area')).toHaveCount(1);
+    await page.evaluate(() => WritingTaskTimer.settleExpiry(false, 'failed'));
+    await page.keyboard.press('Tab');
+    await expect(notice.getByRole('button')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(notice).toBeVisible();
+    await notice.getByRole('button').click();
+    await expect(opener).toBeFocused();
+});
+
+test('custom terms, the glossary and help stay in the writing page at wide widths', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await openWriting(page);
+    const opener = page.locator('#structured-response input.template-field').first();
+    await opener.focus();
+    await page.evaluate(() => VocabPopup.show('Custom term', 'Custom definition'));
+    const term = page.locator('#writing-screen #vocab-popup-root');
+    await expect(term).toHaveCSS('position', 'static');
+    await expect(term).toBeFocused();
+    await expect(term).toHaveAccessibleName('Custom term');
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await page.evaluate(() => MarsStates.showVocabRibbon('Custom term'));
+    await expect(page.locator('#scaffolding-section + .ms-vocab-ribbon')).toHaveCSS('position', 'static');
+    const help = page.locator('.writing-content #student-help-btn');
+    await expect(help).toHaveCSS('position', 'static');
+    await help.click();
+    await expect(page.locator('#writing-screen .mv-dialog-input')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(help).toBeFocused();
+});
