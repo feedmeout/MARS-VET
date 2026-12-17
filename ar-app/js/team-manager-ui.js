@@ -23,6 +23,8 @@ const TeamManagerUI = {
         const container = document.getElementById(containerId);
         if (!container) return;
 
+        if (this._closeConfirm) this._closeConfirm();
+
         // Remember where we rendered so post-action callbacks (delete
         // team, create teams, etc.) can re-render into the same
         // container without hard-coding an id that only the old Teams
@@ -361,46 +363,39 @@ const TeamManagerUI = {
     // CONFIRMATION DIALOGS
     // ========================================
 
-    showConfirmDialog(title, message, onConfirm, confirmLabel = 'Delete') {
-        const existing = document.querySelector('.tm-confirm-overlay');
-        if (existing) existing.remove();
-
-        // The confirm is a DESTRUCTIVE dialog (Delete Team / Delete All /
-        // Remove member) and it was not a dialog at all: appended at the end
-        // of <body> with no role, no accessible name, no focus move and no
-        // Escape. A keyboard or screen-reader teacher pressing Enter on
-        // Delete heard nothing, kept focus on the now-obscured button, and
-        // had no way out — the next Enter re-fired Delete on a card the
-        // overlay was covering.
-        const returnTo = document.activeElement;
+    showConfirmDialog(title, message, onConfirm, confirmLabel = 'Delete', opener = document.activeElement) {
+        if (this._closeConfirm) this._closeConfirm();
         const uid = 'tmc-' + Date.now();
 
-        const overlay = document.createElement('div');
-        overlay.className = 'tm-confirm-overlay';
-        overlay.innerHTML = `
-            <div class="tm-confirm-dialog" role="dialog" aria-modal="true"
-                 aria-labelledby="${uid}-t" aria-describedby="${uid}-d">
+        const card = document.createElement('section');
+        card.className = 'tm-confirm-dialog';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-labelledby', uid + '-t');
+        card.setAttribute('aria-describedby', uid + '-d');
+        card.innerHTML = `
                 <h3 id="${uid}-t">${title}</h3>
                 <p id="${uid}-d">${message}</p>
                 <div class="tm-confirm-actions">
                     <button type="button" class="tm8-btn tm8-btn--ghost" id="tm-confirm-cancel">${this._t('team.btn.cancel', 'Cancel')}</button>
                     <button type="button" class="tm8-btn tm8-btn--delete" id="tm-confirm-action">${confirmLabel}</button>
                 </div>
-            </div>
         `;
 
-        const cancelBtn = overlay.querySelector('#tm-confirm-cancel');
-        const actionBtn = overlay.querySelector('#tm-confirm-action');
-
-        // ONE close path for every dismissal — Cancel, backdrop and Escape —
-        // so the focus restore can never be wired into just one of them.
+        const cancelBtn = card.querySelector('#tm-confirm-cancel');
+        const actionBtn = card.querySelector('#tm-confirm-action');
+        const host = this._lastContainerId && document.getElementById(this._lastContainerId);
+        const row = opener && opener.closest('.tm8-card-footer, .tm8-card-members, .tm8-toolbar');
+        if (row) row.after(card);
+        else if (opener && opener !== document.body) opener.after(card);
+        else (host || document.body).prepend(card);
+        const restore = MV.html.focusCard(card, cancelBtn, opener);
         const close = () => {
+            this._closeConfirm = null;
             document.removeEventListener('keydown', onKey);
-            overlay.remove();
-            if (returnTo && returnTo.isConnected && typeof returnTo.focus === 'function') {
-                returnTo.focus();
-            }
+            card.remove();
+            restore();
         };
+        this._closeConfirm = close;
         const onKey = (e) => {
             if (e.key === 'Escape') { close(); return; }
             if (e.key !== 'Tab') return;
@@ -412,23 +407,13 @@ const TeamManagerUI = {
             }
         };
 
-        overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
         cancelBtn.addEventListener('click', close);
         document.addEventListener('keydown', onKey);
-        document.body.appendChild(overlay);
-        // Open on the SAFE choice, as ui-dialogs.js does for danger dialogs.
-        cancelBtn.focus();
 
         actionBtn.addEventListener('click', () => {
-            document.removeEventListener('keydown', onKey);
-            overlay.remove();
-            // No returnTo restore here: onConfirm re-renders the panel and
-            // destroys the card that button lived on. Land on the repainted
-            // container instead of dropping focus to <body>.
+            close();
             onConfirm();
             try {
-                const host = this._lastContainerId
-                    ? document.getElementById(this._lastContainerId) : null;
                 if (host) {
                     if (!host.hasAttribute('tabindex')) host.setAttribute('tabindex', '-1');
                     host.focus();
@@ -553,7 +538,8 @@ const TeamManagerUI = {
                     } catch (_) { /* the next Teams-tab refresh reconciles */ }
                 }
             },
-            this._t('team.confirm.deleteAllBtn', 'Delete All {n} Teams').replace('{n}', teams.length)
+            this._t('team.confirm.deleteAllBtn', 'Delete All {n} Teams').replace('{n}', teams.length),
+            document.querySelector('.tm8-more summary')
         );
     },
 

@@ -789,20 +789,22 @@ const LeaderboardUI = {
     },
 
     // ========================================
-    // SESSION SUMMARY MODAL
+    // SESSION SUMMARY
     // ========================================
 
-    // NOT WIRED: nothing in the app opens the "Session Complete!" modal
-    // (hub.html only carries its .lb-modal-* / .lb-summary-* CSS). It has
-    // no role="dialog", focus trap or Escape handling, so wire it only
-    // after adding those.
+    // NOT WIRED: no page currently opens the in-page summary.
     showSessionSummary(metrics, achievements) {
-        const modal = document.createElement('div');
-        modal.className = 'lb-modal-overlay';
+        const board = document.getElementById('leaderboard') || document.getElementById('student-leaderboard-container');
+        if (!board) return;
+        const modal = document.createElement('section');
+        modal.className = 'lb-summary';
+        modal.setAttribute('role', 'region');
+        modal.setAttribute('aria-labelledby', 'lb-summary-title');
+        modal.tabIndex = -1;
         modal.innerHTML = `
             <div class="lb-modal">
                 <div class="lb-modal-header">
-                    <h2>${this._t('leaderboard.summary.title', 'Session Complete!')}</h2>
+                    <h2 id="lb-summary-title">${this._t('leaderboard.summary.title', 'Session Complete!')}</h2>
                 </div>
                 <div class="lb-modal-body">
                     <div class="lb-summary-score">
@@ -852,8 +854,8 @@ const LeaderboardUI = {
             </div>
         `;
 
-        document.body.appendChild(modal);
-        requestAnimationFrame(() => { modal.classList.add('show'); });
+        board.prepend(modal);
+        modal.restoreFocus = MV.html.focusCard(modal, modal);
     },
 
     _generateHighlights(metrics) {
@@ -872,9 +874,9 @@ const LeaderboardUI = {
     },
 
     closeModal(element) {
-        const modal = element.closest('.lb-modal-overlay');
-        modal.classList.remove('show');
-        setTimeout(() => modal.remove(), 300);
+        const modal = element.closest('.lb-summary');
+        modal.remove();
+        modal.restoreFocus();
     },
 
     // ========================================

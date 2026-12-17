@@ -3786,22 +3786,13 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     border-color: #B3261E;
 }
 
-/* ── Confirmation Overlay (shared) ── */
-.tm-confirm-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(15, 23, 42, 0.5);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    padding: 20px;
-}
+
 .tm-confirm-dialog {
+    margin: 12px auto;
     background: white;
     border-radius: 8px;
-    padding: 28px;
+    overflow-wrap: anywhere;
+    padding: 16px;
     max-width: 400px;
     width: 100%;
     box-shadow: 0 20px 60px rgba(0,0,0,0.15);
@@ -3819,6 +3810,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     line-height: 1.5;
 }
 .tm-confirm-actions {
+    flex-wrap: wrap;
     display: flex;
     gap: 8px;
     justify-content: flex-end;
@@ -3940,32 +3932,15 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 .tm-members li { padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; background: white; font-size: 0.9rem; }
 .tm-members li.current { background: #E4EEF3; font-weight: 600; }
 
-/* ── Modal Styles (session summary) ── */
-.lb-modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.3s;
-    padding: 20px;
+.lb-summary {
+    margin: 0 auto 20px;
+    max-width: 500px;
 }
-.lb-modal-overlay.show { opacity: 1; }
 
 .lb-modal {
     background: white;
     border-radius: 8px;
-    max-width: 500px;
-    width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    transform: scale(0.9);
-    transition: transform 0.3s;
 }
-.lb-modal-overlay.show .lb-modal { transform: scale(1); }
 
 .lb-modal-header {
     background: var(--primary);

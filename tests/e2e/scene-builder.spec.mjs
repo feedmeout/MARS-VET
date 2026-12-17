@@ -379,7 +379,12 @@ test.describe('scene builder', () => {
 
             // Escape closes the library without touching the scene.
             await hub.click('#sb-library-btn');
-            const dialog = hub.locator('[data-scene-library] [role="dialog"]');
+            const dialog = hub.locator('[data-scene-library]');
+            await expect(dialog).toHaveCSS('position', 'static');
+            await expect(dialog).toHaveAccessibleName('Scene library');
+            await expect(hub.locator('#sb-upload-row + [data-scene-library]')).toHaveCount(1);
+            await expect(hub.locator('#sb-upload-row')).toHaveAttribute('inert', '');
+            await expect(dialog.locator('[role="radio"][data-variant="normal"]')).toBeFocused();
             await expect(dialog).toBeVisible();
             const LIBRARY = JSON.parse(readFileSync(resolve(here, '..', '..', 'ar-app', 'assets', 'scene-library', 'marsvet-stem', 'pack.json'), 'utf8'));
             await expect(dialog.locator('.slib-card')).toHaveCount(LIBRARY.scenes.length);
@@ -403,6 +408,7 @@ test.describe('scene builder', () => {
             await expect(shownCards).toHaveCount(LIBRARY.scenes.length);
             await hub.keyboard.press('Escape');
             await expect(hub.locator('[data-scene-library]')).toHaveCount(0);
+            await expect(hub.locator('#sb-library-btn')).toBeFocused();
             await expect(hub.locator('#sb-editor')).toBeHidden();
 
             // Pick the fault version of the science lab.
@@ -412,6 +418,7 @@ test.describe('scene builder', () => {
             const card = dialog.locator('.slib-card[data-scene="science-lab"]');
             await expect(card.locator('img')).toHaveAttribute('src', LIB_PATH);
             await card.click();
+            await expect(hub.locator('#sb-library-btn')).toBeFocused();
             await expect(hub.locator('[data-scene-library]')).toHaveCount(0);
             await expect(hub.locator('#sb-editor')).toBeVisible();
             await expect(hub.locator('#sb-canvas-img')).toHaveAttribute('src', LIB_PATH);

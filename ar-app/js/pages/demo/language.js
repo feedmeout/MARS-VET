@@ -113,9 +113,22 @@
             document.head.appendChild(s);
         });
     }
+    var restore;
     function open() {
         if (window.LoginI18n) window.LoginI18n.apply(lang);
-        if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute('open', '');
+        if (!dlg.hidden) return;
+        dlg.hidden = false;
+        restore = MV.html.focusCard(dlg, dlg, document.getElementById('consent-open'));
+        document.addEventListener('keydown', onKey);
+    }
+    function close() {
+        if (dlg.hidden) return;
+        document.removeEventListener('keydown', onKey);
+        dlg.hidden = true;
+        restore();
+    }
+    function onKey(e) {
+        if (e.key === 'Escape') close();
     }
     document.getElementById('consent-open').addEventListener('click', function () {
         if (consentShown) { open(); return; }
@@ -137,12 +150,12 @@
             if (h) h.id = 'consent-title';
             consentShown = true;
             return window.LoginI18n ? null : loadScript('js/login-i18n.js');
-        }).then(open).catch(function () {
+        }).then(function () {
+            if (window.LoginI18n) window.LoginI18n.apply(lang);
+        }).catch(function () {
             body.textContent = t('consentError');
         });
     });
-    document.getElementById('consent-close').addEventListener('click', function () {
-        if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
-    });
+    document.getElementById('consent-close').addEventListener('click', close);
     paint();
 })();

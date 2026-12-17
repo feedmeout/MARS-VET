@@ -96,8 +96,9 @@ function loadDashboard() {
         window: win, localStorage,
         document: {
             addEventListener() {}, getElementById: byId,
-            querySelector: () => null, querySelectorAll: () => [],
-            createElement: () => stubElement('created'),
+            querySelector: sel => sel === '.dashboard-main' ? { prepend: n => ctx._popups.push(n) } : null,
+            querySelectorAll: () => [],
+            createElement: () => ({ ...stubElement('created'), getAttribute: () => null, focus() {}, scrollIntoView() {} }),
             body: { appendChild: (n) => ctx._popups.push(n) },
         },
         console: { log() {}, info() {}, warn() {}, error() {} },
@@ -114,6 +115,7 @@ function loadDashboard() {
         _alerts: [], _popups: [],
     };
     ctx.globalThis = ctx;
+    win.document = ctx.document;
     vm.runInNewContext(DASH, withMV(ctx));
     return { D: win.Dashboard, win, ctx, localStorage };
 }
@@ -161,6 +163,8 @@ async function started() {
     d.D.db = fakeDb('ok');
     await d.D.startNewSession();
     assert.equal(d.D.classSession.state, 'active', 'precondition: a live session');
+    assert.equal(d.ctx._popups.length, 1);
+    assert.equal(d.ctx._popups[0].id, 'session-code-modal');
     return d;
 }
 
