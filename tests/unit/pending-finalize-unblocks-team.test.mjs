@@ -47,6 +47,7 @@ const app = (() => {
         method(APP, '_restoreSubmitButtonAffordance'),
         method(APP, '_pendingDocIsForCurrentLocation'),
         method(APP, '_onPendingSubmissionAppeared'),
+        method(APP, '_showPendingSubmission'),
         method(APP, '_onPendingSubmissionFinalized'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func

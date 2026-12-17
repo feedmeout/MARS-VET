@@ -263,6 +263,31 @@ test('the dialogue guide matches the selected character, including a non-ASCII f
     }
 });
 
+test('MV-X-31: colliding guide names keep distinct selections through rename, draft reload and publish', async () => {
+    const { hub, chars, scenes, storage } = wizard();
+    for (const name of ['Ana Maria', 'Ana-Maria', 'Ana Maria']) {
+        hub.addCharacter();
+        chars.lastElementChild.querySelector('.char-name').value = name;
+    }
+    hub.goToStep(3);
+    const select = scenes[0].querySelector('.scene-character');
+    const ids = select.children.map(option => option.value);
+    assert.deepEqual(ids, ['ana_maria', 'ana_maria_2', 'ana_maria_3']);
+    select.value = ids[1];
+    chars.children[1].querySelector('.char-name').value = 'Guide';
+    hub.saveStoryDraft();
+    const next = wizard(storage);
+    next.hub.clSwitchSubtab('content-editor');
+    next.field('story-draft-list').children[0].querySelector('button').click();
+    assert.equal(next.scenes[0].querySelector('.scene-character').children[1].value, ids[1]);
+    await next.hub.publishStory();
+    const [story] = next.docs.values();
+    assert.deepEqual(Array.from(story.characters, c => c.id), ids);
+    const _guide = { characters: story.characters, locationCharacterId: story.locations[0].characterId };
+    const speaker = loadMethod(repoSource('ar-app/js/dialogue-system.js'), '_guideSpeaker', { window: {} });
+    assert.equal(speaker.call({ _guide, resolveAvatarGlyph() {} }).name, 'Guide');
+});
+
 test('templates promise no scene count and the banner describes a planning guide', async () => {
     const { hub, prompts } = wizard();
     await hub.selectTemplate('ripple');

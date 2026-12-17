@@ -71,6 +71,7 @@ function race({ write, onLine = true }) {
         _localFallbackDocIds: null, _activePendingDocId: null, _activePendingStrip: null,
         _pendingCommitTimer: null,
         _setWritingSurfacesReadOnly() {}, _isDesignatedWriter() { return true; },
+        _pendingDocIsForCurrentLocation() { return true; },
         _restoreSubmitButtonAffordance() { calls.restore++; },
         _localSubmitFallback() { calls.local++; },
     };
@@ -78,7 +79,7 @@ function race({ write, onLine = true }) {
     const fn = new Function('pendingWrite', 'submitContext', 'navigator', 'MARSVETApp',
         'console', 'setTimeout', 'clearTimeout', 'Set',
         region + '\nreturn (why) => goLocal(why);');
-    const goLocal = fn.call(self, write, { key: 'k', locationIndex: 0 }, { onLine },
+    const goLocal = fn.call(self, write, { key: 'k', scenarioId: self.currentScenario.id, locationIndex: 0 }, { onLine },
         { OFFLINE_SUBMIT_TIMEOUT_MS: 6000 },
         { warn(...a) { calls.why.push(String(a[0])); }, error() {}, log() {} },
         (cb) => { timers.push(cb); return timers.length; }, () => {}, Set);

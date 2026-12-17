@@ -111,6 +111,35 @@ test('MV-X-01: a real submission survives reload, Undo removes its receipt and k
     assert.equal(watcher.app.finish, true);
 });
 
+test('MV-X-01: only a newer unsubmitted team draft on a healthy read invalidates a local receipt', () => {
+    const store = new Map();
+    const { app } = page(store);
+    app._saveSubmissionReceipt(app._teamDraftId());
+    const key = 'marsvet-submitted-t__s__loc1';
+    const at = Number(store.get(key));
+    const draft = { submitted: false, text: 'Draft', updatedAt: at };
+    const truth = { drafts: [null, draft] };
+    const resolve = (device, data) => device._resolveLocationResponse({ 's-loc1': 'Report' }, 1, data, true);
+    assert.equal(resolve(app, truth).text, 'Report');
+    draft.updatedAt++;
+    assert.equal(resolve(app, { ...truth, degraded: true }).text, 'Report');
+    const resumed = page(store).app;
+    assert.equal(resolve(resumed, null).text, 'Report');
+    assert.equal(resolve(resumed, truth), null);
+    assert.ok(!store.has(key));
+    assert.equal(resolve(app, truth), null);
+    assert.equal(resolve(app, null), null);
+    assert.ok(at > 1);
+});
+
+test('MV-X-01: a receipt saved before receipts carried a time still counts', () => {
+    const store = new Map([['marsvet-submitted-t__s__loc1', '1']]);
+    const { app } = page(store);
+    const truth = { drafts: [null, { submitted: false, text: 'Draft', updatedAt: Date.now() }] };
+    assert.equal(app._resolveLocationResponse({ 's-loc1': 'Report' }, 1, truth, true).text, 'Report');
+    assert.equal(store.get('marsvet-submitted-t__s__loc1'), '1');
+});
+
 for (const surface of ['ta', 'form']) {
     test('MV-X-02: the ' + surface + ' timer saves under the key captured on input', () => {
         const p = page();
@@ -220,6 +249,7 @@ test('MV-C-25: a replacement gets a new version and rejects the previous Undo an
 
 function pendingPage() {
     const p = page();
+    delete p.app._setWritingSurfacesReadOnly;
     const strips = [], commits = [], undos = [];
     p.window.MarsStates = { renderUndoStrip(opts) {
         const strip = { ...opts, dismissed: false, dismiss() { this.dismissed = true; } };
@@ -251,6 +281,42 @@ test('MV-C-25: a new version restarts the strip and timer once, with the right v
     assert.deepEqual(undos, [['a', 'recorder', 11]]);
     for (const fn of timers.keys()) fn();
     assert.deepEqual(commits, [['a', 11]]);
+});
+
+test('MV-C-26: returning restores the pending report without restarting it, and local Undo handles stay independent', () => {
+    const { app, appear, data, strips, timers, ta, button, window, undos } = pendingPage();
+    const id = 't__s__loc1';
+    const other = { ...data, locationIndex: 0 };
+    appear(id, data);
+    const [timer] = timers.keys();
+    app._hideUndoStrips();
+    app.currentLocationIndex = 0;
+    app._applyWritingRoleGate = () => app._setWritingSurfacesReadOnly(false);
+    app.showWritingTask();
+    assert.ok(!ta.readOnly && !button.disabled && strips[0].dismissed);
+    app.currentLocationIndex = 1;
+    app.showWritingTask();
+    assert.ok(ta.readOnly && button.disabled);
+    assert.equal(button.dataset.pending, 'true');
+    assert.equal(button.textContent, '✓ Submitted');
+    assert.equal(strips.length, 2);
+    assert.equal(strips[1].pendingUntil, strips[0].pendingUntil);
+    assert.deepEqual([...timers.keys()], [timer]);
+    strips[1].onUndo();
+    assert.deepEqual(undos, [[id, 'recorder', data.version]]);
+    app._onPendingSubmissionRemoved(id, data);
+    const disposed = [];
+    window.MarsStates.showUndoWindow = () => {
+        const index = app.currentLocationIndex;
+        return { dispose() { disposed.push(index); } };
+    };
+    app._localSubmitFallback({ ...data, key: 's:1' });
+    app.currentLocationIndex = 0;
+    app._localSubmitFallback({ ...other, key: 's:0' });
+    app._onPendingSubmissionRemoved(id, data);
+    assert.deepEqual(disposed, [1]);
+    app._onPendingSubmissionFinalized('t__s__loc0', other);
+    assert.deepEqual(disposed, [1, 0]);
 });
 
 test('MV-C-26: other stations have their own timers and never lock or clear this report', () => {

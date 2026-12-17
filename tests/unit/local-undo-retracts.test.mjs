@@ -118,7 +118,7 @@ test('case 4: what Undo already did is unchanged — marker cleared, event logge
     trace.strip.onUndo();
     assert.equal(app._writingAnalyticsCommitted.has(ctx.key), false);
     assert.equal(app._persisted, true);
-    assert.equal(app._localFallbackUndo, null);
+    assert.equal(app._localFallbackUndo.has(DOC_ID), false);
     assert.ok(trace.events.some((e) => e.name === 'writing_submission_undone'));
 });
 
