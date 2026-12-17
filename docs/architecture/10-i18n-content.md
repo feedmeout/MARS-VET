@@ -189,7 +189,9 @@ that repaint on it: `ar-app/js/vocab.js`, `ar-app/js/tour.js` (`state.onLangChan
 
 Every student page (`index.html`, `scene-viewer.html`, `student-login.html`,
 `paper-survey.html`, `research-questionnaire.html`) carries the same switch
-since 2 Dec 2026: a `.mv-lang-switch` group with two buttons, `ΕΛ` then `EN`,
+since 2 Dec 2026, and the demo's start page (`demo.html`) since the owner's
+decision of 18 Dec 2026 (before, it had its own «EN | ΕΛ», English first): a
+`.mv-lang-switch` group with two buttons, `ΕΛ` then `EN`,
 the one in use marked with `aria-pressed="true"`. Each option is named in its
 own language (`aria-label="Ελληνικά"` / `"English"`, with `lang`), and the
 group is named "Language" / «Γλώσσα» in the page's language. Each option is at
@@ -200,7 +202,11 @@ their language changes (`app.js` `updateLanguageToggleUI`, the applier in
 `login-i18n.js`, `scene-viewer.html` `applyChromeLang`, the two kiosk pages'
 `applyLang`). Each page keeps its own switching function, called with the
 option's language (`toggleLanguage('el')`, `LoginI18n.choose('el')`,
-`toggleLang('el')`); a tap on the option in use changes nothing.
+`toggleLang('el')`); a tap on the option in use changes nothing. The demo's
+start page wires the two options in `js/pages/demo/language.js`, which keeps
+its own memory: the browser's language until the visitor picks one, the
+choice kept for the tab and written to the two demos' own copies of the
+language key (`demo-open:`, `demo-cam:`), never the real one.
 
 It replaced a single button that showed the language in use as a code
 (`EN` / `ΕΛ`, and `EL` in Latin letters on the AR page), which a Greek

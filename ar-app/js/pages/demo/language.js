@@ -73,9 +73,8 @@
             var v = t(el.getAttribute('data-t-alt'));
             if (v) el.setAttribute('alt', v);
         });
-        document.querySelectorAll('.lang button').forEach(function (b) {
-            b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
-        });
+        // The shared «ΕΛ | EN» switch marks the option in use (js/lang-switch.js).
+        if (window.MarsvetLangSwitch) window.MarsvetLangSwitch.paint(lang);
         if (window.LoginI18n && consentShown) window.LoginI18n.apply(lang);
     }
     function remember() {
@@ -93,7 +92,7 @@
             }
         } catch (e) { /* storage unavailable: the page only */ }
     }
-    document.querySelectorAll('.lang button').forEach(function (b) {
+    document.querySelectorAll('.mv-lang-switch .mv-lang-opt').forEach(function (b) {
         b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); paint(); remember(); });
     });
     // Entering a demo carries the language over.
