@@ -624,7 +624,6 @@
         .ra-field { display: block; margin-top: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-light); }
         .ra-arrange-main input[type="text"], .ra-arrange-main input[type="date"], .ra-arrange-main textarea { width: 100%; padding: 7px 9px; border: 1px solid #B6C0CA; border-radius: 6px; font: inherit; font-size: 0.9rem; }
         .ra-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0 12px; }
-        .ra-plan { grid-column: 1 / -1; margin: 4px 0 0; font-size: 0.82rem; color: var(--text-light); }
         .ra-table-choice { margin: 8px 0 0; padding: 6px 10px 8px; border: 1px solid var(--border); border-radius: 6px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
         .ra-table-choice legend { padding: 0 4px; font-size: 0.82rem; font-weight: 600; color: var(--text-light); }
 
@@ -5000,6 +4999,16 @@ Remember to:
             </p>
 
             <div style="background: #D8E6ED; padding: 20px; border-radius: 6px; margin-bottom: 20px;">
+                <!-- The study the export is cut to (analytics/study-windows.js):
+                     All dates, or a study the Research programme below gives days.
+                     Filled when the Admin tab opens. -->
+                <div style="margin-bottom: 15px;">
+                    <label for="export-study" style="display: block; font-weight: 600; margin-bottom: 4px;" data-i18n="hub.admin.export.study.label">Study</label>
+                    <select id="export-study" aria-describedby="export-study-hint" style="min-width: 240px; max-width: 100%; padding: 6px 8px; border: 1px solid var(--border, #D0D7DE); border-radius: 6px;">
+                        <option value="" data-i18n="hub.admin.export.study.all">All dates</option>
+                    </select>
+                    <p id="export-study-hint" style="margin: 4px 0 0; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.admin.export.study.hint">A study keeps only the records dated on its days. The list shows the studies given days in the Research programme. With two or more, the export also lists any learner seen in two studies.</p>
+                </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
                     <button class="btn btn-primary" data-on-click="exportDataCSV()"><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="hub.admin.export.csv">Export CSV</span></button>
                     <button class="btn btn-outline" data-on-click="exportDataJSON()"><span class="micon micon-clipboard-list" aria-hidden="true"></span> <span data-i18n="hub.admin.export.json">Export JSON</span></button>
@@ -5089,6 +5098,12 @@ Remember to:
     <!-- The paper arm's observer-coding scheme: the printed coding sheet in
          the station kit and the Grading pane's entry form read it. -->
     <script src="js/observer-codes.js"></script>
+    <!-- A team report credited to its Recorder's session in the exports.
+         MUST load before the export module, which falls back to the
+         committing device's session without it. -->
+    <script src="analytics/report-credit.js"></script>
+    <!-- The studies an export can be cut to, from researchStages. -->
+    <script src="analytics/study-windows.js"></script>
     <script src="analytics/data-export.js"></script>
 
     <!-- Class-centric UX AppState (must load before inline scripts that reference it) -->

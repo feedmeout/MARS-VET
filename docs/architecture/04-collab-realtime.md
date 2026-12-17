@@ -531,7 +531,14 @@ an undo, `onFinal` fires the analytics commit on the transaction winner's flip.
 **Undo** is a delete transaction (`undoSubmission`; idempotent, loses
 the race to commit silently). **Commit** is a transaction flipping
 `status:'final'` plus `finalizedAt`/`finalizedBy` (`commitSubmission`);
-the first device past the deadline wins. The recovery scan auto-commits stale
+the first device past the deadline wins, and the winner is the one device that
+logs the report's `writing_submission`, under its own session, with the
+submitter in `data.recorderStudentId`. A device whose student has withdrawn or
+declined does not commit (`commitSubmission` returns `consent-withdrawn`
+before any transaction), since it could not record the report: the report
+waits for a consenting teammate's timer, or for the rescue on the next load of
+a team device. The research exports credit the report to the submitter's
+session (`ar-app/analytics/report-credit.js`, seam `REPORT-CREDIT-RECORDER`). The recovery scan auto-commits stale
 pendings on the initial snapshot only, with staleness measured from the
 document's *server* timestamp when present so a fast teammate clock
 cannot destroy the team's undo window. `app.js` races the write against
@@ -866,7 +873,12 @@ Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
 (`initCASESFramework()` and `startScenario()`).
 
 - **Typing and turn analytics**: `trackTypingActivity` is bound to the
-  writing textarea's `input` event (`app.js`). One turn per 5 s window
+  `input` event of both writing surfaces (`app.js` `showWritingTask`): the
+  free-writing textarea passes its text, and the structured template of the
+  full-support weeks passes the words typed into its blanks
+  (`_getWritingResponseStats().userText`), never its printed labels, so
+  `turn_balance` counts typing turns the same way at every support level
+  (seam `STRUCTURED-TYPING-TURNS`). One turn per 5 s window
   — the CASES `collaborative_contribution` call shares the same
   throttle as `recordTurn`, so a sentence is one turn, not dozens.
   That CASES payload carries `locationIndex`, because

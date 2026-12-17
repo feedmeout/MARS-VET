@@ -125,7 +125,11 @@ test('and the export collapses any duplicate that still reaches it', () => {
     const at = b.indexOf('async getEvents(dateRange = null) {');
     assert.notEqual(at, -1);
     const fn = b.slice(at, b.indexOf('\n    }', at));
-    assert.match(fn, /return this\._dedupeByEventId\(events\)\.sort\(/);
+    // Deduped and ordered, cut to the chosen study's days, then handed to the
+    // team-report credit (REPORT-CREDIT-RECORDER), which moves reports between
+    // sessions but never adds or drops an event.
+    assert.match(fn, /const ordered = this\._dedupeByEventId\(events\)\.sort\(/);
+    assert.match(fn, /return this\._creditTeamReports\(this\._cutToStudy\(ordered, 'timestamp'\), dateRange\);/);
     assert.ok(!/^\s*return events;\s*$/m.test(fn), 'raw events must not be returned');
 
     const d = body(b, '_dedupeByEventId(events) {');

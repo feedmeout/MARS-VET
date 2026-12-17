@@ -67,19 +67,15 @@
     // study's id never changes, whatever its paper ends up numbered; the paper
     // code is the owner's shorthand and shows only in Arrange. `archive` names
     // the study's imported records (researchArchive/{archive}); the others
-    // record on the platform itself. `planned` holds the first and last days
-    // of data collection booked for a study still to run
-    // (the project plan): its card shows them until the owner sets
-    // the study's own days in Arrange, and they never make a study Under way
-    // or Completed. The two classroom evaluations are one data collection.
+    // record on the platform itself. No study's days are written here: the
+    // owner sets a platform study's first and last days in Arrange, which
+    // saves them to its researchStages document, and until then its card
+    // reads "Dates to be set" under a Planned badge.
     const PROGRAMME = [
         { id: 'teacher-evaluation', name: 'Teacher evaluation', paper: 'PX', archive: 'PX' },
-        { id: 'formative-evaluation', name: 'Formative evaluation (experts and learners)', paper: 'P3',
-            planned: { from: '2027-01-11', to: '2027-02-12' } },
-        { id: 'classroom-evaluation-1', name: 'Classroom evaluation 1', paper: 'P4',
-            planned: { from: '2027-03-01', to: '2027-04-22' } },
-        { id: 'classroom-evaluation-2', name: 'Classroom evaluation 2', paper: 'P5',
-            planned: { from: '2027-03-01', to: '2027-04-22' } },
+        { id: 'formative-evaluation', name: 'Formative evaluation (experts and learners)', paper: 'P3' },
+        { id: 'classroom-evaluation-1', name: 'Classroom evaluation 1', paper: 'P4' },
+        { id: 'classroom-evaluation-2', name: 'Classroom evaluation 2', paper: 'P5' },
     ];
     // The ids isValidResearchStage accepts for each kind of stage: an
     // archive study's own id, and for a study run on the platform either a
@@ -262,13 +258,6 @@
         }
         const known = stageStatus(stage.from, stage.to, day);
         return known || (programmeStudy(stage) ? 'planned' : null);
-    }
-
-    /** The booked days of a programme study with no days of its own, as one span; '' otherwise. */
-    function plannedRange(stage) {
-        const p = programmeStudy(stage);
-        if (!p || !p.planned || stage.from || stage.to) return '';
-        return formatRange(p.planned.from, p.planned.to);
     }
 
     /**
@@ -555,7 +544,7 @@
         const started = status === 'now' || status === 'done' || (!status && !programmeStudy(stage));
         return h('article', { class: 'ra-stage ra-platform', 'data-stage': stage.id },
             stageHead(number, stageName(stage), status),
-            h('p', { class: 'ra-meta', text: range || plannedRange(stage) || _t('hub.ra.noDates', 'Dates to be set') }),
+            h('p', { class: 'ra-meta', text: range || _t('hub.ra.noDates', 'Dates to be set') }),
             stage.note ? h('p', { class: 'ra-note', text: stage.note }) : null,
             started ? h('p', { class: 'ra-where', text: _t('hub.ra.platformWhere', 'Its sessions, events and questionnaires are in the platform itself: Analytics shows them, and Data Export above downloads them.') }) : null,
             started ? h('div', { class: 'ra-actions' },
@@ -859,9 +848,7 @@
         const day = (key, label) => h('div', {},
             h('label', { class: 'ra-field', for: id(key) }, label),
             h('input', { type: 'date', id: id(key), class: `ra-${key}`, value: stage[key], oninput: (e) => { stage[key] = e.target.value; } }));
-        const plan = plannedRange(stage);
-        return h('div', { class: 'ra-dates' }, day('from', _t('hub.ra.from', 'First day')), day('to', _t('hub.ra.to', 'Last day')),
-            plan ? h('p', { class: 'ra-plan', text: fill(_t('hub.ra.planned', 'Planned: {range}'), { range: plan }) }) : null);
+        return h('div', { class: 'ra-dates' }, day('from', _t('hub.ra.from', 'First day')), day('to', _t('hub.ra.to', 'Last day')));
     }
 
     function tablesChoice(stage) {
@@ -1020,7 +1007,6 @@
         canonicalJson, collectionHashText, csvField, buildCsv, sha256Hex, verifyTable, mergeStages,
         stageDocument, stageProblems, newStageId, formatDay, formatRange, tableName, today, stageStatus,
         codebookFile, codebookHints, REPLAYS, PROGRAMME, STAGE_ID, programmeStudy, stageName, studyStatus,
-        plannedRange,
         LIMITS: { LABEL_MAX, NOTE_MAX, ORDER_MAX, HIDDEN_MAX, ROW_CAP },
     };
 }(typeof window !== 'undefined' ? window : globalThis));

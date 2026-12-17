@@ -1354,6 +1354,64 @@
         },
         notFolded: 'No correction is applied: the terms are a change to the scaffold, not an error. Split ' +
             'word-bank use and scenario-term counts at the two stations on the date; elsewhere nothing changed.'
+    }, {
+        id: 'STRUCTURED-TYPING-TURNS',
+        metric: 'turn_balance and the typing turns it counts (cases_collaborative_contribution, action "typing"), and ' +
+            'the CASES words contributed per role',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 18 December 2026 (owner\'s decision) typing in the structured template counts as typing turns, ' +
+            'as typing in the free-writing box always has: one cases_collaborative_contribution per 5-second turn, ' +
+            'with the role and the words typed into the blanks, never the template\'s printed labels. The template is ' +
+            'the writing surface of the full-support weeks and of a station whose support a teacher raised. Before, ' +
+            'only the free-writing box counted, so a team writing in the template logged no typing turns there and ' +
+            'its turn_balance rested on shares and votes alone.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff. Only pilot records precede it.',
+        detection: 'No event of its own: date the AR rows by the deploy date. The station\'s support level ' +
+            '(scaffolding_level_per_session, and scaffolding_intensity_delivered after a teacher\'s bump) says which ' +
+            'stations were written in the template.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: turns that were not logged cannot be recovered. Treat turn_balance at ' +
+            'template stations before the date as blind to typing, or leave those pilot rows out; free-writing ' +
+            'stations and paper rows are untouched.'
+    }, {
+        id: 'REPORT-CREDIT-RECORDER',
+        metric: 'whose session carries a team report (writing_submission: written_output_text, word_count, ' +
+            'professional_vocab_ratio, and the per-student averages and session totals built on them)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 18 December 2026 (owner\'s decision) the research exports credit each team report to the ' +
+            'session of the student who submitted it, data.recorderStudentId (the Recorder, or the teammate holding ' +
+            'the Recorder\'s seat): that student\'s session for the same teacher and scenario, the latest that ' +
+            'started at or before the report was logged, so the report\'s text, word count and vocabulary count with ' +
+            'the Recorder\'s participant id, role and condition. Before, a report counted in the session of whichever ' +
+            'teammate\'s device committed it when the 30-second undo window closed, which was often not the ' +
+            'Recorder\'s, since Recorders leave for the AR view inside the window. From the same day a device whose ' +
+            'student has withdrawn no longer commits a report: the report waits for a consenting teammate\'s ' +
+            'device, which commits and records it, where before such a win left it recorded nowhere.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: false,
+        boundaryNote: 'The crediting is done by the export and nothing stored changes, so every export made after ' +
+            'the deploy credits every report, the pilot records included, and no export made before it did. The ' +
+            'refusal on a withdrawn device reaches a device when it loads the bundle deployed after the merge.',
+        detection: 'A writing_submission whose data.recorderStudentId differs from its participantId was committed ' +
+            'by a teammate\'s device, and the export places it in the Recorder\'s session. One whose Recorder has no ' +
+            'such session in the read (out of the export\'s days, or marked for erasure) stays in the session that ' +
+            'committed it.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The stored events keep the committing session, so the earlier attribution can be rebuilt from ' +
+            'the events (sessionId, participantId) beside data.recorderStudentId. Per-student and per-session ' +
+            'writing columns of files exported before the change are not comparable with later ones: export again ' +
+            'rather than join old and new files.'
     }],
     };
     }

@@ -177,6 +177,8 @@ function marsvetExportSeams() {
  * @param {number}   [opts.delayMs] wait before the download, to stagger it after the
  *                                  CSVs the caller is downloading (browsers drop a
  *                                  burst of simultaneous downloads)
+ * @param {object}   [opts.study]   the study the files are cut to
+ *                                  (analytics/study-windows.js); none for all dates
  * @returns {string} the register's filename
  */
 function marsvetDownloadDiscontinuityRegister(opts = {}) {
@@ -192,7 +194,18 @@ function marsvetDownloadDiscontinuityRegister(opts = {}) {
         // downloaded with": a caller that does not know its file names still
         // ships the register.
         appliesTo: files
-    }, marsvetExportSeams()), null, 2);
+    }, opts.study ? {
+        // The study the files are cut to (analytics/study-windows.js). Absent
+        // when they hold every date.
+        study: {
+            id: opts.study.id, label: opts.study.label, from: opts.study.from, to: opts.study.to,
+            cut: 'Only the records dated on the study\'s days, read as calendar days in the exporting ' +
+                'browser\'s time zone: sessions (startTime), events (timestamp), the questionnaires and ' +
+                'the paper micro-surveys (timestamp), and every table built from them. The tables with no ' +
+                'date of their own (schools, teachers, classes, teams, paper_progress, observer_codes, ' +
+                'id_crosswalk) hold every date.'
+        }
+    } : {}, marsvetExportSeams()), null, 2);
     const save = () => {
         try {
             const blob = new Blob([body], { type: 'application/json' });
@@ -933,6 +946,18 @@ class DataExportManager {
         });
         if (lines.length === 0) return 'No id crosswalk data';
         return [cols.join(','), ...lines].join('\n');
+    }
+
+    /**
+     * The learners seen in two studies' windows (analytics/study-windows.js,
+     * built by the hub's Admin export), for an analyst to leave out: no
+     * learner takes part in two studies. One row per teacher and pseudonym.
+     */
+    studyOverlapToCSV(rows) {
+        const cols = ['teacher_id', 'student_id', 'studies', 'first_day', 'last_day'];
+        if (!Array.isArray(rows) || rows.length === 0) return 'No study overlap data';
+        return [cols.join(','), ...rows.map((r) =>
+            cols.map((c) => this.escapeCSV(r[c] === null || r[c] === undefined ? '' : r[c])).join(','))].join('\n');
     }
 
     /** The same rows for the JSON bundle. */
@@ -2267,12 +2292,12 @@ class DataExportManager {
         // dedupe (see _dedupeByEventId) is applied here — the path the
         // hub and dashboard exports take — and not only inside getEvents.
         if (Array.isArray(injectedSessions)) {
-            return injectedSessions.map(rec => ({
+            return this._creditTeamReportRecords(injectedSessions.map(rec => ({
                 session: (rec && rec.session) || {},
                 events: this._dedupeByEventId((rec && rec.events) || []),
                 _sessionId: (rec && rec.session &&
                     (rec.session.sessionId || rec.session.id)) || null
-            }));
+            })));
         }
         const ids = safeParseStored('la_sessions', []);
         const out = [];
@@ -2293,6 +2318,27 @@ class DataExportManager {
             }
         });
         return out;
+    }
+
+    /**
+     * Each team report moved to the record of the student who submitted it
+     * (analytics/report-credit.js, seam REPORT-CREDIT-RECORDER): the device
+     * that commits a report logs it in its own session, often a teammate's,
+     * and every table here groups by record, so without the move the
+     * teammate's row would carry the Recorder's text and word count. Only the
+     * teacher-side records: a student's own localStorage holds no teammate's
+     * session to move to.
+     * @private
+     */
+    _creditTeamReportRecords(records) {
+        if (!records.some(r => r.events.some(e => e && e.eventType === 'writing_submission'))) return records;
+        const RC = window.MARSVET_ReportCredit;
+        if (!RC || typeof RC.creditTeamReportRecords !== 'function') {
+            console.error('[DataExport] analytics/report-credit.js is not loaded — ' +
+                'each team report stays in the session of the device that committed it');
+            return records;
+        }
+        return RC.creditTeamReportRecords(records);
     }
 
     exportRashomonSharing(format = 'json', injectedSessions = null) {
@@ -3046,7 +3092,8 @@ class DataExportManager {
                 marsvetDownloadDiscontinuityRegister({
                     files: [`learning_analytics_${dateStr}.csv`, `rashomon_sharing_${dateStr}.csv`,
                             `session_log_${dateStr}.csv`],
-                    delayMs: 1500
+                    delayMs: 1500,
+                    study: options.study
                 });
             }
             return;

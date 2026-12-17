@@ -1013,6 +1013,10 @@ live-sync), and the role responsibility table.
   `pseudonymised_ids` (`fetchIdCrosswalk`). **7 CSVs** plus
   `known_discontinuities_<date>.json` (the seam register a CSV cannot carry; see
   06-research-analytics.md), or one JSON bundle with the register in its metadata.
+  A **Study** selector above the buttons (filled by `loadExportStudies` when the
+  Admin tab opens) cuts the export to a study's days; with two or more studies an
+  eighth CSV, `study_overlap`, lists the learners seen in two (06-research-analytics.md,
+  "Cutting an export to one study").
   All reads pass `MarsErasure.keep()`. Each read goes through
   `adminExportRead`, which shares it with any Admin Export in the minute after
   it lands (keyed on the signed-in account, its scope and the query), so taking

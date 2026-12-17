@@ -376,7 +376,7 @@ Emitted by `js/cases-framework.js` `logResearchEvent`, which prefixes `cases_`:
 | `cases_cases_session_start` | `scenarioId, teamRoles, teamSize, timestamp` — note the double prefix: `CASES.initializeScenario()` passes `'cases_session_start'` into a helper that prepends `cases_` | yes |
 | `cases_exclusive_info_viewed` | `role, locationIndex, infoId, timestamp, viewed` | yes (2 callers) |
 | `cases_info_sharing` | `role, method, infoId, locationIndex, timestamp` | yes (`app.js markInfoShared`, `js/rashomon-narrative.js`) — deduped at source on `(role, locationIndex)` |
-| `cases_collaborative_contribution` | contribution record with `role` | yes (`js/collaboration-ui.js`) |
+| `cases_collaborative_contribution` | contribution record with `role` | yes (`js/collaboration-ui.js`), once per 5 s typing turn on either writing surface: the free-writing box and, from 18 December 2026, the structured template, which passes only the words typed into its blanks (seam `STRUCTURED-TYPING-TURNS`) |
 | `cases_info_integration_validation` | varies by branch: the two inner emits carry the graded payload (`locationIndex, score, graded, factualCorrect/Total, openEarned/Total, integrationMatched/Total, missingElements`); the wrapper's fallback carries `locationIndex, score, unvalidated, guarded, missingElements` | yes, on every path — `validateInfoIntegration` counts the inner emits and emits itself when none fired, covering the six early returns |
 | `cases_negotiation_event`, `cases_decision_voting`, `cases_narrative_branch`, `cases_spatial_movement`, `cases_marker_interaction`, `cases_location_dwell_time` | — | **no**: their `cases-framework` methods have no callers |
 
@@ -758,6 +758,10 @@ converters over data fetched by their host page.
 `window.DataExport`. Loaded by `ar-app/hub.html` **and**
 `ar-app/analytics/teacher-dashboard.html`. The module is the export that ships.
 
+`_resolveSessionRecords` dedupes each injected record's events by `eventId`,
+then moves each team report to the record of the student who submitted it
+(`_creditTeamReportRecords`, see "Team reports are the Recorder's" below).
+
 **The three session-derived tables** (`exportAllTables(format, injectedSessions)`;
 CSV triggers three staggered downloads, JSON returns one bundle with
 `exportMetadata` including `marsvetExportSeams()`):
@@ -829,8 +833,8 @@ observed `locationIndex` (never defaulted to 0), `total_words_written` sums the
 `collaborationMetrics.interdependenceScore` and is never reconstructed.
 
 **The instrument tables** — converters the hub calls with docs it fetched
-(`exportDataCSV()` in `ar-app/hub.html` downloads seven CSVs; `exportDataJSON()`
-builds one bundle):
+(`exportDataCSV()` in `ar-app/hub.html` downloads seven CSVs, eight with the
+study overlap list; `exportDataJSON()` builds one bundle):
 
 | Table | Columns |
 |---|---|
@@ -838,6 +842,7 @@ builds one bundle):
 | `paper_micro_surveys` | `id, station_id, student_id, timestamp, self_shared_info, speaking_amount, team_discussed` |
 | `paper_progress` | `class_id, week, student_id, attended, station1_done, station2_done, writing_grade` — the free-text teacher `note` is dropped |
 | `id_crosswalk` | `pseudo_id, provisional_id, assigned_at` |
+| `study_overlap` | `teacher_id, student_id, studies, first_day, last_day` (`studyOverlapToCSV`): the learners seen in two studies' windows, with two or more studies; see "Cutting an export to one study" |
 
 Column order is a contract: every added column in `data-export.js` is
 **appended**, and the source says so at each site.
@@ -887,6 +892,26 @@ that asks the same query, keyed on the signed-in account, the read scope and
 the query's constraints, for a minute after the read lands and for the whole
 of an `exportAllTables` batch. One **Download all tables** therefore reads
 each collection once (it read `sessions` 7 times and `events` 4 times).
+
+`getEvents()` dedupes by `eventId`, orders by time and then credits each team
+report to the session of the student who submitted it (`_creditTeamReports`,
+over the sessions `getSessions` reads for the same days, which the memo makes
+free), so every table built from it reads the report as the Recorder's.
+
+**Team reports are the Recorder's** (`ar-app/analytics/report-credit.js`, seam
+`REPORT-CREDIT-RECORDER`). A report is logged once, as a `writing_submission`,
+by the device that wins the commit when the 30 s undo window closes, in that
+device's own session; the Recorder often leaves for the AR view inside the
+window, so the winner is often a teammate. The event names the submitter in
+`data.recorderStudentId`. Both export modules move such an event to that
+student's session for the same teacher and scenario (the scenario read from
+`data.pendingSubmissionId`, else the committing session's), the latest that
+started at or before the event, so its text, word count and vocabulary count
+with the Recorder's participant id, role and condition. An event whose
+Recorder has no such session in the read stays where it was logged. Nothing
+stored changes: the hub's grading still reads the one `writing_submission` per
+report. Both pages load `report-credit.js` before the export modules; without
+it each module logs an error and leaves the reports where they were logged.
 
 | Table | Grain | Notable columns |
 |---|---|---|
@@ -1139,6 +1164,8 @@ every page that loads an export module must load it first. It publishes
 | `CARD-PICTURES` (discontinuity) | From 11 December 2026 the class station cards the hub prints carry no QR code (the student app opens each station and the camera finds its card; cards printed before keep theirs, which opens its station straight in the scene viewer), and the camera knows the cards of the scenario's other stations: one in view is named ("The card in the camera is for Station 2. Your team is at Station 1."), never drawn on, and the 10-second rule that falls back to the screen view (`no_lock`) waits while it is in view. The same build logs `ar_camera_other_card` for each sighting (the stations table's `ar_camera_other_cards` and `ar_camera_other_card_stations`). AR arms; the screen view and paper rows are untouched. |
 | `INFO-PAGES` (discontinuity) | From 11 December 2026 (owner's phone test) Station Info, Characters and a character's line open as pages under the header that cover the scene, the findings panel and the bar, as Decide does (`DECIDE-PAGE`); the header's Back or the page's × closes them. Before, they opened in the findings panel's place under the scene (`ONE-LAYER`), with the scene and the bar in view. What they say is unchanged, and the collaboration nudge still waits while one is open. No event of its own: date AR rows by the deploy; `character_line_opened` is logged as before. AR arms; paper rows are untouched. |
 | `DECIDE-CLOSES` (discontinuity) | From 12 December 2026 (owner's test) a teammate's tap on an option closes the Decide page; a line over the station's name says what they suggested and to whom, and the Decide button reopens the page, where another tap changes it. The team's answer, when it comes in with the page closed, is said on the same line, and the button reads "See answer" until the page is opened. Before, the page stayed open until the header's Back, and nothing on the scene said that the answer had come. The sender's page, the discussion window and the logged events are unchanged. No event of its own: date AR rows by the deploy. AR arms; paper rows are untouched. |
+| `STRUCTURED-TYPING-TURNS` (discontinuity) | From 18 December 2026 (owner's decision) typing in the structured template counts as typing turns, as typing in the free-writing box always has: one `cases_collaborative_contribution` per 5 s turn, with the role and the words typed into the blanks, never the template's printed labels. The template is the writing surface of the full-support weeks and of a station whose support a teacher raised; before, a team writing there logged no typing turns and its `turn_balance` rested on shares and votes alone. No event of its own: date AR rows by the deploy (only pilot records precede it); the station's support level says which stations were written in the template. |
+| `REPORT-CREDIT-RECORDER` (discontinuity) | From 18 December 2026 (owner's decision) the research exports credit each team report to the session of the student who submitted it (`data.recorderStudentId`), not of the teammate whose device committed it, so per-student and per-session writing columns move to the Recorder. Done at export time over unchanged events, so every export made after the deploy credits every report, pilot records included; files exported before are not comparable on those columns. From the same day a withdrawn device does not commit a report. |
 | `INTERDEP-SHARE-BUTTON` (discontinuity) | `collaboration_score` counts its sharing component where the student had the share button, no longer by arm. Two groups were rescored: `not_assigned` students in role-divided classes (the component was skipped although they could share) and `AR_ASYMMETRIC` students on the training scenario (the component was kept although no arm has the button there, capping a perfect team at 50, or 67 with turn data). The affected rows are detectable, which scoring a row had only partly (`collaboration_score_components`, else the session date). Regular stations of the four arms are untouched. |
 
 If the seam module did not load, each export module's local
@@ -1155,7 +1182,9 @@ tables: the hub's seven-file Admin export (once, for all seven; it passes
 `{register: false}` to `exportAllTables`), `exportAllTables('csv')`, the
 dashboard's per-table CSVs and student-grades CSV, the leaderboard CSV,
 `interaction_logs.csv`, and `ResearchAnalyticsExport.downloadAllExports` /
-`downloadResearchExports`. The analysis pair keeps its own register,
+`downloadResearchExports`. When the files are cut to a study, the register also
+carries `study: {id, label, from, to, cut}`, `cut` saying which tables are cut
+and which hold every date. The analysis pair keeps its own register,
 `analysis_seams_<date>.json`. Outside it by design: the research archive's
 tables (records collected outside the platform) and the Teams tab's roster CSV
 (class management, not the event stream).
@@ -1174,6 +1203,48 @@ counted separately. The cascade is keyed per collection —
 `paper_micro_surveys.studentId`, `pseudonymised_ids.pseudoId`, and others.
 
 ---
+
+### Cutting an export to one study
+
+No learner takes part in two studies, and no platform record carries a study
+id: on the platform a study is its days (owner's decision of 18 December 2026).
+The designated admin sets each platform study's first and last days in the
+hub's Research programme (Arrange studies, `researchStages`). Both research
+export panels, the hub's Admin **Data Export** and the LA dashboard's Research
+Export panel, offer a **Study** selector: **All dates** (the default, which
+cuts nothing) or each platform study with a day set, in the admin's
+order (`ar-app/analytics/study-windows.js`: `readWindows`, `load`,
+`fillSelect`, `scopeOf`). Only the designated admin may read `researchStages`,
+so for anyone else the selector holds All dates alone. `researchStages` holds no
+teacher set, so a study cuts by days alone.
+
+A chosen study keeps only the records dated on its days, both days included,
+each date read as a calendar day in the exporting browser's time zone; a study
+with one day set is that day, as its card reads. Cut: `sessions` by
+`startTime`, `events` by `timestamp`, the questionnaire waves and the paper
+micro-surveys by `timestamp`, and every table built from them (stations,
+sessions, the survey tables, the manipulation check, `analysis_main`,
+`analysis_longitudinal`; the hub's and dashboard's `learning_analytics`,
+`rashomon_sharing`, `session_log` through `cutRecords`, which keeps a session
+started on the days, with its events dated on them). The waves and
+micro-surveys are cut before `_dedupeWave`, so a learner's answer from another
+study's days cannot be the "first" one kept. Not cut, having no date of their
+own: `schools`, `teachers`, `classes`, `teams`, `paper_progress`,
+`observer_codes` and `id_crosswalk`. In `ResearchAnalyticsExport` the page sets
+the scope with `setStudyScope({study, studies})` (the dashboard does it when its
+selector changes); the getters cut with `_cutToStudy`.
+
+With two or more studies the export also lists every participant key (teacher
+and pseudonym) seen in two studies' windows, `study_overlap`
+(`MARSVET_StudyWindows.overlaps`; `ResearchAnalyticsExport.getStudyOverlap`,
+in **Download all tables** and beside the analysis pair; the hub's
+`studyOverlapForExport`, an eighth CSV and `study_overlap` in the JSON bundle),
+built from every date's sessions, questionnaires and micro-surveys whatever
+study is chosen, so an analyst can leave those learners out. A key is listed
+when it has a record on a day of one study that is not a day of the other and
+a record on a day of the other that is not a day of the first: two studies set
+to the same days are one data collection, and a learner seen only on shared
+days cannot be told apart by date. No write and no rules change.
 
 ## The LA dashboard (`ar-app/analytics/teacher-dashboard.html`)
 
@@ -1253,10 +1324,13 @@ JSON and CSV:
 |---|---|
 | Learning Analytics / Rashomon Sharing / Session Log | `DataExport.exportTable*` over `getExportSessions()` (the demo-stripped `_lastMergedData`, or `null` to fall back to localStorage) |
 | Export all (JSON / CSV) | `DataExport.exportAllTables` |
-| Analysis dataset | `ResearchAnalyticsExport.exportAnalysisMain()` + `exportAnalysisLongitudinal()` + `exportSeams()` — three files, staggered 0/600/1200 ms |
+| Analysis dataset | `ResearchAnalyticsExport.exportAnalysisMain()` + `exportAnalysisLongitudinal()` + `exportSeams()` — three files, staggered 0/600/1200 ms, and with two or more studies `exportStudyOverlap()` at 1500 ms |
 | Manipulation check (JSON / CSV) | `exportManipulationCheckDataset` → `ResearchAnalyticsExport.exportManipulationCheck()`, plus `known_discontinuities_<date>.json` |
 | Observer coding (JSON / CSV) | `exportObserverCodingDataset` → `ResearchAnalyticsExport.exportObserverCodes()`, plus `known_discontinuities_<date>.json`; an empty result is reported, pointing to the Grading pane where the codes are typed in |
-| All research tables — **Download all tables** | `downloadAllResearchTables` → `ResearchAnalyticsExport.downloadAllExports({format: 'csv'})`: every table of `exportAllTables()` (schools, teachers, classes, teams, sessions, stations, the three survey waves, the paper tables, the manipulation check, the observer coding, the analysis views), then the register |
+| All research tables — **Download all tables** | `downloadAllResearchTables` → `ResearchAnalyticsExport.downloadAllExports({format: 'csv'})`: every table of `exportAllTables()` (schools, teachers, classes, teams, sessions, stations, the three survey waves, the paper tables, the manipulation check, the observer coding, the analysis views, and with two or more studies the study overlap list), then the register |
+
+Every export of the panel is cut to the study its **Study** selector names
+(All dates by default; see "Cutting an export to one study").
 
 The panel also opens on arrival when the page is loaded with `#research-export`
 (`openResearchExportFromHash`, on `DOMContentLoaded` and `hashchange`). The live
