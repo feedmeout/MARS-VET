@@ -4031,6 +4031,26 @@ const SCENARIOS_DATA = {
                   },
                   "example": "Maintenance neglect was a contributing factor to the equipment failure.",
                   "pronunciation": "/ˈmeɪntənəns nɪˈɡlekt/"
+                },
+                {
+                  "term": "error code",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A short code on a control panel that shows which fault a machine has found",
+                    "el": "Σύντομος κωδικός στον πίνακα ελέγχου που δείχνει ποια βλάβη εντόπισε το μηχάνημα"
+                  },
+                  "example": "Write down the error code and the time it was logged.",
+                  "pronunciation": "/ˈerə kəʊd/"
+                },
+                {
+                  "term": "warning",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A message that tells someone about a danger or a problem before it gets worse",
+                    "el": "Μήνυμα που ενημερώνει κάποιον για έναν κίνδυνο ή ένα πρόβλημα πριν γίνει χειρότερο"
+                  },
+                  "example": "Read every warning in the maintenance history.",
+                  "pronunciation": "/ˈwɔːnɪŋ/"
                 }
               ],
               "roleInstructions": {
@@ -5451,6 +5471,26 @@ const SCENARIOS_DATA = {
                   },
                   "example": "The customer argues the system is not fit for purpose because it cannot cool her apartment adequately.",
                   "pronunciation": "/fɪt fər ˈpɜːpəs/"
+                },
+                {
+                  "term": "salesperson",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A person whose job is to sell products to customers",
+                    "el": "Εργαζόμενος που πουλά προϊόντα σε πελάτες"
+                  },
+                  "example": "The salesperson sold Sofia the unit; the technician installed it.",
+                  "pronunciation": "/ˈseɪlzˌpɜːsn/"
+                },
+                {
+                  "term": "service call",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A call to a company to ask for a technician to come and check a problem",
+                    "el": "Τηλεφώνημα σε μια εταιρεία για να έρθει τεχνικός και να ελέγξει ένα πρόβλημα"
+                  },
+                  "example": "A customer makes a service call to ask for a technician.",
+                  "pronunciation": "/ˈsɜːvɪs kɔːl/"
                 }
               ],
               "roleInstructions": {

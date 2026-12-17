@@ -996,14 +996,23 @@ Two files, two shapes, and a hard coverage rule between them.
 
 `cefr` is the term's vocabulary tier, which the writing word bank filters on
 (a class sees the terms at or below its level's `vocabularyTier`). Every one
-of the 176 entries of the twelve scenarios and training carries one (as
+of the 180 entries of the twelve scenarios and training carries one (as
 does every extension scenario's entry), and a term shared by two scenarios carries the
 same tier. **The tiers are drafted** — judged as a general-English learner
 meets the word, a compound at the level of its hardest part, a specialised
 technical sense at B2 — **and await an EFL specialist's review** before they
 are cited as validated.
 
-**In the dictionary** (`ar-app/js/vocab-spec.json`, 176 `dict` entries for
+No location leaves a class at B1 or below with B2 terms only. The two
+stations that did, `hvac-refrigeration-02`'s machinery room and
+`hvac-refrigeration-03`'s customer station, carry two B1 support terms each
+since the owner's decision of 18 December 2026 (seam `WORD-BANK-B1`): "error
+code" and "warning", "salesperson" and "service call", words of the
+station's own text that no blank of its report key accepts. Their A1, A2
+and B1 classes get those two terms, a B2 class all six.
+`tests/unit/word-bank-below-b2.test.mjs` holds it.
+
+**In the dictionary** (`ar-app/js/vocab-spec.json`, 180 `dict` entries for
 the twelve scenarios and training, plus the extension scenarios' new terms):
 
 ```jsonc

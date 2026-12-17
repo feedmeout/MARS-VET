@@ -773,6 +773,15 @@
         "el": "Ακανόνιστες εκκινήσεις και παύσεις του εξοπλισμού"
       }
     },
+    "error-code": {
+      "en": "error code",
+      "el": "κωδικός σφάλματος",
+      "ipa": "/ˈerə kəʊd/",
+      "def": {
+        "en": "A short code on a control panel that shows which fault a machine has found",
+        "el": "Σύντομος κωδικός στον πίνακα ελέγχου που δείχνει ποια βλάβη εντόπισε το μηχάνημα"
+      }
+    },
     "escalation": {
       "en": "escalation",
       "el": "κλιμάκωση",
@@ -1547,6 +1556,15 @@
         "el": "Ο απαιτούμενος χώρος μεταξύ ανοιχτής φλόγας και άλλων αντικειμένων ή ανθρώπων για την αποφυγή ατυχημάτων."
       }
     },
+    "salesperson": {
+      "en": "salesperson",
+      "el": "πωλητής",
+      "ipa": "/ˈseɪlzˌpɜːsn/",
+      "def": {
+        "en": "A person whose job is to sell products to customers",
+        "el": "Εργαζόμενος που πουλά προϊόντα σε πελάτες"
+      }
+    },
     "satisfaction-score": {
       "en": "satisfaction score",
       "el": "βαθμολογία ικανοποίησης",
@@ -1563,6 +1581,15 @@
       "def": {
         "en": "Regular planned upkeep and repairs of hotel equipment, systems, and facilities to keep them functioning properly.",
         "el": "Η τακτική, προγραμματισμένη φροντίδα και επισκευή του εξοπλισμού, των συστημάτων και των εγκαταστάσεων του ξενοδοχείου, ώστε να λειτουργούν σωστά."
+      }
+    },
+    "service-call": {
+      "en": "service call",
+      "el": "κλήση σέρβις",
+      "ipa": "/ˈsɜːvɪs kɔːl/",
+      "def": {
+        "en": "A call to a company to ask for a technician to come and check a problem",
+        "el": "Τηλεφώνημα σε μια εταιρεία για να έρθει τεχνικός και να ελέγξει ένα πρόβλημα"
       }
     },
     "service-recovery": {
@@ -1779,6 +1806,15 @@
       "def": {
         "en": "A short tube set in a wall so that pipes can pass through it",
         "el": "Κοντός σωλήνας μέσα σε τοίχο από τον οποίο περνούν οι σωληνώσεις"
+      }
+    },
+    "warning": {
+      "en": "warning",
+      "el": "προειδοποίηση",
+      "ipa": "/ˈwɔːnɪŋ/",
+      "def": {
+        "en": "A message that tells someone about a danger or a problem before it gets worse",
+        "el": "Μήνυμα που ενημερώνει κάποιον για έναν κίνδυνο ή ένα πρόβλημα πριν γίνει χειρότερο"
       }
     },
     "warranty-claim": {

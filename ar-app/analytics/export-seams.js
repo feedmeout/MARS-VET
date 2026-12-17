@@ -1279,6 +1279,33 @@
         notFolded: 'No correction is applied: the starters are a change to the scaffold, not an error. Do not ' +
             'compare starter use or report wording across the date without splitting on it; in the paper arms ' +
             'the starters are new, so a paper-versus-AR comparison of starter-like wording holds only after it.'
+    }, {
+        id: 'WORD-BANK-B1',
+        metric: 'the word bank and the words list at hvac-refrigeration-02 station 2 and hvac-refrigeration-03 ' +
+            'station 2 (scaffolding_intensity_delivered.wordBankTermsCount, hint_usage of hintType word_bank, ' +
+            'vocabulary_interaction, and the scenario terms a report uses)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-37) the two stations whose vocabulary was all B2 carry two B1 ' +
+            'support terms each: "error code" and "warning" at the machinery room, "salesperson" and "service ' +
+            'call" at the customer station. A class at A1, A2 or B1 is now offered those two terms in the word ' +
+            'bank (wordBankTermsCount 2); before, it was offered the four B2 terms, the easiest the station had. ' +
+            'A B2 class is offered all six. Every class sees six words on the station page, and the printed word ' +
+            'bank of the two scenarios holds the four new terms.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms it starts with the word bank the teacher printed after it, and paper ' +
+            'leaves no timestamp.',
+        detection: 'scaffolding_intensity_delivered at those two stations carries wordBankTermsCount 2 for a ' +
+            'class at B1 or below from this build on (4 before); a hint_usage or vocabulary_interaction naming ' +
+            'one of the four new terms comes from this build. The paper rows need the printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the terms are a change to the scaffold, not an error. Split ' +
+            'word-bank use and scenario-term counts at the two stations on the date; elsewhere nothing changed.'
     }],
     };
     }
