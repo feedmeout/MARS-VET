@@ -1412,6 +1412,24 @@
             'the events (sessionId, participantId) beside data.recorderStudentId. Per-student and per-session ' +
             'writing columns of files exported before the change are not comparable with later ones: export again ' +
             'rather than join old and new files.'
+    }, {
+        id: 'DECIDE-AT-ITS-STATION',
+        metric: 'when a team can open a decision (decision events and decision timing)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A decision opens only at its own station. Before, after the last decision of a station the Decide ' +
+            'button opened the next station\'s decision, so a team could answer it before seeing that station\'s ' +
+            'evidence (from 17 December 2026 the button only named the station first). Now the button opens ' +
+            'nothing until the student is at that station and says where the decision opens.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. From the change on, a decision is opened only from its own station.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Decisions opened early before the change keep their record.'
     }],
     };
     }

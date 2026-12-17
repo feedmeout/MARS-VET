@@ -679,10 +679,12 @@ class, so the writing gate and the decision gate cannot drift.
   Escape, or another panel) through `reopen()`, which also shows a team answer
   that came in meanwhile with its Continue; otherwise it calls
   `triggerDecision(next.id)` for the next unanswered decision. A dot marks a
-  pending decision. If the question belongs to a later station,
-  `updateDecideButtonState` names that station on Decide and asks the team
-  to check its evidence first. The cue leaves the question hidden until
-  the usual tap and preserves the shared decision order. In team mode
+  pending decision. A decision opens only at its own station
+  (`laterStationOf`): while the next one belongs to a later station, Decide
+  opens nothing, says on the button which station has it, and opens it once
+  the student is at that station (seam `DECIDE-AT-ITS-STATION`). The shared
+  decision order is unchanged, and a decision opened and left can always be
+  reopened. In team mode
   (`teamId` and team size > 1) a **discussion window** holds even the
   submitter's options disabled; the hold lifts when the timer ends or every
   teammate's suggestion is in. The window is 30 seconds

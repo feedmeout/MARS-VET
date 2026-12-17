@@ -16,7 +16,7 @@ function node() {
         style: {}, dataset: {}, children: [], textContent: '', innerHTML: '', value: '',
         classList: { contains: c => classes.has(c), remove: c => classes.delete(c),
             toggle: (c, on) => on ? classes.add(c) : classes.delete(c) },
-        appendChild(el) { this.children.push(el); }, setAttribute(k, v) { this[k] = v; },
+        appendChild(el) { this.children.push(el); }, setAttribute(k, v) { this[k] = v; }, removeAttribute(k) { delete this[k]; },
         querySelector: () => null, querySelectorAll: () => [], addEventListener() {},
     };
 }
@@ -273,42 +273,53 @@ function scene() {
         escC: String, i18nT: (k, fallback) => fallback, closeAllPanels() {},
     });
     vm.runInContext(viewer.slice(viewer.indexOf('var UI_STRINGS ='), viewer.indexOf('function t(key)')) +
-        ['t', 'applyChromeLang', 'decisionLeftOpen', 'sendsForRecorder', 'updateDecideButtonState',
+        ['t', 'applyChromeLang', 'decisionLeftOpen', 'sendsForRecorder', 'laterStationOf', 'updateDecideButtonState',
             'triggerDecisionPoint', 'continueAfterDecision', 'populateAgentsPanel', 'presentScenarioCharacterGreeting']
             .map(name => fn(viewer, name)).join(';\n'), ctx);
     return ctx;
 }
 
-test('MV-WALK-03: Decide previews only the later station before the same next action, including after Continue and EN/EL', () => {
+test('MV-WALK-03: a decision opens only at its own station; before it, Decide says where it opens, in EN and EL', () => {
+    // The owner's test of 18 Dec 2026: at station 1, Decide after the
+    // station's answer opened station 2's question. The cue alone (PR 79)
+    // still let the team answer a question about evidence it had not seen.
     const ctx = scene();
     const ds = ctx.decisionSystem;
     const cue = ctx.els['decide-cue'];
+    const btn = ctx.els['decide-btn'];
     const points = [{ id: 'a', location: ctx.locations[0].id, options: [{}] },
         { id: 'b', location: ctx.locations[1].id, question: { en: 'future question' }, options: [{}] }];
     ds.decisionPoints = ds.normalizeScenarioDecisionPoints(points);
+    const opened = [];
+    ds.triggerDecision = id => opened.push(id);
     ctx.applyChromeLang();
     assert.equal(cue.textContent, '');
+    ctx.triggerDecisionPoint();
+    assert.deepEqual(opened, ['a'], 'this station\'s decision opens');
     ds.decisionHistory.push({ decisionId: 'a', selectedOption: 'yes' });
     ds.continue = () => { ds.currentDecision = null; };
     ctx.continueAfterDecision();
-    assert.match(cue.textContent, /Station 2[\s\S]*evidence/);
+    assert.match(cue.textContent, /Station 2[\s\S]*opens at that station/);
     assert.ok(cue.textContent.includes(ctx.locations[1].name));
     assert.doesNotMatch(cue.textContent, /future question/);
+    assert.equal(btn['aria-disabled'], 'true', 'the button opens nothing here');
+    ctx.triggerDecisionPoint();
+    assert.deepEqual(opened, ['a'], 'station 2\'s decision does not open at station 1');
     ctx.currentLang = 'el';
     ctx.applyChromeLang();
-    assert.match(cue.textContent, /Σταθμός 2[\s\S]*στοιχεία/);
+    assert.match(cue.textContent, /Σταθμός 2[\s\S]*ανοίγει σε εκείνον τον σταθμό/);
     assert.ok(cue.textContent.includes(ctx.locations[1].nameI18n.el));
-    const opened = [];
-    ds.triggerDecision = id => opened.push(id);
-    ctx.triggerDecisionPoint();
-    assert.deepEqual(opened, ['b']);
+    // At station 2 it opens, and the cue is gone.
     ctx.currentLocation = 1;
     ctx.updateDecideButtonState();
     assert.equal(cue.textContent, '');
+    ctx.triggerDecisionPoint();
+    assert.deepEqual(opened, ['a', 'b']);
+    // A decision opened and left is always reachable again.
     ctx.currentLocation = 0;
     ds.currentDecision = ds.decisionPoints.b;
     ctx.updateDecideButtonState();
-    assert.match(cue.textContent, /Σταθμός 2/);
+    assert.equal(cue.textContent, '');
     ds.answerSelected = true;
     ds.decisionHistory.push({ decisionId: 'b', selectedOption: 'no' });
     ctx.updateDecideButtonState();
@@ -321,6 +332,8 @@ test('MV-WALK-03: Decide previews only the later station before the same next ac
     ds.decisionPoints = ds.normalizeScenarioDecisionPoints(ctx.currentScenario.decisionPoints);
     ctx.updateDecideButtonState();
     assert.match(cue.textContent, /Σταθμός 2/);
+    ctx.triggerDecisionPoint();
+    assert.deepEqual(opened, ['a', 'b']);
 });
 
 test('MV-WALK-04: Characters describes reading and team discussion, keyboard opens the original line once', () => {

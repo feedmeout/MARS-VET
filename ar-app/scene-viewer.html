@@ -667,6 +667,9 @@
             flex-grow: 2.5; max-width: 360px;
             flex-direction: row; flex-wrap: wrap; column-gap: 6px;
         }
+        /* The next decision is a later station's (updateDecideButtonState):
+           the button opens nothing here and says where it opens. */
+        #decide-btn.is-later { background: rgba(255,255,255,0.18); cursor: default; }
         #decide-cue:empty { display: none; }
         #decide-cue {
             flex-basis: 100%; white-space: normal; overflow-wrap: anywhere;

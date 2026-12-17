@@ -200,7 +200,7 @@
                 characters: 'Characters',
                 info: 'Station Info',
                 decide: 'Decide',
-                checkEvidence: 'Check the evidence together first.',
+                decisionOpensThere: 'The next decision opens at that station.',
                 done: 'Done',
                 locationInfo: 'Station Info',
                 charactersPanel: 'Characters',
@@ -271,7 +271,7 @@
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
-                checkEvidence: 'Δες πρώτα τα στοιχεία με την ομάδα σου.',
+                decisionOpensThere: 'Η επόμενη απόφαση ανοίγει σε εκείνον τον σταθμό.',
                 done: 'Ολοκληρώθηκε',
                 locationInfo: 'Πληροφορίες σταθμού',
                 charactersPanel: 'Χαρακτήρες',
@@ -2817,6 +2817,12 @@
                 return;
             }
             var next = ds.getNextUnansweredDecision ? ds.getNextUnansweredDecision() : null;
+            // A decision opens at its own station, never before the team has
+            // seen that station's evidence (the button says where it is).
+            if (next && laterStationOf(next) > -1) {
+                updateDecideButtonState();
+                return;
+            }
             if (next) {
                 closeAllPanels('decision-container');
                 ds.triggerDecision(next.id);
@@ -2841,6 +2847,25 @@
             return !!(seat && seat !== 'recorder' && ds._canSubmit());
         }
 
+        /**
+         * The index of the later station a decision belongs to, or -1 when it
+         * belongs to this station, an earlier one, or none named. Decisions
+         * run in one order for the whole team (getNextUnansweredDecision), so
+         * after the last decision of this station the next one is a later
+         * station's, and its question asks about evidence the team has not
+         * seen yet.
+         */
+        function laterStationOf(decision) {
+            var target = decision && (decision.locationId || decision.location);
+            // Some custom questions use locationId on the authored point.
+            // Normalisation only copies the location spelling.
+            if (decision && !target && Array.isArray(currentScenario?.decisionPoints)) {
+                target = currentScenario.decisionPoints.find(function (p) { return p?.id === decision.id; })?.locationId;
+            }
+            var index = target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
+            return index > currentLocation ? index : -1;
+        }
+
         function updateDecideButtonState() {
             // Target the label by stable id, not by matching
             // the English text "Decide"/"Done", which breaks once the labels
@@ -2857,37 +2882,36 @@
             // A decision left with its feedback still to read is not done,
             // even if its answer was the last one.
             var allDone = !left && window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
+            // The next decision is a later station's: the button opens
+            // nothing here and says where it opens (the cue below).
+            var ds = window.decisionSystem;
+            var next = !ds || left || allDone ? null : ds.getNextUnansweredDecision?.();
+            var later = next ? laterStationOf(next) : -1;
             if (allDone) {
-                if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; }
+                if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
                 labelEl.textContent = t('done');
+            } else if (later > -1) {
+                // Not faded: the cue on the button has to stay readable.
+                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
+                labelEl.textContent = t('decide');
             } else {
-                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
+                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; btn.removeAttribute('aria-disabled'); }
                 labelEl.textContent = t(answered ? 'seeAnswer' : (sends ? 'sendAnswer' : 'decide'));
             }
+            if (btn) btn.classList.toggle('is-later', later > -1);
             if (btn) btn.classList.toggle('is-pending', left);
             var state = document.getElementById('decide-state');
             if (state) state.textContent = !left ? '' : t(answered ? 'decisionAnswered' : (sends ? 'sendChip' : 'decisionPending'));
 
-            // Preview the station of the very same action the button opens.
-            // Reopening a pending question takes precedence over the next one.
+            // Where the next decision opens, while it is a later station's.
             var cue = document.getElementById('decide-cue');
             if (cue) {
-                var ds = window.decisionSystem;
-                var next = !ds || answered || allDone ? null
-                    : left ? ds.currentDecision : ds.getNextUnansweredDecision?.();
-                var target = next && (next.locationId || next.location);
-                // Some custom questions use locationId on the authored
-                // point. Normalisation only copies the location spelling.
-                if (next && !target && Array.isArray(currentScenario?.decisionPoints)) {
-                    target = currentScenario.decisionPoints.find(function (p) { return p?.id === next.id; })?.locationId;
-                }
-                var index = target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
                 var message = '';
-                if (index > currentLocation) {
-                    var station = locations[index];
+                if (later > -1) {
+                    var station = locations[later];
                     var name = station.nameI18n?.[currentLang] || station.name;
-                    message = t('location') + ' ' + (index + 1) + (name ? ' · ' + name : '')
-                        + ' — ' + t('checkEvidence');
+                    message = t('location') + ' ' + (later + 1) + (name ? ' · ' + name : '')
+                        + ' — ' + t('decisionOpensThere');
                 }
                 cue.textContent = message;
                 if (btn) btn.classList.toggle('has-cue', !!message);
