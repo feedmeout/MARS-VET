@@ -194,6 +194,11 @@
         'submit-review.send-anyway':  { en: 'Send anyway',                                            el: 'Στείλε την έτσι' },
         'writing.teamResponse.placeholder': { en: 'Work together as a team to complete the writing task. Use the checklist above to guide your response.',
                                               el: 'Δούλεψε με την ομάδα σου πάνω στην εργασία γραφής. Η λίστα πιο πάνω σε βοηθά να γράψεις την απάντηση.' },
+        'writing.teamResponse.noList': { en: 'Write your team’s response here.',
+                                         el: 'Γράψε εδώ την απάντηση της ομάδας σου.' },
+        'writing.open.received':      { en: 'Response submitted', el: 'Η απάντηση υποβλήθηκε' },
+        'writing.open.scope':         { en: 'Your teacher will assess how well your writing meets the task.',
+                                        el: 'Ο/Η εκπαιδευτικός σου θα αξιολογήσει πόσο καλά ανταποκρίνεται το κείμενό σου στο ζητούμενο.' },
         // The same box, seen by someone who cannot type in it.
         'writing.teamResponse.watching': { en: 'Your Recorder writes here. Their answer appears as they type — share what you found so it goes in.',
                                            el: 'Εδώ γράφει ο Καταγραφέας σου. Η απάντησή του εμφανίζεται καθώς γράφει — μοιράσου ό,τι βρήκες για να μπει μέσα.' },
