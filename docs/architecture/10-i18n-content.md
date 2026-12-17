@@ -189,7 +189,9 @@ that repaint on it: `ar-app/js/vocab.js`, `ar-app/js/tour.js` (`state.onLangChan
 
 Every student page (`index.html`, `scene-viewer.html`, `student-login.html`,
 `paper-survey.html`, `research-questionnaire.html`) carries the same switch
-since 2 Dec 2026: a `.mv-lang-switch` group with two buttons, `ΕΛ` then `EN`,
+since 2 Dec 2026, and the demo's start page (`demo.html`) since the owner's
+decision of 18 Dec 2026 (before, it had its own «EN | ΕΛ», English first): a
+`.mv-lang-switch` group with two buttons, `ΕΛ` then `EN`,
 the one in use marked with `aria-pressed="true"`. Each option is named in its
 own language (`aria-label="Ελληνικά"` / `"English"`, with `lang`), and the
 group is named "Language" / «Γλώσσα» in the page's language. Each option is at
@@ -200,7 +202,11 @@ their language changes (`app.js` `updateLanguageToggleUI`, the applier in
 `login-i18n.js`, `scene-viewer.html` `applyChromeLang`, the two kiosk pages'
 `applyLang`). Each page keeps its own switching function, called with the
 option's language (`toggleLanguage('el')`, `LoginI18n.choose('el')`,
-`toggleLang('el')`); a tap on the option in use changes nothing.
+`toggleLang('el')`); a tap on the option in use changes nothing. The demo's
+start page wires the two options in `js/pages/demo/language.js`, which keeps
+its own memory: the browser's language until the visitor picks one, the
+choice kept for the tab and written to the two demos' own copies of the
+language key (`demo-open:`, `demo-cam:`), never the real one.
 
 It replaced a single button that showed the language in use as a code
 (`EN` / `ΕΛ`, and `EL` in Latin letters on the AR page), which a Greek
@@ -693,7 +699,9 @@ Helpers in the shared header, all on `window`: `getCEFRVariantsForScenario`,
 `getCEFRVariant(scenario, level)` (unknown level → B1),
 `getCEFRWordBankTerms(location, tier)` (the entries at or below the tier, an
 untiered entry at every tier, the location's easiest entries when none
-qualifies), `isCEFRVariant`, `CEFR_LEVELS`, `CEFR_DEFAULT_LEVEL`.
+qualifies), `isCEFRVariant`, `CEFR_LEVELS`, `CEFR_DEFAULT_LEVEL`, and
+`getSentenceStartersForTask(task)` (the sentence starters for the task's
+`genreFamily`, see "Writing task, scaffolding and answer keys").
 `tests/unit/cefr-content-model.test.mjs` holds the coverage: all four levels
 on every scenario, a tier on every vocabulary entry, an example on every
 HIGH-week task.
@@ -836,7 +844,9 @@ answer.
 "writingTask": {
   "type": "diagnostic_notes",
   "genre": "Calibration slip",
+  "genreFamily": "report",                        // report | reply | note, see below
   "instruction": { "en": "…", "el": "…" },
+  "languageAim": { "en": "…", "el": "…" },        // optional, see below
   "scaffolding": {
     "high": {
       "template": "MINISTRY OF AUGMENTATION — CALIBRATION SLIP\n\nTeam name: _______________\n…\n[ ] All four roles shared their report piece",
@@ -852,6 +862,37 @@ answer.
 Which level renders is decided by **week, not condition**:
 `ResearchConfig.getScaffoldingLevel` (`ar-app/js/research-config.js`) —
 week 0 → HIGH, weeks 1–3 → HIGH, weeks 4–6 → LOW. There is no MEDIUM.
+
+**Language aim.** With the template on screen the task line shows the
+instruction's first sentence only (`app.js` `_renderTaskInstruction`), so a
+task whose later sentences ask for a kind of language carries that aim in
+`languageAim`, bilingual like the instruction, and the line under the first
+sentence shows it (owner's decision of 18 December 2026, seam
+`LANGUAGE-AIM`). Where the instruction says it in a sentence of its own, the
+aim quotes that sentence word for word (`hvac-refrigeration-01` station 2,
+`hvac-refrigeration-02` both stations); the two `tourism-x1` stations, whose
+instruction names the language only within a longer sentence, carry an aim
+drawn from it and from their hints. The printed kit's report sheet prints the
+aim under the task where the form prints, unless the printed instruction
+already holds it (`generateCaseMats`). Without the template the whole
+instruction stands and no aim line is added.
+`tests/unit/writing-language-aim.test.mjs` holds it.
+
+**Sentence starters.** The writing supports' starters follow the task's
+genre (owner's decision of 18 December 2026, seam `STARTERS-BY-GENRE`).
+`genreFamily` names it: `report` (a fault, inspection or incident report),
+`reply` (a reply or message to a customer or guest) or `note` (an internal
+note: a handover, a brief, a plan, a message to a manager or colleagues).
+The lists are kept in one place, the shared header of `scenarios-data.js`
+(`SENTENCE_STARTERS_BY_GENRE`, with `SENTENCE_STARTERS_GENERAL` for a task
+without a genre: a teacher-made task, the training scenario's licence form),
+and read through `getSentenceStartersForTask(task)` by `app.js`
+`getSentenceStarters` and by the printed kit's report sheet. They are
+English, name no fact of any station, and hold eight starters each, as the
+general list does, so `sentenceStartersCount` is the same for every task.
+Where they are offered and whether they start open is unchanged (the fade
+and the class's CEFR level). `tests/unit/sentence-starters-by-genre.test.mjs`
+holds the lists, the tags and both readers.
 
 **Worked examples.** Every HIGH-week task (weeks 1–3, both sectors, both
 stations) and the training scenario's two tasks carry
@@ -961,14 +1002,23 @@ Two files, two shapes, and a hard coverage rule between them.
 
 `cefr` is the term's vocabulary tier, which the writing word bank filters on
 (a class sees the terms at or below its level's `vocabularyTier`). Every one
-of the 176 entries of the twelve scenarios and training carries one (as
+of the 180 entries of the twelve scenarios and training carries one (as
 does every extension scenario's entry), and a term shared by two scenarios carries the
 same tier. **The tiers are drafted** — judged as a general-English learner
 meets the word, a compound at the level of its hardest part, a specialised
 technical sense at B2 — **and await an EFL specialist's review** before they
 are cited as validated.
 
-**In the dictionary** (`ar-app/js/vocab-spec.json`, 176 `dict` entries for
+No location leaves a class at B1 or below with B2 terms only. The two
+stations that did, `hvac-refrigeration-02`'s machinery room and
+`hvac-refrigeration-03`'s customer station, carry two B1 support terms each
+since the owner's decision of 18 December 2026 (seam `WORD-BANK-B1`): "error
+code" and "warning", "salesperson" and "service call", words of the
+station's own text that no blank of its report key accepts. Their A1, A2
+and B1 classes get those two terms, a B2 class all six.
+`tests/unit/word-bank-below-b2.test.mjs` holds it.
+
+**In the dictionary** (`ar-app/js/vocab-spec.json`, 180 `dict` entries for
 the twelve scenarios and training, plus the extension scenarios' new terms):
 
 ```jsonc

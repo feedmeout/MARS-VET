@@ -151,6 +151,84 @@ window.getCEFRVariant = getCEFRVariant;
 window.getCEFRWordBankTerms = getCEFRWordBankTerms;
 
 /**
+ * SENTENCE STARTERS BY GENRE
+ * ==========================
+ * The writing supports offer sentence starters (app.js getSentenceStarters),
+ * and the printed kit's report sheet prints the same list (hub.html
+ * generateCaseMats). Each built-in writing task names its genre in
+ * `writingTask.genreFamily`:
+ *   'report'  a fault, inspection or incident report: what was found, the
+ *             evidence, the cause and what to do;
+ *   'reply'   a reply or a message to a customer or a guest;
+ *   'note'    an internal note: a handover, a brief, a plan, a message to a
+ *             manager or to colleagues.
+ * A task with a genre gets its genre's list; a task without one (a
+ * teacher-made task, the training scenario's licence form) gets the general
+ * list. The starters are English, the language of the report, and name no
+ * fact of any station, so none gives an answer away. Every list has eight
+ * starters, as the general list has, so the count logged with each delivery
+ * (scaffolding_intensity_delivered.sentenceStartersCount) is the same for
+ * every task.
+ */
+const SENTENCE_STARTERS_GENERAL = [
+  "We found that",
+  "The inspection revealed",
+  "Based on our observations",
+  "We recommend",
+  "The finding is important because",
+  "The main problem is",
+  "To prevent the problem in future",
+  "The evidence shows"
+];
+const SENTENCE_STARTERS_BY_GENRE = {
+  "report": [
+    "We found that",
+    "The evidence shows that",
+    "Based on our observations,",
+    "According to",
+    "The main problem is",
+    "This happened because",
+    "As a result,",
+    "We recommend that"
+  ],
+  "reply": [
+    "Thank you for",
+    "We are sorry that",
+    "We found that",
+    "This means that",
+    "We have now",
+    "We recommend that",
+    "We will",
+    "We would be happy to"
+  ],
+  "note": [
+    "The current situation is",
+    "The main priority is",
+    "The next step is",
+    "Please make sure that",
+    "This must be done by",
+    "The person responsible is",
+    "We agreed that",
+    "If this does not work,"
+  ]
+};
+
+/**
+ * The sentence starters for a writing task: its genre's list, or the
+ * general list for a task without a known genre. A copy, so a caller cannot
+ * change the lists.
+ */
+function getSentenceStartersForTask(task) {
+  const genre = task && task.genreFamily;
+  const list = Object.prototype.hasOwnProperty.call(SENTENCE_STARTERS_BY_GENRE, genre)
+    ? SENTENCE_STARTERS_BY_GENRE[genre] : SENTENCE_STARTERS_GENERAL;
+  return list.slice();
+}
+
+// Read by app.js (the writing supports) and hub.html (the printed kit).
+window.getSentenceStartersForTask = getSentenceStartersForTask;
+
+/**
  * EXTENSION SCENARIOS (the library, outside the six-week sequence)
  * ================================================================
  * The intervention runs twelve scenarios, six per specialisation, in weeks

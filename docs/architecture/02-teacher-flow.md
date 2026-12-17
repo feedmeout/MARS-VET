@@ -858,7 +858,11 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
     Navigator+Narrator and Recorder+Critic), and the team report sheet's rules
     line prints the platform's range from `TeamManager.getAllowedSizes()` (2–4)
     rather than the scenario's `groupSize`; its four role signature lines stay,
-    signed by whoever holds each role.
+    signed by whoever holds each role. The report sheet carries the scaffold
+    the app gives the same task: under the task, its language aim where the
+    form prints (seam `LANGUAGE-AIM`), and beside it the hints and the
+    sentence starters of the task's genre, in English on every kit (seam
+    `STARTERS-BY-GENRE`).
     Print subsets (`CM_SUBSETS`):
 
     | Subset | Sheets |

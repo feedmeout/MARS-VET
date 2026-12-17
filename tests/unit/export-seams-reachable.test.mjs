@@ -226,8 +226,14 @@ test('every seam is published, including the two that were stranded', () => {
     // answer is said when it comes in; dated by the deploy.
     // DEVICE-INFO-MINIMAL, CONSENT-FOLLOWS-ACCOUNT, KIOSK-OWNER-REQUIRED: the
     // consent notice and kiosk owner changes of 18 Dec 2026.
+    // LANGUAGE-AIM: the task's language aim stays under its first sentence
+    // over the template, and prints on the kit; dated by the deploy.
+    // STARTERS-BY-GENRE: the sentence starters follow the task's genre, and
+    // print on the kit; hint_usage's starter dates it in the AR arms.
+    // WORD-BANK-B1: two B1 support terms at each of the two stations whose
+    // words were all B2; wordBankTermsCount dates it there.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,CONSENT-FOLLOWS-ACCOUNT,DECIDE-CLOSES,DECIDE-PAGE,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-OWNER-REQUIRED,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,CONSENT-FOLLOWS-ACCOUNT,DECIDE-CLOSES,DECIDE-PAGE,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-OWNER-REQUIRED,LANGUAGE-AIM,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STARTERS-BY-GENRE,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE,WORD-BANK-B1');
 });
 
 test('demo consent placement has an approximate boundary without changing logged values', () => {

@@ -15,6 +15,8 @@
          density); the PNG is the fallback for those that do not. -->
     <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <!-- The «ΕΛ | EN» switch of the student pages (js/lang-switch.js). -->
+    <link rel="stylesheet" href="lang-switch.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #F4F6F9; color: #121A24; line-height: 1.55; min-height: 100vh; }
@@ -22,10 +24,6 @@
         .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
         .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; }
         .logo em { font-style: normal; color: #11657D; }
-        /* The language switch shows both languages, the current one marked. */
-        .lang { display: inline-flex; border: 2px solid #11657D; border-radius: 10px; overflow: hidden; }
-        .lang button { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; background: #fff; color: #11657D; font: inherit; font-weight: 700; cursor: pointer; }
-        .lang button[aria-pressed="true"] { background: #11657D; color: #fff; }
         h1 { font-size: 1.6rem; line-height: 1.25; margin-bottom: 10px; }
         .pitch { color: #2C3845; font-size: 1.05rem; margin-bottom: 16px; }
         .scene { display: block; width: 100%; max-height: 220px; object-fit: cover; object-position: 50% 30%; border-radius: 14px; background: #DDE6EC; margin-bottom: 20px; }
@@ -72,15 +70,13 @@
 <script src="js/event-actions.js"></script>
 <script src="js/actions/demo.js"></script>
 <script src="js/shared/mv-core.js"></script>
+<script src="js/lang-switch.js"></script>
 </head>
 <body>
 <div class="box">
     <div class="top">
         <div class="logo">MARS<em>-VET</em></div>
-        <div class="lang" role="group" aria-label="Language / Γλώσσα">
-            <button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN</button>
-            <button type="button" data-lang="el" aria-pressed="false" aria-label="Ελληνικά">ΕΛ</button>
-        </div>
+        <div class="mv-lang-switch" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true">EN</button></div>
     </div>
     <section id="consent-dialog" role="region" aria-labelledby="consent-open" tabindex="-1" hidden>
         <div class="dlg" id="consent-body"></div>

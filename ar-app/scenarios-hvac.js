@@ -652,6 +652,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Calibration slip",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Complete the calibration slip together. The Recorder types; everyone contributes; the Critic checks before you move on.",
                 "el": "Συμπληρώστε μαζί το δελτίο βαθμονόμησης. Ο Καταγραφέας πληκτρολογεί· όλοι συνεισφέρουν· ο Κριτικός ελέγχει πριν προχωρήσετε."
@@ -2060,6 +2061,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Technical inspection report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Complete the initial inspection form documenting what you observed in the walk-in cooler. Include temperature readings, equipment condition, and your preliminary diagnosis.",
                 "el": "Συμπληρώστε τη φόρμα αρχικής επιθεώρησης τεκμηριώνοντας τι παρατηρήσατε στον θάλαμο ψύξης. Συμπεριλάβετε μετρήσεις θερμοκρασίας, κατάσταση εξοπλισμού και προκαταρκτική διάγνωση."
@@ -2534,9 +2536,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "customer_communication",
               "genre": "Professional explanation for customer",
+              "genreFamily": "reply",
               "instruction": {
                 "en": "Write an explanation for restaurant manager Nikos about what you found at the condenser unit and why regular cleaning is important. Use professional but understandable language.",
                 "el": "Γράψτε μια εξήγηση για τον διευθυντή Νίκο σχετικά με όσα βρήκατε στη μονάδα συμπυκνωτή και γιατί ο τακτικός καθαρισμός είναι σημαντικός. Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
+              },
+              "languageAim": {
+                "en": "Use professional but understandable language.",
+                "el": "Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
               },
               "scaffolding": {
                 "high": {
@@ -3437,9 +3444,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "initial_findings",
               "genre": "Investigation preliminary report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Document your initial findings at the damage scene. Include what you observed, the timeline so far, and your initial hypotheses about what might have caused the failure. Use past tense for events that already happened.",
                 "el": "Τεκμηριώστε τα αρχικά σας ευρήματα στον χώρο της ζημιάς. Συμπεριλάβετε τι παρατηρήσατε, το χρονολόγιο μέχρι στιγμής και τις αρχικές υποθέσεις σας για το τι μπορεί να προκάλεσε την αστοχία. Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
+              },
+              "languageAim": {
+                "en": "Use past tense for events that already happened.",
+                "el": "Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
               },
               "scaffolding": {
                 "high": {
@@ -3733,6 +3745,26 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "example": "Maintenance neglect was a contributing factor to the equipment failure.",
                   "pronunciation": "/ˈmeɪntənəns nɪˈɡlekt/"
+                },
+                {
+                  "term": "error code",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A short code on a control panel that shows which fault a machine has found",
+                    "el": "Σύντομος κωδικός στον πίνακα ελέγχου που δείχνει ποια βλάβη εντόπισε το μηχάνημα"
+                  },
+                  "example": "Write down the error code and the time it was logged.",
+                  "pronunciation": "/ˈerə kəʊd/"
+                },
+                {
+                  "term": "warning",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A message that tells someone about a danger or a problem before it gets worse",
+                    "el": "Μήνυμα που ενημερώνει κάποιον για έναν κίνδυνο ή ένα πρόβλημα πριν γίνει χειρότερο"
+                  },
+                  "example": "Read every warning in the maintenance history.",
+                  "pronunciation": "/ˈwɔːnɪŋ/"
                 }
               ],
               "roleInstructions": {
@@ -3919,9 +3951,14 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "technical_analysis",
               "genre": "Technical failure analysis",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Document your technical findings from the compressor room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Τεκμηριώστε τα τεχνικά ευρήματά σας από το μηχανοστάσιο. Εξηγήστε τι δείχνουν τα στοιχεία για την αιτία της αστοχίας. Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
+              },
+              "languageAim": {
+                "en": "Connect the maintenance history to the equipment failure using cause-and-effect language.",
+                "el": "Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
               "scaffolding": {
                 "high": {
@@ -4854,6 +4891,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "perspective_summary",
               "genre": "Reported speech summary",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Summarize the technician's perspective using reported speech. Document what he claims happened, what evidence supports his account, and what limitations or gaps exist in his version of events.",
                 "el": "Συνοψίστε την οπτική του τεχνικού χρησιμοποιώντας πλάγιο λόγο. Τεκμηριώστε τι ισχυρίζεται ότι συνέβη, ποια στοιχεία υποστηρίζουν την αφήγησή του και ποιοι περιορισμοί ή κενά υπάρχουν στην εκδοχή του."
@@ -5147,6 +5185,26 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                   },
                   "example": "The customer argues the system is not fit for purpose because it cannot cool her apartment adequately.",
                   "pronunciation": "/fɪt fər ˈpɜːpəs/"
+                },
+                {
+                  "term": "salesperson",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A person whose job is to sell products to customers",
+                    "el": "Εργαζόμενος που πουλά προϊόντα σε πελάτες"
+                  },
+                  "example": "The salesperson sold Sofia the unit; the technician installed it.",
+                  "pronunciation": "/ˈseɪlzˌpɜːsn/"
+                },
+                {
+                  "term": "service call",
+                  "cefr": "B1",
+                  "definition": {
+                    "en": "A call to a company to ask for a technician to come and check a problem",
+                    "el": "Τηλεφώνημα σε μια εταιρεία για να έρθει τεχνικός και να ελέγξει ένα πρόβλημα"
+                  },
+                  "example": "A customer makes a service call to ask for a technician.",
+                  "pronunciation": "/ˈsɜːvɪs kɔːl/"
                 }
               ],
               "roleInstructions": {
@@ -5337,6 +5395,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "perspective_summary",
               "genre": "Customer experience report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Summarize the customer's perspective using reported speech. Document her concerns, what she says she was told, and what outcome she wants. Compare her account with the technician's version.",
                 "el": "Συνοψίστε την οπτική της πελάτισσας χρησιμοποιώντας πλάγιο λόγο. Τεκμηριώστε τις ανησυχίες της, τι λέει ότι της είπαν και ποια έκβαση θέλει. Συγκρίνετε την αφήγησή της με την εκδοχή του τεχνικού."
@@ -6290,6 +6349,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "status_report",
               "genre": "Shift handover document - outdoor section",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Document the outdoor unit status for the incoming team. Use clear categories: COMPLETE, IN PROGRESS, NOT STARTED, BLOCKED. Include specific action items and any warnings or notes.",
                 "el": "Τεκμηριώστε την κατάσταση εξωτερικών μονάδων για την εισερχόμενη ομάδα. Χρησιμοποιήστε σαφείς κατηγορίες: ΟΛΟΚΛΗΡΩΜΕΝΟ, ΣΕ ΕΞΕΛΙΞΗ, ΔΕΝ ΞΕΚΙΝΗΣΕ, ΜΠΛΟΚΑΡΙΣΜΕΝΟ. Συμπεριλάβετε συγκεκριμένες ενέργειες και τυχόν προειδοποιήσεις ή σημειώσεις."
@@ -6743,6 +6803,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "detailed_status",
               "genre": "Room-by-room installation status",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Create a detailed room-by-room status document that the incoming technician can use to continue work without questions. Include problem rooms with clear explanations and next steps.",
                 "el": "Δημιουργήστε λεπτομερές έγγραφο κατάστασης δωμάτιο-δωμάτιο, που να μπορεί να χρησιμοποιήσει η τεχνικός που παραλαμβάνει για να συνεχίσει χωρίς απορίες. Συμπεριλάβετε τα προβληματικά δωμάτια με σαφείς εξηγήσεις και τα επόμενα βήματα."
@@ -7627,10 +7688,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "writingTask": {
               "genre": "Decision Justification Email",
+              "genreFamily": "note",
               "prompt": {"en": "Write an email to your supervisor explaining which option you chose and why. Include your risk assessment and what you'll do if the decision doesn't work out as planned.", "el": "Γράψτε email στον προϊστάμενό σας και εξηγήστε ποια επιλογή διαλέξατε και γιατί. Να περιέχει την εκτίμηση κινδύνου και τι θα κάνετε αν η απόφαση δεν εξελιχθεί όπως τη σχεδιάσατε."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a professional email (150-200 words) justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email (150-200 λέξεις) που να αιτιολογεί την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
+                "instruction": {"en": "Write a professional email justifying your decision. Address the technical reasoning, risk factors, and contingency plan.", "el": "Γράψτε επαγγελματικό email που να αιτιολογεί την απόφασή σας. Καλύψτε το τεχνικό σκεπτικό, τους παράγοντες κινδύνου και το σχέδιο έκτακτης ανάγκης."},
                 "promptQuestions": [
                   {"en": "What option did you choose and why?", "el": "Ποια επιλογή διαλέξατε και γιατί;"},
                   {"en": "What could go wrong and how will you handle it?", "el": "Τι μπορεί να πάει στραβά και πώς θα το αντιμετωπίσετε;"},
@@ -8037,10 +8099,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "writingTask": {
               "genre": "Incident Report Entry",
+              "genreFamily": "report",
               "prompt": {"en": "Document this checkpoint in an incident report. Include: current status, decisions made so far, rationale, and anticipated next steps. This entry may be reviewed by your company and possibly regulators.", "el": "Καταγράψτε αυτό το σημείο ελέγχου σε αναφορά συμβάντος. Να περιέχει: τρέχουσα κατάσταση, αποφάσεις ως τώρα, αιτιολόγηση και αναμενόμενα επόμενα βήματα. Η καταχώριση μπορεί να ελεγχθεί από την εταιρεία σας και ίσως από τις αρχές."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a factual, professional incident report entry (150-200 words). Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψτε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος (150-200 λέξεις). Καταγράψτε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποιήστε ακριβή, αντικειμενική γλώσσα."},
+                "instruction": {"en": "Write a factual, professional incident report entry. Document what has happened, why decisions were made, and what comes next. Use precise, objective language.", "el": "Γράψτε τεκμηριωμένη, επαγγελματική καταχώριση αναφοράς συμβάντος. Καταγράψτε τι έχει συμβεί, γιατί πάρθηκαν οι αποφάσεις και τι ακολουθεί. Χρησιμοποιήστε ακριβή, αντικειμενική γλώσσα."},
                 "promptQuestions": [
                   {"en": "What is the current status of the equipment and product?", "el": "Ποια είναι η τρέχουσα κατάσταση εξοπλισμού και προϊόντων;"},
                   {"en": "What decisions have been made and why?", "el": "Ποιες αποφάσεις έχουν παρθεί και γιατί;"},
@@ -8956,10 +9019,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "writingTask": {
               "genre": "Technical Coordination Email",
+              "genreFamily": "note",
               "prompt": {"en": "Write an email to both team leads summarizing the conflict and proposing a path forward. Be diplomatic but clear about what needs to happen.", "el": "Γράψτε email στους επικεφαλής των δύο ομάδων που να συνοψίζει τη σύγκρουση και να προτείνει πορεία επίλυσης. Κρατήστε διπλωματικό τόνο, αλλά πείτε καθαρά τι πρέπει να γίνει."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Write a professional coordination email (200-250 words) that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού (200-250 λέξεις) που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κρατήστε ουδέτερη στάση και οδηγήστε ταυτόχρονα προς τη λύση."},
+                "instruction": {"en": "Write a professional coordination email that acknowledges both teams' concerns, summarizes the technical conflict, and proposes next steps. Maintain neutrality while driving toward resolution.", "el": "Γράψτε επαγγελματικό email συντονισμού που να αναγνωρίζει τις ανησυχίες και των δύο ομάδων, να συνοψίζει την τεχνική σύγκρουση και να προτείνει επόμενα βήματα. Κρατήστε ουδέτερη στάση και οδηγήστε ταυτόχρονα προς τη λύση."},
                 "promptQuestions": [
                   {"en": "What are the key concerns from each team?", "el": "Ποιες είναι οι βασικές ανησυχίες κάθε ομάδας;"},
                   {"en": "What options have been identified?", "el": "Ποιες επιλογές έχουν εντοπιστεί;"},
@@ -9389,10 +9453,11 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "writingTask": {
               "genre": "Joint Technical Recommendation and Meeting Summary",
+              "genreFamily": "note",
               "prompt": {"en": "Write a joint recommendation and meeting summary documenting the integrated solutions developed by both teams, the Technical Director's approval, and the action items assigned. This serves as both the technical recommendation and official coordination meeting record.", "el": "Γράψτε κοινή εισήγηση και σύνοψη σύσκεψης που να τεκμηριώνει τις ενιαίες λύσεις των δύο ομάδων, την έγκριση της τεχνικής διευθύντριας και τις ενέργειες που ανατέθηκαν. Θα είναι ταυτόχρονα η τεχνική εισήγηση και το επίσημο πρακτικό της σύσκεψης συντονισμού."},
               "scaffoldingLevel": "low",
               "lowScaffolding": {
-                "instruction": {"en": "Create a professional technical recommendation and meeting summary (300-350 words) that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης (300-350 λέξεις) που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
+                "instruction": {"en": "Create a professional technical recommendation and meeting summary that presents the combined solution, demonstrates team alignment, documents the approval decision, and lists action items with owners and deadlines. Use clear, action-oriented language throughout.", "el": "Συντάξτε επαγγελματική τεχνική εισήγηση και σύνοψη σύσκεψης που να παρουσιάζει τη συνδυασμένη λύση, να δείχνει τη συμφωνία των ομάδων, να τεκμηριώνει την έγκριση και να απαριθμεί ενέργειες με υπευθύνους και προθεσμίες. Χρησιμοποιήστε σαφή, πρακτική γλώσσα."},
                 "promptQuestions": [
                   {"en": "What are the key trade-offs between options and why was this solution chosen?", "el": "Ποιοι είναι οι βασικοί συμβιβασμοί μεταξύ των επιλογών και γιατί επιλέχθηκε αυτή η λύση;"},
                   {"en": "Why did both teams agree on this recommendation?", "el": "Γιατί συμφώνησαν και οι δύο ομάδες σε αυτή την εισήγηση;"},
@@ -10456,6 +10521,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Pressure test record and snag list",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Complete the pressure test record and snag list for the new pipe run. Include the test gas, the readings with their times, every fault you found, and the actions needed before evacuation.",
                 "el": "Συμπληρώστε το δελτίο δοκιμής πίεσης και τη λίστα ελαττωμάτων για το νέο δίκτυο σωληνώσεων. Συμπεριλάβετε το αέριο της δοκιμής, τις ενδείξεις με τις ώρες τους, κάθε πρόβλημα που βρήκατε και τις ενέργειες που χρειάζονται πριν από το κενό."
@@ -11155,6 +11221,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             "writingTask": {
               "type": "customer_communication",
               "genre": "Commissioning status message for the client",
+              "genreFamily": "reply",
               "instruction": {
                 "en": "Write to the depot manager, Andreas Petridis, about the commissioning of his cold room. Explain what you found, why the system cannot be charged yet, and your plan, with a realistic time for a cold room before the Thursday delivery.",
                 "el": "Γράψτε στον διευθυντή της αποθήκης, Ανδρέα Πετρίδη, για τη θέση σε λειτουργία του ψυκτικού του θαλάμου. Εξηγήστε τι βρήκατε, γιατί το σύστημα δεν μπορεί ακόμη να γεμίσει με ψυκτικό, και το σχέδιό σας, με ρεαλιστική εκτίμηση για το πότε ο θάλαμος θα είναι κρύος πριν από την παράδοση της Πέμπτης."

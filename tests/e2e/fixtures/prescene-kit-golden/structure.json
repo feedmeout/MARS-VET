@@ -730,6 +730,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:critic","slips#2/check:navigator","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -812,6 +814,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -894,6 +898,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:critic","slips#2/check:navigator","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -976,6 +982,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -1059,6 +1067,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:navigator","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:narrator","slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -1142,6 +1152,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -1225,6 +1237,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:navigator","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:narrator","slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },
@@ -1308,6 +1322,8 @@
    "station 2: vocabulary[1]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[2]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
    "station 2: vocabulary[3]": ["slips#2/check:critic","slips#2/check:narrator","slips#2/check:navigator","slips#2/check:recorder","wordbank"],
+   "station 2: vocabulary[4]": ["wordbank"],
+   "station 2: vocabulary[5]": ["wordbank"],
    "station 2: writingTask.instruction": ["report#2"]
   }
  },

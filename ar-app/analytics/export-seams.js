@@ -1270,6 +1270,90 @@
             flag: null
         },
         notFolded: 'No correction is applied. Older kiosk answers with no owner stay admin-only.'
+    }, {
+        id: 'LANGUAGE-AIM',
+        metric: 'what a student reads over the report form while the template is on screen (the task line), ' +
+            'and so possibly the language of the report, at five stations',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-34) a writing task whose instruction asks for a kind of language ' +
+            'keeps that aim on a line under the task\'s first sentence while the template is on screen ' +
+            '(writingTask.languageAim: hvac-refrigeration-01 station 2, hvac-refrigeration-02 both stations, ' +
+            'tourism-x1 both stations). Before, the task line over the template was the first sentence alone ' +
+            '(seam READING-LOAD), so "Use past tense for events that already happened." and the like were not ' +
+            'on screen. Without the template the whole instruction shows, as before. The printed report sheet ' +
+            'prints the instruction whole, as before, and now also the two tourism-x1 aims, which their ' +
+            'instructions do not state in a sentence of their own; the three HVAC aims were sentences of the ' +
+            'printed instruction already. The aim is the same in every arm.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms only a tourism-x1 kit changed, from when the teacher printed it, and paper ' +
+            'leaves no timestamp.',
+        detection: 'No event of its own: date the AR rows by the deploy date and the paper rows by the printing ' +
+            'record. What is logged is unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the aim is a change to the scaffold, not an error. Split or control ' +
+            'report measures at the five stations on the date as the analysis needs.'
+    }, {
+        id: 'STARTERS-BY-GENRE',
+        metric: 'the sentence starters a team is offered and uses (hint_usage with hintType sentence_starter, ' +
+            'its content the starter), and so possibly the wording of the report',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-38) the sentence starters follow the task\'s genre ' +
+            '(writingTask.genreFamily): a fault, inspection or incident report, a reply to a customer or guest, ' +
+            'or an internal note, eight English starters each (scenarios-shared.js getSentenceStartersForTask). ' +
+            'Before, every task offered one general list ("We found that", "The inspection revealed" and six ' +
+            'more), which stays for a task without a genre (a teacher-made task, the training licence form). ' +
+            'Where the starters are offered and whether they start open is unchanged, and so is their count ' +
+            '(sentenceStartersCount, 8). The printed report sheet now prints the same list, at both levels; ' +
+            'before, the paper arm had no sentence starters.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms it starts with the kit the teacher printed after it, and paper leaves no ' +
+            'timestamp.',
+        detection: 'hint_usage rows of hintType sentence_starter carry the starter: one that is not in the ' +
+            'general list ("Thank you for", "The current situation is", "This happened because" and the like) ' +
+            'was offered by this build. The paper rows need the printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the starters are a change to the scaffold, not an error. Do not ' +
+            'compare starter use or report wording across the date without splitting on it; in the paper arms ' +
+            'the starters are new, so a paper-versus-AR comparison of starter-like wording holds only after it.'
+    }, {
+        id: 'WORD-BANK-B1',
+        metric: 'the word bank and the words list at hvac-refrigeration-02 station 2 and hvac-refrigeration-03 ' +
+            'station 2 (scaffolding_intensity_delivered.wordBankTermsCount, hint_usage of hintType word_bank, ' +
+            'vocabulary_interaction, and the scenario terms a report uses)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-37) the two stations whose vocabulary was all B2 carry two B1 ' +
+            'support terms each: "error code" and "warning" at the machinery room, "salesperson" and "service ' +
+            'call" at the customer station. A class at A1, A2 or B1 is now offered those two terms in the word ' +
+            'bank (wordBankTermsCount 2); before, it was offered the four B2 terms, the easiest the station had. ' +
+            'A B2 class is offered all six. Every class sees six words on the station page, and the printed word ' +
+            'bank of the two scenarios holds the four new terms.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms it starts with the word bank the teacher printed after it, and paper ' +
+            'leaves no timestamp.',
+        detection: 'scaffolding_intensity_delivered at those two stations carries wordBankTermsCount 2 for a ' +
+            'class at B1 or below from this build on (4 before); a hint_usage or vocabulary_interaction naming ' +
+            'one of the four new terms comes from this build. The paper rows need the printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the terms are a change to the scaffold, not an error. Split ' +
+            'word-bank use and scenario-term counts at the two stations on the date; elsewhere nothing changed.'
     }],
     };
     }

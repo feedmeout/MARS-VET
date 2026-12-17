@@ -777,7 +777,12 @@ bilingual instruction, the AR-findings box, the hotspot checklist, and the
 scaffolding below. Since the owner's test of 7 Dec 2026 (seam `READING-LOAD`)
 the instruction shows its first sentence when the form below lists the rest
 (`_renderTaskInstruction`; the whole instruction where there is no
-template), and nothing is added to it: the Rashomon "still to gather" nudge
+template). The form does not carry the language the task asks for, so
+since the owner's decision of 18 Dec 2026 (seam `LANGUAGE-AIM`) a task's
+`writingTask.languageAim` stays on a line of its own under that first
+sentence while the template is on screen ("Use past tense for events that
+already happened."); the printed kit's report sheet carries the same aim
+under its task. Nothing else is added: the Rashomon "still to gather" nudge
 (`RashomonNarrative.getWritingPrompt`) is gone, and in the asymmetric arm
 four role marks under the task show who has told the class (`#writing-told`,
 `_renderToldTicks`, a tick on each role that has told; never on the training
@@ -804,7 +809,10 @@ line, with the button to write unchanged.
   worked example, hints — each starting as the class's CEFR level says
   (`getStudentCEFRLevel`, the scenario's `cefrVariants`). HIGH: word bank
   visible, worked example available; LOW: word bank hidden (revealable), no
-  example. A word-bank or starter chip inserts through `insertStarter` into the
+  example. The sentence starters are the list for the task's genre
+  (`writingTask.genreFamily`: a report, a reply to a customer or guest, an
+  internal note; `getSentenceStarters`), the general list for a task without
+  one. A word-bank or starter chip inserts through `insertStarter` into the
   blank last written in (HIGH) or the textarea (LOW), never into a watcher's
   read-only form. Toggles are logged (`writing_support_toggled`), the delivery
   once per task (`scaffolding_intensity_delivered`). Each support's chips are
