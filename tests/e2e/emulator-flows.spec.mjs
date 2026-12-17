@@ -598,6 +598,14 @@ test('the questionnaire kiosk signs in anonymously and files the answers', async
     // Every item answered: the first choice of each radio group.
     const groups = await form.locator('input[type="radio"]').evaluateAll((els) => [...new Set(els.map((e) => e.name))]);
     for (const name of groups) await form.locator(`input[type="radio"][name="${name}"]`).first().check();
+    // No teacher on the device: nothing is sent, the page says so, and the
+    // answers stay in the form (seam KIOSK-OWNER-REQUIRED).
+    await page.locator('#submit-btn').click();
+    await expect(page.locator('#owner-none')).toBeVisible();
+    await expect(page.locator('#status')).toContainText('No teacher is signed in on this device');
+    expect(await emu.listDocs('questionnaires')).toHaveLength(0);
+    // The teacher signs in to the hub on the device; the same answers go.
+    await page.evaluate(() => localStorage.setItem('marsvet-classes-owner-uid', 'kiosk-teacher-uid'));
     await page.locator('#submit-btn').click();
     await expect(page.locator('#done-msg-sent')).toBeVisible({ timeout: 20_000 });
     // One account, anonymous: no e-mail and no sign-in provider.
@@ -608,7 +616,7 @@ test('the questionnaire kiosk signs in anonymously and files the answers', async
     // One response, filed under the kiosk pseudonym, never the typed name.
     const responses = await emu.listDocs('questionnaires');
     expect(responses).toHaveLength(1);
-    expect(responses[0]).toMatchObject({ timepoint: 'T3', classId: 'B2' });
+    expect(responses[0]).toMatchObject({ timepoint: 'T3', classId: 'B2', teacherUid: 'kiosk-teacher-uid' });
     expect(responses[0].studentId).toMatch(/^P_[0-9a-f]{8}$/);
     expect(Object.keys(responses[0]).filter((k) => /^(sflcas|wtc|manip)_/.test(k))).toHaveLength(groups.length);
     expect(JSON.stringify(responses[0])).not.toContain('Kiosk Student');
