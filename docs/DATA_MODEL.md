@@ -1411,6 +1411,8 @@ The GDPR right-to-erasure queue.
   uid}`.
 - **Reader**: the same section, which shows the visible studies in `order`, then any
   archive study with no document yet, then any programme study with none (as planned).
+  A platform study's days come only from `from` and `to` here; `PROGRAMME` holds no days,
+  so a study whose days are not set yet reads "Dates to be set" under a Planned badge.
   Every read in the section, of the layout and of the archive, is
   `get({ source: 'server' })`.
 - **Erasure**: outside the cascade; names and notes the admin typed, no learner data.

@@ -12,7 +12,8 @@
  *     with its rows, the codebook's hints on its columns, and an integrity
  *     line that says "identical" because the hash proves it;
  *   - the programme's studies not yet run show as planned cards, under their
- *     names and never their paper codes, with their booked days;
+ *     names and never their paper codes, with "Dates to be set" until the
+ *     owner sets their days in Arrange (the programme books none);
  *   - the CSV download is the original file, byte for byte;
  *   - a changed row is reported, not passed;
  *   - Arrange studies renames, notes, hides a table, adds a study run on the
@@ -170,7 +171,7 @@ test('the owner sees the study as a card, opens a table, and downloads the origi
     const planned = card.locator('.ra-stage[data-stage="formative-evaluation"]');
     await expect(planned.locator('.ra-stage-num')).toHaveText('Study 2');
     await expect(planned.locator('.ra-badge')).toHaveText('Planned');
-    await expect(planned.locator('.ra-meta')).toHaveText('11 Jan – 12 Feb 2027');
+    await expect(planned.locator('.ra-meta')).toHaveText('Dates to be set');
     await expect(planned.locator('.ra-actions')).toHaveCount(0);
     await expect(card.locator('#ra-body')).not.toContainText(/Paper|\bP[345X]\b/);
 
@@ -322,7 +323,7 @@ test('with nothing imported, the programme\'s studies show as planned', async ({
     const card = page.locator('#ra-card');
     await expect(card.locator('.ra-stage-title')).toHaveText(['Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2']);
     await expect(card.locator('.ra-badge')).toHaveText(['Planned', 'Planned', 'Planned']);
-    await expect(card.locator('.ra-meta')).toHaveText(['11 Jan – 12 Feb 2027', '1 Mar – 22 Apr 2027', '1 Mar – 22 Apr 2027']);
+    await expect(card.locator('.ra-meta')).toHaveText(['Dates to be set', 'Dates to be set', 'Dates to be set']);
     await expect(card.locator('.ra-actions, .ra-where')).toHaveCount(0);
 });
 

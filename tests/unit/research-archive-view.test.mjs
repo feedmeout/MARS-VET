@@ -14,7 +14,9 @@
  *     have gone kept in place;
  *   - the programme: its four studies under fixed ids and names, the ones not yet run as planned cards,
  *     a card the owner made for one before the names filed under the study's id, and the rules' list of
- *     programme ids the same as the page's;
+ *     programme ids the same as the page's. The programme holds no days of its own (owner's decision of
+ *     18 December 2026): a study's days are the ones the owner sets in Arrange, and until then its card
+ *     reads "Dates to be set";
  *   - a saved stage has exactly the shape isValidResearchStage in firestore.rules allows, read out of the
  *     rules file;
  *   - the page writes the layout and never the archive, shows for the designated admin only, and every
@@ -307,24 +309,40 @@ test('a study run on the platform reads its status from its days', () => {
     assert.equal(RA.studyStatus({ id: 'TESTA', kind: 'archive', study: null }, day), null);
 });
 
-test('a study still to run shows its booked days, and the booking never moves its status', () => {
+test('the programme books no days: a study still to run waits for the days the owner sets', () => {
+    // The study days are the owner's, set in Arrange and saved to researchStages; the public code
+    // carries none (owner's decision of 18 December 2026). This pin was "a study still to run shows
+    // its booked days", and is rewritten on purpose.
+    for (const p of RA.PROGRAMME) {
+        assert.deepEqual(Object.keys(p).filter((k) => !['id', 'name', 'paper', 'archive'].includes(k)), [], p.id);
+    }
+    assert.equal(RA.plannedRange, undefined, 'no helper reads booked days');
+    const literal = SRC.slice(SRC.indexOf('const PROGRAMME = ['), SRC.indexOf('];', SRC.indexOf('const PROGRAMME = [')));
+    assert.ok(literal.length > 0);
+    assert.doesNotMatch(literal, /planned|\d{4}-\d{2}-\d{2}/, 'no day is written into the programme');
+    assert.doesNotMatch(SRC, /\bplanned\s*:\s*\{/);
     const stages = RA.mergeStages([], []);
-    assert.deepEqual(stages.map((s) => [s.id, RA.plannedRange(s)]), [
-        ['formative-evaluation', '11 Jan – 12 Feb 2027'],
-        ['classroom-evaluation-1', '1 Mar – 22 Apr 2027'],
-        ['classroom-evaluation-2', '1 Mar – 22 Apr 2027'],
-    ]);
-    // Inside the booked days and after them alike: only days the owner sets move a card.
-    for (const day of ['2027-01-20', '2027-06-01']) {
+    assert.deepEqual(stages.map((s) => [s.id, s.from, s.to]), PLATFORM_PROGRAMME.map((id) => [id, '', '']));
+    // With no days, a programme study reads as planned on any day, and its card says the dates are to be set.
+    for (const day of ['2026-10-25', '2027-01-20', '2099-06-01']) {
         for (const s of stages) assert.equal(RA.studyStatus(s, day), 'planned');
     }
-    // Days of its own replace the booking.
+    // Days of its own move it, as for any study.
     const own = { id: 'formative-evaluation', kind: 'platform', label: '', from: '2027-01-18', to: '2027-02-19' };
-    assert.equal(RA.plannedRange(own), '');
     assert.equal(RA.studyStatus(own, '2027-01-20'), 'now');
-    // Neither the archive study nor a study the owner adds has a booking.
-    assert.equal(RA.plannedRange({ id: 'PX', kind: 'archive', study: null }), '');
-    assert.equal(RA.plannedRange({ id: 'stage-w1', kind: 'platform', label: 'x', from: '', to: '' }), '');
+    assert.equal(RA.studyStatus(own, '2027-03-01'), 'done');
+    // And a study the owner adds has no status until it has days.
+    assert.equal(RA.studyStatus({ id: 'stage-w1', kind: 'platform', label: 'x', from: '', to: '' }, '2027-01-20'), null);
+});
+
+test('a card with no days says the dates are to be set, and Arrange offers empty day fields', () => {
+    // The card's line and Arrange's date row read the stage's own days only.
+    const card = SRC.slice(SRC.indexOf('function platformCard('), SRC.indexOf('// What an examiner needs'));
+    assert.match(card, /text: range \|\| _t\('hub\.ra\.noDates', 'Dates to be set'\)/);
+    const dates = SRC.slice(SRC.indexOf('function datesRow('), SRC.indexOf('function tablesChoice('));
+    assert.match(dates, /value: stage\[key\]/);
+    assert.doesNotMatch(dates, /ra-plan|hub\.ra\.planned/);
+    assert.doesNotMatch(HUB, /hub\.ra\.planned'/, 'the "Planned: {range}" line is gone from the copy');
 });
 
 test('a programme study is saved under the programme\'s name', () => {

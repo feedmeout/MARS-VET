@@ -1850,8 +1850,6 @@
             el: 'Πρώτη ημέρα' },
         'hub.ra.to': { en: 'Last day',
             el: 'Τελευταία ημέρα' },
-        'hub.ra.planned': { en: 'Planned: {range}',
-            el: 'Προγραμματισμός: {range}' },
         'hub.ra.tablesShown': { en: 'Tables shown',
             el: 'Εμφανιζόμενοι πίνακες' },
         'hub.ra.removeConfirm': { en: 'Remove the study from the list? Only its name, dates and note go; no research data is deleted.',
