@@ -2746,6 +2746,10 @@ const SCENARIOS_DATA = {
                 "en": "Write an explanation for restaurant manager Nikos about what you found at the condenser unit and why regular cleaning is important. Use professional but understandable language.",
                 "el": "Γράψτε μια εξήγηση για τον διευθυντή Νίκο σχετικά με όσα βρήκατε στη μονάδα συμπυκνωτή και γιατί ο τακτικός καθαρισμός είναι σημαντικός. Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
               },
+              "languageAim": {
+                "en": "Use professional but understandable language.",
+                "el": "Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
+              },
               "scaffolding": {
                 "high": {
                   "example": "EXPLANATION FOR CUSTOMER\n\nDear Ms Karra,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\nThe coils are clean, but stacked crates block the fan. System pressure: 21 bar (normal: 16-18 bar).\n\nWHY THIS MATTERS:\nWithout free airflow, the unit cannot move warm air away, so the compressor runs longer and uses more electricity.\n\nCONNECTION TO INDOOR PROBLEM:\nLess heat leaves outside, so your cold room cools more slowly.\n\nWHAT I RECOMMEND:\nKeep one metre clear around the unit and book maintenance every 3 months.\n\nBest regards,\nMaria Papadopoulos, CoolTech Services",
@@ -3649,6 +3653,10 @@ const SCENARIOS_DATA = {
                 "en": "Document your initial findings at the damage scene. Include what you observed, the timeline so far, and your initial hypotheses about what might have caused the failure. Use past tense for events that already happened.",
                 "el": "Τεκμηριώστε τα αρχικά σας ευρήματα στον χώρο της ζημιάς. Συμπεριλάβετε τι παρατηρήσατε, το χρονολόγιο μέχρι στιγμής και τις αρχικές υποθέσεις σας για το τι μπορεί να προκάλεσε την αστοχία. Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
               },
+              "languageAim": {
+                "en": "Use past tense for events that already happened.",
+                "el": "Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
+              },
               "scaffolding": {
                 "high": {
                   "example": "PRELIMINARY INVESTIGATION FINDINGS\nCase: Harbour Fish Market cold store failure\n\nSCENE DESCRIPTION:\nWhen we arrived, the temperature was -6 °C (target: -18 °C). The floor was wet; the fish boxes were soft.\n\nWITNESS STATEMENT SUMMARY:\nThe cleaner reported that the door alarm sounded at 4:10 AM.\n\nTIMELINE (What we know so far):\n• 4:10 AM: The door alarm sounded.\n• 6:30 AM: The manager discovered the damage.\n\nINITIAL HYPOTHESES:\n1. A door was left open, because the alarm sounded first.\n2. A power cut, because the clocks were reset.\n\nEVIDENCE SUPPORTING/CONTRADICTING:\nHeavy frost by the door supports hypothesis 1.\n\nNEXT STEPS:\nWe need to examine the door sensor log.",
@@ -4130,6 +4138,10 @@ const SCENARIOS_DATA = {
               "instruction": {
                 "en": "Document your technical findings from the compressor room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Τεκμηριώστε τα τεχνικά ευρήματά σας από το μηχανοστάσιο. Εξηγήστε τι δείχνουν τα στοιχεία για την αιτία της αστοχίας. Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
+              },
+              "languageAim": {
+                "en": "Connect the maintenance history to the equipment failure using cause-and-effect language.",
+                "el": "Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
               "scaffolding": {
                 "high": {
@@ -22221,6 +22233,10 @@ const SCENARIOS_DATA = {
                 "en": "Write the hotel's public reply to Ms Brennan's review. Thank her, apologise for each problem your team confirmed in the records, say what the hotel has changed, and invite her back. Do not publish her room number, staff names or any compensation.",
                 "el": "Γράψτε τη δημόσια απάντηση του ξενοδοχείου στην κριτική της κας Brennan. Ευχαριστήστε την, ζητήστε συγγνώμη για κάθε πρόβλημα που επιβεβαίωσε η ομάδα σας στα αρχεία, πείτε τι άλλαξε το ξενοδοχείο και προσκαλέστε την να ξανάρθει. Μη δημοσιεύσετε τον αριθμό του δωματίου της, ονόματα προσωπικού ή οποιαδήποτε αποζημίωση."
               },
+              "languageAim": {
+                "en": "Write in a warm, formal register: thank her, apologise and invite her back.",
+                "el": "Γράψτε σε ζεστό, επίσημο ύφος: ευχαριστήστε την, ζητήστε συγγνώμη και προσκαλέστε την να ξανάρθει."
+              },
               "scaffolding": {
                 "high": {
                   "example": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nGREETING AND THANKS:\nDear Tom, thank you for writing about your weekend with us.\n\nWHAT WE CHECKED AND FOUND:\nOur records confirm that the pool towels ran out on Saturday afternoon and that the lift to the second floor was out of service for four hours.\n\nOUR APOLOGY:\nWe are truly sorry. You came for a relaxing weekend, and we let you down.\n\nWHAT WE HAVE CHANGED:\nPool towels are now checked every hour, and guests hear about any lift repair at check-in.\n\nINVITATION TO RETURN:\nWe would be glad to welcome you back.\n\nSigned: Guest Relations Manager",
@@ -22873,6 +22889,10 @@ const SCENARIOS_DATA = {
               "instruction": {
                 "en": "Write the internal service-recovery note for the heads of department. Say what went wrong in each department, name the root cause the failures share, set out the recovery for Ms Brennan and who approves it, and list each action with an owner and a deadline.",
                 "el": "Γράψτε το εσωτερικό σημείωμα αποκατάστασης για τους προϊσταμένους των τμημάτων. Πείτε τι πήγε στραβά σε κάθε τμήμα, ονομάστε τη βασική αιτία που έχουν κοινή οι αστοχίες, περιγράψτε την αποκατάσταση για την κα Brennan και ποιος την εγκρίνει, και καταγράψτε κάθε ενέργεια με υπεύθυνο και προθεσμία."
+              },
+              "languageAim": {
+                "en": "Report what went wrong in the past tense, and give every action one owner and one deadline.",
+                "el": "Γράψτε σε αόριστο τι πήγε στραβά και δώστε σε κάθε ενέργεια έναν υπεύθυνο και μία προθεσμία."
               },
               "scaffolding": {
                 "high": {

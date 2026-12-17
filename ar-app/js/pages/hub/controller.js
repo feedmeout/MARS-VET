@@ -2545,6 +2545,13 @@
                     ? `<div class="cm-tpl">${String(templateText).split(/\n\s*\n/).map(b =>
                         `<div class="cm-tpl-block">${b.replace(/_{3,}/g, '<span class="cm-fill"></span>')}</div>`).join('')}</div>`
                     : Array.from({ length: 18 }, () => '<div class="cm-line"></div>').join('');
+                // The task's language aim (writingTask.languageAim) under the
+                // task wherever the form prints, as the app keeps it under the
+                // task's first sentence over the form (app.js
+                // _renderTaskInstruction). An aim that is a sentence of the
+                // printed instruction already is not printed twice.
+                const taskAim = (scaffoldLevel === 'high' && templateText) ? tlx(task.languageAim) : '';
+                const aimLine = (taskAim && taskInstruction.indexOf(taskAim) === -1) ? taskAim : '';
 
                 const allDecisions = Array.isArray(scenario.decisionPoints) ? scenario.decisionPoints
                     : (Array.isArray(content.decisionPoints) ? content.decisionPoints : []);
@@ -2578,7 +2585,7 @@
                     ${filebar(skin, i, L('action'))}
                     <div class="cm-report-grid">
                         <div>
-                            ${taskInstruction ? `<p class="cm-task"><b>${L('yourTask')} —</b> ${taskInstruction}</p>` : ''}
+                            ${taskInstruction ? `<p class="cm-task"><b>${L('yourTask')} —</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}</p>` : ''}
                             ${decisionsHtml}
                             ${formHtml}
                             <div class="cm-signrow">${CM_ROLE_ORDER.map(r =>

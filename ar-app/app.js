@@ -10612,9 +10612,12 @@ class MARSVETApp {
      * The task above the form. Where the full template is on screen (Full
      * Support with a template), it already lists everything the task asks
      * for, so the task shows its first sentence: "Write the hotel's public
-     * reply to Ms Brennan's review." Elsewhere (Minimal Support, no template)
-     * the whole instruction stays, as the research design gives it (Minimal
-     * Support's text is kept whole).
+     * reply to Ms Brennan's review." The form does not carry the language the
+     * task asks for, so the task's language aim (writingTask.languageAim, "Use
+     * past tense for events that already happened.") stays on a line of its
+     * own under that sentence. Elsewhere (Minimal Support, no template) the
+     * whole instruction stays, as the research design gives it (Minimal
+     * Support's text is kept whole), and no aim line is added.
      * @private
      */
     _renderTaskInstruction() {
@@ -10631,6 +10634,9 @@ class MARSVETApp {
         if (templateOnScreen) {
             const m = full.match(/^([\s\S]+?[.!?])(\s|$)/);
             if (m) text = m[1].trim();
+            // .task-instruction keeps line breaks (white-space: pre-line).
+            const aim = task.languageAim ? String(this.getText(task.languageAim) || '').trim() : '';
+            if (aim && text.indexOf(aim) === -1) text += '\n' + aim;
         }
         el.textContent = text;
     }

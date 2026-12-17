@@ -10480,6 +10480,10 @@ window.SCENARIOS_DATA["tourism"] = {
                 "en": "Write the hotel's public reply to Ms Brennan's review. Thank her, apologise for each problem your team confirmed in the records, say what the hotel has changed, and invite her back. Do not publish her room number, staff names or any compensation.",
                 "el": "Γράψτε τη δημόσια απάντηση του ξενοδοχείου στην κριτική της κας Brennan. Ευχαριστήστε την, ζητήστε συγγνώμη για κάθε πρόβλημα που επιβεβαίωσε η ομάδα σας στα αρχεία, πείτε τι άλλαξε το ξενοδοχείο και προσκαλέστε την να ξανάρθει. Μη δημοσιεύσετε τον αριθμό του δωματίου της, ονόματα προσωπικού ή οποιαδήποτε αποζημίωση."
               },
+              "languageAim": {
+                "en": "Write in a warm, formal register: thank her, apologise and invite her back.",
+                "el": "Γράψτε σε ζεστό, επίσημο ύφος: ευχαριστήστε την, ζητήστε συγγνώμη και προσκαλέστε την να ξανάρθει."
+              },
               "scaffolding": {
                 "high": {
                   "example": "MANAGEMENT RESPONSE TO A GUEST REVIEW\n\nGREETING AND THANKS:\nDear Tom, thank you for writing about your weekend with us.\n\nWHAT WE CHECKED AND FOUND:\nOur records confirm that the pool towels ran out on Saturday afternoon and that the lift to the second floor was out of service for four hours.\n\nOUR APOLOGY:\nWe are truly sorry. You came for a relaxing weekend, and we let you down.\n\nWHAT WE HAVE CHANGED:\nPool towels are now checked every hour, and guests hear about any lift repair at check-in.\n\nINVITATION TO RETURN:\nWe would be glad to welcome you back.\n\nSigned: Guest Relations Manager",
@@ -11132,6 +11136,10 @@ window.SCENARIOS_DATA["tourism"] = {
               "instruction": {
                 "en": "Write the internal service-recovery note for the heads of department. Say what went wrong in each department, name the root cause the failures share, set out the recovery for Ms Brennan and who approves it, and list each action with an owner and a deadline.",
                 "el": "Γράψτε το εσωτερικό σημείωμα αποκατάστασης για τους προϊσταμένους των τμημάτων. Πείτε τι πήγε στραβά σε κάθε τμήμα, ονομάστε τη βασική αιτία που έχουν κοινή οι αστοχίες, περιγράψτε την αποκατάσταση για την κα Brennan και ποιος την εγκρίνει, και καταγράψτε κάθε ενέργεια με υπεύθυνο και προθεσμία."
+              },
+              "languageAim": {
+                "en": "Report what went wrong in the past tense, and give every action one owner and one deadline.",
+                "el": "Γράψτε σε αόριστο τι πήγε στραβά και δώστε σε κάθε ενέργεια έναν υπεύθυνο και μία προθεσμία."
               },
               "scaffolding": {
                 "high": {

@@ -2538,6 +2538,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Write an explanation for restaurant manager Nikos about what you found at the condenser unit and why regular cleaning is important. Use professional but understandable language.",
                 "el": "Γράψτε μια εξήγηση για τον διευθυντή Νίκο σχετικά με όσα βρήκατε στη μονάδα συμπυκνωτή και γιατί ο τακτικός καθαρισμός είναι σημαντικός. Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
               },
+              "languageAim": {
+                "en": "Use professional but understandable language.",
+                "el": "Χρησιμοποιήστε επαγγελματική αλλά κατανοητή γλώσσα."
+              },
               "scaffolding": {
                 "high": {
                   "example": "EXPLANATION FOR CUSTOMER\n\nDear Ms Karra,\n\nDuring my inspection of your outdoor cooling unit, I found:\n\nCONDITION OF CONDENSER:\nThe coils are clean, but stacked crates block the fan. System pressure: 21 bar (normal: 16-18 bar).\n\nWHY THIS MATTERS:\nWithout free airflow, the unit cannot move warm air away, so the compressor runs longer and uses more electricity.\n\nCONNECTION TO INDOOR PROBLEM:\nLess heat leaves outside, so your cold room cools more slowly.\n\nWHAT I RECOMMEND:\nKeep one metre clear around the unit and book maintenance every 3 months.\n\nBest regards,\nMaria Papadopoulos, CoolTech Services",
@@ -3441,6 +3445,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "en": "Document your initial findings at the damage scene. Include what you observed, the timeline so far, and your initial hypotheses about what might have caused the failure. Use past tense for events that already happened.",
                 "el": "Τεκμηριώστε τα αρχικά σας ευρήματα στον χώρο της ζημιάς. Συμπεριλάβετε τι παρατηρήσατε, το χρονολόγιο μέχρι στιγμής και τις αρχικές υποθέσεις σας για το τι μπορεί να προκάλεσε την αστοχία. Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
               },
+              "languageAim": {
+                "en": "Use past tense for events that already happened.",
+                "el": "Χρησιμοποιήστε αόριστο για γεγονότα που έχουν ήδη συμβεί."
+              },
               "scaffolding": {
                 "high": {
                   "example": "PRELIMINARY INVESTIGATION FINDINGS\nCase: Harbour Fish Market cold store failure\n\nSCENE DESCRIPTION:\nWhen we arrived, the temperature was -6 °C (target: -18 °C). The floor was wet; the fish boxes were soft.\n\nWITNESS STATEMENT SUMMARY:\nThe cleaner reported that the door alarm sounded at 4:10 AM.\n\nTIMELINE (What we know so far):\n• 4:10 AM: The door alarm sounded.\n• 6:30 AM: The manager discovered the damage.\n\nINITIAL HYPOTHESES:\n1. A door was left open, because the alarm sounded first.\n2. A power cut, because the clocks were reset.\n\nEVIDENCE SUPPORTING/CONTRADICTING:\nHeavy frost by the door supports hypothesis 1.\n\nNEXT STEPS:\nWe need to examine the door sensor log.",
@@ -3922,6 +3930,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "instruction": {
                 "en": "Document your technical findings from the compressor room. Explain what the evidence shows about the cause of the failure. Connect the maintenance history to the equipment failure using cause-and-effect language.",
                 "el": "Τεκμηριώστε τα τεχνικά ευρήματά σας από το μηχανοστάσιο. Εξηγήστε τι δείχνουν τα στοιχεία για την αιτία της αστοχίας. Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
+              },
+              "languageAim": {
+                "en": "Connect the maintenance history to the equipment failure using cause-and-effect language.",
+                "el": "Συνδέστε το ιστορικό συντήρησης με την αστοχία εξοπλισμού χρησιμοποιώντας γλώσσα αιτίου-αποτελέσματος."
               },
               "scaffolding": {
                 "high": {

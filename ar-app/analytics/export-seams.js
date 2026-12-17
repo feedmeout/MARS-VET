@@ -1222,6 +1222,34 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only the placement of the demo consent text changed.'
+    }, {
+        id: 'LANGUAGE-AIM',
+        metric: 'what a student reads over the report form while the template is on screen (the task line), ' +
+            'and so possibly the language of the report, at five stations',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-34) a writing task whose instruction asks for a kind of language ' +
+            'keeps that aim on a line under the task\'s first sentence while the template is on screen ' +
+            '(writingTask.languageAim: hvac-refrigeration-01 station 2, hvac-refrigeration-02 both stations, ' +
+            'tourism-x1 both stations). Before, the task line over the template was the first sentence alone ' +
+            '(seam READING-LOAD), so "Use past tense for events that already happened." and the like were not ' +
+            'on screen. Without the template the whole instruction shows, as before. The printed report sheet ' +
+            'prints the instruction whole, as before, and now also the two tourism-x1 aims, which their ' +
+            'instructions do not state in a sentence of their own; the three HVAC aims were sentences of the ' +
+            'printed instruction already. The aim is the same in every arm.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms only a tourism-x1 kit changed, from when the teacher printed it, and paper ' +
+            'leaves no timestamp.',
+        detection: 'No event of its own: date the AR rows by the deploy date and the paper rows by the printing ' +
+            'record. What is logged is unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the aim is a change to the scaffold, not an error. Split or control ' +
+            'report measures at the five stations on the date as the analysis needs.'
     }],
     };
     }

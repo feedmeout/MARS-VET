@@ -837,6 +837,7 @@ answer.
   "type": "diagnostic_notes",
   "genre": "Calibration slip",
   "instruction": { "en": "…", "el": "…" },
+  "languageAim": { "en": "…", "el": "…" },        // optional, see below
   "scaffolding": {
     "high": {
       "template": "MINISTRY OF AUGMENTATION — CALIBRATION SLIP\n\nTeam name: _______________\n…\n[ ] All four roles shared their report piece",
@@ -852,6 +853,21 @@ answer.
 Which level renders is decided by **week, not condition**:
 `ResearchConfig.getScaffoldingLevel` (`ar-app/js/research-config.js`) —
 week 0 → HIGH, weeks 1–3 → HIGH, weeks 4–6 → LOW. There is no MEDIUM.
+
+**Language aim.** With the template on screen the task line shows the
+instruction's first sentence only (`app.js` `_renderTaskInstruction`), so a
+task whose later sentences ask for a kind of language carries that aim in
+`languageAim`, bilingual like the instruction, and the line under the first
+sentence shows it (owner's decision of 18 December 2026, seam
+`LANGUAGE-AIM`). Where the instruction says it in a sentence of its own, the
+aim quotes that sentence word for word (`hvac-refrigeration-01` station 2,
+`hvac-refrigeration-02` both stations); the two `tourism-x1` stations, whose
+instruction names the language only within a longer sentence, carry an aim
+drawn from it and from their hints. The printed kit's report sheet prints the
+aim under the task where the form prints, unless the printed instruction
+already holds it (`generateCaseMats`). Without the template the whole
+instruction stands and no aim line is added.
+`tests/unit/writing-language-aim.test.mjs` holds it.
 
 **Worked examples.** Every HIGH-week task (weeks 1–3, both sectors, both
 stations) and the training scenario's two tasks carry
