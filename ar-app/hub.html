@@ -5088,6 +5088,10 @@ Remember to:
     <!-- The paper arm's observer-coding scheme: the printed coding sheet in
          the station kit and the Grading pane's entry form read it. -->
     <script src="js/observer-codes.js"></script>
+    <!-- A team report credited to its Recorder's session in the exports.
+         MUST load before the export module, which falls back to the
+         committing device's session without it. -->
+    <script src="analytics/report-credit.js"></script>
     <script src="analytics/data-export.js"></script>
 
     <!-- Class-centric UX AppState (must load before inline scripts that reference it) -->

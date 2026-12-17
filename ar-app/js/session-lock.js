@@ -454,6 +454,15 @@ const SessionLock = {
      */
     async commitSubmission(docId, expectedVersion) {
         if (!this.db || !docId) return { committed: false, reason: 'no-db' };
+        // A device whose student has withdrawn (or declined) does not commit.
+        // The winner is the one device that records the report
+        // (app.js _onPendingSubmissionFinalized), and this device cannot
+        // record, so a win here would leave the report final and recorded
+        // nowhere. Refused, the report stays pending for a consenting
+        // teammate's timer, or for the rescue on the next load of a team
+        // device, which commits and records it. Covers both callers: the
+        // timer in app.js and the rescue in the listener below.
+        if (this._consentWithdrawn()) return { committed: false, reason: 'consent-withdrawn' };
         const ref = this.db.collection(this.PENDING_COLLECTION).doc(docId);
         const myStudentId = this._pendingListenerCtx ? this._pendingListenerCtx.studentId : 'unknown';
         try {

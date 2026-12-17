@@ -531,7 +531,14 @@ an undo, `onFinal` fires the analytics commit on the transaction winner's flip.
 **Undo** is a delete transaction (`undoSubmission`; idempotent, loses
 the race to commit silently). **Commit** is a transaction flipping
 `status:'final'` plus `finalizedAt`/`finalizedBy` (`commitSubmission`);
-the first device past the deadline wins. The recovery scan auto-commits stale
+the first device past the deadline wins, and the winner is the one device that
+logs the report's `writing_submission`, under its own session, with the
+submitter in `data.recorderStudentId`. A device whose student has withdrawn or
+declined does not commit (`commitSubmission` returns `consent-withdrawn`
+before any transaction), since it could not record the report: the report
+waits for a consenting teammate's timer, or for the rescue on the next load of
+a team device. The research exports credit the report to the submitter's
+session (`ar-app/analytics/report-credit.js`, seam `REPORT-CREDIT-RECORDER`). The recovery scan auto-commits stale
 pendings on the initial snapshot only, with staleness measured from the
 document's *server* timestamp when present so a fast teammate clock
 cannot destroy the team's undo window. `app.js` races the write against

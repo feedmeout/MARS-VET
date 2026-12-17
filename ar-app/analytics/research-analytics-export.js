@@ -3103,9 +3103,30 @@ class ResearchAnalyticsExport {
         }
 
         // Retries can duplicate a write. Random document ids do not order drafts.
-        return this._dedupeByEventId(events).sort((a, b) =>
+        const ordered = this._dedupeByEventId(events).sort((a, b) =>
             String(a.timestamp || '').localeCompare(String(b.timestamp || '')) ||
             String(a.eventId || '').localeCompare(String(b.eventId || '')));
+        return this._creditTeamReports(ordered, dateRange);
+    }
+
+    /**
+     * Each team report credited to the session of the student who submitted
+     * it (analytics/report-credit.js, seam REPORT-CREDIT-RECORDER), so every
+     * table built from getEvents reads the report's text, word count and
+     * vocabulary as the Recorder's, not as the teammate's whose device
+     * committed it. The sessions are the same read getSessions makes for the
+     * same days (_memoRead), so crediting costs no read.
+     * @private
+     */
+    async _creditTeamReports(events, dateRange) {
+        if (!events.some((e) => e && e.eventType === 'writing_submission')) return events;
+        const RC = (typeof window !== 'undefined') && window.MARSVET_ReportCredit;
+        if (!RC || typeof RC.creditTeamReports !== 'function') {
+            console.error('[ResearchAnalyticsExport] analytics/report-credit.js is not loaded — ' +
+                'each team report stays in the session of the device that committed it');
+            return events;
+        }
+        return RC.creditTeamReports(events, await this.getSessions({ dateRange }));
     }
 
     /**

@@ -759,6 +759,10 @@ converters over data fetched by their host page.
 `window.DataExport`. Loaded by `ar-app/hub.html` **and**
 `ar-app/analytics/teacher-dashboard.html`. The module is the export that ships.
 
+`_resolveSessionRecords` dedupes each injected record's events by `eventId`,
+then moves each team report to the record of the student who submitted it
+(`_creditTeamReportRecords`, see "Team reports are the Recorder's" below).
+
 **The three session-derived tables** (`exportAllTables(format, injectedSessions)`;
 CSV triggers three staggered downloads, JSON returns one bundle with
 `exportMetadata` including `marsvetExportSeams()`):
@@ -888,6 +892,26 @@ that asks the same query, keyed on the signed-in account, the read scope and
 the query's constraints, for a minute after the read lands and for the whole
 of an `exportAllTables` batch. One **Download all tables** therefore reads
 each collection once (it read `sessions` 7 times and `events` 4 times).
+
+`getEvents()` dedupes by `eventId`, orders by time and then credits each team
+report to the session of the student who submitted it (`_creditTeamReports`,
+over the sessions `getSessions` reads for the same days, which the memo makes
+free), so every table built from it reads the report as the Recorder's.
+
+**Team reports are the Recorder's** (`ar-app/analytics/report-credit.js`, seam
+`REPORT-CREDIT-RECORDER`). A report is logged once, as a `writing_submission`,
+by the device that wins the commit when the 30 s undo window closes, in that
+device's own session; the Recorder often leaves for the AR view inside the
+window, so the winner is often a teammate. The event names the submitter in
+`data.recorderStudentId`. Both export modules move such an event to that
+student's session for the same teacher and scenario (the scenario read from
+`data.pendingSubmissionId`, else the committing session's), the latest that
+started at or before the event, so its text, word count and vocabulary count
+with the Recorder's participant id, role and condition. An event whose
+Recorder has no such session in the read stays where it was logged. Nothing
+stored changes: the hub's grading still reads the one `writing_submission` per
+report. Both pages load `report-credit.js` before the export modules; without
+it each module logs an error and leaves the reports where they were logged.
 
 | Table | Grain | Notable columns |
 |---|---|---|
@@ -1141,6 +1165,7 @@ every page that loads an export module must load it first. It publishes
 | `INFO-PAGES` (discontinuity) | From 11 December 2026 (owner's phone test) Station Info, Characters and a character's line open as pages under the header that cover the scene, the findings panel and the bar, as Decide does (`DECIDE-PAGE`); the header's Back or the page's × closes them. Before, they opened in the findings panel's place under the scene (`ONE-LAYER`), with the scene and the bar in view. What they say is unchanged, and the collaboration nudge still waits while one is open. No event of its own: date AR rows by the deploy; `character_line_opened` is logged as before. AR arms; paper rows are untouched. |
 | `DECIDE-CLOSES` (discontinuity) | From 12 December 2026 (owner's test) a teammate's tap on an option closes the Decide page; a line over the station's name says what they suggested and to whom, and the Decide button reopens the page, where another tap changes it. The team's answer, when it comes in with the page closed, is said on the same line, and the button reads "See answer" until the page is opened. Before, the page stayed open until the header's Back, and nothing on the scene said that the answer had come. The sender's page, the discussion window and the logged events are unchanged. No event of its own: date AR rows by the deploy. AR arms; paper rows are untouched. |
 | `STRUCTURED-TYPING-TURNS` (discontinuity) | From 18 December 2026 (owner's decision) typing in the structured template counts as typing turns, as typing in the free-writing box always has: one `cases_collaborative_contribution` per 5 s turn, with the role and the words typed into the blanks, never the template's printed labels. The template is the writing surface of the full-support weeks and of a station whose support a teacher raised; before, a team writing there logged no typing turns and its `turn_balance` rested on shares and votes alone. No event of its own: date AR rows by the deploy (only pilot records precede it); the station's support level says which stations were written in the template. |
+| `REPORT-CREDIT-RECORDER` (discontinuity) | From 18 December 2026 (owner's decision) the research exports credit each team report to the session of the student who submitted it (`data.recorderStudentId`), not of the teammate whose device committed it, so per-student and per-session writing columns move to the Recorder. Done at export time over unchanged events, so every export made after the deploy credits every report, pilot records included; files exported before are not comparable on those columns. From the same day a withdrawn device does not commit a report. |
 | `INTERDEP-SHARE-BUTTON` (discontinuity) | `collaboration_score` counts its sharing component where the student had the share button, no longer by arm. Two groups were rescored: `not_assigned` students in role-divided classes (the component was skipped although they could share) and `AR_ASYMMETRIC` students on the training scenario (the component was kept although no arm has the button there, capping a perfect team at 50, or 67 with turn data). The affected rows are detectable, which scoring a row had only partly (`collaboration_score_components`, else the session date). Regular stations of the four arms are untouched. |
 
 If the seam module did not load, each export module's local

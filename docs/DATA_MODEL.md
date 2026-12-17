@@ -494,7 +494,8 @@ The transactional 30 s team-undo window.
   (`undoSubmission`, which refuses a non-`pending` doc); the first device past the
   deadline → a commit transaction `update({status:'final', finalizedAt:
   serverTimestamp, finalizedBy: <that device's studentId>})` (`commitSubmission`), also
-  run as recovery for stale pending docs on the initial listener snapshot.
+  run as recovery for stale pending docs on the initial listener snapshot. A device
+  whose student has withdrawn or declined runs no commit.
 - **Readers**: every teammate via `where('teamId','==',ctx.teamId).onSnapshot`
   (`initPendingSubmissionsListener`), driving the undo strip and final markers.
 - **Erasure** keeps the document and text. At purge `redactReportField` removes

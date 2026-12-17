@@ -108,6 +108,10 @@
     <!-- The seams every export publishes. MUST load before the export
          module: a seam written into a file nobody loads reaches no analyst. -->
     <script src="export-seams.js"></script>
+    <!-- A team report credited to its Recorder's session in the exports.
+         MUST load before both export modules, which fall back to the
+         committing device's session without it. -->
+    <script src="report-credit.js"></script>
     <script src="data-export.js"></script>
     <!-- The observer-coding scheme (one module for the printed sheet, the
          hub's entry form and the export): research-analytics-export reads it

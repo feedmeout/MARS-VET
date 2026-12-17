@@ -2267,12 +2267,12 @@ class DataExportManager {
         // dedupe (see _dedupeByEventId) is applied here — the path the
         // hub and dashboard exports take — and not only inside getEvents.
         if (Array.isArray(injectedSessions)) {
-            return injectedSessions.map(rec => ({
+            return this._creditTeamReportRecords(injectedSessions.map(rec => ({
                 session: (rec && rec.session) || {},
                 events: this._dedupeByEventId((rec && rec.events) || []),
                 _sessionId: (rec && rec.session &&
                     (rec.session.sessionId || rec.session.id)) || null
-            }));
+            })));
         }
         const ids = safeParseStored('la_sessions', []);
         const out = [];
@@ -2293,6 +2293,27 @@ class DataExportManager {
             }
         });
         return out;
+    }
+
+    /**
+     * Each team report moved to the record of the student who submitted it
+     * (analytics/report-credit.js, seam REPORT-CREDIT-RECORDER): the device
+     * that commits a report logs it in its own session, often a teammate's,
+     * and every table here groups by record, so without the move the
+     * teammate's row would carry the Recorder's text and word count. Only the
+     * teacher-side records: a student's own localStorage holds no teammate's
+     * session to move to.
+     * @private
+     */
+    _creditTeamReportRecords(records) {
+        if (!records.some(r => r.events.some(e => e && e.eventType === 'writing_submission'))) return records;
+        const RC = window.MARSVET_ReportCredit;
+        if (!RC || typeof RC.creditTeamReportRecords !== 'function') {
+            console.error('[DataExport] analytics/report-credit.js is not loaded — ' +
+                'each team report stays in the session of the device that committed it');
+            return records;
+        }
+        return RC.creditTeamReportRecords(records);
     }
 
     exportRashomonSharing(format = 'json', injectedSessions = null) {

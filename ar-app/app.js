@@ -5876,9 +5876,9 @@ class MARSVETApp {
                     const metrics = {
                         pendingSubmissionId: docId,
                         finalizedVia: 'pending-window',
-                        // The submission belongs to the RECORDER's team even when
-                        // a teammate's device wins the finalize race — carry the
-                        // true attribution for the dashboards.
+                        // Who submitted the report, whichever device wins the
+                        // finalize race: the research exports credit the report
+                        // to this student's session (analytics/report-credit.js).
                         recorderStudentId: data.recorderStudentId || null,
                         teamId: data.teamId || null
                     };

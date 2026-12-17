@@ -883,7 +883,11 @@ page right after the Submit bar, on any other page under the header (seam
 `ONE-LAYER`, third sweep; it was fixed over the screen's foot). On
 finalize the transaction winner fires `LA.trackWritingSubmission` (→
 `writingSubmissions` / `events`) and consensus tracking; an Undo restores
-drafts everywhere. If the write is not acknowledged within
+drafts everywhere. A device whose student has withdrawn never wins: it does
+not commit. The winner may be a teammate's device (the Recorder often leaves for
+the AR view inside the window), so the research exports credit the report to
+the session of the student named in its `recorderStudentId`
+(`ar-app/analytics/report-credit.js`). If the write is not acknowledged within
 `MARSVETApp.OFFLINE_SUBMIT_TIMEOUT_MS` (6 s, app.js), rejects, or resolves
 `null` (refused: no Firestore handle, consent withdrawn, missing field or a
 failed `set()`), `_localSubmitFallback` commits locally so offline work is
