@@ -652,6 +652,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "diagnostic_notes",
               "genre": "Calibration slip",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Complete the calibration slip together. The Recorder types; everyone contributes; the Critic checks before you move on.",
                 "el": "Συμπληρώστε μαζί το δελτίο βαθμονόμησης. Ο Καταγραφέας πληκτρολογεί· όλοι συνεισφέρουν· ο Κριτικός ελέγχει πριν προχωρήσετε."
@@ -2003,6 +2004,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "guest_arrival_record",
               "genre": "Guest arrival record",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Complete the guest arrival record for tonight's VIP check-in. Document who arrived, the special needs your team identified, the room assignment check, and what you recommend the front desk does next.",
                 "el": "Συμπληρώστε το αρχείο άφιξης πελάτη για το αποψινό VIP check-in. Καταγράψτε ποιος έφτασε, τις ειδικές ανάγκες που εντόπισε η ομάδα σας, τον έλεγχο της ανάθεσης δωματίου και τι προτείνετε να κάνει στη συνέχεια η ρεσεψιόν."
@@ -2423,6 +2425,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "service_recovery_report",
               "genre": "Service recovery report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Write the service recovery report for tonight's room problem. Explain what your team found wrong with the reserved room, the solution you offered the guest and why, the extra services you presented, and the follow-up actions you scheduled.",
                 "el": "Γράψτε την αναφορά αποκατάστασης εξυπηρέτησης για το αποψινό πρόβλημα δωματίου. Εξηγήστε τι πρόβλημα βρήκε η ομάδα σας στο κρατημένο δωμάτιο, τη λύση που προσφέρατε στον πελάτη και γιατί, τις επιπλέον υπηρεσίες που παρουσιάσατε και τις ενέργειες παρακολούθησης που προγραμματίσατε."
@@ -3278,6 +3281,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "complaint_investigation_report",
               "genre": "Guest complaint investigation report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Write up your investigation of the conference complaint. Summarise what the client reported, the evidence your team examined, the facts you verified, and your preliminary explanation of what went wrong.",
                 "el": "Καταγράψτε την έρευνά σας για το παράπονο σχετικά με το συνέδριο. Συνοψίστε τι ανέφερε ο πελάτης, τα στοιχεία που εξέτασε η ομάδα σας, τα γεγονότα που επαληθεύσατε και την προκαταρκτική σας εξήγηση για το τι πήγε στραβά."
@@ -3697,6 +3701,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "service_failure_analysis",
               "genre": "Service failure analysis",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Write the service failure analysis for hotel management. Reconstruct the sequence of failures your team uncovered, name the root cause, and recommend corrective actions so this cannot happen at the next event.",
                 "el": "Γράψτε την ανάλυση αποτυχίας εξυπηρέτησης για τη διοίκηση του ξενοδοχείου. Ανασυνθέστε την αλληλουχία των αποτυχιών που αποκάλυψε η ομάδα σας, ονομάστε τη βασική αιτία και προτείνετε διορθωτικές ενέργειες ώστε να μην επαναληφθεί στην επόμενη εκδήλωση."
@@ -4673,6 +4678,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "guest_incident_report",
               "genre": "Guest incident report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Complete the incident report for the missing valuables case. Record what the guest reported, the timeline your team has established so far, the statements collected, and the initial response the hotel has taken.",
                 "el": "Συμπληρώστε την αναφορά συμβάντος για την υπόθεση των εξαφανισμένων τιμαλφών. Καταγράψτε τι ανέφερε η πελάτισσα, το χρονολόγιο που έχει τεκμηριώσει μέχρι στιγμής η ομάδα σας, τις καταθέσεις που συλλέξατε και την αρχική αντίδραση του ξενοδοχείου."
@@ -5145,6 +5151,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "incident_resolution_report",
               "genre": "Incident resolution report",
+              "genreFamily": "report",
               "instruction": {
                 "en": "Write the closing report for the Room 318 case. Present the evidence your team gathered, state your conclusion about what actually happened, describe how the case was resolved with the guest, and recommend how to prevent a repeat.",
                 "el": "Γράψτε την τελική αναφορά για την υπόθεση του Δωματίου 318. Παρουσιάστε τα στοιχεία που συγκέντρωσε η ομάδα σας, διατυπώστε το συμπέρασμά σας για το τι πραγματικά συνέβη, περιγράψτε πώς επιλύθηκε η υπόθεση με την πελάτισσα και προτείνετε πώς θα αποφευχθεί η επανάληψη."
@@ -6117,6 +6124,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "handover_notes",
               "genre": "Department handover notes",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the handover notes for Front Desk and Reservations. Record the status your team found, the outstanding issues and deadlines you discovered, and the priorities and warnings the winter team needs from you.",
                 "el": "Γράψτε τις σημειώσεις παράδοσης για τη Ρεσεψιόν και τις Κρατήσεις. Καταγράψτε την κατάσταση που βρήκε η ομάδα σας, τις εκκρεμότητες και τις προθεσμίες που εντοπίσατε, καθώς και τις προτεραιότητες και τις προειδοποιήσεις που χρειάζεται από εσάς η χειμερινή ομάδα."
@@ -6511,6 +6519,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "handover_notes",
               "genre": "Department handover notes",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the handover notes for Housekeeping, Maintenance, F&B and Events. Record the condition your team found, the safety and legal items with their deadlines, and the priorities and warnings the winter team must act on.",
                 "el": "Γράψτε τις σημειώσεις παράδοσης για το Τμήμα Ορόφων, τη Συντήρηση, το F&B και τις Εκδηλώσεις. Καταγράψτε την κατάσταση που βρήκε η ομάδα σας, τα θέματα ασφάλειας και τις νομικές υποχρεώσεις με τις προθεσμίες τους, καθώς και τις προτεραιότητες και τις προειδοποιήσεις για τις οποίες πρέπει να ενεργήσει η χειμερινή ομάδα."
@@ -7533,6 +7542,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "situation_assessment",
               "genre": "Crisis situation assessment",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the situation assessment for the duty manager before the decision meeting. Set out which guests are affected and what they need, the resources available, and the constraints and hidden costs your team discovered.",
                 "el": "Γράψτε την αξιολόγηση της κατάστασης για τον υπεύθυνο βάρδιας πριν από τη σύσκεψη απόφασης. Παρουσιάστε ποιοι πελάτες επηρεάζονται και τι χρειάζονται, τους διαθέσιμους πόρους, καθώς και τους περιορισμούς και τα κρυφά κόστη που ανακάλυψε η ομάδα σας."
@@ -7948,6 +7958,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "decision_report",
               "genre": "Duty manager decision report",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the decision report for the double-booking crisis. Compare the options your team considered, state the decision taken for each guest and the reasons behind it, and set out the contingency and follow-up actions.",
                 "el": "Γράψτε την αναφορά απόφασης για την κρίση της διπλής κράτησης. Συγκρίνετε τις επιλογές που εξέτασε η ομάδα σας, διατυπώστε την απόφαση για κάθε πελάτη και τους λόγους πίσω από αυτήν, και ορίστε το εναλλακτικό σχέδιο και τις ενέργειες παρακολούθησης."
@@ -8969,6 +8980,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "coordination_brief",
               "genre": "Event coordination brief",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the coordination brief after the first planning meetings. Record what each stakeholder needs, the hard limits your team discovered, and the conflicts that must be negotiated before the festival can go ahead.",
                 "el": "Γράψτε το ενημερωτικό σημείωμα συντονισμού μετά τις πρώτες συναντήσεις σχεδιασμού. Καταγράψτε τι χρειάζεται κάθε εμπλεκόμενος, τα αυστηρά όρια που εντόπισε η ομάδα σας και τις συγκρούσεις που πρέπει να διευθετηθούν πριν προχωρήσει το φεστιβάλ."
@@ -9384,6 +9396,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "event_action_plan",
               "genre": "Event action plan",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the action plan that comes out of the negotiation. Record the solutions your team agreed, who does what and by when, the safety and insurance actions required, and the contingency plan if something fails.",
                 "el": "Γράψτε το σχέδιο δράσης που προέκυψε από τη διαπραγμάτευση. Καταγράψτε τις λύσεις που συμφώνησε η ομάδα σας, ποιος κάνει τι και μέχρι πότε, τις απαιτούμενες ενέργειες ασφάλειας και ασφάλισης, καθώς και το εναλλακτικό σχέδιο αν κάτι αποτύχει."
@@ -10476,6 +10489,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "management_response",
               "genre": "Public reply to an online review",
+              "genreFamily": "reply",
               "instruction": {
                 "en": "Write the hotel's public reply to Ms Brennan's review. Thank her, apologise for each problem your team confirmed in the records, say what the hotel has changed, and invite her back. Do not publish her room number, staff names or any compensation.",
                 "el": "Γράψτε τη δημόσια απάντηση του ξενοδοχείου στην κριτική της κας Brennan. Ευχαριστήστε την, ζητήστε συγγνώμη για κάθε πρόβλημα που επιβεβαίωσε η ομάδα σας στα αρχεία, πείτε τι άλλαξε το ξενοδοχείο και προσκαλέστε την να ξανάρθει. Μη δημοσιεύσετε τον αριθμό του δωματίου της, ονόματα προσωπικού ή οποιαδήποτε αποζημίωση."
@@ -11133,6 +11147,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "writingTask": {
               "type": "service_recovery_note",
               "genre": "Internal service-recovery note",
+              "genreFamily": "note",
               "instruction": {
                 "en": "Write the internal service-recovery note for the heads of department. Say what went wrong in each department, name the root cause the failures share, set out the recovery for Ms Brennan and who approves it, and list each action with an owner and a deadline.",
                 "el": "Γράψτε το εσωτερικό σημείωμα αποκατάστασης για τους προϊσταμένους των τμημάτων. Πείτε τι πήγε στραβά σε κάθε τμήμα, ονομάστε τη βασική αιτία που έχουν κοινή οι αστοχίες, περιγράψτε την αποκατάσταση για την κα Brennan και ποιος την εγκρίνει, και καταγράψτε κάθε ενέργεια με υπεύθυνο και προθεσμία."

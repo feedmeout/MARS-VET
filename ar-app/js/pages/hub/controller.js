@@ -1851,6 +1851,7 @@
             step4: { en: 'REPORT',  el: 'ΑΝΑΦΟΡΑ' },   step4d: { en: 'Flip the sheet. Recorder writes, team dictates, all sign.', el: 'Γυρίστε το φύλλο. Ο Καταγραφέας γράφει, η ομάδα υπαγορεύει, όλοι υπογράφουν.' },
             yourTask:    { en: 'YOUR TASK', el: 'Η ΕΡΓΑΣΙΑ ΣΑΣ' },
             beforeWrite: { en: 'BEFORE YOU WRITE', el: 'ΠΡΙΝ ΓΡΑΨΕΤΕ' },
+            starters:    { en: 'SENTENCE STARTERS', el: 'ΓΙΑ ΝΑ ΞΕΚΙΝΗΣΕΤΕ' },
             quality:     { en: 'QUALITY CHECK — Critic reads aloud before signing', el: 'ΕΛΕΓΧΟΣ ΠΟΙΟΤΗΤΑΣ — ο Κριτικός διαβάζει δυνατά πριν τις υπογραφές' },
             q1: { en: 'Every LOGGED box on the mat ticked?', el: 'Όλα τα πλαίσια ΚΑΤΑΓΡΑΦΗΚΕ τσεκαρισμένα;' },
             q2: { en: "Every role's key detail appears in the report?", el: 'Η βασική λεπτομέρεια κάθε ρόλου υπάρχει στην αναφορά;' },
@@ -2552,6 +2553,11 @@
                 // printed instruction already is not printed twice.
                 const taskAim = (scaffoldLevel === 'high' && templateText) ? tlx(task.languageAim) : '';
                 const aimLine = (taskAim && taskInstruction.indexOf(taskAim) === -1) ? taskAim : '';
+                // The sentence starters the app offers for the task's genre at
+                // every level (scenarios-shared.js getSentenceStartersForTask).
+                // English, the report's language: marked so on a Greek kit.
+                const taskStarters = (typeof window.getSentenceStartersForTask === 'function')
+                    ? window.getSentenceStartersForTask(task) : [];
 
                 const allDecisions = Array.isArray(scenario.decisionPoints) ? scenario.decisionPoints
                     : (Array.isArray(content.decisionPoints) ? content.decisionPoints : []);
@@ -2594,6 +2600,7 @@
                         </div>
                         <div>
                             ${taskHints.length ? `<div class="cm-panel"><h4>✎ ${L('beforeWrite')}</h4><ul>${taskHints.map(h => `<li>${tlx(h)}</li>`).join('')}</ul></div>` : ''}
+                            ${taskStarters.length ? `<div class="cm-panel"><h4>❝ ${L('starters')}</h4><ul${cardLang === 'en' ? '' : ' lang="en"'}>${taskStarters.map(t => `<li>${tl(t)}</li>`).join('')}</ul></div>` : ''}
                             <div class="cm-panel"><h4>☑ ${L('quality')}</h4><ul><li>${L('q1')}</li><li>${L('q2')}</li><li>${L('q3')}</li></ul></div>
                             <div class="cm-panel"><h4>⏱ ${L('rules')}</h4><ul>
                                 <li>${perStationMinutes} ${L('ruleTime')}</li>

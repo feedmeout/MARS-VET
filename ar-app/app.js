@@ -13223,17 +13223,15 @@ class MARSVETApp {
     getSentenceStarters() {
         // The sentence starters the writing supports offer (#starter-buttons,
         // filled by _renderWritingSupports; insertStarter adds one where the
-        // student writes). English, the target language.
-        return [
-            "We found that",
-            "The inspection revealed",
-            "Based on our observations",
-            "We recommend",
-            "The finding is important because",
-            "The main problem is",
-            "To prevent the problem in future",
-            "The evidence shows"
-        ];
+        // student writes): the list for the task's genre, or the general list
+        // (scenarios-shared.js getSentenceStartersForTask, the one place the
+        // lists are kept; the printed kit prints the same). English, the
+        // target language. The shared bundle is precached with this file, so
+        // the helper is there; without it no starters are offered.
+        const loc = this.currentScenario && Array.isArray(this.currentScenario.locations)
+            ? this.currentScenario.locations[this.currentLocationIndex] : null;
+        return (typeof window.getSentenceStartersForTask === 'function')
+            ? window.getSentenceStartersForTask(loc && loc.writingTask) : [];
     }
 
     /**

@@ -808,7 +808,10 @@ line, with the button to write unchanged.
   worked example, hints — each starting as the class's CEFR level says
   (`getStudentCEFRLevel`, the scenario's `cefrVariants`). HIGH: word bank
   visible, worked example available; LOW: word bank hidden (revealable), no
-  example. A word-bank or starter chip inserts through `insertStarter` into the
+  example. The sentence starters are the list for the task's genre
+  (`writingTask.genreFamily`: a report, a reply to a customer or guest, an
+  internal note; `getSentenceStarters`), the general list for a task without
+  one. A word-bank or starter chip inserts through `insertStarter` into the
   blank last written in (HIGH) or the textarea (LOW), never into a watcher's
   read-only form. Toggles are logged (`writing_support_toggled`), the delivery
   once per task (`scaffolding_intensity_delivered`). Each support's chips are

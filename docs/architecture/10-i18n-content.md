@@ -693,7 +693,9 @@ Helpers in the shared header, all on `window`: `getCEFRVariantsForScenario`,
 `getCEFRVariant(scenario, level)` (unknown level → B1),
 `getCEFRWordBankTerms(location, tier)` (the entries at or below the tier, an
 untiered entry at every tier, the location's easiest entries when none
-qualifies), `isCEFRVariant`, `CEFR_LEVELS`, `CEFR_DEFAULT_LEVEL`.
+qualifies), `isCEFRVariant`, `CEFR_LEVELS`, `CEFR_DEFAULT_LEVEL`, and
+`getSentenceStartersForTask(task)` (the sentence starters for the task's
+`genreFamily`, see "Writing task, scaffolding and answer keys").
 `tests/unit/cefr-content-model.test.mjs` holds the coverage: all four levels
 on every scenario, a tier on every vocabulary entry, an example on every
 HIGH-week task.
@@ -836,6 +838,7 @@ answer.
 "writingTask": {
   "type": "diagnostic_notes",
   "genre": "Calibration slip",
+  "genreFamily": "report",                        // report | reply | note, see below
   "instruction": { "en": "…", "el": "…" },
   "languageAim": { "en": "…", "el": "…" },        // optional, see below
   "scaffolding": {
@@ -868,6 +871,22 @@ aim under the task where the form prints, unless the printed instruction
 already holds it (`generateCaseMats`). Without the template the whole
 instruction stands and no aim line is added.
 `tests/unit/writing-language-aim.test.mjs` holds it.
+
+**Sentence starters.** The writing supports' starters follow the task's
+genre (owner's decision of 18 December 2026, seam `STARTERS-BY-GENRE`).
+`genreFamily` names it: `report` (a fault, inspection or incident report),
+`reply` (a reply or message to a customer or guest) or `note` (an internal
+note: a handover, a brief, a plan, a message to a manager or colleagues).
+The lists are kept in one place, the shared header of `scenarios-data.js`
+(`SENTENCE_STARTERS_BY_GENRE`, with `SENTENCE_STARTERS_GENERAL` for a task
+without a genre: a teacher-made task, the training scenario's licence form),
+and read through `getSentenceStartersForTask(task)` by `app.js`
+`getSentenceStarters` and by the printed kit's report sheet. They are
+English, name no fact of any station, and hold eight starters each, as the
+general list does, so `sentenceStartersCount` is the same for every task.
+Where they are offered and whether they start open is unchanged (the fade
+and the class's CEFR level). `tests/unit/sentence-starters-by-genre.test.mjs`
+holds the lists, the tags and both readers.
 
 **Worked examples.** Every HIGH-week task (weeks 1–3, both sectors, both
 stations) and the training scenario's two tasks carry
