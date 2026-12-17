@@ -115,6 +115,7 @@ function loadDashboard({ narrow = false } = {}) {
         _alerts: [], _confirms: [],
     };
     ctx.globalThis = ctx;
+    win.document = ctx.document; // as in a browser: MV.html.opener reads window.document
     vm.runInNewContext(DASH, withMV(ctx));
     const D = win.Dashboard;
     D.WRITE_TIMEOUT_MS = 200;

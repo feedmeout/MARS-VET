@@ -2266,7 +2266,8 @@
                 var first = m.querySelector('button');
                 if (first && typeof first.focus === 'function') first.focus();
             } else if (!m.hidden) {
-                var inside = !!(document.activeElement && m.contains(document.activeElement));
+                var at = window.MV && MV.html.opener ? MV.html.opener() : document.activeElement;
+                var inside = !!(at && m.contains(at));
                 m.hidden = true;
                 if (band) band.classList.remove('has-menu');
                 b.setAttribute('aria-expanded', 'false');
@@ -3875,9 +3876,8 @@
 
                 if (open && at === -1) {
                     if (!stack.length) {
-                        restoreTo = (document.activeElement &&
-                                     document.activeElement !== document.body)
-                            ? document.activeElement : null;
+                        var opener = window.MV && MV.html.opener ? MV.html.opener() : document.activeElement;
+                        restoreTo = (opener && opener !== document.body) ? opener : null;
                     }
                     stack.push(entry.id);
                     markUp(entry, node);

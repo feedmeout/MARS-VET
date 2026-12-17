@@ -1895,7 +1895,7 @@ const Dashboard = {
     _openTeamSheet() {
         const panel = document.getElementById('team-panel');
         if (!panel) return;
-        if (!panel.classList.contains('open')) this._sheetOpener = document.activeElement || null;
+        if (!panel.classList.contains('open')) this._sheetOpener = MV.html.opener() || null;
         panel.classList.add('open');
         if (!this._sheetKeyHandler) this._sheetKeyHandler = (ev) => this._onSheetKey(ev);
         if (typeof document.addEventListener === 'function') document.addEventListener('keydown', this._sheetKeyHandler);

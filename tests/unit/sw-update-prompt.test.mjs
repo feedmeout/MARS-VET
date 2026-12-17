@@ -105,14 +105,33 @@ test('a missing notification element cannot break the reload', () => {
     assert.match(body, /if \(notificationElement\) notificationElement\.remove\(\);/);
 });
 
-test('the prompt still fires only for an UPDATE, not a first install', () => {
-    // navigator.serviceWorker.controller is null on the very first install.
-    // Without that check every first-time visitor would be told to reload.
-    const at = OM.indexOf("addEventListener('updatefound'");
-    assert.notEqual(at, -1);
-    const body = OM.slice(at, at + 600);
-    assert.match(body, /newWorker\.state === 'installed' && navigator\.serviceWorker\.controller/);
-    assert.match(body, /this\.showUpdateAvailable\(\);/);
+test('the prompt still fires only for an UPDATE, not a first install, in Chrome and in Safari', async () => {
+    // Without the check every first-time visitor would be told to reload. Safari
+    // sets the controller BEFORE it reports 'installed', even on a first install
+    // (seen in WebKit: updatefound with no controller, then 'installed' with one).
+    const start = OM.indexOf('async registerServiceWorker() {');
+    const end = OM.indexOf('    /**', start);
+    assert.ok(start > 0 && end > start);
+    const method = OM.slice(start, end).trim().replace(/,$/, '');
+    async function run(controllerAtFound, controllerAtInstalled) {
+        const sw = { controller: controllerAtFound };
+        let onFound = null;
+        let onState = null;
+        const worker = { state: 'installing', addEventListener: (t, f) => { if (t === 'statechange') onState = f; } };
+        const reg = { installing: worker, addEventListener: (t, f) => { if (t === 'updatefound') onFound = f; }, update: async () => {} };
+        sw.register = async () => reg;
+        const make = new Function('navigator', 'document', 'setInterval', 'console', `return ({ ${method}, showUpdateAvailable() { this.shown = (this.shown || 0) + 1; } });`);
+        const om = make({ serviceWorker: sw }, { addEventListener() {} }, () => 0, { warn() {}, error() {} });
+        assert.equal(await om.registerServiceWorker(), true);
+        onFound();
+        sw.controller = controllerAtInstalled;
+        worker.state = 'installed';
+        onState();
+        return om.shown || 0;
+    }
+    assert.equal(await run(null, null), 0, 'Chrome, first install');
+    assert.equal(await run(null, {}), 0, 'Safari, first install: the controller is set before installed');
+    assert.equal(await run({}, {}), 1, 'an update over an older worker');
 });
 
 test('the dead postMessage was the ONLY thing the button claimed to do', () => {

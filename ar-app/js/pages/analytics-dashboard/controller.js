@@ -2951,7 +2951,7 @@
                 msgEl.textContent = opts.message || '';
                 okBtn.textContent = opts.confirmLabel || 'OK';
                 cancelBtn.textContent = opts.cancelLabel || tdT('td.btn.cancel');
-                const returnTo = document.activeElement;
+                const returnTo = MV.html.opener();
                 function cleanup(result) {
                     modal.style.display = 'none';
                     okBtn.removeEventListener('click', onOk);
