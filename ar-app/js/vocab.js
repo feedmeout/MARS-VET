@@ -310,8 +310,8 @@
         // `.vocab-word` handlers ever set it, so opening from here — a Vocab
         // panel chip, via VocabPopup — would leave whatever word the student
         // tapped earlier on record, and Escape would yank focus across the page to
-        // it. The opener of the CURRENT popover is whatever holds focus now.
-        const opener = document.activeElement;
+        // it. The opener of the CURRENT popover is whatever holds focus now (in Safari, the chip just tapped).
+        const opener = window.MV && MV.html.opener ? MV.html.opener() : document.activeElement;
         state.lastTrigger = (opener && opener !== document.body) ? opener : null;
         markSeen(slug);
         applyStatesToInlineWords(document);

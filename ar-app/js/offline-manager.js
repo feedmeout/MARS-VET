@@ -341,9 +341,12 @@ const OfflineManager = {
             // Handle updates
             this.serviceWorkerRegistration.addEventListener('updatefound', () => {
                 const newWorker = this.serviceWorkerRegistration.installing;
+                // An update only if an older worker served the page when this one was found:
+                // Safari sets the controller before it reports 'installed', even on a first install.
+                const wasControlled = !!navigator.serviceWorker.controller;
 
                 newWorker.addEventListener('statechange', () => {
-                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                    if (newWorker.state === 'installed' && wasControlled) {
                         // New version available
                         this.showUpdateAvailable();
                     }

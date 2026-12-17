@@ -142,7 +142,8 @@ test('both host pages are accounted for', () => {
 
 test('showForTerm records the opener it was actually called from', () => {
     const fn = fnBody(VOCAB, 'showForTerm');
-    assert.match(fn, /const opener = document\.activeElement;/);
+    // MV.html.opener: what holds focus, or in Safari (which does not focus a tapped button) the chip just tapped.
+    assert.match(fn, /const opener = window\.MV && MV\.html\.opener \? MV\.html\.opener\(\) : document\.activeElement;/);
     assert.match(fn, /state\.lastTrigger = \(opener && opener !== document\.body\) \? opener : null;/,
         'without this, Escape returns focus to a word tapped earlier, elsewhere on the page');
     // The inline paths still set it themselves — showForTerm must not have replaced them.
