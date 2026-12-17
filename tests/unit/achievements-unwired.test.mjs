@@ -7,9 +7,7 @@
  * getTeamAchievements returns [] for every real team and the ACHIEVEMENTS
  * conditions never run. LeaderboardUI.compareTeams (no page renders the
  * lb-compare-team1/2 selects), viewTeam and markAddressed (log-only stubs)
- * and showSessionSummary (the "Session Complete!" modal, which also lacks
- * role="dialog", a focus trap and Escape handling) have no caller either;
- * hub.html only carries the modal's CSS. Each is marked NOT WIRED with the
+ * and showSessionSummary (the in-page session summary) have no caller either. Each is marked NOT WIRED with the
  * consequence stated.
  *
  * Deliberately not deleted: ACHIEVEMENTS is referenced by
@@ -19,7 +17,7 @@
  * mode), getTeamAchievements is live, _renderComparison and closeModal are
  * reachable through the unwired methods, and hub.html's .lb-modal-* /
  * .lb-summary-* CSS is markup. Wiring showSessionSummary is a product
- * decision that first needs the dialog semantics above.
+ * decision.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -91,5 +89,5 @@ test('the UI comments say the four entry points are not wired', () => {
     assert.match(commentBefore(UI, '    compareTeams() {'), /NOT WIRED/);
     assert.match(commentBefore(UI, '    viewTeam(teamId) {'), /NOT WIRED/);
     assert.match(commentBefore(UI, '    showSessionSummary(metrics, achievements) {'), /NOT WIRED/);
-    assert.match(commentBefore(UI, '    showSessionSummary(metrics, achievements) {'), /role="dialog"/);
+    assert.match(commentBefore(UI, '    showSessionSummary(metrics, achievements) {'), /in-page/);
 });

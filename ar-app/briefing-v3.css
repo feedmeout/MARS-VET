@@ -696,15 +696,8 @@
     border-color: var(--accent, #0D5DC1);
 }
 
-/* On a wide screen "Need help?" floats in the bottom-left corner, and the
-   station page's two columns (1,100 px) reach that corner up to a window
-   about 1,360 px wide, where it would sit on the card. On the station page
-   it is in the page at every width: at the end of the page. */
 @media (min-width: 901px) {
     #ar-screen.active #student-help-btn {
-        position: static !important;
-        width: max-content;
-        min-height: 44px;
         margin: 24px auto 8px;
     }
 }

@@ -14,7 +14,7 @@
  *     button rests for two seconds, Hints Used counts it;
  *   - the Broadcast dialog's Cancel was white on white;
  *   - End left an empty page → a summary, with Open grading;
- *   - on a 390 px phone a tap on a team changed only its border → a sheet
+ *   - on a 390 px phone a tap on a team changed only its border → a panel
  *     titled with the team's name, the hint one tap away.
  *
  * tests/unit/live-dashboard-feedback.test.mjs pins the same behaviour
@@ -114,11 +114,14 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await reports.getByRole('button', { name: 'Read report' }).click();
     const report = page.locator('#report-dialog');
     await expect(report).toBeVisible();
+    await checkDashboardCard(report);
     await expect(report.locator('h2')).toHaveText('Team A · station 1 report');
     await expect(report).toContainText('Handover notes for Front Desk and Reservations.');
     await expect(report.getByRole('link', { name: 'Open grading' })).toHaveAttribute('href', '../hub.html#class-grading');
+    await page.evaluate(() => Dashboard.updateGroupDetails('Team A'));
     await report.getByRole('button', { name: 'Close' }).click();
     await expect(report).toBeHidden();
+    await expect(reports.getByRole('button', { name: 'Read report' })).toBeFocused();
     await expect(page.locator('#group-details-body .team-grade-link')).toHaveAttribute('href', '../hub.html#class-grading');
 
     // The map names its teams.
@@ -138,6 +141,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await page.getByRole('button', { name: 'Message all teams' }).click();
     const cancel = page.locator('#broadcast-modal .modal-footer button', { hasText: 'Cancel' });
     await expect(cancel).toBeVisible();
+    await checkDashboardCard(page.locator('#broadcast-modal'));
     const look = await cancel.evaluate((b) => { const s = getComputedStyle(b); return { color: s.color, bg: s.backgroundColor }; });
     expect(look.color, 'Cancel was white on white').not.toBe(look.bg);
     expect(look.color).not.toBe('rgb(255, 255, 255)');
@@ -148,7 +152,9 @@ test('desktop: the header names the class, a hint answers, Message all and End s
 
     // Lock and End ask different things.
     await page.getByRole('button', { name: 'Lock the session' }).click();
-    await expect(page.locator('.mv-dialog')).toContainText('Pause submissions');
+    const question = page.locator('main > .mv-dialog');
+    await expect(question).toHaveCSS('position', 'static');
+    await expect(question).toContainText('Pause submissions');
     await expect(page.locator('.mv-dialog')).toContainText('You can unlock');
     await page.locator('.mv-dialog [data-act="cancel"]').click();
     await page.getByRole('button', { name: 'End the session' }).click();
@@ -188,7 +194,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await endedView();
 });
 
-test('phone: short team rows, and a tap opens the team in a sheet with the hint one tap away', async ({ page }) => {
+test('phone: short team rows, and a tap opens the team below the list with the hint one tap away', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openDashboard(page);
 
@@ -201,11 +207,15 @@ test('phone: short team rows, and a tap opens the team in a sheet with the hint 
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(2600);
     await expect(page.locator('#lock-session-btn .btn-label')).toBeVisible();
 
-    // A tap on Team C: its sheet, a dialog titled with its name.
     const card = page.locator('.group-card[data-group-id="Team C"]');
     await card.click();
-    const sheet = page.getByRole('dialog', { name: 'Team C' });
-    await expect(sheet).toBeVisible();
+    const panel = page.getByRole('region', { name: 'Team C', exact: true });
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS('position', 'static');
+    await expect(page.locator('#team-panel-title')).toBeFocused();
+    await expect(page.locator('#team-panel-backdrop')).toHaveCount(0);
+    expect(await panel.evaluate(el => el.getBoundingClientRect().top >=
+        document.querySelector('.groups-section').getBoundingClientRect().bottom)).toBe(true);
     await expect(page.locator('#hint-btn')).toBeInViewport();
     await page.locator('#hint-btn').click();
     await expect(page.locator('#dash-toast')).toHaveText('Hint sent to Team C');
@@ -213,7 +223,37 @@ test('phone: short team rows, and a tap opens the team in a sheet with the hint 
 
     // Escape closes it and puts the teacher back on the team.
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog', { name: 'Team C' })).toHaveCount(0);
+    await expect(panel).toHaveCount(0);
     await expect(page.locator('#team-panel')).not.toBeInViewport();
     await expect(card).toBeFocused();
+});
+
+async function checkDashboardCard(card) {
+    await expect(card).toHaveCSS('position', 'static');
+    await expect(card).toHaveRole('dialog');
+    await expect(card.page().locator('#dash-toast')).not.toHaveAttribute('inert', '');
+    await expect(card).toHaveAccessibleName(/.+/);
+    await expect(card).toBeInViewport();
+    expect(await card.evaluate(el => el === document.querySelector('main').firstElementChild &&
+        !el.closest('[inert]') && el.contains(document.activeElement))).toBe(true);
+    await expect(card.page().locator('.main-grid')).toHaveAttribute('inert', '');
+}
+
+test('at 1200 px Quick Message and the session code open in the page and return focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await openDashboard(page);
+    await page.locator('.group-card[data-group-id="Team C"]').click();
+    await expect(page.locator('#team-panel')).toHaveCSS('position', 'static');
+    const opener = page.locator('#quick-message-btn');
+    await opener.click();
+    await checkDashboardCard(page.locator('#group-message-modal'));
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await expect(page.locator('#team-panel')).toBeVisible();
+    await page.evaluate(() => Dashboard.showSessionCodePopup('123456'));
+    const code = page.locator('#session-code-modal');
+    await checkDashboardCard(code);
+    await code.getByRole('button', { name: 'Got it' }).click();
+    await expect(code).toHaveCount(0);
+    await expect(opener).toBeFocused();
 });

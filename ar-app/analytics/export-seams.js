@@ -1192,6 +1192,36 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only the placement of the review changed.'
+    }, {
+        id: 'STUDENT-DIALOGS-INLINE',
+        metric: 'how students see questions, warnings and session end messages',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Student-facing dialogs became in-page cards. Session end messages replace the working screen.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Research logging is unchanged. The change in presentation has no event of its own.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Only presentation and focus changed.'
+    }, {
+        id: 'DEMO-CONSENT-INLINE',
+        metric: 'where a visitor reads the student consent text on the demo start page',
+        affectedConditions: ['not_assigned'],
+        summary: 'The demo now shows the student consent text above the demo paths. Previously a dialog covered the page.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Opening the demo consent text has no event of its own. Consent choices and logging are unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Only the placement of the demo consent text changed.'
     }],
     };
     }

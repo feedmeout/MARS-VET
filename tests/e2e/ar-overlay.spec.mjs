@@ -269,6 +269,7 @@ test('inspection findings: tap focuses a clue with the Finding Builder (vocab + 
     await expect(page.locator('#fd-build .fd-word')).toHaveCount(3);
     // the diagnosis/cause must never surface (callout suppressed; observation only)
     await expect(page.locator('#inspection-findings')).not.toContainText(/setpoint|gasket|seal/i);
+    await expect(page.locator('.arov-callout')).toBeHidden();
     await expect(page.locator('.arov-callout')).toHaveCSS('opacity', '0');
     // a WRONG word gets a gentle language hint — never the cause — and does NOT log
     await page.evaluate(() => {

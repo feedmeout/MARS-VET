@@ -1,6 +1,6 @@
 /**
  * The live dashboard: every teacher action answers, the page names its class
- * and has a way back, End leaves a summary, and a phone gets a sheet for the
+ * and has a way back, End leaves a summary, and a phone gets a panel for the
  * chosen team.
  *
  * (The user-test evidence is kept by the maintainer.)
@@ -14,7 +14,7 @@
  * gone) says "Choose a team first" and does not throw on the missing group. The
  * header names the class in a back link and keeps its words at every width; Lock
  * and End say different things; End shows a summary with Open grading and Start a
- * new session. The chosen team opens as a sheet below 1200 px, so a 390 px phone
+ * new session. The chosen team opens below the list up to 1200 px, so a 390 px phone
  * is not a 4,500 px column. The map names its teams; the cards name the roles and
  * leave out a score nobody has measured; the Broadcast dialog's Cancel is
  * legible and the selects are named. Nothing new is written to Firestore: every
@@ -385,21 +385,22 @@ test('case 14: the fourth team colour is not the alarm red', () => {
     assert.notEqual(D.getGroupColor(3).toUpperCase(), '#B3261E');
 });
 
-// ── 4. the phone sheet ─────────────────────────────────────────────────────
+// ── 4. the phone panel ─────────────────────────────────────────────────────
 
-test('case 15: on a narrow screen choosing a team opens its sheet, titled with its name', () => {
+test('case 15: on a narrow screen choosing a team opens its panel in the page, titled with its name', () => {
     const { D, el } = loadDashboard({ narrow: true });
     withTeams(D);
     D.selectGroup('Team B');
     const panel = el('team-panel');
     assert.equal(panel.classList.contains('open'), true);
-    assert.equal(panel.getAttribute('role'), 'dialog');
-    assert.equal(panel.getAttribute('aria-modal'), 'true');
+    assert.equal(panel.getAttribute('role'), null);
+    assert.equal(panel.getAttribute('aria-modal'), null);
+    assert.doesNotMatch(PAGE + CSS, /team-panel-backdrop|sheet-open/);
     assert.equal(el('team-panel-title').textContent, 'Team B');
     D.closeTeamSheet();
     assert.equal(panel.classList.contains('open'), false);
     assert.equal(panel.getAttribute('role'), null);
-    assert.equal(D.selectedGroupId, 'Team B', 'closing the sheet keeps the choice');
+    assert.equal(D.selectedGroupId, 'Team B', 'closing the panel keeps the choice');
 });
 
 // ── 5. the page itself ─────────────────────────────────────────────────────

@@ -67,8 +67,7 @@ test('the placement passes that DO run are untouched', () => {
     assert.match(body, /function deconflictTags\(/);
     assert.match(body, /function deconflictRings\(/);
     assert.match(body, /faultExtents\(/g);
-    // And the card is still docked by CSS, which is what replaced the solver.
-    assert.match(OVERLAY, /\.arov-callout\{position:fixed[^']*--arov-dock-bottom/);
+    assert.match(fnBody(code(VIEWER), 'activateOverlayForLocation'), /suppressCallout:\s*true/);
 });
 
 test('the leader line died with the endpoint it pointed at', () => {

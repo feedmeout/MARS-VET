@@ -14665,14 +14665,32 @@
             return name.trim().toLowerCase().replace(/[^a-z0-9]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '') || `char_${idx + 1}`;
         }
 
+        function storyCharacterCards() {
+            const cards = document.querySelectorAll('.character-card');
+            const used = new Set();
+            cards.forEach(card => {
+                const id = card.dataset.characterId;
+                if (id && !used.has(id)) used.add(id);
+                else delete card.dataset.characterId;
+            });
+            cards.forEach((card, idx) => {
+                if (card.dataset.characterId) return;
+                const base = storyCharId(card.querySelector('.char-name').value, idx);
+                let id = base;
+                for (let n = 2; used.has(id); n++) id = base + '_' + n;
+                card.dataset.characterId = id;
+                used.add(id);
+            });
+            return cards;
+        }
+
         // Populate character dropdowns in Step 3 from characters defined in Step 2
         function populateSceneCharacterDropdowns() {
             const characters = [];
-            document.querySelectorAll('.character-card .char-name').forEach((input, idx) => {
-                const name = input.value.trim();
+            storyCharacterCards().forEach(card => {
+                const name = card.querySelector('.char-name').value.trim();
                 if (name) {
-                    // Create a simple ID from the name (lowercase, no spaces, ascii only)
-                    const id = storyCharId(name, idx);
+                    const id = card.dataset.characterId;
                     characters.push({ id, name });
                 }
             });
@@ -14981,10 +14999,10 @@
             // (.char-name, .char-role, .char-description) must be read, or the
             // saved/exported story JSON would hold only
             // `{ name: "Maria Papadopoulos" }` and lose the role and description.
-            document.querySelectorAll('.character-card').forEach((card, idx) => {
+            storyCharacterCards().forEach(card => {
                 const name = card.querySelector('.char-name')?.value || '';
                 story.characters.push({
-                    id: storyCharId(name, idx),
+                    id: card.dataset.characterId,
                     name,
                     role: card.querySelector('.char-role')?.value || '',
                     description: card.querySelector('.char-description')?.value || ''
@@ -15095,30 +15113,33 @@
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.scenes', 'Scenes'))}</h3><ol style="margin: 0; padding-left: 20px; line-height: 1.6;">${sceneList}</ol>` +
                 dpBlock + writingBlock + vocabBlock;
 
-            // Render into a modal (matching the create-class modal pattern):
-            // backdrop, white card, close button, click-outside + Esc to close.
-            document.getElementById('story-preview-modal')?.remove();
-            const overlay = document.createElement('div');
-            overlay.id = 'story-preview-modal';
-            overlay.setAttribute('role', 'dialog');
-            overlay.setAttribute('aria-modal', 'true');
-            overlay.setAttribute('aria-label', hubT('hub.ce.pv.aria', 'Story preview'));
-            overlay.style.cssText = 'position: fixed; inset: 0; background: rgba(11, 16, 24, 0.6); z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px;';
-            overlay.innerHTML =
-                '<div style="background: white; border: 1px solid #D0D7DE; border-radius: 8px; max-width: 680px; width: 100%; box-shadow: 0 8px 28px rgba(11,16,24,0.3); max-height: 90vh; display: flex; flex-direction: column; overflow: hidden;">' +
+            const wizard = document.getElementById('story-wizard');
+            document.getElementById('story-preview-close')?.click();
+            const preview = document.createElement('section');
+            preview.id = 'story-preview-modal';
+            preview.setAttribute('role', 'region');
+            preview.setAttribute('aria-label', hubT('hub.ce.pv.aria', 'Story preview'));
+            preview.style.cssText = 'max-width: 680px; margin: 0 auto 20px; scroll-margin-top: 80px; overflow-wrap: anywhere;';
+            preview.innerHTML =
+                '<div style="background: white; border: 1px solid #D0D7DE; border-radius: 8px;">' +
                     '<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 24px; border-bottom: 1px solid #E1E7ED;">' +
                         `<h2 style="margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; color: #121A24;">${esc(story.meta.title) || esc(hubT('hub.ce.pv.untitled', 'Untitled Story'))}</h2>` +
                         '<button type="button" id="story-preview-close" aria-label="' + esc(hubT('hub.ce.pv.close', 'Close preview')) + '" style="background: none; border: 1px solid #B6C0CA; border-radius: 4px; width: 30px; height: 30px; font-size: 1.1rem; cursor: pointer; line-height: 1; color: #3E4A57; flex: 0 0 auto;">×</button>' +
                     '</div>' +
-                    '<div style="padding: 18px 24px 24px; overflow-y: auto;">' + body + '</div>' +
+                    '<div style="padding: 18px 24px 24px;">' + body + '</div>' +
                 '</div>';
 
-            const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
+            const closeBtn = preview.querySelector('#story-preview-close');
+            wizard.insertBefore(preview, wizard.firstChild);
+            const restore = MV.html.focusCard(preview, closeBtn);
+            const close = () => {
+                document.removeEventListener('keydown', onKey);
+                preview.remove();
+                restore();
+            };
             const onKey = (e) => { if (e.key === 'Escape') close(); };
-            overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-            overlay.querySelector('#story-preview-close').addEventListener('click', close);
+            closeBtn.addEventListener('click', close);
             document.addEventListener('keydown', onKey);
-            document.body.appendChild(overlay);
         }
 
         function renderStoryDrafts() {
@@ -15163,6 +15184,7 @@
                 });
             };
             rows(field('characters-list'), draft?.characters || [{}], addCharacter, (row, char) => {
+                if (char.id) row.dataset.characterId = char.id;
                 row.querySelector('.char-name').value = char.name || '';
                 row.querySelector('.char-role').value = char.role || '';
                 row.querySelector('.char-description').value = char.description || '';

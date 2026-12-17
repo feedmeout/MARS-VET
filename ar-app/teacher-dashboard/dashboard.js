@@ -122,8 +122,6 @@ const Dashboard = {
     // How long a send button rests after a send that landed, so one tap
     // cannot send twice.
     SEND_HOLD_MS: 2000,
-    // At the layout's single-column width the chosen team opens as a sheet
-    // over the page (dashboard.css, same breakpoint).
     SHEET_QUERY: '(max-width: 1200px)',
 
     // Charts
@@ -302,8 +300,6 @@ const Dashboard = {
         this.renderSpatialMarkers();
         this.renderSpatialLegend();
 
-        // The chosen-team panel: a sheet on narrow screens, the words each
-        // quick action sends, and the hints the attention list sends.
         this._wireTeamPanel();
         this._renderTeamActions();
 
@@ -1725,9 +1721,6 @@ const Dashboard = {
     /**
      * Choose a team: its card is marked, its details and the words each
      * quick action would send it are drawn, and the team panel shows it.
-     * Narrower than the single-column breakpoint the panel opens as a sheet
-     * titled with the team's name; a tap on a team must show its details
-     * and actions there, not only change its border.
      */
     selectGroup(groupId) {
         if (!groupId || !this.groups[groupId]) return;
@@ -1759,7 +1752,7 @@ const Dashboard = {
 
     /**
      * No team chosen: the selection is dropped everywhere it shows (the
-     * card, the details, the actions, the sheet). Runs when the chosen team
+     * card, the details, the actions, the panel). Runs when the chosen team
      * leaves and when the session ends.
      */
     _clearSelection() {
@@ -1848,11 +1841,6 @@ const Dashboard = {
         if (hint) hint.hidden = !!group;
     },
 
-    /**
-     * The team panel follows the selection: its title bar names the team,
-     * and on a narrow screen it opens as a sheet; on a wide one it is
-     * brought into view if it sits below the fold.
-     */
     _showTeamPanel() {
         const panel = document.getElementById('team-panel');
         if (!panel) return;
@@ -1868,7 +1856,6 @@ const Dashboard = {
         else this._bringPanelIntoView();
     },
 
-    /** The sheet's title bar: the team's colour, name and status. */
     _renderTeamPanelHead() {
         const id = this.selectedGroupId;
         const group = (id && this.groups) ? this.groups[id] : null;
@@ -1905,53 +1892,30 @@ const Dashboard = {
         try { head.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
     },
 
-    /**
-     * Open the team sheet (narrow screens). A dialog while open: focus moves
-     * to its title, Tab stays inside, Escape and the backdrop close it, and
-     * focus goes back to the team's card.
-     */
     _openTeamSheet() {
         const panel = document.getElementById('team-panel');
         if (!panel) return;
         if (!panel.classList.contains('open')) this._sheetOpener = document.activeElement || null;
         panel.classList.add('open');
-        panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-modal', 'true');
-        const backdrop = document.getElementById('team-panel-backdrop');
-        if (backdrop) backdrop.hidden = false;
-        if (document.documentElement && document.documentElement.classList) {
-            document.documentElement.classList.add('sheet-open');
-        }
-        // On the document, not the sheet: Escape must work wherever focus
-        // is, including after a button in the sheet was pressed.
         if (!this._sheetKeyHandler) this._sheetKeyHandler = (ev) => this._onSheetKey(ev);
         if (typeof document.addEventListener === 'function') document.addEventListener('keydown', this._sheetKeyHandler);
-        panel.scrollTop = 0;
+        panel.scrollIntoView({ block: 'start' });
         const title = document.getElementById('team-panel-title');
         if (title && typeof title.focus === 'function') {
             try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
         }
     },
 
-    /** Close the team sheet; the selection stays. */
     closeTeamSheet() {
         const panel = document.getElementById('team-panel');
         if (!panel) return;
         const wasOpen = panel.classList.contains('open');
         panel.classList.remove('open');
-        panel.removeAttribute('role');
-        panel.removeAttribute('aria-modal');
         if (this._sheetKeyHandler && typeof document.removeEventListener === 'function') {
             document.removeEventListener('keydown', this._sheetKeyHandler);
         }
-        const backdrop = document.getElementById('team-panel-backdrop');
-        if (backdrop) backdrop.hidden = true;
-        if (document.documentElement && document.documentElement.classList) {
-            document.documentElement.classList.remove('sheet-open');
-        }
         if (!wasOpen) return;
-        // Back to the team's card: it may have been redrawn since the sheet
-        // opened, so it is looked up again.
+        // The team list can redraw while the panel is open.
         const id = this.selectedGroupId;
         let back = id ? document.querySelector(`.group-card[data-group-id="${this._cssEscape(id)}"]`) : null;
         if (!back) back = this._sheetOpener;
@@ -1964,33 +1928,12 @@ const Dashboard = {
     _onSheetKey(ev) {
         const panel = document.getElementById('team-panel');
         if (!panel || !panel.classList.contains('open')) return;
-        // A dialog over the sheet (Quick Message, a confirmation) has the keys.
-        if (ev.defaultPrevented || document.querySelector('.modal.active, .mv-dialog-overlay')) return;
-        if (ev.key === 'Escape') {
-            ev.preventDefault();
-            this.closeTeamSheet();
-            return;
-        }
-        if (ev.key !== 'Tab') return;
-        const items = this._modalFocusables(panel);
-        if (!items.length) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        const inside = panel.contains(document.activeElement);
-        if (ev.shiftKey && (document.activeElement === first || !inside)) {
-            ev.preventDefault();
-            last.focus();
-        } else if (!ev.shiftKey && (document.activeElement === last || !inside)) {
-            ev.preventDefault();
-            first.focus();
-        }
+        if (ev.key !== 'Escape' || ev.defaultPrevented || panel.closest('[inert]')) return;
+        if (document.querySelector('.mv-dialog')) return;
+        ev.preventDefault();
+        this.closeTeamSheet();
     },
 
-    /**
-     * Once, at start: a sheet left open when the window widens closes, and
-     * a hint sent from the Needs attention list counts as one the teacher
-     * sent.
-     */
     _wireTeamPanel() {
         if (this._teamPanelWired) return;
         this._teamPanelWired = true;
@@ -2147,7 +2090,6 @@ const Dashboard = {
             T('dash.end.openGrading', 'Open grading') + '</a>';
     },
 
-    /** The chosen team's report, as the team sent it, in a dialog. */
     openTeamReport(draftId) {
         const group = this.groups[this.selectedGroupId];
         const d = group && (this._teamLessonDrafts(group) || []).find((x) => x.submitted && String(x.id) === String(draftId));
@@ -2155,11 +2097,10 @@ const Dashboard = {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         let dlg = document.getElementById('report-dialog');
         if (!dlg) {
-            dlg = document.createElement('dialog');
+            dlg = document.createElement('section');
             dlg.id = 'report-dialog';
-            dlg.className = 'report-dialog';
+            dlg.className = 'modal report-dialog';
             dlg.setAttribute('aria-labelledby', 'report-dialog-title');
-            document.body.appendChild(dlg);
         }
         const n = (Number(d.locationIndex) || 0) + 1;
         const title = T('dash.report.title', `${group.id} · station ${n} report`, { team: group.id, n });
@@ -2167,9 +2108,9 @@ const Dashboard = {
             '<div class="report-text" translate="no">' + Dashboard._escapeHtml(String(d.text || '')) + '</div>' +
             '<div class="report-actions">' +
             '<a class="btn btn-primary" href="../hub.html#class-grading" data-on-click="Dashboard.rememberClassForHub()">' + T('dash.end.openGrading', 'Open grading') + '</a>' +
-            '<button type="button" class="btn btn-secondary" data-on-click="this.closest(\'dialog\').close()">' + T('dash.panel.close', 'Close') + '</button>' +
+            '<button type="button" class="btn btn-secondary" data-on-click="Dashboard.closeModal(\'report-dialog\')">' + T('dash.panel.close', 'Close') + '</button>' +
             '</div>';
-        if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+        this.openModal(dlg.id, dlg);
     },
 
     /**
@@ -3560,7 +3501,7 @@ const Dashboard = {
     showSessionCodePopup(code) {
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         const modal = document.createElement('div');
-        modal.className = 'modal-overlay';
+        modal.className = 'modal';
         modal.id = 'session-code-modal';
         modal.innerHTML = `
             <div class="modal-content" style="max-width: 400px; text-align: center;">
@@ -3571,13 +3512,13 @@ const Dashboard = {
                 </div>
                 <p style="font-size: 0.9em; color: #5B6573;">${T('dash.code.enter', 'Students enter the code when joining the session.')}</p>
                 <div style="margin-top: 25px;">
-                    <button class="btn btn-primary" data-on-click="document.getElementById('session-code-modal').remove()">
+                    <button class="btn btn-primary" data-on-click="Dashboard.closeModal('session-code-modal')">
                         ${T('dash.code.gotIt', 'Got it')}
                     </button>
                 </div>
             </div>
         `;
-        document.body.appendChild(modal);
+        this.openModal(modal.id, modal);
     },
 
     /**
@@ -5089,23 +5030,6 @@ const Dashboard = {
 
     // ==================== MODAL HELPERS ====================
 
-    /**
-     * Open a modal
-     */
-    // The five dashboard modals (broadcast, group message, alert,
-    // diagnostic, session code) were plain divs that only gained a CSS class.
-    // No role, no aria-modal, no focus move, no Escape, no focus restore —
-    // grep found zero matches for focus(, keydown, Escape, role="dialog" or
-    // aria-modal across dashboard.js and index.html. A teacher opened
-    // "Send message to team", and focus stayed on the button behind the
-    // overlay; Tab walked the dashboard underneath while the dialog sat on
-    // screen, and Escape did nothing.
-    //
-    // The focus bug is the same defect the student app fixed and pinned (in
-    // modal-focus-management and ar-overlay-dialog-a11y); it never reached
-    // the teacher side. Wiring it here rather than in the five markup blocks
-    // covers the two modals that are BUILT at runtime (diagnostic, session
-    // code) with the same code path, and keeps every caller unchanged.
     // Every way into selectGroup, and the alert bar, was a div with an
     // inline onclick and nothing else: no role, no tabindex, no key handler. A
     // keyboard teacher could not select a team at all — and every per-team
@@ -5130,15 +5054,12 @@ const Dashboard = {
             .filter((n) => n.offsetParent !== null || n === document.activeElement);
     },
 
-    openModal(modalId) {
-        const el = document.getElementById(modalId);
-        if (!el) return;
-
-        this._modalOpeners = this._modalOpeners || {};
-        this._modalOpeners[modalId] = document.activeElement;
-
+    openModal(modalId, card) {
+        const el = card || document.getElementById(modalId);
+        const main = document.querySelector('.dashboard-main');
+        if (!main || !el || el.classList.contains('active')) return;
+        main.prepend(el);
         el.setAttribute('role', 'dialog');
-        el.setAttribute('aria-modal', 'true');
         // Name it from its own heading, so the dialog announces as something
         // other than "dialog".
         if (!el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) {
@@ -5158,8 +5079,6 @@ const Dashboard = {
                 return;
             }
             if (ev.key !== 'Tab') return;
-            // Keep Tab inside the dialog: without the trap it walked the dashboard
-            // underneath, which is still fully interactive behind the overlay.
             const items = this._modalFocusables(el);
             if (!items.length) return;
             const first = items[0];
@@ -5179,9 +5098,18 @@ const Dashboard = {
         // than leaving focus on whatever opened the dialog.
         const items = this._modalFocusables(el);
         const target = items.find((n) => !n.classList.contains('modal-close')) || items[0];
-        if (target && typeof target.focus === 'function') {
-            try { target.focus(); } catch (_) { /* focus is best-effort */ }
-        }
+        const opener = modalId === 'session-code-modal' && document.activeElement === document.body
+            ? document.getElementById('lock-session-btn') : document.activeElement;
+        const restore = MV.html.focusCard(el, target || el, opener);
+        el._restoreFocus = () => {
+            restore();
+            if (!opener || opener.isConnected !== false) return;
+            // A live update can replace the report button or alert while its card is open.
+            const attr = modalId === 'report-dialog' ? 'data-draft' : 'data-alert-id';
+            const value = opener.getAttribute(attr);
+            const next = value && document.querySelector(`[${attr}="${this._cssEscape(value)}"]`);
+            (next || document.getElementById('broadcast-btn'))?.focus();
+        };
     },
 
     /**
@@ -5191,20 +5119,15 @@ const Dashboard = {
         const el = document.getElementById(modalId);
         if (!el) return;
         el.classList.remove('active');
-        el.removeAttribute('aria-modal');
 
         if (el._r42KeyHandler) {
             el.removeEventListener('keydown', el._r42KeyHandler);
             el._r42KeyHandler = null;
         }
 
-        // Hand focus back to whatever opened the dialog. Without the hand-back it
-        // fell to body, dropping the teacher at the top of the dashboard.
-        const opener = this._modalOpeners && this._modalOpeners[modalId];
-        if (opener && typeof opener.focus === 'function') {
-            try { opener.focus(); } catch (_) { /* the opener may be gone */ }
-        }
-        if (this._modalOpeners) this._modalOpeners[modalId] = null;
+        if (modalId === 'session-code-modal') el.remove();
+        if (el._restoreFocus) el._restoreFocus();
+        el._restoreFocus = null;
     },
 
     // ==================== DEMO DATA ====================
@@ -5288,13 +5211,13 @@ if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
     "Dashboard.rememberClassForHub()": function (event) {
         Dashboard.rememberClassForHub()
     },
-    "this.closest('dialog').close()": function (event) {
-        this.closest('dialog').close()
+    "Dashboard.closeModal('report-dialog')": function (event) {
+        Dashboard.closeModal('report-dialog')
     },
     "Dashboard.showAlertDetails(this.dataset.alertId)": function (event) {
         Dashboard.showAlertDetails(this.dataset.alertId)
     },
-    "document.getElementById('session-code-modal').remove()": function (event) {
-        document.getElementById('session-code-modal').remove()
+    "Dashboard.closeModal('session-code-modal')": function (event) {
+        Dashboard.closeModal('session-code-modal')
     },
 });

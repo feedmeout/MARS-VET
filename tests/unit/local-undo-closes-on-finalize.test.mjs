@@ -101,7 +101,7 @@ function harness() {
                   userText: 'text', locationIndex: 2, version: 1, pendingWrite: Promise.resolve(DOC_ID) };
     app._localSubmitFallback(ctx);
     assert.ok(trace.strip && typeof trace.strip.onUndo === 'function', 'the local strip must render');
-    assert.ok(app._localFallbackUndo, 'the strip is remembered for a remote retraction');
+    assert.ok(app._localFallbackUndo.has(DOC_ID), 'the strip is remembered for a remote retraction');
     return { app, trace, ctx, tap };
 }
 
@@ -115,7 +115,7 @@ test('case 1: a finalized doc for the same location closes the local strip', () 
     const { app, trace } = harness();
     app._onPendingSubmissionFinalized(DOC_ID, finalDoc());
     assert.equal(trace.disposed, 1, 'the local strip is torn down with the doc');
-    assert.equal(app._localFallbackUndo, null, 'and forgotten, as after a teammate Undo');
+    assert.equal(app._localFallbackUndo.has(DOC_ID), false, 'and forgotten, as after a teammate Undo');
 });
 
 test('case 2: no Undo can delete the finalized doc', async () => {
@@ -136,7 +136,7 @@ test('case 3: a finalized doc for another location leaves the strip alone', asyn
     const { app, trace, tap } = harness();
     app._onPendingSubmissionFinalized('T1__' + SID + '__loc1', finalDoc({ locationIndex: 1 }));
     assert.equal(trace.disposed, 0);
-    assert.ok(app._localFallbackUndo, 'the strip for location 2 is still live');
+    assert.ok(app._localFallbackUndo.has(DOC_ID), 'the strip for location 2 is still live');
     tap();
     await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(trace.deleted, ['pendingSubmissions/' + DOC_ID], 'and its Undo still works');
@@ -146,10 +146,10 @@ test('case 4: the finalize handler never throws without a local strip', () => {
     const { app } = harness();
     app._localFallbackUndo = null;
     assert.doesNotThrow(() => app._onPendingSubmissionFinalized(DOC_ID, finalDoc()));
-    app._localFallbackUndo = { strip: null, key: SID + ':2', scenarioId: SID, locationIndex: 2 };
+    app._localFallbackUndo = new Map([[DOC_ID, { strip: null, key: SID + ':2' }]]);
     assert.doesNotThrow(() => app._onPendingSubmissionFinalized(DOC_ID, finalDoc()),
         'a strip without a dispose hook is skipped, not a crash');
-    assert.equal(app._localFallbackUndo, null);
+    assert.equal(app._localFallbackUndo.has(DOC_ID), false);
 });
 
 test('case 5: closing the strip records nothing itself and leaves the marker to the finalize path', () => {

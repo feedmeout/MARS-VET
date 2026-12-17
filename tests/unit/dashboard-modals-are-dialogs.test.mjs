@@ -1,23 +1,4 @@
-/**
- * The teacher dashboard's five modals are dialogs.
- *
- * broadcast-modal, group-message-modal, alert-modal (index.html) plus the
- * diagnostic and session-code modals built at runtime are plain
- * `<div class="modal">` containers. openModal/closeModal move focus into the
- * dialog and back, trap Tab, close on Escape, and set `role="dialog"` and
- * `aria-modal`; otherwise a teacher who pressed "Message team" would see the overlay
- * appear while focus stays on the button behind it, Tab walks the (still
- * interactive) dashboard underneath, Escape does nothing and closing drops focus to
- * the top of the page.
- *
- * The student app pins the same defect class (in modal-focus-management and
- * ar-overlay-dialog-a11y). The wiring is centralised in openModal/closeModal, not
- * added to the five markup blocks, because two of the five are BUILT at runtime and
- * would otherwise need their own copy, and because every existing caller then keeps
- * working untouched.
- *
- * Run via:  cd tests && npm run test:unit
- */
+// The dashboard cards keep their accessible names, keyboard controls and focus hand-back.
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
@@ -57,7 +38,11 @@ function makeHarness() {
                 add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
                 contains(c) { return this._s.has(c); },
             },
-            offsetParent: {},
+            offsetParent: {}, children: [],
+            matches: () => false,
+            hasAttribute: (k) => attrs.has(k),
+            scrollIntoView() { el.scrolled = true; },
+            prepend(child) { el.children.unshift(child); child.parentElement = el; },
             setAttribute: (k, v) => attrs.set(k, String(v)),
             getAttribute: (k) => (attrs.has(k) ? attrs.get(k) : null),
             removeAttribute: (k) => attrs.delete(k),
@@ -76,11 +61,15 @@ function makeHarness() {
     modal.querySelector = (sel) => (/h1|h2|h3|h4/i.test(sel) ? heading : null);
     modal.querySelectorAll = () => [closeX, box, cancel];
     const opener = mk('BUTTON');
+    const main = mk('MAIN');
+    main.prepend(opener);
     const doc = {
+        body: mk('BODY'),
+        querySelector: (sel) => sel === '.dashboard-main' ? main : null,
         activeElement: opener,
         getElementById: (id) => (id === 'group-message-modal' ? modal : null),
     };
-    return { doc, modal, heading, closeX, box, cancel, opener };
+    return { mk, doc, main, modal, heading, closeX, box, cancel, opener };
 }
 
 /** Build a Dashboard stub carrying the REAL open/close methods. */
@@ -88,9 +77,11 @@ function loadDashboard(h) {
     const ctx = { document: h.doc, Array, Object, console: { warn() {}, error() {} } };
     ctx.window = ctx;
     vm.createContext(ctx);
+    vm.runInContext(read('ar-app/js/shared/mv-core.js'), ctx);
     vm.runInContext(
         'globalThis.Dashboard = {\n' +
         SRC.match(/\n    _MODAL_FOCUSABLE: [\s\S]*?\n\n/)[0] +
+        extractMethod('_cssEscape') + ',\n' +
         extractMethod('_modalFocusables') + ',\n' +
         extractMethod('openModal') + ',\n' +
         extractMethod('closeModal') + '\n};', ctx);
@@ -101,7 +92,10 @@ test('case 1: opening marks the container as a dialog and names it', () => {
     const h = makeHarness();
     loadDashboard(h).openModal('group-message-modal');
     assert.equal(h.modal.getAttribute('role'), 'dialog');
-    assert.equal(h.modal.getAttribute('aria-modal'), 'true');
+    assert.equal(h.modal.getAttribute('aria-modal'), null);
+    assert.equal(h.main.children[0], h.modal);
+    assert.equal(h.modal.scrolled, true);
+    assert.equal(h.opener.hasAttribute('inert'), true);
     assert.equal(h.modal.getAttribute('aria-labelledby'), 'group-message-modal-title',
         'a dialog that announces only as "dialog" tells the teacher nothing');
 });
@@ -120,6 +114,8 @@ test('case 3: Escape closes it', () => {
     let prevented = false;
     h.modal._l.keydown({ key: 'Escape', preventDefault() { prevented = true; } });
     assert.ok(prevented);
+    assert.equal(h.opener.hasAttribute('inert'), false);
+    assert.equal(h.doc.activeElement, h.opener);
     assert.equal(h.modal.classList.contains('active'), false, 'Escape must dismiss the dialog');
 });
 
@@ -145,7 +141,33 @@ test('case 5: closing hands focus back to whatever opened it', () => {
     assert.equal(h.modal.getAttribute('aria-modal'), null, 'a closed dialog is not modal');
 });
 
-test('case 6: the student app still shows the pattern being matched', () => {
+test('case 6: the student app also keeps other content inert', () => {
     const student = read('ar-app/index.html') + read('ar-app/scene-viewer.html');
-    assert.match(student, /aria-modal/, 'the precedent this fix follows must still exist');
+    assert.match(student, /setAttribute\('inert'/);
+});
+
+test('closing a card preserves an existing inert section', () => {
+    const h = makeHarness();
+    const section = h.mk('SECTION');
+    section.setAttribute('inert', '');
+    h.main.children.push(section);
+    const D = loadDashboard(h);
+    D.openModal('group-message-modal');
+    assert.equal(h.opener.hasAttribute('inert'), true);
+    D.closeModal('group-message-modal');
+    assert.equal(h.opener.hasAttribute('inert'), false);
+    assert.equal(section.hasAttribute('inert'), true);
+});
+
+test('a report returns to its Read report button after a live refresh', () => {
+    const h = makeHarness();
+    const D = loadDashboard(h);
+    const fresh = h.mk('BUTTON');
+    h.opener.setAttribute('data-draft', 'lesson-1');
+    h.doc.getElementById = id => id === 'report-dialog' ? h.modal : null;
+    D.openModal('report-dialog');
+    h.opener.isConnected = false;
+    h.doc.querySelector = sel => sel === '[data-draft="lesson-1"]' ? fresh : null;
+    D.closeModal('report-dialog');
+    assert.equal(h.doc.activeElement, fresh);
 });

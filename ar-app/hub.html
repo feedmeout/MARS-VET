@@ -1530,27 +1530,15 @@
             border-left: 1px solid var(--border);
         }
 
-        /* Confirmation dialog overlay (shared) */
-        .tm-confirm-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0,0,0,0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            backdrop-filter: blur(4px);
-        }
         .tm-confirm-dialog {
             background: white;
+            border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 28px;
+            padding: 16px;
             max-width: 400px;
-            width: 90%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            margin: 12px auto;
+            scroll-margin-top: 80px;
+            overflow-wrap: anywhere;
         }
         .tm-confirm-dialog h3 {
             font-size: 1.15rem;
@@ -1563,6 +1551,7 @@
             line-height: 1.6;
         }
         .tm-confirm-actions {
+            flex-wrap: wrap;
             display: flex;
             gap: 10px;
             justify-content: flex-end;
@@ -2181,31 +2170,17 @@
             font-size: 0.9rem;
         }
 
-        /* Session summary modal (lb-) */
-        .lb-modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-            opacity: 0;
-            transition: opacity 0.3s;
-            backdrop-filter: blur(4px);
+        .lb-summary {
+            margin: 0 auto 20px;
+            max-width: 440px;
+            scroll-margin-top: 80px;
         }
-        .lb-modal-overlay.show { opacity: 1; }
         .lb-modal {
             background: white;
+            border: 1px solid var(--border);
             border-radius: var(--radius);
-            max-width: 440px;
-            width: 90%;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-            transform: scale(0.9);
-            transition: transform 0.3s;
             overflow: hidden;
         }
-        .lb-modal-overlay.show .lb-modal { transform: scale(1); }
         .lb-modal-header {
             background: var(--primary);
             color: white;

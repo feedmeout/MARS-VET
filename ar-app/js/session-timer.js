@@ -388,47 +388,30 @@ const SessionTimer = {
         }
     },
 
-    /**
-     * Show a warning modal
-     */
     showWarning(title, message, severity = 'warning') {
         const modal = document.createElement('div');
-        modal.className = 'session-warning-modal';
-        // Announce it. The 5-minute and 1-minute cards were a bare div:
-        // a screen-reader student dictating into the writing surface heard
-        // nothing, and the card removed itself ten seconds later. The beep is
-        // best-effort and autoplay policy vetoes it on a device with no prior
-        // gesture, so nothing was left to notice.
-        //
-        // role="alert" rather than the alertdialog the sibling
-        // writing-task-timer.js uses for its card: the card here traps nothing and
-        // deletes itself on a timer, so moving focus into it would strand the
-        // student when it vanished mid-sentence. An alert is announced where
-        // the student already is.
+        modal.className = 'session-warning-card';
+        modal.setAttribute('aria-labelledby', 'session-warning-title');
         modal.setAttribute('role', 'alert');
         modal.setAttribute('aria-live', 'assertive');
         modal.setAttribute('aria-atomic', 'true');
         modal.innerHTML = `
             <div class="session-warning-content ${severity}">
                 <div class="session-warning-icon">${severity === 'critical' ? '<span class="micon micon-triangle-alert" aria-hidden="true"></span>' : '<span class="micon micon-clock" aria-hidden="true"></span>'}</div>
-                <h3>${title}</h3>
+                <h3 id="session-warning-title">${title}</h3>
                 <p>${message}</p>
-                <button class="primary-btn" data-on-click="this.parentElement.parentElement.remove()">
+                <button class="primary-btn" type="button">
                     ${(window.i18nT ? window.i18nT('sessionTimer.gotIt', 'Got it') : 'Got it')}
                 </button>
             </div>
         `;
+        const button = modal.querySelector('button');
+        // A short notice (owner, 16 Dec 2026): it floats and takes no focus, so typing goes on.
         document.body.appendChild(modal);
-
-        // Play a sound if available
+        const close = () => modal.remove();
+        button.addEventListener('click', close);
         this.playWarningSound(severity);
-
-        // Auto-dismiss after 10 seconds
-        setTimeout(() => {
-            if (modal.parentElement) {
-                modal.remove();
-            }
-        }, 10000);
+        setTimeout(close, 10000);
     },
 
     /**
@@ -485,7 +468,6 @@ const SessionTimer = {
             window.LA.logEvent('session_expired', data);
         }
 
-        // Show expiration modal
         this.showExpirationModal();
     },
 
@@ -646,8 +628,7 @@ const SessionTimer = {
         try {
             window.location.reload();
         } catch (e) {
-            const m = document.getElementById('session-expired-modal');
-            if (m) m.remove();
+            this.clearExpirationModal();
             if (window.app && typeof window.app.showScreen === 'function') {
                 window.app.showScreen('landing-screen');
             }
@@ -665,7 +646,7 @@ const SessionTimer = {
     },
 
     /**
-     * Show session expiration modal.
+     * Show the session end screen.
      * @param {{recoverable?: boolean}} [opts] When recoverable (a cold return,
      *   not a live 40-min expiry), the screen offers a "Start a new session"
      *   escape instead of a dead-end lock.
@@ -674,23 +655,13 @@ const SessionTimer = {
         const recoverable = !!opts.recoverable;
         if (document.getElementById('session-expired-modal')) return; // idempotent
 
-        const modal = document.createElement('div');
-        modal.className = 'session-locked-overlay';
+        const modal = document.createElement('main');
         modal.id = 'session-expired-modal';
-        // The expiry modal IS a lock: it covers the screen, the run is over and
-        // the student's writing has just been auto-submitted. Silent, it left a
-        // screen-reader student working into a dead UI with no idea the session
-        // had ended or that their half-finished text was already filed for
-        // grading. alertdialog + aria-modal + focus is the shape
-        // writing-task-timer.js already uses for its own end-of-time card.
-        modal.setAttribute('role', 'alertdialog');
-        modal.setAttribute('aria-modal', 'true');
-        modal.setAttribute('tabindex', '-1');
 
         if (recoverable) {
             modal.innerHTML = `
                 <div class="session-locked-content">
-                    <h2>⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>
+                    <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>
                     <p>${this._t('Your previous session has already ended.', 'Το προηγούμενο μάθημά σου έχει ήδη τελειώσει.')}</p>
                     <p>${this._t('Any saved work is kept.', 'Ό,τι έχει αποθηκευτεί διατηρείται.')}</p>
                     <button class="primary-btn" style="margin-top: 20px;" data-on-click="window.SessionTimer.startNewSession()">
@@ -701,18 +672,10 @@ const SessionTimer = {
         } else {
             modal.innerHTML = `
                 <div class="session-locked-content">
-                    <h2>⏰ ${this._t('Session Complete', 'Η συνεδρία ολοκληρώθηκε')}</h2>
+                    <h2 id="session-screen-heading">⏰ ${this._t('Session Complete', 'Η συνεδρία ολοκληρώθηκε')}</h2>
                     <p>${this._t('Your session has ended.', 'Το μάθημά σου τελείωσε.')}</p>
                     <p>${this._t('All your work has been automatically saved.', 'Όλη η δουλειά σου αποθηκεύτηκε αυτόματα.')}</p>
                     <p style="margin-top: 20px; font-weight: 500;">${this._t("Please wait for your teacher's instructions.", 'Περίμενε τις οδηγίες του/της εκπαιδευτικού σου.')}</p>
-                    <!-- This modal had no control of any kind. It covers the
-                         whole screen and cannot be dismissed, so "wait for your
-                         teacher" was the literal end of the app: nothing to
-                         press, nowhere to go, no way to look at the work it had
-                         just promised was saved. Waiting is still the correct
-                         instruction — the run is over and the student must not
-                         re-enter it — but being able to READ your own saved work
-                         while you wait is not re-entering anything. -->
                     <button class="secondary-btn" style="margin-top: 18px;"
                         data-on-click="window.open('student-progress.html','_blank')">
                         ${this._t('See my work', 'Δες την εργασία μου')}
@@ -720,29 +683,12 @@ const SessionTimer = {
                 </div>
             `;
         }
-        document.body.appendChild(modal);
-        // Focus the lock so the heading and the "wait for your teacher"
-        // instruction are read out, and so the next Tab lands on "See my work"
-        // rather than somewhere in the app underneath.
-        try { modal.focus(); } catch (_) { /* focus is best-effort */ }
+        this._restoreScreen = window.mvSessionScreen(modal);
     },
 
-    /**
-     * Take the lock screen back down.
-     *
-     * The "Session Complete" modal is deliberately dismissable by nothing the
-     * STUDENT can press: that is the point of a lock. But a teacher Unlock —
-     * or a fresh Start on the same class — re-admits the device underneath
-     * it, and showExpirationModal returns early when the node already exists,
-     * so nothing ever rebuilt or removed it. The student sat behind an opaque
-     * overlay reading "wait for your teacher" while their device was already
-     * live again, with no way out but a reload they have no reason to try.
-     *
-     * Whoever RE-OPENS a session calls the method; the student still cannot.
-     */
     clearExpirationModal() {
-        const m = document.getElementById('session-expired-modal');
-        if (m) m.remove();
+        if (this._restoreScreen) this._restoreScreen();
+        this._restoreScreen = null;
     },
 
     /**
@@ -865,9 +811,6 @@ window.SessionTimer = SessionTimer;
 // key is the text of one of its data-on-<event> attributes, and the function
 // under it runs that text, with `this` the element and `event` the event.
 if (typeof window !== 'undefined' && window.MVActions) window.MVActions.define({
-    "this.parentElement.parentElement.remove()": function (event) {
-        this.parentElement.parentElement.remove()
-    },
     "window.SessionTimer.startNewSession()": function (event) {
         window.SessionTimer.startNewSession()
     },

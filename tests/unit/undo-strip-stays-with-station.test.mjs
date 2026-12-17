@@ -111,7 +111,7 @@ test('the way on from the writing page takes both strips off the screen and keep
     const pending = { dismiss() { log.push('dismiss'); return true; } };
     const local = { hide() { log.push('hide'); }, dispose() { log.push('dispose'); } };
     const report = { strip: pending, timer: 1 };
-    Object.assign(app, { _pendingSubmissions: new Map([['T__s__loc0', report]]), _localFallbackUndo: { strip: local, key: 'k' } });
+    Object.assign(app, { _pendingSubmissions: new Map([['T__s__loc0', report]]), _localFallbackUndo: new Map([['T__s__loc1', { strip: local, key: 'k' }]]) });
     app._hideUndoStrips();
     assert.deepEqual(log, ['dismiss', 'hide'], 'the local strip is hidden, not disposed: its commit must still run');
     assert.equal(app._pendingSubmissions.get('T__s__loc0'), report, 'the handle stays, so the listener does not draw the strip again');

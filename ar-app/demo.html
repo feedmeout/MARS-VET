@@ -44,9 +44,8 @@
         .fine { color: #4A5563; font-size: 0.9rem; margin-top: 10px; }
         .sub { color: #3E4A57; margin: 10px 0 30px; }
         .linklike { background: none; border: 0; padding: 10px 0; font: inherit; color: #11657D; text-decoration: underline; cursor: pointer; min-height: 44px; }
-        dialog { max-width: 640px; width: calc(100% - 24px); border: 0; border-radius: 14px; padding: 0; }
-        dialog::backdrop { background: rgba(18, 26, 36, 0.55); }
-        .dlg { padding: 20px; max-height: 80vh; overflow: auto; }
+        #consent-dialog { background: white; border: 1px solid #D0D7DE; border-radius: 14px; margin-bottom: 18px; }
+        .dlg { padding: 20px; }
         .dlg h1 { font-size: 1.3rem; }
         .dlg h3 { font-size: 1rem; margin: 14px 0 4px; }
         .dlg ul { padding-left: 20px; }
@@ -83,6 +82,10 @@
             <button type="button" data-lang="el" aria-pressed="false" aria-label="Ελληνικά">ΕΛ</button>
         </div>
     </div>
+    <section id="consent-dialog" role="region" aria-labelledby="consent-open" tabindex="-1" hidden>
+        <div class="dlg" id="consent-body"></div>
+        <div class="dlg-foot"><button type="button" id="consent-close" data-t="close">Close</button></div>
+    </section>
     <div id="open">
         <h1 data-t="title">A team game for vocational English classes</h1>
         <p class="pitch" data-t="pitch">Four students each hold a different part of a workplace story on their phones, such as a broken cold room or a hotel complaint. They tell each other what they know and write one report together. The teacher runs the lesson and follows every team live.</p>
@@ -128,13 +131,6 @@
         <p class="note" id="walk-note" role="status">Best on a computer. The Exit link in the bar at the top ends it.</p>
     </div>
 </div>
-<!-- "What students agree to": the consent text
-     of the student app itself, read from index.html when asked for, so there is
-     one text to keep. -->
-<dialog id="consent-dialog" aria-labelledby="consent-title">
-    <div class="dlg" id="consent-body"></div>
-    <div class="dlg-foot"><button type="button" id="consent-close" data-t="close">Close</button></div>
-</dialog>
 <script src="js/pages/demo/entries.js"></script>
 <script src="js/pages/demo/language.js"></script>
 </body>

@@ -1,34 +1,4 @@
-/**
- * Vocab Popup
- * -----------
- * Lightweight, self-contained styled overlay for vocabulary definitions,
- * so a lookup does not interrupt the scene with a browser `alert()`.
- *
- * The only caller is the Vocab panel's term chips in `scene-viewer.html`.
- * Usage:
- *   window.VocabPopup.show('CFM', 'Cubic feet per minute — a measure of airflow.');
- *
- * Dismisses on:
- *   - clicking the close button
- *   - clicking the backdrop
- *   - pressing Escape
- *
- * When MarsVocab is loaded and the term matches an entry in the
- * dictionary, delegate to the tap-to-translate popover (Speak /
- * Mark known / 0.75× toggle) anchored to the centre of the viewport.
- * The modal below serves every other term.
- *
- * The traffic INVERTED, the contract stays. When the modal was hardened it
- * was the majority path: a 16-word curated dictionary against 161
- * authored terms meant almost every lookup landed here. Full coverage was
- * then adopted and the dictionary now carries every authored catalogue
- * term, so those lookups route to the MarsVocab popover
- * (Speak / slow / Mark known) and the modal really is the fallback — for
- * teacher-authored custom-scene terms and anything not yet in the
- * dictionary. It keeps the full modal focus contract regardless: a focus
- * promise does not lapse with traffic, and the students who reach a
- * fallback are still the ones looking words up — see `show()`.
- */
+// Inline definitions for terms outside the MarsVocab dictionary.
 (function () {
     'use strict';
 
@@ -46,8 +16,6 @@
         return null;
     }
 
-    // Try the MarsVocab popover first; return true when it took the call
-    // so the legacy modal stays out of the way.
     function tryMarsVocabShow(term) {
         if (!window.MarsVocab || typeof window.MarsVocab.showForTerm !== 'function') return false;
         const slug = findSlugForTerm(term);
@@ -61,32 +29,17 @@
         style.id = STYLE_ID;
         style.textContent = `
             #${ROOT_ID} {
-                position: fixed;
-                inset: 0;
-                z-index: 10000;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background: rgba(0, 0, 0, 0.55);
-                backdrop-filter: blur(2px);
-                -webkit-backdrop-filter: blur(2px);
-                animation: vocabPopupFadeIn 120ms ease-out;
+                margin: 10px 0;
+                overflow-wrap: anywhere;
+                grid-column: 1 / -1;
+                flex-basis: 100%;
             }
-            /* The overlay takes focus on open so the dialog is announced. It
-               is a container, not a control, so it shows no ring — the close
-               button inside keeps its own. */
-            #${ROOT_ID}:focus { outline: none; }
             #${ROOT_ID} .vocab-popup-card {
                 background: #ffffff;
                 color: #1a1a1a;
-                max-width: 420px;
-                width: calc(100% - 32px);
-                border-radius: 12px;
-                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-                padding: 20px 22px 18px;
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
-                    Roboto, sans-serif;
-                animation: vocabPopupSlideIn 160ms ease-out;
+                border: 1px solid #DDE3EA;
+                border-radius: 6px;
+                padding: 14px 16px;
             }
             #${ROOT_ID} .vocab-popup-header {
                 display: flex;
@@ -125,21 +78,10 @@
                 color: #333;
                 white-space: pre-wrap;
             }
-            @keyframes vocabPopupFadeIn {
-                from { opacity: 0; }
-                to   { opacity: 1; }
-            }
-            @keyframes vocabPopupSlideIn {
-                from { transform: translateY(8px); opacity: 0; }
-                to   { transform: translateY(0);   opacity: 1; }
-            }
         `;
         document.head.appendChild(style);
     }
 
-    // Whatever had focus when the modal opened, so it can be handed back on
-    // close. Module-level because close() is public and is also reached from
-    // the backdrop, the button and Escape.
     let returnTo = null;
 
     // True while the host page's dialog stack owns the card's keys.
@@ -173,16 +115,6 @@
         )).filter((el) => !el.disabled && el.offsetParent !== null);
     }
 
-    // Escape and Tab for pages with NO dialog manager of their own — today
-    // index.html. Bound in the capture phase and swallowing the two keys it
-    // handles, so the card is the layer that answers while it is open.
-    //
-    // Where a manager does exist (scene-viewer.html's MarsArDialogs) it drives
-    // instead, and `managed` keeps onKeyDown out of the way. That split is not a
-    // preference: MarsArDialogs binds on document/CAPTURE at page start, i.e.
-    // before the popup's listener is ever added, so it always answers first and no
-    // amount of stopPropagation here can pre-empt it. Registering with it —
-    // see show() — is what actually puts the card on top.
     function onKeyDown(e) {
         if (managed) return;
         const root = document.getElementById(ROOT_ID);
@@ -196,40 +128,31 @@
         }
         if (e.key !== 'Tab') return;
 
-        // Keep Tab inside the modal. Without the trap the very first Tab left the
-        // card — measured, the fifth landed in the consent form behind the
-        // overlay — while `aria-modal="true"` told a screen reader that
-        // everything out there was inert.
         e.stopPropagation();
         const items = focusables(root);
         if (!items.length) { e.preventDefault(); return; }
         const first = items[0];
         const last = items[items.length - 1];
         const at = document.activeElement;
-        if (!root.contains(at)) { first.focus(); e.preventDefault(); }
+        if (at === root) { (e.shiftKey ? last : first).focus(); e.preventDefault(); }
+        else if (!root.contains(at)) { first.focus(); e.preventDefault(); }
         else if (e.shiftKey && at === first) { last.focus(); e.preventDefault(); }
         else if (!e.shiftKey && at === last) { first.focus(); e.preventDefault(); }
     }
 
     function show(term, definition) {
         if (!term) return;
-        // prefer the MarsVocab popover when the term lives in
-        // the dictionary — that surface adds pronunciation, slow playback,
-        // and the "mark known" affordance. Fall back to the legacy modal
-        // when the term isn't catalogued.
         if (tryMarsVocabShow(term)) return;
         ensureStyles();
-        // Read the opener BEFORE the teardown below, and tell that teardown not
-        // to restore — otherwise re-opening from inside an open popup hands
-        // focus back to the first opener and loses the current one.
-        const opener = document.activeElement;
+        const previous = document.getElementById(ROOT_ID);
+        const opener = previous && previous.contains(document.activeElement) ? returnTo : document.activeElement;
         close(false);
         returnTo = (opener && opener !== document.body) ? opener : null;
 
         const root = document.createElement('div');
         root.id = ROOT_ID;
         root.setAttribute('role', 'dialog');
-        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-describedby', 'vocab-popup-definition');
         root.setAttribute('aria-label', term);
         // Focusable so the dialog itself takes focus: a screen reader then
         // announces the term and its definition. Focusing the close button
@@ -251,6 +174,7 @@
         termEl.textContent = term;
 
         const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
         closeBtn.className = 'vocab-popup-close';
         const closeLabel = (typeof window.i18nT === 'function')
             ? window.i18nT('vocab.close', 'Close')
@@ -264,41 +188,25 @@
         header.append(icon, termEl, closeBtn);
 
         const def = document.createElement('div');
+        def.id = 'vocab-popup-definition';
         def.className = 'vocab-popup-definition';
         def.textContent = definition || '';
 
         card.append(header, def);
         root.appendChild(card);
 
-        root.addEventListener('click', (e) => {
-            if (e.target === root) close();
-        });
         document.addEventListener('keydown', onKeyDown, true);
+        if (returnTo) (returnTo.closest('p') || returnTo).after(root);
+        else (document.querySelector('.screen.active, main') || document.body).appendChild(root);
 
-        document.body.appendChild(root);
-
-        // Hand the card to the host page's dialog stack where there is one.
-        // scene-viewer.html runs MarsArDialogs, which owns Escape and the Tab
-        // trap for every layer on the page; registering makes the card the
-        // TOP of that stack, so Escape closes it and leaves the Vocab panel
-        // underneath open. Racing it instead — the obvious fix — cannot work:
-        // it binds on document/capture at page start, so it always answers
-        // first. Same idiom as decision-system.js's confirm card.
-        // index.html loads vocab-popup.js with no MarsArDialogs at all, which is
-        // why the local handler above still exists.
         const dialogs = window.MarsArDialogs;
         if (dialogs && dialogs.pushTransient) {
             dialogs.pushTransient(root, () => close());
             managed = true;
         }
 
-        // After the push — pushTransient's focusInto lands on the close
-        // button, and the dialog itself is the better target: a screen reader
-        // then reads the term and its definition, not just "Close".
-        setTimeout(() => {
-            const live = document.getElementById(ROOT_ID);
-            if (live) { try { live.focus(); } catch (e) { /* best-effort */ } }
-        }, 0);
+        root.focus({ preventScroll: true });
+        root.scrollIntoView({ block: 'nearest' });
     }
 
     window.VocabPopup = { show, close };

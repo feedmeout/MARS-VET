@@ -1156,9 +1156,10 @@ class ResearchAnalyticsExport {
         for (const session of latestFirst) {
             const team = teamKeyOf(session);
             if (!team) continue;
+            const teamKey = JSON.stringify([session.teacherUid || '', team]);
             const pkey = this._participantKey(session.participantId, session.teacherUid);
             // The newest session names the student's team.
-            if (pkey && !teamOfParticipant.has(pkey)) teamOfParticipant.set(pkey, team);
+            if (pkey && !teamOfParticipant.has(pkey)) teamOfParticipant.set(pkey, teamKey);
             const week = weekOf(session);
             if (week === null || !Number.isFinite(week)) continue;
             const condition = this.mapCondition(session.condition);
@@ -1168,11 +1169,11 @@ class ResearchAnalyticsExport {
             // scenario and an extension scenario in one week gets a row for
             // each, never one row pooling two scenarios' telemetry.
             const kind = this.scenarioKind(session.scenarioId);
-            const key = team + '|' + week + '|' + kind;
+            const key = teamKey + '|' + week + '|' + kind;
             if (!buckets.has(key)) {
                 // latestFirst: the first session seen is the newest, and its
                 // arm and class describe the row.
-                buckets.set(key, { team, week, kind, session, condition, sessions: 0, events: [] });
+                buckets.set(key, { team, teamKey, week, kind, session, condition, sessions: 0, events: [] });
             }
             buckets.get(key).sessions++;
             if (session.sessionId) bucketOfSession.set(session.sessionId, buckets.get(key));
@@ -1247,8 +1248,8 @@ class ResearchAnalyticsExport {
             const balanceMean = balances.length
                 ? round(balances.reduce((x, y) => x + y, 0) / balances.length, 3) : null;
 
-            const s2 = t2.get(b.team) || null;
-            const s3 = t3.get(b.team) || null;
+            const s2 = t2.get(b.teamKey) || null;
+            const s3 = t3.get(b.teamKey) || null;
             rows.push({
                 team_id: this.teamIdOf(b.session),
                 class_id: this.anonymizeId(b.session.classId),

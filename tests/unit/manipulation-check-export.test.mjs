@@ -105,6 +105,19 @@ function teamWeek({ teamId = 'T001', condition = 'AR_ASYMMETRIC', week = 2, clas
 
 const wave = (studentId, a, s, r) => ({ studentId, manip_asymmetry: a, manip_sharing: s, manip_role_clarity: r });
 
+test('MV-C-13: teachers with the same team name and student code have separate telemetry and wave means', () => {
+    const sessions = ['first', 'second'].map(teacherUid => ({
+        teacherUid, sessionId: teacherUid, teamName: 'Blue', participantId: 'S001', weekNumber: 2, condition: 'AR_ASYMMETRIC',
+    }));
+    const rows = exporter().buildManipulationCheckRows({
+        sessions, events: [ev('first', 'hotspot_tap', { visibility: 'role' })],
+        posttests: sessions.map(({ teacherUid }, i) => ({ teacherUid, ...wave('S001', 1 + i, 3, 4) })),
+        delayeds: sessions.map(({ teacherUid }, i) => ({ teacherUid, ...wave('S001', 5 - i, 3, 4) })),
+    });
+    assert.deepEqual(Array.from(rows, r => [r.sessions, r.role_only_taps, r.t2_manip_asymmetry, r.t3_manip_asymmetry]).sort(),
+        [[1, 0, 2, 4], [1, 1, 1, 5]]);
+});
+
 test('one row per team x week, with the three telemetry measures and both waves', () => {
     const ex = exporter();
     const { sessions, events } = teamWeek();

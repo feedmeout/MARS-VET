@@ -165,9 +165,28 @@
     const loginMap = () => global.LoginI18n && global.LoginI18n.map;
     const loginLang = () => global.LoginI18n.getLanguage();
 
+    // Only undo inert attributes added by the card, including on siblings of its ancestors.
+    function focusCard(card, target, opener = global.document.activeElement) {
+        const paused = [];
+        for (let node = card; node.parentElement && node !== global.document.body; node = node.parentElement) {
+            for (const sibling of node.parentElement.children) {
+                if (sibling === node || sibling.hasAttribute('inert') || /^(SCRIPT|STYLE|LINK)$/.test(sibling.tagName)) continue;
+                if (sibling.matches('#update-banner, #build-badge, .attn-toast, .dash-toast')) continue;
+                sibling.setAttribute('inert', '');
+                paused.push(sibling);
+            }
+        }
+        target.focus({ preventScroll: true });
+        card.scrollIntoView({ block: 'start' });
+        return () => {
+            for (const sibling of paused) sibling.removeAttribute('inert');
+            if (opener && opener.isConnected !== false) opener.focus();
+        };
+    }
+
     const MV = {
         json: { parseStored },
-        html: { escape: escapeHtml },
+        html: { escape: escapeHtml, focusCard },
         csv: { cell: csvCell },
         i18n: {
             makeT,
