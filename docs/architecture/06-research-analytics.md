@@ -296,7 +296,7 @@ guest and the consent wall, not the guest predicate, is what gates them.
 | `teamId`, `classId` | `localStorage['marsvet-team']` (written by `app.saveTeamData`) |
 | `condition` | argument, else `ConditionSystem.getCondition()`, else `'not_assigned'` |
 | `weekNumber` | `_currentWeekNumber()` |
-| `device` | userAgent, platform, language, screen size, touch support |
+| `device` | platform, language, screen size, touch support (no full browser string since seam `DEVICE-INFO-MINIMAL`) |
 | `scaffoldingLevelPerSession`, `scaffoldingIntensityDelivered` | initialised null/[]; the intensity list fills from the writing supports (below) |
 | `cefrLevelPerSession` | `_currentCefrLevel()`: the class's CEFR level (`app.getStudentCEFRLevel()`, else `localStorage['marsvet-class-cefr-level']`; absent is B1), so every page's session carries it |
 
@@ -331,7 +331,6 @@ emitted.
 | `research_condition` | `condition, teamName, role, scenarioId` | `la-module.trackSessionStart`, only when an arm resolved |
 | `condition_assigned` | `condition, teamName, setBy` | `js/condition-system.js setCondition` (student device). The hub *also* writes a bare `events` doc `{eventType:'condition_assigned', className, condition, assignedBy, teacherUid, timestamp}` directly from `hub.html` (`mcSettingsAssignCondition` and the New class dialog's `mcV2SubmitCreateClass`, the same doc from both) — a different shape, with no `data` wrapper |
 | `condition_changed` | `previousCondition, newCondition, reason` | `la-module.trackConditionChange`, driven by the `condition-changed` listener |
-| `research_consent` | the consent booleans + `timestamp`, `version` | `app.js ConsentManager.storeConsent`, only when a session is already active |
 | `station_content_delivered` | `locationIndex, locationName, contentType, condition, visibility, role, brief, reading, text, timestamp, researchRelevant` — `brief: 'v3'` names the station page shown (seam `BRIEF-V3`); rows without it were shown the earlier page. `reading: 'cut1'` (from 7 December 2026, seam `READING-LOAD`) marks the pages of the reading-load cut; rows without it were shown the pages before it. `'cut2'` marks the second round the same day (seams `SAID-ONCE`, `DECIDE-PAGE`, `REPORT-UNTIMED`) `'cut3'` the third, of 8 December 2026 (seams `GENERIC-JOBS-GONE`, `AR-VOCAB-GONE`), and `'cut4'` the fourth, the same day (seams `ONE-LAYER`, `JUSTIFIED-TEXT`); each keeps the cuts before it. `text: 2` (from 9 December 2026, seam `PRESCENE-TEXT-V2`) marks a built-in scenario's station texts cut to the owner's limits, read from the scenario's `textVersion` (`app.js` `_textVersion`); a scenario without the field logs no `text` | `app.js` (2 call sites). `condition` is the arm or `not_assigned`. `contentType: 'shared'` with `condition: 'not_assigned'` means the class's **Information** setting was Shared (a class with no research condition, set in the hub); before that setting existed the pair was impossible. `visibility` (`'role'`/`'shared'`) restates `contentType` in the hotspot events' vocabulary |
 | `week_number_assigned`, `scaffolding_level_per_session` | — | **declared only**: `trackScaffoldingLevelForSession` has zero callers (nothing logs the week-number event) outside `la-module.js` |
 | `cefr_level_per_session` | `cefrLevel, source` (`'teacher_assigned'` when the class sets a level, `'system_default'` for B1 by absence), `assignedAt, researchRelevant` | `app.js _trackClassCefrLevel`, after the two scenario-entry `trackSessionStart` calls |
@@ -1576,8 +1575,9 @@ data exists.
 - `CASES.initializeScenario()` in `js/cases-framework.js` passes `'cases_session_start'` into a helper that
   prepends `cases_`, so the emitted type is `cases_cases_session_start`.
 - The erasure cascade lists a `consents` collection, but no client code writes
-  `collection('consents')` — consent lives in localStorage and in the
-  `research_consent` event.
+  `collection('consents')`. Consent lives in localStorage and, for a signed-in
+  student, in `consentRecords/{uid}` (`js/consent-record.js`), which is not an
+  event and not in the cascade.
 
 ---
 

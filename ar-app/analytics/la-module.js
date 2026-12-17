@@ -844,9 +844,10 @@ class LearningAnalytics {
         }
     }
 
+    // What the consent notice lists (consent.data.device): enough to check
+    // the app on a kind of device, without the full browser string.
     getDeviceInfo() {
         return {
-            userAgent: navigator.userAgent,
             platform: navigator.platform,
             language: navigator.language,
             screenWidth: window.screen.width,

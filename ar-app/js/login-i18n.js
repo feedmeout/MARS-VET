@@ -89,6 +89,8 @@
         createAccountLink:      { en: 'Create account',                                                el: 'Δημιουργία λογαριασμού' },
         tryTheApp:              { en: 'Just want to try the app?',                                     el: 'Θέλεις απλώς να δοκιμάσεις την εφαρμογή;' },
         continueAsGuest:        { en: 'Continue as Guest',                                             el: 'Συνέχεια ως Επισκέπτης' },
+        guestNote:              { en: 'As a guest you practise outside your class team, and nothing is collected for research.',
+                                  el: 'Ως επισκέπτης κάνεις εξάσκηση εκτός της ομάδας της τάξης σου και δεν συλλέγεται τίποτα για ερευνητικούς σκοπούς.' },
         areYouTeacher:          { en: 'Are you a teacher?',                                            el: 'Είστε εκπαιδευτικός;' },
         teacherLoginLink:       { en: 'Teacher Login',                                                 el: 'Σύνδεση Εκπαιδευτικού' },
         startLearning:          { en: 'Start Learning',                                                el: 'Έναρξη Μάθησης' },
@@ -495,6 +497,10 @@
         'consent.about.heading':      { en: 'About the Study',                                              el: 'Σχετικά με τη Μελέτη' },
         'consent.about.body':         { en: 'You are invited to participate in a research study examining collaborative learning in vocational education using mobile augmented reality technology.',
                                         el: 'Προσκαλείσαι να συμμετέχεις σε μια ερευνητική μελέτη που εξετάζει τη συνεργατική μάθηση στην επαγγελματική εκπαίδευση μέσω φορητής επαυξημένης πραγματικότητας.' },
+        // The paper consent of a parent or guardian is the consent of record;
+        // the choice on this screen is the student's own (js/consent-record.js).
+        'consent.about.parent':       { en: 'If you are under 18, your parent or guardian also gives their consent on paper before you take part.',
+                                        el: 'Αν είσαι κάτω των 18 ετών, πριν συμμετάσχεις δίνει γραπτή συναίνεση και ο γονέας ή κηδεμόνας σου.' },
 
         'consent.data.heading':       { en: 'What Data We Collect',                                         el: 'Ποια Δεδομένα Συλλέγουμε' },
         // The "data" sub-items use data-i18n-html so the <strong> labels
@@ -508,11 +514,17 @@
                                         el: '<strong>Δείκτες συνεργασίας:</strong> Ανταλλαγή πληροφοριών, μοτίβα λήψης σειράς' },
         'consent.data.progress':      { en: '<strong>Learning progress:</strong> Scenario completion, vocabulary usage',
                                         el: '<strong>Πρόοδος μάθησης:</strong> Ολοκλήρωση σεναρίου, χρήση λεξιλογίου' },
+        // What la-module.js getDeviceInfo() keeps on each session, and the
+        // error report js/error-reporting.js sends for a consenting student.
+        'consent.data.device':        { en: '<strong>Device details:</strong> Device type, screen size and language setting, and an error report if the app fails, so we can check that it works on your device',
+                                        el: '<strong>Στοιχεία συσκευής:</strong> Τύπος συσκευής, μέγεθος οθόνης και ρύθμιση γλώσσας, καθώς και αναφορά σφάλματος αν η εφαρμογή παρουσιάσει πρόβλημα, ώστε να ελέγχουμε ότι λειτουργεί στη συσκευή σου' },
 
         'consent.use.heading':        { en: 'How Data Is Used',                                             el: 'Πώς Χρησιμοποιούνται τα Δεδομένα' },
         'consent.use.improve':        { en: 'To improve the learning experience',                           el: 'Για τη βελτίωση της εκπαιδευτικής εμπειρίας' },
         'consent.use.research':       { en: 'For academic research on collaborative learning',              el: 'Για ακαδημαϊκή έρευνα στη συνεργατική μάθηση' },
-        'consent.use.anonymized':     { en: 'Data is anonymized before analysis',                           el: 'Τα δεδομένα ανωνυμοποιούνται πριν την ανάλυση' },
+        // Pseudonymised, not anonymised: studentIdClaims links an account to
+        // its S### code.
+        'consent.use.pseudonymised':  { en: 'Your data is stored under a code, not your name',              el: 'Τα δεδομένα σου αποθηκεύονται με έναν κωδικό και όχι με το όνομά σου' },
         'consent.use.publish':        { en: 'Results may be published in academic papers',                  el: 'Τα αποτελέσματα μπορεί να δημοσιευτούν σε ακαδημαϊκές εργασίες' },
 
         'consent.rights.heading':     { en: 'Your Rights',                                                  el: 'Τα Δικαιώματά σου' },
@@ -522,12 +534,13 @@
         'consent.rights.grades':      { en: 'Your grades are not affected by participation',                el: 'Η βαθμολογία σου δεν επηρεάζεται από τη συμμετοχή' },
 
         'consent.checkbox.data':      { en: 'I consent to data collection for research purposes',           el: 'Συναινώ στη συλλογή δεδομένων για ερευνητικούς σκοπούς' },
-        'consent.checkbox.publication': { en: 'I consent to anonymized data being used in publications',    el: 'Συναινώ στη χρήση ανωνυμοποιημένων δεδομένων σε δημοσιεύσεις' },
-        'consent.checkbox.audio':     { en: 'I consent to audio recording during activities <em>(optional)</em>',
-                                        el: 'Συναινώ στην ηχογράφηση κατά τις δραστηριότητες <em>(προαιρετικό)</em>' },
+        'consent.checkbox.publication': { en: 'I agree that results from my data may be published without my name',
+                                        el: 'Συμφωνώ να δημοσιευτούν αποτελέσματα από τα δεδομένα μου χωρίς το όνομά μου' },
 
-        'consent.contact':            { en: '<strong>Questions?</strong> Contact the research team at your institution.',
-                                        el: '<strong>Ερωτήσεις;</strong> Επικοινώνησε με την ερευνητική ομάδα στο εκπαιδευτικό σου ίδρυμα.' },
+        // The information sheet carries the contacts and the retention
+        // period; the notice points to it so the two cannot disagree.
+        'consent.contact':            { en: '<strong>Questions?</strong> The study\'s information sheet, given to you at school, says whom to contact in the research team and how long the data is kept.',
+                                        el: '<strong>Ερωτήσεις;</strong> Το ενημερωτικό έντυπο της μελέτης, που σου δόθηκε στο σχολείο, αναφέρει με ποιον από την ερευνητική ομάδα μπορείς να επικοινωνήσεις και για πόσο διάστημα φυλάσσονται τα δεδομένα.' },
 
         'consent.btn.decline':        { en: 'Continue as Guest',                                            el: 'Συνέχεια ως Επισκέπτης' },
         'consent.btn.accept':         { en: 'I Agree & Continue',                                           el: 'Συμφωνώ & Συνέχεια' },
@@ -880,8 +893,10 @@
 
         // Misc student-facing strings rendered from JS (app.js, decision-system.js,
         // team-manager-ui.js — all loaded alongside window.i18nT on index.html).
-        'consent.guest.confirm':      { en: 'You will use the app as a guest. The app will work normally, but no data will be collected for research purposes.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?',
-                                        el: 'Θα χρησιμοποιήσεις την εφαρμογή ως επισκέπτης. Η εφαρμογή θα λειτουργεί κανονικά, αλλά δεν θα συλλέγονται δεδομένα για ερευνητικούς σκοπούς.\n\nΜπορείς να αλλάξεις αυτή την απόφαση αργότερα.\n\nΘέλεις να συνεχίσεις ως επισκέπτης;' },
+        // Said before the choice: a guest is not placed on a class team
+        // (app.js _isGuestSolo).
+        'consent.guest.confirm':      { en: 'You will use the app as a guest. As a guest you practise outside your class team, and nothing is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?',
+                                        el: 'Θα χρησιμοποιήσεις την εφαρμογή ως επισκέπτης. Ως επισκέπτης κάνεις εξάσκηση εκτός της ομάδας της τάξης σου και δεν συλλέγεται τίποτα για ερευνητικούς σκοπούς.\n\nΜπορείς να αλλάξεις αυτή την απόφαση αργότερα.\n\nΘέλεις να συνεχίσεις ως επισκέπτης;' },
         'decision.noPoints':          { en: 'No points earned',                                            el: 'Χωρίς πόντους' },
         'decision.points':            { en: 'points',                                                     el: 'πόντοι' },
         'progress.stat.groupLabel':   { en: 'Your progress stats',                                        el: 'Τα στατιστικά προόδου σου' },

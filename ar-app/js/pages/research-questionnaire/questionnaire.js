@@ -234,6 +234,27 @@
         return hub || link;
     }
 
+    // ── Where a kiosk answer goes, said on the page: 'hub', 'link', or null
+    //    when it would have no owner. An answer with no owner is admin-only
+    //    and joins no teacher's class, so the kiosk does not send one
+    //    (submitQuestionnaire). The note follows the hub in another tab,
+    //    which writes the owner marker on sign-in and removes it on log-out.
+    function kioskOwnerSource() {
+        const owner = owningTeacherUid(true);
+        if (!owner) return null;
+        let hub = null;
+        try { hub = localStorage.getItem('marsvet-classes-owner-uid'); } catch (e) { hub = null; }
+        return hub === owner ? 'hub' : 'link';
+    }
+    function showOwner() {
+        const src = AUTO_ID ? 'auto' : kioskOwnerSource();
+        ['hub', 'link', 'none'].forEach((k) => {
+            const el = document.getElementById('owner-' + k);
+            if (el) el.style.display = (!AUTO_ID && (src || 'none') === k) ? 'block' : 'none';
+        });
+        return src;
+    }
+
     function currentWave() { return document.getElementById('timepoint').value; }
 
     // ── One-time lock (signed-in students only). Each wave is answered
@@ -903,6 +924,16 @@
                 : 'A withdrawal from the study is recorded on the device. Please speak to your teacher.';
             return;
         }
+        // The check reads owningTeacherUid itself; showOwner only repaints
+        // the note.
+        if (!AUTO_ID && !owningTeacherUid(true)) {
+            if (typeof showOwner === 'function') showOwner();
+            status.className = 'status err';
+            status.textContent = lang === 'el'
+                ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στη σελίδα εκπαιδευτικού (Teacher Hub) και πατήστε ξανά «Υποβολή απαντήσεων»· οι απαντήσεις παραμένουν στη φόρμα.'
+                : 'No teacher is signed in on this device. Sign in to the Teacher Hub first, then press Submit answers again; the answers stay in the form.';
+            return;
+        }
         const name = (document.getElementById('student-name').value || '').trim();
         const cls = (document.getElementById('class-name').value || '').trim();
         if (!AUTO_ID && !name) {
@@ -1185,6 +1216,12 @@
             const onAnswer = () => { hideDraftOffer(); stashAnswers(); saveDraft(); };
             host.addEventListener('change', onAnswer);
             host.addEventListener('input', onAnswer);
+        }
+        if (typeof showOwner === 'function') {
+            showOwner();
+            window.addEventListener('storage', (e) => {
+                if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session') showOwner();
+            });
         }
         if (AUTO_ID) {
             // A signed-in PAPER student keeps the name box: it is what

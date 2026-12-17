@@ -179,14 +179,15 @@ elements toggled by an `active` class.
 ## Consent and the research pseudonym
 
 `#consent-screen` is the first screen a fresh device sees **after** the login
-gate passes. It requires two checkboxes (data collection, anonymized
-publication; audio is optional) and offers **I Agree & Continue**
+gate passes. It requires two checkboxes (data collection, and publication of
+results without the student's name) and offers **I Agree & Continue**
 (`acceptConsent`, app.js) or **Continue as Guest** (`declineConsent`,
 app.js).
 
-- **Accept** stores `{dataCollection, anonymizedPublication, audioRecording,
-  timestamp, version:'1.0'}` under `localStorage marsvet_research_consent`
-  (`ConsentManager.storeConsent`, app.js), clears `marsvet_guest_mode`,
+- **Accept** stores `{dataCollection, anonymizedPublication, timestamp,
+  version:'1.0', noticeVersion}` under `localStorage marsvet_research_consent`
+  (`ConsentManager.storeConsent`, app.js), notes the choice on the student's
+  account (`ConsentRecord.noteLocalChange`, `js/consent-record.js`), clears `marsvet_guest_mode`,
   re-enables `FirebaseService` writes, and **mints the S### pseudonym**:
   `LA.ensurePseudonymisedId()`, then `FirebaseService.ensureAuth()` (the
   `pseudonymised_ids` rules require `request.auth != null`) followed by

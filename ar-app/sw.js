@@ -252,7 +252,9 @@ const CACHE_FILES = [
     '/js/session-resume.js',
     // Analytics
     '/analytics/la-module.js',
-    '/analytics/firebase-service.js'
+    '/analytics/firebase-service.js',
+    // The consent choice kept with the account (js/consent-record.js)
+    '/js/consent-record.js'
 ];
 
 // The artwork the app is built around, which was never cached.

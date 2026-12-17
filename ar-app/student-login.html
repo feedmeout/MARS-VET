@@ -260,6 +260,14 @@
             border-radius: 8px;
         }
 
+        .guest-note {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin: 6px 0 0;
+            text-align: justify;
+            text-align-last: center;
+        }
+
         .guest-option p {
             font-size: 0.9rem;
             color: var(--text-light);
@@ -389,6 +397,9 @@
                      third and final entry method, kept visible on the main
                      screen alongside Sign in and Google. -->
                 <button class="btn btn-ghost" data-on-click="continueAsGuest()" data-i18n="continueAsGuest">Continue as Guest</button>
+                <!-- Said before the choice: a guest has no account, so no
+                     class team (app.js _isGuestSolo) and no research data. -->
+                <p class="guest-note" data-i18n="guestNote">As a guest you practise outside your class team, and nothing is collected for research.</p>
 
                 <div class="login-links">
                     <a href="#" data-on-click="showScreen('register-screen')"><span data-i18n="createAccountLink">Create account</span></a>

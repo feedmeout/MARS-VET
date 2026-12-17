@@ -69,7 +69,8 @@ const ConsentManager = {
         const data = {
             ...consentData,
             timestamp: new Date().toISOString(),
-            version: '1.0'
+            version: '1.0',
+            noticeVersion: (window.ConsentRecord && window.ConsentRecord.NOTICE_VERSION) || null
         };
         localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
 
@@ -80,10 +81,9 @@ const ConsentManager = {
             localStorage.removeItem(this.GUEST_MODE_KEY);
         }
 
-        // Track consent in analytics if available (only for consented users)
-        if (!this.isGuestMode() && window.LA && window.LA.isActive) {
-            window.LA.logEvent('research_consent', data);
-        }
+        // The account keeps the choice too, so a refusal reaches the
+        // student's other devices (js/consent-record.js).
+        if (window.ConsentRecord) window.ConsentRecord.noteLocalChange();
 
         return data;
     },
@@ -198,7 +198,6 @@ const ConsentManager = {
         const revocationRecord = {
             dataCollection: false,
             anonymizedPublication: false,
-            audioRecording: false,
             declined: true,
             revoked: true,
             revokedAt: new Date().toISOString(),
@@ -326,7 +325,7 @@ const ConsentManager = {
             // analytics awaiting retry, and deleting it is the point.
             this._dropOwnEntriesFromSharedQueues();
             const preserve = new Set([this.STORAGE_KEY, this.GUEST_MODE_KEY, 'marsvet-erasure-queue',
-                'marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys']);
+                'marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys', 'marsvet_consent_sync']);
             Object.keys(localStorage).forEach((k) => {
                 if (preserve.has(k)) return;
                 // Match every app-owned prefix. NOTE the bare `mvet:` family
@@ -359,7 +358,11 @@ const ConsentManager = {
             }
         } catch (e) { /* best-effort: never block a withdrawal */ }
 
-        // Log revocation for compliance (the log line is a compliance record, not analytics)
+        // The account keeps the withdrawal, so it stops collection on the
+        // student's other devices too (js/consent-record.js).
+        try {
+            if (window.ConsentRecord) window.ConsentRecord.noteLocalChange();
+        } catch (e) { /* best-effort: never block a withdrawal */ }
         return true;
     },
 
@@ -397,7 +400,6 @@ const ConsentManager = {
 function acceptConsent() {
     const dataCollection = document.getElementById('consent-data-collection').checked;
     const publication = document.getElementById('consent-anonymized-publication').checked;
-    const audioRecording = document.getElementById('consent-audio-recording')?.checked || false;
 
     if (!dataCollection || !publication) {
         mvAlert(window.i18nT('consent.required.alert', 'Please check the required consent boxes to continue.'));
@@ -407,8 +409,7 @@ function acceptConsent() {
     // Store consent (also clears guest mode flag)
     ConsentManager.storeConsent({
         dataCollection: true,
-        anonymizedPublication: true,
-        audioRecording: audioRecording
+        anonymizedPublication: true
     });
 
     // Re-enable Firebase writes (in case transitioning from guest mode)
@@ -633,8 +634,8 @@ function replayTour() {
  */
 async function declineConsent() {
     const guestPrompt = (typeof window.i18nT === 'function')
-        ? window.i18nT('consent.guest.confirm', 'You will use the app as a guest. The app will work normally, but no data will be collected for research purposes.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?')
-        : 'You will use the app as a guest. The app will work normally, but no data will be collected for research purposes.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?';
+        ? window.i18nT('consent.guest.confirm', 'You will use the app as a guest. As a guest you practise outside your class team, and nothing is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?')
+        : 'You will use the app as a guest. As a guest you practise outside your class team, and nothing is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?';
     const _lang = (window.LoginI18n && window.LoginI18n.getLanguage && window.LoginI18n.getLanguage()) || 'en';
     if (await mvConfirm(guestPrompt, {
         title: _lang === 'el' ? 'Συνέχεια ως επισκέπτης;' : 'Continue as a guest?',
@@ -645,7 +646,6 @@ async function declineConsent() {
         ConsentManager.storeConsent({
             dataCollection: false,
             anonymizedPublication: false,
-            audioRecording: false,
             declined: true
         });
 
@@ -710,7 +710,28 @@ function checkConsentOnLoad() {
 
     // Update consent management UI on the landing screen
     updateConsentManagementUI();
+
+    // A refusal the student made on another device arrives from the account.
+    if (window.ConsentRecord) window.ConsentRecord.watch();
 }
+
+/**
+ * The account carried a refusal made on another device
+ * (js/consent-record.js adopt): the device is now in the state a decline or
+ * withdrawal here leaves, so show the screen that state belongs to.
+ */
+window.addEventListener('marsvet:consent-adopted', () => {
+    try {
+        const consentScreen = document.getElementById('consent-screen');
+        const landing = document.getElementById('landing-screen');
+        if (consentScreen && consentScreen.classList.contains('active')) {
+            consentScreen.classList.remove('active');
+            if (landing) landing.classList.add('active');
+        }
+        updateConsentManagementUI();
+        if (window.app) window.app.refreshGuestLandingState();
+    } catch (e) { /* the stored state is what stops collection */ }
+});
 
 /**
  * Update the consent management UI on the landing screen.

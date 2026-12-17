@@ -1222,6 +1222,54 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only the placement of the demo consent text changed.'
+    }, {
+        id: 'DEVICE-INFO-MINIMAL',
+        metric: 'sessions.device (the device details kept on each session)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A session keeps the device type, language setting, screen size and touch support, as the consent ' +
+            'notice lists them. It no longer keeps the full browser string (userAgent).',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A session written since the change has no device.userAgent.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Older sessions keep the browser string they were written with.'
+    }, {
+        id: 'CONSENT-FOLLOWS-ACCOUNT',
+        metric: 'which devices collect after a student declines or withdraws',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A signed-in student\'s refusal is kept with the account (consentRecords) and stops collection on ' +
+            'every device they sign in on. Before, it stopped collection only on the device where it was made.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment and the student signs in.',
+        detection: 'No event marks it. After a refusal, no new rows are written for that student on any device.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Rows a second device wrote after a refusal, before the change, are not removed.'
+    }, {
+        id: 'KIOSK-OWNER-REQUIRED',
+        metric: 'questionnaires and paper_micro_surveys answered at a kiosk',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A kiosk sends an answer only when a teacher owns it (the teacher signed in to the hub on the device, ' +
+            'or the class session the device joined). Before, an answer with no owner was saved as admin-only.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Kiosk answers written since the change all carry teacherUid.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Older kiosk answers with no owner stay admin-only.'
     }],
     };
     }

@@ -1099,7 +1099,7 @@ coded", never 0.
 | `studentId` | `S###` for signed-in students (LA pseudonym), or a `P_`/`k_`-derived free-text pseudonym at a kiosk |
 | `paperStudentId` | bridge field: the paper-arm student's kiosk `P_<hex8>`, so psychometrics join to micro-surveys |
 | `classId`, `condition` | self-described class and arm, from the `marsvet-team` / `marsvet-condition` blobs |
-| `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link |
+| `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link; with neither, the kiosk keeps the answers in the form and sends nothing until a teacher signs in (seam `KIOSK-OWNER-REQUIRED`) |
 | `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures |
 | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | demographics (T1) |
 
@@ -1131,7 +1131,7 @@ coded", never 0.
 | `selfSharedInfo` | bool | manipulation check |
 | `speakingAmount` | number | turn-balance proxy |
 | `teamDiscussed` | bool | collaboration proxy |
-| `teacherUid` | string, optional | **ownership stamp**: the teacher signed into the hub on the kiosk device (`marsvet-classes-owner-uid`), then the class-session link; absent (admin-only) when neither is known. Stamped on the local record, so a retry keeps it |
+| `teacherUid` | string, optional | **ownership stamp**: the teacher signed into the hub on the kiosk device (`marsvet-classes-owner-uid`), then the class-session link; absent (admin-only) when neither is known; the kiosk page (`paper-survey.html`) then does not start a survey (seam `KIOSK-OWNER-REQUIRED`). Stamped on the local record, so a retry keeps it |
 
 ### consents
 
@@ -1142,6 +1142,26 @@ coded", never 0.
   deliberately preserves it as a compliance record.
 - **Rules**: `read` admin-only, no client create (with no writer, the old signed-in create
   only ever admitted forged rows).
+
+### consentRecords
+
+- **Path**: `consentRecords/{uid}`, one per signed-in student account. Writer:
+  `ar-app/js/consent-record.js` (`ConsentRecord.sync`), called when the student
+  consents, declines or withdraws (`ConsentManager.storeConsent` and
+  `revokeConsent` in `app.js`) and when a student signs in on `index.html`.
+- **Fields**: `status` (`consented`, `declined` or `withdrawn`), `dataCollection`
+  (true exactly when consented), `publication` (true only with consent),
+  `noticeVersion` (the consent notice the choice was made on; null for a choice
+  made before the notice was versioned), `updatedAt` (server time).
+- **Meaning**: the student's own choice in the app. The paper consent of a parent
+  or guardian is the consent of record. Only a refusal travels from the account
+  to a device; consent is given on each device, where it also mints the device's
+  pseudonymised id.
+- **Rules**: created and updated only by the account itself (an e-mail or Google
+  account, never an anonymous guest), in the fixed shape above with the server's
+  clock; read by the account and an admin; deleted by an admin only. Not in the
+  erasure cascade: it is what keeps a withdrawal in force. The wipe script clears
+  it with the accounts and its `--preset=demo` keeps it.
 
 ### diagnosticQuizzes / diagnosticResults
 

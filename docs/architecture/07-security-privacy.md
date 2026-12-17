@@ -237,6 +237,7 @@ deny.
 | `diagnosticResults` | `isExistingAdmin()` | — | — | — | — |
 | `learnerProfiles` | `isTeacher()` | admin | admin | admin | never populated |
 | `consents` | `isExistingAdmin()` | — | — | — | — |
+| `consentRecords` | the account itself, or admin | the account itself (signed-in person, fixed shape, server time) | the account itself, same shape | admin | a student's own consent choice; kept through an erasure |
 | `pretest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `paper_micro_surveys` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | 7-key lock + optional `teacherUid` + caps (**no auth**) | — | — | key-lock, owner stamp |
@@ -527,7 +528,11 @@ authoritative: a stored record **or** guest mode advances to the landing screen;
 otherwise `ConsentManager.initConsentScreen()` runs and the wall stands.
 
 Two checkboxes are required — `consent-data-collection` and
-`consent-anonymized-publication`; audio recording is optional. The Accept button
+`consent-anonymized-publication` (results published without the student's
+name). The notice says the data is pseudonymised, lists the device details a
+session keeps, says that a parent or guardian of a student under 18 also
+consents on paper, and points to the study's information sheet for contacts and
+retention. The Accept button
 stays disabled until both are ticked, and is re-evaluated on `pageshow` because
 Safari's back-forward cache restores ticked boxes without firing `change`
 (`ConsentManager.initConsentScreen()` in `app.js`).
@@ -538,10 +543,23 @@ of first consent, and persists the pseudonym mapping to Firestore **after**
 ensuring an auth session — the `pseudonymised_ids` rules require
 `request.auth != null`.
 
-`declineConsent()` (`app.js`) asks for confirmation, then stores
-`{ dataCollection:false, anonymizedPublication:false, audioRecording:false,
-declined:true }`, sets `LA.isActive = false` and `FirebaseService.guestMode =
-true`, and lets the student into the app.
+`declineConsent()` (`app.js`) asks for confirmation (saying that a guest
+practises outside the class team), then stores
+`{ dataCollection:false, anonymizedPublication:false, declined:true }`, sets
+`LA.isActive = false` and `FirebaseService.guestMode = true`, and lets the
+student into the app.
+
+### The choice follows the account
+
+For a signed-in student every consent, decline and withdrawal is also written to
+`consentRecords/{uid}` (`js/consent-record.js`). When the student signs in on
+another device, a refusal held by the account is adopted there: the device gets
+the same stored state a decline or withdrawal leaves, and collection stops
+(`ConsentRecord.sync`, the `marsvet:consent-adopted` listener in `app.js`).
+Consent itself is not adopted; it is given on each device, because giving it also
+mints the device's pseudonymised id. A change made offline stays pending
+(`marsvet_consent_sync`, kept by the withdrawal sweep) and is pushed later, so an
+older account record never overwrites it.
 
 ### Guest mode
 
