@@ -11810,6 +11810,21 @@ class MARSVETApp {
                 // health would decay to "idle" while a HIGH-scaffolding team was
                 // typing.
                 this._noteWritingInput();
+                // A typing turn, as in the free-writing box. The template is
+                // where the team types in the full-support weeks and after a
+                // teacher's support bump, and the typing turns are the main
+                // stream of turn_balance, so the measure means the same on both
+                // surfaces only if both count them. The words are the ones
+                // typed into the blanks (userText), never the template's
+                // printed labels, which CASES would add to wordsContributed.
+                if (window.CollabUI && this.collaborationEnabled) {
+                    try {
+                        const stats = this._getWritingResponseStats();
+                        const typed = (stats && typeof stats.userText === 'string')
+                            ? stats.userText : (this.collectWritingResponse() || '');
+                        window.CollabUI.trackTypingActivity(this.currentRole, typed);
+                    } catch (e) { /* a turn not counted must not stop the autosave below */ }
+                }
                 if (this._structuredAutosaveTimer) clearTimeout(this._structuredAutosaveTimer);
                 const saveKey = `${this.currentScenario.id}-loc${this.currentLocationIndex}`;
                 this._structuredAutosaveTimer = setTimeout(() => {

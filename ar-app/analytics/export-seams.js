@@ -1222,6 +1222,32 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only the placement of the demo consent text changed.'
+    }, {
+        id: 'STRUCTURED-TYPING-TURNS',
+        metric: 'turn_balance and the typing turns it counts (cases_collaborative_contribution, action "typing"), and ' +
+            'the CASES words contributed per role',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 18 December 2026 (owner\'s decision) typing in the structured template counts as typing turns, ' +
+            'as typing in the free-writing box always has: one cases_collaborative_contribution per 5-second turn, ' +
+            'with the role and the words typed into the blanks, never the template\'s printed labels. The template is ' +
+            'the writing surface of the full-support weeks and of a station whose support a teacher raised. Before, ' +
+            'only the free-writing box counted, so a team writing in the template logged no typing turns there and ' +
+            'its turn_balance rested on shares and votes alone.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff. Only pilot records precede it.',
+        detection: 'No event of its own: date the AR rows by the deploy date. The station\'s support level ' +
+            '(scaffolding_level_per_session, and scaffolding_intensity_delivered after a teacher\'s bump) says which ' +
+            'stations were written in the template.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: turns that were not logged cannot be recovered. Treat turn_balance at ' +
+            'template stations before the date as blind to typing, or leave those pilot rows out; free-writing ' +
+            'stations and paper rows are untouched.'
     }],
     };
     }

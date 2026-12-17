@@ -866,7 +866,12 @@ Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
 (`initCASESFramework()` and `startScenario()`).
 
 - **Typing and turn analytics**: `trackTypingActivity` is bound to the
-  writing textarea's `input` event (`app.js`). One turn per 5 s window
+  `input` event of both writing surfaces (`app.js` `showWritingTask`): the
+  free-writing textarea passes its text, and the structured template of the
+  full-support weeks passes the words typed into its blanks
+  (`_getWritingResponseStats().userText`), never its printed labels, so
+  `turn_balance` counts typing turns the same way at every support level
+  (seam `STRUCTURED-TYPING-TURNS`). One turn per 5 s window
   — the CASES `collaborative_contribution` call shares the same
   throttle as `recordTurn`, so a sentence is one turn, not dozens.
   That CASES payload carries `locationIndex`, because
