@@ -678,8 +678,13 @@ The transactional 30 s team-undo window.
   serverTimestamp}`. `teamSize` is the team's gating size when the claim was made
   (`_teamSizeForGating`); docs written before the field have none. It
   re-checks `roles[role]` inside the transaction (`'role-taken'`) and releases the
-  claimer's other entries; clearing a pick releases via a transaction too. Teacher: the
-  hub deletes a team's claim docs along with the team.
+  claimer's other entries; clearing a pick releases via a transaction too. `week` is
+  the week of the doc's own id (`_claimDocWeek`), and a claim whose doc the device's
+  coordination left while the transaction was on its way writes nothing there
+  (`'week-moved'`); before 18 Dec 2026 a claim in flight at a week change could stamp
+  the next week on the previous week's doc, so readers take the week from the id
+  (seam `ROLE-WEEK-FROM-ID`). Teacher: the hub deletes a team's claim docs along
+  with the team.
 - **Readers**: a team history query `where('teamId','==', teamId)` marks out
   already-played roles; live claims via `doc.onSnapshot`. Four roles operate in every
   team, so in a team of two or three one student's seat holds a pair (Navigator+Narrator;

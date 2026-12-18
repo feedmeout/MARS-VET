@@ -1,0 +1,161 @@
+/**
+ * A role claim record's week is the week in its id.
+ *
+ * Codex QA of 18 Dec 2026, two six-week runs on main 32080e9: when Week 3
+ * opened, roleRotationHistory T001_w2.week became 3, and Weeks 4 to 6 did
+ * the same to the record before. At Week 5 the learner who started as
+ * Recorder had only Critic open again, and all four repeated their Week 4
+ * roles.
+ *
+ * The claim read the record to write into when it started, and the week to
+ * stamp on it when its transaction ran, a network round trip later (and
+ * again on every retry under contention). A week change in between re-keyed
+ * the coordination: the old record got the new week. The rotation history
+ * then left that week out (RoleRotation.buildRoleHistory skips the current
+ * week), so roles came round again.
+ *
+ * Now: the claim writes the week of the record's own id; a claim whose
+ * record the coordination left writes nothing there (the unconfirmed
+ * record giving way to the confirmed week's is claimed once more, where the
+ * rotation checks run again); the history reads each record's week from its
+ * id, which also reads records drifted before the change correctly.
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import vm from 'node:vm';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readSource } from './page-source.mjs';
+import { appSource, method, methodBody } from './source.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (rel) => readSource(resolve(here, '..', '..', rel), 'utf8');
+const APP = appSource();
+const OPTIONS = ['', 'navigator', 'narrator', 'recorder', 'critic'];
+
+/** The real claim over a fake store of claim records keyed by id. */
+function harness({ refId, week, onGet = () => {} }) {
+    const win = {};
+    for (const f of ['ar-app/js/team-size.js', 'ar-app/js/role-rotation.js', 'ar-app/js/research-config.js']) {
+        const c = {
+            window: win, localStorage: { getItem: () => null, setItem() {} },
+            console: { warn() {}, log() {} }, JSON, Math, Object, Array, String, Date,
+        };
+        c.globalThis = c;
+        vm.createContext(c);
+        vm.runInContext(read(f), c);
+    }
+    const sel = { value: '', options: OPTIONS.map((value) => ({ value })) };
+    const ctx = {
+        window: Object.assign(win, { i18nT: (k) => k, LA: { logEvent() {} } }),
+        document: { getElementById: (id) => (id === 'role-select' ? sel : null) },
+        firebase: { firestore: { FieldValue: { serverTimestamp: () => 'ts' } } },
+        Array, Object, String, Math, JSON, Error, Promise, Number, RegExp, console: { warn() {}, log() {} },
+    };
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext('var app = {\n'
+        + method(APP, '_claimRole') + ',\n'
+        + method(APP, '_claimDocWeek') + ',\n'
+        + method(APP, '_rotationSeatCheck') + ',\n'
+        + method(APP, '_logForcedRepeat') + ',\n'
+        + method(APP, '_effectiveMarkedOutRoles') + ',\n'
+        + method(APP, '_rolesThisTeamUses') + ',\n'
+        + method(APP, '_usesStandaloneCritic') + ',\n'
+        + '  updateStartButton() {}, _syncMemberRole() {},\n'
+        + '  getCurrentWeek() { return this._week; },\n'
+        + '  _getTeamSize() { return 4; },\n'
+        + '  _teamSizeForGating() { return 4; },\n'
+        + '  _rosterMembers() { return ["A", "B", "C", "D"].map((id) => ({ id: id, role: null })); },\n'
+        + '  _roleToast() {}\n'
+        + '};', ctx);
+    const store = {};
+    let gets = 0;
+    const fakeDb = {
+        runTransaction: async (fn) => {
+            const writes = [];
+            await fn({
+                get: async (ref) => {
+                    gets++;
+                    onGet(ctx.app, gets);
+                    const d = store[ref.id];
+                    return { exists: !!d, data: () => (d ? JSON.parse(JSON.stringify(d)) : undefined) };
+                },
+                update: (ref, payload) => writes.push([ref.id, payload]),
+                set: (ref, payload) => writes.push([ref.id, payload]),
+            });
+            for (const [id, payload] of writes) store[id] = Object.assign({}, store[id], payload);
+        },
+    };
+    Object.assign(ctx.app, {
+        studentId: 'A', teamId: 'T001', _week: week,
+        _roleCoordRef: { id: refId }, _roleCoordWeek: (/_w(\d+)$/.exec(refId) ? week : null),
+        _roleClaims: {}, _roleHistoryDocs: [], _roleHistoryWeek: week, _myPastRoles: [],
+        _getDb: () => fakeDb,
+    });
+    return { app: ctx.app, store, sel };
+}
+
+test('the week of a claim record is read off its id', () => {
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    assert.equal(h.app._claimDocWeek('T001_w2'), 2);
+    assert.equal(h.app._claimDocWeek({ id: 'T001_w12' }), 12);
+    assert.equal(h.app._claimDocWeek('T001_wpending'), null);
+    assert.equal(h.app._claimDocWeek(null), null);
+});
+
+test('a claim writes the week of its record, whatever the device\'s week is by then', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: (app) => { app._roleCoordWeek = 3; app._week = 3; } });
+    assert.equal(await h.app._claimRole('recorder'), true);
+    assert.equal(h.store.T001_w2.week, 2, 'Week 2 stays Week 2');
+    assert.equal(h.store.T001_w2.roles.recorder, 'A');
+});
+
+test('a week change while the claim is on its way: nothing goes into the old week, and the pick is cleared', async () => {
+    const h = harness({
+        refId: 'T001_w2', week: 2,
+        onGet: (app) => { app._roleCoordRef = { id: 'T001_w3' }; app._roleCoordWeek = 3; app._week = 3; },
+    });
+    assert.equal(await h.app._claimRole('recorder'), false);
+    assert.equal(h.store.T001_w2, undefined, 'the Week 2 record is not touched');
+    assert.equal(h.store.T001_w3, undefined, 'nor is a Week 2 pick carried into Week 3');
+    assert.equal(h.app.currentRole, '');
+    assert.equal(h.sel.value, '');
+});
+
+test('the unconfirmed record giving way to the confirmed week\'s: the pick is claimed there, once', async () => {
+    const h = harness({
+        refId: 'T001_wpending', week: 3,
+        onGet: (app, n) => { if (n === 1) { app._roleCoordRef = { id: 'T001_w3' }; app._roleCoordWeek = 3; } },
+    });
+    assert.equal(await h.app._claimRole('narrator'), true);
+    assert.equal(h.store.T001_wpending, undefined);
+    assert.deepEqual(JSON.parse(JSON.stringify({ week: h.store.T001_w3.week, roles: h.store.T001_w3.roles })),
+        { week: 3, roles: { narrator: 'A' } });
+});
+
+test('a re-init of the same week (a new reference to the same record) does not count as a move', async () => {
+    const h = harness({ refId: 'T001_w3', week: 3, onGet: (app) => { app._roleCoordRef = { id: 'T001_w3' }; } });
+    assert.equal(await h.app._claimRole('critic'), true);
+    assert.equal(h.store.T001_w3.roles.critic, 'A');
+});
+
+test('the history reads each record\'s week from its id, so a drifted record counts for its own week', () => {
+    const body = methodBody(APP, '_initRoleCoordination');
+    assert.match(body, /const idWeek = this\._claimDocWeek\(d\.id\);/);
+    assert.match(body, /docs\.push\(idWeek !== null \? Object\.assign\(\{\}, data, \{ week: idWeek \}\) : data\);/);
+    // What that buys, through the real rotation rule: a Week 2 record that
+    // was stamped 3 left the Week 2 role out of the Week 3 history.
+    const ctx = { window: {}, console };
+    ctx.globalThis = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(read('ar-app/js/role-rotation.js'), ctx);
+    const RR = ctx.window.RoleRotation;
+    const drifted = { week: 3, roles: { recorder: 'A' }, teamSize: 4 };
+    assert.deepEqual([...RR.buildRoleHistory([drifted], 'A', 3)], [], 'as stored: Week 2 is lost');
+    assert.deepEqual([...RR.buildRoleHistory([Object.assign({}, drifted, { week: 2 })], 'A', 3)], ['recorder'],
+        'read off the id: Week 2 counts');
+});

@@ -3577,7 +3577,16 @@ class MARSVETApp {
                 .where('teamId', '==', this.teamId).get();
             if (gen !== this._roleCoordGen) return;
             const docs = [];
-            snap.forEach((d) => docs.push(d.data()));
+            // The week a record belongs to is the one in its id
+            // ({teamId}_w{N}): a claim in flight at a week change used to
+            // stamp the NEXT week on the old record (Codex QA, 18 Dec 2026:
+            // T001_w2.week became 3 when Week 3 opened), and the history then
+            // left that week out, so roles came round again.
+            snap.forEach((d) => {
+                const data = d.data() || {};
+                const idWeek = this._claimDocWeek(d.id);
+                docs.push(idWeek !== null ? Object.assign({}, data, { week: idWeek }) : data);
+            });
             this._myPastRoles = window.RoleRotation
                 ? window.RoleRotation.buildRoleHistory(docs, this.studentId, week)
                 : [];
@@ -3689,6 +3698,18 @@ class MARSVETApp {
     _roleCoordDocId(week) {
         if (this._classWeekConfirmed === true) return this.teamId + '_w' + week;
         return this.teamId + '_wpending';
+    }
+
+    /**
+     * The week a claim record belongs to, read off its id ({teamId}_w{N}),
+     * or null for the unconfirmed-week record ({teamId}_wpending). A
+     * DocumentReference or a plain id.
+     * @private
+     */
+    _claimDocWeek(refOrId) {
+        const id = (refOrId && typeof refOrId === 'object') ? refOrId.id : refOrId;
+        const m = /_w(\d+)$/.exec(String(id || ''));
+        return m ? Number(m[1]) : null;
     }
 
     _teardownRoleCoord() {
@@ -3931,7 +3952,7 @@ class MARSVETApp {
     // teammate grabbed it first or the student already played it earlier in
     // the cycle — the picker reverts and nudges another choice.
     // Returns true when the pick may stand, false when it was rejected.
-    async _claimRole(role) {
+    async _claimRole(role, again = false) {
         const sel = document.getElementById('role-select');
         if (!role) {   // cleared selection — release any claim I held
             this._pendingRoleClaim = null;
@@ -3992,11 +4013,21 @@ class MARSVETApp {
         }
         const db = this._getDb();
         const ref = this._roleCoordRef;
+        // The week the claim is for is the week of the record it goes into,
+        // never the device's week at commit time: a transaction waits on the
+        // network (and is retried under contention), and a week change in
+        // between re-keyed the coordination and stamped the new week on the
+        // old record.
+        const refWeek = this._claimDocWeek(ref);
         const myId = this.studentId;
         let seat = null;
         try {
             await db.runTransaction(async (tx) => {
                 const snap = await tx.get(ref);
+                // The coordination moved on while the claim was on its way:
+                // nothing goes into the record it left.
+                // (By id: a re-init of the same week makes a new reference.)
+                if (!this._roleCoordRef || this._roleCoordRef.id !== ref.id) throw new Error('week-moved');
                 const data = (snap.exists && snap.data()) ? snap.data() : {};
                 const roles = Object.assign({}, data.roles || {});
                 if (roles[role] && roles[role] !== myId) throw new Error('role-taken');
@@ -4012,7 +4043,7 @@ class MARSVETApp {
                 roles[role] = myId;
                 // teamSize: the size the seats were built for, so the history
                 // credits both roles of a paired seat (RoleRotation.buildRoleHistory).
-                const payload = { teamId: this.teamId, week: this._roleCoordWeek, roles: roles, teamSize: this._teamSizeForGating(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+                const payload = { teamId: this.teamId, week: refWeek, roles: roles, teamSize: this._teamSizeForGating(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
                 if (snap.exists) tx.update(ref, payload); else tx.set(ref, payload);
             });
             this._pendingRoleClaim = null;
@@ -4028,6 +4059,19 @@ class MARSVETApp {
             if (seat && seat.repeat) this._logForcedRepeat(role, seat);
             return true;
         } catch (err) {
+            if (err && err.message === 'week-moved') {
+                // The unconfirmed record ({teamId}_wpending) gave way to the
+                // confirmed week's: claim once more where the team now is,
+                // where the rotation checks run again. A week's record left
+                // for the next week's starts the new week with an empty pick,
+                // as its init left it.
+                if (!again && refWeek === null && this._roleCoordRef) {
+                    return this._claimRole(role, true);
+                }
+                this._pendingRoleClaim = null;
+                this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();
+                return false;
+            }
             if (err && err.message === 'role-taken') {
                 this._pendingRoleClaim = null;
                 this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();

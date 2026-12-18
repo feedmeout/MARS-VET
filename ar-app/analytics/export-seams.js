@@ -1501,6 +1501,26 @@
             flag: null
         },
         notFolded: 'Nothing to fold: no logged value changes.'
+    }, {
+        id: 'ROLE-WEEK-FROM-ID',
+        metric: 'which roles a student may pick in a week of the six-week rotation (roleRotationHistory, sessions.role)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A role claim in flight when the teacher moved the class to the next week could write the new week ' +
+            'into the previous week\'s claim record (T001_w2.week became 3). The rotation then left that week out of ' +
+            'the history, so roles came round again (in two six-week runs all four repeated their Week 4 roles in Week ' +
+            '5). Now a claim record\'s week is the week in its id, a claim whose record was left behind writes nothing ' +
+            'there, and the history reads each record\'s week from its id, records drifted before the change included.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A roleRotationHistory record whose week differs from the week in its id ({teamId}_w{N}) was ' +
+            'written before the change. role_repeat_forced marks a repeat the rotation allowed on purpose.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records; the app reads the week from the id.'
     }],
     };
     }

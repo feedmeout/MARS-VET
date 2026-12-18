@@ -287,6 +287,7 @@ function claimHarness({ me, members, docs, week, claims }) {
     vm.createContext(ctx);
     vm.runInContext('var app = {\n'
         + method(APP, '_claimRole') + ',\n'
+        + method(APP, '_claimDocWeek') + ',\n'
         + method(APP, '_rotationSeatCheck') + ',\n'
         + method(APP, '_logForcedRepeat') + ',\n'
         + method(APP, '_effectiveMarkedOutRoles') + ',\n'
