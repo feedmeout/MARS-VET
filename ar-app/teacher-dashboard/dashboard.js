@@ -1641,7 +1641,10 @@ const Dashboard = {
         const latest = drafts.reduce((a, d) =>
             (!a || (d.updatedAtMs || 0) > (a.updatedAtMs || 0)) ? d : a, null);
         if (!latest) return { state: 'not-started', words: 0, sent };
-        const counted = String(latest.text || '').trim().split(/\s+/).filter(Boolean).length;
+        // The words the team typed (attention-queue.js typedWords): an empty
+        // template is not 140 words of drafting.
+        const counted = Number.isFinite(latest.typedWords) ? latest.typedWords
+            : String(latest.text || '').trim().split(/\s+/).filter(Boolean).length;
         const words = (latest.submitted && Number.isFinite(latest.wordCount) && latest.wordCount > 0)
             ? latest.wordCount : counted;
         if (latest.submitted) return { state: 'submitted', words, sent };

@@ -756,7 +756,13 @@ function updateConsentManagementUI() {
         return;
     }
     if (ConsentManager.erasureSaveFailed || ConsentManager.isGuestMode()) {
-        statusText.textContent = window.i18nT('app.consentStatus.guest', 'Guest mode — no data is being collected.');
+        // A student who withdrew after joining a team is no guest: they keep
+        // working with the team, and their device saves nothing more for
+        // the research. A decline before joining is the guest's solo path.
+        const inTeam = !!(window.app && (window.app.teamVerified || window.app.teamId));
+        statusText.textContent = inTeam
+            ? window.i18nT('app.consentStatus.withdrawnTeam', 'You have withdrawn from the research. You can keep working with your team, and nothing more is saved from you for the research.')
+            : window.i18nT('app.consentStatus.guest', 'Guest mode — no data is being collected.');
         revokeBtn.style.display = ConsentManager.erasureSaveFailed ? 'inline-block' : 'none';
         grantBtn.style.display = 'inline-block';
     } else if (ConsentManager.hasConsent()) {
@@ -821,7 +827,7 @@ async function handleRevokeConsent() {
     if (deleteData) {
         try { await window.MARSVET_clearFirestoreCache(); } catch (e) { /* never blocks the withdrawal */ }
     }
-    const told = mvAlert(window.i18nT('app.consentWithdrawn', 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.'));
+    const told = mvAlert(window.i18nT('app.consentWithdrawn', 'Your consent has been withdrawn. You can keep using the app and working with your team, and nothing more is saved from you for the research.'));
     if (deleteData) {
         await told;
         // sessionStorage was cleared with the rest: this tab has been let in.
@@ -9887,8 +9893,11 @@ class MARSVETApp {
             await this._ensureAuth();
             const now = new Date().toISOString();
             const shares = {};
+            // A student who has withdrawn still shares with the team, so the
+            // team's page shows it, but the record does not name them.
+            const by = this._collectionWithdrawn() ? null : (this.studentId || null);
             roles.forEach((r) => {
-                if (r) shares[r] = { method: 'described_it', at: now, by: this.studentId || null };
+                if (r) shares[r] = { method: 'described_it', at: now, by };
             });
             await ref.set({
                 teamId: this.teamId,
@@ -14438,15 +14447,22 @@ class MARSVETApp {
         if (teamTruth && teamTruth.degraded) return null;
 
         const scenarioResponses = this.responses[scenario.id] || {};
+        let first = null;
+        let left = 0;
         for (let idx = 0; idx < scenario.locations.length; idx++) {
             const loc = scenario.locations[idx] || {};
             // A location with no writing task cannot be "unfinished".
             if (!loc.writingTask) continue;
             if (!this._resolveLocationResponse(scenarioResponses, idx, teamTruth, true)) {
-                return idx;
+                if (first === null) first = idx;
+                left += 1;
             }
         }
-        return null;
+        // How many reports are still to send, for the message that takes
+        // the student back (proceedAfterWriting): "One report left" was said
+        // when none had been sent.
+        this._reportsLeft = left;
+        return first;
     }
 
     /**
@@ -14530,9 +14546,28 @@ class MARSVETApp {
                 this._advanceNarrativeToStation();
                 this.showScreen('ar-screen');
                 this.renderCurrentLocation();
-                mvAlert(window.i18nT('app.reportStillMissing',
-                    'One location still needs its report. You have been taken back to it — finish it and the scenario will complete.'),
-                    { title: window.i18nT('app.reportStillMissingTitle', 'One report left') });
+                // Moving on is open to everyone; completing needs the
+                // reports, which only the Recorder (or the writer's seat)
+                // writes. Say how many, and what this student can do.
+                const left = Math.max(1, Number(this._reportsLeft) || 1);
+                const writes = typeof this._isDesignatedWriter === 'function' && this._isDesignatedWriter();
+                const n = (text) => String(text).replace('{n}', String(left));
+                const body = writes
+                    ? (left === 1
+                        ? window.i18nT('app.reportStillMissing',
+                            'One location still needs its report. You have been taken back to it — finish it and the scenario will complete.')
+                        : n(window.i18nT('app.reportsStillMissing',
+                            '{n} stations still need their reports. You are back at the first one: write and send it, then the next.')))
+                    : (left === 1
+                        ? window.i18nT('app.reportStillMissingTeam',
+                            'Your team still has to send the station\'s report, so you are back at the station. The Recorder writes it: tell them what your role found.')
+                        : n(window.i18nT('app.reportsStillMissingTeam',
+                            'Your team still has {n} reports to send. You are back at the first station without one. The Recorder writes them: tell them what your role found.')));
+                mvAlert(body, {
+                    title: left === 1
+                        ? window.i18nT('app.reportStillMissingTitle', 'One report left')
+                        : n(window.i18nT('app.reportsStillMissingTitle', '{n} reports left')),
+                });
                 return;
             }
             // (There is no post-session peer-evaluation modal here: its data

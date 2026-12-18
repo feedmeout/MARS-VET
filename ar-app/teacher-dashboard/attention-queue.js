@@ -1985,6 +1985,7 @@
         subscribeByTeam(db, 'teamDrafts', teamChunks, function (doc) {
             var d = doc.data() || {};
             var text = d.text || '';
+            var wordsIn = function (s) { return s ? String(s).trim().split(/\s+/).filter(Boolean).length : 0; };
             return {
                 id: doc.id,
                 teamKey: d.teamId || '',
@@ -1995,7 +1996,15 @@
                 // 20-second re-evaluation. The text stays in the cache only
                 // for getTeamDrafts' reader: dashboard.js _teamWritingStatus
                 // counts a drafting team's words from it.
-                words: text ? String(text).trim().split(/\s+/).filter(Boolean).length : 0,
+                words: wordsIn(text),
+                // What the team has typed, for the card's "Drafting · N
+                // words": on the structured template only the blanks
+                // (fields, in template order), never the template's printed
+                // labels and placeholders, which the text carries as well; a
+                // free text is all typed.
+                typedWords: Array.isArray(d.fields)
+                    ? d.fields.reduce(function (n, f) { return n + wordsIn(f); }, 0)
+                    : wordsIn(text),
                 text: text,
                 submitted: !!d.submitted,
                 wordCount: (typeof d.wordCount === 'number') ? d.wordCount : null,

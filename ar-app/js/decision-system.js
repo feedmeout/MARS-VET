@@ -1625,8 +1625,16 @@ class DecisionSystem {
             this.optionsElement.querySelectorAll('.decision-option').forEach(btn => btn.classList.remove('suggested'));
         }
         if (buttonElement) buttonElement.classList.add('suggested');
-        if (this.currentRole) this.recordVote(this.currentRole, option.id);
-        this._publishSuggestion(option.id);
+        // A student who has withdrawn keeps working with the team, but the
+        // device sends nothing that records them: no vote and no suggestion
+        // on the team's shared record, which the Recorder's device folds into
+        // the team's research record (votingPattern, consensus). They say
+        // their answer aloud; the page tells them so.
+        const sent = !this._researchWithdrawn();
+        if (sent) {
+            if (this.currentRole) this.recordVote(this.currentRole, option.id);
+            this._publishSuggestion(option.id);
+        }
         this._showSuggestionStatus(option.id);
         // The suggestion is made: the page closes the card on it and says
         // what was suggested, and to whom (scene-viewer.html). The Decide
@@ -1637,7 +1645,8 @@ class DecisionSystem {
                 decision: this.currentDecision,
                 option,
                 letter: this._optionLetter(option.id),
-                toRole: seat || 'recorder'
+                toRole: seat || 'recorder',
+                sent
             }
         }));
     }
@@ -1757,6 +1766,19 @@ class DecisionSystem {
         const team = this.teamId || 'noteam';
         const scen = this.scenarioId || 'noscen';
         return `${team}__${scen}__${decisionId}`;
+    }
+
+    /**
+     * Has this device's student declined or withdrawn from the research
+     * (js/guest-mode.js, which every page with a decision loads)?
+     */
+    _researchWithdrawn() {
+        try {
+            return !!(typeof window !== 'undefined' && typeof window.MARSVET_isGuestMode === 'function'
+                && window.MARSVET_isGuestMode());
+        } catch (e) {
+            return false;
+        }
     }
 
     _publishSuggestion(optionId) {

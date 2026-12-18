@@ -993,6 +993,9 @@
         'team-code.checking':         { en: 'Checking…',                                                   el: 'Έλεγχος…' },
         'team-code.verifyBtn':        { en: 'Verify Code',                                                 el: 'Έλεγχος κωδικού' },
         'app.consentStatus.guest':    { en: 'Guest mode — no data is being collected.',                    el: 'Λειτουργία επισκέπτη — δεν συλλέγονται δεδομένα.' },
+        // A withdrawal after joining a team (updateConsentManagementUI).
+        'app.consentStatus.withdrawnTeam': { en: 'You have withdrawn from the research. You can keep working with your team, and nothing more is saved from you for the research.',
+                                        el: 'Αποσύρθηκες από την έρευνα. Μπορείς να συνεχίσεις να δουλεύεις με την ομάδα σου και δεν αποθηκεύεται τίποτα άλλο από εσένα για την έρευνα.' },
         'app.consentStatus.active':   { en: 'Data collection is active.',                                  el: 'Η συλλογή δεδομένων είναι ενεργή.' },
 
         // ====== Student app shell — landing / scenario list / writing /
@@ -1351,12 +1354,22 @@
                                           el: 'Μία αναφορά ακόμη' },
         'app.reportStillMissing':     { en: 'One location still needs its report. You have been taken back to it — finish it and the scenario will complete.',
                                           el: 'Ένας σταθμός θέλει ακόμα την αναφορά του. Σε φέραμε πίσω σε αυτόν — τελείωσέ τον και το σενάριο θα ολοκληρωθεί.' },
+        // More than one report missing, and the message for a teammate who
+        // does not write the report (proceedAfterWriting).
+        'app.reportsStillMissingTitle': { en: '{n} reports left',
+                                          el: '{n} αναφορές ακόμη' },
+        'app.reportsStillMissing':    { en: '{n} stations still need their reports. You are back at the first one: write and send it, then the next.',
+                                          el: '{n} σταθμοί θέλουν ακόμα την αναφορά τους. Επέστρεψες στον πρώτο: γράψε και στείλε την αναφορά του και μετά την επόμενη.' },
+        'app.reportStillMissingTeam': { en: 'Your team still has to send the station\'s report, so you are back at the station. The Recorder writes it: tell them what your role found.',
+                                          el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο Καταγραφέας: πες του τι βρήκε ο ρόλος σου.' },
+        'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The Recorder writes them: tell them what your role found.',
+                                          el: 'Η ομάδα σου έχει ακόμα {n} αναφορές να στείλει. Επέστρεψες στον πρώτο σταθμό που δεν έχει αναφορά. Τις γράφει ο Καταγραφέας: πες του τι βρήκε ο ρόλος σου.' },
         'app.scenarioLockedUntilWeek': { en: 'The scenario is locked until Week {week}. Your teacher will unlock it when ready.',
                                           el: 'Αυτό το σενάριο είναι κλειδωμένο μέχρι την Εβδομάδα {week}. Ο/Η εκπαιδευτικός σου θα το ξεκλειδώσει όταν έρθει η ώρα.' },
         'app.draftSaveQuotaFull':     { en: 'Could not save your draft — your device storage may be full. Free up some space or copy your response somewhere safe.',
                                           el: 'Δεν ήταν δυνατή η αποθήκευση του προχείρου — ο αποθηκευτικός χώρος της συσκευής σου ίσως είναι γεμάτος. Ελευθέρωσε χώρο ή αντίγραψε την απάντησή σου κάπου ασφαλές.' },
-        'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.',
-                                          el: 'Η συγκατάθεσή σου έχει αποσυρθεί. Η εφαρμογή θα συνεχίσει να λειτουργεί κανονικά, αλλά δεν θα συλλέγονται δεδομένα.' },
+        'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. You can keep using the app and working with your team, and nothing more is saved from you for the research.',
+                                          el: 'Η συγκατάθεσή σου αποσύρθηκε. Μπορείς να συνεχίσεις να χρησιμοποιείς την εφαρμογή και να δουλεύεις με την ομάδα σου, και δεν αποθηκεύεται τίποτα άλλο από εσένα για την έρευνα.' },
         'app.erasureSaveFailed':      { en: 'Your deletion request could not be saved. Please try again with an internet connection.',
                                           el: 'Το αίτημα διαγραφής σου δεν αποθηκεύτηκε. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.' },
         'app.noWritingTask':          { en: 'No writing task for the current location',                       el: 'Δεν υπάρχει εργασία γραφής για αυτόν τον σταθμό.' },

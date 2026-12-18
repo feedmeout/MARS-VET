@@ -291,10 +291,12 @@ test('the consent writer itself translates both of its states', () => {
     const s = strip(APP);
     const at = s.indexOf('function updateConsentManagementUI()');
     assert.notEqual(at, -1, 'updateConsentManagementUI is gone — renamed?');
-    const body = s.slice(at, at + 1400);
+    // The whole function: a withdrawal in a team has a state of its own.
+    const body = s.slice(at, s.indexOf('\n}\n', at));
     assert.match(body, /i18nT\('app\.consentStatus\.guest'/);
     assert.match(body, /i18nT\('app\.consentStatus\.active'/);
-    for (const k of ['app.consentStatus.guest', 'app.consentStatus.active']) {
+    assert.match(body, /i18nT\('app\.consentStatus\.withdrawnTeam'/);
+    for (const k of ['app.consentStatus.guest', 'app.consentStatus.active', 'app.consentStatus.withdrawnTeam']) {
         assert.notEqual(real(k, 'el'), real(k, 'en'), k + ' has no distinct Greek');
     }
 });
