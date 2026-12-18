@@ -129,7 +129,10 @@ const decision = (teacherUid, over = {}) => ({
 
 // ── the hub's Grading tab ───────────────────────────────────────────────────
 
-const LOAD_FN = lift(HUB, 'async function mcLoadPendingSubmissions() {');
+// With the signed-in teacher it waits for (direct arrival from the live
+// dashboard's "Open grading", Codex QA on 9a5aa64).
+const LOAD_FN = lift(HUB, 'async function mcSignedInTeacherUid() {') + '\n'
+    + lift(HUB, 'async function mcLoadPendingSubmissions() {');
 // The cards carry each group id in a data attribute, escaped by the page's
 // mcV2Escape (its regex literals hold quotes, so it is cut by its indentation,
 // not brace-matched).

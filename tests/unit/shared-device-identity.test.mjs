@@ -258,7 +258,9 @@ test('guest entry reaches the app with consent declined after the sweep', async 
         assert.equal(c.declined, true);
         assert.equal(c.dataCollection, false);
         assert.equal(c.anonymizedPublication, false);
-        assert.equal(c.audioRecording, false);
+        // The notice offers no audio consent (nothing records audio), so the
+        // record carries no such choice.
+        assert.ok(!('audioRecording' in c));
         assert.equal(sessionStorage.getItem('marsvet-entered'), '1');
         assert.equal(sessionStorage.getItem('isGuest'), null);
     } };

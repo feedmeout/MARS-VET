@@ -356,7 +356,9 @@ test('decision gate: when the Recorder\'s seat passes to the Critic, the Critic 
     await expect(first).toBeDisabled();
     await page.evaluate(() => window.decisionSystem.onTimerEnd());
     await expect(first).toBeEnabled();
-    await expect(page.locator('#decision-gate-note')).toContainText("The Recorder is away. You send the team's answer.");
+    // Said without a reason: the seat also passes from a Recorder who is
+    // there but not in the research (18 Dec 2026).
+    await expect(page.locator('#decision-gate-note')).toContainText("You send the team's answer here, in place of the Recorder.");
 
     // …and the full submit flow (confirm → feedback) works for the critic
     await first.click();

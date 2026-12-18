@@ -1222,6 +1222,386 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only the placement of the demo consent text changed.'
+    }, {
+        id: 'DEVICE-INFO-MINIMAL',
+        metric: 'sessions.device (the device details kept on each session)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A session keeps the device type, language setting, screen size and touch support, as the consent ' +
+            'notice lists them. It no longer keeps the full browser string (userAgent).',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A session written since the change has no device.userAgent.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Older sessions keep the browser string they were written with.'
+    }, {
+        id: 'CONSENT-FOLLOWS-ACCOUNT',
+        metric: 'which devices collect after a student declines or withdraws',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A signed-in student\'s refusal is kept with the account (consentRecords) and stops collection on ' +
+            'every device they sign in on. Before, it stopped collection only on the device where it was made.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment and the student signs in.',
+        detection: 'No event marks it. After a refusal, no new rows are written for that student on any device.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Rows a second device wrote after a refusal, before the change, are not removed.'
+    }, {
+        id: 'KIOSK-OWNER-REQUIRED',
+        metric: 'questionnaires and paper_micro_surveys answered at a kiosk',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A kiosk sends an answer only when a teacher owns it (the teacher signed in to the hub on the device, ' +
+            'or the class session the device joined). Before, an answer with no owner was saved as admin-only.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Kiosk answers written since the change all carry teacherUid.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Older kiosk answers with no owner stay admin-only.'
+    }, {
+        id: 'LANGUAGE-AIM',
+        metric: 'what a student reads over the report form while the template is on screen (the task line), ' +
+            'and so possibly the language of the report, at five stations',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-34) a writing task whose instruction asks for a kind of language ' +
+            'keeps that aim on a line under the task\'s first sentence while the template is on screen ' +
+            '(writingTask.languageAim: hvac-refrigeration-01 station 2, hvac-refrigeration-02 both stations, ' +
+            'tourism-x1 both stations). Before, the task line over the template was the first sentence alone ' +
+            '(seam READING-LOAD), so "Use past tense for events that already happened." and the like were not ' +
+            'on screen. Without the template the whole instruction shows, as before. The printed report sheet ' +
+            'prints the instruction whole, as before, and now also the two tourism-x1 aims, which their ' +
+            'instructions do not state in a sentence of their own; the three HVAC aims were sentences of the ' +
+            'printed instruction already. The aim is the same in every arm.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms only a tourism-x1 kit changed, from when the teacher printed it, and paper ' +
+            'leaves no timestamp.',
+        detection: 'No event of its own: date the AR rows by the deploy date and the paper rows by the printing ' +
+            'record. What is logged is unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the aim is a change to the scaffold, not an error. Split or control ' +
+            'report measures at the five stations on the date as the analysis needs.'
+    }, {
+        id: 'STARTERS-BY-GENRE',
+        metric: 'the sentence starters a team is offered and uses (hint_usage with hintType sentence_starter, ' +
+            'its content the starter), and so possibly the wording of the report',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-38) the sentence starters follow the task\'s genre ' +
+            '(writingTask.genreFamily): a fault, inspection or incident report, a reply to a customer or guest, ' +
+            'or an internal note, eight English starters each (scenarios-shared.js getSentenceStartersForTask). ' +
+            'Before, every task offered one general list ("We found that", "The inspection revealed" and six ' +
+            'more), which stays for a task without a genre (a teacher-made task, the training licence form). ' +
+            'Where the starters are offered and whether they start open is unchanged, and so is their count ' +
+            '(sentenceStartersCount, 8). The printed report sheet now prints the same list, at both levels; ' +
+            'before, the paper arm had no sentence starters.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms it starts with the kit the teacher printed after it, and paper leaves no ' +
+            'timestamp.',
+        detection: 'hint_usage rows of hintType sentence_starter carry the starter: one that is not in the ' +
+            'general list ("Thank you for", "The current situation is", "This happened because" and the like) ' +
+            'was offered by this build. The paper rows need the printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the starters are a change to the scaffold, not an error. Do not ' +
+            'compare starter use or report wording across the date without splitting on it; in the paper arms ' +
+            'the starters are new, so a paper-versus-AR comparison of starter-like wording holds only after it.'
+    }, {
+        id: 'WORD-BANK-B1',
+        metric: 'the word bank and the words list at hvac-refrigeration-02 station 2 and hvac-refrigeration-03 ' +
+            'station 2 (scaffolding_intensity_delivered.wordBankTermsCount, hint_usage of hintType word_bank, ' +
+            'vocabulary_interaction, and the scenario terms a report uses)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'By the owner\'s decision (MV-X-37) the two stations whose vocabulary was all B2 carry two B1 ' +
+            'support terms each: "error code" and "warning" at the machinery room, "salesperson" and "service ' +
+            'call" at the customer station. A class at A1, A2 or B1 is now offered those two terms in the word ' +
+            'bank (wordBankTermsCount 2); before, it was offered the four B2 terms, the easiest the station had. ' +
+            'A B2 class is offered all six. Every class sees six words on the station page, and the printed word ' +
+            'bank of the two scenarios holds the four new terms.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms the change reaches a device when it loads the bundle deployed after the ' +
+            'merge. In the paper arms it starts with the word bank the teacher printed after it, and paper ' +
+            'leaves no timestamp.',
+        detection: 'scaffolding_intensity_delivered at those two stations carries wordBankTermsCount 2 for a ' +
+            'class at B1 or below from this build on (4 before); a hint_usage or vocabulary_interaction naming ' +
+            'one of the four new terms comes from this build. The paper rows need the printing record.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: the terms are a change to the scaffold, not an error. Split ' +
+            'word-bank use and scenario-term counts at the two stations on the date; elsewhere nothing changed.'
+    }, {
+        id: 'STRUCTURED-TYPING-TURNS',
+        metric: 'turn_balance and the typing turns it counts (cases_collaborative_contribution, action "typing"), and ' +
+            'the CASES words contributed per role',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 18 December 2026 (owner\'s decision) typing in the structured template counts as typing turns, ' +
+            'as typing in the free-writing box always has: one cases_collaborative_contribution per 5-second turn, ' +
+            'with the role and the words typed into the blanks, never the template\'s printed labels. The template is ' +
+            'the writing surface of the full-support weeks and of a station whose support a teacher raised. Before, ' +
+            'only the free-writing box counted, so a team writing in the template logged no typing turns there and ' +
+            'its turn_balance rested on shares and votes alone.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change reaches a device when that device loads the bundle deployed after the merge, so ' +
+            'there is no single cutoff. Only pilot records precede it.',
+        detection: 'No event of its own: date the AR rows by the deploy date. The station\'s support level ' +
+            '(scaffolding_level_per_session, and scaffolding_intensity_delivered after a teacher\'s bump) says which ' +
+            'stations were written in the template.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: turns that were not logged cannot be recovered. Treat turn_balance at ' +
+            'template stations before the date as blind to typing, or leave those pilot rows out; free-writing ' +
+            'stations and paper rows are untouched.'
+    }, {
+        id: 'REPORT-CREDIT-RECORDER',
+        metric: 'whose session carries a team report (writing_submission: written_output_text, word_count, ' +
+            'professional_vocab_ratio, and the per-student averages and session totals built on them)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'From 18 December 2026 (owner\'s decision) the research exports credit each team report to the ' +
+            'session of the student who submitted it, data.recorderStudentId (the Recorder, or the teammate holding ' +
+            'the Recorder\'s seat): that student\'s session for the same teacher and scenario, the latest that ' +
+            'started at or before the report was logged, so the report\'s text, word count and vocabulary count with ' +
+            'the Recorder\'s participant id, role and condition. Before, a report counted in the session of whichever ' +
+            'teammate\'s device committed it when the 30-second undo window closed, which was often not the ' +
+            'Recorder\'s, since Recorders leave for the AR view inside the window. From the same day a device whose ' +
+            'student has withdrawn no longer commits a report: the report waits for a consenting teammate\'s ' +
+            'device, which commits and records it, where before such a win left it recorded nowhere.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: false,
+        boundaryNote: 'The crediting is done by the export and nothing stored changes, so every export made after ' +
+            'the deploy credits every report, the pilot records included, and no export made before it did. The ' +
+            'refusal on a withdrawn device reaches a device when it loads the bundle deployed after the merge.',
+        detection: 'A writing_submission whose data.recorderStudentId differs from its participantId was committed ' +
+            'by a teammate\'s device, and the export places it in the Recorder\'s session. One whose Recorder has no ' +
+            'such session in the read (out of the export\'s days, or marked for erasure) stays in the session that ' +
+            'committed it.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'The stored events keep the committing session, so the earlier attribution can be rebuilt from ' +
+            'the events (sessionId, participantId) beside data.recorderStudentId. Per-student and per-session ' +
+            'writing columns of files exported before the change are not comparable with later ones: export again ' +
+            'rather than join old and new files.'
+    }, {
+        id: 'DECIDE-AT-ITS-STATION',
+        metric: 'where and when a team can open a decision (decision events, teamDecisions and decision timing)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A decision is asked and answered only at its own station, in both directions. Before, Decide ' +
+            'opened the team\'s next unanswered decision wherever the student was: after the last decision of a ' +
+            'station it opened the next station\'s (from 17 December 2026 the button only named that station), ' +
+            'and a team that skipped a station\'s decision got it at the next station; either was logged with the ' +
+            'locationIndex of the station where it was answered. Now a later station\'s decision opens nothing ' +
+            'until the student is there, and a missed earlier one sends the student back to its station ("Go to ' +
+            'Station N"). Decision ids and the shared order are unchanged.',
+        fixCommittedUtc: '2026-12-17',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. From the change on, decision_vote, decision_made and teamDecisions carry the locationIndex of the decision\'s own station.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Decisions opened early before the change keep their record.'
+    }, {
+        id: 'LESSON-SCENARIO-ONLY',
+        metric: 'which scenario a student can work on during a live lesson (writing_submission, decisions and events of other weeks)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'During a live lesson only the lesson\'s scenario opens for work. Before, a student could open an ' +
+            'earlier unlocked week from Scenarios and submit its report during the lesson, which reached the ' +
+            'research data as ordinary work for that week; an AR link from an earlier lesson, opened again, let ' +
+            'the team suggest and confirm that week\'s decisions, and its session, events and teamDecisions ' +
+            'carried the running lesson\'s classSessionId. The AR page now checks the lesson\'s scenario on ' +
+            'entry and closes for work on another week (no session, events, suggestions or answers), and the ' +
+            'app checks it again before a report or a live draft is sent. Finished scenarios keep their review ' +
+            'card; outside a lesson nothing changed.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. From the change on, rows written during a live lesson belong to its ' +
+            'scenario. Before it, a row whose classSessionId names a lesson of another scenarioId is such work.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Reports of another week written during a lesson before the change stay as they are.'
+    }, {
+        id: 'RECORDER-NOT-IN-RESEARCH',
+        metric: 'who writes the team\'s report and sends its decisions when the Recorder is not taking part in the research ' +
+            '(the report\'s submitting role, decision_made.submittedByRole, recorder_seat_handover)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A student who declined or withdrew keeps working with the team and their device sends nothing that ' +
+            'records them, so a report from it is refused. Before, a Recorder in that state kept the Recorder\'s seat: ' +
+            'their report reached no teammate and no teacher, while their device said it was sent, and the team had no ' +
+            'report for the station. Their device now follows the seat record without checking in, so the seat passes ' +
+            'by the RECORDER-SEAT rule to a teammate in the research, who writes the report and sends the decisions; ' +
+            'until it does, or where nobody can take it, the Recorder\'s page says that nothing is sent. The team\'s ' +
+            'answer at a decision follows the same rule: a device not in the research only suggests (aloud), so every ' +
+            'official answer comes from a device in the research and has its decision_made. A teammate not in the ' +
+            'research takes no seat as heir either. The heir\'s note no longer says the Recorder is away.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'recorder_seat_handover keeps its definition by check-ins: reason "absent" (never checked in) or ' +
+            '"silent" (quiet for 90 seconds). From the change on it also marks a Recorder who is present but not in ' +
+            'the research, whose device does not check in; the consent records tell the two apart.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Stations whose report was lost this way before the change have no report row.'
+    }, {
+        id: 'LOCK-IS-A-PAUSE',
+        metric: 'what a student sees when the teacher locks a running lesson (no logged value changes)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A teacher\'s Lock before the lesson\'s clock runs out now reads "Class paused" on the app and the AR ' +
+            'page, and the class banner says the teacher paused the class, with no button. Before, every device read ' +
+            '"Session Complete" and the banner offered "Continue independently". After an Unlock the banner no longer ' +
+            'offers Leave while the lesson runs; before, a student could press it, lose the banner and stay in the ' +
+            'lesson. Nothing is captured at a pause, as before; End and the deadline read "Session Complete" as before. ' +
+            'Right after an end the banner offers no "Continue independently" either: the Session Complete page holds ' +
+            'the next step, and the button only cleared the class link.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. The lock and its capture rules are unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Nothing to fold: no logged value changes.'
+    }, {
+        id: 'ROLE-HELD-ONE',
+        metric: 'the role a student enters a lesson with (sessions.role, session_start, roleRotationHistory, team members)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'On Team Setup a page could show a role the student did not hold: the loser of two picks for one ' +
+            'seat saw a blank picker with Start off while holding their own role; a role cleared and picked again ' +
+            'fast left Start on without a claim, and the team entry listed old roles (two Recorders); and one student ' +
+            'with the app in two tabs entered the same lesson as two roles, with both roles\' private clues and two ' +
+            'session_start events. Now the weekly claim record decides: each page shows the role the student holds ' +
+            'there, Start claims only a free role or the one held, a stale tab follows the record, a tab already in ' +
+            'the lesson leaves it when the role moves (the AR view included, which closes for work), and the team ' +
+            'entry follows the claims, an empty role ' +
+            'included. A device whose final id was reserved after it joined keeps its seat under the provisional ' +
+            'id the team holds.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two session_start events of one student in one class session with different roles, or a team ' +
+            'entry whose role no claim record holds, were written before the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'DECISION-ONE-ANSWER',
+        metric: 'decision_made (one per team decision) and the score it carries',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Two tabs of one Recorder could confirm different answers to one team decision at once: each tab ' +
+            'showed its own score and logged decision_made, while teamDecisions kept the first. Now the answer is ' +
+            'written in a transaction that keeps one already there, and a tab that finds one there shows the ' +
+            'team\'s answer and logs nothing. From cbcdaba\'s review on, a refused or failed commit is never taken ' +
+            'for "no record": an answer confirmed offline waits and is logged only once the record takes it, and ' +
+            'none is sent after the teacher\'s Lock or End, or from a page whose role the student no longer holds. From ' +
+            'ff5ef7b\'s review on, nor after a pause the device missed offline (Lock counts pauses, pausedCount); an ' +
+            'answer waiting at a reload is sent once the record can be reached, in the same running lesson, and its ' +
+            'measures (time to decide, time to consensus, discussion length) are taken as of the Confirm.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two decision_made events for one team and decisionId, with different selectedOption values, were ' +
+            'written before the change; the one matching teamDecisions.optionId is the team\'s. A decision_made ' +
+            'logged while classSessions.state was locked or ended was written before the change. A decision answered ' +
+            'offline is timed at its Confirm, as before.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'ROLE-WEEK-FROM-ID',
+        metric: 'which roles a student may pick in a week of the six-week rotation (roleRotationHistory, sessions.role)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A role claim in flight when the teacher moved the class to the next week could write the new week ' +
+            'into the previous week\'s claim record (T001_w2.week became 3). The rotation then left that week out of ' +
+            'the history, so roles came round again (in two six-week runs all four repeated their Week 4 roles in Week ' +
+            '5). Now a claim record\'s week is the week in its id, a claim whose record was left behind writes nothing ' +
+            'there, and the history reads each record\'s week from its id, records drifted before the change included.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A roleRotationHistory record whose week differs from the week in its id ({teamId}_w{N}) was ' +
+            'written before the change. role_repeat_forced marks a repeat the rotation allowed on purpose.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records; the app reads the week from the id.'
+    }, {
+        id: 'END-CAPTURE-ANY-PAGE',
+        metric: 'which reports the lesson\'s end hands in (writing_submission at the deadline or the teacher\'s End; ' +
+            'session_expired_no_submission)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The end of a lesson (the deadline, the teacher\'s End) hands in the team\'s unsent report, as decided ' +
+            'on 12 Dec 2026. Before, it did so only when the Recorder had the writing page open: a report whose Submit ' +
+            'review was open at the end, a drafted report left on the station page (as after a pause and Unlock), and ' +
+            'any report at an End during a pause were not handed in, and devices logged session_expired_no_submission. ' +
+            'Nor was a report when the Recorder was in the AR view, had reloaded, or was back on Team Setup ' +
+            '(browser Back, "Continue where you left off") at the end; and a report reopened after a reload could come ' +
+            'up blank on the Recorder\'s phone, whose broadcast then replaced the team\'s draft with the bare template. ' +
+            'Now each is handed in once, for the ending lesson\'s station, from that station\'s own draft only, never ' +
+            'another station\'s text; a blank form the writer has not typed into never replaces answers in the team\'s ' +
+            'draft, and the writer\'s phone takes the team\'s answers back when its own copy holds none. From 9a5aa64\'s ' +
+            'review on, the phone saves its copy as the page hides, a newer team draft (an emptied one included) wins over ' +
+            'an older phone copy, and tabs of one browser hand a station\'s report in, or log nothing written, once.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. From the change on, fewer session_expired_no_submission rows stand beside a ' +
+            'drafted report that the end left unsent.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Reports the end left unsent before the change have no writing_submission.'
     }],
     };
     }

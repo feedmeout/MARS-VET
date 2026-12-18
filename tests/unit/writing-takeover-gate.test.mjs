@@ -81,7 +81,10 @@ test('the heir starts from the Recorder\'s last broadcast, with one line saying 
     const gate = code(method(APP, '_applyWritingRoleGate'));
     assert.match(gate, /const seated = !!\(seat && seat !== 'recorder'\);/);
     assert.match(gate, /this\._seedFallbackFromRecorder\(writingArea, el\);/);
-    assert.match(APP, /"The Recorder is away\. You write the team's report\."/);
+    // Said without a reason (18 Dec 2026): the seat also passes from a
+    // Recorder who is there but not in the research, which is theirs to keep.
+    assert.match(APP, /"You write the team's report here, in place of the Recorder\."/);
+    assert.ok(!/The Recorder is away/.test(APP));
     // Everyone else is told who writes.
     assert.match(gate, /'The ' \+ who \+ ' is writing\. Tell them what you found\.'/);
 });

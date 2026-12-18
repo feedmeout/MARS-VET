@@ -388,6 +388,10 @@ async function openDevice(context, page, { condition = 'AR_ASYMMETRIC', teamSize
     await context.route('**/scene-viewer.html*', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><title>AR view (stub)</title><p>AR view</p>' }));
     await context.addInitScript(recorder);
     await context.addInitScript((o) => {
+        // A guest has no account: "Continue as Guest" on the login page
+        // signs out, and only such a guest practises solo (app.js
+        // _isGuestSolo). The fake otherwise starts signed in.
+        if (o.guest) window.__FAKE_FIREBASE_USER = null;
         if (sessionStorage.getItem('__golden_seeded')) return;
         sessionStorage.setItem('__golden_seeded', '1');
         localStorage.setItem('marsvet_language', 'en');

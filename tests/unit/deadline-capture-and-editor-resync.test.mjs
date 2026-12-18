@@ -118,6 +118,9 @@ function lockRun({ lockedAt, endTime, state, endedReason, liveStartTimeMs, durat
             // Date.now, both of which the harness supplies, so lifting it
             // keeps the marker's contents genuinely under test.
             _recordLiveSessionEnded: liftMethod(APP, '_recordLiveSessionEnded'),
+            _isPausedLock: liftMethod(APP, '_isPausedLock'),
+            // The end's capture, now its own method (any page, any clock).
+            _captureAtLessonEnd: liftMethod(APP, '_captureAtLessonEnd'),
             _isDemoMode: () => false,
             _liveSession: { sessionId: 'sess-1' },
             _liveClassId: 'class-1',
@@ -207,12 +210,23 @@ test('a device whose own tick already expired does nothing twice', () => {
     assert.ok(!calls.includes('handleExpiration'));
 });
 
-test('a stopped timer is not restarted by the lock', () => {
+test('a stopped clock still gets the end\'s capture, once', () => {
+    // Rewritten on purpose (Codex QA on 81b3c3d). This pin said a stopped
+    // timer got no capture at the lock. But the clock is stopped wherever the
+    // Recorder is not on a running station: back from the AR view, after a
+    // reload, on Team Setup after browser Back. A filled report stayed
+    // unsent there while the page said the work was saved. The capture is
+    // one-shot by warnings.expiredShown, not by the running clock.
     const calls = lockRun({
         lockedAt: iso(START + DURATION), liveStartTimeMs: START, durationMs: DURATION,
         isRunning: false,
     });
-    assert.ok(!calls.includes('handleExpiration'));
+    assert.ok(calls.includes('handleExpiration'));
+    const again = lockRun({
+        lockedAt: iso(START + DURATION), liveStartTimeMs: START, durationMs: DURATION,
+        isRunning: false, expiredShown: true,
+    });
+    assert.ok(!again.some((c) => c.startsWith('handleExpiration')), 'never a second time');
 });
 
 test('no locking doc means no capture, never a guess', () => {

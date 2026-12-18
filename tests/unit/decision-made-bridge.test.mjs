@@ -36,10 +36,12 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 /** The real checkConsensus, as an object method. */
 const consensusOf = (() => {
     // eslint-disable-next-line no-new-func
+    // With the clock it reads (_now: the Confirm while the answer's record
+    // is built, else now).
     const obj = new Function('Date', 'Object', 'Set', 'Math',
-        `return ({ ${method(DEC, 'checkConsensus')} });`)(Date, Object, Set, Math);
+        `return ({ ${method(DEC, 'checkConsensus')}, ${method(DEC, '_now')} });`)(Date, Object, Set, Math);
     return (votes, teamSize, votingStartTime = null) =>
-        obj.checkConsensus.call({ currentVotes: votes, teamSize, votingStartTime });
+        obj.checkConsensus.call({ currentVotes: votes, teamSize, votingStartTime, _now: obj._now });
 })();
 
 // ── The tie ─────────────────────────────────────────────────────────────────

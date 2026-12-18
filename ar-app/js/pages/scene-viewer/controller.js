@@ -200,7 +200,10 @@
                 characters: 'Characters',
                 info: 'Station Info',
                 decide: 'Decide',
-                checkEvidence: 'Check the evidence together first.',
+                decisionOpensThere: 'The next decision opens at that station.',
+                decisionMissedThere: 'A decision there is still to make.',
+                decisionOpenThere: 'The decision you opened there is still open.',
+                goToStation: 'Go to Station {n}',
                 done: 'Done',
                 locationInfo: 'Station Info',
                 charactersPanel: 'Characters',
@@ -256,6 +259,13 @@
                 // The same chip at a decision: the student's own suggestion,
                 // as its card closes, and the answer the team sent.
                 suggestChip: 'You suggested {opt} to the {role}',
+                // The team's answer the Recorder confirmed before a reload,
+                // sent once the team's record could be reached.
+                sentChip: 'Your answer {opt}, confirmed earlier, was sent to the team',
+                suggestUnsent: 'Tell the {role} your answer, {opt}. You are not taking part in the research, so your device sends nothing.',
+                // The Recorder not in the research, before the seat has passed:
+                // the role who sends would be themselves.
+                suggestUnsentSelf: 'Your answer is {opt}. You are not taking part in the research, so your device sends nothing: a teammate who takes part sends the team\'s answer.',
                 answerChip: 'The {role} sent the team\'s answer: {opt}',
                 // The Recorder's seat passed to this student with the card closed.
                 sendChip: 'You send the team\'s answer'
@@ -271,7 +281,10 @@
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
-                checkEvidence: 'Δες πρώτα τα στοιχεία με την ομάδα σου.',
+                decisionOpensThere: 'Η επόμενη απόφαση ανοίγει σε εκείνον τον σταθμό.',
+                decisionMissedThere: 'Εκεί η ομάδα σου έχει ακόμα μια απόφαση να πάρει.',
+                decisionOpenThere: 'Η απόφαση που άνοιξες εκεί είναι ακόμα ανοιχτή.',
+                goToStation: 'Πήγαινε στον Σταθμό {n}',
                 done: 'Ολοκληρώθηκε',
                 locationInfo: 'Πληροφορίες σταθμού',
                 charactersPanel: 'Χαρακτήρες',
@@ -318,6 +331,9 @@
                 shareRole_recorder: 'Ο Καταγραφέας',
                 shareRole_critic: 'Ο Κριτικός',
                 suggestChip: 'Πρότεινες το {opt} στον {role}',
+                sentChip: 'Η απάντησή σου {opt}, που επιβεβαίωσες νωρίτερα, στάλθηκε στην ομάδα',
+                suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα.',
+                suggestUnsentSelf: 'Η απάντησή σου είναι το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα: την απάντηση της ομάδας τη στέλνει ένα μέλος της ομάδας σου που συμμετέχει.',
                 answerChip: 'Ο {role} έστειλε την απάντηση της ομάδας: {opt}',
                 sendChip: 'Στέλνεις εσύ την απάντηση της ομάδας'
             }
@@ -346,7 +362,8 @@
             'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-            'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
+            'decision.notInResearchSender': { en: "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.", el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
+            'decision.seatTaken': { en: "You send the team's answer here, in place of the Recorder.", el: 'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.' },
             // vocab-popup.js asks for the vocab.close key on its close button's
             // aria-label; login-i18n.js carries it but is not loaded on the
             // page, so the shim must — a Greek screen-reader session was
@@ -569,13 +586,21 @@
                 var blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
                 if (blob && blob.teamId) team = blob.teamId;
             } catch (e) { /* no team on the device */ }
-            if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true) { S.leave(); return; }
+            // A page of another week during a live lesson (ar-session-guard)
+            // is closed for work, and checks in to no seat.
+            if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true ||
+                window.MARSVET_NOT_THIS_LESSON === true) { S.leave(); return; }
+            // Not in the research (js/guest-mode.js): the device follows the
+            // seat and keeps none (js/recorder-seat.js, watchOnly).
+            var notInResearch = false;
+            try { notInResearch = !!(window.MARSVET_isGuestMode && window.MARSVET_isGuestMode()); } catch (e) { /* in it */ }
             S.enter({
                 team: team,
                 scenarioId: currentScenario.id,
                 locationIndex: currentLocation,
                 roles: seatRolesFor(currentRole),
-                listen: true
+                listen: true,
+                watchOnly: notInResearch
             });
         }
 
@@ -2796,31 +2821,34 @@
         window.triggerDecisionPoint = function() {
             var ds = window.decisionSystem;
             if (!ds) return;
-            // Only one page at a time: whatever else is open closes. The
-            // exception is the decision itself, whose .active the engine is
-            // about to set.
-            if (decisionLeftOpen()) {
+            var target = decideTarget();
+            if (target.kind === 'reopen') {
                 // Back to the one that was left, through the engine: reopen()
                 // re-arms the discuss window that hide() stopped (a bare
                 // classList.add left every option disabled), and it shows a
                 // team answer that came in meanwhile, with its Continue.
                 // Asking for the next unanswered decision skipped that answer,
-                // or found none and greyed the button out.
+                // or found none and greyed the button out. Only one page at a
+                // time: whatever else is open closes.
                 closeAllPanels('decision-container');
                 if (typeof ds.reopen === 'function') ds.reopen();
                 else document.getElementById('decision-container').classList.add('active');
                 updateDecideButtonState();
                 return;
             }
-            if (ds.areAllDecisionsComplete && ds.areAllDecisionsComplete()) {
-                updateDecideButtonState();
+            if (target.kind === 'open') {
+                closeAllPanels('decision-container');
+                ds.triggerDecision(target.decision.id);
                 return;
             }
-            var next = ds.getNextUnansweredDecision ? ds.getNextUnansweredDecision() : null;
-            if (next) {
-                closeAllPanels('decision-container');
-                ds.triggerDecision(next.id);
+            // A decision of an earlier station, missed or left open there:
+            // the way back is that station, where it opens.
+            if (target.kind === 'elsewhere' && target.reason !== 'later') {
+                goToLocation(target.index);
+                return;
             }
+            // A later station's decision, or none left: nothing opens here.
+            updateDecideButtonState();
         };
 
         window.continueAfterDecision = function() {
@@ -2841,6 +2869,54 @@
             return !!(seat && seat !== 'recorder' && ds._canSubmit());
         }
 
+        /**
+         * The index of the station a decision belongs to, or -1 when it names
+         * none (a custom question without a location opens anywhere).
+         */
+        function stationOf(decision) {
+            var target = decision && (decision.locationId || decision.location);
+            // Some custom questions use locationId on the authored point.
+            // Normalisation only copies the location spelling.
+            if (decision && !target && Array.isArray(currentScenario?.decisionPoints)) {
+                target = currentScenario.decisionPoints.find(function (p) { return p?.id === decision.id; })?.locationId;
+            }
+            return target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
+        }
+
+        /**
+         * What Decide does at this station. A decision is asked and answered
+         * only at its own station, in both directions: never before the team
+         * has seen the station's evidence, and never at a later station with
+         * that station's evidence in front of it. The team's shared order and
+         * decision ids are unchanged; only where a decision opens is bound.
+         *
+         *   reopen     a decision opened and left at this station, or one
+         *              already answered, whose feedback is read-only
+         *   open       this station's next unanswered decision
+         *   elsewhere  { index, reason }: 'open' (left open at an earlier
+         *              station) or 'missed' (unanswered at an earlier
+         *              station): the button goes back there; 'later' (the
+         *              next decision is a later station's): it opens nothing
+         *   done       every decision answered
+         */
+        function decideTarget() {
+            var ds = window.decisionSystem;
+            if (!ds) return { kind: 'done' };
+            if (decisionLeftOpen()) {
+                var at = stationOf(ds.currentDecision);
+                if (at === -1 || at === currentLocation || ds.answerSelected) return { kind: 'reopen' };
+                return { kind: 'elsewhere', index: at, reason: at < currentLocation ? 'open' : 'later' };
+            }
+            var all = Object.values(ds.decisionPoints || {});
+            var open = all.filter(function (dp) { return !ds.isDecisionAnswered(dp.id); });
+            if (!open.length) return { kind: 'done' };
+            var here = open.find(function (dp) { var at = stationOf(dp); return at === -1 || at === currentLocation; });
+            if (here) return { kind: 'open', decision: here };
+            var missed = open.find(function (dp) { return stationOf(dp) < currentLocation; });
+            if (missed) return { kind: 'elsewhere', index: stationOf(missed), reason: 'missed' };
+            return { kind: 'elsewhere', index: stationOf(open[0]), reason: 'later' };
+        }
+
         function updateDecideButtonState() {
             // Target the label by stable id, not by matching
             // the English text "Decide"/"Done", which breaks once the labels
@@ -2857,43 +2933,82 @@
             // A decision left with its feedback still to read is not done,
             // even if its answer was the last one.
             var allDone = !left && window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
+            // A decision of another station (decideTarget): a later one
+            // opens nothing here; an earlier one, missed or left open, turns
+            // the button into the way back to that station.
+            var target = allDone ? { kind: 'done' } : decideTarget();
+            var elsewhere = target.kind === 'elsewhere' ? target : null;
+            var later = !!(elsewhere && elsewhere.reason === 'later');
             if (allDone) {
-                if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; }
+                if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
                 labelEl.textContent = t('done');
+            } else if (later) {
+                // Not faded: the cue on the button has to stay readable.
+                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
+                labelEl.textContent = t('decide');
+            } else if (elsewhere) {
+                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; btn.removeAttribute('aria-disabled'); }
+                labelEl.textContent = t('goToStation').replace('{n}', String(elsewhere.index + 1));
             } else {
-                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
+                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; btn.removeAttribute('aria-disabled'); }
                 labelEl.textContent = t(answered ? 'seeAnswer' : (sends ? 'sendAnswer' : 'decide'));
             }
+            if (btn) btn.classList.toggle('is-later', later);
             if (btn) btn.classList.toggle('is-pending', left);
             var state = document.getElementById('decide-state');
             if (state) state.textContent = !left ? '' : t(answered ? 'decisionAnswered' : (sends ? 'sendChip' : 'decisionPending'));
 
-            // Preview the station of the very same action the button opens.
-            // Reopening a pending question takes precedence over the next one.
+            // Which station has the decision, while it is another station's.
             var cue = document.getElementById('decide-cue');
             if (cue) {
-                var ds = window.decisionSystem;
-                var next = !ds || answered || allDone ? null
-                    : left ? ds.currentDecision : ds.getNextUnansweredDecision?.();
-                var target = next && (next.locationId || next.location);
-                // Some custom questions use locationId on the authored
-                // point. Normalisation only copies the location spelling.
-                if (next && !target && Array.isArray(currentScenario?.decisionPoints)) {
-                    target = currentScenario.decisionPoints.find(function (p) { return p?.id === next.id; })?.locationId;
-                }
-                var index = target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
                 var message = '';
-                if (index > currentLocation) {
-                    var station = locations[index];
+                var station = elsewhere ? locations[elsewhere.index] : null;
+                if (station) {
                     var name = station.nameI18n?.[currentLang] || station.name;
-                    message = t('location') + ' ' + (index + 1) + (name ? ' · ' + name : '')
-                        + ' — ' + t('checkEvidence');
+                    message = t('location') + ' ' + (elsewhere.index + 1) + (name ? ' · ' + name : '') + ' — '
+                        + t(later ? 'decisionOpensThere' : (elsewhere.reason === 'open' ? 'decisionOpenThere' : 'decisionMissedThere'));
                 }
                 cue.textContent = message;
                 if (btn) btn.classList.toggle('has-cue', !!message);
             }
         }
         window.addEventListener('decision-complete', updateDecideButtonState);
+
+        // The decisions answered on this device, per team and scenario, kept
+        // across reloads of the AR view (marsvet-decisions-answered). The
+        // team's record (decisionSystem.loadTeamAnswers) covers the other
+        // devices; this covers a solo device and a team device offline. A
+        // student handover clears every marsvet key (firebase-config.js).
+        var ANSWERED_KEY = 'marsvet-decisions-answered';
+        function answeredKey(teamId) {
+            return String(teamId || 'solo') + '::' + String((currentScenario && currentScenario.id) || '');
+        }
+        function restoreAnsweredDecisions(teamId) {
+            var ds = window.decisionSystem;
+            if (!ds || typeof ds.markAnswered !== 'function') return;
+            try {
+                var all = JSON.parse(localStorage.getItem(ANSWERED_KEY) || '{}') || {};
+                var mine = all[answeredKey(teamId)] || {};
+                Object.keys(mine).forEach(function (id) { ds.markAnswered(id, mine[id]); });
+            } catch (e) { /* unreadable: nothing restored */ }
+        }
+        function rememberAnsweredDecisions() {
+            var ds = window.decisionSystem;
+            if (!ds || !Array.isArray(ds.decisionHistory)) return;
+            try {
+                var teamId = (JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {}).teamId || null;
+                var all = JSON.parse(localStorage.getItem(ANSWERED_KEY) || '{}') || {};
+                var mine = all[answeredKey(teamId)] || {};
+                ds.decisionHistory.forEach(function (h) {
+                    if (h && h.decisionId && h.selectedOption) mine[h.decisionId] = h.selectedOption;
+                });
+                all[answeredKey(teamId)] = mine;
+                localStorage.setItem(ANSWERED_KEY, JSON.stringify(all));
+            } catch (e) { /* storage full or blocked: the team record still holds it */ }
+        }
+        ['decision-made', 'decision-complete'].forEach(function (type) {
+            window.addEventListener(type, rememberAnsweredDecisions);
+        });
 
         /**
          * A suggestion closes the card (owner's test, 12 December 2026: "as
@@ -2907,7 +3022,8 @@
         window.addEventListener('decision-suggested', function (e) {
             var d = (e && e.detail) || {};
             window.minimizeDecision();
-            showHeadChip(t('suggestChip').replace('{opt}', d.letter || '')
+            var self = d.sent === false && d.toSelf === true;
+            showHeadChip(t(self ? 'suggestUnsentSelf' : (d.sent === false ? 'suggestUnsent' : 'suggestChip')).replace('{opt}', d.letter || '')
                 .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')));
         });
 
@@ -2922,6 +3038,10 @@
             if (d.remote && d.option && decisionLeftOpen()) {
                 showHeadChip(t('answerChip').replace('{opt}', ds._optionLetter(d.option.id))
                     .replace('{role}', ds._roleLabel(d.submittedByRole || 'recorder')));
+            }
+            // Never silently: the Recorder is told the earlier answer went.
+            if (d.resumed && d.option) {
+                showHeadChip(t('sentChip').replace('{opt}', ds._optionLetter(d.option.id)));
             }
             updateDecideButtonState();
         });
@@ -3266,7 +3386,15 @@
                 if (decisions.length > 0) {
                     console.log('[SceneViewer] Decision system initialized:', decisions.length, 'decision points');
                 }
+                // The page starts with no history, so a decision the team
+                // answered at another station, or this device before a
+                // reload, would read as still to make: Decide would send the
+                // student back for it. Mark those answered first.
+                restoreAnsweredDecisions(gateTeamId);
                 updateDecideButtonState();
+                if (typeof window.decisionSystem.loadTeamAnswers === 'function') {
+                    window.decisionSystem.loadTeamAnswers().then(function (n) { if (n) updateDecideButtonState(); });
+                }
             }
 
             // Arm the narrative record on the page where decisions are

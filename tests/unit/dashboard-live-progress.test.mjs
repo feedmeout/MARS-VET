@@ -249,7 +249,10 @@ test('the card renders a dash instead of a fabricated station and score', () => 
     assert.match(body, /group\.hasProgress\s*\?\s*(?:T\('dash\.card\.station',\s*)?`Station \$\{group\.currentLocation \+ 1\}/,
         'the station line must be conditional');
     assert.match(body, /'Station —'/, 'and say so when nothing was reported');
-    assert.match(body, /\$\{group\.hasProgress \? `\$\{group\.progress\}%` : '—'\}/);
+    // Rewritten on purpose (18 Dec 2026): the card shows _displayProgress
+    // (reports sent, else the station figure), still a dash before a report.
+    assert.match(body, /\$\{shownProgress !== null \? `\$\{shownProgress\}%` : '—'\}/);
+    assert.match(body, /if \(!group \|\| !group\.hasProgress\) return null;/);
     // The Collab Score tile shows a measured score or nothing at all, never a
     // made-up one ("COLLAB SCORE —" on every card would tell a teacher nothing,
     // so the tile waits for a reading).

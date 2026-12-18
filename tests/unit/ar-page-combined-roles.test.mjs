@@ -108,7 +108,7 @@ function realTeamComposition() {
  */
 function gate({ role, blob, composition }) {
     const src = ['_canSubmit() {', '_holdsRecorderSeat() {', '_teamSizeForRoles() {',
-                 '_seatHolder() {', '_heldRoles() {']
+                 '_seatHolder() {', '_heldRoles() {', '_researchWithdrawn() {']
         .map((sig) => method(DS, sig)).join(',\n');
     const ctx = {
         window: { TeamComposition: composition, MARSVET_SESSION_OVER: false },

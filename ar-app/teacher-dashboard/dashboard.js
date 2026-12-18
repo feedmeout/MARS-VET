@@ -362,6 +362,11 @@ const Dashboard = {
                 Object.keys(this.groups || {}).forEach((id) => {
                     try { this.renderGroupCard(id); } catch (_) { /* drawn at the next heartbeat */ }
                 });
+                // The KPI row's Avg Progress reads the same drafts as the
+                // cards (_displayProgress): without it, the average kept the
+                // station figure it was first drawn with (50%) beside cards
+                // that read 0% (Codex QA, 18 Dec 2026).
+                try { this.updateKPIs(); } catch (_) { /* drawn at the next heartbeat */ }
             });
         }
 
@@ -1499,6 +1504,7 @@ const Dashboard = {
             ? T('dash.card.station', `Station ${group.currentLocation + 1}/${this.STATIONS_PER_SESSION}`,
                 { n: group.currentLocation + 1, total: this.STATIONS_PER_SESSION })
             : T('dash.card.stationUnknown', 'Station —');
+        const shownProgress = this._displayProgress(group);
         // The team's name is the class's own data: the page's language does
         // not apply to it (translate="no").
         return `
@@ -1518,10 +1524,10 @@ const Dashboard = {
                 <div class="group-progress">
                     <div class="progress-header">
                         <span>${stationLine}</span>
-                        <span>${group.hasProgress ? `${group.progress}%` : '—'}</span>
+                        <span>${shownProgress !== null ? `${shownProgress}%` : '—'}</span>
                     </div>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${group.hasProgress ? group.progress : 0}%"></div>
+                        <div class="progress-fill" style="width: ${shownProgress !== null ? shownProgress : 0}%"></div>
                     </div>
                 </div>
 
@@ -1641,11 +1647,33 @@ const Dashboard = {
         const latest = drafts.reduce((a, d) =>
             (!a || (d.updatedAtMs || 0) > (a.updatedAtMs || 0)) ? d : a, null);
         if (!latest) return { state: 'not-started', words: 0, sent };
-        const counted = String(latest.text || '').trim().split(/\s+/).filter(Boolean).length;
+        // The words the team typed (attention-queue.js typedWords): an empty
+        // template is not 140 words of drafting.
+        const counted = Number.isFinite(latest.typedWords) ? latest.typedWords
+            : String(latest.text || '').trim().split(/\s+/).filter(Boolean).length;
         const words = (latest.submitted && Number.isFinite(latest.wordCount) && latest.wordCount > 0)
             ? latest.wordCount : counted;
         if (latest.submitted) return { state: 'submitted', words, sent };
         return words > 0 ? { state: 'drafting', words, sent } : { state: 'not-started', words: 0, sent };
+    },
+
+    /**
+     * The progress a team's card, its details and the class average show:
+     * the share of the lesson's stations whose report the team has sent,
+     * from the drafts feed the card's "Writing" line reads. The station
+     * figure (group.progress, from sessions.progressPercentage, which the
+     * research export keeps) reached 100% on arriving at the last station,
+     * so a team still drafting its second report read 100% (Codex QA,
+     * 18 Dec 2026). Without the feed for the team, that figure, as before;
+     * null (shown as "—") before the team reports a station.
+     */
+    _displayProgress(group) {
+        if (!group || !group.hasProgress) return null;
+        const all = this._teamLessonDrafts(group);
+        if (!all) return group.progress;
+        const total = this.STATIONS_PER_SESSION;
+        const sent = new Set(all.filter((d) => d && d.submitted).map((d) => Number(d.locationIndex)));
+        return Math.min(100, Math.round((sent.size / total) * 100));
     },
 
     /**
@@ -1698,8 +1726,11 @@ const Dashboard = {
             : T('dash.writing.notStarted', 'Writing: Not started');
         const sent = (status && status.sent) || 0;
         const sentText = !sent ? ''
-            : sent === 1 ? T('dash.writing.sentOne', ' · 1 report sent')
-                : T('dash.writing.sent', ` · ${sent} reports sent`, { n: sent });
+            // The team's reports at its OTHER stations (_teamWritingStatus
+            // leaves the current one out): "other", so it does not read as a
+            // count that includes the report beside it.
+            : sent === 1 ? T('dash.writing.sentOne', ' · 1 other report sent')
+                : T('dash.writing.sent', ` · ${sent} other reports sent`, { n: sent });
         const cls = status ? status.state : 'unknown';
         return `
                 <div class="group-writing ${cls}">
@@ -2004,7 +2035,8 @@ const Dashboard = {
             ? T('dash.card.station', `Station ${group.currentLocation + 1}/${this.STATIONS_PER_SESSION}`,
                 { n: group.currentLocation + 1, total: this.STATIONS_PER_SESSION })
             : T('dash.details.notReported', 'Not reported yet');
-        const progressText = group.hasProgress ? `${group.progress}%` : '—';
+        const shownProgress = this._displayProgress(group);
+        const progressText = shownProgress !== null ? `${shownProgress}%` : '—';
         const elapsedText = this.getSessionDuration(group);
         // Collaboration once the team has a reading, as on its card.
         const hasCollab = typeof group.collaborationScore === 'number' && isFinite(group.collaborationScore);
@@ -2204,7 +2236,7 @@ const Dashboard = {
         const mean = (vals) => Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
 
         const progresses = groupIds
-            .map(id => this.groups[id].progress)
+            .map(id => this._displayProgress(this.groups[id]))
             .filter(v => typeof v === 'number' && isFinite(v));
         document.getElementById('kpi-avg-progress').textContent =
             progresses.length > 0 ? `${mean(progresses)}%` : '—';
@@ -3547,6 +3579,8 @@ const Dashboard = {
             if (this.db) {
                 const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
                     state: 'locked',
+                    // Each pause counted (see the hub's lockClassSession).
+                    pausedCount: firebase.firestore.FieldValue.increment(1),
                     lockedAt: lockedAt
                 }));
                 if (!ok) {
@@ -3633,6 +3667,11 @@ const Dashboard = {
         // leave a doc still ACTIVE — still admitting students — with no way
         // to reach it from here.
         const endTime = new Date().toISOString();
+        // Counted before the write. While it is on its way the session
+        // listener sees the session end, shows the summary and lets the teams
+        // go; counted after, the page then said "no team joined" (Codex QA on
+        // 9a5aa64).
+        const summary = this._endSummaryFor(session, endTime);
         if (this.db) {
             const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
                 state: 'ended',
@@ -3648,8 +3687,6 @@ const Dashboard = {
             }
         }
 
-        // Counted before the teams go with the session.
-        const summary = this._endSummaryFor(session, endTime);
         this._clearClassSession();
         this._refreshClassSessionCutoff();
         this.updateSessionLockUI();
@@ -3747,6 +3784,14 @@ const Dashboard = {
      * "Waiting for Groups". Null hides it.
      */
     _showEndSummary(summary, opts) {
+        // The same lesson's summary again (the End pressed here and the
+        // session listener both show it): the teams are counted before they
+        // go, so a count taken after they went never replaces it.
+        const prior = this._endSummary;
+        if (summary && prior && prior.sessionId && prior.sessionId === summary.sessionId
+            && Number.isFinite(prior.teams) && !(summary.teams >= prior.teams)) {
+            summary = Object.assign({}, summary, { teams: prior.teams });
+        }
         this._endSummary = summary || null;
         // Kept for a reload or Back (_restoreEndedView), and the rail is
         // asked again at once: it said "All teams making progress… continue

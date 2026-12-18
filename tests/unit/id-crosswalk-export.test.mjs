@@ -140,14 +140,18 @@ test('a denied crosswalk read reaches the export failure check', async () => {
     await assert.rejects(fetch({}), /permission-denied/);
 });
 
-test('the file count in the teacher-facing message was updated', () => {
-    // It said "6 CSV files" and would now download seven — a small lie that
+test('the file count in the teacher-facing message is the number downloaded', () => {
+    // It said "6 CSV files" and would then download seven — a small lie that
     // makes a teacher think a download failed. Later the export gained the
-    // discontinuity register beside the seven (Paper 3: "Every export ships a
+    // discontinuity register beside the CSVs (Paper 3: "Every export ships a
     // machine-readable register of known dataset discontinuities"), and the
-    // message names it too.
-    assert.match(HUB, /— 7 CSV files and the register of known dataset discontinuities\./);
-    assert.ok(!/— 6 CSV files\./.test(HUB));
+    // message names it too. Rewritten on purpose for the study selector
+    // (MV-C-11): with two or more studies the export adds the study overlap
+    // list as an eighth CSV, so the count is the length of the list the
+    // register is given, never a number typed into the copy.
+    assert.match(HUB, /— \{files\} CSV files and the register of known dataset discontinuities\./);
+    assert.match(HUB, /\.replace\('\{files\}', tables\.length\)/);
+    assert.ok(!/— [67] CSV files\./.test(HUB));
 });
 
 test('adopting a final id records what it superseded', () => {

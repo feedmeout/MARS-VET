@@ -86,6 +86,7 @@ const WIPE_COLLECTIONS = [
     'events',
     'conditions',
     'consents',
+    'consentRecords',     // the consent choice of each account, cleared with the accounts
     'pretest_surveys',
     'posttest_surveys',
     'paper_micro_surveys',
@@ -232,6 +233,7 @@ const DEMO_PRESERVED = [
     'secureSettings',                         // teacher PIN
     'diagnosticQuizzes', 'customScenarios', 'settings', // config / templates
     'consents', 'deletionRequests',           // GDPR / compliance records
+    'consentRecords',                         // keeps a refusal in force for the account it belongs to
     // Both of the above are keyed by pseudonym, so the mapping that resolves
     // them has to survive too — see the note in DEMO_RESET_COLLECTIONS.
     'pseudonymised_ids', 'pseudonymised_ids_meta',

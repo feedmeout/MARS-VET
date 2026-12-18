@@ -507,8 +507,23 @@ const SessionTimer = {
         // the only state showWritingTask leaves behind, and it is per-location
         // by construction.
         const writingScreen = document.getElementById('writing-screen');
-        const onWritingScreen = !!(writingScreen &&
+        let onWritingScreen = !!(writingScreen &&
             writingScreen.classList && writingScreen.classList.contains('active'));
+        // Off the writing page, the station's OWN saved draft still counts:
+        // after a pause and Unlock the team is back on the station page, and
+        // a drafted report was left unsent at End (Codex QA on ff6500c).
+        // app._openSavedReportForCapture reopens the page on that draft only
+        // (never another station's text, only on the writing device, only if
+        // nothing for the station was sent), which makes the DOM current.
+        // Another tab of this browser on this station's writing page hands
+        // the report in, or says nothing was written: this one logs nothing
+        // (Codex QA on 9a5aa64, two tabs of one Recorder).
+        if (!onWritingScreen && typeof app._otherTabWritingHere === 'function' && app._otherTabWritingHere()) {
+            return;
+        }
+        if (!onWritingScreen && typeof app._openSavedReportForCapture === 'function') {
+            onWritingScreen = app._openSavedReportForCapture() === true;
+        }
 
         let hasContent = false;
         if (!onWritingScreen) {
@@ -523,6 +538,12 @@ const SessionTimer = {
             // Legacy fallback if the stats helper isn't present for some reason.
             const textarea = document.getElementById('team-response');
             hasContent = !!(textarea && textarea.value.trim());
+        }
+
+        // Another tab took this station's end capture in this lesson: one
+        // report, and one research outcome, per station.
+        if (typeof app._endCaptureTakenElsewhere === 'function' && app._endCaptureTakenElsewhere()) {
+            return;
         }
 
         if (!hasContent) {
@@ -544,6 +565,11 @@ const SessionTimer = {
                     });
                 }
             } catch (e) { /* analytics must never break expiry handling */ }
+            return;
+        }
+
+        // This tab hands the station's report in; a second tab now sends nothing.
+        if (typeof app._takeEndCapture === 'function' && !app._takeEndCapture()) {
             return;
         }
 
@@ -653,12 +679,31 @@ const SessionTimer = {
      */
     showExpirationModal(opts = {}) {
         const recoverable = !!opts.recoverable;
-        if (document.getElementById('session-expired-modal')) return; // idempotent
+        // A teacher's pause (app.js _isPausedLock): the class goes on after
+        // Unlock, so the screen says so, not "Session Complete".
+        const paused = !recoverable && !!opts.midLesson;
+        const kind = recoverable ? 'recoverable' : (paused ? 'paused' : 'ended');
+        const prior = document.getElementById('session-expired-modal');
+        if (prior) {
+            if (prior.getAttribute('data-kind') === kind) return; // idempotent
+            // A pause the teacher then ends: the screen moves on to the end.
+            this.clearExpirationModal();
+            if (document.getElementById('session-expired-modal')) return;
+        }
 
         const modal = document.createElement('main');
         modal.id = 'session-expired-modal';
+        modal.setAttribute('data-kind', kind);
 
-        if (recoverable) {
+        if (paused) {
+            modal.innerHTML = `
+                <div class="session-locked-content">
+                    <h2 id="session-screen-heading">⏸ ${this._t('Class paused', 'Το μάθημα σταμάτησε προσωρινά')}</h2>
+                    <p>${this._t('Your teacher has paused the class.', 'Ο/Η εκπαιδευτικός σου σταμάτησε προσωρινά το μάθημα.')}</p>
+                    <p style="margin-top: 20px; font-weight: 500;">${this._t('Wait here: the class goes on when your teacher unlocks it.', 'Περίμενε εδώ: το μάθημα συνεχίζει όταν ο/η εκπαιδευτικός σου το ξεκλειδώσει.')}</p>
+                </div>
+            `;
+        } else if (recoverable) {
             modal.innerHTML = `
                 <div class="session-locked-content">
                     <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>

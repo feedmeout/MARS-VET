@@ -141,6 +141,45 @@ class ResearchAnalyticsExport {
         this._db = null;
         this._readErrors = new Set();
         this.version = '2.0.0';
+        // The study the tables are cut to (null: all dates) and every study
+        // with days, for the overlap list. See setStudyScope.
+        this._study = null;
+        this._studies = [];
+        this._windows = null;
+    }
+
+    /**
+     * Cut the next exports to one study's days (analytics/study-windows.js).
+     *
+     * `study` is a window from MARSVET_StudyWindows.readWindows, or null for
+     * "All dates", which leaves every table as it is. `studies` is every
+     * window, for the participants seen in two of them (getStudyOverlap). The
+     * page sets the scope from its study selector before each export.
+     * Every dated record is cut: sessions by startTime, events by timestamp,
+     * the questionnaire waves and the paper micro-surveys by timestamp, and
+     * so every table built from them. The tables with no date of their own
+     * (schools, teachers, classes, teams, paper_progress, observer_codes) are
+     * exported whole.
+     */
+    setStudyScope(scope) {
+        const study = (scope && scope.study) || null;
+        const SW = (typeof window !== 'undefined') && window.MARSVET_StudyWindows;
+        if ((study || (scope && scope.studies && scope.studies.length)) && !SW) {
+            throw new Error('analytics/study-windows.js is not loaded, so no study can be chosen');
+        }
+        this._windows = SW || null;
+        this._study = study;
+        this._studies = Array.isArray(scope && scope.studies) ? scope.studies.slice() : [];
+    }
+
+    /** The study the exports are cut to, or null for all dates. */
+    get study() {
+        return this._study;
+    }
+
+    /** The rows whose `field` falls in the chosen study's days; every row for all dates. @private */
+    _cutToStudy(rows, field) {
+        return this._study ? this._windows.cut(rows, this._study, field) : rows;
     }
 
     // One check per download, including all tables and companion files.
@@ -2135,6 +2174,12 @@ class ResearchAnalyticsExport {
             exports[`MARSVET_analysis_longitudinal_${exportDate}.${format}`] =
                 await this.exportAnalysisLongitudinal({ format });
 
+            // The participants seen in two studies' windows, whatever study
+            // the tables above are cut to (getStudyOverlap); none to check
+            // with fewer than two studies.
+            const overlap = await this.exportStudyOverlap({ format });
+            if (overlap !== null) exports[`MARSVET_study_overlap_${exportDate}.${format}`] = overlap;
+
             return exports;
         } finally {
             releaseReads();
@@ -2375,7 +2420,7 @@ class ResearchAnalyticsExport {
     downloadDiscontinuityRegister(files, delayMs) {
         if (typeof window !== 'undefined' &&
             typeof window.MARSVET_downloadDiscontinuityRegister === 'function') {
-            return window.MARSVET_downloadDiscontinuityRegister({ files, delayMs });
+            return window.MARSVET_downloadDiscontinuityRegister({ files, delayMs, study: this._study });
         }
         console.error('[ResearchAnalyticsExport] analytics/data-export.js is not loaded — ' +
             'the tables were saved without their discontinuity register');
@@ -2576,8 +2621,9 @@ class ResearchAnalyticsExport {
         if (!this.db) return this.getLocalTeams();
         try {
             const { docs } = await this._teamDocs();
+            const notInStudy = await this._notInStudyEmails();
             const teams = window.MarsErasure.keep(docs)
-                .map(doc => this._exportableTeam(doc.id, doc.data()));
+                .map(doc => this._exportableTeam(doc.id, doc.data(), notInStudy));
             return teams;
         } catch (e) {
             this._readErrors.add('teams');
@@ -2653,8 +2699,19 @@ class ResearchAnalyticsExport {
      * survives as a count, which is all the members column ever told an
      * analyst.
      */
-    _exportableTeam(id, d) {
+    _exportableTeam(id, d, notInStudy) {
         d = d || {};
+        // Members whose account says they declined or withdrew: they stay in
+        // their team and its lesson, and their device sends nothing that
+        // records them, so team measures that count every member (turn
+        // balance, team size) read them as silent. A count, never who.
+        // null when the reader cannot read the consent records (only the
+        // admin and the student can) or the team lists no members.
+        const members = Array.isArray(d.members) ? d.members : null;
+        const notInStudyCount = (notInStudy instanceof Set && members)
+            ? members.filter((m) => m && typeof m === 'object' && typeof m.email === 'string'
+                && notInStudy.has(m.email.trim().toLowerCase())).length
+            : null;
         return {
             id: id ?? null,
             name: d.name ?? null,
@@ -2662,11 +2719,45 @@ class ResearchAnalyticsExport {
             condition: d.condition ?? null,
             maxSize: d.maxSize ?? null,
             memberCount: Array.isArray(d.members) ? d.members.length : null,
+            membersNotInStudy: notInStudyCount,
             isConfigured: d.isConfigured ?? null,
             isFull: d.isFull ?? null,
             isActive: d.isActive ?? null,
             createdAt: d.createdAt ?? null,
         };
+    }
+
+    /**
+     * The e-mail addresses of accounts whose research choice is a refusal
+     * (consentRecords status 'declined' or 'withdrawn'), lower-cased, for the
+     * teams table's membersNotInStudy. Read for the admin only: the rules
+     * let nobody else list the consent records, and a teacher's export has
+     * no column to fill (null). The address comes from the account's
+     * students record, which only the admin reads whole. Never exported.
+     * @returns {Promise<Set<string>|null>}
+     * @private
+     */
+    async _notInStudyEmails() {
+        if (!this.db) return null;
+        const scope = await this._classScope();
+        if (!scope || scope.isAdmin !== true) return null;
+        try {
+            const recs = await this._memoRead(['consentRecords', [['where', 'status', 'in', ['declined', 'withdrawn']]]],
+                () => this.db.collection('consentRecords').where('status', 'in', ['declined', 'withdrawn']).get());
+            const uids = recs.docs.map((d) => d.id);
+            const out = new Set();
+            await Promise.all(uids.map(async (uid) => {
+                try {
+                    const st = await this.db.collection('students').doc(uid).get();
+                    const email = st && st.exists ? (st.data() || {}).email : null;
+                    if (typeof email === 'string' && email.trim()) out.add(email.trim().toLowerCase());
+                } catch (e) { /* that account's address stays unknown */ }
+            }));
+            return out;
+        } catch (e) {
+            this._readErrors.add('consentRecords');
+            return null;
+        }
     }
 
     async getStudents(options = {}) {
@@ -2804,7 +2895,8 @@ class ResearchAnalyticsExport {
             }
         }
 
-        return sessions;
+        // The chosen study's days (setStudyScope); allDates for the overlap list.
+        return options.allDates ? sessions : this._cutToStudy(sessions, 'startTime');
     }
 
     /**
@@ -3103,9 +3195,30 @@ class ResearchAnalyticsExport {
         }
 
         // Retries can duplicate a write. Random document ids do not order drafts.
-        return this._dedupeByEventId(events).sort((a, b) =>
+        const ordered = this._dedupeByEventId(events).sort((a, b) =>
             String(a.timestamp || '').localeCompare(String(b.timestamp || '')) ||
             String(a.eventId || '').localeCompare(String(b.eventId || '')));
+        return this._creditTeamReports(this._cutToStudy(ordered, 'timestamp'), dateRange);
+    }
+
+    /**
+     * Each team report credited to the session of the student who submitted
+     * it (analytics/report-credit.js, seam REPORT-CREDIT-RECORDER), so every
+     * table built from getEvents reads the report's text, word count and
+     * vocabulary as the Recorder's, not as the teammate's whose device
+     * committed it. The sessions are the same read getSessions makes for the
+     * same days (_memoRead), so crediting costs no read.
+     * @private
+     */
+    async _creditTeamReports(events, dateRange) {
+        if (!events.some((e) => e && e.eventType === 'writing_submission')) return events;
+        const RC = (typeof window !== 'undefined') && window.MARSVET_ReportCredit;
+        if (!RC || typeof RC.creditTeamReports !== 'function') {
+            console.error('[ResearchAnalyticsExport] analytics/report-credit.js is not loaded — ' +
+                'each team report stays in the session of the device that committed it');
+            return events;
+        }
+        return RC.creditTeamReports(events, await this.getSessions({ dateRange }));
     }
 
     /**
@@ -3184,20 +3297,30 @@ class ResearchAnalyticsExport {
     async _getQuestionnaireWave(timepoint) {
         if (!this.db) return [];
         try {
-            // Read once per export (_memoRead): analysis_main, the
-            // longitudinal view and the manipulation check ask for the waves too.
-            const snapshot = await this._memoRead(
-                ['survey', 'questionnaires', await this._readScopeKey(), [['where', 'timepoint', '==', timepoint]]],
-                async () => (await this._surveyCollection('questionnaires'))
-                    .where('timepoint', '==', timepoint).get());
-            const rows = window.MarsErasure.keep(snapshot.docs)
-                .map(doc => ({ ...doc.data(), id: doc.id }));
+            // Cut to the chosen study BEFORE the dedupe: a learner's answer
+            // from another study's days must not be the "first" one kept.
+            const rows = this._cutToStudy(await this._readWave(timepoint), 'timestamp');
             return this._dedupeWave(rows, timepoint);
         } catch (e) {
             this._readErrors.add('questionnaires');
             console.warn(`Error fetching ${timepoint} questionnaires:`, e);
             return [];
         }
+    }
+
+    /**
+     * One wave's rows as stored, every date, mid-erasure rows left out. Read
+     * once per export (_memoRead): analysis_main, the longitudinal view, the
+     * manipulation check and the overlap list ask for the waves too.
+     * @private
+     */
+    async _readWave(timepoint) {
+        const snapshot = await this._memoRead(
+            ['survey', 'questionnaires', await this._readScopeKey(), [['where', 'timepoint', '==', timepoint]]],
+            async () => (await this._surveyCollection('questionnaires'))
+                .where('timepoint', '==', timepoint).get());
+        return window.MarsErasure.keep(snapshot.docs)
+            .map(doc => ({ ...doc.data(), id: doc.id }));
     }
 
     /**
@@ -3257,16 +3380,65 @@ class ResearchAnalyticsExport {
     async getPaperMicroSurveys(options = {}) {
         if (!this.db) return [];
         try {
-            const snapshot = await this._memoRead(
-                ['survey', 'paper_micro_surveys', await this._readScopeKey(), []],
-                async () => (await this._surveyCollection('paper_micro_surveys')).get());
-            const rows = window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
+            // Cut to the chosen study before the dedupe, as the waves are.
+            const rows = this._cutToStudy(await this._readMicroSurveys(), 'timestamp');
             return this._dedupeWave(rows, 'paper_micro_surveys');
         } catch (e) {
             this._readErrors.add('paper_micro_surveys');
             console.warn('Error fetching paper micro surveys:', e);
             return [];
         }
+    }
+
+    /** The paper micro-surveys as stored, every date, mid-erasure rows left out. @private */
+    async _readMicroSurveys() {
+        const snapshot = await this._memoRead(
+            ['survey', 'paper_micro_surveys', await this._readScopeKey(), []],
+            async () => (await this._surveyCollection('paper_micro_surveys')).get());
+        return window.MarsErasure.keep(snapshot.docs).map(doc => ({ id: doc.id, ...doc.data() }));
+    }
+
+    /**
+     * The participants seen in two studies' windows
+     * (MARSVET_StudyWindows.overlaps), whatever study the tables are cut to,
+     * so an analyst can leave them out: a learner takes part in one study
+     * only. From the sessions, the three questionnaire waves and the paper
+     * micro-surveys, every date. One row per teacher and pseudonym:
+     * teacher_id, student_id, the studies (ids, ';'-separated) and the first
+     * and last day seen in them. Empty with fewer than two studies.
+     */
+    async getStudyOverlap() {
+        if (this._studies.length < 2 || !this._windows) return [];
+        const sessions = await this.getSessions({ allDates: true });
+        const surveys = [];
+        if (this.db) {
+            try {
+                for (const tp of ['T1', 'T2', 'T3']) surveys.push(...await this._readWave(tp));
+            } catch (e) {
+                this._readErrors.add('questionnaires');
+            }
+            try {
+                surveys.push(...await this._readMicroSurveys());
+            } catch (e) {
+                this._readErrors.add('paper_micro_surveys');
+            }
+        }
+        const records = sessions.map((s) => ({ teacherUid: s.teacherUid, participant: s.participantId, at: s.startTime }))
+            .concat(surveys.map((r) => ({ teacherUid: r.teacherUid, participant: r.studentId, at: r.timestamp })));
+        const stamps = await this._teacherPseudonymsByUid();
+        return this._windows.overlaps(records, this._studies).map((o) => ({
+            teacher_id: this.teacherIdOf(o.teacherUid, stamps),
+            student_id: this.anonymizeId(o.participant),
+            studies: o.studies.join(';'),
+            first_day: o.firstDay,
+            last_day: o.lastDay,
+        }));
+    }
+
+    /** The overlap list as a table; null with fewer than two studies, when there is nothing to check. */
+    async exportStudyOverlap(options = {}) {
+        if (this._studies.length < 2) return null;
+        return this.formatExport('study_overlap', await this.getStudyOverlap(), options.format || 'csv');
     }
 
     // ==========================================

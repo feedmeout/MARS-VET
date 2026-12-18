@@ -858,7 +858,11 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
     Navigator+Narrator and Recorder+Critic), and the team report sheet's rules
     line prints the platform's range from `TeamManager.getAllowedSizes()` (2–4)
     rather than the scenario's `groupSize`; its four role signature lines stay,
-    signed by whoever holds each role.
+    signed by whoever holds each role. The report sheet carries the scaffold
+    the app gives the same task: under the task, its language aim where the
+    form prints (seam `LANGUAGE-AIM`), and beside it the hints and the
+    sentence starters of the task's genre, in English on every kit (seam
+    `STARTERS-BY-GENRE`).
     Print subsets (`CM_SUBSETS`):
 
     | Subset | Sheets |
@@ -1009,6 +1013,10 @@ live-sync), and the role responsibility table.
   `pseudonymised_ids` (`fetchIdCrosswalk`). **7 CSVs** plus
   `known_discontinuities_<date>.json` (the seam register a CSV cannot carry; see
   06-research-analytics.md), or one JSON bundle with the register in its metadata.
+  A **Study** selector above the buttons (filled by `loadExportStudies` when the
+  Admin tab opens) cuts the export to a study's days; with two or more studies an
+  eighth CSV, `study_overlap`, lists the learners seen in two (06-research-analytics.md,
+  "Cutting an export to one study").
   All reads pass `MarsErasure.keep()`. Each read goes through
   `adminExportRead`, which shares it with any Admin Export in the minute after
   it lands (keyed on the signed-in account, its scope and the query), so taking
@@ -1100,7 +1108,12 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   is a button that brings the rail into view (`showNeedsAttention`). On a phone
   the four sit in one short row.
 - **Teams Overview grid**: one card per team; clicking selects. On a phone a card
-  is a short row (name, status, station and progress). A card shows
+  is a short row (name, status, station and progress). Its progress, its
+  details' and the KPI's Avg Progress are the share of the lesson's stations
+  whose report the team has sent (`_displayProgress`, from the drafts feed);
+  only where that feed is not live for the team do they read the station
+  figure `sessions.progressPercentage`, which reached 100% on arriving at the
+  last station (Codex QA, 18 Dec 2026). The research export keeps that field. A card shows
   station and progress, status, and four indicators — Collab Score (only once
   the team has a reading), **Elapsed**
   (since the team's earliest member session, else its first logged event;

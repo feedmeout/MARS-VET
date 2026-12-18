@@ -291,6 +291,10 @@
                 if (typeof loadTeacherList === 'function') loadTeacherList();
                 if (typeof mcLoadTeacherPinStatus === 'function') mcLoadTeacherPinStatus();
                 if (window.MARSVET_ResearchArchive) window.MARSVET_ResearchArchive.open();
+                // The study list comes from researchStages, which only the
+                // designated admin reads: an admin the owner promoted reads
+                // none of the research programme.
+                if (typeof loadExportStudies === 'function' && window.currentTeacher?.isDesignatedAdmin === true) loadExportStudies();
             }
             // The embedded LA dashboard iframe is deferred until the teacher
             // actually opens Analytics (it starts Firestore listeners on load).
@@ -1851,6 +1855,7 @@
             step4: { en: 'REPORT',  el: 'ΑΝΑΦΟΡΑ' },   step4d: { en: 'Flip the sheet. Recorder writes, team dictates, all sign.', el: 'Γυρίστε το φύλλο. Ο Καταγραφέας γράφει, η ομάδα υπαγορεύει, όλοι υπογράφουν.' },
             yourTask:    { en: 'YOUR TASK', el: 'Η ΕΡΓΑΣΙΑ ΣΑΣ' },
             beforeWrite: { en: 'BEFORE YOU WRITE', el: 'ΠΡΙΝ ΓΡΑΨΕΤΕ' },
+            starters:    { en: 'SENTENCE STARTERS', el: 'ΓΙΑ ΝΑ ΞΕΚΙΝΗΣΕΤΕ' },
             quality:     { en: 'QUALITY CHECK — Critic reads aloud before signing', el: 'ΕΛΕΓΧΟΣ ΠΟΙΟΤΗΤΑΣ — ο Κριτικός διαβάζει δυνατά πριν τις υπογραφές' },
             q1: { en: 'Every LOGGED box on the mat ticked?', el: 'Όλα τα πλαίσια ΚΑΤΑΓΡΑΦΗΚΕ τσεκαρισμένα;' },
             q2: { en: "Every role's key detail appears in the report?", el: 'Η βασική λεπτομέρεια κάθε ρόλου υπάρχει στην αναφορά;' },
@@ -2545,6 +2550,18 @@
                     ? `<div class="cm-tpl">${String(templateText).split(/\n\s*\n/).map(b =>
                         `<div class="cm-tpl-block">${b.replace(/_{3,}/g, '<span class="cm-fill"></span>')}</div>`).join('')}</div>`
                     : Array.from({ length: 18 }, () => '<div class="cm-line"></div>').join('');
+                // The task's language aim (writingTask.languageAim) under the
+                // task wherever the form prints, as the app keeps it under the
+                // task's first sentence over the form (app.js
+                // _renderTaskInstruction). An aim that is a sentence of the
+                // printed instruction already is not printed twice.
+                const taskAim = (scaffoldLevel === 'high' && templateText) ? tlx(task.languageAim) : '';
+                const aimLine = (taskAim && taskInstruction.indexOf(taskAim) === -1) ? taskAim : '';
+                // The sentence starters the app offers for the task's genre at
+                // every level (scenarios-shared.js getSentenceStartersForTask).
+                // English, the report's language: marked so on a Greek kit.
+                const taskStarters = (typeof window.getSentenceStartersForTask === 'function')
+                    ? window.getSentenceStartersForTask(task) : [];
 
                 const allDecisions = Array.isArray(scenario.decisionPoints) ? scenario.decisionPoints
                     : (Array.isArray(content.decisionPoints) ? content.decisionPoints : []);
@@ -2578,7 +2595,7 @@
                     ${filebar(skin, i, L('action'))}
                     <div class="cm-report-grid">
                         <div>
-                            ${taskInstruction ? `<p class="cm-task"><b>${L('yourTask')} —</b> ${taskInstruction}</p>` : ''}
+                            ${taskInstruction ? `<p class="cm-task"><b>${L('yourTask')} —</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}</p>` : ''}
                             ${decisionsHtml}
                             ${formHtml}
                             <div class="cm-signrow">${CM_ROLE_ORDER.map(r =>
@@ -2587,6 +2604,7 @@
                         </div>
                         <div>
                             ${taskHints.length ? `<div class="cm-panel"><h4>✎ ${L('beforeWrite')}</h4><ul>${taskHints.map(h => `<li>${tlx(h)}</li>`).join('')}</ul></div>` : ''}
+                            ${taskStarters.length ? `<div class="cm-panel"><h4>❝ ${L('starters')}</h4><ul${cardLang === 'en' ? '' : ' lang="en"'}>${taskStarters.map(t => `<li>${tl(t)}</li>`).join('')}</ul></div>` : ''}
                             <div class="cm-panel"><h4>☑ ${L('quality')}</h4><ul><li>${L('q1')}</li><li>${L('q2')}</li><li>${L('q3')}</li></ul></div>
                             <div class="cm-panel"><h4>⏱ ${L('rules')}</h4><ul>
                                 <li>${perStationMinutes} ${L('ruleTime')}</li>
@@ -9591,6 +9609,21 @@
         }
         window.mcGradingStudentName = mcGradingStudentName;
 
+        // The signed-in teacher's uid, waited for. "Open grading" on the live
+        // dashboard's end summary opens the hub straight on Grading, before
+        // the sign-in has been read (boot.js sets window.currentTeacher); the
+        // load then went out without the teacher scope, which the rules
+        // refuse ("Property classCode is undefined on object", Codex QA on
+        // 9a5aa64), and the page said the submissions could not be loaded.
+        // Up to 10 s, then null (the load goes on and says so if refused).
+        async function mcSignedInTeacherUid() {
+            const uid = () => (window.currentTeacher && window.currentTeacher.uid) || null;
+            for (let waited = 0; !uid() && waited < 10000; waited += 100) {
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+            return uid();
+        }
+
         async function mcLoadPendingSubmissions() {
             // mcLoadPendingSubmissions({ reuseReads: true }) after a grade.
             const _reuseRequested = !!(arguments[0] && arguments[0].reuseReads);
@@ -9671,7 +9704,9 @@
                 // One helper, used by all three queries: they were three
                 // copies of the same predicate, and a duplicate is how the
                 // admin case came to differ in the first place.
-                const _selfUid = window.currentTeacher?.uid || null;
+                // The signed-in teacher, waited for (mcSignedInTeacherUid).
+                const _selfUid = await mcSignedInTeacherUid();
+                if (_gen !== _mcGradingLoadGen) return;
                 const scopeToSelf = (q, field) =>
                     _selfUid ? q.where(field, '==', _selfUid) : q;
 
@@ -11914,7 +11949,12 @@
             const ok = await _sessionWrite(() =>
                 db.collection('classSessions').doc(currentSession.sessionId).update({
                     state: SESSION_STATES.LOCKED,
-                    lockedAt: lockedAt
+                    lockedAt: lockedAt,
+                    // Each pause counted: a team answer confirmed by a device
+                    // that missed one offline is not sent (decision-system.js
+                    // _claimOfficialAnswer). Unlock removes lockedAt, so the
+                    // count is the lesson's only record that a pause happened.
+                    pausedCount: firebase.firestore.FieldValue.increment(1)
                 }));
 
             if (!ok) {
@@ -14309,6 +14349,48 @@
             return results.map((r) => r.value);
         }
 
+        // The studies the Admin export can be cut to (analytics/study-windows.js):
+        // the platform studies the Research programme gives days. Only the
+        // designated admin may read researchStages; for anyone else the
+        // selector stays on All dates, the export with every date.
+        async function loadExportStudies() {
+            const SW = window.MARSVET_StudyWindows;
+            if (!SW) return;
+            const windows = await SW.load(db);
+            SW.fillSelect(document.getElementById('export-study'), windows,
+                (w) => hubT(`hub.ra.programme.${w.id}`, w.label || w.id));
+        }
+
+        // The learners seen in two studies' windows (MARSVET_StudyWindows.overlaps),
+        // from every date's sessions, questionnaires and paper micro-surveys, so an
+        // analyst can leave them out: no learner takes part in two studies. null
+        // with fewer than two studies. teacher_id is the TCH# stamped on the
+        // teacher's doc, student_id the tables' own pseudonym.
+        async function studyOverlapForExport(scope, sessions, surveys) {
+            const SW = window.MARSVET_StudyWindows;
+            if (!SW || scope.studies.length < 2) return null;
+            const records = sessions.map((s) => ({ teacherUid: s.teacherUid, participant: s.participantId, at: s.startTime }))
+                .concat(surveys.map((r) => ({ teacherUid: r.teacherUid, participant: r.studentId, at: r.timestamp })));
+            const found = SW.overlaps(records, scope.studies);
+            const stamps = new Map();
+            if (found.length) {
+                try {
+                    const snap = await adminExportRead('teachers', () => db.collection('teachers').get());
+                    snap.docs.forEach((d) => {
+                        const t = (d.data() || {}).pseudonymousTeacherId;
+                        if (typeof t === 'string' && /^TCH\d+$/.test(t)) stamps.set(d.id, t);
+                    });
+                } catch (e) { /* teacher_id stays empty rather than holding a uid */ }
+            }
+            return found.map((o) => ({
+                teacher_id: stamps.get(o.teacherUid) || null,
+                student_id: window.DataExport.pseudonymiseId(o.participant),
+                studies: o.studies.join(';'),
+                first_day: o.firstDay,
+                last_day: o.lastDay,
+            }));
+        }
+
         async function exportDataCSV() {
             if (!window.DataExport) {
                 mvAlert(hubT('hub.export.noModule', 'DataExport module not loaded. Please include analytics/data-export.js.'));
@@ -14323,10 +14405,15 @@
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 // And the e2e suite's probe fixtures, as on every service read.
                 const visible = dropE2eProbesForExport(sessions, events);
+                // Cut to the study chosen above the buttons (analytics/study-windows.js):
+                // only the records dated on its days. All dates leaves them whole.
+                const SW = window.MARSVET_StudyWindows;
+                const scope = SW ? SW.scopeOf(document.getElementById('export-study')) : { study: null, studies: [] };
 
-                const merged = buildMergedSessionsForExport(visible.sessions, visible.events);
+                const allMerged = buildMergedSessionsForExport(visible.sessions, visible.events);
+                const merged = SW ? SW.cutRecords(allMerged, scope.study) : allMerged;
                 // Downloads the 3 session-derived research tables as CSVs. The
-                // discontinuity register is shipped once below, for all 7.
+                // discontinuity register is shipped once below, for all of them.
                 window.DataExport.exportAllTables('csv', merged, { register: false });
 
                 // Plus the research instruments that live in their own
@@ -14334,8 +14421,12 @@
                 // missing from the download entirely. Pseudonymous by
                 // construction; paper progress is de-identified in the
                 // converter. Scoped like sessions: a teacher reads her own.
-                const questionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
-                const microSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
+                const allQuestionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
+                const allMicroSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
+                const questionnaires = SW ? SW.cut(allQuestionnaires, scope.study, 'timestamp') : allQuestionnaires;
+                const microSurveys = SW ? SW.cut(allMicroSurveys, scope.study, 'timestamp') : allMicroSurveys;
+                const overlap = await studyOverlapForExport(scope, visible.sessions,
+                    allQuestionnaires.concat(allMicroSurveys));
                 const paperProgress = window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const idCrosswalk = window.MarsErasure.keep(xwSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 const dateStr = new Date().toISOString().split('T')[0];
@@ -14351,17 +14442,24 @@
                 setTimeout(() => window.DataExport.downloadFile(
                     window.DataExport.idCrosswalkToCSV(idCrosswalk),
                     `id_crosswalk_${dateStr}.csv`, 'text/csv'), 3000);
+                if (overlap) {
+                    setTimeout(() => window.DataExport.downloadFile(
+                        window.DataExport.studyOverlapToCSV(overlap),
+                        `study_overlap_${dateStr}.csv`, 'text/csv'), 3250);
+                }
                 // A CSV has no metadata block, so the record of the dataset's
-                // known discontinuities ships beside the seven as
-                // known_discontinuities_<date>.json (analytics/data-export.js).
+                // known discontinuities ships beside the tables as
+                // known_discontinuities_<date>.json (analytics/data-export.js),
+                // naming the study they are cut to.
+                const tables = ['learning_analytics', 'rashomon_sharing', 'session_log', 'questionnaires',
+                    'paper_micro_surveys', 'paper_progress', 'id_crosswalk'].concat(overlap ? ['study_overlap'] : []);
                 window.MARSVET_downloadDiscontinuityRegister({
-                    files: ['learning_analytics', 'rashomon_sharing', 'session_log', 'questionnaires',
-                        'paper_micro_surveys', 'paper_progress', 'id_crosswalk']
-                        .map((t) => `${t}_${dateStr}.csv`),
-                    delayMs: 3500
+                    files: tables.map((t) => `${t}_${dateStr}.csv`),
+                    delayMs: 3500,
+                    study: scope.study
                 });
 
-                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — 7 CSV files and the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length));
+                mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — {files} CSV files and the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length));
             } catch (error) {
                 console.error('Export error:', error);
                 mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', error.message));
@@ -14384,23 +14482,36 @@
                 const events = window.MarsErasure.keep(eventsSnap.docs).map(doc => ({ id: doc.id, ...doc.data() }));
                 // And the e2e suite's probe fixtures, as on every service read.
                 const visible = dropE2eProbesForExport(sessions, events);
+                // Cut to the study chosen above the buttons, as Export CSV is.
+                const SW = window.MARSVET_StudyWindows;
+                const scope = SW ? SW.scopeOf(document.getElementById('export-study')) : { study: null, studies: [] };
 
-                const merged = buildMergedSessionsForExport(visible.sessions, visible.events);
+                const allMerged = buildMergedSessionsForExport(visible.sessions, visible.events);
+                const merged = SW ? SW.cutRecords(allMerged, scope.study) : allMerged;
                 const bundle = JSON.parse(window.DataExport.exportAllTables('json', merged));
 
                 // Add the research instruments (psychometrics + paper measures)
                 // to the same bundle, so the JSON export is complete too.
+                const allQuestionnaires = window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() }));
+                const allMicroSurveys = window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() }));
                 bundle.questionnaires = window.DataExport.flattenQuestionnaires(
-                    window.MarsErasure.keep(qSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                    SW ? SW.cut(allQuestionnaires, scope.study, 'timestamp') : allQuestionnaires);
                 bundle.paper_micro_surveys = window.DataExport.flattenPaperMicroSurveys(
-                    window.MarsErasure.keep(pmSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                    SW ? SW.cut(allMicroSurveys, scope.study, 'timestamp') : allMicroSurveys);
                 bundle.paper_progress = window.DataExport.flattenPaperProgress(
                     window.MarsErasure.keep(ppSnap.docs).map(d => ({ id: d.id, ...d.data() })));
                 bundle.id_crosswalk = window.DataExport.flattenIdCrosswalk(
                     window.MarsErasure.keep(xwSnap.docs).map(d => ({ id: d.id, ...d.data() })));
+                const overlap = await studyOverlapForExport(scope, visible.sessions,
+                    allQuestionnaires.concat(allMicroSurveys));
+                if (overlap) bundle.study_overlap = overlap;
                 if (bundle.exportMetadata) {
                     bundle.exportMetadata.tables = (bundle.exportMetadata.tables || []).concat(
-                        ['questionnaires', 'paper_micro_surveys', 'paper_progress', 'id_crosswalk']);
+                        ['questionnaires', 'paper_micro_surveys', 'paper_progress', 'id_crosswalk'],
+                        overlap ? ['study_overlap'] : []);
+                    // The study the tables are cut to; null for all dates. Only
+                    // dated records are cut, as the register's study note says.
+                    bundle.exportMetadata.study = scope.study;
                 }
 
                 const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });

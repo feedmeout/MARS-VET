@@ -179,14 +179,15 @@ elements toggled by an `active` class.
 ## Consent and the research pseudonym
 
 `#consent-screen` is the first screen a fresh device sees **after** the login
-gate passes. It requires two checkboxes (data collection, anonymized
-publication; audio is optional) and offers **I Agree & Continue**
+gate passes. It requires two checkboxes (data collection, and publication of
+results without the student's name) and offers **I Agree & Continue**
 (`acceptConsent`, app.js) or **Continue as Guest** (`declineConsent`,
 app.js).
 
-- **Accept** stores `{dataCollection, anonymizedPublication, audioRecording,
-  timestamp, version:'1.0'}` under `localStorage marsvet_research_consent`
-  (`ConsentManager.storeConsent`, app.js), clears `marsvet_guest_mode`,
+- **Accept** stores `{dataCollection, anonymizedPublication, timestamp,
+  version:'1.0', noticeVersion}` under `localStorage marsvet_research_consent`
+  (`ConsentManager.storeConsent`, app.js), notes the choice on the student's
+  account (`ConsentRecord.noteLocalChange`, `js/consent-record.js`), clears `marsvet_guest_mode`,
   re-enables `FirebaseService` writes, and **mints the S### pseudonym**:
   `LA.ensurePseudonymisedId()`, then `FirebaseService.ensureAuth()` (the
   `pseudonymised_ids` rules require `request.auth != null`) followed by
@@ -382,7 +383,12 @@ Start runs `enterAfterTeamSetup()` (app.js):
    ended marker **`marsvet-live-session-ended`** (`MV_LIVE_ENDED_KEY`,
    app.js), runs the deadline capture (`SessionTimer.handleExpiration()`
    when the lock *is* the deadline), closes the phase log, stops the timer and
-   shows the "Session Complete" page until the teacher reopens the session.
+   shows the "Session Complete" page until the teacher reopens the session. A
+   teacher's Lock before the clock's end (`_isPausedLock`, the teacher's own
+   times) is a pause: the page reads "Class paused" and the marker carries
+   `midLesson`, so the AR page's guard says the same; if the teacher then
+   ends the lesson, the page and the marker move on to "Session Complete"
+   (seam `LOCK-IS-A-PAUSE`).
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
@@ -422,6 +428,23 @@ in `_startSessionClock`.
 (built-ins from `scenarios-hvac.js` / `scenarios-tourism.js` merged with
 `scenarios-shared.js`, plus teacher-authored `customScenarios`). Each card
 shows subject eyebrow, week label, name, description, duration and group size.
+
+**During a live lesson** only the lesson's scenario (`_liveSession.scenarioId`)
+opens for work: another unlocked week is listed as `not-this-lesson`
+(`aria-disabled`), and a tap says which scenario the class is on
+(`app.scenarioNotThisLesson`). A finished scenario keeps its review card and
+later weeks stay locked; outside a lesson nothing changes (seam
+`LESSON-SCENARIO-ONLY`). The study runs one scenario per weekly session, and
+weekly courses are not retaken actively. The AR page checks the same on entry,
+since an older scene link never passes the picker: when the lesson's clock is
+running (`marsvet-live-cache`) and the class link
+(`marsvet-active-class-session.scenarioId`, or the live `classSessions` doc)
+names another scenario than the page's, `ar-session-guard.js` closes the page
+for work before anything starts (`MARSVET_NOT_THIS_LESSON`, which la-module's
+`startSession` honours, and `MARSVET_SESSION_OVER`) and links back to the app.
+The app checks again before a report or a live draft goes out
+(`_outsideTheLesson`); after an AR round trip it reads the lesson's scenario
+from the class link of the same session (`_lessonScenarioId`).
 
 **Week gating** compares `scenario.week` to `getCurrentWeek()` (app.js —
 `localStorage marsvet-current-week`, default `1`; demo returns 6). The week is
@@ -678,10 +701,18 @@ class, so the writing gate and the decision gate cannot drift.
   Escape, or another panel) through `reopen()`, which also shows a team answer
   that came in meanwhile with its Continue; otherwise it calls
   `triggerDecision(next.id)` for the next unanswered decision. A dot marks a
-  pending decision. If the question belongs to a later station,
-  `updateDecideButtonState` names that station on Decide and asks the team
-  to check its evidence first. The cue leaves the question hidden until
-  the usual tap and preserves the shared decision order. In team mode
+  pending decision. A decision is asked and answered only at its own station,
+  in both directions (`decideTarget`, seam `DECIDE-AT-ITS-STATION`): Decide
+  opens this station's next unanswered decision; while the next one belongs
+  to a later station it opens nothing and names that station on the button;
+  when an earlier station's decision was missed, or opened and left there,
+  the button reads "Go to Station N" and takes the student back, where it
+  opens. A decision already answered reopens anywhere as read-only feedback.
+  The page knows what was answered before it loaded: the team's official
+  answers (`decisionSystem.loadTeamAnswers`, from `teamDecisions`) and this
+  device's (`marsvet-decisions-answered`, kept across reloads), marked with
+  `markAnswered`, which logs nothing. Decision ids and the shared order are
+  unchanged. In team mode
   (`teamId` and team size > 1) a **discussion window** holds even the
   submitter's options disabled; the hold lifts when the timer ends or every
   teammate's suggestion is in. The window is 30 seconds
@@ -776,7 +807,12 @@ bilingual instruction, the AR-findings box, the hotspot checklist, and the
 scaffolding below. Since the owner's test of 7 Dec 2026 (seam `READING-LOAD`)
 the instruction shows its first sentence when the form below lists the rest
 (`_renderTaskInstruction`; the whole instruction where there is no
-template), and nothing is added to it: the Rashomon "still to gather" nudge
+template). The form does not carry the language the task asks for, so
+since the owner's decision of 18 Dec 2026 (seam `LANGUAGE-AIM`) a task's
+`writingTask.languageAim` stays on a line of its own under that first
+sentence while the template is on screen ("Use past tense for events that
+already happened."); the printed kit's report sheet carries the same aim
+under its task. Nothing else is added: the Rashomon "still to gather" nudge
 (`RashomonNarrative.getWritingPrompt`) is gone, and in the asymmetric arm
 four role marks under the task show who has told the class (`#writing-told`,
 `_renderToldTicks`, a tick on each role that has told; never on the training
@@ -803,7 +839,10 @@ line, with the button to write unchanged.
   worked example, hints — each starting as the class's CEFR level says
   (`getStudentCEFRLevel`, the scenario's `cefrVariants`). HIGH: word bank
   visible, worked example available; LOW: word bank hidden (revealable), no
-  example. A word-bank or starter chip inserts through `insertStarter` into the
+  example. The sentence starters are the list for the task's genre
+  (`writingTask.genreFamily`: a report, a reply to a customer or guest, an
+  internal note; `getSentenceStarters`), the general list for a task without
+  one. A word-bank or starter chip inserts through `insertStarter` into the
   blank last written in (HIGH) or the textarea (LOW), never into a watcher's
   read-only form. Toggles are logged (`writing_support_toggled`), the delivery
   once per task (`scaffolding_intensity_delivered`). Each support's chips are
@@ -883,7 +922,13 @@ page right after the Submit bar, on any other page under the header (seam
 `ONE-LAYER`, third sweep; it was fixed over the screen's foot). On
 finalize the transaction winner fires `LA.trackWritingSubmission` (→
 `writingSubmissions` / `events`) and consensus tracking; an Undo restores
-drafts everywhere. If the write is not acknowledged within
+drafts everywhere. A device whose student has withdrawn never wins: it does
+not commit, and it keeps no Recorder's seat, so a teammate in the research
+writes and sends the report (`RECORDER-NOT-IN-RESEARCH`); while it still holds
+the seat, Submit sends nothing and says so. The winner may be a teammate's device (the Recorder often leaves for
+the AR view inside the window), so the research exports credit the report to
+the session of the student named in its `recorderStudentId`
+(`ar-app/analytics/report-credit.js`). If the write is not acknowledged within
 `MARSVETApp.OFFLINE_SUBMIT_TIMEOUT_MS` (6 s, app.js), rejects, or resolves
 `null` (refused: no Firestore handle, consent withdrawn, missing field or a
 failed `set()`), `_localSubmitFallback` commits locally so offline work is

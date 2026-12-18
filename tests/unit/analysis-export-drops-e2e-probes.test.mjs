@@ -72,6 +72,10 @@ const PARTS = [
     method(RAE, '_dedupeByEventId(events) {'),
     method(RAE, 'async getSessions(options = {}) {'),
     method(RAE, 'async getEvents(dateRange = null) {'),
+    // getEvents hands its events to the study cut and the team-report credit
+    // (REPORT-CREDIT-RECORDER); getSessions to the study cut.
+    method(RAE, '_cutToStudy(rows, field) {'),
+    method(RAE, 'async _creditTeamReports(events, dateRange) {'),
 ].filter(Boolean);
 
 const doc = (id, data) => ({ id, data: () => data });

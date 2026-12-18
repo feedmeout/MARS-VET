@@ -13,7 +13,7 @@ bundler or a Workbox config — `ar-app/sw.js` is the whole caching layer.
 | `ar-app/manifest.json` | Install metadata: name, `start_url`, `scope`, icons. |
 | `ar-app/offline.html` | The fallback page for an uncached navigation. Fully self-contained. |
 | `ar-app/js/offline-manager.js` | Registers the worker, polls for updates, draws the offline banner and the update prompt. |
-| `ar-app/js/boot-watchdog.js` | Explains a page frozen by a hung third-party script. |
+| `ar-app/js/boot-watchdog.js` | Explains a page frozen by a hung third-party script; reloads once when one of the app's own scripts fails at start. |
 | `ar-app/analytics/firebase-service.js` | Firestore offline persistence + the localStorage write queue. |
 | `firebase.json` | Hosting headers and the SPA rewrite that the worker has to defend against. |
 | `scripts/bump-version.mjs` | Predeploy hook: stamps the commit into the SW cache name, `version.json`, and five pages. |
@@ -393,6 +393,13 @@ four rendered nothing at all. The SDK is now served from the site
 (`ar-app/vendor/firebase/`), so no page has a synchronous third-party tag left;
 the watchdog stays for a stalled connection to the site itself and for the
 SDK's first load (about 540 KB) on a slow school network.
+
+It also reloads a page once when one of the app's own scripts (same origin,
+not under `vendor/`) fails to load while the page is starting: Codex QA of
+18 Dec 2026 saw "MVActions is not defined" on one start in eleven, a page whose
+`js/event-actions.js` had not run and whose controls answered nothing. A
+session flag (`mv-boot-script-retry`), cleared once a load completes, allows
+one reload, so a file that is really missing never loops.
 
 Mechanism:
 

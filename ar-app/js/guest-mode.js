@@ -65,7 +65,6 @@
         global.localStorage.setItem(CONSENT_KEY, JSON.stringify({
             dataCollection: false,
             anonymizedPublication: false,
-            audioRecording: false,
             declined: true,
             timestamp: new Date().toISOString(),
             version: '1.0'

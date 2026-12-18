@@ -624,6 +624,25 @@ const PseudonymisedIds = {
         return false;
     },
 
+    /**
+     * The provisional id this device published before its final S### was
+     * reserved: the link the reservation (or the roster adoption) recorded
+     * in the device's own mappings. Null when there is none. Only the device
+     * that minted a provisional holds the link, so no other learner can claim
+     * it through here.
+     *
+     * @param {string} finalId - the device's final S###
+     * @returns {string|null}
+     */
+    ownProvisionalFor(finalId) {
+        try {
+            if (!finalId || !this.STUDENT_ID_REGEX.test(finalId)) return null;
+            const m = this._getStoredMappings();
+            const prov = m.reverseStudents && m.reverseStudents[finalId];
+            return (prov && prov !== finalId && this.isProvisionalStudentId(prov)) ? prov : null;
+        } catch (e) { return null; }
+    },
+
     /** @private — body of ensureReservedStudentId (see coalescing wrapper). */
     async _ensureReservedStudentIdInner(classroomId) {
         let mappings = this._getStoredMappings();

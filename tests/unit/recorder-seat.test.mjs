@@ -213,7 +213,7 @@ function world({ quiet = QUIET } = {}) {
     }
 
     /** A phone: the real module in its own realm, on this world's clock and server. */
-    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true } = {}) {
+    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true, watchOnly = false } = {}) {
         const logged = [];
         const events = [];
         const locks = [];
@@ -248,7 +248,7 @@ function world({ quiet = QUIET } = {}) {
         const visibility = (v) => { document.visibilityState = v; (listeners.visibilitychange || []).forEach((f) => f()); };
         return {
             name, S, logged, events, locks, ref: fb && fb.refFor('teamSeats/' + team + '__' + scenarioId),
-            at: (loc, listen) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen }),
+            at: (loc, listen) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen, watchOnly }),
             holder: () => (S.state() || {}).holder,
             hide: () => visibility('hidden'),
             show: () => visibility('visible'),
@@ -537,3 +537,55 @@ test('11. the pages load the module first, check in from the station page, follo
     assert.match(scene, /roles: seatRolesFor\(currentRole\)/);
     assert.match(body(SCENE, '        function goToLocation(index) {'), /if \(currentLocation !== from\) enterSeat\(\);/);
 });
+
+// ── not in the research: watch only ─────────────────────────────────────────
+
+test('a Recorder not in the research writes nothing to the record; the seat passes to a teammate who is, and every phone reads it', async () => {
+    const w = world();
+    const recorder = w.phone('recorder', { roles: ['recorder'], watchOnly: true });
+    const critic = w.phone('critic', { roles: ['critic'] });
+    const narrator = w.phone('narrator', { roles: ['narrator'] });
+    recorder.at(0, true);
+    await w.run(0);
+    assert.equal(w.server.doc, null, 'no check-in opens the record from the watching phone');
+    critic.at(0, true);
+    await w.run(s(1));
+    narrator.at(0, true);
+    await w.run(s(4));
+    assert.deepEqual(Object.keys(w.server.doc.beats).sort(), ['critic', 'narrator']);
+    await w.run(s(100));
+    assert.equal(w.server.doc.beats.recorder, undefined, 'never a Recorder\'s beat');
+    assert.deepEqual(w.server.log.map((l) => [l.who, l.station, l.seat.role, l.seat.reason]), [['critic', '0', 'critic', 'absent']]);
+    assert.equal(recorder.holder(), 'critic', 'the watching phone reads the holder like any teammate');
+    assert.equal(narrator.holder(), 'critic');
+    assert.equal(recorder.locks.length, 0, 'no screen lock is asked for');
+    // The next station: due at once, and the same stand-in takes it.
+    for (const p of [recorder, critic, narrator]) p.at(1, true);
+    await w.run(s(5));
+    assert.deepEqual(w.server.log.map((l) => [l.station, l.seat.role]), [['0', 'critic'], ['1', 'critic']]);
+    assert.equal(recorder.holder(), 'critic');
+    assert.equal(w.server.log.filter((l) => l.who === 'recorder').length, 0);
+});
+
+test('a teammate not in the research takes no seat as heir: the next one in the research does', async () => {
+    const w = world();
+    const recorder = w.phone('recorder', { roles: ['recorder'] });
+    const critic = w.phone('critic', { roles: ['critic'], watchOnly: true });
+    const narrator = w.phone('narrator', { roles: ['narrator'] });
+    for (const p of [recorder, critic, narrator]) { p.at(0, true); await w.run(s(1)); }
+    await w.run(s(2));
+    recorder.dies();
+    await w.run(s(150));
+    assert.deepEqual(w.server.log.map((l) => [l.who, l.seat.role]), [['narrator', 'narrator']]);
+    assert.equal(critic.holder(), 'narrator');
+    assert.equal(w.server.doc.beats.critic, undefined);
+});
+
+test('the app and the AR page enter the seat watching when the student is not in the research', () => {
+    const enter = APP.slice(APP.indexOf('\n    _enterSeat(listen) {'));
+    assert.match(enter.slice(0, 2500), /watchOnly: this\._collectionWithdrawn\(\)/);
+    const scene = body(SCENE, '        function enterSeat() {');
+    assert.match(scene, /notInResearch = !!\(window\.MARSVET_isGuestMode && window\.MARSVET_isGuestMode\(\)\)/);
+    assert.match(scene, /watchOnly: notInResearch/);
+});
+

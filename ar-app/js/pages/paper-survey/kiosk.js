@@ -89,6 +89,25 @@
         }
         applyLang(localStorage.getItem('marsvet_language') || 'el');
 
+        // ── Where the answers go ───────────────────────────────────────────
+        // An answer with no owning teacher is admin-only and reaches no
+        // class: the paper arm's rows would then join no teacher's roster. So
+        // the page says whose class the answers reach, and does not start a
+        // survey without one. The note follows the hub in another tab, which
+        // writes the owner marker on sign-in and removes it on log-out.
+        function showOwner() {
+            const src = (typeof pmsOwnerSource === 'function') ? pmsOwnerSource() : null;
+            ['hub', 'link', 'none'].forEach(function (k) {
+                const el = document.getElementById('owner-' + k);
+                if (el) el.style.display = ((src || 'none') === k) ? 'block' : 'none';
+            });
+            return src;
+        }
+        showOwner();
+        window.addEventListener('storage', function (e) {
+            if (!e || e.key === null || e.key === 'marsvet-classes-owner-uid' || e.key === 'marsvet-active-class-session') showOwner();
+        });
+
         // ── Teacher setup survives a reload ────────────────────────────────
         // Moved to js/paper-kiosk-setup.js, loaded at the top of the page
         // BEFORE the Firebase tags: the form is typeable while
@@ -120,6 +139,13 @@
                     ? 'Συμπλήρωσε πρώτα την τάξη — είναι μέρος του ερευνητικού κωδικού.'
                     : 'Enter the class first — it is part of the research code.');
                 document.getElementById('class-name').focus();
+                return;
+            }
+            if (!showOwner()) {
+                statusEl.style.color = '#B3261E';
+                updateStatus(document.documentElement.lang === 'el'
+                    ? 'Δεν έχει συνδεθεί εκπαιδευτικός σε αυτή τη συσκευή. Συνδεθείτε πρώτα στη σελίδα εκπαιδευτικού (Teacher Hub).'
+                    : 'No teacher is signed in on this device. Sign in to the Teacher Hub first.');
                 return;
             }
             updateStatus('');

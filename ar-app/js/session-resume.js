@@ -63,6 +63,20 @@
         }
     }
 
+    // Did this device just see its lesson end? app.js records it
+    // (marsvet-live-session-ended, kept six hours, MV_LIVE_ENDED_MAX_AGE_MS)
+    // when it puts up the Session Complete page, which then holds the
+    // student's next step.
+    function lessonJustEnded() {
+        try {
+            const m = JSON.parse(localStorage.getItem('marsvet-live-session-ended') || 'null');
+            const at = m && Number(m.endedAt);
+            return isFinite(at) && at > 0 && (Date.now() - at) < 6 * 60 * 60 * 1000;
+        } catch {
+            return false;
+        }
+    }
+
     // The LoginI18n lookup: MV.i18n.loginT (js/shared/mv-core.js).
     function t(key, fallback) {
         return MV.i18n.loginT(key, fallback);
@@ -134,13 +148,24 @@
         const className = state.className || state.classCode || '';
         const isActive = state.status === 'active';
         const isEnded = state.status === 'ended' || state.status === 'locked';
+        // Is the lesson's clock still running? The app's cache, or the session
+        // record itself (lessonClockOpen, from its own start and length). The
+        // record matters after an Unlock: its snapshot reaches the banner
+        // before app.js has re-written the cache, and Leave was offered in a
+        // running lesson, where it hid the banner and left the student in the
+        // class (Codex QA, 18 Dec 2026).
+        const lessonClock = liveClockOpen() || state.lessonClockOpen === true;
+        // A teacher's Lock while the clock runs is a pause (app.js
+        // _isPausedLock): the class goes on after Unlock, so the banner says
+        // so and offers nothing to leave by.
+        const isPaused = state.status === 'locked' && lessonClock;
 
         banner.classList.toggle('ended', isEnded);
 
-        const labelKey = isActive ? 'sessionResumeActive' : 'sessionResumeEnded';
+        const labelKey = isActive ? 'sessionResumeActive' : (isPaused ? 'sessionResumePaused' : 'sessionResumeEnded');
         const labelFallback = isActive
             ? 'In class:'
-            : 'Your class session has ended.';
+            : (isPaused ? 'Your teacher has paused the class.' : 'Your class session has ended.');
         const actionKey = isActive ? 'sessionResumeLeave' : 'sessionResumeContinue';
         const actionFallback = isActive ? 'Leave' : 'Continue independently';
 
@@ -151,7 +176,18 @@
         // straight back. Withhold the button rather than offer a leave that
         // un-does itself; it returns once the session's clock has run out.
         // The ended state's "Continue independently" is unaffected.
-        const withholdAction = isActive && liveClockOpen();
+        // Nor right after an end: the Session Complete page is the student's
+        // screen then, with its own next step (wait for the teacher, see the
+        // work), and the banner's button sat above it out of reach, clearing
+        // only the class link (Codex QA, 18 Dec 2026). Later it is offered
+        // as before.
+        // The device's marker, or the session record's own end time (End's
+        // endTime, the deadline lock's lockedAt): the banner's snapshot can
+        // arrive before app.js writes the marker, and it was drawn with the
+        // button then and kept it (Codex QA on ff6500c, after Lock, Unlock
+        // and End, on both devices that had opened AR).
+        const withholdAction = (isActive && lessonClock) || isPaused ||
+            (isEnded && (lessonJustEnded() || state.endedRecently === true));
         banner.innerHTML = `
             <span class="srb-icon" aria-hidden="true">${isActive ? '●' : '■'}</span>
             <span class="srb-text">
@@ -222,10 +258,14 @@
                 }
                 const data = doc.data() || {};
                 const status = (data.state || 'active').toLowerCase();
+                const ends = Number(data.liveStartTimeMs) + Number(data.durationMs);
+                const endedAt = Date.parse(data.endTime || data.lockedAt || '');
                 renderBanner({
                     ...state,
                     className: data.className || state.className,
                     status: status === 'active' ? 'active' : status,
+                    lessonClockOpen: isFinite(ends) && ends > Date.now(),
+                    endedRecently: isFinite(endedAt) && (Date.now() - endedAt) < 6 * 60 * 60 * 1000,
                 });
             }, (err) => {
                 console.warn('[SessionResume] snapshot error:', err);

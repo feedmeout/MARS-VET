@@ -174,6 +174,7 @@ test('R2-MV-01: leaving writing or changing station cancels review and a stale c
         const app = {
             currentScenario: { id: 's', locations: [{}, {}] }, currentLocationIndex: 0,
             _revisionReadOnly: () => false, _isScenarioCompleted: () => false, _isDesignatedWriter: () => true,
+            _outsideTheLesson: () => false, _writerNotInResearch: () => false,
             _getWritingResponseStats: () => ({ mode: 'text', userText: 'Report' }), saveDraft: assert.fail,
             _isPaperStudent: () => false, _flushDraftAutosave() {}, _relocateChromeIntoScreen() {}, renderCurrentLocation() {}
         };

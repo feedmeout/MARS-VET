@@ -284,7 +284,10 @@ function uncached(r) {
     return r;
 }
 
+// consentRecords: the teams table's membersNotInStudy (18 Dec 2026), read
+// once for the admin; a teacher may not read it and asks nothing.
 const ONCE_AS_ADMIN = {
+    consentRecords: 1,
     teachers: 1, teacherClasses: 1, teacherConditions: 1, teams: 1, sessions: 1, events: 1,
     questionnaires: 3,            // T1, T2 and T3 are three queries
     paper_micro_surveys: 1, paperProgress: 1, observer_codes: 1,
@@ -307,6 +310,7 @@ test('Download all tables, as a teacher: her scoped reads, the refused teachers 
     const lists = { ...ONCE_AS_ADMIN };
     delete lists.teacherClasses;
     delete lists.teacherConditions;
+    delete lists.consentRecords;   // the admin's only
     assert.deepEqual(tally(r.db.gets), {
         ...lists,
         'teachers/teacherA': 1,   // the fallback after the refused list

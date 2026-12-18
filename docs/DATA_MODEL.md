@@ -360,7 +360,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 - **Writers** (teacher only): the hub's `startClassSession` writes the full doc
   (`teacherEmail` was deliberately removed); a prior-active sweep scoped
   `where('teacherId','==',uid)` then per-doc `update({state:'ended',
-  endedReason:'superseded'})`; lock `update({state:'locked', lockedAt})`; unlock
+  endedReason:'superseded'})`; lock `update({state:'locked', lockedAt, pausedCount: FieldValue.increment(1)})`; unlock
   `update({state:'active', lockedAt: FieldValue.delete()})`; end `update({state:'ended',
   endTime})`; a class-deleted end adds `endedReason:'class-deleted'`; class rename
   updates `className`. The revision-marker path
@@ -391,6 +391,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 | `endTime` | ISO \| null | set on End |
 | `state` | `'active'` \| `'locked'` \| `'ended'` (also `'revision'` in the disabled path) | lifecycle |
 | `lockedAt` | ISO string | set on Lock, deleted on Unlock |
+| `pausedCount` | number | the lesson's Locks, counted (absent before the first); a team answer confirmed by a device that had not seen every one is not sent (seam `DECISION-ONE-ANSWER`) |
 | `endedReason` | string | `'superseded'`, `'class-deleted'`, `'superseded-by-other-class'` |
 | `submissions` | array | initialised `[]` (hub.html `startClassSession`, dashboard.js `startNewSession`); no writer that appends to it was found |
 
@@ -494,7 +495,8 @@ The transactional 30 s team-undo window.
   (`undoSubmission`, which refuses a non-`pending` doc); the first device past the
   deadline → a commit transaction `update({status:'final', finalizedAt:
   serverTimestamp, finalizedBy: <that device's studentId>})` (`commitSubmission`), also
-  run as recovery for stale pending docs on the initial listener snapshot.
+  run as recovery for stale pending docs on the initial listener snapshot. A device
+  whose student has withdrawn or declined runs no commit.
 - **Readers**: every teammate via `where('teamId','==',ctx.teamId).onSnapshot`
   (`initPendingSubmissionsListener`), driving the undo strip and final markers.
 - **Erasure** keeps the document and text. At purge `redactReportField` removes
@@ -565,8 +567,22 @@ The transactional 30 s team-undo window.
   locationIndex, decisionId, suggestions: {<role>: optionId}, updatedAt}, {merge:true})`
   (`_publishSuggestion`); whoever holds the Recorder's seat (the Recorder, or the
   teammate the seat passed to, see teamSeats) writes the official answer →
-  `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})`
-  (`_publishOfficialAnswer`).
+  `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})` in a
+  transaction that keeps an answer already there (`_claimOfficialAnswer`). The
+  same transaction reads the running lesson's `classSessions` doc (while its
+  clock runs) and the student's role claim (`marsvet-role-claim`): a locked or
+  ended lesson, or a role the claim no longer gives the student, sends nothing.
+  An answer already there is the team's: the device shows it and logs no
+  `decision_made`. A failed or refused commit is followed by a read of the doc,
+  and while the record cannot be reached the answer waits and is tried again;
+  `decision_made` is logged once the record takes it, with its measures as of
+  the Confirm (seam `DECISION-ONE-ANSWER`). The answer carries the lesson's
+  pauses the device had seen (`pausedCount`); one it missed sends nothing. A
+  waiting answer is kept in `marsvet-pending-team-answer` from the Confirm and,
+  after a reload, sent by the AR page under the same checks in the same running
+  lesson, and the page says so. A lesson that stops (Lock or End) drops it, and
+  any page drops one from a lesson that is not running. Without the record (solo practice, no database)
+  the answer is set as before (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via
   `where('teamId', …).where('scenarioId', …)` in `app.js`.
@@ -581,7 +597,9 @@ The transactional 30 s team-undo window.
 
 - **Path**: `teamSeats/{teamId}__{scenarioId}` — `MARSVET_RecorderSeat.docId`
   (`ar-app/js/recorder-seat.js`), one per team and scenario, from 7 Dec 2026 (seam
-  `RECORDER-SEAT`). Only a device with a team id takes part.
+  `RECORDER-SEAT`). Only a device with a team id takes part, and a device whose
+  student is not in the research only reads it (`watchOnly`, seam
+  `RECORDER-NOT-IN-RESEARCH`): no check-in, beat or seat.
 - **Fields**: `teamId`, `scenarioId`, `firstAt` (the scenario's first check-in),
   `beats` (`{<role>: <the role's last check-in>}`), `seats`
   (`{'<station>': {role, reason: 'silent'|'absent', at}}`, a station's seat once it
@@ -669,14 +687,39 @@ The transactional 30 s team-undo window.
 ### roleRotationHistory
 
 - **Path**: `roleRotationHistory/{teamId}_w{week}`, or `{teamId}_wpending` when the
-  device cannot vouch for the class week (`ar-app/app.js` `_roleCoordDocId`).
+  server's copy of the classes holds no week for the team (`ar-app/app.js`
+  `_roleCoordDocId`, `_classWeekAfterServer`). Until the server's copy has answered,
+  a device reads and writes no claim record and no team entry: the picker waits and
+  a pick is held on the device, then claimed with every check in the verified
+  week's record (`_roleWeekSettled`, `_waitForRoleWeek`; Codex QA on 44e6407: a
+  page opened with the database out had written `{teamId}_wpending` and a second
+  Navigator into the team).
 - **Writers**: the student claim transaction `_claimRole` writes `{teamId, week:
   <confirmed week | null>, roles: {<role>: <S###>}, teamSize: <2 | 3 | 4>, updatedAt:
   serverTimestamp}`. `teamSize` is the team's gating size when the claim was made
   (`_teamSizeForGating`); docs written before the field have none. It
   re-checks `roles[role]` inside the transaction (`'role-taken'`) and releases the
-  claimer's other entries; clearing a pick releases via a transaction too. Teacher: the
-  hub deletes a team's claim docs along with the team.
+  claimer's other entries; clearing a pick releases via a transaction too. `week` is
+  the week of the doc's own id (`_claimDocWeek`), and a claim whose doc the device's
+  coordination left while the transaction was on its way writes nothing there
+  (`'week-moved'`); before 18 Dec 2026 a claim in flight at a week change could stamp
+  the next week on the previous week's doc, so readers take the week from the id
+  (seam `ROLE-WEEK-FROM-ID`). Picks go one at a time per device (`_claimRole`,
+  `_claimRoleNow`); a refused pick returns the page to the role the doc holds for
+  the student. Start and the restored claim at sign-in (`_finalizeRoleClaim`, the
+  retro-claim) never move a held claim to another role (`'held-elsewhere'`), so a
+  stale tab cannot enter as a second role; on Team Setup the page follows the doc
+  (`_settleRoleToRecord`), and the team entry's `members[].role` follows the
+  held role, none included (`_reconcileMemberRole`; seam `ROLE-HELD-ONE`). A page
+  inside the lesson whose role the doc now gives the student elsewhere, or a
+  teammate, goes back to Team Setup (`_leaveLessonIfRoleMoved`); the AR view
+  (`scene-viewer.html`, no `app.js`) follows the record the app names in
+  `marsvet-role-claim` and closes for work behind an opaque overlay
+  (`ar-session-guard.js`). A device whose
+  final S### was reserved after it joined keeps, for the team's records, the
+  provisional id the team and the claim hold, and only its own
+  (`PseudonymisedIds.ownProvisionalFor`, `_keepPublishedId`).
+  Teacher: the hub deletes a team's claim docs along with the team.
 - **Readers**: a team history query `where('teamId','==', teamId)` marks out
   already-played roles; live claims via `doc.onSnapshot`. Four roles operate in every
   team, so in a team of two or three one student's seat holds a pair (Navigator+Narrator;
@@ -1099,7 +1142,7 @@ coded", never 0.
 | `studentId` | `S###` for signed-in students (LA pseudonym), or a `P_`/`k_`-derived free-text pseudonym at a kiosk |
 | `paperStudentId` | bridge field: the paper-arm student's kiosk `P_<hex8>`, so psychometrics join to micro-surveys |
 | `classId`, `condition` | self-described class and arm, from the `marsvet-team` / `marsvet-condition` blobs |
-| `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link |
+| `teacherUid` | **ownership stamp**, absent when no owner is known (then admin-only). Signed in: the class-session link `marsvet-active-class-session.teacherUid`, the value stamped on the student's sessions and events. Kiosk: the teacher signed into the hub on the device (`marsvet-classes-owner-uid`), then the class-session link; with neither, the kiosk keeps the answers in the form and sends nothing until a teacher signs in (seam `KIOSK-OWNER-REQUIRED`) |
 | `sflcas_*`, `wtc_*`, `icl/ecl/gcl_*`, `manip_*` | Likert item scores — the study's primary outcome measures |
 | `age, gender, l1, years_english, prior_ar_experience, prior_vr_experience` | demographics (T1) |
 
@@ -1131,7 +1174,7 @@ coded", never 0.
 | `selfSharedInfo` | bool | manipulation check |
 | `speakingAmount` | number | turn-balance proxy |
 | `teamDiscussed` | bool | collaboration proxy |
-| `teacherUid` | string, optional | **ownership stamp**: the teacher signed into the hub on the kiosk device (`marsvet-classes-owner-uid`), then the class-session link; absent (admin-only) when neither is known. Stamped on the local record, so a retry keeps it |
+| `teacherUid` | string, optional | **ownership stamp**: the teacher signed into the hub on the kiosk device (`marsvet-classes-owner-uid`), then the class-session link; absent (admin-only) when neither is known; the kiosk page (`paper-survey.html`) then does not start a survey (seam `KIOSK-OWNER-REQUIRED`). Stamped on the local record, so a retry keeps it |
 
 ### consents
 
@@ -1142,6 +1185,26 @@ coded", never 0.
   deliberately preserves it as a compliance record.
 - **Rules**: `read` admin-only, no client create (with no writer, the old signed-in create
   only ever admitted forged rows).
+
+### consentRecords
+
+- **Path**: `consentRecords/{uid}`, one per signed-in student account. Writer:
+  `ar-app/js/consent-record.js` (`ConsentRecord.sync`), called when the student
+  consents, declines or withdraws (`ConsentManager.storeConsent` and
+  `revokeConsent` in `app.js`) and when a student signs in on `index.html`.
+- **Fields**: `status` (`consented`, `declined` or `withdrawn`), `dataCollection`
+  (true exactly when consented), `publication` (true only with consent),
+  `noticeVersion` (the consent notice the choice was made on; null for a choice
+  made before the notice was versioned), `updatedAt` (server time).
+- **Meaning**: the student's own choice in the app. The paper consent of a parent
+  or guardian is the consent of record. Only a refusal travels from the account
+  to a device; consent is given on each device, where it also mints the device's
+  pseudonymised id.
+- **Rules**: created and updated only by the account itself (an e-mail or Google
+  account, never an anonymous guest), in the fixed shape above with the server's
+  clock; read by the account and an admin; deleted by an admin only. Not in the
+  erasure cascade: it is what keeps a withdrawal in force. The wipe script clears
+  it with the accounts and its `--preset=demo` keeps it.
 
 ### diagnosticQuizzes / diagnosticResults
 
@@ -1410,7 +1473,12 @@ The GDPR right-to-erasure queue.
   (platform, `YYYY-MM-DD`, each only when given), updatedAt: serverTimestamp, updatedBy:
   uid}`.
 - **Reader**: the same section, which shows the visible studies in `order`, then any
-  archive study with no document yet, then any programme study with none (as planned).
+  archive study with no document yet, then any programme study with none (as planned);
+  and the study selector of both research export panels
+  (`ar-app/analytics/study-windows.js` `readWindows`), which lists every platform study
+  with a day set and cuts an export to its days.
+  A platform study's days come only from `from` and `to` here; `PROGRAMME` holds no days,
+  so a study whose days are not set yet reads "Dates to be set" under a Planned badge.
   Every read in the section, of the layout and of the archive, is
   `get({ source: 'server' })`.
 - **Erasure**: outside the cascade; names and notes the admin typed, no learner data.
@@ -1537,6 +1605,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `marsvet-current-week`, `marsvet-week-highwater` | class-week cache and rollback detector | `app.js` |
 | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window` | live-lesson resume state | `app.js` |
 | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-writing-committed`, `marsvet-writing-deadline`, `marsvet-session-timer`, `marsvet-station-clock`, `marsvet-phase-timer` | scenario progress, drafts, submit markers, timers | `app.js` / timer modules |
+| `marsvet-decisions-answered` | `{ "<teamId or solo>::<scenarioId>": { <decisionId>: <optionId> } }`: the decisions answered on this device, so a reload of the AR view does not offer them again or send the student back for them | `js/pages/scene-viewer/controller.js` |
 | `marsvet-rashomon-shared`, `mvet:tapped:<scene>`, `marsvet:findings:<scene>::<role>`, `marsvet-cases-tiles::<scenario>`, `marsvet-narrative-branching`, `marsvet-role-compliance`, `marsvet-scaffold-override-*` | per-mechanic state | the respective modules |
 
 ### localStorage — queues (unsynced data; always preserved on handover)

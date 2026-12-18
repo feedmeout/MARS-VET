@@ -1876,6 +1876,33 @@ service cloud.firestore {
       allow read: if isExistingAdmin();
     }
 
+    // A signed-in student's own consent choice, one document per account, so
+    // that a refusal made on one device stops collection on every device the
+    // student signs in on (js/consent-record.js). The paper consent of a
+    // parent or guardian is the consent of record; this is the student's own
+    // choice in the app. Written only by the account itself (an e-mail or
+    // Google account: an anonymous guest has no account to carry a choice),
+    // with the server's clock, in a fixed shape: `dataCollection` is true
+    // exactly when the status is 'consented'. Read by the account and by an
+    // admin. Kept through an erasure: it is what keeps a withdrawal in force.
+    match /consentRecords/{uid} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == uid || isExistingAdmin() || isDesignatedAdmin());
+      allow create, update: if isSignedInPerson() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['status', 'dataCollection', 'publication', 'noticeVersion', 'updatedAt']) &&
+        request.resource.data.keys().hasAll(['status', 'dataCollection', 'publication', 'updatedAt']) &&
+        request.resource.data.status in ['consented', 'declined', 'withdrawn'] &&
+        request.resource.data.dataCollection is bool &&
+        request.resource.data.dataCollection == (request.resource.data.status == 'consented') &&
+        request.resource.data.publication is bool &&
+        (request.resource.data.publication == false || request.resource.data.dataCollection == true) &&
+        (request.resource.data.get('noticeVersion', null) == null ||
+          (request.resource.data.noticeVersion is int &&
+           request.resource.data.noticeVersion >= 1 && request.resource.data.noticeVersion <= 99)) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isExistingAdmin();
+    }
+
     // Pre-test surveys
     // No client writes it, so there is no create rule; an open create would
     // only admit forged rows. Historical docs are admin-only.

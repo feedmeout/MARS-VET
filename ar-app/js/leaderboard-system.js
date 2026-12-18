@@ -1908,11 +1908,18 @@ const LeaderboardSystem = {
             // Runs not scored yet because their events are still loading on
             // the local device (_aggregateTeamsFromSessions).
             if (team.loadingRuns) entry.loadingRuns = team.loadingRuns;
+            // No finished run yet: the completion gate keeps an open run out
+            // of scoring, so there is nothing to rate. The team is shown as
+            // pending, not as 0% with a Warning (Codex QA, 18 Dec 2026: four
+            // shares and no report read "0% Sharing · Warning").
+            if (sessions.length === 0) entry.pending = true;
             return entry;
         });
 
-        // Sort by composite score
-        processed.sort((a, b) => b.compositeScore - a.compositeScore);
+        // Sort by composite score; a team still pending goes after every
+        // scored one.
+        processed.sort((a, b) => (a.pending === true) - (b.pending === true)
+            || b.compositeScore - a.compositeScore);
 
         // Assign ranks
         processed.forEach((team, index) => {
@@ -2034,6 +2041,8 @@ const LeaderboardSystem = {
         const alerts = [];
 
         for (const team of allTeams) {
+            // Nothing scored yet: no advice from scores that do not exist.
+            if (team && team.pending === true) continue;
             const alertLevel = this.assessTeamHealth(team);
 
             if (alertLevel !== 'healthy') {
@@ -2285,7 +2294,11 @@ const LeaderboardSystem = {
         ];
 
         const noWeights = {};
-        const rows = teams.map(team => [
+        // A team with no finished run yet (pending) has no score: its
+        // score cells are empty, not 0, as on the board.
+        const rows = teams.map(team => (team.pending === true ? [
+            '', team.teamName, '', '', '', '', '', '', '', '', team.sessionCount || 0, '', '', '', '', ''
+        ] : [
             team.rank,
             team.teamName,
             team.compositeScore,
@@ -2302,7 +2315,7 @@ const LeaderboardSystem = {
             (team.weights || noWeights).turnBalance,
             (team.weights || noWeights).infoSharing,
             (team.weights || noWeights).consensusBonus
-        ]);
+        ]));
 
         // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
         // RFC-4180 quote. team.teamName is attacker-supplied free text. A real

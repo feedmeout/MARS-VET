@@ -128,8 +128,8 @@
         'dash.writing.drafting':    { en: 'Writing: Drafting · {n} words',        el: 'Αναφορά: γράφεται · {n} λέξεις' },
         'dash.writing.draftingOne': { en: 'Writing: Drafting · 1 word',           el: 'Αναφορά: γράφεται · 1 λέξη' },
         'dash.writing.notStarted':  { en: 'Writing: Not started',                 el: 'Αναφορά: δεν ξεκίνησε' },
-        'dash.writing.sentOne':     { en: ' · 1 report sent',                     el: ' · 1 αναφορά στάλθηκε' },
-        'dash.writing.sent':        { en: ' · {n} reports sent',                  el: ' · {n} αναφορές στάλθηκαν' },
+        'dash.writing.sentOne':     { en: ' · 1 other report sent',               el: ' · 1 άλλη αναφορά στάλθηκε' },
+        'dash.writing.sent':        { en: ' · {n} other reports sent',            el: ' · {n} άλλες αναφορές στάλθηκαν' },
 
         // ── The chosen team ─────────────────────────────────────────────
         'dash.aside.aria':          { en: 'Needs attention and the chosen team',  el: 'Χρειάζονται προσοχή και η επιλεγμένη ομάδα' },

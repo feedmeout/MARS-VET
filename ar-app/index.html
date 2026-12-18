@@ -155,6 +155,7 @@
                     <div class="consent-section">
                         <h3 data-i18n="consent.about.heading">About the Study</h3>
                         <p data-i18n="consent.about.body">You are invited to participate in a research study examining collaborative learning in vocational education using mobile augmented reality technology.</p>
+                        <p data-i18n="consent.about.parent">If you are under 18, your parent or guardian also gives their consent on paper before you take part.</p>
                     </div>
 
                     <div class="consent-section">
@@ -164,6 +165,7 @@
                             <li data-i18n-html="consent.data.writing"><strong>Writing samples:</strong> Your written responses during activities</li>
                             <li data-i18n-html="consent.data.collaboration"><strong>Collaboration metrics:</strong> Information sharing, turn-taking patterns</li>
                             <li data-i18n-html="consent.data.progress"><strong>Learning progress:</strong> Scenario completion, vocabulary usage</li>
+                            <li data-i18n-html="consent.data.device"><strong>Device details:</strong> Device type, screen size and language setting, and an error report if the app fails, so we can check that it works on your device</li>
                         </ul>
                     </div>
 
@@ -172,7 +174,7 @@
                         <ul class="consent-list">
                             <li data-i18n="consent.use.improve">To improve the learning experience</li>
                             <li data-i18n="consent.use.research">For academic research on collaborative learning</li>
-                            <li data-i18n="consent.use.anonymized">Data is anonymized before analysis</li>
+                            <li data-i18n="consent.use.pseudonymised">Your data is stored under a code, not your name</li>
                             <li data-i18n="consent.use.publish">Results may be published in academic papers</li>
                         </ul>
                     </div>
@@ -196,24 +198,19 @@
                         <label class="consent-checkbox">
                             <input type="checkbox" id="consent-anonymized-publication">
                             <span class="checkmark"></span>
-                            <span data-i18n="consent.checkbox.publication">I consent to anonymized data being used in publications</span>
-                        </label>
-                        <label class="consent-checkbox optional">
-                            <input type="checkbox" id="consent-audio-recording">
-                            <span class="checkmark"></span>
-                            <span data-i18n-html="consent.checkbox.audio">I consent to audio recording during activities <em>(optional)</em></span>
+                            <span data-i18n="consent.checkbox.publication">I agree that results from my data may be published without my name</span>
                         </label>
                     </div>
 
                     <div class="consent-contact">
-                        <p data-i18n-html="consent.contact"><strong>Questions?</strong> Contact the research team at your institution.</p>
+                        <p data-i18n-html="consent.contact"><strong>Questions?</strong> The study's information sheet, given to you at school, says whom to contact in the research team and how long the data is kept.</p>
                     </div>
                 </div>
 
                 <div class="consent-actions">
                     <button id="consent-decline-btn" class="consent-btn decline" data-on-click="declineConsent()"
                             data-i18n="consent.btn.decline">
-                        Continue as Guest
+                        Continue without the research
                     </button>
                     <button id="consent-accept-btn" class="consent-btn accept" data-on-click="acceptConsent()" disabled
                             data-i18n="consent.btn.accept">
@@ -924,6 +921,9 @@
     <script src="js/guest-mode.js"></script>
     <script src="analytics/erasure-filter.js"></script>
     <script src="analytics/firebase-service.js"></script>
+    <!-- The consent choice kept with the student's account, so a refusal
+         reaches every device they sign in on. After the Firebase SDK. -->
+    <script src="js/consent-record.js"></script>
     <!-- PseudonymisedIds MUST load before la-module.js so the LA module
          can use spec-format (S###/T###/C##) identifiers from the moment
          the participant ID is initialised. -->

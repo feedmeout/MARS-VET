@@ -109,7 +109,7 @@ function loadDashboard({ requestedIds } = {}) {
         },
         console: { log() {}, info() {}, warn() {}, error() {} },
         // Compat-SDK sentinel used by unlockCurrentSession
-        firebase: { firestore: { FieldValue: { delete: () => '__DELETE__' } } },
+        firebase: { firestore: { FieldValue: { delete: () => '__DELETE__', increment: (n) => ({ __increment: n }) } } },
         mvAlert: (msg) => { ctx._alerts.push(msg); },
         mvConfirm: async () => true,
         MutationObserver: function () { return { observe() {} }; },

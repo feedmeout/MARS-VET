@@ -51,6 +51,18 @@
  * (Screen Wake Lock, where the browser has it), so a phone that would
  * otherwise sleep does not hand the seat on.
  *
+ * NOT IN THE RESEARCH. A student who declined or withdrew (js/guest-mode.js)
+ * keeps working with the team, but their device sends nothing that records
+ * them: a report from it is refused (SessionLock), so a Recorder's seat on
+ * it was a report that reached nobody, while the device said it was sent.
+ * Such a device enters with `watchOnly`: it follows the record and reads
+ * the holder like any teammate, and writes nothing to it, no check-in, no
+ * Recorder's beat, no seat as an heir. To the record its Recorder is a
+ * Recorder who never checks in, so the seat passes by the rule above to a
+ * teammate in the research, who writes and sends; nothing in the record or
+ * on a teammate's screen says why. With no such teammate the seat stays
+ * with the Recorder, whose page says that nothing is sent (app.js).
+ *
  * Research record: the heir's device logs `recorder_seat_handover`
  * ({scenario_id, location_index, to_role, reason: 'silent' | 'absent',
  * quiet_seconds}); the answers and reports it sends carry its own role as
@@ -199,6 +211,7 @@
         var c = cur;
         var store = db();
         if (!c || !store || !onScreen()) return;
+        if (!c.roles.length) return;             // watchOnly: nothing to record
         var ts = serverTime();
         if (!ts) return;
         c.lastCheckIn = clock();
@@ -414,7 +427,9 @@
      * Enter a station: check in, and with `listen` follow the record and
      * keep state() current. Within one scenario the record stays; a new
      * scenario starts another.
-     *   opts: { team, scenarioId, locationIndex, roles: [...], listen }
+     *   opts: { team, scenarioId, locationIndex, roles: [...], listen, watchOnly }
+     * `watchOnly` (a student not in the research): follow and read only; the
+     * device checks in under no role, never beats and never takes a seat.
      */
     function enter(opts) {
         if (!opts || !opts.team || opts.team === 'noteam' || !Array.isArray(opts.roles) || !opts.roles.length) { leave(); return null; }
@@ -423,6 +438,8 @@
         if (!store) { leave(); return null; }
         var roles = opts.roles.map(function (r) { return String(r || '').toLowerCase(); }).filter(function (r) { return ROLES.indexOf(r) !== -1; });
         if (!roles.length) { leave(); return null; }
+        // The roles the device writes under and takes a seat as: none, watching.
+        if (opts.watchOnly === true) roles = [];
         var key = docId(opts.team, opts.scenarioId);
         var loc = stationOf(opts.locationIndex);
         var fresh = !cur || cur.key !== key;

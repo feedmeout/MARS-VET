@@ -89,6 +89,8 @@
         createAccountLink:      { en: 'Create account',                                                el: 'Δημιουργία λογαριασμού' },
         tryTheApp:              { en: 'Just want to try the app?',                                     el: 'Θέλεις απλώς να δοκιμάσεις την εφαρμογή;' },
         continueAsGuest:        { en: 'Continue as Guest',                                             el: 'Συνέχεια ως Επισκέπτης' },
+        guestNote:              { en: 'As a guest you practise outside your class team, and nothing is collected for research.',
+                                  el: 'Ως επισκέπτης κάνεις εξάσκηση εκτός της ομάδας της τάξης σου και δεν συλλέγεται τίποτα για ερευνητικούς σκοπούς.' },
         areYouTeacher:          { en: 'Are you a teacher?',                                            el: 'Είστε εκπαιδευτικός;' },
         teacherLoginLink:       { en: 'Teacher Login',                                                 el: 'Σύνδεση Εκπαιδευτικού' },
         startLearning:          { en: 'Start Learning',                                                el: 'Έναρξη Μάθησης' },
@@ -132,6 +134,7 @@
         // Session resume banner (sticky banner showing current class link)
         sessionResumeActive:    { en: 'In class:',                                                     el: 'Στην τάξη:' },
         sessionResumeEnded:     { en: 'Your class session has ended.',                                 el: 'Το μάθημα της τάξης σου τελείωσε.' },
+        sessionResumePaused:    { en: 'Your teacher has paused the class.',                            el: 'Ο/Η εκπαιδευτικός σου σταμάτησε προσωρινά το μάθημα.' },
         sessionResumeLeave:     { en: 'Leave',                                                         el: 'Έξοδος' },
         sessionResumeContinue:  { en: 'Continue independently',                                        el: 'Συνέχισε μόνος/η σου' },
 
@@ -495,6 +498,10 @@
         'consent.about.heading':      { en: 'About the Study',                                              el: 'Σχετικά με τη Μελέτη' },
         'consent.about.body':         { en: 'You are invited to participate in a research study examining collaborative learning in vocational education using mobile augmented reality technology.',
                                         el: 'Προσκαλείσαι να συμμετέχεις σε μια ερευνητική μελέτη που εξετάζει τη συνεργατική μάθηση στην επαγγελματική εκπαίδευση μέσω φορητής επαυξημένης πραγματικότητας.' },
+        // The paper consent of a parent or guardian is the consent of record;
+        // the choice on this screen is the student's own (js/consent-record.js).
+        'consent.about.parent':       { en: 'If you are under 18, your parent or guardian also gives their consent on paper before you take part.',
+                                        el: 'Αν είσαι κάτω των 18 ετών, πριν συμμετάσχεις δίνει γραπτή συναίνεση και ο γονέας ή κηδεμόνας σου.' },
 
         'consent.data.heading':       { en: 'What Data We Collect',                                         el: 'Ποια Δεδομένα Συλλέγουμε' },
         // The "data" sub-items use data-i18n-html so the <strong> labels
@@ -508,11 +515,17 @@
                                         el: '<strong>Δείκτες συνεργασίας:</strong> Ανταλλαγή πληροφοριών, μοτίβα λήψης σειράς' },
         'consent.data.progress':      { en: '<strong>Learning progress:</strong> Scenario completion, vocabulary usage',
                                         el: '<strong>Πρόοδος μάθησης:</strong> Ολοκλήρωση σεναρίου, χρήση λεξιλογίου' },
+        // What la-module.js getDeviceInfo() keeps on each session, and the
+        // error report js/error-reporting.js sends for a consenting student.
+        'consent.data.device':        { en: '<strong>Device details:</strong> Device type, screen size and language setting, and an error report if the app fails, so we can check that it works on your device',
+                                        el: '<strong>Στοιχεία συσκευής:</strong> Τύπος συσκευής, μέγεθος οθόνης και ρύθμιση γλώσσας, καθώς και αναφορά σφάλματος αν η εφαρμογή παρουσιάσει πρόβλημα, ώστε να ελέγχουμε ότι λειτουργεί στη συσκευή σου' },
 
         'consent.use.heading':        { en: 'How Data Is Used',                                             el: 'Πώς Χρησιμοποιούνται τα Δεδομένα' },
         'consent.use.improve':        { en: 'To improve the learning experience',                           el: 'Για τη βελτίωση της εκπαιδευτικής εμπειρίας' },
         'consent.use.research':       { en: 'For academic research on collaborative learning',              el: 'Για ακαδημαϊκή έρευνα στη συνεργατική μάθηση' },
-        'consent.use.anonymized':     { en: 'Data is anonymized before analysis',                           el: 'Τα δεδομένα ανωνυμοποιούνται πριν την ανάλυση' },
+        // Pseudonymised, not anonymised: studentIdClaims links an account to
+        // its S### code.
+        'consent.use.pseudonymised':  { en: 'Your data is stored under a code, not your name',              el: 'Τα δεδομένα σου αποθηκεύονται με έναν κωδικό και όχι με το όνομά σου' },
         'consent.use.publish':        { en: 'Results may be published in academic papers',                  el: 'Τα αποτελέσματα μπορεί να δημοσιευτούν σε ακαδημαϊκές εργασίες' },
 
         'consent.rights.heading':     { en: 'Your Rights',                                                  el: 'Τα Δικαιώματά σου' },
@@ -522,14 +535,17 @@
         'consent.rights.grades':      { en: 'Your grades are not affected by participation',                el: 'Η βαθμολογία σου δεν επηρεάζεται από τη συμμετοχή' },
 
         'consent.checkbox.data':      { en: 'I consent to data collection for research purposes',           el: 'Συναινώ στη συλλογή δεδομένων για ερευνητικούς σκοπούς' },
-        'consent.checkbox.publication': { en: 'I consent to anonymized data being used in publications',    el: 'Συναινώ στη χρήση ανωνυμοποιημένων δεδομένων σε δημοσιεύσεις' },
-        'consent.checkbox.audio':     { en: 'I consent to audio recording during activities <em>(optional)</em>',
-                                        el: 'Συναινώ στην ηχογράφηση κατά τις δραστηριότητες <em>(προαιρετικό)</em>' },
+        'consent.checkbox.publication': { en: 'I agree that results from my data may be published without my name',
+                                        el: 'Συμφωνώ να δημοσιευτούν αποτελέσματα από τα δεδομένα μου χωρίς το όνομά μου' },
 
-        'consent.contact':            { en: '<strong>Questions?</strong> Contact the research team at your institution.',
-                                        el: '<strong>Ερωτήσεις;</strong> Επικοινώνησε με την ερευνητική ομάδα στο εκπαιδευτικό σου ίδρυμα.' },
+        // The information sheet carries the contacts and the retention
+        // period; the notice points to it so the two cannot disagree.
+        'consent.contact':            { en: '<strong>Questions?</strong> The study\'s information sheet, given to you at school, says whom to contact in the research team and how long the data is kept.',
+                                        el: '<strong>Ερωτήσεις;</strong> Το ενημερωτικό έντυπο της μελέτης, που σου δόθηκε στο σχολείο, αναφέρει με ποιον από την ερευνητική ομάδα μπορείς να επικοινωνήσεις και για πόσο διάστημα φυλάσσονται τα δεδομένα.' },
 
-        'consent.btn.decline':        { en: 'Continue as Guest',                                            el: 'Συνέχεια ως Επισκέπτης' },
+        // The consent screen is reached signed in, so declining keeps the
+        // student in class: it is no guest entry (the login page has that).
+        'consent.btn.decline':        { en: 'Continue without the research',                                el: 'Συνέχεια χωρίς την έρευνα' },
         'consent.btn.accept':         { en: 'I Agree & Continue',                                           el: 'Συμφωνώ & Συνέχεια' },
         'consent.required.alert':     { en: 'Please check the required consent boxes to continue.',         el: 'Τσέκαρε τα απαιτούμενα κουτάκια συναίνεσης για να συνεχίσεις.' },
 
@@ -675,6 +691,8 @@
         'leaderboard.stat.topScore':    { en: 'Top Score', el: 'Κορυφαίος Βαθμός' },
         'leaderboard.stat.healthy':     { en: 'Healthy', el: 'Υγιείς' },
         'leaderboard.stat.warning':     { en: 'Warning', el: 'Προσοχή' },
+        'leaderboard.pending': { en: 'Pending', el: 'Σε αναμονή' },
+        'leaderboard.pending.rec': { en: 'No result yet: the team is scored once it sends its first report or finishes the scenario.', el: 'Δεν υπάρχει ακόμα αποτέλεσμα: η ομάδα βαθμολογείται όταν στείλει την πρώτη της αναφορά ή ολοκληρώσει το σενάριο.' },
         'leaderboard.stat.critical':    { en: 'Critical', el: 'Κρίσιμα' },
         // An example class, not the student's run: the student widget
         // shows the note only over sample data (js/leaderboard-ui.js).
@@ -861,7 +879,8 @@
         'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
         'decision.answeredByTeam':      { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-        'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
+        'decision.notInResearchSender': { en: "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.", el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
+        'decision.seatTaken': { en: "You send the team's answer here, in place of the Recorder.", el: 'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.' },
         // Feedback-impact lines (student-progress.html renderFeedback).
         'progress.feedbackImpact.excellent': { en: 'Outstanding impact — your work met a professional standard.', el: 'Εξαιρετική επίδραση — η δουλειά σου έφτασε σε επαγγελματικό επίπεδο.' },
         'progress.feedbackImpact.good':      { en: 'Positive impact — solid professional conduct.', el: 'Θετική επίδραση — σταθερή επαγγελματική συμπεριφορά.' },
@@ -880,8 +899,11 @@
 
         // Misc student-facing strings rendered from JS (app.js, decision-system.js,
         // team-manager-ui.js — all loaded alongside window.i18nT on index.html).
-        'consent.guest.confirm':      { en: 'You will use the app as a guest. The app will work normally, but no data will be collected for research purposes.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?',
-                                        el: 'Θα χρησιμοποιήσεις την εφαρμογή ως επισκέπτης. Η εφαρμογή θα λειτουργεί κανονικά, αλλά δεν θα συλλέγονται δεδομένα για ερευνητικούς σκοπούς.\n\nΜπορείς να αλλάξεις αυτή την απόφαση αργότερα.\n\nΘέλεις να συνεχίσεις ως επισκέπτης;' },
+        // Said before the choice, on the consent screen, which only a
+        // signed-in student reaches: the roster places them on their team
+        // whatever they choose (app.js _isGuestSolo).
+        'consent.guest.confirm':      { en: 'You will not take part in the research. You can still work with your class team, and nothing you do is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue without the research?',
+                                        el: 'Δεν θα συμμετέχεις στην έρευνα. Μπορείς να δουλεύεις κανονικά με την ομάδα της τάξης σου και τίποτα από όσα κάνεις δεν συλλέγεται για ερευνητικούς σκοπούς.\n\nΜπορείς να αλλάξεις αυτή την απόφαση αργότερα.\n\nΘέλεις να συνεχίσεις χωρίς την έρευνα;' },
         'decision.noPoints':          { en: 'No points earned',                                            el: 'Χωρίς πόντους' },
         'decision.points':            { en: 'points',                                                     el: 'πόντοι' },
         'progress.stat.groupLabel':   { en: 'Your progress stats',                                        el: 'Τα στατιστικά προόδου σου' },
@@ -955,6 +977,13 @@
         'onboard.role.taken':         { en: '— taken by a teammate',                                   el: '— τον έχει πάρει συμπαίκτης' },
         'onboard.role.played':        { en: '— already played, pick a new one',                        el: '— τον έχεις ήδη κάνει, διάλεξε άλλον' },
         'onboard.role.takenToast':    { en: 'A teammate just took that role — pick another.',          el: 'Αυτός ο ρόλος μόλις επιλέχθηκε από συμπαίκτη — διάλεξε άλλον.' },
+        // The week not verified yet (app.js _waitForRoleWeek): the picker
+        // offers no role, a pick is held, and Start waits for the record.
+        'onboard.role.waitingWeek':   { en: '— waiting for your class',                                el: '— περιμένει την τάξη σου' },
+        'onboard.role.waitingWeekToast': { en: 'Your class cannot be reached yet, so the role is not saved. It is saved when the connection is back, if it is still free.',
+                                        el: 'Η τάξη σου δεν είναι ακόμη διαθέσιμη, οπότε ο ρόλος δεν αποθηκεύτηκε. Θα αποθηκευτεί μόλις επανέλθει η σύνδεση, αν είναι ακόμη ελεύθερος.' },
+        'onboard.role.waitingWeekStart': { en: 'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.',
+                                        el: 'Η τάξη σου δεν είναι ακόμη διαθέσιμη, οπότε ο ρόλος σου δεν μπορεί να ελεγχθεί. Πάτησε ξανά «Ξεκίνα» μόλις επανέλθει η σύνδεση.' },
         'onboard.role.playedToast':   { en: 'You already had the role in an earlier week — choose one you have not tried.',
                                         el: 'Είχες ήδη αυτόν τον ρόλο σε προηγούμενη εβδομάδα — διάλεξε έναν που δεν έχεις δοκιμάσει.' },
         // The constrained picker refused a claim that would leave a teammate
@@ -978,6 +1007,10 @@
         'team-code.checking':         { en: 'Checking…',                                                   el: 'Έλεγχος…' },
         'team-code.verifyBtn':        { en: 'Verify Code',                                                 el: 'Έλεγχος κωδικού' },
         'app.consentStatus.guest':    { en: 'Guest mode — no data is being collected.',                    el: 'Λειτουργία επισκέπτη — δεν συλλέγονται δεδομένα.' },
+        // A signed-in student who declined or withdrew, in their class team
+        // (updateConsentManagementUI).
+        'app.consentStatus.notInStudy': { en: 'You are not taking part in the research. You can keep working with your team, and nothing is saved from you for the research.',
+                                        el: 'Δεν συμμετέχεις στην έρευνα. Μπορείς να συνεχίσεις να δουλεύεις με την ομάδα σου και δεν αποθηκεύεται τίποτα από εσένα για την έρευνα.' },
         'app.consentStatus.active':   { en: 'Data collection is active.',                                  el: 'Η συλλογή δεδομένων είναι ενεργή.' },
 
         // ====== Student app shell — landing / scenario list / writing /
@@ -1168,6 +1201,10 @@
         'team.membershipLost':          { en: 'Your teacher changed your team. If you were placed on another team you will join it automatically — otherwise wait to be assigned.',
                                           el: 'Ο/Η εκπαιδευτικός σου άλλαξε την ομάδα σου. Αν σε έβαλε σε άλλη ομάδα, θα μπεις σε αυτήν αυτόματα — αλλιώς περίμενε να σου οριστεί ομάδα.' },
         'team.membershipLostTitle':     { en: 'Team changed',                                               el: 'Αλλαγή ομάδας' },
+        // A page inside the lesson whose role moved to another window or device.
+        'team.roleMovedElsewhere':      { en: 'Your role changed in another window or on another device, so the lesson closed here. Team Setup shows the role you hold now.',
+                                          el: 'Ο ρόλος σου άλλαξε σε άλλο παράθυρο ή σε άλλη συσκευή, γι\' αυτό το μάθημα έκλεισε εδώ. Η οθόνη «Η ομάδα σου» δείχνει τον ρόλο που έχεις τώρα.' },
+        'team.roleMovedElsewhereTitle': { en: 'Role changed',                                               el: 'Αλλαγή ρόλου' },
         'writing.templateAria':       { en: 'Fill in the team response template',                          el: 'Συμπλήρωσε το πρότυπο απάντησης της ομάδας' },
         'panel.sharedDone':           { en: '✓ Shared!',                                                   el: '✓ Το είπες!' },
         'scenarios.noneForSubject':   { en: 'No scenarios available for the chosen subject. Please select a different subject.',
@@ -1336,12 +1373,29 @@
                                           el: 'Μία αναφορά ακόμη' },
         'app.reportStillMissing':     { en: 'One location still needs its report. You have been taken back to it — finish it and the scenario will complete.',
                                           el: 'Ένας σταθμός θέλει ακόμα την αναφορά του. Σε φέραμε πίσω σε αυτόν — τελείωσέ τον και το σενάριο θα ολοκληρωθεί.' },
+        // More than one report missing, and the message for a teammate who
+        // does not write the report (proceedAfterWriting).
+        'app.reportsStillMissingTitle': { en: '{n} reports left',
+                                          el: '{n} αναφορές ακόμη' },
+        'app.reportsStillMissing':    { en: '{n} stations still need their reports. You are back at the first one: write and send it, then the next.',
+                                          el: '{n} σταθμοί θέλουν ακόμα την αναφορά τους. Επέστρεψες στον πρώτο: γράψε και στείλε την αναφορά του και μετά την επόμενη.' },
+        'writing.notInResearchWriter': { en: 'You are not taking part in the research, so your device does not send the team\'s report. It passes to a teammate who takes part, and they write and send it. If nobody in your team takes part, tell your teacher.', el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την αναφορά της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει, και αυτό τη γράφει και τη στέλνει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
+        'writing.notInResearchWatcher': { en: 'You are not taking part in the research, so your device does not send the report.', el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την αναφορά.' },
+        'writing.reportNotSent': { en: 'Your report is not sent.', el: 'Η αναφορά σου δεν στάλθηκε.' },
+        'app.reportStillMissingTeam': { en: 'Your team still has to send the station\'s report, so you are back at the station. The {role} writes it: tell them what your role found.',
+                                          el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο {role}: πες του τι βρήκε ο ρόλος σου.' },
+        'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The {role} writes them: tell them what your role found.',
+                                          el: 'Η ομάδα σου έχει ακόμα {n} αναφορές να στείλει. Επέστρεψες στον πρώτο σταθμό που δεν έχει αναφορά. Τις γράφει ο {role}: πες του τι βρήκε ο ρόλος σου.' },
+        // Another week tapped during a lesson (loadScenarioList).
+        'app.scenarioNotThisLesson':  { en: 'Your class is working on "{scenario}" in the lesson now. You can look back at other weeks when the course is finished.',
+                                          el: 'Η τάξη σου δουλεύει τώρα στο μάθημα στο «{scenario}». Μπορείς να ξαναδείς τις άλλες εβδομάδες όταν ολοκληρωθεί το πρόγραμμα.' },
+        'scenarios.a11y.notThisLesson': { en: 'not in the lesson now',                                     el: 'όχι στο τωρινό μάθημα' },
         'app.scenarioLockedUntilWeek': { en: 'The scenario is locked until Week {week}. Your teacher will unlock it when ready.',
                                           el: 'Αυτό το σενάριο είναι κλειδωμένο μέχρι την Εβδομάδα {week}. Ο/Η εκπαιδευτικός σου θα το ξεκλειδώσει όταν έρθει η ώρα.' },
         'app.draftSaveQuotaFull':     { en: 'Could not save your draft — your device storage may be full. Free up some space or copy your response somewhere safe.',
                                           el: 'Δεν ήταν δυνατή η αποθήκευση του προχείρου — ο αποθηκευτικός χώρος της συσκευής σου ίσως είναι γεμάτος. Ελευθέρωσε χώρο ή αντίγραψε την απάντησή σου κάπου ασφαλές.' },
-        'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. The app will continue to work normally, but no data will be collected.',
-                                          el: 'Η συγκατάθεσή σου έχει αποσυρθεί. Η εφαρμογή θα συνεχίσει να λειτουργεί κανονικά, αλλά δεν θα συλλέγονται δεδομένα.' },
+        'app.consentWithdrawn':       { en: 'Your consent has been withdrawn. You can keep using the app and working with your team, and nothing more is saved from you for the research.',
+                                          el: 'Η συγκατάθεσή σου αποσύρθηκε. Μπορείς να συνεχίσεις να χρησιμοποιείς την εφαρμογή και να δουλεύεις με την ομάδα σου, και δεν αποθηκεύεται τίποτα άλλο από εσένα για την έρευνα.' },
         'app.erasureSaveFailed':      { en: 'Your deletion request could not be saved. Please try again with an internet connection.',
                                           el: 'Το αίτημα διαγραφής σου δεν αποθηκεύτηκε. Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.' },
         'app.noWritingTask':          { en: 'No writing task for the current location',                       el: 'Δεν υπάρχει εργασία γραφής για αυτόν τον σταθμό.' },

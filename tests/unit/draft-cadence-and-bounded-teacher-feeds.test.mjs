@@ -107,8 +107,9 @@ function fakeClock(startMs) {
 
 const DRAFT_METHODS = [
     '_publishDraft() {', '_draftLocationKey() {', '_flushDraftPublish() {',
-    '_cancelDraftPublish() {', '_sendDraftNow() {', '_ensureDraftInputWired() {',
+    '_cancelDraftPublish() {', '_sendDraftNow(opts = {}) {', '_ensureDraftInputWired() {',
     '_teamDraftId() {', '_teamDraftIdFor(scenarioId, locationIndex) {',
+    '_formHoldsNoWork(fields, checks, text) {',
 ];
 
 function recorder() {
@@ -148,9 +149,17 @@ function recorder() {
         _collectionWithdrawn: () => state.withdrawn,
         _revisionReadOnly: () => false,
         _teamChannelKey: () => 'team_1',
+        // In the lesson's own scenario (LESSON-SCENARIO-ONLY).
+        _outsideTheLesson: () => false,
         _getDb: () => db,
         collectWritingResponse: () => state.text,
         _draftWriterUid: () => 'uid-recorder',
+        // Nothing sent from this station yet (the submit receipt).
+        _stationReportSent: () => false,
+        // The student types into the form here (_noteWritingInput marks it).
+        _editedSinceOpen: true,
+        // The phone's own save, flushed with the broadcast (not counted here).
+        _flushDraftAutosave() {},
     });
     const fire = (bag, type, ev) => (bag[type] || []).forEach((fn) => fn(ev || {}));
     const keystroke = (ch) => { state.text += ch; fire(on.wa, 'input'); };

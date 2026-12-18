@@ -102,7 +102,7 @@ function loadDashboard() {
             body: { appendChild: (n) => ctx._popups.push(n) },
         },
         console: { log() {}, info() {}, warn() {}, error() {} },
-        firebase: { firestore: { FieldValue: { delete: () => '__DELETE__' } } },
+        firebase: { firestore: { FieldValue: { delete: () => '__DELETE__', increment: (n) => ({ __increment: n }) } } },
         mvAlert: (m) => ctx._alerts.push(m),
         mvConfirm: async () => true,
         MutationObserver: function () { return { observe() {} }; },

@@ -224,8 +224,39 @@ test('every seam is published, including the two that were stranded', () => {
     // pages under the header, as Decide does; dated by the deploy.
     // DECIDE-CLOSES: a suggestion closes the Decide card, and the team's
     // answer is said when it comes in; dated by the deploy.
+    // DEVICE-INFO-MINIMAL, CONSENT-FOLLOWS-ACCOUNT, KIOSK-OWNER-REQUIRED: the
+    // consent notice and kiosk owner changes of 18 Dec 2026.
+    // LANGUAGE-AIM: the task's language aim stays under its first sentence
+    // over the template, and prints on the kit; dated by the deploy.
+    // STARTERS-BY-GENRE: the sentence starters follow the task's genre, and
+    // print on the kit; hint_usage's starter dates it in the AR arms.
+    // WORD-BANK-B1: two B1 support terms at each of the two stations whose
+    // words were all B2; wordBankTermsCount dates it there.
+    // STRUCTURED-TYPING-TURNS: typing in the structured template counts as
+    // typing turns, as in the free-writing box; dated by the deploy.
+    // REPORT-CREDIT-RECORDER: the exports credit a team report to the
+    // session of the student who submitted it, not of the committing device.
+    // DECIDE-AT-ITS-STATION: a decision opens only at its own station; dated
+    // by the deploy.
+    // LESSON-SCENARIO-ONLY: during a live lesson only its scenario opens for
+    // work; dated by the deploy.
+    // LOCK-IS-A-PAUSE: a teacher's Lock mid-lesson reads "Class paused", and
+    // the banner offers no Leave in a running lesson; dated by the deploy.
+    // END-CAPTURE-ANY-PAGE: the end hands the report in under an open
+    // review, from the station page, at an End during a pause, from the AR
+    // view, after a reload and from Team Setup; a reopened report never
+    // overwrites the team's answers.
+    // DECISION-ONE-ANSWER: one team answer and one decision_made across tabs;
+    // dated by the deploy.
+    // ROLE-HELD-ONE: the weekly claim record decides the role a page shows
+    // and Start enters with; a stale tab follows it; dated by the deploy.
+    // ROLE-WEEK-FROM-ID: a claim record's week is the one in its id; dated
+    // by the deploy.
+    // RECORDER-NOT-IN-RESEARCH: a Recorder who is not in the research keeps
+    // no seat, so a teammate in the research writes and sends; dated by the
+    // deploy, and recorder_seat_handover marks each station.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,DECIDE-CLOSES,DECIDE-PAGE,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,LIVELY-ALL,LIVELY-WEEK0,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-SEAT,REPORT-UNTIMED,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,CONSENT-FOLLOWS-ACCOUNT,DECIDE-AT-ITS-STATION,DECIDE-CLOSES,DECIDE-PAGE,DECISION-ONE-ANSWER,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,END-CAPTURE-ANY-PAGE,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-OWNER-REQUIRED,LANGUAGE-AIM,LESSON-SCENARIO-ONLY,LIVELY-ALL,LIVELY-WEEK0,LOCK-IS-A-PAUSE,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-NOT-IN-RESEARCH,RECORDER-SEAT,REPORT-CREDIT-RECORDER,REPORT-UNTIMED,ROLE-HELD-ONE,ROLE-WEEK-FROM-ID,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STARTERS-BY-GENRE,STRUCTURED-TYPING-TURNS,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE,WORD-BANK-B1');
 });
 
 test('demo consent placement has an approximate boundary without changing logged values', () => {

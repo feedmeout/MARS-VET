@@ -418,6 +418,9 @@ function writingGate({ demo, role }) {
         _seedFallbackFromRecorder() {}, _publishDraft() {},
         _roleLabel: (r) => r,
         _applyDemoWriterNote: (show) => calls.push('demo-note:' + show),
+        // A student in the research (RECORDER-NOT-IN-RESEARCH).
+        _collectionWithdrawn: () => false,
+        _writerNotInResearch: () => false,
     });
     app._applyWritingRoleGate();
     return { app, calls, saving, banner: doc.getElementById('writing-role-gate') };

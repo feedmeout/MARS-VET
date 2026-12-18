@@ -345,14 +345,25 @@ is already held. Teardown is `_teardownLiveSession`.
   independently" banner at the top of the page (in its flow since
   8 December 2026; it stuck to the top of the screen), with its own `onSnapshot` on
   `classSessions/{sessionId}`; `adoptSession()` re-points
-  after admission; the Leave button is withheld while the live clock is open;
-  `_watchedSessionId` is released on action so a same-id re-admission can re-arm.
+  after admission; the Leave button is withheld while the lesson's clock is
+  open, read from the app's live cache or from the session record's own
+  `liveStartTimeMs + durationMs` (an Unlock's snapshot can reach the banner
+  before the app re-writes the cache); a teacher's Lock while that clock runs
+  reads "Your teacher has paused the class." with no button (seam
+  `LOCK-IS-A-PAUSE`), and so does an end for six hours after the device saw
+  it (`marsvet-live-session-ended`) or after the record's own `endTime` /
+  `lockedAt` (the banner's snapshot can arrive before the marker), when the
+  Session Complete page holds the next step; later "Continue independently"
+  is offered as before; `_watchedSessionId` is released on action so a same-id
+  re-admission can re-arm.
 - **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
   loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /
   `liveSessionEnded()` from localStorage and shows a non-dismissable
   overlay, and arms one `onSnapshot` on the linked `classSessions/{sessionId}`
   that does `window.location.replace('index.html')` on a mid-lesson
-  lock or end. The attach waits for `FirebaseService.isInitialized` so
+  lock or end, and closes the page for work when an active lesson's doc
+  (or the class link, on entry) names another scenario than the page's.
+  The attach waits for `FirebaseService.isInitialized` so
   persistence is enabled first.
 
 ---
@@ -379,10 +390,25 @@ numbers.
   `autoSubmitAt` gets **no** correction and expires immediately; modest skew is
   left alone, being indistinguishable from joining late. `getElapsed()` floors at
   0 and subtracts `clockSkewMs`.
-- **Expiry** (`handleExpiration`) is one-shot. `autoSubmitWriting()` runs only
-  when the writing screen is active — stale inputs from a previous location must
-  not be filed under the current index — and reads whichever surface is live
-  (`#team-response` free text or `#structured-response` for HIGH scaffolding).
+- **Expiry** (`handleExpiration`) is one-shot. `autoSubmitWriting()` reads
+  the writing screen when it is active — stale inputs from a previous location
+  must not be filed under the current index — and reads whichever surface is
+  live (`#team-response` free text or `#structured-response` for HIGH
+  scaffolding). Off that screen it asks `app._openSavedReportForCapture()`,
+  which reopens the page quietly (no reading time, no writing start) on the
+  station's OWN saved draft (`responses[scenario][scenario-locN]`), only on the
+  writing device in the research and only when nothing for the station was sent
+  (`_stationReportSent`): after a pause and Unlock the team is back on the
+  station page. Under Submit's open review the end closes the review as "keep
+  editing" (`_cancelSubmitReview`) and captures; a submission past its review is
+  left alone. Every end path calls `app._captureAtLessonEnd`, which runs
+  `handleExpiration` once (`warnings.expiredShown`) whether or not the clock
+  is running: End during a pause, from the AR view (the AR page sends the
+  student back to the app), after a reload, and on Team Setup after browser
+  Back. With no station in memory, `_restoreStationForCapture` takes the one in
+  `marsvet-active-scenario`, only for the ending lesson's scenario, with the
+  role kept there, and starts the analytics session so the report reaches
+  Grading (seam `END-CAPTURE-ANY-PAGE`).
   Empty logs `session_expired_no_submission` instead of a junk row; non-empty
   does a silent `saveDraft(true)` then `app.submitWritingTask(true)`. Then
   `app._endPhaseLog('session expired')`, the `session_expired` LA event, and the
@@ -476,7 +502,9 @@ retraction hole). Teachers may correct or clear anything.
   → `_onTeamMembershipLost`); treats a `permission-denied` stream error as the
   removal signal (rules key the read on roster membership and
   Firestore cancels a denied listener); refreshes the device's team mirror so
-  late-joining teammates become visible to size-dependent gates; and applies
+  late-joining teammates become visible to size-dependent gates, and Team
+  Setup's "Members: n/m" with it (`_refreshTeamMembersCount`; it was written
+  once at join, so four teammates read four different counts); and applies
   teacher condition corrections live via `ConditionSystem.setCondition`, which
   can eject a paper-arm student to their profile mid-session.
 
@@ -531,7 +559,14 @@ an undo, `onFinal` fires the analytics commit on the transaction winner's flip.
 **Undo** is a delete transaction (`undoSubmission`; idempotent, loses
 the race to commit silently). **Commit** is a transaction flipping
 `status:'final'` plus `finalizedAt`/`finalizedBy` (`commitSubmission`);
-the first device past the deadline wins. The recovery scan auto-commits stale
+the first device past the deadline wins, and the winner is the one device that
+logs the report's `writing_submission`, under its own session, with the
+submitter in `data.recorderStudentId`. A device whose student has withdrawn or
+declined does not commit (`commitSubmission` returns `consent-withdrawn`
+before any transaction), since it could not record the report: the report
+waits for a consenting teammate's timer, or for the rescue on the next load of
+a team device. The research exports credit the report to the submitter's
+session (`ar-app/analytics/report-credit.js`, seam `REPORT-CREDIT-RECORDER`). The recovery scan auto-commits stale
 pendings on the initial snapshot only, with staleness measured from the
 document's *server* timestamp when present so a fast teammate clock
 cannot destroy the team's undo window. `app.js` races the write against
@@ -562,7 +597,37 @@ hides or the station changes, on every keystroke via a delegated
 `{teamId, scenarioId, locationIndex, text (sliced to 48000), role:'recorder',
 updatedAt}` plus `fields`/`checks`/`fieldCount`/`checkCount` when the structured
 template is on screen. Suppressed on consent withdrawal, in read-only
-revision, and on the `'noteam'` channel.
+revision, on the `'noteam'` channel, and once the station's report was sent
+from the device (`_stationReportSent`). A form the writer has not typed into
+since it opened (`_editedSinceOpen`, set by `_noteWritingInput`) is sent only
+when the station has no team draft yet (`_teamDraftWritten`; a failed read
+counts as one): opening a report never sends an older copy, or the bare
+template, over the team's draft, an emptied one included, and a fresh station
+still gets its first document for the idle-writer card.
+
+The device's own copy: `saveDraft` saves a second after the last key and also
+as the page hides or unloads (`_flushDraftAutosave` on `visibilitychange` and
+`pagehide`), and records when (`marsvet-response-times`, beside the drafts).
+`_recoverDraftFromTeam` reads the station's document once a few seconds
+(`_readTeamDraft`, shared by the station page, once per station, the writing
+page and the broadcast check) and, for the writing device in the research, an
+unsent station of the lesson, and a document of the same scenario and station
+that is not submitted, takes it as the device's draft when the device holds
+none, or holds an older one than the document's `updatedAt`, including one the
+writer emptied (only typing empties the document, by the rule above). A copy
+saved before the times were recorded stays the device's. On the writing page,
+while nothing is typed, the form shows the device's copy
+(`_fillFormFromOwnCopy`). On Team Setup ("Continue where you left off") the
+Recorder's record of the station (`marsvet-active-scenario`) is brought up to
+the team's the same way (`_prefetchSetupDraft`), so the end can hand the report
+in without Continue.
+
+Tabs of one browser at the end: each tab records where it is
+(`marsvet-tab-<id>`, on every screen change and every 15 s, removed as it
+closes). A tab off the writing page leaves the station to a tab on it and logs
+nothing (`_otherTabWritingHere`); the first tab to hand the station's report in
+takes it for the lesson (`marsvet-end-capture-<draft id>`, `_takeEndCapture`),
+and another sends and logs nothing (`_endCaptureTakenElsewhere`).
 
 Watchers: `_subscribeTeamDraft` mirrors the document into read-only
 surfaces via `_applyDraftToReadOnlyForm`; mirrored checkboxes are `aria-disabled`
@@ -664,6 +729,22 @@ app hands it on by itself, and nothing on the screen asks the team to.
   logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
   the cache or carrying the device's own pending write, and a device off screen
   takes no seat, so an offline phone or one in a pocket hands nothing on.
+- **Not in the research** (seam `RECORDER-NOT-IN-RESEARCH`). A student who
+  declined or withdrew (`js/guest-mode.js`) enters with `watchOnly`
+  (`app.js _enterSeat`, from `_collectionWithdrawn`; `scene-viewer.html
+  enterSeat`, from `MARSVET_isGuestMode`): the device follows the record and
+  reads the holder, and writes nothing to it, no check-in, no beat, no seat as
+  an heir. Their report would be refused anyway (`SessionLock`), so a Recorder
+  in that state is, to the record, a Recorder who never checks in: the seat
+  passes to a teammate in the research, who writes and sends. Until it does,
+  or with nobody to take it, the Recorder's writing page says that nothing is
+  sent (`writing-unsent-note`) and Submit refuses with the same words
+  (`_writerNotInResearch`). At a decision the device never sends the team's
+  answer (`decision-system.js _canSubmit`, `selectOption`): it suggests,
+  sending nothing, and its Recorder reads why (`decision.notInResearchSender`). The heir's note reads "You write the team's report
+  here, in place of the Recorder." (and "You send the team's answer …" at a
+  decision), with no reason, so nothing on a teammate's screen tells a
+  withdrawal from an absence.
 - **Not run** in the open demo (its Recorder is simulated), without a team id, or
   without Firestore; the Recorder then keeps the seat. No role's piece of the
   story moves with it.
@@ -866,7 +947,12 @@ Nudges are deliberately not rendered here; `collaboration-ui` owns that toast.
 (`initCASESFramework()` and `startScenario()`).
 
 - **Typing and turn analytics**: `trackTypingActivity` is bound to the
-  writing textarea's `input` event (`app.js`). One turn per 5 s window
+  `input` event of both writing surfaces (`app.js` `showWritingTask`): the
+  free-writing textarea passes its text, and the structured template of the
+  full-support weeks passes the words typed into its blanks
+  (`_getWritingResponseStats().userText`), never its printed labels, so
+  `turn_balance` counts typing turns the same way at every support level
+  (seam `STRUCTURED-TYPING-TURNS`). One turn per 5 s window
   — the CASES `collaborative_contribution` call shares the same
   throttle as `recordTurn`, so a sentence is one turn, not dozens.
   That CASES payload carries `locationIndex`, because
@@ -952,6 +1038,12 @@ the symmetric sharing gate reads. On top of that, per surface:
   an arm (`ConditionSystem.getCondition`, then the `marsvet-condition` blob;
   reads only), else the cached preset if it is a known id.
 - **Demo mocks** always score with the default.
+- **A team with no finished run** (only open runs, which the completion gate
+  keeps out of scoring) is `pending` in `processTeamsForLeaderboard`: the
+  hub's board shows "Pending" with no score, trend or health verdict and
+  lists it after the scored teams, `generateHealthAlerts` raises nothing for
+  it, the average, top score and health counts leave it out, and the CSV
+  leaves its score cells empty. Before, it read 0% with a Warning.
 
 **What is recorded.** Every scored record carries `weights: {preset, wordCount,
 turnBalance, infoSharing, consensusBonus}` in whole points

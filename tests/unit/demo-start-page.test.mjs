@@ -4,12 +4,20 @@
  * A partner on a call must be able to say from demo.html what MARS-VET is, for
  * whom, and what a lesson looks like, so the page has a heading and three sentences
  * on what it is; a picture of a station; three numbered paths, each with its time
- * and what you will see; a language switch (EN | ΕΛ) that follows the browser until
- * the visitor picks one and carries the choice into the student demo; the
+ * and what you will see; a language switch that follows the browser until the
+ * visitor picks one and carries the choice into the student demo; the
  * role-divided note and "What students agree to", the app's own consent text.
  * demo-storage.js keeps the language through the open demo's first wipe: otherwise a
  * fresh browser's first visit would open the student demo in English whatever the
  * page said.
+ *
+ * The switch is the student pages' own «ΕΛ | EN» (the owner's decision of 18
+ * December 2026, MV-X-51: one order everywhere): the shared mv-lang-switch markup
+ * and lang-switch.css, Greek first, the option in use marked by js/lang-switch.js.
+ * Rewritten on purpose: the page had its own «EN | ΕΛ» switch, English first, and
+ * this file pinned that order. The page keeps its own language memory and its
+ * default (the browser's language until the visitor picks one). The two switch
+ * cases fail against the page before that change: 2 of 2.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -66,9 +74,101 @@ test('every English text has its Greek, and the Greek no longer calls the teache
     assert.deepEqual(missing, []);
     assert.doesNotMatch(T.el.p2p, /στα αγγλικά/);
     assert.match(T.el.p2p, /^Περίπου 3 λεπτά\./);
-    assert.match(DEMO, /<button type="button" data-lang="en" aria-pressed="true" aria-label="English">EN<\/button>/);
-    assert.match(DEMO, /<button type="button" data-lang="el" aria-pressed="false" aria-label="Ελληνικά">ΕΛ<\/button>/);
     assert.match(DEMO, /var browserLang = \/\^el\\b\/i\.test\(navigator\.language \|\| ''\) \? 'el' : 'en';/);
+});
+
+test('the language switch is the student pages\' «ΕΛ | EN», Greek first', () => {
+    // Rewritten on purpose (MV-X-51): the page's own switch was «EN | ΕΛ».
+    const head = DEMO.slice(0, DEMO.indexOf('</head>'));
+    assert.match(head, /<link rel="stylesheet" href="lang-switch\.css">/, 'styled from the first paint');
+    assert.match(head, /<script src="js\/lang-switch\.js"><\/script>/, 'marks the option in use');
+    const at = DEMO.indexOf('class="mv-lang-switch"');
+    assert.ok(at > 0, 'the shared switch');
+    const markup = DEMO.slice(at, DEMO.indexOf('</div>', at));
+    assert.match(markup, /role="group" aria-label="Language"/);
+    assert.ok(markup.indexOf('>ΕΛ</button>') > 0 && markup.indexOf('>EN</button>') > markup.indexOf('>ΕΛ</button>'), 'Greek first');
+    assert.match(markup, /class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά"/);
+    assert.match(markup, /class="mv-lang-opt" data-lang="en" lang="en" aria-label="English"/);
+    assert.doesNotMatch(DEMO, /class="lang"|\.lang button/, 'nothing left of the page\'s own switch');
+});
+
+/**
+ * The page's language code and the shared switch, run on a stub page: the
+ * browser's language, the tab's stored choice, the two options.
+ */
+function demoPage({ browser = 'en-GB', chosen = null } = {}) {
+    const clicks = {};
+    const option = (lang) => {
+        const attrs = { 'data-lang': lang, 'aria-pressed': lang === 'en' ? 'true' : 'false' };
+        return {
+            attrs,
+            getAttribute: (k) => (k in attrs ? attrs[k] : null),
+            setAttribute: (k, v) => { attrs[k] = String(v); },
+            addEventListener: (type, fn) => { if (type === 'click') (clicks[lang] = clicks[lang] || []).push(fn); },
+        };
+    };
+    const el = option('el');
+    const en = option('en');
+    const groupAttrs = { 'aria-label': 'Language' };
+    const group = { attrs: groupAttrs, setAttribute: (k, v) => { groupAttrs[k] = v; }, querySelectorAll: () => [el, en] };
+    const html = { lang: 'en' };
+    const node = () => ({ hidden: true, textContent: '', addEventListener() {} });
+    const ids = { 'consent-dialog': node(), 'consent-body': node(), 'consent-open': node(), 'consent-close': node() };
+    const document = {
+        readyState: 'complete',
+        title: '',
+        documentElement: {
+            get lang() { return html.lang; },
+            set lang(v) { html.lang = v; },
+            getAttribute: (k) => (k === 'lang' ? html.lang : null),
+        },
+        querySelectorAll: (sel) => (sel === '.mv-lang-switch' ? [group]
+            : sel === '.mv-lang-switch .mv-lang-opt' ? [el, en] : []),
+        getElementById: (id) => ids[id] || null,
+        addEventListener() {},
+    };
+    const storage = (cells) => ({
+        cells,
+        getItem: (k) => (cells.has(k) ? cells.get(k) : null),
+        setItem: (k, v) => { cells.set(k, String(v)); },
+    });
+    const local = storage(new Map());
+    const session = storage(new Map(chosen ? [['marsvet-demo-lang', chosen]] : []));
+    const ctx = { document, navigator: { language: browser }, localStorage: local, sessionStorage: session, console };
+    ctx.window = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(read('ar-app/js/lang-switch.js'), ctx);
+    vm.runInContext(read('ar-app/js/pages/demo/language.js'), ctx);
+    const pressed = () => [el.attrs['aria-pressed'], en.attrs['aria-pressed']];
+    const click = (lang) => (clicks[lang] || []).forEach((fn) => fn());
+    return { html, group, local, session, pressed, click, clicks };
+}
+
+test('the switch follows the browser, then the visitor\'s choice, and keeps the demo\'s own memory', () => {
+    // The default: the browser's language, marked on the shared switch.
+    let p = demoPage({ browser: 'el-GR' });
+    assert.equal(p.html.lang, 'el');
+    assert.deepEqual(p.pressed(), ['true', 'false'], 'ΕΛ marked');
+    assert.equal(p.group.attrs['aria-label'], 'Γλώσσα');
+    p = demoPage({ browser: 'en-US' });
+    assert.equal(p.html.lang, 'en');
+    assert.deepEqual(p.pressed(), ['false', 'true'], 'EN marked');
+    // The tab's choice wins over the browser.
+    p = demoPage({ browser: 'el-GR', chosen: 'en' });
+    assert.equal(p.html.lang, 'en');
+    // A tap on ΕΛ switches the page and remembers it for the tab and the two demos.
+    p = demoPage({ browser: 'en-US' });
+    assert.ok(p.clicks.el && p.clicks.en, 'both options are wired');
+    p.click('el');
+    assert.equal(p.html.lang, 'el');
+    assert.deepEqual(p.pressed(), ['true', 'false']);
+    assert.equal(p.session.cells.get('marsvet-demo-lang'), 'el');
+    assert.equal(p.local.cells.get('demo-open:marsvet_language'), 'el');
+    assert.equal(p.local.cells.get('demo-cam:marsvet_language'), 'el');
+    assert.ok(!p.local.cells.has('marsvet_language'), 'never the real key');
+    p.click('en');
+    assert.equal(p.html.lang, 'en');
+    assert.deepEqual(p.pressed(), ['false', 'true']);
 });
 
 test('the choice reaches the student demo, never a real key', () => {

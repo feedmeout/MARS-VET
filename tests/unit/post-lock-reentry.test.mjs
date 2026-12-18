@@ -114,8 +114,13 @@ test('only a device that WATCHED the lesson end ever writes one', () => {
     const b = body(CODE, '_recordLiveSessionEnded(lockedDoc) {');
     assert.match(b, /localStorage\.setItem\(MV_LIVE_ENDED_KEY/);
     assert.match(b, /if \(this\._isDemoMode\(\)\) return;/);
-    assert.equal((CODE.match(/this\._recordLiveSessionEnded\(/g) || []).length, 1,
-        'and exactly one caller: the lockout');
+    // Rewritten on purpose (18 Dec 2026): a device on the paused screen that
+    // then watches the teacher End the lesson records the ending again, so
+    // the AR page reads it as an end, not a pause. It watched the lesson end
+    // too, so the rule above holds.
+    assert.equal((CODE.match(/this\._recordLiveSessionEnded\(/g) || []).length, 2,
+        'two callers: the lockout, and a pause that ends without an Unlock');
+    assert.match(CODE, /shown\.getAttribute\('data-kind'\) === 'paused' && !this\._isPausedLock\(newestOnClock\)\) \{\s*this\._recordLiveSessionEnded\(newestOnClock\);/);
 });
 
 // ── the guards it feeds ──────────────────────────────────────────────────
@@ -156,7 +161,10 @@ test('the AR page has the same guard, because it had the same hole', () => {
     // the cache deleted, the shared clock never mirrored — so reopening the
     // viewer from history was a scene with nothing watching it.
     assert.match(GUARD, /'marsvet-live-session-ended'/);
-    assert.match(GUARD, /liveWindowSpent\(\) \|\| localWindowSpent\(\) \|\| liveSessionEnded\(\)/);
+    // Rewritten on purpose (18 Dec 2026): the marker of a teacher's pause
+    // shows the paused wording, every other end the "Session Complete" one.
+    assert.match(GUARD, /if \(liveWindowSpent\(\) \|\| localWindowSpent\(\)\) \{ showOverlay\(\); return; \}/);
+    assert.match(GUARD, /if \(liveSessionEnded\(\)\) showOverlay\(liveSessionPaused\(\) \? PAUSED : STRINGS\);/);
     const at = GUARD.indexOf('function liveSessionEnded() {');
     const b = GUARD.slice(at, GUARD.indexOf('\n    }', at));
     assert.match(b, /if \(liveClockStillRunning\(\)\) return false;/,

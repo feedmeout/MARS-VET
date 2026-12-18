@@ -58,7 +58,8 @@ const EXPECTED = {
     'js/leaderboard-system.js': [{ appCheck: 'ifCreated', onMissingConfig: 'null' },
                                  { appCheck: 'ifCreated', onMissingConfig: 'null' }],
     'js/session-lock.js': [T],
-    'js/ar-session-guard.js': [T],
+    // The lesson's session, and the student's role claim (Codex QA on cbcdaba).
+    'js/ar-session-guard.js': [T, T],
     'js/pages/index/login-gate.js': [{ appCheck: false, onMissingConfig: 'open' }],
     'js/pages/hub/boot.js': [T],
     'js/pages/hub/controller.js': [T],

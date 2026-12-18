@@ -65,7 +65,8 @@ const SITES = [
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'function exportTableCSV(tableName) {' },
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'async function exportGrades() {' },
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'function exportAllTablesCSV() {',
-      via: /window\.DataExport\.exportAllTables\('csv', getExportSessions\(\)\)/ },
+      // The records cut to the chosen study (analytics/study-windows.js).
+      via: /window\.DataExport\.exportAllTables\('csv', SW \? SW\.cutRecords\(getExportSessions\(\), study\) : getExportSessions\(\), \{ study \}\)/ },
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'async function exportAnalysisDataset(format) {',
       via: /ex\.exportSeams\(\), `analysis_seams_\$\{dateStr\}\.json`/ },
     { file: 'ar-app/analytics/teacher-dashboard.html', sig: 'async function exportManipulationCheckDataset(format) {' },
@@ -163,7 +164,8 @@ test('the delegating sites delegate to a path that ships it', () => {
     // The research module goes through the one helper, not a copy of it.
     const rae = code(body(read('ar-app/analytics/research-analytics-export.js'),
         'downloadDiscontinuityRegister(files, delayMs) {'));
-    assert.match(rae, /window\.MARSVET_downloadDiscontinuityRegister\(\{ files, delayMs \}\)/);
+    // It also names the study the files are cut to (analytics/study-windows.js).
+    assert.match(rae, /window\.MARSVET_downloadDiscontinuityRegister\(\{ files, delayMs, study: this\._study \}\)/);
 });
 
 test('there is one helper, defined once', () => {

@@ -63,6 +63,18 @@ function pmsOwningTeacherUid() {
     return uid(link.teacherUid);
 }
 
+// Where that owner comes from, for the kiosk page to say: 'hub' (the teacher
+// signed in to the hub on this device), 'link' (the class session this
+// device joined), or null when an answer would have no owner and reach no
+// class (js/pages/paper-survey/kiosk.js refuses to start then).
+function pmsOwnerSource() {
+    const owner = pmsOwningTeacherUid();
+    if (!owner) return null;
+    let hub = null;
+    try { hub = localStorage.getItem('marsvet-classes-owner-uid'); } catch (e) { hub = null; }
+    return hub === owner ? 'hub' : 'link';
+}
+
 class PaperMicroSurvey {
     constructor() {
         this.currentStationId = null;

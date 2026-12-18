@@ -124,7 +124,10 @@ test('case 3: every vocabulary entry carries a tier, and a shared term the same 
             }
         });
     }
-    assert.equal(n, 176, 'every authored entry (the training scenario counted twice)');
+    // 180 since the A2/B1 support terms of 18 Dec 2026 (MV-X-37): two at
+    // hvac-refrigeration-02's machinery room, two at hvac-refrigeration-03's
+    // customer station (word-bank-below-b2.test.mjs).
+    assert.equal(n, 180, 'every authored entry (the training scenario counted twice)');
     // Spot checks of the drafted judgement: an everyday compound, a
     // professional word, a specialised term.
     assert.equal(seen.get('key card'), 'A2');

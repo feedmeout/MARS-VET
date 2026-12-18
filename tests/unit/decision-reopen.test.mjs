@@ -63,7 +63,9 @@ function leftOpenBranch() {
     const at = b.indexOf('window.triggerDecisionPoint = function() {');
     assert.notEqual(at, -1, 'the Decide button\'s handler moved');
     const fn = b.slice(at, b.indexOf('\n        };', at));
-    const from = fn.indexOf('if (decisionLeftOpen()) {');
+    // decideTarget answers 'reopen' for a decision left open at its own
+    // station, or one already answered (read-only feedback).
+    const from = fn.indexOf("if (target.kind === 'reopen') {");
     assert.notEqual(from, -1, 'the Decide button must know a decision left open');
     return fn.slice(from, fn.indexOf('return;', from));
 }
@@ -80,8 +82,9 @@ test('the Decide button goes back to a decision left open through the engine', (
     const at = b.indexOf('function decisionLeftOpen() {');
     assert.match(b.slice(at, at + 400), /ds && ds\.currentDecision && !\(page && page\.classList\.contains\('active'\)\)/);
     // It is asked BEFORE the next unanswered decision is looked for.
-    const fn = b.slice(b.indexOf('window.triggerDecisionPoint = function() {'));
-    assert.ok(fn.indexOf('if (decisionLeftOpen()) {') < fn.indexOf('getNextUnansweredDecision'));
+    const target = b.slice(b.indexOf('function decideTarget() {'));
+    assert.ok(target.indexOf('if (decisionLeftOpen()) {') > -1);
+    assert.ok(target.indexOf('if (decisionLeftOpen()) {') < target.indexOf('isDecisionAnswered'));
 });
 
 test('it degrades to the bare open if the engine is missing', () => {
@@ -106,8 +109,8 @@ test('every way into a decision closes the other panels first, and the close spa
     // classList.add would stack the decision over Characters, Vocab or Info.
     const b = code(SV);
     const fn = b.slice(b.indexOf('window.triggerDecisionPoint = function() {'));
-    assert.match(fn, /closeAllPanels\('decision-container'\);\s*ds\.triggerDecision\(next\.id\)/,
-        'the next unanswered decision opens after the others close');
+    assert.match(fn, /closeAllPanels\('decision-container'\);\s*ds\.triggerDecision\(target\.decision\.id\)/,
+        'the station\'s next unanswered decision opens after the others close');
     assert.ok(!/closeAllPanels\(\)/.test(fn.slice(0, fn.indexOf('\n        };'))),
         "a bare closeAllPanels() would strip the .active the engine is about to set");
     // And closeAllPanels honours the exemption it is given.
