@@ -578,9 +578,10 @@ The transactional 30 s team-undo window.
   `decision_made` is logged once the record takes it, with its measures as of
   the Confirm (seam `DECISION-ONE-ANSWER`). The answer carries the lesson's
   pauses the device had seen (`pausedCount`); one it missed sends nothing. A
-  waiting answer is kept in `marsvet-pending-team-answer` and, after a reload,
-  sent by the AR page under the same checks in the same running lesson, and
-  the page says so. Without the record (solo practice, no database)
+  waiting answer is kept in `marsvet-pending-team-answer` from the Confirm and,
+  after a reload, sent by the AR page under the same checks in the same running
+  lesson, and the page says so. A lesson that stops (Lock or End) drops it, and
+  any page drops one from a lesson that is not running. Without the record (solo practice, no database)
   the answer is set as before (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via
@@ -686,7 +687,13 @@ The transactional 30 s team-undo window.
 ### roleRotationHistory
 
 - **Path**: `roleRotationHistory/{teamId}_w{week}`, or `{teamId}_wpending` when the
-  device cannot vouch for the class week (`ar-app/app.js` `_roleCoordDocId`).
+  server's copy of the classes holds no week for the team (`ar-app/app.js`
+  `_roleCoordDocId`, `_classWeekAfterServer`). Until the server's copy has answered,
+  a device reads and writes no claim record and no team entry: the picker waits and
+  a pick is held on the device, then claimed with every check in the verified
+  week's record (`_roleWeekSettled`, `_waitForRoleWeek`; Codex QA on 44e6407: a
+  page opened with the database out had written `{teamId}_wpending` and a second
+  Navigator into the team).
 - **Writers**: the student claim transaction `_claimRole` writes `{teamId, week:
   <confirmed week | null>, roles: {<role>: <S###>}, teamSize: <2 | 3 | 4>, updatedAt:
   serverTimestamp}`. `teamSize` is the team's gating size when the claim was made

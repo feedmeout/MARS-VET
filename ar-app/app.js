@@ -2836,6 +2836,10 @@ class MARSVETApp {
         // happen BEFORE the deferred re-key below: the re-key's own mid-run
         // guard reads the live cache, and a still-present entry would re-defer.
         try { localStorage.removeItem('marsvet-live-cache'); } catch (e) {}
+        // A team answer still waiting for the record is never sent once the
+        // lesson has stopped (decision-system.js), so it does not stay on the
+        // device (Codex QA on 44e6407: End offline, then Back and Forward).
+        try { localStorage.removeItem('marsvet-pending-team-answer'); } catch (e) {}
         // …and put in its place the one fact the deletion threw away: the
         // lesson is over. Without it the reload right after the lock found no
         // spent-window guard, no listener and no evidence of the last hour,
@@ -3614,6 +3618,10 @@ class MARSVETApp {
         // Generation guard: joins, saved-state restore and week refreshes can
         // all (re)initialise concurrently — only the latest run may win.
         const gen = (this._roleCoordGen = (this._roleCoordGen || 0) + 1);
+        // No claim record before the week is verified (_roleWeekSettled): the
+        // picker waits from here, so a pick made while the class record is
+        // still on its way is only held on the device.
+        if (!this._roleWeekSettled()) this._waitForRoleWeek();
         // Agree on the week FIRST: claims keyed to a stale per-device cached
         // week would land in a different {teamId}_w{N} doc than teammates',
         // silently allowing duplicate roles. refreshClassWeek() re-enters
@@ -3623,6 +3631,8 @@ class MARSVETApp {
         await this._ensureAuth();
         if (gen !== this._roleCoordGen) return;
         this._teardownRoleCoord();
+        if (!this._roleWeekSettled()) { this._waitForRoleWeek(); return; }
+        this._roleCoordWaiting = false;
         const week = this.getCurrentWeek();
         // The doc id may only carry a week the device can VOUCH for.
         // See _roleCoordDocId. When it cannot, the week field is written null
@@ -3780,6 +3790,62 @@ class MARSVETApp {
     _roleCoordDocId(week) {
         if (this._classWeekConfirmed === true) return this.teamId + '_w' + week;
         return this.teamId + '_wpending';
+    }
+
+    /**
+     * May the claim record be read and written? Only once the server's copy
+     * of the class has answered: the week confirmed from it, or no week in it
+     * for the team (_noClassWeekFromServer), when the team's shared
+     * {teamId}_wpending record is the only one its devices can agree on.
+     * Codex QA on 44e6407: with the database out, a page opened by Back and
+     * Forward read the empty {teamId}_wpending record from its cache, blanked
+     * the student's role and the team entry, and a pick there wrote a second
+     * record and a second Navigator into the team while the week's record
+     * still held the student as the Recorder.
+     * @private
+     */
+    _roleWeekSettled() {
+        return this._classWeekConfirmed === true || this._classWeekNone === true;
+    }
+
+    /**
+     * Until the week is verified the device reads and writes no claim record
+     * and no team entry: the picker shows the role the device holds and
+     * offers no other, and a pick made all the same is held on the device and
+     * claimed, with every check, in the verified week's record
+     * (_initRoleCoordination's retro-claim). The re-key in _applyClassWeek
+     * brings the coordination up when the server answers.
+     * @private
+     */
+    _waitForRoleWeek() {
+        this._roleCoordWaiting = true;
+        this._applyRoleAvailability();
+        this.updateStartButton();
+    }
+
+    /**
+     * The server's copy of the classes has been applied (_applyClassWeek)
+     * and confirmed no week for the team, whose own record was at hand to
+     * match against (no class, none matched, no week in it), or the classes
+     * cannot be read: the team's devices coordinate in {teamId}_wpending.
+     * @private
+     */
+    _classWeekAfterServer(fromCache) {
+        try {
+            if (fromCache || this._classWeekConfirmed === true || !this.teamId) return;
+            const team = (window.TeamManager && typeof window.TeamManager.getTeamById === 'function')
+                ? window.TeamManager.getTeamById(this.teamId) : null;
+            // Not without the team's own record: the match may only be waiting for it.
+            if (team) this._noClassWeekFromServer();
+        } catch (e) { /* the week stays unverified */ }
+    }
+
+    _noClassWeekFromServer() {
+        if (this._classWeekConfirmed === true || this._classWeekNone === true) return;
+        this._classWeekNone = true;
+        if (this._roleCoordWaiting && this.teamId && this.studentId) {
+            try { this._initRoleCoordination(); } catch (e) { /* the next apply re-keys */ }
+        }
     }
 
     /**
@@ -4003,6 +4069,21 @@ class MARSVETApp {
         // leaving a trio with every option disabled.
         const noCritic = !this._usesStandaloneCritic();
         const unusedLbl = ' ' + window.i18nT('onboard.role.criticWithRecorder', '— held with the Recorder in a team of 2');
+        // The week not verified yet (_waitForRoleWeek): no role is offered,
+        // and the one the device holds stays shown.
+        if (this._roleCoordWaiting && !this._roleCoordRef) {
+            const waitLbl = ' ' + window.i18nT('onboard.role.waitingWeek', '— waiting for your class');
+            Array.from(sel.options).forEach((opt) => {
+                if (!opt.value) return;
+                const key = opt.getAttribute('data-i18n');
+                const mapped = (key && window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]);
+                const base = mapped ? window.i18nT(key) : (opt.getAttribute('data-base-label') || opt.textContent);
+                opt.setAttribute('data-base-label', base);
+                opt.disabled = opt.value !== (this.currentRole || '');
+                opt.textContent = base + (opt.disabled ? waitLbl : '');
+            });
+            return;
+        }
         Array.from(sel.options).forEach((opt) => {
             if (!opt.value) return;
             if (noCritic && opt.value === 'critic') {
@@ -4161,7 +4242,7 @@ class MARSVETApp {
         if (!role) {   // cleared selection — release any claim I held
             this._pendingRoleClaim = null;
             this.currentRole = ''; this._roleClaimWeek = null; this.updateStartButton();
-            this._syncMemberRole(null);   // keep members[].role honest
+            this._syncMemberRole(null);   // keep members[].role honest (once the week is verified)
             // Release the coordination claim too: without the release the cleared
             // role stayed "taken by a teammate" for the whole team until
             // the student picked something else (or forever, if they left
@@ -4218,7 +4299,14 @@ class MARSVETApp {
             // _initRoleCoordination retro-claims it the moment the team
             // resolves; with no Firebase the choice stays the legacy free pick.
             this._pendingRoleClaim = role;
-            this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton(); return true;
+            this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
+            // The week not verified yet (_waitForRoleWeek): nothing is
+            // written, and the student is told the pick waits.
+            if (this._roleCoordWaiting) {
+                this._roleToast(window.i18nT('onboard.role.waitingWeekToast',
+                    'Your class cannot be reached yet, so the role is not saved. It is saved when the connection is back, if it is still free.'));
+            }
+            return true;
         }
         const db = this._getDb();
         const ref = this._roleCoordRef;
@@ -4335,6 +4423,17 @@ class MARSVETApp {
         if (!this._roleCoordRef && this.teamId && this.studentId && this._getDb()) {
             try { await this._initRoleCoordination(); } catch (e) { /* degrade below */ }
         }
+        if (!this._roleCoordRef && this._roleCoordWaiting) {
+            // The week not verified (_waitForRoleWeek): the role the device
+            // holds from the week's record may start; a pick held on the
+            // device since, or a role from another week, waits for the record.
+            if (this._pendingRoleClaim || Number(this._roleClaimWeek) !== this.getCurrentWeek()) {
+                this._roleToast(window.i18nT('onboard.role.waitingWeekStart',
+                    'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.'));
+                return false;
+            }
+            return !!this.currentRole;
+        }
         if (!this._roleCoordRef) return !!this.currentRole;   // no Firebase — legacy free pick
         if (!this.currentRole) return false;   // init's retro-claim rejected the pick
         // Start confirms the role the record holds; it never moves the claim.
@@ -4425,6 +4524,9 @@ class MARSVETApp {
     async _syncMemberRole(role, opts = {}) {
         try {
             if (!this.teamId || !this.studentId) return;
+            // The team entry follows the claim record, and there is none to
+            // follow before the week is verified (_roleWeekSettled).
+            if (this._getDb() && !this._roleWeekSettled()) return;
             const val = role || null;
             // Local cache first so same-device renders are correct even offline.
             if (window.TeamManager) {
@@ -7580,6 +7682,7 @@ class MARSVETApp {
             }
         }
         this._applyClassWeek(classes, { fromCache });
+        this._classWeekAfterServer(classes.length ? fromCache : true);
     }
 
     // Shared matcher used by BOTH the real-time teacherClasses listener
@@ -7791,6 +7894,11 @@ class MARSVETApp {
             if (!wasConfirmed && this._classWeekConfirmed === true &&
                 this._roleCoordRef && this.teamId && this.studentId) {
                 this._initRoleCoordination();
+            } else if (!wasConfirmed && this._classWeekConfirmed === true && this._roleCoordWaiting &&
+                this.teamId && this.studentId) {
+                // A device waiting for the week (_waitForRoleWeek) starts its
+                // coordination now.
+                this._initRoleCoordination();
             }
             return;
         }
@@ -7809,7 +7917,14 @@ class MARSVETApp {
         // _roleCoordRef is set only by a completed init and cleared by the
         // teardown at the top of the next one, which is exactly the signal
         // the guard wanted.
-        if (this._roleCoordRef && this._roleCoordWeek !== matched.week &&
+        if (this._roleCoordWaiting && !this._roleCoordRef && this._classWeekConfirmed === true &&
+            this.teamId && this.studentId) {
+            // A device waiting for the week (_waitForRoleWeek) has no
+            // coordination to re-key: it starts it, whose retro-claim keeps
+            // to a running lesson's rules (midRun).
+            if (this._inLiveScenario === true) this._deferredRoleRekey = true;
+            else this._initRoleCoordination();
+        } else if (this._roleCoordRef && this._roleCoordWeek !== matched.week &&
             this.teamId && this.studentId) {
             // NOT while the student is inside a live run. The re-init
             // makes the just-finished week's claims "history", marks the
@@ -8347,18 +8462,29 @@ class MARSVETApp {
         // On stream error just log: refreshClassWeek() (invoked by every
         // scenario-list render) remains the one-shot fallback, so a failed
         // listener degrades to the pre-listener behavior, not a dead end.
-        const onError = (err) => console.warn('[Week] unlock listener error (one-shot refresh still covers):', err);
+        const onError = (err) => {
+            console.warn('[Week] unlock listener error (one-shot refresh still covers):', err);
+            // The server refused the classes: no week can be verified, so
+            // the team's devices coordinate in its shared record.
+            if (err && err.code === 'permission-denied') this._noClassWeekFromServer();
+        };
+        // Metadata changes too: the copy the cache served at a reload with
+        // the database out confirms nothing, and when the server's copy
+        // arrives with the same classes the listener fires only for its
+        // metadata (Codex QA on 44e6407, Back and Forward with the database
+        // out: the week stayed unconfirmed until Continue).
+        const withMeta = { includeMetadataChanges: true };
         try {
             if (linkTeacherUid) {
                 this._weekWatchUnsub = db.collection('teacherClasses').doc(linkTeacherUid)
-                    .onSnapshot((docSnap) => {
+                    .onSnapshot(withMeta, (docSnap) => {
                         const data = (docSnap && docSnap.exists) ? (docSnap.data() || {}) : {};
                         this._onTeacherClassesUpdate(Array.isArray(data.classes) ? data.classes : [],
                             !!(docSnap && docSnap.metadata && docSnap.metadata.fromCache));
                     }, onError);
             } else {
                 this._weekWatchUnsub = db.collection('teacherClasses')
-                    .onSnapshot((snap) => {
+                    .onSnapshot(withMeta, (snap) => {
                         let all = [];
                         snap.forEach(d => {
                             const list = d.data() && d.data().classes;
@@ -8390,6 +8516,7 @@ class MARSVETApp {
         if (this._weekWatchClasses.length) {
             this._applyClassWeek(this._weekWatchClasses, { fromCache: this._weekWatchFromCache });
         }
+        this._classWeekAfterServer(this._weekWatchFromCache);
     }
 
     // Runs when a team join lands (showVerifiedTeamInfo): re-apply the cached

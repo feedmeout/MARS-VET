@@ -977,6 +977,13 @@
         'onboard.role.taken':         { en: '— taken by a teammate',                                   el: '— τον έχει πάρει συμπαίκτης' },
         'onboard.role.played':        { en: '— already played, pick a new one',                        el: '— τον έχεις ήδη κάνει, διάλεξε άλλον' },
         'onboard.role.takenToast':    { en: 'A teammate just took that role — pick another.',          el: 'Αυτός ο ρόλος μόλις επιλέχθηκε από συμπαίκτη — διάλεξε άλλον.' },
+        // The week not verified yet (app.js _waitForRoleWeek): the picker
+        // offers no role, a pick is held, and Start waits for the record.
+        'onboard.role.waitingWeek':   { en: '— waiting for your class',                                el: '— περιμένει την τάξη σου' },
+        'onboard.role.waitingWeekToast': { en: 'Your class cannot be reached yet, so the role is not saved. It is saved when the connection is back, if it is still free.',
+                                        el: 'Η τάξη σου δεν είναι ακόμη διαθέσιμη, οπότε ο ρόλος δεν αποθηκεύτηκε. Θα αποθηκευτεί μόλις επανέλθει η σύνδεση, αν είναι ακόμη ελεύθερος.' },
+        'onboard.role.waitingWeekStart': { en: 'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.',
+                                        el: 'Η τάξη σου δεν είναι ακόμη διαθέσιμη, οπότε ο ρόλος σου δεν μπορεί να ελεγχθεί. Πάτησε ξανά «Ξεκίνα» μόλις επανέλθει η σύνδεση.' },
         'onboard.role.playedToast':   { en: 'You already had the role in an earlier week — choose one you have not tried.',
                                         el: 'Είχες ήδη αυτόν τον ρόλο σε προηγούμενη εβδομάδα — διάλεξε έναν που δεν έχεις δοκιμάσει.' },
         // The constrained picker refused a claim that would leave a teammate

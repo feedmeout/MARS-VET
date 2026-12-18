@@ -230,7 +230,11 @@ test('a page of another role or team waits it out: nothing sent, the answer kept
 test('the answer is kept while it waits, and let go on any outcome on the page', () => {
     const at = DEC.indexOf('async selectOption(option, buttonElement) {');
     const body = DEC.slice(at, DEC.indexOf('\n    }\n', at));
-    assert.match(body, /onWait: \(\) => \{[\s\S]*this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(\);/);
+    // Saved at the Confirm, before the claim (44e6407: saved at the first
+    // failed try, it waited out the database's own retries, and a reload in
+    // that time lost it), and let go after it, whatever it gave.
+    assert.match(body, /this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);\s*const claim = \(typeof this\._claimOfficialAnswer === 'function'\)[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(\);/);
+    assert.ok(!/onWait: \(\) => \{[^}]*_savePendingAnswer/.test(body), 'not first at the wait');
     assert.match(methodBodyOf('setTeamContext'), /if \(this\.teamId\) this\._resumePendingAnswer\(\);/);
 });
 

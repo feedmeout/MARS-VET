@@ -858,6 +858,11 @@ class DecisionSystem {
         // shown as on any teammate's page and not logged here; a paused or
         // ended lesson, or a role the student no longer holds, sends nothing.
         // Solo practice and a page without the record go on as before.
+        // Kept on the device from the Confirm until the record answers, so a
+        // reload before then does not lose it (_resumePendingAnswer). Saved
+        // at the first failed try, it waited for the database's own retries,
+        // about eight seconds offline, and a reload in that time lost it.
+        if (typeof this._claimOfficialAnswer === 'function') this._savePendingAnswer(option, confirmedAt, pausesSeen);
         const claim = (typeof this._claimOfficialAnswer === 'function')
             ? await this._claimOfficialAnswer(option, {
                 pausesSeen,
@@ -865,9 +870,6 @@ class DecisionSystem {
                     this._finalizeGateNote(this._t('decision.waitingForConnection',
                         "No connection. The team's answer is sent when you are back online.",
                         'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
-                    // Kept on the device while it waits, so a reload before
-                    // the record answers does not lose it (_resumePendingAnswer).
-                    this._savePendingAnswer(option, confirmedAt, pausesSeen);
                 },
             }) : null;
         this._clearPendingAnswer();
@@ -882,10 +884,16 @@ class DecisionSystem {
                 try { window.MARSVET_closeForMovedRole(); } catch (e) { /* the page's guard closes it */ }
             }
             try { if (this.currentDecision) this.renderOptions(this.currentDecision.options); } catch (e) { /* no card */ }
-            if (claim.stopped === 'locked' || claim.stopped === 'paused-meanwhile') {
+            if (claim.stopped === 'locked') {
                 this._finalizeGateNote(this._t('decision.notSentPaused',
                     "The class is paused, so the team's answer was not sent. Answer again when the class goes on.",
                     'Το μάθημα σταμάτησε προσωρινά, οπότε η απάντηση της ομάδας δεν στάλθηκε. Απάντησε ξανά όταν συνεχιστεί το μάθημα.'));
+            } else if (claim.stopped === 'paused-meanwhile') {
+                // The pause is over by now: the class goes on, and the
+                // Recorder chooses again (Codex QA on 44e6407).
+                this._finalizeGateNote(this._t('decision.notSentPausedMeanwhile',
+                    "The class was paused while your answer was waiting, so it was not sent. Choose the team's answer again.",
+                    'Το μάθημα σταμάτησε προσωρινά όσο η απάντησή σου περίμενε, οπότε δεν στάλθηκε. Διάλεξε ξανά την απάντηση της ομάδας.'));
             }
             return;
         }
@@ -1848,8 +1856,20 @@ class DecisionSystem {
     // Collapse the note to just the answered status (or remove it when there
     // is nothing left to say) and stop any pending unlock reveal.
     _finalizeGateNote(statusText) {
-        const note = document.getElementById('decision-gate-note');
-        if (!note) return;
+        let note = document.getElementById('decision-gate-note');
+        if (!note && !statusText) return;
+        if (!note) {
+            // The options were drawn again without a note (a Recorder's own
+            // card has none): the status still shows (Codex QA on 44e6407,
+            // an answer stopped by a missed pause read as nothing at all).
+            if (!this.optionsElement || !this.optionsElement.parentNode) return;
+            this._injectGateStyles();
+            note = document.createElement('div');
+            note.id = 'decision-gate-note';
+            note.className = 'decision-gate-note';
+            note.setAttribute('role', 'status');
+            this.optionsElement.parentNode.insertBefore(note, this.optionsElement);
+        }
         if (!statusText) { note.remove(); return; }
         note.textContent = '';
         const status = document.createElement('div');
@@ -2862,6 +2882,17 @@ class DecisionSystem {
         return allDecisionIds.every(id => answeredIds.includes(id));
     }
 }
+
+// A team answer waiting for the record from a lesson that is not running
+// is never sent (_resumePendingAnswer): any page that loads drops it.
+try {
+    const waiting = JSON.parse(localStorage.getItem(DecisionSystem.PENDING_ANSWER_KEY) || 'null');
+    if (waiting) {
+        const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+        const running = live && typeof live.endMs === 'number' && live.endMs > Date.now() ? live.sessionId : null;
+        if (!running || waiting.lesson !== running) localStorage.removeItem(DecisionSystem.PENDING_ANSWER_KEY);
+    }
+} catch (e) { /* nothing kept */ }
 
 // Create global instance
 window.decisionSystem = new DecisionSystem();

@@ -1322,10 +1322,13 @@ for (const order of ['confirmed during the Lock', 'confirmed before the Lock']) 
         await recorder.waitForTimeout(15_000);
         expect((await emu.listDocs('teamDecisions')).filter((d) => d.decisionId === decisionId && d.optionId).length, 'no team decision').toBe(0);
         expect((await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made').length, 'no decision_made').toBe(0);
+        // The Recorder reads why, with the class going on (Codex QA on 44e6407).
+        await expect(recorder.locator('#decision-gate-note')).toContainText('was paused while your answer was waiting');
+        await expect(recorder.locator('#decision-options .decision-option').nth(0)).toBeEnabled();
     });
 }
 
-for (const how of ['Lock', 'End']) {
+for (const how of ['Lock', 'End', 'End, the page opened again']) {
     test(`finding 7 (${how} while the Recorder is offline): an answer confirmed offline after the teacher's ${how} is not sent when the connection comes back`, async ({ browser }) => {
         test.setTimeout(300_000);
         const { hub, recorder, navigator } = await lessonOnStation(browser, `Flow 3c ${how}`, TOURISM);
@@ -1356,10 +1359,24 @@ for (const how of ['Lock', 'End']) {
         await expect.poll(async () => (await emu.listDocs('classSessions'))[0].state, { timeout: 20_000 }).toBe(want);
         await recorder.locator('.decision-confirm-ok').click();
         await recorder.waitForTimeout(9_900);
-        await recorder.context().setOffline(false);
+        if (how.includes('opened again')) {
+            // Codex's route on 44e6407: the app opened again (Back and
+            // Forward) with the database still out, then the connection back.
+            const db = (url) => url.port === String(PAGE_PORTS.fsPort);
+            await recorder.context().route(db, (route) => route.abort());
+            await recorder.context().setOffline(false);
+            expect(await recorder.evaluate(() => localStorage.getItem('marsvet-pending-team-answer')), 'kept while it waits').not.toBe(null);
+            await recorder.goto('/index.html');
+            await recorder.waitForTimeout(3_300);
+            await recorder.context().unroute(db);
+        } else {
+            await recorder.context().setOffline(false);
+        }
         await recorder.waitForTimeout(13_500);
         expect((await emu.listDocs('teamDecisions')).filter((d) => d.decisionId === decisionId && d.optionId).length, 'no team decision').toBe(0);
         expect((await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made').length, 'no decision_made').toBe(0);
+        await expect.poll(() => recorder.evaluate(() => localStorage.getItem('marsvet-pending-team-answer')),
+            { timeout: 20_000, message: 'the stopped answer does not stay on the device' }).toBe(null);
     });
 }
 
@@ -1440,6 +1457,39 @@ test('finding 4 (the AR view): a tab left in the AR view as the Recorder closes 
 // A dot in the name: the condition save keys its nested maps by class name,
 // where a dot is part of the key, not a path.
 const CLASS_B = 'Flow 2.B';
+
+test('the week not verified (Back and Forward with the database out): the picker waits, a tap writes nothing, and the seats come back with the connection', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { recorder, team } = await lessonOnStation(browser, 'Flow 4a');
+    const recordsBefore = (await emu.listDocs('roleRotationHistory')).map((d) => d.id).sort();
+    const record = recordsBefore.find((id) => /_w\d+$/.test(id));
+    const claimsBefore = await claimsOf(team);
+    const membersBefore = await memberRolesOf(team);
+    expect(claimsBefore.recorder && claimsBefore.navigator, 'both seats held').toBeTruthy();
+    const ctx = recorder.context();
+    const db = (url) => url.port === String(PAGE_PORTS.fsPort);
+    await ctx.route(db, (route) => route.abort());
+    await recorder.goto('/index.html');
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect.poll(() => recorder.evaluate(() => !!(window.app && app._roleCoordWaiting)), { timeout: 30_000 }).toBe(true);
+    await expect(recorder.locator('#role-select')).toHaveValue('recorder');
+    await expect(recorder.locator('#role-select option[value="navigator"]')).toBeDisabled();
+    // A tap that came in all the same, before the picker waited: the occupied Navigator.
+    await recorder.evaluate(() => { const s = document.getElementById('role-select'); s.value = 'navigator'; s.dispatchEvent(new Event('change')); });
+    await recorder.waitForTimeout(1_350);
+    await ctx.unroute(db);
+    await expect.poll(() => recorder.evaluate(() => (window.app && app._roleCoordRef && app._roleCoordRef.id) || null), { timeout: 45_000 }).toBe(record);
+    await expect(recorder.locator('#role-select')).toHaveValue('recorder', { timeout: 20_000 });
+    await recorder.waitForTimeout(4_500);
+    expect((await emu.listDocs('roleRotationHistory')).map((d) => d.id).sort(), 'no second record').toEqual(recordsBefore);
+    expect(await claimsOf(team)).toEqual(claimsBefore);
+    expect(await memberRolesOf(team), 'the team entry unchanged').toEqual(membersBefore);
+    expect(await recorder.evaluate(() => JSON.parse(localStorage.getItem('marsvet-role-claim') || '{}').docId)).toBe(record);
+    // Continue takes the student back in as the Recorder, with no "role changed" notice.
+    await recorder.locator('#landing-resume-banner button').click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect(recorder.getByText('Role changed')).toHaveCount(0);
+});
 
 test('a teacher\'s settings: the school is saved and removed, and a research condition is set and cleared', async ({ browser }) => {
     test.setTimeout(180_000);
