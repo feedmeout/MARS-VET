@@ -63,6 +63,8 @@ function makeApp({ locations, submitted = [], currentLocationIndex = 0,
         renderCurrentLocation() { calls.render++; },
         // Moves RashomonNarrative to the new station (app.js); not under test here.
         _advanceNarrativeToStation() {},
+        // Who writes, named in the message (18 Dec 2026); not under test here.
+        _roleLabel: (r) => r,
     };
     self._firstUnfinishedWritingLocation = firstUnfinished.bind(self);
     return { self, calls, proceed: () => proceed.call(self) };

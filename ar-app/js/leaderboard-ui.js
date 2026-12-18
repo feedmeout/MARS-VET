@@ -697,7 +697,7 @@ const LeaderboardUI = {
             <tr class="lb8-row lb8-row--pending">
                 <td class="lb8-td-rank">${dash}</td>
                 <td class="lb8-td-name"><button type="button" aria-expanded="false" data-on-click="LeaderboardUI.toggleDetail(this)">${this._esc(team.teamName)}</button></td>
-                <td>${dash}<span class="sr-only">${pending}</span></td>
+                <td>${dash}</td>
                 <td class="lb8-td-done">${team.sessionCount || 0}</td>
                 <td>${dash}</td>
                 <td>${dash}</td>

@@ -87,6 +87,7 @@ function device(teamDocCondition) {
         teamId: 'T1', teamName: 'Team 1', currentSpecialization: 'tourism',
         _condWatchUnsub: null, _condWatchTeamId: null,
         _refreshTeamMirrorFromDoc: () => false,
+        _refreshTeamMembersCount: () => {},   // Team Setup's count (18 Dec 2026)
         _membershipGone: () => false,
         _onTeamMembershipLost: () => {},
         _isPaperStudent: () => false,

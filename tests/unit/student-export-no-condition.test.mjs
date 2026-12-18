@@ -120,9 +120,11 @@ test('and none of its rows read a condition off the team', () => {
     // Headers alone are not proof — a column could be labelled innocently and
     // filled with the arm.
     const lb = read('ar-app/js/leaderboard-system.js');
-    const at = lb.indexOf('const rows = teams.map(team => [');
+    // Re-anchored on purpose (18 Dec 2026): a pending team's row is the
+    // first branch now (empty score cells), the scored row the second.
+    const at = lb.indexOf('const rows = teams.map(team => (team.pending === true ? [');
     assert.notEqual(at, -1);
-    const rows = lb.slice(at, lb.indexOf('];', at));
+    const rows = lb.slice(at, lb.indexOf(']));', at));
     assert.ok(!/team\.condition|breakdown\.condition|\.studyArm/i.test(rows),
         'a row cell must not pull the arm in under another name:\n' + rows);
 });
