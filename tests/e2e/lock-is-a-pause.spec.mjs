@@ -16,7 +16,8 @@
  * the class, with no button. The banner reads the lesson's clock from the
  * session record as well, so Leave stays withheld in a running lesson. End
  * and the deadline still read "Session Complete", and a paused screen moves
- * on to it when the teacher ends the lesson.
+ * on to it when the teacher ends the lesson. Right after an end, the banner
+ * offers nothing either: the Session Complete page holds the next step.
  *
  * Run via:  cd tests && npx playwright test e2e/lock-is-a-pause.spec.mjs
  */
@@ -27,8 +28,13 @@ test.use({ fakeFirebase: { user: null } });
 const MIN = 60 * 1000;
 
 /** The device linked to a class session in the given state, its clock `startedAgo` ms old. */
-async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, cache = false }) {
-    await page.addInitScript(({ state, startedAgo, duration, cache }) => {
+async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, cache = false, endedMarker = false }) {
+    await page.addInitScript(({ state, startedAgo, duration, cache, endedMarker }) => {
+        if (endedMarker) {
+            localStorage.setItem('marsvet-live-session-ended', JSON.stringify({
+                sessionId: 'sess_lock', classId: 'class_e2e', endedAt: Date.now() - 60 * 1000, midLesson: false,
+            }));
+        }
         const start = Date.now() - startedAgo;
         const fs = JSON.parse(localStorage.getItem('__fakefs') || '{}');
         fs.classSessions = fs.classSessions || {};
@@ -45,7 +51,7 @@ async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, 
             }));
         }
         localStorage.setItem('mars-vet:tour-seen-v1', '1');
-    }, { state, startedAgo, duration, cache });
+    }, { state, startedAgo, duration, cache, endedMarker });
     await page.goto('/index.html', { waitUntil: 'load' });
 }
 
@@ -68,6 +74,15 @@ test('an ended lesson: the banner says so and offers Continue independently, as 
     await linked(page, { state: 'ended', startedAgo: 50 * MIN });
     await expect(banner(page)).toContainText('Your class session has ended.');
     await expect(banner(page).locator('[data-srb-action]')).toContainText('Continue independently');
+});
+
+test('right after End, the Session Complete page holds the next step: the banner offers nothing', async ({ page }) => {
+    // Codex QA on 7ea9884: "Continue independently" sat above the page, out
+    // of reach, and only cleared the class link.
+    await linked(page, { state: 'ended', startedAgo: 20 * MIN, endedMarker: true });
+    await expect(banner(page)).toContainText('Your class session has ended.');
+    await page.waitForTimeout(300);
+    await expect(banner(page).locator('[data-srb-action]')).toHaveCount(0);
 });
 
 test('a lesson past its clock that still reads active: Leave comes back, as before', async ({ page }) => {

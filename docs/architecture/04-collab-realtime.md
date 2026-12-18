@@ -350,7 +350,9 @@ is already held. Teardown is `_teardownLiveSession`.
   `liveStartTimeMs + durationMs` (an Unlock's snapshot can reach the banner
   before the app re-writes the cache); a teacher's Lock while that clock runs
   reads "Your teacher has paused the class." with no button (seam
-  `LOCK-IS-A-PAUSE`); `_watchedSessionId` is released on action so a same-id
+  `LOCK-IS-A-PAUSE`), and so does an end for six hours after the device saw
+  it (`marsvet-live-session-ended`), when the Session Complete page holds the
+  next step; later "Continue independently" is offered as before; `_watchedSessionId` is released on action so a same-id
   re-admission can re-arm.
 - **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
   loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /

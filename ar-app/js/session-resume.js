@@ -63,6 +63,20 @@
         }
     }
 
+    // Did this device just see its lesson end? app.js records it
+    // (marsvet-live-session-ended, kept six hours, MV_LIVE_ENDED_MAX_AGE_MS)
+    // when it puts up the Session Complete page, which then holds the
+    // student's next step.
+    function lessonJustEnded() {
+        try {
+            const m = JSON.parse(localStorage.getItem('marsvet-live-session-ended') || 'null');
+            const at = m && Number(m.endedAt);
+            return isFinite(at) && at > 0 && (Date.now() - at) < 6 * 60 * 60 * 1000;
+        } catch {
+            return false;
+        }
+    }
+
     // The LoginI18n lookup: MV.i18n.loginT (js/shared/mv-core.js).
     function t(key, fallback) {
         return MV.i18n.loginT(key, fallback);
@@ -162,7 +176,12 @@
         // straight back. Withhold the button rather than offer a leave that
         // un-does itself; it returns once the session's clock has run out.
         // The ended state's "Continue independently" is unaffected.
-        const withholdAction = (isActive && lessonClock) || isPaused;
+        // Nor right after an end: the Session Complete page is the student's
+        // screen then, with its own next step (wait for the teacher, see the
+        // work), and the banner's button sat above it out of reach, clearing
+        // only the class link (Codex QA, 18 Dec 2026). Later it is offered
+        // as before.
+        const withholdAction = (isActive && lessonClock) || isPaused || (isEnded && lessonJustEnded());
         banner.innerHTML = `
             <span class="srb-icon" aria-hidden="true">${isActive ? '●' : '■'}</span>
             <span class="srb-text">

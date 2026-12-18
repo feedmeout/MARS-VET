@@ -1490,7 +1490,9 @@
             'page, and the class banner says the teacher paused the class, with no button. Before, every device read ' +
             '"Session Complete" and the banner offered "Continue independently". After an Unlock the banner no longer ' +
             'offers Leave while the lesson runs; before, a student could press it, lose the banner and stay in the ' +
-            'lesson. Nothing is captured at a pause, as before; End and the deadline read "Session Complete" as before.',
+            'lesson. Nothing is captured at a pause, as before; End and the deadline read "Session Complete" as before. ' +
+            'Right after an end the banner offers no "Continue independently" either: the Session Complete page holds ' +
+            'the next step, and the button only cleared the class link.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
