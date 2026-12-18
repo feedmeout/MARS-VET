@@ -295,8 +295,8 @@ test('the consent writer itself translates both of its states', () => {
     const body = s.slice(at, s.indexOf('\n}\n', at));
     assert.match(body, /i18nT\('app\.consentStatus\.guest'/);
     assert.match(body, /i18nT\('app\.consentStatus\.active'/);
-    assert.match(body, /i18nT\('app\.consentStatus\.withdrawnTeam'/);
-    for (const k of ['app.consentStatus.guest', 'app.consentStatus.active', 'app.consentStatus.withdrawnTeam']) {
+    assert.match(body, /i18nT\('app\.consentStatus\.notInStudy'/);
+    for (const k of ['app.consentStatus.guest', 'app.consentStatus.active', 'app.consentStatus.notInStudy']) {
         assert.notEqual(real(k, 'el'), real(k, 'en'), k + ' has no distinct Greek');
     }
 });

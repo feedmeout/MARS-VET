@@ -542,7 +542,9 @@
         'consent.contact':            { en: '<strong>Questions?</strong> The study\'s information sheet, given to you at school, says whom to contact in the research team and how long the data is kept.',
                                         el: '<strong>Ερωτήσεις;</strong> Το ενημερωτικό έντυπο της μελέτης, που σου δόθηκε στο σχολείο, αναφέρει με ποιον από την ερευνητική ομάδα μπορείς να επικοινωνήσεις και για πόσο διάστημα φυλάσσονται τα δεδομένα.' },
 
-        'consent.btn.decline':        { en: 'Continue as Guest',                                            el: 'Συνέχεια ως Επισκέπτης' },
+        // The consent screen is reached signed in, so declining keeps the
+        // student in class: it is no guest entry (the login page has that).
+        'consent.btn.decline':        { en: 'Continue without the research',                                el: 'Συνέχεια χωρίς την έρευνα' },
         'consent.btn.accept':         { en: 'I Agree & Continue',                                           el: 'Συμφωνώ & Συνέχεια' },
         'consent.required.alert':     { en: 'Please check the required consent boxes to continue.',         el: 'Τσέκαρε τα απαιτούμενα κουτάκια συναίνεσης για να συνεχίσεις.' },
 
@@ -893,10 +895,11 @@
 
         // Misc student-facing strings rendered from JS (app.js, decision-system.js,
         // team-manager-ui.js — all loaded alongside window.i18nT on index.html).
-        // Said before the choice: a guest is not placed on a class team
-        // (app.js _isGuestSolo).
-        'consent.guest.confirm':      { en: 'You will use the app as a guest. As a guest you practise outside your class team, and nothing is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?',
-                                        el: 'Θα χρησιμοποιήσεις την εφαρμογή ως επισκέπτης. Ως επισκέπτης κάνεις εξάσκηση εκτός της ομάδας της τάξης σου και δεν συλλέγεται τίποτα για ερευνητικούς σκοπούς.\n\nΜπορείς να αλλάξεις αυτή την απόφαση αργότερα.\n\nΘέλεις να συνεχίσεις ως επισκέπτης;' },
+        // Said before the choice, on the consent screen, which only a
+        // signed-in student reaches: the roster places them on their team
+        // whatever they choose (app.js _isGuestSolo).
+        'consent.guest.confirm':      { en: 'You will not take part in the research. You can still work with your class team, and nothing you do is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue without the research?',
+                                        el: 'Δεν θα συμμετέχεις στην έρευνα. Μπορείς να δουλεύεις κανονικά με την ομάδα της τάξης σου και τίποτα από όσα κάνεις δεν συλλέγεται για ερευνητικούς σκοπούς.\n\nΜπορείς να αλλάξεις αυτή την απόφαση αργότερα.\n\nΘέλεις να συνεχίσεις χωρίς την έρευνα;' },
         'decision.noPoints':          { en: 'No points earned',                                            el: 'Χωρίς πόντους' },
         'decision.points':            { en: 'points',                                                     el: 'πόντοι' },
         'progress.stat.groupLabel':   { en: 'Your progress stats',                                        el: 'Τα στατιστικά προόδου σου' },
@@ -993,9 +996,10 @@
         'team-code.checking':         { en: 'Checking…',                                                   el: 'Έλεγχος…' },
         'team-code.verifyBtn':        { en: 'Verify Code',                                                 el: 'Έλεγχος κωδικού' },
         'app.consentStatus.guest':    { en: 'Guest mode — no data is being collected.',                    el: 'Λειτουργία επισκέπτη — δεν συλλέγονται δεδομένα.' },
-        // A withdrawal after joining a team (updateConsentManagementUI).
-        'app.consentStatus.withdrawnTeam': { en: 'You have withdrawn from the research. You can keep working with your team, and nothing more is saved from you for the research.',
-                                        el: 'Αποσύρθηκες από την έρευνα. Μπορείς να συνεχίσεις να δουλεύεις με την ομάδα σου και δεν αποθηκεύεται τίποτα άλλο από εσένα για την έρευνα.' },
+        // A signed-in student who declined or withdrew, in their class team
+        // (updateConsentManagementUI).
+        'app.consentStatus.notInStudy': { en: 'You are not taking part in the research. You can keep working with your team, and nothing is saved from you for the research.',
+                                        el: 'Δεν συμμετέχεις στην έρευνα. Μπορείς να συνεχίσεις να δουλεύεις με την ομάδα σου και δεν αποθηκεύεται τίποτα από εσένα για την έρευνα.' },
         'app.consentStatus.active':   { en: 'Data collection is active.',                                  el: 'Η συλλογή δεδομένων είναι ενεργή.' },
 
         // ====== Student app shell — landing / scenario list / writing /

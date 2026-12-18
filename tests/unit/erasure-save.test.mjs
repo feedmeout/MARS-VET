@@ -52,6 +52,7 @@ function device({ offline = false, blocked = queue, lang = 'en' } = {}) {
     });
     ctx.i18nT = (key, fallback) => ctx.LoginI18n.map[key]?.[lang] ?? fallback;
     vm.runInContext(app.slice(app.indexOf('const ConsentManager ='), app.indexOf('function acceptConsent()'))
+        + fn(app, 'hasStudentAccount') + '\n'
         + fn(app, 'updateConsentManagementUI') + '\n' + fn(app, 'handleRevokeConsent'), ctx);
     return { ctx, localStorage, steps, written, buttons };
 }

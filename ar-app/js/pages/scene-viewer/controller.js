@@ -259,7 +259,7 @@
                 // The same chip at a decision: the student's own suggestion,
                 // as its card closes, and the answer the team sent.
                 suggestChip: 'You suggested {opt} to the {role}',
-                suggestUnsent: 'Tell the {role} your answer, {opt}. You have withdrawn, so your device sends nothing.',
+                suggestUnsent: 'Tell the {role} your answer, {opt}. You are not taking part in the research, so your device sends nothing.',
                 answerChip: 'The {role} sent the team\'s answer: {opt}',
                 // The Recorder's seat passed to this student with the card closed.
                 sendChip: 'You send the team\'s answer'
@@ -325,7 +325,7 @@
                 shareRole_recorder: 'Ο Καταγραφέας',
                 shareRole_critic: 'Ο Κριτικός',
                 suggestChip: 'Πρότεινες το {opt} στον {role}',
-                suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Έχεις αποσυρθεί, οπότε η συσκευή σου δεν στέλνει τίποτα.',
+                suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα.',
                 answerChip: 'Ο {role} έστειλε την απάντηση της ομάδας: {opt}',
                 sendChip: 'Στέλνεις εσύ την απάντηση της ομάδας'
             }

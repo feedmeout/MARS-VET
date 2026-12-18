@@ -92,7 +92,7 @@ test('the AR page tells a withdrawn student to say the answer, in English and Gr
     assert.match(SV, /t\(d\.sent === false \? 'suggestUnsent' : 'suggestChip'\)/);
     const en = SV.match(/suggestUnsent: '([^']+)'/g);
     assert.equal(en.length, 2, 'both languages');
-    assert.match(en[0], /Tell the \{role\} your answer, \{opt\}\. You have withdrawn, so your device sends nothing\./);
+    assert.match(en[0], /Tell the \{role\} your answer, \{opt\}\. You are not taking part in the research, so your device sends nothing\./);
     assert.match(en[1], /Πες στον \{role\}/);
 });
 
@@ -119,32 +119,46 @@ test('a withdrawn student\'s share reaches the team without naming them; a conse
 });
 
 /** updateConsentManagementUI with the page's three elements. */
-function status({ guest, inTeam }) {
+function status({ guest, inTeam, account = false }) {
     const el = () => ({ textContent: '', style: {} });
     const els = { 'consent-status-text': el(), 'revoke-consent-btn': el(), 'grant-consent-btn': el() };
     const fn = loadFn(APP, 'updateConsentManagementUI', {
         document: { getElementById: (id) => els[id] || null },
         sessionStorage: { getItem: () => null },
         ConsentManager: { erasureSaveFailed: false, isGuestMode: () => guest, hasConsent: () => !guest },
+        hasStudentAccount: () => account,
         window: { i18nT: (k, fallback) => fallback, app: inTeam ? { teamVerified: true, teamId: 'T1' } : { teamVerified: false, teamId: null } },
     });
     fn();
     return els['consent-status-text'].textContent;
 }
 
-test('the status line: a withdrawal in a team is not guest mode; a decline before joining is', () => {
-    assert.match(status({ guest: true, inTeam: true }), /You have withdrawn from the research\. You can keep working with your team/);
+test('the status line: a signed-in student who declined or withdrew is not in guest mode; a guest without an account is', () => {
+    assert.match(status({ guest: true, inTeam: true }), /You are not taking part in the research\. You can keep working with your team/);
     assert.equal(status({ guest: true, inTeam: false }), 'Guest mode — no data is being collected.');
     assert.equal(status({ guest: false, inTeam: true }), 'Data collection is active.');
+    // Declined on the consent screen, signed in, before the roster places them.
+    assert.match(status({ guest: true, inTeam: false, account: true }), /You are not taking part in the research/);
+});
+
+test('a signed-in student who declined is no solo guest: the roster places them on their team', () => {
+    const solo = (account) => loadMethod(APP, '_isGuestSolo', {
+        ConsentManager: { isGuestMode: () => true },
+        hasStudentAccount: () => account,
+        window: { ConsentManager: {} },
+    }).call({ teamId: null, teamVerified: false });
+    assert.equal(solo(false), true, 'a guest without an account practises solo');
+    assert.equal(solo(true), false);
 });
 
 test('the withdrawal messages say the student keeps working with the team, in both languages', () => {
-    for (const key of ['app.consentStatus.withdrawnTeam', 'app.consentWithdrawn']) {
+    for (const key of ['app.consentStatus.notInStudy', 'app.consentWithdrawn', 'consent.guest.confirm']) {
         const at = I18N.indexOf(`'${key}'`);
         assert.ok(at > -1, key);
         const entry = I18N.slice(at, I18N.indexOf('},', at));
         assert.match(entry, /team/);
-        assert.match(entry, /ομάδα σου/);
+        assert.match(entry, /ομάδα (σου|της τάξης σου)/);
+        assert.doesNotMatch(entry, /outside your class team/);
         assert.doesNotMatch(entry, /work normally/);
     }
 });

@@ -34,8 +34,9 @@ function makeApp({ teamId = null, teamVerified = false, currentRole = null, gues
     const self = { teamId, teamVerified, currentRole };
     const win = { ConsentManager: { isGuestMode: () => guestMode } };
     // eslint-disable-next-line no-new-func
-    const proto = new Function('window', 'ConsentManager', `return ${PREDICATES};`)(
-        win, win.ConsentManager);
+    // A guest without an account (hasStudentAccount false): the solo path.
+    const proto = new Function('window', 'ConsentManager', 'hasStudentAccount', `return ${PREDICATES};`)(
+        win, win.ConsentManager, () => false);
     self._isGuestSolo = proto._isGuestSolo.bind(self);
     self._mayRunScenario = proto._mayRunScenario.bind(self);
     return self;

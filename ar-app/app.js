@@ -606,11 +606,25 @@ function hasResumableScenario() {
  * "your teacher adds you to a team" body would be false for them —
  * swap in the guest variant without mutating the shared TOUR_STEPS.
  */
+/**
+ * Is a student account signed in: an e-mail or Google account, which the
+ * class roster places on a team whatever the research choice? A guest who
+ * came in through "Continue as Guest" on the login page has none, and only
+ * that guest practises solo.
+ */
+function hasStudentAccount() {
+    try {
+        const fb = window.firebase;
+        const user = fb && fb.apps && fb.apps.length && typeof fb.auth === 'function' ? fb.auth().currentUser : null;
+        return !!(user && !user.isAnonymous && user.email);
+    } catch (e) { return false; }
+}
+
 function tourStepsForMode() {
     const steps = (window.TOUR_STEPS || []).map(s => ({ ...s }));
     const guest = !!(window.ConsentManager
         && typeof window.ConsentManager.isGuestMode === 'function'
-        && window.ConsentManager.isGuestMode());
+        && window.ConsentManager.isGuestMode()) && !hasStudentAccount();
     if (guest) {
         const last = steps.find(s => s.bodyKey === 'tour.s5.body');
         if (last) last.bodyKey = 'tour.s5.body.guest';
@@ -634,12 +648,12 @@ function replayTour() {
  */
 async function declineConsent() {
     const guestPrompt = (typeof window.i18nT === 'function')
-        ? window.i18nT('consent.guest.confirm', 'You will use the app as a guest. As a guest you practise outside your class team, and nothing is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?')
-        : 'You will use the app as a guest. As a guest you practise outside your class team, and nothing is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue as a guest?';
+        ? window.i18nT('consent.guest.confirm', 'You will not take part in the research. You can still work with your class team, and nothing you do is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue without the research?')
+        : 'You will not take part in the research. You can still work with your class team, and nothing you do is collected for research.\n\nYou can change your decision later.\n\nDo you want to continue without the research?';
     const _lang = (window.LoginI18n && window.LoginI18n.getLanguage && window.LoginI18n.getLanguage()) || 'en';
     if (await mvConfirm(guestPrompt, {
-        title: _lang === 'el' ? 'Συνέχεια ως επισκέπτης;' : 'Continue as a guest?',
-        okText: _lang === 'el' ? 'Συνέχεια ως επισκέπτης' : 'Continue as guest',
+        title: _lang === 'el' ? 'Συνέχεια χωρίς την έρευνα;' : 'Continue without the research?',
+        okText: _lang === 'el' ? 'Συνέχεια χωρίς την έρευνα' : 'Continue without the research',
         cancelText: _lang === 'el' ? 'Άκυρο' : 'Cancel'
     })) {
         // Store declined consent (also sets guest mode flag)
@@ -756,12 +770,12 @@ function updateConsentManagementUI() {
         return;
     }
     if (ConsentManager.erasureSaveFailed || ConsentManager.isGuestMode()) {
-        // A student who withdrew after joining a team is no guest: they keep
-        // working with the team, and their device saves nothing more for
-        // the research. A decline before joining is the guest's solo path.
-        const inTeam = !!(window.app && (window.app.teamVerified || window.app.teamId));
-        statusText.textContent = inTeam
-            ? window.i18nT('app.consentStatus.withdrawnTeam', 'You have withdrawn from the research. You can keep working with your team, and nothing more is saved from you for the research.')
+        // A signed-in student who declined or withdrew is no guest: they keep
+        // working with their team, and their device saves nothing for the
+        // research. Only a guest without an account practises solo.
+        const inClass = !!(window.app && (window.app.teamVerified || window.app.teamId)) || hasStudentAccount();
+        statusText.textContent = inClass
+            ? window.i18nT('app.consentStatus.notInStudy', 'You are not taking part in the research. You can keep working with your team, and nothing is saved from you for the research.')
             : window.i18nT('app.consentStatus.guest', 'Guest mode — no data is being collected.');
         revokeBtn.style.display = ConsentManager.erasureSaveFailed ? 'inline-block' : 'none';
         grantBtn.style.display = 'inline-block';
@@ -1285,8 +1299,12 @@ class MARSVETApp {
     // analytics — but a fully working scenario flow.
     _isGuestSolo() {
         try {
+            // A signed-in student who declined is not a solo guest: the
+            // roster places them on their team, where they keep working and
+            // their device records nothing for the research.
             return !this.teamId && !this.teamVerified &&
-                !!(window.ConsentManager && ConsentManager.isGuestMode && ConsentManager.isGuestMode());
+                !!(window.ConsentManager && ConsentManager.isGuestMode && ConsentManager.isGuestMode()) &&
+                !hasStudentAccount();
         } catch (e) { return false; }
     }
 

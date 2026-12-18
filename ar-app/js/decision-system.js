@@ -1625,8 +1625,8 @@ class DecisionSystem {
             this.optionsElement.querySelectorAll('.decision-option').forEach(btn => btn.classList.remove('suggested'));
         }
         if (buttonElement) buttonElement.classList.add('suggested');
-        // A student who has withdrawn keeps working with the team, but the
-        // device sends nothing that records them: no vote and no suggestion
+        // A student who declined or withdrew keeps working with the team,
+        // but the device sends nothing that records them: no vote and no suggestion
         // on the team's shared record, which the Recorder's device folds into
         // the team's research record (votingPattern, consensus). They say
         // their answer aloud; the page tells them so.
