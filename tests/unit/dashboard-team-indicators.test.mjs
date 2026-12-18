@@ -211,7 +211,8 @@ test('writing status: Not started, Drafting n words, Submitted — for the curre
     group(D, now);
     // It is a report sent: Team A's card must not read "Drafting · 7 words"
     // beside its 126-word report in the feed.
-    assert.deepEqual(writing(D.createGroupCardHTML('Team A')), ['not-started', 'Writing: Not started · 1 report sent'],
+    // "other" since 18 Dec 2026: the count leaves the current station out.
+    assert.deepEqual(writing(D.createGroupCardHTML('Team A')), ['not-started', 'Writing: Not started · 1 other report sent'],
         'station 1\'s submitted draft does not describe station 2');
 
     ({ D } = dashboard({ drafts: feed([draft({ text: 'The compressor short-cycles every few minutes' })]) }));

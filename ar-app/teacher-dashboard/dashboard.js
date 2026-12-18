@@ -362,6 +362,11 @@ const Dashboard = {
                 Object.keys(this.groups || {}).forEach((id) => {
                     try { this.renderGroupCard(id); } catch (_) { /* drawn at the next heartbeat */ }
                 });
+                // The KPI row's Avg Progress reads the same drafts as the
+                // cards (_displayProgress): without it, the average kept the
+                // station figure it was first drawn with (50%) beside cards
+                // that read 0% (Codex QA, 18 Dec 2026).
+                try { this.updateKPIs(); } catch (_) { /* drawn at the next heartbeat */ }
             });
         }
 
@@ -1721,8 +1726,11 @@ const Dashboard = {
             : T('dash.writing.notStarted', 'Writing: Not started');
         const sent = (status && status.sent) || 0;
         const sentText = !sent ? ''
-            : sent === 1 ? T('dash.writing.sentOne', ' · 1 report sent')
-                : T('dash.writing.sent', ` · ${sent} reports sent`, { n: sent });
+            // The team's reports at its OTHER stations (_teamWritingStatus
+            // leaves the current one out): "other", so it does not read as a
+            // count that includes the report beside it.
+            : sent === 1 ? T('dash.writing.sentOne', ' · 1 other report sent')
+                : T('dash.writing.sent', ` · ${sent} other reports sent`, { n: sent });
         const cls = status ? status.state : 'unknown';
         return `
                 <div class="group-writing ${cls}">

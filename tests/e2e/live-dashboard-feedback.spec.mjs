@@ -62,7 +62,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     const teamC = page.locator('.group-card[data-group-id="Team C"]');
     await expect(teamC.locator('.group-status')).toHaveText('needs help', { timeout: 30000 });
     await expect(teamC.locator('.metric-item', { hasText: /last active/i }).locator('.metric-value')).toHaveText(/^\d+m$/);
-    await expect(page.locator('.group-card[data-group-id="Team A"] .group-writing')).toContainText('1 report sent');
+    await expect(page.locator('.group-card[data-group-id="Team A"] .group-writing')).toContainText('1 other report sent');
     const rows = page.locator('#activity-feed .activity-item');
     await expect(rows.first()).toBeVisible();
     for (const text of await rows.allInnerTexts()) expect(text).toMatch(/Team [A-D]/);

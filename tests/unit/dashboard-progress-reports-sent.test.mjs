@@ -56,3 +56,21 @@ test('the card, its details and the class average all read it', () => {
     assert.equal(uses, 3);
     assert.match(DASH, /\.map\(id => this\._displayProgress\(this\.groups\[id\]\)\)/);
 });
+
+// Codex QA on ff6500c: one team, no report yet, after a reload: Avg Progress
+// read 50% (the station figure it was first drawn with) beside a card and a
+// detail that read 0%, for as long as was watched. The drafts feed repainted
+// the cards but not the KPI row.
+test('when the drafts feed arrives, the KPI row is drawn again with the cards', () => {
+    const at = DASH.indexOf("window.addEventListener('mv:team-drafts'");
+    assert.notEqual(at, -1);
+    const handler = DASH.slice(at, DASH.indexOf('\n            });', at));
+    assert.match(handler, /this\.renderGroupCard\(id\)/);
+    assert.match(handler, /this\.updateKPIs\(\)/);
+});
+
+test('the reports beside the current one are "other" reports', () => {
+    const i18n = readFileSync(resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'dashboard-i18n.js'), 'utf8');
+    assert.match(i18n, /'dash\.writing\.sentOne':\s*\{ en: ' · 1 other report sent',\s*el: ' · 1 άλλη αναφορά στάλθηκε' \}/);
+    assert.match(i18n, /'dash\.writing\.sent':\s*\{ en: ' · \{n\} other reports sent',\s*el: ' · \{n\} άλλες αναφορές στάλθηκαν' \}/);
+});
