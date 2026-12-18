@@ -1499,6 +1499,7 @@ const Dashboard = {
             ? T('dash.card.station', `Station ${group.currentLocation + 1}/${this.STATIONS_PER_SESSION}`,
                 { n: group.currentLocation + 1, total: this.STATIONS_PER_SESSION })
             : T('dash.card.stationUnknown', 'Station —');
+        const shownProgress = this._displayProgress(group);
         // The team's name is the class's own data: the page's language does
         // not apply to it (translate="no").
         return `
@@ -1518,10 +1519,10 @@ const Dashboard = {
                 <div class="group-progress">
                     <div class="progress-header">
                         <span>${stationLine}</span>
-                        <span>${group.hasProgress ? `${group.progress}%` : '—'}</span>
+                        <span>${shownProgress !== null ? `${shownProgress}%` : '—'}</span>
                     </div>
                     <div class="progress-bar">
-                        <div class="progress-fill" style="width: ${group.hasProgress ? group.progress : 0}%"></div>
+                        <div class="progress-fill" style="width: ${shownProgress !== null ? shownProgress : 0}%"></div>
                     </div>
                 </div>
 
@@ -1649,6 +1650,25 @@ const Dashboard = {
             ? latest.wordCount : counted;
         if (latest.submitted) return { state: 'submitted', words, sent };
         return words > 0 ? { state: 'drafting', words, sent } : { state: 'not-started', words: 0, sent };
+    },
+
+    /**
+     * The progress a team's card, its details and the class average show:
+     * the share of the lesson's stations whose report the team has sent,
+     * from the drafts feed the card's "Writing" line reads. The station
+     * figure (group.progress, from sessions.progressPercentage, which the
+     * research export keeps) reached 100% on arriving at the last station,
+     * so a team still drafting its second report read 100% (Codex QA,
+     * 18 Dec 2026). Without the feed for the team, that figure, as before;
+     * null (shown as "—") before the team reports a station.
+     */
+    _displayProgress(group) {
+        if (!group || !group.hasProgress) return null;
+        const all = this._teamLessonDrafts(group);
+        if (!all) return group.progress;
+        const total = this.STATIONS_PER_SESSION;
+        const sent = new Set(all.filter((d) => d && d.submitted).map((d) => Number(d.locationIndex)));
+        return Math.min(100, Math.round((sent.size / total) * 100));
     },
 
     /**
@@ -2007,7 +2027,8 @@ const Dashboard = {
             ? T('dash.card.station', `Station ${group.currentLocation + 1}/${this.STATIONS_PER_SESSION}`,
                 { n: group.currentLocation + 1, total: this.STATIONS_PER_SESSION })
             : T('dash.details.notReported', 'Not reported yet');
-        const progressText = group.hasProgress ? `${group.progress}%` : '—';
+        const shownProgress = this._displayProgress(group);
+        const progressText = shownProgress !== null ? `${shownProgress}%` : '—';
         const elapsedText = this.getSessionDuration(group);
         // Collaboration once the team has a reading, as on its card.
         const hasCollab = typeof group.collaborationScore === 'number' && isFinite(group.collaborationScore);
@@ -2207,7 +2228,7 @@ const Dashboard = {
         const mean = (vals) => Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
 
         const progresses = groupIds
-            .map(id => this.groups[id].progress)
+            .map(id => this._displayProgress(this.groups[id]))
             .filter(v => typeof v === 'number' && isFinite(v));
         document.getElementById('kpi-avg-progress').textContent =
             progresses.length > 0 ? `${mean(progresses)}%` : '—';

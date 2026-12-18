@@ -1108,7 +1108,12 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   is a button that brings the rail into view (`showNeedsAttention`). On a phone
   the four sit in one short row.
 - **Teams Overview grid**: one card per team; clicking selects. On a phone a card
-  is a short row (name, status, station and progress). A card shows
+  is a short row (name, status, station and progress). Its progress, its
+  details' and the KPI's Avg Progress are the share of the lesson's stations
+  whose report the team has sent (`_displayProgress`, from the drafts feed);
+  only where that feed is not live for the team do they read the station
+  figure `sessions.progressPercentage`, which reached 100% on arriving at the
+  last station (Codex QA, 18 Dec 2026). The research export keeps that field. A card shows
   station and progress, status, and four indicators — Collab Score (only once
   the team has a reading), **Elapsed**
   (since the team's earliest member session, else its first logged event;
