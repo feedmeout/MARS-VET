@@ -3435,7 +3435,8 @@
             const ex = window.ResearchAnalyticsExport;
             if (ex) ex.setStudyScope(null);
             if (SW) {
-                SW.load(window.firebase && firebase.apps && firebase.apps.length ? firebase.firestore() : null).then((windows) => {
+                const db = window.firebase && firebase.apps && firebase.apps.length ? firebase.firestore() : null;
+                SW.mayRead().then((ok) => (ok ? SW.load(db) : [])).then((windows) => {
                     const select = document.getElementById('research-study');
                     if (!select) return;
                     SW.fillSelect(select, windows, (w) => tdT(`td.research.study.programme.${w.id}`, w.label || w.id));

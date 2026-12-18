@@ -148,10 +148,30 @@
     async function readWindows(db) {
         if (!db || typeof db.collection !== 'function') return [];
         try {
-            const snap = await db.collection(STAGES).get();
+            // From the server, as every read of the research programme is
+            // (js/research-archive.js): a cached answer offline could hold
+            // stale days, or none, and cut an export to the wrong window.
+            const snap = await db.collection(STAGES).get({ source: 'server' });
             return windowsFromStages(snap.docs.map((d) => ({ id: d.id, data: d.data() })));
         } catch (e) {
             return [];
+        }
+    }
+
+    /**
+     * Is the signed-in account the designated admin (the `admin` claim), the
+     * one account that may read researchStages? Asked before the read, so no
+     * one else's page tries it.
+     */
+    async function mayRead() {
+        try {
+            const fb = root.firebase;
+            const user = fb && fb.apps && fb.apps.length && typeof fb.auth === 'function' ? fb.auth().currentUser : null;
+            if (!user || typeof user.getIdTokenResult !== 'function') return false;
+            const r = await user.getIdTokenResult();
+            return !!(r && r.claims && r.claims.admin === true);
+        } catch (e) {
+            return false;
         }
     }
 
@@ -188,7 +208,7 @@
     }
 
     root.MARSVET_StudyWindows = {
-        windowsFromStages, dayOf, inWindow, cut, cutRecords, overlaps, readWindows, load, fillSelect, scopeOf,
+        windowsFromStages, dayOf, inWindow, cut, cutRecords, overlaps, readWindows, mayRead, load, fillSelect, scopeOf,
     };
 
     if (typeof module !== 'undefined' && module.exports) {

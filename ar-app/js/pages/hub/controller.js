@@ -291,7 +291,10 @@
                 if (typeof loadTeacherList === 'function') loadTeacherList();
                 if (typeof mcLoadTeacherPinStatus === 'function') mcLoadTeacherPinStatus();
                 if (window.MARSVET_ResearchArchive) window.MARSVET_ResearchArchive.open();
-                if (typeof loadExportStudies === 'function') loadExportStudies();
+                // The study list comes from researchStages, which only the
+                // designated admin reads: an admin the owner promoted reads
+                // none of the research programme.
+                if (typeof loadExportStudies === 'function' && window.currentTeacher?.isDesignatedAdmin === true) loadExportStudies();
             }
             // The embedded LA dashboard iframe is deferred until the teacher
             // actually opens Analytics (it starts Firestore listeners on load).

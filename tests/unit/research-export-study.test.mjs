@@ -367,6 +367,9 @@ test('both panels carry a labelled study selector and load the module before the
         assert.ok(at('study-windows.js') > -1, page);
         assert.ok(at('study-windows.js') < at('data-export.js'), page);
     }
-    // The hub fills its selector when the Admin tab opens.
-    assert.match(HUB, /if \(typeof loadExportStudies === 'function'\) loadExportStudies\(\);/);
+    // The hub fills its selector when the Admin tab opens, for the designated
+    // admin only: an admin the owner promoted reads none of researchStages.
+    assert.match(HUB, /if \(typeof loadExportStudies === 'function' && window\.currentTeacher\?\.isDesignatedAdmin === true\) loadExportStudies\(\);/);
+    // The dashboard asks the account's claim before it reads.
+    assert.match(TD, /SW\.mayRead\(\)\.then\(\(ok\) => \(ok \? SW\.load\(db\) : \[\]\)\)/);
 });
