@@ -1287,6 +1287,19 @@ class MARSVETApp {
 
     updateStartButton() {
         const btn = document.getElementById('start-btn');
+        // The picker shows the role the device holds. A coordination re-init
+        // (the unconfirmed record giving way to the class week's) cleared the
+        // select while a claim was on its way; the claim then landed and set
+        // currentRole, and the student read "Choose Role" beside an enabled
+        // Start (Codex QA, 18 Dec 2026). One way only, and only into a blank
+        // select: a different pick still being claimed is never overwritten.
+        try {
+            const sel = document.getElementById('role-select');
+            if (sel && this.currentRole && !sel.value &&
+                Array.from(sel.options || []).some((o) => o.value === this.currentRole)) {
+                sel.value = this.currentRole;
+            }
+        } catch (e) { /* the picker is display only here */ }
         const teamReady = !!(this.teamVerified && this.teamName);
         // Guests are untracked SOLO users: they are never rostered, so
         // requiring a verified team dead-ended them on Team Setup forever.
