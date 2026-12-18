@@ -263,3 +263,45 @@
         standDown: stand_down
     };
 })();
+
+// ONE OF THE SITE'S OWN SCRIPTS FAILED TO LOAD.
+//
+// Codex QA of 18 Dec 2026: one start in eleven (HVAC Week 4, Navigator)
+// logged "MVActions is not defined": js/actions/*.js ran while
+// js/event-actions.js, the tag right before it, had not. That file has no
+// dependency and defines MVActions at once, so on that load it never ran: its
+// fetch failed. A page started without one of its own files has controls
+// that answer nothing, and nothing says so. While the page is starting, the
+// first such failure reloads it once; a session flag, cleared once a load
+// completes, keeps a file that is really missing from reloading for ever.
+// Only the app's own code counts: third-party and data requests do not, and
+// neither does the vendored SDK under vendor/ (the stall panel above covers
+// a network that keeps it from loading; the e2e harness blocks it on purpose).
+(function () {
+    'use strict';
+
+    var KEY = 'mv-boot-script-retry';
+
+    function ownScript(el) {
+        try {
+            if (!el || el.tagName !== 'SCRIPT' || !el.src) return false;
+            var u = new URL(el.src, window.location.href);
+            return u.origin === window.location.origin && u.pathname.indexOf('/vendor/') === -1;
+        } catch (e) { return false; }
+    }
+
+    try {
+        window.addEventListener('error', function (e) {
+            if (!ownScript(e && e.target)) return;
+            if (document.readyState === 'complete') return;
+            try {
+                if (window.sessionStorage.getItem(KEY)) return;
+                window.sessionStorage.setItem(KEY, '1');
+            } catch (err) { return; }   // no flag to stop a loop: no reload
+            try { window.location.reload(); } catch (err) { /* a frame that may not reload */ }
+        }, true);
+        window.addEventListener('load', function () {
+            try { window.sessionStorage.removeItem(KEY); } catch (e) { /* nothing to clear */ }
+        });
+    } catch (e) { /* no listeners: the page starts as before */ }
+})();
