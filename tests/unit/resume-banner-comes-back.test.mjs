@@ -109,11 +109,11 @@ test('app.js still calls adoptSession on admission', () => {
 
 // ── the banner is bilingual ──────────────────────
 
-test('the banner IS bilingual — all four keys are defined', () => {
+test('the banner IS bilingual — all five keys are defined', () => {
     // Recorded because the opposite is easy to conclude: a grep for quoted
     // keys misses them, login-i18n.js defines its keys unquoted, and the
     // runtime resolves every one of them to Greek.
-    for (const key of ['sessionResumeActive', 'sessionResumeEnded',
+    for (const key of ['sessionResumeActive', 'sessionResumeEnded', 'sessionResumePaused',
                        'sessionResumeLeave', 'sessionResumeContinue']) {
         const at = I18N.indexOf(key + ':');
         assert.notEqual(at, -1, key + ' is missing from login-i18n.js');

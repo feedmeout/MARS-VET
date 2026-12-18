@@ -383,7 +383,12 @@ Start runs `enterAfterTeamSetup()` (app.js):
    ended marker **`marsvet-live-session-ended`** (`MV_LIVE_ENDED_KEY`,
    app.js), runs the deadline capture (`SessionTimer.handleExpiration()`
    when the lock *is* the deadline), closes the phase log, stops the timer and
-   shows the "Session Complete" page until the teacher reopens the session.
+   shows the "Session Complete" page until the teacher reopens the session. A
+   teacher's Lock before the clock's end (`_isPausedLock`, the teacher's own
+   times) is a pause: the page reads "Class paused" and the marker carries
+   `midLesson`, so the AR page's guard says the same; if the teacher then
+   ends the lesson, the page and the marker move on to "Session Complete"
+   (seam `LOCK-IS-A-PAUSE`).
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed

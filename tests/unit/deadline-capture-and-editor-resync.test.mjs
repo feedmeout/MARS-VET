@@ -118,6 +118,7 @@ function lockRun({ lockedAt, endTime, state, endedReason, liveStartTimeMs, durat
             // Date.now, both of which the harness supplies, so lifting it
             // keeps the marker's contents genuinely under test.
             _recordLiveSessionEnded: liftMethod(APP, '_recordLiveSessionEnded'),
+            _isPausedLock: liftMethod(APP, '_isPausedLock'),
             _isDemoMode: () => false,
             _liveSession: { sessionId: 'sess-1' },
             _liveClassId: 'class-1',

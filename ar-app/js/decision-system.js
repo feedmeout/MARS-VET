@@ -784,6 +784,12 @@ class DecisionSystem {
             return;
         }
 
+        // Not in the research, in a team: never the team's answer (_canSubmit).
+        // Options bound before the student's status changed are refused here.
+        if (this.teamId && this._researchWithdrawn()) {
+            return;
+        }
+
         // DISCUSS HOLD: defense in depth — held options carry no onclick,
         // but any stray path into here during the window is refused too.
         if (this._discussHoldActive()) {
@@ -1416,6 +1422,14 @@ class DecisionSystem {
         // role to 'navigator', so checking currentRole alone is not enough.
         if (!this.teamId) return true;
         if (!this.currentRole) return true;     // no role assigned → don't block (degenerate)
+        // Not in the research (js/guest-mode.js): the team's answer is a team
+        // record the research reads (teamDecisions, decision_made), so it is
+        // sent from a teammate in the research, as the report is. The device
+        // keeps no Recorder's seat (js/recorder-seat.js, watchOnly), the seat
+        // passes, and the student suggests aloud like any teammate. Before,
+        // such a Recorder could send it in the seat's first 90 s, with no
+        // decision_made, while the heir sent it with one after.
+        if (this._researchWithdrawn()) return false;
         // The Recorder's seat (js/recorder-seat.js): once the station's record
         // hands it to a teammate
         // because the Recorder is not there, only that teammate sends, and a
@@ -1571,9 +1585,17 @@ class DecisionSystem {
         }
 
         const who = heir || 'recorder';
-        const note = line(this._t('decision.gateNote',
-            'Suggest an answer. The {role} sends it.',
-            'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));
+        // The Recorder not in the research, before the seat has passed: "The
+        // Recorder sends it" would name themselves. Their own device says
+        // why it sends nothing, and where the answer comes from.
+        const unsentRecorder = !heir && this._researchWithdrawn() && this._heldRoles().indexOf('recorder') !== -1;
+        const note = line(unsentRecorder
+            ? this._t('decision.notInResearchSender',
+                "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.",
+                'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.')
+            : this._t('decision.gateNote',
+                'Suggest an answer. The {role} sends it.',
+                'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));
 
         // The status line starts empty: "Waiting for the Recorder…" would say the
         // lead line's "The Recorder sends it" a second time. It speaks when there
@@ -1651,6 +1673,9 @@ class DecisionSystem {
                 option,
                 letter: this._optionLetter(option.id),
                 toRole: seat || 'recorder',
+                // The seat is still this student's own (a Recorder not in the
+                // research, before it passes): there is nobody to tell.
+                toSelf: !sent && this._heldRoles().indexOf(seat || 'recorder') !== -1,
                 sent
             }
         }));

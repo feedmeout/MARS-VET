@@ -79,6 +79,21 @@
         }
     };
 
+    // A teacher's pause (app.js _isPausedLock, recorded on the marker): the
+    // class goes on after Unlock.
+    var PAUSED = {
+        en: {
+            title: 'Class paused',
+            body: 'Your teacher has paused the class. Go back to the app and wait there: the class goes on when your teacher unlocks it.',
+            back: 'Return to the app'
+        },
+        el: {
+            title: 'Το μάθημα σταμάτησε προσωρινά',
+            body: 'Ο/Η εκπαιδευτικός σου σταμάτησε προσωρινά το μάθημα. Γύρνα στην εφαρμογή και περίμενε εκεί: το μάθημα συνεχίζει όταν ο/η εκπαιδευτικός σου το ξεκλειδώσει.',
+            back: 'Επιστροφή στην εφαρμογή'
+        }
+    };
+
     var NOT_THIS_LESSON = {
         en: {
             title: 'Your class is in another scenario',
@@ -120,6 +135,14 @@
             if (!isFinite(at) || at <= 0) return false;
             if (liveClockStillRunning()) return false;   // a new lesson outranks it
             return (Date.now() - at) < LIVE_ENDED_MAX_AGE_MS;
+        } catch (e) { return false; }
+    }
+
+    // Was the lock a teacher's pause? Read off the same marker.
+    function liveSessionPaused() {
+        try {
+            var m = JSON.parse(localStorage.getItem('marsvet-live-session-ended') || 'null');
+            return !!(m && m.midLesson === true);
         } catch (e) { return false; }
     }
 
@@ -218,7 +241,8 @@
     }
 
     function checkClock() {
-        if (liveWindowSpent() || localWindowSpent() || liveSessionEnded()) showOverlay();
+        if (liveWindowSpent() || localWindowSpent()) { showOverlay(); return; }
+        if (liveSessionEnded()) showOverlay(liveSessionPaused() ? PAUSED : STRINGS);
     }
 
     // ── the teacher's Lock / End, live ──

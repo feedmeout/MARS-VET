@@ -134,13 +134,24 @@
         const className = state.className || state.classCode || '';
         const isActive = state.status === 'active';
         const isEnded = state.status === 'ended' || state.status === 'locked';
+        // Is the lesson's clock still running? The app's cache, or the session
+        // record itself (lessonClockOpen, from its own start and length). The
+        // record matters after an Unlock: its snapshot reaches the banner
+        // before app.js has re-written the cache, and Leave was offered in a
+        // running lesson, where it hid the banner and left the student in the
+        // class (Codex QA, 18 Dec 2026).
+        const lessonClock = liveClockOpen() || state.lessonClockOpen === true;
+        // A teacher's Lock while the clock runs is a pause (app.js
+        // _isPausedLock): the class goes on after Unlock, so the banner says
+        // so and offers nothing to leave by.
+        const isPaused = state.status === 'locked' && lessonClock;
 
         banner.classList.toggle('ended', isEnded);
 
-        const labelKey = isActive ? 'sessionResumeActive' : 'sessionResumeEnded';
+        const labelKey = isActive ? 'sessionResumeActive' : (isPaused ? 'sessionResumePaused' : 'sessionResumeEnded');
         const labelFallback = isActive
             ? 'In class:'
-            : 'Your class session has ended.';
+            : (isPaused ? 'Your teacher has paused the class.' : 'Your class session has ended.');
         const actionKey = isActive ? 'sessionResumeLeave' : 'sessionResumeContinue';
         const actionFallback = isActive ? 'Leave' : 'Continue independently';
 
@@ -151,7 +162,7 @@
         // straight back. Withhold the button rather than offer a leave that
         // un-does itself; it returns once the session's clock has run out.
         // The ended state's "Continue independently" is unaffected.
-        const withholdAction = isActive && liveClockOpen();
+        const withholdAction = (isActive && lessonClock) || isPaused;
         banner.innerHTML = `
             <span class="srb-icon" aria-hidden="true">${isActive ? '●' : '■'}</span>
             <span class="srb-text">
@@ -222,10 +233,12 @@
                 }
                 const data = doc.data() || {};
                 const status = (data.state || 'active').toLowerCase();
+                const ends = Number(data.liveStartTimeMs) + Number(data.durationMs);
                 renderBanner({
                     ...state,
                     className: data.className || state.className,
                     status: status === 'active' ? 'active' : status,
+                    lessonClockOpen: isFinite(ends) && ends > Date.now(),
                 });
             }, (err) => {
                 console.warn('[SessionResume] snapshot error:', err);

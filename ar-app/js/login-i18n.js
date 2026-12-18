@@ -134,6 +134,7 @@
         // Session resume banner (sticky banner showing current class link)
         sessionResumeActive:    { en: 'In class:',                                                     el: 'Στην τάξη:' },
         sessionResumeEnded:     { en: 'Your class session has ended.',                                 el: 'Το μάθημα της τάξης σου τελείωσε.' },
+        sessionResumePaused:    { en: 'Your teacher has paused the class.',                            el: 'Ο/Η εκπαιδευτικός σου σταμάτησε προσωρινά το μάθημα.' },
         sessionResumeLeave:     { en: 'Leave',                                                         el: 'Έξοδος' },
         sessionResumeContinue:  { en: 'Continue independently',                                        el: 'Συνέχισε μόνος/η σου' },
 
@@ -876,6 +877,7 @@
         'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
         'decision.answeredByTeam':      { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
+        'decision.notInResearchSender': { en: "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.", el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
         'decision.seatTaken': { en: "You send the team's answer here, in place of the Recorder.", el: 'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.' },
         // Feedback-impact lines (student-progress.html renderFeedback).
         'progress.feedbackImpact.excellent': { en: 'Outstanding impact — your work met a professional standard.', el: 'Εξαιρετική επίδραση — η δουλειά σου έφτασε σε επαγγελματικό επίπεδο.' },

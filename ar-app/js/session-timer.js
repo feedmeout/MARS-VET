@@ -653,12 +653,31 @@ const SessionTimer = {
      */
     showExpirationModal(opts = {}) {
         const recoverable = !!opts.recoverable;
-        if (document.getElementById('session-expired-modal')) return; // idempotent
+        // A teacher's pause (app.js _isPausedLock): the class goes on after
+        // Unlock, so the screen says so, not "Session Complete".
+        const paused = !recoverable && !!opts.midLesson;
+        const kind = recoverable ? 'recoverable' : (paused ? 'paused' : 'ended');
+        const prior = document.getElementById('session-expired-modal');
+        if (prior) {
+            if (prior.getAttribute('data-kind') === kind) return; // idempotent
+            // A pause the teacher then ends: the screen moves on to the end.
+            this.clearExpirationModal();
+            if (document.getElementById('session-expired-modal')) return;
+        }
 
         const modal = document.createElement('main');
         modal.id = 'session-expired-modal';
+        modal.setAttribute('data-kind', kind);
 
-        if (recoverable) {
+        if (paused) {
+            modal.innerHTML = `
+                <div class="session-locked-content">
+                    <h2 id="session-screen-heading">⏸ ${this._t('Class paused', 'Το μάθημα σταμάτησε προσωρινά')}</h2>
+                    <p>${this._t('Your teacher has paused the class.', 'Ο/Η εκπαιδευτικός σου σταμάτησε προσωρινά το μάθημα.')}</p>
+                    <p style="margin-top: 20px; font-weight: 500;">${this._t('Wait here: the class goes on when your teacher unlocks it.', 'Περίμενε εδώ: το μάθημα συνεχίζει όταν ο/η εκπαιδευτικός σου το ξεκλειδώσει.')}</p>
+                </div>
+            `;
+        } else if (recoverable) {
             modal.innerHTML = `
                 <div class="session-locked-content">
                     <h2 id="session-screen-heading">⏰ ${this._t('Session ended', 'Η συνεδρία έληξε')}</h2>

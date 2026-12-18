@@ -72,7 +72,7 @@ function method(sig) {
  * alone is a syntax error, which is how the harness failed first time.
  */
 function methodsLiteral() {
-    return ['_canSubmit() {', '_holdsRecorderSeat() {', '_teamSizeForRoles() {', '_seatHolder() {', '_heldRoles() {']
+    return ['_canSubmit() {', '_holdsRecorderSeat() {', '_teamSizeForRoles() {', '_seatHolder() {', '_heldRoles() {', '_researchWithdrawn() {']
         .map((sig) => method(sig).trim())
         .join(',\n');
 }

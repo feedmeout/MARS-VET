@@ -1466,8 +1466,10 @@
             'their report reached no teammate and no teacher, while their device said it was sent, and the team had no ' +
             'report for the station. Their device now follows the seat record without checking in, so the seat passes ' +
             'by the RECORDER-SEAT rule to a teammate in the research, who writes the report and sends the decisions; ' +
-            'until it does, or where nobody can take it, the Recorder\'s page says that nothing is sent. A teammate not ' +
-            'in the research takes no seat as heir either. The heir\'s note no longer says the Recorder is away.',
+            'until it does, or where nobody can take it, the Recorder\'s page says that nothing is sent. The team\'s ' +
+            'answer at a decision follows the same rule: a device not in the research only suggests (aloud), so every ' +
+            'official answer comes from a device in the research and has its decision_made. A teammate not in the ' +
+            'research takes no seat as heir either. The heir\'s note no longer says the Recorder is away.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
@@ -1480,6 +1482,25 @@
             flag: null
         },
         notFolded: 'No correction is applied. Stations whose report was lost this way before the change have no report row.'
+    }, {
+        id: 'LOCK-IS-A-PAUSE',
+        metric: 'what a student sees when the teacher locks a running lesson (no logged value changes)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A teacher\'s Lock before the lesson\'s clock runs out now reads "Class paused" on the app and the AR ' +
+            'page, and the class banner says the teacher paused the class, with no button. Before, every device read ' +
+            '"Session Complete" and the banner offered "Continue independently". After an Unlock the banner no longer ' +
+            'offers Leave while the lesson runs; before, a student could press it, lose the banner and stay in the ' +
+            'lesson. Nothing is captured at a pause, as before; End and the deadline read "Session Complete" as before.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. The lock and its capture rules are unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Nothing to fold: no logged value changes.'
     }],
     };
     }

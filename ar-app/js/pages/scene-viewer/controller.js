@@ -260,6 +260,9 @@
                 // as its card closes, and the answer the team sent.
                 suggestChip: 'You suggested {opt} to the {role}',
                 suggestUnsent: 'Tell the {role} your answer, {opt}. You are not taking part in the research, so your device sends nothing.',
+                // The Recorder not in the research, before the seat has passed:
+                // the role who sends would be themselves.
+                suggestUnsentSelf: 'Your answer is {opt}. You are not taking part in the research, so your device sends nothing: a teammate who takes part sends the team\'s answer.',
                 answerChip: 'The {role} sent the team\'s answer: {opt}',
                 // The Recorder's seat passed to this student with the card closed.
                 sendChip: 'You send the team\'s answer'
@@ -326,6 +329,7 @@
                 shareRole_critic: 'Ο Κριτικός',
                 suggestChip: 'Πρότεινες το {opt} στον {role}',
                 suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα.',
+                suggestUnsentSelf: 'Η απάντησή σου είναι το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα: την απάντηση της ομάδας τη στέλνει ένα μέλος της ομάδας σου που συμμετέχει.',
                 answerChip: 'Ο {role} έστειλε την απάντηση της ομάδας: {opt}',
                 sendChip: 'Στέλνεις εσύ την απάντηση της ομάδας'
             }
@@ -354,6 +358,7 @@
             'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
+            'decision.notInResearchSender': { en: "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.", el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
             'decision.seatTaken': { en: "You send the team's answer here, in place of the Recorder.", el: 'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.' },
             // vocab-popup.js asks for the vocab.close key on its close button's
             // aria-label; login-i18n.js carries it but is not loaded on the
@@ -3013,7 +3018,8 @@
         window.addEventListener('decision-suggested', function (e) {
             var d = (e && e.detail) || {};
             window.minimizeDecision();
-            showHeadChip(t(d.sent === false ? 'suggestUnsent' : 'suggestChip').replace('{opt}', d.letter || '')
+            var self = d.sent === false && d.toSelf === true;
+            showHeadChip(t(self ? 'suggestUnsentSelf' : (d.sent === false ? 'suggestUnsent' : 'suggestChip')).replace('{opt}', d.letter || '')
                 .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')));
         });
 

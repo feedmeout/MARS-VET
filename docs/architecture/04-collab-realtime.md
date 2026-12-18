@@ -345,8 +345,13 @@ is already held. Teardown is `_teardownLiveSession`.
   independently" banner at the top of the page (in its flow since
   8 December 2026; it stuck to the top of the screen), with its own `onSnapshot` on
   `classSessions/{sessionId}`; `adoptSession()` re-points
-  after admission; the Leave button is withheld while the live clock is open;
-  `_watchedSessionId` is released on action so a same-id re-admission can re-arm.
+  after admission; the Leave button is withheld while the lesson's clock is
+  open, read from the app's live cache or from the session record's own
+  `liveStartTimeMs + durationMs` (an Unlock's snapshot can reach the banner
+  before the app re-writes the cache); a teacher's Lock while that clock runs
+  reads "Your teacher has paused the class." with no button (seam
+  `LOCK-IS-A-PAUSE`); `_watchedSessionId` is released on action so a same-id
+  re-admission can re-arm.
 - **`ar-app/js/ar-session-guard.js`** — the scene-viewer's guard, since that page
   loads no `app.js`. It polls `liveWindowSpent()` / `localWindowSpent()` /
   `liveSessionEnded()` from localStorage and shows a non-dismissable
@@ -683,7 +688,9 @@ app hands it on by itself, and nothing on the screen asks the team to.
   passes to a teammate in the research, who writes and sends. Until it does,
   or with nobody to take it, the Recorder's writing page says that nothing is
   sent (`writing-unsent-note`) and Submit refuses with the same words
-  (`_writerNotInResearch`). The heir's note reads "You write the team's report
+  (`_writerNotInResearch`). At a decision the device never sends the team's
+  answer (`decision-system.js _canSubmit`, `selectOption`): it suggests,
+  sending nothing, and its Recorder reads why (`decision.notInResearchSender`). The heir's note reads "You write the team's report
   here, in place of the Recorder." (and "You send the team's answer …" at a
   decision), with no reason, so nothing on a teammate's screen tells a
   withdrawal from an absence.

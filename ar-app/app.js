@@ -1934,6 +1934,19 @@ class MARSVETApp {
             }
             return;
         }
+        // A pause that did not end in an Unlock: the teacher ended the lesson
+        // (or locked it at its deadline). The device left the run at the
+        // pause, so branch 2 does not run again; the paused screen moves on
+        // to the end here, and the marker with it.
+        try {
+            const shown = document.getElementById('session-expired-modal');
+            if (shown && shown.getAttribute('data-kind') === 'paused' && !this._isPausedLock(newestOnClock)) {
+                this._recordLiveSessionEnded(newestOnClock);
+                if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
+                    window.SessionTimer.showExpirationModal({});
+                }
+            }
+        } catch (e) { /* the lock stands either way */ }
         // 2) We WERE in a live session and now none is running → its clock ran out
         //    (or the teacher ended it): lock everyone out together.
         if (this._inLiveScenario) {
@@ -2612,7 +2625,10 @@ class MARSVETApp {
                 sessionId: (lockedDoc && lockedDoc.sessionId)
                     || (this._liveSession && this._liveSession.sessionId) || null,
                 classId: (lockedDoc && lockedDoc.classId) || this._liveClassId || null,
-                endedAt: Date.now()
+                endedAt: Date.now(),
+                // A teacher's pause (_isPausedLock): the AR page's guard says
+                // "paused", not "Session Complete". It locks all the same.
+                midLesson: this._isPausedLock(lockedDoc)
             }));
         } catch (e) { /* the lock still goes up without it */ }
     }
@@ -2745,6 +2761,18 @@ class MARSVETApp {
         }
     }
 
+    // A teacher's Lock before the lesson's clock runs out is a pause: Unlock
+    // takes the class back into the same lesson, and nothing is captured
+    // (below). The hub's silent auto-lock at the deadline uses the same
+    // 'locked' state, at the clock's end, and is no pause. Both times are
+    // the teacher's device's, as atDeadline's are.
+    _isPausedLock(doc) {
+        if (!doc || doc.state !== 'locked' || doc.endedReason) return false;
+        const at = Date.parse(doc.lockedAt || '');
+        const ends = Number(doc.liveStartTimeMs) + Number(doc.durationMs);
+        return isFinite(at) && isFinite(ends) && at < (ends - 5000);
+    }
+
     _lockOutLiveSession(lockedDoc) {
         this._inLiveScenario = false;
         // Session ended/locked — drop the offline cache so a reconnect or reload
@@ -2815,7 +2843,9 @@ class MARSVETApp {
         this._endPhaseLog('session locked');
         try { if (window.SessionTimer) window.SessionTimer.stop(); } catch (e) {}
         if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
-            window.SessionTimer.showExpirationModal();
+            // A pause says so: "Session Complete" told every student the lesson
+            // was over while the teacher meant to go on (Codex QA, 18 Dec 2026).
+            window.SessionTimer.showExpirationModal(this._isPausedLock(lockedDoc) ? { midLesson: true } : {});
         } else if (window.SessionLock && typeof window.SessionLock.showLockedMessage === 'function') {
             window.SessionLock.showLockedMessage();
         }

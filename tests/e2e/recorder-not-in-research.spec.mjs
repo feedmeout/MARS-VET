@@ -86,3 +86,48 @@ test('a Recorder in the research writes as before, with no such note', async ({ 
     await expect(page.locator('#writing-unsent-note')).toHaveCount(0);
     await expect(page.locator('#writing-role-gate')).toHaveCount(0);
 });
+
+// ── the team's answer, on the AR page ───────────────────────────────────────
+//
+// Codex QA on 7ea9884: in the seat's first 90 s the withdrawn Recorder could
+// still confirm the team's official answer (teamDecisions submittedByRole
+// recorder) with no decision_made. The answer now comes from a teammate in
+// the research, as the report does.
+
+const ready = (page) => page.waitForFunction(
+    () => !!(window.decisionSystem && window.decisionSystem.decisionPoints
+        && Object.keys(window.decisionSystem.decisionPoints).length
+        && window.AROverlay && window.AROverlay._state && window.AROverlay._state.active),
+    null, { timeout: 15000 });
+
+async function arRecorder(page, { inResearch }) {
+    await page.addInitScript((consenting) => {
+        localStorage.setItem('marsvet_research_consent', JSON.stringify(consenting
+            ? { dataCollection: true, timestamp: new Date().toISOString(), version: '1.0' }
+            : { dataCollection: false, withdrawn: true, timestamp: new Date().toISOString(), version: '1.0' }));
+        localStorage.setItem('marsvet-team', JSON.stringify({
+            teamId: 'team_e2e', teamName: 'E2E Team', role: 'recorder', specialization: 'hvac',
+        }));
+    }, inResearch);
+    await page.goto('/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&lang=en&role=recorder');
+    await ready(page);
+    await page.click('#decide-btn');
+    await expect(page.locator('#decision-container')).toHaveClass(/active/);
+}
+
+test('on the AR page, the Recorder not in the research suggests and is told why; the answer is not theirs to send', async ({ page }) => {
+    await arRecorder(page, { inResearch: false });
+    await expect(page.locator('#decision-gate-note')).toContainText(
+        'You are not taking part in the research, so your device does not send the team\'s answer.');
+    const first = page.locator('#decision-options .decision-option').first();
+    await expect(first).toHaveClass(/decision-option-readonly/);
+    await first.click();
+    await expect(page.locator('.decision-confirm-ok')).toHaveCount(0);
+    await expect(page.getByText('Your answer is A.', { exact: false })).toBeVisible();
+    expect(await page.evaluate(() => window.decisionSystem.answerSelected)).toBeFalsy();
+});
+
+test('on the AR page, a Recorder in the research sends the answer as before', async ({ page }) => {
+    await arRecorder(page, { inResearch: true });
+    await expect(page.locator('#decision-options .decision-option').first()).not.toHaveClass(/decision-option-readonly/);
+});

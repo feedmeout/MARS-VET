@@ -89,11 +89,60 @@ test('a consenting device suggests as before', () => {
 });
 
 test('the AR page tells a withdrawn student to say the answer, in English and Greek', () => {
-    assert.match(SV, /t\(d\.sent === false \? 'suggestUnsent' : 'suggestChip'\)/);
+    // Rewritten on purpose (18 Dec 2026): a Recorder not in the research,
+    // before the seat passes, gets a chip that names nobody (toSelf).
+    assert.match(SV, /t\(self \? 'suggestUnsentSelf' : \(d\.sent === false \? 'suggestUnsent' : 'suggestChip'\)\)/);
     const en = SV.match(/suggestUnsent: '([^']+)'/g);
     assert.equal(en.length, 2, 'both languages');
     assert.match(en[0], /Tell the \{role\} your answer, \{opt\}\. You are not taking part in the research, so your device sends nothing\./);
     assert.match(en[1], /Πες στον \{role\}/);
+    const self = SV.match(/suggestUnsentSelf: '((?:[^'\\]|\\.)+)'/g);
+    assert.equal(self.length, 2, 'both languages');
+    assert.match(self[0], /^suggestUnsentSelf: 'Your answer is \{opt\}\./);
+    assert.ok(!/\{role\}/.test(self.join('')), 'names no role');
+});
+
+// ── the team's answer, from a teammate in the research ──────────────────────
+//
+// Codex QA on 7ea9884: in the seat's first 90 s the withdrawn Recorder could
+// still send the team's official answer (teamDecisions, submittedByRole
+// recorder) with no decision_made, while after the handover the Critic sent
+// it with one. The answer now always comes from a teammate in the research.
+
+test('a device not in the research never sends the team\'s answer in a team; alone it does', () => {
+    const t = engine({ withdrawn: true });
+    t.ds.setRole('recorder');
+    assert.equal(t.ds._canSubmit(), false);
+    const alone = engine({ withdrawn: true });
+    alone.ds.setRole('recorder');
+    alone.ds.teamId = null;
+    assert.equal(alone.ds._canSubmit(), true, 'a guest practising alone answers for themselves');
+    const consenting = engine({ withdrawn: false });
+    consenting.ds.setRole('recorder');
+    assert.equal(consenting.ds._canSubmit(), true);
+});
+
+test('its Recorder\'s suggestion names nobody to tell (toSelf)', () => {
+    const t = engine({ withdrawn: true });
+    t.ds.setRole('recorder');
+    t.ds.suggestOption(t.ds.decisionPoints.dp1.options[0], null);
+    const ev = t.events.find((e) => e.type === 'decision-suggested');
+    assert.equal(ev.detail.sent, false);
+    assert.equal(ev.detail.toSelf, true);
+    const n = engine({ withdrawn: true });
+    n.ds.suggestOption(n.ds.decisionPoints.dp1.options[0], null);
+    assert.equal(n.events.find((e) => e.type === 'decision-suggested').detail.toSelf, false, 'a Narrator tells the Recorder');
+});
+
+test('its Recorder reads why the device sends nothing, not "The Recorder sends it"', () => {
+    assert.match(DS, /const unsentRecorder = !heir && this\._researchWithdrawn\(\) && this\._heldRoles\(\)\.indexOf\('recorder'\) !== -1;/);
+    for (const src of [I18N, SV]) {
+        const line = src.split('\n').find((l) => l.includes("'decision.notInResearchSender':"));
+        assert.ok(line);
+        assert.match(line, /en: "You are not taking part in the research, so your device does not send the team's answer\./);
+        assert.match(line, /el: 'Δεν συμμετέχεις στην έρευνα/);
+    }
+    assert.match(DS, /if \(this\.teamId && this\._researchWithdrawn\(\)\) \{\s*return;\s*\}/, 'selectOption refuses too');
 });
 
 /** _publishTeamShares over a stub app and a recording doc. */
