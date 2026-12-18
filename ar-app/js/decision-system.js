@@ -830,8 +830,10 @@ class DecisionSystem {
         this.answerSelected = true;
         this.stopTimer();
         // When the Recorder confirmed: the decision's time, however long the
-        // record takes to answer.
+        // record takes to answer. And the teacher's pauses the page had seen
+        // by then: one it missed sends nothing.
         const confirmedAt = Date.now();
+        const pausesSeen = DecisionSystem._lessonPausesSeen();
 
         const buttons = this.optionsElement.querySelectorAll('.decision-option');
         // Disable all buttons AND remove onclick handlers to truly prevent further clicks
@@ -858,10 +860,17 @@ class DecisionSystem {
         // Solo practice and a page without the record go on as before.
         const claim = (typeof this._claimOfficialAnswer === 'function')
             ? await this._claimOfficialAnswer(option, {
-                onWait: () => this._finalizeGateNote(this._t('decision.waitingForConnection',
-                    "No connection. The team's answer is sent when you are back online.",
-                    'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.')),
+                pausesSeen,
+                onWait: () => {
+                    this._finalizeGateNote(this._t('decision.waitingForConnection',
+                        "No connection. The team's answer is sent when you are back online.",
+                        'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
+                    // Kept on the device while it waits, so a reload before
+                    // the record answers does not lose it (_resumePendingAnswer).
+                    this._savePendingAnswer(option, confirmedAt, pausesSeen);
+                },
             }) : null;
+        this._clearPendingAnswer();
         if (claim && claim.taken) {
             this.answerSelected = false;   // _applyRemoteAnswer takes it
             this._applyRemoteAnswer(claim.data);
@@ -873,7 +882,7 @@ class DecisionSystem {
                 try { window.MARSVET_closeForMovedRole(); } catch (e) { /* the page's guard closes it */ }
             }
             try { if (this.currentDecision) this.renderOptions(this.currentDecision.options); } catch (e) { /* no card */ }
-            if (claim.stopped === 'locked') {
+            if (claim.stopped === 'locked' || claim.stopped === 'paused-meanwhile') {
                 this._finalizeGateNote(this._t('decision.notSentPaused',
                     "The class is paused, so the team's answer was not sent. Answer again when the class goes on.",
                     'Το μάθημα σταμάτησε προσωρινά, οπότε η απάντηση της ομάδας δεν στάλθηκε. Απάντησε ξανά όταν συνεχιστεί το μάθημα.'));
@@ -891,13 +900,21 @@ class DecisionSystem {
         // Fold the submitter's own pick into the per-member vote telemetry —
         // teammates' advisory suggestions already streamed into currentVotes
         // via the shared team doc, so votingPattern/consensus carry real data.
-        if (this.currentRole) {
-            this.recordVote(this.currentRole, option.id);
-        }
+        // Measured as of the Confirm (_clockAt), however long the record took.
+        this._clockAt = confirmedAt;
+        let votingPattern = null;
+        let consensusResult = null;
+        try {
+            if (this.currentRole) {
+                this.recordVote(this.currentRole, option.id);
+            }
 
-        // RESEARCH ENHANCEMENT: Get voting pattern and consensus data
-        const votingPattern = this.getVotingPattern(option.id);
-        const consensusResult = this.checkConsensus();
+            // RESEARCH ENHANCEMENT: Get voting pattern and consensus data
+            votingPattern = this.getVotingPattern(option.id);
+            consensusResult = this.checkConsensus();
+        } finally {
+            this._clockAt = null;
+        }
 
         const lastEntry = this.decisionHistory[this.decisionHistory.length - 1];
         if (lastEntry && lastEntry.decisionId === this.currentDecision.id) {
@@ -1436,6 +1453,170 @@ class DecisionSystem {
         this.teamId = ctx.teamId || null;
         this.scenarioId = ctx.scenarioId || null;
         this._followSeat();
+        // An answer the Recorder confirmed before a reload, still waiting
+        // for the team's record (_savePendingAnswer).
+        if (this.teamId) this._resumePendingAnswer();
+    }
+
+    /**
+     * A team answer waiting for the team's record is kept on the device
+     * (marsvet-pending-team-answer) with what its record is built from: the
+     * Confirm's time, when the decision opened, the teammates' suggestions and
+     * their timing. Codex QA on ff5ef7b: a reload while the record could not
+     * be reached lost the answer; before the answers waited for the record,
+     * Firestore's own offline queue had sent it.
+     * @private
+     */
+    _savePendingAnswer(option, confirmedAt, pausesSeen) {
+        try {
+            const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            const id = this.currentDecision && this.currentDecision.id;
+            const entry = (this.decisionHistory || []).filter((e) => e && e.decisionId === id).pop();
+            localStorage.setItem(DecisionSystem.PENDING_ANSWER_KEY, JSON.stringify({
+                v: 1,
+                teamId: this.teamId,
+                scenarioId: this.scenarioId,
+                locationIndex: this.locationIndex || 0,
+                decisionId: id,
+                optionId: option.id,
+                role: this.currentRole || null,
+                confirmedAt,
+                triggered: entry ? entry.triggered : null,
+                votes: Object.assign({}, this.currentVotes || {}),
+                votingStartTime: this.votingStartTime || null,
+                discussionStartTime: this.discussionStartTime || null,
+                lesson: (live && live.sessionId) || null,
+                pausesSeen: (typeof pausesSeen === 'number') ? pausesSeen : null,
+            }));
+        } catch (e) { /* the page still waits for it */ }
+    }
+
+    /** @private */
+    _clearPendingAnswer() {
+        try { localStorage.removeItem(DecisionSystem.PENDING_ANSWER_KEY); } catch (e) { /* nothing kept */ }
+    }
+
+    static get PENDING_ANSWER_KEY() { return 'marsvet-pending-team-answer'; }
+
+    /**
+     * After a reload: send the answer the Recorder confirmed and that was
+     * still waiting, through the same transaction (the lesson still running,
+     * the role still the student's, no team answer there yet), and log it as
+     * the Confirm would have: decision_vote, then decision_made with the
+     * measures as of the Confirm. Only in the same running lesson, team,
+     * scenario and role; a waiting answer from another lesson is dropped. Any
+     * other outcome (the team's answer there, a pause, the end, a moved role)
+     * sends and logs nothing.
+     * @private
+     */
+    async _resumePendingAnswer() {
+        if (this._resumingPending) return;
+        let rec = null;
+        try { rec = JSON.parse(localStorage.getItem(DecisionSystem.PENDING_ANSWER_KEY) || 'null'); } catch (e) { rec = null; }
+        if (!rec || rec.v !== 1) return;
+        let lessonNow = null;
+        try {
+            const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            if (live && typeof live.endMs === 'number' && live.endMs > Date.now()) lessonNow = live.sessionId || null;
+        } catch (e) { lessonNow = null; }
+        if (!lessonNow || rec.lesson !== lessonNow) { this._clearPendingAnswer(); return; }
+        if (rec.teamId !== this.teamId || rec.scenarioId !== this.scenarioId || rec.role !== this.currentRole) return;
+        const decision = this.decisionPoints && this.decisionPoints[rec.decisionId];
+        const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
+        if (!option) { this._clearPendingAnswer(); return; }
+        this._resumingPending = true;
+        try {
+            const claim = await this._claimOfficialAnswer(option, {
+                decision, locationIndex: rec.locationIndex,
+                pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
+            });
+            if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+        } finally {
+            this._clearPendingAnswer();
+            this._resumingPending = false;
+        }
+    }
+
+    /**
+     * The record of a resumed answer, as selectOption builds it after the
+     * Confirm (decision-waits-for-the-record checks the fields match). The
+     * card state it borrows is put back.
+     * @private
+     */
+    _logResumedAnswer(rec, decision, option) {
+        const kept = {
+            currentDecision: this.currentDecision, currentVotes: this.currentVotes,
+            votingStartTime: this.votingStartTime, discussionStartTime: this.discussionStartTime,
+            locationIndex: this.locationIndex,
+        };
+        this.currentDecision = decision;
+        this.currentVotes = Object.assign({}, rec.votes || {});
+        this.votingStartTime = rec.votingStartTime || null;
+        this.discussionStartTime = rec.discussionStartTime || null;
+        this.locationIndex = rec.locationIndex;
+        this._clockAt = rec.confirmedAt;
+        try {
+            if (this.currentRole) this.recordVote(this.currentRole, option.id);
+            const votingPattern = this.getVotingPattern(option.id);
+            const consensusResult = this.checkConsensus();
+            const timeToDecide = (typeof rec.triggered === 'number') ? rec.confirmedAt - rec.triggered : null;
+            this.decisionHistory.push({
+                decisionId: decision.id,
+                triggered: rec.triggered,
+                teamSize: this.teamSize,
+                selectedOption: option.id,
+                points: option.points,
+                isOptimal: option.isOptimal,
+                decidedAt: rec.confirmedAt,
+                timeToDecide,
+                votingPattern: votingPattern?.votes || {},
+                consensusReached: consensusResult.consensusReached,
+                isUnanimous: consensusResult.isUnanimous,
+                isMajority: consensusResult.isMajority,
+                timeToConsensusSeconds: consensusResult.timeToConsensusSeconds,
+                discussionDurationSeconds: votingPattern?.discussionDurationSeconds || null,
+                dissenterRoles: votingPattern?.dissenterRoles || [],
+                totalVotes: consensusResult.totalVotes,
+                voteCounts: consensusResult.voteCounts,
+                submittedByRole: this.currentRole || null,
+                remote: false
+            });
+            if (window.LA && typeof window.LA.trackDecisionWithConsensus === 'function') {
+                window.LA.trackDecisionWithConsensus({
+                    decisionId: decision.id,
+                    locationIndex: rec.locationIndex ?? null,
+                    selectedOption: option.id,
+                    points: option.points,
+                    isOptimal: option.isOptimal,
+                    reflection: !!decision.reflection,
+                    discussionDurationSeconds: votingPattern?.discussionDurationSeconds ?? null,
+                    discussionWindowSeconds: this.discussionWindowSeconds || DISCUSSION_WINDOW_SECONDS,
+                    timeToDecideSeconds: timeToDecide != null ? Math.round(timeToDecide / 1000) : null,
+                    consensusReached: consensusResult.consensusReached,
+                    isUnanimous: consensusResult.isUnanimous,
+                    isMajority: consensusResult.isMajority,
+                    timeToConsensusSeconds: consensusResult.timeToConsensusSeconds,
+                    votingPattern: votingPattern?.votes || {},
+                    voteCounts: consensusResult.voteCounts,
+                    totalVotes: consensusResult.totalVotes,
+                    expectedVotes: consensusResult.expectedVotes,
+                    dissenterRoles: votingPattern?.dissenterRoles || [],
+                    isTie: consensusResult.isTie,
+                    tiedOptions: consensusResult.tiedOptions
+                });
+            }
+            window.dispatchEvent(new CustomEvent('decision-made', {
+                detail: {
+                    decision, option, points: option.points, isOptimal: option.isOptimal,
+                    reflection: !!decision.reflection, remote: false, resumed: true, submittedByRole: this.currentRole || null,
+                    votingPattern: votingPattern?.votes, consensusReached: consensusResult.consensusReached,
+                    isUnanimous: consensusResult.isUnanimous
+                }
+            }));
+        } finally {
+            this._clockAt = null;
+            Object.assign(this, kept);
+        }
     }
 
     /**
@@ -1892,14 +2073,15 @@ class DecisionSystem {
      */
     _claimOfficialAnswer(option, opts = {}) {
         const db = this._getDb();
-        if (!db || !this.teamId || !this.currentDecision || typeof db.runTransaction !== 'function') {
+        const decision = opts.decision || this.currentDecision;
+        if (!db || !this.teamId || !decision || typeof db.runTransaction !== 'function') {
             return Promise.resolve({ local: true });
         }
-        const decisionId = String(this.currentDecision.id);
+        const decisionId = String(decision.id);
         const payload = {
             teamId: String(this.teamId),
             scenarioId: String(this.scenarioId || ''),
-            locationIndex: this.locationIndex || 0,
+            locationIndex: (typeof opts.locationIndex === 'number') ? opts.locationIndex : (this.locationIndex || 0),
             decisionId,
             optionId: String(option.id),
             submittedByRole: String(this.currentRole || 'recorder'),
@@ -1915,8 +2097,16 @@ class DecisionSystem {
         const attempt = () => db.runTransaction(async (t) => {
             if (lesson) {
                 const ls = await t.get(lesson);
-                const state = (ls && ls.exists) ? ((ls.data() || {}).state || null) : null;
+                const ld = (ls && ls.exists) ? (ls.data() || {}) : {};
+                const state = ld.state || null;
                 if (state === 'locked' || state === 'ended') return { stopped: state };
+                // A pause the page had not seen when the Recorder confirmed
+                // (offline through a Lock, or through a Lock and its Unlock):
+                // the class was stopped, so nothing is sent; the Recorder
+                // answers again (Codex QA on ff5ef7b).
+                if (typeof opts.pausesSeen === 'number' && (Number(ld.pausedCount) || 0) > opts.pausesSeen) {
+                    return { stopped: 'paused-meanwhile' };
+                }
             }
             if (claimRec && myRole) {
                 const rs = await t.get(claimRec.ref);
@@ -1971,6 +2161,22 @@ class DecisionSystem {
             const id = (link && link.sessionId) || cache.sessionId || null;
             return id ? db.collection('classSessions').doc(String(id)) : null;
         } catch (e) { return null; }
+    }
+
+    /**
+     * The teacher's pauses this device has seen in the running lesson: the
+     * AR page's own follow of the lesson (ar-session-guard) or the app's
+     * lesson cache, whichever saw more. Lock counts them (pausedCount).
+     * @private
+     */
+    static _lessonPausesSeen() {
+        let seen = 0;
+        try { seen = Math.max(seen, Number(window.MARSVET_LESSON_PAUSES) || 0); } catch (e) { /* none seen here */ }
+        try {
+            const cache = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            seen = Math.max(seen, Number(cache && cache.pausedCount) || 0);
+        } catch (e) { /* none cached */ }
+        return seen;
     }
 
     /**
@@ -2369,9 +2575,9 @@ class DecisionSystem {
             result.consensusReached = true;
         }
 
-        // Calculate time to consensus
+        // Calculate time to consensus (as of the Confirm, _clockAt)
         if (result.consensusReached && this.votingStartTime) {
-            result.timeToConsensusMs = Date.now() - this.votingStartTime;
+            result.timeToConsensusMs = this._now() - this.votingStartTime;
             result.timeToConsensusSeconds = Math.round(result.timeToConsensusMs / 1000);
         }
 
@@ -2417,10 +2623,20 @@ class DecisionSystem {
 
         // Calculate total discussion duration
         if (this.discussionStartTime) {
-            pattern.discussionDurationSeconds = Math.round((Date.now() - this.discussionStartTime) / 1000);
+            pattern.discussionDurationSeconds = Math.round((this._now() - this.discussionStartTime) / 1000);
         }
 
         return pattern;
+    }
+
+    /**
+     * The time the team's answer is measured at: the Recorder's Confirm
+     * while the answer's own record is built (_clockAt), however long the
+     * team's record took to take it (offline, a reload); now otherwise.
+     * @private
+     */
+    _now() {
+        return (typeof this._clockAt === 'number') ? this._clockAt : Date.now();
     }
 
     /**

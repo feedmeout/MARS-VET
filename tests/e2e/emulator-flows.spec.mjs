@@ -1251,6 +1251,80 @@ for (const [label, opts, offline] of [
     });
 }
 
+test('finding 6 (a reload while the answer waits): the answer confirmed offline is sent once after the reload, in the running lesson', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { recorder, navigator } = await lessonOnStation(browser, 'Flow 3e', TOURISM);
+    await intoAR(recorder);
+    await arReady(recorder);
+    await intoAR(navigator);
+    await arReady(navigator);
+    await openDecide(recorder);
+    await openDecide(navigator);
+    const decisionId = await recorder.evaluate(() => window.decisionSystem.currentDecision.id);
+    await navigator.locator('#decision-options .decision-option').first().click();
+    await expect(recorder.locator('#decision-options .decision-option').nth(0)).toBeEnabled({ timeout: 45_000 });
+    const picked = await recorder.evaluate(() => window.decisionSystem.currentDecision.options[0].id);
+    await recorder.locator('#decision-options .decision-option').nth(0).click();
+    await expect(recorder.locator('.decision-confirm-ok')).toBeVisible();
+    const ctx = recorder.context();
+    await ctx.setOffline(true);
+    await recorder.locator('.decision-confirm-ok').click();
+    await recorder.waitForTimeout(9_900);
+    expect((await emu.listDocs('teamDecisions')).filter((d) => d.decisionId === decisionId && d.optionId).length).toBe(0);
+    // Codex's steps: the page back, the database still out for 3.3 s after the reload.
+    const db = (url) => url.port === String(PAGE_PORTS.fsPort);
+    await ctx.route(db, (route) => route.abort());
+    await ctx.setOffline(false);
+    await recorder.reload();
+    await arReady(recorder);
+    await recorder.waitForTimeout(3_300);
+    await ctx.unroute(db);
+    await expect.poll(async () => ((await emu.listDocs('teamDecisions')).find((d) => d.decisionId === decisionId) || {}).optionId || null,
+        { timeout: 30_000 }).toBe(picked);
+    await recorder.waitForTimeout(5_000);
+    const made = (await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made' && (e.data || {}).decisionId === decisionId);
+    expect(made.length, 'one decision_made').toBe(1);
+    expect(made[0].data.selectedOption).toBe(picked);
+    expect(made[0].data.timeToDecideSeconds, 'timed at the Confirm, not the reload').toBeLessThan(60);
+    expect(await recorder.evaluate(() => localStorage.getItem('marsvet-pending-team-answer'))).toBe(null);
+});
+
+for (const order of ['confirmed during the Lock', 'confirmed before the Lock']) {
+    test(`finding 7 (a whole pause missed offline, ${order}): Unlock before the Recorder is back online; nothing is sent`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const { hub, recorder, navigator } = await lessonOnStation(browser, `Flow 3f ${order}`, TOURISM);
+        await intoAR(recorder);
+        await arReady(recorder);
+        await intoAR(navigator);
+        await arReady(navigator);
+        await openDecide(recorder);
+        await openDecide(navigator);
+        const decisionId = await recorder.evaluate(() => window.decisionSystem.currentDecision.id);
+        await navigator.locator('#decision-options .decision-option').first().click();
+        await expect(recorder.locator('#decision-options .decision-option').nth(0)).toBeEnabled({ timeout: 45_000 });
+        await recorder.locator('#decision-options .decision-option').nth(0).click();
+        await expect(recorder.locator('.decision-confirm-ok')).toBeVisible();
+        await hub.getByRole('button', { name: /Open live lesson/ }).click();
+        await hub.waitForURL(/teacher-dashboard/, { timeout: 30_000 });
+        await expect(hub.locator('#lock-session-btn')).toBeVisible({ timeout: 30_000 });
+        await recorder.context().setOffline(true);
+        if (order === 'confirmed before the Lock') await recorder.locator('.decision-confirm-ok').click();
+        await hub.locator('#lock-session-btn').click();
+        await hub.getByRole('dialog', { name: 'Lock the session?' }).getByRole('button', { name: 'Lock', exact: true }).click();
+        await expect.poll(async () => (await emu.listDocs('classSessions'))[0].state, { timeout: 20_000 }).toBe('locked');
+        if (order === 'confirmed during the Lock') await recorder.locator('.decision-confirm-ok').click();
+        await recorder.waitForTimeout(9_900);
+        await expect(hub.locator('#unlock-session-btn')).toBeVisible({ timeout: 20_000 });
+        await hub.locator('#unlock-session-btn').click();
+        await expect.poll(async () => (await emu.listDocs('classSessions'))[0].state, { timeout: 20_000 }).toBe('active');
+        await recorder.waitForTimeout(7_000);
+        await recorder.context().setOffline(false);
+        await recorder.waitForTimeout(15_000);
+        expect((await emu.listDocs('teamDecisions')).filter((d) => d.decisionId === decisionId && d.optionId).length, 'no team decision').toBe(0);
+        expect((await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made').length, 'no decision_made').toBe(0);
+    });
+}
+
 for (const how of ['Lock', 'End']) {
     test(`finding 7 (${how} while the Recorder is offline): an answer confirmed offline after the teacher's ${how} is not sent when the connection comes back`, async ({ browser }) => {
         test.setTimeout(300_000);

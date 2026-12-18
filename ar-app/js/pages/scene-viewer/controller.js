@@ -259,6 +259,9 @@
                 // The same chip at a decision: the student's own suggestion,
                 // as its card closes, and the answer the team sent.
                 suggestChip: 'You suggested {opt} to the {role}',
+                // The team's answer the Recorder confirmed before a reload,
+                // sent once the team's record could be reached.
+                sentChip: 'Your answer {opt}, confirmed earlier, was sent to the team',
                 suggestUnsent: 'Tell the {role} your answer, {opt}. You are not taking part in the research, so your device sends nothing.',
                 // The Recorder not in the research, before the seat has passed:
                 // the role who sends would be themselves.
@@ -328,6 +331,7 @@
                 shareRole_recorder: 'Ο Καταγραφέας',
                 shareRole_critic: 'Ο Κριτικός',
                 suggestChip: 'Πρότεινες το {opt} στον {role}',
+                sentChip: 'Η απάντησή σου {opt}, που επιβεβαίωσες νωρίτερα, στάλθηκε στην ομάδα',
                 suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα.',
                 suggestUnsentSelf: 'Η απάντησή σου είναι το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα: την απάντηση της ομάδας τη στέλνει ένα μέλος της ομάδας σου που συμμετέχει.',
                 answerChip: 'Ο {role} έστειλε την απάντηση της ομάδας: {opt}',
@@ -3034,6 +3038,10 @@
             if (d.remote && d.option && decisionLeftOpen()) {
                 showHeadChip(t('answerChip').replace('{opt}', ds._optionLetter(d.option.id))
                     .replace('{role}', ds._roleLabel(d.submittedByRole || 'recorder')));
+            }
+            // Never silently: the Recorder is told the earlier answer went.
+            if (d.resumed && d.option) {
+                showHeadChip(t('sentChip').replace('{opt}', ds._optionLetter(d.option.id)));
             }
             updateDecideButtonState();
         });

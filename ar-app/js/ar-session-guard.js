@@ -408,6 +408,9 @@
                             .onSnapshot(function (snap) {
                                 if (!snap || !snap.exists) return;
                                 var s = snap.data() || {};
+                                // The teacher's pauses this page has seen
+                                // (decision-system.js, a missed pause).
+                                window.MARSVET_LESSON_PAUSES = Math.max(Number(window.MARSVET_LESSON_PAUSES) || 0, Number(s.pausedCount) || 0);
                                 if (s.state === 'active' && liveClockStillRunning() &&
                                     notThisLesson(s.scenarioId || null)) {
                                     closeForAnotherLesson();

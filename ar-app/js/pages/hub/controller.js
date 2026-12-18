@@ -11949,7 +11949,12 @@
             const ok = await _sessionWrite(() =>
                 db.collection('classSessions').doc(currentSession.sessionId).update({
                     state: SESSION_STATES.LOCKED,
-                    lockedAt: lockedAt
+                    lockedAt: lockedAt,
+                    // Each pause counted: a team answer confirmed by a device
+                    // that missed one offline is not sent (decision-system.js
+                    // _claimOfficialAnswer). Unlock removes lockedAt, so the
+                    // count is the lesson's only record that a pause happened.
+                    pausedCount: firebase.firestore.FieldValue.increment(1)
                 }));
 
             if (!ok) {

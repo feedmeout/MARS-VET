@@ -1537,7 +1537,10 @@
             'written in a transaction that keeps one already there, and a tab that finds one there shows the ' +
             'team\'s answer and logs nothing. From cbcdaba\'s review on, a refused or failed commit is never taken ' +
             'for "no record": an answer confirmed offline waits and is logged only once the record takes it, and ' +
-            'none is sent after the teacher\'s Lock or End, or from a page whose role the student no longer holds.',
+            'none is sent after the teacher\'s Lock or End, or from a page whose role the student no longer holds. From ' +
+            'ff5ef7b\'s review on, nor after a pause the device missed offline (Lock counts pauses, pausedCount); an ' +
+            'answer waiting at a reload is sent once the record can be reached, in the same running lesson, and its ' +
+            'measures (time to decide, time to consensus, discussion length) are taken as of the Confirm.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',

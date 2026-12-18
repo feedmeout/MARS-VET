@@ -1608,7 +1608,11 @@ class MARSVETApp {
                 // through to a fresh per-device 45:00.
                 liveStartTimeMs: live.liveStartTimeMs,
                 durationMs: live.durationMs,
-                endMs: live.liveStartTimeMs + live.durationMs
+                endMs: live.liveStartTimeMs + live.durationMs,
+                // The teacher's pauses the device has seen (Lock counts them):
+                // a team answer confirmed after a pause the device missed is
+                // not sent (decision-system.js).
+                pausedCount: Number(live.pausedCount) || 0
             }));
             // A lesson is running on the device again — a Start, or an Unlock
             // of the very one that ended. Whatever the marker still said about

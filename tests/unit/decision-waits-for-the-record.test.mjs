@@ -169,3 +169,144 @@ test('selectOption: the decision time is the Confirm; a stopped or moved answer 
     assert.match(body, /lastEntry\.decidedAt = confirmedAt;/);
     assert.match(body.slice(stopped, feedback), /this\.renderOptions\(this\.currentDecision\.options\);[\s\S]*return;/);
 });
+
+// ── a reload while the answer waits (Codex QA on ff5ef7b) ──────────────────
+
+function resumer({ rec, claimOut = { written: true }, role = 'recorder', lessonNow = 'sess-1' } = {}) {
+    const store = new Map();
+    if (rec) store.set('marsvet-pending-team-answer', JSON.stringify(rec));
+    if (lessonNow) store.set('marsvet-live-cache', JSON.stringify({ endMs: Date.now() + 60000, sessionId: lessonNow }));
+    const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+    const logged = [];
+    const claims = [];
+    const d = {
+        teamId: 'T001', scenarioId: 'tourism-02', currentRole: role, locationIndex: 0,
+        decisionPoints: { dp_primary_failure: { id: 'dp_primary_failure', options: [{ id: 'opt_av_failure', points: 0 }, { id: 'opt_x', points: 10 }] } },
+        _claimOfficialAnswer: async (option, opts) => { claims.push([option.id, opts.decision.id, opts.locationIndex]); return claimOut; },
+        _logResumedAnswer: (r, dec, opt) => logged.push([r.confirmedAt, dec.id, opt.id]),
+    };
+    const DecisionSystem = { PENDING_ANSWER_KEY: 'marsvet-pending-team-answer' };
+    d._clearPendingAnswer = loadMethod(DEC, '_clearPendingAnswer', { localStorage, DecisionSystem });
+    d.resume = loadMethod(DEC, '_resumePendingAnswer', { localStorage, DecisionSystem });
+    return { d, store, logged, claims };
+}
+
+const REC = { v: 1, teamId: 'T001', scenarioId: 'tourism-02', locationIndex: 0, decisionId: 'dp_primary_failure',
+    optionId: 'opt_av_failure', role: 'recorder', confirmedAt: 1000, triggered: 400, votes: { navigator: 'opt_x' }, lesson: 'sess-1' };
+
+test('a reload in the same lesson: the waiting answer goes through the same checks and is logged once, as of its Confirm', async () => {
+    const r = resumer({ rec: REC });
+    await r.d.resume();
+    assert.deepEqual(r.claims, [['opt_av_failure', 'dp_primary_failure', 0]]);
+    assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure']]);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+});
+
+test('the team\'s answer there, a pause, the end or a moved role by then: nothing is logged', async () => {
+    for (const claimOut of [{ taken: true, data: {} }, { stopped: 'locked' }, { stopped: 'ended' }, { roleMoved: true }]) {
+        const r = resumer({ rec: REC, claimOut });
+        await r.d.resume();
+        assert.deepEqual(r.logged, [], JSON.stringify(claimOut));
+        assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+    }
+});
+
+test('another lesson, or none running: the waiting answer is stale and dropped, never sent', async () => {
+    for (const lessonNow of ['sess-2', null]) {
+        const r = resumer({ rec: REC, lessonNow });
+        await r.d.resume();
+        assert.deepEqual(r.claims, []);
+        assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+    }
+});
+
+test('a page of another role or team waits it out: nothing sent, the answer kept for its own page', async () => {
+    const r = resumer({ rec: REC, role: 'navigator' });
+    await r.d.resume();
+    assert.deepEqual(r.claims, []);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), true);
+});
+
+test('the answer is kept while it waits, and let go on any outcome on the page', () => {
+    const at = DEC.indexOf('async selectOption(option, buttonElement) {');
+    const body = DEC.slice(at, DEC.indexOf('\n    }\n', at));
+    assert.match(body, /onWait: \(\) => \{[\s\S]*this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(\);/);
+    assert.match(methodBodyOf('setTeamContext'), /if \(this\.teamId\) this\._resumePendingAnswer\(\);/);
+});
+
+test('the resumed answer\'s decision_made carries the same fields as the Confirm\'s', () => {
+    const keysOf = (src) => {
+        const at = src.indexOf('trackDecisionWithConsensus({');
+        const obj = src.slice(at, src.indexOf('});', at));
+        return [...obj.matchAll(/^\s{16,24}(\w+):/gm)].map((m) => m[1]).sort();
+    };
+    const select = DEC.slice(DEC.indexOf('async selectOption(option, buttonElement) {'));
+    const resumed = DEC.slice(DEC.indexOf('    _logResumedAnswer(rec, decision, option) {'));
+    assert.deepEqual(keysOf(resumed), keysOf(select));
+});
+
+test('the measures are taken at the Confirm: time to consensus and the discussion\'s length', () => {
+    const now = loadMethod(DEC, '_now');
+    assert.equal(now.call({ _clockAt: 1234 }), 1234);
+    assert.ok(Math.abs(now.call({}) - Date.now()) < 50);
+    const at = DEC.indexOf('async selectOption(option, buttonElement) {');
+    const body = DEC.slice(at, DEC.indexOf('\n    }\n', at));
+    assert.match(body, /this\._clockAt = confirmedAt;\s*let votingPattern = null;[\s\S]*finally \{\s*this\._clockAt = null;/);
+    assert.match(methodBodyOf('checkConsensus'), /result\.timeToConsensusMs = this\._now\(\) - this\.votingStartTime;/);
+    assert.match(methodBodyOf('getVotingPattern'), /Math\.round\(\(this\._now\(\) - this\.discussionStartTime\) \/ 1000\)/);
+});
+
+function methodBodyOf(name) {
+    const at = DEC.indexOf('\n    ' + name + '(');
+    return DEC.slice(at, DEC.indexOf('\n    }\n', at));
+}
+
+test('a resumed answer is never silent: the AR page tells the Recorder it was sent', () => {
+    const resumed = DEC.slice(DEC.indexOf('    _logResumedAnswer(rec, decision, option) {'));
+    assert.match(resumed.slice(0, resumed.indexOf('\n    }\n')), /remote: false, resumed: true,/);
+    const page = repoSource('ar-app/js/pages/scene-viewer/controller.js');
+    assert.match(page, /if \(d\.resumed && d\.option\) \{\s*showHeadChip\(t\('sentChip'\)/);
+    assert.match(page, /sentChip: 'Your answer \{opt\}, confirmed earlier, was sent to the team'/);
+    assert.match(page, /sentChip: 'Η απάντησή σου \{opt\}/);
+});
+
+// ── a pause the device missed (Codex QA on ff5ef7b) ────────────────────────
+
+test('a pause the page had not seen at its Confirm: nothing is sent, whether the class is still paused or going on again', async () => {
+    const r = scripted({ lesson: 'active' });
+    r.docs['classSessions/sess-1'].pausedCount = 2;
+    assert.deepEqual(await r.d.claim({ id: 'opt_av_failure' }, { pausesSeen: 1 }), { stopped: 'paused-meanwhile' });
+    assert.equal(r.docs[DOC], undefined);
+    const seen = scripted({ lesson: 'active' });
+    seen.docs['classSessions/sess-1'].pausedCount = 2;
+    assert.deepEqual(await seen.d.claim({ id: 'opt_av_failure' }, { pausesSeen: 2 }), { written: true }, 'every pause seen');
+    const none = scripted({ lesson: 'active' });
+    assert.deepEqual(await none.d.claim({ id: 'opt_av_failure' }, { pausesSeen: 0 }), { written: true }, 'no pause at all');
+});
+
+test('the pauses a page has seen: its own follow of the lesson or the app\'s lesson cache, whichever saw more', () => {
+    const seen = (win, cache) => loadMethod(DEC, '_lessonPausesSeen', {
+        window: win, localStorage: { getItem: (k) => (k === 'marsvet-live-cache' && cache ? JSON.stringify(cache) : null) },
+    })();
+    assert.equal(seen({}, null), 0);
+    assert.equal(seen({ MARSVET_LESSON_PAUSES: 2 }, { pausedCount: 1 }), 2);
+    assert.equal(seen({}, { pausedCount: 3 }), 3);
+});
+
+test('a Lock counts the pause; the app\'s cache and the AR page keep the count they saw; the Confirm carries it', () => {
+    const hub = repoSource('ar-app/js/pages/hub/controller.js');
+    assert.match(hub, /state: SESSION_STATES\.LOCKED,\s*lockedAt: lockedAt,[\s\S]{0,400}pausedCount: firebase\.firestore\.FieldValue\.increment\(1\)/);
+    const dash = repoSource('ar-app/teacher-dashboard/dashboard.js');
+    assert.match(dash, /state: 'locked',[\s\S]{0,120}pausedCount: firebase\.firestore\.FieldValue\.increment\(1\),\s*lockedAt: lockedAt/);
+    const app = repoSource('ar-app/app.js');
+    assert.match(app, /pausedCount: Number\(live\.pausedCount\) \|\| 0/);
+    const guardSrc = repoSource('ar-app/js/ar-session-guard.js');
+    assert.match(guardSrc, /window\.MARSVET_LESSON_PAUSES = Math\.max\(Number\(window\.MARSVET_LESSON_PAUSES\) \|\| 0, Number\(s\.pausedCount\) \|\| 0\);/);
+    const at = DEC.indexOf('async selectOption(option, buttonElement) {');
+    const body = DEC.slice(at, DEC.indexOf('\n    }\n', at));
+    assert.match(body, /const pausesSeen = DecisionSystem\._lessonPausesSeen\(\);/);
+    assert.match(body, /\{\s*pausesSeen,\s*onWait:/);
+    assert.match(body, /this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);/);
+    const resume = DEC.slice(DEC.indexOf('    async _resumePendingAnswer() {'));
+    assert.match(resume.slice(0, resume.indexOf('\n    }\n')), /pausesSeen: \(typeof rec\.pausesSeen === 'number'\) \? rec\.pausesSeen : undefined,/);
+});

@@ -360,7 +360,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 - **Writers** (teacher only): the hub's `startClassSession` writes the full doc
   (`teacherEmail` was deliberately removed); a prior-active sweep scoped
   `where('teacherId','==',uid)` then per-doc `update({state:'ended',
-  endedReason:'superseded'})`; lock `update({state:'locked', lockedAt})`; unlock
+  endedReason:'superseded'})`; lock `update({state:'locked', lockedAt, pausedCount: FieldValue.increment(1)})`; unlock
   `update({state:'active', lockedAt: FieldValue.delete()})`; end `update({state:'ended',
   endTime})`; a class-deleted end adds `endedReason:'class-deleted'`; class rename
   updates `className`. The revision-marker path
@@ -391,6 +391,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 | `endTime` | ISO \| null | set on End |
 | `state` | `'active'` \| `'locked'` \| `'ended'` (also `'revision'` in the disabled path) | lifecycle |
 | `lockedAt` | ISO string | set on Lock, deleted on Unlock |
+| `pausedCount` | number | the lesson's Locks, counted (absent before the first); a team answer confirmed by a device that had not seen every one is not sent (seam `DECISION-ONE-ANSWER`) |
 | `endedReason` | string | `'superseded'`, `'class-deleted'`, `'superseded-by-other-class'` |
 | `submissions` | array | initialised `[]` (hub.html `startClassSession`, dashboard.js `startNewSession`); no writer that appends to it was found |
 
@@ -574,8 +575,12 @@ The transactional 30 s team-undo window.
   An answer already there is the team's: the device shows it and logs no
   `decision_made`. A failed or refused commit is followed by a read of the doc,
   and while the record cannot be reached the answer waits and is tried again;
-  `decision_made` is logged once the record takes it, timed at the Confirm
-  (seam `DECISION-ONE-ANSWER`). Without the record (solo practice, no database)
+  `decision_made` is logged once the record takes it, with its measures as of
+  the Confirm (seam `DECISION-ONE-ANSWER`). The answer carries the lesson's
+  pauses the device had seen (`pausedCount`); one it missed sends nothing. A
+  waiting answer is kept in `marsvet-pending-team-answer` and, after a reload,
+  sent by the AR page under the same checks in the same running lesson, and
+  the page says so. Without the record (solo practice, no database)
   the answer is set as before (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via

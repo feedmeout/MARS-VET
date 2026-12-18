@@ -3579,6 +3579,8 @@ const Dashboard = {
             if (this.db) {
                 const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
                     state: 'locked',
+                    // Each pause counted (see the hub's lockClassSession).
+                    pausedCount: firebase.firestore.FieldValue.increment(1),
                     lockedAt: lockedAt
                 }));
                 if (!ok) {
