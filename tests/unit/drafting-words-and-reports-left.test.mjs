@@ -75,7 +75,7 @@ test('a sent report shows its submitted word count, as before', () => {
 // ─── 2. The message at the last station ─────────────────────────────────────
 
 /** proceedAfterWriting at the last station over a stub app. */
-async function lastStation({ submitted, writes }) {
+async function lastStation({ submitted, writes, seat = 'recorder' }) {
     const alerts = [];
     const ctx = {
         window: { i18nT: (k, fallback) => fallback },
@@ -94,6 +94,10 @@ async function lastStation({ submitted, writes }) {
         _fetchTeamCompletionTruth: async () => null,
         _resolveLocationResponse: (_r, idx) => (submitted.includes(idx) ? { text: 'work' } : null),
         _isDesignatedWriter: () => writes,
+        // Who holds the Recorder's seat at the station (js/recorder-seat.js).
+        _seatHolder: () => seat,
+        _roleLabel: vm.runInContext(`(function (role) ${methodBody(APP, '_roleLabel')})`, ctx),
+        currentLanguage: 'en',
         showCompletion() { throw new Error('completed with a report missing'); },
         showScreen() {}, renderCurrentLocation() {},
     };
@@ -118,6 +122,16 @@ test('one report missing: the Recorder is told to finish it, a teammate to help 
     const mate = await lastStation({ submitted: [1], writes: false });
     assert.equal(mate.alert.title, 'One report left');
     assert.match(mate.alert.msg, /The Recorder writes it: tell them what your role found/);
+});
+
+test('a teammate holds the Recorder\'s seat: the message names them, not the Recorder', async () => {
+    // The seat passes from a Recorder who is away or not in the research
+    // (18 Dec 2026); "The Recorder writes them" sent the team to the wrong
+    // student.
+    const r = await lastStation({ submitted: [], writes: false, seat: 'critic' });
+    assert.match(r.alert.msg, /The Critic writes them: tell them what your role found/);
+    const one = await lastStation({ submitted: [1], writes: false, seat: 'narrator' });
+    assert.match(one.alert.msg, /The Narrator writes it/);
 });
 
 test('every new message exists in English and Greek', () => {

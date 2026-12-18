@@ -14807,7 +14807,13 @@ class MARSVETApp {
                 // writes. Say how many, and what this student can do.
                 const left = Math.max(1, Number(this._reportsLeft) || 1);
                 const writes = typeof this._isDesignatedWriter === 'function' && this._isDesignatedWriter();
-                const n = (text) => String(text).replace('{n}', String(left));
+                // Whoever holds the Recorder's seat at that station writes:
+                // the Recorder, or the teammate it passed to
+                // (js/recorder-seat.js). "The Recorder writes them" was wrong
+                // for a team whose Recorder is away or not in the research.
+                const seat = (typeof this._seatHolder === 'function') ? this._seatHolder() : null;
+                const writer = this._roleLabel(seat && seat !== 'recorder' ? seat : 'recorder');
+                const n = (text) => String(text).replace('{n}', String(left)).replace('{role}', writer);
                 const body = writes
                     ? (left === 1
                         ? window.i18nT('app.reportStillMissing',
@@ -14815,10 +14821,10 @@ class MARSVETApp {
                         : n(window.i18nT('app.reportsStillMissing',
                             '{n} stations still need their reports. You are back at the first one: write and send it, then the next.')))
                     : (left === 1
-                        ? window.i18nT('app.reportStillMissingTeam',
-                            'Your team still has to send the station\'s report, so you are back at the station. The Recorder writes it: tell them what your role found.')
+                        ? n(window.i18nT('app.reportStillMissingTeam',
+                            'Your team still has to send the station\'s report, so you are back at the station. The {role} writes it: tell them what your role found.'))
                         : n(window.i18nT('app.reportsStillMissingTeam',
-                            'Your team still has {n} reports to send. You are back at the first station without one. The Recorder writes them: tell them what your role found.')));
+                            'Your team still has {n} reports to send. You are back at the first station without one. The {role} writes them: tell them what your role found.')));
                 mvAlert(body, {
                     title: left === 1
                         ? window.i18nT('app.reportStillMissingTitle', 'One report left')
