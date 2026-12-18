@@ -691,6 +691,8 @@
         'leaderboard.stat.topScore':    { en: 'Top Score', el: 'Κορυφαίος Βαθμός' },
         'leaderboard.stat.healthy':     { en: 'Healthy', el: 'Υγιείς' },
         'leaderboard.stat.warning':     { en: 'Warning', el: 'Προσοχή' },
+        'leaderboard.pending': { en: 'Pending', el: 'Σε αναμονή' },
+        'leaderboard.pending.rec': { en: 'No result yet: the team is scored once it sends its first report or finishes the scenario.', el: 'Δεν υπάρχει ακόμα αποτέλεσμα: η ομάδα βαθμολογείται όταν στείλει την πρώτη της αναφορά ή ολοκληρώσει το σενάριο.' },
         'leaderboard.stat.critical':    { en: 'Critical', el: 'Κρίσιμα' },
         // An example class, not the student's run: the student widget
         // shows the note only over sample data (js/leaderboard-ui.js).

@@ -1873,6 +1873,14 @@
             background: #F9E7E5;
             color: #96201A;
         }
+        /* No finished run yet: neutral, no pulse. */
+        .lb8-health-badge--pending {
+            background: #EEF1F4;
+            color: #3E4A57;
+        }
+        .lb8-health-badge--pending .lb8-health-dot {
+            background: #6B7785;
+        }
         .lb8-health-badge--critical .lb8-health-dot {
             background: #B3261E;
             animation: lb8-pulse 1s ease-in-out infinite;
@@ -1911,6 +1919,7 @@
         }
         .lb8-detail-badge--ok { background: #DEF0E5; color: #166534; }
         .lb8-detail-badge--warning { background: #F5EDDC; color: #73430C; }
+        .lb8-detail-badge--pending { background: #EEF1F4; color: #3E4A57; }
         .lb8-detail-badge--critical { background: #F9E7E5; color: #96201A; }
         .lb8-detail-tag {
             font-size: 0.78rem;

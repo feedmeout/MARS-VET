@@ -3266,6 +3266,8 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 .lb8-health-badge--ok .lb8-health-dot { background: #1F7A4D; }
 .lb8-health-badge--warning .lb8-health-dot { background: #A05F12; animation: lb8pulse 1.5s infinite; }
 .lb8-health-badge--critical .lb8-health-dot { background: #B3261E; animation: lb8pulse 1s infinite; }
+.lb8-health-badge--pending { background: #EEF1F4; color: #3E4A57; }
+.lb8-health-badge--pending .lb8-health-dot { background: #6B7785; }
 @keyframes lb8pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.3; }
@@ -3302,6 +3304,7 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
 .lb8-detail-badge--critical { background: #B3261E; }
 .lb8-detail-badge--warning { background: #A05F12; }
 .lb8-detail-badge--ok { background: #1F7A4D; }
+.lb8-detail-badge--pending { background: #57626E; }
 .lb8-detail-tag {
     font-size: 0.75rem;
     background: #D0D7DE;

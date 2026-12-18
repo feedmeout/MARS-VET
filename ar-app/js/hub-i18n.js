@@ -1113,6 +1113,8 @@
         'leaderboard.stat.topScore': { en: 'Top Score', el: 'Κορυφαίος Βαθμός' },
         'leaderboard.stat.healthy':  { en: 'Healthy',   el: 'Υγιείς' },
         'leaderboard.stat.warning':  { en: 'Warning',   el: 'Προσοχή' },
+        'leaderboard.pending': { en: 'Pending', el: 'Σε αναμονή' },
+        'leaderboard.pending.rec': { en: 'No result yet: the team is scored once it sends its first report or finishes the scenario.', el: 'Δεν υπάρχει ακόμα αποτέλεσμα: η ομάδα βαθμολογείται όταν στείλει την πρώτη της αναφορά ή ολοκληρώσει το σενάριο.' },
         'leaderboard.stat.critical': { en: 'Critical',  el: 'Κρίσιμα' },
         // Leaderboard internals (shared with student app — mirror the keys in login-i18n.js)
         'leaderboard.empty.joinTeam':   { en: 'Join a team to see your dashboard', el: 'Μπες σε μια ομάδα για να δεις τον πίνακά σου' },

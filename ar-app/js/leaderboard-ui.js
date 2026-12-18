@@ -526,9 +526,13 @@ const LeaderboardUI = {
     _buildTeacherView(teams, alerts, demoModeEnabled) {
         const criticalAlerts = alerts.filter(a => a.alertLevel === 'critical');
         const warningAlerts = alerts.filter(a => a.alertLevel === 'warning');
-        const healthyCount = teams.length - criticalAlerts.length - warningAlerts.length;
-        const avgScore = teams.length > 0 ? Math.round(teams.reduce((s, t) => s + t.compositeScore, 0) / teams.length) : 0;
-        const topScore = teams.length > 0 ? Math.max(...teams.map(t => t.compositeScore || 0)) : 0;
+        // A team with no finished run yet (LeaderboardSystem: pending) has no
+        // score: it counts in none of the figures below, and its row says
+        // so, rather than 0% and a health verdict.
+        const scored = teams.filter(t => t.pending !== true);
+        const healthyCount = scored.length - criticalAlerts.length - warningAlerts.length;
+        const avgScore = scored.length > 0 ? Math.round(scored.reduce((s, t) => s + t.compositeScore, 0) / scored.length) : 0;
+        const topScore = scored.length > 0 ? Math.max(...scored.map(t => t.compositeScore || 0)) : 0;
         const loadingRuns = teams.reduce((n, t) => n + (t.loadingRuns || 0), 0);
 
         this._cachedTeams = teams;
@@ -614,6 +618,7 @@ const LeaderboardUI = {
                             </thead>
                             <tbody>
                                 ${teams.map(team => {
+                                    if (team.pending === true) return this._pendingTeacherRow(team);
                                     const trend = LeaderboardSystem.getTrendIndicator(team.progressDelta);
                                     const alert = alerts.find(a => a.teamId === team.teamId);
                                     const health = alert ? alert.alertLevel : 'ok';
@@ -676,6 +681,43 @@ const LeaderboardUI = {
                     </div>
                 `}
             </div>
+        `;
+    },
+
+    /**
+     * A team with no finished run yet: its name, its Done count and
+     * "Pending", with no score, no trend and no health verdict. The detail
+     * says when a result appears: a run is scored once the team sends a
+     * report or finishes the scenario (LeaderboardSystem's completion gate).
+     */
+    _pendingTeacherRow(team) {
+        const dash = '<span aria-hidden="true">–</span>';
+        const pending = this._t('leaderboard.pending', 'Pending');
+        return `
+            <tr class="lb8-row lb8-row--pending">
+                <td class="lb8-td-rank">${dash}</td>
+                <td class="lb8-td-name"><button type="button" aria-expanded="false" data-on-click="LeaderboardUI.toggleDetail(this)">${this._esc(team.teamName)}</button></td>
+                <td>${dash}<span class="sr-only">${pending}</span></td>
+                <td class="lb8-td-done">${team.sessionCount || 0}</td>
+                <td>${dash}</td>
+                <td>${dash}</td>
+                <td>${dash}</td>
+                <td>${dash}</td>
+                <td>
+                    <span class="lb8-health-badge lb8-health-badge--pending">
+                        <span class="lb8-health-dot"></span>
+                        ${pending}
+                    </span>
+                </td>
+            </tr>
+            <tr class="lb8-detail-row">
+                <td colspan="9">
+                    <div class="lb8-detail-content">
+                        <span class="lb8-detail-badge lb8-detail-badge--pending">${pending}</span>
+                        <p class="lb8-detail-rec">${this._t('leaderboard.pending.rec', 'No result yet: the team is scored once it sends its first report or finishes the scenario.')}</p>
+                    </div>
+                </td>
+            </tr>
         `;
     },
 

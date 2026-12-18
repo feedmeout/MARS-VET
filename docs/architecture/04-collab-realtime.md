@@ -989,6 +989,12 @@ the symmetric sharing gate reads. On top of that, per surface:
   an arm (`ConditionSystem.getCondition`, then the `marsvet-condition` blob;
   reads only), else the cached preset if it is a known id.
 - **Demo mocks** always score with the default.
+- **A team with no finished run** (only open runs, which the completion gate
+  keeps out of scoring) is `pending` in `processTeamsForLeaderboard`: the
+  hub's board shows "Pending" with no score, trend or health verdict and
+  lists it after the scored teams, `generateHealthAlerts` raises nothing for
+  it, the average, top score and health counts leave it out, and the CSV
+  leaves its score cells empty. Before, it read 0% with a Warning.
 
 **What is recorded.** Every scored record carries `weights: {preset, wordCount,
 turnBalance, infoSharing, consensusBonus}` in whole points
