@@ -876,7 +876,7 @@
         'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
         'decision.answeredByTeam':      { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-        'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
+        'decision.seatTaken': { en: "You send the team's answer here, in place of the Recorder.", el: 'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.' },
         // Feedback-impact lines (student-progress.html renderFeedback).
         'progress.feedbackImpact.excellent': { en: 'Outstanding impact — your work met a professional standard.', el: 'Εξαιρετική επίδραση — η δουλειά σου έφτασε σε επαγγελματικό επίπεδο.' },
         'progress.feedbackImpact.good':      { en: 'Positive impact — solid professional conduct.', el: 'Θετική επίδραση — σταθερή επαγγελματική συμπεριφορά.' },
@@ -1364,6 +1364,9 @@
                                           el: '{n} αναφορές ακόμη' },
         'app.reportsStillMissing':    { en: '{n} stations still need their reports. You are back at the first one: write and send it, then the next.',
                                           el: '{n} σταθμοί θέλουν ακόμα την αναφορά τους. Επέστρεψες στον πρώτο: γράψε και στείλε την αναφορά του και μετά την επόμενη.' },
+        'writing.notInResearchWriter': { en: 'You are not taking part in the research, so your device does not send the team\'s report. It passes to a teammate who takes part, and they write and send it. If nobody in your team takes part, tell your teacher.', el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την αναφορά της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει, και αυτό τη γράφει και τη στέλνει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.' },
+        'writing.notInResearchWatcher': { en: 'You are not taking part in the research, so your device does not send the report.', el: 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την αναφορά.' },
+        'writing.reportNotSent': { en: 'Your report is not sent.', el: 'Η αναφορά σου δεν στάλθηκε.' },
         'app.reportStillMissingTeam': { en: 'Your team still has to send the station\'s report, so you are back at the station. The Recorder writes it: tell them what your role found.',
                                           el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο Καταγραφέας: πες του τι βρήκε ο ρόλος σου.' },
         'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The Recorder writes them: tell them what your role found.',

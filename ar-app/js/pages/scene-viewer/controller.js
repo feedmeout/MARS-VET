@@ -354,7 +354,7 @@
             'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
             'decision.answeredByTeam': { en: 'Answered by your team.', el: 'Απάντησε η ομάδα σου.' },
-            'decision.seatTaken': { en: "The Recorder is away. You send the team's answer.", el: 'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.' },
+            'decision.seatTaken': { en: "You send the team's answer here, in place of the Recorder.", el: 'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.' },
             // vocab-popup.js asks for the vocab.close key on its close button's
             // aria-label; login-i18n.js carries it but is not loaded on the
             // page, so the shim must — a Greek screen-reader session was
@@ -581,12 +581,17 @@
             // is closed for work, and checks in to no seat.
             if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true ||
                 window.MARSVET_NOT_THIS_LESSON === true) { S.leave(); return; }
+            // Not in the research (js/guest-mode.js): the device follows the
+            // seat and keeps none (js/recorder-seat.js, watchOnly).
+            var notInResearch = false;
+            try { notInResearch = !!(window.MARSVET_isGuestMode && window.MARSVET_isGuestMode()); } catch (e) { /* in it */ }
             S.enter({
                 team: team,
                 scenarioId: currentScenario.id,
                 locationIndex: currentLocation,
                 roles: seatRolesFor(currentRole),
-                listen: true
+                listen: true,
+                watchOnly: notInResearch
             });
         }
 

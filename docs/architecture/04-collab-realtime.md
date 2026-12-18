@@ -673,6 +673,20 @@ app hands it on by itself, and nothing on the screen asks the team to.
   logs `recorder_seat_handover`. Nothing is decided from a snapshot served from
   the cache or carrying the device's own pending write, and a device off screen
   takes no seat, so an offline phone or one in a pocket hands nothing on.
+- **Not in the research** (seam `RECORDER-NOT-IN-RESEARCH`). A student who
+  declined or withdrew (`js/guest-mode.js`) enters with `watchOnly`
+  (`app.js _enterSeat`, from `_collectionWithdrawn`; `scene-viewer.html
+  enterSeat`, from `MARSVET_isGuestMode`): the device follows the record and
+  reads the holder, and writes nothing to it, no check-in, no beat, no seat as
+  an heir. Their report would be refused anyway (`SessionLock`), so a Recorder
+  in that state is, to the record, a Recorder who never checks in: the seat
+  passes to a teammate in the research, who writes and sends. Until it does,
+  or with nobody to take it, the Recorder's writing page says that nothing is
+  sent (`writing-unsent-note`) and Submit refuses with the same words
+  (`_writerNotInResearch`). The heir's note reads "You write the team's report
+  here, in place of the Recorder." (and "You send the team's answer …" at a
+  decision), with no reason, so nothing on a teammate's screen tells a
+  withdrawal from an absence.
 - **Not run** in the open demo (its Recorder is simulated), without a team id, or
   without Firestore; the Recorder then keeps the seat. No role's piece of the
   story moves with it.

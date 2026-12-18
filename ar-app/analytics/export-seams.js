@@ -1456,6 +1456,30 @@
             flag: null
         },
         notFolded: 'No correction is applied. Reports of another week written during a lesson before the change stay as they are.'
+    }, {
+        id: 'RECORDER-NOT-IN-RESEARCH',
+        metric: 'who writes the team\'s report and sends its decisions when the Recorder is not taking part in the research ' +
+            '(the report\'s submitting role, decision_made.submittedByRole, recorder_seat_handover)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A student who declined or withdrew keeps working with the team and their device sends nothing that ' +
+            'records them, so a report from it is refused. Before, a Recorder in that state kept the Recorder\'s seat: ' +
+            'their report reached no teammate and no teacher, while their device said it was sent, and the team had no ' +
+            'report for the station. Their device now follows the seat record without checking in, so the seat passes ' +
+            'by the RECORDER-SEAT rule to a teammate in the research, who writes the report and sends the decisions; ' +
+            'until it does, or where nobody can take it, the Recorder\'s page says that nothing is sent. A teammate not ' +
+            'in the research takes no seat as heir either. The heir\'s note no longer says the Recorder is away.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'recorder_seat_handover keeps its definition by check-ins: reason "absent" (never checked in) or ' +
+            '"silent" (quiet for 90 seconds). From the change on it also marks a Recorder who is present but not in ' +
+            'the research, whose device does not check in; the consent records tell the two apart.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Stations whose report was lost this way before the change have no report row.'
     }],
     };
     }

@@ -162,3 +162,74 @@ test('the withdrawal messages say the student keeps working with the team, in bo
         assert.doesNotMatch(entry, /work normally/);
     }
 });
+
+// ── the Recorder who is not in the research ────────────────────────────────
+//
+// Codex QA on ed6c785: a Recorder who withdrew before Start filled all 17
+// report fields and submitted; the page said "Response sent · your team can
+// still undo", while the three teammates still saw a blank form and no
+// pending submission ever existed, so the teacher had no report to grade.
+// SessionLock refuses the report, as the consent gates intend. Their device
+// now keeps no Recorder's seat (recorder-seat.test.mjs: watch only), so the
+// seat passes to a teammate in the research, who writes and sends; until it
+// does, the writer is told that nothing is sent.
+
+function writer({ withdrawn, team = 'team_1', writes = true }) {
+    return {
+        teamId: team,
+        _teamChannelKey: () => (team ? team : 'noteam'),
+        _collectionWithdrawn: () => withdrawn,
+        _isDesignatedWriter: () => writes,
+    };
+}
+
+test('a writer of a team who is not in the research is known as such; a guest alone or a consenting writer is not', () => {
+    const f = loadMethod(APP, '_writerNotInResearch');
+    assert.equal(f.call(writer({ withdrawn: true })), true);
+    assert.equal(f.call(writer({ withdrawn: false })), false);
+    assert.equal(f.call(writer({ withdrawn: true, team: null })), false, 'the solo guest keeps the local flow');
+    assert.equal(f.call(writer({ withdrawn: true, writes: false })), false, 'once the seat passed, they watch');
+});
+
+test('Submit from that writer sends nothing and says so, without the false "Response sent"', async () => {
+    let said = '';
+    const inner = loadMethod(APP, '_submitWritingTaskInner', {
+        window: { i18nT: (k, f) => f },
+        mvAlert: (t) => { said = t; },
+    });
+    const self = {
+        ...writer({ withdrawn: true }),
+        _revisionReadOnly: () => false,
+        _writingSubmitKey: () => null,
+        currentScenario: { id: 'tourism-02' },
+        _isScenarioCompleted: () => false,
+        _outsideTheLesson: () => false,
+        _writerNotInResearch: loadMethod(APP, '_writerNotInResearch'),
+        _reportNotSentText: loadMethod(APP, '_reportNotSentText', { window: { i18nT: (k, f) => f } }),
+        _getWritingResponseStats: () => { throw new Error('went on to build the report'); },
+    };
+    await inner.call(self, false);
+    assert.match(said, /^Your report is not sent\. You are not taking part in the research, so your device does not send the team's report\./);
+    assert.match(said, /It passes to a teammate who takes part, and they write and send it\. If nobody in your team takes part, tell your teacher\.$/);
+    said = '';
+    await inner.call(self, true);
+    assert.equal(said, '', 'the bell\'s auto-submit returns quietly');
+});
+
+test('the writing page tells that writer before they type, and a watcher not in the research why they watch', () => {
+    const gate = loadMethod(APP, '_applyWritingRoleGate').toString();
+    assert.match(gate, /if \(this\._writerNotInResearch\(\) && writingArea\)/);
+    assert.match(gate, /unsent\.id = 'writing-unsent-note';/);
+    assert.match(gate, /'writing\.notInResearchWatcher'/);
+    for (const key of ['writing.notInResearchWriter', 'writing.notInResearchWatcher', 'writing.reportNotSent']) {
+        const line = I18N.split('\n').find((l) => l.includes(`'${key}':`));
+        assert.ok(line, key);
+        assert.match(line, /el: '[^']+'/, key + ' has its Greek');
+    }
+});
+
+test('the heir is told without a reason, so a withdrawal stays the student\'s own', () => {
+    assert.ok(!/The Recorder is away/.test(APP + DS + I18N));
+    assert.ok(!/Καταγραφέας λείπει/.test(APP + DS + I18N));
+    assert.match(I18N, /'decision\.seatTaken': \{ en: "You send the team's answer here, in place of the Recorder\."/);
+});

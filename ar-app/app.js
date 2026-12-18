@@ -10409,6 +10409,24 @@ class MARSVETApp {
         return row;
     }
 
+    /**
+     * The writer of a class team who is not taking part in the research: the
+     * report from their device is refused (SessionLock), so nothing they
+     * submit reaches the team or the teacher. @private
+     */
+    _writerNotInResearch() {
+        return !!this.teamId && this._teamChannelKey() !== 'noteam'
+            && this._collectionWithdrawn() && this._isDesignatedWriter();
+    }
+
+    /** What that writer is told, on the page and at Submit. @private */
+    _reportNotSentText() {
+        return window.i18nT('writing.notInResearchWriter',
+            'You are not taking part in the research, so your device does not send the team\'s report. ' +
+            'It passes to a teammate who takes part, and they write and send it. ' +
+            'If nobody in your team takes part, tell your teacher.');
+    }
+
     /** Who holds the Recorder's seat at this station ('recorder' or a teammate's role), or null. @private */
     _seatHolder() {
         try {
@@ -10445,7 +10463,11 @@ class MARSVETApp {
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex || 0,
                 roles,
-                listen: !!listen
+                listen: !!listen,
+                // Not in the research: the device follows the seat and keeps
+                // none, so a Recorder's seat passes to a teammate in the
+                // research, whose report reaches the team and the teacher.
+                watchOnly: this._collectionWithdrawn()
             });
             if (!this._seatFollowing && typeof document.addEventListener === 'function') {
                 this._seatFollowing = true;
@@ -10781,15 +10803,32 @@ class MARSVETApp {
             if (priorSeatNote && !seated) priorSeatNote.remove();
             if (seated && writingArea) {
                 if (!priorSeatNote) {
+                    // Said without a reason: the seat also passes from a
+                    // Recorder who is there but not in the research
+                    // (js/recorder-seat.js), which is theirs to keep.
                     const note = this._penLine(el
-                        ? 'Ο Καταγραφέας λείπει. Γράφεις εσύ την αναφορά της ομάδας.'
-                        : "The Recorder is away. You write the team's report.",
+                        ? 'Γράφεις εσύ την αναφορά της ομάδας εδώ, στη θέση του Καταγραφέα.'
+                        : "You write the team's report here, in place of the Recorder.",
                         'display:flex; align-items:center; gap:8px; background:#E4EEF3; border-left:4px solid #11657D; border-radius:8px; padding:10px 14px; margin-bottom:12px; color:#1F4A55; font-size:0.95rem; line-height:1.45; font-weight:600;');
                     note.id = 'writing-seat-note';
                     note.setAttribute('role', 'status');
                     writingArea.insertBefore(note, writingArea.firstChild);
                 }
                 this._seedFallbackFromRecorder(writingArea, el);
+            }
+            // A writer not in the research: their device sends no report
+            // (SessionLock refuses it), so the page says so before they type.
+            // Their seat passes to a teammate in the research (_enterSeat);
+            // until it does, or where nobody can take it, the form is theirs
+            // and nothing leaves it.
+            const priorUnsent = document.getElementById('writing-unsent-note');
+            if (priorUnsent) priorUnsent.remove();
+            if (this._writerNotInResearch() && writingArea) {
+                const unsent = this._penLine(this._reportNotSentText(),
+                    'display:flex; align-items:center; gap:8px; background:#FFF4E0; border-left:4px solid #A15C00; border-radius:8px; padding:10px 14px; margin-bottom:12px; color:#5A3A00; font-size:0.95rem; line-height:1.45; font-weight:600;');
+                unsent.id = 'writing-unsent-note';
+                unsent.setAttribute('role', 'status');
+                writingArea.insertBefore(unsent, writingArea.firstChild);
             }
             if (submitBtn) {
                 submitBtn.innerHTML = '<span class="micon micon-circle-check" aria-hidden="true"></span> <span>'
@@ -10808,6 +10847,8 @@ class MARSVETApp {
         if (writingArea) {
             const priorSeatNote = document.getElementById('writing-seat-note');
             if (priorSeatNote) priorSeatNote.remove();
+            const priorUnsent = document.getElementById('writing-unsent-note');
+            if (priorUnsent) priorUnsent.remove();
             writingArea.classList.add('wa-readonly');
             this._setWritingSurfacesReadOnly(true);
             this._applyResponsePlaceholder(false);
@@ -10831,6 +10872,15 @@ class MARSVETApp {
                 ? 'Ο ' + who + ' γράφει. Πες του τι βρήκες.'
                 : 'The ' + who + ' is writing. Tell them what you found.';
             banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;'));
+            // Not in the research: why this student watches, on their own
+            // device only.
+            if (this.teamId && this._collectionWithdrawn()) {
+                const why = document.createElement('p');
+                why.style.cssText = 'margin:6px 0 0; font-size:0.9rem; line-height:1.45;';
+                why.textContent = window.i18nT('writing.notInResearchWatcher',
+                    'You are not taking part in the research, so your device does not send the report.');
+                banner.appendChild(why);
+            }
             writingArea.insertBefore(banner, writingArea.firstChild);
             // No demo note here: in the demo a watcher watches the simulated
             // Recorder, as a teammate watches the Recorder in class.
@@ -13894,6 +13944,20 @@ class MARSVETApp {
         // writing step without creating a competing team submission.
         if (!this._isDesignatedWriter()) {
             this.proceedAfterWriting();
+            return;
+        }
+
+        // A writer not in the research sends nothing. SessionLock refuses the
+        // report, and the offline fallback then said "Response sent · your
+        // team can still undo" while no teammate and no teacher ever received
+        // it, and the writer's own device marked the station done. Their
+        // seat passes to a teammate in the research (_enterSeat, watchOnly),
+        // who sends the team's report; until then the writer is told so, and
+        // the form keeps their text. The bell's auto-submit returns quietly.
+        if (this._writerNotInResearch()) {
+            if (!isAutoSubmit) {
+                mvAlert(window.i18nT('writing.reportNotSent', 'Your report is not sent.') + ' ' + this._reportNotSentText());
+            }
             return;
         }
 

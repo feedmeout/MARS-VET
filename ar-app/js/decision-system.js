@@ -1560,10 +1560,12 @@ class DecisionSystem {
                     'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.')), this.optionsElement);
                 return;
             }
+            // Said without a reason: the seat also passes from a Recorder who
+            // is there but not in the research, which is theirs to keep.
             if (heir && this._heldRoles().indexOf(heir) !== -1) {
                 this.optionsElement.parentNode.insertBefore(line(this._t('decision.seatTaken',
-                    "The Recorder is away. You send the team's answer.",
-                    'Ο Καταγραφέας λείπει. Στέλνεις εσύ την απάντηση της ομάδας.')), this.optionsElement);
+                    "You send the team's answer here, in place of the Recorder.",
+                    'Στέλνεις εσύ την απάντηση της ομάδας εδώ, στη θέση του Καταγραφέα.')), this.optionsElement);
             }
             return;
         }

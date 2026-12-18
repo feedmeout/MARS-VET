@@ -918,7 +918,9 @@ page right after the Submit bar, on any other page under the header (seam
 finalize the transaction winner fires `LA.trackWritingSubmission` (→
 `writingSubmissions` / `events`) and consensus tracking; an Undo restores
 drafts everywhere. A device whose student has withdrawn never wins: it does
-not commit. The winner may be a teammate's device (the Recorder often leaves for
+not commit, and it keeps no Recorder's seat, so a teammate in the research
+writes and sends the report (`RECORDER-NOT-IN-RESEARCH`); while it still holds
+the seat, Submit sends nothing and says so. The winner may be a teammate's device (the Recorder often leaves for
 the AR view inside the window), so the research exports credit the report to
 the session of the student named in its `recorderStudentId`
 (`ar-app/analytics/report-credit.js`). If the write is not acknowledged within
