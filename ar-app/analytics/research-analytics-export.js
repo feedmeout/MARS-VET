@@ -2621,8 +2621,9 @@ class ResearchAnalyticsExport {
         if (!this.db) return this.getLocalTeams();
         try {
             const { docs } = await this._teamDocs();
+            const notInStudy = await this._notInStudyEmails();
             const teams = window.MarsErasure.keep(docs)
-                .map(doc => this._exportableTeam(doc.id, doc.data()));
+                .map(doc => this._exportableTeam(doc.id, doc.data(), notInStudy));
             return teams;
         } catch (e) {
             this._readErrors.add('teams');
@@ -2698,8 +2699,19 @@ class ResearchAnalyticsExport {
      * survives as a count, which is all the members column ever told an
      * analyst.
      */
-    _exportableTeam(id, d) {
+    _exportableTeam(id, d, notInStudy) {
         d = d || {};
+        // Members whose account says they declined or withdrew: they stay in
+        // their team and its lesson, and their device sends nothing that
+        // records them, so team measures that count every member (turn
+        // balance, team size) read them as silent. A count, never who.
+        // null when the reader cannot read the consent records (only the
+        // admin and the student can) or the team lists no members.
+        const members = Array.isArray(d.members) ? d.members : null;
+        const notInStudyCount = (notInStudy instanceof Set && members)
+            ? members.filter((m) => m && typeof m === 'object' && typeof m.email === 'string'
+                && notInStudy.has(m.email.trim().toLowerCase())).length
+            : null;
         return {
             id: id ?? null,
             name: d.name ?? null,
@@ -2707,11 +2719,45 @@ class ResearchAnalyticsExport {
             condition: d.condition ?? null,
             maxSize: d.maxSize ?? null,
             memberCount: Array.isArray(d.members) ? d.members.length : null,
+            membersNotInStudy: notInStudyCount,
             isConfigured: d.isConfigured ?? null,
             isFull: d.isFull ?? null,
             isActive: d.isActive ?? null,
             createdAt: d.createdAt ?? null,
         };
+    }
+
+    /**
+     * The e-mail addresses of accounts whose research choice is a refusal
+     * (consentRecords status 'declined' or 'withdrawn'), lower-cased, for the
+     * teams table's membersNotInStudy. Read for the admin only: the rules
+     * let nobody else list the consent records, and a teacher's export has
+     * no column to fill (null). The address comes from the account's
+     * students record, which only the admin reads whole. Never exported.
+     * @returns {Promise<Set<string>|null>}
+     * @private
+     */
+    async _notInStudyEmails() {
+        if (!this.db) return null;
+        const scope = await this._classScope();
+        if (!scope || scope.isAdmin !== true) return null;
+        try {
+            const recs = await this._memoRead(['consentRecords', [['where', 'status', 'in', ['declined', 'withdrawn']]]],
+                () => this.db.collection('consentRecords').where('status', 'in', ['declined', 'withdrawn']).get());
+            const uids = recs.docs.map((d) => d.id);
+            const out = new Set();
+            await Promise.all(uids.map(async (uid) => {
+                try {
+                    const st = await this.db.collection('students').doc(uid).get();
+                    const email = st && st.exists ? (st.data() || {}).email : null;
+                    if (typeof email === 'string' && email.trim()) out.add(email.trim().toLowerCase());
+                } catch (e) { /* that account's address stays unknown */ }
+            }));
+            return out;
+        } catch (e) {
+            this._readErrors.add('consentRecords');
+            return null;
+        }
     }
 
     async getStudents(options = {}) {

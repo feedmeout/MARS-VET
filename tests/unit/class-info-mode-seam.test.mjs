@@ -381,11 +381,13 @@ test('case 14: no export module can see the class settings', () => {
         const keys = [...row.matchAll(/^\s+(\w+)[:,]/gm)].map((m) => m[1]);
         assert.deepEqual(keys, ['class_id', 'teacher_id', 'school_id', 'condition', 'medium', 'mechanism']);
     }
-    // The team export stays an explicit whitelist, unchanged.
+    // The team export stays an explicit whitelist. Rewritten on purpose
+    // (18 Dec 2026): membersNotInStudy, a count, joined it
+    // (teams-members-not-in-study.test.mjs); no info-mode column did.
     const RAE = read('ar-app/analytics/research-analytics-export.js');
-    const team = body(RAE, '_exportableTeam(id, d) {');
-    const keys = [...team.matchAll(/^\s+(\w+): /gm)].map((m) => m[1]);
-    assert.deepEqual(keys, ['id', 'name', 'classId', 'condition', 'maxSize', 'memberCount',
+    const team = body(RAE, '_exportableTeam(id, d, notInStudy) {');
+    const keys = [...team.slice(team.indexOf('return {')).matchAll(/^\s+(\w+): /gm)].map((m) => m[1]);
+    assert.deepEqual(keys, ['id', 'name', 'classId', 'condition', 'maxSize', 'memberCount', 'membersNotInStudy',
         'isConfigured', 'isFull', 'isActive', 'createdAt']);
     // And the research-condition module knows nothing of the setting.
     const CS = read('ar-app/js/condition-system.js');
