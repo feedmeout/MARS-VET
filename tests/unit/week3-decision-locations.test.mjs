@@ -9,8 +9,9 @@
  * hearing both perspectives..." - it is the mediation scenario), so all three sit on the second station's sheet; tourism-03's initial assessment names "the first
  * round of perspectives" (loc1) and the other two turn on loc2's key-card evidence and the wrap-up.
  *
- * The LIVE decision UI is untouched: scene-viewer drives decisions through getNextUnansweredDecision(), which never filters by location (pinned below), so
- * authoring locations changes the PAPER kit only.
+ * The live decision UI now follows the same mapping (owner's test of 18 December 2026, seam DECIDE-AT-ITS-STATION): a decision is asked at its own
+ * station, as the paper kit prints it on its own station's sheet, so the two media agree. That makes the location a live key too, so every authored
+ * location must name a station of its scenario, or the decision could never be reached (pinned below).
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -91,16 +92,25 @@ test('every decision in the WHOLE catalogue prints on exactly one sheet', () => 
     assert.deepEqual(offenders, [], 'week 3 was the last unlocated batch');
 });
 
-test('the live UI still selects decisions WITHOUT a location filter', () => {
-    // The location field is a PRINT-kit key. scene-viewer drives the live
-    // Decide flow through getNextUnansweredDecision, which reads the whole
-    // set — authoring locations must not have started hiding decisions.
-    const DS = read('ar-app/js/decision-system.js');
-    const at = DS.indexOf('getNextUnansweredDecision() {');
-    assert.notEqual(at, -1);
-    const body = DS.slice(at, DS.indexOf('\n    }', at));
-    assert.ok(!/location/i.test(body), 'no location filter in the live selector');
+test('the live UI asks each decision at its own station, and every authored location names a station, so none is unreachable', () => {
+    // scene-viewer chooses through decideTarget, station by station; a
+    // decision whose location names no station of its scenario opens
+    // anywhere (stationOf gives -1), so a typo cannot hide it, but every
+    // built-in decision must name a real station.
     const SV = read('ar-app/scene-viewer.html');
-    assert.match(SV, /getNextUnansweredDecision/,
-        'and scene-viewer still drives decisions through it');
+    assert.match(SV, /function decideTarget\(\)/);
+    assert.match(SV, /var target = decideTarget\(\);/, 'the Decide button acts on it');
+    const offenders = [];
+    for (const sector of Object.keys(DATA)) {
+        const pool = DATA[sector].scenarios || Object.values(DATA[sector]);
+        for (const scen of (Array.isArray(pool) ? pool : [])) {
+            if (!scen || !Array.isArray(scen.decisionPoints)) continue;
+            const ids = new Set((scen.locations || []).map((l) => l.id));
+            for (const dp of scen.decisionPoints) {
+                const loc = dp.location || dp.locationId;
+                if (!loc || !ids.has(loc)) offenders.push(`${scen.id}/${dp.id}: ${loc || 'no location'}`);
+            }
+        }
+    }
+    assert.deepEqual(offenders, [], 'every built-in decision belongs to one of its own stations');
 });

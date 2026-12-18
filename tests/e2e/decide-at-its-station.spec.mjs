@@ -5,15 +5,16 @@
  * Continue, then Decide again opened station 2's decision, which the team
  * could then answer, and teamDecisions and decision_made recorded it at
  * locationIndex 0, before the team had seen station 2's evidence. The cue of
- * 17 December only named the station.
+ * 17 December only named the station. Codex's check of the first fix found
+ * the reverse: a team that skipped station 1's decision got it at station 2,
+ * logged at locationIndex 1.
  *
  * Played in the browser, against the real page, on the in-page fake backend:
  *   1. HVAC week 1 (one decision at each station): station 1's opens; after
  *      it, Decide opens nothing, again and again, by tap and by keyboard,
  *      says which station has the next decision, and nothing is logged for
  *      it. Next takes the student to station 2, where it opens and is logged
- *      there. A refresh at station 1 offers station 1's decision, never
- *      station 2's.
+ *      there. After a refresh both stay answered.
  *   2. HVAC week 3 (none at station 1, three at station 2): the very first
  *      Decide at station 1 opens nothing and names station 2.
  *   3. Tourism week 3 (one, then two): after station 1's, the button names
@@ -22,6 +23,11 @@
  *      station 2's.
  *   5. A teammate ahead answers station 2's decision: the device still at
  *      station 1 records the team's answer and reads Done, without opening it.
+ *   6. The reverse: station 1's decision skipped, at station 2 Decide opens
+ *      station 2's own; then the button reads "Go to Station 1", takes the
+ *      student there, and station 1's decision opens and is logged at 0.
+ *   7. A reload at station 2 after station 1's answer: station 2's opens,
+ *      and afterwards Decide reads Done, not "Go to Station 1".
  *
  * Global decision ids and the logged fields are unchanged; only when a
  * decision can be opened changed (seam DECIDE-AT-ITS-STATION).
@@ -92,7 +98,7 @@ async function expectShutHere(page, stationName) {
     expect(await page.evaluate(() => window.decisionSystem.currentDecision)).toBeFalsy();
 }
 
-test('1. HVAC week 1: station 2\'s decision opens nothing at station 1, opens at station 2, and a refresh offers station 1\'s', async ({ page }) => {
+test('1. HVAC week 1: station 2\'s decision opens nothing at station 1, opens at station 2, and a refresh keeps both answered', async ({ page }) => {
     await page.goto(viewer('hvac-refrigeration-01', 0));
     await ready(page);
     await spyDecisions(page);
@@ -110,13 +116,11 @@ test('1. HVAC week 1: station 2\'s decision opens nothing at station 1, opens at
     expect(await page.evaluate(() => window.__made)).toEqual([{ id: first, at: 0 }, { id: second, at: 1 }]);
     await expect(page.locator('#lbl-decide')).toHaveText('Done');
 
-    // A refresh at station 1 starts the page's decisions afresh: Decide
-    // offers station 1's, never station 2's.
+    // A refresh keeps both answered on this device.
     await page.goto(viewer('hvac-refrigeration-01', 0));
     await ready(page);
-    await page.click('#decide-btn');
-    await expect(page.locator('#decision-container')).toHaveClass(/active/);
-    expect(await page.evaluate(() => window.decisionSystem.currentDecision.id)).toBe(first);
+    await expect(page.locator('#lbl-decide')).toHaveText('Done');
+    await expect(page.locator('#decide-cue')).toHaveText('');
 });
 
 test('2. HVAC week 3: with no decision at station 1, the first Decide there opens nothing and names station 2', async ({ page }) => {
@@ -168,4 +172,56 @@ test('5. a teammate ahead answers station 2\'s decision: at station 1 the team\'
     await expect(page.locator('#lbl-decide')).toHaveText('Done');
     await expect(page.locator('#decide-cue')).toHaveText('');
     await expect(page.locator('#decision-container')).not.toHaveClass(/active/);
+});
+
+/** The station each of the scenario's decisions belongs to, by id. */
+const stationsOf = (page) => page.evaluate(() => {
+    const ds = window.decisionSystem;
+    const map = {};
+    Object.values(ds.decisionPoints).forEach((dp) => { map[dp.id] = dp.locationId || dp.location; });
+    return map;
+});
+const stationIds = (page) => page.evaluate(() => {
+    const p = new URLSearchParams(location.search);
+    return { location: p.get('location') };
+});
+
+test('6. the reverse: station 1\'s decision skipped, station 2 opens its own, then Decide goes back to station 1, where it opens', async ({ page }) => {
+    await page.goto(viewer('hvac-refrigeration-01', 0));
+    await ready(page);
+    const where = await stationsOf(page);
+    // Nothing at station 1: straight on to station 2.
+    await page.evaluate(() => window.nextLocation());
+    await spyDecisions(page);
+    await expect(page.locator('#decide-cue')).toHaveText('');
+    const atTwo = await answerOne(page);
+    const two = Object.values(where).filter((loc, i, a) => a.indexOf(loc) === i)[1];
+    expect(where[atTwo], 'station 2 opened its own decision').toBe(two);
+    expect(await page.evaluate(() => window.__made)).toEqual([{ id: atTwo, at: 1 }]);
+
+    // The missed one: the button is the way back.
+    await expect(page.locator('#lbl-decide')).toHaveText('Go to Station 1');
+    await expect(page.locator('#decide-cue')).toContainText('Station 1');
+    await expect(page.locator('#decide-cue')).toContainText('A decision there is still to make.');
+    await page.click('#decide-btn');
+    await expect.poll(async () => (await stationIds(page)).location).toBe('0');
+    await expect(page.locator('#decision-container')).not.toHaveClass(/active/);
+    await expect(page.locator('#decide-cue')).toHaveText('');
+    const atOne = await answerOne(page);
+    expect(atOne).not.toBe(atTwo);
+    expect(await page.evaluate(() => window.__made)).toEqual([{ id: atTwo, at: 1 }, { id: atOne, at: 0 }]);
+    await expect(page.locator('#lbl-decide')).toHaveText('Done');
+});
+
+test('7. a reload at station 2 after station 1\'s answer: station 2\'s opens, then Done, never "Go to Station 1"', async ({ page }) => {
+    await page.goto(viewer('hvac-refrigeration-01', 0));
+    await ready(page);
+    const first = await answerOne(page);
+    await page.goto(viewer('hvac-refrigeration-01', 1));
+    await ready(page);
+    await expect(page.locator('#decide-cue')).toHaveText('');
+    const second = await answerOne(page);
+    expect(second).not.toBe(first);
+    await expect(page.locator('#lbl-decide')).toHaveText('Done');
+    await expect(page.locator('#decide-cue')).toHaveText('');
 });

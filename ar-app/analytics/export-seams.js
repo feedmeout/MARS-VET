@@ -1414,16 +1414,19 @@
             'rather than join old and new files.'
     }, {
         id: 'DECIDE-AT-ITS-STATION',
-        metric: 'when a team can open a decision (decision events and decision timing)',
+        metric: 'where and when a team can open a decision (decision events, teamDecisions and decision timing)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
-        summary: 'A decision opens only at its own station. Before, after the last decision of a station the Decide ' +
-            'button opened the next station\'s decision, so a team could answer it before seeing that station\'s ' +
-            'evidence (from 17 December 2026 the button only named the station first). Now the button opens ' +
-            'nothing until the student is at that station and says where the decision opens.',
+        summary: 'A decision is asked and answered only at its own station, in both directions. Before, Decide ' +
+            'opened the team\'s next unanswered decision wherever the student was: after the last decision of a ' +
+            'station it opened the next station\'s (from 17 December 2026 the button only named that station), ' +
+            'and a team that skipped a station\'s decision got it at the next station; either was logged with the ' +
+            'locationIndex of the station where it was answered. Now a later station\'s decision opens nothing ' +
+            'until the student is there, and a missed earlier one sends the student back to its station ("Go to ' +
+            'Station N"). Decision ids and the shared order are unchanged.',
         fixCommittedUtc: '2026-12-17',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'No event of its own. From the change on, a decision is opened only from its own station.',
+        detection: 'No event of its own. From the change on, decision_vote, decision_made and teamDecisions carry the locationIndex of the decision\'s own station.',
         columns: {
             raw: null,
             corrected: null,

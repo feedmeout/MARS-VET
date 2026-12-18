@@ -201,6 +201,9 @@
                 info: 'Station Info',
                 decide: 'Decide',
                 decisionOpensThere: 'The next decision opens at that station.',
+                decisionMissedThere: 'A decision there is still to make.',
+                decisionOpenThere: 'The decision you opened there is still open.',
+                goToStation: 'Go to Station {n}',
                 done: 'Done',
                 locationInfo: 'Station Info',
                 charactersPanel: 'Characters',
@@ -272,6 +275,9 @@
                 info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
                 decisionOpensThere: 'Η επόμενη απόφαση ανοίγει σε εκείνον τον σταθμό.',
+                decisionMissedThere: 'Εκεί η ομάδα σου έχει ακόμα μια απόφαση να πάρει.',
+                decisionOpenThere: 'Η απόφαση που άνοιξες εκεί είναι ακόμα ανοιχτή.',
+                goToStation: 'Πήγαινε στον Σταθμό {n}',
                 done: 'Ολοκληρώθηκε',
                 locationInfo: 'Πληροφορίες σταθμού',
                 charactersPanel: 'Χαρακτήρες',
@@ -2796,37 +2802,34 @@
         window.triggerDecisionPoint = function() {
             var ds = window.decisionSystem;
             if (!ds) return;
-            // Only one page at a time: whatever else is open closes. The
-            // exception is the decision itself, whose .active the engine is
-            // about to set.
-            if (decisionLeftOpen()) {
+            var target = decideTarget();
+            if (target.kind === 'reopen') {
                 // Back to the one that was left, through the engine: reopen()
                 // re-arms the discuss window that hide() stopped (a bare
                 // classList.add left every option disabled), and it shows a
                 // team answer that came in meanwhile, with its Continue.
                 // Asking for the next unanswered decision skipped that answer,
-                // or found none and greyed the button out.
+                // or found none and greyed the button out. Only one page at a
+                // time: whatever else is open closes.
                 closeAllPanels('decision-container');
                 if (typeof ds.reopen === 'function') ds.reopen();
                 else document.getElementById('decision-container').classList.add('active');
                 updateDecideButtonState();
                 return;
             }
-            if (ds.areAllDecisionsComplete && ds.areAllDecisionsComplete()) {
-                updateDecideButtonState();
-                return;
-            }
-            var next = ds.getNextUnansweredDecision ? ds.getNextUnansweredDecision() : null;
-            // A decision opens at its own station, never before the team has
-            // seen that station's evidence (the button says where it is).
-            if (next && laterStationOf(next) > -1) {
-                updateDecideButtonState();
-                return;
-            }
-            if (next) {
+            if (target.kind === 'open') {
                 closeAllPanels('decision-container');
-                ds.triggerDecision(next.id);
+                ds.triggerDecision(target.decision.id);
+                return;
             }
+            // A decision of an earlier station, missed or left open there:
+            // the way back is that station, where it opens.
+            if (target.kind === 'elsewhere' && target.reason !== 'later') {
+                goToLocation(target.index);
+                return;
+            }
+            // A later station's decision, or none left: nothing opens here.
+            updateDecideButtonState();
         };
 
         window.continueAfterDecision = function() {
@@ -2848,22 +2851,51 @@
         }
 
         /**
-         * The index of the later station a decision belongs to, or -1 when it
-         * belongs to this station, an earlier one, or none named. Decisions
-         * run in one order for the whole team (getNextUnansweredDecision), so
-         * after the last decision of this station the next one is a later
-         * station's, and its question asks about evidence the team has not
-         * seen yet.
+         * The index of the station a decision belongs to, or -1 when it names
+         * none (a custom question without a location opens anywhere).
          */
-        function laterStationOf(decision) {
+        function stationOf(decision) {
             var target = decision && (decision.locationId || decision.location);
             // Some custom questions use locationId on the authored point.
             // Normalisation only copies the location spelling.
             if (decision && !target && Array.isArray(currentScenario?.decisionPoints)) {
                 target = currentScenario.decisionPoints.find(function (p) { return p?.id === decision.id; })?.locationId;
             }
-            var index = target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
-            return index > currentLocation ? index : -1;
+            return target ? locations.findIndex(function (loc) { return loc.id === target; }) : -1;
+        }
+
+        /**
+         * What Decide does at this station. A decision is asked and answered
+         * only at its own station, in both directions: never before the team
+         * has seen the station's evidence, and never at a later station with
+         * that station's evidence in front of it. The team's shared order and
+         * decision ids are unchanged; only where a decision opens is bound.
+         *
+         *   reopen     a decision opened and left at this station, or one
+         *              already answered, whose feedback is read-only
+         *   open       this station's next unanswered decision
+         *   elsewhere  { index, reason }: 'open' (left open at an earlier
+         *              station) or 'missed' (unanswered at an earlier
+         *              station): the button goes back there; 'later' (the
+         *              next decision is a later station's): it opens nothing
+         *   done       every decision answered
+         */
+        function decideTarget() {
+            var ds = window.decisionSystem;
+            if (!ds) return { kind: 'done' };
+            if (decisionLeftOpen()) {
+                var at = stationOf(ds.currentDecision);
+                if (at === -1 || at === currentLocation || ds.answerSelected) return { kind: 'reopen' };
+                return { kind: 'elsewhere', index: at, reason: at < currentLocation ? 'open' : 'later' };
+            }
+            var all = Object.values(ds.decisionPoints || {});
+            var open = all.filter(function (dp) { return !ds.isDecisionAnswered(dp.id); });
+            if (!open.length) return { kind: 'done' };
+            var here = open.find(function (dp) { var at = stationOf(dp); return at === -1 || at === currentLocation; });
+            if (here) return { kind: 'open', decision: here };
+            var missed = open.find(function (dp) { return stationOf(dp) < currentLocation; });
+            if (missed) return { kind: 'elsewhere', index: stationOf(missed), reason: 'missed' };
+            return { kind: 'elsewhere', index: stationOf(open[0]), reason: 'later' };
         }
 
         function updateDecideButtonState() {
@@ -2882,42 +2914,82 @@
             // A decision left with its feedback still to read is not done,
             // even if its answer was the last one.
             var allDone = !left && window.decisionSystem && typeof window.decisionSystem.areAllDecisionsComplete === 'function' && window.decisionSystem.areAllDecisionsComplete();
-            // The next decision is a later station's: the button opens
-            // nothing here and says where it opens (the cue below).
-            var ds = window.decisionSystem;
-            var next = !ds || left || allDone ? null : ds.getNextUnansweredDecision?.();
-            var later = next ? laterStationOf(next) : -1;
+            // A decision of another station (decideTarget): a later one
+            // opens nothing here; an earlier one, missed or left open, turns
+            // the button into the way back to that station.
+            var target = allDone ? { kind: 'done' } : decideTarget();
+            var elsewhere = target.kind === 'elsewhere' ? target : null;
+            var later = !!(elsewhere && elsewhere.reason === 'later');
             if (allDone) {
                 if (btn) { btn.style.opacity = '0.4'; btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
                 labelEl.textContent = t('done');
-            } else if (later > -1) {
+            } else if (later) {
                 // Not faded: the cue on the button has to stay readable.
                 if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
                 labelEl.textContent = t('decide');
+            } else if (elsewhere) {
+                if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; btn.removeAttribute('aria-disabled'); }
+                labelEl.textContent = t('goToStation').replace('{n}', String(elsewhere.index + 1));
             } else {
                 if (btn) { btn.style.opacity = ''; btn.style.pointerEvents = ''; btn.removeAttribute('aria-disabled'); }
                 labelEl.textContent = t(answered ? 'seeAnswer' : (sends ? 'sendAnswer' : 'decide'));
             }
-            if (btn) btn.classList.toggle('is-later', later > -1);
+            if (btn) btn.classList.toggle('is-later', later);
             if (btn) btn.classList.toggle('is-pending', left);
             var state = document.getElementById('decide-state');
             if (state) state.textContent = !left ? '' : t(answered ? 'decisionAnswered' : (sends ? 'sendChip' : 'decisionPending'));
 
-            // Where the next decision opens, while it is a later station's.
+            // Which station has the decision, while it is another station's.
             var cue = document.getElementById('decide-cue');
             if (cue) {
                 var message = '';
-                if (later > -1) {
-                    var station = locations[later];
+                var station = elsewhere ? locations[elsewhere.index] : null;
+                if (station) {
                     var name = station.nameI18n?.[currentLang] || station.name;
-                    message = t('location') + ' ' + (later + 1) + (name ? ' · ' + name : '')
-                        + ' — ' + t('decisionOpensThere');
+                    message = t('location') + ' ' + (elsewhere.index + 1) + (name ? ' · ' + name : '') + ' — '
+                        + t(later ? 'decisionOpensThere' : (elsewhere.reason === 'open' ? 'decisionOpenThere' : 'decisionMissedThere'));
                 }
                 cue.textContent = message;
                 if (btn) btn.classList.toggle('has-cue', !!message);
             }
         }
         window.addEventListener('decision-complete', updateDecideButtonState);
+
+        // The decisions answered on this device, per team and scenario, kept
+        // across reloads of the AR view (marsvet-decisions-answered). The
+        // team's record (decisionSystem.loadTeamAnswers) covers the other
+        // devices; this covers a solo device and a team device offline. A
+        // student handover clears every marsvet key (firebase-config.js).
+        var ANSWERED_KEY = 'marsvet-decisions-answered';
+        function answeredKey(teamId) {
+            return String(teamId || 'solo') + '::' + String((currentScenario && currentScenario.id) || '');
+        }
+        function restoreAnsweredDecisions(teamId) {
+            var ds = window.decisionSystem;
+            if (!ds || typeof ds.markAnswered !== 'function') return;
+            try {
+                var all = JSON.parse(localStorage.getItem(ANSWERED_KEY) || '{}') || {};
+                var mine = all[answeredKey(teamId)] || {};
+                Object.keys(mine).forEach(function (id) { ds.markAnswered(id, mine[id]); });
+            } catch (e) { /* unreadable: nothing restored */ }
+        }
+        function rememberAnsweredDecisions() {
+            var ds = window.decisionSystem;
+            if (!ds || !Array.isArray(ds.decisionHistory)) return;
+            try {
+                var teamId = (JSON.parse(localStorage.getItem('marsvet-team') || 'null') || {}).teamId || null;
+                var all = JSON.parse(localStorage.getItem(ANSWERED_KEY) || '{}') || {};
+                var mine = all[answeredKey(teamId)] || {};
+                ds.decisionHistory.forEach(function (h) {
+                    if (h && h.decisionId && h.selectedOption) mine[h.decisionId] = h.selectedOption;
+                });
+                all[answeredKey(teamId)] = mine;
+                localStorage.setItem(ANSWERED_KEY, JSON.stringify(all));
+            } catch (e) { /* storage full or blocked: the team record still holds it */ }
+        }
+        ['decision-made', 'decision-complete'].forEach(function (type) {
+            window.addEventListener(type, rememberAnsweredDecisions);
+        });
 
         /**
          * A suggestion closes the card (owner's test, 12 December 2026: "as
@@ -3290,7 +3362,15 @@
                 if (decisions.length > 0) {
                     console.log('[SceneViewer] Decision system initialized:', decisions.length, 'decision points');
                 }
+                // The page starts with no history, so a decision the team
+                // answered at another station, or this device before a
+                // reload, would read as still to make: Decide would send the
+                // student back for it. Mark those answered first.
+                restoreAnsweredDecisions(gateTeamId);
                 updateDecideButtonState();
+                if (typeof window.decisionSystem.loadTeamAnswers === 'function') {
+                    window.decisionSystem.loadTeamAnswers().then(function (n) { if (n) updateDecideButtonState(); });
+                }
             }
 
             // Arm the narrative record on the page where decisions are

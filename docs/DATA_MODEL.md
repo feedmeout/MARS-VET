@@ -1563,6 +1563,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 | `marsvet-current-week`, `marsvet-week-highwater` | class-week cache and rollback detector | `app.js` |
 | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window` | live-lesson resume state | `app.js` |
 | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-writing-committed`, `marsvet-writing-deadline`, `marsvet-session-timer`, `marsvet-station-clock`, `marsvet-phase-timer` | scenario progress, drafts, submit markers, timers | `app.js` / timer modules |
+| `marsvet-decisions-answered` | `{ "<teamId or solo>::<scenarioId>": { <decisionId>: <optionId> } }`: the decisions answered on this device, so a reload of the AR view does not offer them again or send the student back for them | `js/pages/scene-viewer/controller.js` |
 | `marsvet-rashomon-shared`, `mvet:tapped:<scene>`, `marsvet:findings:<scene>::<role>`, `marsvet-cases-tiles::<scenario>`, `marsvet-narrative-branching`, `marsvet-role-compliance`, `marsvet-scaffold-override-*` | per-mechanic state | the respective modules |
 
 ### localStorage — queues (unsynced data; always preserved on handover)

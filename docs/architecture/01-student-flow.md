@@ -679,12 +679,18 @@ class, so the writing gate and the decision gate cannot drift.
   Escape, or another panel) through `reopen()`, which also shows a team answer
   that came in meanwhile with its Continue; otherwise it calls
   `triggerDecision(next.id)` for the next unanswered decision. A dot marks a
-  pending decision. A decision opens only at its own station
-  (`laterStationOf`): while the next one belongs to a later station, Decide
-  opens nothing, says on the button which station has it, and opens it once
-  the student is at that station (seam `DECIDE-AT-ITS-STATION`). The shared
-  decision order is unchanged, and a decision opened and left can always be
-  reopened. In team mode
+  pending decision. A decision is asked and answered only at its own station,
+  in both directions (`decideTarget`, seam `DECIDE-AT-ITS-STATION`): Decide
+  opens this station's next unanswered decision; while the next one belongs
+  to a later station it opens nothing and names that station on the button;
+  when an earlier station's decision was missed, or opened and left there,
+  the button reads "Go to Station N" and takes the student back, where it
+  opens. A decision already answered reopens anywhere as read-only feedback.
+  The page knows what was answered before it loaded: the team's official
+  answers (`decisionSystem.loadTeamAnswers`, from `teamDecisions`) and this
+  device's (`marsvet-decisions-answered`, kept across reloads), marked with
+  `markAnswered`, which logs nothing. Decision ids and the shared order are
+  unchanged. In team mode
   (`teamId` and team size > 1) a **discussion window** holds even the
   submitter's options disabled; the hold lifts when the timer ends or every
   teammate's suggestion is in. The window is 30 seconds

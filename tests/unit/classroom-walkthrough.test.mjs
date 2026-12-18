@@ -271,69 +271,135 @@ function scene() {
         currentScenario: hotel, currentLocation: 0, currentLang: 'en', titleEl: null,
         locations: hotel.locations.map(l => ({ id: l.id, nameI18n: l.name, name: l.name.en })),
         escC: String, i18nT: (k, fallback) => fallback, closeAllPanels() {},
+        // The viewer's own station change, as Next and the way back use it.
+        goToLocation(i) { ctx.wentTo = (ctx.wentTo || []).concat(i); ctx.currentLocation = i; },
     });
     vm.runInContext(viewer.slice(viewer.indexOf('var UI_STRINGS ='), viewer.indexOf('function t(key)')) +
-        ['t', 'applyChromeLang', 'decisionLeftOpen', 'sendsForRecorder', 'laterStationOf', 'updateDecideButtonState',
+        ['t', 'applyChromeLang', 'decisionLeftOpen', 'sendsForRecorder', 'stationOf', 'decideTarget', 'updateDecideButtonState',
             'triggerDecisionPoint', 'continueAfterDecision', 'populateAgentsPanel', 'presentScenarioCharacterGreeting']
             .map(name => fn(viewer, name)).join(';\n'), ctx);
     return ctx;
 }
 
-test('MV-WALK-03: a decision opens only at its own station; before it, Decide says where it opens, in EN and EL', () => {
+test('MV-WALK-03: a decision opens only at its own station, in both directions, with a way back to a missed one, in EN and EL', () => {
     // The owner's test of 18 Dec 2026: at station 1, Decide after the
-    // station's answer opened station 2's question. The cue alone (PR 79)
-    // still let the team answer a question about evidence it had not seen.
+    // station's answer opened station 2's decision. Codex's check of the
+    // first fix: a team that skipped station 1's decision got it at station 2
+    // and logged it there. Both directions are bound now.
     const ctx = scene();
     const ds = ctx.decisionSystem;
     const cue = ctx.els['decide-cue'];
     const btn = ctx.els['decide-btn'];
-    const points = [{ id: 'a', location: ctx.locations[0].id, options: [{}] },
-        { id: 'b', location: ctx.locations[1].id, question: { en: 'future question' }, options: [{}] }];
+    const label = () => ctx.els['lbl-decide'].textContent;
+    const points = [{ id: 'a', location: ctx.locations[0].id, options: [{ id: 'yes' }] },
+        { id: 'b', location: ctx.locations[1].id, question: { en: 'future question' }, options: [{ id: 'no' }] }];
     ds.decisionPoints = ds.normalizeScenarioDecisionPoints(points);
     const opened = [];
     ds.triggerDecision = id => opened.push(id);
+    ds.continue = () => { ds.currentDecision = null; };
     ctx.applyChromeLang();
+
+    // Forward: station 1's opens; then station 2's opens nothing at station 1.
     assert.equal(cue.textContent, '');
     ctx.triggerDecisionPoint();
-    assert.deepEqual(opened, ['a'], 'this station\'s decision opens');
+    assert.deepEqual(opened, ['a']);
     ds.decisionHistory.push({ decisionId: 'a', selectedOption: 'yes' });
-    ds.continue = () => { ds.currentDecision = null; };
     ctx.continueAfterDecision();
     assert.match(cue.textContent, /Station 2[\s\S]*opens at that station/);
     assert.ok(cue.textContent.includes(ctx.locations[1].name));
     assert.doesNotMatch(cue.textContent, /future question/);
     assert.equal(btn['aria-disabled'], 'true', 'the button opens nothing here');
     ctx.triggerDecisionPoint();
-    assert.deepEqual(opened, ['a'], 'station 2\'s decision does not open at station 1');
+    assert.deepEqual(opened, ['a']);
     ctx.currentLang = 'el';
     ctx.applyChromeLang();
     assert.match(cue.textContent, /Σταθμός 2[\s\S]*ανοίγει σε εκείνον τον σταθμό/);
-    assert.ok(cue.textContent.includes(ctx.locations[1].nameI18n.el));
-    // At station 2 it opens, and the cue is gone.
+    ctx.currentLang = 'en';
+    ctx.applyChromeLang();
+
+    // Reverse: a team that skipped station 1's decision gets station 2's
+    // own at station 2, never station 1's.
+    ds.decisionHistory.length = 0;
     ctx.currentLocation = 1;
     ctx.updateDecideButtonState();
     assert.equal(cue.textContent, '');
     ctx.triggerDecisionPoint();
-    assert.deepEqual(opened, ['a', 'b']);
-    // A decision opened and left is always reachable again.
+    assert.deepEqual(opened, ['a', 'b'], 'station 2 opens its own decision');
+    ds.decisionHistory.push({ decisionId: 'b', selectedOption: 'no' });
+    ctx.continueAfterDecision();
+    // The missed one: the button is the way back, and says so.
+    assert.equal(label(), 'Go to Station 1');
+    assert.match(cue.textContent, /Station 1[\s\S]*still to make/);
+    assert.equal(btn['aria-disabled'], undefined);
+    ctx.triggerDecisionPoint();
+    assert.deepEqual(opened, ['a', 'b'], 'nothing opens at station 2');
+    assert.deepEqual(ctx.wentTo, [0], 'the button goes back to station 1');
+    ctx.updateDecideButtonState();
+    assert.equal(cue.textContent, '');
+    ctx.triggerDecisionPoint();
+    assert.deepEqual(opened, ['a', 'b', 'a'], 'station 1 opens it');
+    ctx.currentLang = 'el';
+    ctx.currentLocation = 1;
+    ctx.applyChromeLang();
+    assert.equal(label(), 'Πήγαινε στον Σταθμό 1');
+    assert.match(cue.textContent, /Σταθμός 1[\s\S]*ακόμα μια απόφαση/);
+    ctx.currentLang = 'en';
+
+    // Opened at station 1 and left: at station 2 the button goes back to it;
+    // at station 1 it reopens. An answered one is read-only feedback and
+    // reopens anywhere.
+    ds.currentDecision = ds.decisionPoints.a;
+    ds.answerSelected = false;
+    ctx.currentLocation = 1;
+    ctx.applyChromeLang();
+    assert.equal(label(), 'Go to Station 1');
+    assert.match(cue.textContent, /still open/);
     ctx.currentLocation = 0;
-    ds.currentDecision = ds.decisionPoints.b;
     ctx.updateDecideButtonState();
     assert.equal(cue.textContent, '');
     ds.answerSelected = true;
-    ds.decisionHistory.push({ decisionId: 'b', selectedOption: 'no' });
+    ctx.currentLocation = 1;
     ctx.updateDecideButtonState();
     assert.equal(cue.textContent, '');
-    assert.equal(ctx.els['lbl-decide'].textContent, 'Απάντηση');
+    assert.equal(label(), 'See answer');
+    ds.decisionHistory.push({ decisionId: 'a', selectedOption: 'yes' });
     ctx.continueAfterDecision();
-    assert.equal(ctx.els['lbl-decide'].textContent, 'Ολοκληρώθηκε');
+    assert.equal(label(), 'Done');
+
     // The first decision itself can belong to station two.
+    ds.decisionHistory.length = 0;
+    ds.answerSelected = false;
+    ctx.currentLocation = 0;
     ctx.currentScenario = { decisionPoints: [{ id: 'x', locationId: ctx.locations[1].id, options: [{}] }] };
     ds.decisionPoints = ds.normalizeScenarioDecisionPoints(ctx.currentScenario.decisionPoints);
     ctx.updateDecideButtonState();
-    assert.match(cue.textContent, /Σταθμός 2/);
+    assert.match(cue.textContent, /Station 2/);
     ctx.triggerDecisionPoint();
-    assert.deepEqual(opened, ['a', 'b']);
+    assert.deepEqual(opened, ['a', 'b', 'a']);
+});
+
+test('decisions answered before the page loaded are marked answered, without logging, and only real ones', async () => {
+    const ctx = scene();
+    const ds = ctx.decisionSystem;
+    ds.decisionPoints = ds.normalizeScenarioDecisionPoints([
+        { id: 'a', location: ctx.locations[0].id, options: [{ id: 'yes', points: 10, isOptimal: true }, { id: 'no' }] },
+        { id: 'b', location: ctx.locations[1].id, options: [{ id: 'no' }] }]);
+    assert.equal(ds.markAnswered('a', 'yes'), true);
+    assert.equal(ds.markAnswered('a', 'no'), false, 'once');
+    assert.equal(ds.markAnswered('zz', 'yes'), false, 'unknown id');
+    assert.equal(ds.isDecisionAnswered('a'), true);
+    assert.equal(ds.getTotalPoints(), 10);
+    // The team's record, read once per page.
+    const queries = [];
+    ds._getDb = () => ({ collection: (c) => ({ where: (f, op, v) => { queries.push([c, f, v]); const q = { where: (f2, op2, v2) => { queries.push([c, f2, v2]); return q; },
+        get: async () => ({ docs: [{ data: () => ({ decisionId: 'b', optionId: 'no' }) }, { data: () => ({ decisionId: 'a', suggestions: {} }) }] }) }; return q; } }) });
+    ds.teamId = 'T1';
+    ds.scenarioId = 'S1';
+    assert.equal(await ds.loadTeamAnswers(), 1);
+    assert.deepEqual(queries, [['teamDecisions', 'teamId', 'T1'], ['teamDecisions', 'scenarioId', 'S1']]);
+    assert.equal(ds.isDecisionAnswered('b'), true);
+    ds.teamId = null;
+    assert.equal(await ds.loadTeamAnswers(), 0, 'no team, nothing read');
 });
 
 test('MV-WALK-04: Characters describes reading and team discussion, keyboard opens the original line once', () => {

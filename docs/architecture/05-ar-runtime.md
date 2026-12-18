@@ -93,7 +93,7 @@ openARCameraView, which navigates to scene-viewer.html".
 
 ## `scene-viewer.html` — page structure
 
-~5,030 lines. Head loads, in order:
+~5,650 lines. Head loads, in order:
 
 1. `js/boot-watchdog.js` — first script on the page. Registers a timer that
    still fires while a synchronous `<script>` (the Firebase SDK's, on a slow

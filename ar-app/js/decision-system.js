@@ -2337,6 +2337,55 @@ class DecisionSystem {
     }
 
     /**
+     * Record that a decision was answered before this page loaded (by the
+     * team on another device, or on this device before a reload), so that
+     * station-by-station selection (scene-viewer.html) does not offer it as
+     * still to make. Nothing is logged: the answer was logged when it was
+     * made. Unknown ids and decisions already in the history are ignored.
+     * @returns {boolean} whether an entry was added
+     */
+    markAnswered(decisionId, optionId) {
+        const decision = this.decisionPoints[decisionId];
+        if (!decision || this.isDecisionAnswered(decisionId)) return false;
+        const option = (decision.options || []).find((o) => o && o.id === optionId) || null;
+        this.decisionHistory.push({
+            decisionId,
+            selectedOption: option ? option.id : (optionId || 'answered'),
+            points: option ? option.points : 0,
+            isOptimal: option ? !!option.isOptimal : false,
+            earlier: true,
+        });
+        return true;
+    }
+
+    /**
+     * The team's answers already given in this scenario (the official answer
+     * on each teamDecisions doc), marked answered here. Resolves to the number
+     * marked; 0 without a team, a database or a readable record.
+     */
+    loadTeamAnswers() {
+        const db = this._getDb();
+        if (!db || !this.teamId || !this.scenarioId) return Promise.resolve(0);
+        try {
+            return db.collection('teamDecisions')
+                .where('teamId', '==', String(this.teamId))
+                .where('scenarioId', '==', String(this.scenarioId))
+                .get()
+                .then((snap) => {
+                    let n = 0;
+                    ((snap && snap.docs) || []).forEach((d) => {
+                        const data = (d && typeof d.data === 'function' ? d.data() : null) || {};
+                        if (data.decisionId && data.optionId && this.markAnswered(data.decisionId, data.optionId)) n += 1;
+                    });
+                    return n;
+                })
+                .catch(() => 0);
+        } catch (e) {
+            return Promise.resolve(0);
+        }
+    }
+
+    /**
      * Check if a specific decision has been answered
      */
     isDecisionAnswered(decisionId) {
