@@ -144,3 +144,11 @@ test('3. End after a pause runs the end\'s capture, once, by the lockout\'s rule
     assert.match(branch, /t\.warnings && !t\.warnings\.expiredShown/);
     assert.match(branch, /t\.handleExpiration\(atDeadline \? undefined : 'teacher-end'\)/);
 });
+
+// Codex QA on ff6500c, in passing: on a Greek writing page the strip still
+// read "Report 2 of 2". It is written when the page opens; a language switch
+// on the page now writes it again.
+test('a language switch on the writing page writes "Report n of n" again', () => {
+    const body = methodBody(APP, 'setLanguage');
+    assert.match(body, /if \(ws && ws\.classList\.contains\('active'\)\) this\.updateWritingProgressStrip\(\);/);
+});

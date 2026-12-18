@@ -8801,6 +8801,13 @@ class MARSVETApp {
         // Its sibling paragraph, which holds one of two messages and cannot be
         // recovered by reading it back — see _setTeamMembersInfo.
         this._retranslateTeamMembersInfo();
+        // The writing page's "Report 2 of 2" strip is written when the page
+        // opens: switched to Greek on the page, it stayed in English (Codex QA
+        // on ff6500c).
+        try {
+            const ws = document.getElementById('writing-screen');
+            if (ws && ws.classList.contains('active')) this.updateWritingProgressStrip();
+        } catch (e) { /* drawn again when the page next opens */ }
         // The team's name above it: the demo's team reads in the student's
         // language (_teamLabel).
         if (this._verifiedTeamName) {
