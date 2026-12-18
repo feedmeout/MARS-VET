@@ -57,6 +57,7 @@ function node(id) {
         set className(v) { cls.clear(); String(v).split(/\s+/).filter(Boolean).forEach((c) => cls.add(c)); },
         get className() { return [...cls].join(' '); },
         setAttribute(k, v) { n.attrs[k] = String(v); },
+        removeAttribute(k) { delete n.attrs[k]; },
         appendChild(c) { n.children.push(c); return c; },
         closest: () => n.button || null,
         querySelectorAll: () => [],
@@ -79,6 +80,9 @@ function page({ role = 'navigator', lang = 'en' } = {}) {
     const ctx = {
         console: { log() {}, warn() {}, error() {}, debug() {} },
         currentLang: lang,
+        // The page's station state, which the Decide button reads
+        // (laterStationOf): one station, and a decision that names none.
+        currentScenario: null, locations: [], currentLocation: 0,
         Math, JSON, Date, Object, Array, String, Number, Boolean, RegExp, Map, Set, isFinite, parseInt,
         setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
