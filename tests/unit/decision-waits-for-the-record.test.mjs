@@ -140,6 +140,22 @@ test('the lesson is read only while its clock runs, from the class link', () => 
     assert.equal(liveLessonRef({})(db), null);
 });
 
+test('the role claim is read only in a class lesson on its clock, never in the demo', () => {
+    const roleClaimRef = (store, demo = false) => loadMethod(DEC, '_roleClaimRef', {
+        localStorage: { getItem: (k) => (k in store ? store[k] : null) },
+        sessionStorage: { getItem: (k) => (demo && k === 'marsvet-demo-mode' ? '1' : null) },
+        window: {},
+    });
+    const db = { collection: (c) => ({ doc: (id) => ({ path: c + '/' + id }) }) };
+    const claim = JSON.stringify({ docId: 'T001_w2', studentId: 'S001' });
+    const live = JSON.stringify({ endMs: Date.now() + 60000 });
+    const out = roleClaimRef({ 'marsvet-role-claim': claim, 'marsvet-live-cache': live })(db);
+    assert.equal(out.ref.path, 'roleRotationHistory/T001_w2');
+    assert.deepEqual(out.studentId, ['S001']);
+    assert.equal(roleClaimRef({ 'marsvet-role-claim': claim })(db), null, 'no lesson clock');
+    assert.equal(roleClaimRef({ 'marsvet-role-claim': claim, 'marsvet-live-cache': live }, true)(db), null, 'the demo');
+});
+
 test('selectOption: the decision time is the Confirm; a stopped or moved answer goes back to the options and logs nothing', () => {
     const at = DEC.indexOf('async selectOption(option, buttonElement) {');
     const body = DEC.slice(at, DEC.indexOf('\n    }\n', at));

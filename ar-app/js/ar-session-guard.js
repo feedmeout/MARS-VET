@@ -280,6 +280,10 @@
     window.MARSVET_closeForMovedRole = closeForMovedRole;
 
     function armRoleWatch() {
+        // A class lesson only, as the lesson's-scenario check: the demo, practice
+        // and revision open any role from the address and have no lesson clock.
+        if (!liveClockStillRunning()) return;
+        try { if (sessionStorage.getItem('marsvet-demo-mode') === '1') return; } catch (e) { /* no session storage */ }
         var claim = null;
         try { claim = JSON.parse(localStorage.getItem('marsvet-role-claim') || 'null'); } catch (e) { claim = null; }
         if (!claim || !claim.docId || !claim.studentId) return;

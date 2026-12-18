@@ -1982,6 +1982,11 @@ class DecisionSystem {
      */
     static _roleClaimRef(db) {
         try {
+            // A class lesson only, while its clock runs (as _liveLessonRef);
+            // never the demo, whose pages open any role from the address.
+            try { if (sessionStorage.getItem('marsvet-demo-mode') === '1') return null; } catch (e) { /* none */ }
+            const cache = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            if (!cache || typeof cache.endMs !== 'number' || !(cache.endMs > Date.now())) return null;
             const c = JSON.parse(localStorage.getItem('marsvet-role-claim') || 'null');
             if (!c || !c.docId || !c.studentId) return null;
             const ids = [String(c.studentId)];

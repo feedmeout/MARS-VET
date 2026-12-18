@@ -19,8 +19,10 @@ import { appSource, loadMethod, loadUmd } from './source.mjs';
 
 const APP = appSource();
 
-function guard({ role = 'recorder', claim = { docId: 'T001_w2', studentId: 'S001' } } = {}) {
+function guard({ role = 'recorder', claim = { docId: 'T001_w2', studentId: 'S001' }, lesson = true, demo = false } = {}) {
     const store = new Map([['marsvet-team', JSON.stringify({ role })]]);
+    // A class lesson on its clock (the live cache the app keeps while it runs).
+    if (lesson) store.set('marsvet-live-cache', JSON.stringify({ endMs: Date.now() + 60000, sessionId: 'sess-1' }));
     if (claim) store.set('marsvet-role-claim', JSON.stringify(claim));
     const appended = [];
     const listeners = [];
@@ -28,6 +30,7 @@ function guard({ role = 'recorder', claim = { docId: 'T001_w2', studentId: 'S001
     const el = () => ({ style: {}, setAttribute() {}, appendChild() {}, textContent: '' });
     const ctx = loadUmd('ar-app/js/ar-session-guard.js', {
         localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
+        sessionStorage: { getItem: (k) => (demo && k === 'marsvet-demo-mode' ? '1' : null) },
         location: { search: '?scenario=tourism-02&role=recorder', replace() {} },
         URLSearchParams,
         document: { body: { appendChild: (n) => appended.push(n) }, createElement: el, addEventListener() {} },
@@ -82,9 +85,10 @@ test('the record holds the role, or nothing of the student\'s: the page stays op
     }
 });
 
-test('no record named (a guest, the demo, an older app): nothing is followed', () => {
-    const g = guard({ claim: null });
-    assert.equal(g.watch, undefined);
+test('no record named (a guest, an older app), no class lesson on its clock, or the demo: nothing is followed', () => {
+    assert.equal(guard({ claim: null }).watch, undefined);
+    assert.equal(guard({ lesson: false }).watch, undefined, 'practice and revision open any role');
+    assert.equal(guard({ demo: true }).watch, undefined, 'the camera demo opens any role from the address');
 });
 
 test('the app names the record and the id the student holds it under, and writes only a change', () => {
