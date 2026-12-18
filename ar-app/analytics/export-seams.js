@@ -1433,6 +1433,24 @@
             flag: null
         },
         notFolded: 'No correction is applied. Decisions opened early before the change keep their record.'
+    }, {
+        id: 'LESSON-SCENARIO-ONLY',
+        metric: 'which scenario a student can work on during a live lesson (writing_submission, decisions and events of other weeks)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'During a live lesson only the lesson\'s scenario opens for work. Before, a student could open an ' +
+            'earlier unlocked week from Scenarios and submit its report during the lesson, which reached the ' +
+            'research data as ordinary work for that week. Finished scenarios keep their review card; outside a ' +
+            'lesson nothing changed.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. From the change on, rows written during a live lesson belong to its scenario.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Reports of another week written during a lesson before the change stay as they are.'
     }],
     };
     }

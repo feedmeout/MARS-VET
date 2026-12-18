@@ -424,6 +424,14 @@ in `_startSessionClock`.
 `scenarios-shared.js`, plus teacher-authored `customScenarios`). Each card
 shows subject eyebrow, week label, name, description, duration and group size.
 
+**During a live lesson** only the lesson's scenario (`_liveSession.scenarioId`)
+opens for work: another unlocked week is listed as `not-this-lesson`
+(`aria-disabled`), and a tap says which scenario the class is on
+(`app.scenarioNotThisLesson`). A finished scenario keeps its review card and
+later weeks stay locked; outside a lesson nothing changes (seam
+`LESSON-SCENARIO-ONLY`). The study runs one scenario per weekly session, and
+weekly courses are not retaken actively.
+
 **Week gating** compares `scenario.week` to `getCurrentWeek()` (app.js —
 `localStorage marsvet-current-week`, default `1`; demo returns 6). The week is
 teacher-controlled: `refreshClassWeek()` (app.js) and `_initWeekWatch()`

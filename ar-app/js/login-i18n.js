@@ -1368,6 +1368,10 @@
                                           el: 'Η ομάδα σου πρέπει ακόμα να στείλει την αναφορά του σταθμού, γι\' αυτό επέστρεψες στον σταθμό. Τη γράφει ο Καταγραφέας: πες του τι βρήκε ο ρόλος σου.' },
         'app.reportsStillMissingTeam': { en: 'Your team still has {n} reports to send. You are back at the first station without one. The Recorder writes them: tell them what your role found.',
                                           el: 'Η ομάδα σου έχει ακόμα {n} αναφορές να στείλει. Επέστρεψες στον πρώτο σταθμό που δεν έχει αναφορά. Τις γράφει ο Καταγραφέας: πες του τι βρήκε ο ρόλος σου.' },
+        // Another week tapped during a lesson (loadScenarioList).
+        'app.scenarioNotThisLesson':  { en: 'Your class is working on "{scenario}" in the lesson now. You can look back at other weeks when the course is finished.',
+                                          el: 'Η τάξη σου δουλεύει τώρα στο μάθημα στο «{scenario}». Μπορείς να ξαναδείς τις άλλες εβδομάδες όταν ολοκληρωθεί το πρόγραμμα.' },
+        'scenarios.a11y.notThisLesson': { en: 'not in the lesson now',                                     el: 'όχι στο τωρινό μάθημα' },
         'app.scenarioLockedUntilWeek': { en: 'The scenario is locked until Week {week}. Your teacher will unlock it when ready.',
                                           el: 'Αυτό το σενάριο είναι κλειδωμένο μέχρι την Εβδομάδα {week}. Ο/Η εκπαιδευτικός σου θα το ξεκλειδώσει όταν έρθει η ώρα.' },
         'app.draftSaveQuotaFull':     { en: 'Could not save your draft — your device storage may be full. Free up some space or copy your response somewhere safe.',

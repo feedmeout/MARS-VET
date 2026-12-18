@@ -1400,6 +1400,12 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
     color: var(--text-light);
 }
 
+/* Another week during a lesson (loadScenarioList): open, but not now. */
+.scenario-card.not-this-lesson {
+    opacity: 0.75;
+    cursor: default;
+}
+
 /* Locked Scenario Cards */
 .scenario-card.locked {
     opacity: 0.6;

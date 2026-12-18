@@ -8194,9 +8194,17 @@ class MARSVETApp {
                 ? window.i18nT('scenarios.week0', 'Training')
                 : `${window.i18nT('scenarios.week', 'Week')} ${scenarioWeek}`;
             const isCompleted = completed.includes(scenario.id);
+            // During a lesson the class works on the lesson's scenario. The
+            // study runs one scenario per weekly session, and other weeks
+            // are not retaken actively (revision after the course is
+            // read-only), so another open week starts nothing until the
+            // lesson is over; a finished one keeps its review card.
+            const lessonScenarioId = !demo && this._liveSession ? this._liveSession.scenarioId : null;
+            const notThisLesson = !!lessonScenarioId && scenario.id !== lessonScenarioId && !isLocked && !isCompleted;
             const card = document.createElement('div');
             card.className = 'scenario-card'
                 + (isLocked ? ' locked' : '')
+                + (notThisLesson ? ' not-this-lesson' : '')
                 + (isCompleted ? ' completed' : '');
             // the .ms-unlock-seal is absolutely positioned
             // relative to its scenario-card; the legacy card may default
@@ -8257,6 +8265,13 @@ class MARSVETApp {
                     const tpl = window.i18nT('app.scenarioLockedUntilWeek',
                         'The scenario is locked until Week {week}. Your teacher will unlock it when ready.');
                     mvAlert(tpl.replace('{week}', scenario.week));
+                });
+            } else if (notThisLesson) {
+                card.addEventListener('click', () => {
+                    const lesson = (specData.scenarios || []).find((x) => x && x.id === lessonScenarioId);
+                    const tpl = window.i18nT('app.scenarioNotThisLesson',
+                        'Your class is working on "{scenario}" in the lesson now. You can look back at other weeks when the course is finished.');
+                    mvAlert(tpl.replace('{scenario}', lesson ? this.getText(lesson.name) : ''));
                 });
             } else if (isCompleted) {
                 // A finished scenario must not be re-startable — a second
@@ -8361,13 +8376,14 @@ class MARSVETApp {
             card.setAttribute('tabindex', '0');
             const cardStateLabel = isLocked
                 ? window.i18nT('scenarios.a11y.locked', 'locked')
-                : (isCompleted ? window.i18nT('scenarios.a11y.completed', 'completed') : '');
+                : (notThisLesson ? window.i18nT('scenarios.a11y.notThisLesson', 'not in the lesson now')
+                    : (isCompleted ? window.i18nT('scenarios.a11y.completed', 'completed') : ''));
             card.setAttribute('aria-label',
                 (demo && !isLocked && !isCompleted ? window.i18nT('scenarios.play', 'Play') + ': ' : '')
                 + this.getText(scenario.name) + ', '
                 + (demo && demo.start ? window.i18nT('scenarios.startHere', 'Start here: a hotel complaint') : weekLabel)
                 + (cardStateLabel ? ', ' + cardStateLabel : ''));
-            if (isLocked) card.setAttribute('aria-disabled', 'true');
+            if (isLocked || notThisLesson) card.setAttribute('aria-disabled', 'true');
             card.addEventListener('keydown', (e) => {
                 if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
                 e.preventDefault();          // Space must not scroll the list
