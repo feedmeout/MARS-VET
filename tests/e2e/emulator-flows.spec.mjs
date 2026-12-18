@@ -146,8 +146,12 @@ test.afterEach(async () => {
     // test's emulator, and its requests belong to this test's check.
     await Promise.all(contexts.splice(0).map((c) => c.close()));
     const googleApi = attempts.filter((u) => {
-        const host = new URL(u).hostname;
-        return GOOGLE_API.test(host) && host !== FONTS;
+        const url = new URL(u);
+        // The Firestore SDK's own connectivity probe while a context is
+        // offline (setOffline, the offline flows): a 1x1 image, no data,
+        // and blocked here like everything else that is not loopback.
+        if (url.hostname === 'www.google.com' && url.pathname === '/images/cleardot.gif') return false;
+        return GOOGLE_API.test(url.hostname) && url.hostname !== FONTS;
     });
     expect(googleApi, 'no page may reach a Google API or Firebase host; only the emulators').toEqual([]);
 });
@@ -1175,6 +1179,186 @@ test('findings 8 and 9: End from the live dashboard counts the team that played,
     }).toPass({ timeout: 60_000 });
     await expect(hub.getByText('Submissions could not be loaded')).toHaveCount(0);
     await expect(card.locator('.mc-grading-report')).toContainText('worn and torn');
+});
+
+// ─── 1e. Codex QA on cbcdaba ─────────────────────────────────────────────────
+
+/** A page on the AR view of the station, its decision system ready. */
+async function arReady(page) {
+    await page.waitForFunction(() => !!(window.decisionSystem && window.decisionSystem.decisionPoints
+        && Object.keys(window.decisionSystem.decisionPoints).length
+        && window.AROverlay && window.AROverlay._state && window.AROverlay._state.active), null, { timeout: 30_000 });
+}
+
+/** Open the station's decision with Decide. */
+async function openDecide(page) {
+    await page.click('#decide-btn');
+    await expect(page.locator('#decision-container')).toHaveClass(/active/, { timeout: 15_000 });
+}
+
+for (const [label, opts, offline] of [
+    ['Tourism week 2', TOURISM, false],
+    ['HVAC week 2', { scenario: 'hvac-refrigeration-02' }, false],
+    ['Tourism week 2, the connection lost during Confirm', TOURISM, true],
+]) {
+    test(`finding 6 (${label}): one Recorder in two AR tabs confirms two answers at the same moment: one decision_made, and both tabs show the team's answer`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const { recorder, navigator } = await lessonOnStation(browser, `Flow 3a ${label}`, opts);
+        await intoAR(recorder);
+        await arReady(recorder);
+        const tabB = await recorder.context().newPage();
+        await tabB.goto(recorder.url());
+        await arReady(tabB);
+        await intoAR(navigator);
+        await arReady(navigator);
+        await openDecide(recorder);
+        await openDecide(tabB);
+        await openDecide(navigator);
+        const decisionId = await recorder.evaluate(() => window.decisionSystem.currentDecision.id);
+        await navigator.locator('#decision-options .decision-option').first().click();
+        for (const p of [recorder, tabB]) {
+            await expect(p.locator('#decision-options .decision-option').nth(1)).toBeEnabled({ timeout: 45_000 });
+        }
+        await recorder.locator('#decision-options .decision-option').nth(0).click();
+        await tabB.locator('#decision-options .decision-option').nth(1).click();
+        await expect(recorder.locator('.decision-confirm-ok')).toBeVisible();
+        await expect(tabB.locator('.decision-confirm-ok')).toBeVisible();
+        if (offline) {
+            // Codex's steps: offline, 1.4 s, both Confirm, 9.9 s, back online.
+            await recorder.context().setOffline(true);
+            await recorder.waitForTimeout(1_400);
+        }
+        await Promise.all([recorder.locator('.decision-confirm-ok').click(), tabB.locator('.decision-confirm-ok').click()]);
+        if (offline) {
+            await recorder.waitForTimeout(9_900);
+            expect((await emu.listDocs('teamDecisions')).filter((d) => d.decisionId === decisionId && d.optionId).length,
+                'no team decision while disconnected').toBe(0);
+            await recorder.context().setOffline(false);
+            await recorder.waitForTimeout(13_500);
+        } else {
+            await recorder.waitForTimeout(8_000);
+        }
+        const made = (await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made' && (e.data || {}).decisionId === decisionId);
+        expect(made.length, 'one decision_made').toBe(1);
+        const team = (await emu.listDocs('teamDecisions')).find((d) => d.decisionId === decisionId);
+        expect(made[0].data.selectedOption).toBe(team.optionId);
+        for (const p of [recorder, tabB]) {
+            await expect.poll(() => p.evaluate((id) => {
+                const h = (window.decisionSystem.decisionHistory || []).filter((x) => x.decisionId === id).pop();
+                return h ? h.selectedOption : null;
+            }, decisionId), { timeout: 15_000 }).toBe(team.optionId);
+        }
+    });
+}
+
+for (const how of ['Lock', 'End']) {
+    test(`finding 7 (${how} while the Recorder is offline): an answer confirmed offline after the teacher's ${how} is not sent when the connection comes back`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const { hub, recorder, navigator } = await lessonOnStation(browser, `Flow 3c ${how}`, TOURISM);
+        await intoAR(recorder);
+        await arReady(recorder);
+        await intoAR(navigator);
+        await arReady(navigator);
+        await openDecide(recorder);
+        await openDecide(navigator);
+        const decisionId = await recorder.evaluate(() => window.decisionSystem.currentDecision.id);
+        await navigator.locator('#decision-options .decision-option').first().click();
+        await expect(recorder.locator('#decision-options .decision-option').nth(1)).toBeEnabled({ timeout: 45_000 });
+        await recorder.locator('#decision-options .decision-option').nth(0).click();
+        await expect(recorder.locator('.decision-confirm-ok')).toBeVisible();
+        await recorder.context().setOffline(true);
+        await hub.getByRole('button', { name: /Open live lesson/ }).click();
+        await hub.waitForURL(/teacher-dashboard/, { timeout: 30_000 });
+        if (how === 'Lock') {
+            await expect(hub.locator('#lock-session-btn')).toBeVisible({ timeout: 30_000 });
+            await hub.locator('#lock-session-btn').click();
+            await hub.getByRole('dialog', { name: 'Lock the session?' }).getByRole('button', { name: 'Lock', exact: true }).click();
+        } else {
+            await expect(hub.locator('#end-session-btn')).toBeVisible({ timeout: 30_000 });
+            await hub.locator('#end-session-btn').click();
+            await hub.getByRole('dialog', { name: 'End the session?' }).getByRole('button', { name: 'End session', exact: true }).click();
+        }
+        const want = how === 'Lock' ? 'locked' : 'ended';
+        await expect.poll(async () => (await emu.listDocs('classSessions'))[0].state, { timeout: 20_000 }).toBe(want);
+        await recorder.locator('.decision-confirm-ok').click();
+        await recorder.waitForTimeout(9_900);
+        await recorder.context().setOffline(false);
+        await recorder.waitForTimeout(13_500);
+        expect((await emu.listDocs('teamDecisions')).filter((d) => d.decisionId === decisionId && d.optionId).length, 'no team decision').toBe(0);
+        expect((await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made').length, 'no decision_made').toBe(0);
+    });
+}
+
+test('finding 4 (the AR view, a Confirm already open): Enter on the old tab after the roles changed sends nothing', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { pages, team, ids } = await setupOfFour(browser, 'Flow 3d');
+    const [tab1, nav] = pages;
+    const tab2 = await tab1.context().newPage();
+    await tab2.goto('/index.html');
+    await expect.poll(() => tab2.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+    await tab1.locator('#start-btn').click();
+    await expect(tab1.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await intoAR(tab1);
+    await arReady(tab1);
+    await openDecide(tab1);
+    // The teammates' suggestions are in (the hold lifts as when all three have suggested).
+    await tab1.evaluate(() => { const ds = window.decisionSystem; ds.stopTimer(); ds._liftDiscussHold(); });
+    await tab1.locator('#decision-options .decision-option').nth(0).click();
+    await expect(tab1.locator('.decision-confirm-ok')).toBeVisible();
+    await nav.locator('#role-select').selectOption('');
+    await expect.poll(async () => (await claimsOf(team)).navigator || null, { timeout: 20_000 }).toBe(null);
+    await tab2.locator('#role-select').selectOption('navigator');
+    await expect.poll(async () => (await claimsOf(team)).navigator, { timeout: 20_000 }).toBe(ids[0]);
+    await nav.locator('#role-select').selectOption('recorder');
+    await expect.poll(async () => (await claimsOf(team)).recorder, { timeout: 20_000 }).toBe(ids[1]);
+    // Enter on the prompt left open: the button activated from the page (the
+    // overlay covers it), if the prompt is still there.
+    await tab1.evaluate(() => { const b = document.querySelector('.decision-confirm-ok'); if (b) { b.focus(); b.click(); } });
+    await tab1.waitForTimeout(5_000);
+    expect((await emu.listDocs('teamDecisions')).filter((d) => d.optionId).length, 'nothing saved').toBe(0);
+    expect((await emu.listDocs('events')).filter((e) => e.eventType === 'decision_made').length).toBe(0);
+    await expect(tab1.locator('#ar-session-over-overlay')).toBeVisible({ timeout: 20_000 });
+});
+
+test('finding 4 (the AR view): a tab left in the AR view as the Recorder closes for work when the student takes the Navigator in a second tab and a teammate takes the Recorder', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { pages, team, ids } = await setupOfFour(browser, 'Flow 3b');
+    const [tab1, nav] = pages;
+    const tab2 = await tab1.context().newPage();
+    await tab2.goto('/index.html');
+    await expect.poll(() => tab2.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+    await tab1.locator('#start-btn').click();
+    await expect(tab1.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await intoAR(tab1);
+    await arReady(tab1);
+    await nav.locator('#role-select').selectOption('');
+    await expect.poll(async () => (await claimsOf(team)).navigator || null, { timeout: 20_000 }).toBe(null);
+    await tab2.locator('#role-select').selectOption('navigator');
+    await expect.poll(async () => (await claimsOf(team)).navigator, { timeout: 20_000 }).toBe(ids[0]);
+    await nav.locator('#role-select').selectOption('recorder');
+    await expect.poll(async () => (await claimsOf(team)).recorder, { timeout: 20_000 }).toBe(ids[1]);
+    const overlay = tab1.locator('#ar-session-over-overlay');
+    await expect(overlay).toBeVisible({ timeout: 20_000 });
+    await expect(overlay).toContainText('Your role changed');
+    expect(await tab1.evaluate(() => [window.MARSVET_ROLE_MOVED, window.MARSVET_SESSION_OVER])).toEqual([true, true]);
+    // Nothing more goes out from the page: an answer tried under the overlay writes and logs nothing.
+    // Writes made before the overlay land first, so they are not counted as after it.
+    await tab1.waitForTimeout(3_000);
+    const fromStudent = async () => (await emu.listDocs('events')).filter((e) => e.participantId === ids[0]);
+    const before = (await fromStudent()).length;
+    const wrote = await tab1.evaluate(async () => {
+        const ds = window.decisionSystem;
+        const id = Object.keys(ds.decisionPoints)[0];
+        ds.currentDecision = ds.decisionPoints[id];
+        ds._styledConfirm = async () => true;
+        await ds.selectOption(ds.currentDecision.options[0], document.createElement('button'));
+        return !!ds.answerSelected;
+    });
+    expect(wrote).toBe(false);
+    await tab1.waitForTimeout(3_000);
+    expect((await emu.listDocs('events')).filter((e) => e.participantId === ids[0] && e.eventType === 'decision_made').length).toBe(0);
+    expect((await fromStudent()).length, 'nothing more from the closed page').toBe(before);
+    expect((await emu.listDocs('teamDecisions')).filter((d) => d.optionId).length).toBe(0);
 });
 
 // ─── 2. A teacher's own settings ────────────────────────────────────────────

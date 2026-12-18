@@ -3663,6 +3663,9 @@ class MARSVETApp {
             this._roleCoordUnsub = this._roleCoordRef.onSnapshot((snap) => {
                 this._roleClaims = (snap.exists && snap.data() && snap.data().roles) ? snap.data().roles : {};
                 this._roleClaimsLoaded = true;
+                // Which record holds the student's role, under which id: the
+                // AR page follows it (ar-session-guard, a role moved away).
+                this._noteRoleClaimRecord();
                 // First, with the role this page entered the lesson with.
                 this._leaveLessonIfRoleMoved();
                 // Rejoin continuity: surface the student's own live claim
@@ -4116,6 +4119,23 @@ class MARSVETApp {
                     { title: window.i18nT('team.roleMovedElsewhereTitle', 'Role changed') });
             }
         } catch (e) { /* the claim record stays authoritative */ }
+    }
+
+    /**
+     * The weekly claim record the student's role is in, and the id it is held
+     * under, for the AR page: scene-viewer.html loads no app.js, and a tab
+     * left in the AR view as the Recorder kept the Recorder's clue and
+     * answered the team's decision after the student took the Navigator in
+     * another tab (Codex QA on cbcdaba). ar-session-guard.js follows the
+     * record and closes the page for work when the role moves away.
+     * @private
+     */
+    _noteRoleClaimRecord() {
+        try {
+            if (!this._roleCoordRef || !this.studentId) return;
+            const next = JSON.stringify({ docId: this._roleCoordRef.id, studentId: this.studentId });
+            if (localStorage.getItem('marsvet-role-claim') !== next) localStorage.setItem('marsvet-role-claim', next);
+        } catch (e) { /* the AR page follows nothing: as before */ }
     }
 
     /** The role the claim record (as last read) holds for this student, or null. @private */

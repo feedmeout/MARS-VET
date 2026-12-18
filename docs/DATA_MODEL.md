@@ -567,10 +567,16 @@ The transactional 30 s team-undo window.
   (`_publishSuggestion`); whoever holds the Recorder's seat (the Recorder, or the
   teammate the seat passed to, see teamSeats) writes the official answer →
   `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})` in a
-  transaction that keeps an answer already there (`_claimOfficialAnswer`); when
-  one is there, the device shows the team's answer and logs no `decision_made`
-  (two tabs of one Recorder, seam `DECISION-ONE-ANSWER`). Without the record
-  (solo practice, offline) the answer is set as before (`_publishOfficialAnswer`).
+  transaction that keeps an answer already there (`_claimOfficialAnswer`). The
+  same transaction reads the running lesson's `classSessions` doc (while its
+  clock runs) and the student's role claim (`marsvet-role-claim`): a locked or
+  ended lesson, or a role the claim no longer gives the student, sends nothing.
+  An answer already there is the team's: the device shows it and logs no
+  `decision_made`. A failed or refused commit is followed by a read of the doc,
+  and while the record cannot be reached the answer waits and is tried again;
+  `decision_made` is logged once the record takes it, timed at the Confirm
+  (seam `DECISION-ONE-ANSWER`). Without the record (solo practice, no database)
+  the answer is set as before (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via
   `where('teamId', …).where('scenarioId', …)` in `app.js`.
@@ -694,7 +700,10 @@ The transactional 30 s team-undo window.
   (`_settleRoleToRecord`), and the team entry's `members[].role` follows the
   held role, none included (`_reconcileMemberRole`; seam `ROLE-HELD-ONE`). A page
   inside the lesson whose role the doc now gives the student elsewhere, or a
-  teammate, goes back to Team Setup (`_leaveLessonIfRoleMoved`). A device whose
+  teammate, goes back to Team Setup (`_leaveLessonIfRoleMoved`); the AR view
+  (`scene-viewer.html`, no `app.js`) follows the record the app names in
+  `marsvet-role-claim` and closes for work behind an opaque overlay
+  (`ar-session-guard.js`). A device whose
   final S### was reserved after it joined keeps, for the team's records, the
   provisional id the team and the claim hold, and only its own
   (`PseudonymisedIds.ownProvisionalFor`, `_keepPublishedId`).

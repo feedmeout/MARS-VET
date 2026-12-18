@@ -165,7 +165,8 @@ test('4. Team Setup is not the lesson: the picker settles there instead', () => 
 
 test('4. the claim listener asks first, with the role the page entered with', () => {
     const init = methodBody(APP, '_initRoleCoordination');
-    assert.match(init, /this\._roleClaimsLoaded = true;\s*\/\/[^\n]*\n\s*this\._leaveLessonIfRoleMoved\(\);\s*\/\/[^\n]*\n[\s\S]{0,200}this\._restoreOwnRoleClaim\(\);/);
+    // The record the AR page follows is noted first (Codex QA on cbcdaba).
+    assert.match(init, /this\._roleClaimsLoaded = true;[\s\S]{0,300}this\._noteRoleClaimRecord\(\);\s*\/\/[^\n]*\n\s*this\._leaveLessonIfRoleMoved\(\);\s*\/\/[^\n]*\n[\s\S]{0,200}this\._restoreOwnRoleClaim\(\);/);
 });
 
 // ── 6. one team answer across tabs ─────────────────────────────────────────
@@ -201,7 +202,12 @@ function deciderTab(db, { role = 'recorder', teamId = 'team_1' } = {}) {
         _getDb: () => db,
         _teamDecisionDocId: (id) => `${teamId}__tourism-02__${id}`,
     };
-    d.claim = loadMethod(DEC, '_claimOfficialAnswer', { setTimeout });
+    const DecisionSystem = {
+        _liveLessonRef: () => null,
+        _roleClaimRef: () => null,
+        _roleMovedAway: loadMethod(DEC, '_roleMovedAway'),
+    };
+    d.claim = loadMethod(DEC, '_claimOfficialAnswer', { setTimeout, window: {}, DecisionSystem });
     return d;
 }
 
@@ -217,17 +223,25 @@ test('6. two tabs confirm different answers at once: the first is the team\'s, t
     assert.equal(db.docs['team_1__tourism-02__dp_primary_failure'].optionId, 'opt_av_failure');
 });
 
-test('6. solo practice and a page without the record go on as before', async () => {
+test('6. solo practice goes on as before; a record that refuses this device for good, as before', async () => {
     const solo = deciderTab(serialDb(), { teamId: null });
-    assert.deepEqual(await solo.claim({ id: 'opt_a' }), { written: false });
-    const failing = deciderTab({ collection: () => ({ doc: (id) => ({ id }) }), runTransaction: () => Promise.reject(new Error('offline')) });
+    assert.deepEqual(await solo.claim({ id: 'opt_a' }), { local: true });
+    // Rewritten on purpose (Codex QA on cbcdaba): a failure is no longer taken
+    // for "no record". Only a refusal with no answer there, three times over,
+    // falls back to the old path; an offline record is waited for (see
+    // decision-waits-for-the-record).
+    const denied = Object.assign(new Error('denied'), { code: 'permission-denied' });
+    const failing = deciderTab({
+        collection: () => ({ doc: (id) => ({ id, get: () => Promise.resolve({ exists: false }) }) }),
+        runTransaction: () => Promise.reject(denied),
+    });
     assert.deepEqual(await failing.claim({ id: 'opt_a' }), { written: false });
 });
 
 test('6. the page shows feedback and logs decision_made only once the record is its answer', () => {
     const at = DEC.indexOf('async selectOption(option, buttonElement) {');
     const body = DEC.slice(at, DEC.indexOf('\n    }\n', at));
-    const claim = body.indexOf('await this._claimOfficialAnswer(option)');
+    const claim = body.indexOf('await this._claimOfficialAnswer(option, {');
     const taken = body.indexOf('this._applyRemoteAnswer(claim.data);');
     const feedback = body.indexOf('this.showFeedback(option);');
     const logged = body.indexOf('trackDecisionWithConsensus(');

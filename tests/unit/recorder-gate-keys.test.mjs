@@ -91,7 +91,17 @@ test('a takeover that is due is not real on any device until the heir has writte
 test('role claims decide nothing any more', () => {
     // The claims documents ({teamId}_w{week} / _wpending) were where the two
     // ids disagreed; neither the gate nor the seat reads them now.
-    assert.ok(!/roleRotationHistory|_wpending|_recorderClaimed/.test(code(DS)), 'decision-system.js');
+    // Rewritten on purpose (Codex QA on cbcdaba): the decision page reads the
+    // claim record for one thing only, to stop a page whose role moved to
+    // another tab or a teammate (_roleClaimRef, with every id the device
+    // knows the student by), never to decide who may submit.
+    const ds = code(DS);
+    const at = ds.indexOf('static _roleClaimRef(db) {');
+    const own = ds.slice(at, ds.indexOf('\n    }\n', at));
+    assert.ok(at > 0 && /roleRotationHistory/.test(own));
+    assert.ok(!/roleRotationHistory|_wpending|_recorderClaimed/.test(ds.replace(own, '')), 'decision-system.js, outside _roleClaimRef');
+    const gate = ds.slice(ds.indexOf('_canSubmit() {'), ds.indexOf('\n    }\n', ds.indexOf('_canSubmit() {')));
+    assert.ok(!/_roleClaimRef|_roleMovedAway|roleRotationHistory/.test(gate), 'the gate');
     assert.ok(!/roleRotationHistory|_wpending/.test(code(SEAT)), 'recorder-seat.js');
 });
 

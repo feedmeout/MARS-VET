@@ -819,25 +819,19 @@ class DecisionSystem {
             return;
         }
 
+        // The page closed for work while the prompt was open (the lesson's
+        // end, another week, or the student's role moved to another window
+        // or a teammate; ar-session-guard): nothing is answered.
+        if (window.MARSVET_SESSION_OVER === true) {
+            return;
+        }
+
         // Set flag immediately before any async operations
         this.answerSelected = true;
         this.stopTimer();
-
-        // ONE TEAM ANSWER. The team's record decides before this page shows
-        // feedback or logs anything. Codex QA on 9a5aa64: two tabs of one
-        // Recorder confirmed A and B 20 ms apart; each showed its own score and
-        // logged decision_made, while the record kept the first. The answer is
-        // written in a transaction that keeps one already there (as the rules
-        // do); when one is there, this page shows the team's answer as any
-        // teammate's page does, and logs nothing. Solo practice and a device
-        // without the record go on as before.
-        const claim = (typeof this._claimOfficialAnswer === 'function')
-            ? await this._claimOfficialAnswer(option) : null;
-        if (claim && claim.taken) {
-            this.answerSelected = false;   // _applyRemoteAnswer takes it
-            this._applyRemoteAnswer(claim.data);
-            return;
-        }
+        // When the Recorder confirmed: the decision's time, however long the
+        // record takes to answer.
+        const confirmedAt = Date.now();
 
         const buttons = this.optionsElement.querySelectorAll('.decision-option');
         // Disable all buttons AND remove onclick handlers to truly prevent further clicks
@@ -851,6 +845,41 @@ class DecisionSystem {
         // Then mark the selected one
         buttonElement.classList.add('selected');
         buttonElement.style.opacity = '1';
+
+        // ONE TEAM ANSWER. The team's record decides before this page shows
+        // feedback or logs anything (_claimOfficialAnswer). Codex QA on
+        // 9a5aa64 and cbcdaba: two tabs of one Recorder confirmed different
+        // answers at once, online or during a short loss of the connection,
+        // and each logged decision_made; an answer confirmed offline during a
+        // Lock or after End was sent when the connection came back. Now the
+        // answer waits for the record. An answer already there is the team's,
+        // shown as on any teammate's page and not logged here; a paused or
+        // ended lesson, or a role the student no longer holds, sends nothing.
+        // Solo practice and a page without the record go on as before.
+        const claim = (typeof this._claimOfficialAnswer === 'function')
+            ? await this._claimOfficialAnswer(option, {
+                onWait: () => this._finalizeGateNote(this._t('decision.waitingForConnection',
+                    "No connection. The team's answer is sent when you are back online.",
+                    'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.')),
+            }) : null;
+        if (claim && claim.taken) {
+            this.answerSelected = false;   // _applyRemoteAnswer takes it
+            this._applyRemoteAnswer(claim.data);
+            return;
+        }
+        if (claim && (claim.stopped || claim.roleMoved)) {
+            this.answerSelected = false;
+            if (claim.roleMoved && typeof window.MARSVET_closeForMovedRole === 'function') {
+                try { window.MARSVET_closeForMovedRole(); } catch (e) { /* the page's guard closes it */ }
+            }
+            try { if (this.currentDecision) this.renderOptions(this.currentDecision.options); } catch (e) { /* no card */ }
+            if (claim.stopped === 'locked') {
+                this._finalizeGateNote(this._t('decision.notSentPaused',
+                    "The class is paused, so the team's answer was not sent. Answer again when the class goes on.",
+                    'Το μάθημα σταμάτησε προσωρινά, οπότε η απάντηση της ομάδας δεν στάλθηκε. Απάντησε ξανά όταν συνεχιστεί το μάθημα.'));
+            }
+            return;
+        }
 
         // The fallback submitter's "You can submit the team answer from your
         // device" banner has served its purpose — the selected option and the
@@ -875,7 +904,7 @@ class DecisionSystem {
             lastEntry.selectedOption = option.id;
             lastEntry.points = option.points;
             lastEntry.isOptimal = option.isOptimal;
-            lastEntry.decidedAt = Date.now();
+            lastEntry.decidedAt = confirmedAt;
             lastEntry.timeToDecide = lastEntry.decidedAt - lastEntry.triggered;
 
             // RESEARCH ENHANCEMENT: Store voting and consensus metadata
@@ -1846,18 +1875,25 @@ class DecisionSystem {
     }
 
     /**
-     * Write the team's official answer unless one is there already. Resolves
-     * { written: true } when this device's answer is the team's,
-     * { taken: true, data } when the record holds an answer (from another
-     * tab or device), or { written: false } when the record could not be
-     * reached (no team, no database, offline, a slow network), when the
-     * page goes on as before and broadcasts the answer.
+     * Write the team's official answer unless one is there already, in one
+     * transaction that also reads the lesson and the student's role:
+     *   { written: true }        this device's answer is the team's;
+     *   { taken: true, data }    the record holds an answer (another tab or device);
+     *   { stopped: state }       the lesson is locked or ended, or the page closed:
+     *                            nothing is sent;
+     *   { roleMoved: true }      the role claim no longer gives the student the
+     *                            page's role: nothing is sent;
+     *   { local: true }          no record to use (solo practice, no database);
+     *   { written: false }       the record refuses this device for another reason.
+     * While the record cannot be reached (offline, contention) the answer
+     * waits and is tried again, with `opts.onWait` told once: a refused or
+     * failed commit is never taken for "no answer there" (Codex QA on cbcdaba).
      * @private
      */
-    _claimOfficialAnswer(option) {
+    _claimOfficialAnswer(option, opts = {}) {
         const db = this._getDb();
         if (!db || !this.teamId || !this.currentDecision || typeof db.runTransaction !== 'function') {
-            return Promise.resolve({ written: false });
+            return Promise.resolve({ local: true });
         }
         const decisionId = String(this.currentDecision.id);
         const payload = {
@@ -1870,18 +1906,110 @@ class DecisionSystem {
             updatedAt: Date.now()
         };
         let ref;
-        try { ref = db.collection('teamDecisions').doc(this._teamDecisionDocId(decisionId)); } catch (e) { return Promise.resolve({ written: false }); }
-        const tx = db.runTransaction(async (t) => {
-            const snap = await t.get(ref);
-            const d = (snap && snap.exists) ? (snap.data() || {}) : null;
-            if (d && d.optionId && (!d.decisionId || d.decisionId === decisionId)) {
-                return { taken: true, data: Object.assign({}, d, { decisionId }) };
+        try { ref = db.collection('teamDecisions').doc(this._teamDecisionDocId(decisionId)); } catch (e) { return Promise.resolve({ local: true }); }
+        const lesson = DecisionSystem._liveLessonRef(db);
+        const claimRec = DecisionSystem._roleClaimRef(db);
+        const myRole = this.currentRole || null;
+        const answerIn = (d) => (d && d.optionId && (!d.decisionId || d.decisionId === decisionId))
+            ? { taken: true, data: Object.assign({}, d, { decisionId }) } : null;
+        const attempt = () => db.runTransaction(async (t) => {
+            if (lesson) {
+                const ls = await t.get(lesson);
+                const state = (ls && ls.exists) ? ((ls.data() || {}).state || null) : null;
+                if (state === 'locked' || state === 'ended') return { stopped: state };
             }
+            if (claimRec && myRole) {
+                const rs = await t.get(claimRec.ref);
+                const roles = ((rs && rs.exists && rs.data()) || {}).roles || {};
+                if (DecisionSystem._roleMovedAway(roles, claimRec.studentId, myRole)) return { roleMoved: true };
+            }
+            const snap = await t.get(ref);
+            const there = answerIn((snap && snap.exists) ? (snap.data() || {}) : null);
+            if (there) return there;
             t.set(ref, payload, { merge: true });
             return { written: true };
-        }).catch(() => ({ written: false }));
-        const slow = new Promise((resolve) => setTimeout(() => resolve({ written: false }), 6000));
-        return Promise.race([tx, slow]);
+        });
+        const reread = () => ref.get()
+            .then((snap) => answerIn((snap && snap.exists) ? (snap.data() || {}) : null))
+            .catch(() => null);
+        return (async () => {
+            let denied = 0;
+            let told = false;
+            for (let tries = 0; ; tries++) {
+                if (window.MARSVET_SESSION_OVER === true) return { stopped: 'closed' };
+                try {
+                    return await attempt();
+                } catch (e) {
+                    // The other tab's answer may have landed between this
+                    // transaction's read and its commit: the rules then refuse
+                    // the commit (keepsTeamAnswer), which a transaction does
+                    // not retry. Ask the record again.
+                    const seen = await reread();
+                    if (seen) return seen;
+                    if (e && e.code === 'permission-denied' && ++denied >= 3) return { written: false };
+                    if (!told && typeof opts.onWait === 'function') {
+                        told = true;
+                        try { opts.onWait(); } catch (_) { /* the wait goes on */ }
+                    }
+                }
+                await new Promise((resolve) => setTimeout(resolve, Math.min(3000, 250 * Math.pow(2, tries))));
+            }
+        })();
+    }
+
+    /**
+     * The running lesson's classSessions document, while its clock runs (the
+     * same reading as ar-session-guard): null outside a lesson (practice,
+     * revision, a guest), so nothing waits on a lesson there is not.
+     * @private
+     */
+    static _liveLessonRef(db) {
+        try {
+            const cache = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            if (!cache || typeof cache.endMs !== 'number' || !(cache.endMs > Date.now())) return null;
+            const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
+            const id = (link && link.sessionId) || cache.sessionId || null;
+            return id ? db.collection('classSessions').doc(String(id)) : null;
+        } catch (e) { return null; }
+    }
+
+    /**
+     * The weekly role claim record the app named (marsvet-role-claim), with
+     * every id this device knows the student by (the id the app claims under,
+     * and its final and provisional ids), or null. Only to stop a page whose
+     * role has moved; who may submit is still the seat's (_canSubmit).
+     * @private
+     */
+    static _roleClaimRef(db) {
+        try {
+            const c = JSON.parse(localStorage.getItem('marsvet-role-claim') || 'null');
+            if (!c || !c.docId || !c.studentId) return null;
+            const ids = [String(c.studentId)];
+            try {
+                const P = window.PseudonymisedIds;
+                const prov = P && typeof P.ownProvisionalFor === 'function' ? P.ownProvisionalFor(ids[0]) : null;
+                if (prov) ids.push(prov);
+                const m = P && typeof P._getStoredMappings === 'function' ? P._getStoredMappings() : null;
+                if (m && m.reservedStudentId && ids.indexOf(m.reservedStudentId) === -1) ids.push(String(m.reservedStudentId));
+            } catch (e) { /* the id the app claims under */ }
+            return { ref: db.collection('roleRotationHistory').doc(String(c.docId)), studentId: ids };
+        } catch (e) { return null; }
+    }
+
+    /**
+     * Does the claim record take `role` from the student (`me`: an id, or the
+     * ids the device knows them by)? It does when it holds them in another
+     * role, or gives the role to someone else. A record without the student's
+     * claim does not (a re-read at a week's confirmation).
+     * @private
+     */
+    static _roleMovedAway(roles, me, role) {
+        const mine = Array.isArray(me) ? me.filter(Boolean) : (me ? [me] : []);
+        if (!roles || !mine.length || !role) return false;
+        let held = null;
+        Object.keys(roles).forEach((r) => { if (mine.indexOf(roles[r]) !== -1) held = r; });
+        if (held && held !== role) return true;
+        return !!roles[role] && mine.indexOf(roles[role]) === -1;
     }
 
     _publishOfficialAnswer(option) {
