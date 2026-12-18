@@ -148,6 +148,8 @@ function recorder() {
         _collectionWithdrawn: () => state.withdrawn,
         _revisionReadOnly: () => false,
         _teamChannelKey: () => 'team_1',
+        // In the lesson's own scenario (LESSON-SCENARIO-ONLY).
+        _outsideTheLesson: () => false,
         _getDb: () => db,
         collectWritingResponse: () => state.text,
         _draftWriterUid: () => 'uid-recorder',

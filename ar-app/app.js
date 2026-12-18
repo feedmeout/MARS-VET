@@ -8199,7 +8199,7 @@ class MARSVETApp {
             // are not retaken actively (revision after the course is
             // read-only), so another open week starts nothing until the
             // lesson is over; a finished one keeps its review card.
-            const lessonScenarioId = !demo && this._liveSession ? this._liveSession.scenarioId : null;
+            const lessonScenarioId = !demo ? this._lessonScenarioId() : null;
             const notThisLesson = !!lessonScenarioId && scenario.id !== lessonScenarioId && !isLocked && !isCompleted;
             const card = document.createElement('div');
             card.className = 'scenario-card'
@@ -8268,10 +8268,7 @@ class MARSVETApp {
                 });
             } else if (notThisLesson) {
                 card.addEventListener('click', () => {
-                    const lesson = (specData.scenarios || []).find((x) => x && x.id === lessonScenarioId);
-                    const tpl = window.i18nT('app.scenarioNotThisLesson',
-                        'Your class is working on "{scenario}" in the lesson now. You can look back at other weeks when the course is finished.');
-                    mvAlert(tpl.replace('{scenario}', lesson ? this.getText(lesson.name) : ''));
+                    mvAlert(this._notThisLessonText(lessonScenarioId));
                 });
             } else if (isCompleted) {
                 // A finished scenario must not be re-startable — a second
@@ -11187,6 +11184,9 @@ class MARSVETApp {
         // it must win over text typed before it.
         if (!this._isDesignatedWriter() || this._collectionWithdrawn() || this._revisionReadOnly()) return;
         if (this._teamChannelKey() === 'noteam') return;
+        // Another week's form during a live lesson shares nothing with the
+        // team: the draft would reach the dashboard as the lesson's work.
+        if (this._outsideTheLesson()) return;
         // Never file one station's text under another. Every path that moves
         // the station flushes first (showScreen, proceedAfterWriting), so this
         // only trips if one is missed — and then the form may already hold
@@ -13379,6 +13379,49 @@ class MARSVETApp {
         }
     }
 
+    // The scenario of the live lesson the device is in, or null outside one
+    // (LESSON-SCENARIO-ONLY). After a round trip through the AR page the
+    // follow is re-armed from marsvet-live-cache, which keeps no scenario
+    // (_rearmLiveFollowAfterNavigation), and the snapshot does not replace a
+    // session it already holds; the class-session link written by the same
+    // admission keeps it, so it answers when it names the same session.
+    _lessonScenarioId() {
+        const live = this._liveSession;
+        if (!live) return null;
+        if (live.scenarioId) return live.scenarioId;
+        try {
+            const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
+            if (link && link.scenarioId && live.sessionId && link.sessionId === live.sessionId) {
+                return link.scenarioId;
+            }
+        } catch (e) { /* no link — no lesson scenario known */ }
+        return null;
+    }
+
+    // Is the open scenario another week's, during a live lesson? The picker
+    // closes other weeks, but a form can still be open on one (a tab kept
+    // from before, or a way in that does not pass the picker), and nothing of
+    // it is filed as the lesson's work.
+    _outsideTheLesson() {
+        const lesson = this._lessonScenarioId();
+        const id = this.currentScenario && this.currentScenario.id;
+        return !!lesson && !!id && id !== lesson;
+    }
+
+    // What a student is told when another week will not open, or not send,
+    // during a lesson: the lesson's scenario by name.
+    _notThisLessonText(lessonScenarioId) {
+        let name = '';
+        try {
+            const spec = SCENARIOS_DATA[this.currentSpecialization];
+            const lesson = ((spec && spec.scenarios) || []).find((x) => x && x.id === lessonScenarioId);
+            if (lesson) name = this.getText(lesson.name);
+        } catch (e) { /* no scenario data — the line reads without the name */ }
+        const tpl = window.i18nT('app.scenarioNotThisLesson',
+            'Your class is working on "{scenario}" in the lesson now. You can look back at other weeks when the course is finished.');
+        return tpl.replace('{scenario}', name);
+    }
+
     _flushDraftAutosave() {
         if (!this._autosaveTimer && !this._structuredAutosaveTimer) return;
         clearTimeout(this._autosaveTimer);
@@ -13829,6 +13872,19 @@ class MARSVETApp {
             mvAlert(window.i18nT('app.scenarioAlreadyComplete',
                 'The scenario is already complete. Returning to the scenarios list so you don\'t overwrite your team\'s work.'));
             this.showScreen('scenario-screen');
+            return;
+        }
+
+        // During a live lesson only the lesson's scenario is filed as work
+        // (LESSON-SCENARIO-ONLY). The picker closes other weeks; a form still
+        // open on one sends nothing, and the student goes back to the list,
+        // where the lesson's scenario is. The timer's auto-submit returns
+        // without a word: the lesson's own end has its own screen.
+        if (this._outsideTheLesson()) {
+            if (!isAutoSubmit) {
+                mvAlert(this._notThisLessonText(this._lessonScenarioId()));
+                this.showScreen('scenario-screen');
+            }
             return;
         }
 

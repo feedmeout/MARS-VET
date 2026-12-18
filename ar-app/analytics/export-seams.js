@@ -1439,12 +1439,17 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'During a live lesson only the lesson\'s scenario opens for work. Before, a student could open an ' +
             'earlier unlocked week from Scenarios and submit its report during the lesson, which reached the ' +
-            'research data as ordinary work for that week. Finished scenarios keep their review card; outside a ' +
-            'lesson nothing changed.',
+            'research data as ordinary work for that week; an AR link from an earlier lesson, opened again, let ' +
+            'the team suggest and confirm that week\'s decisions, and its session, events and teamDecisions ' +
+            'carried the running lesson\'s classSessionId. The AR page now checks the lesson\'s scenario on ' +
+            'entry and closes for work on another week (no session, events, suggestions or answers), and the ' +
+            'app checks it again before a report or a live draft is sent. Finished scenarios keep their review ' +
+            'card; outside a lesson nothing changed.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
-        detection: 'No event of its own. From the change on, rows written during a live lesson belong to its scenario.',
+        detection: 'No event of its own. From the change on, rows written during a live lesson belong to its ' +
+            'scenario. Before it, a row whose classSessionId names a lesson of another scenarioId is such work.',
         columns: {
             raw: null,
             corrected: null,

@@ -352,7 +352,9 @@ is already held. Teardown is `_teardownLiveSession`.
   `liveSessionEnded()` from localStorage and shows a non-dismissable
   overlay, and arms one `onSnapshot` on the linked `classSessions/{sessionId}`
   that does `window.location.replace('index.html')` on a mid-lesson
-  lock or end. The attach waits for `FirebaseService.isInitialized` so
+  lock or end, and closes the page for work when an active lesson's doc
+  (or the class link, on entry) names another scenario than the page's.
+  The attach waits for `FirebaseService.isInitialized` so
   persistence is enabled first.
 
 ---

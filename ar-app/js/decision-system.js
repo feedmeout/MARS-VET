@@ -1620,6 +1620,9 @@ class DecisionSystem {
     // confirm dialog, no feedback, no decisionHistory entry.
     suggestOption(option, buttonElement) {
         if (this.answerSelected) return;
+        // Session over, or a page of another week during a live lesson
+        // (ar-session-guard): a suggestion goes nowhere, like the official answer.
+        if (window.MARSVET_SESSION_OVER === true) return;
         this._suggestionSelection = option.id;
         if (this.optionsElement) {
             this.optionsElement.querySelectorAll('.decision-option').forEach(btn => btn.classList.remove('suggested'));

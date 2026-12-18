@@ -363,6 +363,16 @@ navigation away from `app.js`'s timers and locks. It:
   keeps revision mode (which points at a permanently-`ended` doc) from looping.
 - waits for `FirebaseService.isInitialized` (bounded to ~10 s) before attaching,
   so it is never the first Firestore call and cannot lose `enablePersistence`.
+- on entry, before la-module and the controller load, checks the lesson's
+  scenario: when the live clock is running and
+  `marsvet-active-class-session.scenarioId` (same session as the live cache)
+  names another scenario than the page's `?scenario=`, it paints a
+  "Your class is in another scenario" overlay with a link to the app and sets
+  `MARSVET_NOT_THIS_LESSON` (la-module's `startSession` starts nothing, the
+  controller checks in to no Recorder seat) and `MARSVET_SESSION_OVER` (no
+  answer, suggestion or event). The live `classSessions` doc closes the page
+  the same way when it names another scenario. An older scene link never
+  passes the picker's `LESSON-SCENARIO-ONLY` rule, so the page asks itself.
 
 Everything here fails open.
 

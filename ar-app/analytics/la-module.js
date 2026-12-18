@@ -433,6 +433,14 @@ class LearningAnalytics {
             return null;
         }
 
+        // An AR page opened on another week during a live lesson
+        // (ar-session-guard, LESSON-SCENARIO-ONLY) starts no session: its doc
+        // would file the other week's scenario under the lesson's classSessionId.
+        if (window.MARSVET_NOT_THIS_LESSON === true) {
+            this.isActive = false;
+            return null;
+        }
+
         // Safety net: guarantee a spec-format participant ID exists before
         // any event can be logged. The net covers any code path that starts a
         // session before acceptConsent() has had a chance to mint.

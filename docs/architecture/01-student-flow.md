@@ -430,7 +430,16 @@ opens for work: another unlocked week is listed as `not-this-lesson`
 (`app.scenarioNotThisLesson`). A finished scenario keeps its review card and
 later weeks stay locked; outside a lesson nothing changes (seam
 `LESSON-SCENARIO-ONLY`). The study runs one scenario per weekly session, and
-weekly courses are not retaken actively.
+weekly courses are not retaken actively. The AR page checks the same on entry,
+since an older scene link never passes the picker: when the lesson's clock is
+running (`marsvet-live-cache`) and the class link
+(`marsvet-active-class-session.scenarioId`, or the live `classSessions` doc)
+names another scenario than the page's, `ar-session-guard.js` closes the page
+for work before anything starts (`MARSVET_NOT_THIS_LESSON`, which la-module's
+`startSession` honours, and `MARSVET_SESSION_OVER`) and links back to the app.
+The app checks again before a report or a live draft goes out
+(`_outsideTheLesson`); after an AR round trip it reads the lesson's scenario
+from the class link of the same session (`_lessonScenarioId`).
 
 **Week gating** compares `scenario.week` to `getCurrentWeek()` (app.js —
 `localStorage marsvet-current-week`, default `1`; demo returns 6). The week is

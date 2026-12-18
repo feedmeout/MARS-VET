@@ -577,7 +577,10 @@
                 var blob = JSON.parse(localStorage.getItem('marsvet-team') || 'null');
                 if (blob && blob.teamId) team = blob.teamId;
             } catch (e) { /* no team on the device */ }
-            if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true) { S.leave(); return; }
+            // A page of another week during a live lesson (ar-session-guard)
+            // is closed for work, and checks in to no seat.
+            if (!team || window.MARSVET_DEMO_SIMULATED_TEAM === true ||
+                window.MARSVET_NOT_THIS_LESSON === true) { S.leave(); return; }
             S.enter({
                 team: team,
                 scenarioId: currentScenario.id,

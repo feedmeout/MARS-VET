@@ -32,6 +32,20 @@
  *     the previous lesson's permanently-'ended' doc, and an unconditional
  *     redirect would bounce legitimate revision students in a loop.
  *
+ *  3. THE LESSON'S SCENARIO — during a live lesson the class works on the
+ *     lesson's scenario (LESSON-SCENARIO-ONLY). The picker closes other
+ *     weeks, but an AR page opened from an older link (a tab kept from last
+ *     week, history, a bookmark) never passes the picker: its votes,
+ *     suggestions, official answers and events were filed under the other
+ *     week's scenario with the running lesson's classSessionId. When the
+ *     lesson's clock is running and the class link names another scenario
+ *     than the page's, the page closes for work before anything starts
+ *     (window.MARSVET_NOT_THIS_LESSON, which la-module's startSession
+ *     honours, and MARSVET_SESSION_OVER) and sends the student back to the
+ *     app. The live classSessions doc answers the same question when it
+ *     arrives. Outside a lesson (practice, guest, demo, revision) there is
+ *     no running clock, so nothing changes there.
+ *
  * Best-effort by design: no Firebase, no linkage, storage/listener errors
  * all fail OPEN, matching the page's other guards. Solo/guest/sandbox
  * students have neither window nor linkage and are never touched.
@@ -61,6 +75,19 @@
         el: {
             title: 'Η συνεδρία ολοκληρώθηκε',
             body: 'Ο χρόνος του μαθήματος τελείωσε. Ευχαριστούμε για τη δουλειά σου — οι απαντήσεις που έστειλες έχουν αποθηκευτεί.',
+            back: 'Επιστροφή στην εφαρμογή'
+        }
+    };
+
+    var NOT_THIS_LESSON = {
+        en: {
+            title: 'Your class is in another scenario',
+            body: 'Your class is working on another scenario in the lesson now. Go back to the app to join your team there.',
+            back: 'Return to the app'
+        },
+        el: {
+            title: 'Η τάξη σου είναι σε άλλο σενάριο',
+            body: 'Η τάξη σου δουλεύει τώρα σε άλλο σενάριο στο μάθημα. Γύρνα στην εφαρμογή για να συνεχίσεις με την ομάδα σου εκεί.',
             back: 'Επιστροφή στην εφαρμογή'
         }
     };
@@ -114,16 +141,49 @@
         } catch (e) { return false; }
     }
 
+    // ── the lesson's scenario ──
+
+    // The scenario the page shows; the same default the controller takes.
+    function pageScenarioId() {
+        try {
+            return new URLSearchParams(window.location.search).get('scenario') || 'hvac-refrigeration-01';
+        } catch (e) { return null; }
+    }
+
+    // The running lesson's scenario, from the class link the admission wrote
+    // next to the live cache; null outside a lesson, or when the two name
+    // different sessions (then nothing here can tell which is current).
+    function lessonScenarioId() {
+        try {
+            if (!liveClockStillRunning()) return null;
+            var link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
+            if (!link || !link.scenarioId) return null;
+            var c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            if (c && c.sessionId && link.sessionId && c.sessionId !== link.sessionId) return null;
+            return link.scenarioId;
+        } catch (e) { return null; }
+    }
+
+    function notThisLesson(lessonId) {
+        var page = pageScenarioId();
+        return !!lessonId && !!page && page !== lessonId;
+    }
+
+    function closeForAnotherLesson() {
+        window.MARSVET_NOT_THIS_LESSON = true;
+        showOverlay(NOT_THIS_LESSON);
+    }
+
     // ── the lock ──
 
-    function showOverlay() {
+    function showOverlay(strings) {
         if (overlayShown) return;
         overlayShown = true;
         window.MARSVET_SESSION_OVER = true;
         if (pollId) { clearInterval(pollId); pollId = null; }
         if (typeof unsub === 'function') { try { unsub(); } catch (e) {} unsub = null; }
 
-        var t = STRINGS[lang()];
+        var t = (strings || STRINGS)[lang()];
         var overlay = document.createElement('div');
         overlay.id = 'ar-session-over-overlay';
         overlay.setAttribute('role', 'alertdialog');
@@ -206,6 +266,11 @@
                             .onSnapshot(function (snap) {
                                 if (!snap || !snap.exists) return;
                                 var s = snap.data() || {};
+                                if (s.state === 'active' && liveClockStillRunning() &&
+                                    notThisLesson(s.scenarioId || null)) {
+                                    closeForAnotherLesson();
+                                    return;
+                                }
                                 if ((s.state === 'locked' || s.state === 'ended') &&
                                     liveClockStillRunning()) {
                                     // Mid-lesson Lock/End: hand the student to
@@ -219,6 +284,12 @@
         } catch (e) { /* fail open */ }
     }
 
+    // Before anything else on the page: la-module and the controller load
+    // after the guard, so the flags are up before a session can start.
+    if (notThisLesson(lessonScenarioId())) {
+        closeForAnotherLesson();
+        return;
+    }
     checkClock();
     pollId = setInterval(checkClock, POLL_MS);
     armSessionDocWatch();
