@@ -823,6 +823,22 @@ class DecisionSystem {
         this.answerSelected = true;
         this.stopTimer();
 
+        // ONE TEAM ANSWER. The team's record decides before this page shows
+        // feedback or logs anything. Codex QA on 9a5aa64: two tabs of one
+        // Recorder confirmed A and B 20 ms apart; each showed its own score and
+        // logged decision_made, while the record kept the first. The answer is
+        // written in a transaction that keeps one already there (as the rules
+        // do); when one is there, this page shows the team's answer as any
+        // teammate's page does, and logs nothing. Solo practice and a device
+        // without the record go on as before.
+        const claim = (typeof this._claimOfficialAnswer === 'function')
+            ? await this._claimOfficialAnswer(option) : null;
+        if (claim && claim.taken) {
+            this.answerSelected = false;   // _applyRemoteAnswer takes it
+            this._applyRemoteAnswer(claim.data);
+            return;
+        }
+
         const buttons = this.optionsElement.querySelectorAll('.decision-option');
         // Disable all buttons AND remove onclick handlers to truly prevent further clicks
         buttons.forEach(btn => {
@@ -878,8 +894,9 @@ class DecisionSystem {
         }
 
         // Broadcast the official team answer so every teammate's device shows
-        // the same result in real time (no-op offline / without a team).
-        this._publishOfficialAnswer(option);
+        // the same result in real time (no-op offline / without a team). The
+        // transaction above wrote it already when it could.
+        if (!claim || !claim.written) this._publishOfficialAnswer(option);
 
         // The consensus payload is logged through la-module's
         // trackDecisionWithConsensus, the SOLE emitter of the `decision_made` event.
@@ -1826,6 +1843,45 @@ class DecisionSystem {
                 updatedAt: Date.now()
             }, { merge: true }).catch(() => {});
         } catch (e) { /* offline / no db — non-fatal */ }
+    }
+
+    /**
+     * Write the team's official answer unless one is there already. Resolves
+     * { written: true } when this device's answer is the team's,
+     * { taken: true, data } when the record holds an answer (from another
+     * tab or device), or { written: false } when the record could not be
+     * reached (no team, no database, offline, a slow network), when the
+     * page goes on as before and broadcasts the answer.
+     * @private
+     */
+    _claimOfficialAnswer(option) {
+        const db = this._getDb();
+        if (!db || !this.teamId || !this.currentDecision || typeof db.runTransaction !== 'function') {
+            return Promise.resolve({ written: false });
+        }
+        const decisionId = String(this.currentDecision.id);
+        const payload = {
+            teamId: String(this.teamId),
+            scenarioId: String(this.scenarioId || ''),
+            locationIndex: this.locationIndex || 0,
+            decisionId,
+            optionId: String(option.id),
+            submittedByRole: String(this.currentRole || 'recorder'),
+            updatedAt: Date.now()
+        };
+        let ref;
+        try { ref = db.collection('teamDecisions').doc(this._teamDecisionDocId(decisionId)); } catch (e) { return Promise.resolve({ written: false }); }
+        const tx = db.runTransaction(async (t) => {
+            const snap = await t.get(ref);
+            const d = (snap && snap.exists) ? (snap.data() || {}) : null;
+            if (d && d.optionId && (!d.decisionId || d.decisionId === decisionId)) {
+                return { taken: true, data: Object.assign({}, d, { decisionId }) };
+            }
+            t.set(ref, payload, { merge: true });
+            return { written: true };
+        }).catch(() => ({ written: false }));
+        const slow = new Promise((resolve) => setTimeout(() => resolve({ written: false }), 6000));
+        return Promise.race([tx, slow]);
     }
 
     _publishOfficialAnswer(option) {

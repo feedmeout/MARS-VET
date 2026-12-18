@@ -566,8 +566,11 @@ The transactional 30 s team-undo window.
   locationIndex, decisionId, suggestions: {<role>: optionId}, updatedAt}, {merge:true})`
   (`_publishSuggestion`); whoever holds the Recorder's seat (the Recorder, or the
   teammate the seat passed to, see teamSeats) writes the official answer →
-  `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})`
-  (`_publishOfficialAnswer`).
+  `set({...ids, optionId, submittedByRole, updatedAt}, {merge:true})` in a
+  transaction that keeps an answer already there (`_claimOfficialAnswer`); when
+  one is there, the device shows the team's answer and logs no `decision_made`
+  (two tabs of one Recorder, seam `DECISION-ONE-ANSWER`). Without the record
+  (solo practice, offline) the answer is set as before (`_publishOfficialAnswer`).
 - **Readers**: teammates via an `onSnapshot` on the doc (`_subscribeTeamDecision`) — suggestions become
   vote telemetry and `optionId` mirrors the official answer; completion truth via
   `where('teamId', …).where('scenarioId', …)` in `app.js`.
@@ -689,7 +692,12 @@ The transactional 30 s team-undo window.
   retro-claim) never move a held claim to another role (`'held-elsewhere'`), so a
   stale tab cannot enter as a second role; on Team Setup the page follows the doc
   (`_settleRoleToRecord`), and the team entry's `members[].role` follows the
-  held role, none included (`_reconcileMemberRole`; seam `ROLE-HELD-ONE`).
+  held role, none included (`_reconcileMemberRole`; seam `ROLE-HELD-ONE`). A page
+  inside the lesson whose role the doc now gives the student elsewhere, or a
+  teammate, goes back to Team Setup (`_leaveLessonIfRoleMoved`). A device whose
+  final S### was reserved after it joined keeps, for the team's records, the
+  provisional id the team and the claim hold, and only its own
+  (`PseudonymisedIds.ownProvisionalFor`, `_keepPublishedId`).
   Teacher: the hub deletes a team's claim docs along with the team.
 - **Readers**: a team history query `where('teamId','==', teamId)` marks out
   already-played roles; live claims via `doc.onSnapshot`. Four roles operate in every

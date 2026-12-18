@@ -429,7 +429,7 @@ test('a lesson: sign-ins, a team, role claims, the live draft, a report, its gra
 // before End graded once but left the team draft's submitted flag unset.
 
 /** A class of one team (Recorder, Navigator), the lesson started, both on Station 1. */
-async function lessonOnStation(browser, className, { subject, track, scenario } = {}) {
+async function lessonOnStation(browser, className, { subject, track, scenario, recorderInit } = {}) {
     await seedTeacher(TEACHER);
     await seedStudents();
     const hubContext = await emulatorContext(browser, { viewport: { width: 1380, height: 1000 } });
@@ -457,7 +457,9 @@ async function lessonOnStation(browser, className, { subject, track, scenario } 
     await expect(hub.locator('#mc-session-message')).toHaveText('Session started — students join automatically.', { timeout: 20_000 });
 
     const phone = { viewport: { width: 412, height: 915 } };
-    const recorder = await studentSignIn(await emulatorContext(browser, phone), STUDENTS[0]);
+    const recorderContext = await emulatorContext(browser, phone);
+    if (recorderInit) await recorderContext.addInitScript(recorderInit);
+    const recorder = await studentSignIn(recorderContext, STUDENTS[0]);
     await expect(recorder.locator('#verified-team-name')).toHaveText(team.name, { timeout: 30_000 });
     await recorder.locator('#size-options').getByText('2 Students (Dyad)').click();
     await recorder.getByRole('button', { name: 'Create Team & Join as Captain' }).click();
@@ -888,6 +890,291 @@ test('one student in two tabs: a role changed in one tab is the role in the othe
         .map((e) => (e.data || {}).role || e.role).filter(Boolean)
         .every((r) => r === 'navigator'), { timeout: 15_000 }).toBe(true);
     expect((await claimsOf(team)).recorder || null).toBe(null);
+});
+
+// ─── 1d. Codex QA on 9a5aa64 ─────────────────────────────────────────────────
+
+const TOURISM = { subject: /Tourism & Hospitality/, track: 'tourism', scenario: 'tourism-02' };
+const hasLocal = (page, text) => page.evaluate((t) => (localStorage.getItem('marsvet-responses') || '').includes(t), text);
+const draftText = async (team, scen) => String(((await emu.readDoc(`teamDrafts/${team.id}__${scen}__loc0`)) || {}).text || '');
+const eventsAt = async (type, loc = 0) => (await emu.listDocs('events'))
+    .filter((e) => e.eventType === type && (e.data || {}).locationIndex === loc);
+
+/** All of Station 1's blanks, answered at once, with no wait for the phone's own save. */
+async function fillAllNow(recorder) {
+    await recorder.locator('#writing-task-btn').click();
+    await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+    const fields = recorder.locator('#structured-response input.template-field');
+    const n = await fields.count();
+    for (let i = 0; i < n; i++) await fields.nth(i).fill(i === 5 ? 'worn and torn' : `answer ${i + 1}`);
+    await fields.nth(n - 1).blur();
+    return fields;
+}
+
+/** The Grading card holds the exact answers. */
+async function gradedWith(hub, team, present, absent = []) {
+    const card = hub.locator('#mc-pending-submissions > div', { hasText: team.name });
+    for (const t of present) await expect(card.locator('.mc-grading-report')).toContainText(t);
+    for (const t of absent) await expect(card.locator('.mc-grading-report')).not.toContainText(t);
+}
+
+test('finding 1: a reload right after the last answer, then the end on Team Setup without Continue: the phone kept its copy and the report is handed in', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2a', TOURISM);
+    await fillAllNow(recorder);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect(recorder.getByRole('button', { name: 'Continue', exact: true })).toBeVisible({ timeout: 20_000 });
+    expect(await hasLocal(recorder, 'answer 17'), 'the phone saved its copy as the page went').toBe(true);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, 'tourism-02');
+    await gradedWith(hub, team, ['answer 17']);
+});
+
+test('finding 1: the phone has no copy at all on Team Setup: the end without Continue hands in the team\'s draft', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2b', TOURISM);
+    await writeDraft(recorder, { all: true });
+    await teamDraftHasAnswers(team, 'tourism-02');
+    await recorder.locator('#writing-screen .back-btn').click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/);
+    await recorder.evaluate(() => localStorage.removeItem('marsvet-responses'));
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect.poll(() => hasLocal(recorder, 'answer 17'), { timeout: 15_000, message: 'the team\'s draft is back on the phone' }).toBe(true);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, 'tourism-02');
+    await gradedWith(hub, team, ['answer 17']);
+});
+
+for (const where of ['Team Setup', 'the station page', 'the reopened report']) {
+    test(`finding 2: an edit after the phone's last save, and a reload before its next, then the end from ${where}: the newer answer is handed in`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const scen = 'tourism-02';
+        const { hub, recorder, team } = await lessonOnStation(browser, `Flow 2c ${where}`, TOURISM);
+        const fields = await (async () => { await writeDraft(recorder, { all: true }); return recorder.locator('#structured-response input.template-field'); })();
+        await fields.nth(16).fill('Revised register');
+        await fields.nth(16).blur();
+        await expect.poll(() => draftText(team, scen), { timeout: 20_000 }).toContain('Revised register');
+        // As a reload inside the second before the phone's next save: that save never runs.
+        await recorder.evaluate(() => { clearTimeout(app._structuredAutosaveTimer); app._structuredAutosaveTimer = null; });
+        expect(await hasLocal(recorder, 'Revised register'), 'the phone holds the version before the edit').toBe(false);
+        await recorder.reload();
+        await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        if (where !== 'Team Setup') {
+            await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+            await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        }
+        if (where === 'the reopened report') {
+            await recorder.locator('#writing-task-btn').click();
+            await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+            await expect(fields.nth(16)).toHaveValue('Revised register', { timeout: 15_000 });
+            await recorder.waitForTimeout(6_000);
+            expect(await draftText(team, scen), 'reopening sent nothing older').toContain('Revised register');
+        }
+        await expect.poll(() => hasLocal(recorder, 'Revised register'), { timeout: 15_000 }).toBe(true);
+        await teacherEnds(hub);
+        await reportHandedIn(hub, team, scen);
+        await gradedWith(hub, team, ['Revised register'], ['answer 17']);
+    });
+}
+
+for (const [what, clear, kept] of [
+    ['every answer', (n) => [...Array(n).keys()], []],
+    ['the last answer', (n) => [n - 1], ['worn and torn', 'answer 16']],
+]) {
+    test(`finding 2: ${what} taken out after the phone's last save, and a reload before its next: the deletion is what stands at the end`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const scen = 'tourism-02';
+        const { hub, recorder, team } = await lessonOnStation(browser, `Flow 2k ${what}`, TOURISM);
+        await writeDraft(recorder, { all: true });
+        const fields = recorder.locator('#structured-response input.template-field');
+        const n = await fields.count();
+        for (const i of clear(n)) await fields.nth(i).fill('');
+        await fields.nth(n - 1).blur();
+        await expect.poll(async () => ((await emu.readDoc(`teamDrafts/${team.id}__${scen}__loc0`)) || {}).fields?.[n - 1] ?? null,
+            { timeout: 20_000 }).toBe('');
+        await recorder.evaluate(() => { clearTimeout(app._structuredAutosaveTimer); app._structuredAutosaveTimer = null; });
+        expect(await hasLocal(recorder, 'answer 17'), 'the phone holds the version before the deletion').toBe(true);
+        await recorder.reload();
+        await recorder.getByRole('button', { name: 'Continue', exact: true }).click({ timeout: 30_000 });
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        await recorder.locator('#writing-task-btn').click();
+        await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+        await expect(fields.nth(n - 1)).toHaveValue('', { timeout: 15_000 });
+        await recorder.waitForTimeout(6_000);
+        expect(await draftText(team, scen), 'reopening sent nothing older').not.toContain('answer 17');
+        await teacherEnds(hub);
+        if (kept.length) {
+            await reportHandedIn(hub, team, scen);
+            await gradedWith(hub, team, kept, ['answer 17']);
+        } else {
+            const recorderId = await recorder.evaluate(() => (window.LA && LA.participantId) || null);
+            await expect.poll(async () => (await eventsAt('session_expired_no_submission')).filter((e) => e.participantId === recorderId).length,
+                { timeout: 30_000 }).toBe(1);
+            expect((await eventsAt('writing_submission')).length).toBe(0);
+        }
+    });
+}
+
+test('finding 3: one Recorder on the writing page in two tabs: the end hands the report in once, one writing_submission and one location_consensus', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2d');
+    await writeDraft(recorder);
+    const tabB = await recorder.context().newPage();
+    await tabB.goto('/index.html');
+    await tabB.getByRole('button', { name: 'Continue', exact: true }).click({ timeout: 30_000 });
+    await expect(tabB.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await tabB.locator('#writing-task-btn').click();
+    await expect(tabB.locator('#writing-screen')).toHaveClass(/active/);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    await recorder.waitForTimeout(4_000);
+    expect((await eventsAt('writing_submission')).length).toBe(1);
+    expect((await eventsAt('location_consensus')).length).toBe(1);
+});
+
+test('finding 3: one tab on the report\'s review, one on Team Setup: the end logs one submission and no no-submission for the station', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2e');
+    await writeDraft(recorder);
+    const tabB = await recorder.context().newPage();
+    await tabB.goto('/index.html');
+    await expect(tabB.getByRole('button', { name: 'Continue', exact: true })).toBeVisible({ timeout: 30_000 });
+    await recorder.bringToFront();
+    // Submit's review, as the Recorder's Submit opens it (the button waits on
+    // the station's observations, which the test does not walk).
+    await recorder.evaluate(() => { window.app.submitWritingTask(); });
+    await expect(recorder.locator('.ms-submit-review')).toBeVisible({ timeout: 15_000 });
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    await recorder.waitForTimeout(4_000);
+    expect((await eventsAt('writing_submission')).length).toBe(1);
+    // The Navigator's phone logs its own no-submission, as every non-writing phone does;
+    // none comes from the Recorder, whose report was handed in.
+    const recorderId = await recorder.evaluate(() => (window.LA && LA.participantId) || null);
+    expect((await eventsAt('session_expired_no_submission')).filter((e) => e.participantId === recorderId).length).toBe(0);
+});
+
+test('finding 4: one student in the lesson as the Recorder takes the Navigator in a second tab: the first tab leaves the lesson', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { pages, team, ids } = await setupOfFour(browser, 'Flow 2f');
+    const [tab1, nav, nar] = pages;
+    const tab2 = await tab1.context().newPage();
+    await tab2.goto('/index.html');
+    await expect.poll(() => tab2.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+    await tab1.locator('#start-btn').click();
+    await expect(tab1.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await nav.locator('#role-select').selectOption('');
+    await expect.poll(async () => (await claimsOf(team)).navigator || null, { timeout: 20_000 }).toBe(null);
+    await tab2.locator('#role-select').selectOption('navigator');
+    await expect.poll(async () => (await claimsOf(team)).navigator, { timeout: 20_000 }).toBe(ids[0]);
+    await expect(tab1.locator('#landing-screen')).toHaveClass(/active/, { timeout: 15_000 });
+    await expect(tab1.getByRole('dialog').filter({ hasText: 'Role changed' })).toBeVisible();
+    expect(await tab1.evaluate(() => app.currentRole)).toBe('navigator');
+    await tab2.locator('#start-btn').click();
+    await expect(tab2.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    // Another learner takes the Recorder: the first tab stays out of the lesson.
+    await nar.locator('#role-select').selectOption('recorder');
+    await expect.poll(async () => (await claimsOf(team)).recorder, { timeout: 20_000 }).toBe(ids[2]);
+    await expect(tab1.locator('#ar-screen')).not.toHaveClass(/active/);
+});
+
+// The first reservation of the Recorder's id waits 12.8 s, as Codex's slowId did:
+// the join goes on with a provisional id, and the final one arrives later.
+const SLOW_FIRST_RESERVATION = () => {
+    let wrapped = false;
+    let held;
+    Object.defineProperty(window, 'PseudonymisedIds', {
+        configurable: true,
+        get() { return held; },
+        set(v) {
+            held = v;
+            if (wrapped || !v || typeof v.reserveStudentId !== 'function') return;
+            wrapped = true;
+            const reserved = () => { try { return !!JSON.parse(localStorage.getItem('marsvet_pseudonymised_ids') || '{}').reservedStudentId; } catch (e) { return false; } };
+            if (reserved()) return;
+            // Both the join and the background upgrade reserve through it.
+            const orig = v.reserveStudentId.bind(v);
+            let first = true;
+            v.reserveStudentId = (...a) => {
+                if (!first) return orig(...a);
+                first = false;
+                return new Promise((r) => setTimeout(r, 12800)).then(() => orig(...a));
+            };
+        },
+    });
+};
+
+test('finding 5: a Recorder whose final id is reserved after the join keeps the seat through a reload, and Continue enters the lesson', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2g', { recorderInit: SLOW_FIRST_RESERVATION });
+    const published = await recorder.evaluate(() => app.studentId);
+    expect(published, 'the join went on with a provisional id').toMatch(/-/);
+    await writeDraft(recorder);
+    await expect.poll(() => recorder.evaluate(() => localStorage.getItem('marsvet-student-id')), { timeout: 30_000 })
+        .toMatch(/^S\d{3}$/);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect.poll(() => recorder.evaluate(() => app.studentId), { timeout: 20_000 }).toBe(published);
+    await expect.poll(() => shown(recorder), { timeout: 20_000 }).toEqual({ role: 'recorder', start: true });
+    await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    expect((await claimsOf(team)).recorder).toBe(published);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+test('finding 7: a reload during the teacher\'s pause keeps the pause screen; Unlock goes on, and End is the end', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, navigator } = await lessonOnStation(browser, 'Flow 2h');
+    await writeDraft(recorder);
+    await hub.getByRole('button', { name: /Open live lesson/ }).click();
+    await hub.waitForURL(/teacher-dashboard/, { timeout: 30_000 });
+    await expect(hub.locator('#lock-session-btn')).toBeVisible({ timeout: 30_000 });
+    await hub.locator('#lock-session-btn').click();
+    await hub.getByRole('dialog', { name: 'Lock the session?' }).getByRole('button', { name: 'Lock', exact: true }).click();
+    const paused = (p) => p.locator('#session-expired-modal[data-kind="paused"]');
+    await expect(paused(navigator)).toBeVisible({ timeout: 20_000 });
+    await navigator.reload();
+    await expect(paused(navigator)).toBeVisible({ timeout: 20_000 });
+    await expect(navigator.getByText('Session Complete')).toHaveCount(0);
+    await expect(navigator.getByText('See my work')).toHaveCount(0);
+    await expect(hub.locator('#unlock-session-btn')).toBeVisible({ timeout: 20_000 });
+    await hub.locator('#unlock-session-btn').click();
+    await expect(paused(navigator)).toHaveCount(0, { timeout: 30_000 });
+    await hub.locator('#end-session-btn').click();
+    await hub.getByRole('dialog', { name: 'End the session?' }).getByRole('button', { name: 'End session', exact: true }).click();
+    await expect(hub.locator('#end-summary')).toBeVisible({ timeout: 20_000 });
+    await expect(navigator.locator('#session-expired-modal')).toBeVisible({ timeout: 30_000 });
+    await navigator.reload();
+    await expect(navigator.locator('#session-expired-modal')).toBeVisible({ timeout: 20_000 });
+    await expect(paused(navigator)).toHaveCount(0);
+});
+
+test('findings 8 and 9: End from the live dashboard counts the team that played, and Open grading shows its report', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 2i');
+    await writeDraft(recorder);
+    await hub.getByRole('button', { name: /Open live lesson/ }).click();
+    await hub.waitForURL(/teacher-dashboard/, { timeout: 30_000 });
+    await expect.poll(() => hub.evaluate(() => Object.keys((window.Dashboard && Dashboard.groups) || {}).length), { timeout: 45_000 }).toBe(1);
+    await hub.locator('#end-session-btn').click();
+    await hub.getByRole('dialog', { name: 'End the session?' }).getByRole('button', { name: 'End session', exact: true }).click();
+    await expect(hub.locator('#end-summary-facts')).toContainText('1 team took part', { timeout: 20_000 });
+    await hub.waitForTimeout(3_000);
+    await expect(hub.locator('#end-summary-facts')).not.toContainText('no team joined');
+    await expect.poll(async () => ((await emu.readDoc(`teamDrafts/${team.id}__hvac-refrigeration-01__loc0`)) || {}).submitted === true,
+        { timeout: 45_000 }).toBe(true);
+    await hub.locator('#end-open-grading').click();
+    await hub.waitForURL(/hub\.html#class-grading/, { timeout: 30_000 });
+    const card = hub.locator('#mc-pending-submissions > div', { hasText: team.name });
+    await expect(async () => {
+        await hub.locator('#mc-sub-grading').getByRole('button', { name: 'Refresh' }).click();
+        await expect(card).toHaveCount(1, { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(hub.getByText('Submissions could not be loaded')).toHaveCount(0);
+    await expect(card.locator('.mc-grading-report')).toContainText('worn and torn');
 });
 
 // ─── 2. A teacher's own settings ────────────────────────────────────────────

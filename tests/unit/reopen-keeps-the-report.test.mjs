@@ -84,7 +84,8 @@ function sender({ values, edited = false, teamDoc = null, readFails = false }) {
         _teamDraftId() { return 'team_1__tourism-02__loc0'; },
         _teamDraftIdFor: () => 'team_1__tourism-02__loc0',
         _formHoldsNoWork: loadMethod(APP, '_formHoldsNoWork'),
-        _teamDraftHoldsWork: loadMethod(APP, '_teamDraftHoldsWork'),
+        _teamDraftWritten: loadMethod(APP, '_teamDraftWritten'),
+        _readTeamDraft: loadMethod(APP, '_readTeamDraft'),
         _hasRealWrittenContent: realContent,
     };
     app._sendDraftNow = loadMethod(APP, '_sendDraftNow', { document, window: {} });
@@ -108,14 +109,20 @@ test('1. a blank untouched form over a submitted team draft: nothing is sent', a
     assert.equal(s.writes.length, 0);
 });
 
-test('1. a fresh station (no team draft, or a blank one): the blank form still goes out, once', async () => {
-    for (const teamDoc of [null, { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: ___ B: ___', fields: ['', ''], checks: [] }]) {
-        const s = sender({ values: ['', ''], teamDoc });
-        s.app._sendDraftNow();
-        await settle(); await settle();
-        assert.equal(s.writes.length, 1, 'the idle-writer card counts from it');
-        assert.deepEqual(s.writes[0].fields, ['', '']);
-    }
+test('1. a fresh station (no team draft yet): the blank form still goes out, once', async () => {
+    const s = sender({ values: ['', ''], teamDoc: null });
+    s.app._sendDraftNow();
+    await settle(); await settle();
+    assert.equal(s.writes.length, 1, 'the idle-writer card counts from it');
+    assert.deepEqual(s.writes[0].fields, ['', '']);
+});
+
+test('1. an untouched form never goes out over a team draft the writer emptied (Codex QA on 9a5aa64)', async () => {
+    const s = sender({ values: ['Network incident record', '6'],
+        teamDoc: { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: ___ B: ___', fields: ['', ''], checks: [] } });
+    s.app._sendDraftNow();
+    await settle(); await settle();
+    assert.equal(s.writes.length, 0, 'the deletion stays');
 });
 
 test('1. a read that fails sends nothing blank', async () => {
@@ -125,15 +132,24 @@ test('1. a read that fails sends nothing blank', async () => {
     assert.equal(s.writes.length, 0);
 });
 
-test('1. typed into (answers cleared by the writer), or holding answers: sent at once, no read', async () => {
+test('1. typed into (answers cleared by the writer, or new ones): sent at once, no read', async () => {
     const cleared = sender({ values: ['', ''], edited: true, teamDoc: { text: 'x', fields: ['worn', 'torn'] } });
     cleared.app._sendDraftNow();
     assert.equal(cleared.writes.length, 1);
     assert.equal(cleared.reads(), 0);
-    const filled = sender({ values: ['worn', ''] });
-    filled.app._sendDraftNow();
-    assert.equal(filled.writes.length, 1);
-    assert.equal(filled.reads(), 0);
+    const typed = sender({ values: ['worn', ''], edited: true });
+    typed.app._sendDraftNow();
+    assert.equal(typed.writes.length, 1);
+    assert.equal(typed.reads(), 0);
+});
+
+test('1. an untouched form holding an older copy never goes out over the team\'s answers (Codex QA on 9a5aa64)', async () => {
+    const stale = sender({ values: ['Network incident record', '6'],
+        teamDoc: { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: Revised register B: 6', fields: ['Revised register', '6'], checks: [] } });
+    stale.app._sendDraftNow();
+    await settle(); await settle();
+    assert.equal(stale.reads(), 1);
+    assert.equal(stale.writes.length, 0, 'the newer shared answer stays');
 });
 
 test('1. the report is untouched when it opens, and touched once the writer types', () => {
@@ -143,12 +159,14 @@ test('1. the report is untouched when it opens, and touched once the writer type
 
 // ── 2. The team's answers back on the writer's device ──────────────────────
 
-const DOC = { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: worn and torn B: 6', fields: ['worn and torn', '6'], checks: [] };
+const DOC = { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: worn and torn B: 6', fields: ['worn and torn', '6'], checks: [], updatedAt: 2000 };
 
-function recovery({ own = null, ownStash = null, teamDoc = DOC, writer = true, sent = false, onPage = false,
-    formValues = ['', ''], edited = false, loc = 0 } = {}) {
+function recovery({ own = null, ownStash = null, ownAt = 0, teamDoc = DOC, writer = true, sent = false, onPage = false,
+    formValues = ['', ''], edited = false, loc = 0, station = null, role = 'recorder', receipt = false } = {}) {
     let reads = 0;
     const store = new Map();
+    if (ownAt) store.set('marsvet-response-times', JSON.stringify({ 'tourism-02': { 'tourism-02-loc0': ownAt } }));
+    if (receipt) store.set('marsvet-submitted-team_1__tourism-02__loc0', '1');
     const inputs = formValues.map((v) => ({ value: v }));
     const structured = {
         style: { display: 'block' },
@@ -158,7 +176,7 @@ function recovery({ own = null, ownStash = null, teamDoc = DOC, writer = true, s
     const document = {
         getElementById: (id) => (id === 'structured-response' ? structured : id === 'writing-screen' ? screen : null),
     };
-    const localStorage = { setItem: (k, v) => store.set(k, v), getItem: (k) => store.get(k) ?? null };
+    const localStorage = { setItem: (k, v) => store.set(k, v), getItem: (k) => (store.has(k) ? store.get(k) : null) };
     const responses = { 'tourism-02': {} };
     if (own !== null) responses['tourism-02']['tourism-02-loc0'] = own;
     if (ownStash) responses['tourism-02']['tourism-02-loc0__structured'] = ownStash;
@@ -166,14 +184,16 @@ function recovery({ own = null, ownStash = null, teamDoc = DOC, writer = true, s
         collection: () => ({ doc: () => ({ get: () => { reads++; return Promise.resolve({ exists: !!teamDoc, data: () => teamDoc }); } }) }),
     };
     const app = {
-        currentScenario: { id: 'tourism-02' },
+        currentScenario: station ? null : { id: 'tourism-02' },
         currentLocationIndex: loc,
+        currentRole: role,
         responses,
         _editedSinceOpen: edited,
         _isDesignatedWriter: () => writer,
         _collectionWithdrawn: () => false,
         _revisionReadOnly: () => false,
         _outsideTheLesson: () => false,
+        _lessonScenarioId: () => 'tourism-02',
         _stationReportSent: () => sent,
         _isScenarioCompleted: () => false,
         _teamChannelKey: () => 'team_1',
@@ -184,28 +204,68 @@ function recovery({ own = null, ownStash = null, teamDoc = DOC, writer = true, s
         _rehydrateStructuredFromText: loadMethod(APP, '_rehydrateStructuredFromText'),
     };
     const scope = { document, localStorage };
-    app._recoverDraftFromTeam = loadMethod(APP, '_recoverDraftFromTeam', scope);
-    app._fillBlankFormFromOwnCopy = loadMethod(APP, '_fillBlankFormFromOwnCopy', scope);
+    for (const m of ['_recoverDraftFromTeam', '_fillFormFromOwnCopy', '_readTeamDraft', '_responseSavedAt', '_noteResponseSaved']) {
+        app[m] = loadMethod(APP, m, scope);
+    }
     return { app, reads: () => reads, store, inputs };
 }
 
-test('2. the device\'s own copy holds the answers: no read, nothing changes', async () => {
-    const r = recovery({ own: 'A: mine B: 7', ownStash: { fields: ['mine', '7'], checks: [], fieldCount: 2, checkCount: 0 } });
+const STASH = (fields) => ({ fields, checks: [], fieldCount: fields.length, checkCount: 0 });
+
+test('2. the device\'s own copy is as new as the team\'s: nothing changes', async () => {
+    const r = recovery({ own: 'A: mine B: 7', ownStash: STASH(['mine', '7']), ownAt: 5000 });
     assert.equal(await r.app._recoverDraftFromTeam(), false);
-    assert.equal(r.reads(), 0);
     assert.equal(r.app.responses['tourism-02']['tourism-02-loc0'], 'A: mine B: 7');
 });
 
-test('2. own copy missing or blank: the team\'s answers are saved on the device', async () => {
-    for (const [own, ownStash] of [[null, null], ['A: ___ B: ___', { fields: ['', ''], checks: [], fieldCount: 2, checkCount: 0 }]]) {
+test('2. a copy kept before save times were recorded stays the device\'s, with no read', async () => {
+    const r = recovery({ own: 'A: mine B: 7', ownStash: STASH(['mine', '7']), ownAt: 0 });
+    assert.equal(await r.app._recoverDraftFromTeam(), false);
+    assert.equal(r.reads(), 0);
+});
+
+test('2. own copy missing or blank: the team\'s answers are saved on the device, with their time', async () => {
+    for (const [own, ownStash] of [[null, null], ['A: ___ B: ___', STASH(['', ''])]]) {
         const r = recovery({ own, ownStash });
         assert.equal(await r.app._recoverDraftFromTeam(), true);
         const saved = r.app.responses['tourism-02'];
         assert.equal(saved['tourism-02-loc0'], DOC.text);
-        assert.deepEqual(JSON.parse(JSON.stringify(saved['tourism-02-loc0__structured'])),
-            { fields: ['worn and torn', '6'], checks: [], fieldCount: 2, checkCount: 0 });
+        assert.deepEqual(JSON.parse(JSON.stringify(saved['tourism-02-loc0__structured'])), STASH(['worn and torn', '6']));
         assert.match(r.store.get('marsvet-responses'), /worn and torn/);
+        assert.equal(JSON.parse(r.store.get('marsvet-response-times'))['tourism-02']['tourism-02-loc0'], 2000);
     }
+});
+
+test('2. an older own copy gives way to the newer team draft; the exact value, not only the count (Codex QA on 9a5aa64)', async () => {
+    const r = recovery({ own: 'A: Network incident record B: 6', ownStash: STASH(['Network incident record', '6']), ownAt: 1500,
+        teamDoc: { ...DOC, text: 'A: Revised register B: 6', fields: ['Revised register', '6'], updatedAt: 1800 } });
+    assert.equal(await r.app._recoverDraftFromTeam(), true);
+    assert.equal(r.app.responses['tourism-02']['tourism-02-loc0__structured'].fields[0], 'Revised register');
+});
+
+test('2. a newer team draft with every answer taken out is the writer\'s deletion: it replaces the older own copy, and the open form empties', async () => {
+    const r = recovery({ onPage: true, formValues: ['Network incident record', '6'],
+        own: 'A: Network incident record B: 6', ownStash: STASH(['Network incident record', '6']), ownAt: 1500,
+        teamDoc: { ...DOC, text: 'A: ___ B: ___', fields: ['', ''], updatedAt: 1800 } });
+    assert.equal(await r.app._recoverDraftFromTeam({ intoForm: true }), true);
+    assert.deepEqual(JSON.parse(JSON.stringify(r.app.responses['tourism-02']['tourism-02-loc0__structured'].fields)), ['', '']);
+    assert.deepEqual(r.inputs.map((i) => i.value), ['', '']);
+});
+
+test('2. one answer taken out, newer than the own copy: the copy without it wins', async () => {
+    const r = recovery({ own: 'A: Network incident record B: 6', ownStash: STASH(['Network incident record', '6']), ownAt: 1500,
+        teamDoc: { ...DOC, text: 'A: Network incident record B: ___', fields: ['Network incident record', ''], updatedAt: 1800 } });
+    assert.equal(await r.app._recoverDraftFromTeam(), true);
+    assert.deepEqual(JSON.parse(JSON.stringify(r.app.responses['tourism-02']['tourism-02-loc0__structured'].fields)), ['Network incident record', '']);
+});
+
+test('2. an emptied team draft OLDER than the own copy, or no copy on either side: nothing changes', async () => {
+    const older = recovery({ own: 'A: mine B: 7', ownStash: STASH(['mine', '7']), ownAt: 5000,
+        teamDoc: { ...DOC, text: 'A: ___ B: ___', fields: ['', ''], updatedAt: 1800 } });
+    assert.equal(await older.app._recoverDraftFromTeam(), false);
+    assert.equal(older.app.responses['tourism-02']['tourism-02-loc0'], 'A: mine B: 7');
+    const none = recovery({ teamDoc: { ...DOC, text: 'A: ___ B: ___', fields: ['', ''] } });
+    assert.equal(await none.app._recoverDraftFromTeam(), false);
 });
 
 test('2. only the writing device, before the station was sent, from this station\'s own draft', async () => {
@@ -218,7 +278,19 @@ test('2. only the writing device, before the station was sent, from this station
     assert.equal(await recovery({ teamDoc: null }).app._recoverDraftFromTeam(), false);
 });
 
-test('2. on the writing page: the blank, untouched form is filled; never over a typed answer', async () => {
+test('2. on Team Setup (the station the device recorded): the Recorder\'s copy is brought up to the team\'s; nobody else\'s, and not after a receipt', async () => {
+    const st = { scenarioId: 'tourism-02', locationIndex: 0, role: 'recorder' };
+    const r = recovery({ station: st });
+    assert.equal(await r.app._recoverDraftFromTeam({ station: st }), true);
+    assert.equal(r.app.responses['tourism-02']['tourism-02-loc0'], DOC.text);
+    const nav = { ...st, role: 'navigator' };
+    assert.equal(await recovery({ station: nav, role: 'navigator' }).app._recoverDraftFromTeam({ station: nav }), false);
+    assert.equal(await recovery({ station: st, receipt: true }).app._recoverDraftFromTeam({ station: st }), false);
+    const other = { ...st, scenarioId: 'tourism-01' };
+    assert.equal(await recovery({ station: other }).app._recoverDraftFromTeam({ station: other }), false, 'another lesson');
+});
+
+test('2. on the writing page: the untouched form shows the team\'s copy; never over anything typed', async () => {
     const r = recovery({ onPage: true });
     assert.equal(await r.app._recoverDraftFromTeam({ intoForm: true }), true);
     assert.deepEqual(r.inputs.map((i) => i.value), ['worn and torn', '6']);
@@ -227,9 +299,11 @@ test('2. on the writing page: the blank, untouched form is filled; never over a 
     await typed.app._recoverDraftFromTeam({ intoForm: true });
     assert.deepEqual(typed.inputs.map((i) => i.value), ['', ''], 'the writer typed: the form is theirs');
 
-    const partly = recovery({ onPage: true, formValues: ['', 'mine'] });
-    await partly.app._recoverDraftFromTeam({ intoForm: true });
-    assert.deepEqual(partly.inputs.map((i) => i.value), ['', 'mine']);
+    const older = recovery({ onPage: true, formValues: ['Network incident record', '6'],
+        own: 'A: Network incident record B: 6', ownStash: STASH(['Network incident record', '6']), ownAt: 1500,
+        teamDoc: { ...DOC, text: 'A: Revised register B: 6', fields: ['Revised register', '6'], updatedAt: 1800 } });
+    await older.app._recoverDraftFromTeam({ intoForm: true });
+    assert.deepEqual(older.inputs.map((i) => i.value), ['Revised register', '6'], 'the untouched older copy follows');
 });
 
 test('2. the station page and the writing page share one read, and the form still fills', async () => {
@@ -239,6 +313,13 @@ test('2. the station page and the writing page share one read, and the form stil
     await Promise.all([first, second]);
     assert.equal(r.reads(), 1);
     assert.deepEqual(r.inputs.map((i) => i.value), ['worn and torn', '6']);
+});
+
+test('2. the phone saves its copy as the page hides or unloads, not a second later', () => {
+    const wired = methodBody(APP, '_ensureDraftInputWired');
+    assert.match(wired, /if \(document\.visibilityState === 'hidden'\) \{ this\._flushDraftAutosave\(\); this\._flushDraftPublish\(\); \}/);
+    assert.match(wired, /addEventListener\('pagehide', \(\) => \{ this\._flushDraftAutosave\(\); this\._flushDraftPublish\(\); \}\)/);
+    assert.match(methodBody(APP, 'saveDraft'), /this\._noteResponseSaved\(this\.currentScenario\.id, draftKey, Date\.now\(\)\);/);
 });
 
 test('2. the writing page asks on opening, and the station page once per station', () => {

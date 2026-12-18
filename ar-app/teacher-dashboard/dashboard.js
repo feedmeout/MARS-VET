@@ -3665,6 +3665,11 @@ const Dashboard = {
         // leave a doc still ACTIVE — still admitting students — with no way
         // to reach it from here.
         const endTime = new Date().toISOString();
+        // Counted before the write. While it is on its way the session
+        // listener sees the session end, shows the summary and lets the teams
+        // go; counted after, the page then said "no team joined" (Codex QA on
+        // 9a5aa64).
+        const summary = this._endSummaryFor(session, endTime);
         if (this.db) {
             const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
                 state: 'ended',
@@ -3680,8 +3685,6 @@ const Dashboard = {
             }
         }
 
-        // Counted before the teams go with the session.
-        const summary = this._endSummaryFor(session, endTime);
         this._clearClassSession();
         this._refreshClassSessionCutoff();
         this.updateSessionLockUI();
@@ -3779,6 +3782,14 @@ const Dashboard = {
      * "Waiting for Groups". Null hides it.
      */
     _showEndSummary(summary, opts) {
+        // The same lesson's summary again (the End pressed here and the
+        // session listener both show it): the teams are counted before they
+        // go, so a count taken after they went never replaces it.
+        const prior = this._endSummary;
+        if (summary && prior && prior.sessionId && prior.sessionId === summary.sessionId
+            && Number.isFinite(prior.teams) && !(summary.teams >= prior.teams)) {
+            summary = Object.assign({}, summary, { teams: prior.teams });
+        }
         this._endSummary = summary || null;
         // Kept for a reload or Back (_restoreEndedView), and the rail is
         // asked again at once: it said "All teams making progress… continue

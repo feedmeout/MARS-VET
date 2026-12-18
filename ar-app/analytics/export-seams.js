@@ -1512,13 +1512,34 @@
             'fast left Start on without a claim, and the team entry listed old roles (two Recorders); and one student ' +
             'with the app in two tabs entered the same lesson as two roles, with both roles\' private clues and two ' +
             'session_start events. Now the weekly claim record decides: each page shows the role the student holds ' +
-            'there, Start claims only a free role or the one held, a stale tab follows the record, and the team ' +
-            'entry follows the claims, an empty role included.',
+            'there, Start claims only a free role or the one held, a stale tab follows the record, a tab already in ' +
+            'the lesson leaves it when the role moves, and the team entry follows the claims, an empty role ' +
+            'included. A device whose final id was reserved after it joined keeps its seat under the provisional ' +
+            'id the team holds.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
         detection: 'Two session_start events of one student in one class session with different roles, or a team ' +
             'entry whose role no claim record holds, were written before the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'DECISION-ONE-ANSWER',
+        metric: 'decision_made (one per team decision) and the score it carries',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Two tabs of one Recorder could confirm different answers to one team decision at once: each tab ' +
+            'showed its own score and logged decision_made, while teamDecisions kept the first. Now the answer is ' +
+            'written in a transaction that keeps one already there, and a tab that finds one there shows the ' +
+            'team\'s answer and logs nothing.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two decision_made events for one team and decisionId, with different selectedOption values, were ' +
+            'written before the change; the one matching teamDecisions.optionId is the team\'s.',
         columns: {
             raw: null,
             corrected: null,
@@ -1559,7 +1580,9 @@
             'up blank on the Recorder\'s phone, whose broadcast then replaced the team\'s draft with the bare template. ' +
             'Now each is handed in once, for the ending lesson\'s station, from that station\'s own draft only, never ' +
             'another station\'s text; a blank form the writer has not typed into never replaces answers in the team\'s ' +
-            'draft, and the writer\'s phone takes the team\'s answers back when its own copy holds none.',
+            'draft, and the writer\'s phone takes the team\'s answers back when its own copy holds none. From 9a5aa64\'s ' +
+            'review on, the phone saves its copy as the page hides, a newer team draft (an emptied one included) wins over ' +
+            'an older phone copy, and tabs of one browser hand a station\'s report in, or log nothing written, once.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',

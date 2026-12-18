@@ -67,7 +67,7 @@ test('the team watch reconciles every copy of the team record, and a restored cl
     // Kept as well (Codex QA on 81b3c3d): a pick or a release that settles
     // later checks the team entry against the record last seen.
     assert.match(methodBody(APP, '_initConditionWatch'),
-        /this\._refreshTeamMembersCount\(data\);[\s\S]{0,240}this\._lastTeamDocData = data;\s*this\._reconcileMemberRole\(data\);/);
+        /this\._refreshTeamMembersCount\(data\);[\s\S]{0,240}this\._lastTeamDocData = data;[\s\S]{0,800}this\._reconcileMemberRole\(data\);/);
     assert.match(methodBody(APP, '_restoreOwnRoleClaim'), /this\._syncMemberRole\(mine\);/);
 });
 

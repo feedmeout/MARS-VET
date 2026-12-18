@@ -515,6 +515,12 @@ const SessionTimer = {
         // app._openSavedReportForCapture reopens the page on that draft only
         // (never another station's text, only on the writing device, only if
         // nothing for the station was sent), which makes the DOM current.
+        // Another tab of this browser on this station's writing page hands
+        // the report in, or says nothing was written: this one logs nothing
+        // (Codex QA on 9a5aa64, two tabs of one Recorder).
+        if (!onWritingScreen && typeof app._otherTabWritingHere === 'function' && app._otherTabWritingHere()) {
+            return;
+        }
         if (!onWritingScreen && typeof app._openSavedReportForCapture === 'function') {
             onWritingScreen = app._openSavedReportForCapture() === true;
         }
@@ -532,6 +538,12 @@ const SessionTimer = {
             // Legacy fallback if the stats helper isn't present for some reason.
             const textarea = document.getElementById('team-response');
             hasContent = !!(textarea && textarea.value.trim());
+        }
+
+        // Another tab took this station's end capture in this lesson: one
+        // report, and one research outcome, per station.
+        if (typeof app._endCaptureTakenElsewhere === 'function' && app._endCaptureTakenElsewhere()) {
+            return;
         }
 
         if (!hasContent) {
@@ -553,6 +565,11 @@ const SessionTimer = {
                     });
                 }
             } catch (e) { /* analytics must never break expiry handling */ }
+            return;
+        }
+
+        // This tab hands the station's report in; a second tab now sends nothing.
+        if (typeof app._takeEndCapture === 'function' && !app._takeEndCapture()) {
             return;
         }
 

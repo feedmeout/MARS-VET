@@ -598,22 +598,36 @@ hides or the station changes, on every keystroke via a delegated
 updatedAt}` plus `fields`/`checks`/`fieldCount`/`checkCount` when the structured
 template is on screen. Suppressed on consent withdrawal, in read-only
 revision, on the `'noteam'` channel, and once the station's report was sent
-from the device (`_stationReportSent`). A blank form the writer has not typed
-into since it opened (`_editedSinceOpen`, set by `_noteWritingInput`) is sent
-only after a read shows the document holds no work (`_teamDraftHoldsWork`; a
-failed read counts as work), so opening a report never replaces the team's
-answers with the bare template, and a fresh station still gets its first
-document for the idle-writer card.
+from the device (`_stationReportSent`). A form the writer has not typed into
+since it opened (`_editedSinceOpen`, set by `_noteWritingInput`) is sent only
+when the station has no team draft yet (`_teamDraftWritten`; a failed read
+counts as one): opening a report never sends an older copy, or the bare
+template, over the team's draft, an emptied one included, and a fresh station
+still gets its first document for the idle-writer card.
 
-Restore on the writer's device: opening the report fills the template from the
-device's saved draft (`responses` and its `__structured` stash). When that copy
-is missing or blank, `_recoverDraftFromTeam` reads this station's document once
-(shared by the station page, once per station, and the writing page) and, for
-the writing device in the research, an unsent station of the lesson, and a
-document of the same scenario and station that holds answers and is not
-submitted, saves its text and fields as the device's draft; on the writing
-page it fills the form (`_fillBlankFormFromOwnCopy`) only while nothing is
-typed and every blank is empty.
+The device's own copy: `saveDraft` saves a second after the last key and also
+as the page hides or unloads (`_flushDraftAutosave` on `visibilitychange` and
+`pagehide`), and records when (`marsvet-response-times`, beside the drafts).
+`_recoverDraftFromTeam` reads the station's document once a few seconds
+(`_readTeamDraft`, shared by the station page, once per station, the writing
+page and the broadcast check) and, for the writing device in the research, an
+unsent station of the lesson, and a document of the same scenario and station
+that is not submitted, takes it as the device's draft when the device holds
+none, or holds an older one than the document's `updatedAt`, including one the
+writer emptied (only typing empties the document, by the rule above). A copy
+saved before the times were recorded stays the device's. On the writing page,
+while nothing is typed, the form shows the device's copy
+(`_fillFormFromOwnCopy`). On Team Setup ("Continue where you left off") the
+Recorder's record of the station (`marsvet-active-scenario`) is brought up to
+the team's the same way (`_prefetchSetupDraft`), so the end can hand the report
+in without Continue.
+
+Tabs of one browser at the end: each tab records where it is
+(`marsvet-tab-<id>`, on every screen change and every 15 s, removed as it
+closes). A tab off the writing page leaves the station to a tab on it and logs
+nothing (`_otherTabWritingHere`); the first tab to hand the station's report in
+takes it for the lesson (`marsvet-end-capture-<draft id>`, `_takeEndCapture`),
+and another sends and logs nothing (`_endCaptureTakenElsewhere`).
 
 Watchers: `_subscribeTeamDraft` mirrors the document into read-only
 surfaces via `_applyDraftToReadOnlyForm`; mirrored checkboxes are `aria-disabled`

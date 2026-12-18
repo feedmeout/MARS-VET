@@ -9609,6 +9609,21 @@
         }
         window.mcGradingStudentName = mcGradingStudentName;
 
+        // The signed-in teacher's uid, waited for. "Open grading" on the live
+        // dashboard's end summary opens the hub straight on Grading, before
+        // the sign-in has been read (boot.js sets window.currentTeacher); the
+        // load then went out without the teacher scope, which the rules
+        // refuse ("Property classCode is undefined on object", Codex QA on
+        // 9a5aa64), and the page said the submissions could not be loaded.
+        // Up to 10 s, then null (the load goes on and says so if refused).
+        async function mcSignedInTeacherUid() {
+            const uid = () => (window.currentTeacher && window.currentTeacher.uid) || null;
+            for (let waited = 0; !uid() && waited < 10000; waited += 100) {
+                await new Promise((resolve) => setTimeout(resolve, 100));
+            }
+            return uid();
+        }
+
         async function mcLoadPendingSubmissions() {
             // mcLoadPendingSubmissions({ reuseReads: true }) after a grade.
             const _reuseRequested = !!(arguments[0] && arguments[0].reuseReads);
@@ -9689,7 +9704,9 @@
                 // One helper, used by all three queries: they were three
                 // copies of the same predicate, and a duplicate is how the
                 // admin case came to differ in the first place.
-                const _selfUid = window.currentTeacher?.uid || null;
+                // The signed-in teacher, waited for (mcSignedInTeacherUid).
+                const _selfUid = await mcSignedInTeacherUid();
+                if (_gen !== _mcGradingLoadGen) return;
                 const scopeToSelf = (q, field) =>
                     _selfUid ? q.where(field, '==', _selfUid) : q;
 

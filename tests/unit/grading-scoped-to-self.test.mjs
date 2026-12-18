@@ -89,7 +89,12 @@ test('a missing uid still falls through rather than querying uid=null', () => {
     const fn = GRADING();
     assert.match(fn, /_selfUid \? q\.where/,
         'the helper must guard on the uid being present');
-    assert.match(fn, /const _selfUid = window\.currentTeacher\?\.uid \|\| null;/);
+    // Rewritten on purpose (Codex QA on 9a5aa64): the uid is waited for, as
+    // "Open grading" from the live dashboard arrives before the sign-in is
+    // read; still the signed-in teacher's own uid, or null.
+    assert.match(fn, /const _selfUid = await mcSignedInTeacherUid\(\);/);
+    const wait = HUB.slice(HUB.indexOf('async function mcSignedInTeacherUid() {'));
+    assert.match(wait, /const uid = \(\) => \(window\.currentTeacher && window\.currentTeacher\.uid\) \|\| null;/);
 });
 
 // ── the sibling that was NOT a defect, so it stays that way ─────────────────

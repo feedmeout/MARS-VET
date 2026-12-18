@@ -1194,6 +1194,10 @@
         'team.membershipLost':          { en: 'Your teacher changed your team. If you were placed on another team you will join it automatically — otherwise wait to be assigned.',
                                           el: 'Ο/Η εκπαιδευτικός σου άλλαξε την ομάδα σου. Αν σε έβαλε σε άλλη ομάδα, θα μπεις σε αυτήν αυτόματα — αλλιώς περίμενε να σου οριστεί ομάδα.' },
         'team.membershipLostTitle':     { en: 'Team changed',                                               el: 'Αλλαγή ομάδας' },
+        // A page inside the lesson whose role moved to another window or device.
+        'team.roleMovedElsewhere':      { en: 'Your role changed in another window or on another device, so the lesson closed here. Team Setup shows the role you hold now.',
+                                          el: 'Ο ρόλος σου άλλαξε σε άλλο παράθυρο ή σε άλλη συσκευή, γι\' αυτό το μάθημα έκλεισε εδώ. Η οθόνη «Η ομάδα σου» δείχνει τον ρόλο που έχεις τώρα.' },
+        'team.roleMovedElsewhereTitle': { en: 'Role changed',                                               el: 'Αλλαγή ρόλου' },
         'writing.templateAria':       { en: 'Fill in the team response template',                          el: 'Συμπλήρωσε το πρότυπο απάντησης της ομάδας' },
         'panel.sharedDone':           { en: '✓ Shared!',                                                   el: '✓ Το είπες!' },
         'scenarios.noneForSubject':   { en: 'No scenarios available for the chosen subject. Please select a different subject.',

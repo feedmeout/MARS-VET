@@ -156,6 +156,10 @@ function recorder() {
         _draftWriterUid: () => 'uid-recorder',
         // Nothing sent from this station yet (the submit receipt).
         _stationReportSent: () => false,
+        // The student types into the form here (_noteWritingInput marks it).
+        _editedSinceOpen: true,
+        // The phone's own save, flushed with the broadcast (not counted here).
+        _flushDraftAutosave() {},
     });
     const fire = (bag, type, ev) => (bag[type] || []).forEach((fn) => fn(ev || {}));
     const keystroke = (ch) => { state.text += ch; fire(on.wa, 'input'); };
