@@ -507,8 +507,17 @@ const SessionTimer = {
         // the only state showWritingTask leaves behind, and it is per-location
         // by construction.
         const writingScreen = document.getElementById('writing-screen');
-        const onWritingScreen = !!(writingScreen &&
+        let onWritingScreen = !!(writingScreen &&
             writingScreen.classList && writingScreen.classList.contains('active'));
+        // Off the writing page, the station's OWN saved draft still counts:
+        // after a pause and Unlock the team is back on the station page, and
+        // a drafted report was left unsent at End (Codex QA on ff6500c).
+        // app._openSavedReportForCapture reopens the page on that draft only
+        // (never another station's text, only on the writing device, only if
+        // nothing for the station was sent), which makes the DOM current.
+        if (!onWritingScreen && typeof app._openSavedReportForCapture === 'function') {
+            onWritingScreen = app._openSavedReportForCapture() === true;
+        }
 
         let hasContent = false;
         if (!onWritingScreen) {

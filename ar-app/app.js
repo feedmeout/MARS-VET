@@ -1955,7 +1955,23 @@ class MARSVETApp {
             const shown = document.getElementById('session-expired-modal');
             if (shown && shown.getAttribute('data-kind') === 'paused' && !this._isPausedLock(newestOnClock)) {
                 this._recordLiveSessionEnded(newestOnClock);
-                if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
+                // The end's capture, which the pause did not run: the paused
+                // device's clock is stopped, so the lockout's isRunning check
+                // skipped it and the report stayed unsent (Codex QA on
+                // ff6500c). The same rule as there: an End by the teacher or a
+                // lock at the deadline hands the report in; a lesson ended
+                // because another started files nothing. One-shot through
+                // warnings.expiredShown, as there.
+                const t = window.SessionTimer;
+                const d = newestOnClock || {};
+                const at = Date.parse(d.lockedAt || d.endTime || '');
+                const ends = Number(d.liveStartTimeMs) + Number(d.durationMs);
+                const atDeadline = isFinite(at) && isFinite(ends) && at >= (ends - 5000);
+                const endedByTeacher = d.state === 'ended' && !d.endedReason;
+                if ((atDeadline || endedByTeacher) && t && t.warnings && !t.warnings.expiredShown &&
+                    typeof t.handleExpiration === 'function') {
+                    t.handleExpiration(atDeadline ? undefined : 'teacher-end');
+                } else if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
                     window.SessionTimer.showExpirationModal({});
                 }
             }
@@ -2855,6 +2871,10 @@ class MARSVETApp {
         // interesting for: the one that ran out of time.
         this._endPhaseLog('session locked');
         try { if (window.SessionTimer) window.SessionTimer.stop(); } catch (e) {}
+        // A review still open (a pause: nothing is captured) is closed as
+        // "keep editing" before the session page hides it: hidden, it never
+        // resolved and its submit stayed in progress. The draft stays.
+        try { this._cancelSubmitReview?.(); } catch (e) { /* already closed */ }
         if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
             // A pause says so: "Session Complete" told every student the lesson
             // was over while the teacher meant to go on (Codex QA, 18 Dec 2026).
@@ -10534,6 +10554,52 @@ class MARSVETApp {
             && this._collectionWithdrawn() && this._isDesignatedWriter();
     }
 
+    /**
+     * At the lesson's end, reopen the writing page on the station's saved
+     * draft so the end's capture (session-timer.js autoSubmitWriting) can
+     * send it. After a pause and Unlock the team is taken back to the
+     * station page, and a fully drafted report stayed there unsent at End:
+     * the capture read only an open writing page (Codex QA on ff6500c).
+     *
+     * Only the station's own saved draft (responses[scenario][scenario-locN]),
+     * never another station's text; only on the device that writes, in the
+     * research; only when the draft holds real content and nothing for the
+     * station was sent yet. Quiet: no reading time, no writing start.
+     * @returns {boolean} whether the page is open on such a draft
+     * @private
+     */
+    _openSavedReportForCapture() {
+        try {
+            const scen = this.currentScenario;
+            const loc = scen && scen.locations && scen.locations[this.currentLocationIndex];
+            if (!loc || !loc.writingTask) return false;
+            if (this._revisionReadOnly() || this._isScenarioCompleted(scen.id)) return false;
+            if (!this._isDesignatedWriter() || this._writerNotInResearch()) return false;
+            if (typeof this._outsideTheLesson === 'function' && this._outsideTheLesson()) return false;
+            const saved = (this.responses && this.responses[scen.id]) || {};
+            const key = scen.id + '-loc' + this.currentLocationIndex;
+            const text = String(saved[key] || '');
+            if (!text || !this._hasRealWrittenContent(text, saved[key + '__structured'] || null)) return false;
+            if (this._stationReportSent()) return false;
+            this._openingForCapture = true;
+            try { this.showWritingTask(); } finally { this._openingForCapture = false; }
+            const screen = document.getElementById('writing-screen');
+            return !!(screen && screen.classList && screen.classList.contains('active'));
+        } catch (e) { return false; }
+    }
+
+    /** Was the report of the station on screen already sent from this device? @private */
+    _stationReportSent() {
+        const key = this._writingSubmitKey();
+        if (key && this._submittedLocations && this._submittedLocations.has(key)) return true;
+        try {
+            const docId = this._teamDraftIdFor(this.currentScenario.id, this.currentLocationIndex);
+            if (this._submissionReceipts && this._submissionReceipts.get(docId)) return true;
+            if (localStorage.getItem('marsvet-submitted-' + docId)) return true;
+        } catch (e) { /* no receipt to read */ }
+        return false;
+    }
+
     /** What that writer is told, on the page and at Submit. @private */
     _reportNotSentText() {
         return window.i18nT('writing.notInResearchWriter',
@@ -11827,6 +11893,10 @@ class MARSVETApp {
     showWritingTask() {
         const location = this.currentScenario.locations[this.currentLocationIndex];
         const task = location.writingTask;
+        // Quiet: reopened by the lesson's end to send the station's saved
+        // draft (_openSavedReportForCapture sets the flag around the call),
+        // not by the student: no reading time and no writing start are logged.
+        const quiet = this._openingForCapture === true;
 
         if (!task) {
             mvAlert(window.i18nT('app.noWritingTask', 'No writing task for the current location'));
@@ -11834,7 +11904,7 @@ class MARSVETApp {
         }
 
         // Track reading time (time spent before opening writing task)
-        if (this.locationStartTime && window.LA) {
+        if (!quiet && this.locationStartTime && window.LA) {
             const readingTime = Math.round((Date.now() - this.locationStartTime) / 1000);
             window.LA.trackTaskPhaseTime(this.currentLocationIndex, 'reading', readingTime);
         }
@@ -11862,7 +11932,7 @@ class MARSVETApp {
         const staleCarried = document.getElementById('writing-carried-draft');
         if (staleCarried) staleCarried.remove();
 
-        if (window.LA) {
+        if (!quiet && window.LA) {
             window.LA.trackWritingEvent('start', {
                 locationIndex: this.currentLocationIndex,
                 taskType: task.type
@@ -13958,7 +14028,25 @@ class MARSVETApp {
      */
     async submitWritingTask(isAutoSubmit = false) {
         if (this._submitting) {
-            return;
+            // The lesson's end (the deadline, the teacher's End) while the
+            // student's own Submit waits on its review ("Submit your team's
+            // response?"): nothing has been sent, and the end returned here
+            // and captured nothing; the Session Complete page then hid the
+            // review, which never resolved, so _submitting stayed true (Codex
+            // QA on ff6500c). The review is closed as "keep editing", its
+            // submit ends, and the end's own capture runs. A submission past
+            // its review (the student confirmed, the write is on its way) has
+            // no review to close: the end leaves it be, so nothing is filed
+            // twice.
+            if (isAutoSubmit && typeof this._cancelSubmitReview === 'function') {
+                const cancel = this._cancelSubmitReview;
+                this._cancelSubmitReview = null;
+                try { cancel(); } catch (e) { /* already closed */ }
+                try { await this._submitInFlight; } catch (e) { /* it ended either way */ }
+                if (this._submitting) return;
+            } else {
+                return;
+            }
         }
         this._submitting = true;
         // Lock the control on the SAME TICK as the tap.
@@ -13980,8 +14068,10 @@ class MARSVETApp {
         const alreadyLocked = !!(btn && btn.disabled);
         if (btn) btn.disabled = true;
         try {
-            return await this._submitWritingTaskInner(isAutoSubmit);
+            this._submitInFlight = this._submitWritingTaskInner(isAutoSubmit);
+            return await this._submitInFlight;
         } finally {
+            this._submitInFlight = null;
             this._submitting = false;
             // Hand the button back ONLY if nothing downstream claimed it. The
             // pending path sets dataset.pending and the auto-submit path sets

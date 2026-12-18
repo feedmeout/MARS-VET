@@ -390,10 +390,20 @@ numbers.
   `autoSubmitAt` gets **no** correction and expires immediately; modest skew is
   left alone, being indistinguishable from joining late. `getElapsed()` floors at
   0 and subtracts `clockSkewMs`.
-- **Expiry** (`handleExpiration`) is one-shot. `autoSubmitWriting()` runs only
-  when the writing screen is active — stale inputs from a previous location must
-  not be filed under the current index — and reads whichever surface is live
-  (`#team-response` free text or `#structured-response` for HIGH scaffolding).
+- **Expiry** (`handleExpiration`) is one-shot. `autoSubmitWriting()` reads
+  the writing screen when it is active — stale inputs from a previous location
+  must not be filed under the current index — and reads whichever surface is
+  live (`#team-response` free text or `#structured-response` for HIGH
+  scaffolding). Off that screen it asks `app._openSavedReportForCapture()`,
+  which reopens the page quietly (no reading time, no writing start) on the
+  station's OWN saved draft (`responses[scenario][scenario-locN]`), only on the
+  writing device in the research and only when nothing for the station was sent
+  (`_stationReportSent`): after a pause and Unlock the team is back on the
+  station page. Under Submit's open review the end closes the review as "keep
+  editing" (`_cancelSubmitReview`) and captures; a submission past its review is
+  left alone. End during a pause runs `handleExpiration` from the snapshot
+  branch that moves the paused page on, since the paused clock is stopped
+  (seam `END-CAPTURE-ANY-PAGE`).
   Empty logs `session_expired_no_submission` instead of a junk row; non-empty
   does a silent `saveDraft(true)` then `app.submitWritingTask(true)`. Then
   `app._endPhaseLog('session expired')`, the `session_expired` LA event, and the

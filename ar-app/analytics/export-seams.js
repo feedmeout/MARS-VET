@@ -1523,6 +1523,27 @@
             flag: null
         },
         notFolded: 'No correction is applied to stored records; the app reads the week from the id.'
+    }, {
+        id: 'END-CAPTURE-ANY-PAGE',
+        metric: 'which reports the lesson\'s end hands in (writing_submission at the deadline or the teacher\'s End; ' +
+            'session_expired_no_submission)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The end of a lesson (the deadline, the teacher\'s End) hands in the team\'s unsent report, as decided ' +
+            'on 12 Dec 2026. Before, it did so only when the Recorder had the writing page open: a report whose Submit ' +
+            'review was open at the end, a drafted report left on the station page (as after a pause and Unlock), and ' +
+            'any report at an End during a pause were not handed in, and devices logged session_expired_no_submission. ' +
+            'Now each is handed in once, from the station\'s own saved draft only, never another station\'s text.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. From the change on, fewer session_expired_no_submission rows stand beside a ' +
+            'drafted report that the end left unsent.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Reports the end left unsent before the change have no writing_submission.'
     }],
     };
     }
