@@ -181,7 +181,13 @@
         // work), and the banner's button sat above it out of reach, clearing
         // only the class link (Codex QA, 18 Dec 2026). Later it is offered
         // as before.
-        const withholdAction = (isActive && lessonClock) || isPaused || (isEnded && lessonJustEnded());
+        // The device's marker, or the session record's own end time (End's
+        // endTime, the deadline lock's lockedAt): the banner's snapshot can
+        // arrive before app.js writes the marker, and it was drawn with the
+        // button then and kept it (Codex QA on ff6500c, after Lock, Unlock
+        // and End, on both devices that had opened AR).
+        const withholdAction = (isActive && lessonClock) || isPaused ||
+            (isEnded && (lessonJustEnded() || state.endedRecently === true));
         banner.innerHTML = `
             <span class="srb-icon" aria-hidden="true">${isActive ? '●' : '■'}</span>
             <span class="srb-text">
@@ -253,11 +259,13 @@
                 const data = doc.data() || {};
                 const status = (data.state || 'active').toLowerCase();
                 const ends = Number(data.liveStartTimeMs) + Number(data.durationMs);
+                const endedAt = Date.parse(data.endTime || data.lockedAt || '');
                 renderBanner({
                     ...state,
                     className: data.className || state.className,
                     status: status === 'active' ? 'active' : status,
                     lessonClockOpen: isFinite(ends) && ends > Date.now(),
+                    endedRecently: isFinite(endedAt) && (Date.now() - endedAt) < 6 * 60 * 60 * 1000,
                 });
             }, (err) => {
                 console.warn('[SessionResume] snapshot error:', err);

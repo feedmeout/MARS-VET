@@ -28,8 +28,8 @@ test.use({ fakeFirebase: { user: null } });
 const MIN = 60 * 1000;
 
 /** The device linked to a class session in the given state, its clock `startedAgo` ms old. */
-async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, cache = false, endedMarker = false }) {
-    await page.addInitScript(({ state, startedAgo, duration, cache, endedMarker }) => {
+async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, cache = false, endedMarker = false, endedAgo = null }) {
+    await page.addInitScript(({ state, startedAgo, duration, cache, endedMarker, endedAgo }) => {
         if (endedMarker) {
             localStorage.setItem('marsvet-live-session-ended', JSON.stringify({
                 sessionId: 'sess_lock', classId: 'class_e2e', endedAt: Date.now() - 60 * 1000, midLesson: false,
@@ -41,6 +41,7 @@ async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, 
         fs.classSessions.sess_lock = {
             state, className: 'E2E Class', classCode: 'E2E', liveStartTimeMs: start, durationMs: duration,
         };
+        if (endedAgo !== null) fs.classSessions.sess_lock.endTime = new Date(Date.now() - endedAgo).toISOString();
         localStorage.setItem('__fakefs', JSON.stringify(fs));
         localStorage.setItem('marsvet-active-class-session', JSON.stringify({
             sessionId: 'sess_lock', classCode: 'E2E', className: 'E2E Class', scenarioId: 'tourism-02',
@@ -51,7 +52,7 @@ async function linked(page, { state, startedAgo = 5 * MIN, duration = 45 * MIN, 
             }));
         }
         localStorage.setItem('mars-vet:tour-seen-v1', '1');
-    }, { state, startedAgo, duration, cache, endedMarker });
+    }, { state, startedAgo, duration, cache, endedMarker, endedAgo });
     await page.goto('/index.html', { waitUntil: 'load' });
 }
 
@@ -80,6 +81,15 @@ test('right after End, the Session Complete page holds the next step: the banner
     // Codex QA on 7ea9884: "Continue independently" sat above the page, out
     // of reach, and only cleared the class link.
     await linked(page, { state: 'ended', startedAgo: 20 * MIN, endedMarker: true });
+    await expect(banner(page)).toContainText('Your class session has ended.');
+    await page.waitForTimeout(300);
+    await expect(banner(page).locator('[data-srb-action]')).toHaveCount(0);
+});
+
+test('right after End, before the device writes its marker: the record\'s own end time withholds the button', async ({ page }) => {
+    // Codex QA on ff6500c: after Lock, Unlock and End the devices that had
+    // opened AR kept the button; the banner was drawn before the marker.
+    await linked(page, { state: 'ended', startedAgo: 20 * MIN, endedAgo: MIN });
     await expect(banner(page)).toContainText('Your class session has ended.');
     await page.waitForTimeout(300);
     await expect(banner(page).locator('[data-srb-action]')).toHaveCount(0);
