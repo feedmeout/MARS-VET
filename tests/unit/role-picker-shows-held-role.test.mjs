@@ -40,10 +40,27 @@ test('a held role fills a blank picker, and Start agrees with it', () => {
     assert.equal(p.btn.disabled, false);
 });
 
-test('a different pick still being claimed is left as it is', () => {
+test('a different pick still being claimed is left as it is, and Start waits for it', () => {
     const p = page('narrator');
-    p.run({ currentRole: 'critic' });
+    p.run({ currentRole: 'critic', _claimPending: 'narrator' });
     assert.equal(p.sel.value, 'narrator');
+    assert.equal(p.btn.disabled, true, 'no Start under the old role while the new one is on its way');
+});
+
+test('settled, a different role on show gives way to the role held (Codex QA on c93ea2d)', () => {
+    // The device showed Narrator with Start enabled while its claim, its team
+    // entry and currentRole said Critic; Start entered it as the Critic.
+    const p = page('narrator');
+    p.run({ currentRole: 'critic', _claimPending: null });
+    assert.equal(p.sel.value, 'critic');
+    assert.equal(p.btn.disabled, false);
+});
+
+test('settled with no role held, a refused pick leaves the picker blank', () => {
+    const p = page('narrator');
+    p.run({ currentRole: '', _claimPending: null });
+    assert.equal(p.sel.value, '');
+    assert.equal(p.btn.disabled, true);
 });
 
 test('no role held: the picker stays blank and Start stays off', () => {

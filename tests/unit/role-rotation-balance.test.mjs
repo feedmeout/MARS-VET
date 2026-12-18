@@ -287,6 +287,9 @@ function claimHarness({ me, members, docs, week, claims }) {
     vm.createContext(ctx);
     vm.runInContext('var app = {\n'
         + method(APP, '_claimRole') + ',\n'
+        + method(APP, '_claimRoleNow') + ',\n'
+        + method(APP, '_heldClaimRole') + ',\n'
+        + method(APP, '_backToHeldRole') + ',\n'
         + method(APP, '_claimDocWeek') + ',\n'
         + method(APP, '_rotationSeatCheck') + ',\n'
         + method(APP, '_logForcedRepeat') + ',\n'
@@ -366,7 +369,9 @@ test('app.js, run for real: a 2-member team cannot take the other half of a held
 });
 
 test('app.js: _claimRole asks the matching check inside the claim transaction', () => {
-    const fn = method(APP, '_claimRole');
+    // The transaction moved into _claimRoleNow (18 Dec 2026); _claimRole is
+    // the wrapper that lets one claim at a time decide.
+    const fn = method(APP, '_claimRoleNow');
     assert.match(fn, /this\._rotationSeatCheck\(role, roles\)/, 'checked against the fresh claims');
     assert.match(fn, /throw new Error\('role-reserved'\)/);
     assert.match(fn, /onboard\.role\.reservedToast/, 'a refused claim explains itself');

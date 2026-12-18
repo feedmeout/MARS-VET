@@ -1287,24 +1287,28 @@ class MARSVETApp {
 
     updateStartButton() {
         const btn = document.getElementById('start-btn');
-        // The picker shows the role the device holds. A coordination re-init
-        // (the unconfirmed record giving way to the class week's) cleared the
-        // select while a claim was on its way; the claim then landed and set
-        // currentRole, and the student read "Choose Role" beside an enabled
-        // Start (Codex QA, 18 Dec 2026). One way only, and only into a blank
-        // select: a different pick still being claimed is never overwritten.
+        // The picker shows the role the device holds (currentRole, which a
+        // settled claim keeps equal to the record's). A coordination re-init
+        // cleared the select while a claim was on its way, and the student
+        // read "Choose Role" beside an enabled Start; with picks racing, a
+        // refused one stayed on screen beside the role actually held (Codex
+        // QA, 18 Dec 2026). Never while a claim is on its way: the student's
+        // pick being claimed is left as it is, and Start waits for it.
+        const claiming = this._claimPending !== null && this._claimPending !== undefined;
         try {
             const sel = document.getElementById('role-select');
-            if (sel && this.currentRole && !sel.value &&
-                Array.from(sel.options || []).some((o) => o.value === this.currentRole)) {
-                sel.value = this.currentRole;
+            const want = this.currentRole || '';
+            if (sel && !claiming && sel.value !== want &&
+                (want === '' || Array.from(sel.options || []).some((o) => o.value === want))) {
+                sel.value = want;
             }
         } catch (e) { /* the picker is display only here */ }
         const teamReady = !!(this.teamVerified && this.teamName);
         // Guests are untracked SOLO users: they are never rostered, so
         // requiring a verified team dead-ended them on Team Setup forever.
         // Subject + role is enough for the guest solo path.
-        btn.disabled = !(this.currentSpecialization && this.currentRole && (teamReady || this._isGuestSolo()));
+        btn.disabled = claiming ||
+            !(this.currentSpecialization && this.currentRole && (teamReady || this._isGuestSolo()));
     }
 
     // A guest (declined/withdrawn consent) with no team runs the app as an
@@ -3897,6 +3901,8 @@ class MARSVETApp {
         const sel = document.getElementById('role-select');
         if (sel) sel.value = mine;
         this.updateStartButton();
+        // The team entry too: a restored claim never reached members[].role.
+        this._syncMemberRole(mine);
     }
 
     // Grey out roles a teammate already holds for the week AND roles the
@@ -3985,7 +3991,47 @@ class MARSVETApp {
     // teammate grabbed it first or the student already played it earlier in
     // the cycle — the picker reverts and nudges another choice.
     // Returns true when the pick may stand, false when it was rejected.
+    //
+    // One claim at a time decides. Codex QA on c93ea2d, four devices
+    // switching roles in a ring 70 ms apart: one device SHOWED Narrator with
+    // Start enabled while its claim record, its team entry and currentRole
+    // all said Critic, and Start entered it as the Critic. So: while a claim
+    // is on its way Start is off; a newer pick supersedes an older one still
+    // on its way (the older writes nothing and changes nothing here); a
+    // refused pick goes back to the role the record still holds; and once
+    // the latest claim settles the picker shows currentRole, the role the
+    // record holds and the role Start enters.
     async _claimRole(role, again = false) {
+        const seq = this._claimSeq = (this._claimSeq || 0) + 1;
+        this._claimPending = role || '';
+        this.updateStartButton();
+        try {
+            return await this._claimRoleNow(role, again, seq);
+        } finally {
+            if (seq === this._claimSeq) {
+                this._claimPending = null;
+                const sel = document.getElementById('role-select');
+                if (sel && sel.value !== (this.currentRole || '')) sel.value = this.currentRole || '';
+                this.updateStartButton();
+            }
+        }
+    }
+
+    /** The role the claim record (as last read) holds for this student, or null. @private */
+    _heldClaimRole() {
+        const claims = this._roleClaims || {};
+        return Object.keys(claims).find((r) => claims[r] === this.studentId) || null;
+    }
+
+    /** A refused pick: the device holds, shows and would enter the role the record still holds, or none. @private */
+    _backToHeldRole(held, sel) {
+        this.currentRole = held || '';
+        this._roleClaimWeek = held ? this.getCurrentWeek() : null;
+        if (sel) sel.value = this.currentRole;
+        this.updateStartButton();
+    }
+
+    async _claimRoleNow(role, again, seq) {
         const sel = document.getElementById('role-select');
         if (!role) {   // cleared selection — release any claim I held
             this._pendingRoleClaim = null;
@@ -4022,7 +4068,7 @@ class MARSVETApp {
             : !window.TeamSize.usesStandaloneCritic(this._rosterMembers(), this.teamId);
         if (role === 'critic' && noCriticClaim) {
             this._pendingRoleClaim = null;
-            this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();
+            this._backToHeldRole(this._heldClaimRole(), sel);
             this._roleToast(window.i18nT('onboard.role.criticWithRecorderToast',
                 'In a team of 2 the Critic goes with the Recorder — pick the Recorder to hold both.'));
             return false;
@@ -4031,7 +4077,7 @@ class MARSVETApp {
         // cycle can't be re-picked until every role slot has been visited.
         if (this._effectiveMarkedOutRoles().indexOf(role) !== -1) {
             this._pendingRoleClaim = null;
-            this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();
+            this._backToHeldRole(this._heldClaimRole(), sel);
             this._roleToast(window.i18nT('onboard.role.playedToast',
                 'You already had the role in an earlier week — choose one you have not tried.'));
             return false;
@@ -4054,15 +4100,20 @@ class MARSVETApp {
         const refWeek = this._claimDocWeek(ref);
         const myId = this.studentId;
         let seat = null;
+        let heldBefore = null;
         try {
             await db.runTransaction(async (tx) => {
                 const snap = await tx.get(ref);
+                // A newer pick on this device took over while this one was on
+                // its way: it writes nothing (the newer one decides).
+                if (seq !== undefined && seq !== this._claimSeq) throw new Error('superseded');
                 // The coordination moved on while the claim was on its way:
                 // nothing goes into the record it left.
                 // (By id: a re-init of the same week makes a new reference.)
                 if (!this._roleCoordRef || this._roleCoordRef.id !== ref.id) throw new Error('week-moved');
                 const data = (snap.exists && snap.data()) ? snap.data() : {};
                 const roles = Object.assign({}, data.roles || {});
+                heldBefore = Object.keys(roles).find((r) => roles[r] === myId) || null;
                 if (roles[role] && roles[role] !== myId) throw new Error('role-taken');
                 // The constrained picker's team-level half, against the
                 // FRESH claims: refuse a claim that leaves a rostered,
@@ -4079,6 +4130,9 @@ class MARSVETApp {
                 const payload = { teamId: this.teamId, week: refWeek, roles: roles, teamSize: this._teamSizeForGating(), updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
                 if (snap.exists) tx.update(ref, payload); else tx.set(ref, payload);
             });
+            // Written, but a newer pick took over meanwhile: that one decides
+            // what this device holds and shows.
+            if (seq !== undefined && seq !== this._claimSeq) return false;
             this._pendingRoleClaim = null;
             this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
             // The claims doc is the coordination truth, but downstream
@@ -4092,6 +4146,8 @@ class MARSVETApp {
             if (seat && seat.repeat) this._logForcedRepeat(role, seat);
             return true;
         } catch (err) {
+            if (err && err.message === 'superseded') return false;
+            if (seq !== undefined && seq !== this._claimSeq) return false;
             if (err && err.message === 'week-moved') {
                 // The unconfirmed record ({teamId}_wpending) gave way to the
                 // confirmed week's: claim once more where the team now is,
@@ -4107,14 +4163,17 @@ class MARSVETApp {
             }
             if (err && err.message === 'role-taken') {
                 this._pendingRoleClaim = null;
-                this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();
+                // Back to what the record still holds for the student (their
+                // earlier pick this week, or none): the refused role is not
+                // theirs, so it is neither shown nor entered.
+                this._backToHeldRole(heldBefore, sel);
                 this._roleToast(window.i18nT('onboard.role.takenToast',
                     'A teammate just took that role — pick another.'));
                 return false;
             }
             if (err && err.message === 'role-reserved') {
                 this._pendingRoleClaim = null;
-                this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();
+                this._backToHeldRole(heldBefore, sel);
                 this._roleToast(window.i18nT('onboard.role.reservedToast',
                     'A teammate still needs that role to try every role once — pick another one you have not had yet.'));
                 return false;
@@ -4253,6 +4312,28 @@ class MARSVETApp {
         } catch (e) {
             console.warn('[roleCoord] member-role mirror failed (claims doc still authoritative):', e);
         }
+    }
+
+    /**
+     * Keep the student's team entry (members[].role) to the role the claim
+     * record holds for them. _syncMemberRole updates an entry that is
+     * already there: a claim that landed before the device's own join write
+     * found none, and the join then wrote the student with role null, which
+     * stayed until Start (Codex QA on c93ea2d, quickAgain and bannerTime). The
+     * team watch hands every copy of the team record here; a settled claim
+     * that the entry does not show is written once more. Nothing while a
+     * claim is on its way.
+     * @private
+     */
+    _reconcileMemberRole(data) {
+        try {
+            if (!data || !Array.isArray(data.members) || !this.studentId || !this.currentRole) return;
+            if (this._claimPending !== null && this._claimPending !== undefined) return;
+            if (this._heldClaimRole() !== this.currentRole) return;
+            const me = data.members.find((m) => m && typeof m === 'object' && m.id === this.studentId);
+            if (!me || me.role === this.currentRole) return;
+            this._syncMemberRole(this.currentRole);
+        } catch (e) { /* the claim record stays authoritative */ }
     }
 
     // True when the CURRENT device is a PAPER-arm student. Authoritative: also reads
@@ -4431,6 +4512,7 @@ class MARSVETApp {
                         // re-deriving through a cache that is the stale thing.
                         this._refreshTeamMirrorFromDoc(data);
                         this._refreshTeamMembersCount(data);
+                        this._reconcileMemberRole(data);
                         const cond = data.condition;
                         if (cond) this._cacheTeamCondition(cond);
                         if (!cond || !window.ConditionSystem) return;

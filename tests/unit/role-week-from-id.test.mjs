@@ -59,6 +59,9 @@ function harness({ refId, week, onGet = () => {} }) {
     vm.createContext(ctx);
     vm.runInContext('var app = {\n'
         + method(APP, '_claimRole') + ',\n'
+        + method(APP, '_claimRoleNow') + ',\n'
+        + method(APP, '_heldClaimRole') + ',\n'
+        + method(APP, '_backToHeldRole') + ',\n'
         + method(APP, '_claimDocWeek') + ',\n'
         + method(APP, '_rotationSeatCheck') + ',\n'
         + method(APP, '_logForcedRepeat') + ',\n'
@@ -158,4 +161,49 @@ test('the history reads each record\'s week from its id, so a drifted record cou
     assert.deepEqual([...RR.buildRoleHistory([drifted], 'A', 3)], [], 'as stored: Week 2 is lost');
     assert.deepEqual([...RR.buildRoleHistory([Object.assign({}, drifted, { week: 2 })], 'A', 3)], ['recorder'],
         'read off the id: Week 2 counts');
+});
+
+// ── picks racing on one device and across the team (Codex QA on c93ea2d) ─────
+//
+// Four devices switched roles in a ring 70 ms apart; one SHOWED Narrator with
+// Start enabled while its claim, its team entry and currentRole said Critic.
+// One claim at a time decides; a refused pick goes back to the role held; the
+// settled picker shows it.
+
+test('a refused pick goes back to the role the record still holds, shown and held', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    h.store.T001_w2 = { week: 2, roles: { critic: 'A', narrator: 'B' } };
+    h.app._roleClaims = { critic: 'A', narrator: 'B' };
+    h.app.currentRole = 'critic';
+    h.sel.value = 'narrator';            // the student's new pick
+    assert.equal(await h.app._claimRole('narrator'), false);
+    assert.equal(h.app.currentRole, 'critic');
+    assert.equal(h.sel.value, 'critic', 'the refused role is not left on show');
+    assert.equal(h.store.T001_w2.roles.critic, 'A', 'the record is untouched');
+});
+
+test('a newer pick supersedes one still on its way: the older writes nothing', async () => {
+    let second = null;
+    const h = harness({
+        refId: 'T001_w2', week: 2,
+        onGet: (app, n) => { if (n === 1) { second = app._claimRole('navigator'); } },
+    });
+    h.store.T001_w2 = { week: 2, roles: { critic: 'A' } };
+    h.app._roleClaims = { critic: 'A' };
+    h.app.currentRole = 'critic';
+    const first = await h.app._claimRole('narrator');
+    assert.equal(first, false, 'the older pick decides nothing');
+    assert.equal(await second, true);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2.roles)), { navigator: 'A' });
+    assert.equal(h.app.currentRole, 'navigator');
+    assert.equal(h.sel.value, 'navigator');
+    assert.equal(h.app._claimPending, null, 'settled');
+});
+
+test('while a claim is on its way, the device reads as claiming (Start waits)', async () => {
+    let during = null;
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: (app) => { during = app._claimPending; } });
+    await h.app._claimRole('recorder');
+    assert.equal(during, 'recorder');
+    assert.equal(h.app._claimPending, null);
 });

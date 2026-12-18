@@ -95,6 +95,8 @@ test('_applyClassTrack still bails out when the class has no usable track', () =
 test('Start remains gated on subject + role (unchanged)', () => {
     // Guests reach Start via the picker; rostered students via the class track.
     // Either way the Start gate is untouched by an earlier fix.
-    assert.ok(app.includes('btn.disabled = !(this.currentSpecialization && this.currentRole && (teamReady || this._isGuestSolo()));'),
+    // Rewritten on purpose (18 Dec 2026): Start also waits while a role claim
+    // is on its way (Codex QA on c93ea2d); the subject + role gate is the same.
+    assert.ok(app.includes('btn.disabled = claiming ||\n            !(this.currentSpecialization && this.currentRole && (teamReady || this._isGuestSolo()));'),
         'the Start gate must be unchanged');
 });
