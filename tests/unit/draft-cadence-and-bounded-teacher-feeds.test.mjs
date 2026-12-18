@@ -107,8 +107,9 @@ function fakeClock(startMs) {
 
 const DRAFT_METHODS = [
     '_publishDraft() {', '_draftLocationKey() {', '_flushDraftPublish() {',
-    '_cancelDraftPublish() {', '_sendDraftNow() {', '_ensureDraftInputWired() {',
+    '_cancelDraftPublish() {', '_sendDraftNow(opts = {}) {', '_ensureDraftInputWired() {',
     '_teamDraftId() {', '_teamDraftIdFor(scenarioId, locationIndex) {',
+    '_formHoldsNoWork(fields, checks, text) {',
 ];
 
 function recorder() {
@@ -153,6 +154,8 @@ function recorder() {
         _getDb: () => db,
         collectWritingResponse: () => state.text,
         _draftWriterUid: () => 'uid-recorder',
+        // Nothing sent from this station yet (the submit receipt).
+        _stationReportSent: () => false,
     });
     const fire = (bag, type, ev) => (bag[type] || []).forEach((fn) => fn(ev || {}));
     const keystroke = (ch) => { state.text += ch; fire(on.wa, 'input'); };

@@ -1504,6 +1504,28 @@
         },
         notFolded: 'Nothing to fold: no logged value changes.'
     }, {
+        id: 'ROLE-HELD-ONE',
+        metric: 'the role a student enters a lesson with (sessions.role, session_start, roleRotationHistory, team members)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'On Team Setup a page could show a role the student did not hold: the loser of two picks for one ' +
+            'seat saw a blank picker with Start off while holding their own role; a role cleared and picked again ' +
+            'fast left Start on without a claim, and the team entry listed old roles (two Recorders); and one student ' +
+            'with the app in two tabs entered the same lesson as two roles, with both roles\' private clues and two ' +
+            'session_start events. Now the weekly claim record decides: each page shows the role the student holds ' +
+            'there, Start claims only a free role or the one held, a stale tab follows the record, and the team ' +
+            'entry follows the claims, an empty role included.',
+        fixCommittedUtc: '2026-12-18',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two session_start events of one student in one class session with different roles, or a team ' +
+            'entry whose role no claim record holds, were written before the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
         id: 'ROLE-WEEK-FROM-ID',
         metric: 'which roles a student may pick in a week of the six-week rotation (roleRotationHistory, sessions.role)',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
@@ -1532,7 +1554,12 @@
             'on 12 Dec 2026. Before, it did so only when the Recorder had the writing page open: a report whose Submit ' +
             'review was open at the end, a drafted report left on the station page (as after a pause and Unlock), and ' +
             'any report at an End during a pause were not handed in, and devices logged session_expired_no_submission. ' +
-            'Now each is handed in once, from the station\'s own saved draft only, never another station\'s text.',
+            'Nor was a report when the Recorder was in the AR view, had reloaded, or was back on Team Setup ' +
+            '(browser Back, "Continue where you left off") at the end; and a report reopened after a reload could come ' +
+            'up blank on the Recorder\'s phone, whose broadcast then replaced the team\'s draft with the bare template. ' +
+            'Now each is handed in once, for the ending lesson\'s station, from that station\'s own draft only, never ' +
+            'another station\'s text; a blank form the writer has not typed into never replaces answers in the team\'s ' +
+            'draft, and the writer\'s phone takes the team\'s answers back when its own copy holds none.',
         fixCommittedUtc: '2026-12-18',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',

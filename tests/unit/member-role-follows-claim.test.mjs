@@ -24,10 +24,10 @@ import { appSource, loadMethod, methodBody } from './source.mjs';
 
 const APP = appSource();
 
-function reconcile({ role = 'recorder', claims = { recorder: 'S001' }, pending = null, members }) {
+function reconcile({ role = 'recorder', claims = { recorder: 'S001' }, pending = null, loaded = true, members }) {
     const synced = [];
     const self = {
-        studentId: 'S001', currentRole: role, _claimPending: pending, _roleClaims: claims,
+        studentId: 'S001', currentRole: role, _claimPending: pending, _roleClaims: claims, _roleClaimsLoaded: loaded,
         _heldClaimRole: loadMethod(APP, '_heldClaimRole'),
         _syncMemberRole: (r) => synced.push(r),
     };
@@ -45,12 +45,39 @@ test('nothing to do when the entry agrees, the student is not in the list yet, o
     assert.deepEqual(reconcile({ pending: 'critic', members: [{ id: 'S001', role: null }] }), []);
 });
 
-test('nothing written for a role the record does not hold for the student', () => {
+// Rewritten on purpose (Codex QA on 81b3c3d, plainRelease): the entry follows
+// the claim record, none included. All four cleared their picks, the record
+// was empty, yet all four old roles stayed in members; S004 then took the
+// Recorder and S001 and S004 both read Recorder there.
+test('a cleared claim clears the entry too: no stale role beside a teammate who took it', () => {
+    assert.deepEqual(reconcile({ role: '', claims: { recorder: 'S004' }, members: [{ id: 'S001', role: 'recorder' }] }), [null]);
+    assert.deepEqual(reconcile({ role: '', claims: {}, members: [{ id: 'S001', role: 'critic' }] }), [null]);
+});
+
+test('the entry follows the record, not the device\'s own idea of the role', () => {
+    assert.deepEqual(reconcile({ role: 'critic', claims: { recorder: 'S001' }, members: [{ id: 'S001', role: 'critic' }] }), ['recorder']);
     assert.deepEqual(reconcile({ claims: { recorder: 'S004' }, members: [{ id: 'S001', role: null }] }), []);
-    assert.deepEqual(reconcile({ role: '', members: [{ id: 'S001', role: 'critic' }] }), []);
+});
+
+test('nothing before the record has been read', () => {
+    assert.deepEqual(reconcile({ loaded: false, claims: {}, members: [{ id: 'S001', role: 'critic' }] }), []);
 });
 
 test('the team watch reconciles every copy of the team record, and a restored claim is mirrored', () => {
-    assert.match(methodBody(APP, '_initConditionWatch'), /this\._refreshTeamMembersCount\(data\);\s*this\._reconcileMemberRole\(data\);/);
+    // Kept as well (Codex QA on 81b3c3d): a pick or a release that settles
+    // later checks the team entry against the record last seen.
+    assert.match(methodBody(APP, '_initConditionWatch'),
+        /this\._refreshTeamMembersCount\(data\);[\s\S]{0,240}this\._lastTeamDocData = data;\s*this\._reconcileMemberRole\(data\);/);
     assert.match(methodBody(APP, '_restoreOwnRoleClaim'), /this\._syncMemberRole\(mine\);/);
+});
+
+test('the team entry follows when a pick settles and when the claim record changes, not only on a team-record change', () => {
+    // Four phones clearing at once: one team-entry write could fail after
+    // its retries, and an old role stayed there with nothing to follow.
+    const claim = methodBody(APP, '_claimRole');
+    assert.match(claim, /if \(seq === this\._claimSeq\) \{[\s\S]*this\._reconcileMemberRole\(this\._lastTeamDocData\);/);
+    const init = methodBody(APP, '_initRoleCoordination');
+    assert.match(init, /this\._settleRoleToRecord\(\);\s*if \(typeof this\._reconcileMemberRole === 'function'\) this\._reconcileMemberRole\(this\._lastTeamDocData\);/);
+    const sync = methodBody(APP, '_syncMemberRole');
+    assert.match(sync, /if \(!opts\.retried\) \{[\s\S]*this\._syncMemberRole\(this\._heldClaimRole\(\) \|\| null, \{ retried: true \}\);/);
 });

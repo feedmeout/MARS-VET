@@ -401,9 +401,14 @@ numbers.
   (`_stationReportSent`): after a pause and Unlock the team is back on the
   station page. Under Submit's open review the end closes the review as "keep
   editing" (`_cancelSubmitReview`) and captures; a submission past its review is
-  left alone. End during a pause runs `handleExpiration` from the snapshot
-  branch that moves the paused page on, since the paused clock is stopped
-  (seam `END-CAPTURE-ANY-PAGE`).
+  left alone. Every end path calls `app._captureAtLessonEnd`, which runs
+  `handleExpiration` once (`warnings.expiredShown`) whether or not the clock
+  is running: End during a pause, from the AR view (the AR page sends the
+  student back to the app), after a reload, and on Team Setup after browser
+  Back. With no station in memory, `_restoreStationForCapture` takes the one in
+  `marsvet-active-scenario`, only for the ending lesson's scenario, with the
+  role kept there, and starts the analytics session so the report reaches
+  Grading (seam `END-CAPTURE-ANY-PAGE`).
   Empty logs `session_expired_no_submission` instead of a junk row; non-empty
   does a silent `saveDraft(true)` then `app.submitWritingTask(true)`. Then
   `app._endPhaseLog('session expired')`, the `session_expired` LA event, and the
@@ -592,7 +597,23 @@ hides or the station changes, on every keystroke via a delegated
 `{teamId, scenarioId, locationIndex, text (sliced to 48000), role:'recorder',
 updatedAt}` plus `fields`/`checks`/`fieldCount`/`checkCount` when the structured
 template is on screen. Suppressed on consent withdrawal, in read-only
-revision, and on the `'noteam'` channel.
+revision, on the `'noteam'` channel, and once the station's report was sent
+from the device (`_stationReportSent`). A blank form the writer has not typed
+into since it opened (`_editedSinceOpen`, set by `_noteWritingInput`) is sent
+only after a read shows the document holds no work (`_teamDraftHoldsWork`; a
+failed read counts as work), so opening a report never replaces the team's
+answers with the bare template, and a fresh station still gets its first
+document for the idle-writer card.
+
+Restore on the writer's device: opening the report fills the template from the
+device's saved draft (`responses` and its `__structured` stash). When that copy
+is missing or blank, `_recoverDraftFromTeam` reads this station's document once
+(shared by the station page, once per station, and the writing page) and, for
+the writing device in the research, an unsent station of the lesson, and a
+document of the same scenario and station that holds answers and is not
+submitted, saves its text and fields as the device's draft; on the writing
+page it fills the form (`_fillBlankFormFromOwnCopy`) only while nothing is
+typed and every blank is empty.
 
 Watchers: `_subscribeTeamDraft` mirrors the document into read-only
 surfaces via `_applyDraftToReadOnlyForm`; mirrored checkboxes are `aria-disabled`

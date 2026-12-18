@@ -243,14 +243,18 @@ test('every seam is published, including the two that were stranded', () => {
     // LOCK-IS-A-PAUSE: a teacher's Lock mid-lesson reads "Class paused", and
     // the banner offers no Leave in a running lesson; dated by the deploy.
     // END-CAPTURE-ANY-PAGE: the end hands the report in under an open
-    // review, from the station page and at an End during a pause.
+    // review, from the station page, at an End during a pause, from the AR
+    // view, after a reload and from Team Setup; a reopened report never
+    // overwrites the team's answers.
+    // ROLE-HELD-ONE: the weekly claim record decides the role a page shows
+    // and Start enters with; a stale tab follows it; dated by the deploy.
     // ROLE-WEEK-FROM-ID: a claim record's week is the one in its id; dated
     // by the deploy.
     // RECORDER-NOT-IN-RESEARCH: a Recorder who is not in the research keeps
     // no seat, so a teammate in the research writes and sends; dated by the
     // deploy, and recorder_seat_handover marks each station.
     assert.equal(s.knownDiscontinuities.map((d) => d.id).sort().join(','),
-        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,CONSENT-FOLLOWS-ACCOUNT,DECIDE-AT-ITS-STATION,DECIDE-CLOSES,DECIDE-PAGE,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,END-CAPTURE-ANY-PAGE,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-OWNER-REQUIRED,LANGUAGE-AIM,LESSON-SCENARIO-ONLY,LIVELY-ALL,LIVELY-WEEK0,LOCK-IS-A-PAUSE,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-NOT-IN-RESEARCH,RECORDER-SEAT,REPORT-CREDIT-RECORDER,REPORT-UNTIMED,ROLE-WEEK-FROM-ID,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STARTERS-BY-GENRE,STRUCTURED-TYPING-TURNS,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE,WORD-BANK-B1');
+        '33b-paper-id-namespace,AR-VIEW-TIDY,AR-VOCAB-GONE,BRIEF-V3,CAMERA-AR-CHOICE,CAMERA-AR-ON,CAMERA-CLASS-FIXED,CAMERA-HOLD,CARD-PICTURES,CLASS-INFO-SHARED,CONSENT-FOLLOWS-ACCOUNT,DECIDE-AT-ITS-STATION,DECIDE-CLOSES,DECIDE-PAGE,DEMO-CONSENT-INLINE,DEPTH-ALL,DEPTH-WEEK0,DEVICE-INFO-MINIMAL,END-CAPTURE-ANY-PAGE,GENERIC-JOBS-GONE,INFO-PAGES,INTERDEP-SHARE-BUTTON,JUSTIFIED-TEXT,KIOSK-OWNER-REQUIRED,LANGUAGE-AIM,LESSON-SCENARIO-ONLY,LIVELY-ALL,LIVELY-WEEK0,LOCK-IS-A-PAUSE,MODELS-3D,O-07,ONE-LAYER,PAPER-KIT-LOUPE,PRESCENE-TEXT-V2,R14-PAPER-SYM-KIT,READING-LOAD,RECORDER-NOT-IN-RESEARCH,RECORDER-SEAT,REPORT-CREDIT-RECORDER,REPORT-UNTIMED,ROLE-HELD-ONE,ROLE-WEEK-FROM-ID,ROOM-DRAWN,SAID-ONCE,SCENE-3D,STARTERS-BY-GENRE,STRUCTURED-TYPING-TURNS,STUDENT-DIALOGS-INLINE,SUBMIT-REVIEW-INLINE,WORD-BANK-B1');
 });
 
 test('demo consent placement has an approximate boundary without changing logged values', () => {

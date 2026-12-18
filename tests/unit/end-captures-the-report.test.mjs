@@ -97,6 +97,8 @@ function reopen({ draft = 'The fault is in the compressor relay and the coil is 
         _outsideTheLesson: () => false,
         _hasRealWrittenContent: (t) => String(t).trim().split(/\s+/).length > 3,
         _stationReportSent: () => sent,
+        // On the lesson's station (its own cases: reopen-keeps-the-report).
+        _restoreStationForCapture: () => true,
         showWritingTask() { opened.push({ quiet: this._openingForCapture === true }); },
     };
     void localStorage;
@@ -142,7 +144,9 @@ test('3. End after a pause runs the end\'s capture, once, by the lockout\'s rule
     const branch = APP.slice(at, APP.indexOf('} catch (e) { /* the lock stands either way */ }', at));
     assert.match(branch, /const endedByTeacher = d\.state === 'ended' && !d\.endedReason;/);
     assert.match(branch, /t\.warnings && !t\.warnings\.expiredShown/);
-    assert.match(branch, /t\.handleExpiration\(atDeadline \? undefined : 'teacher-end'\)/);
+    // Rewritten on purpose (Codex QA on 81b3c3d): the call moved into
+    // _captureAtLessonEnd, which every end path now shares; same rule.
+    assert.match(branch, /this\._captureAtLessonEnd\(atDeadline \? undefined : 'teacher-end', d\)/);
 });
 
 // Codex QA on ff6500c, in passing: on a Greek writing page the strip still

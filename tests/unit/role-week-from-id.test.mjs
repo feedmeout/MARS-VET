@@ -207,3 +207,54 @@ test('while a claim is on its way, the device reads as claiming (Start waits)', 
     assert.equal(during, 'recorder');
     assert.equal(h.app._claimPending, null);
 });
+
+// ── the record decides (Codex QA on 81b3c3d) ─────────────────────────────────
+
+test('Start confirms the role the record holds, and never moves it: a stale tab follows the record', async () => {
+    // Tab 1 still shows Recorder; in tab 2 the same student moved to Navigator.
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    h.store.T001_w2 = { week: 2, roles: { navigator: 'A' } };
+    h.app._roleClaims = { navigator: 'A' };
+    h.app.currentRole = 'recorder';
+    h.sel.value = 'recorder';
+    assert.equal(await h.app._claimRole('recorder', false, { keepHeld: true }), false, 'Start does not enter');
+    assert.equal(h.app.currentRole, 'navigator');
+    assert.equal(h.sel.value, 'navigator');
+    assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2.roles)), { navigator: 'A' }, 'the record is untouched');
+});
+
+test('Start still claims a role the record holds for nobody, with nothing held (a save that failed)', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    h.store.T001_w2 = { week: 2, roles: {} };
+    h.app.currentRole = 'critic';
+    assert.equal(await h.app._claimRole('critic', false, { keepHeld: true }), true);
+    assert.equal(h.store.T001_w2.roles.critic, 'A');
+});
+
+test('a choice in the picker still moves the claim', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    h.store.T001_w2 = { week: 2, roles: { recorder: 'A' } };
+    h.app._roleClaims = { recorder: 'A' };
+    h.app.currentRole = 'recorder';
+    assert.equal(await h.app._claimRole('navigator'), true);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2.roles)), { navigator: 'A' });
+});
+
+test('a clear and a pick 70 ms apart: the release still on its way yields to the pick, which stays in the record', async () => {
+    // Codex QA on 81b3c3d: all four cleared and picked their roles again
+    // fast. A release that landed (or was retried) after the newer pick
+    // deleted the pick from the record, and the page then showed no role.
+    let pick = null;
+    const h = harness({
+        refId: 'T001_w2', week: 2,
+        onGet: (app, n) => { if (n === 1) { pick = app._claimRole('recorder'); } },
+    });
+    h.store.T001_w2 = { week: 2, roles: { recorder: 'A', critic: 'B' } };
+    h.app._roleClaims = { recorder: 'A', critic: 'B' };
+    h.app.currentRole = 'recorder';
+    await h.app._claimRole('');
+    assert.equal(await pick, true);
+    assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2.roles)), { recorder: 'A', critic: 'B' });
+    assert.equal(h.app.currentRole, 'recorder');
+    assert.equal(h.sel.value, 'recorder');
+});

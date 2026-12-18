@@ -166,9 +166,9 @@ async function seedTeacher(t, extra = {}, claims = undefined) {
 }
 
 /** Students the teacher's Teams tab lists: signed up, verified, claimed by the teacher. */
-async function seedStudents() {
+async function seedStudents(list = STUDENTS) {
     const now = new Date();
-    for (const s of STUDENTS) {
+    for (const s of list) {
         await emu.createAccount({ uid: s.uid, email: s.email, password: s.password, displayName: s.name });
         await emu.setDoc(`students/${s.uid}`, {
             uid: s.uid, name: s.name, email: s.email, role: 'student', teacherUids: [TEACHER.uid], createdAt: now, lastSeen: now,
@@ -197,16 +197,16 @@ async function teacherSignIn(context, who) {
 
 const classTab = (page, name) => page.locator('#mc-class-tabs').getByRole('tab', { name, exact: true });
 
-async function newClass(page, name) {
+async function newClass(page, name, { subject = /HVAC & Refrigeration/, track = 'hvac' } = {}) {
     await page.getByRole('button', { name: '+ New class', exact: true }).click();
     const modal = page.getByRole('form', { name: 'New class' });
     await modal.getByLabel('Class name').fill(name);
-    await modal.getByRole('radio', { name: /HVAC & Refrigeration/ }).check();
+    await modal.getByRole('radio', { name: subject }).check();
     await modal.getByRole('button', { name: 'Create class', exact: true }).click();
     await expect(page.locator('#mc-new-class-status')).toHaveText(`Created "${name}"`);
     await expect(page.locator('#mc-detail-title .mc-class-label')).toContainText(name);
     await expect.poll(async () => ((await emu.readDoc(`teacherClasses/${TEACHER.uid}`)) || {}).classes || [], { timeout: 15_000 })
-        .toContainEqual(expect.objectContaining({ name, track: 'hvac', week: 1 }));
+        .toContainEqual(expect.objectContaining({ name, track, week: 1 }));
 }
 
 // ─── The student's pages ────────────────────────────────────────────────────
@@ -418,6 +418,476 @@ test('a lesson: sign-ins, a team, role claims, the live draft, a report, its gra
         expect(bundle.session_log.filter((r) => rows.some((x) => x.student_id === r.student_id)).map((r) => r.attended))
             .toContain(true);
     });
+});
+
+// ─── 1b. The lesson's end with the Recorder in the AR view ──────────────────
+//
+// Codex QA on 81b3c3d: the Recorder filled the station's report, went Back,
+// opened the AR view and stayed there at the teacher's End. All answers stayed
+// in the draft: no writing_submission, no submitted flag, no grading card;
+// the page said "All your work has been automatically saved". Back from AR
+// before End graded once but left the team draft's submitted flag unset.
+
+/** A class of one team (Recorder, Navigator), the lesson started, both on Station 1. */
+async function lessonOnStation(browser, className, { subject, track, scenario } = {}) {
+    await seedTeacher(TEACHER);
+    await seedStudents();
+    const hubContext = await emulatorContext(browser, { viewport: { width: 1380, height: 1000 } });
+    const hub = await teacherSignIn(hubContext, TEACHER);
+    await newClass(hub, className, subject ? { subject, track } : undefined);
+    await classTab(hub, 'Teams').click();
+    const teamsPane = hub.locator('#mc-sub-teams');
+    await expect(teamsPane.getByRole('button', { name: 'Create Teams' })).toBeVisible({ timeout: 20_000 });
+    await hub.waitForFunction(() => !!window.__mcTeamsHydrated && window.__mcTeamsHydrating === null, null, { timeout: 20_000 });
+    await teamsPane.locator('#tm-team-count').fill('1');
+    await teamsPane.getByRole('button', { name: 'Create Teams' }).click();
+    await hub.getByRole('dialog').filter({ hasText: 'Created 1 team.' }).getByRole('button', { name: 'OK', exact: true }).click();
+    const roster = hub.locator('#mc-student-roster-container');
+    await expect(roster).toContainText('2 students · 0 in teams · 2 waiting', { timeout: 20_000 });
+    const first = roster.getByLabel(`Team for ${STUDENTS[0].name} (${STUDENTS[0].email})`);
+    const teamName = (await first.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —')[0];
+    await first.selectOption({ label: teamName });
+    await expect(roster).toContainText('2 students · 1 in teams · 1 waiting', { timeout: 15_000 });
+    await roster.getByLabel(`Team for ${STUDENTS[1].name} (${STUDENTS[1].email})`).selectOption({ label: teamName });
+    await expect(roster).toContainText('2 students · 2 in teams · 0 waiting', { timeout: 15_000 });
+    const team = (await emu.listDocs('teams'))[0];
+    await classTab(hub, 'Session').click();
+    if (scenario) await hub.locator('#mc-session-scenario-select').selectOption(scenario);
+    await hub.getByRole('button', { name: /Start Session/ }).click();
+    await expect(hub.locator('#mc-session-message')).toHaveText('Session started — students join automatically.', { timeout: 20_000 });
+
+    const phone = { viewport: { width: 412, height: 915 } };
+    const recorder = await studentSignIn(await emulatorContext(browser, phone), STUDENTS[0]);
+    await expect(recorder.locator('#verified-team-name')).toHaveText(team.name, { timeout: 30_000 });
+    await recorder.locator('#size-options').getByText('2 Students (Dyad)').click();
+    await recorder.getByRole('button', { name: 'Create Team & Join as Captain' }).click();
+    await expect.poll(() => recorder.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+    await recorder.locator('#role-select').selectOption('recorder');
+    await expect(recorder.locator('#start-btn')).toBeEnabled({ timeout: 20_000 });
+    const navigator = await studentSignIn(await emulatorContext(browser, phone), STUDENTS[1]);
+    await expect(navigator.locator('#verified-team-name')).toHaveText(team.name, { timeout: 30_000 });
+    await expect.poll(() => navigator.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+    await expect(navigator.locator('#role-select option[value="recorder"]')).toBeDisabled({ timeout: 20_000 });
+    await navigator.locator('#role-select').selectOption('navigator');
+    await expect(navigator.locator('#start-btn')).toBeEnabled({ timeout: 20_000 });
+    for (const page of [recorder, navigator]) {
+        await page.locator('#start-btn').click();
+        await expect(page.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    }
+    return { hub, recorder, navigator, team };
+}
+
+/** The Recorder opens Station 1's report and fills two blanks; the draft is saved on the phone. */
+async function writeDraft(recorder, { all = false } = {}) {
+    await recorder.locator('#writing-task-btn').click();
+    await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+    const fields = recorder.locator('#structured-response input.template-field');
+    if (all) {
+        const n = await fields.count();
+        for (let i = 0; i < n; i++) await fields.nth(i).fill(i === 5 ? 'worn and torn' : `answer ${i + 1}`);
+    } else {
+        await fields.nth(2).fill('6');
+        await fields.nth(5).fill('worn and torn');
+    }
+    await fields.nth(5).blur();
+    await expect.poll(() => recorder.evaluate(() => /worn and torn/.test(localStorage.getItem('marsvet-responses') || '')),
+        { timeout: 15_000, message: 'the draft is saved on the phone' }).toBe(true);
+}
+
+/** ...and goes Back to the station. */
+async function draftAndBack(recorder) {
+    await writeDraft(recorder);
+    // Its accessible name is "Back to location screen".
+    await recorder.locator('#writing-screen .back-btn').click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/);
+}
+
+/** The team's shared draft for Station 1 holds the answers. */
+async function teamDraftHasAnswers(team, scen = 'hvac-refrigeration-01') {
+    await expect.poll(async () => {
+        const d = await emu.readDoc(`teamDrafts/${team.id}__${scen}__loc0`);
+        return !!d && /worn and torn/.test(String(d.text || ''));
+    }, { timeout: 20_000, message: 'the team draft holds the answers' }).toBe(true);
+}
+
+async function intoAR(recorder) {
+    await recorder.evaluate(() => { openARCameraView(); });
+    await recorder.waitForURL(/scene-viewer\.html/, { timeout: 30_000 });
+    await recorder.waitForFunction(() => !!(window.AROverlay && window.AROverlay._state), null, { timeout: 30_000 });
+}
+
+async function teacherEnds(hub) {
+    await hub.getByRole('button', { name: /End Session/ }).click();
+    await hub.getByRole('dialog', { name: 'End the session?' }).getByRole('button', { name: 'End session', exact: true }).click();
+    await expect(hub.locator('#mc-session-message')).toContainText('Session ended.', { timeout: 20_000 });
+}
+
+/** The team's report for Station 1 reached the team draft, the events and Grading, once. */
+async function reportHandedIn(hub, team, scen = 'hvac-refrigeration-01') {
+    await expect.poll(async () => {
+        const d = await emu.readDoc(`teamDrafts/${team.id}__${scen}__loc0`);
+        return d && { submitted: d.submitted === true, text: /worn and torn/.test(String(d.text || '')) };
+    }, { timeout: 45_000, message: 'the team draft is marked submitted' }).toEqual({ submitted: true, text: true });
+    await expect.poll(async () => (await emu.listDocs('events'))
+        .filter((e) => e.eventType === 'writing_submission' && (e.data || {}).locationIndex === 0).length,
+    { timeout: 45_000, message: 'one writing_submission' }).toBe(1);
+    await classTab(hub, 'Grading').click();
+    const card = hub.locator('#mc-pending-submissions > div', { hasText: team.name });
+    await expect(async () => {
+        await hub.locator('#mc-sub-grading').getByRole('button', { name: 'Refresh' }).click();
+        await expect(card).toHaveCount(1, { timeout: 5_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(card.locator('.mc-grading-report')).toContainText('worn and torn');
+}
+
+test('the lesson ends with the Recorder in the AR view: the drafted report is handed in once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1b');
+    await draftAndBack(recorder);
+    await intoAR(recorder);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+test('browser Back from the AR view to Team Setup, then the end without Continue: the report is handed in once and stays submitted', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1c');
+    await draftAndBack(recorder);
+    await intoAR(recorder);
+    await recorder.evaluate(() => { window.history.back(); });
+    await recorder.waitForURL(/index\.html/, { timeout: 30_000 });
+    // The student is back on Team Setup, offered "Continue where you left off", and does not press it.
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect(recorder.getByRole('button', { name: 'Continue', exact: true })).toBeVisible({ timeout: 20_000 });
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    // A stray live-draft broadcast arrives seconds after the submit; the flag must outlast it.
+    await recorder.waitForTimeout(6_000);
+    expect((await emu.readDoc(`teamDrafts/${team.id}__hvac-refrigeration-01__loc0`)).submitted).toBe(true);
+});
+
+test('a reload of the writing page, then the end without Continue: the report is handed in once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1d');
+    await writeDraft(recorder);
+    await teamDraftHasAnswers(team);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await expect(recorder.getByRole('button', { name: 'Continue', exact: true })).toBeVisible({ timeout: 20_000 });
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+test('a reload, Continue and the Writing Task reopened with no edits: the answers stay, the team draft keeps them, and the end hands them in', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1e');
+    await writeDraft(recorder);
+    await teamDraftHasAnswers(team);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.locator('#writing-task-btn').click();
+    await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+    const fields = recorder.locator('#structured-response input.template-field');
+    await expect(fields.nth(2)).toHaveValue('6', { timeout: 15_000 });
+    await expect(fields.nth(5)).toHaveValue('worn and torn');
+    // Reopening alone sends nothing that could overwrite the saved work.
+    await recorder.waitForTimeout(6_000);
+    await teamDraftHasAnswers(team);
+    expect(await recorder.evaluate(() => /worn and torn/.test(localStorage.getItem('marsvet-responses') || ''))).toBe(true);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+test('Tourism week 2: all 17 blanks, a reload, Continue and the report reopened with no edits keep every answer, and the end hands them in', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const scen = 'tourism-02';
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1f',
+        { subject: /Tourism & Hospitality/, track: 'tourism', scenario: scen });
+    await writeDraft(recorder, { all: true });
+    const fields = recorder.locator('#structured-response input.template-field');
+    await expect(fields).toHaveCount(17);
+    await teamDraftHasAnswers(team, scen);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.locator('#writing-task-btn').click();
+    await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+    await expect(fields.nth(0)).toHaveValue('answer 1', { timeout: 15_000 });
+    await expect(fields.nth(16)).toHaveValue('answer 17');
+    await recorder.waitForTimeout(6_000);
+    await teamDraftHasAnswers(team, scen);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, scen);
+});
+
+// Four learners, as in Codex's classroom runs: Recorder, Navigator, Narrator,
+// Critic, each on their own phone, all on Station 1 of the lesson.
+const FOUR = [1, 2, 3, 4].map((i) => ({
+    uid: `flow-student-${i}`, email: `student${i}@example.test`, password: `student-pass-${i}`, name: `Student ${i}`,
+}));
+const FOUR_ROLES = ['recorder', 'navigator', 'narrator', 'critic'];
+
+async function lessonOfFour(browser, className, scenario) {
+    const { hub, pages, team } = await setupOfFour(browser, className, scenario);
+    for (const page of pages) {
+        await page.locator('#start-btn').click();
+        await expect(page.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    }
+    return { hub, pages, team };
+}
+
+/** The lesson started and the four on Team Setup, each holding their own role. */
+async function setupOfFour(browser, className, scenario = 'tourism-02') {
+    await seedTeacher(TEACHER);
+    await seedStudents(FOUR);
+    const hub = await teacherSignIn(await emulatorContext(browser, { viewport: { width: 1380, height: 1000 } }), TEACHER);
+    await newClass(hub, className, { subject: /Tourism & Hospitality/, track: 'tourism' });
+    await classTab(hub, 'Teams').click();
+    const teamsPane = hub.locator('#mc-sub-teams');
+    await expect(teamsPane.getByRole('button', { name: 'Create Teams' })).toBeVisible({ timeout: 20_000 });
+    await hub.waitForFunction(() => !!window.__mcTeamsHydrated && window.__mcTeamsHydrating === null, null, { timeout: 20_000 });
+    await teamsPane.locator('#tm-team-count').fill('1');
+    await teamsPane.getByRole('button', { name: 'Create Teams' }).click();
+    await hub.getByRole('dialog').filter({ hasText: 'Created 1 team.' }).getByRole('button', { name: 'OK', exact: true }).click();
+    const roster = hub.locator('#mc-student-roster-container');
+    await expect(roster).toContainText('4 students · 0 in teams · 4 waiting', { timeout: 20_000 });
+    const first = roster.getByLabel(`Team for ${FOUR[0].name} (${FOUR[0].email})`);
+    const teamName = (await first.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —')[0];
+    for (let i = 0; i < FOUR.length; i++) {
+        await roster.getByLabel(`Team for ${FOUR[i].name} (${FOUR[i].email})`).selectOption({ label: teamName });
+        await expect(roster).toContainText(`4 students · ${i + 1} in teams`, { timeout: 15_000 });
+    }
+    const team = (await emu.listDocs('teams'))[0];
+    await classTab(hub, 'Session').click();
+    await hub.locator('#mc-session-scenario-select').selectOption(scenario);
+    await hub.getByRole('button', { name: /Start Session/ }).click();
+    await expect(hub.locator('#mc-session-message')).toHaveText('Session started — students join automatically.', { timeout: 20_000 });
+
+    const phone = { viewport: { width: 412, height: 915 } };
+    const pages = [];
+    for (let i = 0; i < FOUR.length; i++) {
+        const page = await studentSignIn(await emulatorContext(browser, phone), FOUR[i]);
+        await expect(page.locator('#verified-team-name')).toHaveText(team.name, { timeout: 30_000 });
+        if (i === 0) {
+            await page.locator('#size-options').getByText('4 Students (Standard)').click();
+            await page.getByRole('button', { name: 'Create Team & Join as Captain' }).click();
+        }
+        await expect.poll(() => page.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+        await page.locator('#role-select').selectOption(FOUR_ROLES[i]);
+        await expect(page.locator('#start-btn')).toBeEnabled({ timeout: 20_000 });
+        pages.push(page);
+    }
+    const ids = [];
+    for (const page of pages) ids.push(await page.evaluate(() => app.studentId));
+    await expect.poll(async () => claimsOf(team), { timeout: 20_000 })
+        .toEqual(Object.fromEntries(FOUR_ROLES.map((r, i) => [r, ids[i]]).sort()));
+    return { hub, pages, team, ids };
+}
+
+/** This week's role claims of the team: role → S###. */
+async function claimsOf(team) {
+    const docs = (await emu.listDocs('roleRotationHistory')).filter((d) => String(d.id || '').startsWith(team.id + '_w'));
+    const roles = {};
+    for (const d of docs) Object.assign(roles, d.roles || {});
+    return Object.fromEntries(Object.entries(roles).filter(([, v]) => !!v).sort());
+}
+
+/** The team record's members: S### → role (null for none). */
+async function memberRolesOf(team) {
+    const t = await emu.readDoc(`teams/${team.id}`);
+    return Object.fromEntries(((t && t.members) || []).map((m) => [m.id, m.role || null]).sort());
+}
+
+/** What a page shows: its picker's value, and whether Start is on. */
+async function shown(page) {
+    return {
+        role: await page.locator('#role-select').inputValue(),
+        start: await page.locator('#start-btn').isEnabled(),
+    };
+}
+
+test('four learners, Tourism week 2: the Recorder reloads the full report, presses Continue and reopens it with no edits; no answer is lost or overwritten, and the end hands them in', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const scen = 'tourism-02';
+    const { hub, pages, team } = await lessonOfFour(browser, 'Flow 1g', scen);
+    const [recorder, ...peers] = pages;
+    for (const peer of peers) {
+        await peer.locator('#writing-task-btn').click();
+        await expect(peer.locator('#writing-screen')).toHaveClass(/active/);
+    }
+    await writeDraft(recorder, { all: true });
+    const fields = recorder.locator('#structured-response input.template-field');
+    await expect(fields).toHaveCount(17);
+    await teamDraftHasAnswers(team, scen);
+    for (const peer of peers) {
+        await expect(peer.locator('#structured-response input.template-field').nth(16)).toHaveValue('answer 17', { timeout: 20_000 });
+    }
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.locator('#writing-task-btn').click();
+    await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+    await expect(fields.nth(0)).toHaveValue('answer 1', { timeout: 15_000 });
+    await expect(fields.nth(16)).toHaveValue('answer 17');
+    await recorder.waitForTimeout(6_000);
+    await teamDraftHasAnswers(team, scen);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, scen);
+});
+
+test('a reload of the writing page and Continue, then the end with the Recorder on the station: the report is handed in once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1h');
+    await writeDraft(recorder);
+    await teamDraftHasAnswers(team);
+    await recorder.reload();
+    await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+for (const [label, ownCopy] of [
+    ['lost', () => localStorage.removeItem('marsvet-responses')],
+    ['saved blank', () => {
+        const all = JSON.parse(localStorage.getItem('marsvet-responses') || '{}');
+        const scen = all['hvac-refrigeration-01'] || {};
+        const st = scen['hvac-refrigeration-01-loc0__structured'];
+        scen['hvac-refrigeration-01-loc0__structured'] = { ...st, fields: st.fields.map(() => ''), checks: st.checks.map(() => false) };
+        scen['hvac-refrigeration-01-loc0'] = '';
+        localStorage.setItem('marsvet-responses', JSON.stringify(all));
+    }],
+]) {
+    test(`the Recorder's own copy of the report ${label} before a reload: reopening puts the team's answers back, sends nothing blank, and the end hands them in`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const { hub, recorder, team } = await lessonOnStation(browser, `Flow 1i ${label}`);
+        await writeDraft(recorder);
+        await teamDraftHasAnswers(team);
+        // Back to the station first, so nothing queued on the writing page
+        // saves over the change below.
+        await recorder.locator('#writing-screen .back-btn').click();
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/);
+        await recorder.evaluate(ownCopy);
+        await recorder.reload();
+        await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        await recorder.locator('#writing-task-btn').click();
+        await expect(recorder.locator('#writing-screen')).toHaveClass(/active/);
+        const fields = recorder.locator('#structured-response input.template-field');
+        await expect(fields.nth(5)).toHaveValue('worn and torn', { timeout: 15_000 });
+        await expect(fields.nth(2)).toHaveValue('6');
+        await recorder.waitForTimeout(6_000);
+        await teamDraftHasAnswers(team);
+        await teacherEnds(hub);
+        await reportHandedIn(hub, team);
+    });
+
+    test(`the Recorder's own copy of the report ${label} before a reload: Continue, then the end without reopening the report, hands in the team's answers`, async ({ browser }) => {
+        test.setTimeout(300_000);
+        const { hub, recorder, team } = await lessonOnStation(browser, `Flow 1j ${label}`);
+        await writeDraft(recorder);
+        await teamDraftHasAnswers(team);
+        await recorder.locator('#writing-screen .back-btn').click();
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/);
+        await recorder.evaluate(ownCopy);
+        await recorder.reload();
+        await expect(recorder.locator('#landing-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+        await expect.poll(() => recorder.evaluate(() => /worn and torn/.test(localStorage.getItem('marsvet-responses') || '')),
+            { timeout: 15_000, message: 'the team\'s answers are back on the phone' }).toBe(true);
+        await teacherEnds(hub);
+        await reportHandedIn(hub, team);
+    });
+}
+
+// ─── 1c. Role claims on Team Setup (Codex QA on 81b3c3d) ────────────────────
+
+test('a contested seat: the Navigator lets it go, two teammates pick it at once; one gets it, the other keeps their own role on screen with Start on', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { pages, team, ids } = await setupOfFour(browser, 'Flow R1');
+    const [rec, nav, nar] = pages;
+    await nav.locator('#role-select').selectOption('');
+    await expect.poll(async () => (await claimsOf(team)).navigator || null, { timeout: 20_000 }).toBe(null);
+    await Promise.all([rec.locator('#role-select').selectOption('navigator'), nar.locator('#role-select').selectOption('navigator')]);
+    await expect.poll(async () => {
+        const c = await claimsOf(team);
+        return c.navigator === ids[0] || c.navigator === ids[2];
+    }, { timeout: 20_000 }).toBe(true);
+    const claims = await claimsOf(team);
+    const winner = claims.navigator === ids[0] ? 0 : 2;
+    const loser = winner === 0 ? 2 : 0;
+    const loserRole = loser === 0 ? 'recorder' : 'narrator';
+    expect(claims[loserRole]).toBe(ids[loser]);
+    await expect.poll(() => shown(pages[loser]), { timeout: 10_000 }).toEqual({ role: loserRole, start: true });
+    await expect.poll(() => shown(pages[winner]), { timeout: 10_000 }).toEqual({ role: 'navigator', start: true });
+    await expect.poll(() => memberRolesOf(team), { timeout: 15_000 }).toMatchObject({
+        [ids[winner]]: 'navigator', [ids[loser]]: loserRole,
+    });
+});
+
+test('all four clear and pick their roles again fast: each Start is on only with a claim, and the team entry follows the claims', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { pages, team, ids } = await setupOfFour(browser, 'Flow R2');
+    await Promise.all(pages.map(async (p, i) => {
+        await p.locator('#role-select').selectOption('');
+        await p.waitForTimeout(70);
+        await p.locator('#role-select').selectOption(FOUR_ROLES[i]);
+    }));
+    const want = Object.fromEntries(FOUR_ROLES.map((r, i) => [r, ids[i]]).sort());
+    await expect.poll(() => claimsOf(team), { timeout: 20_000 }).toEqual(want);
+    for (let i = 0; i < 4; i++) await expect.poll(() => shown(pages[i]), { timeout: 15_000 }).toEqual({ role: FOUR_ROLES[i], start: true });
+    await expect.poll(() => memberRolesOf(team), { timeout: 15_000 })
+        .toEqual(Object.fromEntries(ids.map((id, i) => [id, FOUR_ROLES[i]]).sort()));
+
+    // Clear only: no claims, no Start, no roles in the team entry.
+    for (const p of pages) await p.locator('#role-select').selectOption('');
+    await expect.poll(() => claimsOf(team), { timeout: 20_000 }).toEqual({});
+    await pages[0].waitForTimeout(3_000);
+    for (const p of pages) await expect.poll(() => shown(p), { timeout: 15_000 }).toEqual({ role: '', start: false });
+    await expect.poll(() => memberRolesOf(team), { timeout: 15_000 })
+        .toEqual(Object.fromEntries(ids.map((id) => [id, null]).sort()));
+
+    // The fourth takes the Recorder: one Recorder, in the claims and the team entry.
+    await pages[3].locator('#role-select').selectOption('recorder');
+    await expect.poll(() => claimsOf(team), { timeout: 20_000 }).toEqual({ recorder: ids[3] });
+    await expect.poll(() => memberRolesOf(team), { timeout: 15_000 })
+        .toEqual(Object.fromEntries(ids.map((id, i) => [id, i === 3 ? 'recorder' : null]).sort()));
+    await expect.poll(() => shown(pages[0]), { timeout: 10_000 }).toEqual({ role: '', start: false });
+});
+
+test('one student in two tabs: a role changed in one tab is the role in the other; Start in both enters one role, never two', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { pages, team, ids } = await setupOfFour(browser, 'Flow R3');
+    const [tab1, nav] = pages;
+    const tab2 = await tab1.context().newPage();
+    await tab2.goto('/index.html');
+    await expect(tab2.locator('#verified-team-name')).toHaveText(team.name, { timeout: 30_000 });
+    await expect.poll(() => tab2.evaluate(() => !!(window.app && app._roleCoordRef)), { timeout: 20_000 }).toBe(true);
+    await nav.locator('#role-select').selectOption('');
+    await expect.poll(async () => (await claimsOf(team)).navigator || null, { timeout: 20_000 }).toBe(null);
+    await tab2.locator('#role-select').selectOption('navigator');
+    await expect.poll(() => claimsOf(team), { timeout: 20_000 })
+        .toEqual({ critic: ids[3], narrator: ids[2], navigator: ids[0] });
+    // The stale tab follows the record: no Recorder with Start on.
+    await expect.poll(() => shown(tab1), { timeout: 15_000 }).toEqual({ role: 'navigator', start: true });
+    for (const tab of [tab1, tab2]) {
+        await tab.locator('#start-btn').click();
+        await expect(tab.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    }
+    expect(await tab1.evaluate(() => app.currentRole)).toBe('navigator');
+    expect(await tab2.evaluate(() => app.currentRole)).toBe('navigator');
+    await expect.poll(async () => (await emu.listDocs('events'))
+        .filter((e) => e.eventType === 'session_start' && e.studentId === ids[0])
+        .map((e) => (e.data || {}).role || e.role).filter(Boolean)
+        .every((r) => r === 'navigator'), { timeout: 15_000 }).toBe(true);
+    expect((await claimsOf(team)).recorder || null).toBe(null);
 });
 
 // ─── 2. A teacher's own settings ────────────────────────────────────────────

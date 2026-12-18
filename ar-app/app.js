@@ -1974,7 +1974,7 @@ class MARSVETApp {
                 const endedByTeacher = d.state === 'ended' && !d.endedReason;
                 if ((atDeadline || endedByTeacher) && t && t.warnings && !t.warnings.expiredShown &&
                     typeof t.handleExpiration === 'function') {
-                    t.handleExpiration(atDeadline ? undefined : 'teacher-end');
+                    this._captureAtLessonEnd(atDeadline ? undefined : 'teacher-end', d);
                 } else if (window.SessionTimer && typeof window.SessionTimer.showExpirationModal === 'function') {
                     window.SessionTimer.showExpirationModal({});
                 }
@@ -2853,16 +2853,17 @@ class MARSVETApp {
             const ends = lockedDoc && (Number(lockedDoc.liveStartTimeMs) + Number(lockedDoc.durationMs));
             const atDeadline = isFinite(at) && isFinite(ends) && at >= (ends - 5000);
             const endedByTeacher = !!lockedDoc && lockedDoc.state === 'ended' && !lockedDoc.endedReason;
-            if ((atDeadline || endedByTeacher) && t && t.isRunning && t.warnings && !t.warnings.expiredShown &&
-                typeof t.handleExpiration === 'function') {
+            if ((atDeadline || endedByTeacher) && t) {
                 // Handles both cases itself: an active writing screen with
                 // content is auto-submitted, anything else logs the
                 // no-submission event. Not gated on the writing screen here —
                 // a team still in AR at the deadline is exactly the case that
                 // event was written for. An End before the deadline is named
                 // in the session_expired event, so the data can tell the two
-                // apart.
-                t.handleExpiration(atDeadline ? undefined : 'teacher-end');
+                // apart. Not gated on a running clock either: a device back
+                // from the AR view, or reloaded to Team Setup, follows the
+                // lesson before its clock restarts (_captureAtLessonEnd).
+                this._captureAtLessonEnd(atDeadline ? undefined : 'teacher-end', lockedDoc);
             }
         } catch (e) { /* the lock must go up even if the capture throws */ }
         // And close the PHASE log, for the same reason it is closed on
@@ -3642,10 +3643,16 @@ class MARSVETApp {
         try {
             this._roleCoordUnsub = this._roleCoordRef.onSnapshot((snap) => {
                 this._roleClaims = (snap.exists && snap.data() && snap.data().roles) ? snap.data().roles : {};
+                this._roleClaimsLoaded = true;
                 // Rejoin continuity: surface the student's own live claim
                 // back into an empty picker before availability greys it out.
                 this._restoreOwnRoleClaim();
                 this._applyRoleAvailability();
+                // And whatever else this device shows: the role the record
+                // holds for the student (_settleRoleToRecord), and the team
+                // entry with it.
+                this._settleRoleToRecord();
+                if (typeof this._reconcileMemberRole === 'function') this._reconcileMemberRole(this._lastTeamDocData);
             }, (e) => console.warn('[roleCoord] listener:', e));
         } catch (e) { /* leave the picker fully enabled */ }
         this._applyRoleAvailability();
@@ -3679,6 +3686,7 @@ class MARSVETApp {
             if (_sel0) _sel0.value = '';
             this.updateStartButton();
         }
+        const pickedBefore = !!this._pendingRoleClaim;
         const want = this._pendingRoleClaim || this.currentRole;
         this._pendingRoleClaim = null;
         // Never AUTO-claim into a past week's doc. A fat-fingered week
@@ -3704,7 +3712,11 @@ class MARSVETApp {
         // survives the reload; the deferred flag makes the run's end re-key.
         const midRun = this._inLiveScenario === true || this._liveCacheStillActive();
         if (midRun) { this._deferredRoleRekey = true; }
-        if (want && !rolledBack && !midRun) { await this._claimRole(want); }
+        // A pick made before coordination was up is the student's own choice
+        // and may move their claim; a role carried in from earlier (the team
+        // blob, a reload, another tab) may only confirm the claim the record
+        // holds, never move it (Codex QA on 81b3c3d: two tabs, two roles).
+        if (want && !rolledBack && !midRun) { await this._claimRole(want, false, { keepHeld: !pickedBefore }); }
     }
 
     /**
@@ -3753,6 +3765,7 @@ class MARSVETApp {
         if (typeof this._roleCoordUnsub === 'function') { try { this._roleCoordUnsub(); } catch (e) {} }
         this._roleCoordUnsub = null; this._roleCoordRef = null; this._roleCoordWeek = null;
         this._roleClaims = {}; this._myPastRoles = []; this._roleHistoryDocs = [];
+        this._roleClaimsLoaded = false;
     }
 
     // The team's designed size — CAPACITY, not who turned up.
@@ -3892,6 +3905,10 @@ class MARSVETApp {
     // involved in making it.
     _restoreOwnRoleClaim() {
         if (this.currentRole || !this.studentId) return;   // a live pick always wins
+        // Not while a claim or a release is on its way: a student who had
+        // just cleared their pick got the old role back from a snapshot
+        // taken before the release landed (Codex QA on 81b3c3d).
+        if (this._claimPending !== null && this._claimPending !== undefined) return;
         const claims = this._roleClaims || {};
         const mine = Object.keys(claims).find((r) => claims[r] === this.studentId);
         if (!mine) return;
@@ -3979,8 +3996,14 @@ class MARSVETApp {
             opt.setAttribute('data-base-label', base);
             opt.textContent = base + (state === 'taken' ? takenLbl : (state === 'played' ? playedLbl : pairLbl(opt.value)));
         });
-        if (this.currentRole && claims[this.currentRole] && claims[this.currentRole] !== myId) {
-            this.currentRole = ''; this._roleClaimWeek = null; sel.value = ''; this.updateStartButton();
+        if (this.currentRole && claims[this.currentRole] && claims[this.currentRole] !== myId &&
+            !(this._claimPending !== null && this._claimPending !== undefined)) {
+            // A teammate holds it (a pick kept after its save failed, lost to
+            // a teammate's claim): back to what the record holds for the
+            // student, not to a blank picker beside a role still held (Codex
+            // QA on 81b3c3d, two learners taking a vacated Navigator).
+            this._pendingRoleClaim = null;
+            this._backToHeldRole(this._heldClaimRole(), sel);
         }
         if (noCritic && this.currentRole === 'critic') {
             this.currentRole = ''; this._roleClaimWeek = null; sel.value = ''; this.updateStartButton();
@@ -4001,18 +4024,23 @@ class MARSVETApp {
     // refused pick goes back to the role the record still holds; and once
     // the latest claim settles the picker shows currentRole, the role the
     // record holds and the role Start enters.
-    async _claimRole(role, again = false) {
+    async _claimRole(role, again = false, opts = {}) {
         const seq = this._claimSeq = (this._claimSeq || 0) + 1;
         this._claimPending = role || '';
         this.updateStartButton();
         try {
-            return await this._claimRoleNow(role, again, seq);
+            return await this._claimRoleNow(role, again, seq, opts || {});
         } finally {
             if (seq === this._claimSeq) {
                 this._claimPending = null;
                 const sel = document.getElementById('role-select');
                 if (sel && sel.value !== (this.currentRole || '')) sel.value = this.currentRole || '';
                 this.updateStartButton();
+                // The team entry follows once the pick settles, not only on
+                // the next change to the team record: four phones clearing at
+                // once could leave an old role there with nothing to follow
+                // (Codex QA on 81b3c3d).
+                if (typeof this._reconcileMemberRole === 'function') this._reconcileMemberRole(this._lastTeamDocData);
             }
         }
     }
@@ -4031,7 +4059,7 @@ class MARSVETApp {
         this.updateStartButton();
     }
 
-    async _claimRoleNow(role, again, seq) {
+    async _claimRoleNow(role, again, seq, opts = {}) {
         const sel = document.getElementById('role-select');
         if (!role) {   // cleared selection — release any claim I held
             this._pendingRoleClaim = null;
@@ -4046,6 +4074,11 @@ class MARSVETApp {
                 try {
                     await this._getDb().runTransaction(async (tx) => {
                         const snap = await tx.get(relRef);
+                        // A newer pick took over while the release was on its
+                        // way (a clear and a pick 70 ms apart): it writes
+                        // nothing. Retried after the pick landed, it deleted
+                        // the pick from the record (Codex QA on 81b3c3d).
+                        if (seq !== undefined && seq !== this._claimSeq) throw new Error('superseded');
                         if (!snap.exists) return;
                         const roles = Object.assign({}, (snap.data() || {}).roles || {});
                         let changed = false;
@@ -4114,6 +4147,9 @@ class MARSVETApp {
                 const data = (snap.exists && snap.data()) ? snap.data() : {};
                 const roles = Object.assign({}, data.roles || {});
                 heldBefore = Object.keys(roles).find((r) => roles[r] === myId) || null;
+                // Start and the rejoin re-claim confirm; they never move a
+                // claim the record holds for another role (keepHeld).
+                if (opts.keepHeld && heldBefore && heldBefore !== role) throw new Error('held-elsewhere');
                 if (roles[role] && roles[role] !== myId) throw new Error('role-taken');
                 // The constrained picker's team-level half, against the
                 // FRESH claims: refuse a claim that leaves a rostered,
@@ -4155,10 +4191,17 @@ class MARSVETApp {
                 // for the next week's starts the new week with an empty pick,
                 // as its init left it.
                 if (!again && refWeek === null && this._roleCoordRef) {
-                    return this._claimRole(role, true);
+                    return this._claimRole(role, true, opts);
                 }
                 this._pendingRoleClaim = null;
                 this.currentRole = ''; this._roleClaimWeek = null; if (sel) sel.value = ''; this.updateStartButton();
+                return false;
+            }
+            if (err && err.message === 'held-elsewhere') {
+                // The record holds the student in another role (chosen in
+                // another tab or on another device): this device follows it.
+                this._pendingRoleClaim = null;
+                this._backToHeldRole(heldBefore, sel);
                 return false;
             }
             if (err && err.message === 'role-taken') {
@@ -4197,7 +4240,13 @@ class MARSVETApp {
         }
         if (!this._roleCoordRef) return !!this.currentRole;   // no Firebase — legacy free pick
         if (!this.currentRole) return false;   // init's retro-claim rejected the pick
-        return this._claimRole(this.currentRole);
+        // Start confirms the role the record holds; it never moves the claim.
+        // A tab still showing a role the student has since left in another tab
+        // (or on another device) was let in under it, and one student entered
+        // as two roles with both roles' private clues (Codex QA on 81b3c3d). A
+        // role the record holds for nobody else, with nothing held by the
+        // student, is still claimed: a pick whose save failed is retried here.
+        return this._claimRole(this.currentRole, false, { keepHeld: true });
     }
 
     /**
@@ -4276,7 +4325,7 @@ class MARSVETApp {
     // write would let one member's stamp erase another's. The student update
     // rule allows exactly the {members, updatedAt} diff. Fire-and-forget:
     // the claims doc stays the coordination truth; the team-doc copy is a mirror.
-    async _syncMemberRole(role) {
+    async _syncMemberRole(role, opts = {}) {
         try {
             if (!this.teamId || !this.studentId) return;
             const val = role || null;
@@ -4311,6 +4360,16 @@ class MARSVETApp {
             });
         } catch (e) {
             console.warn('[roleCoord] member-role mirror failed (claims doc still authoritative):', e);
+            // Four phones writing the team record at once can exhaust a
+            // transaction's retries. Once more, a moment later, to the role
+            // the claim record holds by then.
+            if (!opts.retried) {
+                setTimeout(() => {
+                    if (this._claimPending !== null && this._claimPending !== undefined) return;   // the settle reconciles
+                    if (!this._roleClaimsLoaded) return;
+                    this._syncMemberRole(this._heldClaimRole() || null, { retried: true });
+                }, 400 + Math.floor(Math.random() * 800));
+            }
         }
     }
 
@@ -4327,12 +4386,40 @@ class MARSVETApp {
      */
     _reconcileMemberRole(data) {
         try {
-            if (!data || !Array.isArray(data.members) || !this.studentId || !this.currentRole) return;
+            if (!data || !Array.isArray(data.members) || !this.studentId) return;
+            if (!this._roleClaimsLoaded) return;   // the record not read yet: nothing to follow
             if (this._claimPending !== null && this._claimPending !== undefined) return;
-            if (this._heldClaimRole() !== this.currentRole) return;
+            // What the claim record holds for the student, none included: a
+            // cleared pick left the old role in members, and a teammate who
+            // then took it stood beside them there (Codex QA on 81b3c3d).
+            const held = this._heldClaimRole();
             const me = data.members.find((m) => m && typeof m === 'object' && m.id === this.studentId);
-            if (!me || me.role === this.currentRole) return;
-            this._syncMemberRole(this.currentRole);
+            if (!me || (me.role || null) === (held || null)) return;
+            this._syncMemberRole(held || null);
+        } catch (e) { /* the claim record stays authoritative */ }
+    }
+
+    /**
+     * On Team Setup, once no claim is on its way, the device holds and shows
+     * the role the claim record holds for the student, none included, and
+     * Start follows it. Codex QA on 81b3c3d: a picker left blank beside a
+     * role still held; a cleared pick restored from a snapshot older than
+     * its release, with Start enabled and no claim; a second tab still on a
+     * role the student had left in the first. A pick kept after its save
+     * failed (_pendingRoleClaim) stands until Start retries it. Never off
+     * Team Setup: a role is not changed under a student inside a lesson.
+     * @private
+     */
+    _settleRoleToRecord() {
+        try {
+            if (!this._roleCoordRef || !this._roleClaimsLoaded || !this.studentId) return;
+            if (this._claimPending !== null && this._claimPending !== undefined) return;
+            if (this._pendingRoleClaim) return;
+            const landing = document.getElementById('landing-screen');
+            if (!landing || !landing.classList || !landing.classList.contains('active')) return;
+            const held = this._heldClaimRole() || '';
+            if ((this.currentRole || '') === held) return;
+            this._backToHeldRole(held, document.getElementById('role-select'));
         } catch (e) { /* the claim record stays authoritative */ }
     }
 
@@ -4512,6 +4599,9 @@ class MARSVETApp {
                         // re-deriving through a cache that is the stale thing.
                         this._refreshTeamMirrorFromDoc(data);
                         this._refreshTeamMembersCount(data);
+                        // Kept, so a pick or a release that settles later can
+                        // check the team entry against it (_reconcileMemberRole).
+                        this._lastTeamDocData = data;
                         this._reconcileMemberRole(data);
                         const cond = data.condition;
                         if (cond) this._cacheTeamCondition(cond);
@@ -9246,6 +9336,20 @@ class MARSVETApp {
     }
 
     renderCurrentLocation() {
+        // The writer's own copy of this station's report missing or blank
+        // while the team's draft holds answers: put them back on the device
+        // once per station, so the end can hand them in without the report
+        // being reopened (_recoverDraftFromTeam; Codex QA on 81b3c3d).
+        if (!this._retranslating && typeof this._recoverDraftFromTeam === 'function') {
+            try {
+                const at = this._draftLocationKey();
+                if (!this._draftRecoveryTried) this._draftRecoveryTried = new Set();
+                if (!this._draftRecoveryTried.has(at)) {
+                    this._draftRecoveryTried.add(at);
+                    this._recoverDraftFromTeam();
+                }
+            } catch (e) { /* the writing page restores it when opened */ }
+        }
         // Track time spent at previous location. We log against
         // _timedLocationIndex (the location that was actually being timed)
         // rather than currentLocationIndex-1 — they diverge when the
@@ -10659,6 +10763,11 @@ class MARSVETApp {
      */
     _openSavedReportForCapture() {
         try {
+            // Not on the lesson's station in memory (back from the AR view,
+            // a reload, browser Back to Team Setup): the station the device
+            // was at, from its own record of it, and only for the lesson that
+            // is ending (_captureAtLessonEnd, _restoreStationForCapture).
+            if (!this._restoreStationForCapture()) return false;
             const scen = this.currentScenario;
             const loc = scen && scen.locations && scen.locations[this.currentLocationIndex];
             if (!loc || !loc.writingTask) return false;
@@ -10675,6 +10784,208 @@ class MARSVETApp {
             const screen = document.getElementById('writing-screen');
             return !!(screen && screen.classList && screen.classList.contains('active'));
         } catch (e) { return false; }
+    }
+
+    /**
+     * The lesson's end hands in the station's report however the Recorder
+     * left it. Codex QA on ff6500c and 81b3c3d: the end captured only the
+     * writing page or the station page in a running lesson; the AR view
+     * (the AR page sends the student back to the app at End, where the
+     * clock had not restarted), a reload of the writing page and browser
+     * Back to Team Setup ("Continue where you left off") all left a filled
+     * draft unsent while the page said the work was saved.
+     *
+     * One-shot (warnings.expiredShown). Not gated on a running clock. The
+     * station comes from memory, or from the device's own record of it,
+     * only for the ending lesson's scenario (`lockedDoc.scenarioId`).
+     * @private
+     */
+    _captureAtLessonEnd(reason, lockedDoc) {
+        const t = window.SessionTimer;
+        if (!t || !t.warnings || t.warnings.expiredShown || typeof t.handleExpiration !== 'function') return;
+        this._endingLessonScenarioId = (lockedDoc && lockedDoc.scenarioId) || null;
+        try { t.handleExpiration(reason); } finally { this._endingLessonScenarioId = null; }
+    }
+
+    /**
+     * Put the device on the station whose report the end may send: the one
+     * in memory, or the one its record names (marsvet-active-scenario),
+     * never another lesson's. The role is the device's, or the one that
+     * record kept for the station. Starts the analytics session for it when
+     * none runs, so the report's writing_submission reaches Grading (as the
+     * finalize rescue arms it).
+     * @returns {boolean} whether there is such a station
+     * @private
+     */
+    _restoreStationForCapture() {
+        const lesson = this._endingLessonScenarioId;
+        const saved = this._readActiveScenario();
+        if (!this.currentScenario || (lesson && this.currentScenario.id !== lesson)) {
+            if (!saved || (lesson && saved.scenarioId !== lesson)) return false;
+            const scen = this._scenarioDataById(saved.scenarioId);
+            if (!scen || !Array.isArray(scen.locations)) return false;
+            this.currentScenario = scen;
+            this.currentLocationIndex = Math.max(0, Math.min(scen.locations.length - 1, Number(saved.locationIndex) || 0));
+        }
+        if (lesson && this.currentScenario.id !== lesson) return false;
+        if (!this.currentRole && saved && saved.scenarioId === this.currentScenario.id && saved.role) {
+            this.currentRole = saved.role;
+        }
+        if (!this.currentRole) return false;   // no role, no writer: nothing is sent
+        try {
+            if (window.LA && !window.LA.isActive && this.teamName &&
+                typeof window.LA.trackSessionStart === 'function') {
+                window.LA.trackSessionStart(this.teamName, this.currentRole, this.currentScenario.id,
+                    this.currentSpecialization, window.ConditionSystem ? window.ConditionSystem.getCondition() : null);
+            }
+        } catch (e) { /* the team draft still records the report */ }
+        return true;
+    }
+
+    /**
+     * Does the form being broadcast hold nothing the team wrote? The
+     * template's blanks all empty and no box ticked, or the free-writing
+     * box empty.
+     * @private
+     */
+    _formHoldsNoWork(fields, checks, text) {
+        if (Array.isArray(fields)) {
+            return !fields.some((v) => String(v || '').trim())
+                && !(Array.isArray(checks) && checks.some(Boolean));
+        }
+        return !String(text || '').trim();
+    }
+
+    /**
+     * Does the team's draft for the station on screen hold work (answers,
+     * or a sent report)? Fails safe: a read that cannot be made counts as
+     * yes, so nothing blank goes out on a guess.
+     * @returns {Promise<boolean>}
+     * @private
+     */
+    _teamDraftHoldsWork() {
+        const db = this._getDb();
+        const scen = this.currentScenario;
+        if (!db || !scen) return Promise.resolve(true);
+        const loc = this.currentLocationIndex || 0;
+        return db.collection('teamDrafts').doc(this._teamDraftIdFor(scen.id, loc)).get().then((snap) => {
+            const d = (snap && snap.exists) ? (snap.data() || {}) : null;
+            if (!d) return false;
+            if (d.submitted === true) return true;
+            const fields = Array.isArray(d.fields) ? d.fields : null;
+            const stash = fields ? { fields, checks: Array.isArray(d.checks) ? d.checks : [] } : null;
+            return this._hasRealWrittenContent(String(d.text || ''), stash);
+        }).catch(() => true);
+    }
+
+    /**
+     * Put the team's draft for the station back on this device when its own
+     * copy holds nothing: a missing or blank local draft must not mean a
+     * blank report while the team's draft (teamDrafts) holds the answers.
+     * Only for the device that writes, in the research, on the lesson's
+     * station, never after the station's report was sent, never from another
+     * station's or scenario's draft, and never over anything typed here.
+     *
+     * Saves the answers in the device's draft (responses), so the end's
+     * capture can hand them in; with `intoForm` also fills the open writing
+     * page from that copy, while it is still this station's and untouched.
+     * One read per station at a time: the station page and the writing page
+     * share it.
+     * @param {{intoForm?: boolean}} [opts]
+     * @returns {Promise<boolean>} whether answers were put back
+     * @private
+     */
+    _recoverDraftFromTeam(opts = {}) {
+        const scen = this.currentScenario;
+        if (!scen || !scen.id) return Promise.resolve(false);
+        const loc = this.currentLocationIndex || 0;
+        const key = scen.id + '-loc' + loc;
+        const at = this._draftLocationKey();
+        const ownCopy = () => {
+            const held = (this.responses && this.responses[scen.id]) || {};
+            return this._hasRealWrittenContent(held[key], held[key + '__structured'] || null);
+        };
+        const intoForm = (got) => (opts.intoForm && this._fillBlankFormFromOwnCopy(at)) || got;
+        if (ownCopy()) return Promise.resolve(false);
+        try {
+            if (!this._isDesignatedWriter() || this._collectionWithdrawn() || this._revisionReadOnly()) return Promise.resolve(false);
+            if (this._outsideTheLesson() || this._stationReportSent() || this._isScenarioCompleted(scen.id)) return Promise.resolve(false);
+            if (this._teamChannelKey() === 'noteam') return Promise.resolve(false);
+        } catch (e) { return Promise.resolve(false); }
+        if (!this._draftRecoveryInFlight) this._draftRecoveryInFlight = {};
+        let read = this._draftRecoveryInFlight[at];
+        if (!read) {
+            const db = this._getDb();
+            if (!db) return Promise.resolve(false);
+            read = db.collection('teamDrafts').doc(this._teamDraftIdFor(scen.id, loc)).get().then((snap) => {
+                const data = (snap && snap.exists) ? (snap.data() || {}) : null;
+                if (!data || data.submitted === true) return false;
+                if (data.scenarioId && data.scenarioId !== scen.id) return false;
+                if ((data.locationIndex ?? 0) !== loc) return false;
+                // Still nothing of this device's own (it may have typed meanwhile).
+                if (ownCopy()) return false;
+                const fields = Array.isArray(data.fields) ? data.fields.map((v) => String(v || '')) : null;
+                const checks = Array.isArray(data.checks) ? data.checks.map(Boolean) : [];
+                const text = String(data.text || '');
+                const stash = fields ? { fields, checks, fieldCount: fields.length, checkCount: checks.length } : null;
+                if (!this._hasRealWrittenContent(text, stash)) return false;
+                if (!this.responses[scen.id]) this.responses[scen.id] = {};
+                this.responses[scen.id][key] = text;
+                if (stash) this.responses[scen.id][key + '__structured'] = stash;
+                else delete this.responses[scen.id][key + '__structured'];
+                try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { /* the memory copy serves the end */ }
+                return true;
+            }).catch(() => false);
+            this._draftRecoveryInFlight[at] = read;
+            read.then(() => { if (this._draftRecoveryInFlight[at] === read) delete this._draftRecoveryInFlight[at]; });
+        }
+        return read.then(intoForm);
+    }
+
+    /**
+     * Fill the open writing page from the device's own copy of the station's
+     * draft, when the page is still that station's, nothing is typed in it
+     * and every blank is empty. By index, under the same shape guard as the
+     * restore on opening (_rehydrateStructuredFromText).
+     * @returns {boolean} whether the page was filled
+     * @private
+     */
+    _fillBlankFormFromOwnCopy(at) {
+        const screen = document.getElementById('writing-screen');
+        if (!screen || !screen.classList.contains('active') || this._editedSinceOpen) return false;
+        if (!this.currentScenario || this._draftLocationKey() !== at) return false;
+        const scen = this.currentScenario.id;
+        const key = scen + '-loc' + (this.currentLocationIndex || 0);
+        const held = (this.responses && this.responses[scen]) || {};
+        const text = held[key];
+        const stash = held[key + '__structured'] || null;
+        if (!this._hasRealWrittenContent(text, stash)) return false;
+        const structured = document.getElementById('structured-response');
+        let filled = false;
+        if (structured && structured.style.display !== 'none') {
+            const inputs = structured.querySelectorAll('input.template-field');
+            if (!stash || Array.from(inputs).some((i) => String(i.value || '').trim())) return false;
+            this._rehydrateStructuredFromText(structured, text);
+            filled = Array.from(inputs).some((i) => String(i.value || '').trim());
+        } else {
+            const ta = document.getElementById('team-response');
+            if (!ta || stash || String(ta.value || '').trim()) return false;
+            ta.value = String(text);
+            filled = true;
+        }
+        if (filled && typeof this._updateFillCount === 'function') this._updateFillCount();
+        return filled;
+    }
+
+    /** A scenario's data by id, built-in or the teacher's own. @private */
+    _scenarioDataById(id) {
+        try {
+            for (const spec of Object.values(SCENARIOS_DATA || {})) {
+                const s = ((spec && spec.scenarios) || []).find((x) => x && x.id === id);
+                if (s) return s;
+            }
+        } catch (e) { /* no data */ }
+        return null;
     }
 
     /** Was the report of the station on screen already sent from this device? @private */
@@ -11424,6 +11735,12 @@ class MARSVETApp {
 
     _publishDraft() {
         if (!this._isDesignatedWriter()) return;     // only the (acting) Recorder broadcasts
+        // Sent already: a broadcast now overwrites the submitted team draft
+        // and strips its flag. Back from the AR view the seat settles after
+        // the end's capture and repainted the writing page, which queued one
+        // (Codex QA on 81b3c3d: graded once, flag unset). An Undo clears the
+        // receipt, so drafting resumes.
+        if (this._stationReportSent()) return;
         // CONSENT. writePendingSubmission was closed against a
         // withdrawal ("THE ONE WRITER THAT ASKED NOBODY") and left its twin
         // open: _publishDraft uploads the same report text on a debounce after every
@@ -11496,7 +11813,7 @@ class MARSVETApp {
      * The broadcast itself: read the form, write the teamDrafts doc.
      * @private
      */
-    _sendDraftNow() {
+    _sendDraftNow(opts = {}) {
         const queuedFor = this._draftPublishFor;
         this._cancelDraftPublish();
         // The queue is seconds long now, so ask again: a withdrawal, a
@@ -11512,6 +11829,7 @@ class MARSVETApp {
         // only trips if one is missed — and then the form may already hold
         // the next station's content, or be half rebuilt.
         if (queuedFor && queuedFor !== this._draftLocationKey()) return;
+        if (this._stationReportSent()) return;   // as in _publishDraft
         const db = this._getDb();
         if (!db) return;
         let text = '';
@@ -11532,6 +11850,22 @@ class MARSVETApp {
                 }
             }
         } catch (e) { fields = null; checks = null; }
+        // Opening a report sends nothing that could overwrite the team's
+        // work. Codex QA on 81b3c3d: a reload, Continue and the report
+        // reopened with no edits came up blank on the Recorder's phone, and
+        // the broadcast on opening replaced the team's 17 answers with the
+        // bare template. A blank form the writer has not typed into goes out
+        // only once the team's draft is known to hold no work (a fresh
+        // station: the teacher's idle-writer card counts from it); one they
+        // typed into (cleared their own answers, say) goes out as typed.
+        if (!opts.teamDraftChecked && !this._editedSinceOpen && this._formHoldsNoWork(fields, checks, text)) {
+            const at = this._draftLocationKey();
+            this._teamDraftHoldsWork().then((holds) => {
+                if (holds || this._draftLocationKey() !== at) return;
+                this._sendDraftNow({ teamDraftChecked: true });
+            });
+            return;
+        }
         try {
             const payload = {
                 teamId: String(this._teamChannelKey()),
@@ -11955,6 +12289,8 @@ class MARSVETApp {
      * @private
      */
     _noteWritingInput() {
+        // The writer has typed into this report (see _editedSinceOpen).
+        this._editedSinceOpen = true;
         // Typing the team's report is on-task work.
         if (window.LivingStory && typeof window.LivingStory.noteActivity === 'function') {
             window.LivingStory.noteActivity();
@@ -12000,6 +12336,10 @@ class MARSVETApp {
 
         // Track writing task start
         this.writingStartTime = Date.now();
+        // Nothing typed into this report since it opened: until the writer
+        // types, a blank form is never broadcast over the team's draft
+        // (_sendDraftNow, _formHoldsNoWork).
+        this._editedSinceOpen = false;
         this.firstInputTracked = false; // Reset first input tracking
         this.lastTextLength = 0; // For text change tracking
         this.lastProgressUpdate = Date.now(); // For periodic progress tracking
@@ -12248,7 +12588,8 @@ class MARSVETApp {
         // The text-area path (LOW scaffolding) is already hydrated above.
         const draftKeyForRehydrate = `${this.currentScenario.id}-loc${this.currentLocationIndex}`;
         const savedDraftForRehydrate = this.responses[this.currentScenario.id]?.[draftKeyForRehydrate];
-        if (savedDraftForRehydrate && structuredEl && structuredEl.style.display !== 'none') {
+        const savedStashForRehydrate = this.responses[this.currentScenario.id]?.[draftKeyForRehydrate + '__structured'];
+        if ((savedDraftForRehydrate || savedStashForRehydrate) && structuredEl && structuredEl.style.display !== 'none') {
             this._rehydrateStructuredFromText(structuredEl, savedDraftForRehydrate);
         }
 
@@ -12300,6 +12641,10 @@ class MARSVETApp {
         // so the gate knows who writes when the Recorder is not there.
         this._enterSeat(true);
         this._applyWritingRoleGate();
+        // The writer's form came up blank while the team's draft for this
+        // station holds answers (this device's own copy is missing or was
+        // saved blank): put the team's answers back. Never over a typed one.
+        if (!quiet) this._recoverDraftFromTeam({ intoForm: true });
         this._hideUndoStrips();
         const pending = this._pendingSubmissions?.get(this._teamDraftId());
         if (pending) this._showPendingSubmission(pending);

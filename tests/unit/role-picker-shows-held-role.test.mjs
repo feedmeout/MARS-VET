@@ -69,3 +69,47 @@ test('no role held: the picker stays blank and Start stays off', () => {
     assert.equal(p.sel.value, '');
     assert.equal(p.btn.disabled, true);
 });
+
+// ── the record decides on Team Setup (Codex QA on 81b3c3d) ────────────────────
+
+function settle({ held, current, pending = null, provisional = null, landing = true, loaded = true }) {
+    const sel = { value: current || '' };
+    const document = { getElementById: (id) => (id === 'landing-screen' ? { classList: { contains: () => landing } } : id === 'role-select' ? sel : null) };
+    const self = {
+        studentId: 'A', currentRole: current, _roleCoordRef: { id: 'T001_w2' }, _roleClaimsLoaded: loaded,
+        _roleClaims: held ? { [held]: 'A' } : {}, _claimPending: pending, _pendingRoleClaim: provisional,
+        getCurrentWeek: () => 2, updateStartButton() {},
+    };
+    self._heldClaimRole = loadMethod(APP, '_heldClaimRole').bind(self);
+    self._backToHeldRole = loadMethod(APP, '_backToHeldRole').bind(self);
+    loadMethod(APP, '_settleRoleToRecord', { document }).call(self);
+    return { role: self.currentRole, shown: sel.value };
+}
+
+test('the loser of a contested seat sees and holds the role still held, not a blank picker', () => {
+    assert.deepEqual(settle({ held: 'narrator', current: '' }), { role: 'narrator', shown: 'narrator' });
+});
+
+test('a cleared pick with nothing in the record: no role, nothing shown (Start off)', () => {
+    assert.deepEqual(settle({ held: null, current: 'critic' }), { role: '', shown: '' });
+});
+
+test('a second tab still on a role the student has left follows the record', () => {
+    assert.deepEqual(settle({ held: 'navigator', current: 'recorder' }), { role: 'navigator', shown: 'navigator' });
+});
+
+test('nothing changes while a claim is on its way, for a pick kept after a failed save, off Team Setup, or before the record is read', () => {
+    assert.equal(settle({ held: 'navigator', current: 'recorder', pending: 'recorder' }).role, 'recorder');
+    assert.equal(settle({ held: 'navigator', current: 'recorder', provisional: 'recorder' }).role, 'recorder');
+    assert.equal(settle({ held: 'navigator', current: 'recorder', landing: false }).role, 'recorder', 'never under a student in a lesson');
+    assert.equal(settle({ held: 'navigator', current: 'recorder', loaded: false }).role, 'recorder');
+});
+
+test('the claim listener settles on every copy; the restore waits for a release on its way', () => {
+    const at = APP.indexOf('this._roleCoordUnsub = this._roleCoordRef.onSnapshot(');
+    const listener = APP.slice(at, APP.indexOf('}, (e) => console.warn', at));
+    assert.match(listener, /this\._roleClaimsLoaded = true;/);
+    assert.match(listener, /this\._applyRoleAvailability\(\);[\s\S]*this\._settleRoleToRecord\(\);/);
+    const restore = APP.slice(APP.indexOf('\n    _restoreOwnRoleClaim() {'), APP.indexOf('\n    _restoreOwnRoleClaim() {') + 900);
+    assert.match(restore, /if \(this\._claimPending !== null && this\._claimPending !== undefined\) return;/);
+});

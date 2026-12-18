@@ -683,8 +683,14 @@ The transactional 30 s team-undo window.
   coordination left while the transaction was on its way writes nothing there
   (`'week-moved'`); before 18 Dec 2026 a claim in flight at a week change could stamp
   the next week on the previous week's doc, so readers take the week from the id
-  (seam `ROLE-WEEK-FROM-ID`). Teacher: the hub deletes a team's claim docs along
-  with the team.
+  (seam `ROLE-WEEK-FROM-ID`). Picks go one at a time per device (`_claimRole`,
+  `_claimRoleNow`); a refused pick returns the page to the role the doc holds for
+  the student. Start and the restored claim at sign-in (`_finalizeRoleClaim`, the
+  retro-claim) never move a held claim to another role (`'held-elsewhere'`), so a
+  stale tab cannot enter as a second role; on Team Setup the page follows the doc
+  (`_settleRoleToRecord`), and the team entry's `members[].role` follows the
+  held role, none included (`_reconcileMemberRole`; seam `ROLE-HELD-ONE`).
+  Teacher: the hub deletes a team's claim docs along with the team.
 - **Readers**: a team history query `where('teamId','==', teamId)` marks out
   already-played roles; live claims via `doc.onSnapshot`. Four roles operate in every
   team, so in a team of two or three one student's seat holds a pair (Navigator+Narrator;
