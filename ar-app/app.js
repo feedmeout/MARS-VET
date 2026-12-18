@@ -4397,6 +4397,7 @@ class MARSVETApp {
                         // mirror needs, so refresh from it rather than
                         // re-deriving through a cache that is the stale thing.
                         this._refreshTeamMirrorFromDoc(data);
+                        this._refreshTeamMembersCount(data);
                         const cond = data.condition;
                         if (cond) this._cacheTeamCondition(cond);
                         if (!cond || !window.ConditionSystem) return;
@@ -6413,6 +6414,33 @@ class MARSVETApp {
             }
             el.textContent = line;
         }
+    }
+
+    /**
+     * Team Setup's "Members: n/m", kept to the team record. It was written
+     * once, from the record as it stood when the device joined, so four
+     * teammates read 1/4, 2/4, 3/4 and 4/4 once all were in (Codex QA,
+     * 18 Dec 2026). The team watch (_initConditionWatch) hands every new
+     * copy of the record here. A captain who has chosen the team's size
+     * (the selector is gone) reads the count too; one still choosing keeps
+     * the captain line, which explains the selector.
+     * @private
+     */
+    _refreshTeamMembersCount(data) {
+        const st = this._teamMembersInfoState;
+        if (!st || !data || !Array.isArray(data.members)) return;
+        if (st.kind === 'captain') {
+            const selector = document.getElementById('team-size-selector');
+            if (selector && selector.style.display !== 'none') return;
+        } else if (st.kind !== 'count') {
+            return;
+        }
+        const max = Number(data.maxSize);
+        this._setTeamMembersInfo({
+            kind: 'count',
+            count: data.members.length,
+            maxSize: (isFinite(max) && max > 0) ? max : (st.maxSize || null)
+        });
     }
 
     /** Replay the recorded #team-members-info state in the current language. */

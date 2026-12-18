@@ -483,7 +483,9 @@ retraction hole). Teachers may correct or clear anything.
   → `_onTeamMembershipLost`); treats a `permission-denied` stream error as the
   removal signal (rules key the read on roster membership and
   Firestore cancels a denied listener); refreshes the device's team mirror so
-  late-joining teammates become visible to size-dependent gates; and applies
+  late-joining teammates become visible to size-dependent gates, and Team
+  Setup's "Members: n/m" with it (`_refreshTeamMembersCount`; it was written
+  once at join, so four teammates read four different counts); and applies
   teacher condition corrections live via `ConditionSystem.setCondition`, which
   can eject a paper-arm student to their profile mid-session.
 
