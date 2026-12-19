@@ -185,6 +185,16 @@ Both are **dry runs unless you pass the confirm flag** (for `wipe-firebase.mjs`,
 irreversible. Wiping `teachers` removes teacher activation, so everyone
 re-activates via the PIN on next login (expected).
 
+The live project can also be wiped without a local sign-in, from the
+**Wipe live data** workflow (Actions > Wipe live data > Run workflow, from
+`main`). It runs `wipe-firebase.mjs --all --keep-admin`: every Firestore
+collection, and every Auth account except those holding the `admin` claim,
+so the owner keeps their account. Leave `confirm` empty for a dry run; type
+`ar-vet` to delete. Tick `include_archive` to delete the research archive too.
+Afterwards the admin signs in at the teacher login and lands in the hub (the
+claim activates the account with no PIN), then sets the teacher PIN again in
+the hub's Admin tab.
+
 ## Freeing a removed student's email
 
 Removing a student in the hub (Students tab) blocks their sign-in with a

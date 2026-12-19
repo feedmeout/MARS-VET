@@ -1686,3 +1686,59 @@ test('the questionnaire kiosk signs in anonymously and files the answers', async
     expect(Object.keys(responses[0]).filter((k) => /^(sflcas|wtc|manip)_/.test(k))).toHaveLength(groups.length);
     expect(JSON.stringify(responses[0])).not.toContain('Kiosk Student');
 });
+
+// ─── The owner is admin from either door ───────────────────────────────────
+
+/** The owner's account (the `admin` claim) with a students record and no teacher profile, as after a wipe. */
+async function seedOwnerAsStudent() {
+    const now = new Date();
+    await emu.createAccount({ uid: OWNER.uid, email: OWNER.email, password: OWNER.password, displayName: OWNER.name, claims: { admin: true } });
+    await emu.setDoc(`students/${OWNER.uid}`, {
+        uid: OWNER.uid, name: OWNER.name, email: OWNER.email, role: 'student', teacherUids: [], createdAt: now, lastSeen: now,
+    });
+}
+
+test('the owner is admin from either door: a students record does not stop the teacher login, and a sign-in on the student page opens the hub', async ({ browser }) => {
+    // The teacher login: once refused as "already registered as a student".
+    await seedOwnerAsStudent();
+    const viaTeacher = await teacherSignIn(await emulatorContext(browser), OWNER);
+    await expect.poll(() => emu.readDoc(`students/${OWNER.uid}`), { timeout: 15_000 }).toBeNull();
+    expect(await emu.readDoc(`teachers/${OWNER.uid}`)).toEqual(expect.objectContaining({ activated: true, email: OWNER.email }));
+    await expect.poll(async () => ((await emu.readDoc(`teachers/${OWNER.uid}`)) || {}).isAdmin, { timeout: 15_000 }).toBe(true);
+    await viaTeacher.close();
+
+    // The student login: no students record, and on to the hub with no PIN.
+    await clearEmulators();
+    await emu.createAccount({ uid: OWNER.uid, email: OWNER.email, password: OWNER.password, displayName: OWNER.name, claims: { admin: true } });
+    const page = await (await emulatorContext(browser)).newPage();
+    await page.goto('/student-login.html');
+    await expectOnEmulator(page);
+    await page.locator('#login-email').fill(OWNER.email);
+    await page.locator('#login-password').fill(OWNER.password);
+    await page.locator('#login-btn').click();
+    await page.waitForURL(/\/hub\.html/, { timeout: 30_000 });
+    await expect(page.locator('#teacher-name')).toHaveText(OWNER.name, { timeout: 20_000 });
+    expect(await emu.readDoc(`students/${OWNER.uid}`)).toBeNull();
+    expect(await emu.readDoc(`teachers/${OWNER.uid}`)).toEqual(expect.objectContaining({ activated: true }));
+});
+
+test('an ordinary account with a students record is still refused at the teacher login', async ({ browser }) => {
+    const now = new Date();
+    await emu.createAccount({ uid: TEACHER.uid, email: TEACHER.email, password: TEACHER.password, displayName: TEACHER.name });
+    await emu.setDoc(`students/${TEACHER.uid}`, {
+        uid: TEACHER.uid, name: TEACHER.name, email: TEACHER.email, role: 'student', teacherUids: [], createdAt: now, lastSeen: now,
+    });
+    const page = await (await emulatorContext(browser)).newPage();
+    await page.goto('/teacher-login.html');
+    await expectOnEmulator(page);
+    const form = page.locator('#login-screen');
+    await form.getByLabel('Email Address').fill(TEACHER.email);
+    await form.getByLabel('Password').fill(TEACHER.password);
+    await form.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await expect(page.locator('#teacher-pin')).toBeVisible({ timeout: 20_000 });
+    await page.locator('#teacher-pin').fill('123456');
+    await page.locator('#pin-btn').click();
+    await expect(page.locator('#alert')).toContainText('already registered as a student', { timeout: 15_000 });
+    expect(await emu.readDoc(`students/${TEACHER.uid}`)).not.toBeNull();
+    expect(await emu.readDoc(`teachers/${TEACHER.uid}`)).toBeNull();
+});

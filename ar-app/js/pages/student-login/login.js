@@ -3,6 +3,10 @@
         let auth = null;
         let db = null;
         let currentUser = null;
+        // True once this page starts a sign-in (the e-mail or Google button),
+        // so the auth handler can tell a sign-in made here from a session
+        // that was already open on the device.
+        let signInStarted = false;
 
         // The sign-in SDK is served from a CDN. When that load is blocked or
         // fails — a school firewall, a content blocker, a dropped connection —
@@ -115,6 +119,25 @@
                     // already handles the stale session itself (continueAsGuest
                     // signs it out; email/Google sign-in replace it).
                     if (user.isAnonymous) return;
+                    // The designated admin (the `admin` claim, which only the
+                    // Admin SDK sets; MARSVET_isDesignatedAdmin asks the
+                    // rules) is admin from either door and never a student, so
+                    // no students record is written for them: one on the
+                    // account made the teacher login refuse it. A sign-in made
+                    // on this page goes on to the teacher login, which opens
+                    // the hub. A session that was already open (a shared
+                    // device) gets the teacher notice and its two choices
+                    // instead, so nobody else is put into the admin's hub.
+                    let designatedAdmin = false;
+                    try {
+                        designatedAdmin = !!(window.MARSVET_isDesignatedAdmin &&
+                            await window.MARSVET_isDesignatedAdmin(db, user));
+                    } catch (e) { console.warn('[student-login] designated-admin check failed:', e); }
+                    if (designatedAdmin) {
+                        if (signInStarted) window.location.replace('teacher-login.html');
+                        else showTeacherNotice(user.email || '');
+                        return;
+                    }
                     // Check whether the user is a student (not a teacher). Best-effort:
                     // the await needs a catch, or on a dead or blocked
                     // connection the rejection would kill the whole handler and a
@@ -477,9 +500,11 @@
             setLoading('login-btn', true);
 
             try {
+                signInStarted = true;
                 await auth.signInWithEmailAndPassword(email, password);
                 // Auth state change will handle the rest
             } catch (error) {
+                signInStarted = false;
                 console.error('Login error:', error);
                 showAlert(authErrorMessage(error.code, 'student.auth.err.generic', 'Login failed. Please try again.'), 'error');
             } finally {
@@ -629,9 +654,22 @@
 
             try {
                 const provider = new firebase.auth.GoogleAuthProvider();
+                signInStarted = true;
                 const result = await auth.signInWithPopup(provider);
                 if (result.additionalUserInfo && result.additionalUserInfo.isNewUser) {
                     window.__marsvetIsNewUser = true;
+                }
+
+                // The designated admin goes on to the teacher login and the
+                // hub, with no students record (see the auth handler).
+                let designatedAdmin = false;
+                try {
+                    designatedAdmin = !!(window.MARSVET_isDesignatedAdmin &&
+                        await window.MARSVET_isDesignatedAdmin(db, result.user));
+                } catch (e) { console.warn('[student-login] designated-admin check failed:', e); }
+                if (designatedAdmin) {
+                    window.location.replace('teacher-login.html');
+                    return;
                 }
 
                 // Block teachers from signing in here
@@ -680,6 +718,7 @@
 
                 // Auth state change will handle the rest
             } catch (error) {
+                if (!auth.currentUser) signInStarted = false;
                 console.error('Google login error:', error);
                 if (!removedHandled &&
                     error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {

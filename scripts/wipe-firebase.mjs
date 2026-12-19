@@ -44,6 +44,10 @@
  *                          and researchStages), recursively; --firestore and
  *                          --all otherwise keep it, and --collections refuses
  *                          it or any path in it
+ *   --keep-admin           with --auth: keep every account holding the `admin`
+ *                          custom claim (scripts/set-admin-claim.mjs), so the
+ *                          owner is not locked out. The "Wipe live data"
+ *                          workflow always passes it.
  *
  * The research archive holds finished studies' records, written by
  * scripts/import-research-archive.mjs, and how the hub's Admin tab lays them
@@ -82,6 +86,7 @@ export function parseArgs(argv) {
         doAuth: has('--auth') || has('--all'),
         only: (val('--collections') || '').split(',').map(s => s.trim()).filter(Boolean),
         includeArchive: has('--include-archive'),
+        keepAdmin: has('--keep-admin'),
         // The raw values; main() checks them through project-guard.mjs.
         confirm: flagValue(argv, '--confirm'),
         project: flagValue(argv, '--project'),
@@ -104,6 +109,18 @@ export function firestoreTargets(rootIds, { only = [], includeArchive = false } 
     }
     const kept = includeArchive ? [] : rootIds.filter(inArchive);
     return { targets: rootIds.filter((id) => !kept.includes(id)), kept };
+}
+
+// Which Auth accounts a wipe deletes. With keepAdmin, an account holding the
+// `admin` custom claim stays, and only how many is said, never which.
+export function authTargets(users, { keepAdmin = false } = {}) {
+    const uids = [];
+    let kept = 0;
+    for (const u of users) {
+        if (keepAdmin && u.customClaims && u.customClaims.admin === true) kept++;
+        else uids.push(u.uid);
+    }
+    return { uids, kept };
 }
 
 async function main() {
@@ -183,14 +200,16 @@ async function main() {
 
     // ── Auth ──────────────────────────────────────────────────────────────
     async function wipeAuth() {
-        const uids = [];
+        const users = [];
         let pageToken;
         do {
             const res = await auth.listUsers(1000, pageToken);
-            res.users.forEach(u => uids.push(u.uid));
+            res.users.forEach(u => users.push(u));
             pageToken = res.pageToken;
         } while (pageToken);
+        const { uids, kept } = authTargets(users, { keepAdmin: opts.keepAdmin });
 
+        if (opts.keepAdmin) console.log(`kept ${kept} Auth account(s) holding the admin claim`);
         console.log(`${tag} ${uids.length} Auth user account(s)`);
         if (DRY || uids.length === 0) return;
 
