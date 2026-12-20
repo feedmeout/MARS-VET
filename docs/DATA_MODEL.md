@@ -1461,7 +1461,7 @@ The GDPR right-to-erasure queue.
 
 - **Path**: `researchStages/{stageId}`: a study's id (`PX`) for a study in the archive;
   for a study the platform records itself, a research programme id
-  (`formative-evaluation`, `classroom-evaluation-1`, `classroom-evaluation-2`; `PROGRAMME`
+  (`teacher-evaluation`, `student-evaluation`; `PROGRAMME`
   in `ar-app/js/research-archive.js`) or `stage-` and up to 24 lower-case letters or
   digits for one the admin adds.
 - **Writer** (designated admin, Admin tab → Research programme → Arrange studies,

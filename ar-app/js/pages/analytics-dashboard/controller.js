@@ -240,9 +240,8 @@
                 'td.research.study.label': 'Study',
                 'td.research.study.all': 'All dates',
                 'td.research.study.hint': 'A study keeps only the records dated on its days, in every table that has dates. The list shows the studies the admin has given days in the hub\'s Research programme. With two or more, the analysis files also list any learner seen in two studies.',
-                'td.research.study.programme.formative-evaluation': 'Formative evaluation (experts and learners)',
-                'td.research.study.programme.classroom-evaluation-1': 'Classroom evaluation 1',
-                'td.research.study.programme.classroom-evaluation-2': 'Classroom evaluation 2',
+                'td.research.study.programme.teacher-evaluation': 'Teacher evaluation',
+                'td.research.study.programme.student-evaluation': 'Student evaluation',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Grades recalculated from current data.',
                 'td.alert.dataExportMissing': 'DataExport module not loaded. Please include data-export.js.',
@@ -472,9 +471,8 @@
                 'td.research.study.label': 'Μελέτη',
                 'td.research.study.all': 'Όλες οι ημερομηνίες',
                 'td.research.study.hint': 'Μια μελέτη κρατά μόνο τις εγγραφές με ημερομηνία μέσα στις ημέρες της, σε κάθε πίνακα που έχει ημερομηνίες. Η λίστα δείχνει τις μελέτες στις οποίες ο διαχειριστής έχει ορίσει ημέρες στο Ερευνητικό πρόγραμμα του κόμβου. Όταν είναι δύο ή περισσότερες, τα αρχεία της ανάλυσης δείχνουν επίσης κάθε μαθητή που εμφανίζεται σε δύο μελέτες.',
-                'td.research.study.programme.formative-evaluation': 'Διαμορφωτική αξιολόγηση (ειδικοί και μαθητές)',
-                'td.research.study.programme.classroom-evaluation-1': 'Αξιολόγηση στην τάξη 1',
-                'td.research.study.programme.classroom-evaluation-2': 'Αξιολόγηση στην τάξη 2',
+                'td.research.study.programme.teacher-evaluation': 'Αξιολόγηση από εκπαιδευτικούς',
+                'td.research.study.programme.student-evaluation': 'Αξιολόγηση από μαθητές',
                 // Alerts / confirms
                 'td.alert.gradesRecalculated': 'Οι βαθμοί υπολογίστηκαν ξανά από τα τωρινά δεδομένα.',
                 'td.alert.dataExportMissing': 'Η μονάδα εξαγωγής (data-export.js) δεν φορτώθηκε. Φορτώστε ξανά τη σελίδα.',

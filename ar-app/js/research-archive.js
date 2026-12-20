@@ -63,19 +63,19 @@
     // page would have called the archive empty, or a table damaged ("0 rows
     // found, but the import recorded 108"), when it was only out of reach.
     const SERVER = { source: 'server' };
-    // The research programme, in order, under the names the platform shows. A
-    // study's id never changes, whatever its paper ends up numbered; the paper
-    // code is the owner's shorthand and shows only in Arrange. `archive` names
-    // the study's imported records (researchArchive/{archive}); the others
-    // record on the platform itself. No study's days are written here: the
-    // owner sets a platform study's first and last days in Arrange, which
-    // saves them to its researchStages document, and until then its card
-    // reads "Dates to be set" under a Planned badge.
+    // The research programme, in order, under the names the platform shows:
+    // two studies, the first with teachers and the second with students (the
+    // owner's decision of 20 December 2026). A study's id never changes. A
+    // `paper` code, where one is given, is the owner's shorthand and shows
+    // only in Arrange; `archive`, where given, names the study's imported
+    // records (researchArchive/{archive}). Both studies record on the
+    // platform itself. No study's days are written here: the owner sets a
+    // platform study's first and last days in Arrange, which saves them to
+    // its researchStages document, and until then its card reads "Dates to
+    // be set" under a Planned badge.
     const PROGRAMME = [
-        { id: 'teacher-evaluation', name: 'Teacher evaluation', paper: 'PX', archive: 'PX' },
-        { id: 'formative-evaluation', name: 'Formative evaluation (experts and learners)', paper: 'P3' },
-        { id: 'classroom-evaluation-1', name: 'Classroom evaluation 1', paper: 'P4' },
-        { id: 'classroom-evaluation-2', name: 'Classroom evaluation 2', paper: 'P5' },
+        { id: 'teacher-evaluation', name: 'Teacher evaluation' },
+        { id: 'student-evaluation', name: 'Student evaluation' },
     ];
     // The ids isValidResearchStage accepts for each kind of stage: an
     // archive study's own id, and for a study run on the platform either a
@@ -209,7 +209,7 @@
             };
         }).sort((a, b) => (a.order - b.order) || byId(a, b));
         for (const p of PROGRAMME) {
-            if (p.archive || stages.some((s) => s.kind === 'platform' && s.id === p.id)) continue;
+            if (p.archive || !p.paper || stages.some((s) => s.kind === 'platform' && s.id === p.id)) continue;
             const code = new RegExp('^' + p.paper + '(\\b|$)', 'i');
             const earlier = stages.find((s) => s.kind === 'platform' && !programmeStudy(s) && !s.adoptedFrom && code.test(s.label.trim()));
             if (earlier) {
@@ -832,7 +832,7 @@
                 p ? h('p', { class: 'ra-programme-name' },
                     h('strong', { text: _t(`hub.ra.programme.${p.id}`, p.name) }), ' ',
                     // The owner's paper code: shown here, never on the page.
-                    h('span', { class: 'ra-paper', text: fill(_t('hub.ra.paper', 'Paper {code}'), { code: p.paper }) })) : null,
+                    p.paper ? h('span', { class: 'ra-paper', text: fill(_t('hub.ra.paper', 'Paper {code}'), { code: p.paper }) }) : null) : null,
                 p ? null : h('label', { class: 'ra-field', for: id('label') }, _t('hub.ra.name', 'Name')),
                 p ? null : h('input', { type: 'text', id: id('label'), class: 'ra-label', maxlength: String(LABEL_MAX), value: stage.label,
                     placeholder: stage.kind === 'platform' ? _t('hub.ra.namePh', 'For example: Teacher workshop') : name,

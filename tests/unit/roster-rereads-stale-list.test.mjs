@@ -61,6 +61,7 @@ function roster(signedIn) {
     const win = {
         firebase,
         MCStudentQuery: {
+            async whenTeacher() {},
             async fetch() {
                 reads.count += 1;
                 return { docs: signedIn.map((s) => ({ id: s.uid, data: () => ({ ...s, teacherUids: [] }) })) };
