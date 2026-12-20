@@ -642,19 +642,21 @@ class RashomonNarrative {
         timelineOrder.forEach(role => {
             const status = this._sharedPerspectives.get(role);
             if (status && status.shared) {
-                const perspective = this.getRawPerspective(role);
-                if (perspective) {
-                    timeline.push({
-                        role: role,
-                        timeframe: this._getText(perspective.timeframe, language),
-                        keyDetail: this._getText(perspective.keyDetail, language),
-                        witness: this._getText(perspective.witness, language),
-                        scene: this._getText(perspective.scene, language),
-                        emotionalTone: perspective.emotionalTone || null,
-                        sharedAt: status.sharedAt,
-                        method: status.method
-                    });
-                }
+                // A teacher's own story has no authored perspectives, only what
+                // each role is told (roleExclusiveInfo). Its pieces are told
+                // all the same: left out here, the team's panel stood at
+                // "0 of 4 told" however many had shared.
+                const perspective = this.getRawPerspective(role) || {};
+                timeline.push({
+                    role: role,
+                    timeframe: this._getText(perspective.timeframe, language),
+                    keyDetail: this._getText(perspective.keyDetail, language),
+                    witness: this._getText(perspective.witness, language),
+                    scene: this._getText(perspective.scene, language),
+                    emotionalTone: perspective.emotionalTone || null,
+                    sharedAt: status.sharedAt,
+                    method: status.method
+                });
             }
         });
 

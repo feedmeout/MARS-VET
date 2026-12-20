@@ -15436,9 +15436,14 @@
                     (c.description ? `<br><span style="${muted}">${esc(c.description)}</span>` : '') + '</li>').join('')
                 : `<li style="${muted}">${esc(hubT('hub.ce.pv.none', 'None added.'))}</li>`;
 
+            // Everything the teacher wrote is here, so it can be read through
+            // once before publishing: who stands at each station, what each
+            // role alone knows, and both levels of writing help too.
+            const whoIsAt = (s) => (story.characters.find(c => s.characterId && c.id === s.characterId) || {}).name || '';
             const sceneList = story.scenes.length
                 ? story.scenes.map((s, i) =>
                     `<li style="margin-bottom: 8px;"><strong>${esc(s.location) || esc(hubT('hub.ce.pv.sceneN', 'Scene {n}').replace('{n}', i + 1))}</strong>` +
+                    (whoIsAt(s) ? ` <span style="${muted}">· ${esc(whoIsAt(s))}</span>` : '') +
                     (s.description ? `<br><span style="${muted}">${esc(s.description)}</span>` : '') +
                     (s.narrative ? `<p style="margin: 4px 0 0;">${esc(s.narrative)}</p>` : '') + '</li>').join('')
                 : `<li style="${muted}">${esc(hubT('hub.ce.pv.none', 'None added.'))}</li>`;
@@ -15451,9 +15456,35 @@
                         ? `<br>${d.options.filter(Boolean).map(esc).join(' · ')}` : '') + '</li>').join('') + '</ul>'
                 : '';
 
+            const roleText = (r) => (((story.collaboration.roleInfo || {})[r] || {}).exclusiveInfo || '').trim();
+            const roleNames = {
+                navigator: hubT('hub.role.navigator', 'Navigator'), narrator: hubT('hub.role.narrator', 'Narrator'),
+                recorder: hubT('hub.role.recorder', 'Recorder'), critic: hubT('hub.role.critic', 'Critic')
+            };
+            const told = Object.keys(roleNames).filter(roleText);
+            const roleBlock = told.length
+                ? `<h3 style="${h3}">${esc(hubT('hub.ce.s4.roleExclusive', 'Role-Exclusive Information'))}</h3><ul>` + told.map(r =>
+                    `<li><strong>${esc(roleNames[r])}</strong> — ${esc(roleText(r))}</li>`).join('') + '</ul>'
+                : '';
+
             const wt = story.writingTask || {};
-            const writingBlock = (wt.type || wt.instructions)
-                ? `<h3 style="${h3}">${esc(hubT('hub.ce.pv.writing', 'Writing Task'))}</h3><p>${wt.type ? '<strong>' + esc(wt.type) + '</strong><br>' : ''}${esc(wt.instructions)}</p>`
+            // The document's name as the list shows it, not the code it is stored as.
+            const typeName = [...(document.getElementById('writing-type')?.options || [])].find(o => o.value === wt.type)?.textContent || wt.type;
+            const helpBlock = (title, help) => {
+                const text = ((help && help.template) || '').trim(), hints = ((help && help.hints) || '').trim();
+                return (text || hints) ? `<p style="margin: 12px 0 4px;"><strong>${esc(title)}</strong></p>` +
+                    (text ? `<div style="white-space: pre-line; border-left: 3px solid #B6C0CA; padding-left: 12px;">${esc(text)}</div>` : '') +
+                    (hints ? `<p style="${muted} margin: 6px 0 0;">${esc(hints)}</p>` : '') : '';
+            };
+            const help = wt.scaffolding || {};
+            const writingParts = (wt.type || wt.instructions ? `<p>${wt.type ? '<strong>' + esc(typeName) + '</strong><br>' : ''}${esc(wt.instructions)}</p>` : '') +
+                helpBlock(hubT('hub.ce.s5.high', 'Full writing help'), help.high) + helpBlock(hubT('hub.ce.s5.low', 'Light writing help'), help.low);
+            const writingBlock = writingParts ? `<h3 style="${h3}">${esc(hubT('hub.ce.pv.writing', 'Writing Task'))}</h3>${writingParts}` : '';
+
+            const media = (story.media || []).filter(m => m.url);
+            const mediaBlock = media.length
+                ? `<h3 style="${h3}">${esc(hubT('hub.ce.s6.arVisual', 'AR Visual Content'))}</h3><ul>` + media.map(m =>
+                    `<li><strong>${esc(m.caption || m.url)}</strong> <span style="${muted}">(${esc(hubT('hub.ce.locationN', 'Location {n}').replace('{n}', m.scene))})</span></li>`).join('') + '</ul>'
                 : '';
 
             const vocab = (story.vocabulary || []).filter(v => v.term);
@@ -15467,7 +15498,7 @@
                 `<p style="${muted}">${esc(hubT('hub.ce.englishOnly', 'The story is in English only.'))}</p>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.characters', 'Characters'))}</h3><ul style="margin: 0; padding-left: 20px; line-height: 1.6;">${charList}</ul>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.scenes', 'Scenes'))}</h3><ol style="margin: 0; padding-left: 20px; line-height: 1.6;">${sceneList}</ol>` +
-                dpBlock + writingBlock + vocabBlock;
+                roleBlock + dpBlock + writingBlock + mediaBlock + vocabBlock;
 
             const wizard = document.getElementById('story-wizard');
             document.getElementById('story-preview-close')?.click();

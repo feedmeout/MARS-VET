@@ -565,9 +565,10 @@ class CollaborationUI {
         container.id = 'integration-feedback';
         const esc = (s) => MV.html.escape(s, { quote: false, apostrophe: false });
 
-        // A role-information match cannot judge free writing. Leave the
+        // A role-information match cannot judge free writing, nor the blanks
+        // of a teacher's own story, which has no answer key. Leave the
         // validation result intact and keep the entire verdict off the receipt.
-        if (extra?.mode === 'textarea') {
+        if (extra?.mode === 'textarea' || extra?.noAnswerKey === true) {
             container.innerHTML = `
                 <div class="integration-details">
                     <div class="integration-headline" style="font-weight: 600; font-size: 1.1em;" data-i18n="writing.open.received">${esc(t('writing.open.received', 'Response submitted', 'Η απάντηση υποβλήθηκε'))}</div>

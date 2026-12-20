@@ -141,9 +141,11 @@ test('the sticky ?resume=ar URL no longer re-opens the finished lesson', () => {
     // what made that URL the door back in.
     const b = body(CODE, 'maybeResumeARScene() {');
     const refuse = b.indexOf('if (this._liveSessionEnded()) {');
-    const load = b.indexOf('this.loadScenarioById(');
+    // The scene is entered once its story is on the device (_enterResumedScene
+    // calls loadScenarioById), so the entry is the call to look for.
+    const load = b.indexOf('this._whenScenarioHere(');
     assert.notEqual(refuse, -1, 'the resume path must check');
-    assert.ok(refuse < load, 'and refuse BEFORE loading the scenario');
+    assert.ok(load !== -1 && refuse < load, 'and refuse BEFORE loading the scenario');
     assert.match(b.slice(refuse, refuse + 260), /this\._showSessionEndedLock\(\);/,
         'and say so, rather than leaving the app inert');
 });

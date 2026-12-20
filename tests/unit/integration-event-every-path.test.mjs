@@ -183,7 +183,9 @@ test('both pre-existing emit sites bump the counter', () => {
 test('the six guarded exits still return what they returned', () => {
     // The fix adds an emit; it must not have altered any score or cap.
     const inner = code(method(CF, '_validateInfoIntegrationInner'));
-    assert.equal((inner.match(/unvalidated: true/g) || []).length, 2,
-        'exactly two exits are genuinely unverifiable');
+    // Three since 20 Dec 2026: a teacher's own story has no answer key, so its
+    // report is not checked (teacher-story-in-class.test.mjs).
+    assert.equal((inner.match(/unvalidated: true/g) || []).length, 3,
+        'exactly three exits are genuinely unverifiable');
     assert.match(inner, /Math\.min\(0\.5,/, 'the 0.5 cap must survive');
 });
