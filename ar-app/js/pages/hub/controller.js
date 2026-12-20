@@ -1414,8 +1414,10 @@
                 populateScenarioDropdown();
                 populateCardsScenarioDropdown();
                 if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect();
-                // The teacher's stories decide each subject's next step.
-                renderSubjectsManager();
+                // The teacher's stories decide each subject's next step. Only a
+                // list already drawn is drawn again: its first drawing also
+                // reads the subjects, and a hub nobody opens it in need not.
+                if (renderSubjectsManager._subscribed) renderSubjectsManager();
             };
             if (window.SubjectsRegistry) {
                 SubjectsRegistry.load()
@@ -3625,7 +3627,7 @@
                         <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" data-subject-action="edit" data-subject-id="${esc(s.id)}"><span class="micon micon-pencil-line" aria-hidden="true"></span> ${esc(subjT('hub.subj.btn.edit', 'Edit'))}</button>
                         <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem; color: #96201A; border-color: #E7B9B5;" data-subject-action="delete" data-subject-id="${esc(s.id)}"><span class="micon micon-trash-2" aria-hidden="true"></span> ${esc(subjT('hub.subj.btn.delete', 'Delete'))}</button>
                     </span>`;
-                const next = (s.builtin || inactive) ? null : subjectNextWords(s.id);
+                const next = subjectOnPath(s) ? subjectNextWords(s.id) : null;
                 const nextLine = !next ? '' : `
                         <div class="hub-next">
                             <span>${esc(next.text)}</span>${next.button ? `
@@ -3685,6 +3687,12 @@
         function subjectStories(id) {
             const bucket = typeof SCENARIOS_DATA !== 'undefined' ? SCENARIOS_DATA[id] : null;
             return ((bucket && bucket.scenarios) || []).filter(s => s && s.specialization === id);
+        }
+
+        /** A subject the teacher works on: one they made, or have a story in. Every teacher sees every subject, and another teacher's is not theirs to finish. */
+        function subjectOnPath(s) {
+            if (!s || s.builtin || s.active === false) return false;
+            return (!!s.createdBy && s.createdBy === customScenarioOwnerUid()) || subjectStories(s.id).length > 0;
         }
 
         /** A scene made in the Scene Builder leaves its id on the story's station. */
@@ -4111,9 +4119,8 @@
         // A subject of the teacher's that has no story is not in the list. It
         // is said here, with the way to write one, since a scene belongs to a story.
         function sbRenderNoStory() {
-            const uid = customScenarioOwnerUid();
             const bare = (window.SubjectsRegistry ? SubjectsRegistry.list() : [])
-                .filter(s => !s.builtin && uid && s.createdBy === uid && !subjectStories(s.id).length)
+                .filter(s => subjectOnPath(s) && !subjectStories(s.id).length)
                 .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
             hubNextStep('sb-no-story', bare
                 ? sbT('hub.sb.noStory', '“{subject}” is not in the list, because it has no story yet.')

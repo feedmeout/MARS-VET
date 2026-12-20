@@ -40,10 +40,11 @@ function path({ stories = [], classes = [] } = {}) {
         SCENARIOS_DATA: { [LAB]: { scenarios: [TRAINING, ...stories] } },
         getClasses: () => classes,
         mcClassSubjectId: (c) => (c.track === 'hvac' ? 'hvac-refrigeration' : c.track),
+        customScenarioOwnerUid: () => 'me',
         subjT: en,
         hubText: (t) => t.en,
     });
-    vm.runInContext(['subjectStories', 'storyHasScene', 'subjectNextStep', 'subjectNextWords'].map((n) => fn(HUB, n)).join('\n'), ctx);
+    vm.runInContext(['subjectStories', 'subjectOnPath', 'storyHasScene', 'subjectNextStep', 'subjectNextWords'].map((n) => fn(HUB, n)).join('\n'), ctx);
     return ctx;
 }
 
@@ -56,6 +57,16 @@ test('the next step follows from what the teacher has: a story, its scene, a cla
     assert.equal(step({ stories: [story('burner', 'cs__1')], classes: [{ name: 'B', track: LAB }] }), 'done');
     assert.equal(step({ stories: [story('burner', 'cs__1'), story('spill', null)], classes: [{ name: 'B', track: LAB }] }), 'done',
         'a second story without a scene does not take a ready subject back');
+});
+
+test('only the teacher’s own subjects, or ones they have a story in, carry a next step', () => {
+    const on = (s, world) => path(world).subjectOnPath({ id: LAB, ...s });
+    assert.equal(on({ createdBy: 'me' }), true);
+    assert.equal(on({ createdBy: 'someone-else' }), false, 'every teacher sees every subject');
+    assert.equal(on({ createdBy: 'someone-else' }, { stories: [story('burner', null)] }), true, 'with a story of their own in it');
+    assert.equal(on({ createdBy: 'me', active: false }), false, 'a hidden subject is not offered to a story');
+    assert.equal(on({ builtin: true }), false);
+    assert.equal(on({}), false, 'a subject without an owner');
 });
 
 test('the line says which step it is, and a title is shown as typed', () => {
