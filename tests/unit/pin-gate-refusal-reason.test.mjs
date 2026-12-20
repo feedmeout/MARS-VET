@@ -26,8 +26,9 @@
  *    clean + wrong PIN              "Incorrect PIN"
  *    holds a students doc           "already registered as a student"
  *
- * The ordering is what this file pins. The refusal, its wording, its fail-open catch and
- * its application to the designated admin are unchanged.
+ * The ordering is what this file pins. The refusal, its wording and its fail-open catch
+ * are unchanged. The designated admin (the `admin` claim) is the one exception: admin
+ * from either door, never refused as a student, with the stray record removed instead.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -88,16 +89,19 @@ test('a failed students read still fails OPEN', () => {
         'the fail-open catch is gone');
 });
 
-test('the check applies to the designated admin too', () => {
-    // It always has. If it were moved inside the !isDesignatedAdmin branch to
-    // "keep the bootstrap simple", an admin could quietly create the dual-role
-    // account the check refuses for everyone else.
+test('the designated admin is never refused as a student, and is not left dual-role', () => {
+    // The owner signed in on the student page once and was then refused at the
+    // teacher login with their own admin account. The admin is admin from
+    // either door: the refusal is for everyone else, and for the admin the
+    // stray students record is removed instead, so the account does not stay
+    // dual-role (the reason the check once covered the admin too).
     const fn = handler();
+    const iAdmin = fn.indexOf('if (isDesignatedAdmin) {\n                await dropOwnStudentRecord(currentUser.uid);\n            } else {');
     const iStudent = fn.indexOf("db.collection('students').doc(currentUser.uid).get()");
-    const iBranch = fn.indexOf('if (isDesignatedAdmin) {');
-    assert.notEqual(iBranch, -1, 'the admin branch moved');
-    assert.ok(iStudent < iBranch,
-        'the dual-role refusal must sit outside — and above — the admin branch');
+    assert.notEqual(iAdmin, -1, 'the admin branch of the student check moved');
+    assert.ok(iAdmin < iStudent, 'the refusal sits in the branch for everyone but the admin');
+    const drop = fnOf(TL, 'dropOwnStudentRecord');
+    assert.match(drop, /db\.collection\('students'\)\.doc\(uid\)\.delete\(\)/);
 });
 
 test('the request still reports its outcomes apart', () => {

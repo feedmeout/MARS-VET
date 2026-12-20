@@ -346,6 +346,8 @@
                         showScreen('pin-screen');
                         showAlert(tT('teacher.alert.activationCheckFailed',
                             'We could not check your account just now — the cause may be a network problem rather than a missing activation. If you have already been activated, try again in a moment.'), 'error');
+                    } else if (await enterAsDesignatedAdmin(user)) {
+                        // On its way to the hub (see the function).
                     } else if (data.activationRequested === true) {
                         // Already entered the PIN; just awaiting admin approval.
                         showScreen('pending-screen');
@@ -622,6 +624,46 @@
             }
         }
 
+        // The designated admin is admin from either door and is never a
+        // student. A students record on the account (an earlier visit to the
+        // student app) would put them in every teacher's roster and, before
+        // this, made the PIN screen refuse them as a student. The rules let
+        // an account delete its own record. Best-effort: a failure leaves the
+        // record, which no longer blocks the admin.
+        async function dropOwnStudentRecord(uid) {
+            try {
+                await withWriteDeadline(db.collection('students').doc(uid).delete(), 'student record removal');
+            } catch (e) {
+                console.warn('[teacher-login] could not remove the student record:', e);
+            }
+        }
+
+        // An account holding the `admin` claim (MARSVET_isDesignatedAdmin
+        // asks the rules) goes straight to the hub: it activates itself, as
+        // the rules allow it, with no PIN and no approval, so after a wipe
+        // of the database the admin signs in and is admin again. Returns
+        // true only when the page is on its way to the hub; anything else
+        // (no claim, offline, an unconfirmed write) takes the ordinary path,
+        // where the PIN screen's admin branch can try again.
+        async function enterAsDesignatedAdmin(user) {
+            let designated = false;
+            try {
+                designated = !!(user && window.MARSVET_isDesignatedAdmin &&
+                    await window.MARSVET_isDesignatedAdmin(db, user));
+            } catch (e) {
+                console.warn('[teacher-login] designated-admin check failed:', e);
+            }
+            if (!designated) return false;
+            await dropOwnStudentRecord(user.uid);
+            const activated = await activateTeacher(user.uid, {
+                name: user.displayName || '',
+                email: user.email
+            });
+            if (activated !== true) return false;
+            window.location.replace('hub.html');
+            return true;
+        }
+
         // Record that a (non-admin) teacher entered the correct PIN and is
         // waiting for the administrator to approve them. requestActivation() writes only
         // non-privileged fields (activationRequested / name / email) — the
@@ -834,17 +876,22 @@
             // problem and "use a different email" is the real remedy. The PIN
             // is never read for an account that cannot proceed.
             //
-            // Applies to the designated admin too: the check is outside the
-            // isDesignatedAdmin branch on purpose.
-            try {
-                const sdoc = await db.collection('students').doc(currentUser.uid).get();
-                if (sdoc.exists) {
-                    showAlert(tT('teacher.alert.studentAccount',
-                        'Your account is already registered as a student. Please use a different email to create a teacher account.'), 'error');
-                    setLoading('pin-btn', false);
-                    return;
-                }
-            } catch (e) { /* read failed — don't hard-block on a transient error */ }
+            // The designated admin is the exception: admin from either door,
+            // never refused as a student. Their account reads no PIN, and a
+            // student record left on it is removed instead.
+            if (isDesignatedAdmin) {
+                await dropOwnStudentRecord(currentUser.uid);
+            } else {
+                try {
+                    const sdoc = await db.collection('students').doc(currentUser.uid).get();
+                    if (sdoc.exists) {
+                        showAlert(tT('teacher.alert.studentAccount',
+                            'Your account is already registered as a student. Please use a different email to create a teacher account.'), 'error');
+                        setLoading('pin-btn', false);
+                        return;
+                    }
+                } catch (e) { /* read failed — don't hard-block on a transient error */ }
+            }
 
             // The PIN is no longer checked here: it travels with the
             // activation request as a proof, and the teachers/{uid} rule

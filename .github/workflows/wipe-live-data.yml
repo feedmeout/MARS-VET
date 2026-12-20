@@ -1,0 +1,78 @@
+name: Wipe live data
+
+# Clears the live project (ar-vet) through scripts/wipe-firebase.mjs: every
+# Firestore collection, and every Firebase Authentication account except
+# those holding the `admin` custom claim (--keep-admin, always passed), so the
+# owner is never locked out. Run it by hand from main: Actions > Wipe live
+# data > Run workflow.
+#
+#   confirm          empty: a dry run that only counts what would go. To
+#                    delete, type the project id, ar-vet.
+#   include_archive  also delete the research archive (researchArchive and
+#                    researchStages), which a wipe otherwise keeps.
+#
+# IRREVERSIBLE. Nothing comes back except from the monthly backup
+# (docs/DEPLOY.md, "Monthly backup"). Run the dry run first.
+#
+# The demo is not in the project (it runs in the visitor's browser), and the
+# PX sandbox is a separate project, so neither is touched.
+#
+# Afterwards the admin signs in at teacher-login.html and lands in the hub
+# (the claim activates the account); the teacher PIN is set again in the
+# hub's Admin tab before any other teacher can ask for access.
+#
+# The log names collections and counts only, never an address.
+#
+# Credentials: keyless, through scripts/ci-google-auth.sh, as in the deploy,
+# erasure and admin-claim workflows (Workload Identity Federation, accepted
+# from this repository's main branch only; no key is stored). The service
+# account holds Firestore data access and Firebase Authentication Admin.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type ar-vet to delete; leave empty for a dry run'
+        type: string
+        required: false
+        default: ''
+      include_archive:
+        description: 'Also delete the research archive'
+        type: boolean
+        default: false
+
+concurrency:
+  group: wipe-live-data
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  wipe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Install firebase-admin
+        working-directory: scripts
+        run: npm ci
+      - name: Authenticate to Google Cloud
+        env:
+          WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+          WIF_SERVICE_ACCOUNT: ${{ vars.GCP_WIF_SERVICE_ACCOUNT }}
+        run: bash scripts/ci-google-auth.sh
+      - name: Wipe (a dry run unless confirmed)
+        env:
+          FIREBASE_PROJECT_ID: ar-vet
+          WIPE_CONFIRM: ${{ inputs.confirm }}
+          WIPE_ARCHIVE: ${{ inputs.include_archive }}
+        run: |
+          set -- --project ar-vet --all --keep-admin
+          if [ "$WIPE_ARCHIVE" = "true" ]; then set -- "$@" --include-archive; fi
+          if [ -n "$WIPE_CONFIRM" ]; then set -- "$@" "--confirm=$WIPE_CONFIRM"; fi
+          node scripts/wipe-firebase.mjs "$@"
