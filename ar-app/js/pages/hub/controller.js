@@ -436,6 +436,23 @@
                 return { docs: docs, size: docs.length, forEach: (fn) => docs.forEach(fn) };
             },
 
+            // Resolves once the hub knows the signed-in teacher (boot.js sets
+            // currentTeacher after reading their record), or after `ms` all
+            // the same, so the caller then asks and is refused as before. The
+            // class list is restored from the device before sign-in resolves,
+            // so a panel can be drawn before the hub knows whose list to ask
+            // for; asking then was refused at once ("your account isn't
+            // allowed to see it") and not tried again.
+            whenTeacher(ms = 15000) {
+                if (this._uid()) return Promise.resolve();
+                return new Promise((resolve) => {
+                    const started = Date.now();
+                    const tick = () => ((this._uid() || Date.now() - started >= ms)
+                        ? resolve() : setTimeout(tick, 250));
+                    setTimeout(tick, 250);
+                });
+            },
+
             _requireUid() {
                 const uid = this._uid();
                 if (!uid) {
@@ -502,10 +519,22 @@
             // results could include a document the rule denies — so the panel
             // has to ask two questions instead of one. See MCStudentQuery for
             // why it cannot be one, and why the second one is mandatory.
-            _subscribe() {
+            _subscribe(waited) {
                 if (this._unsubStudents || this._unsubRemoved) return;
                 const db = this._db();
                 if (!db) { this._students = []; this._removed = []; return; }
+                // Drawn before the hub knows the teacher: wait once, then
+                // subscribe (MCStudentQuery.whenTeacher says why).
+                if (!waited && !window.MCStudentQuery._uid()) {
+                    if (this._waitingForTeacher) return;
+                    this._waitingForTeacher = true;
+                    window.MCStudentQuery.whenTeacher().then(() => {
+                        this._waitingForTeacher = false;
+                        this._subscribe(true);
+                        this.paint();
+                    });
+                    return;
+                }
                 try {
                     this._unsubStudents = window.MCStudentQuery.subscribe(db, snap => {
                         const list = [];
@@ -5832,6 +5861,7 @@
                     const db = (window.firebase && firebase.apps && firebase.apps.length)
                         ? firebase.firestore() : null;
                     if (!db) { this._students = []; return; }
+                    await window.MCStudentQuery.whenTeacher();
                     // Was `db.collection('students').get()`, the whole
                     // collection. Same two scoped queries as the live listener,
                     // through the same chokepoint, so the two panels cannot
@@ -12555,35 +12585,6 @@
             }
         };
 
-        // The teacher evaluation's accounts. The study ran on a test server of
-        // its own, not on the platform's project, so /teachers never held
-        // them: one account per teacher, eighteen in all (the study's record
-        // in the research archive). Listed for the designated admin only, as
-        // the research records are, as "Teacher 01" to "Teacher 18" with no
-        // address: every participant's identity stays protected. No other
-        // detail: every account had the same sample class, so a line about
-        // it repeated on every tile and said nothing about any teacher
-        // (removed, with the sentence above the tiles, at the owner's request).
-        const STUDY_ACCOUNTS = { title: 'Teacher evaluation', titleKey: 'hub.admin.study.title', accounts: 18 };
-        function studyAccountsHtml() {
-            const studyT = (k, en) => (typeof hubT === 'function' ? hubT(k, en) : en);
-            const s = STUDY_ACCOUNTS;
-            const pad2 = (n) => String(n).padStart(2, '0');
-            const tiles = [];
-            for (let n = 1; n <= s.accounts; n++) {
-                tiles.push(`
-                    <div class="study-account" style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-                        <strong>${studyT('hub.admin.study.teacherN', 'Teacher {n}').replace('{n}', pad2(n))}</strong>
-                    </div>`);
-            }
-            return `
-                <div id="study-accounts" style="margin-top: 18px;">
-                    <h4 style="margin: 0 0 10px; color: var(--secondary);">${studyT(s.titleKey, s.title)}</h4>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">${tiles.join('')}
-                    </div>
-                </div>`;
-        }
-
         // Load activated teachers list
         // Only admins can see admin controls
         async function loadTeacherList() {
@@ -12664,9 +12665,6 @@
                             </div>
                         </div>
                     `).join('');
-                }
-                if (window.currentTeacher?.isDesignatedAdmin === true) {
-                    listEl.insertAdjacentHTML('beforeend', studyAccountsHtml());
                 }
                 // Only admins reach the render (the non-admin notice and
                 // early return are above), so the action buttons are

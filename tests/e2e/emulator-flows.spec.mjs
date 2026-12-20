@@ -1742,3 +1742,18 @@ test('an ordinary account with a students record is still refused at the teacher
     expect(await emu.readDoc(`students/${TEACHER.uid}`)).not.toBeNull();
     expect(await emu.readDoc(`teachers/${TEACHER.uid}`)).toBeNull();
 });
+
+test('the student list waits for the signed-in teacher: a reload with the class already selected lists, and is not refused', async ({ browser }) => {
+    // The class list is restored from the device before sign-in resolves, so
+    // the Teams tab drew the student list before the hub knew the teacher, and
+    // the list said "your account isn't allowed to see it" until Refresh.
+    test.setTimeout(120_000);
+    await emu.createAccount({ uid: OWNER.uid, email: OWNER.email, password: OWNER.password, displayName: OWNER.name, claims: { admin: true } });
+    const hub = await teacherSignIn(await emulatorContext(browser), OWNER);
+    await hub.getByRole('button', { name: /Default Class/ }).first().click();
+    const roster = hub.locator('#mc-student-roster-container');
+    await expect(roster).toContainText('No students have signed in yet', { timeout: 20_000 });
+    await hub.reload();
+    await expect(roster).toContainText('No students have signed in yet', { timeout: 20_000 });
+    await expect(roster).not.toContainText('Couldn’t read the student list');
+});

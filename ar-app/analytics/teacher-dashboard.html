@@ -992,7 +992,10 @@
                     <h3><span><span class="micon micon-book-open" aria-hidden="true"></span></span> <span data-i18n="td.panel.storytelling">Storytelling Engagement</span></h3>
                 </div>
                 <div class="card-body">
-                    <div class="grid-2">
+                    <!-- align-items: end and the tile's 120px: the Story Refs box
+                         starts and ends level with the arc box beside it, and
+                         fills its half of the row. -->
+                    <div class="grid-2" style="align-items: end;">
                         <!-- Narrative Arc Visualization -->
                         <div>
                             <p data-i18n="td.story.arcProgression" style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 16px;">Narrative Arc Progression</p>
@@ -1023,8 +1026,8 @@
                              caller, app.js togglePanel, is called by nothing), so
                              on every real class they read 0 — only the demo
                              generator filled them. -->
-                        <div class="grid-4" style="grid-template-columns: repeat(2, 1fr);">
-                            <div class="colored-stat green" data-i18n-title="td.story.storyRefs.title" title="Story references in writing - requires manual review">
+                        <div>
+                            <div class="colored-stat green" data-i18n-title="td.story.storyRefs.title" title="Story references in writing - requires manual review" style="height: 120px; display: flex; flex-direction: column; justify-content: center;">
                                 <div class="colored-stat-value" id="stat-story-refs">—</div>
                                 <div class="colored-stat-label"><span data-i18n="td.story.storyRefs">Story Refs</span> <span style="font-size: 0.75rem; color: #57626E;" data-i18n="td.label.manual">(manual)</span></div>
                             </div>

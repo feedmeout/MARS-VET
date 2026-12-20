@@ -186,7 +186,7 @@ test('what cannot be checked is null, not a pass', async () => {
 
 const study = (id, first, title = `Study ${id}`) => ({ id, data: { study: { id, title, sessions: { first, last: first } }, files: [] } });
 /** The programme's studies run on the platform, in programme order. */
-const PLATFORM_PROGRAMME = ['formative-evaluation', 'classroom-evaluation-1', 'classroom-evaluation-2'];
+const PLATFORM_PROGRAMME = ['teacher-evaluation', 'student-evaluation'];
 
 test('saved stages come in their order, then studies imported since, earliest sessions first', () => {
     const studies = [study('TESTB', '2026-03-01'), study('TESTA', '2026-01-01'), study('TESTC', '2026-02-01'), study('TESTD', '')];
@@ -195,7 +195,7 @@ test('saved stages come in their order, then studies imported since, earliest se
         { id: 'TESTB', data: { kind: 'archive', label: 'Renamed', note: '', order: 1, visible: false, hiddenTables: ['codebook'] } },
     ]);
     assert.deepEqual(stages.map((s) => s.id), ['stage-w1', 'TESTB', 'TESTA', 'TESTC', 'TESTD', ...PLATFORM_PROGRAMME]);
-    assert.deepEqual(stages.map((s) => s.saved), [true, true, false, false, false, false, false, false]);
+    assert.deepEqual(stages.map((s) => s.saved), [true, true, false, false, false, false, false]);
     const [w1, b, a] = stages;
     assert.equal(w1.kind, 'platform');
     assert.equal(w1.study, null);
@@ -227,14 +227,16 @@ test('a malformed stage document is read safely', () => {
 
 // ─── The research programme ─────────────────────────────────────────────────
 
-test('the programme names its four studies, the teacher evaluation being the PX archive', () => {
-    assert.deepEqual(RA.PROGRAMME.map((p) => [p.id, p.name, p.paper]), [
-        ['teacher-evaluation', 'Teacher evaluation', 'PX'],
-        ['formative-evaluation', 'Formative evaluation (experts and learners)', 'P3'],
-        ['classroom-evaluation-1', 'Classroom evaluation 1', 'P4'],
-        ['classroom-evaluation-2', 'Classroom evaluation 2', 'P5'],
+test('the programme names its two studies, teachers first, then students, both run on the platform', () => {
+    // The owner's decision of 20 December 2026: two studies, one with
+    // teachers and one with students. This pin was four studies with the
+    // teacher evaluation as the PX archive, and is rewritten on purpose.
+    assert.deepEqual(RA.PROGRAMME.map((p) => [p.id, p.name]), [
+        ['teacher-evaluation', 'Teacher evaluation'],
+        ['student-evaluation', 'Student evaluation'],
     ]);
-    assert.deepEqual(RA.PROGRAMME.filter((p) => p.archive).map((p) => p.archive), ['PX']);
+    assert.deepEqual(RA.PROGRAMME.filter((p) => p.archive), [], 'no study of the programme is an archive study');
+    assert.deepEqual(RA.PROGRAMME.filter((p) => p.paper), [], 'no paper code is set');
     assert.deepEqual(RA.PROGRAMME.filter((p) => !p.archive).map((p) => p.id), PLATFORM_PROGRAMME);
 });
 
@@ -244,67 +246,64 @@ test('the rules take the programme\'s platform ids, and the page takes the rules
     assert.ok(listed, 'isValidResearchStage must list the programme ids');
     assert.deepEqual([...listed[1].matchAll(/'([^']+)'/g)].map((x) => x[1]), PLATFORM_PROGRAMME);
     for (const id of PLATFORM_PROGRAMME) assert.match(id, RA.STAGE_ID.platform);
-    for (const id of ['teacher-evaluation', 'classroom-evaluation-3', 'stage-P3', 'Formative-evaluation']) {
+    for (const id of ['formative-evaluation', 'classroom-evaluation-1', 'student-evaluation-2', 'stage-P3', 'Teacher-evaluation']) {
         assert.doesNotMatch(id, RA.STAGE_ID.platform);
     }
     assert.match('PX', RA.STAGE_ID.archive);
 });
 
 test('every study of the programme shows, the ones not yet run as planned cards', () => {
-    const stages = RA.mergeStages([study('PX', '2026-05-12', 'PX teacher evaluation')], []);
-    assert.deepEqual(stages.map((s) => s.id), ['PX', ...PLATFORM_PROGRAMME]);
-    assert.deepEqual(stages.map((s) => RA.stageName(s)), [
-        'Teacher evaluation', 'Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2',
-    ]);
-    const planned = stages.slice(1);
-    for (const s of planned) {
+    const stages = RA.mergeStages([], []);
+    assert.deepEqual(stages.map((s) => s.id), PLATFORM_PROGRAMME);
+    assert.deepEqual(stages.map((s) => RA.stageName(s)), ['Teacher evaluation', 'Student evaluation']);
+    for (const s of stages) {
         assert.equal(s.kind, 'platform');
         assert.equal(s.saved, false);
         assert.equal(s.visible, true);
         assert.equal(RA.studyStatus(s, '2026-10-25'), 'planned');
     }
-    assert.equal(RA.studyStatus(stages[0], '2026-10-25'), 'done');
+    // A study imported into the archive shows beside them, under its own title.
+    const withImport = RA.mergeStages([study('PX', '2026-05-12', 'PX teacher evaluation')], []);
+    assert.deepEqual(withImport.map((s) => s.id), ['PX', ...PLATFORM_PROGRAMME]);
+    assert.equal(RA.stageName(withImport[0]), 'PX teacher evaluation');
+    assert.equal(RA.studyStatus(withImport[0], '2026-10-25'), 'done');
 });
 
-test('a card the owner made for a study of the programme becomes that study, under its fixed id', () => {
-    const stages = RA.mergeStages([study('PX', '2026-05-12')], [
-        { id: 'PX', data: { kind: 'archive', label: '', note: '', order: 0, visible: true } },
-        { id: 'stage-ab12', data: { kind: 'platform', label: 'P3 pilot', note: 'Lyceum', from: '2026-10-30', to: '2026-10-31', order: 1, visible: true } },
-        { id: 'stage-cd34', data: { kind: 'platform', label: 'P35 follow-up', note: '', order: 2, visible: true } },
+test('a card the owner made stays their own: with no paper codes nothing is adopted', () => {
+    // A card named after a paper code ("P3 pilot") was once filed under the
+    // programme study with that code. The programme sets no codes now, so a
+    // card the owner made keeps its id and name.
+    const stages = RA.mergeStages([], [
+        { id: 'stage-ab12', data: { kind: 'platform', label: 'P3 pilot', note: 'Lyceum', from: '2026-10-30', to: '2026-10-31', order: 0, visible: true } },
     ]);
-    assert.deepEqual(stages.map((s) => s.id), ['PX', 'formative-evaluation', 'stage-cd34', 'classroom-evaluation-1', 'classroom-evaluation-2']);
-    const p3 = stages[1];
-    assert.equal(p3.adoptedFrom, 'stage-ab12');
-    assert.equal(p3.saved, false, 'saved again under the fixed id');
-    assert.equal(p3.note, 'Lyceum');
-    assert.equal(p3.from, '2026-10-30');
-    assert.equal(RA.stageName(p3), 'Formative evaluation (experts and learners)');
-    // "P35" is not P3: a code is a whole word.
-    assert.equal(RA.stageName(stages[2]), 'P35 follow-up');
-    // Once saved under the fixed id, the card is the study itself.
-    const again = RA.mergeStages([], [{ id: 'formative-evaluation', data: { kind: 'platform', label: 'Formative evaluation (experts and learners)', note: '', order: 0, visible: true } }]);
+    assert.deepEqual(stages.map((s) => s.id), ['stage-ab12', ...PLATFORM_PROGRAMME]);
+    assert.equal(stages[0].adoptedFrom, undefined);
+    assert.equal(RA.stageName(stages[0]), 'P3 pilot');
+    // Once saved under its fixed id, a programme card is the study itself.
+    const again = RA.mergeStages([], [{ id: 'teacher-evaluation', data: { kind: 'platform', label: 'Teacher evaluation', note: '', order: 0, visible: true } }]);
     assert.deepEqual(again.map((s) => s.id), PLATFORM_PROGRAMME);
     assert.equal(again[0].saved, true);
-    assert.equal(again[0].adoptedFrom, undefined);
+    assert.equal(again[1].saved, false);
 });
 
 test('a study shows the programme\'s name, else the owner\'s, else the import\'s', () => {
-    assert.equal(RA.stageName({ id: 'PX', kind: 'archive', label: 'Renamed', study: { study: { title: 'PX teacher evaluation' } } }), 'Teacher evaluation');
+    assert.equal(RA.stageName({ id: 'teacher-evaluation', kind: 'platform', label: 'Renamed' }), 'Teacher evaluation');
+    assert.equal(RA.stageName({ id: 'PX', kind: 'archive', label: 'Renamed', study: { study: { title: 'PX teacher evaluation' } } }), 'Renamed');
     assert.equal(RA.stageName({ id: 'TESTA', kind: 'archive', label: 'Pilot', study: { study: { title: 'Study TESTA' } } }), 'Pilot');
     assert.equal(RA.stageName({ id: 'TESTA', kind: 'archive', label: '', study: { study: { title: 'Study TESTA' } } }), 'Study TESTA');
     assert.equal(RA.stageName({ id: 'TESTA', kind: 'archive', label: '', study: null }), 'TESTA');
     assert.equal(RA.stageName({ id: 'stage-w1', kind: 'platform', label: '' }), 'Study run on the platform');
     // An archive study never takes a platform study's name, nor the other way round.
-    assert.equal(RA.stageName({ id: 'formativeevaluation', kind: 'archive', label: '', study: null }), 'formativeevaluation');
+    assert.equal(RA.stageName({ id: 'teacherevaluation', kind: 'archive', label: '', study: null }), 'teacherevaluation');
     assert.equal(RA.stageName({ id: 'PX', kind: 'platform', label: 'Own' }), 'Own');
 });
 
 test('a study run on the platform reads its status from its days', () => {
     const day = '2026-10-25';
     const card = (id, from, to) => ({ id, kind: 'platform', label: 'x', from, to });
-    assert.equal(RA.studyStatus(card('formative-evaluation', '2026-10-30', '2026-10-31'), day), 'planned');
-    assert.equal(RA.studyStatus(card('formative-evaluation', '2026-10-20', '2026-10-31'), day), 'now');
-    assert.equal(RA.studyStatus(card('formative-evaluation', '2026-10-01', '2026-10-02'), day), 'done');
+    assert.equal(RA.studyStatus(card('student-evaluation', '2026-10-30', '2026-10-31'), day), 'planned');
+    assert.equal(RA.studyStatus(card('student-evaluation', '2026-10-20', '2026-10-31'), day), 'now');
+    assert.equal(RA.studyStatus(card('student-evaluation', '2026-10-01', '2026-10-02'), day), 'done');
     assert.equal(RA.studyStatus(card('stage-w1', '', ''), day), null, 'a study the owner added has no status until it has days');
     assert.equal(RA.studyStatus({ id: 'TESTA', kind: 'archive', study: null }, day), null);
 });
@@ -328,7 +327,7 @@ test('the programme books no days: a study still to run waits for the days the o
         for (const s of stages) assert.equal(RA.studyStatus(s, day), 'planned');
     }
     // Days of its own move it, as for any study.
-    const own = { id: 'formative-evaluation', kind: 'platform', label: '', from: '2027-01-18', to: '2027-02-19' };
+    const own = { id: 'student-evaluation', kind: 'platform', label: '', from: '2027-01-18', to: '2027-02-19' };
     assert.equal(RA.studyStatus(own, '2027-01-20'), 'now');
     assert.equal(RA.studyStatus(own, '2027-03-01'), 'done');
     // And a study the owner adds has no status until it has days.
@@ -347,12 +346,12 @@ test('a card with no days says the dates are to be set, and Arrange offers empty
 
 test('a programme study is saved under the programme\'s name', () => {
     const now = { __serverTimestamp: true };
-    const doc = RA.stageDocument({ id: 'formative-evaluation', kind: 'platform', label: 'P3 pilot', note: 'Lyceum', from: '2026-10-30', to: '2026-10-31' }, 1, 'uid-1', now);
-    assert.equal(doc.label, 'Formative evaluation (experts and learners)');
+    const doc = RA.stageDocument({ id: 'teacher-evaluation', kind: 'platform', label: 'Pilot', note: 'Lyceum', from: '2026-10-30', to: '2026-10-31' }, 1, 'uid-1', now);
+    assert.equal(doc.label, 'Teacher evaluation');
     assert.equal(doc.note, 'Lyceum');
-    assert.equal(RA.stageDocument({ id: 'classroom-evaluation-1', kind: 'platform', label: '' }, 2, 'uid-1', now).label, 'Classroom evaluation 1');
+    assert.equal(RA.stageDocument({ id: 'student-evaluation', kind: 'platform', label: '' }, 2, 'uid-1', now).label, 'Student evaluation');
     // The layout check needs no name for a programme study.
-    assert.deepEqual(RA.stageProblems([{ id: 'classroom-evaluation-2', kind: 'platform', label: '' }]), []);
+    assert.deepEqual(RA.stageProblems([{ id: 'student-evaluation', kind: 'platform', label: '' }]), []);
 });
 
 // ─── What is saved matches the rules ────────────────────────────────────────

@@ -2896,7 +2896,7 @@ service cloud.firestore {
           // A study the owner adds, or one of the research programme's
           // (PROGRAMME in ar-app/js/research-archive.js), under its fixed id.
           (stageId.matches('^stage-[a-z0-9]{1,24}$') ||
-           stageId in ['formative-evaluation', 'classroom-evaluation-1', 'classroom-evaluation-2']) &&
+           stageId in ['teacher-evaluation', 'student-evaluation']) &&
           d.label.size() > 0 && !('hiddenTables' in d))) &&
         d.order is int && d.order >= 0 && d.order <= 999 &&
         d.visible is bool &&

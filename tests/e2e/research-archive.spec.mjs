@@ -157,18 +157,14 @@ test('the owner sees the study as a card, opens a table, and downloads the origi
     await expect(stage.locator('.ra-stage-head, .ra-meta')).not.toContainText(['TEST01']);
     await expect(stage.locator('.ra-table-btn')).toHaveText(['Participants2', 'Tasks3', 'Codebook4']);
 
-    // Under Activated Teachers, after the owner's own row, the teacher evaluation's accounts.
+    // Activated Teachers lists the database's teachers only: the teacher
+    // evaluation's eighteen tiles are gone (owner's request, 20 December 2026).
     await expect(page.locator('#teachers-list')).toContainText(OWNER_EMAIL);
-    const accounts = page.locator('#teachers-list #study-accounts .study-account');
-    await expect(accounts).toHaveCount(18);
-    await expect(accounts.first()).toContainText('Teacher 01');
-    await expect(accounts.last()).toContainText('Teacher 18');
-    await expect(page.locator('#study-accounts')).not.toContainText(/PX|@/);
-    await expect(page.locator('#study-accounts button')).toHaveCount(0);
+    await expect(page.locator('#study-accounts, .study-account')).toHaveCount(0);
 
     // The programme's studies not yet run follow as planned cards, by name and never by paper code.
-    await expect(card.locator('.ra-stage-title')).toHaveText(['A synthetic evaluation', 'Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2']);
-    const planned = card.locator('.ra-stage[data-stage="formative-evaluation"]');
+    await expect(card.locator('.ra-stage-title')).toHaveText(['A synthetic evaluation', 'Teacher evaluation', 'Student evaluation']);
+    const planned = card.locator('.ra-stage[data-stage="teacher-evaluation"]');
     await expect(planned.locator('.ra-stage-num')).toHaveText('Study 2');
     await expect(planned.locator('.ra-badge')).toHaveText('Planned');
     await expect(planned.locator('.ra-meta')).toHaveText('Dates to be set');
@@ -223,10 +219,10 @@ test('Arrange studies lays the programme out, saves it in the rules\' shape, and
     await study.locator('.ra-note-input').fill('Ran on a separate deployment.');
     await study.locator('.ra-table-choice input[data-sub="codebook"]').uncheck();
 
-    // A programme study keeps its name, shows its paper code in Arrange only, and stays in the list.
-    const formative = card.locator('.ra-arrange-row[data-stage="formative-evaluation"]');
-    await expect(formative.locator('.ra-programme-name')).toHaveText('Formative evaluation (experts and learners) Paper P3');
-    await expect(formative.locator('.ra-label, .ra-remove')).toHaveCount(0);
+    // A programme study keeps its name and stays in the list; it has no paper code.
+    const teachers = card.locator('.ra-arrange-row[data-stage="teacher-evaluation"]');
+    await expect(teachers.locator('.ra-programme-name')).toHaveText('Teacher evaluation');
+    await expect(teachers.locator('.ra-label, .ra-remove, .ra-paper')).toHaveCount(0);
 
     // A study the owner adds, named, dated, and moved first.
     await card.locator('#ra-add').click();
@@ -242,13 +238,13 @@ test('Arrange studies lays the programme out, saves it in the rules\' shape, and
     // Days far ahead, so the study reads as planned whenever the spec runs.
     await platform.locator('.ra-from').fill('2099-10-30');
     await platform.locator('.ra-to').fill('2099-10-31');
-    for (let k = 0; k < 4; k++) await platform.locator('.ra-move[data-move="up"]').click();
+    for (let k = 0; k < 3; k++) await platform.locator('.ra-move[data-move="up"]').click();
     await expect(card.locator('.ra-arrange-row').first()).toHaveAttribute('data-stage', platformId);
     await card.locator('#ra-save').click();
 
     await expect(card.locator('#ra-status')).toHaveText('Layout saved.');
     const stages = card.locator('.ra-stage');
-    await expect(stages.locator('.ra-stage-title')).toHaveText(['Teacher workshop', 'Teacher evaluation (synthetic)', 'Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2']);
+    await expect(stages.locator('.ra-stage-title')).toHaveText(['Teacher workshop', 'Teacher evaluation (synthetic)', 'Teacher evaluation', 'Student evaluation']);
     await expect(stages.nth(0).locator('.ra-badge')).toHaveText('Planned');
     await expect(stages.nth(0)).toContainText('30–31 Oct 2099');
     await expect(stages.nth(1).locator('.ra-stage-num')).toHaveText('Study 2');
@@ -259,20 +255,20 @@ test('Arrange studies lays the programme out, saves it in the rules\' shape, and
     // Saved in the one shape isValidResearchStage allows, the programme's
     // studies under their fixed ids and names.
     let saved = (await readStore(page)).researchStages;
-    expect(Object.keys(saved).sort()).toEqual(['TEST', 'classroom-evaluation-1', 'classroom-evaluation-2', 'formative-evaluation', platformId].sort());
+    expect(Object.keys(saved).sort()).toEqual(['TEST', 'student-evaluation', 'teacher-evaluation', platformId].sort());
     expect(saved.TEST).toMatchObject({ kind: 'archive', label: 'Teacher evaluation (synthetic)', note: 'Ran on a separate deployment.', order: 1, visible: true, hiddenTables: ['codebook'], updatedBy: UID });
     expect(Object.keys(saved.TEST).sort()).toEqual(['hiddenTables', 'kind', 'label', 'note', 'order', 'updatedAt', 'updatedBy', 'visible']);
     expect(saved[platformId]).toMatchObject({ kind: 'platform', label: 'Teacher workshop', note: '', from: '2099-10-30', to: '2099-10-31', order: 0, visible: true, updatedBy: UID });
     expect(Object.keys(saved[platformId]).sort()).toEqual(['from', 'kind', 'label', 'note', 'order', 'to', 'updatedAt', 'updatedBy', 'visible']);
-    expect(saved['formative-evaluation']).toMatchObject({ kind: 'platform', label: 'Formative evaluation (experts and learners)', note: '', order: 2, visible: true, updatedBy: UID });
-    expect(Object.keys(saved['formative-evaluation']).sort()).toEqual(['kind', 'label', 'note', 'order', 'updatedAt', 'updatedBy', 'visible']);
+    expect(saved['teacher-evaluation']).toMatchObject({ kind: 'platform', label: 'Teacher evaluation', note: '', order: 2, visible: true, updatedBy: UID });
+    expect(Object.keys(saved['teacher-evaluation']).sort()).toEqual(['kind', 'label', 'note', 'order', 'updatedAt', 'updatedBy', 'visible']);
 
     // Hide a study: it leaves the page, and the page says so.
     await card.locator('#ra-arrange').click();
     await platform.locator('.ra-visible').uncheck();
     await card.locator('#ra-save').click();
     await expect(card.locator('#ra-status')).toHaveText('Layout saved.');
-    await expect(stages).toHaveCount(4);
+    await expect(stages).toHaveCount(3);
     await expect(stages.first().locator('.ra-stage-num')).toHaveText('Study 1');
     await expect(card.locator('.ra-hidden-note')).toHaveText('1 study is hidden. Arrange studies shows it again.');
     saved = (await readStore(page)).researchStages;
@@ -281,7 +277,7 @@ test('Arrange studies lays the programme out, saves it in the rules\' shape, and
     // The layout is the store's, not the page's.
     await page.reload({ waitUntil: 'load' });
     await page.evaluate(() => window.gotoTab('admin'));
-    await expect(card.locator('.ra-stage-title')).toHaveText(['Teacher evaluation (synthetic)', 'Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2']);
+    await expect(card.locator('.ra-stage-title')).toHaveText(['Teacher evaluation (synthetic)', 'Teacher evaluation', 'Student evaluation']);
     await expect(card.locator('.ra-hidden-note')).toBeVisible();
 
     // Removing a study takes only the layout entry.
@@ -294,11 +290,13 @@ test('Arrange studies lays the programme out, saves it in the rules\' shape, and
     await expect(card.locator('#ra-status')).toHaveText('Layout saved.');
     await expect(card.locator('.ra-hidden-note')).toHaveCount(0);
     saved = (await readStore(page)).researchStages;
-    expect(Object.keys(saved).sort()).toEqual(['TEST', 'classroom-evaluation-1', 'classroom-evaluation-2', 'formative-evaluation']);
+    expect(Object.keys(saved).sort()).toEqual(['TEST', 'student-evaluation', 'teacher-evaluation']);
     expect((await readStore(page))['researchArchive/TEST/tasks']).toEqual(seedStore()['researchArchive/TEST/tasks']);
 });
 
-test('a card made for a programme study before the names becomes the study, filed under its id on the next save', async ({ context, page }) => {
+test('a card the owner made before the programme had names stays their own, under its own id', async ({ context, page }) => {
+    // It was filed under the programme study with its paper code ("P3"); the
+    // programme sets no codes now, so it keeps its name and id.
     await openHub(context, page, {
         stages: {
             TEST: { kind: 'archive', label: '', note: '', order: 0, visible: true, hiddenTables: [], updatedBy: UID },
@@ -306,24 +304,23 @@ test('a card made for a programme study before the names becomes the study, file
         },
     });
     const card = page.locator('#ra-card');
-    await expect(card.locator('.ra-stage-title')).toHaveText(['A synthetic evaluation', 'Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2']);
-    const formative = card.locator('.ra-stage[data-stage="formative-evaluation"]');
-    await expect(formative.locator('.ra-note')).toHaveText('Two lyceum classes.');
-    await expect(formative).toContainText('30–31 Oct 2099');
+    await expect(card.locator('.ra-stage-title')).toHaveText(['A synthetic evaluation', 'P3 pilot', 'Teacher evaluation', 'Student evaluation']);
+    const own = card.locator('.ra-stage[data-stage="stage-mgx2k1a"]');
+    await expect(own.locator('.ra-note')).toHaveText('Two lyceum classes.');
+    await expect(own).toContainText('30–31 Oct 2099');
     await card.locator('#ra-arrange').click();
     await card.locator('#ra-save').click();
     await expect(card.locator('#ra-status')).toHaveText('Layout saved.');
     const saved = (await readStore(page)).researchStages;
-    expect(saved['stage-mgx2k1a']).toBeUndefined();
-    expect(saved['formative-evaluation']).toMatchObject({ kind: 'platform', label: 'Formative evaluation (experts and learners)', note: 'Two lyceum classes.', from: '2099-10-30', to: '2099-10-31', order: 1, visible: true, updatedBy: UID });
+    expect(saved['stage-mgx2k1a']).toMatchObject({ kind: 'platform', label: 'P3 pilot', note: 'Two lyceum classes.', from: '2099-10-30', to: '2099-10-31', order: 1, visible: true, updatedBy: UID });
 });
 
 test('with nothing imported, the programme\'s studies show as planned', async ({ context, page }) => {
     await openHub(context, page, { archive: false });
     const card = page.locator('#ra-card');
-    await expect(card.locator('.ra-stage-title')).toHaveText(['Formative evaluation (experts and learners)', 'Classroom evaluation 1', 'Classroom evaluation 2']);
-    await expect(card.locator('.ra-badge')).toHaveText(['Planned', 'Planned', 'Planned']);
-    await expect(card.locator('.ra-meta')).toHaveText(['Dates to be set', 'Dates to be set', 'Dates to be set']);
+    await expect(card.locator('.ra-stage-title')).toHaveText(['Teacher evaluation', 'Student evaluation']);
+    await expect(card.locator('.ra-badge')).toHaveText(['Planned', 'Planned']);
+    await expect(card.locator('.ra-meta')).toHaveText(['Dates to be set', 'Dates to be set']);
     await expect(card.locator('.ra-actions, .ra-where')).toHaveCount(0);
 });
 

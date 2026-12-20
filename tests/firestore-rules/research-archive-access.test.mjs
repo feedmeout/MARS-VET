@@ -237,16 +237,16 @@ test('a stage has the one shape the page writes', async () => {
     await assertFails(setDoc(doc(db, 'researchStages/stage-P3'), stage()));
     await assertFails(setDoc(doc(db, `researchStages/stage-${'a'.repeat(25)}`), stage()));
     await assertSucceeds(setDoc(doc(db, `researchStages/stage-${'a'.repeat(24)}`), stage()));
-    // The research programme's studies run on the platform have fixed ids;
-    // the teacher evaluation is an archive study, so its id takes no platform card.
-    for (const id of ['formative-evaluation', 'classroom-evaluation-1', 'classroom-evaluation-2']) {
+    // The research programme's two studies, both run on the platform, have
+    // fixed ids; the ids of the earlier four-study programme are refused.
+    for (const id of ['teacher-evaluation', 'student-evaluation']) {
         await assertSucceeds(setDoc(doc(db, `researchStages/${id}`), stage({ label: id })));
         await assertSucceeds(setDoc(doc(db, `researchStages/${id}`), without(stage({ label: id }), 'from', 'to')));
         await assertFails(setDoc(doc(db, `researchStages/${id}`), archiveStage()));
     }
-    await assertFails(setDoc(doc(db, 'researchStages/teacher-evaluation'), stage()));
-    await assertFails(setDoc(doc(db, 'researchStages/classroom-evaluation-3'), stage()));
-    await assertFails(setDoc(doc(db, 'researchStages/Formative-evaluation'), stage()));
+    for (const id of ['formative-evaluation', 'classroom-evaluation-1', 'classroom-evaluation-2', 'student-evaluation-2', 'Teacher-evaluation']) {
+        await assertFails(setDoc(doc(db, `researchStages/${id}`), stage()));
+    }
     // An update is checked as the whole document it leaves behind.
     await assertFails(updateDoc(doc(db, SAVED_STAGE), { order: 'first', updatedAt: serverTimestamp(), updatedBy: ADMIN_UID }));
     await assertFails(updateDoc(doc(db, SAVED_STAGE), { order: 3 }));
