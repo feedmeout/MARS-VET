@@ -71,6 +71,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
         }
     });
     vm.runInContext('db = store', hub);
+    hub.offerStoryScene = async () => {};   // what follows a publish has its own tests (new-subject-path.test.mjs)
     field('story-title').value = 'Cold room!';
     field('story-week').value = '3';
     field('story-specialization').value = 'subject';

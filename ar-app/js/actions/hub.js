@@ -354,6 +354,18 @@ MVActions.define({
     "mcHelpGo('session')": function (event) {
         mcHelpGo('session')
     },
+    "subjHelpGo('subject')": function (event) {
+        subjHelpGo('subject')
+    },
+    "subjHelpGo('story')": function (event) {
+        subjHelpGo('story')
+    },
+    "subjHelpGo('scene')": function (event) {
+        subjHelpGo('scene')
+    },
+    "subjHelpGo('class')": function (event) {
+        subjHelpGo('class')
+    },
     "mcSetResearchMode(this.checked)": function (event) {
         mcSetResearchMode(this.checked)
     },

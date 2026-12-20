@@ -2550,6 +2550,11 @@
         .help-step__n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: #11657D; color: #fff; font-weight: 700; }
         .help-step__body strong { display: block; margin-bottom: 4px; }
         .help-step__body p { margin: 0 0 10px; font-size: 0.88rem; color: var(--text-light); line-height: 1.45; }
+        /* What comes next on the path of a teacher's own subject: one line and
+           one button (subjectNextWords, hubNextStep in js/pages/hub/controller.js). */
+        .hub-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; flex: 1 1 100%; margin-top: 10px; padding: 10px 14px; background: #EAF2FD; border: 1px solid #B9D2F5; border-radius: 8px; font-size: 0.9rem; color: #0A2F66; }
+        .hub-next[hidden] { display: none; }
+        .hub-next > span { flex: 1 1 260px; text-align: justify; }
         .help-step__go { min-height: 44px; padding: 8px 14px; font-size: 0.85rem; }
 
         /* Research mode (one switch at the bottom of a class's Settings tab,
@@ -3032,6 +3037,7 @@
                                 <span><strong>Tourism</strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.track.tourism">· hospitality, guiding, front-desk</span></span>
                             </label>
                         </div>
+                        <p style="margin: 6px 0 0; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.mc.modal.track.keep">A class keeps the subject it starts with.</p>
                     </div>
 
                     <div class="mv-research-only">
@@ -3562,9 +3568,9 @@ Remember to:
 
                     <!-- Final Actions -->
                     <div style="background: var(--primary); padding: 25px; border-radius: 6px; color: white;">
-                        <h3 style="margin-bottom: 15px;"><span class="micon micon-circle-check" aria-hidden="true"></span> <span data-i18n="hub.ce.h.storyComplete">Story Complete!</span></h3>
+                        <h3 style="margin-bottom: 15px; color: white;"><span class="micon micon-circle-check" aria-hidden="true"></span> <span data-i18n="hub.ce.h.storyComplete">Story Complete!</span></h3>
                         <p style="margin-bottom: 20px; opacity: 0.9;" data-i18n="hub.ce.i.storyComplete">
-                            Review your story and export it for use in the MARS-VET system.
+                            Check your story, then publish it. Its scene comes next, in the Scene Builder.
                         </p>
                         <p style="margin-bottom: 20px;" data-i18n="hub.ce.englishOnly">The story is in English only.</p>
 
@@ -4191,6 +4197,8 @@ Remember to:
                 touch-action: pan-x; user-select: none; -webkit-user-select: none; }
             .sbo-tile img { width: 76px; height: 60px; object-fit: contain; pointer-events: none; }
             .sbo-tile[hidden] { display: none; }
+            .sbo-tile { position: relative; }
+            .sbo-3d { position: absolute; top: 4px; right: 4px; padding: 1px 5px; border-radius: 4px; background: #0D5DC1; color: #fff; font-size: 0.75rem; line-height: 1.3; }
             .sb-pool-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
             .sb-pool-groups:empty { display: none; }
             .sb-pool-search { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
@@ -4226,7 +4234,7 @@ Remember to:
         <div class="section-card">
             <h2><span class="micon micon-camera" aria-hidden="true"></span> <span data-i18n="hub.sb.title">Scene Builder</span></h2>
             <p style="margin-bottom: 6px; color: var(--text-light);" data-i18n="hub.sb.intro">
-                Turn a workplace photo or diagram into an interactive AR observation scene: upload the image, click to place numbered hotspots, and decide which roles see each one. Students tap the hotspots to log observations — exactly like the built-in scenes.
+                Give a story its picture. Choose a ready scene from the library or upload a photo, add objects, then click to place numbered hotspots and decide which roles see each one. Students tap the hotspots to log what they observe.
             </p>
 
             <!-- Target scenario + location -->
@@ -4240,6 +4248,9 @@ Remember to:
                     <select id="sb-location-select" class="sb-input" data-on-change="sbSelectLocation()"></select>
                 </div>
             </div>
+
+            <!-- A subject of the teacher's without a story (sbRenderNoStory) -->
+            <div id="sb-no-story" class="hub-next" style="margin: 0 0 14px;" hidden></div>
 
             <!-- GDPR notice — always visible at the upload step -->
             <div style="display: flex; gap: 10px; align-items: flex-start; border: 1px solid #E2C089; background: #FCF6EA; border-radius: 6px; padding: 12px 14px; margin-bottom: 14px;">
@@ -4270,7 +4281,7 @@ Remember to:
                 <p id="sb-hint-hotspots" style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;" data-i18n="hub.sb.canvasHint">
                     Click the image to place a numbered hotspot. Drag a hotspot to adjust its position. Click one to edit its details below.
                 </p>
-                <p id="sb-hint-objects" style="display: none; font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;" data-i18n="hub.sb.obj.hint">Drag an object onto the picture, or click it to put it in the middle. Drag a placed object to move it and pull its blue corner to resize it.</p>
+                <p id="sb-hint-objects" style="display: none; font-size: 0.85rem; color: var(--text-light); margin-bottom: 8px;" data-i18n="hub.sb.obj.hint">Drag an object onto the picture, or click it to put it in the middle. Drag a placed object to move it and pull its blue corner to resize it. Objects marked 3D turn into solid models in the students’ 3D view.</p>
                 <div id="sb-pool" style="display: none;">
                     <div id="sb-pool-groups" class="sb-pool-groups" role="group" aria-label="Subjects" data-i18n-aria-label="hub.sb.obj.groups"></div>
                     <!-- Search by name (English or Greek), together with the
@@ -4326,6 +4337,8 @@ Remember to:
                 </div>
             </div>
             <div id="sb-status" aria-live="polite" style="margin-top: 10px; font-size: 0.85rem; color: var(--text-light);"></div>
+            <!-- What the story needs after its scene is published (sbRenderNext) -->
+            <div id="sb-next" class="hub-next" hidden></div>
         </div>
     </div>
 
@@ -4805,6 +4818,45 @@ Remember to:
                             <strong data-i18n="hub.help.first.s5.h">Start, watch, grade</strong>
                             <p data-i18n="hub.help.first.s5.p">The Session tab: “Start Session”, then “Open live lesson” to follow every team. Afterwards, the Grading tab has each team’s report.</p>
                             <button type="button" class="btn btn-outline help-step__go" data-on-click="mcHelpGo('session')"><span data-i18n="hub.help.first.s5.go">Session tab</span> <span aria-hidden="true">→</span></button>
+                        </div>
+                    </li>
+            </ol>
+        </div>
+        <!-- A subject of the teacher's own: the four screens it passes through,
+             in order, each step one press from its screen. -->
+        <div class="section-card" id="help-new-subject">
+            <h2><span class="micon micon-graduation-cap" aria-hidden="true"></span> <span data-i18n="hub.help.subj.title">A new subject in 4 steps</span></h2>
+            <ol class="help-steps">
+                    <li class="help-step">
+                        <span class="help-step__n" aria-hidden="true">1</span>
+                        <div class="help-step__body">
+                            <strong data-i18n="hub.help.subj.s1.h">Name the subject</strong>
+                            <p data-i18n="hub.help.subj.s1.p">Content Library › Subjects › “+ New subject”, with its name in English and in Greek.</p>
+                            <button type="button" class="btn btn-outline help-step__go" data-on-click="subjHelpGo('subject')"><span data-i18n="hub.help.subj.s1.go">New subject</span> <span aria-hidden="true">→</span></button>
+                        </div>
+                    </li>
+                    <li class="help-step">
+                        <span class="help-step__n" aria-hidden="true">2</span>
+                        <div class="help-step__body">
+                            <strong data-i18n="hub.help.subj.s2.h">Write a story</strong>
+                            <p data-i18n="hub.help.subj.s2.p">The Scenario editor. Choose the subject, give the story a title, describe one station, and publish.</p>
+                            <button type="button" class="btn btn-outline help-step__go" data-on-click="subjHelpGo('story')"><span data-i18n="hub.help.subj.s2.go">Scenario editor</span> <span aria-hidden="true">→</span></button>
+                        </div>
+                    </li>
+                    <li class="help-step">
+                        <span class="help-step__n" aria-hidden="true">3</span>
+                        <div class="help-step__body">
+                            <strong data-i18n="hub.help.subj.s3.h">Build its scene</strong>
+                            <p data-i18n="hub.help.subj.s3.p">The Scene Builder. Take a ready scene from the library or your own photo, then add objects and hotspots. Objects marked 3D turn into solid models for students.</p>
+                            <button type="button" class="btn btn-outline help-step__go" data-on-click="subjHelpGo('scene')"><span data-i18n="hub.help.subj.s3.go">Scene Builder</span> <span aria-hidden="true">→</span></button>
+                        </div>
+                    </li>
+                    <li class="help-step">
+                        <span class="help-step__n" aria-hidden="true">4</span>
+                        <div class="help-step__body">
+                            <strong data-i18n="hub.help.subj.s4.h">Create its class</strong>
+                            <p data-i18n="hub.help.subj.s4.p">My Classes › “+ New class”, with the new subject. Students get the story when they join a lesson there.</p>
+                            <button type="button" class="btn btn-outline help-step__go" data-on-click="subjHelpGo('class')"><span data-i18n="hub.help.subj.s4.go">New class</span> <span aria-hidden="true">→</span></button>
                         </div>
                     </li>
             </ol>
