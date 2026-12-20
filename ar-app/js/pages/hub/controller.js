@@ -1254,6 +1254,7 @@
                 select.querySelector(`option[value="${CSS.escape(previous)}"]`)) {
                 select.value = previous;
             }
+            applyStoryExamples();
         }
 
         // The "+ Create new subject…" option jumps to the Subjects manager
@@ -1391,6 +1392,7 @@
             // otherwise switching to Greek left those panels in English.
             document.addEventListener('marsvet-language-changed', () => {
                 try { if (typeof renderSubjectsManager === 'function' && document.getElementById('subjects-list')) renderSubjectsManager(); } catch (e) {}
+                try { sbRenderNoStory(); if (!document.getElementById('sb-next').hidden) sbRenderNext(); } catch (e) {}
                 try { if (window.MCAllStudents && document.getElementById('mc-all-students-container') && document.getElementById('mc-all-students-container').innerHTML.trim()) MCAllStudents.render(); } catch (e) {}
                 try { if (typeof mcActiveSubtab !== 'undefined' && mcActiveSubtab && typeof mcRenderActiveSubtab === 'function') mcRenderActiveSubtab(); } catch (e) {}
                 try { if (window.LeaderboardUI && document.getElementById('teacher-leaderboard-container') && document.getElementById('teacher-leaderboard-container').children.length) LeaderboardUI.renderTeacherDashboard('teacher-leaderboard-container'); } catch (e) {}
@@ -1412,6 +1414,8 @@
                 populateScenarioDropdown();
                 populateCardsScenarioDropdown();
                 if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect();
+                // The teacher's stories decide each subject's next step.
+                renderSubjectsManager();
             };
             if (window.SubjectsRegistry) {
                 SubjectsRegistry.load()
@@ -3621,15 +3625,21 @@
                         <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;" data-subject-action="edit" data-subject-id="${esc(s.id)}"><span class="micon micon-pencil-line" aria-hidden="true"></span> ${esc(subjT('hub.subj.btn.edit', 'Edit'))}</button>
                         <button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem; color: #96201A; border-color: #E7B9B5;" data-subject-action="delete" data-subject-id="${esc(s.id)}"><span class="micon micon-trash-2" aria-hidden="true"></span> ${esc(subjT('hub.subj.btn.delete', 'Delete'))}</button>
                     </span>`;
+                const next = (s.builtin || inactive) ? null : subjectNextWords(s.id);
+                const nextLine = !next ? '' : `
+                        <div class="hub-next">
+                            <span>${esc(next.text)}</span>${next.button ? `
+                            <button type="button" class="btn btn-primary" data-subject-action="next" data-subject-id="${esc(s.id)}">${esc(next.button)} <span aria-hidden="true">→</span></button>` : ''}
+                        </div>`;
                 return `
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #E1E7ED; border-radius: 8px; padding: 12px 16px; background: ${inactive ? '#F7F9FB' : 'white'};${inactive ? ' opacity: 0.75;' : ''}">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid #E1E7ED; border-radius: 8px; padding: 12px 16px; background: ${inactive ? '#F7F9FB' : 'white'};${inactive ? ' opacity: 0.75;' : ''}">
                         <span style="display: inline-flex; align-items: center; gap: 10px; min-width: 0;">
                             ${chip}
                             <span style="min-width: 0;">
                                 <strong style="display: block; font-size: 0.95rem;">${name}</strong>
                             </span>
                         </span>
-                        <span style="display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;">${tag}${actions}</span>
+                        <span style="display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0;">${tag}${actions}</span>${nextLine}
                     </div>`;
             }).join('');
 
@@ -3643,7 +3653,9 @@
             listEl.querySelectorAll('button[data-subject-action]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const id = btn.getAttribute('data-subject-id');
-                    if (btn.getAttribute('data-subject-action') === 'delete') deleteSubject(id);
+                    const action = btn.getAttribute('data-subject-action');
+                    if (action === 'delete') deleteSubject(id);
+                    else if (action === 'next') subjectGoNext(id);
                     else openSubjectEditor(id);
                 });
             });
@@ -3656,6 +3668,158 @@
             }
         }
         window.renderSubjectsManager = renderSubjectsManager;
+
+        // ==========================================
+        // THE PATH OF A TEACHER'S OWN SUBJECT
+        // ==========================================
+        // A new subject needs four things, made on four screens: the subject
+        // (Subjects), a story (Scenario editor), the story's scene (Scene
+        // Builder) and a class that teaches it (My Classes; a class keeps the
+        // subject it was created with). No screen used to name the next one,
+        // and the Scene Builder listed only stories that exist, so a teacher
+        // with a new subject found HVAC and Tourism there and nothing else.
+        // Each screen now offers the next one as a single button, worked out
+        // from what the teacher already has.
+
+        /** The teacher's stories in a subject (never the training scenario every subject shares). */
+        function subjectStories(id) {
+            const bucket = typeof SCENARIOS_DATA !== 'undefined' ? SCENARIOS_DATA[id] : null;
+            return ((bucket && bucket.scenarios) || []).filter(s => s && s.specialization === id);
+        }
+
+        /** A scene made in the Scene Builder leaves its id on the story's station. */
+        function storyHasScene(story) {
+            return ((story && story.locations) || []).some(l => l && l.customSceneId);
+        }
+
+        /** What a teacher-made subject still needs: step 'story', 'scene', 'class' or 'done'. */
+        function subjectNextStep(id) {
+            const stories = subjectStories(id);
+            if (!stories.length) return { step: 'story' };
+            if (!stories.some(storyHasScene)) return { step: 'scene', story: stories[stories.length - 1] };
+            return { step: (getClasses() || []).some(c => mcClassSubjectId(c) === id) ? 'done' : 'class' };
+        }
+
+        /** The next step in words: the line of text and, until the path is complete, its button. */
+        function subjectNextWords(id) {
+            const next = subjectNextStep(id);
+            const at = (n) => subjT('hub.subj.next.at', 'Step {n} of 4.').replace('{n}', n) + ' ';
+            if (next.step === 'story') return {
+                text: at(2) + subjT('hub.subj.next.story', 'Students need a story in it first.'),
+                button: subjT('hub.subj.next.storyBtn', 'Write its first story') };
+            if (next.step === 'scene') return {
+                text: at(3) + subjT('hub.subj.next.scene', 'The story “{title}” has no scene yet.')
+                    .replace('{title}', () => hubText(next.story.name)),
+                button: subjT('hub.subj.next.sceneBtn', 'Build its scene') };
+            if (next.step === 'class') return {
+                text: at(4) + subjT('hub.subj.next.class', 'No class teaches the subject yet.'),
+                button: subjT('hub.subj.next.classBtn', 'Create a class for it') };
+            return { text: subjT('hub.subj.next.done',
+                'Ready. Start a lesson in its class, and the students who join get your story.'), button: '' };
+        }
+
+        function subjectGoNext(id) {
+            const next = subjectNextStep(id);
+            if (next.step === 'story') startStoryFor(id);
+            else if (next.step === 'scene') openSceneBuilderFor(next.story.id);
+            else if (next.step === 'class') openClassFor(id);
+        }
+
+        /** The Scenario editor on a new story, its subject chosen. A draft the teacher decides to keep stays as it is. */
+        async function startStoryFor(subjectId) {
+            clSwitchSubtab('content-editor');
+            await showStoryMode('create');
+            if (storyDraftId && storyWizardState() !== savedStoryState) { showStoryMode('create', true); return; }
+            const select = document.getElementById('story-specialization');
+            if (select && [...select.options].some(o => o.value === subjectId)) select.value = subjectId;
+            applyStoryExamples();
+            goToStep(1);
+            document.getElementById('story-title')?.focus();
+        }
+
+        /** The Scene Builder on a story, and on one of its stations when given. */
+        function openSceneBuilderFor(scenarioId, locationId) {
+            clSwitchSubtab('scene-builder');
+            const story = document.getElementById('sb-scenario-select');
+            if (!story || ![...story.options].some(o => o.value === scenarioId)) return;
+            story.value = scenarioId;
+            sbSelectScenario();
+            const place = document.getElementById('sb-location-select');
+            if (locationId && place && [...place.options].some(o => o.value === locationId)) {
+                place.value = locationId;
+                sbSelectLocation();
+            }
+            document.getElementById('sb-library-btn')?.focus();
+        }
+
+        /** The New class form with the subject chosen. */
+        function openClassFor(subjectId) {
+            gotoTab('my-classes');
+            mcV2OpenCreateClassModal();
+            const subject = [...document.getElementsByName('mc-v2-track')].find(r => r.value === subjectId);
+            if (subject) subject.checked = true;
+        }
+
+        /** The buttons of Help's "A new subject in 4 steps". */
+        function subjHelpGo(step) {
+            if (step === 'class') { gotoTab('my-classes'); mcV2OpenCreateClassModal(); return; }
+            gotoTab('content-library');
+            if (step === 'subject') openSubjectEditor();
+            else if (step === 'story') { clSwitchSubtab('content-editor'); showStoryMode('create'); }
+            else if (step === 'scene') clSwitchSubtab('scene-builder');
+        }
+        window.subjHelpGo = subjHelpGo;
+
+        /** A line of text with the one button that follows from it; no text empties the box. */
+        function hubNextStep(hostId, text, button, go) {
+            const host = document.getElementById(hostId);
+            if (!host) return;
+            host.textContent = '';
+            host.hidden = !text;
+            if (!text) return;
+            const line = document.createElement('span');
+            line.textContent = text;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-primary';
+            btn.textContent = button + ' ';
+            const arrow = document.createElement('span');
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = '→';
+            btn.appendChild(arrow);
+            btn.addEventListener('click', go);
+            host.appendChild(line);
+            host.appendChild(btn);
+        }
+
+        // The examples in the story steps suit the chosen subject: HVAC keeps
+        // its own, and every other subject gets examples from no one trade.
+        // The field's key is swapped, not its text alone, so a change of
+        // language keeps the right example.
+        const STORY_EXAMPLES = {
+            'hub.ce.ph.scenarioTitle': 'hub.ce.ph.any.scenarioTitle',
+            'hub.ce.ph.charDesc': 'hub.ce.ph.any.charDesc',
+            'hub.ce.row.ph.charDesc': 'hub.ce.ph.any.charDesc',
+            'hub.ce.ph.locName1': 'hub.ce.ph.any.locName1',
+            'hub.ce.ph.locName2': 'hub.ce.ph.any.locName2',
+            'hub.ce.ph.decisionOptions': 'hub.ce.ph.any.decisionOptions',
+            'hub.ce.ph.instructions': 'hub.ce.ph.any.instructions',
+            'hub.ce.ph.scaffHigh': 'hub.ce.ph.any.scaffHigh',
+            'hub.ce.ph.scaffHighHints': 'hub.ce.ph.any.scaffHighHints',
+            'hub.ce.ph.scaffLow': 'hub.ce.ph.any.scaffLow'
+        };
+        function applyStoryExamples() {
+            const chosen = document.getElementById('story-specialization')?.value;
+            const hvac = !chosen || chosen === 'hvac-refrigeration';
+            document.querySelectorAll('#story-wizard [data-i18n-placeholder]').forEach(el => {
+                const own = el.dataset.example || el.getAttribute('data-i18n-placeholder');
+                if (!STORY_EXAMPLES[own]) return;
+                el.dataset.example = own;
+                const key = hvac ? own : STORY_EXAMPLES[own];
+                el.setAttribute('data-i18n-placeholder', key);
+                el.placeholder = hubT(key, el.placeholder);
+            });
+        }
 
         function renderSubjectColorSwatches(selectedHex) {
             const host = document.getElementById('subject-color-swatches');
@@ -3793,6 +3957,7 @@
             }
 
             const existing = subjectEditingId ? SubjectsRegistry.get(subjectEditingId) : null;
+            const isNew = !existing;
             const subject = {
                 id,
                 name: draft.name,
@@ -3818,9 +3983,11 @@
                 renderSubjectsManager();
                 populateSpecializationDropdown();
                 subjectsStatus(db
-                    ? subjT('hub.subj.saved', 'Subject saved. It appears in the student app once a scenario is published for it.')
+                    ? subjT('hub.subj.saved', 'Subject saved.')
                     : subjT('hub.subj.savedLocal', 'Subject saved locally (cloud not configured).'), 'success');
                 setTimeout(() => subjectsStatus(''), 5000);
+                // The form has closed, so the next step takes the focus.
+                if (isNew) document.querySelector(`#subjects-list button[data-subject-action="next"][data-subject-id="${CSS.escape(id)}"]`)?.focus();
             } catch (err) {
                 if (err && err.message === 'timeout') {
                     // Deliberately NOT "could not save" — the write may still
@@ -3909,6 +4076,8 @@
             if (!select || typeof SCENARIOS_DATA === 'undefined') return;
             const previous = select.value;
             select.innerHTML = `<option value="">${mcV2Escape(sbT('hub.sb.opt.selectScenario', '-- Select scenario --'))}</option>`;
+            // The teacher's own stories lead; they stood last, after every built-in one.
+            const own = [], builtIn = new Map();
             const sbSeen = new Set();
             for (const [, specData] of Object.entries(SCENARIOS_DATA)) {
                 if (!specData || !Array.isArray(specData.scenarios)) continue;
@@ -3918,13 +4087,59 @@
                     const option = document.createElement('option');
                     option.value = sc.id;
                     option.textContent = `${scenarioSubjectLabel(sc)} — ${scenarioLibraryLabel(sc) || (Number(sc.week) === 0 ? hubT('hub.sb.week0Short', 'W0') : hubT('hub.mc.cls.weekShort', 'W{n}').replace('{n}', sc.week))}: ${hubScenarioName(sc) || sc.id}`;
-                    select.appendChild(option);
+                    if (String(sc.id).indexOf('custom-') === 0) { own.push(option); return; }
+                    const subject = scenarioSubjectLabel(sc);
+                    if (!builtIn.has(subject)) builtIn.set(subject, []);
+                    builtIn.get(subject).push(option);
                 });
             }
+            const addGroup = (label, options) => {
+                const group = document.createElement('optgroup');
+                group.label = label;
+                options.forEach(o => group.appendChild(o));
+                select.appendChild(group);
+            };
+            if (own.length) addGroup(sbT('hub.sb.opt.yours', 'Your stories'), own);
+            builtIn.forEach((options, subject) => addGroup(subject, options));
             if (previous && select.querySelector(`option[value="${CSS.escape(previous)}"]`)) {
                 select.value = previous;
             }
             sbSelectScenario();
+            sbRenderNoStory();
+        }
+
+        // A subject of the teacher's that has no story is not in the list. It
+        // is said here, with the way to write one, since a scene belongs to a story.
+        function sbRenderNoStory() {
+            const uid = customScenarioOwnerUid();
+            const bare = (window.SubjectsRegistry ? SubjectsRegistry.list() : [])
+                .filter(s => !s.builtin && uid && s.createdBy === uid && !subjectStories(s.id).length)
+                .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
+            hubNextStep('sb-no-story', bare
+                ? sbT('hub.sb.noStory', '“{subject}” is not in the list, because it has no story yet.')
+                    .replace('{subject}', () => SubjectsRegistry.labelFor(bare.id, subjLang())) : '',
+                sbT('hub.subj.next.storyBtn', 'Write its first story'), () => startStoryFor(bare.id));
+        }
+
+        // After a scene is published: the story's next station without a
+        // scene, then the class a teacher-made subject still needs.
+        function sbRenderNext() {
+            const scenario = sbState && sbFindScenario(sbState.scenarioId);
+            if (!scenario || String(scenario.id).indexOf('custom-') !== 0) { hubNextStep('sb-next', ''); return; }
+            const places = (scenario.locations || []).map((l, i) => ({ id: l.id || `loc_${i + 1}`, name: hubText(l.name), done: !!l.customSceneId }));
+            const bare = places.find(p => !p.done && p.id !== sbState.locationId);
+            if (bare) {
+                hubNextStep('sb-next', sbT('hub.sb.next.station', 'The station “{place}” has no scene yet.').replace('{place}', () => bare.name || bare.id),
+                    sbT('hub.subj.next.sceneBtn', 'Build its scene'), () => openSceneBuilderFor(scenario.id, bare.id));
+                return;
+            }
+            const subject = window.SubjectsRegistry ? SubjectsRegistry.get(scenario.specialization) : null;
+            if (subject && !subject.builtin && subjectNextStep(subject.id).step === 'class') {
+                hubNextStep('sb-next', sbT('hub.subj.next.class', 'No class teaches the subject yet.'),
+                    sbT('hub.subj.next.classBtn', 'Create a class for it'), () => openClassFor(subject.id));
+                return;
+            }
+            hubNextStep('sb-next', '');
         }
         window.renderSceneBuilder = renderSceneBuilder;
 
@@ -3959,6 +4174,7 @@
             const editor = document.getElementById('sb-editor');
             sbError('');
             sbStatus('');
+            hubNextStep('sb-next', '');
             if (!scenarioId || !locationId) {
                 sbState = null;
                 if (editor) editor.style.display = 'none';
@@ -4207,10 +4423,22 @@
             return (def && def.name && hubText(def.name)) || '';
         }
 
+        // The objects that have a 3D model (js/scene-3d.js reads the same list
+        // when a student taps "See in 3D"). They are marked in the strip and
+        // have a button of their own; without the list there are no marks.
+        const SB_MODELS_LIST = 'assets/models/stock/models.json';
+        let sbModelKeys = new Set();
+        function sbLoadModelKeys() {
+            return fetch(SB_MODELS_LIST)
+                .then(r => (r.ok ? r.json() : Promise.reject(new Error('models ' + r.status))))
+                .then(list => { sbModelKeys = new Set(Object.keys(list.objects || {})); })
+                .catch(err => console.warn('[sceneBuilder] 3D marks skipped:', err && err.message));
+        }
+
         function sbEnsurePools() {
             if (!window.ObjectPool) return Promise.resolve([]);
             if (!sbPoolsPromise) {
-                sbPoolsPromise = ObjectPool.loadPools(SB_OBJECT_PACKS).then((pools) => {
+                sbPoolsPromise = Promise.all([ObjectPool.loadPools(SB_OBJECT_PACKS), sbLoadModelKeys()]).then(([pools]) => {
                     pools.forEach(p => p.objects.forEach(d => { sbObjDefs[d.key] = d; }));
                     if (!pools.length) sbPoolsPromise = null;   // try again next time
                     return pools;
@@ -4274,6 +4502,12 @@
                 label.textContent = sbObjName(def);
                 tile.appendChild(img);
                 tile.appendChild(label);
+                if (sbModelKeys.has(def.key)) {
+                    const mark = document.createElement('b');
+                    mark.className = 'sbo-3d';
+                    mark.textContent = '3D';
+                    tile.appendChild(mark);
+                }
                 sbWireTile(tile, def);
                 strip.appendChild(tile);
             }));
@@ -4291,7 +4525,8 @@
             const groups = [];
             pools.forEach(p => (p.groups || []).forEach(g => groups.push({ key: p.id + '/' + g.id, name: g.name })));
             if (!groups.length) return;
-            [{ key: 'all', name: null }].concat(groups).forEach(g => {
+            const with3d = sbModelKeys.size ? [{ key: '3d', name: { en: '3D', el: '3D' } }] : [];
+            [{ key: 'all', name: null }].concat(with3d, groups).forEach(g => {
                 const chip = document.createElement('button');
                 chip.type = 'button';
                 chip.className = 'sbo-chip';
@@ -4327,7 +4562,8 @@
             const match = (window.ObjectPool && ObjectPool.matchesQuery) || (() => true);
             let shown = 0;
             document.querySelectorAll('#sb-pool-strip .sbo-tile').forEach(t => {
-                const hide = (key !== 'all' && t.dataset.group !== key) || !match(sbObjDefs[t.dataset.key], q);
+                const out = key === '3d' ? !sbModelKeys.has(t.dataset.key) : key !== 'all' && t.dataset.group !== key;
+                const hide = out || !match(sbObjDefs[t.dataset.key], q);
                 t.hidden = hide;
                 if (!hide) shown++;
             });
@@ -5355,6 +5591,8 @@
                 sbState.existing = true;
                 document.getElementById('sb-delete-btn').style.display = '';
                 sbStatus(sbT('hub.sb.saved', 'Scene published. Students see it at the location after a reload; the print kit picks it up on the next generation.'), 'success');
+                // A help for what comes next, never a reason to call a saved scene unsaved.
+                try { sbRenderNext(); } catch (e) { console.warn('[sceneBuilder] next step skipped:', e && e.message); }
             } catch (err) {
                 if (err && err.message === 'timeout') {
                     // Deliberately NOT "could not save" — the queued write may
@@ -14889,6 +15127,7 @@
                 handleCreateSubjectOption(selectEl)) {
                 return;
             }
+            if (selectEl.id === 'story-specialization') applyStoryExamples();
             const otherInput = document.getElementById(otherInputId);
             if (otherInput) {
                 otherInput.style.display = selectEl.value === 'other' ? 'block' : 'none';
@@ -14928,6 +15167,7 @@
                 </div>
             `;
             list.appendChild(div);
+            applyStoryExamples();
             if (window.HubI18n) HubI18n.apply();
         }
 
@@ -15283,6 +15523,7 @@
             }
             field('story-title').value = draft?.meta.title || '';
             field('story-specialization').value = draft?.meta.specialization || field('story-specialization').options[0].value;
+            applyStoryExamples();
             field('story-week').value = draft?.meta.week || 1;
 
             const rows = (list, items, add, fill) => {
@@ -15525,6 +15766,7 @@
             const scenario = storyToScenario(story);
 
             const publishingState = storyWizardState();
+            let published = false;
             try {
                 if (db) {
                     const pubOwnerUid = customScenarioOwnerUid();
@@ -15578,14 +15820,28 @@
                 }
 
                 savedStoryState = publishingState;
-                mvAlert(db
-                    ? hubT('hub.ce.pub.done', 'Story published! Students will see it in the app under its subject after a reload.')
-                    : hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));
+                if (!db) {
+                    mvAlert(hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));
+                    return;
+                }
+                published = true;
             } catch (err) {
                 console.error('[publishStory] failed:', err);
                 mvAlert(err?.message === 'timeout' ? hubT('hub.pp.saveFail', 'Save failed — check your connection.')
                     : hubT('hub.ce.pub.fail', 'Publishing failed: ') + (err && err.message));
             }
+            // Published whatever the teacher answers, so nothing waits for the answer.
+            if (published) offerStoryScene(scenario.id);
+        }
+
+        /** The story is out: who gets it, and its scene as the next step, now or later. */
+        async function offerStoryScene(scenarioId) {
+            const build = await mvConfirm(
+                hubT('hub.ce.pub.done', 'Students get it when they join a lesson in a class that teaches the subject. Next comes its scene, the picture they explore.'),
+                { title: hubT('hub.ce.pub.doneTitle', 'Story published'),
+                  okText: hubT('hub.subj.next.sceneBtn', 'Build its scene'),
+                  cancelText: hubT('hub.ce.pub.later', 'Later') });
+            if (build) openSceneBuilderFor(scenarioId);
         }
 
         // Initialize step 1 as active on load

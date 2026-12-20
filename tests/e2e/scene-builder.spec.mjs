@@ -518,10 +518,11 @@ test.describe('scene builder', () => {
             await hub.click('[data-sb-mode="objects"]');
             await expect(hub.locator('[data-sb-mode="objects"]')).toHaveAttribute('aria-checked', 'true');
             await expect(hub.locator('#sb-pool-strip .sbo-tile')).toHaveCount(POOL.objects.length);
-            // Grouped by subject: All, then the pack's groups. A subject shows
-            // only its own objects; All shows them all again.
+            // Grouped by subject: All, 3D (the objects with a 3D model), then
+            // the pack's groups. A subject shows only its own objects; All
+            // shows them all again.
             const chips = hub.locator('#sb-pool-groups .sbo-chip');
-            await expect(chips).toHaveCount(POOL.groups.length + 1);
+            await expect(chips).toHaveCount(POOL.groups.length + 2);
             await expect(chips.first()).toHaveAttribute('aria-pressed', 'true');
             await hub.click('#sb-pool-groups .sbo-chip[data-group="marsvet-stem/chemistry"]');
             await expect(hub.locator('#sb-pool-groups .sbo-chip[data-group="marsvet-stem/chemistry"]')).toHaveAttribute('aria-pressed', 'true');

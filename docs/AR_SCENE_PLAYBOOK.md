@@ -586,6 +586,16 @@ longer share one document; the old global id is read-only fallback), click-to-pl
 numbered hotspots (≤8) with bilingual titles/prompts, per-hotspot role
 visibility, and role-exclusive key details.
 
+**The way there.** A scene belongs to a story, and a teacher's own subject
+passes through four screens: Subjects, the Scenario editor, the Scene Builder
+and My Classes (a class keeps the subject it was created with). Each screen
+offers the next one as a single button, worked out from what the teacher
+already has (`subjectNextStep` in `ar-app/js/pages/hub/controller.js`), and Help
+lists the four steps. The Scene Builder lists the teacher's own stories first
+and says why a subject without a story is not in its list. Students get a
+teacher's story once they join a lesson of that teacher
+(`app.js` `loadCustomScenarios`).
+
 **Key invariant:** authored scenes compile onto the built-in schema —
 `location.content.hotspots` (observation tracker + role gating),
 `location.customSceneId` (image resolution in scene-viewer + the intro
@@ -616,10 +626,13 @@ people with simple, friendly faces and skin from fair to olive (Thanos, 29 Nov
 **Objects.** In the Scene Builder's Objects mode a teacher drags separate drawn
 objects (a fan, a tap, a warning light) from the pool strip onto a library
 scene or a photo, moves and resizes them, and gives each a motion: blink, pulse,
-spin, sway, drip, steam or bubbles. The pool has 66 objects in eight subjects
+spin, sway, drip, steam or bubbles. The pool's objects come in groups
 (physics, chemistry, biology, electronics and coding, earth and space,
-engineering and robotics, everyday and safety, and people: eight jobs, each as
-a woman and as a man); buttons above the strip show one subject at a time. On save
+engineering and robotics, everyday and safety, energy and environment, history,
+environment and nature, and people); buttons above the strip show one group at
+a time. The objects that have a 3D model
+(`ar-app/assets/models/stock/models.json`) carry a 3D mark and have a button of
+their own. On save
 `ar-app/js/object-pool.js` joins the background, the objects
 and their motions into ONE SVG, stored as the scene's `image` (a data-URL; the
 photo travels inside it as an embedded JPEG, since an SVG shown through `<img>`

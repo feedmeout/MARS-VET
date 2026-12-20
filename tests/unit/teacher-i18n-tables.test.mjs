@@ -126,7 +126,8 @@ const SHARED = new Set(Object.keys(HUB).filter((k) => k in LOGIN && LOGIN[k].en 
 // Example texts that show the teacher what a STUDENT reads (the scenario
 // editor's placeholders): written to a student on purpose.
 const STUDENT_EXAMPLES = new Set(['hub.ce.ph.scaffHighHints', 'hub.ce.ph.scaffLow', 'hub.ce.ph.scaffLowHints',
-    'hub.ce.ph.decisionQuestion', 'hub.ce.ph.instructions', 'hub.ce.edit.ph.nav']);
+    'hub.ce.ph.decisionQuestion', 'hub.ce.ph.instructions', 'hub.ce.edit.ph.nav',
+    'hub.ce.ph.any.scaffHighHints', 'hub.ce.ph.any.scaffLow', 'hub.ce.ph.any.instructions']);
 
 // The singular "you" in Greek: imperatives and verbs of the second person
 // singular, and the possessive «σου». Plural forms (Επιλέξτε, σας) pass.
