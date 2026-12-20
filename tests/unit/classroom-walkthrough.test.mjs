@@ -114,8 +114,11 @@ test('MV-WALK-01: a filled template pasted in LOW stays ungraded on a fresh team
 
 test('MV-WALK-01: adjacent teacher blanks retain their structured result even when the key cannot separate them', async () => {
     const template = 'Name: ___ ___';
+    // With a key of its own since 20 Dec 2026: without one a teacher's report
+    // is not scored at all (teacher-story-in-class.test.mjs), and the score is
+    // what shows here that the form was not taken for free writing.
     const scenario = { id: 'custom-test', name: 'Form', locations: [{ name: 'Desk',
-        writingTask: { scaffolding: { high: { template } } } }] };
+        writingTask: { scaffolding: { high: { template, answers: ['Sample', 'Entry'] } } } }] };
     const writer = writing(scenario);
     const form = writer.els['structured-response'];
     const fields = ['Sample', 'Entry'].map(value => ({ value, getAttribute: () => 'Name' }));

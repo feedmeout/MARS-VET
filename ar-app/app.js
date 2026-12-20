@@ -1046,12 +1046,12 @@ class MARSVETApp {
         // built-ins keep working exactly as before.
         this.populateSubjectPicker();
         if (window.SubjectsRegistry) {
-            window.SubjectsRegistry.load().then(() => {
+            this._teacherStories = window.SubjectsRegistry.load().then(() => {
                 this.populateSubjectPicker();
-                this.loadCustomScenarios();
+                return this.loadCustomScenarios();
             });
         } else {
-            this.loadCustomScenarios();
+            this._teacherStories = this.loadCustomScenarios();
         }
 
         // Initialize language toggle UI from saved preference
@@ -3048,6 +3048,11 @@ class MARSVETApp {
             !this._resolveLocationResponse(responses, this.currentLocationIndex, null, true);
         const isLast = this.currentLocationIndex === scenario.locations.length - 1;
         nextBtn.disabled = isLast || needsReport;
+        // A teacher's own story has its report at the last station, so the
+        // ones before it have nothing to write: their Writing Task button led
+        // only to "No writing task for the current location".
+        const writeBtn = document.getElementById('writing-task-btn');
+        if (writeBtn) writeBtn.style.display = loc.writingTask ? '' : 'none';
 
         // Say WHY, when the reason is something the student can act on.
         //
@@ -5178,6 +5183,36 @@ class MARSVETApp {
         }
     }
 
+    /**
+     * Do something with a scenario once it is on the device. A teacher's own
+     * story arrives after the page has started (loadCustomScenarios), so a way
+     * back into one, from the AR view, a reload or the resume banner, that
+     * looked for it at once read "Scenario not found" and stood on Team Setup.
+     * A ready-made scenario the teacher has edited is here from the start, but
+     * in its original words, which is what the student came back to. The
+     * pointer says when the device was showing the teacher's copy
+     * (_persistActiveScenario). Any other built-in scenario waits for nothing.
+     */
+    _whenScenarioHere(scenarioId, go) {
+        const here = (copyOnly) => {
+            try {
+                return Object.values(SCENARIOS_DATA).some(d => d && Array.isArray(d.scenarios)
+                    && d.scenarios.some(s => s && s.id === scenarioId && (!copyOnly || !!s.ownerUid)));
+            } catch (e) { return false; }
+        };
+        const saved = this._readActiveScenario();
+        const copy = !!(saved && saved.scenarioId === scenarioId && saved.teacherCopy);
+        if (here(copy)) { go(); return; }
+        // The load the page started with; once more when it ran before the
+        // device had its class link. Then go on whatever came of it: a story
+        // that is really gone still says so.
+        const landed = Promise.resolve(this._teacherStories).catch(() => {})
+            .then(() => (here(copy) ? null : this.loadCustomScenarios()));
+        // With the original to fall back on, a slow network holds nobody up.
+        const wait = here(false) ? Promise.race([landed, new Promise(ok => setTimeout(ok, 5000))]) : landed;
+        wait.then(go, go);
+    }
+
     // If the student is coming back from scene-viewer.html via the
     // Back button, the URL carries resume=ar&scenario=...&location=...
     // Restore them directly to the ar-screen instead of dropping them
@@ -5269,6 +5304,11 @@ class MARSVETApp {
             }
         } catch (e) { /* ignore */ }
 
+        this._whenScenarioHere(p.scenarioId, () => this._enterResumedScene(p));
+    }
+
+    /** The scene a student comes back to, and the report form when the AR view asked for it. */
+    _enterResumedScene(p) {
         try {
             this.loadScenarioById(p.scenarioId, p.locationIndex || 0);
             // The resume boot never went through enterAfterTeamSetup, so
@@ -5297,6 +5337,8 @@ class MARSVETApp {
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex || 0,
                 role: this.currentRole || '',
+                // Only a teacher's copy has an owner; _whenScenarioHere waits for it.
+                ...(this.currentScenario.ownerUid ? { teacherCopy: true } : {}),
                 ts: Date.now()
             }));
         } catch (e) { /* localStorage unavailable — non-fatal */ }
@@ -5401,10 +5443,15 @@ class MARSVETApp {
         const saved = this._readActiveScenario();
         if (!saved) { this._renderResumeBanner(); return; }
         if (this._isSessionActive()) {
-            try {
-                this.loadScenarioById(saved.scenarioId, saved.locationIndex || 0);
-                return;
-            } catch (e) { console.warn('[MARS-VET] banner resume failed:', e); }
+            this._whenScenarioHere(saved.scenarioId, () => {
+                try {
+                    this.loadScenarioById(saved.scenarioId, saved.locationIndex || 0);
+                } catch (e) {
+                    console.warn('[MARS-VET] banner resume failed:', e);
+                    this.enterAfterTeamSetup();
+                }
+            });
+            return;
         }
         this.enterAfterTeamSetup();
     }
@@ -8647,6 +8694,8 @@ class MARSVETApp {
                 document.getElementById('scenario-list').children.length > 0) {
                 this.loadScenarioList();
             }
+            // The resume banner named a teacher's story by its id until it was here.
+            if (merged > 0 && document.getElementById('landing-resume-banner')) this._renderResumeBanner();
         } catch (err) {
             console.warn('[customScenarios] overlay skipped:', err && err.message);
         }
@@ -14294,6 +14343,11 @@ class MARSVETApp {
         return (clone.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
     }
 
+    /** A story a teacher wrote in the hub (the Scenario editor gives it a custom- id), not a built-in one, edited or not. */
+    _isTeacherStory() {
+        return String((this.currentScenario && this.currentScenario.id) || '').indexOf('custom-') === 0;
+    }
+
     // Look at the writing screen and count how much of the team's response
     // is actual student content vs. blank template scaffolding. The submit
     // gate uses the stats to refuse an empty submission, and the integration
@@ -14359,6 +14413,8 @@ class MARSVETApp {
                 const authored = loc?.writingTask?.scaffolding?.high?.answers;
                 if (Array.isArray(authored) && authored.length === fields.length) {
                     stats.answers = authored;
+                } else if (this._isTeacherStory()) {
+                    stats.noAnswerKey = true;
                 }
             } catch (e) { /* answers stay absent — fallback scoring applies */ }
             return stats;
@@ -15608,7 +15664,7 @@ class MARSVETApp {
                     // empty: the list under "Report check: 3 of 5 …".
                     const blanks = (typeof this._checkedBlanks === 'function')
                         ? this._checkedBlanks(writingStats, integrationResult) : [];
-                    const integrationFeedback = window.CollabUI.createIntegrationFeedback(integrationResult, { blanks, mode: writingStats.mode });
+                    const integrationFeedback = window.CollabUI.createIntegrationFeedback(integrationResult, { blanks, mode: writingStats.mode, noAnswerKey: writingStats.noAnswerKey === true });
 
                     // Clear and show feedback
                     feedbackSection.innerHTML = '';
@@ -16176,7 +16232,7 @@ class MARSVETApp {
         // accurate message, and does not get the extra line.
         if (!this._isDesignatedWriter()
             && this.currentScenario.locations.some(
-                (loc, idx) => !this._resolveLocationResponse(scenarioResponses, idx, teamTruth))) {
+                (loc, idx) => loc.writingTask && !this._resolveLocationResponse(scenarioResponses, idx, teamTruth))) {
             summaryHtml += `<p style="font-size: 0.85rem; color: #3E4A57; background:#EDF1F5; border-left:4px solid #11657D; border-radius:8px; padding:10px 12px; margin-bottom: 14px;">${
                 window.i18nT('comp.watcherEmptyNote',
                     "Your Recorder writes and submits your team's response. Any location they had not submitted yet shows as not completed here — it is not a mark against you.")}</p>`;
@@ -16185,6 +16241,9 @@ class MARSVETApp {
             summaryHtml += `<p style="font-size: 0.85rem; color: #B3261E; margin-bottom: 12px;">${window.i18nT('comp.teamSyncFailed', "Some of your team's submitted work couldn't be loaded — check your connection.")}</p>`;
         }
         this.currentScenario.locations.forEach((loc, idx) => {
+            // A teacher's own story has its report at the last station: the
+            // ones before it asked for none, so they are not "Not completed".
+            if (!loc.writingTask) return;
             const resolved = this._resolveLocationResponse(scenarioResponses, idx, teamTruth);
             const body = resolved
                 ? `${this._escapeHtml(resolved.text.substring(0, 200))}${resolved.text.length > 200 ? '...' : ''}`
@@ -16242,9 +16301,11 @@ class MARSVETApp {
             // flush: the write below carries the same final text.
             this._cancelDraftPublish();
 
+            // Null too for a teacher's own story: it has no answer key, so
+            // its report was not checked and no page shows a percentage for it.
             let integrationScore = null;
             if (integrationResult && typeof integrationResult.score === 'number' &&
-                isFinite(integrationResult.score)) {
+                isFinite(integrationResult.score) && !(writingStats && writingStats.noAnswerKey)) {
                 integrationScore = Math.max(0, Math.min(1, integrationResult.score));
             }
 
@@ -16571,8 +16632,12 @@ class MARSVETApp {
             el.textContent = tr('comp.closing.plain', 'You completed "{scenario}".').replace('{scenario}', () => name);
             return reportMode;
         }
+        // A teacher's own story has its report at the last station: the ones
+        // before it asked for none, so the line leaves them out.
+        const own = String(this.currentScenario.id || '').indexOf('custom-') === 0;
+        const noReport = (i) => own && !this.currentScenario.locations[i].writingTask;
         const scores = values.map((v, i) => tr('comp.locationFmt', 'Station {n}').replace('{n}', String(i + 1)) + ': '
-            + (v === null ? '–' : Math.round(v * 100) + '%')).filter((_, i) => !open.has(i)).join(' · ');
+            + (v === null ? '–' : Math.round(v * 100) + '%')).filter((_, i) => !open.has(i) && !noReport(i)).join(' · ');
         const strong = values.every((v) => v !== null && v >= 0.8);
         el.textContent = (strong
             ? tr('comp.closing.strong', 'Great work! You completed "{scenario}". Report scores: {scores}.')

@@ -870,6 +870,28 @@ class MARSVETFramework {
             ? (responseStats.filledFields / responseStats.totalFields)
             : 1;
 
+        // A teacher's own story has no answer key: the Scenario editor asks
+        // for none. What would be left to compare is the words on the role
+        // cards, and those cannot judge an answer (a full, sensible report
+        // read "0%: few answers match"). Nothing was checked, so it goes the
+        // way of every unverifiable report; the teacher reads it.
+        if (responseStats && responseStats.noAnswerKey === true) {
+            const words = userText.split(/\s+/).filter(Boolean).length;
+            return {
+                score: Math.min(0.5, Math.min(1, words / 80) * 0.5, structuredFilledRatio),
+                unvalidated: true,
+                feedback: [{
+                    type: 'partial',
+                    role: null,
+                    element: null,
+                    message: el
+                        ? `Η απάντηση καταγράφηκε (${words} λέξεις). Θα τη διαβάσει ο/η εκπαιδευτικός σου.`
+                        : `Response recorded (${words} words). Your teacher will read it.`
+                }],
+                missingElements: []
+            };
+        }
+
         // Guard 3 (fallback heuristic, used only when responseStats is
         // missing — older callers, tests). Detects "all blanks empty"
         // by counting "___" markers. Wider threshold than the original
