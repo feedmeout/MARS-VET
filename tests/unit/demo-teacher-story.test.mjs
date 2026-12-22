@@ -427,8 +427,8 @@ test('the ribbon offers the restart on the open demo\u2019s teacher pages only, 
     // In the DEMO bar's actions beside "Exit" (a bar in the page's flow, so no
     // pointer-events juggling: tests/unit/demo-ribbon-taps).
     assert.match(ribbon, /<span class="mv-demo-bar-actions">'\s*\+ \(restartable\s*\? '<a href="#" id="marsvet-demo-restart"/);
-    assert.match(ribbon, /restartDemo\(\)\.then\(function \(\) \{\s*window\.location\.reload\(\);/);
-    assert.match(code(DEMO), /if \(e\.key === RESTART_KEY && e\.newValue\) window\.location\.reload\(\);/);
+    assert.match(ribbon, /restartDemo\(\)\.then\(function \(\) \{\s*window\.hubLeaving = true;[^\n]*\n\s*window\.location\.reload\(\);/);
+    assert.match(code(DEMO), /if \(e\.key !== RESTART_KEY \|\| !e\.newValue\) return;\s*window\.hubLeaving = true;\s*window\.location\.reload\(\);/);
 });
 
 // ─── The QR code stays in the demo ─────────────────────────────────────────

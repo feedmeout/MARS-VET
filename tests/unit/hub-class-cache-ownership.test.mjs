@@ -169,7 +169,7 @@ test('the owner marker goes with the data it describes', () => {
     // hydration or wrongly vouch for the next teacher's data.
     const body = code(HUB);
     const at = body.indexOf('async function handleLogout() {');
-    const fn = body.slice(at, at + 900);
+    const fn = body.slice(at, body.indexOf('signOut', at));
     assert.ok(fn.indexOf("removeItem('marsvet-classes')") !== -1 &&
               fn.indexOf("removeItem('marsvet-classes-owner-uid')") !== -1,
         'both, in the same teardown');

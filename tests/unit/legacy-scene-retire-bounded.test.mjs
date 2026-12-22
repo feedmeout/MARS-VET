@@ -111,6 +111,7 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
         customScenarioOwnerUid: () => UID,
         customScenarioDocId: (id) => `${UID}__${id}`,
         sbFindScenario: (id) => (ctx.SCENARIOS_DATA.hvac.scenarios.find((s) => s.id === id) || null),
+        sbContent: () => '',
         sbBuildSceneDoc: () => ({
             id: `cs__${UID}__${SCN}__${LOC}`, scenarioId: SCN, locationId: LOC,
             image: 'data:image/jpeg;base64,xx', createdBy: UID,

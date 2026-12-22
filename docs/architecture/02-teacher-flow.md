@@ -717,8 +717,8 @@ Students seed from the class roster via
 `TeamManager.refreshClassTeamsFromCloud`; `member.id` is the S### the
 questionnaire also stamps, so paper progress, psychometrics and arm all join on
 `student_id`. Display names come from the roster at render time and are never
-persisted. Editing is explicit-Save only, and unsaved edits survive tab switches
-and language toggles. `W0` is the training session: the grid offers attendance
+persisted. Editing is explicit-Save only, and unsaved edits survive tab switches,
+language toggles and a visit to another class (`mcPpHold`). `W0` is the training session: the grid offers attendance
 and stations but no grade (the grade cell is read-only, with a note), and the
 paper standings (`_fetchPaperTeamEntries`) skip the week, since the training
 scenario is excluded from all scoring. `window.mcPpSave` batches a merged header plus
@@ -791,6 +791,16 @@ Freeing the underlying Auth account is a separate operator step; see
 ## hub.html: Content Library (`clSwitchSubtab`)
 
 Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
+
+**Unsaved work** (`hubUnsaved`). A story, a scene, a changed ready scenario, an open
+grade and the entries of the paper log live on the page alone until the teacher
+saves or publishes them. Opening another story, station or scenario over one asks
+first (`hubLoseChanges`), and the list goes back to what is open when the teacher
+stays. Signing out and the demo's Exit ask too and name the places; closing or
+reloading the page makes the browser ask, in its own words. What counts is a
+difference from what was opened or last saved, so a form that was only read never
+asks. The page does not ask when it sends the teacher away itself: a session that
+ended and a demo that starts again set `window.hubLeaving` first.
 
 - **Subjects** (`renderSubjectsManager`, `saveSubject`, `deleteSubject`). CRUD over `js/subjects-registry.js`. Any teacher may create a subject —
   `{id, name{en,el}, shortCode, trackColor, active, builtin:false, createdBy,

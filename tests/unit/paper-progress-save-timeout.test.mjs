@@ -66,9 +66,11 @@ function realm({ commit, source = SAVE_FN }) {
     vm.createContext(ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n` +
         `let _ppDoc = { classId: 'C01', className: 'Α1', students: ['S001'], weeks: { 1: { S001: { attended: true } } } };\n` +
-        `let _ppDocId = 'teacher-uid-1__C01';\nlet _ppDirty = new Set([1]);\n${source}`, ctx);
+        `let _ppDocId = 'teacher-uid-1__C01';\nlet _ppDirty = new Map([[1, 1]]);\n${source}`, ctx);
     return {
         calls, timers, status,
+        unsaved: () => vm.runInContext('[..._ppDirty.keys()]', ctx).join(),
+        type: (week) => vm.runInContext(`_ppDirty.set(${week}, 99)`, ctx),
         fireTimers() { const due = [...timers.values()]; timers.clear(); due.forEach((t) => t.fn()); },
         run: () => ctx.mcPpSave()
     };
@@ -127,4 +129,18 @@ test('5. a commit that REJECTS still reports the connection failure', async () =
     await r.run();
     assert.match(r.status.textContent, /^Save failed/);
     assert.equal(r.calls.warn.length, 1);
+});
+
+test('a week counts as saved only when its save came through, and not what was typed meanwhile', async () => {
+    const good = realm({ commit: () => Promise.resolve() });
+    await good.run();
+    assert.equal(good.unsaved(), '', 'the hub would ask about saved grades');
+
+    const meanwhile = realm({ commit: async () => { meanwhile.type(1); meanwhile.type(2); } });
+    await meanwhile.run();
+    assert.equal(meanwhile.unsaved(), '1,2');
+
+    const refused = realm({ commit: () => Promise.reject(new Error('refused')) });
+    await refused.run();
+    assert.equal(refused.unsaved(), '1', 'the next Save would write nothing');
 });

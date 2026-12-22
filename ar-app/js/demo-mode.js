@@ -883,6 +883,7 @@
                 restartState = 'busy';
                 paintRestart(ribbonLang());
                 restartDemo().then(function () {
+                    window.hubLeaving = true;   // asked already, so the hub does not ask about unsaved work
                     window.location.reload();
                 }, function () {
                     again.removeAttribute('aria-busy');
@@ -894,6 +895,13 @@
         var x = document.getElementById('marsvet-demo-exit');
         if (x) x.addEventListener('click', function (ev) {
             ev.preventDefault();
+            // The hub asks about unsaved work, and it must ask before the demo is emptied.
+            var unsaved = typeof window.hubUnsaved === 'function' ? window.hubUnsaved() : [];
+            if (!unsaved.length) { exitDemo(); return; }
+            window.hubLoseChanges(unsaved).then(function (ok) { if (ok) exitDemo(); });
+        });
+        function exitDemo() {
+            window.hubLeaving = true;
             try {
                 sessionStorage.removeItem('marsvet-demo-mode');
                 sessionStorage.removeItem('marsvet-demo-walkthrough');
@@ -906,7 +914,7 @@
                 else if (window.MARSVET_clearDemoResidue) window.MARSVET_clearDemoResidue();
             } catch (e) {}
             window.location.href = '/demo.html';
-        });
+        }
     }
 
     // ---- "Restart the demo" (the ribbon, on the open demo's teacher pages) --
@@ -977,7 +985,9 @@
     if (isolated && !walkthrough && window.MARSVET_DEMO_STORAGE && window.MARSVET_DEMO_STORAGE.prefix === 'demo-open:'
         && typeof window.addEventListener === 'function') {
         window.addEventListener('storage', function (e) {
-            if (e.key === RESTART_KEY && e.newValue) window.location.reload();
+            if (e.key !== RESTART_KEY || !e.newValue) return;
+            window.hubLeaving = true;
+            window.location.reload();
         });
     }
 

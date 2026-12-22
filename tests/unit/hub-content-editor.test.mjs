@@ -303,6 +303,67 @@ test("a teacher's own story has no other version to go back to", async () => {
     assert.equal(copy().id, 'custom-1', 'the story itself was deleted');
 });
 
+// ── Unsaved work ────────────────────────────────────────────
+const typed = (id, type = 'input') => ({
+    type, target: { id, value: 'x', matches: () => true, closest: css => css === '#editor-panels' ? {} : null }
+});
+const leaves = ctx => {
+    let asked = false;
+    ctx.hubAskOnLeaving({ preventDefault() { asked = true; } });
+    return !asked;
+};
+
+test('another scenario opens over changes only after a yes, and one that was only read never asks', async () => {
+    const { ctx, field } = await editor();
+    const list = field('edit-scenario-select'), other = { ...scenario(), id: 'other', name: pair('Other') };
+    const option = story => ({ value: JSON.stringify({ scenario: story }), set selected(_) { list.value = this.value; } });
+    list.options = [{ value: '' }, option(scenario()), option(other)];
+    const asked = [];
+    let answer = false;
+    ctx.mvConfirm = async (text, opts) => { asked.push(opts.title); return answer; };
+
+    ctx.hubNoteChange(typed('role-info-location-select', 'change'));
+    assert.ok(leaves(ctx), 'looking at another station is no change');
+    ctx.hubNoteChange(typed('edit-name-en'));
+    assert.ok(!leaves(ctx), 'the page closes over a changed scenario');
+    assert.deepEqual([...ctx.hubUnsaved()], ['Scenario editor']);
+
+    field('edit-name-en').value = 'Mine';
+    list.value = option(other).value;
+    await ctx.pickScenarioForEdit();
+    assert.deepEqual(asked, ['Unsaved changes']);
+    assert.equal(JSON.parse(list.value).scenario.id, 's', 'the list names a scenario that is not open');
+    assert.equal(field('edit-name-en').value, 'Mine');
+
+    answer = true;
+    list.value = option(other).value;
+    await ctx.pickScenarioForEdit();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(field('edit-name-en').value, 'Other');
+    assert.ok(leaves(ctx));
+    await ctx.pickScenarioForEdit();
+    assert.equal(asked.length, 2, 'nothing changed, nothing to ask');
+});
+
+test('a save clears the question, but not for what is typed while it runs, and a failed one keeps it', async () => {
+    const { ctx, save } = await editor();
+    ctx.hubNoteChange(typed('edit-name-en'));
+    await save();
+    assert.ok(leaves(ctx));
+
+    ctx.hubNoteChange(typed('edit-name-en'));
+    vm.runInContext('fakeDb.collection = () => ({ doc: () => ({ set: async () => { duringSave(); } }) })', ctx);
+    ctx.duringSave = () => ctx.hubNoteChange(typed('edit-desc-en'));
+    await ctx.saveScenarioToFirebase();
+    assert.ok(!leaves(ctx), 'the words typed during the save go without a question');
+
+    ctx.duringSave = () => { throw new Error('refused'); };
+    await ctx.saveScenarioToFirebase();
+    assert.ok(!leaves(ctx), 'a save that failed counts as done');
+    ctx.hubLeaving = true;
+    assert.ok(leaves(ctx), 'a teacher who is sent away is held back');
+});
+
 test('what came of a save stays to be read, then makes room for the version; a silent connection is said', async () => {
     const { ctx, field, save } = await editor();
     const timers = [];
