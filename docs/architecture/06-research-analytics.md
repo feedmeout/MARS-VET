@@ -1306,7 +1306,8 @@ weights its scores used. Older snapshots and paper entries have no `weights`.
   hidden rather than drawn empty. The Character Views / Discoveries / Stakes
   Viewed tiles were removed: they counted `content_interaction` by
   `contentType`, which the live app never logs (`togglePanel`, its one caller,
-  is unreachable), so they read 0 outside demo data. Story Refs (manual) stays.
+  is unreachable), so they read 0 outside demo data. Story Refs and
+  the vocabulary's "In Writing" are gone too: nothing ever filled them.
 - Grades: gradebook on the Greek 1–20 scale, exported by `exportGrades()` —
   explicitly *not* the research export.
 

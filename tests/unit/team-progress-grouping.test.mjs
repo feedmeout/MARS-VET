@@ -270,3 +270,25 @@ test('the new badge copy exists in both languages', () => {
     assert.ok(SRC.includes("'td.team.ofTeamsOnline': 'of'"), 'EN missing');
     assert.ok(SRC.includes("'td.team.ofTeamsOnline': 'από'"), 'EL missing');
 });
+
+test('a row names a role only when the whole row is one role’s work', () => {
+    const ctx = loadGrouping();
+    const tbody = { innerHTML: '' };
+    Object.assign(ctx, {
+        document: { getElementById: () => tbody },
+        escapeHtml: (s) => String(s), stationsPerScenario: () => 2,
+        tdT: (k) => k.split('.').pop(), tdRoleName: (r) => r, tdStoriesHtml: () => '',
+    });
+    vm.runInContext(extractFunction(SRC, 'updateTeamTable'), ctx);
+    const of = (team, role, n) => ({
+        session: { sessionId: `${team}-${role}-${n}`, teamName: team, role, scenarioId: 's1', startTime: ago(20 - n) },
+        events: [],
+    });
+    // It read "critic · 4 sessions" for a team of four: the role of whoever came last.
+    ctx.updateTeamTable([of('Four', 'navigator', 1), of('Four', 'narrator', 2), of('Four', 'recorder', 3), of('Four', 'critic', 4),
+        of('Solo', 'recorder', 1), of('Again', 'recorder', 1), of('Again', 'recorder', 2)]);
+    const label = (team) => tbody.innerHTML.split(`<strong>${team}</strong>`)[1].match(/<small[^>]*>([^<]*)<\/small>/)[1];
+    assert.equal(label('Four'), '4 sessions');
+    assert.equal(label('Solo'), 'recorder');
+    assert.equal(label('Again'), 'recorder · 2 sessions');
+});

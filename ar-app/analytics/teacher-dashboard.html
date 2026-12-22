@@ -996,10 +996,12 @@
                     <h3><span><span class="micon micon-book-open" aria-hidden="true"></span></span> <span data-i18n="td.panel.storytelling">Storytelling Engagement</span></h3>
                 </div>
                 <div class="card-body">
-                    <!-- align-items: end and the tile's 120px: the Story Refs box
-                         starts and ends level with the arc box beside it, and
-                         fills its half of the row. -->
-                    <div class="grid-2" style="align-items: end;">
+                    <!-- The arc alone. The Character Views, Discoveries, Stakes
+                         Viewed and Story Refs tiles were removed: the first
+                         three counted content_interaction events, which the
+                         live app does not log (app.js togglePanel is called by
+                         nothing), and nothing ever filled the fourth. -->
+                    <div>
                         <!-- Narrative Arc Visualization -->
                         <div>
                             <p data-i18n="td.story.arcProgression" style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 16px;">Narrative Arc Progression</p>
@@ -1020,20 +1022,6 @@
                                     <div id="narrative-bar-4" style="width: 45px; height: 0px; background: var(--secondary); border-radius: 6px 6px 0 0; margin: 0 auto; transition: height 0.5s;"></div>
                                     <div data-i18n="td.story.resolution" style="font-size: 0.75rem; margin-top: 8px; font-weight: 500;">Resolution</div>
                                 </div>
-                            </div>
-                        </div>
-
-                        <!-- Story Stats. The Character Views, Discoveries and
-                             Stakes Viewed tiles were removed: they counted
-                             content_interaction events by contentType, and the
-                             live app logs none (LA.trackContentInteraction's one
-                             caller, app.js togglePanel, is called by nothing), so
-                             on every real class they read 0 — only the demo
-                             generator filled them. -->
-                        <div>
-                            <div class="colored-stat green" data-i18n-title="td.story.storyRefs.title" title="Story references in writing - requires manual review" style="height: 120px; display: flex; flex-direction: column; justify-content: center;">
-                                <div class="colored-stat-value" id="stat-story-refs">—</div>
-                                <div class="colored-stat-label"><span data-i18n="td.story.storyRefs">Story Refs</span> <span style="font-size: 0.75rem; color: #57626E;" data-i18n="td.label.manual">(manual)</span></div>
                             </div>
                         </div>
                     </div>
@@ -1178,13 +1166,9 @@
                                 <div class="colored-stat-value" id="stat-vocab-repeat">0</div>
                                 <div class="colored-stat-label" data-i18n="td.vocab.repeatLookups">Repeat Lookups</div>
                             </div>
-                            <div class="colored-stat green">
+                            <div class="colored-stat green" style="grid-column: 1 / -1;">
                                 <div class="colored-stat-value" id="stat-vocab-audio">0</div>
                                 <div class="colored-stat-label" data-i18n="td.vocab.audioPlays">Audio Plays</div>
-                            </div>
-                            <div class="colored-stat green" data-i18n-title="td.vocab.inWriting.title" title="Writing content not stored for privacy">
-                                <div class="colored-stat-value" id="stat-vocab-in-writing">—</div>
-                                <div class="colored-stat-label"><span data-i18n="td.vocab.inWriting">In Writing</span> <span style="font-size: 0.75rem; color: #57626E;" data-i18n="td.label.privacy">(privacy)</span></div>
                             </div>
                         </div>
                     </div>
@@ -1262,13 +1246,14 @@
             <!-- Student Grades -->
             <div class="card">
                 <div class="card-header">
-                    <h3><span><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span data-i18n="td.panel.studentGrades">Student Grades (Greek System 1-20)</span></h3>
+                    <h3><span><span class="micon micon-chart-column" aria-hidden="true"></span></span> <span data-i18n="td.panel.studentGrades">Team Grades (scale 1–20)</span></h3>
                     <div style="display: flex; gap: 8px;">
                         <button class="btn btn-outline btn-sm" data-on-click="recalculateGrades()"><span class="micon micon-rotate-cw" aria-hidden="true"></span> <span data-i18n="td.btn.recalculate">Recalculate</span></button>
-                        <button class="btn btn-primary btn-sm" data-on-click="exportGrades()" data-i18n-title="td.btn.exportGrades.title" title="Download the gradebook — per-student Greek-scale (1–20) grades and their writing submissions. Not the same as the raw/research analytics exports above."><span class="micon micon-download" aria-hidden="true"></span> <span data-i18n="td.btn.exportGrades">Export Grades</span></button>
+                        <button class="btn btn-primary btn-sm" data-on-click="exportGrades()" data-i18n-title="td.btn.exportGrades.title" title="Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above."><span class="micon micon-download" aria-hidden="true"></span> <span data-i18n="td.btn.exportGrades">Export Grades</span></button>
                     </div>
                 </div>
                 <div class="card-body">
+                    <p data-i18n="td.grades.note" style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 12px;">The app works out the grades from completion (40%), writing (35%) and engagement (25%). You give your own grade in the Grading tab of the class; the download has both.</p>
                     <div class="grade-legend">
                         <div class="grade-legend-item"><div class="grade-legend-dot" style="background: #C9E7D2;"></div> <span data-i18n="td.legend.excellent">18-20: Excellent</span></div>
                         <div class="grade-legend-item"><div class="grade-legend-dot" style="background: #A5D2B5;"></div> <span data-i18n="td.legend.veryGood">15-17: Very Good</span></div>

@@ -41,7 +41,7 @@
                 'td.btn.clearData': 'Clear Data',
                 'td.btn.recalculate': 'Recalculate',
                 'td.btn.exportGrades': 'Export Grades',
-                'td.btn.exportGrades.title': 'Download the gradebook — per-student Greek-scale (1–20) grades and their writing submissions. Not the same as the raw/research analytics exports above.',
+                'td.btn.exportGrades.title': 'Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above.',
                 'td.btn.cancel': 'Cancel',
                 'td.btn.close': 'Close',
                 // KPI labels
@@ -74,7 +74,8 @@
                 'td.panel.vocabEngagement': 'Vocabulary Engagement',
                 'td.panel.profVocab': 'Professional Vocabulary (Real-time)',
                 'td.panel.writingSubmissions': 'Writing Submissions',
-                'td.panel.studentGrades': 'Student Grades (Greek System 1-20)',
+                'td.panel.studentGrades': 'Team Grades (scale 1–20)',
+                'td.grades.note': 'The app works out the grades from completion (40%), writing (35%) and engagement (25%). You give your own grade in the Grading tab of the class; the download has both.',
                 // Scaffolding
                 'td.scaffold.desc': 'Distribution of student activity across the two scaffolding levels — weeks 1–3 are HIGH, weeks 4–6 are LOW.',
                 'td.scaffold.high': 'HIGH (Wk 1–3)',
@@ -101,10 +102,6 @@
                 'td.story.rising': 'Rising',
                 'td.story.climax': 'Climax',
                 'td.story.resolution': 'Resolution',
-                'td.story.storyRefs': 'Story Refs',
-                'td.story.storyRefs.title': 'Story references in writing - requires manual review',
-                'td.label.manual': '(manual)',
-                'td.label.privacy': '(privacy)',
                 // Communication indicators
                 'td.stat.infoShareEvents': 'Info Share Events',
                 'td.stat.peerScaffolding': 'Peer Scaffolding',
@@ -112,8 +109,6 @@
                 'td.vocab.termsViewed': 'Terms Viewed',
                 'td.vocab.repeatLookups': 'Repeat Lookups',
                 'td.vocab.audioPlays': 'Audio Plays',
-                'td.vocab.inWriting': 'In Writing',
-                'td.vocab.inWriting.title': 'Writing content not stored for privacy',
                 // Professional vocabulary
                 'td.badge.liveAnalysis': 'Live Analysis',
                 'td.profVocab.termsUsed': 'Professional Terms Used',
@@ -272,7 +267,7 @@
                 'td.btn.clearData': 'Καθαρισμός δεδομένων',
                 'td.btn.recalculate': 'Νέος υπολογισμός',
                 'td.btn.exportGrades': 'Εξαγωγή βαθμών',
-                'td.btn.exportGrades.title': 'Λήψη του βαθμολογίου: οι βαθμοί στην κλίμακα 1–20 και οι γραπτές αναφορές. Είναι άλλο αρχείο από την εξαγωγή όλων των δεδομένων και την εξαγωγή για την έρευνα παραπάνω.',
+                'td.btn.exportGrades.title': 'Λήψη αρχείου CSV με μία γραμμή για κάθε ομάδα: ο βαθμός που υπολογίζει η εφαρμογή και, δίπλα, ο δικός σας βαθμός όπου έχετε βάλει. Είναι άλλο αρχείο από τις εξαγωγές παραπάνω.',
                 'td.btn.cancel': 'Ακύρωση',
                 'td.btn.close': 'Κλείσιμο',
                 // KPI labels
@@ -305,7 +300,8 @@
                 'td.panel.vocabEngagement': 'Η χρήση του λεξιλογίου',
                 'td.panel.profVocab': 'Επαγγελματικό λεξιλόγιο (ζωντανά)',
                 'td.panel.writingSubmissions': 'Αναφορές που στάλθηκαν',
-                'td.panel.studentGrades': 'Βαθμοί (κλίμακα 1–20)',
+                'td.panel.studentGrades': 'Βαθμοί των ομάδων (κλίμακα 1–20)',
+                'td.grades.note': 'Τους βαθμούς αυτούς τους υπολογίζει η εφαρμογή από την ολοκλήρωση (40%), το γράψιμο (35%) και τη συμμετοχή (25%). Τον δικό σας βαθμό τον βάζετε στην καρτέλα «Βαθμολόγηση» της τάξης· το αρχείο της εξαγωγής έχει και τους δύο.',
                 // Scaffolding
                 'td.scaffold.desc': 'Πόση από τη δουλειά των μαθητών έγινε με πλήρη βοήθεια στο γράψιμο (εβδομάδες 1–3) και πόση με λίγη βοήθεια (εβδομάδες 4–6).',
                 'td.scaffold.high': 'Πλήρης βοήθεια (εβδ. 1–3)',
@@ -332,10 +328,6 @@
                 'td.story.rising': 'Ανάπτυξη',
                 'td.story.climax': 'Κορύφωση',
                 'td.story.resolution': 'Λύση',
-                'td.story.storyRefs': 'Αναφορές στην ιστορία',
-                'td.story.storyRefs.title': 'Πόσες φορές το γραπτό αναφέρεται στην ιστορία· μετριέται με το χέρι',
-                'td.label.manual': '(με το χέρι)',
-                'td.label.privacy': '(απόρρητο)',
                 // Communication indicators
                 'td.stat.infoShareEvents': 'Φορές που μοιράστηκαν πληροφορίες',
                 'td.stat.peerScaffolding': 'Βοήθεια ανάμεσα στους μαθητές',
@@ -343,8 +335,6 @@
                 'td.vocab.termsViewed': 'Λέξεις που άνοιξαν',
                 'td.vocab.repeatLookups': 'Λέξεις που ξανάνοιξαν',
                 'td.vocab.audioPlays': 'Φορές που άκουσαν την προφορά',
-                'td.vocab.inWriting': 'Στο γράψιμο',
-                'td.vocab.inWriting.title': 'Το κείμενο του γραψίματος δεν αποθηκεύεται, για το απόρρητο των μαθητών',
                 // Professional vocabulary
                 'td.badge.liveAnalysis': 'Ζωντανά',
                 'td.profVocab.termsUsed': 'Επαγγελματικές λέξεις που χρησιμοποίησαν',
@@ -1436,6 +1426,7 @@
                         events: [...d.events],
                         sessionCount: 1,
                         scenarios: new Set([d.session.scenarioId].filter(Boolean)),
+                        roles: new Set([d.session.role].filter(Boolean)),
                         hasOpenSession: !sessionLeft(d)
                     });
                 } else {
@@ -1443,6 +1434,7 @@
                     cur.sessionCount++;
                     if (!sessionLeft(d)) cur.hasOpenSession = true;
                     if (d.session.scenarioId) cur.scenarios.add(d.session.scenarioId);
+                    if (d.session.role) cur.roles.add(d.session.role);
                     // Keep the newest session's metadata (status/endTime/role).
                     if ((d.session.startTime || '') >= (cur.session.startTime || '')) cur.session = d.session;
                 }
@@ -1598,11 +1590,18 @@
                     statusText = tdT('td.status.justEntered');
                 }
 
+                // A role only where the whole row is one role's work: a team of
+                // four read "Critic · 4 sessions", the role of whoever came last.
+                const who = [
+                    d.roles && d.roles.size > 1 ? '' : tdRoleName(d.session.role),
+                    d.sessionCount > 1 ? `${d.sessionCount} ${tdT('td.team.sessions')}` : ''
+                ].filter(Boolean).join(' · ');
+
                 return `
                     <tr>
                         <td>
                             <strong>${escapeHtml(d.session.teamName || tdT('td.modal.unknown'))}</strong><br>
-                            <small style="color: var(--text-light)">${escapeHtml(tdRoleName(d.session.role))}${d.sessionCount > 1 ? ` · ${d.sessionCount} ${tdT('td.team.sessions')}` : ''}</small>
+                            <small style="color: var(--text-light)">${escapeHtml(who)}</small>
                         </td>
                         <td class="story-cell">${tdStoriesHtml(d.scenarios && d.scenarios.size ? [...d.scenarios] : [d.session.scenarioId])}</td>
                         <td>
@@ -1971,7 +1970,6 @@
             // student app never logs (LA.trackContentInteraction is called only from
             // app.js togglePanel, which nothing invokes), so on real classes
             // they would read 0 and only the demo generator would fill them.
-            // Note: stat-story-refs shows "—" (requires manual review of writing)
         }
 
         // ==========================================

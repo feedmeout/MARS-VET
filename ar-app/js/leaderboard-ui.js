@@ -622,6 +622,7 @@ const LeaderboardUI = {
                                     const trend = LeaderboardSystem.getTrendIndicator(team.progressDelta);
                                     const alert = alerts.find(a => a.teamId === team.teamId);
                                     const health = alert ? alert.alertLevel : 'ok';
+                                    const healthLabel = health === 'ok' ? this._t('leaderboard.stat.healthy', 'Healthy') : health === 'warning' ? this._t('leaderboard.stat.warning', 'Warning') : this._t('leaderboard.stat.critical', 'Critical');
                                     const delta = team.progressDelta;
                                     const sign = delta >= 0 ? '+' : '';
                                     const wc = team.breakdown.wordCount || 0;
@@ -650,7 +651,7 @@ const LeaderboardUI = {
                                             <td>
                                                 <span class="lb8-health-badge lb8-health-badge--${health}">
                                                     <span class="lb8-health-dot"></span>
-                                                    ${health === 'ok' ? this._t('leaderboard.stat.healthy', 'Healthy') : health === 'warning' ? this._t('leaderboard.stat.warning', 'Warning') : this._t('leaderboard.stat.critical', 'Critical')}
+                                                    ${healthLabel}
                                                 </span>
                                             </td>
                                         </tr>
@@ -658,7 +659,7 @@ const LeaderboardUI = {
                                             <tr class="lb8-detail-row">
                                                 <td colspan="9">
                                                     <div class="lb8-detail-content">
-                                                        <span class="lb8-detail-badge lb8-detail-badge--${health}">${health}</span>
+                                                        <span class="lb8-detail-badge lb8-detail-badge--${health}">${healthLabel}</span>
                                                         ${alert.metrics.map(m => `<span class="lb8-detail-tag">${typeof m === 'string' ? m : this._t(m.key, m.fallback)}</span>`).join('')}
                                                         <p class="lb8-detail-rec">${typeof alert.recommendation === 'string' ? alert.recommendation : this._t(alert.recommendation.key, alert.recommendation.fallback)}</p>
                                                     </div>
