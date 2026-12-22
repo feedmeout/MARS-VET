@@ -1352,6 +1352,66 @@
             return uid ? (uid + '__' + scenarioId) : null;
         }
 
+        // The ready stories as delivered. A teacher's own copy takes a story's
+        // place in SCENARIOS_DATA, when the page loads and after every save, so
+        // what the way back needs is kept here.
+        const hubReadyStories = new Map();
+        if (typeof SCENARIOS_DATA !== 'undefined') {
+            for (const { scenarios } of Object.values(SCENARIOS_DATA)) {
+                (scenarios || []).forEach(story => hubReadyStories.set(story.id, story));
+            }
+        }
+
+        // The ready story behind a teacher's copy, with the scenes the teacher
+        // made for it, wired as sbSaveScene wires them. Scenes are made, changed
+        // and deleted in the Scene Builder, and the way back leaves them alone.
+        function readyStoryWithScenes(copy) {
+            const ready = JSON.parse(JSON.stringify(hubReadyStories.get(copy.id)));
+            for (const { id, customSceneId, content } of copy.locations || []) {
+                const loc = customSceneId && ready.locations.find(l => l.id === id);
+                if (!loc) continue;
+                loc.customSceneId = customSceneId;
+                const own = loc.content = loc.content || {};
+                if (own.hotspots?.length) own.builtinHotspots = own.hotspots;
+                own.hotspots = (content?.hotspots || []).filter(isSceneHotspot);
+                for (const [role, said] of Object.entries(content?.narrativePerspectives || {})) {
+                    if (said?.keyDetailSource !== 'customScene') continue;
+                    const { keyDetail, keyDetailSource } = said;
+                    own.narrativePerspectives = own.narrativePerspectives || {};
+                    own.narrativePerspectives[role] = { ...own.narrativePerspectives[role], keyDetail, keyDetailSource };
+                }
+            }
+            return ready;
+        }
+
+        // Whether a teacher's copy of a ready story says anything of its own: one
+        // made by the Scene Builder holds the story as delivered and the scene.
+        function readyStoryChanged(copy) {
+            const said = ({ ownerUid, updatedAt, updatedBy, ...story }) => JSON.stringify(
+                window.MARSVET_normalizeScenarioShape(JSON.parse(JSON.stringify(story))),
+                (key, value) => (value && typeof value === 'object' && !Array.isArray(value))
+                    ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value);
+            return said(copy) !== said(readyStoryWithScenes(copy));
+        }
+
+        // A story just written to the cloud takes its place in the hub's own
+        // catalogue and lists: Scene Builder and the print materials read it there,
+        // and publishing a scene copies it from there. A copy, so that what is
+        // typed next and not saved stays out; and in every bucket, for the
+        // Week 0 story sits in all of them.
+        function hubListStory(story) {
+            if (typeof SCENARIOS_DATA === 'undefined') return;
+            const copy = JSON.parse(JSON.stringify(story));
+            for (const { scenarios } of Object.values(SCENARIOS_DATA)) {
+                const idx = (scenarios || []).findIndex(s => s && s.id === copy.id);
+                if (idx !== -1) scenarios[idx] = copy;
+            }
+            try { populateScenarioDropdown(); } catch (e) { /* dropdown refresh is best-effort */ }
+            try { if (typeof populateCardsScenarioDropdown === 'function') populateCardsScenarioDropdown(); } catch (e) {}
+            try { if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect(); } catch (e) {}
+            try { if (typeof renderSceneBuilder === 'function' && document.getElementById('sb-scenario-select')) renderSceneBuilder(); } catch (e) {}
+        }
+
         // Overlay published customScenarios into the hub's SCENARIOS_DATA —
         // same merge the student app does at boot (replace-by-id, append into
         // the subject's bucket, create the bucket for registry subjects).
@@ -1427,7 +1487,6 @@
             list('story-week', populateWeekDropdown);
             part('story rows', () => { populateSceneCharacterDropdowns(); updateCharacterStationOptions(); renderStoryDrafts(); });
             part('story template', () => {
-                showTemplateScenes();
                 if (!selectedTemplate || !byId('template-info-banner')) return;
                 const week = byId('story-week').value;   // the teacher may have moved off the template's own
                 applyTemplateToWizard(selectedTemplate);
@@ -1592,15 +1651,7 @@
             // Update statistics from loaded scenarios
             updateSystemStatistics();
             renderOverviewGlance();
-
-            showTemplateScenes();
         });
-
-        // The template card's scene count, from TEMPLATE_DEFINITIONS.
-        function showTemplateScenes() {
-            const badge = document.getElementById('template-guided-scenes');
-            if (badge) badge.textContent = hubT('hub.tpl.scenesFmt', '{n} Scenes').replace('{n}', TEMPLATE_DEFINITIONS['guided-protocol'].scenes);
-        }
 
         // A demonstration tab (entered through demo.html): the per-tab flag the
         // demo sets, which a page opened from it carries.
@@ -5702,8 +5753,7 @@
                 // only scene-derived ids here and leaves the copy alone) for
                 // sbDeleteScene to put back. Scene-derived ids carry the
                 // `cs__` doc-id prefix; built-in ids never do.
-                const sbBuiltinHotspots = (loc.content.hotspots || []).filter(h =>
-                    !(h && typeof h.id === 'string' && h.id.indexOf('cs__') === 0));
+                const sbBuiltinHotspots = (loc.content.hotspots || []).filter(h => !isSceneHotspot(h));
                 if (sbBuiltinHotspots.length && !Array.isArray(loc.content.builtinHotspots)) {
                     loc.content.builtinHotspots = sbBuiltinHotspots;
                 }
@@ -5726,9 +5776,8 @@
                             el: lines.map(l => l.el).join('\n')
                         };
                         persp[role].keyDetailSource = 'customScene';
-                    } else if (persp[role] && persp[role].keyDetailSource === 'customScene') {
-                        delete persp[role].keyDetail;
-                        delete persp[role].keyDetailSource;
+                    } else {
+                        dropSceneKeyDetail(persp, role, full.id, loc.id);
                     }
                 });
                 if (Object.keys(persp).length) loc.content.narrativePerspectives = persp;
@@ -5770,6 +5819,22 @@
             }
         }
         window.sbSaveScene = sbSaveScene;
+
+        // A point a scene brought into a story: its id starts with the scene's.
+        function isSceneHotspot(h) {
+            return !!h && typeof h.id === 'string' && h.id.indexOf('cs__') === 0;
+        }
+
+        // Takes a scene's key detail off a role. The one the scene stood in for
+        // comes back; without it the role had nothing to tell the others.
+        function dropSceneKeyDetail(persp, role, storyId, locationId) {
+            if (!persp[role] || persp[role].keyDetailSource !== 'customScene') return;
+            delete persp[role].keyDetail;
+            delete persp[role].keyDetailSource;
+            const ready = hubReadyStories.get(storyId)?.locations.find(l => l.id === locationId);
+            const keyDetail = ready?.content?.narrativePerspectives?.[role]?.keyDetail;
+            if (keyDetail) persp[role].keyDetail = keyDetail;
+        }
 
         /**
          * Delete the legacy GLOBAL scene doc for the location currently open
@@ -5866,12 +5931,7 @@
                                 }
                                 delete loc.content.builtinHotspots;
                                 const persp = loc.content.narrativePerspectives || {};
-                                Object.keys(persp).forEach(role => {
-                                    if (persp[role] && persp[role].keyDetailSource === 'customScene') {
-                                        delete persp[role].keyDetail;
-                                        delete persp[role].keyDetailSource;
-                                    }
-                                });
+                                Object.keys(persp).forEach(role => dropSceneKeyDetail(persp, role, full.id, loc.id));
                             }
                             full.ownerUid = customScenarioOwnerUid() || full.ownerUid;
                             await hubWithTimeout(db.collection('customScenarios').doc(customScenarioDocId(full.id)).set(full), HUB_SAVE_TIMEOUT_MS);
@@ -13440,14 +13500,19 @@
 
         function nextEditTab() {
             if (currentEditTab < 6) {
-                goToEditTab(currentEditTab + 1);
+                openEditTab(currentEditTab + 1);
             }
         }
 
         function prevEditTab() {
             if (currentEditTab > 1) {
-                goToEditTab(currentEditTab - 1);
+                openEditTab(currentEditTab - 1);
             }
+        }
+
+        function openEditTab(tab) {
+            goToEditTab(tab);
+            showTabTop('#edit-tabs', `#edit-panel-${tab} h3`);
         }
 
         // Populate scenario selector for editing
@@ -13573,7 +13638,6 @@
             const select = document.getElementById('edit-scenario-select');
             const panels = document.getElementById('editor-panels');
             const instructions = document.getElementById('editor-instructions');
-            const statusEl = document.getElementById('save-status');
 
             if (!select || !select.value) {
                 if (panels) panels.style.display = 'none';
@@ -13588,24 +13652,20 @@
             // (keyed by owner, so another teacher's copy is never loaded and a
             // built-in with no copy of your own shows the pristine original).
             const editDocId = customScenarioDocId(originalScenario.id);
+            currentEditScenario = originalScenario;
+            editVersion = '';
             if (db && editDocId) {
                 try {
                     const customDoc = await db.collection('customScenarios').doc(editDocId).get();
-                    if (customDoc.exists) {
-                        // Merge custom fields with original
-                        currentEditScenario = { ...originalScenario, ...customDoc.data() };
-                        if (statusEl) statusEl.innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="hub.ee.st.custom">' + hubT('hub.ee.st.custom', 'Editing custom version') + '</span></span>';
-                    } else {
-                        currentEditScenario = originalScenario;
-                        if (statusEl) statusEl.innerHTML = '<span style="color: var(--text-light);"><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="hub.ee.st.original">' + hubT('hub.ee.st.original', 'Editing original version') + '</span></span>';
-                    }
+                    const copy = customDoc.exists ? customDoc.data() : null;
+                    // Merge custom fields with original
+                    if (copy) currentEditScenario = { ...originalScenario, ...copy };
+                    editVersion = copy && (!hubReadyStories.has(originalScenario.id) || readyStoryChanged(copy)) ? 'custom' : 'original';
                 } catch (error) {
                     console.error('Error loading custom scenario:', error);
-                    currentEditScenario = originalScenario;
                 }
-            } else {
-                currentEditScenario = originalScenario;
             }
+            showEditVersion();
 
             window.MARSVET_normalizeScenarioShape(currentEditScenario);
             editedContent = {};
@@ -14548,6 +14608,33 @@
             };
         }
 
+        // The line under Save says which version of the story is open. What came
+        // of a save or of the way back stands there first, for as long as it takes
+        // to read. The way back shows when there is an original to go back to.
+        let editVersion = '';
+        let editStatusTimer;
+        function showEditVersion() {
+            clearTimeout(editStatusTimer);
+            const [icon, colour, text] = {
+                custom: ['square-pen', 'primary-text', 'Editing custom version'],
+                original: ['file-text', 'text-light', 'Editing original version']
+            }[editVersion] || [];
+            const key = 'hub.ee.st.' + editVersion;
+            document.getElementById('save-status').innerHTML = !icon ? '' : `<span style="color: var(--${colour});"><span class="micon micon-${icon}" aria-hidden="true"></span> <span data-i18n="${key}">${hubT(key, text)}</span></span>`;
+            document.getElementById('edit-btn-reset').style.display = editVersion === 'custom' && hubReadyStories.has(currentEditScenario.id) ? '' : 'none';
+        }
+        function showEditDone(key, text, more = '') {
+            showEditVersion();
+            document.getElementById('save-status').innerHTML = `<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> <span data-i18n="${key}">${hubT(key, text)}</span></span> ${mcV2Escape(more)}`;
+            editStatusTimer = setTimeout(showEditVersion, 12000);
+        }
+        function showEditFailed(key, text, error) {
+            const why = error && error.message === 'timeout'
+                ? hubT('hub.ee.err.timeout', 'the connection is not responding. Keep the tab open, and press again once you are back online.')
+                : hubErrorText(error);
+            document.getElementById('save-status').innerHTML = `<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> ${hubT(key, text)}${mcV2Escape(why)}</span>`;
+        }
+
         // Save scenario changes to Firebase
         async function saveScenarioToFirebase() {
             if (!db) {
@@ -14569,8 +14656,8 @@
                 return;
             }
 
-            const statusEl = document.getElementById('save-status');
-            statusEl.innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-save" aria-hidden="true"></span> ' + hubT('hub.ee.st.saving', 'Saving…') + '</span>';
+            clearTimeout(editStatusTimer);
+            document.getElementById('save-status').innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-save" aria-hidden="true"></span> ' + hubT('hub.ee.st.saving', 'Saving…') + '</span>';
 
             try {
                 // Update from form fields - Basic Info. The form only shows
@@ -14644,70 +14731,52 @@
                 const ownerUid = customScenarioOwnerUid();
                 const saveDocId = customScenarioDocId(currentEditScenario.id);
                 if (!ownerUid || !saveDocId) { throw new Error(hubT('hub.ee.err.signIn', 'You must be signed in to save a scenario.')); }
-                await db.collection('customScenarios').doc(saveDocId).set({
+                await hubWithTimeout(db.collection('customScenarios').doc(saveDocId).set({
                     ...currentEditScenario,
                     ownerUid,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
                     updatedBy: ownerUid
-                });
+                }), HUB_SAVE_TIMEOUT_MS);
 
-                // Mirror the save into the in-memory catalogue, exactly
-                // as publishStory and sbSaveScene do. SCENARIOS_DATA still
-                // held the pre-edit copy, so opening Scene Builder in the
-                // SAME session and publishing a scene deep-copied the stale
-                // entry over the minutes-old save — silently reverting the
-                // teacher's edits for every student. Deep copy so later
-                // unsaved editor mutations can't leak in; no break — Week 0
-                // lives in every bucket.
-                if (typeof SCENARIOS_DATA !== 'undefined') {
-                    const savedCopy = JSON.parse(JSON.stringify(currentEditScenario));
-                    for (const specData of Object.values(SCENARIOS_DATA)) {
-                        const idx = (specData.scenarios || []).findIndex(s => s && s.id === savedCopy.id);
-                        if (idx !== -1) specData.scenarios[idx] = savedCopy;
-                    }
-                    try { populateScenarioDropdown(); } catch (e) { /* dropdown refresh is best-effort */ }
-                    try { if (typeof populateCardsScenarioDropdown === 'function') populateCardsScenarioDropdown(); } catch (e) {}
-                    try { if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect(); } catch (e) {}
-                    try { if (typeof renderSceneBuilder === 'function' && document.getElementById('sb-scenario-select')) renderSceneBuilder(); } catch (e) {}
-                }
+                hubListStory(currentEditScenario);
 
-                statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> ' + hubT('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).') + '</span>';
-                if (checkingOff.length) statusEl.innerHTML += ' ' + mcV2Escape(checkingOff.join(' '));
-                setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
+                editVersion = 'custom';
+                showEditDone('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).', checkingOff.join(' '));
             } catch (error) {
                 console.error('Save error:', error);
-                statusEl.innerHTML = '<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> ' + hubT('hub.ee.st.saveFail', 'Error saving: ') + mcV2Escape(hubErrorText(error)) + '</span>';
+                showEditFailed('hub.ee.st.saveFail', 'Error saving: ', error);
             }
         }
 
-        // Reset scenario to original version
+        // Back to the ready story as delivered. A story of the teacher's own has no
+        // other version, and its document is the story itself: never for that one.
         async function resetScenarioChanges() {
-            if (!currentEditScenario) {
-                mvAlert(hubT('hub.ee.err.pickFirst', 'Please select a scenario first.'));
-                return;
-            }
+            const id = currentEditScenario?.id;
+            if (!db || !hubReadyStories.has(id)) return;
+            if (!await mvConfirm(hubT('hub.ee.resetMsg', 'What you changed in it is deleted for good, and your classes get the original again. Scenes you made for it stay.'),
+                { title: hubT('hub.ee.resetTitle', 'Back to the original scenario?'), okText: hubT('hub.ee.resetOk', 'Back to the original'), danger: true })) return;
 
-            if (!await mvConfirm(hubT('hub.ee.resetMsg', 'Your custom changes will be deleted.'), { title: hubT('hub.ee.resetTitle', 'Reset scenario to original?'), okText: hubT('hub.ee.resetOk', 'Reset'), cancelText: hubT('hub.common.cancel', 'Cancel'), danger: true })) {
-                return;
-            }
-
-            const statusEl = document.getElementById('save-status');
-
+            clearTimeout(editStatusTimer);
             try {
-                // Delete the SIGNED-IN teacher's own copy (owner-keyed). Reverts only
-                // the teacher's classes to the pristine built-in.
-                const resetDocId = customScenarioDocId(currentEditScenario.id);
-                if (db && resetDocId) {
-                    await db.collection('customScenarios').doc(resetDocId).delete();
-                }
+                const ownerUid = customScenarioOwnerUid();
+                const doc = db.collection('customScenarios').doc(customScenarioDocId(id));
+                const saved = await hubWithTimeout(doc.get(), HUB_SAVE_TIMEOUT_MS);
+                const story = readyStoryWithScenes({ ...(saved.exists && saved.data()), id });
+                await hubWithTimeout(!story.locations.some(loc => loc.customSceneId) ? doc.delete() : doc.set({
+                    ...story,
+                    ownerUid,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedBy: ownerUid
+                }), HUB_SAVE_TIMEOUT_MS);
 
-                // Reload the original scenario
-                loadScenarioForEdit();
-                statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> ' + hubT('hub.ee.st.reset', 'Reset to original version.') + '</span>';
-                setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
+                hubListStory(story);
+                const tab = currentEditTab;
+                await loadScenarioForEdit();
+                goToEditTab(tab);
+                showEditDone('hub.ee.st.reset', 'The original is back, for your classes too.');
             } catch (error) {
                 console.error('Reset error:', error);
-                statusEl.innerHTML = '<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> ' + hubT('hub.ee.st.fail', 'Error: ') + mcV2Escape(hubErrorText(error)) + '</span>';
+                showEditFailed('hub.ee.st.fail', 'Error: ', error);
             }
         }
 
@@ -15220,7 +15289,7 @@
                 const wizard = document.getElementById('story-wizard');
                 if (wizard) wizard.insertBefore(banner, wizard.firstChild);
             }
-            banner.dataset.templateId = Object.keys(TEMPLATE_DEFINITIONS).find(id => TEMPLATE_DEFINITIONS[id] === template);
+            const id = banner.dataset.templateId = Object.keys(TEMPLATE_DEFINITIONS).find(key => TEMPLATE_DEFINITIONS[key] === template);
             banner.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
@@ -15229,8 +15298,9 @@
                     </div>
                     <button data-on-click="clearTemplate()" style="background: none; border: 1px solid var(--primary); color: var(--primary-text); padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 0.8rem;">${hubT('hub.ce.tpl.change', 'Change Template')}</button>
                 </div>
-                <p style="margin-top: 8px;" data-i18n="hub.ce.tpl.guide">${hubT('hub.ce.tpl.guide', 'Planning guide for phases, roles and language focus')}</p>
-                <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-light);">${hubTemplateText(template, 'description')}</p>
+                <p style="margin-top: 8px;">${hubTemplateText(template, 'description')}</p>
+                <p style="margin-top: 8px;">${hubT(`hub.tpl.${id}.plan`, '')}</p>
+                <p style="margin-top: 8px;"><strong>${hubT('hub.tplcmp.col.language', 'Key Language Focus')}:</strong> ${hubT(`hub.tplcmp.r${template.week}.lang`, '')}</p>
             `;
         }
 
@@ -15348,15 +15418,19 @@
             }
         }
 
+        function openStoryStep(step) {
+            goToStep(step);
+            showTabTop('#story-wizard .ce-steps', `#step-${step} h3`);
+        }
+
         // "Next" and "Previous" sit at the foot of a tab, so the page stayed
         // down there: the "Scenes" tab opened on its second location, with the
         // following "Next" already under the pointer. A tab opens at its top,
         // and a screen reader hears its heading.
-        function openStoryStep(step) {
-            goToStep(step);
-            const tabs = document.querySelector('#story-wizard .ce-steps');
+        function showTabTop(tabRow, tabHeading) {
+            const tabs = document.querySelector(tabRow);
             if (tabs && typeof tabs.scrollIntoView === 'function') tabs.scrollIntoView({ block: 'start' });
-            const heading = document.querySelector(`#step-${step} h3`);
+            const heading = document.querySelector(tabHeading);
             if (heading && typeof heading.focus === 'function') {
                 heading.tabIndex = -1;
                 heading.focus({ preventScroll: true });

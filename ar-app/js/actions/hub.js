@@ -195,6 +195,9 @@ MVActions.define({
     "prevEditTab()": function (event) {
         prevEditTab()
     },
+    "resetScenarioChanges()": function (event) {
+        resetScenarioChanges()
+    },
     "saveScenarioChanges()": function (event) {
         saveScenarioChanges()
     },

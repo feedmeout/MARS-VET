@@ -40,20 +40,23 @@ function element() {
     };
 }
 
-async function editor(original = scenario(), cloud) {
+async function editor(original = scenario(), cloud, ready = []) {
     const fields = {};
     const field = id => fields[id] ||= element();
-    const actions = {}, alerts = [];
+    const actions = {}, alerts = [], prompts = [];
     const ctx = loadUmd([MV_CORE, 'ar-app/js/scenario-normalize.js', 'ar-app/js/decision-text.js',
         'ar-app/js/pages/hub/controller.js', 'ar-app/js/actions/hub.js'], {
         document: { readyState: 'loading', addEventListener() {}, getElementById: field, createElement: element, querySelectorAll: () => [] },
-        setTimeout() {}, currentTeacher: { uid: 'teacher' },
+        setTimeout() {}, clearTimeout() {}, currentTeacher: { uid: 'teacher' },
         MVActions: { define: handlers => Object.assign(actions, handlers) },
+        SCENARIOS_DATA: { subject: { scenarios: ready } },
         mvAlert: message => alerts.push(message),
+        mvConfirm: async message => { prompts.push(message); return true; },
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 1 } } },
         fakeDb: { collection: () => ({ doc: () => ({
-            get: async () => ({ exists: !!cloud, data: () => cloud }),
-            set: async data => { ctx.saved = JSON.parse(JSON.stringify(data)); }
+            get: async () => ({ exists: !!cloud, data: () => JSON.parse(JSON.stringify(cloud)) }),
+            set: async data => { cloud = ctx.saved = JSON.parse(JSON.stringify(data)); },
+            delete: async () => { cloud = ctx.saved = undefined; }
         }) }) }
     });
     vm.runInContext('db = fakeDb', ctx);
@@ -72,7 +75,7 @@ async function editor(original = scenario(), cloud) {
         assert.ok(ctx.saved, field('save-status').innerHTML);
         return ctx.saved;
     };
-    return { ctx, field, actions, alerts, save };
+    return { ctx, field, actions, alerts, prompts, save, copy: () => cloud };
 }
 
 test('the scenario editor names all four basic fields in both languages', () => {
@@ -237,4 +240,80 @@ test('MV-X-30 only changed English fields flag Greek and the badge survives relo
         assert.equal(badge.textContent, 'Greek not updated');
         assert.ok(!badge.hidden);
     }
+});
+
+// ── The way back from an own copy of a ready story ──────────
+const line = field => field('save-status').innerHTML;
+const listed = ctx => ctx.SCENARIOS_DATA.subject.scenarios[0];
+
+test('a ready story that was changed goes back to the delivered one, in the cloud and in the lists', async () => {
+    const { ctx, field, prompts, save, copy } = await editor(scenario(), undefined, [scenario()]);
+    assert.match(line(field), /Editing original version/);
+    assert.equal(field('edit-btn-reset').style.display, 'none', 'nothing to go back from yet');
+
+    field('edit-name-en').value = 'My title';
+    await save();
+    assert.equal(listed(ctx).name.en, 'My title');
+    assert.equal(field('edit-btn-reset').style.display, '', 'the way back is not offered');
+
+    ctx.goToEditTab(5);
+    field('edit-scenario-select').value = JSON.stringify({ scenario: scenario() });
+    await ctx.resetScenarioChanges();
+    assert.match(prompts[0], /deleted for good/);
+    assert.equal(copy(), undefined, 'the copy is still in the cloud');
+    assert.deepEqual(JSON.parse(JSON.stringify(listed(ctx))), scenario());
+    assert.equal(field('edit-name-en').value, 'Title');
+    assert.match(line(field), /original is back/);
+    assert.equal(field('edit-panel-5').style.display, 'block', 'the teacher is taken off the open tab');
+    assert.equal(field('edit-btn-reset').style.display, 'none');
+});
+
+test('the way back keeps the scenes the teacher made for the story', async () => {
+    const ready = scenario();
+    ready.locations[0].content.hotspots = [{ id: 'valve' }];
+    ready.locations[0].content.narrativePerspectives = { recorder: { keyDetail: pair('Delivered') }, critic: { keyDetail: pair('Critic') } };
+    const point = { id: 'cs__teacher__s__one__h1' };
+    const scene = JSON.parse(JSON.stringify(ready));
+    Object.assign(scene.locations[0], { customSceneId: 'cs__teacher__s__one' });
+    Object.assign(scene.locations[0].content, { builtinHotspots: [{ id: 'valve' }], hotspots: [point] });
+    scene.locations[0].content.narrativePerspectives.recorder = { keyDetail: pair('Scene'), keyDetailSource: 'customScene' };
+    const stamped = { ownerUid: 'teacher', updatedBy: 'teacher', updatedAt: 1 };
+
+    // A scene alone leaves the story as delivered: there is nothing to go back from.
+    const untouched = await editor(ready, { ...stamped, ...scene }, [ready]);
+    assert.match(line(untouched.field), /Editing original version/);
+    assert.equal(untouched.field('edit-btn-reset').style.display, 'none');
+
+    const { ctx, field, copy } = await editor(ready, { ...stamped, ...scene, name: pair('Mine') }, [ready]);
+    assert.match(line(field), /Editing custom version/);
+    assert.equal(field('edit-btn-reset').style.display, '');
+    await ctx.resetScenarioChanges();
+    assert.deepEqual(copy(), { ...scene, ...stamped }, 'the scene is lost, or a changed text stays');
+    assert.deepEqual(JSON.parse(JSON.stringify(listed(ctx))), scene);
+});
+
+test("a teacher's own story has no other version to go back to", async () => {
+    const own = { ...scenario(), id: 'custom-1' };
+    const { ctx, field, prompts, copy } = await editor(own, own, [scenario()]);
+    assert.equal(field('edit-btn-reset').style.display, 'none');
+    await ctx.resetScenarioChanges();
+    assert.deepEqual(prompts, []);
+    assert.equal(copy().id, 'custom-1', 'the story itself was deleted');
+});
+
+test('what came of a save stays to be read, then makes room for the version; a silent connection is said', async () => {
+    const { ctx, field, save } = await editor();
+    const timers = [];
+    ctx.setTimeout = (run, ms) => timers.push({ run, ms });
+    await save();
+    assert.match(line(field), /Saved!/);
+    const { run, ms } = timers.at(-1);
+    assert.ok(ms >= 10000, 'a line of twenty words is gone after ' + ms + ' ms');
+    run();
+    assert.match(line(field), /Editing custom version/);
+
+    vm.runInContext('fakeDb.collection = () => ({ doc: () => ({ set: () => new Promise(() => {}) }) })', ctx);
+    ctx.setTimeout = run => { queueMicrotask(run); };
+    await ctx.saveScenarioToFirebase();
+    assert.match(line(field), /Error saving: the connection is not responding/);
 });

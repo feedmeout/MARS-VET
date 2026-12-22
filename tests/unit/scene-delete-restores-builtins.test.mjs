@@ -13,7 +13,8 @@
  * them back, dropping the copy.
  *
  * Not restored: a scene published before the copy existed has nothing to restore from and behaves as before (case 4).
- * Unchanged: the per-role key-detail cleanup and the ownership stamp.
+ * A role's key detail that the scene stood in for comes back too, from the ready story (cases 5 and 6).
+ * Unchanged: the ownership stamp.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -31,7 +32,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
-const SAVE_FN = fn(HUB, 'sbSaveScene');
+const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fn(HUB, name)).join('\n');
 const DELETE_FN = fn(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fn(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
@@ -41,6 +42,7 @@ const SCN = 'hvac-refrigeration-01';
 const LOC = 'walk-in-cooler';
 const SCENE_ID = `cs__${UID}__${SCN}__${LOC}`;
 const BUILTIN_IDS = ['inspectors_clipboard', 'thermostat'];
+const READY_DETAIL = { en: 'Only the Recorder reads the log', el: 'Μόνο ο Καταγραφέας διαβάζει το βιβλίο' };
 
 /** The real sbSaveScene / sbDeleteScene over an in-memory document store. */
 function realm() {
@@ -57,7 +59,8 @@ function realm() {
         id: SCN, specialization: 'hvac',
         locations: [{ id: LOC, content: {
             description: { en: 'text stays', el: 'το κείμενο μένει' },
-            hotspots: BUILTIN_IDS.map((id) => ({ id, label: { en: id, el: id }, required: true }))
+            hotspots: BUILTIN_IDS.map((id) => ({ id, label: { en: id, el: id }, required: true })),
+            narrativePerspectives: { recorder: { focus: 'records', keyDetail: READY_DETAIL } }
         } }]
     };
     const ctx = {
@@ -69,6 +72,7 @@ function realm() {
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
         SCENARIOS_DATA: { hvac: { scenarios: [scenario] } },
+        hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID },
         sbT: (key, fallback) => fallback,
         sbStatus: () => {}, sbError: () => {}, sbValidate: () => [], sbRefreshEditor: () => {},
@@ -145,4 +149,35 @@ test('4. a copy published before the holding field existed deletes as before', a
     await r.del();
     assert.deepEqual(r.ids(), [], 'no copy, no restore — the old behaviour, not a crash');
     assert.equal(r.loc().customSceneId, undefined);
+});
+
+// ── 5–6. the key detail a scene stood in for ────────────────
+const withDetail = (r, detail) => {
+    const build = r.ctx.sbBuildSceneDoc;
+    r.ctx.sbBuildSceneDoc = () => {
+        const doc = build();
+        if (detail) Object.assign(doc.hotspots[0], { keyDetail: { en: detail, el: detail }, keyDetailRole: 'recorder' });
+        return doc;
+    };
+    return () => { r.ctx.sbBuildSceneDoc = build; };
+};
+const recorder = (r) => r.loc().content.narrativePerspectives.recorder;
+
+test('5. deleting the scene gives a role the key detail of the ready story back', async () => {
+    const r = realm();
+    withDetail(r, 'From the scene');
+    await r.save();
+    assert.equal(recorder(r).keyDetail.en, 'Coil: From the scene');
+    r.ctx.sbState.existing = true;
+    await r.del();
+    assert.deepEqual(recorder(r), { focus: 'records', keyDetail: READY_DETAIL }, 'the Recorder has nothing to tell the team');
+});
+
+test('6. so does publishing the scene again without a detail for the role', async () => {
+    const r = realm();
+    const undo = withDetail(r, 'From the scene');
+    await r.save();
+    undo();
+    await r.save();
+    assert.deepEqual(recorder(r), { focus: 'records', keyDetail: READY_DETAIL });
 });

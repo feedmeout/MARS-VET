@@ -194,9 +194,9 @@ test('a ready story being edited', async ({ page }) => {
     await page.locator('[data-on-click="saveScenarioChanges()"]').click();
     await expect(page.locator('#save-status')).toContainText('Αποθηκεύτηκε!');
     expect(await named(), 'the list still names the story after a save').toBe(before);
-    await expect(page.locator('#save-status')).toBeEmpty();
 
     await speak(page, 'en');
+    await expect(page.locator('#save-status')).toHaveText(/Saved!|Editing custom version/);
     for (const n of [4, 5, 6, 1, 2, 3]) {
         await tab(n);
         await expectEnglish(page, `Edit a ready story, tab ${n}`);

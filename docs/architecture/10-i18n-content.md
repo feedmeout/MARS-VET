@@ -1341,10 +1341,14 @@ Confluence) with `week`, `narrativeFlow`, `scenes`, `phases`, `roles`,
 `scaffolding`, `writingTasks`, `languageFocus`, `description`.
 
 Be honest about what selecting one does: `applyTemplateToWizard`
-sets `#story-week`, rewrites the wizard heading, shows an info banner, and
+sets `#story-week`, rewrites the wizard heading, shows a banner with the
+template's plan for the two stations and the writing task
+(`hub.tpl.<id>.plan`) and its language focus, and
 assigns `window.currentTemplate` — **which nothing ever reads**: the only two
 occurrences in `ar-app/` are that write and the `null` in `clearTemplate`. The `scenes` / `phases` / `roles` / `writingTasks`
-metadata is displayed, never applied. Separately,
+metadata is neither displayed nor applied. A template has one name in each
+language: its card, the banner and the comparison table say the same
+(`teacher-i18n-tables.test.mjs`). Separately,
 `loadTemplate(templateId)` would prefill a title and
 specialization, but **no call site invokes it**, and its `genre` / `tone` /
 `hook` / `conflict` / `stakes` fields have no matching form elements. Both
@@ -1394,7 +1398,7 @@ location gets `customSceneId`, `content.hotspots` derived by
 run through the built-ins' own code paths), and per-role
 `content.narrativePerspectives[role].keyDetail` rebuilt from scratch on every
 save (`keyDetailSource: 'customScene'` marks what it owns; a role that loses
-its key detail has both fields deleted).
+its key detail gets back the one of the ready story, if it had one).
 `toEngineScene` builds a runtime AR-overlay config only when some hotspot
 carries an `anim`; the offered types (`mark`, `thermal`, `electrical`,
 `leak`, `vibration`, `airflow`) and statuses (`danger`, `info`, `beacon`,
@@ -1425,9 +1429,10 @@ Scoping to be aware of when using it:
   **English** definition (`updateVocabItem`). It normalises the
   wizard's plain-string `definition` to `{en, el}` on first edit. Blank rows
   are pruned before save.
-- Reset (`resetScenarioChanges`) deletes the teacher's own copy
-  (the doc keyed by the teacher) and reloads the built-in, reverting only that
-  teacher's classes.
+- "Back to the original" (`resetScenarioChanges`) deletes the teacher's own copy
+  (the doc keyed by the teacher), or writes the delivered story over it with the
+  teacher's scenes wired in, and reloads it, reverting only that teacher's
+  classes. A story of the teacher's own has no original, and no such button.
 
 ### Subjects
 

@@ -947,10 +947,6 @@
             line-height: 1.6;
             margin-bottom: 15px;
             min-height: 4.8em;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
         }
         .template-card-tags {
             display: flex;
@@ -1779,7 +1775,7 @@
         }
         .lb8-medal--1 { background: #A05F12; box-shadow: 0 2px 6px rgba(245,158,11,0.4); }
         .lb8-medal--2 { background: #8A95A1; box-shadow: 0 2px 6px rgba(148,163,184,0.4); }
-        .lb8-medal--3 { background: #A05F12; box-shadow: 0 2px 6px rgba(217,119,6,0.4); }
+        .lb8-medal--3 { background: #73430C; box-shadow: 0 2px 6px rgba(217,119,6,0.4); }
 
         .lb8-td-name button { font: inherit; color: inherit; border: 0; background: none; text-decoration: underline; cursor: pointer; }
         .lb8-td-name {
@@ -3620,7 +3616,7 @@ Remember to:
 
                 <div id="editor-panels" style="display: none;">
                     <!-- Tab Navigation -->
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 25px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px; flex-wrap: wrap; gap: 5px;">
+                    <div id="edit-tabs" style="display: flex; justify-content: space-between; scroll-margin-top: 80px; margin-bottom: 25px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px; flex-wrap: wrap; gap: 5px;">
                         <button type="button" aria-current="true" class="edit-tab active" data-tab="1" data-on-click="goToEditTab(1)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
                             <span style="font-size: 1.3rem;"><span class="micon micon-pencil-line" aria-hidden="true"></span></span>
                             <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basicsShort">Basics</span>
@@ -3863,12 +3859,13 @@ Remember to:
                                  sessionStorage copy of the unsaved edits, and the teacher gate
                                  bounces a signed-in teacher straight to student-login, so such a
                                  button would preview nothing. -->
+                            <button class="btn btn-outline" data-on-click="resetScenarioChanges()" id="edit-btn-reset" style="display: none;" data-i18n="hub.ee.resetOk">Back to the original</button>
                             <button class="btn btn-primary" data-on-click="saveScenarioChanges()"><span class="micon micon-save" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.saveChanges">Save Changes</span></button>
-                            <span id="save-status" style="font-size: 0.85rem;"></span>
                         </div>
                         <div style="flex: 1;"></div>
                         <button class="btn btn-primary" data-on-click="nextEditTab()" id="edit-btn-next">Next: Characters →</button>
                     </div>
+                    <p id="save-status" role="status" style="margin-top: 12px; min-height: 1.5em; text-align: center; font-size: 0.85rem;"></p>
                 </div>
             </div>
 
@@ -3901,7 +3898,6 @@ Remember to:
                             <span style="background: #D8E6ED; color: #4338ca; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;" data-i18n="hub.tpl.t1.tag1">Linear Flow</span>
                             <span style="background: #EFF7F1; color: #1B5E3C; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;" data-i18n="hub.tpl.t1.tag2">Fixed Roles</span>
                             <span style="background: #faf5ff; color: #6b21a8; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;" data-i18n="hub.tpl.t1.tag3">Full writing help</span>
-                            <span id="template-guided-scenes" style="background: #F2F5F8; color: #8A5210; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;"></span>
                         </div>
                         <div class="template-card-best" data-i18n-html="hub.tpl.t1.best">
                             <strong>Best for:</strong> First-time users, foundational language structures, procedural workplace tasks
@@ -4001,7 +3997,7 @@ Remember to:
 
                 <!-- Template 5: The Ripple -->
                 <div class="template-card" style="background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 2px solid transparent; transition: all 0.3s;" data-on-mouseover="this.style.borderColor='#B3261E'" data-on-mouseout="this.style.borderColor='transparent'">
-                    <div style="background: #E8857C; padding: 20px; color: white;">
+                    <div style="background: #B3261E; padding: 20px; color: white;">
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div>
                                 <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;" data-i18n="hub.tpl.t5.week">WEEK 5</span>
@@ -4030,7 +4026,7 @@ Remember to:
 
                 <!-- Template 6: The Confluence -->
                 <div class="template-card" style="background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 2px solid transparent; transition: all 0.3s;" data-on-mouseover="this.style.borderColor='#319795'" data-on-mouseout="this.style.borderColor='transparent'">
-                    <div style="background: #4fd1c5; padding: 20px; color: white;">
+                    <div style="background: #23696A; padding: 20px; color: white;">
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div>
                                 <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;" data-i18n="hub.tpl.t6.week">WEEK 6</span>
@@ -4052,7 +4048,7 @@ Remember to:
                             <strong>Best for:</strong> Negotiation skills, inter-professional communication, collaborative writing, meetings
                         </div>
                         <div class="template-card-footer">
-                            <button class="btn btn-primary" data-on-click="selectTemplate('confluence')" style="width: 100%; background: #319795;" data-i18n="hub.tpl.btn.use">Use Template</button>
+                            <button class="btn btn-primary" data-on-click="selectTemplate('confluence')" style="width: 100%; background: #23696A;" data-i18n="hub.tpl.btn.use">Use Template</button>
                         </div>
                     </div>
                 </div>

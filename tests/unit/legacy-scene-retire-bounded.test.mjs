@@ -42,7 +42,7 @@ const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
 const RETIRE_FN = fnOf(HUB, 'sbRetireOwnLegacyScene');
-const SAVE_FN = fnOf(HUB, 'sbSaveScene');
+const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
