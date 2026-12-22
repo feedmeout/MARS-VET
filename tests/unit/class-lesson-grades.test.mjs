@@ -138,13 +138,14 @@ function node() {
 
 test('MV-X-16 AR and ordinary classes open the camera cards with the lesson selected', () => {
     for (const condition of ['AR_SYMMETRIC', null]) {
-        const select = node(), note = node(), AppState = { getSelectedClassName: () => 'K' };
+        const select = node(), note = Object.assign(node(), { dataset: {} }), AppState = { getSelectedClassName: () => 'K' };
         const ids = { 'station-cards-scenario': select, 'station-cards-preset-note': note };
+        const document = { getElementById: id => ids[id], querySelector: noop };
         let section;
         loadFn(hub, 'mcOpenPrintForClass', {
             AppState, window: { AppState }, hubT: t, mcClassRecord: () => ({}), SESSION_STATES: { ENDED: 'ended' },
             currentSession: { className: 'K', scenarioId: 'story' }, getConditionAssignments: () => ({ K: { condition } }),
-            document: { getElementById: id => ids[id], querySelector: noop }, switchMaterialsTab: id => { section = id; }
+            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t }), switchMaterialsTab: id => { section = id; }
         })();
         assert.equal(section, 'qr-section');
         assert.equal(select.value, 'story');
@@ -412,7 +413,8 @@ test('MV-C-01 shared account removal only unlinks the caller, even if the rules 
         const db = { collection: () => ({ doc: () => ({ update: async data => tx.update(null, data) }) }),
             batch: () => tx, runTransaction: async f => f(tx) };
         const remove = loadMethod(hub, 'remove', {
-            firebase, hubT: t, mvConfirm: async () => true, mvAlert: msg => alerts.push(msg), console: quiet, ...bounded
+            firebase, hubT: t, mvConfirm: async () => true, mvAlert: msg => alerts.push(msg), console: quiet, ...bounded,
+            hubErrorText: loadFn(hub, 'hubErrorText', { hubT: t })
         }, { in: 'MCAllStudents' });
         const cached = denied ? rec : { ...rec, teacherUids: [uid] };
         await remove.call({ _db: () => db, _students: [cached] }, rec.docId, '');

@@ -69,9 +69,10 @@
         return out;
     }
 
-    function scenarioName(s) {
+    /** A scenario's name in `lang` (English unless given), or the one it has. */
+    function scenarioName(s, lang) {
         if (!s || !s.name) return '';
-        return typeof s.name === 'object' ? (s.name.en || s.name.el || '') : String(s.name);
+        return typeof s.name === 'object' ? (s.name[lang || 'en'] || s.name.en || s.name.el || '') : String(s.name);
     }
 
     var manifestPromise = null;
@@ -111,7 +112,7 @@
      * returned promise (the QR library draws asynchronously).
      */
     function buildSheets(doc, scenario, stations, qrFor) {
-        var name = scenarioName(scenario);
+        var name = scenarioName(scenario, printLang());
         var frag = doc.createDocumentFragment();
         var pending = [];
         stations.forEach(function (st) {
@@ -172,6 +173,9 @@
         }).then(function () { win.focus(); win.print(); });
     }
 
+    // Set by mount(): the block in the teacher's language again.
+    var relabel = function () {};
+
     /** Add the "Station cards" block to the hub's QR section (switch on only). */
     function mount(doc) {
         doc = doc || global.document;
@@ -214,16 +218,32 @@
         box.appendChild(out);
         section.appendChild(box);
 
+        // The line under the button. It keeps what it says as a function, so a
+        // language switch can say it again.
+        var said = null;
+        function say(words) { said = words; msg.textContent = words ? words() : ''; }
         function noCards() {
-            msg.textContent = typeof global.hubT === 'function'
-                ? global.hubT('hub.pm.noStations', 'The scenario has no station cards.')
-                : 'The scenario has no station cards.';
+            say(function () {
+                return typeof global.hubT === 'function'
+                    ? global.hubT('hub.pm.noStations', 'The scenario has no station cards.')
+                    : 'The scenario has no station cards.';
+            });
         }
+        relabel = function () {
+            label.textContent = t('cardsLabel');
+            btn.textContent = t('cardsButton');
+            say(said);
+            scenarioList().forEach(function (s) {
+                Array.prototype.forEach.call(select.options, function (o) {
+                    if (o.value === s.id) o.textContent = scenarioName(s, screenLang());
+                });
+            });
+        };
         loadManifest().then(function (data) {
             manifest = data;
             scenarioList().forEach(function (s) {
                 if (!stationsFor(data, s.id).length) return;
-                var o = el(doc, 'option', null, scenarioName(s));
+                var o = el(doc, 'option', null, scenarioName(s, screenLang()));
                 o.value = s.id;
                 select.appendChild(o);
             });
@@ -232,10 +252,10 @@
         }).catch(noCards);
 
         btn.addEventListener('click', function () {
-            msg.textContent = '';
+            say(null);
             var id = select.value;
             var scenario = scenarioList().filter(function (s) { return s.id === id; })[0];
-            if (!scenario) { msg.textContent = t('cardsPick'); return; }
+            if (!scenario) { say(function () { return t('cardsPick'); }); return; }
             if (!stationsFor(manifest, id).length) { noCards(); return; }
             // Opened inside the click so a pop-up blocker lets it through; the
             // sheets are written once they are built.
@@ -243,9 +263,11 @@
             try { win = global.open('', '_blank'); } catch (e) { win = null; }
             generate(scenario).then(function () {
                 if (win) return printSheets(win, out);
-                msg.textContent = (typeof global.hubT === 'function')
-                    ? global.hubT('hub.print.popupBlocked', 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.')
-                    : 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.';
+                say(function () {
+                    return (typeof global.hubT === 'function')
+                        ? global.hubT('hub.print.popupBlocked', 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.')
+                        : 'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.';
+                });
             }).catch(function (e) {
                 if (win) { try { win.close(); } catch (e2) { /* gone */ } }
                 console.error('[StationCards] could not build the cards:', e);
@@ -273,7 +295,7 @@
     }
 
     var api = {
-        mount: mount, generate: generate, stationsFor: stationsFor, SHEET: SHEET,
+        mount: mount, relabel: function () { relabel(); }, generate: generate, stationsFor: stationsFor, SHEET: SHEET,
         // For the camera demo (js/camera-demo.js), which prints the same sheets.
         buildSheets: buildSheets, printSheets: printSheets, loadManifest: loadManifest,
         scenarioList: scenarioList, scenarioName: scenarioName

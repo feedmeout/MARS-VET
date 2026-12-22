@@ -268,7 +268,8 @@ const TeamManager = {
      * callers that paint an "assigned" state should await it and warn the
      * teacher on failure instead of showing a placement that never left the
      * browser.
-     * @returns {Object} - { success, message, synced?: Promise<boolean> }
+     * `reason` names a refusal, for the hub to say in the teacher's language.
+     * @returns {Object} - { success, message, reason?, team?, synced?: Promise<boolean> }
      */
     addToRoster(code, email) {
         const e = (email || '').trim().toLowerCase();
@@ -277,13 +278,13 @@ const TeamManager = {
         }
         const stored = this.getStoredData();
         const team = stored.teams.find(t => t.code === (code || '').toUpperCase());
-        if (!team) return { success: false, message: 'Team not found.' };
+        if (!team) return { success: false, reason: 'gone', message: 'Team not found.' };
         if (!Array.isArray(team.roster)) team.roster = [];
         // Don't roster the same email onto two teams in the same class.
         const clash = stored.teams.find(t => t.classId === team.classId && t.code !== team.code
             && Array.isArray(t.roster) && t.roster.includes(e));
-        if (clash) return { success: false, message: `That email is already on team ${clash.name}.` };
-        if (team.roster.includes(e)) return { success: false, message: 'Already on the team.' };
+        if (clash) return { success: false, reason: 'onTeam', team: clash.name, message: `That email is already on team ${clash.name}.` };
+        if (team.roster.includes(e)) return { success: false, reason: 'onTeam', team: team.name, message: 'Already on the team.' };
         team.roster.push(e);
         this.setStoredData(stored);
         // Field-scoped: a roster edit must not carry the device's

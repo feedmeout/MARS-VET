@@ -232,11 +232,17 @@ test('at phone width the Story & Content Editor wraps its rows, and the LA dashb
     assert.match(rule, /\.ce-steps \.wizard-step \{ flex: 1 1 30% !important; min-width: 0;/);
     assert.match(rule, /\.ce-media-row > input \{ order: 1; flex: 1 1 100% !important; min-width: 0; \}/);
     assert.match(rule, /\.ce-vocab-grid \{ grid-template-columns: minmax\(0, 1fr\) auto !important; \}/);
+    // The rows of a list or a button beside its heading: the Greek names are
+    // longer and ran past the edge (tests/e2e/teacher-phone.spec.mjs).
+    assert.match(rule, /#content-library select \{ max-width: 100%; \}/);
+    assert.match(rule, /\.ce-row, \.ce-row > div, \.ce-row > span \{ flex-wrap: wrap;/);
+    assert.equal((HUB.match(/class="ce-row" style="display: flex;/g) || []).length, 7, 'the rows that rule is for');
     assert.match(HUB, /<div class="ce-tpl-grid" style="display: grid; grid-template-columns: repeat\(auto-fill, minmax\(min\(350px, 100%\), 1fr\)\); gap: 20px;">/);
     // The LA dashboard (about 280 px wide in the hub on a phone): .card is
     // overflow: hidden, so the tables scroll in the card body instead.
     const la = LA_HTML.slice(LA_HTML.indexOf('@media (max-width: 640px) {'), LA_HTML.indexOf('@media (min-width: 1600px)'));
     assert.match(la, /\.card-body \{ overflow-x: auto; \}/);
+    assert.match(LA_HTML, /@media \(max-width: 1024px\) \{[^@]*\.card-body \{ overflow-x: auto; \}/, 'and on a tablet, whose card is narrower than the reports’ table');
     assert.match(la, /\.card-header \{ flex-wrap: wrap; gap: 8px; \}/);
     assert.match(la, /\.colored-stat \{ min-width: 0; overflow-wrap: anywhere; \}/);
     // The roster's select-all box names itself, as the row boxes do.

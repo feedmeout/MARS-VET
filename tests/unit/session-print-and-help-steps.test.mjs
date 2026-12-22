@@ -52,7 +52,7 @@ test('"Print materials for the lesson" opens the kit preset to the paper class',
     const scenario = (id, extra = {}) => ({ value: JSON.stringify(Object.assign({ id }, extra)) });
     const list = { value: '', options: [{ value: '' }, scenario('tourism-03'), scenario('tourism-04'), scenario('lib-1'), scenario('lib-1', { printLevel: 'low' })] };
     const mech = { value: 'ASYMMETRIC' };
-    const note = { textContent: '', hidden: true };
+    const note = { textContent: '', hidden: true, dataset: {} };
     const calls = [];
     const ctx = {
         SESSION_STATES: { ENDED: 'ended' }, JSON,
@@ -76,7 +76,7 @@ test('"Print materials for the lesson" opens the kit preset to the paper class',
     ctx.window = { AppState: { getSelectedClassName: () => 'Tourism 2B' } };
     ctx.AppState = ctx.window.AppState;
     vm.createContext(ctx);
-    vm.runInContext(fn(HUB, 'mcOpenPrintForClass'), ctx);
+    vm.runInContext(fn(HUB, 'pmShowPreset') + fn(HUB, 'mcOpenPrintForClass'), ctx);
 
     ctx.mcOpenPrintForClass();
     assert.deepEqual(calls.slice(0, 3), ['tab:content-library', 'sub:instructional-materials', 'mat:cards-section']);

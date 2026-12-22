@@ -390,7 +390,10 @@ size beside its seats and lists a student who has joined once, as a member
 its roster alike, so the roster shows only who has not joined); Settings puts
 each control under its description, full width; a student in Students is one
 short row, the name beside Remove and the team under it; Content Library's
-and Analytics' sub-tabs sit two to a row. Running text (the introductions,
+and Analytics' sub-tabs sit two to a row, a long name on two lines. In the
+Content Library a list is never wider than the page and a row of controls
+(`.ce-row`) goes on to a second line, since the Greek names are the longer
+ones; a block of the writing template has a line for its text. Running text (the introductions,
 hints, notes, help, the report being graded) is justified on every screen,
 Greek breaking at syllables, English never; a sweep of every tab in both
 languages and in research mode (8 Dec 2026) added the Help tab's lead, list,

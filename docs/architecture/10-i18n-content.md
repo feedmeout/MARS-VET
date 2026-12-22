@@ -309,6 +309,34 @@ The attention rail (`teacher-dashboard/attention-queue.js`, on the hub and the
 live dashboard) asks `MarsI18n.lang()` first, then `HubI18n`, then
 `LoginI18n`.
 
+### What the hub draws again on a switch
+
+`HubI18n.apply()` reaches marked-up text only; what a script drew stays in the
+language it was drawn in. `hubRedrawInLanguage()`
+(`ar-app/js/pages/hub/controller.js`) draws those parts again on
+`marsvet-language-changed`: the rows and lists of the Scenario editor, the
+block editor (`TemplateBlockEditor.relabel()`), the editor of a ready story,
+the Scene Builder, the print forms (`StationCards.relabel()`), the New class
+and subject forms, and the administrators' lists.
+
+- Each part is drawn from its own state, so a chosen story, an open station,
+  typed text and work not saved yet stay as they were.
+- A part that was never opened is left alone.
+- The cards that hold the page while open (the story preview, the scene
+  library, a question) are left out: the switch cannot be pressed under them.
+- A new part that a script draws on the hub goes there too, or carries
+  `data-i18n` so that `apply()` reaches it.
+- An element is written by the table or by a script, not by both: `apply()`
+  writes a `data-i18n` element's marked words over a script's. The script takes
+  the mark off (the open class's name) or sets the mark's key (the heading of
+  the subject form).
+- A pane that is drawn again takes its fields with it. What is typed in one and
+  not saved yet is kept apart and put back: the grade forms by report
+  (`window._mcGradeDrafts`), a class's new name, a paper class's log.
+
+The cloud service words its errors in English only: `hubErrorText(err)` says
+the ones a teacher can meet in the teacher's language.
+
 ### What stays as it is, on purpose
 
 - **The student app keeps English by default** (`docs/AR_SCENE_PLAYBOOK.md`
@@ -384,6 +412,11 @@ table keeps its "AWAITS A NATIVE SPEAKER'S REVIEW" markers until then.
   marked `lang="en"`, codes and names marked `translate="no"`, the demo's own
   data as typed, and a short list of names that stay in Latin letters
   (`tests/e2e/fixtures/english-left.mjs`: MARS-VET, CEFR, QR, AR, HVAC, …).
+- `tests/e2e/hub-language-switch.spec.mjs` fills in the hub's authoring screens
+  in English, presses «ΕΛ» there and fails on any English left. It also checks
+  that what was chosen and typed is still there, that «EN» leaves no Greek
+  behind, and that the tabs of a class say the same words after a switch there
+  and back. The live dashboard and the sign-in page have a test each there.
 - `tests/unit/teacher-i18n-tables.test.mjs`: every key of the four tables has
   English and Greek, the same `{placeholders}`, no English words left in the
   Greek beyond names and codes, the polite plural, and every member of a key

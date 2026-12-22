@@ -230,7 +230,7 @@ test('the story preview shows everything the teacher wrote, and names the docume
             addEventListener() {}, removeEventListener() {},
         },
     });
-    vm.runInContext(fn(hubSource(), 'previewFullStory') + '\npreviewFullStory();', ctx);
+    vm.runInContext(fn(hubSource(), 'hubRoleNames') + fn(hubSource(), 'previewFullStory') + '\npreviewFullStory();', ctx);
     const html = made[0].innerHTML;
     for (const part of ['Chemistry bench', '· Eleni Markou', 'The tap is &lt;here>', 'Incident Report', 'Place: ___', 'Use the past tense', 'Write a full report', 'The bench']) {
         assert.ok(html.includes(part), 'shows ' + part);

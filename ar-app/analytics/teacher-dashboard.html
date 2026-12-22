@@ -430,6 +430,9 @@
         @media (max-width: 1024px) {
             .grid-2, .grid-3 { grid-template-columns: 1fr; }
             .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            /* The table of reports is wider than its card on a tablet, in Greek
+               above all: it scrolls inside it, as on a phone. */
+            .card-body { overflow-x: auto; }
         }
 
         @media (max-width: 640px) {

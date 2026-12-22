@@ -956,21 +956,29 @@
                         // service's scripts are not).
                         // The strings are here, not in a table, so the banner
                         // needs nothing else the page may have failed to load.
-                        const el = !!(window.MarsI18n && typeof window.MarsI18n.lang === 'function'
-                            && window.MarsI18n.lang() === 'el');
                         const bar = document.createElement('div');
                         bar.setAttribute('role', 'alert');
+                        // Clicks pass through: the strip lies over the header, and
+                        // in Greek it is tall enough to cover the language switch.
                         bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;'
                             + 'background:#FCF6F5;border-bottom:1px solid #F3D2CE;color:#96201A;'
                             + 'padding:12px 16px;text-align:center;line-height:1.5;'
+                            + 'pointer-events:none;'
                             + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
                         const strong = document.createElement('strong');
-                        strong.textContent = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
-                            : 'Cannot reach the sign-in service';
                         const span = document.createElement('span');
-                        span.textContent = el
-                            ? ' Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται. Ελέγξτε τη σύνδεσή σας ή το δίκτυο του σχολείου και ανανεώστε τη σελίδα. Μην ξεκινήσετε μάθημα μέχρι να επανέλθει.'
-                            : ' The hub could not load what it needs. Check your connection or your school network, then refresh. Do not start a lesson until it comes back.';
+                        const say = () => {
+                            const el = !!(window.MarsI18n && typeof window.MarsI18n.lang === 'function'
+                                && window.MarsI18n.lang() === 'el');
+                            strong.textContent = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
+                                : 'Cannot reach the sign-in service';
+                            span.textContent = el
+                                ? ' Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται. Ελέγξτε τη σύνδεσή σας ή το δίκτυο του σχολείου και ανανεώστε τη σελίδα. Μην ξεκινήσετε μάθημα μέχρι να επανέλθει.'
+                                : ' The hub could not load what it needs. Check your connection or your school network, then refresh. Do not start a lesson until it comes back.';
+                        };
+                        say();
+                        // Said again when the teacher switches language.
+                        document.addEventListener('marsvet-language-changed', say);
                         bar.appendChild(strong);
                         bar.appendChild(span);
                         document.body.appendChild(bar);

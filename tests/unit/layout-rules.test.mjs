@@ -86,19 +86,23 @@ test('the grade row follows its report, preserves feedback and returns a grade o
             };
         },
     };
-    const ctx = { document, hubT: (_, fallback) => fallback };
+    const ctx = { document, window: {}, hubT: (_, fallback) => fallback };
     vm.runInNewContext(fn(hub, 'mcGradeRow'), ctx);
+    const kept = () => JSON.stringify(ctx.window._mcGradeDrafts);
     for (const cancel of [false, true]) {
-        const answer = ctx.mcGradeRow('Grade', '15/20', { gid: 'g2', title: '<Team>', okText: 'Save grade', note: { label: 'Feedback', value: 'Draft' } });
+        const answer = ctx.mcGradeRow('Grade', '15/20', { gid: 'g2', report: 'e1', title: '<Team>', okText: 'Save grade', note: { label: 'Feedback', value: 'Draft' } });
         const row = button.row;
         assert.equal(row.tag, 'form');
         assert.doesNotMatch(row.innerHTML, /<Team>|position:\s*(fixed|absolute)/);
         assert.equal(row.parts.input.value, '15/20');
         assert.equal(row.parts.textarea.value, 'Draft');
         row.parts.input.value = '17,5';
+        row.events.input();
+        assert.equal(kept(), '{"e1":{"value":"17,5","note":"Draft"}}', 'kept apart from the form, for a redraw of the pane');
         if (cancel) row.parts['[data-act="cancel"]'].click();
         else row.events.submit({ preventDefault() {} });
         assert.deepEqual(cancel ? await answer : { ...await answer }, cancel ? null : { value: '17,5', note: 'Draft' });
         assert.equal(button.row, null);
+        assert.equal(kept(), '{}', 'a form the teacher closed is not kept');
     }
 });

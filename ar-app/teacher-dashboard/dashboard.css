@@ -2258,6 +2258,11 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     .header-right .btn .btn-icon {
         font-size: 1.05rem;
     }
+    /* The Greek for "Message all" takes two lines: on one, it ran over the
+       buttons beside it. */
+    .header-right .btn-label {
+        white-space: normal;
+    }
 }
 
 /* Running text is justified (full justification where possible): the activity feed's lines, the map's
