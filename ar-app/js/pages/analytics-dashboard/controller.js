@@ -41,7 +41,7 @@
                 'td.btn.clearData': 'Clear Data',
                 'td.btn.recalculate': 'Recalculate',
                 'td.btn.exportGrades': 'Export Grades',
-                'td.btn.exportGrades.title': 'Download the gradebook — per-student Greek-scale (1–20) grades and their writing submissions. Not the same as the raw/research analytics exports above.',
+                'td.btn.exportGrades.title': 'Download a CSV file with one line per team: the grade the app works out and, beside it, your own grade where you gave one. Not the same as the exports above.',
                 'td.btn.cancel': 'Cancel',
                 'td.btn.close': 'Close',
                 // KPI labels
@@ -74,7 +74,8 @@
                 'td.panel.vocabEngagement': 'Vocabulary Engagement',
                 'td.panel.profVocab': 'Professional Vocabulary (Real-time)',
                 'td.panel.writingSubmissions': 'Writing Submissions',
-                'td.panel.studentGrades': 'Student Grades (Greek System 1-20)',
+                'td.panel.studentGrades': 'Team Grades (scale 1–20)',
+                'td.grades.note': 'The app works out the grades from completion (40%), writing (35%) and engagement (25%). Writing reaches 100% at 150 words a report. Engagement counts points opened, words looked up, information shared and votes, and reaches 100% at 10 for each student in each scenario. You give your own grade in the Grading tab of the class; the download has both.',
                 // Scaffolding
                 'td.scaffold.desc': 'Distribution of student activity across the two scaffolding levels — weeks 1–3 are HIGH, weeks 4–6 are LOW.',
                 'td.scaffold.high': 'HIGH (Wk 1–3)',
@@ -101,10 +102,6 @@
                 'td.story.rising': 'Rising',
                 'td.story.climax': 'Climax',
                 'td.story.resolution': 'Resolution',
-                'td.story.storyRefs': 'Story Refs',
-                'td.story.storyRefs.title': 'Story references in writing - requires manual review',
-                'td.label.manual': '(manual)',
-                'td.label.privacy': '(privacy)',
                 // Communication indicators
                 'td.stat.infoShareEvents': 'Info Share Events',
                 'td.stat.peerScaffolding': 'Peer Scaffolding',
@@ -112,8 +109,6 @@
                 'td.vocab.termsViewed': 'Terms Viewed',
                 'td.vocab.repeatLookups': 'Repeat Lookups',
                 'td.vocab.audioPlays': 'Audio Plays',
-                'td.vocab.inWriting': 'In Writing',
-                'td.vocab.inWriting.title': 'Writing content not stored for privacy',
                 // Professional vocabulary
                 'td.badge.liveAnalysis': 'Live Analysis',
                 'td.profVocab.termsUsed': 'Professional Terms Used',
@@ -272,7 +267,7 @@
                 'td.btn.clearData': 'Καθαρισμός δεδομένων',
                 'td.btn.recalculate': 'Νέος υπολογισμός',
                 'td.btn.exportGrades': 'Εξαγωγή βαθμών',
-                'td.btn.exportGrades.title': 'Λήψη του βαθμολογίου: οι βαθμοί στην κλίμακα 1–20 και οι γραπτές αναφορές. Είναι άλλο αρχείο από την εξαγωγή όλων των δεδομένων και την εξαγωγή για την έρευνα παραπάνω.',
+                'td.btn.exportGrades.title': 'Λήψη αρχείου CSV με μία γραμμή για κάθε ομάδα: ο βαθμός που υπολογίζει η εφαρμογή και, δίπλα, ο δικός σας βαθμός όπου έχετε βάλει. Είναι άλλο αρχείο από τις εξαγωγές παραπάνω.',
                 'td.btn.cancel': 'Ακύρωση',
                 'td.btn.close': 'Κλείσιμο',
                 // KPI labels
@@ -305,7 +300,8 @@
                 'td.panel.vocabEngagement': 'Η χρήση του λεξιλογίου',
                 'td.panel.profVocab': 'Επαγγελματικό λεξιλόγιο (ζωντανά)',
                 'td.panel.writingSubmissions': 'Αναφορές που στάλθηκαν',
-                'td.panel.studentGrades': 'Βαθμοί (κλίμακα 1–20)',
+                'td.panel.studentGrades': 'Βαθμοί των ομάδων (κλίμακα 1–20)',
+                'td.grades.note': 'Τους βαθμούς αυτούς τους υπολογίζει η εφαρμογή από την ολοκλήρωση (40%), το γράψιμο (35%) και τη συμμετοχή (25%). Το γράψιμο φτάνει το 100% με 150 λέξεις ανά αναφορά. Η συμμετοχή μετρά τα σημεία που άνοιξαν οι μαθητές, τις λέξεις που πάτησαν, τις πληροφορίες που μοιράστηκαν και τις ψήφους τους, και φτάνει το 100% με 10 ανά μαθητή σε κάθε σενάριο. Τον δικό σας βαθμό τον βάζετε στην καρτέλα «Βαθμολόγηση» της τάξης· το αρχείο της εξαγωγής έχει και τους δύο.',
                 // Scaffolding
                 'td.scaffold.desc': 'Πόση από τη δουλειά των μαθητών έγινε με πλήρη βοήθεια στο γράψιμο (εβδομάδες 1–3) και πόση με λίγη βοήθεια (εβδομάδες 4–6).',
                 'td.scaffold.high': 'Πλήρης βοήθεια (εβδ. 1–3)',
@@ -332,10 +328,6 @@
                 'td.story.rising': 'Ανάπτυξη',
                 'td.story.climax': 'Κορύφωση',
                 'td.story.resolution': 'Λύση',
-                'td.story.storyRefs': 'Αναφορές στην ιστορία',
-                'td.story.storyRefs.title': 'Πόσες φορές το γραπτό αναφέρεται στην ιστορία· μετριέται με το χέρι',
-                'td.label.manual': '(με το χέρι)',
-                'td.label.privacy': '(απόρρητο)',
                 // Communication indicators
                 'td.stat.infoShareEvents': 'Φορές που μοιράστηκαν πληροφορίες',
                 'td.stat.peerScaffolding': 'Βοήθεια ανάμεσα στους μαθητές',
@@ -343,8 +335,6 @@
                 'td.vocab.termsViewed': 'Λέξεις που άνοιξαν',
                 'td.vocab.repeatLookups': 'Λέξεις που ξανάνοιξαν',
                 'td.vocab.audioPlays': 'Φορές που άκουσαν την προφορά',
-                'td.vocab.inWriting': 'Στο γράψιμο',
-                'td.vocab.inWriting.title': 'Το κείμενο του γραψίματος δεν αποθηκεύεται, για το απόρρητο των μαθητών',
                 // Professional vocabulary
                 'td.badge.liveAnalysis': 'Ζωντανά',
                 'td.profVocab.termsUsed': 'Επαγγελματικές λέξεις που χρησιμοποίησαν',
@@ -1436,6 +1426,7 @@
                         events: [...d.events],
                         sessionCount: 1,
                         scenarios: new Set([d.session.scenarioId].filter(Boolean)),
+                        roles: new Set([d.session.role].filter(Boolean)),
                         hasOpenSession: !sessionLeft(d)
                     });
                 } else {
@@ -1443,6 +1434,7 @@
                     cur.sessionCount++;
                     if (!sessionLeft(d)) cur.hasOpenSession = true;
                     if (d.session.scenarioId) cur.scenarios.add(d.session.scenarioId);
+                    if (d.session.role) cur.roles.add(d.session.role);
                     // Keep the newest session's metadata (status/endTime/role).
                     if ((d.session.startTime || '') >= (cur.session.startTime || '')) cur.session = d.session;
                 }
@@ -1577,9 +1569,7 @@
                 const hasWritingActivity = d.events.some(e =>
                     e.eventType === 'writing_event' || e.eventType === 'writing_progress'
                 );
-                const hasContentInteraction = d.events.some(e =>
-                    e.eventType === 'content_interaction' || e.eventType === 'vocabulary_interaction'
-                );
+                const isExploring = d.events.some(e => e.eventType === 'ar_view_opened' || isStudentAction(e));
 
                 if (isCompleted) {
                     statusClass = 'badge-info';
@@ -1590,7 +1580,7 @@
                 } else if (hasWritingActivity) {
                     statusClass = 'badge-success';
                     statusText = tdT('td.status.writing');
-                } else if (hasContentInteraction) {
+                } else if (isExploring) {
                     statusClass = 'badge-warning';
                     statusText = tdT('td.status.exploring');
                 } else if (isActive) {
@@ -1598,11 +1588,18 @@
                     statusText = tdT('td.status.justEntered');
                 }
 
+                // A role only where the whole row is one role's work: a team of
+                // four read "Critic · 4 sessions", the role of whoever came last.
+                const who = [
+                    d.roles && d.roles.size > 1 ? '' : tdRoleName(d.session.role),
+                    d.sessionCount > 1 ? `${d.sessionCount} ${tdT('td.team.sessions')}` : ''
+                ].filter(Boolean).join(' · ');
+
                 return `
                     <tr>
                         <td>
                             <strong>${escapeHtml(d.session.teamName || tdT('td.modal.unknown'))}</strong><br>
-                            <small style="color: var(--text-light)">${escapeHtml(tdRoleName(d.session.role))}${d.sessionCount > 1 ? ` · ${d.sessionCount} ${tdT('td.team.sessions')}` : ''}</small>
+                            <small style="color: var(--text-light)">${escapeHtml(who)}</small>
                         </td>
                         <td class="story-cell">${tdStoriesHtml(d.scenarios && d.scenarios.size ? [...d.scenarios] : [d.session.scenarioId])}</td>
                         <td>
@@ -1971,7 +1968,6 @@
             // student app never logs (LA.trackContentInteraction is called only from
             // app.js togglePanel, which nothing invokes), so on real classes
             // they would read 0 and only the demo generator would fill them.
-            // Note: stat-story-refs shows "—" (requires manual review of writing)
         }
 
         // ==========================================
@@ -2121,6 +2117,20 @@
         // ==========================================
         // GRADES TABLE
         // ==========================================
+        /**
+         * What a student does by hand in a scenario, under the names the
+         * student app records: a point opened on the scene, a word looked up,
+         * information told to the team, a vote on a decision. The
+         * participation part of a grade and a team's state on the Teams tab
+         * both read it. They named five event types, of which the app records
+         * one (a word looked up): a team that had done all the rest had no
+         * participation and still read "Just Entered".
+         */
+        function isStudentAction(e) {
+            return ['hotspot_tap', 'vocabulary_interaction', 'cases_info_sharing', 'decision_vote'].includes(e.eventType)
+                && !(e.data && e.data.marked === false);   // a point closed again
+        }
+
         function calculateGreekGrade(completionPct, writingScore, engagementScore) {
             const weightedScore = (completionPct * 0.4) + (writingScore * 0.35) + (engagementScore * 0.25);
             const grade = Math.round((weightedScore / 100) * 19) + 1;
@@ -2204,13 +2214,7 @@
                     team.submissionCount++;
                 });
 
-                // Engagement based on meaningful interactions only. Five event
-                // types — the export counted three, so decision_point and
-                // collaborative_decision were worth nothing in the CSV.
-                const engagementEvents = d.events.filter(e =>
-                    ['content_interaction', 'vocabulary_interaction', 'audio_event', 'decision_point', 'collaborative_decision'].includes(e.eventType)
-                ).length;
-                team.totalEngagement += engagementEvents;
+                team.totalEngagement += d.events.filter(isStudentAction).length;
 
                 if (d.events.some(e => e.eventType === 'scenario_completion')) {
                     team.completedScenarios++;
@@ -2236,9 +2240,10 @@
                 const avgWords = data.submissionCount > 0 ? data.totalWords / data.submissionCount : 0;
                 const writingScore = Math.min(100, Math.round((avgWords / 150) * 100));
 
-                // Engagement per STUDENT (distinct participants), target 10.
+                // Actions per STUDENT (distinct participants) in each scenario,
+                // target 10: the points, words, sharing and votes of one run.
                 const participantCount = Math.max(1, data.participants.size);
-                const avgEngagement = data.totalEngagement / participantCount;
+                const avgEngagement = data.totalEngagement / participantCount / Math.max(1, data.scenarios.size);
                 const engagementScore = Math.min(100, Math.round((avgEngagement / 10) * 100));
 
                 return {
@@ -2673,6 +2678,18 @@
             };
         }
 
+        // What one sample student did, under the names the student app records
+        // (isStudentAction): points opened a minute apart, then a vote.
+        function sampleActions(role, points, startMs) {
+            const at = (n) => new Date(startMs + n * 60 * 1000).toISOString();
+            const events = [];
+            for (let n = 0; n < points; n++) {
+                events.push({ eventType: 'hotspot_tap', timestamp: at(n), data: { hotspotId: 'clue_' + (n % 4 + 1), marked: true, order: n + 1, role } });
+            }
+            events.push({ eventType: 'decision_vote', timestamp: at(points), data: { decisionId: 'dp1', optionId: 'B', role } });
+            return events;
+        }
+
         function buildLADemoSessions() {
             if (isOpenDemoTab()) return buildOpenDemoLASessions();
             const now = Date.now();
@@ -2746,18 +2763,12 @@
                     { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 3 * 60 * 1000), data: { term: 'VRF system', action: 'tap' } },
                     // The Collaboration tab reads decision_made (distinct
                     // by team + data.decisionId), cases_info_sharing, and the
-                    // role-tagged info events. The old collaborative_decision /
-                    // content_interaction emissions matched NOTHING the
-                    // rewritten tab computes, so every Collaboration readout
-                    // rendered zero in demo mode.
+                    // role-tagged info events.
                     { eventType: 'decision_made', teamId: 'demo_t_' + i, timestamp: iso(startOffset - 4 * 60 * 1000), data: { decisionId: 'dp1', teamId: 'demo_t_' + i, option: 'B' } },
                     { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 8 * 60 * 1000), data: { role: t.role } },
                     { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 9 * 60 * 1000), data: { role: t.role } },
                     { eventType: 'cases_exclusive_info_viewed', timestamp: iso(startOffset - 10 * 60 * 1000), data: { role: t.role } },
-                    // content_interaction still counts toward the Teams
-                    // tab's engagement total and a team's status badge; the
-                    // Storytelling tiles that read it by contentType are gone.
-                    { eventType: 'content_interaction', timestamp: iso(startOffset - 11 * 60 * 1000), data: { contentType: 'stakes', action: 'expand', role: t.role } }
+                    ...sampleActions(t.role, 6, now - startOffset)
                 ];
                 // The AR_ASYM condition also records rashomon_sharing with
                 // role_shared — differentiates the role bars by condition.
@@ -2817,7 +2828,7 @@
                             role
                         },
                         events: [
-                            { eventType: 'content_interaction', timestamp: base.startTime, data: { contentType: 'character', action: 'expand', role } },
+                            ...sampleActions(role, 5, Date.parse(base.startTime)),
                             { eventType: 'vocabulary_interaction', timestamp: base.startTime, data: { term: 'complimentary upgrade', action: 'tap' } }
                         ]
                     }));
@@ -2890,7 +2901,7 @@
                         { eventType: 'decision_made', teamId: t.teamId, timestamp: iso(startOffset - 20 * MIN), data: { decisionId: 'dp1', teamId: t.teamId, option: 'B' } },
                         { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 8 * MIN), data: { role: 'recorder' } },
                         { eventType: 'cases_exclusive_info_viewed', timestamp: iso(startOffset - 6 * MIN), data: { role: 'recorder' } },
-                        { eventType: 'content_interaction', timestamp: iso(startOffset - 5 * MIN), data: { contentType: 'stakes', action: 'expand', role: 'recorder' } }
+                        ...sampleActions('recorder', 6, now - startOffset)
                     ]
                 };
                 for (let s = 0; s < stations; s++) {
@@ -2915,7 +2926,7 @@
                 const others = roles.filter(r => r !== 'recorder').map(role => ({
                     session: sessionFor(role),
                     events: [
-                        { eventType: 'content_interaction', timestamp: iso(startOffset - MIN), data: { contentType: 'character', action: 'expand', role } },
+                        ...sampleActions(role, 5, now - startOffset),
                         { eventType: 'vocabulary_interaction', timestamp: iso(startOffset - 4 * MIN), data: { term: 'defrost cycle', action: 'tap' } },
                         { eventType: 'cases_info_sharing', timestamp: iso(startOffset - 9 * MIN), data: { role } }
                     ]

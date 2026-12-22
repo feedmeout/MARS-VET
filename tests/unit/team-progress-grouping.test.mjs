@@ -270,3 +270,49 @@ test('the new badge copy exists in both languages', () => {
     assert.ok(SRC.includes("'td.team.ofTeamsOnline': 'of'"), 'EN missing');
     assert.ok(SRC.includes("'td.team.ofTeamsOnline': 'από'"), 'EL missing');
 });
+
+test('a row names a role only when the whole row is one role’s work', () => {
+    const ctx = loadGrouping();
+    const tbody = { innerHTML: '' };
+    Object.assign(ctx, {
+        document: { getElementById: () => tbody },
+        escapeHtml: (s) => String(s), stationsPerScenario: () => 2,
+        tdT: (k) => k.split('.').pop(), tdRoleName: (r) => r, tdStoriesHtml: () => '',
+    });
+    vm.runInContext(extractFunction(SRC, 'updateTeamTable'), ctx);
+    const of = (team, role, n) => ({
+        session: { sessionId: `${team}-${role}-${n}`, teamName: team, role, scenarioId: 's1', startTime: ago(20 - n) },
+        events: [],
+    });
+    // It read "critic · 4 sessions" for a team of four: the role of whoever came last.
+    ctx.updateTeamTable([of('Four', 'navigator', 1), of('Four', 'narrator', 2), of('Four', 'recorder', 3), of('Four', 'critic', 4),
+        of('Solo', 'recorder', 1), of('Again', 'recorder', 1), of('Again', 'recorder', 2)]);
+    const label = (team) => tbody.innerHTML.split(`<strong>${team}</strong>`)[1].match(/<small[^>]*>([^<]*)<\/small>/)[1];
+    assert.equal(label('Four'), '4 sessions');
+    assert.equal(label('Solo'), 'recorder');
+    assert.equal(label('Again'), 'recorder · 2 sessions');
+});
+
+test('a team that opened the scene or a point is exploring; one that only entered is not', () => {
+    const ctx = loadGrouping();
+    const tbody = { innerHTML: '' };
+    Object.assign(ctx, {
+        document: { getElementById: () => tbody },
+        escapeHtml: (s) => String(s), stationsPerScenario: () => 2,
+        tdT: (k) => k.split('.').pop(), tdRoleName: (r) => r, tdStoriesHtml: () => '',
+    });
+    vm.runInContext(extractFunction(SRC, 'isStudentAction') + '\n' + extractFunction(SRC, 'updateTeamTable'), ctx);
+    // The table asks the real clock who is live.
+    const just = new Date(Date.now() - 60000).toISOString();
+    const of = (team, ...types) => ({
+        session: { sessionId: team, teamName: team, role: 'critic', scenarioId: 's1', startTime: just },
+        events: types.map((eventType) => ({ eventType, timestamp: just, data: { locationIndex: 0 } })),
+    });
+    // Every one but Words read "Just Entered" for as long as it had written nothing.
+    ctx.updateTeamTable([of('Entered', 'location_visit'), of('Scene', 'location_visit', 'ar_view_opened'), of('Points', 'location_visit', 'hotspot_tap'),
+        of('Shared', 'cases_info_sharing'), of('Votes', 'decision_vote'), of('Words', 'vocabulary_interaction'), of('Writes', 'hotspot_tap', 'writing_event')]);
+    const state = (team) => tbody.innerHTML.split(`<strong>${team}</strong>`)[1].match(/<span class="badge [^"]*">([^<]*)<\/span>/)[1];
+    assert.equal(state('Entered'), 'justEntered');
+    for (const team of ['Scene', 'Points', 'Shared', 'Votes', 'Words']) assert.equal(state(team), 'exploring', team);
+    assert.equal(state('Writes'), 'writing');
+});

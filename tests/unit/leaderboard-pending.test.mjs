@@ -88,6 +88,20 @@ test('the teacher\'s table: "Pending" for the team, and the figures from scored 
     assert.match(html, /<span class="lb8-qstat-num">0<\/span>\s*<span class="lb8-qstat-label">Warning/);
 });
 
+test('a team that needs attention is called so in the page\'s language, in its row and in its details', async () => {
+    const { LS, UI } = load();
+    UI._t = (k, f) => (k === 'leaderboard.stat.warning' ? 'Προσοχή' : k === 'leaderboard.stat.critical' ? 'Σοβαρό' : f);
+    const low = (id, name, sharing) => ({ id, teamName: name, sessions: { r1: { sessionId: 'r1', compositeScore: 41, timestamp: '2027-03-01T09:00:00Z',
+        breakdown: { wordCount: 62, turnBalance: 52, turnBalanceRaw: 0.76, infoSharing: sharing, infoSharingMeasurable: true } } } });
+    const teams = LS.processTeamsForLeaderboard([low('T003', 'Terns', 25), low('T004', 'Rooks', 2)]);
+    const alerts = await LS.generateHealthAlerts(teams);
+    assert.deepEqual(Array.from(alerts, (x) => x.alertLevel).sort(), ['critical', 'warning']);
+    const html = UI._buildTeacherView(teams, alerts, false);
+    // The details were headed by the level's own name, "warning", in a Greek page too.
+    const badges = [...html.matchAll(/<span class="lb8-detail-badge[^>]*>([^<]*)<\/span>/g)].map((x) => x[1]);
+    assert.deepEqual(badges.sort(), ['Προσοχή', 'Σοβαρό']);
+});
+
 test('the CSV leaves a pending team\'s score cells empty', async () => {
     const { LS } = load();
     LS.getAllTeams = async () => LS.processTeamsForLeaderboard([openTeam, scoredTeam]);

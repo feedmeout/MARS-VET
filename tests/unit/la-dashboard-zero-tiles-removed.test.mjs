@@ -8,6 +8,11 @@
  * nothing in the app calls. Only the dashboard's own demo generator would fill
  * them.
  *
+ * Nor does the page carry the Story Refs tile ("manual") or the vocabulary's
+ * In Writing tile ("privacy"): nothing in the app ever filled either, so both
+ * read "—" for ever, and the second told teachers that the students' text is not
+ * stored, beside a tab that shows it.
+ *
  * The premise pins below are the condition for bringing the tiles back: if a
  * live producer of content_interaction appears, they fail, and the tiles can
  * return fed by real data. The two premise pins hold either way; they exist so
@@ -66,11 +71,14 @@ test('the three tiles are gone from the markup', () => {
     for (const id of ['stat-char-interactions', 'stat-discovery-moments', 'stat-stakes-views']) {
         assert.ok(!markup.includes(id), `#${id} is still on the page`);
     }
-    assert.ok(markup.includes('id="stat-story-refs"'), 'the manual Story Refs tile stays');
+    for (const id of ['stat-story-refs', 'stat-vocab-in-writing']) {
+        assert.ok(!markup.includes(id), `#${id}, which nothing fills, is still on the page`);
+    }
 });
 
 test('and so are their labels, in both languages', () => {
-    for (const key of ['td.story.charViews', 'td.story.discoveries', 'td.story.stakesViewed']) {
+    for (const key of ['td.story.charViews', 'td.story.discoveries', 'td.story.stakesViewed',
+                       'td.story.storyRefs', 'td.vocab.inWriting', 'td.label.manual', 'td.label.privacy']) {
         assert.ok(!TD.includes(`'${key}'`), `${key} is still in the dashboard's i18n table`);
         assert.ok(!TD.includes(`data-i18n="${key}"`), `${key} still labels an element`);
     }

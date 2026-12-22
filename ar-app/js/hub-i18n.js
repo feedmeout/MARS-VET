@@ -1215,13 +1215,13 @@
         // i18n-key-coverage test is what catches the omission.
         'duration.secondsSuffix': { en: 's', el: '\u00a0δ.' },
         'duration.minutesSuffix': { en: 'm', el: '\u00a0λ.' },
-        'leaderboard.stat.avgScore': { en: 'Avg Score', el: 'Μέσος Βαθμός' },
-        'leaderboard.stat.topScore': { en: 'Top Score', el: 'Κορυφαίος Βαθμός' },
-        'leaderboard.stat.healthy':  { en: 'Healthy',   el: 'Υγιείς' },
+        'leaderboard.stat.avgScore': { en: 'Avg Score', el: 'Μέσος βαθμός' },
+        'leaderboard.stat.topScore': { en: 'Top Score', el: 'Καλύτερος βαθμός' },
+        'leaderboard.stat.healthy':  { en: 'Healthy',   el: 'Καλά' },
         'leaderboard.stat.warning':  { en: 'Warning',   el: 'Προσοχή' },
         'leaderboard.pending': { en: 'Pending', el: 'Σε αναμονή' },
         'leaderboard.pending.rec': { en: 'No result yet: the team is scored once it sends its first report or finishes the scenario.', el: 'Δεν υπάρχει ακόμα αποτέλεσμα: η ομάδα βαθμολογείται όταν στείλει την πρώτη της αναφορά ή ολοκληρώσει το σενάριο.' },
-        'leaderboard.stat.critical': { en: 'Critical',  el: 'Κρίσιμα' },
+        'leaderboard.stat.critical': { en: 'Critical',  el: 'Σοβαρό' },
         // Leaderboard internals (shared with student app — mirror the keys in login-i18n.js)
         'leaderboard.empty.joinTeam':   { en: 'Join a team to see your dashboard', el: 'Μπες σε μια ομάδα για να δεις τον πίνακά σου' },
         'leaderboard.empty.noData':     { en: 'No team data available', el: 'Δεν υπάρχουν διαθέσιμα δεδομένα ομάδας' },
@@ -1252,7 +1252,7 @@
         // preset and its weights (LeaderboardSystem.WEIGHT_PRESETS).
         // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW.
         'leaderboard.scoring.line':     { en: 'Scoring: {preset} (word count {w} · turn balance {t} · info sharing {s} · consensus +{b})',
-                                          el: 'Βαθμολόγηση: {preset} (αριθμός λέξεων {w} · ισορροπία σειράς {t} · μοίρασμα πληροφοριών {s} · συναίνεση +{b})' },
+                                          el: 'Βαθμολόγηση: {preset} (αριθμός λέξεων {w} · ισορροπία συμμετοχής {t} · μοίρασμα πληροφοριών {s} · συναίνεση +{b})' },
         // The leaderboard's sample teams (Demo Mode) come scored with the standard weights.
         'leaderboard.scoring.demoNote': { en: '— the sample teams always use the weights shown; your class’s choice applies to its real teams.', el: '— οι ομάδες-δείγματα βαθμολογούνται πάντα έτσι· η επιλογή της τάξης ισχύει για τις πραγματικές της ομάδες.' },
         'leaderboard.scoring.default':  { en: 'Standard', el: 'Τυπική' },
@@ -1278,11 +1278,11 @@
         'leaderboard.ach.prolific_writers.name':     { en: 'Prolific Writers', el: 'Παραγωγικοί Συγγραφείς' },
         'leaderboard.ach.first_session.name':        { en: 'First Steps', el: 'Πρώτα Βήματα' },
         'leaderboard.ach.three_sessions.name':       { en: 'Consistent Learners', el: 'Σταθεροί Μαθητές' },
-        'leaderboard.alert.turnBalance.critical': { en: 'Critical: Very low turn balance', el: 'Κρίσιμο: Πολύ χαμηλή ισορροπία συμμετοχής' },
+        'leaderboard.alert.turnBalance.critical': { en: 'Critical: Very low turn balance', el: 'Σοβαρό: Πολύ χαμηλή ισορροπία συμμετοχής' },
         'leaderboard.alert.turnBalance.warning':  { en: 'Low turn balance', el: 'Χαμηλή ισορροπία συμμετοχής' },
-        'leaderboard.alert.infoSharing.critical': { en: 'Critical: Almost no information sharing', el: 'Κρίσιμο: Σχεδόν καθόλου ανταλλαγή πληροφοριών' },
+        'leaderboard.alert.infoSharing.critical': { en: 'Critical: Almost no information sharing', el: 'Σοβαρό: Σχεδόν καθόλου ανταλλαγή πληροφοριών' },
         'leaderboard.alert.infoSharing.warning':  { en: 'Low information sharing', el: 'Χαμηλή ανταλλαγή πληροφοριών' },
-        'leaderboard.alert.decline.critical':     { en: 'Critical: Significant performance decline', el: 'Κρίσιμο: Σημαντική πτώση επίδοσης' },
+        'leaderboard.alert.decline.critical':     { en: 'Critical: Significant performance decline', el: 'Σοβαρό: Σημαντική πτώση επίδοσης' },
         'leaderboard.alert.decline.warning':      { en: 'Performance declining', el: 'Πτωτική επίδοση' },
         'leaderboard.alert.stagnant':             { en: 'Progress stagnant for 2+ sessions', el: 'Στάσιμη πρόοδος για 2+ συνεδρίες' },
         // A score in the red band is never "Healthy" (LeaderboardSystem._lowScore).
@@ -1307,7 +1307,7 @@
         'leaderboard.table.aria':       { en: 'Team rankings', el: 'Κατάταξη ομάδων' },
         'leaderboard.breakdown.title':  { en: 'Performance Breakdown', el: 'Ανάλυση απόδοσης' },
         'leaderboard.metric.wordCount': { en: 'Word Count', el: 'Αριθμός λέξεων' },
-        'leaderboard.metric.turnBalance':{ en: 'Turn Balance', el: 'Ισορροπία σειράς' },
+        'leaderboard.metric.turnBalance':{ en: 'Turn Balance', el: 'Ισορροπία συμμετοχής' },
         'leaderboard.metric.infoSharing':{ en: 'Info Sharing', el: 'Μοίρασμα πληροφοριών' },
         'leaderboard.metric.consensus': { en: 'Consensus', el: 'Συναίνεση' },
         'leaderboard.extra.heading':    { en: 'Additional signals (not scored)', el: 'Πρόσθετα σήματα (χωρίς βαθμολογία)' },

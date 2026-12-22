@@ -1306,9 +1306,16 @@ weights its scores used. Older snapshots and paper entries have no `weights`.
   hidden rather than drawn empty. The Character Views / Discoveries / Stakes
   Viewed tiles were removed: they counted `content_interaction` by
   `contentType`, which the live app never logs (`togglePanel`, its one caller,
-  is unreachable), so they read 0 outside demo data. Story Refs (manual) stays.
+  is unreachable), so they read 0 outside demo data. Story Refs and
+  the vocabulary's "In Writing" are gone too: nothing ever filled them.
 - Grades: gradebook on the Greek 1–20 scale, exported by `exportGrades()` —
-  explicitly *not* the research export.
+  explicitly *not* the research export. `computeTeamGradeMetrics()` weighs
+  completion 40%, writing 35% (100% at 150 words a report) and engagement 25%
+  (100% at 10 actions for each student in each scenario). An action is what
+  `isStudentAction()` accepts: a point opened, a word looked up, information
+  shared, a vote (seam `GRADE-REAL-ACTIONS`). The Teams tab reads the same
+  function: a team with one of them, or with the AR view opened, is "Exploring"
+  rather than "Just Entered".
 
 **Demo mode** (`toggleLADemoMode`) seeds fabricated sessions with `demo_`-prefixed
 ids into the same localStorage the exporters read, tracked in

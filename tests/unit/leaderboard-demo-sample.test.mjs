@@ -174,6 +174,7 @@ function laSample({ openDemo }) {
         vocab,
         fn(TD, 'analyzeDemoVocab'),
         fn(TD, 'stationsPerScenario'),
+        fn(TD, 'sampleActions'),
         fn(TD, 'buildLADemoSessions'),
         TD.includes('function isOpenDemoTab() {') ? fn(TD, 'isOpenDemoTab') : 'function isOpenDemoTab() { return false; }',
         TD.includes('function buildOpenDemoLASessions() {') ? fn(TD, 'buildOpenDemoLASessions') : '',
