@@ -51,6 +51,7 @@
     }
 
     var POLL_INTERVAL_MS = 20 * 1000;     // re-evaluate every 20 s
+    var HEAR_AGAIN_MS = 20 * 1000;        // the connection is back: what was held up arrives first
     // How often to re-read the class's team docs while a lesson is
     // live, so "who has joined" is not frozen at page-load. Well inside
     // SESSION_START_GRACE_MIN below, and slower than the poll because it is a
@@ -230,6 +231,13 @@
     function sessionIsLive(session) {
         if (!session) return false;
         return session.state === 'active' || session.state === 'locked';
+    }
+
+    // Locked, and the lesson's time has run out: over for every student, and
+    // Unlock would open nothing (AppState.lessonTimeIsUp). It waits for End.
+    function timeRanOut(session, now) {
+        return !!session && session.state === 'locked' && !!window.AppState &&
+            typeof window.AppState.lessonTimeIsUp === 'function' && window.AppState.lessonTimeIsUp(session, now);
     }
 
     // The class the teacher has open, where the host page keeps one apart
@@ -831,7 +839,7 @@
     }
 
     // Minutes a session must sit LOCKED before we surface "students can't
-    // submit". Short enough to catch a forgotten/auto-lock, long enough to
+    // submit". Short enough to catch a forgotten lock, long enough to
     // not nag during a brief intentional lock.
     var NOT_UNLOCKED_THRESHOLD_MIN = 3;
 
@@ -841,10 +849,11 @@
         // nothing ever produced). The app has no per-day unlock calendar —
         // only the live session's lock state. A LOCKED session blocks every
         // student from submitting their report (see hub.html
-        // lock/unlockClassSession), so a session left locked — most often by
-        // the auto-lock timer while the teacher's attention is elsewhere — is
+        // lock/unlockClassSession), so a pause the teacher forgot is
         // exactly the "class can't proceed" condition the not-unlocked signal is for.
-        if (session.state !== 'locked') return [];
+        // The lock at the end of the lesson's time is no pause: Unlock would
+        // tell the teacher that students can send again, and none could.
+        if (session.state !== 'locked' || timeRanOut(session, now)) return [];
         var lockedAtMs = session.lockedAtMs ||
             (session.lockedAt && new Date(session.lockedAt).getTime());
         if (!lockedAtMs) return [];
@@ -875,8 +884,23 @@
 
     // ─── Aggregation, ordering, dismissal ─────────────────────────────────
 
+    // js/connection-watch.js. Without a connection nothing comes from any team,
+    // and the rules would name them all as stuck. The cards stay as they were.
+    function offlineSince() {
+        var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
+        return (c && c.offlineSince) || null;
+    }
+    function cannotHear() {
+        var c = (typeof window !== 'undefined' && window.MARSVET_Connection) || null;
+        return !!(c && (c.offlineSince || (c.backAt && Date.now() - c.backAt < HEAR_AGAIN_MS)));
+    }
+
     function computeSignals() {
         ensureDismissedLoaded();
+        if (cannotHear()) {
+            state.signals = state.signals.filter(function (s) { return !state.dismissed[dismissKey(s.id)]; });
+            return;
+        }
         var session = getCurrentSession();
         var now = Date.now();
 
@@ -957,7 +981,7 @@
         return m ? (h + hUnit + ' ' + m + minUnit) : (h + hUnit);
     }
 
-    function renderEmpty(lang, live, hiddenByFilter) {
+    function renderEmpty(lang, live, hiddenByFilter, silence) {
         // Two different kinds of calm: "class is running and nobody needs
         // help" vs "there is no running class" (no session, session ended,
         // or session idle past the staleness window).
@@ -978,6 +1002,16 @@
                     : hiddenByFilter + ' ειδοποιήσεις είναι κρυμμένες από το φίλτρο. Επιλέξτε «Όλα» για να τις δείτε.')
                 : hiddenByFilter + ' alert' + (hiddenByFilter === 1 ? ' is' : 's are')
                   + ' hidden by the current filter. Choose "All" to see them.';
+        } else if (silence === 'offline') {
+            title = lang === 'el' ? 'Δεν έρχονται νέα από τις ομάδες' : 'No news from the teams';
+            body = lang === 'el'
+                ? 'Η σελίδα έχασε τη σύνδεση και συνεχίζει μόνη της μόλις επιστρέψει. Ως τότε, κοιτάξτε τις ομάδες στην τάξη.'
+                : 'The page has lost its connection and goes on by itself when it is back. Until then, look at the teams in the classroom.';
+        } else if (silence === 'over') {
+            title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
+            body = lang === 'el'
+                ? 'Οι αναφορές που έγραφαν οι ομάδες στην εφαρμογή στάλθηκαν όπως ήταν. Το μάθημα κλείνει με το «Τέλος».'
+                : 'The reports the teams were writing in the app were sent as they stood. End closes the session.';
         } else if (live) {
             title = lang === 'el' ? 'Όλες οι ομάδες προχωρούν' : 'All teams making progress';
             body = lang === 'el'
@@ -1173,7 +1207,15 @@
         }
 
         var footerLabel;
-        if (live) {
+        var offline = live && offlineSince();
+        var silence = offline ? 'offline' : live && timeRanOut(session, Date.now()) ? 'over' : '';
+        if (offline) {
+            var clock = (window.MarsI18n && typeof window.MarsI18n.formatTime === 'function')
+                ? window.MarsI18n.formatTime(offline) : new Date(offline).toTimeString().slice(0, 5);
+            footerLabel = (lang === 'el' ? 'Χωρίς σύνδεση από τις ' : 'No connection since ') + clock;
+        } else if (silence === 'over') {
+            footerLabel = lang === 'el' ? 'Ο χρόνος του μαθήματος τελείωσε' : 'The session time is up';
+        } else if (live) {
             footerLabel = lang === 'el' ? 'Ζωντανή ενημέρωση' : 'Live';
         } else if (idle) {
             footerLabel = lang === 'el'
@@ -1223,11 +1265,11 @@
                 '</div>' +
             '</div>' +
             (count === 0
-                ? renderEmpty(lang, live, state.signals.length - count)
+                ? renderEmpty(lang, live, state.signals.length - count, silence)
                 : '<ul class="attn-queue">' +
                     visible.map(function (s) { return renderCard(s, where); }).join('') + '</ul>') +
             '<div class="attn-panel-footer">' +
-                '<span class="live-dot" aria-hidden="true"' + (live ? '' : ' style="animation:none;background:#B6BDC6;box-shadow:none;"') + '></span>' +
+                '<span class="live-dot" aria-hidden="true"' + (live && !silence ? '' : ' style="animation:none;background:#B6BDC6;box-shadow:none;"') + '></span>' +
                 '<span>' + escapeHtml(footerLabel) + '</span>' +
                 (state.signals.length > 0
                     ? '<button class="attn-clear-all" type="button" data-attn-clear-all>' +
@@ -1786,6 +1828,9 @@
                 return;
 
             case 'unlock-now':
+                // The time ran out while the card was on screen: it goes, and
+                // the panel says so.
+                if (timeRanOut(getCurrentSession(), Date.now())) { refresh(); return; }
                 // Re-points the live session to ACTIVE so students can submit
                 // again. On hub.html, unlockClassSession() is the same global
                 // the hub's own Unlock button calls (it clears state+lockedAt
@@ -2157,6 +2202,8 @@
             // Re-render on language toggle so headlines/actions translate live.
             state.langListener = function () { render(); };
             document.addEventListener('marsvet-language-changed', state.langListener);
+            // And when the connection goes or comes back.
+            document.addEventListener('marsvet-connection', state.langListener);
 
             // And when the teacher opens another class in My Classes, so each
             // card's class line (classLineHtml) says at once whether it is
@@ -2188,6 +2235,7 @@
             }
             if (state.langListener) {
                 document.removeEventListener('marsvet-language-changed', state.langListener);
+                document.removeEventListener('marsvet-connection', state.langListener);
                 state.langListener = null;
             }
         },
@@ -2256,14 +2304,14 @@
          *
          * Every team the rule names, a team whose card was dismissed
          * included: a dismissal hides a card on the surface it was made on.
-         * Null while the rule has no reading: the rail is not mounted, or its
-         * events listener has not delivered (state.eventsLoaded). [] when no
-         * lesson is open for progress.
+         * Null while the rule has no reading: the rail is not mounted, its
+         * events listener has not delivered (state.eventsLoaded), or the page
+         * has no connection. [] when no lesson is open for progress.
          *
          * @returns {Array<{teamId: string, who: string, minutes: number}>|null}
          */
         stuckTeams: function () {
-            if (!state.mountEl || state.eventsLoaded !== true) return null;
+            if (!state.mountEl || state.eventsLoaded !== true || cannotHear()) return null;
             var session = getCurrentSession();
             var teams = getTeams(session);
             var t = Date.now();

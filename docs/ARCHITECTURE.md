@@ -258,9 +258,10 @@ disables its feature and nothing else.
 | 51-52 | `js/team-manager.js`, `js/team-manager-ui.js` | `TeamManager`, `TeamManagerUI` | `i18nT`, `PseudonymisedIds`, `AppState`, `FirebaseService`; the UI also `TeamManager` and `MCStudentRoster` |
 | 53 | `js/research-archive.js` | `MARSVET_ResearchArchive` | nothing at load |
 | 54 | `vendor/lucide/0.469.0/lucide.min.js`, with its `integrity` | `lucide` | nothing |
-| 55 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
-| 56 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
-| 57 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
+| 55 | `js/connection-watch.js` | `MARSVET_Connection` (whether the platform still answers; announces `marsvet-connection`) | nothing |
+| 56 | `teacher-dashboard/attention-queue.js` | `AttentionQueue` | `HubI18n`, `currentTeacher`, `MARSVET_TEACHER_SCOPE`, `gotoTab`, `AppState`, `MARSVET_Connection`, `TeamManager`, `MarsErasure`, `MARSVET_CollabTrend` |
+| 57 | `js/erasure-requests.js` | `MARSVET_ErasureRequests` | nothing at load |
+| 58 | `js/pages/hub/update-notice.js` (update notice) | `dismissUpdate` | nothing |
 
 The hub controller (tag 37) sits before the analytics and team modules
 (tags 38-53) and still uses them: it only touches them from event handlers
@@ -295,7 +296,8 @@ tags, `js/ui-dialogs.js`, `analytics/erasure-filter.js`, `js/team-size.js`,
 `js/research-config.js`, `js/contribution-types.js`, `js/collab-trend.js`,
 `js/pseudonymised-ids.js`, `js/app-state.js`, `js/team-manager.js`, the three
 scenario tags (with `defer`), `analytics/erasure-filter.js`,
-`js/lang-switch.js`, `js/i18n-core.js`, `teacher-dashboard/dashboard-i18n.js`
+`js/lang-switch.js`, `js/connection-watch.js` (`MARSVET_Connection`), `js/i18n-core.js`,
+`teacher-dashboard/dashboard-i18n.js`
 (`DashboardI18n`), `teacher-dashboard/dashboard.js` (`Dashboard`,
 `MARSVET_TEACHER_SCOPE`; needs `Chart`, `MV.fb`, `ResearchConfig`,
 `MARSVET_ContributionTypes`, `MARSVET_CollabTrend`, `PseudonymisedIds`,

@@ -88,7 +88,7 @@
             </a>
             <div class="header-title">
                 <h1 data-i18n="dash.title">Live dashboard</h1>
-                <div class="connection-status" id="connection-status">
+                <div class="connection-status" id="connection-status" role="status">
                     <span class="status-dot offline"></span>
                     <span class="status-text" data-i18n="dash.conn.connecting">Connecting...</span>
                 </div>
@@ -628,6 +628,8 @@
          this page's table on the layer: the choice holds on every teacher
          page (docs/architecture/10-i18n-content.md). -->
     <script src="../js/lang-switch.js"></script>
+    <!-- Whether the page still reaches the platform: the header's word for it, and the "Needs attention" panel. -->
+    <script src="../js/connection-watch.js"></script>
     <script src="../js/i18n-core.js"></script>
     <script src="dashboard-i18n.js"></script>
     <script src="dashboard.js"></script>

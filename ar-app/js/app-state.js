@@ -29,6 +29,22 @@
         _listeners: [],
 
         /**
+         * Has the lesson's time run out? Every student's phone goes by the
+         * same clock: at its end the phone hands in what the team has written
+         * and stays locked, whatever the session's state says. So a Lock
+         * before the end is a pause, and after the end Unlock opens nothing.
+         *
+         * @param {object|null} session a classSessions record
+         * @param {number} [now] ms, for tests
+         */
+        lessonTimeIsUp: function (session, now) {
+            if (!session) return false;
+            var start = Number(session.liveStartTimeMs) || new Date(session.startTime).getTime();
+            var length = Number(session.durationMs) || Number(session.autoLockAfterMinutes) * 60 * 1000;
+            return start > 0 && length > 0 && (now || Date.now()) >= start + length;
+        },
+
+        /**
          * Set the currently selected class name.
          * No-op if the value is unchanged. Persists to localStorage and
          * notifies all listeners (errors in listeners are caught so a single

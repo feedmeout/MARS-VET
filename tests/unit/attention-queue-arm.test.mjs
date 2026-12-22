@@ -207,7 +207,7 @@ test('a filter that hides every card says so, instead of "all clear"', () => {
     // High and left it there — the control has no reset and persists for the
     // life of the page — was told "All teams making progress · Nothing needs
     // attention right now" while med and low cards sat behind the filter.
-    const empty = lift(AQ, 'function renderEmpty(lang, live, hiddenByFilter) {');
+    const empty = lift(AQ, 'function renderEmpty(lang, live, hiddenByFilter, silence) {');
     assert.match(empty, /if \(hiddenByFilter > 0\) \{/,
         'the filtered-empty case must be distinguished from a genuinely quiet class');
     assert.match(empty, /No alerts at the selected urgency/);
@@ -220,7 +220,7 @@ test('a filter that hides every card says so, instead of "all clear"', () => {
 });
 
 test('the render passes the true hidden count', () => {
-    assert.match(AQ, /renderEmpty\(lang, live, state\.signals\.length - count\)/,
+    assert.match(AQ, /renderEmpty\(lang, live, state\.signals\.length - count, silence\)/,
         'count is the filtered length, so the difference is what the filter hid');
 });
 

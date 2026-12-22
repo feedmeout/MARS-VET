@@ -202,6 +202,49 @@ test('case 2: a rejected Unlock leaves the session LOCKED and says so', async ()
     assert.ok(!feed(D).some((m) => /Session UNLOCKED/.test(m)));
 });
 
+test('case 2b: after the lesson\'s time the page offers no Unlock, and a late press writes nothing', async () => {
+    // Every phone goes by the lesson's own clock (js/app-state.js
+    // lessonTimeIsUp): an Unlock after it was announced and opened nothing.
+    const { D, win, ctx } = await started();
+    vm.runInNewContext(read('ar-app/js/app-state.js'), { window: win, Date, Number });
+    const shown = (id) => ctx.document.getElementById(id);
+    await D.lockCurrentSession();
+    assert.equal(shown('session-status-badge').textContent, 'Locked');
+    assert.equal(shown('unlock-session-btn').style.display, 'inline-flex', 'a pause can be ended');
+
+    const db = D.db = fakeDb('ok');
+    D.classSession.liveStartTimeMs = Date.now() - D.classSession.durationMs - 1000;
+    await D.unlockCurrentSession();
+    assert.deepEqual(db.ops, []);
+    assert.equal(D.classSession.state, 'locked');
+    assert.equal(shown('session-status-badge').textContent, 'Time is up');
+    assert.equal(shown('unlock-session-btn').style.display, 'none');
+    assert.equal(shown('end-session-btn').style.display, 'inline-flex', 'End closes the session');
+    assert.ok(!feed(D).some((m) => /Session UNLOCKED/.test(m)));
+});
+
+test('case 2c: a page that has lost the platform says so, and judges no team', async () => {
+    const { D, win, ctx } = await started();
+    const shown = (id) => ctx.document.getElementById(id);
+    const word = shown('.status-text'), dot = shown('.status-dot'), bar = shown('alert-bar-inner');
+    shown('connection-status').querySelector = (sel) => (sel === '.status-text' ? word : dot);
+    D.updateConnectionStatus('online');
+    assert.equal(word.textContent, 'Connected');
+
+    win.MARSVET_Connection = { offlineSince: Date.now() - 60_000 };
+    D.updateConnectionStatus('online');
+    D.updateAlertBar();
+    assert.equal(word.textContent, 'No connection');
+    assert.equal(dot.className, 'status-dot offline');
+    assert.match(bar.innerHTML, /No connection since .+\. The teams are shown as they were then\./);
+    win.AttentionQueue = { stuckTeams: () => { throw new Error('asked about a team it cannot hear from'); } };
+    D.checkGroupAlerts({ id: 'Team A' });
+
+    win.MARSVET_Connection.offlineSince = null;
+    D.updateConnectionStatus('online');
+    assert.equal(word.textContent, 'Connected');
+});
+
 test('case 3: a rejected End keeps the handle to the still-live session', async () => {
     // The unrecoverable one. Clearing the record and the listener on a
     // failed End left a doc still ACTIVE with nothing on the dashboard able to

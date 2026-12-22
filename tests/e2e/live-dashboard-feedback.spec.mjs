@@ -194,6 +194,55 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await endedView();
 });
 
+test('without a connection the page says so, judges no team, and goes on by itself', async ({ page, context }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+    const status = page.locator('#connection-status'), strip = page.locator('#alert-bar'), panel = page.locator('#attn-panel');
+    await expect(status).toHaveText('Connected');
+    await expect(panel).toContainText('Team C', { timeout: 30000 });
+
+    await context.setOffline(true);
+    await expect(status).toHaveText('No connection', { timeout: 15000 });
+    await expect(strip).toHaveText(/No connection since \d+:\d\d.*The teams are shown as they were then\./);
+    await expect(panel).toContainText('Team C');
+    await expect(panel.locator('.attn-panel-footer')).toContainText('No connection since');
+    await panel.getByRole('button', { name: 'Clear all' }).click();
+    await expect(panel).toContainText('No news from the teams');
+
+    await context.setOffline(false);
+    await expect(status).toHaveText('Connected', { timeout: 15000 });
+    await expect(strip).not.toContainText('No connection');
+    await expect(panel.locator('.attn-panel-footer')).toHaveText('Live');
+});
+
+test('after the lesson\'s time there is nothing to unlock, on the live page and in the hub', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+    const badge = page.locator('#session-status-badge'), unlock = page.locator('#unlock-session-btn');
+    await page.locator('#lock-session-btn').click();
+    await page.getByRole('dialog').or(page.getByRole('alertdialog')).last().getByRole('button', { name: 'Lock' }).click();
+    await expect(badge).toHaveText('Locked');
+    await expect(unlock, 'a pause can be ended').toBeVisible();
+
+    // The time runs out during the pause.
+    await page.evaluate(() => {
+        const s = Dashboard.classSession, start = Date.now() - s.durationMs - 1000;
+        return Dashboard.db.collection('classSessions').doc(s.sessionId)
+            .update({ liveStartTimeMs: start, startTime: new Date(start).toISOString() });
+    });
+    await expect(badge).toHaveText('Time is up');
+    await expect(unlock).toBeHidden();
+    await expect(page.locator('#end-session-btn')).toBeVisible();
+    await expect(page.locator('#attn-panel')).toContainText('Time is up', { timeout: 30000 });
+
+    await page.locator('#back-link').click();
+    await page.waitForURL(/\/hub\.html/);
+    const card = page.locator('#mc-session-status-content');
+    await expect(card).toContainText('TIME IS UP');
+    await expect(card).toContainText('were sent as they stood. Press End Session');
+    await expect(page.getByRole('button', { name: 'End Session' })).toBeVisible();
+});
+
 test('phone: short team rows, and a tap opens the team below the list with the hint one tap away', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openDashboard(page);

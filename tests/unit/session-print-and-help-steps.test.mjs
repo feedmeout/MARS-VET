@@ -38,7 +38,7 @@ function table() {
 test('the live session card has one clock line, in 24-hour time', () => {
     assert.doesNotMatch(HUB, /hubT\('hub\.mc\.session\.autolockIn'/, 'no "Auto-lock in N min" beside the duration');
     assert.doesNotMatch(HUB, /hubT\('hub\.mc\.session\.lblDuration'/);
-    assert.match(HUB, /let clockLine = hubT\('hub\.mc\.session\.running', 'Running \{n\} min'\)\.replace\('\{n\}', Math\.max\(0, elapsed\)\);/);
+    assert.match(HUB, /: hubT\('hub\.mc\.session\.running', 'Running \{n\} min'\)\.replace\('\{n\}', Math\.max\(0, elapsed\)\);/);
     assert.match(HUB, /clockLine \+= ' · ' \+ hubT\('hub\.mc\.session\.locksAt', 'locks automatically at \{time\}'\)\.replace\('\{time\}', hhmm\(lockAt\)\);/);
     assert.match(HUB, /\$\{hubT\('hub\.mc\.session\.lblStarted', 'Started:'\)\} \$\{hhmm\(startTime\)\}/);
     assert.doesNotMatch(HUB, /startTime\.toLocaleTimeString\(\)/);

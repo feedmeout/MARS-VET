@@ -144,7 +144,18 @@ body {
     border-radius: 8px;
 }
 
+/* The teams on screen are no longer live: it must not look like the ordinary state. */
+.connection-status.connection-lost {
+    background: #B3261E;
+    font-weight: 600;
+}
+
+.connection-lost .status-dot.offline {
+    background: #fff;
+}
+
 .status-dot {
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -398,6 +409,13 @@ body {
 
 .alert-bar .alert-item:hover {
     background: rgba(255, 255, 255, 0.3);
+}
+
+/* A line to read, not a button: no connection. */
+.alert-bar .alert-note,
+.alert-bar .alert-note:hover {
+    background: none;
+    cursor: default;
 }
 
 /* ==================== MAIN CONTENT ==================== */

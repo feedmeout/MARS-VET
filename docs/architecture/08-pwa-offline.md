@@ -841,7 +841,7 @@ there is nothing to restore.
 
 | Surface | Written by | Consumed by |
 |---|---|---|
-| `ar-app/version.json` → `v` | `bump-version.mjs` step 3 | `hub.html` badge + banner poll; `student-progress.html` banner poll; `OfflineManager._confirmOffline()` uses the path as a connectivity probe |
+| `ar-app/version.json` → `v` | `bump-version.mjs` step 3 | `hub.html` badge + banner poll; `student-progress.html` banner poll; `OfflineManager._confirmOffline()` and `js/connection-watch.js` (the teacher pages) use the path as a connectivity probe |
 | `ar-app/sw.js` `CACHE_NAME` | step 4 | the worker's install (new cache) and activate (deletes the old one) |
 | `<meta name="marsvet-build">` in `index.html` | step 5 | `app.js` `_renderWaitingDiag()` waiting-room diagnostic (only when `localStorage['marsvet-debug'] === '1'`) |
 | `<meta name="marsvet-build">` in `hub.html` | step 5 | `PAGE_BUILD` in the hub's build badge / stale detection |
