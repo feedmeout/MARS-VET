@@ -523,6 +523,8 @@
             min-width: 200px;
             transition: border-color 0.2s;
         }
+        /* However long a story's name, its list stays on the page. */
+        .pm-field, .pm-field select { max-width: 100%; }
         .qr-controls select:focus, .qr-controls input:focus {
             border-color: var(--primary-text);
             outline: none;
@@ -1073,7 +1075,7 @@
                a station's name, and a row of controls goes on to a second
                line instead of running past the edge (the Greek names and
                buttons are the longer ones). */
-            #content-library select, .pm-field { max-width: 100%; }
+            #content-library select { max-width: 100%; }
             .ce-row, .ce-row > div, .ce-row > span { flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
             .ce-row > .ce-fill { order: 1; flex: 1 1 100% !important; }
             .ce-stack { grid-template-columns: minmax(0, 1fr) !important; }

@@ -219,6 +219,16 @@ test('phone, in Greek: every control of the Content Library stays on the page', 
     await onThePage('station cards');
     await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
     await onThePage('the printed kits');
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await onThePage('the printed kits on a tablet');
+
+    // Analytics on a tablet: the reports' table scrolls inside its card.
+    await openTab(page, 'analytics-hub');
+    const la = page.frameLocator('#analytics-hub iframe').first();
+    await la.locator('.tab-navigation .tab-btn', { hasText: 'Αναφορές' }).click();
+    const open = la.locator('td .btn:visible').first();
+    await open.scrollIntoViewIfNeeded();
+    expect(await open.evaluate((e) => Math.round(e.getBoundingClientRect().right - innerWidth)), 'its button can be reached').toBeLessThanOrEqual(0);
 });
 
 test('phone: the live dashboard\'s header in four short rows, the stuck team said once', async ({ page }) => {
@@ -244,6 +254,14 @@ test('phone: the live dashboard\'s header in four short rows, the stuck team sai
     await expect(page.locator('#attn-panel .attn-detail').first()).toHaveCSS('text-align', 'justify');
     await expect(page.locator('#alert-bar')).not.toContainText('may be stuck');
     await noSidewaysScroll(page);
+
+    // The Greek words are longer: each stays inside its own button.
+    await page.locator('.mv-lang-opt[data-lang="el"]:visible').click();
+    await expect(page.locator('#broadcast-btn')).toContainText('Μήνυμα σε όλους');
+    for (const btn of await page.locator('.header-right .btn:visible').all()) {
+        const [button, word] = await Promise.all([box(btn), box(btn.locator('.btn-label'))]);
+        expect(word.width, 'a word inside its button').toBeLessThanOrEqual(button.width);
+    }
 });
 
 test('laptop: the same pages keep their wide layout', async ({ page }) => {
