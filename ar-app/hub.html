@@ -1067,6 +1067,16 @@
             .ce-vocab-grid > button { grid-column: 2; grid-row: 1; }
             .ce-vocab-grid > .vocab-definition { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
             .ce-vocab-grid > .vocab-example { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+            /* The definition of a ready story's word, in a box of its own. */
+            .ce-vocab-grid > div { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+            /* A list is never wider than the page, however long a story's or
+               a station's name, and a row of controls goes on to a second
+               line instead of running past the edge (the Greek names and
+               buttons are the longer ones). */
+            #content-library select, .pm-field { max-width: 100%; }
+            .ce-row, .ce-row > div, .ce-row > span { flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+            .ce-row > .ce-fill { order: 1; flex: 1 1 100% !important; }
+            .ce-stack { grid-template-columns: minmax(0, 1fr) !important; }
         }
 
         .materials-section { display: none; }
@@ -2709,6 +2719,7 @@
                when the two do not fit side by side. */
             .cl-subtabs > .data-tab-btn, .ah-subtabs > .data-tab-btn {
                 flex: 1 1 calc(50% - 6px) !important; min-width: 0 !important; padding: 9px 8px !important;
+                white-space: normal;   /* the Greek names are longer than half the row */
             }
             #subjects-list > div { flex-wrap: wrap; gap: 8px 12px !important; padding: 12px !important; }
 
@@ -3694,7 +3705,7 @@ Remember to:
 
                             <!-- Role-Specific Info -->
                             <div style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <div class="ce-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                                     <h4 style="color: #5A6BA8; font-size: 0.95rem; margin: 0;" data-i18n="hub.ce.edit.roleSpecific">Role-Specific Information</h4>
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <span style="font-size: 0.8rem; color: #3E4A57;"><span class="micon micon-map-pin" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.locationLabel">Location:</span></span>
@@ -3804,7 +3815,7 @@ Remember to:
                     <div id="edit-panel-6" class="edit-panel" style="display: none;">
                         <!-- AR Content / Images -->
                         <div style="background: #D8E6ED; padding: 20px; border-radius: 6px; margin-bottom: 20px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <div class="ce-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                                 <h3 style="margin: 0;"><span class="micon micon-image" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.arContent">AR Content (Images & Media)</span></h3>
                                 <div style="display: flex; align-items: center; gap: 8px;">
                                     <span style="font-size: 0.8rem; color: #3E4A57;"><span class="micon micon-map-pin" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.locationLabel">Location:</span></span>
@@ -3836,7 +3847,7 @@ Remember to:
                     </div>
 
                     <!-- Navigation & Save Actions -->
-                    <div style="display: flex; justify-content: space-between; margin-top: 25px; padding-top: 20px; border-top: 2px solid #D0D7DE;">
+                    <div class="ce-row" style="display: flex; justify-content: space-between; margin-top: 25px; padding-top: 20px; border-top: 2px solid #D0D7DE;">
                         <button class="btn btn-outline" data-on-click="prevEditTab()" id="edit-btn-prev" style="display: none;" data-i18n="hub.ce.btn.prev">← Previous</button>
                         <div style="flex: 1;"></div>
                         <div style="display: flex; gap: 10px; align-items: center;">
@@ -4130,7 +4141,7 @@ Remember to:
                         <input type="text" id="subject-name-el" maxlength="60" placeholder="π.χ. Συντήρηση Αυτοκινήτων" data-i18n-placeholder="hub.subj.ph.nameEl" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 6px;">
                     </div>
                 </div>
-                <div style="display: grid; grid-template-columns: 220px 1fr; gap: 14px; margin-bottom: 14px;">
+                <div class="ce-stack" style="display: grid; grid-template-columns: 220px 1fr; gap: 14px; margin-bottom: 14px;">
                     <div>
                         <label for="subject-short-code" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;" data-i18n="hub.subj.f.shortCode">Short code (tag on scenario cards)</label>
                         <input type="text" id="subject-short-code" maxlength="6" placeholder="AUTO" data-i18n-placeholder="hub.subj.ph.auto" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 6px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em;">
@@ -4261,7 +4272,7 @@ Remember to:
             </div>
 
             <!-- Upload -->
-            <div id="sb-upload-row" style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+            <div id="sb-upload-row" class="ce-row" style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
                 <label class="btn btn-primary" style="cursor: pointer; margin: 0;">
                     <span class="micon micon-image" aria-hidden="true"></span> <span data-i18n="hub.sb.btn.upload">Upload photo / diagram</span>
                     <input type="file" id="sb-image-input" accept="image/*" style="position: absolute; opacity: 0; width: 1px; height: 1px;" data-on-change="sbHandleImageUpload(this)">
@@ -4312,7 +4323,7 @@ Remember to:
                     <p style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 8px;" data-i18n="hub.sb.preview.hint">
                         Rendered with the same component students see. Hotspots limited to one role are hidden from the other roles in the asymmetric condition.
                     </p>
-                    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
+                    <div class="ce-row" style="display: flex; gap: 10px; align-items: center; margin-bottom: 8px;">
                         <label for="sb-preview-lang" class="sb-field-label" style="margin: 0;" data-i18n="hub.sb.preview.lang">Language</label>
                         <select id="sb-preview-lang" class="sb-input" style="width: auto;" data-on-change="sbRenderPreview()">
                             <option value="en" lang="en">English</option>

@@ -735,7 +735,7 @@
         'leaderboard.scoring.line':     { en: 'Scoring: {preset} (word count {w} · turn balance {t} · info sharing {s} · consensus +{b})',
                                           el: 'Βαθμολόγηση: {preset} (αριθμός λέξεων {w} · ισορροπία σειράς {t} · μοίρασμα πληροφοριών {s} · συναίνεση +{b})' },
         // The leaderboard's sample teams (Demo Mode) come scored with the standard weights.
-        'leaderboard.scoring.demoNote': { en: '— the sample teams always use the weights shown; your class’s choice applies to its real teams.', el: '— οι ομάδες-δείγματα βαθμολογούνται πάντα έτσι· η επιλογή της τάξης σου ισχύει για τις πραγματικές της ομάδες.' },
+        'leaderboard.scoring.demoNote': { en: '— the sample teams always use the weights shown; your class’s choice applies to its real teams.', el: '— οι ομάδες-δείγματα βαθμολογούνται πάντα έτσι· η επιλογή της τάξης ισχύει για τις πραγματικές της ομάδες.' },
         'leaderboard.scoring.default':  { en: 'Standard', el: 'Τυπική' },
         'leaderboard.scoring.writing':  { en: 'Writing first', el: 'Πρώτα η γραφή' },
         'leaderboard.scoring.collaboration': { en: 'Collaboration first', el: 'Πρώτα η συνεργασία' },
@@ -1346,7 +1346,7 @@
         // T### range is full. Creating a team the research export cannot see
         // is the alternative, so the message has to be sayable in both languages.
         'team.createdPartial':        { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.',
-                                          el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — διάγραψε ομάδες που δεν χρησιμοποιούνται και δοκίμασε ξανά.' },
+                                          el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — πρέπει πρώτα να διαγραφούν ομάδες που δεν χρησιμοποιούνται.' },
         // Research questionnaire tab on the student progress page
         'progress.research.title':    { en: 'Research Questionnaires',                                      el: 'Ερωτηματολόγια Έρευνας' },
         'progress.research.body':     { en: 'Fill each one in when your teacher asks.',

@@ -71,7 +71,10 @@
             '.tbe-mini{flex:none;border:1px solid #D8DEE5;background:#fff;color:#5B6470;border-radius:6px;width:26px;height:26px;line-height:1;font-size:0.9rem;cursor:pointer;padding:0;}',
             '.tbe-mini:hover{background:#F2F4F7;}',
             '.tbe-mini.tbe-del{color:#B3261E;border-color:#E2C3C1;}',
-            '.tbe-hint{font-size:0.75rem;color:#57626E;padding:0 8px 8px;}'
+            '.tbe-hint{font-size:0.75rem;color:#57626E;padding:0 8px 8px;}',
+            // On a phone the text gets a line of its own: beside the type's
+            // name and the buttons it had no room left.
+            '@media (max-width:600px){.tbe-row{flex-wrap:wrap;}.tbe-row input[type=text]{flex:1 1 100%;}}'
         ].join('');
         document.head.appendChild(st);
     }

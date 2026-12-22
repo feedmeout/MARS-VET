@@ -1253,7 +1253,7 @@
         'leaderboard.scoring.line':     { en: 'Scoring: {preset} (word count {w} · turn balance {t} · info sharing {s} · consensus +{b})',
                                           el: 'Βαθμολόγηση: {preset} (αριθμός λέξεων {w} · ισορροπία σειράς {t} · μοίρασμα πληροφοριών {s} · συναίνεση +{b})' },
         // The leaderboard's sample teams (Demo Mode) come scored with the standard weights.
-        'leaderboard.scoring.demoNote': { en: '— the sample teams always use the weights shown; your class’s choice applies to its real teams.', el: '— οι ομάδες-δείγματα βαθμολογούνται πάντα έτσι· η επιλογή της τάξης σου ισχύει για τις πραγματικές της ομάδες.' },
+        'leaderboard.scoring.demoNote': { en: '— the sample teams always use the weights shown; your class’s choice applies to its real teams.', el: '— οι ομάδες-δείγματα βαθμολογούνται πάντα έτσι· η επιλογή της τάξης ισχύει για τις πραγματικές της ομάδες.' },
         'leaderboard.scoring.default':  { en: 'Standard', el: 'Τυπική' },
         'leaderboard.scoring.writing':  { en: 'Writing first', el: 'Πρώτα η γραφή' },
         'leaderboard.scoring.collaboration': { en: 'Collaboration first', el: 'Πρώτα η συνεργασία' },
@@ -1502,7 +1502,7 @@
         // of them" is the one thing the teacher needs to know before they
         // hand out codes.
         'team.notSavedOnline':     { en: 'Teams not saved online: {teams}. Check your connection and try again.', el: 'Ομάδες που δεν αποθηκεύτηκαν στο διαδίκτυο: {teams}. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
-        'team.createdPartial':     { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.', el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — διάγραψε ομάδες που δεν χρησιμοποιούνται και δοκίμασε ξανά.' },
+        'team.createdPartial':     { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.', el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — πρέπει πρώτα να διαγραφούν ομάδες που δεν χρησιμοποιούνται.' },
         'team.notSignedIn':        { en: 'Your sign-in has not finished loading. Wait a moment, then try again.', el: 'Η σύνδεσή σας δεν έχει ολοκληρωθεί ακόμη. Περιμένετε λίγο και δοκιμάστε ξανά.' },
         'team.rosterRemoveUnsynced': { en: "Couldn't update the cloud roster — the student may still be auto-placed onto the team. Check your connection and remove them again.", el: 'Δεν ήταν δυνατή η ενημέρωση της ομάδας στο διαδίκτυο — ο μαθητής μπορεί να μπει ξανά αυτόματα σε αυτή την ομάδα. Ελέγξτε τη σύνδεση και αφαιρέστε τον ξανά.' },
         // A joined member is movable/removable from BOTH teacher panels.

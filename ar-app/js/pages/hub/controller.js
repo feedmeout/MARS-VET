@@ -5312,7 +5312,7 @@
                 .slice().sort((a, b) => a.n - b.n)
                 .map(h => `
                 <div class="sb-hotspot-card${sbState.selected === h.n ? ' selected' : ''}" id="sb-hs-${h.n}">
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                    <div class="ce-row" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
                         <strong style="font-family: 'JetBrains Mono', monospace;">#${h.n}</strong>
                         <span style="display: inline-flex; align-items: center; gap: 8px;">
                             <label class="sb-field-label" style="margin: 0;" for="sb-hs-${h.n}-roles">${esc(sbT('hub.sb.f.visibleTo', 'Visible to'))}</label>
@@ -13760,6 +13760,7 @@
 
             vocab.forEach((item, index) => {
                 const div = document.createElement('div');
+                div.className = 'ce-vocab-grid';
                 div.style.cssText = 'display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px;';
                 // The definition may be a plain string: the Create New
                 // Story wizard writes `definition: '<text>'` (see publishStory),
@@ -14240,14 +14241,14 @@
                 const div = document.createElement('div');
                 div.style.cssText = 'background: #F7F9FB; padding: 12px; border-radius: 8px; margin-bottom: 8px;';
                 div.innerHTML = `
-                    <div style="display: flex; gap: 10px; align-items: start;">
+                    <div class="ce-row" style="display: flex; gap: 10px; align-items: start;">
                         <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
                             <span style="background: #5A6BA8; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; white-space: nowrap;"><span data-i18n="hub.ce.row.q">${hubT('hub.ce.row.q', 'Q')}</span>${index + 1}</span>
                             <select aria-label="${hubT('hub.a11y.dpLocation', 'Location of the decision point')}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'location', this.value)" style="padding: 3px; border: 1px solid #5A6BA8; border-radius: 4px; font-size: 0.75rem; min-width: 90px; background: #EEF1F8;">
                                 ${locationOptions}
                             </select>
                         </div>
-                        <div style="flex: 1;">
+                        <div class="ce-fill" style="flex: 1;">
                             <input type="text" value="${mcV2Escape(questionText)}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'question', this.value)" placeholder="What must the team decide?" data-i18n-placeholder="hub.ee.dp.ph.question" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.85rem; margin-bottom: 5px;">
                             ${optionsText}
                             <button class="btn btn-outline" data-index="${index}" data-on-click="addEditDecisionOption(Number(this.dataset.index))" data-i18n="hub.ee.dp.addOption">+ Add option</button>

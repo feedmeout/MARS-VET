@@ -21,7 +21,10 @@
  *   - the live dashboard's header ran to six rows, its language switch
  *     alone on the last, and the stuck team stood twice, in the red bar
  *     and in Needs attention under it → four short rows, and once;
- *   - on the sign-in page the language switch sat on the logo.
+ *   - on the sign-in page the language switch sat on the logo;
+ *   - in Greek, whose words are longer, two sub-tabs were cut or ran under
+ *     the next one, and in the Content Library lists and buttons ran past
+ *     the edge → every control on the page, with room to type.
  *
  * Running text is justified. The rules are pinned in
  * tests/unit/teacher-phone-layout.test.mjs.
@@ -155,6 +158,67 @@ test('phone: Students in short rows, Content Library\'s sub-tabs two to a row', 
     const subTops = await page.locator('.cl-subtabs > .data-tab-btn').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
     expect(new Set(subTops).size, 'four sub-tabs in two rows').toBe(2);
     await noSidewaysScroll(page);
+});
+
+test('phone, in Greek: every control of the Content Library stays on the page', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(() => sessionStorage.setItem('camera-ar-test', '1')); // The ordinary demo hides station cards.
+    await page.setViewportSize(PHONE);
+    await enterAsTeacher(page);
+    await page.locator('.mv-lang-opt[data-lang="el"]:visible').click();
+    const onThePage = async (where) => {
+        const off = await page.evaluate(() => {
+            const scrolls = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) return true; return false; };
+            return [...document.querySelectorAll('button, select, input, textarea, label')].filter((e) => {
+                const { right, width } = e.getBoundingClientRect();
+                return e.checkVisibility() && width > 1 && !scrolls(e)
+                    && (right > innerWidth + 1 || (e.tagName === 'BUTTON' && e.scrollWidth > e.clientWidth + 1));
+            }).map((e) => `${e.tagName} ${e.id} ${e.innerText.slice(0, 40)}`);
+        });
+        expect(off, where).toEqual([]);
+        await noSidewaysScroll(page);
+    };
+    const sub = (id) => page.locator(`.cl-subtabs [data-cl-tab="${id}"]`).click();
+
+    await openTab(page, 'analytics-hub');
+    await onThePage('the Analytics sub-tabs');
+    await openTab(page, 'content-library');
+    await page.locator('#subject-new-btn').click();
+    await onThePage('a new subject');
+
+    await sub('content-editor');
+    await page.locator('.wizard-step[data-step="5"]').click();
+    await page.locator('#scaffold-high').fill('TITLE\nLabel: ___\nA ___ b\n[ ] item');
+    await page.locator('.tbe-toggle button').nth(1).click();
+    for (const input of await page.locator('.tbe-row input[type="text"]:visible').all()) {
+        expect((await box(input)).width, 'room to type in a block').toBeGreaterThan(150);
+    }
+    await onThePage('the block editor');
+
+    await page.locator('#btn-edit-story').click();
+    await page.locator('#edit-scenario-select').selectOption({ index: 2 });
+    await expect(page.locator('#save-status')).not.toBeEmpty();
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+        await page.locator(`.edit-tab[data-tab="${n}"]`).click();
+        await onThePage(`a ready story, tab ${n}`);
+    }
+
+    await sub('scene-builder');
+    await page.locator('#sb-scenario-select').selectOption({ index: 2 });
+    await page.locator('#sb-library-btn').click();
+    await page.locator('.slib-card').first().click();
+    const canvas = page.locator('#sb-canvas');
+    await expect(canvas).toBeVisible();
+    const { width, height } = await box(canvas);
+    await canvas.click({ position: { x: width * 0.3, y: height * 0.4 } });
+    await expect(page.locator('#sb-hs-1')).toBeVisible();
+    await onThePage('a hotspot\'s card');
+
+    await sub('instructional-materials');
+    await expect(page.locator('#station-cards-scenario option')).not.toHaveCount(1);
+    await onThePage('station cards');
+    await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
+    await onThePage('the printed kits');
 });
 
 test('phone: the live dashboard\'s header in four short rows, the stuck team said once', async ({ page }) => {
