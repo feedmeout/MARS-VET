@@ -826,7 +826,7 @@
                 const a = this._assignment(s.email);
                 let badge;
                 if (a.kind === 'member') badge = '<span class="mcs-badge" style="background:#E7F1E3;border:1px solid #BFE0C4;color:#1F7A4D;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.in', 'In {team} · {cls}').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
-                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.assigned', 'Assigned · {team}').replace('{team}', a.team.name)) + '</span>';
+                else if (a.kind === 'roster') badge = '<span class="mcs-badge" style="background:#EAF0FB;border:1px solid #C3D6F2;color:#1A4F9C;border-radius:12px;padding:3px 10px;font-size:0.75rem;font-weight:600;white-space:normal;overflow-wrap:anywhere;">' + this._esc(hubT('hub.students.badge.assigned', 'Placed in {team} · {cls}, not joined yet').replace('{team}', a.team.name).replace('{cls}', this._classNameFor(a.team))) + '</span>';
                 else badge = '<span class="mcs-badge" style="background:#F3F4F6;border:1px solid #DDE1E6;color:#57626E;border-radius:12px;padding:3px 10px;font-size:0.75rem;white-space:nowrap;">' + this._esc(hubT('hub.students.badge.unassigned', 'Unassigned')) + '</span>';
                 const name = s.name ? this._esc(s.name) : '<span style="color:#57626E;font-style:italic;">' + this._esc(hubT('hub.students.noName', '(no name)')) + '</span>';
                 // flex-wrap and a 140 px basis for the name: at 390 px the
@@ -13420,30 +13420,61 @@
         let currentEditTab = 1;
         const editTranslations = new Map();
 
+        // The Greek of a text stands folded under its English field. It opens when
+        // the English changes: a student who reads Greek sees the Greek.
         function trackEditTranslation(input, owner, key, original = owner?.[key]) {
             if (!input) return;
-            if (input.nextElementSibling?.className === 'edit-el-stale') input.nextElementSibling.remove();
+            if (input.nextElementSibling?.className === 'edit-el') input.nextElementSibling.remove();
+            input.oninput = null;
+            if (typeof original === 'string') original = { en: original };
             if (!owner || typeof original?.en !== 'string') return;
 
-            const badge = document.createElement('small');
-            badge.className = 'edit-el-stale';
-            badge.style.cssText = 'background: #F5EDDC; color: #704300; padding: 2px 6px; border-radius: 5px;';
-            badge.dataset.i18n = 'hub.ee.elStale';
-            badge.textContent = hubT('hub.ee.elStale', 'Greek not updated');
-            badge.hidden = !original.elStale;
-            input.after(badge);
-
-            // A station switch or row redraw must keep the English loaded before any edits.
+            // A station switch or row redraw must keep the texts loaded before any edits.
             if (!editTranslations.has(owner)) editTranslations.set(owner, {});
             const fields = editTranslations.get(owner);
-            fields[key] = { en: fields[key]?.en ?? original.en, badge };
+            const loaded = fields[key] = fields[key] || { en: original.en, el: original.el || '' };
+
+            const box = document.createElement('details');
+            const title = document.createElement('summary');
+            const name = document.createElement('span');
+            const badge = document.createElement('small');
+            const greek = document.createElement('textarea');
+            box.className = 'edit-el';
+            name.dataset.i18n = greek.dataset.i18nAriaLabel = 'hub.ee.el';
+            name.textContent = greek.ariaLabel = hubT('hub.ee.el', 'Greek');
+            badge.dataset.i18n = 'hub.ee.elStale';
+            badge.textContent = hubT('hub.ee.elStale', 'still the old text');
+            greek.lang = 'el';
+            greek.value = (owner[key] || original).el || '';
+            [name, badge].forEach(part => title.appendChild(part));
+            [title, greek].forEach(part => box.appendChild(part));
+            input.after(box);
+
+            loaded.show = () => {
+                const old = !!greek.value && greek.value === loaded.el
+                    && (!!owner[key]?.elStale || input.value !== loaded.en);
+                badge.hidden = !old;
+                if (old) box.open = true;
+            };
+            input.oninput = loaded.show;
+            box.ontoggle = () => autoExpandTextarea(greek);
+            greek.oninput = () => {
+                // A plain text, or a question put together from title and description.
+                if (typeof owner[key]?.en !== 'string') owner[key] = { en: input.value };
+                owner[key].el = greek.value;
+                delete owner[key].elStale;
+                loaded.show();
+                autoExpandTextarea(greek);
+            };
+            loaded.show();
         }
 
         // A station by name in the editor's lists. Where the English name was
         // changed here, the Greek one is out of date and the English is shown.
         function editStationName(loc, idx) {
             const loaded = editTranslations.get(loc)?.name;
-            const outdated = loc.name?.elStale || (loaded && loc.name?.en !== loaded.en);
+            const outdated = loc.name?.elStale
+                || (loaded && loc.name?.en !== loaded.en && (loc.name?.el || '') === loaded.el);
             return (outdated ? getText(loc.name) : hubText(loc.name))
                 || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
         }
@@ -13458,6 +13489,8 @@
             // Show selected panel
             const panel = document.getElementById('edit-panel-' + tabNum);
             if (panel) panel.style.display = 'block';
+            // A hidden text box has no height to grow to.
+            panel?.querySelectorAll('.auto-expand-textarea').forEach(autoExpandTextarea);
             if (tabNum === 5 || tabNum === 6) {
                 const fields = document.getElementById(tabNum === 5 ? 'edit-writing-fields' : 'vocab-edit-list');
                 fields.before(document.getElementById('writing-location-label'));
@@ -13757,18 +13790,19 @@
                     video: ['clapperboard', 'hub.ee.media.ph.video', 'YouTube embed URL or video URL'],
                     document: ['file-text', 'hub.ce.row.ph.mediaUrl', 'Web address (https://…)']
                 }[item.type] || ['image', 'hub.ee.media.ph.image', 'Image URL'];
-                div.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px; align-items: center;';
+                div.className = 'ce-media-row';
+                div.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px; align-items: flex-start;';
                 div.innerHTML = `
-                        <span style="font-size: 1.2rem; width: 30px;"><span class="micon micon-${icon}" aria-hidden="true"></span></span>
+                        <span style="font-size: 1.2rem; width: 30px; margin-right: auto;"><span class="micon micon-${icon}" aria-hidden="true"></span></span>
                         <input type="text" value="${mcV2Escape(item.url || '')}" placeholder="${hint}" data-i18n-placeholder="${hintKey}"
                                data-index="${index}" data-on-change="updateMediaURL(Number(this.dataset.index), this.value)"
                                style="flex: 2; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
-                        <input type="text" value="${mcV2Escape(item.caption?.en || '')}" placeholder="Caption" data-i18n-placeholder="hub.ce.row.ph.mediaCaption"
+                        <div style="flex: 1; min-width: 0;"><input type="text" value="${mcV2Escape(item.caption?.en || '')}" placeholder="Caption" data-i18n-placeholder="hub.ce.row.ph.mediaCaption"
                                data-index="${index}" data-on-change="updateMediaCaption(Number(this.dataset.index), this.value)"
-                               style="flex: 1; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
+                               style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;"></div>
                         <button data-index="${index}" data-on-click="removeARImage(Number(this.dataset.index))" style="padding: 8px; background: #B3261E; color: white; border: none; border-radius: 6px; cursor: pointer;" aria-label="Remove AR image" data-i18n-aria-label="hub.ee.media.aria.remove">✕</button>
                     `;
-                trackEditTranslation(div.querySelector('input:last-of-type'), item, 'caption');
+                trackEditTranslation(div.querySelector('input[data-i18n-placeholder="hub.ce.row.ph.mediaCaption"]'), item, 'caption');
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -13885,7 +13919,7 @@
             vocab.forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = 'ce-vocab-grid';
-                div.style.cssText = 'display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px;';
+                div.style.cssText = 'display: grid; grid-template-columns: 1fr 2fr auto; align-items: start; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px;';
                 // The definition may be a plain string: the Create New
                 // Story wizard writes `definition: '<text>'` (see publishStory),
                 // while the built-ins and addVocabItem use {en, el}. Reading
@@ -13989,7 +14023,7 @@
             }
 
             // Build location options
-            let locationOptions = `<option value="">${hubT('hub.ee.char.noStation', '-- No Station Assigned --')}</option>`;
+            let locationOptions = `<option value="0">${hubT('hub.ee.char.everyStation', 'At every station')}</option>`;
             locations.forEach((loc, idx) => {
                 const stationLabel = hubT('hub.ee.char.stationFmt', 'Station {n}: {name}').replace('{n}', idx + 1).replace('{name}', () => editStationName(loc, idx));
                 locationOptions += `<option value="${idx + 1}">${mcV2Escape(stationLabel)}</option>`;
@@ -14005,12 +14039,16 @@
                 // A built-in character's role is bilingual { en, el }; a
                 // teacher-made one is a plain string. The field shows the
                 // English, the language the scenario content is written in,
-                // whatever the hub's language. Editing it stores the
-                // teacher's plain string, which replaces the pair.
+                // whatever the hub's language.
                 const charRole = (char.role && typeof char.role === 'object')
                     ? (char.role.en || char.role.el || '')
                     : (char.role || '');
-                const charLocation = char.locationId || char.location || '';
+                // What the students' Characters panel reads: `stations` for where a
+                // character appears, `line` for what it says (a story of the
+                // teacher's own starts with the description there).
+                const charStation = char.stations?.length === 1
+                    ? locations.findIndex(loc => loc.id === char.stations[0]) + 1 : 0;
+                const says = char.line || char.description || '';
 
                 div.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
@@ -14027,13 +14065,19 @@
                             <input type="text" value="${mcV2Escape(charRole)}" data-index="${index}" data-on-change="updateEditCharacter(Number(this.dataset.index), 'role', this.value)" placeholder="e.g., Supervisor, Client" data-i18n-placeholder="hub.ee.char.ph.role" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">
                         </div>
                     </div>
+                    <div style="margin-bottom: 10px;">
+                        <label for="edit-char-says-${index}" style="display: block; margin-bottom: 3px; font-weight: 500; font-size: 0.8rem;" data-i18n="hub.ee.char.says">What they say to the students</label>
+                        <input type="text" id="edit-char-says-${index}" value="${mcV2Escape(getText(says))}" data-index="${index}" data-on-change="updateEditCharacter(Number(this.dataset.index), 'line', this.value)" placeholder="e.g., The machine stopped at 08:40." data-i18n-placeholder="hub.ee.char.ph.says" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">
+                    </div>
                     <div>
-                        <label style="display: block; margin-bottom: 3px; font-weight: 500; font-size: 0.8rem;"><span class="micon micon-map-pin" aria-hidden="true"></span> <span data-i18n="hub.ee.char.appearsAt">Appears at Location</span></label>
-                        <select aria-label="${hubT('hub.ee.char.appearsAt', 'Appears at Location')}" data-index="${index}" data-on-change="updateEditCharacter(Number(this.dataset.index), 'locationId', this.value)" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem; background: white;">
-                            ${locationOptions.replace(`value="${charLocation}"`, `value="${charLocation}" selected`)}
+                        <label style="display: block; margin-bottom: 3px; font-weight: 500; font-size: 0.8rem;"><span class="micon micon-map-pin" aria-hidden="true"></span> <span data-i18n="hub.ee.char.appearsAt">Where they appear</span></label>
+                        <select aria-label="${hubT('hub.ee.char.appearsAt', 'Where they appear')}" data-index="${index}" data-on-change="updateEditCharacter(Number(this.dataset.index), 'station', this.value)" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem; background: white;">
+                            ${locationOptions.replace(`value="${charStation}"`, `value="${charStation}" selected`)}
                         </select>
                     </div>
                 `;
+                trackEditTranslation(div.querySelector('input[data-i18n-placeholder="hub.ee.char.ph.role"]'), char, 'role');
+                trackEditTranslation(div.querySelector('input[data-i18n-placeholder="hub.ee.char.ph.says"]'), char, 'line', says);
                 container.appendChild(div);
             });
             if (window.HubI18n) HubI18n.apply();
@@ -14046,11 +14090,7 @@
             }
             if (!currentEditScenario.characters) currentEditScenario.characters = [];
 
-            currentEditScenario.characters.push({
-                name: '',
-                role: '',
-                locationId: ''
-            });
+            currentEditScenario.characters.push({ id: 'char' + Date.now(), name: '', role: '' });
 
             renderEditCharactersList();
         }
@@ -14063,9 +14103,14 @@
         }
 
         function updateEditCharacter(index, field, value) {
-            if (currentEditScenario.characters && currentEditScenario.characters[index]) {
-                currentEditScenario.characters[index][field] = value;
-            }
+            const char = currentEditScenario.characters?.[index];
+            if (!char) return;
+            if (field === 'station') {
+                // Without `stations` the students meet the character at every station.
+                const at = currentEditScenario.locations?.[value - 1]?.id;
+                if (at) char.stations = [at]; else delete char.stations;
+            } else if (typeof char[field]?.en === 'string') char[field].en = value;
+            else char[field] = value;
         }
 
         // ==========================================
@@ -14422,8 +14467,8 @@
 
         function renderEditDecisionOption(opt, i, index) {
             return `
-                <div style="display: flex; gap: 5px; margin-bottom: 5px;">
-                    <input type="text" value="${mcV2Escape(getText(opt.text || opt))}" data-index="${index}" data-option="${i}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))" placeholder="Option" data-i18n-placeholder="hub.ee.dp.ph.options" aria-label="Option" data-i18n-aria-label="hub.ee.dp.ph.options" style="flex: 1; min-width: 0; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;">
+                <div style="display: flex; gap: 5px; margin-bottom: 5px; align-items: flex-start;">
+                    <div style="flex: 1; min-width: 0;"><input type="text" value="${mcV2Escape(getText(opt.text || opt))}" data-index="${index}" data-option="${i}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'options', this.value, Number(this.dataset.option))" placeholder="Option" data-i18n-placeholder="hub.ee.dp.ph.options" aria-label="Option" data-i18n-aria-label="hub.ee.dp.ph.options" style="width: 100%; padding: 6px; border: 1px solid #D0D7DE; border-radius: 5px; font-size: 0.8rem;"></div>
                     <button data-index="${index}" data-option="${i}" data-on-click="removeEditDecisionOption(Number(this.dataset.index), Number(this.dataset.option))" aria-label="Remove option" data-i18n-aria-label="hub.ee.dp.removeOption" class="btn btn-outline">×</button>
                 </div>
             `;
@@ -14562,6 +14607,7 @@
                     TemplateBlockEditor.resync(scaffoldHighEl);
                 }
             } catch (e) { /* the form must load even if the editor is absent */ }
+            [instructionsEl, scaffoldHighEl, scaffoldLowEl].forEach(el => el && autoExpandTextarea(el));
         }
 
         function collectEditWritingTask() {
@@ -14716,12 +14762,21 @@
                 // onchange; drop any row the teacher added and left blank
                 // before it reaches students.
                 pruneBlankVocabRows();
+                // The same for a character with no name.
+                if (currentEditScenario.characters?.some(c => !c.name)) {
+                    currentEditScenario.characters = currentEditScenario.characters.filter(c => c.name);
+                    renderEditCharactersList();
+                }
 
+                // A Greek text left as it was under a changed English one says the old thing.
                 for (const [owner, fields] of editTranslations) {
-                    for (const [key, field] of Object.entries(fields)) {
+                    for (const [key, loaded] of Object.entries(fields)) {
                         const text = owner[key];
-                        if (typeof text?.en === 'string' && text.en !== field.en) text.elStale = true;
-                        field.badge.hidden = !text?.elStale;
+                        if (typeof text?.en !== 'string') continue;
+                        if (text.el && text.el === loaded.el && text.en !== loaded.en) text.elStale = true;
+                        loaded.en = text.en;
+                        loaded.el = text.el || '';
+                        loaded.show();
                     }
                 }
 
@@ -16030,7 +16085,8 @@
                 groupSize: { min: 2, max: 4 },   // teams of two, three or four in every arm
                 name: { en: story.meta.title, el: '' },
                 description: { en: story.meta.title, el: '' },
-                characters: story.characters,
+                // A card left blank would reach the students as an unknown person.
+                characters: story.characters.filter(c => c.name.trim()),
                 collaboration: story.collaboration,
                 // The wizard's Step-4 quizzes lived ONLY under
                 // collaboration.decisionPoints, but every student surface
@@ -16269,7 +16325,7 @@
                 textarea.style.borderBottomWidth = '3px';
                 textarea.title = hubT('hub.ce.scrollMore', 'Scroll to see more content');
             } else {
-                textarea.style.borderBottomWidth = '1px';
+                textarea.style.borderBottomWidth = textarea.style.borderTopWidth || '1px';
                 textarea.title = '';
             }
         }

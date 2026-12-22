@@ -236,8 +236,10 @@ test('MV-X-30 only changed English fields flag Greek and the badge survives relo
     }
     assert.doesNotMatch(JSON.stringify(saved.locations[1]), /elStale/);
     for (const view of [field, (await editor(saved)).field]) {
-        const badge = view('edit-name-en').nextElementSibling;
-        assert.equal(badge.textContent, 'Greek not updated');
+        const box = view('edit-name-en').nextElementSibling, badge = box.children[0].children[1];
+        assert.equal(box.open, true);
+        assert.equal(box.children[1].value, 'ΕΛ Title');
+        assert.equal(badge.textContent, 'still the old text');
         assert.ok(!badge.hidden);
     }
 });
@@ -316,4 +318,90 @@ test('what came of a save stays to be read, then makes room for the version; a s
     ctx.setTimeout = run => { queueMicrotask(run); };
     await ctx.saveScenarioToFirebase();
     assert.match(line(field), /Error saving: the connection is not responding/);
+});
+
+test('the Greek of a changed text is written under it, and reaches the students', async () => {
+    const original = scenario();
+    delete original.decisionPoints[0].question;
+    original.decisionPoints[0].title = pair('Choose');
+    const { ctx, field, save } = await editor(original);
+    const under = id => { const box = field(id).nextElementSibling; return { box, badge: box.children[0].children[1], greek: box.children[1] }; };
+
+    const name = under('edit-name-en');
+    assert.ok(!name.box.open, 'folded while the English is the delivered one');
+    field('edit-name-en').value = 'New';
+    field('edit-name-en').oninput();
+    assert.equal(name.box.open, true);
+    assert.equal(name.badge.hidden, false);
+    name.greek.value = 'Νέος τίτλος';
+    name.greek.oninput();
+    assert.equal(name.badge.hidden, true);
+
+    const role = under('edit-collab-navigator');
+    role.greek.value = 'Μόνο τα ελληνικά';
+    role.greek.oninput();
+    const task = under('edit-writing-instructions');
+    task.greek.value = 'Νέα οδηγία';
+    task.greek.oninput();
+
+    const saved = await save();
+    assert.deepEqual(saved.name, { en: 'New', el: 'Νέος τίτλος' });
+    assert.deepEqual(saved.locations[0].content.roleExclusiveInfo.navigator, { en: 'Brief', el: 'Μόνο τα ελληνικά' });
+    assert.deepEqual(saved.locations[0].writingTask.instruction, { en: 'Write one', el: 'Νέα οδηγία' });
+    assert.equal(saved.decisionPoints[0].question, undefined, 'a question nobody touched keeps its delivered shape');
+
+    field('edit-name-en').value = 'Newer';
+    assert.equal((await save()).name.elStale, true, 'the next change of the English asks for the Greek again');
+    ctx.updateVocabItem(0, 'definition', 'Meaning');
+});
+
+test('a character stands where the teacher put it and says what they wrote, as the students’ panel reads it', async () => {
+    const original = scenario();
+    original.characters = [
+        { id: 'ann', name: 'Ann', role: pair('Manager'), line: pair('Hello'), stations: ['two'] },
+        { id: 'bob', name: 'Bob', role: 'Cook', description: 'Quiet' }
+    ];
+    const { ctx, field, save } = await editor(original);
+    const cards = () => field('edit-characters-list').children.map(card => card.innerHTML);
+    assert.match(cards()[0], /value="2" selected/);
+    assert.match(cards()[1], /value="0" selected>At every station/);
+    assert.match(cards()[1], /value="Quiet"/, 'a teacher’s own character says its description until it has a line');
+
+    ctx.updateEditCharacter(0, 'station', '1');
+    ctx.updateEditCharacter(0, 'role', 'Owner');
+    ctx.updateEditCharacter(0, 'line', 'Good morning');
+    ctx.updateEditCharacter(1, 'line', 'Mind the step');
+    ctx.addEditCharacter();
+    ctx.updateEditCharacter(2, 'name', 'Eve');
+    ctx.addEditCharacter();
+    const [ann, bob, eve, ...blank] = (await save()).characters;
+    assert.deepEqual(ann, { id: 'ann', name: 'Ann', role: { en: 'Owner', el: 'ΕΛ Manager', elStale: true },
+        line: { en: 'Good morning', el: 'ΕΛ Hello', elStale: true }, stations: ['one'] });
+    assert.equal(bob.line, 'Mind the step');
+    assert.match(eve.id, /^char\d+$/);
+    assert.equal(blank.length, 0, 'a card left blank is not saved');
+    assert.equal(cards().length, 3);
+
+    ctx.updateEditCharacter(0, 'station', '0');
+    assert.ok(!('stations' in (await save()).characters[0]), 'at every station again');
+});
+
+test('Greek written under a changed plain text keeps the changed English', async () => {
+    const { ctx, field } = await editor();
+    const input = field('plain'), option = { id: 'a', text: 'Old' };
+    input.value = 'Old';
+    ctx.trackEditTranslation(input, option, 'text');
+    input.value = option.text = 'New';
+    const greek = input.nextElementSibling.children[1];
+    greek.value = 'Νέο';
+    greek.oninput();
+    assert.equal(JSON.stringify(option.text), JSON.stringify({ en: 'New', el: 'Νέο' }));
+});
+
+test('a story without Greek is never told that its Greek is old', async () => {
+    const original = { ...scenario(), id: 'custom-1', name: { en: 'Mine', el: '' } };
+    const { field, save } = await editor(original);
+    field('edit-name-en').value = 'Still mine';
+    assert.deepEqual((await save()).name, { en: 'Still mine', el: '' });
+    assert.equal(field('edit-name-en').nextElementSibling.children[0].children[1].hidden, true);
 });

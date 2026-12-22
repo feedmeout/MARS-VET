@@ -305,6 +305,14 @@ test('the dialogue guide matches the selected character, including a non-ASCII f
     }
 });
 
+test('a character card left blank does not reach the students', () => {
+    const { hub, chars } = wizard();
+    hub.addCharacter();
+    hub.addCharacter();
+    chars.lastElementChild.querySelector('.char-name').value = 'Maria';
+    assert.deepEqual(Array.from(hub.storyToScenario(hub.collectStoryData()).characters, c => c.name), ['Maria']);
+});
+
 test('MV-X-31: colliding guide names keep distinct selections through rename, draft reload and publish', async () => {
     const { hub, chars, scenes, storage } = wizard();
     for (const name of ['Ana Maria', 'Ana-Maria', 'Ana Maria']) {

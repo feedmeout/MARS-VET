@@ -545,6 +545,11 @@
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
+        #story-wizard textarea, #editor-panels textarea { font-family: inherit; }
+        .edit-el { margin-top: 4px; font-size: 0.8rem; }
+        .edit-el summary { width: fit-content; padding: 4px 0; cursor: pointer; }
+        .edit-el small { margin-left: 6px; padding: 2px 6px; border-radius: 5px; background: #F5EDDC; color: #704300; font-size: inherit; }
+        .edit-el textarea { width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font: inherit; }
         .wizard-step, .edit-tab { font: inherit; color: var(--text); background: transparent; border: 0; padding: 0; }
         .wizard-step > span, .edit-tab > span { display: block; }
         .btn-primary { background: var(--primary); color: white; }
@@ -1060,6 +1065,7 @@
             .ce-media-row { flex-wrap: wrap; }
             .ce-media-row > select { flex: 1 1 auto; min-width: 0; }
             .ce-media-row > input { order: 1; flex: 1 1 100% !important; min-width: 0; }
+            .ce-media-row > div { order: 1; flex: 1 1 100% !important; min-width: 0; }
             .ce-vocab-grid { grid-template-columns: minmax(0, 1fr) auto !important; }
             .ce-vocab-grid > .vocab-term { grid-column: 1; grid-row: 1; min-width: 0; }
             .ce-vocab-grid > button { grid-column: 2; grid-row: 1; }
@@ -3647,7 +3653,7 @@ Remember to:
                     <div id="edit-panel-1" class="edit-panel" style="display: block;">
                         <div style="background: #F7F9FB; padding: 20px; border-radius: 6px;">
                             <h3 style="margin-bottom: 15px;"><span class="micon micon-pencil-line" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.basicInfo">Basic Information</span></h3>
-                            <p id="edit-story-english-only" hidden data-i18n="hub.ce.englishOnly">The story is in English only.</p>
+                            <p id="edit-story-english-only" hidden data-i18n="hub.ee.englishOnly">The story is in English only. Under each text you can add the Greek.</p>
                             <div style="display: grid; gap: 15px;">
                                 <div>
                                     <label for="edit-name-en" style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.edit.nameEn">Scenario Name (English)</label>
@@ -3655,7 +3661,7 @@ Remember to:
                                 </div>
                                 <div>
                                     <label for="edit-desc-en" style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.edit.descEn">Description (English)</label>
-                                    <textarea id="edit-desc-en" rows="3" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
+                                    <textarea id="edit-desc-en" class="auto-expand-textarea" rows="3" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
                                 </div>
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                                     <div>
@@ -3793,7 +3799,7 @@ Remember to:
                                 </div>
                                 <div>
                                     <label for="edit-writing-instructions" style="display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.85rem;" data-i18n="hub.ce.edit.writingInstr">Writing Instructions</label>
-                                    <textarea id="edit-writing-instructions" rows="2" placeholder="Clear instructions for the writing task…" data-i18n-placeholder="hub.ce.edit.ph.writingInstr" style="width: 100%; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
+                                    <textarea id="edit-writing-instructions" class="auto-expand-textarea" rows="2" placeholder="Clear instructions for the writing task…" data-i18n-placeholder="hub.ce.edit.ph.writingInstr" style="width: 100%; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
                                 </div>
                             </div>
 

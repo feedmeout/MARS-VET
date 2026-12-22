@@ -817,6 +817,12 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
     English-only form fields never erase authored Greek, and refuses the same
     media addresses. The built-in is never touched, and only the teacher's
     classes see the change.
+    The Greek of a text stands folded under its English field
+    (`trackEditTranslation`): a student who reads Greek sees the Greek, so it
+    opens when the English changes and says that it is still the old text. A
+    Greek text saved that way keeps the mark (`elStale`) until it is rewritten.
+    A character's place and words are what the students' Characters panel reads:
+    `stations` (none: every station) and `line`.
     `hubOverlayCustomScenarios` overlays own copies into
     the in-memory `SCENARIOS_DATA` at load so every selector — print, session,
     editor — sees them. "Back to the original" (`resetScenarioChanges`) shows

@@ -1346,7 +1346,7 @@
         'hub.students.search':         { en: 'Search name or email', el: 'Αναζήτηση ονόματος ή e-mail' },
         'hub.students.refresh':        { en: 'Refresh', el: 'Ανανέωση' },
         'hub.students.badge.in':       { en: 'In {team} · {cls}', el: 'Ομάδα: {team} · {cls}' },
-        'hub.students.badge.assigned': { en: 'Assigned · {team}', el: 'Σε ομάδα: {team}' },
+        'hub.students.badge.assigned': { en: 'Placed in {team} · {cls}, not joined yet', el: 'Ομάδα: {team} · {cls}, δεν έχει μπει ακόμη' },
         'hub.students.badge.unassigned': { en: 'Unassigned', el: 'Χωρίς ομάδα' },
         'hub.students.noName':         { en: '(no name)', el: '(χωρίς όνομα)' },
         'hub.students.remove':         { en: 'Remove', el: 'Αφαίρεση' },
@@ -2256,10 +2256,12 @@
         // ── Edit-existing mode › Characters list ───────────────────────
         'hub.ee.char.empty':       { en: 'No characters defined. Add characters to create role-play interactions.',
                                      el: 'Δεν έχουν οριστεί χαρακτήρες ακόμη. Προσθέστε χαρακτήρες με τους οποίους θα μιλούν οι μαθητές.' },
-        'hub.ee.char.noStation':   { en: '-- No Station Assigned --',                                           el: '-- Χωρίς σταθμό --' },
+        'hub.ee.char.everyStation': { en: 'At every station',                                                   el: 'Σε όλους τους σταθμούς' },
         'hub.ee.char.stationFmt':  { en: 'Station {n}: {name}',                                                 el: 'Σταθμός {n}: {name}' },
         'hub.ee.char.ph.role':     { en: 'e.g., Supervisor, Client',                                            el: 'π.χ. Προϊστάμενος, Πελάτης' },
-        'hub.ee.char.appearsAt':   { en: 'Appears at Location',                                                 el: 'Εμφανίζεται στον σταθμό' },
+        'hub.ee.char.says':        { en: 'What they say to the students',                                       el: 'Τι λέει στους μαθητές' },
+        'hub.ee.char.ph.says':     { en: 'e.g., The machine stopped at 08:40.',                                 el: 'π.χ. Το μηχάνημα σταμάτησε στις 08:40.' },
+        'hub.ee.char.appearsAt':   { en: 'Where they appear',                                                   el: 'Πού εμφανίζεται' },
 
         // ── Edit-existing mode › Scenes list ───────────────────────────
         'hub.ee.scene.empty':      { en: 'No scenes/locations defined.',                                        el: 'Δεν έχουν οριστεί σκηνές/σταθμοί.' },
@@ -2285,7 +2287,9 @@
         'hub.ee.dp.removeOption':  { en: 'Remove option',                                                       el: 'Αφαίρεση επιλογής' },
         'hub.ee.dp.answerCleared': { en: 'The correct answer has been cleared.',                               el: 'Η σωστή απάντηση διαγράφηκε.' },
         'hub.ee.checkingOff':      { en: 'Automatic checking is off for station {n}.',                         el: 'Ο αυτόματος έλεγχος είναι απενεργοποιημένος στον σταθμό {n}.' },
-        'hub.ee.elStale':          { en: 'Greek not updated',                                                   el: 'Τα ελληνικά δεν ενημερώθηκαν' },
+        'hub.ee.el':               { en: 'Greek',                                                               el: 'Ελληνικά' },
+        'hub.ee.elStale':          { en: 'still the old text',                                                  el: 'λένε ακόμη το παλιό κείμενο' },
+        'hub.ee.englishOnly':      { en: 'The story is in English only. Under each text you can add the Greek.', el: 'Η ιστορία είναι μόνο στα αγγλικά. Κάτω από κάθε κείμενο μπορείτε να προσθέσετε τα ελληνικά.' },
 
         // ── Edit-existing mode › Vocabulary list ───────────────────────
         'hub.ee.vocab.empty':      { en: 'No vocabulary terms.',                                            el: 'Δεν υπάρχουν όροι λεξιλογίου ακόμη.' },

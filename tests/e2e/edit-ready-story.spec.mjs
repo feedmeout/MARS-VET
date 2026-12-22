@@ -78,3 +78,54 @@ test('a template says all it has to say, and plans the story under the name on i
     await expect(banner).toContainText(name);
     for (const part of ['Σταθμός 1:', 'Σταθμός 2:', 'Εργασία γραφής:', 'Βασική γλωσσική εστίαση:']) await expect(banner).toContainText(part);
 });
+
+test('a text changed in both languages keeps both, in every kind of field', async ({ page }) => {
+    const box = (field) => page.locator(field).locator('xpath=following-sibling::details[1]');
+    const fields = [
+        [1, '#edit-name-en'], [1, '#edit-desc-en'],
+        [2, '#edit-panel-2 input[data-i18n-placeholder="hub.ee.char.ph.role"] >> nth=0'], [2, '#edit-char-says-0'],
+        [3, '#edit-panel-3 input >> nth=0'], [3, '#edit-panel-3 textarea[lang="en"] >> nth=0'],
+        [4, '#edit-collab-navigator'], [4, '#edit-panel-4 input[data-index="0"]:not([data-option])'], [4, '#edit-panel-4 input[data-option="1"] >> nth=0'],
+        [5, '#edit-writing-instructions'], [6, '#vocab-edit-list input >> nth=1'],
+    ];
+    const open = async () => {
+        await page.locator('#btn-edit-story').click();
+        await page.locator('#edit-scenario-select').selectOption({ index: 2 });
+        await expect(page.locator('#save-status')).toHaveText(/Editing/);
+    };
+    await open();
+    for (const [i, [tab, field]] of fields.entries()) {
+        await page.locator(`.edit-tab[data-tab="${tab}"]`).click();
+        await expect(box(field)).not.toHaveAttribute('open');
+        await page.locator(field).fill('New text ' + i);
+        await expect(box(field).locator('summary')).toHaveText(/still the old text/);
+        await box(field).locator('textarea').fill('Νέο κείμενο ' + i);
+        await expect(box(field).locator('small')).toBeHidden();
+    }
+    const places = page.locator('#edit-characters-list select');
+    await page.locator('.edit-tab[data-tab="2"]').click();
+    await expect(places.nth(2), 'the owner stands at the second station only').toHaveValue('2');
+    await places.nth(1).selectOption('2');
+    await places.nth(2).selectOption('0');
+    // Only the English of the second scene's name: its Greek is asked for again on another day.
+    await page.locator('.edit-tab[data-tab="3"]').click();
+    await page.locator('#edit-panel-3 input').nth(1).fill('Yard');
+    await page.locator('[data-on-click="saveScenarioChanges()"]').click();
+    await expect(page.locator('#save-status')).toHaveText(/Saved!/);
+
+    await page.reload();
+    await openEditor(page);
+    await open();
+    for (const [i, [tab, field]] of fields.entries()) {
+        await page.locator(`.edit-tab[data-tab="${tab}"]`).click();
+        await expect(page.locator(field)).toHaveValue('New text ' + i);
+        await expect(box(field).locator('textarea')).toHaveValue('Νέο κείμενο ' + i);
+        await expect(box(field).locator('small')).toBeHidden();
+    }
+    await expect(places.nth(1)).toHaveValue('2');
+    await expect(places.nth(2)).toHaveValue('0');
+    await page.locator('.edit-tab[data-tab="3"]').click();
+    await expect(box('#edit-panel-3 input >> nth=1').locator('summary')).toHaveText(/still the old text/);
+    await page.locator('.mv-lang-opt[data-lang="el"]:visible').first().click();
+    await expect(page.locator('#edit-scenario-select option:checked')).toHaveText(/Νέο κείμενο 0/);
+});
