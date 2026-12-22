@@ -320,6 +320,9 @@ Key behaviours, all in `ar-app/hub.html`:
   `loadActiveSession` asks the attention rail to re-check
   (`AttentionQueue.refresh`), so after sign-in the rail does not wait for its
   next 20 s tick to see a session the cloud lookup just found.
+  `mcUpdateSessionUI` asks for the same whenever the lesson or its state is
+  another one than before (`mcRefreshAttnRail`), so a card of a lesson that ended
+  does not stay beside the new one until that tick.
 - **Class deletion** ends the class's live session first and **aborts the delete**
   if the end is not server-confirmed (`endSessionForDeletedClass` →
   `mcSettingsDeleteClass`). Deleting first would strand an ACTIVE doc no UI
@@ -411,7 +414,9 @@ measures it at 390 px and checks a 1366 px laptop keeps its layout.
   re-renders via `AppState.onClassChange`.
 - **"+ New class"** (`mcV2SubmitCreateClass`): name (uniqueness-checked,
   "Default Class" reserved), Subject/Track (built-in HVAC/Tourism plus registry
-  subjects), **research condition** (`AR_ASYMMETRIC | AR_SYMMETRIC |
+  subjects; none is picked in advance, since a class keeps its subject, unless the
+  form was opened for one, and Create class asks for it; what the form refuses
+  stands under its field), **research condition** (`AR_ASYMMETRIC | AR_SYMMETRIC |
   PAPER_ASYMMETRIC | PAPER_SYMMETRIC`, or not assigned; condition radios),
   starting week (0 = training … 6), CEFR level (`#mc-v2-new-cefr`, A1–B2, default
   B1; stored only when it differs, and kept under a research condition, since

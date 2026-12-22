@@ -469,6 +469,8 @@
         'hub.mc.create.errNameExists':   { en: 'A class with the same name already exists.',                        el: 'Υπάρχει ήδη τάξη με αυτό το όνομα.' },
         'hub.mc.create.errNameReserved': { en: '"Default Class" is reserved for the built-in testing sandbox — pick another name.',
                                            el: 'Το «Default Class» είναι δεσμευμένο για την ενσωματωμένη δοκιμαστική τάξη — διαλέξτε άλλο όνομα.' },
+        'hub.mc.create.errSubjectRequired': { en: 'Choose a subject.',
+                                           el: 'Διαλέξτε ειδικότητα.' },
         'hub.mc.create.errWeekRange':    { en: 'Starting week must be between 0 (training) and 6.',               el: 'Η εβδομάδα έναρξης πρέπει να είναι από 0 (εκπαίδευση) έως 6.' },
         // ⚠ THE GREEK AWAITS A NATIVE SPEAKER'S REVIEW
         // (never rendered).

@@ -141,5 +141,12 @@ test('Help opens each screen of the path', async ({ page }) => {
     await go(3);
     await expect(page.locator('#sb-scenario-select')).toBeVisible();
     await go(4);
-    await expect(page.getByRole('form', { name: 'New class' })).toBeVisible();
+    const form = page.getByRole('form', { name: 'New class' });
+    await expect(form).toBeVisible();
+    // No subject is picked in advance: a class keeps the one it starts with.
+    await expect(form.locator('input[name="mc-v2-track"]:checked')).toHaveCount(0);
+    await form.getByLabel('Class name').fill('Lab A');
+    await form.getByRole('button', { name: 'Create class', exact: true }).click();
+    await expect(form.locator('#mc-v2-track-options + [role="alert"]')).toHaveText('Choose a subject.');
+    await expect(form.locator('#mc-v2-track-options + [role="alert"]')).toBeInViewport();
 });
