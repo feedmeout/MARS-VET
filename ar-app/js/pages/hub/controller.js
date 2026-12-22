@@ -8028,7 +8028,9 @@
             const startTime = new Date(currentSession.startTime);
             const elapsed = Math.floor((Date.now() - startTime.getTime()) / 1000 / 60);
             const stateColor = currentSession.state === SESSION_STATES.LOCKED ? '#C22D23' : '#1F7A4D';
-            const stateText = currentSession.state === SESSION_STATES.LOCKED ? hubT('hub.mc.session.locked', 'LOCKED') : hubT('hub.mc.session.active', 'ACTIVE');
+            const timeIsUp = currentSession.state === SESSION_STATES.LOCKED && AppState.lessonTimeIsUp(currentSession);
+            const stateText = timeIsUp ? hubT('hub.mc.session.timeUp', 'TIME IS UP')
+                : currentSession.state === SESSION_STATES.LOCKED ? hubT('hub.mc.session.locked', 'LOCKED') : hubT('hub.mc.session.active', 'ACTIVE');
             const stateIcon = currentSession.state === SESSION_STATES.LOCKED
                 ? '<span class="micon micon-lock" aria-hidden="true"></span>'
                 : '<span class="micon micon-lock-open" aria-hidden="true"></span>';
@@ -8039,7 +8041,9 @@
             // 24-hour HH:MM, whatever the browser's language (a Greek browser
             // would print "μ.μ." in the English hub).
             const hhmm = (d) => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-            let clockLine = hubT('hub.mc.session.running', 'Running {n} min').replace('{n}', Math.max(0, elapsed));
+            let clockLine = timeIsUp
+                ? hubT('hub.mc.session.timeUpLine', 'The reports the teams were writing in the app were sent as they stood. Press End Session to close the session or to start another one.')
+                : hubT('hub.mc.session.running', 'Running {n} min').replace('{n}', Math.max(0, elapsed));
             if (currentSession.autoLockAfterMinutes && currentSession.state === SESSION_STATES.ACTIVE) {
                 const lockAt = new Date(startTime.getTime() + currentSession.autoLockAfterMinutes * 60000);
                 if (lockAt.getTime() > Date.now()) {

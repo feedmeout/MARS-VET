@@ -21,6 +21,13 @@ import { withMV } from './source.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'attention-queue.js');
 const code = readSource(SRC, 'utf8');
+const SPEC = JSON.parse(readSource(resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'attention-spec.json'), 'utf8'));
+// The pages' own answer to "has the lesson's time run out?".
+const appState = (() => {
+    const w = {};
+    vm.runInNewContext(readSource(resolve(here, '..', '..', 'ar-app', 'js', 'app-state.js'), 'utf8'), { window: w, Date, Number });
+    return w.AppState;
+})();
 
 const MIN = 60 * 1000;
 
@@ -42,7 +49,7 @@ function loadQueue({ storage = {}, teams = [] } = {}) {
         // The queue delegates class → spec-id resolution to the shared
         // AppState helper (js/app-state.js, loaded on hub + dashboard
         // pages). Fixtures use the Default Class, which resolves to C00.
-        AppState: { getClassSpecId: (name) => (name ? 'C00' : null) },
+        AppState: { getClassSpecId: (name) => (name ? 'C00' : null), lessonTimeIsUp: appState.lessonTimeIsUp },
         localStorage,
         location: { pathname: '/hub.html', href: '' },
     };
@@ -72,6 +79,18 @@ function loadQueue({ storage = {}, teams = [] } = {}) {
     ctx.globalThis = ctx;
     vm.runInNewContext(code, withMV(ctx));
     return { api: win.AttentionQueue, store, win, doc, calls };
+}
+
+/** Put the panel on a stub page; returns a reader of what it draws. */
+function draw(api) {
+    let html = '';
+    api._state.spec = SPEC;
+    api._state.mountEl = {
+        set innerHTML(v) { html = v; }, get innerHTML() { return html; },
+        contains: () => false, querySelector: () => null,
+    };
+    api.dismiss('nothing');      // the shortest way to a refresh
+    return () => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
 }
 
 function sessionFixture(now, overrides = {}) {
@@ -162,8 +181,8 @@ test('cross-session: fresh signals from ANOTHER class cannot keep a stale locked
 
 test('cross-session: the session\'s OWN class activity still keeps it alertable', () => {
     // Mirror case: identical stale locked session, but the fresh draft comes
-    // from the session class's team (matched by team id or code) — the class is
-    // genuinely running long, so the not-unlocked card must stay live.
+    // from the session class's team (matched by team id or code): the lesson
+    // is current. Its time is long over, so there is nothing to unlock.
     const now = Date.now();
     const stale = sessionFixture(now, {
         startTime: new Date(now - 825 * MIN).toISOString(),
@@ -184,8 +203,7 @@ test('cross-session: the session\'s OWN class activity still keeps it alertable'
         'own-class draft (matched via team code) must count as evidence');
     api._test.computeSignals();
     assert.equal(api._state.sessionCurrent, true);
-    assert.ok(api._state.signals.some((s) => s.signal === 'not-unlocked'),
-        'the genuinely long-running locked class keeps its not-unlocked card');
+    assert.deepEqual(Array.from(api._state.signals, (s) => s.signal), []);
 });
 
 test('an ended session is never alertable, whatever its timestamps', () => {
@@ -231,7 +249,7 @@ test('active session: not-joined fires for an unfilled configured team', () => {
 test('locked session: progress signals are suppressed, not-unlocked owns it', () => {
     const now = Date.now();
     const session = sessionFixture(now, {
-        startTime: new Date(now - 45 * MIN).toISOString(),
+        startTime: new Date(now - 35 * MIN).toISOString(),
         state: 'locked',
         lockedAt: new Date(now - 5 * MIN).toISOString(),
     });
@@ -261,6 +279,69 @@ test('not-unlocked respects its 3-minute threshold', () => {
         state: 'locked', lockedAt: new Date(now - 5 * MIN).toISOString(),
     });
     assert.equal(api._test.evalNotUnlocked(locked5, [], now).length, 1);
+});
+
+test('after the lesson\'s time there is nothing to unlock, and the panel says so', () => {
+    // Every phone goes by the lesson's own clock and stays locked at its end.
+    // "Unlock now" stood there for two hours after each lesson, and pressing it
+    // said that students could send again.
+    const now = Date.now();
+    const cases = {
+        'locked by the clock': { startTime: new Date(now - 45 * MIN).toISOString(), lockedAt: new Date(now - 5 * MIN).toISOString() },
+        'paused, and the time ran out': { startTime: new Date(now - 45 * MIN).toISOString(), lockedAt: new Date(now - 15 * MIN).toISOString() },
+        'by the clock students go by': { startTime: 'unreadable', liveStartTimeMs: now - 41 * MIN, lockedAt: new Date(now - 5 * MIN).toISOString() },
+    };
+    for (const [what, over] of Object.entries(cases)) {
+        const { api } = loadQueue({});
+        assert.equal(api._test.evalNotUnlocked(sessionFixture(now, { state: 'locked', ...over }), [], now).length, 0, what);
+    }
+    const timeUp = sessionFixture(now, { state: 'locked', ...cases['locked by the clock'] });
+    const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(timeUp) }, teams: [teamFixture()] });
+    const text = draw(api);
+    assert.match(text(), /Time is up The reports the teams were writing in the app were sent as they stood\. End closes the session\. The session time is up/);
+    assert.doesNotMatch(text(), /making progress|Unlock|Live/);
+
+    // The card was on screen when the time ran out: the press writes nothing.
+    let asked = 0;
+    win.unlockClassSession = () => { asked++; return true; };
+    api._test.handleAction('unlock-now', {});
+    assert.equal(asked, 0);
+});
+
+test('without a connection no team is judged, and a card can still be put away', () => {
+    const now = Date.now();
+    const session = sessionFixture(now, { startTime: new Date(now - 30 * MIN).toISOString() });
+    const four = teamFixture({ members: ['a', 'b', 'c', 'd'] });
+    const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(session) }, teams: [four] });
+    api._state.eventsLoaded = true;
+    api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'hotspot_tap', timestamp: new Date(now - 2 * MIN).toISOString() });
+    const text = draw(api);
+    assert.match(text(), /All teams making progress/, 'precondition: a team at work');
+
+    // Seven silent minutes later: the rule would name the team as stuck.
+    api._caches.recentEvents[0].timestamp = new Date(now - 9 * MIN).toISOString();
+    win.MARSVET_Connection = { offlineSince: new Date(2026, 11, 23, 10, 42).getTime(), backAt: 0 };
+    api.dismiss('nothing');
+    assert.equal(api._state.signals.length, 0);
+    assert.equal(api.stuckTeams(), null, 'no reading, so the live page changes nothing either');
+    assert.match(text(), /No news from the teams The page has lost its connection/);
+    assert.match(text(), /No connection since \S*10:42/);
+
+    // Back again: what was held up arrives first, and then the rules go on.
+    win.MARSVET_Connection = { offlineSince: null, backAt: Date.now() - 5000 };
+    api.dismiss('nothing');
+    assert.equal(api._state.signals.length, 0);
+    assert.match(text(), /Live/);
+    win.MARSVET_Connection.backAt = Date.now() - 25_000;
+    api.dismiss('nothing');
+    assert.deepEqual(Array.from(api._state.signals, (s) => s.signal), ['team-stuck']);
+
+    // The connection goes with a card on screen: the card stays, and goes when dismissed.
+    win.MARSVET_Connection = { offlineSince: Date.now(), backAt: 0 };
+    api.dismiss('nothing');
+    assert.match(text(), /Test Team \(MARS-1234\)/);
+    api.dismiss('team-stuck:team_1');
+    assert.equal(api._state.signals.length, 0);
 });
 
 test('team-stuck still fires for a team that has actually gone quiet', () => {

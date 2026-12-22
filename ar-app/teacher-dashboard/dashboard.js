@@ -309,6 +309,8 @@ const Dashboard = {
             this.checkAlerts();
             this.updateKPIs();
             this.renderGroups();
+            // The time can run out during a pause, and Unlock goes with it.
+            this.updateSessionLockUI();
         }, 30000);
 
         // mount the teacher attention queue into the
@@ -351,6 +353,10 @@ const Dashboard = {
         if (!this._langWired && typeof document.addEventListener === 'function') {
             this._langWired = true;
             document.addEventListener('marsvet-language-changed', () => this.relabel());
+            document.addEventListener('marsvet-connection', () => {
+                if (this._connStatus) this.updateConnectionStatus(this._connStatus);
+                this.updateAlertBar();
+            });
         }
         // The rail's drafts listener has delivered: the cards' writing line
         // and "Last active" read it. They waited for the team's next
@@ -433,9 +439,21 @@ const Dashboard = {
 
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         this._connStatus = status;
-        dot.className = 'status-dot ' + status;
-        text.textContent = status === 'online' ? T('dash.conn.online', 'Connected') :
+        const lost = !!this._connectionLostSince();
+        dot.className = 'status-dot ' + (lost ? 'offline' : status);
+        statusEl.classList.toggle('connection-lost', lost);
+        text.textContent = lost ? T('dash.conn.lost', 'No connection') :
+                          status === 'online' ? T('dash.conn.online', 'Connected') :
                           status === 'connecting' ? T('dash.conn.connecting', 'Connecting...') : T('dash.conn.offline', 'Offline');
+    },
+
+    /**
+     * Connected once, and no answer from the platform since then
+     * (js/connection-watch.js): the time of the last answer, or null.
+     */
+    _connectionLostSince() {
+        const c = window.MARSVET_Connection;
+        return (this._connStatus === 'online' && c && c.offlineSince) || null;
     },
 
     /**
@@ -929,6 +947,12 @@ const Dashboard = {
         this._sessionAutoLockTimer = setTimeout(
             () => this._autoLockExpiredSession(),
             Math.max(0, remaining));
+    },
+
+    /** js/app-state.js: over for every student, whatever the state says. */
+    _lessonTimeIsUp(session) {
+        const app = window.AppState;
+        return !!(app && typeof app.lessonTimeIsUp === 'function' && app.lessonTimeIsUp(session));
     },
 
     /** @private */
@@ -2275,6 +2299,10 @@ const Dashboard = {
      * Check alerts for a specific group
      */
     checkGroupAlerts(group) {
+        // Without a connection nothing comes from any team, so there is
+        // nothing to judge; what was raised before it stays.
+        if (window.MARSVET_Connection && window.MARSVET_Connection.offlineSince) return;
+
         // Stuck: the attention rail's rule, read from the rail
         // (AttentionQueue.stuckTeams): nothing from the team for 5 minutes.
         // Timing the group at its station from when the page first saw it would
@@ -2473,8 +2501,9 @@ const Dashboard = {
         );
         const alertBar = document.getElementById('alert-bar');
         const alertBarInner = document.getElementById('alert-bar-inner');
+        const lostSince = this._connectionLostSince();
 
-        if (activeAlerts.length === 0) {
+        if (activeAlerts.length === 0 && !lostSince) {
             alertBar.classList.remove('active');
             return;
         }
@@ -2497,7 +2526,17 @@ const Dashboard = {
         const overflowChip = overflow > 0
             ? `<div class="alert-item alert-overflow" style="opacity: 0.85; font-style: italic;">${T('dash.alert.more', `+${overflow} more`, { n: overflow })}</div>`
             : '';
-        alertBarInner.innerHTML = items + overflowChip;
+        // First of all, that nothing on the page is live any more.
+        const core = window.MarsI18n || null;
+        const clock = !lostSince ? '' : core && typeof core.formatTime === 'function' ? core.formatTime(lostSince)
+            : new Date(lostSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const lost = lostSince
+            ? `<div class="alert-item alert-note">
+                <span><span class="micon micon-wifi-off" aria-hidden="true"></span></span>
+                <span>${T('dash.conn.lostSince', 'No connection since {time}. The teams are shown as they were then.', { time: clock })}</span>
+            </div>`
+            : '';
+        alertBarInner.innerHTML = lost + items + overflowChip;
     },
 
     /**
@@ -3622,6 +3661,8 @@ const Dashboard = {
     async unlockCurrentSession() {
         const session = this.classSession;
         if (!session || !session.sessionId || session.state === 'ended') return;
+        // The time ran out while the button was on screen.
+        if (this._lessonTimeIsUp(session)) { this.updateSessionLockUI(); return; }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
         // Same order as lock: confirm on the server, then adopt. Showing
@@ -3900,10 +3941,13 @@ const Dashboard = {
             if (endBtn) endBtn.style.display = 'inline-flex';
 
             if (session.state === 'locked') {
-                statusBadge.textContent = T('dash.status.locked', 'Locked');
+                // Once the time has run out the lesson is over on every phone,
+                // and there is nothing left to unlock.
+                const over = this._lessonTimeIsUp(session);
+                statusBadge.textContent = over ? T('dash.status.timeUp', 'Time is up') : T('dash.status.locked', 'Locked');
                 statusBadge.className = 'session-status locked';
                 lockBtn.style.display = 'none';
-                unlockBtn.style.display = 'inline-flex';
+                unlockBtn.style.display = over ? 'none' : 'inline-flex';
             } else {
                 statusBadge.textContent = T('dash.status.active', 'Active');
                 statusBadge.className = 'session-status active';

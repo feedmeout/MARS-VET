@@ -148,7 +148,7 @@
       "actions": [
         { "id": "unlock-now",  "kind": "primary", "label": { "en": "Unlock now", "el": "Ξεκλείδωμα τώρα" } }
       ],
-      "trigger": "classSession.state === 'locked' for > 3 min (within the staleness window)"
+      "trigger": "classSession.state === 'locked' for > 3 min, before the session's time has run out"
     }
   },
 

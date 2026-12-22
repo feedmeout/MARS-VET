@@ -308,6 +308,15 @@ Key behaviours, all in `ar-app/hub.html`:
   queue's "Unlock now" can report honestly. The Session pane itself renders only
   **End** — Lock/Unlock were removed because the shared clock auto-locks
   (`#mc-active-session-controls`; see the comment beside it).
+- **The end of the lesson's time.** Every student's device goes by the lesson's
+  own clock (`liveStartTimeMs + durationMs`): at its end the device hands in the
+  open report as it stands and stays locked, whatever the doc's state says. A
+  Lock before it is a pause, which Unlock ends; after it Unlock opens nothing.
+  `AppState.lessonTimeIsUp(session)` answers for both teacher pages: the hub's
+  Session tab and the live dashboard's badge then say "Time is up" in place of
+  "Locked", the dashboard's Unlock goes, and the attention queue raises no
+  "Unlock now" card. Until 23 Dec 2026 both pages offered Unlock for as long as the
+  session stayed locked, and told the teacher that students could send again.
 - **Recovery and live-follow.** `loadActiveSession()` reads the
   localStorage record (shape-checked; foreign-teacher records dropped), then
   queries `classSessions` for the teacher's newest active/locked doc —
@@ -1121,7 +1130,7 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 
 - **Header**: a **← Back to <class>** link (`_renderHeaderContext`; before it
   leaves, `rememberClassForHub` makes the class the hub's chosen one); connection
-  status; live session code `MARS-XXXX` with an
+  status (below); live session code `MARS-XXXX` with an
   Active/Locked badge; elapsed timer from `classSessions.startTime` (em-dash when
   none); buttons that keep their words at every width, **Start session / Lock /
   Unlock / End / Message all / Export**. Lock's confirmation says it pauses
@@ -1139,6 +1148,13 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
   `analytics/teacher-dashboard.html#research-export` in a new tab, where the
   Research Export panel opens on arrival — the research tables and the paper arm's
   observer-coding export, one click from the live view.
+  The status reads "Connected" once the page has opened, and "No connection" from
+  the moment the platform stops answering: `js/connection-watch.js` asks for
+  `/version.json` at every online, offline and focus signal and twice a minute, and
+  announces each change (`marsvet-connection`). The strip under the header then
+  says since when, and that the teams are shown as they were at that time. While it
+  lasts no alert is raised about a team, and the page goes on by itself when the
+  connection is back.
   On a phone (up to 600 px) the header is four short rows: the way back beside
   the language switch, the title and its connection, the session code, then
   the buttons side by side, each an icon over its word.
@@ -1347,6 +1363,11 @@ all" respects the active urgency filter.
   team-stuck card is raised and `stuckTeams()` returns null. `stuckTeams()` is the
   rule's reading for the dashboard's stuck alert: the teams `evalTeamStuck`
   names now, a dismissed card's team included.
+- Without a connection (`window.MARSVET_Connection`, `js/connection-watch.js`)
+  nothing arrives from any team, and the rules would name them all as stuck. So the
+  queue judges nothing until 20 s after the connection is back: the cards stay as
+  they were, a card can still be dismissed, `stuckTeams()` returns null, and the
+  footer and the empty panel say that the page has no connection.
 - All snapshots pass the erasure filter.
 
 ### Signals
@@ -1360,7 +1381,7 @@ submission-flagged`.
 | `help-requested` | high | a `help-requests` doc created after session start; shows team, role and the note | **Mark resolved** → deletes the doc |
 | `permission-denied` | high | a `client_errors` doc in the session window containing `NotAllowedError`; headline "browser permission blocked" | **Send fix steps** → hint "Allow the site in your browser's site settings, then reload the page." (+ `textEl`) with Chrome's site-settings support URL, to the team, or to every joined team when the error carries no team id |
 | `not-joined` | high | session **active**, at least 8 min in (`SESSION_START_GRACE_MIN`), and a team has fewer members than `max(maxSize, roster length)` — so a fully-rostered team nobody could join still fires | **Show class code** (display + clipboard; there is no push channel to someone not in the app); **Reassign role** → opens My Classes → Teams |
-| `not-unlocked` | high | session state `locked` for at least 3 min (`NOT_UNLOCKED_THRESHOLD_MIN`) | **Unlock now** → `window.unlockClassSession()` on the hub, awaiting its boolean, or a direct `classSessions` update on the standalone dashboard |
+| `not-unlocked` | high | session state `locked` for at least 3 min (`NOT_UNLOCKED_THRESHOLD_MIN`) and the lesson's time not over | **Unlock now** → `window.unlockClassSession()` on the hub, awaiting its boolean, or a direct `classSessions` update on the standalone dashboard |
 | `team-stuck` | med | session active; team has members; nothing from the team since the start for at least 5 min: no event of any kind, no change to its open draft, no help request, no report (a team that has done nothing at all: 10 min from the start). Until 3 Dec 2026 the rule timed the team at its station (10 min without a new location and 5 without a hotspot), which flagged teams at work at one station. **PAPER-arm teams are excluded** (`isPaperArmTeam`) — they emit no AR telemetry, and flagging them permanently would bias teacher attention by study arm. The live dashboard's stuck alert reads the same rule (`stuckTeams`). Headline "may be stuck"; detail: "Nothing from the team for {minutes} minutes: no clue opened, nothing shared, no writing. They may need help." | **Send hint** → hint doc to the team: "Teacher hint: open AR View again and look closely — there may be clues you missed." (+ `textEl`, `kind: 'location'`) |
 | `idle-writer` | med | session active; a `teamDrafts` doc for the current class, not submitted, updated after session start, idle at least 5 min (`IDLE_WRITER_THRESHOLD_MIN`) | **Send nudge** → `nudges` doc "Keep going — you are on the right track." (+ `textEl`); **Add scaffolding** (spec id `add-scaffolding`) → `interventions` `{kind:'scaffolding-bump', delta: 1}`, the document the dashboard's HIGH button writes: full writing support for the current lesson, which the dashboard's LOW takes back off |
 | `collab-dropping` | low | session active for at least 10 min; an **AR-arm** team (paper teams log no app telemetry) where a role that acted earlier in the session (contribution, vote, share or hotspot tap) has logged nothing in the last 10 min while its teammates logged at least 3 contributions — `evalCollabDropping` over the events cache, the same rule (`js/collab-trend.js`) as the dashboard's per-team alert. Detail names the quiet role(s) in the teacher's language | **Nudge turn-taking** (`nudge-turns`) → hint doc to the team: "Teacher note: make sure every role gets a turn — ask your quietest teammate what their role found." (+ `textEl`) |
