@@ -138,6 +138,11 @@
             },
         };
 
+        // Which key gave which words. A message still on screen when the teacher
+        // switches language is said again from its key; looked up by its words it
+        // could come from a students' entry, the same English over other Greek.
+        const saidFrom = new Map();
+
         // Resolve an i18n key from window.LoginI18n if loaded (falling back
         // to the page-local map above), otherwise fall back to a hardcoded
         // English default — same shape as joinI18n in student-login.html.
@@ -145,7 +150,9 @@
             const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
             const entry = (window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key]) ||
                 PAGE_I18N[key];
-            return (entry && (entry[lang] || entry.en)) || fallback;
+            const words = (entry && (entry[lang] || entry.en)) || fallback;
+            saidFrom.set(words, key);
+            return words;
         }
 
         // SHA-256 hash helper (browser-native crypto.subtle).
@@ -183,13 +190,6 @@
         function showConnectionUnavailable() {
             try {
                 if (!document.body) return;
-                const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
-                    && window.LoginI18n.getLanguage() === 'el');
-                const title = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
-                                 : 'Cannot reach the sign-in service';
-                const body = el
-                    ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Ελέγξτε τη σύνδεσή σας ή το δίκτυο του σχολείου και ανανεώστε τη σελίδα.'
-                    : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.';
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
                 // pointer-events:none — informational strip; as a fixed top
@@ -201,9 +201,19 @@
                     + 'pointer-events:none;'
                     + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
                 const strong = document.createElement('strong');
-                strong.textContent = title;
                 const span = document.createElement('span');
-                span.textContent = ' ' + body;
+                const say = () => {
+                    const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
+                        && window.LoginI18n.getLanguage() === 'el');
+                    strong.textContent = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
+                                            : 'Cannot reach the sign-in service';
+                    span.textContent = ' ' + (el
+                        ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Ελέγξτε τη σύνδεσή σας ή το δίκτυο του σχολείου και ανανεώστε τη σελίδα.'
+                        : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.');
+                };
+                say();
+                // Said again when the teacher switches language.
+                document.addEventListener('marsvet-language-changed', say);
                 bar.appendChild(strong);
                 bar.appendChild(span);
                 document.body.appendChild(bar);
@@ -493,6 +503,11 @@
         document.addEventListener('marsvet-language-changed', () => {
             const screen = document.getElementById('verify-screen');
             if (screen && screen.classList.contains('active')) renderVerifyNote();
+            // The message on screen too: a teacher who cannot read it presses
+            // the switch.
+            const alert = document.getElementById('alert');
+            const key = saidFrom.get(alert.textContent);
+            if (key) alert.textContent = tT(key, alert.textContent);
         });
 
         // UI Functions

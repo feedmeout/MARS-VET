@@ -3577,6 +3577,10 @@
             const titleEl = document.getElementById('mc-detail-title');
             const subtitleEl = document.getElementById('mc-detail-subtitle');
             if (!titleEl || !subtitleEl) return;
+            // hub.html marks the title with its "Select a class" words. The
+            // script writes it from here on: with the mark left, a language
+            // switch put those words over the open class's name.
+            titleEl.removeAttribute('data-i18n');
 
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             mcMarkClassOpen(selected);
@@ -8220,6 +8224,12 @@
                 return;
             }
 
+            // A new name typed and not saved yet stays when the pane is drawn
+            // again: a language switch, another setting changed, another tab.
+            const nameField = document.getElementById('mc-settings-rename-input');
+            const typedName = nameField && nameField.defaultValue === selected && nameField.value !== selected
+                ? nameField.value : '';
+
             const classes = getClasses() || [];
             const cls = classes.find(c => c.name === selected);
             const currentWeek = cls && Number.isInteger(cls.week) ? cls.week : 1;
@@ -8455,6 +8465,7 @@
                     </section>
                 </div>
             `;
+            if (typedName) document.getElementById('mc-settings-rename-input').value = typedName;
         }
 
         function mcSettingsShowStatus(elId, msg, type) {
@@ -10526,6 +10537,9 @@
                     const gid = 'g' + i;
                     window._mcGradingGroups[gid] = {
                         eventIds,
+                        // The report by its first submission, which stays the
+                        // same from load to load; a gid does not.
+                        report: eventIds[eventIds.length - 1],
                         teamName: g.teamName || null,
                         teamId: (g.teamKey && g.teamKey !== canonical.who) ? g.teamKey : null,
                         suggested,
@@ -10700,6 +10714,7 @@
                         `;
                     }).join('');
                 }
+                if (window._mcGradeDrafts) mcReopenGradeRows();
                 // What names the students above (mcGradingStudentName), the
                 // class's teams and its student list, is read when its Teams
                 // tab opens. A teacher who comes straight to Grading gets both
@@ -12702,6 +12717,21 @@
             document.getElementById(`data-tab-${tabName}`).classList.add('active');
         }
 
+        // The pane is drawn again on a language switch and on a visit to
+        // another tab, and an open grade form went with it, grade and feedback
+        // included. What is typed is kept by report (window._mcGradeDrafts), and
+        // the form opens again with it, in the page's language.
+        function mcReopenGradeRows() {
+            const groups = window._mcGradingGroups || {};
+            Object.keys(groups).forEach(gid => {
+                if (!window._mcGradeDrafts[groups[gid].report]) return;
+                // A graded report is a folded card.
+                const card = document.querySelector(`button[data-gid="${gid}"]`)?.closest('details');
+                if (card) card.open = true;
+                gradeTeamReport(gid);
+            });
+        }
+
         function mcGradeRow(msg, typed, opts) {
             const button = document.querySelector(`button[data-gid="${opts.gid}"]`);
             if (!button || button.disabled) return Promise.resolve(null);
@@ -12723,7 +12753,12 @@
                 note.value = opts.note.value;
                 cancel.textContent = hubT('hub.common.cancel', 'Cancel');
                 row.querySelector('[type="submit"]').textContent = opts.okText;
+                const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
+                const keep = () => { drafts[opts.report] = { value: input.value, note: note.value }; };
+                keep();
+                row.addEventListener('input', keep);
                 const close = answer => {
+                    delete drafts[opts.report];
                     row.remove();
                     button.disabled = false;
                     button.focus();
@@ -12738,9 +12773,12 @@
                 row.addEventListener('keydown', event => {
                     if (event.key === 'Escape') { event.preventDefault(); close(null); }
                 });
+                // A form that comes back by itself leaves the focus where the
+                // teacher has it.
+                const at = document.activeElement;
                 button.disabled = true;
                 button.insertAdjacentElement('afterend', row);
-                input.focus();
+                if (!at || at === button || at === document.body) input.focus();
             });
         }
 
@@ -12776,13 +12814,16 @@
                 return (isFinite(n) && n <= outOf) ? n + '/' + outOf : null;
             };
             // Keep the grade and feedback in one row until the grade is valid or the teacher cancels.
+            // A form that a redraw took away opens with what was typed in it.
+            const draft = (window._mcGradeDrafts || {})[group.report];
             let grade = null;
-            let typed = current || suggested;
-            let feedback = group.currentFeedback || '';
+            let typed = draft ? draft.value : (current || suggested);
+            let feedback = draft ? draft.note : (group.currentFeedback || '');
             let msg = gradeMsg;
             for (;;) {
                 const answer = await mcGradeRow(msg, typed, {
                     gid,
+                    report: group.report,
                     title: `${hubT('hub.mc.grading.gradeTeamTitle', 'Grade team report')} — ${teamLbl}`,
                     okText: hubT('hub.mc.grading.saveGrade', 'Save grade'),
                     note: { label: hubT('hub.mc.grading.enterFeedback', 'Feedback for the team (optional):'), value: feedback },
@@ -15270,7 +15311,7 @@
             // target element is absent / renders an empty state otherwise.
             try {
                 if (typeof mcRenderClassList === 'function') mcRenderClassList();
-                if (typeof mcV2RenderClassTabs === 'function') mcV2RenderClassTabs();
+                if (typeof mcRenderDetailHeader === 'function') mcRenderDetailHeader();   // the class's name and its tabs
                 if (typeof mcV2RenderClassScreen === 'function') mcV2RenderClassScreen();
                 if (typeof mcRenderActiveSubtab === 'function') mcRenderActiveSubtab();
             } catch (_) {}

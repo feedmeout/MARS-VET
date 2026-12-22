@@ -1,11 +1,12 @@
 /**
- * The teacher hub changes language in place, on the screen that is open.
+ * The teacher pages change language in place, on the screen that is open.
  *
  * Much of the hub is drawn by its scripts once, when a screen opens, and used
  * to stay in the language it was drawn in. Each test fills in such screens in
  * English, presses «ΕΛ» there and fails on any English left, words that never
  * had Greek included. It checks too that what the teacher chose and typed is
- * still there, and that «EN» leaves no Greek behind.
+ * still there, and that «EN» leaves no Greek behind. There and back, a screen
+ * says what it said before: words in the right language can be the wrong ones.
  *
  * What is typed here (S1, C1, …) counts as a code, not as English, and the
  * few examples for fields that take English stay English (EXAMPLES).
@@ -252,4 +253,80 @@ test('the forms and the print materials', async ({ page }) => {
     await speak(page, 'en');
     await expect(page.locator('#cards-scenario-select')).toHaveValue(kit);
     await expectEnglish(page, 'Printed station kits');
+});
+
+test('an open class keeps its name, and what is being typed in it', async ({ page }) => {
+    const tab = async (name) => { await page.locator(`#mc-class-tabs [role="tab"][data-tab="${name}"]`).click(); await settled(page); };
+    const words = () => page.locator('#my-classes').innerText();
+
+    // The class's name gave way to "Select a class to begin".
+    await page.locator('.mc-class-btn', { hasText: 'HVAC' }).click();
+    for (const name of ['settings', 'teams', 'session', 'grading']) {
+        await tab(name);
+        const before = await words();
+        expect(before).toContain('Demo · HVAC & Refrigeration');
+        await speak(page, 'el');
+        await expect(page.locator('#mc-detail-title .mc-class-label')).toContainText('Demo · HVAC & Refrigeration');
+        await speak(page, 'en');
+        await expect.poll(words, `the ${name} tab, after «ΕΛ» and «EN»`).toBe(before);
+    }
+
+    // A new name for the class, not saved yet.
+    await tab('settings');
+    await page.fill('#mc-settings-rename-input', 'N2');
+    await speak(page, 'el');
+    await expect(page.locator('#mc-settings-rename-input')).toHaveValue('N2');
+    await speak(page, 'en');
+
+    // A grade half written: its form closed, and the feedback was gone.
+    await tab('grading');
+    const form = page.locator('.mc-grade-row');
+    await page.getByRole('button', { name: 'Grade team report' }).first().click();
+    await expect(form.locator('input')).toBeFocused();
+    await form.locator('input').fill('15/20');
+    await form.locator('textarea').fill('F1');
+    await speak(page, 'el');
+    await expect(form.locator('input')).toHaveValue('15/20');
+    await expect(form.locator('textarea')).toHaveValue('F1');
+    await expect(form.locator('[type="submit"]')).toHaveText('Αποθήκευση βαθμού');
+    await tab('teams');
+    await tab('grading');
+    await expect(form.locator('textarea'), 'after another tab').toHaveValue('F1');
+    await form.locator('[data-act="cancel"]').click();
+    await speak(page, 'en');
+    await expect(page.getByRole('button', { name: 'Grade team report' }).first()).toBeEnabled();
+    await expect(form, 'a form the teacher closed stays closed').toHaveCount(0);
+});
+
+test('the live dashboard keeps the team the teacher chose', async ({ page }) => {
+    await page.locator('.mc-class-btn', { hasText: 'Tourism' }).click();
+    await page.locator('#mc-class-tabs [role="tab"][data-tab="session"]').click();
+    await page.locator('#mc-open-live-dashboard-btn').click();
+    await page.waitForURL(/teacher-dashboard\/index\.html/);
+    const card = page.locator('#groups-grid .group-card').first();
+    const team = await card.getAttribute('data-group-id');
+    await card.click();
+    const badge = page.locator('#selected-group-name');
+    await expect(badge).toHaveText(team);
+    for (const lang of ['el', 'en']) {
+        await speak(page, lang);
+        await expect(badge, `after «${lang}»: "None chosen" over an open team`).toHaveText(team);
+    }
+});
+
+test('a message on screen is said again in the new language', async ({ page }) => {
+    // As on a network that lets the pages through and not the sign-in service.
+    await page.addInitScript(() => {
+        sessionStorage.clear(); // not the demo
+        Object.defineProperty(window, 'IS_FIREBASE_CONFIGURED', { get: () => true, set() {} });
+    });
+    const strip = page.locator('body > [role="alert"]').last();
+    for (const url of ['/teacher-login.html', '/hub.html']) {
+        await page.goto(url);
+        await expect(strip, url).toContainText('Cannot reach the sign-in service');
+        await speak(page, 'el');
+        await expect(strip, url).toContainText(/^Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή Η σελίδα δεν μπόρεσε/);
+        await speak(page, 'en');
+        await expect(strip, url).toContainText('Check your connection or your school network');
+    }
 });

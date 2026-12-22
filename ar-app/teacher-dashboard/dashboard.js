@@ -386,8 +386,15 @@ const Dashboard = {
         try { this.renderGroups(); } catch (_) { /* no list yet */ }
         try {
             const id = this.selectedGroupId;
-            if (id && this.groups && this.groups[id]) this.updateGroupDetails(id);
-            else this._paintNoneChosen();
+            if (id && this.groups && this.groups[id]) {
+                // The page marks the badge "None chosen", and the switch has
+                // just written that over the chosen team's name.
+                const badge = document.getElementById('selected-group-name');
+                if (badge) badge.textContent = id;
+                this.updateGroupDetails(id);
+            } else {
+                this._paintNoneChosen();
+            }
             this._renderTeamPanelHead();
             this._renderTeamActions();
         } catch (_) { /* no panel yet */ }

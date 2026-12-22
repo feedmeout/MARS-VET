@@ -56,6 +56,7 @@ function loadTT(pageI18n, lang, sharedMap = {}) {
     const fn = src.slice(start, end + '\n        }'.length);
     const ctx = {
         PAGE_I18N: pageI18n,
+        saidFrom: new Map(),
         window: { LoginI18n: { getLanguage: () => lang, map: sharedMap } },
     };
     vm.createContext(ctx);
