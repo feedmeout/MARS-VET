@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hubSource, loadFn, loadUmd, MV_CORE } from './source.mjs';
+import { hubSource, loadFn, loadUmd, MV_CORE, repoSource } from './source.mjs';
 
 const HUB = hubSource();
 const { HubI18n } = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js'], {
@@ -60,6 +60,24 @@ test('a student who cannot join a team: the roster says which reason it was', ()
     assert.deepEqual(add('BBB'), { success: false, reason: 'onTeam', team: 'Alpha' });
     assert.deepEqual(add('AAA'), { success: false, reason: 'onTeam', team: 'Alpha' });
     assert.deepEqual(add('CCC'), { success: false, reason: 'gone', team: undefined });
+});
+
+test('Analytics asks the hub for a story’s name, and keeps the code where there is none', () => {
+    const SCENARIOS_DATA = { a: { scenarios: [{ id: 'a-01', name: { en: 'Doors', el: 'Πόρτες' } }] }, b: {}, own: { scenarios: [{ id: 'own-1', name: '<b>Mine' }] } };
+    const hubStoryNameOf = loadFn(HUB, 'hubStoryNameOf', { window: { SCENARIOS_DATA }, hubScenarioName: (s) => s.name.el || s.name });
+    assert.equal(hubStoryNameOf('gone-1'), '');
+    const LA = repoSource('ar-app/js/pages/analytics-dashboard/controller.js');
+    const cell = (window) => loadFn(LA, 'tdStoriesHtml', {
+        tdStoryName: loadFn(LA, 'tdStoryName', { window }), escapeHtml: (v) => String(v).replace(/</g, '&lt;'),
+    });
+    const framed = cell({ parent: { hubStoryNameOf } });
+    assert.equal(framed(['a-01', 'own-1']), 'Πόρτες · &lt;b>Mine');
+    assert.equal(framed(['gone-1']), '<span translate="no">gone-1</span>');
+    assert.equal(framed([undefined]), '-');
+    const alone = {}; alone.parent = alone;
+    assert.equal(cell(alone)(['a-01']), '<span translate="no">a-01</span>', 'the page opened on its own');
+    const foreign = { parent: new Proxy({}, { get() { throw new Error('another site'); } }) };
+    assert.equal(cell(foreign)(['a-01']), '<span translate="no">a-01</span>', 'in a frame on another site');
 });
 
 test('station cards name a story in the language asked for', () => {

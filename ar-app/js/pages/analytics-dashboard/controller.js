@@ -545,6 +545,22 @@
             return Object.prototype.hasOwnProperty.call(TD_I18N.el, 'td.level.' + id) ? tdT('td.level.' + id) : id;
         }
 
+        // A story by its name in the page's language. The hub around this frame
+        // holds the stories; opened on its own, or for a story that was taken
+        // down, the page shows the story's code. The exports keep the codes.
+        function tdStoryName(id) {
+            try {
+                const hub = window.parent;
+                return (hub !== window && typeof hub.hubStoryNameOf === 'function' && hub.hubStoryNameOf(id)) || '';
+            } catch (_) { return ''; } // the page around the frame is not ours
+        }
+        function tdStoriesHtml(ids) {
+            return ids.filter(Boolean).map((id) => {
+                const name = tdStoryName(id);
+                return name ? escapeHtml(name) : `<span translate="no">${escapeHtml(id)}</span>`;
+            }).join(' · ') || '-';
+        }
+
         // Return the current-language string for `key`, falling back to the
         // English entry and then to the supplied fallbackEn (or the key).
         function tdT(key, fallbackEn) {
@@ -626,6 +642,7 @@
             // badge, dynamic empty states) pick up the new language.
             try { renderAllPanels(Array.isArray(_lastMergedData) ? _lastMergedData : []); } catch (_) {}
             try { if (typeof loadSubmissions === 'function') loadSubmissions(); } catch (_) {}
+            try { if (currentViewedSubmission) fillSubmissionModal(currentViewedSubmission); } catch (_) {}
         }
 
         // One station-label list, built from the real station count.
@@ -1587,7 +1604,7 @@
                             <strong>${escapeHtml(d.session.teamName || tdT('td.modal.unknown'))}</strong><br>
                             <small style="color: var(--text-light)">${escapeHtml(tdRoleName(d.session.role))}${d.sessionCount > 1 ? ` · ${d.sessionCount} ${tdT('td.team.sessions')}` : ''}</small>
                         </td>
-                        <td translate="no">${escapeHtml([...(d.scenarios || [])].join(', ') || d.session.scenarioId || '-')}</td>
+                        <td class="story-cell">${tdStoriesHtml(d.scenarios && d.scenarios.size ? [...d.scenarios] : [d.session.scenarioId])}</td>
                         <td>
                             <div class="progress-bar" style="margin-bottom: 4px;">
                                 <div class="progress-fill progress-primary" style="width: ${progress}%"></div>
@@ -3220,7 +3237,7 @@
                                     <strong>${escapeHtml(s.teamName || tdT('td.modal.unknown'))}</strong><br>
                                     <small style="color: var(--text-light);">${escapeHtml(tdRoleName(s.role))}</small>
                                 </td>
-                                <td translate="no">${escapeHtml(s.scenarioId || '-')}</td>
+                                <td class="story-cell">${tdStoriesHtml([s.scenarioId])}</td>
                                 <td style="font-size: 0.85rem;">${escapeHtml(tdDateTime(s.timestamp))}</td>
                                 <td>${Number(s.wordCount) || 0}</td>
                                 <td>
@@ -3264,10 +3281,15 @@
             const submission = currentSubmissions[index];
             if (!submission) return;
             currentViewedSubmission = submission;
+            fillSubmissionModal(submission);
+            document.getElementById('grading-modal').style.display = 'flex';
+        }
 
+        // The window's words, said again when the language changes.
+        function fillSubmissionModal(submission) {
             document.getElementById('grade-team').textContent = submission.teamName || tdT('td.modal.unknown');
             document.getElementById('grade-role').textContent = tdRoleName(submission.role) || '-';
-            document.getElementById('grade-scenario').textContent = submission.scenarioId || '-';
+            document.getElementById('grade-scenario').innerHTML = tdStoriesHtml([submission.scenarioId]);
             document.getElementById('grade-time').textContent = tdDateTime(submission.timestamp);
             document.getElementById('grade-wordcount').textContent = submission.wordCount;
             document.getElementById('grade-content').textContent = submission.content || tdT('td.modal.noContent');
@@ -3283,8 +3305,6 @@
             } else {
                 gradeBanner.style.display = 'none';
             }
-
-            document.getElementById('grading-modal').style.display = 'flex';
         }
 
         function closeSubmissionModal() {

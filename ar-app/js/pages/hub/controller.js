@@ -17,6 +17,16 @@
             if (typeof n === 'string') return n;
             return (window.MarsI18n && typeof MarsI18n.pick === 'function') ? MarsI18n.pick(n) : (n.en || '');
         }
+        // The name of the story with this code, a teacher's own stories
+        // included; '' for a code the hub does not hold. The analytics
+        // dashboard asks for it from its frame (tdStoryName).
+        function hubStoryNameOf(id) {
+            for (const bucket of Object.values(window.SCENARIOS_DATA || {})) {
+                const hit = ((bucket && bucket.scenarios) || []).find((s) => s && s.id === id);
+                if (hit) return hubScenarioName(hit);
+            }
+            return '';
+        }
         // A sector of the catalogue (SCENARIOS_DATA key) by its subject's name
         // in Greek; in English the catalogue's own name, as before.
         function hubSectorLabel(specId, specData) {

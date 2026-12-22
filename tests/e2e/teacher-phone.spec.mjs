@@ -229,6 +229,8 @@ test('phone, in Greek: every control of the Content Library stays on the page', 
     const open = la.locator('td .btn:visible').first();
     await open.scrollIntoViewIfNeeded();
     expect(await open.evaluate((e) => Math.round(e.getBoundingClientRect().right - innerWidth)), 'its button can be reached').toBeLessThanOrEqual(0);
+    await page.setViewportSize(PHONE);
+    expect((await box(la.locator('#submissions-list .story-cell').first())).width, 'room for a story\'s name').toBeGreaterThanOrEqual(180);
 });
 
 test('phone: the live dashboard\'s header in four short rows, the stuck team said once', async ({ page }) => {

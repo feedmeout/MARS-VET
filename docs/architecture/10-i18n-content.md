@@ -416,7 +416,9 @@ table keeps its "AWAITS A NATIVE SPEAKER'S REVIEW" markers until then.
   in English, presses «ΕΛ» there and fails on any English left. It also checks
   that what was chosen and typed is still there, that «EN» leaves no Greek
   behind, and that the tabs of a class say the same words after a switch there
-  and back. The live dashboard and the sign-in page have a test each there.
+  and back. The live dashboard, the analytics dashboard and the sign-in page
+  have a test each there. The analytics dashboard asks the hub around its frame
+  for a story's name (`hubStoryNameOf`); opened on its own, it shows the code.
 - `tests/unit/teacher-i18n-tables.test.mjs`: every key of the four tables has
   English and Greek, the same `{placeholders}`, no English words left in the
   Greek beyond names and codes, the polite plural, and every member of a key

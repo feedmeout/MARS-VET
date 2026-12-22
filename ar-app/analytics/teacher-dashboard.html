@@ -451,6 +451,7 @@
                card, a card's buttons wrap under its title, and the tiles may
                shrink. */
             .card-body { overflow-x: auto; }
+            .story-cell { min-width: 180px; }   /* or a story's name takes a line for every word */
             .card-header { flex-wrap: wrap; gap: 8px; }
             .colored-stat { min-width: 0; overflow-wrap: anywhere; }
             /* Its five tabs sat in a sideways strip, three out of sight
@@ -1316,7 +1317,7 @@
         <div style="background: white; border-radius: 8px; max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto; padding: 28px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h2 style="font-size: 1.3rem; color: var(--primary-text);"><span class="micon micon-chart-column" aria-hidden="true"></span> <span data-i18n="td.modal.viewSubmission">Submission</span></h2>
-                <button data-on-click="closeSubmissionModal()" aria-label="Close" title="Close" data-i18n-title="td.btn.close" style="background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-light); min-width: 44px; min-height: 44px;">&times;</button>
+                <button data-on-click="closeSubmissionModal()" aria-label="Close" title="Close" data-i18n-title="td.btn.close" data-i18n-aria-label="td.btn.close" style="background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-light); min-width: 44px; min-height: 44px;">&times;</button>
             </div>
 
             <!-- Submission Info -->
@@ -1324,7 +1325,7 @@
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; font-size: 0.9rem;">
                     <div><strong data-i18n="td.modal.team">Team:</strong> <span id="grade-team">-</span></div>
                     <div><strong data-i18n="td.modal.role">Role:</strong> <span id="grade-role">-</span></div>
-                    <div><strong data-i18n="td.modal.scenario">Scenario:</strong> <span id="grade-scenario" translate="no">-</span></div>
+                    <div><strong data-i18n="td.modal.scenario">Scenario:</strong> <span id="grade-scenario">-</span></div>
                     <div><strong data-i18n="td.modal.submitted">Submitted:</strong> <span id="grade-time">-</span></div>
                     <div><strong data-i18n="td.modal.words">Words:</strong> <span id="grade-wordcount">-</span></div>
                 </div>
