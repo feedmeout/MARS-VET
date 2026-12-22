@@ -7,7 +7,7 @@ no bundler:
 | Surface | Files | Purpose |
 |---|---|---|
 | Teacher login | `ar-app/teacher-login.html` | Sign-in, registration, PIN activation request, pending-approval waiting room |
-| Teacher hub | `ar-app/hub.html` (~20,300 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
+| Teacher hub | `ar-app/hub.html` (~22,600 lines, HTML + its own scripts in `ar-app/js/pages/hub/`) | Classes, rosters, sessions, grading, authoring, print kits, analytics, admin |
 | Orchestration dashboard | `ar-app/teacher-dashboard/index.html` + `dashboard.js` (~5,500) | Live monitoring and interventions |
 | Attention queue | `ar-app/teacher-dashboard/attention-queue.js` (~2,300) + `attention-spec.json` | "Who needs help now" rail, mounted on **both** the hub and the dashboard; its team-stuck rule is also the dashboard's stuck alert (`stuckTeams`) |
 | Collaboration rule | `ar-app/js/collab-trend.js` | "Collaboration dropping", one rule read by the dashboard's per-team alert and the rail's `collab-dropping` card |
@@ -789,10 +789,15 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
   are published under the subject and suggests deactivating instead.
 - **Scenarios** — two authoring modes.
   - **Create New Story**: a six-step wizard (Story Basics → Characters → Scenes →
-    Collaboration → Challenges → Media & Vocab). `publishStory()`
-    validates title, scenes and a registered subject, converts via
-    `storyToScenario()` and writes `customScenarios/{uid}__{scenarioId}`
-    with `ownerUid` (id built by `customScenarioDocId`). The conversion
+    Collaboration → Challenges → Media & Vocab). Its tabs carry names and no
+    numbers, so its texts name a tab, and Next and Previous open a tab at its
+    top (`openStoryStep`). `publishStory()` validates title, scenes, a
+    registered subject, a `___` blank where full writing help applies, and
+    every media address: `unseenMedia` finds one the students' Station Info
+    panel would not show (it draws images and diagrams over https, and links
+    videos and documents). It then converts via `storyToScenario()` and writes
+    `customScenarios/{uid}__{scenarioId}` with `ownerUid` (id built by
+    `customScenarioDocId`). The conversion
     deliberately never gives LOW scaffolding a fill-in `template` — a structured
     fill-in surface at LOW would *be* the HIGH condition, which is the
     manipulation under study — so LOW textarea prose becomes extra hints instead.
@@ -804,8 +809,9 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
     overlays the teacher's own `customScenarios` copy over the built-in;
     `saveScenarioToFirebase` saves **as the teacher's own copy**
     (`customScenarios/{uid}__{id}` + `ownerUid`) with field-scoped merges so
-    English-only form fields never erase authored Greek. The built-in is never
-    touched, and only the teacher's classes see the change.
+    English-only form fields never erase authored Greek, and refuses the same
+    media addresses. The built-in is never touched, and only the teacher's
+    classes see the change.
     `resetScenarioChanges` deletes the own copy, reverting to the
     pristine built-in. `hubOverlayCustomScenarios` overlays own copies into
     the in-memory `SCENARIOS_DATA` at load so every selector — print, session,

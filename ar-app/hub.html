@@ -1079,6 +1079,11 @@
             .ce-row, .ce-row > div, .ce-row > span { flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
             .ce-row > .ce-fill { order: 1; flex: 1 1 100% !important; }
             .ce-stack { grid-template-columns: minmax(0, 1fr) !important; }
+            /* A quiz question: its number, station and × on one line, and the
+               two texts under them with the whole width. */
+            .ce-quiz { grid-template-columns: minmax(0, 1fr) auto !important; }
+            .ce-quiz > div:first-child { flex-direction: row !important; }
+            .ce-quiz > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
         }
 
         .materials-section { display: none; }
@@ -3184,7 +3189,7 @@
             <!-- Story Creation Wizard -->
             <div id="story-wizard" style="display: block;">
                 <!-- Progress Steps -->
-                <div class="ce-steps" style="display: flex; justify-content: space-between; margin-bottom: 30px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px;">
+                <div class="ce-steps" style="display: flex; justify-content: space-between; scroll-margin-top: 80px; margin-bottom: 30px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px;">
                     <button type="button" aria-current="step" class="wizard-step active" data-step="1" data-on-click="goToStep(1)" style="cursor: pointer; text-align: center; flex: 1;">
                         <span style="font-size: 1.5rem;"><span class="micon micon-book-open" aria-hidden="true"></span></span>
                         <span style="font-size: 0.85rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basics">Story Basics</span>
@@ -3271,7 +3276,7 @@
                                 <div>
                                     <label style="display: block; margin-bottom: 5px; font-weight: 500;"><span class="micon micon-pencil-line" aria-hidden="true"></span> <span data-i18n="hub.ce.f.charDesc">Description (optional)</span></label>
                                     <input type="text" class="char-description" placeholder="e.g., Experienced HVAC technician, thorough but under pressure" data-i18n-placeholder="hub.ce.ph.charDesc" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;">
-                                    <p style="font-size: 0.8em; color: #3E4A57; margin-top: 5px;" data-i18n="hub.ce.s2.assignHint">Assign characters to locations in Step 3.</p>
+                                    <p style="font-size: 0.8em; color: #3E4A57; margin-top: 5px;" data-i18n="hub.ce.s2.assignHint">You choose where each character appears in the “Scenes” tab.</p>
                                 </div>
                             </div>
                         </div>
@@ -3285,7 +3290,7 @@
                     <div style="background: #0D5DC120; padding: 25px; border-radius: 6px; margin-bottom: 20px;">
                         <h3 style="margin-bottom: 20px; color: var(--accent);"><span class="micon micon-clapperboard" aria-hidden="true"></span> <span data-i18n="hub.ce.h.scenes">Scenes & Locations</span></h3>
                         <p style="color: var(--text-light); margin-bottom: 20px;" data-i18n="hub.ce.i.scenes">
-                            Define the 2 physical locations students will visit. Assign characters from Step 2 to each location.
+                            Define the 2 physical locations students will visit. Give each one a character from the “Characters” tab.
                         </p>
 
                         <div id="scenes-list">
@@ -3333,11 +3338,11 @@
                                         </div>
                                     </div>
                                     <div>
-                                        <label style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.f.introShort">Introduction</label>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.f.introArrival">Introduction (students open it in the AR view)</label>
                                         <textarea class="scene-description" rows="2" placeholder="What students see when they arrive..." data-i18n-placeholder="hub.ce.ph.sceneDesc2" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
                                     </div>
                                     <div>
-                                        <label style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.f.scenarioShort">Scenario</label>
+                                        <label style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.f.scenarioHere">Scenario (what happens here)</label>
                                         <textarea class="scene-narrative" rows="2" placeholder="What happens at the location?" data-i18n-placeholder="hub.ce.ph.sceneNarr2" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
                                     </div>
                                 </div>
@@ -3391,10 +3396,10 @@
 
                             <div id="decision-points-list">
                                 <div class="decision-point" style="background: #F7F9FB; padding: 15px; border-radius: 6px; margin-bottom: 10px;">
-                                    <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;">
+                                    <div class="ce-quiz" style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;">
                                         <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
-                                            <span style="background: #5A6BA8; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem;">Q1</span>
-                                            <select class="decision-location" aria-label="Location of the decision point" data-i18n-aria-label="hub.a11y.dpLocation" style="padding: 4px; border: 1px solid #D0D7DE; border-radius: 4px; font-size: 0.75rem; width: 70px;">
+                                            <span style="background: #5A6BA8; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem;"><span data-i18n="hub.ce.row.q">Q</span>1</span>
+                                            <select class="decision-location" aria-label="Location of the decision point" data-i18n-aria-label="hub.a11y.dpLocation" style="padding: 4px; border: 1px solid #D0D7DE; border-radius: 4px; font-size: 0.75rem; min-width: 96px;">
                                                 <option value="1" data-i18n="hub.ce.opt.loc1">Loc 1</option>
                                                 <option value="2" data-i18n="hub.ce.opt.loc2">Loc 2</option>
                                             </select>
@@ -3514,7 +3519,7 @@ Remember to:
                         <div style="background: white; padding: 20px; border-radius: 6px; margin-bottom: 20px;">
                             <h4 style="margin-bottom: 15px;"><span class="micon micon-image" aria-hidden="true"></span> <span data-i18n="hub.ce.s6.arVisual">AR Visual Content</span></h4>
                             <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 15px;" data-i18n="hub.ce.s6.arVisual.p">
-                                Add images, diagrams, and videos that appear in the AR view at each scene.
+                                Add images, diagrams, videos and documents to a scene by their web address. Students find them under “More”, then “Station Info”, in the AR view.
                             </p>
 
                             <div id="media-list">
@@ -3529,7 +3534,7 @@ Remember to:
                                                 <option value="diagram" data-i18n="hub.ce.opt.diagram">Diagram</option>
                                                 <option value="document" data-i18n="hub.ce.opt.document">Document</option>
                                             </select>
-                                            <input type="text" class="media-url" placeholder="URL or filename" data-i18n-placeholder="hub.ce.ph.mediaUrl" style="flex: 2; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
+                                            <input type="text" class="media-url" placeholder="Web address (https://…)" data-i18n-placeholder="hub.ce.ph.mediaUrl" style="flex: 2; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
                                             <input type="text" class="media-caption" placeholder="Caption" data-i18n-placeholder="hub.ce.ph.mediaCaption" style="flex: 1; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
                                             <button data-on-click="this.parentElement.remove()" style="background: #B3261E; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;" aria-label="Remove media item" data-i18n-aria-label="hub.ce.aria.removeMedia">×</button>
                                         </div>
@@ -3548,7 +3553,7 @@ Remember to:
                                                 <option value="diagram" data-i18n="hub.ce.opt.diagram">Diagram</option>
                                                 <option value="document" data-i18n="hub.ce.opt.document">Document</option>
                                             </select>
-                                            <input type="text" class="media-url" placeholder="URL or filename" data-i18n-placeholder="hub.ce.ph.mediaUrl" style="flex: 2; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
+                                            <input type="text" class="media-url" placeholder="Web address (https://…)" data-i18n-placeholder="hub.ce.ph.mediaUrl" style="flex: 2; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
                                             <input type="text" class="media-caption" placeholder="Caption" data-i18n-placeholder="hub.ce.ph.mediaCaption" style="flex: 1; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
                                             <button data-on-click="this.parentElement.remove()" style="background: #B3261E; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;" aria-label="Remove media item" data-i18n-aria-label="hub.ce.aria.removeMedia">×</button>
                                         </div>

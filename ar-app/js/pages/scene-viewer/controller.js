@@ -2416,15 +2416,15 @@
                 var moUrl = httpUrl(mo.url);
                 if (!moUrl) continue;
                 var moCaption = localise(mo.caption).trim();
-                if (mo.type === 'image') {
+                if (mo.type === 'image' || mo.type === 'diagram') {
                     arHtml += '<figure style="margin: 0 0 8px; background: #EDF1F5; padding: 10px; border-radius: 8px;">' +
                         '<img src="' + esc(moUrl) + '" alt="' + esc(moCaption) + '" style="max-width: 100%; border-radius: 6px; display: block;" loading="lazy">' +
                         (moCaption ? '<figcaption style="font-size: 0.8em; color: #3E4A57; margin-top: 6px;">' + esc(moCaption) + '</figcaption>' : '') +
                         '</figure>';
-                } else if (mo.type === 'video') {
+                } else if (mo.type === 'video' || mo.type === 'document') {
                     arHtml += '<div style="background: #EDF1F5; padding: 10px; border-radius: 8px; margin-bottom: 8px;">' +
                         '<a href="' + esc(moUrl) + '" target="_blank" rel="noopener noreferrer" style="color: #0D5DC1; font-size: 0.9em; word-break: break-all;">' +
-                        '<span class="micon micon-play" aria-hidden="true"></span> ' +
+                        '<span class="micon micon-' + (mo.type === 'video' ? 'play' : 'file-text') + '" aria-hidden="true"></span> ' +
                         esc(moCaption || moUrl) + '</a></div>';
                 }
             }

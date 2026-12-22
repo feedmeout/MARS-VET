@@ -196,7 +196,7 @@ test('Open restores six steps, dynamic rows and guide selections after reload an
         scene.querySelector('.scene-character').value = i ? 'firstname' : 'secondname';
         hub.addMediaItem(i + 1);
         const row = media(i + 1).lastElementChild;
-        row.querySelector('.media-url').value = 'file' + i;
+        row.querySelector('.media-url').value = 'https://example.org/file' + i;
         row.querySelector('.media-caption').value = 'caption' + i;
         row.querySelector('.media-type').value = 'video';
     });
@@ -228,7 +228,7 @@ test('Open restores six steps, dynamic rows and guide selections after reload an
     assert.equal(next.docs.get('teacher__' + saved.id).name.en, 'Revision');
 });
 
-test('full writing help needs a ___ blank in Step 5, while light help accepts an empty template', async () => {
+test('full writing help needs a ___ blank in the Challenges tab, while light help accepts an empty template', async () => {
     const { hub, field, alerts, docs } = wizard();
     for (const template of ['', 'Notes __']) {
         field('scaffold-high').value = template;
@@ -244,6 +244,47 @@ test('full writing help needs a ___ blank in Step 5, while light help accepts an
     hub.ResearchConfig = { getScaffoldingLevel: () => 'HIGH' };
     await hub.publishStory();
     assert.match(alerts.at(-1), /___/);
+});
+
+test('a picture students would not see is not published: the teacher is told its address and shown the tab', async () => {
+    const { hub, field, media, alerts, docs } = wizard();
+    hub.addMediaItem(1);
+    const row = media(1).lastElementChild;
+    const refused = [['image', 'photo.jpg'], ['image', 'http://example.org/a.jpg'], ['diagram', 'http://example.org/a.png'],
+        ['video', 'clip.mp4'], ['document', 'C:\\notes.pdf'], ['image', 'https://'], ['image', '$& photo']];
+    for (const [type, url] of refused) {
+        row.querySelector('.media-type').value = type;
+        row.querySelector('.media-url').value = url;
+        alerts.length = 0;
+        await hub.publishStory();
+        assert.equal(docs.size, 0, `${type} ${url}`);
+        assert.ok(alerts.at(-1).includes(`“${url}”`), `${type} ${url}: ${alerts.at(-1)}`);
+        assert.equal(field('step-6').style.display, 'block');
+    }
+    const shown = [['image', 'https://example.org/my photo.jpg'], ['diagram', 'HTTPS://example.org/a.png'],
+        ['video', 'http://example.org/clip'], ['document', 'https://example.org/notes.pdf'], ['image', '']];
+    for (const [type, url] of shown) {
+        docs.clear();
+        alerts.length = 0;
+        row.querySelector('.media-type').value = type;
+        row.querySelector('.media-url').value = url;
+        await hub.publishStory();
+        assert.equal(docs.size, 1, `${type} ${url}: ${alerts.at(-1)}`);
+        assert.deepEqual(Array.from([...docs.values()][0].locations[0].arObjects, m => m.url), url ? [url] : []);
+    }
+});
+
+test('Next and Previous open a tab at its top, on its heading', () => {
+    const { hub, field } = wizard();
+    const tabs = hub.document.querySelector('#story-wizard .ce-steps');
+    for (const [move, step] of [[hub.nextStep, 2], [hub.nextStep, 3], [hub.previousStep, 2]]) {
+        const heading = hub.document.querySelector(`#step-${step} h3`);
+        tabs.scrolled = heading.focused = false;
+        move();
+        assert.equal(field('step-' + step).style.display, 'block');
+        assert.ok(tabs.scrolled, 'the page stays at the foot of the tab, where Next was pressed');
+        assert.ok(heading.focused && heading.tabIndex === -1, 'a screen reader does not hear the new tab');
+    }
 });
 
 test('the dialogue guide matches the selected character, including a non-ASCII fallback id', () => {

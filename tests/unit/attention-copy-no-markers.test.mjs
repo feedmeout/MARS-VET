@@ -254,7 +254,7 @@ test('case 7: hub copy — the scenario editor and the Data Collection cards', (
     const vis = entry(HUB_I18N, 'hub.ce.s6.arVisual.p');
     const eng = entry(HUB_I18N, 'hub.an.data.c.arEngage.p');
     const mov = entry(HUB_I18N, 'hub.an.data.c.movement.p');
-    assert.equal(vis.en, 'Add images, diagrams, and videos that appear in the AR view at each scene.');
+    assert.equal(vis.en, 'Add images, diagrams, videos and documents to a scene by their web address. Students find them under “More”, then “Station Info”, in the AR view.');
     // Only logged events: ar_view_opened, ar_overlay_activated, hotspot_tap.
     assert.equal(eng.en, 'AR view openings, overlay views, hotspot taps');
     assert.ok(!/\bzoom/i.test(eng.en) && !/ζουμ/.test(eng.el), 'no zoom event is logged');
