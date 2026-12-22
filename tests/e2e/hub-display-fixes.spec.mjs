@@ -119,3 +119,34 @@ test('the print buttons appear once a scenario is chosen; the address box and th
     await list.selectOption({ index: 0 });
     await expect(cards.getByRole('button', { name: 'Print whole kit' })).toBeHidden();
 });
+
+test('the print language is chosen beside the QR card too, and what is on screen follows the menus', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('nav.tab-nav').getByRole('button', { name: 'Content Library' }).click();
+    await page.getByRole('button', { name: 'Print Materials' }).click();
+    const language = page.getByLabel('Print language'), card = page.locator('#qr-output .qr-card');
+    await expect(language).toBeVisible();
+    await page.getByRole('button', { name: 'Generate QR Code' }).click();
+    await expect(card).toContainText('Scan to open');
+    await language.selectOption('el');
+    await expect(card).toContainText('Σαρώστε για να ανοίξει');
+    await expect(card.locator('canvas')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Printed station kits (no app)' }).click();
+    await expect(language).toBeVisible();
+    const list = page.locator('#cards-scenario-select'), kit = page.locator('#physical-cards-output'), sheets = kit.locator('.cm-sheet');
+    await list.selectOption({ index: 2 });
+    await expect(sheets, 'nothing is made before the teacher asks for it').toHaveCount(0);
+    await page.getByRole('button', { name: 'Generate Printable Cards' }).click();
+    await expect(kit).toContainText('ΠΩΣ ΣΥΝΑΡΜΟΛΟΓΕΙΤΑΙ ΤΟ ΚΙΤ');
+    const all = await sheets.count(), title = await kit.locator('.cm-meta b').first().textContent();
+    await language.selectOption('en');
+    await expect(kit).toContainText('HOW TO ASSEMBLE THE KIT');
+    await expect(sheets).toHaveCount(all);
+    await language.selectOption('el');
+    await expect(kit.locator('.cm-meta b').first()).toHaveText(title);
+    await list.selectOption({ index: 3 });
+    await expect(kit.locator('.cm-meta b').first()).not.toHaveText(title);
+    await list.selectOption({ index: 0 });
+    await expect(sheets).toHaveCount(0);
+});

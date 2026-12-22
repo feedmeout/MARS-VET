@@ -186,6 +186,7 @@
         style.id = 'station-cards-styles';
         style.textContent = CSS + '\n#station-cards{margin-top:18px;padding-top:14px;border-top:1px solid var(--border,#d6dbe2)}' +
             '\n#station-cards .sc-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}' +
+            '\n#station-cards select{padding:10px 15px;border:2px solid var(--border,#d6dbe2);border-radius:6px;font:inherit;max-width:100%}' +
             '\n#station-cards-output{margin-top:14px;overflow:auto}';
         doc.head.appendChild(style);
 

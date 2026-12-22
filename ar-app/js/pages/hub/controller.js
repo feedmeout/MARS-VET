@@ -1966,6 +1966,19 @@
         }
         window.pmSyncPrintButtons = pmSyncPrintButtons;
 
+        // A menu of the print screen changed. What was already made is made
+        // again: the old QR card or kit stayed on screen under the new choice,
+        // and Print printed the old one.
+        function pmPrintChanged() {
+            pmSyncPrintButtons();
+            if (document.querySelector('#qr-output .qr-card')) generateQRs();
+            const kit = document.getElementById('physical-cards-output');
+            if (!kit || !kit.firstElementChild) return;
+            if (document.getElementById('cards-scenario-select').value) generatePrintKit();
+            else kit.innerHTML = '';
+        }
+        window.pmPrintChanged = pmPrintChanged;
+
         // Print the generated station case mats. They print through a
         // dedicated window (own @page size + the mat stylesheet); the
         // on-page preview is the same markup.
@@ -2469,6 +2482,9 @@
             output.dataset.paper = paper;
             output.classList.remove('cm-a3', 'cm-a4');
             output.classList.add(paper === 'a3' ? 'cm-a3' : 'cm-a4');
+            // A menu that changes while the scenes load starts a kit of its
+            // own: only the last one is shown.
+            const run = output.dataset.run = String(Date.now() + Math.random());
 
             // Teacher-authored scenes, same best-effort fetch as the classic
             // kit, and, alongside, the built-in scene configs the check pages
@@ -2484,6 +2500,8 @@
                 cmLoadSceneConfigs(scenario),
                 window.MARSVET_BriefModel ? null : cmLoadScript('js/brief-model.js')
             ]);
+
+            if (output.dataset.run !== run) return;
 
             // Kit language comes from the explicit "Print language" control in
             // the Print Materials pane (default EN), NOT from the hub UI
@@ -7540,6 +7558,13 @@
 
             if (typeof gotoTab === 'function') gotoTab('content-library');
             if (typeof clSwitchSubtab === 'function') clSwitchSubtab('instructional-materials');
+            // The page opens at the print language, with the QR code and the
+            // class's cards or kit under it: at the cards themselves, what
+            // stands above them went unseen.
+            const showTop = () => {
+                const top = document.getElementById('pm-language');
+                if (top && typeof top.scrollIntoView === 'function') top.scrollIntoView({ block: 'start' });
+            };
             if (!/^PAPER_/.test(arm)) {
                 if (typeof switchMaterialsTab === 'function') {
                     switchMaterialsTab('qr-section', document.querySelector('.materials-sub-tab[data-on-click*="qr-section"]'));
@@ -7550,8 +7575,7 @@
                     if (select.dataset) select.dataset.preset = scenarioId || '';
                 }
                 pmShowPreset('station-cards-preset-note', className);
-                const cards = document.getElementById('station-cards');
-                if (cards && typeof cards.scrollIntoView === 'function') cards.scrollIntoView({ block: 'start' });
+                showTop();
                 return;
             }
             if (typeof switchMaterialsTab === 'function') {
@@ -7568,13 +7592,12 @@
                 // 4-6, which runs it at the lighter support.
                 const pick = same.find(o => (JSON.parse(o.value).printLevel === 'low') === (week >= 4)) || same[0];
                 list.value = pick ? pick.value : '';
-                if (typeof pmSyncPrintButtons === 'function') pmSyncPrintButtons();
             }
             const mech = document.getElementById('print-mech-select');
             if (mech) mech.value = symmetric ? 'SYMMETRIC' : 'ASYMMETRIC';
+            pmPrintChanged();
             pmShowPreset('cards-preset-note', className);
-            const section = document.getElementById('cards-section');
-            if (section && typeof section.scrollIntoView === 'function') section.scrollIntoView({ block: 'start' });
+            showTop();
         }
         window.mcOpenPrintForClass = mcOpenPrintForClass;
 
@@ -15317,6 +15340,9 @@
                 applyTemplateToWizard(selectedTemplate);
                 // Switch to create mode
                 showStoryMode('create', true);
+                // The page is still down where the card was: open at the plan.
+                const plan = document.getElementById('template-info-banner');
+                if (plan && typeof plan.scrollIntoView === 'function') plan.scrollIntoView({ block: 'start' });
             }
         }
 
@@ -15340,7 +15366,7 @@
             if (!banner) {
                 banner = document.createElement('div');
                 banner.id = 'template-info-banner';
-                banner.style.cssText = 'background: #121A2420; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary);';
+                banner.style.cssText = 'background: #121A2420; padding: 15px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary); scroll-margin-top: 80px;';
                 const wizard = document.getElementById('story-wizard');
                 if (wizard) wizard.insertBefore(banner, wizard.firstChild);
             }

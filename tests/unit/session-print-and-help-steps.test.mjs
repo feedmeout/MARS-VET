@@ -68,7 +68,7 @@ test('"Print materials for the lesson" opens the kit preset to the paper class',
         gotoTab: (t) => calls.push('tab:' + t),
         clSwitchSubtab: (t) => calls.push('sub:' + t),
         switchMaterialsTab: (t) => calls.push('mat:' + t),
-        pmSyncPrintButtons: () => calls.push('sync'),
+        pmPrintChanged: () => calls.push('changed'),
         populateCardsScenarioDropdown: () => {},
     };
     ctx.mcClassRecord = () => ctx.cls;
@@ -81,7 +81,7 @@ test('"Print materials for the lesson" opens the kit preset to the paper class',
     ctx.mcOpenPrintForClass();
     assert.deepEqual(calls.slice(0, 3), ['tab:content-library', 'sub:instructional-materials', 'mat:cards-section']);
     assert.equal(JSON.parse(list.value).id, 'tourism-04', 'the scenario the Session tab offers for the week');
-    assert.ok(calls.includes('sync'), 'the print buttons follow the choice');
+    assert.ok(calls.includes('changed'), 'the print buttons and what is on screen follow the choice');
     assert.equal(mech.value, 'SYMMETRIC', 'a class on Shared information prints the shared kit');
     assert.equal(note.hidden, false);
     assert.match(note.textContent, /^Set for Tourism 2B: /);

@@ -868,6 +868,8 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
   Builder's) names each subject by its registry name (`scenarioSubjectLabel`:
   a built-in by the `SCENARIOS_DATA` bucket it sits in), the name the New class
   dialog shows. It is a label only: the scenario's `specialization` is unchanged.
+  "Print language" stands above both tabs and holds for both; when a menu
+  changes, the QR card or kit on screen is made again (`pmPrintChanged`).
   - **QR codes** (`generateQRs`, `printQRs`): one front-page QR for the
     whole class — deep-link QRs were dropped — from a persisted base URL
     (`marsvet_hub_base_url`); prints via a popup window, and a blocked popup is

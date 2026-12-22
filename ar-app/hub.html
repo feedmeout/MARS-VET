@@ -4373,6 +4373,22 @@ Remember to:
                 <button class="materials-sub-tab" data-on-click="switchMaterialsTab('cards-section', this)"><span class="mv-research-only" data-i18n="hub.pm.tab.cards">Physical Cards (Control Condition)</span><span class="mv-ordinary-only" data-i18n="hub.pm.tab.cardsPlain">Printed station kits (no app)</span></button>
             </div>
 
+            <!-- The language of what is printed here: the class's QR card, the
+                 station cards and the station kit. Above both tabs, because it
+                 holds for both: it stood among the kit's menus, so the QR card
+                 of a Greek class came out in English and nothing beside it said
+                 why. Never taken from the hub's own language, or a teacher who
+                 works in English could not print for a Greek class. -->
+            <div id="pm-language" class="qr-controls" style="scroll-margin-top: 80px;">
+                <label for="print-lang-select" style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--text-light);">
+                    <span data-i18n="hub.pm.lang.label">Print language</span>
+                    <select id="print-lang-select" data-on-change="pmPrintChanged()">
+                        <option value="en" lang="en" selected>English</option>
+                        <option value="el">Ελληνικά</option>
+                    </select>
+                </label>
+            </div>
+
             <!-- Section A: QR Codes -->
             <div id="qr-section" class="materials-section active">
                 <span class="materials-label mv-research-only" data-i18n="hub.pm.qr.label">For teams assigned to AR conditions — generates scannable QR codes for each station</span>
@@ -4400,23 +4416,10 @@ Remember to:
                 <div class="qr-controls">
                     <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <label for="cards-scenario-select" data-i18n="hub.pm.scenario.label" style="font-size: 0.88rem; font-weight: 600; color: var(--text-light);">Scenario</label>
-                        <select id="cards-scenario-select" data-on-change="pmSyncPrintButtons()">
+                        <select id="cards-scenario-select" data-on-change="pmPrintChanged()">
                             <option value="" data-i18n="hub.pm.opt.selectScenario">-- Select Scenario --</option>
                         </select>
                     </span>
-                    <!-- Print-kit language. The kit carries full EN and EL chrome
-                         (CM_LABELS) and the scenario data is bilingual, but the
-                         generator must not follow the hub UI language only, or a
-                         teacher running an English hub could never print the
-                         Greek kit. The explicit control below feeds generateCaseMats
-                         (mats + role deck + word bank + evidence slips). -->
-                    <label for="print-lang-select" style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--text-light); white-space: nowrap;">
-                        <span data-i18n="hub.pm.lang.label">Print language</span>
-                        <select id="print-lang-select">
-                            <option value="en" lang="en" selected>English</option>
-                            <option value="el">Ελληνικά</option>
-                        </select>
-                    </label>
                     <!-- The print MECHANISM. There is one generator; the asymmetric
                          kit has gated evidence on the mat ("Details on the role
                          slip") plus one private "your eyes only" slip per role, and
@@ -4434,7 +4437,7 @@ Remember to:
                              ordinary view; research mode keeps "asymmetric" and
                              "symmetric". An <option> holds text
                              only, so pmApplyMechLabels() writes it for the view. -->
-                        <select id="print-mech-select">
+                        <select id="print-mech-select" data-on-change="pmPrintChanged()">
                             <option value="ASYMMETRIC" selected data-pm-mech="asym">Role-divided — private evidence per role</option>
                             <option value="SYMMETRIC" data-pm-mech="sym">Shared — same evidence for every role</option>
                         </select>

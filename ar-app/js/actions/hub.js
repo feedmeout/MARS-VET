@@ -300,8 +300,8 @@ MVActions.define({
     "printQRs()": function (event) {
         printQRs()
     },
-    "pmSyncPrintButtons()": function (event) {
-        pmSyncPrintButtons()
+    "pmPrintChanged()": function (event) {
+        pmPrintChanged()
     },
     "generatePrintKit()": function (event) {
         generatePrintKit()

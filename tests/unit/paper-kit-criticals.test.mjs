@@ -93,7 +93,7 @@ test('the teacher chooses it explicitly, and the default is unchanged', () => {
     // NOT inferred from the selected class: Print Materials is a Content
     // Library subtab, so the selected class need not be the class being
     // printed for, and guessing would silently print the wrong kit.
-    assert.match(HUB, /<select id="print-mech-select">/);
+    assert.match(HUB, /<select id="print-mech-select"[^>]*>/);
     assert.match(HUB, /<option value="ASYMMETRIC" selected/,
         'untouched output must stay byte-identical');
     assert.match(HUB, /<option value="SYMMETRIC"/);

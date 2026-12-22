@@ -77,6 +77,7 @@ test('a template says all it has to say, and plans the story under the name on i
     const banner = page.locator('#template-info-banner');
     await expect(banner).toContainText(name);
     for (const part of ['Σταθμός 1:', 'Σταθμός 2:', 'Εργασία γραφής:', 'Βασική γλωσσική εστίαση:']) await expect(banner).toContainText(part);
+    await expect(banner, 'the page opens at the plan, not where the card was').toBeInViewport({ ratio: 0.95 });
 });
 
 test('a text changed in both languages keeps both, in every kind of field', async ({ page }) => {

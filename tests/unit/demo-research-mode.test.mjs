@@ -78,7 +78,7 @@ test('every research control of the inventory is wrapped, never restyled in plac
     // The print Mechanism select stays visible in both views (it decides
     // which kit prints); only its label changes to the Settings vocabulary.
     assert.match(HUB, /<span class="mv-research-only" data-i18n="hub\.pm\.mech\.label">Mechanism<\/span><span class="mv-ordinary-only" data-i18n="hub\.pm\.mech\.labelPlain">Information<\/span>/);
-    assert.match(HUB, /<select id="print-mech-select">/);
+    assert.match(HUB, /<select id="print-mech-select"[^>]*>/);
 });
 
 test('a locked row never points at a hidden control: the ordinary view says why in plain words', () => {
