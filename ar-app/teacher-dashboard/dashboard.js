@@ -3525,7 +3525,7 @@ const Dashboard = {
         this.addActivityItem({
             type: 'session_control',
             message: T('dash.do.started', `Session started for ${session.className}. Code: ${session.classCode}`,
-                { class: session.className, code: session.classCode }),
+                { class: this._shownClassName(session.className), code: session.classCode }),
             timestamp: Date.now()
         });
 
@@ -3854,7 +3854,7 @@ const Dashboard = {
         const title = document.getElementById('end-summary-title');
         if (title) title.textContent = at ? T('dash.end.titleAt', `Session ended at ${at}`, { time: at }) : T('dash.end.title', 'Session ended');
         const facts = [];
-        if (summary.className) facts.push(String(summary.className));
+        if (summary.className) facts.push(String(this._shownClassName(summary.className)));
         // An unknown count (a lesson that ended out of this browser's sight,
         // read back on a reload) is left out rather than guessed.
         const known = Number.isFinite(summary.teams);
@@ -3895,7 +3895,7 @@ const Dashboard = {
             // Session is live (active or locked)
             codeDisplay.style.display = 'flex';
             codeValue.textContent = session.classCode || '—';
-            codeDisplay.title = session.className ? T('dash.code.classTitle', `Class: ${session.className}`, { name: session.className }) : '';
+            codeDisplay.title = session.className ? T('dash.code.classTitle', `Class: ${session.className}`, { name: this._shownClassName(session.className) }) : '';
             startBtn.style.display = 'none';
             if (endBtn) endBtn.style.display = 'inline-flex';
 
@@ -3963,15 +3963,30 @@ const Dashboard = {
     },
 
     /**
+     * The name a class goes by on screen. The testing class keeps its stored
+     * name in every language (it is the class's key in the records) and is
+     * read in the teacher's own, as on the hub (mcShownClassName).
+     */
+    _shownClassName(name) {
+        const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
+        return name === 'Default Class' ? T('dash.class.sandbox', 'Default Class') : name;
+    },
+
+    /**
      * The way back names the class: "← Back to <class>" in the header, and
      * the class in the tab's title (not only "MARS-VET
      * Orchestration").
      */
     _renderHeaderContext() {
-        const name = this._dashboardClassName();
+        const stored = this._dashboardClassName();
+        const name = this._shownClassName(stored);
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         const text = document.getElementById('back-link-text');
-        if (text) text.textContent = name ? T('dash.back.class', `Back to ${name}`, { name }) : T('dash.back.myClasses', 'Back to My Classes');
+        if (text) {
+            text.textContent = !name ? T('dash.back.myClasses', 'Back to My Classes')
+                : stored === 'Default Class' ? T('dash.back.sandbox', 'Back to Default Class')
+                    : T('dash.back.class', `Back to ${name}`, { name });
+        }
         try {
             document.title = name ? T('dash.docTitleClass', `Live dashboard · ${name} · MARS-VET`, { name })
                 : T('dash.docTitle', 'Live dashboard · MARS-VET');

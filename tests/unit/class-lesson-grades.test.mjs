@@ -144,9 +144,9 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
         const document = { getElementById: id => ids[id], querySelector: noop };
         let section;
         loadFn(hub, 'mcOpenPrintForClass', {
-            AppState, window: { AppState }, hubT: t, mcClassRecord: () => ({}), SESSION_STATES: { ENDED: 'ended' },
+            AppState, window: { AppState }, hubT: t, mcClassRecord: () => ({}), mcShownClassName: name => name, SESSION_STATES: { ENDED: 'ended' },
             currentSession: { className: 'K', scenarioId: 'story' }, getConditionAssignments: () => ({ K: { condition } }),
-            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t }), switchMaterialsTab: id => { section = id; }
+            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name }), switchMaterialsTab: id => { section = id; }
         })();
         assert.equal(section, 'qr-section');
         assert.equal(select.value, 'story');
@@ -330,7 +330,7 @@ test('MV-C-24 hub batches both supersedes with Start and clears a previous auto-
         const { db, commits, direct } = sessions(), cleared = [];
         const scope = { db, window: { currentTeacher: user }, currentSession: { className, state: 'active', sessionId: 'prior' },
             SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, mcShowSessionMessage: noop, hubT: t,
-            getClasses: () => [], generateSessionCode: () => 'code', mvConfirm: async () => true,
+            mcShownClassName: name => name, getClasses: () => [], generateSessionCode: () => 'code', mvConfirm: async () => true,
             ...bounded, _sessionWrite: loadFn(hub, '_sessionWrite', { db, ...bounded }), localStorage: storage(),
             sessionAutoLockTimer: 'earlier', clearTimeout: id => cleared.push(id), setTimeout: noop,
             mcUpdateSessionUI: noop, startSessionUpdateInterval: noop, watchClassSessionDoc: noop };

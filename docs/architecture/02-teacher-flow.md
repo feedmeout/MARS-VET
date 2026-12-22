@@ -409,11 +409,16 @@ measures it at 390 px and checks a 1366 px laptop keeps its layout.
   (which synthesises a `Default Class` sandbox entry whenever
   `localStorage['marsvet-classes']` is absent, empty or unparseable, so the
   sandbox can always be selected and reset) and filters the internal
-  `verification` class. Selection goes through
+  `verification` class. `Default Class` is the sandbox's stored name in every
+  language, the key its lesson and its ready team find each other by; on screen
+  it goes by `hub.mc.cls.sandboxName` (`mcShownClassName`; on the live
+  dashboard `_shownClassName`). While it is the only class of a teacher whose
+  own list has been read (`mcOwnListRead`, called by `boot.js`), the pane says
+  how to make the first class instead of asking for one to be selected. Selection goes through
   `AppState.setSelectedClass`; `mcInit` restores it and subscribes
   re-renders via `AppState.onClassChange`.
 - **"+ New class"** (`mcV2SubmitCreateClass`): name (uniqueness-checked,
-  "Default Class" reserved), Subject/Track (built-in HVAC/Tourism plus registry
+  "Default Class" and the sandbox's name on screen reserved), Subject/Track (built-in HVAC/Tourism plus registry
   subjects; none is picked in advance, since a class keeps its subject, unless the
   form was opened for one, and Create class asks for it; what the form refuses
   stands under its field), **research condition** (`AR_ASYMMETRIC | AR_SYMMETRIC |
@@ -463,7 +468,8 @@ below it.
 
 Rows, top to bottom: Research condition, Curriculum week, CEFR level,
 Information, Deliberation time before group decisions, Leaderboard scoring,
-Class name, then the Delete (or sandbox Reset) section. Every control carries an
+Class name (not for the sandbox, which keeps its name), then the Delete (or
+sandbox Reset) section. Every control carries an
 `id` and an `aria-label` equal to its row title (`#mc-settings-condition`,
 `#mc-settings-week`, `#mc-settings-cefr`, `#mc-settings-info`,
 `#mc-settings-deliberation`, `#mc-settings-weights`, `#mc-settings-rename-input`).

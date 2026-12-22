@@ -30,6 +30,8 @@
         'dash.title':               { en: 'Live dashboard',                       el: 'Παρακολούθηση μαθήματος' },
         'dash.back.myClasses':      { en: 'Back to My Classes',                   el: 'Πίσω στις τάξεις μου' },
         'dash.back.class':          { en: 'Back to {name}',                       el: 'Πίσω στην τάξη {name}' },
+        'dash.back.sandbox':        { en: 'Back to Default Class',                el: 'Πίσω στη δοκιμαστική τάξη' },
+        'dash.class.sandbox':       { en: 'Default Class',                        el: 'Δοκιμαστική τάξη' },
         'dash.conn.connecting':     { en: 'Connecting...',                        el: 'Σύνδεση…' },
         'dash.conn.online':         { en: 'Connected',                            el: 'Συνδεδεμένο' },
         'dash.conn.offline':        { en: 'Offline',                              el: 'Χωρίς σύνδεση' },

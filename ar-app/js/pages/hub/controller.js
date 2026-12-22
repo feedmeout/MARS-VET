@@ -1945,7 +1945,7 @@
             note.textContent = (id === 'cards-preset-note'
                 ? hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then Generate Printable Cards.')
                 : hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.'))
-                .replace('{class}', () => className);
+                .replace('{class}', () => mcShownClassName(className));
             note.hidden = false;
         }
         document.addEventListener('DOMContentLoaded', () => {
@@ -3496,6 +3496,12 @@
         function mcIsSandboxClass(cls) {
             return !!(cls && cls.isDefault === true && cls.name === 'Default Class');
         }
+        // The testing class keeps its stored name in every language: it is the
+        // class's key in the records. On screen it goes by a name in the
+        // teacher's own language; every other class by the name it was given.
+        function mcShownClassName(name) {
+            return mcIsSandboxClass(mcClassRecord(name)) ? hubT('hub.mc.cls.sandboxName', 'Default Class') : name;
+        }
         // The class's subject, as the registry knows it: the stored track,
         // else the one the name implies (mcV2InferTrack), with the legacy
         // 'hvac' key mapped to the built-in subject's id.
@@ -3548,7 +3554,7 @@
             const esc = (s) => MV.html.escape(s, { apostrophe: false });
             const cls = mcClassRecord(name) || { name: name };
             const note = o.sector === false ? '' : mcClassSectorNote(cls);
-            const label = `<span class="mc-class-label">${o.icon ? '<span class="micon micon-book-open" aria-hidden="true"></span> ' : ''}${esc(name)}`
+            const label = `<span class="mc-class-label">${o.icon ? '<span class="micon micon-book-open" aria-hidden="true"></span> ' : ''}${esc(mcShownClassName(name))}`
                 + (note ? `<span class="mc-class-sector">${esc(note)}</span>` : '') + '</span>';
             return o.badge === false ? label : label + ' ' + mcClassWeekBadge(cls, { long: o.longBadge === true });
         }
@@ -3665,7 +3671,9 @@
             mcMarkClassOpen(selected);
 
             if (!selected) {
-                titleEl.textContent = hubT('hub.mc.detailPlaceholder', 'Select a class to begin');
+                titleEl.textContent = mcNoOwnClassYet()
+                    ? hubT('hub.mc.first.title', 'Welcome')
+                    : hubT('hub.mc.detailPlaceholder', 'Select a class to begin');
                 titleEl.style.color = 'var(--text-light)';
                 titleEl.style.fontWeight = '500';
                 subtitleEl.textContent = '';
@@ -6928,7 +6936,7 @@
                 // roster still lists them gets their device two teams, which it
                 // refuses as "more than one class" (app.js _pickRosterTeam).
                 const where = cls
-                    ? hubT('hub.roster.elsewhereAt', '{cls} · {team}').replace('{cls}', cls).replace('{team}', teamName)
+                    ? hubT('hub.roster.elsewhereAt', '{cls} · {team}').replace('{cls}', () => mcShownClassName(cls)).replace('{team}', teamName)
                     : hubT('hub.roster.orphanAt', '{team} · a class not in your list').replace('{team}', teamName);
                 const takeOff = !mayTakeOff ? '' : `<button type="button" class="mcsr-act mcsr-takeoff" data-email="${this._esc(s.email)}" data-team="${this._esc(team.id || team.code || '')}"
                         data-on-click="MCStudentRoster.takeOffTeam(this.dataset.email, this.dataset.team)" ${this._busy ? 'disabled' : ''}
@@ -8001,7 +8009,7 @@
             statusContent.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                     <div>
-                        <strong class="mc-session-name" style="font-size: 1.1rem;">${mcV2Escape(currentSession.className)}</strong>
+                        <strong class="mc-session-name" style="font-size: 1.1rem;">${mcV2Escape(mcShownClassName(currentSession.className))}</strong>
                         <span class="mc-session-state" style="background: ${stateColor}; color: white; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; margin-left: 10px;">
                             ${stateIcon} ${stateText}
                         </span>
@@ -8016,7 +8024,7 @@
             if (currentSession.state !== _mcLastAnnouncedState) {
                 _mcLastAnnouncedState = currentSession.state;
                 const live = document.getElementById('mc-session-state-live');
-                if (live) live.textContent = `${currentSession.className} — ${stateText}`;
+                if (live) live.textContent = `${mcShownClassName(currentSession.className)} — ${stateText}`;
             }
 
             // Hiding a container that still holds focus drops the teacher on
@@ -8561,8 +8569,7 @@
                             `<select id="mc-settings-weights" aria-label="${hubT('hub.mc.settings.weightsHdr', 'Leaderboard scoring')}" data-on-change="mcSettingsUpdateWeights(this.value)" ${weightsLocked ? 'disabled' : ''} style="${selectStyle}">${weightsOptions}</select>`,
                             'mc-settings-weights-status'
                         )}
-                        ${divider}
-                        ${row(
+                        ${isSandboxSettings ? '' : /* its lesson and its ready team find each other by its name */ divider + row(
                             hubT('hub.mc.settings.renameHdr', 'Class name'),
                             '<span class="mv-ordinary-only">' + hubT('hub.mc.settings.renameHelpPlain', 'Rename the class.') + '</span>'
                                 + '<span class="mv-research-only">' + hubT('hub.mc.settings.renameHelp', 'Rename the class. Its research ID and condition are preserved.') + '</span>',
@@ -9047,8 +9054,9 @@
             }
             // Same reserved-name guard as create — a rename to "Default
             // Class" would collide with the testing sandbox and surface
-            // the MARS-1234 banner on a real research class.
-            if (newName.toLowerCase() === 'default class') {
+            // the MARS-1234 banner on a real research class. The name it
+            // goes by on screen is kept for it too.
+            if (['default class', hubT('hub.mc.cls.sandboxName', 'Default Class').toLowerCase()].includes(newName.toLowerCase())) {
                 mcSettingsShowStatus('mc-settings-rename-status', hubT('hub.mc.settings.nameReserved', '"Default Class" is reserved for the testing sandbox'), 'error');
                 return;
             }
@@ -9430,7 +9438,7 @@
             const className = (_ppDoc && _ppDoc.className) || '';
             pane.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 6px;">
-                    <h3 style="margin: 0;"><span class="micon micon-printer" aria-hidden="true"></span> ${hubT('hub.pp.title', 'Paper progress log — {name}').replace('{name}', esc(className))}</h3>
+                    <h3 style="margin: 0;"><span class="micon micon-printer" aria-hidden="true"></span> ${hubT('hub.pp.title', 'Paper progress log — {name}').replace('{name}', () => esc(mcShownClassName(className)))}</h3>
                     <select id="pp-week" aria-label="${esc(hubT('hub.pp.week', 'Week'))}" style="padding: 6px 10px; border: 1px solid #B6C0CA; border-radius: 6px;">${weekOpts}</select>
                 </div>
                 <p style="color: var(--text-light); font-size: 0.85rem; margin: 0 0 12px;">${hubT('hub.pp.intro3', 'Students come from the class roster. Tick attendance and stations for each week, and add the writing grade after you mark their paper. Only you see the names.')}</p>
@@ -10981,13 +10989,29 @@
             `;
         }
 
+        // A teacher whose list holds only the testing class. Known once their own
+        // list has been read (boot.js marks it): before that, on a new device,
+        // an empty list only means that it has not arrived.
+        function mcNoOwnClassYet() {
+            if (!window.__mcOwnListRead) return false;
+            const mine = (getClasses() || []).filter(c => !mcIsVerificationClass(c));
+            return mine.length > 0 && mine.every(mcIsSandboxClass);
+        }
+        function mcOwnListRead() {
+            if (!mcNoOwnClassYet()) return;
+            mcRenderDetailHeader();
+            mcV2ApplyMode();
+        }
+
         function mcV2EmptyStateHTML() {
+            const first = mcNoOwnClassYet();
             return `
                 <div class="mc-empty-state" style="padding: 40px 24px; text-align: center; background: white; border: 1px dashed #E1E7ED; border-radius: var(--radius); max-width: 520px; margin: 0 auto;">
                     <div style="font-size: 2.5rem; margin-bottom: 12px;"><span class="micon micon-book-open" aria-hidden="true"></span></div>
-                    <h3 style="margin: 0 0 8px 0;">${hubT('hub.mc.cls.noClass', 'No class selected')}</h3>
+                    <h3 style="margin: 0 0 8px 0;">${first ? hubT('hub.mc.first.head', 'Create your first class') : hubT('hub.mc.cls.noClass', 'No class selected')}</h3>
                     <p style="color: var(--text-light); margin: 0;">
-                        ${hubT('hub.mc.cls.noClassDesc', 'Weeks, sessions, teams, and grading for a class are all managed here once you select one.')}
+                        ${first ? hubT('hub.mc.first.desc', 'Press {btn}. The Default Class is for trying things out. Help has the five steps of a first lesson.').replace('{btn}', () => '<strong>' + hubT('hub.mc.newClass', '+ New class') + '</strong>')
+                            : hubT('hub.mc.cls.noClassDesc', 'Weeks, sessions, teams, and grading for a class are all managed here once you select one.')}
                     </p>
                 </div>
             `;
@@ -11545,7 +11569,9 @@
             // Checked BEFORE the duplicate check: the sandbox is always in
             // the class list, so the generic "already exists" message used
             // to mask the sandbox explanation whenever a teacher typed the name.
-            if (name.toLowerCase() === 'default class') {
+            // The name it goes by on screen is kept for it too: two classes
+            // would read alike in the list.
+            if (['default class', hubT('hub.mc.cls.sandboxName', 'Default Class').toLowerCase()].includes(name.toLowerCase())) {
                 mcV2SetCreateClassError(hubT('hub.mc.create.errNameReserved', '"Default Class" is reserved for the built-in testing sandbox — pick another name.'), nameInput);
                 if (nameInput) nameInput.focus();
                 return;
@@ -11979,7 +12005,7 @@
                     const noTeamsOk = await mvConfirm(
                         hubT('hub.mc.session.noTeamsMsg',
                             '{name} has no teams yet, so there is nothing for students to join — they will sit on the waiting screen. You can still add teams from the Teams tab once the session is running.')
-                            .replace('{name}', className),
+                            .replace('{name}', () => mcShownClassName(className)),
                         {
                             title: hubT('hub.mc.session.noTeamsTitle', 'The class has no teams'),
                             okText: hubT('hub.mc.session.noTeamsOk', 'Start anyway'),
@@ -12027,7 +12053,7 @@
                 const supersedeOk = await mvConfirm(
                     hubT('hub.mc.session.supersedeMsg',
                         '{prior} is running a lesson now. Starting {new} ends that lesson: its students can no longer send work, and the work they have already sent is kept.')
-                        .replace('{new}', () => className).replace('{prior}', () => priorName),
+                        .replace('{new}', () => mcShownClassName(className)).replace('{prior}', () => mcShownClassName(priorName)),
                     {
                         title: hubT('hub.mc.session.supersedeTitle', 'One live lesson at a time'),
                         okText: hubT('hub.mc.session.supersedeOk', 'End it and start'),
@@ -12188,10 +12214,10 @@
             });
             if (priorName) {
                 if (published || !db) {
-                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', 'Ended the previous live session for {name}.').replace('{name}', priorName), 'info');
+                    mcShowSessionMessage(hubT('hub.mc.session.endedPriorMsg', 'Ended the previous live session for {name}.').replace('{name}', () => mcShownClassName(priorName)), 'info');
                 } else {
                     mcShowSessionMessage(hubT('hub.mc.session.endedPriorUnconfirmed',
-                        'Could not confirm the previous live session for {name} was ended — its students may still be able to join and submit. Check your connection.').replace('{name}', priorName), 'error');
+                        'Could not confirm the previous live session for {name} was ended — its students may still be able to join and submit. Check your connection.').replace('{name}', () => mcShownClassName(priorName)), 'error');
                 }
             }
 
