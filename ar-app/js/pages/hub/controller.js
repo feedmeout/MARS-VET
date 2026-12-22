@@ -1046,7 +1046,7 @@
             // the student's next login (the login page upserts it). Keyed on
             // the tombstone doc id (== the student's auth uid).
             async restore(docId) {
-                const msg = hubT('hub.students.restoreConfirm', 'Restore the student? They will be able to sign in again, and will reappear in the list above the next time they log in.');
+                const msg = hubT('hub.students.restoreConfirm', 'Restore the student? They will be able to sign in again, and will be under “Active” again the next time they sign in.');
                 const ok = await mvConfirm(msg, { title: hubT('hub.students.restore', 'Restore'), okText: hubT('hub.students.restore', 'Restore'), cancelText: hubT('hub.common.cancel', 'Cancel') });
                 if (!ok) return;
                 const db = this._db();
@@ -6715,6 +6715,16 @@
                 this._note = '';   // the last bulk action's line is not about this one
                 const e = (email || '').toLowerCase();
                 const teams = this._teams(className);
+                // A full team takes nobody else: the list let a fifth student
+                // in, whose own device then found no seat there. The bulk
+                // move says the same (moveSelected).
+                const target = newCode && teams.find(t => t.code === newCode);
+                if (target && (this._statusFor(e, teams).team || {}).code !== newCode && this._teamCount(target) >= 4) {
+                    mvAlert(hubT('hub.roster.err.teamFull', '{team} would have {n} students; a team holds at most 4.')
+                        .replace('{team}', target.name).replace('{n}', this._teamCount(target) + 1));
+                    this._repaintAll(className, e);
+                    return;
+                }
                 // A JOINED member first: moving or unassigning them means
                 // stripping the old team in the CLOUD (seat + roster + role
                 // claims, via the shared TeamManager strip) — their device
