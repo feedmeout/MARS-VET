@@ -185,6 +185,16 @@ test('a ready story being edited', async ({ page }) => {
         await tab(n);
         await expectGreek(page, `Edit a ready story, tab ${n}`);
     }
+
+    // A save fills the list again. The story stayed open, and the list said
+    // "Choose a scenario" above it.
+    const named = () => page.locator('#edit-scenario-select option:checked').textContent();
+    const before = await named();
+    await page.locator('[data-on-click="saveScenarioChanges()"]').click();
+    await expect(page.locator('#save-status')).toContainText('Αποθηκεύτηκε!');
+    expect(await named(), 'the list still names the story after a save').toBe(before);
+    await expect(page.locator('#save-status')).toBeEmpty();
+
     await speak(page, 'en');
     for (const n of [4, 5, 6, 1, 2, 3]) {
         await tab(n);

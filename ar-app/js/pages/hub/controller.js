@@ -13376,6 +13376,10 @@
             const select = document.getElementById('edit-scenario-select');
             if (!select) return;
 
+            // The story being edited stays the chosen one when the list is filled
+            // again: after a save, or once the teacher's own stories have loaded.
+            // It is known by its id, for a save changes the text in its option.
+            const chosen = select.value ? JSON.parse(select.value).scenario.id : null;
             select.innerHTML = '<option value="">' + hubT('hub.ce.opt.chooseScenario', '-- Choose a scenario --') + '</option>';
 
             if (typeof SCENARIOS_DATA !== 'undefined') {
@@ -13387,6 +13391,7 @@
                         const option = document.createElement('option');
                         option.value = JSON.stringify({ specId, scenario });
                         option.textContent = `${hubSectorLabel(specId, specData)} - ${scenarioLibraryLabel(scenario) || (Number(scenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', scenario.week))}: ${hubScenarioName(scenario)}`;
+                        if (scenario.id === chosen) option.selected = true;
                         select.appendChild(option);
                     });
                 }
