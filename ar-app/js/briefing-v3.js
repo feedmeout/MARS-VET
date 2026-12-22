@@ -755,9 +755,10 @@
 
     /**
      * Draw the scene doorway into #scene-doorway. The picture is the
-     * station's own scene image (sceneImage); a teacher's scene without one
-     * gets the doorway as a plain button (its photo shows in the scene
-     * illustration below it, as before). The same rule marks the page for
+     * station's own scene image (sceneImage); a teacher's scene, on a story of
+     * the teacher's or in place of a ready station's, gets the doorway as a
+     * plain button (its photo shows in the scene illustration below it, as
+     * before). The same rule marks the page for
      * the Writing Task button: an outline before the scene (the doorway is
      * the filled action), filled after it.
      */
@@ -765,7 +766,7 @@
         var host = document.getElementById('scene-doorway');
         if (!host) return;
         var again = sceneSeen(app, scenario, location);
-        var image = (location && typeof location.sceneImage === 'string') ? location.sceneImage : '';
+        var image = (location && !location.customSceneId && typeof location.sceneImage === 'string') ? location.sceneImage : '';
         host.innerHTML = doorwayHTML({ lang: langOf(app), image: image, again: again });
         var screen = document.getElementById('ar-screen');
         if (screen) screen.classList.toggle('bv3-scene-seen', again);

@@ -304,9 +304,12 @@ location shape the rest of the page sees**:
    per `loc.content.hotspots[]` entry:
    - `data-hotspot-id = h.id`, `data-scene-viewer = 'true'`,
      `data-label` from `h.label` (object → `[lang] || .en`),
-   - `style.left = h.sceneX + '%'`, `style.top = h.sceneY + '%'` (defaults 50),
+   - `style.left = h.sceneX + '%'`, `style.top = h.sceneY + '%'` (defaults 50);
+     on a teacher's picture `placeDot()` takes the place from
+     `CustomScenes.toStage(doc)`, once the scene is in (the picture sits whole
+     in the 3:2 stage, so a share of it is not a share of the stage),
    - `class += 'style-' + h.visualStyle` when present,
-   - `.label-above` when `sceneY > 60`,
+   - `.label-above` when the dot stands below 60% of the stage,
    - `data-idx` = a 1-based counter **over visible hotspots only**; hidden ones
      get `data-idx=''` and `display:none`.
    Visibility comes from `ARHotspots.visibleSubset(hotspots, seatRoles, condition)`
@@ -1423,7 +1426,7 @@ SCENARIOS_DATA
 | `label` | `{en,el}` | dot `data-label`, `ARHotspots` items, overlay callout (not the ring's name) |
 | `observationPrompt` | `{en,el}` | `getObservationState().items[].observationPrompt`; the Findings card falls back to it in bare mode |
 | `position` | `{x,y,z}` | **not read** by the 2-D runtime (legacy 3-D anchor) |
-| `sceneX`, `sceneY` | number, 0–100 | `loadLocation` → `style.left/top` as `%` |
+| `sceneX`, `sceneY` | number, 0–100 | `loadLocation` → `style.left/top` as `%`; for a teacher's scene, percent of the picture, and the dot follows `CustomScenes.toStage` |
 | `visualStyle` | `'info'` ×42, `'warning'` ×44, `'alert'` ×40, `'neutral'` ×6 | `.style-<v>` class on the dot; echoed in `getObservationState` (which defaults a missing value to `'neutral'`) |
 | `roleVisibility` | role[] | `visibleSubset` / `visibleToRole` |
 | `expectedDiagnosis` | `{en,el}` | `logHotspotTap` payload; the overlay callout (suppressed in the viewer); `hub.html` |
@@ -1852,12 +1855,17 @@ Two Firestore collections feed the runtime:
 - **`customScenes`** — the Scene Builder's per-location photo + hotspots,
   resolved lazily by `CustomScenes.getForLocation(scenarioId, locationId)` with
   an owner-keyed doc id `cs__<uid>__<scenario>__<loc>` and a legacy fallback.
+  A point's `x` and `y` are percent of the picture on every surface: the
+  builder, the station page, the AR view, the effects and the printed kit.
+  Older scenes held percent of the builder's frame; `onPicture(doc)` turns them
+  into the same on every read.
 
-`ar-app/js/custom-scenes.js` supplies three converters:
+`ar-app/js/custom-scenes.js` supplies four converters:
 
 | Converter | Produces |
 |---|---|
-| `toSpecScene(doc)` | the inline `{id, path, title, caption, hotspots[{n,x,y,label}]}` shape `renderSceneIllustration` consumes — so the builder preview and the student app use one renderer |
+| `toSpecScene(doc)` | the inline `{id, path, shape, title, caption, hotspots[{n,x,y,label}]}` shape `renderSceneIllustration` consumes — so the builder preview and the student app use one renderer; `shape` is the picture's width over its height, which the frame takes |
+| `toStage(doc)` | `{ <docId>__h<n>: {x, y} }`, percent of the AR view's 3:2 stage |
 | `toScenarioHotspots(doc)` | built-in-schema `content.hotspots[]` (`id: <docId>__h<n>`, `observationPrompt` from `h.observation`, `visualStyle: 'warning'`, `required: true`, `roleVisibility` from `h.roles` or all four, `expectedDiagnosis` from `h.keyDetail`, `reportFieldKey: null`); written into the `customScenarios` doc at publish |
 | `toEngineScene(doc)` | an `AR_SCENES` entry — **only if** some hotspot carries an `anim.type` in `ANIM_TYPES = ['mark','thermal','electrical','leak','vibration','airflow']`. `targetImg: null` (keep the photo), `coordinateSpace` = the image's natural `imageW/imageH`, anchors converted from percentages, default reticle radius `max(28, min(W,H)*0.08)`, `status` constrained to `ANIM_STATUS = ['danger','info','beacon','success']` |
 

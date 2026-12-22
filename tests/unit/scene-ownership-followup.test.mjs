@@ -292,7 +292,7 @@ test('publishing retires the author\'s own pre-fix copy', () => {
 
 test('deleting removes the legacy copy too', () => {
     const del = HUB.indexOf('async function sbDeleteScene');
-    const body = HUB.slice(del, del + 2600);
+    const body = HUB.slice(del, HUB.indexOf('window.sbDeleteScene', del));   // the whole function
     assert.match(body, /sbRetireOwnLegacyScene\(_sbOwner\)/,
         'choosing ONE id is what made "deleted permanently" false');
 });

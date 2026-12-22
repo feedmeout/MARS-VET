@@ -10118,8 +10118,10 @@ class MARSVETApp {
         // teacher-authored customScenes doc for the scenario location and
         // render it through the SAME renderSceneIllustration path (photo
         // instead of SVG). No scene anywhere → empty host, text-only intro.
+        // A ready station whose picture the teacher replaced is no miss either:
+        // the photo stands for the drawing here as it does in the AR view.
         const sceneId = window.ARHotspots.getSceneIdForLocation(this.currentSpecialization, scenario.week);
-        if (sceneId) {
+        if (sceneId && !(location && location.customSceneId)) {
             // Built-in subjects: intentionally NOT rendered on index.html.
             // ar-hotspots.js was never loaded here before, so built-in
             // intro screens have always been text-only — drawing the spec

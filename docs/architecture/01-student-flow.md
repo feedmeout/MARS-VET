@@ -514,7 +514,8 @@ read, see, tell. Top to bottom: the training guide (Week 0), the station line
 (`#scenario-panel`, a plain line), the role card or the shared team brief
 (`#role-actions` in `#bv3-main`, first in every class: `_placeRoleCard`), the
 scene doorway (`#scene-doorway`: the station's `sceneImage`, frosted, as one
-button into `openARCameraView`), the team block (`#rashomon-timeline-panel`:
+button into `openARCameraView`; a plain button, with the photo under it, where a
+teacher's scene stands for the station's), the team block (`#rashomon-timeline-panel`:
 "Mark shared with my team" and the four pieces), the words
 (`#vocab-panel`: chips that open their meaning), the way on
 (`.ar-navigation` in `.bv3-side`: Writing Task across the column, Previous

@@ -191,11 +191,12 @@ test.describe('scene builder', () => {
             await expect(hub.locator('#sb-editor')).toBeVisible();
             await expect(hub.locator('#sb-canvas-img')).toHaveAttribute('src', /^data:image\/jpeg/);
 
-            // Place hotspot 1 (all roles) and hotspot 2 (navigator-only).
+            // Place hotspot 1 (all roles) and hotspot 2 (navigator-only), on the
+            // picture: it is square, in the middle of the 800 x 500 frame.
             const canvas = hub.locator('#sb-canvas');
             await canvas.click({ position: { x: 300, y: 200 } });
             await expect(hub.locator('#sb-canvas .scene-hotspot')).toHaveCount(1);
-            await canvas.click({ position: { x: 700, y: 350 } });
+            await canvas.click({ position: { x: 600, y: 350 } });
             await expect(hub.locator('#sb-canvas .scene-hotspot')).toHaveCount(2);
 
             // Hotspot 1: bilingual fields + key detail for the recorder. The
@@ -349,6 +350,137 @@ test.describe('scene builder', () => {
             await ownBrowser.close();
         }
     });
+
+    // ── A point stands on the same part of the photo everywhere ─────────────
+    // The photo has a red square at 80 % across and 20 % down; the teacher
+    // clicks on it. Every page must show the dot on the square: the builder,
+    // its preview, the station page, the AR view (wide and on a phone) and the
+    // printed kit, also for a scene saved when the numbers were percent of the
+    // builder's 800 x 500 frame.
+    for (const [held, W, H] of [['sideways', 1200, 900], ['upright', 900, 1200]]) {
+        test(`a point stays where the teacher put it on a photo taken ${held}`, async ({ baseURL }) => {
+            test.setTimeout(120_000);
+            const ownBrowser = await chromium.launch();
+            const context = await ownBrowser.newContext({ viewport: { width: 1380, height: 1000 }, baseURL });
+            await installFakeFirebase(context);
+            await cameraSwitchOff(context);
+            /** The dot's centre in percent of the picture as it is drawn; `fit`: whole, in a box of another shape, 'top' or in the middle. */
+            const place = (page, img, dot, fit) => page.evaluate(([img, dot, fit]) => {
+                const i = document.querySelector(img), b = i.getBoundingClientRect(), d = document.querySelector(dot).getBoundingClientRect(), shape = i.naturalWidth / i.naturalHeight;
+                const w = fit ? Math.min(b.width, b.height * shape) : b.width, h = fit ? w / shape : b.height;
+                const left = b.left + (b.width - w) / 2, top = b.top + (fit === 'top' ? 0 : (b.height - h) / 2);
+                return { x: (d.left + d.width / 2 - left) / w * 100, y: (d.top + d.height / 2 - top) / h * 100, stretched: w / h / shape };
+            }, [img, dot, fit]);
+            const onTheSquare = async (what, page, img, dot, fit) => {
+                await expect(page.locator(dot).first(), what).toBeVisible({ timeout: 10_000 });
+                await expect.poll(() => page.locator(img).first().evaluate((i) => i.naturalWidth), what).toBeGreaterThan(0);
+                // A dot glides to its place when the photo comes in.
+                await expect(async () => {
+                    const p = await place(page, img, dot, fit);
+                    expect(Math.abs(p.x - 80), `${what}: ${JSON.stringify(p)}`).toBeLessThan(1);
+                    expect(Math.abs(p.y - 20), `${what}: ${JSON.stringify(p)}`).toBeLessThan(1);
+                    expect(Math.abs(p.stretched - 1), `${what}, the photo's shape: ${JSON.stringify(p)}`).toBeLessThan(0.02);
+                }).toPass({ timeout: 5_000 });
+            };
+            const student = async (what) => {
+                const view = await context.newPage();
+                for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+                    await view.setViewportSize(size);
+                    await view.goto('/scene-viewer.html?scenario=custom-brake-inspection-bay&location=0&role=navigator&condition=AR_ASYM', { waitUntil: 'load' });
+                    await expect(view.locator('#scene-image')).toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 10_000 });
+                    await onTheSquare(`${what}, ${size.width} px`, view, '#scene-image', '.scene-hotspot[data-hotspot-id]', 'top');
+                }
+                await view.close();
+            };
+            try {
+                const hub = await context.newPage();
+                await hub.goto('/hub.html', { waitUntil: 'load' });
+                await hubUp(hub);
+                await seedStore(hub);
+                await seeded(hub);
+                const open = async () => {
+                    await hub.click('button.tab-btn:has-text("Content Library")');
+                    await hub.click('button[data-cl-tab="scene-builder"]');
+                    await hub.selectOption('#sb-scenario-select', 'custom-brake-inspection-bay');
+                    await hub.selectOption('#sb-location-select', 'loc_1');
+                };
+                await open();
+                const photo = await hub.evaluate(([w, h]) => {
+                    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
+                    g.fillStyle = '#CBD5DD'; g.fillRect(0, 0, w, h); g.fillStyle = '#C0201A'; g.fillRect(w * 0.8 - 30, h * 0.2 - 30, 60, 60);
+                    return c.toDataURL('image/png').split(',')[1];
+                }, [W, H]);
+                await hub.setInputFiles('#sb-image-input', { name: 'bay.png', mimeType: 'image/png', buffer: Buffer.from(photo, 'base64') });
+                await expect(hub.locator('#sb-canvas-img')).toHaveAttribute('src', /^data:image\/jpeg/);
+                await hub.locator('#sb-canvas').scrollIntoViewIfNeeded();
+
+                // Beside the picture, where the frame has a bar, nothing is put.
+                await hub.locator('#sb-canvas').click({ position: { x: 12, y: 200 } });
+                await expect(hub.locator('#sb-canvas .scene-hotspot')).toHaveCount(0);
+                const square = await hub.locator('#sb-canvas-img').evaluate((i) => {
+                    const b = i.getBoundingClientRect(), shape = i.naturalWidth / i.naturalHeight, w = Math.min(b.width, b.height * shape), h = w / shape;
+                    return { x: b.left + (b.width - w) / 2 + w * 0.8, y: b.top + (b.height - h) / 2 + h * 0.2 };
+                });
+                await hub.mouse.click(square.x, square.y);
+                for (const [field, text] of [['label-en', 'Red square'], ['label-el', 'Κόκκινο τετράγωνο'], ['obs-en', 'Look at it.'], ['obs-el', 'Παρατήρησέ το.']]) await hub.fill(`#sb-hs-1-${field}`, text);
+                await onTheSquare('the builder', hub, '#sb-canvas-img', '#sb-canvas .scene-hotspot', 'middle');
+                await onTheSquare('its preview', hub, '#sb-preview img', '#sb-preview .scene-hotspot');
+                await hub.click('button:has-text("Save & publish scene")');
+                await expect(hub.locator('#sb-status')).toContainText(/published/i, { timeout: 10_000 });
+                await student('the AR view');
+
+                // The station page, on a phone.
+                const page = await context.newPage();
+                await page.setViewportSize({ width: 390, height: 844 });
+                await page.goto('/index.html', { waitUntil: 'load' });
+                await page.evaluate(() => {
+                    localStorage.setItem('marsvet_research_consent', JSON.stringify({ dataCollection: true, timestamp: new Date().toISOString(), version: '1.0' }));
+                    localStorage.setItem('marsvet-tour-done', '1');
+                    localStorage.removeItem('marsvet-condition');
+                });
+                await page.reload({ waitUntil: 'load' });
+                await page.waitForFunction(() => window.SCENARIOS_DATA?.['subj-automotive-service']?.scenarios?.length === 1, null, { timeout: 10_000 });
+                await page.evaluate(() => {
+                    Object.assign(window.app, { currentSpecialization: 'subj-automotive-service', currentRole: 'navigator' });
+                    window.app.startScenario(window.SCENARIOS_DATA['subj-automotive-service'].scenarios[0]);
+                });
+                await onTheSquare('the station page', page, '#scene-illustration-host img', '#scene-illustration-host .scene-hotspot');
+                const tall = await page.locator('#scene-illustration-host .scene-frame').evaluate((f) => f.getBoundingClientRect().height / innerHeight);
+                expect(tall, 'an upright photo leaves room for the rest').toBeLessThan(0.72);
+                await page.close();
+
+                // The printed kit.
+                await hub.click('button[data-cl-tab="instructional-materials"]');
+                await hub.click('button:has-text("Physical Cards")');
+                await hub.evaluate(() => {
+                    const select = document.getElementById('cards-scenario-select');
+                    select.value = [...select.options].find((o) => o.textContent.includes('Brake Inspection Bay')).value;
+                    return window.generateCaseMats('a4');
+                });
+                await onTheSquare('the printed kit', hub, '.cm-scene img', '.cm-scene-dot');
+                // As tall as a ready picture there, so the station stays on its sheet.
+                const share = await hub.locator('.cm-scene').first().evaluate((s) => { const p = getComputedStyle(s.parentElement); return s.offsetHeight / (s.parentElement.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight)); });
+                expect(share, 'the photo on the sheet').toBeLessThan(0.68);
+
+                // The same scene as the builder saved it before: percent of its frame, in the scene and in the story.
+                await hub.evaluate(([sceneId, w, h]) => {
+                    const store = JSON.parse(localStorage.getItem('__fakefs')), scene = store.customScenes[sceneId], s = w / h;
+                    delete scene.pointsOn;
+                    const x = Math.round((50 + 30 * Math.min(1, s / 1.6)) * 10) / 10, y = Math.round((50 - 30 * Math.min(1, 1.6 / s)) * 10) / 10;
+                    Object.assign(scene.hotspots[0], { x, y });
+                    Object.assign(store.customScenarios['fake-teacher-uid__custom-brake-inspection-bay'].locations[0].content.hotspots[0], { sceneX: x, sceneY: y });
+                    localStorage.setItem('__fakefs', JSON.stringify(store));
+                }, [SCENE_ID, W, H]);
+                await student('an older scene in the AR view');
+                await hub.reload({ waitUntil: 'load' });
+                await seeded(hub);
+                await open();
+                await onTheSquare('an older scene in the builder', hub, '#sb-canvas-img', '#sb-canvas .scene-hotspot', 'middle');
+            } finally {
+                await ownBrowser.close();
+            }
+        });
+    }
 
     // ── Scene library (pick a drawn scene in place of a photo) ──────────────
     // The scene doc then stores the scene's page-relative path as `image`.

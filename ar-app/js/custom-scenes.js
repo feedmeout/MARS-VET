@@ -129,19 +129,64 @@
     function withId(snap) {
         var data = snap.data() || {};
         data.id = snap.id;
-        return data;
+        return onPicture(data);
+    }
+
+    // Width over height of the picture, or 0 when the scene does not say.
+    function shapeOf(doc) {
+        var shape = Number(doc && doc.imageW) / Number(doc && doc.imageH);
+        return (shape > 0 && isFinite(shape)) ? shape : 0;
+    }
+
+    function percent(v) { return Math.round(Math.min(100, Math.max(0, v)) * 10) / 10; }
+
+    /**
+     * A point's x and y are percent of the PICTURE, and a scene that says so
+     * carries `pointsOn: 'picture'`. Scenes saved before that hold percent of
+     * the builder's 800 x 500 frame, in which the picture sits with bars beside
+     * or above it: a point put on a gauge in a 4:3 photo stood up to 8 % beside
+     * it in print, and one on an upright photo a quarter of the page. They are
+     * turned into the same here, once, for everyone who reads a scene.
+     */
+    function onPicture(doc) {
+        var shape = shapeOf(doc);
+        if (!shape || doc.pointsOn === 'picture' || !Array.isArray(doc.hotspots)) return doc;
+        var frame = 800 / 500, w = Math.min(1, shape / frame), h = Math.min(1, frame / shape);
+        doc.hotspots = doc.hotspots.map(function (p) {
+            return { ...p, x: percent(50 + (Number(p.x) - 50) / w), y: percent(50 + (Number(p.y) - 50) / h) };
+        });
+        doc.pointsOn = 'picture';
+        return doc;
+    }
+
+    /**
+     * Where the points stand in the AR view: percent of its 3:2 stage, which
+     * shows the picture whole, in the middle and at the top (.scene-image).
+     * Keyed by the runtime hotspot id. null when the picture's shape is not
+     * known, and the story's own numbers stay.
+     */
+    function toStage(doc) {
+        var shape = shapeOf(doc);
+        if (!shape || !Array.isArray(doc.hotspots)) return null;
+        var w = Math.min(1, shape / 1.5), h = Math.min(1, 1.5 / shape), points = {};
+        doc.hotspots.forEach(function (p) {
+            points[doc.id + '__h' + p.n] = { x: 50 + (Number(p.x) - 50) * w, y: Number(p.y) * h };
+        });
+        return points;
     }
 
     /**
      * Convert a customScenes doc into the inline scene object
      * renderSceneIllustration consumes (same fields a scenes-spec.json
-     * entry carries: path, title, hotspots[{n,x,y,label}]).
+     * entry carries: path, title, hotspots[{n,x,y,label}]), with the shape of
+     * the picture, which the frame takes.
      */
     function toSpecScene(doc) {
         if (!doc || !doc.image) return null;
         return {
             id: doc.id,
             path: doc.image,
+            shape: shapeOf(doc),
             title: doc.title || { en: '', el: '' },
             caption: doc.caption || null,
             hotspots: (doc.hotspots || []).map(function (h) {
@@ -207,8 +252,8 @@
         });
         if (!animated.length) return null;
 
-        // Coordinate space = the image's natural pixels, so the % anchors the
-        // builder stored map 1:1 onto the uploaded photo and stay aspect-true.
+        // Coordinate space = the image's natural pixels, so the % anchors of the
+        // scene (percent of the picture) map 1:1 onto it and stay aspect-true.
         var W = Number(doc.imageW) || 1000;
         var H = Number(doc.imageH) || 1000;
         // Default reticle/effect radius scales with the image (the engine's own
@@ -266,6 +311,8 @@
         docIdFor: docIdFor,
         getForLocation: getForLocation,
         forStudent: forStudent,
+        onPicture: onPicture,
+        toStage: toStage,
         toSpecScene: toSpecScene,
         toScenarioHotspots: toScenarioHotspots,
         toEngineScene: toEngineScene,

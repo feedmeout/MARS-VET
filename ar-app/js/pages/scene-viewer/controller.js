@@ -647,6 +647,7 @@
                         if (!doc || !doc.image) return;
                         locRef.sceneImage = doc.image; // cache for re-entry
                         locRef.customSceneLoaded = true;
+                        if (typeof CustomScenes.toStage === 'function') locRef.scenePoints = CustomScenes.toStage(doc);
                         // Register the engine scene BEFORE the
                         // staleness guard: registration is
                         // location-independent, and skipping it when the
@@ -671,6 +672,8 @@
                         imgEl.src = doc.image;
                         var ph = wrapperEl.querySelector('.placeholder');
                         if (ph) ph.remove();
+                        // Its points stand where the teacher put them on it.
+                        wrapperEl.querySelectorAll('.scene-hotspot').forEach(function (dot) { placeDot(dot, locRef, null); });
                         // The picture is in: its 3D view, where it has objects.
                         offerScene3d(locRef);
                         // AR animations (Scene Builder): the doc resolves
@@ -771,11 +774,7 @@
                     });
                 }
 
-                var sx = (typeof h.sceneX === 'number') ? h.sceneX : 50;
-                var sy = (typeof h.sceneY === 'number') ? h.sceneY : 50;
-                div.style.left = sx + '%';
-                div.style.top = sy + '%';
-                if (sy > 60) div.classList.add('label-above');
+                placeDot(div, loc, h);
 
                 wrapperEl.appendChild(div);
             }
@@ -851,6 +850,21 @@
             // The guide character: the station it speaks about and, on a
             // fresh entry, the role prompt.
             armGuide(loc);
+        }
+
+        // A dot at its share of the stage. On a teacher's picture that is
+        // where the point is on the picture (CustomScenes.toStage), once the
+        // scene is in; the story's copy of the numbers does not know the
+        // picture's shape. h null: a dot already on the page, moved only when
+        // the scene has a place for it.
+        function placeDot(dot, locRef, h) {
+            var at = locRef.scenePoints && locRef.scenePoints[dot.dataset.hotspotId];
+            if (!at && !h) return;
+            var x = at ? at.x : (typeof h.sceneX === 'number') ? h.sceneX : 50;
+            var y = at ? at.y : (typeof h.sceneY === 'number') ? h.sceneY : 50;
+            dot.style.left = x + '%';
+            dot.style.top = y + '%';
+            dot.classList.toggle('label-above', y > 60);
         }
 
         // ── A teacher's scene in 3D ──
