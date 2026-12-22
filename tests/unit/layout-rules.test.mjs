@@ -90,15 +90,17 @@ test('the grade row follows its report, preserves feedback and returns a grade o
     vm.runInNewContext(fn(hub, 'mcGradeRow'), ctx);
     const kept = () => JSON.stringify(ctx.window._mcGradeDrafts);
     for (const cancel of [false, true]) {
-        const answer = ctx.mcGradeRow('Grade', '15/20', { gid: 'g2', report: 'e1', title: '<Team>', okText: 'Save grade', note: { label: 'Feedback', value: 'Draft' } });
+        const answer = ctx.mcGradeRow('Grade', '15/20', { gid: 'g2', report: 'e1', title: '<Team>', okText: 'Save grade',
+            note: { label: 'Feedback', value: 'Draft' }, opened: { value: '15/20', note: 'Draft' } });
         const row = button.row;
         assert.equal(row.tag, 'form');
         assert.doesNotMatch(row.innerHTML, /<Team>|position:\s*(fixed|absolute)/);
         assert.equal(row.parts.input.value, '15/20');
         assert.equal(row.parts.textarea.value, 'Draft');
+        assert.equal(kept(), '{"e1":{"value":"15/20","note":"Draft","changed":false}}', 'an open form is no unsaved work by itself');
         row.parts.input.value = '17,5';
         row.events.input();
-        assert.equal(kept(), '{"e1":{"value":"17,5","note":"Draft"}}', 'kept apart from the form, for a redraw of the pane');
+        assert.equal(kept(), '{"e1":{"value":"17,5","note":"Draft","changed":true}}', 'kept apart from the form, for a redraw of the pane');
         if (cancel) row.parts['[data-act="cancel"]'].click();
         else row.events.submit({ preventDefault() {} });
         assert.deepEqual(cancel ? await answer : { ...await answer }, cancel ? null : { value: '17,5', note: 'Draft' });

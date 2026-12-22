@@ -88,6 +88,7 @@ function realm() {
             }
             return null;
         },
+        sbContent: () => '',
         sbBuildSceneDoc: () => ({
             id: SCENE_ID, scenarioId: SCN, locationId: LOC, image: 'data:image/jpeg;base64,xx', createdBy: UID,
             hotspots: [

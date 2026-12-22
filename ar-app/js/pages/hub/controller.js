@@ -127,6 +127,12 @@
 
         // Logout function
         async function handleLogout() {
+            // Asked while the teacher can still save: signed out, they cannot.
+            const unsaved = typeof hubUnsaved === 'function' ? hubUnsaved() : [];
+            if (unsaved.length) {
+                if (!await hubLoseChanges(unsaved)) return;
+                window.hubLeaving = true;
+            }
             // Stop following the class→arm pins (the gate's
             // watchConditionPins) first: the sweep below empties them, and a
             // snapshot after it would put the outgoing teacher's pins back.
@@ -3975,10 +3981,12 @@
         }
 
         /** The Scene Builder on a story, and on one of its stations when given. */
-        function openSceneBuilderFor(scenarioId, locationId) {
+        async function openSceneBuilderFor(scenarioId, locationId) {
             clSwitchSubtab('scene-builder');
             const story = document.getElementById('sb-scenario-select');
             if (!story || ![...story.options].some(o => o.value === scenarioId)) return;
+            const stays = sbState && sbState.scenarioId === scenarioId && (!locationId || sbState.locationId === locationId);
+            if (!stays && sceneUnsaved() && !await hubLoseChanges()) return;
             story.value = scenarioId;
             sbSelectScenario();
             const place = document.getElementById('sb-location-select');
@@ -4286,11 +4294,15 @@
         const SB_OBJECT_PACKS = ['assets/object-pool/marsvet-stem/pack.json'];
 
         // { scenarioId, locationId, image, imageW, imageH, hotspots[], selected, existing,
-        //   objects[], selectedObj, composed, composedKey }
+        //   objects[], selectedObj, composed, composedKey, kept }
         // `image` is the background the teacher picked (a photo or a library
         // scene). With objects placed, the saved picture is `composed`: the
         // background, the objects and their motions joined into one SVG.
+        // `kept` is the content as opened or last published (sbContent).
         let sbState = null;
+        function sbContent() {
+            return JSON.stringify([sbState.image, sbState.hotspots, sbState.objects.map(({ uid, ...placed }) => placed)]);
+        }
         let sbMode = 'hotspots';   // what a click and a drag on the picture change: 'hotspots' | 'objects'
 
         function sbT(key, fallback) {
@@ -4412,6 +4424,18 @@
         }
         window.sbSelectScenario = sbSelectScenario;
 
+        // Another story or station picked from the lists: a scene not published
+        // yet would go, so the teacher is asked, and the list goes back if they stay.
+        async function sbPick(id, key, open) {
+            if (sceneUnsaved() && !await hubLoseChanges()) {
+                document.getElementById(id).value = sbState[key];
+                return;
+            }
+            open();
+        }
+        window.sbPickScenario = () => sbPick('sb-scenario-select', 'scenarioId', sbSelectScenario);
+        window.sbPickLocation = () => sbPick('sb-location-select', 'locationId', sbSelectLocation);
+
         async function sbSelectLocation() {
             const scenarioId = document.getElementById('sb-scenario-select')?.value || '';
             const locationId = document.getElementById('sb-location-select')?.value || '';
@@ -4441,6 +4465,7 @@
                 hotspots: [], selected: null, existing: false,
                 objects: [], selectedObj: null, composed: null, composedKey: ''
             };
+            const opened = sbState;
 
             // Hydrate from an existing scene doc so re-opening a scene
             // resumes editing instead of starting blank.
@@ -4475,6 +4500,7 @@
                     }
                 } catch (_) { /* treat as new scene */ }
             }
+            if (sbState === opened) opened.kept = sbContent();
             sbRefreshEditor();
         }
         window.sbSelectLocation = sbSelectLocation;
@@ -5723,6 +5749,7 @@
             }
 
             const sceneDoc = sbBuildSceneDoc();
+            const saving = sbState, content = sbContent();
             if (joined) sceneDoc.image = joined;
             try {
                 if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'Cloud not configured — scenes cannot be published from the hub.'));
@@ -5836,6 +5863,7 @@
                 CustomScenes.clearCache();
 
                 sbState.existing = true;
+                saving.kept = content;
                 document.getElementById('sb-delete-btn').style.display = '';
                 sbStatus(sbT('hub.sb.saved', 'Scene published. Students see it at the location after a reload; the print kit picks it up on the next generation.'), 'success');
                 // A help for what comes next, never a reason to call a saved scene unsaved.
@@ -5988,6 +6016,7 @@
                 sbState.selectedObj = null;
                 sbState.composed = null;
                 sbState.composedKey = '';
+                sbState.kept = sbContent();
                 sbRefreshEditor();
                 document.getElementById('sb-editor').style.display = 'none';
                 sbStatus(sbT('hub.sb.deleted', 'Scene and its image deleted.'), 'success');
@@ -9363,10 +9392,40 @@
         let _ppDoc = null;      // { classId, className, students:[ids], weeks:{} }
         let _ppDocId = null;    // owner-keyed Firestore id ({uid}__{classId})
         let _ppWeek = 'W1';
-        // Weeks the pane actually edited. Save writes ONLY the edited weeks, so a
-        // concurrent tab (or colleague) editing a different week survives.
-        let _ppDirty = new Set();
+        // Weeks the pane actually edited, each with its last edit. Save writes ONLY
+        // the edited weeks, so a concurrent tab (or colleague) editing a different
+        // week survives.
+        let _ppDirty = new Map();
+        let _ppEdit = 0;
         let _ppNames = {};      // id -> display name (from roster; NOT persisted)
+        // Another class opened before Save: classId -> the entries of the class
+        // left, which come back with it.
+        const _ppHeld = new Map();
+        function mcPpHold(classId) {
+            if (!_ppDoc || _ppDoc.classId === classId) return false;
+            if (_ppDirty.size || _ppoDirty) {
+                _ppHeld.set(_ppDoc.classId, { doc: _ppDoc, docId: _ppDocId, week: _ppWeek, dirty: _ppDirty, names: _ppNames,
+                    codes: _ppoDirty && { key: _ppoKey, draft: _ppoDraft } });
+            }
+            const held = _ppHeld.get(classId);
+            _ppHeld.delete(classId);
+            _ppDoc = held ? held.doc : null;
+            _ppDocId = held ? held.docId : null;
+            _ppWeek = held ? held.week : _ppWeek;
+            _ppDirty = held ? held.dirty : new Map();
+            _ppNames = held ? held.names : {};
+            _ppoDirty = !!(held && held.codes);
+            _ppoKey = _ppoDirty ? held.codes.key : null;
+            _ppoDraft = _ppoDirty ? held.codes.draft : null;
+            return !!held;
+        }
+        /** The logs and observer codes not saved yet, by title and class. */
+        function mcPpUnsaved() {
+            return [{ doc: _ppDoc, dirty: _ppDirty, codes: _ppoDirty }, ..._ppHeld.values()].flatMap(({ doc, dirty, codes }) => [
+                dirty.size && hubT('hub.pp.title', 'Paper progress log — {name}').replace('{name}', () => mcShownClassName(doc.className)),
+                codes && hubT('hub.ppo.title', 'Observer coding') + ' — ' + mcShownClassName(doc.className)
+            ]).filter(Boolean);
+        }
 
         async function mcRenderPaperProgress(pane, className, specId) {
             // ' stays as it is, as it always has: mcPpPaint writes with it too.
@@ -9390,10 +9449,11 @@
             // title, week select, column headers and Save button in the old
             // language. Same shape as sbSelectLocation's guard for the scene
             // builder.
+            const held = mcPpHold(specId);
             const _ppSameClass = !!_ppDoc && _ppDoc.classId === specId;
             const _ppKeepEdits = _ppSameClass && _ppDirty && _ppDirty.size > 0;
             if (_ppKeepEdits) {
-                mcPpCollect();            // fold the visible week's inputs back in
+                if (!held) mcPpCollect(); // fold the visible week's inputs back in
                 _ppDoc.className = className;
                 mcPpPaint(pane, esc);     // re-translate the chrome, keep the values
                 return;
@@ -9401,7 +9461,8 @@
 
             pane.innerHTML = `<p style="color: var(--text-light); font-style: italic;">${hubT('hub.mc.loading', 'Loading…')}</p>`;
             _ppDoc = { classId: specId, className: className, students: [], weeks: {} };
-            _ppDirty = new Set();
+            _ppDirty = new Map();
+            const doc = _ppDoc;     // another class may be opened while this one is read
             try {
                 if (db) {
                     // OWNER-KEYED doc id. Both teachers' first PAPER
@@ -9416,11 +9477,13 @@
                     const ownedId = _ppUid ? (_ppUid + '__' + specId) : specId;
                     _ppDocId = ownedId;
                     const snap = await db.collection('paperProgress').doc(ownedId).get();
+                    if (_ppDoc !== doc) return;
                     if (snap.exists) {
                         _ppDoc = Object.assign(_ppDoc, snap.data() || {});
                     } else if (_ppUid) {
                         const legacy = await db.collection('paperProgress').doc(specId).get()
                             .catch(() => null);
+                        if (_ppDoc !== doc) return;
                         const ld = (legacy && legacy.exists) ? (legacy.data() || {}) : null;
                         if (ld && (!ld.teacherUid || ld.teacherUid === _ppUid)) {
                             _ppDoc = Object.assign(_ppDoc, ld);
@@ -9428,6 +9491,7 @@
                     }
                 }
             } catch (e) { console.warn('[paperProgress] load failed:', e); }
+            if (_ppDoc !== doc) return;
 
             // Normalise any legacy shape: `students` may have held name strings
             // or {id,name} objects — reduce to a flat list of ids.
@@ -9436,6 +9500,7 @@
                 .filter(Boolean);
 
             await _ppSeedRoster();
+            if (_ppDoc !== doc) return;
 
             mcPpPaint(pane, esc);
         }
@@ -9735,9 +9800,13 @@
                 if (status) status.textContent = hubT('hub.pp.saving', 'Saving…');
                 // set() without merge: a box emptied since the last save
                 // leaves the document, so "not coded" stays absent.
+                const draft = _ppoDraft;
                 await hubWithTimeout(db.collection(OC.COLLECTION).doc(id).set(docData), HUB_SAVE_TIMEOUT_MS);
-                _ppoDirty = false;
-                _ppoDraft = null;
+                // A code typed in the meantime is still to be saved.
+                if (_ppoDraft === draft) {
+                    _ppoDirty = false;
+                    _ppoDraft = null;
+                }
                 if (status) status.textContent = hubT('hub.ppo.saved', 'Observer codes saved.');
             } catch (e) {
                 console.warn('[observer codes] save failed:', e);
@@ -9796,7 +9865,7 @@
             // Dirty means the teacher touched an input in that week.
             // Plain assignment (not addEventListener): the grid repaints per
             // week and must not stack a handler per paint.
-            host.oninput = host.onchange = () => { _ppDirty.add(_ppWeek); };
+            host.oninput = host.onchange = () => { _ppDirty.set(_ppWeek, ++_ppEdit); mcPpCollect(); };
         }
 
         // Seed / re-seed the student list from the class roster (teams). Pulls
@@ -9806,14 +9875,14 @@
         // safe to call on top of unsaved in-memory edits. Uses _ppDoc.classId.
         async function _ppSeedRoster() {
             if (!_ppDoc) return;
-            _ppNames = {};
+            const doc = _ppDoc, names = _ppNames = {};
             const rosterIds = [];
             try {
                 if (window.TeamManager && typeof TeamManager.refreshClassTeamsFromCloud === 'function') {
-                    const res = await TeamManager.refreshClassTeamsFromCloud(_ppDoc.classId);
+                    const res = await TeamManager.refreshClassTeamsFromCloud(doc.classId);
                     ((res && res.teams) || []).forEach(t => (t.members || []).forEach(m => {
                         if (!m || !m.id) return;
-                        if (!_ppNames[m.id]) { _ppNames[m.id] = m.name || m.email || m.id; rosterIds.push(m.id); }
+                        if (!names[m.id]) { names[m.id] = m.name || m.email || m.id; rosterIds.push(m.id); }
                     }));
                 }
             } catch (e) { console.warn('[paperProgress] roster load failed:', e); }
@@ -9825,9 +9894,9 @@
             const merged = [];
             const push = (id) => { if (id && !seen.has(id)) { seen.add(id); merged.push(id); } };
             rosterIds.forEach(push);
-            (_ppDoc.students || []).forEach(push);
-            Object.values(_ppDoc.weeks || {}).forEach(wk => Object.keys(wk || {}).forEach(push));
-            _ppDoc.students = merged;
+            (doc.students || []).forEach(push);
+            Object.values(doc.weeks || {}).forEach(wk => Object.keys(wk || {}).forEach(push));
+            doc.students = merged;
         }
 
         // Pull the visible grid's values into _ppDoc for the current week.
@@ -9891,12 +9960,15 @@
                     updatedAt: new Date().toISOString()
                 }, { merge: true });
                 const weekUpdate = {};
-                _ppDirty.forEach((w) => { weekUpdate['weeks.' + w] = (_ppDoc.weeks || {})[w] || {}; });
+                const dirty = _ppDirty, saving = new Map(dirty);
+                saving.forEach((_, w) => { weekUpdate['weeks.' + w] = (_ppDoc.weeks || {})[w] || {}; });
                 if (Object.keys(weekUpdate).length) batch.update(ref, weekUpdate);
                 // Bounded like the team-grade commit: offline the commit never
                 // settles, so Save gave no feedback at all.
                 if (status) status.textContent = hubT('hub.pp.saving', 'Saving…');
                 await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);
+                // An entry typed in the meantime is still to be saved.
+                saving.forEach((edit, w) => { if (dirty.get(w) === edit) dirty.delete(w); });
                 if (status) { status.textContent = hubT('hub.pp.saved', 'Saved.'); setTimeout(() => { status.textContent = ''; }, 2500); }
             } catch (e) {
                 if (e && e.message === 'timeout') {
@@ -12923,7 +12995,10 @@
                 cancel.textContent = hubT('hub.common.cancel', 'Cancel');
                 row.querySelector('[type="submit"]').textContent = opts.okText;
                 const drafts = window._mcGradeDrafts = window._mcGradeDrafts || {};
-                const keep = () => { drafts[opts.report] = { value: input.value, note: note.value }; };
+                const keep = () => {
+                    drafts[opts.report] = { value: input.value, note: note.value,
+                        changed: input.value !== opts.opened.value || note.value !== opts.opened.note };
+                };
                 keep();
                 row.addEventListener('input', keep);
                 const close = answer => {
@@ -12996,6 +13071,7 @@
                     title: `${hubT('hub.mc.grading.gradeTeamTitle', 'Grade team report')} — ${teamLbl}`,
                     okText: hubT('hub.mc.grading.saveGrade', 'Save grade'),
                     note: { label: hubT('hub.mc.grading.enterFeedback', 'Feedback for the team (optional):'), value: feedback },
+                    opened: { value: current || suggested, note: group.currentFeedback || '' },
                 });
                 // Cancel saves neither the grade nor the feedback.
                 if (answer === null) return;
@@ -13737,11 +13813,25 @@
             if (weekEl) weekEl.value = scenarioLibraryLabel(currentEditScenario) || (Number(currentEditScenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', (currentEditScenario.week ?? 1)));
         }
 
+        // Another scenario picked from the list. The one that is open goes back
+        // into the list if the teacher stays with it.
+        async function pickScenarioForEdit() {
+            const select = document.getElementById('edit-scenario-select');
+            if (editChanged && !await hubLoseChanges()) {
+                const open = [...select.options].find(o => o.value && JSON.parse(o.value).scenario.id === currentEditScenario.id);
+                if (open) open.selected = true;
+                return;
+            }
+            loadScenarioForEdit();
+        }
+        window.pickScenarioForEdit = pickScenarioForEdit;
+
         // Load scenario into editor
         async function loadScenarioForEdit() {
             const select = document.getElementById('edit-scenario-select');
             const panels = document.getElementById('editor-panels');
             const instructions = document.getElementById('editor-instructions');
+            editChanged = false;
 
             if (!select || !select.value) {
                 if (panels) panels.style.display = 'none';
@@ -14857,6 +14947,7 @@
                 const ownerUid = customScenarioOwnerUid();
                 const saveDocId = customScenarioDocId(currentEditScenario.id);
                 if (!ownerUid || !saveDocId) { throw new Error(hubT('hub.ee.err.signIn', 'You must be signed in to save a scenario.')); }
+                editChanged = false;   // what is typed from here on is not in the copy being saved
                 await hubWithTimeout(db.collection('customScenarios').doc(saveDocId).set({
                     ...currentEditScenario,
                     ownerUid,
@@ -14869,6 +14960,7 @@
                 editVersion = 'custom';
                 showEditDone('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).', checkingOff.join(' '));
             } catch (error) {
+                editChanged = true;
                 console.error('Save error:', error);
                 showEditFailed('hub.ee.st.saveFail', 'Error saving: ', error);
             }
@@ -15249,6 +15341,59 @@
         function storyWizardState() {
             return JSON.stringify([collectStoryData(true), document.getElementById('template-info-banner')?.dataset.templateId]);
         }
+
+        // A story, a scene, an edited ready scenario, a grade and the entries of
+        // the paper log live on the page alone until they are saved or published.
+        // Opening another story or scene over one asks first, and so do signing
+        // out and leaving the page. The page never asks when it sends the teacher
+        // away itself (the session ended, the demo started again): it sets
+        // hubLeaving first.
+        let storyHeld = false;    // the story form holds a draft, or text of the teacher's
+        let editChanged = false;  // the ready scenario was changed since it was opened or saved
+        window.hubLeaving = false;   // the teacher has said yes to leaving, or cannot stay
+        const storyUnsaved = () => storyHeld && (savedStoryState === null || storyWizardState() !== savedStoryState);
+        const sceneUnsaved = () => !!sbState && sbState.kept !== undefined && sbState.kept !== sbContent();
+        /** Where something waits to be saved, each place by the name it has on the page. Empty: nowhere. */
+        function hubUnsaved() {
+            return [...new Set([
+                () => (storyUnsaved() || editChanged) && hubT('hub.cl.subtab.scenarios', 'Scenario editor'),
+                () => sceneUnsaved() && hubT('hub.cl.subtab.sceneBuilder', 'Scene Builder'),
+                () => Object.values(window._mcGradeDrafts || {}).some(draft => draft.changed) && hubT('hub.mc.tab.grading', 'Grading'),
+                mcPpUnsaved
+            ].flatMap(place => { try { return place() || []; } catch (_) { return []; } }))];
+        }
+        function hubLoseChanges(places = []) {
+            return mvConfirm([hubT('hub.unsaved.msg', 'Your last changes are not saved or published. If you go on, they are lost.'),
+                ...places.map(place => '• ' + place)].join('\n'), {
+                title: hubT('hub.unsaved.title', 'Unsaved changes'),
+                okText: hubT('hub.unsaved.ok', 'Go on without them'),
+                cancelText: hubT('hub.unsaved.stay', 'Stay here'),
+                danger: true
+            });
+        }
+        // Closing the tab, reloading it or going to another address: the browser asks, in its own words.
+        function hubAskOnLeaving(e) {
+            if (window.hubLeaving || !hubUnsaved().length) return;
+            e.preventDefault();
+            e.returnValue = true;
+        }
+        function hubNoteChange(e) {
+            const el = e.target;
+            if (!el || !el.closest) return;
+            if (e.type === 'click') {
+                if (el.closest('#editor-panels [data-on-click^="remove"]')) editChanged = true;
+            } else if (el.closest('#editor-panels')) {
+                // Choosing a station only shows another part of the same scenario.
+                if (!/-location-select$/.test(el.id)) editChanged = true;
+            } else if (el.closest('#story-wizard') && el.matches('input, textarea') && el.value.trim()) {
+                storyHeld = true;
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            window.addEventListener('beforeunload', hubAskOnLeaving);
+            ['input', 'change', 'click'].forEach(type => document.addEventListener(type, hubNoteChange, true));
+        });
+
         const totalSteps = 6;
 
         // Show story mode (create, edit, templates)
@@ -16025,8 +16170,10 @@
                         <div data-i18n="hub.ce.englishOnly">${hubT('hub.ce.englishOnly', 'The story is in English only.')}</div>
                     </div>
                     <button type="button" class="btn btn-outline" data-i18n="hub.ce.openDraft">${hubT('hub.ce.openDraft', 'Open')}</button>`;
-                row.querySelector('button').addEventListener('click', () => {
-                    if (draft.ownerUid === customScenarioOwnerUid()) fillStoryWizard(draft);
+                row.querySelector('button').addEventListener('click', async () => {
+                    if (draft.ownerUid !== customScenarioOwnerUid()) return;
+                    if (storyUnsaved() && !await hubLoseChanges()) return;
+                    fillStoryWizard(draft);
                 });
                 list.appendChild(row);
             });
@@ -16102,6 +16249,7 @@
             });
             goToStep(1);
             savedStoryState = draft ? storyWizardState() : null;
+            storyHeld = !!draft;
         }
 
         // Save story draft
@@ -16117,6 +16265,7 @@
             drafts[story.id] = { ...story, ownerUid, templateId, savedAt: new Date().toISOString() };
             localStorage.setItem('storyDrafts', JSON.stringify(drafts));
             savedStoryState = storyWizardState();
+            storyHeld = true;
             renderStoryDrafts();
             mvAlert(hubT('hub.ce.draftSaved', 'Draft saved! You can continue editing later.'));
         }
@@ -16349,6 +16498,7 @@
                 }
 
                 savedStoryState = publishingState;
+                storyHeld = true;
                 if (!db) {
                     mvAlert(hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));
                     return;

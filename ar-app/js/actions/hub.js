@@ -147,8 +147,8 @@ MVActions.define({
     "nextStep()": function (event) {
         nextStep()
     },
-    "loadScenarioForEdit()": function (event) {
-        loadScenarioForEdit()
+    "pickScenarioForEdit()": function (event) {
+        pickScenarioForEdit()
     },
     "goToEditTab(1)": function (event) {
         goToEditTab(1)
@@ -252,11 +252,11 @@ MVActions.define({
     "saveSubject()": function (event) {
         saveSubject()
     },
-    "sbSelectScenario()": function (event) {
-        sbSelectScenario()
+    "sbPickScenario()": function (event) {
+        sbPickScenario()
     },
-    "sbSelectLocation()": function (event) {
-        sbSelectLocation()
+    "sbPickLocation()": function (event) {
+        sbPickLocation()
     },
     "sbHandleImageUpload(this)": function (event) {
         sbHandleImageUpload(this)

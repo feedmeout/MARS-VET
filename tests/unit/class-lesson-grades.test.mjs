@@ -90,7 +90,7 @@ test('R2-MV-02: the grade and feedback survive a list refresh until the row clos
         createElement: () => ({ ...node(), remove() { row = null; }, querySelector: key => fields[key] ||= { ...node(), focus: noop } })
     };
     const scope = { document, hubT: t, window: {}, _mcGradingLoadGen: 0 };
-    const answer = loadFn(hub, 'mcGradeRow', scope)('Grade', '', { gid: 'g0', note: { value: '' } });
+    const answer = loadFn(hub, 'mcGradeRow', scope)('Grade', '', { gid: 'g0', note: { value: '' }, opened: { value: '', note: '' } });
     fields.input.value = '18/20';
     fields.textarea.value = 'Specific feedback';
     await loadFn(hub, 'mcLoadPendingSubmissions', scope)();

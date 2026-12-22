@@ -124,6 +124,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
             }
             return null;
         },
+        sbContent: () => '',
         sbBuildSceneDoc: () => ({
             id: `cs__${UID}__${SCN}__${LOC}`, scenarioId: SCN, locationId: LOC,
             image: 'data:image/jpeg;base64,xx', createdBy: UID,

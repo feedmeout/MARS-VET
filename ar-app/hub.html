@@ -3615,7 +3615,7 @@ Remember to:
             <div id="edit-existing" style="display: none;">
                 <div style="margin-bottom: 20px;">
                     <label for="edit-scenario-select" style="display: block; margin-bottom: 8px; font-weight: 600;" data-i18n="hub.ce.edit.selectLabel">Select Scenario to Edit:</label>
-                    <select id="edit-scenario-select" data-on-change="loadScenarioForEdit()" style="width: 100%; padding: 12px; border: 2px solid #D0D7DE; border-radius: 8px; font-size: 1rem;">
+                    <select id="edit-scenario-select" data-on-change="pickScenarioForEdit()" style="width: 100%; padding: 12px; border: 2px solid #D0D7DE; border-radius: 8px; font-size: 1rem;">
                         <option value="" data-i18n="hub.ce.edit.chooseOption">-- Choose a scenario --</option>
                     </select>
                 </div>
@@ -4261,11 +4261,11 @@ Remember to:
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin: 16px 0;">
                 <div>
                     <label for="sb-scenario-select" class="sb-field-label" data-i18n="hub.sb.f.scenario">Scenario</label>
-                    <select id="sb-scenario-select" class="sb-input" data-on-change="sbSelectScenario()"></select>
+                    <select id="sb-scenario-select" class="sb-input" data-on-change="sbPickScenario()"></select>
                 </div>
                 <div>
                     <label for="sb-location-select" class="sb-field-label" data-i18n="hub.sb.f.location">Location (station)</label>
-                    <select id="sb-location-select" class="sb-input" data-on-change="sbSelectLocation()"></select>
+                    <select id="sb-location-select" class="sb-input" data-on-change="sbPickLocation()"></select>
                 </div>
             </div>
 

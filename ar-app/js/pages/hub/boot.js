@@ -136,6 +136,7 @@
                         // goes wherever they were BEFORE the hub — which is the
                         // only place they can usefully return to while signed
                         // out.
+                        window.hubLeaving = true;
                         window.location.replace('teacher-login.html');
                         return;
                     }
@@ -389,6 +390,7 @@
                             // Not an activated teacher - redirect to login for PIN
                             // The same gate, one condition later; see the
                             // note on the signed-out branch above.
+                            window.hubLeaving = true;
                             window.location.replace('teacher-login.html');
                             return;
                         }
