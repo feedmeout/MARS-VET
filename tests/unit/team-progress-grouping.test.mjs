@@ -292,3 +292,27 @@ test('a row names a role only when the whole row is one role’s work', () => {
     assert.equal(label('Solo'), 'recorder');
     assert.equal(label('Again'), 'recorder · 2 sessions');
 });
+
+test('a team that opened the scene or a point is exploring; one that only entered is not', () => {
+    const ctx = loadGrouping();
+    const tbody = { innerHTML: '' };
+    Object.assign(ctx, {
+        document: { getElementById: () => tbody },
+        escapeHtml: (s) => String(s), stationsPerScenario: () => 2,
+        tdT: (k) => k.split('.').pop(), tdRoleName: (r) => r, tdStoriesHtml: () => '',
+    });
+    vm.runInContext(extractFunction(SRC, 'isStudentAction') + '\n' + extractFunction(SRC, 'updateTeamTable'), ctx);
+    // The table asks the real clock who is live.
+    const just = new Date(Date.now() - 60000).toISOString();
+    const of = (team, ...types) => ({
+        session: { sessionId: team, teamName: team, role: 'critic', scenarioId: 's1', startTime: just },
+        events: types.map((eventType) => ({ eventType, timestamp: just, data: { locationIndex: 0 } })),
+    });
+    // Every one but Words read "Just Entered" for as long as it had written nothing.
+    ctx.updateTeamTable([of('Entered', 'location_visit'), of('Scene', 'location_visit', 'ar_view_opened'), of('Points', 'location_visit', 'hotspot_tap'),
+        of('Shared', 'cases_info_sharing'), of('Votes', 'decision_vote'), of('Words', 'vocabulary_interaction'), of('Writes', 'hotspot_tap', 'writing_event')]);
+    const state = (team) => tbody.innerHTML.split(`<strong>${team}</strong>`)[1].match(/<span class="badge [^"]*">([^<]*)<\/span>/)[1];
+    assert.equal(state('Entered'), 'justEntered');
+    for (const team of ['Scene', 'Points', 'Shared', 'Votes', 'Words']) assert.equal(state(team), 'exploring', team);
+    assert.equal(state('Writes'), 'writing');
+});

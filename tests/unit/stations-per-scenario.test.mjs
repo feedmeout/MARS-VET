@@ -39,6 +39,7 @@ function gradePipeline(stationsPerSession) {
         fnOf(TD, 'calculateGreekGrade'),
         fnOf(TD, 'wordCountForSubmission'),
         fnOf(TD, 'stationsPerScenario'),
+        fnOf(TD, 'isStudentAction'),
         fnOf(TD, 'computeTeamGradeMetrics'),
     ].join('\n');
     const win = stationsPerSession == null
@@ -51,8 +52,7 @@ function gradePipeline(stationsPerSession) {
 /** A team that submitted every location of one two-station scenario, at length. */
 const perfectTeam = () => {
     const words = Array.from({ length: 200 }, (_, i) => `w${i}`).join(' ');
-    const engagement = ['content_interaction', 'vocabulary_interaction', 'audio_event',
-                        'decision_point', 'collaborative_decision'];
+    const engagement = ['hotspot_tap', 'hotspot_tap', 'vocabulary_interaction', 'cases_info_sharing', 'decision_vote'];
     return ['S001', 'S002', 'S003', 'S004'].map((participantId, i) => ({
         session: { participantId, teamName: 'Team Alpha', scenarioId: 'week-1' },
         events: [

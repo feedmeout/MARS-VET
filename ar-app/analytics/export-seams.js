@@ -1602,6 +1602,29 @@
             flag: null
         },
         notFolded: 'No correction is applied. Reports the end left unsent before the change have no writing_submission.'
+    }, {
+        id: 'GRADE-REAL-ACTIONS',
+        metric: 'Engagement Score, Final Grade (1-20) and Grade Level in student-grades-<date>.csv, the grades the ' +
+            'analytics page works out',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The engagement part of the grade (25%) counted five event types, of which the student app records ' +
+            'one, vocabulary_interaction. A team that opened every point, told its information and voted had an ' +
+            'engagement of 0, and its grade stopped at 15 of 20. Now it counts what a student does by hand under the ' +
+            'names the app records: hotspot_tap (not one unmarked), vocabulary_interaction, cases_info_sharing and ' +
+            'decision_vote, for each student in each scenario the team opened, against the same target of 10. ' +
+            'Completion and writing count as before. The teacher\'s own grade, in its own column, is not touched.',
+        fixCommittedUtc: '2026-12-22',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The page works the grade out from the events at each download, so a file downloaded after the ' +
+            'deployment has the new count for earlier lessons too.',
+        detection: 'No event of its own. A file with an Engagement Score near 0 for teams whose events hold many ' +
+            'hotspot_tap rows was downloaded before the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Nothing stored changes. Downloading the file again gives the new count.'
     }],
     };
     }

@@ -47,6 +47,7 @@ const { computeTeamGradeMetrics, calculateGreekGrade } = (() => {
         // function. Lifted too, so the suite exercises the real collaborator
         // instead of a stub that could drift from it.
         fnOf(TD, 'stationsPerScenario'),
+        fnOf(TD, 'isStudentAction'),
         fnOf(TD, 'computeTeamGradeMetrics'),
     ].join('\n');
     // eslint-disable-next-line no-new-func
@@ -155,15 +156,41 @@ test('completion is deduped by location, not counted from visits', () => {
     assert.equal(done.completionPct, 100);
 });
 
-test('engagement counts all five event types, over students not sessions', () => {
-    // The export counted three, so decision_point and collaborative_decision
-    // were worth nothing in the CSV.
-    const types = ['content_interaction', 'vocabulary_interaction', 'audio_event',
-                   'decision_point', 'collaborative_decision'];
+test('engagement counts what the student app records, over students not sessions', () => {
+    // It named five types, of which the app records vocabulary_interaction
+    // alone: a team that opened every point, shared and voted had 0.
+    const types = ['hotspot_tap', 'vocabulary_interaction', 'cases_info_sharing', 'decision_vote', 'hotspot_tap'];
     const data = [sess('S001', types.map(interaction).concat(types.map(interaction)))];
     const m = computeTeamGradeMetrics(data)[0];
-    assert.equal(m.engagementScore, 100, '10 interactions for 1 student, target 10');
+    assert.equal(m.engagementScore, 100, '10 actions for 1 student, target 10');
     assert.equal(m.participantCount, 1);
+
+    // Four students of one team, 5 actions each: half the target.
+    const four = ['S001', 'S002', 'S003', 'S004'].map((id) => sess(id, types.map(interaction)));
+    assert.equal(computeTeamGradeMetrics(four)[0].engagementScore, 50);
+});
+
+test('engagement: the target is for each scenario, a point closed again is no action, and writing counts once', () => {
+    const ten = Array.from({ length: 10 }, () => interaction('hotspot_tap'));
+    const twoScenarios = [sess('S001', ten), sess('S001', [], { scenarioId: 'week-2' })];
+    assert.equal(computeTeamGradeMetrics(twoScenarios)[0].engagementScore, 50, 'a full first week does not fill the second');
+    const closed = Array.from({ length: 10 }, () => ({ eventType: 'hotspot_tap', data: { marked: false } }));
+    assert.equal(computeTeamGradeMetrics([sess('S001', closed)])[0].engagementScore, 0);
+    // The report has the writing part of the grade, and moving on has none.
+    const rest = [submission(0, 150), visit(0), interaction('writing_event'), interaction('session_end')];
+    assert.equal(computeTeamGradeMetrics([sess('S001', rest)])[0].engagementScore, 0);
+});
+
+test('every action the grade counts is one the student app logs', () => {
+    // The names, read out of the function, against the code that logs them.
+    const names = [...fnOf(TD, 'isStudentAction').matchAll(/'([a-z_]+)'/g)].map((m) => m[1]);
+    assert.equal(names.length, 4);
+    const app = ['analytics/la-module.js', 'js/decision-system.js', 'js/cases-framework.js'].map((f) => read('ar-app/' + f)).join('\n');
+    for (const name of names) {
+        // cases-framework.js puts "cases_" before the name it is given.
+        const logged = app.includes(`logEvent('${name}'`) || app.includes(`logResearchEvent('${name.replace(/^cases_/, '')}'`);
+        assert.ok(logged, name + ' is logged by nothing');
+    }
 });
 
 test('a submission with no stored wordCount is recounted, not scored zero', () => {
