@@ -540,9 +540,25 @@ const SessionTimer = {
             hasContent = !!(textarea && textarea.value.trim());
         }
 
+        // On a teammate's writing page stands the Recorder's text, theirs to
+        // hand in. The end leaves the page as it is: it used to save that text
+        // as the teammate's own and move the device on to the next station, or
+        // at the last one say "One report left" over Session Complete, and the
+        // class's next lesson found the team at two stations.
+        if (hasContent && typeof app._isDesignatedWriter === 'function' && !app._isDesignatedWriter()) {
+            return;
+        }
+
         // Another tab took this station's end capture in this lesson: one
         // report, and one research outcome, per station.
         if (typeof app._endCaptureTakenElsewhere === 'function' && app._endCaptureTakenElsewhere()) {
+            return;
+        }
+
+        // The team's record holds this very report as sent, by an earlier
+        // lesson's end or by the writer before a reload: a second one would
+        // stand beside it in the teacher's Grading and in the research data.
+        if (hasContent && typeof app._teamHasTheReport === 'function' && app._teamHasTheReport()) {
             return;
         }
 

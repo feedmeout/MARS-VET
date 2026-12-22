@@ -894,7 +894,10 @@ line, with the button to write unchanged.
 - The report is untimed (owner's test of 7 Dec 2026, second round, seam
   `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
   clock ends the lesson, sending a report in progress
-  (`SessionTimer.autoSubmitWriting`). `showWritingTask` starts no
+  (`SessionTimer.autoSubmitWriting`). In a later lesson with the same scenario
+  the team goes on at the same station and writes on in the report, which is
+  sent again once something is added (seam `LATER-LESSON-REPORT`,
+  [04-collab-realtime.md](04-collab-realtime.md)). `showWritingTask` starts no
   `WritingTaskTimer` and drops a deadline a tab parked before the change.
   Until then a per-task timer ran the Integrated Output phase (5 min, 30 s a
   blank on a long form) and auto-submitted on expiry.
@@ -907,7 +910,7 @@ delegates to `_submitWritingTaskInner` (app.js), which runs, in order:
 | Revision refusal | `_revisionReadOnly()` refuses the submit and shows the revision notice |
 | Auto-submit dedupe | an auto-submit for a location already in `_submittedLocations` is skipped; a manual re-submit is still allowed. The re-entry guard for a submit already in flight is `_submitting`, in `submitWritingTask` (app.js) |
 | Completed-scenario refusal | a finished scenario cannot be re-submitted |
-| Non-writer advance | watchers continue without submitting |
+| Non-writer advance | watchers continue without submitting; the lesson's end moves nobody on (seam `END-STAYS-AT-STATION`) |
 | Hotspot observation gate | manual submits blocked while `ARHotspots.getObservationState()` reports `total > 0 && !complete` (a location with no hotspots never blocks); logged via `LA.logHotspotSubmissionBlocked`. Auto-submit bypasses it so end-of-phase data is still captured |
 | `SessionLock.canSubmit()` | a locked session refuses manual submits, logs the attempt, and lets the timer's deadline capture through |
 | Empty-submission gate | reads live `<input>`s (`_getWritingResponseStats`), not serialized prose; logs `empty_submission_blocked`. Auto-submit bypasses it |
@@ -1168,6 +1171,7 @@ to localStorage.
 | `marsvet-entered` | login page / gate / demo | passed the student login gate in the current tab |
 | `marsvet-demo-mode` | `demo.html` | per-tab demo flag; drives `demo-mode.js` injection |
 | `marsvet-teacher-entered` | demo bootstrap | passes the hub gate in demo |
+| `marsvet-seat-entry` | `js/recorder-seat.js` | when the device entered the scenario in the running lesson |
 
 ### localStorage (per device/browser)
 

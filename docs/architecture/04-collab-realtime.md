@@ -629,6 +629,29 @@ nothing (`_otherTabWritingHere`); the first tab to hand the station's report in
 takes it for the lesson (`marsvet-end-capture-<draft id>`, `_takeEndCapture`),
 and another sends and logs nothing (`_endCaptureTakenElsewhere`).
 
+A later lesson with the same scenario (seam `LATER-LESSON-REPORT`) goes on where
+the earlier one stopped. The end leaves every device at its station: a watcher's
+writing page holds the writer's text, so `autoSubmitWriting` neither saves nor
+submits it there and nobody moves on (seam `END-STAYS-AT-STATION`).
+
+- The report counts as sent until the writer's first edit in the later lesson
+  (`_noteWritingInput`), which opens it again on the device
+  (`_reopenReportFromEarlierLesson`): the earlier lesson's end handed it in (the
+  capture's record names another lesson and the receipt followed the capture
+  within seconds), or its receipt is older than the running lesson. A report the
+  team sent in the running lesson stays sent until it presses Submit again.
+- From that edit on the draft is broadcast as before a submission, over the
+  submitted document, and Submit or that lesson's end hands in the whole report
+  once more: a second `writing_submission` of the station, whose last one the
+  exports and Grading show. Where the page still holds exactly what the team's
+  record has as sent (`_teamHasTheReport`), the end hands in nothing.
+- Another device, or a teammate in the Recorder's seat, opens the report with the
+  team's answers: the submitted document keeps the blanks and ticks, and
+  `_recoverDraftFromTeam` takes it over as it does an unsent draft, noting it as
+  sent (`_noteReportSentElsewhere`). A watcher's device only notes a report sent
+  before the running lesson, so its Next opens. Reports sent before 23 Dec 2026
+  hold no blanks: their form opens blank on another device.
+
 Watchers: `_subscribeTeamDraft` mirrors the document into read-only
 surfaces via `_applyDraftToReadOnlyForm`; mirrored checkboxes are `aria-disabled`
 and event-guarded rather than `disabled`.
@@ -639,6 +662,7 @@ overwrites the same document with a blind `set()`:
 ```js
 { teamId, scenarioId, locationIndex, text, role: 'recorder', updatedAt,
   submitted: true, wordCount, integrationScore, submittedByRole, submittedAt,
+  fields?, checks?, fieldCount?, checkCount?,   // a fill-in slip's blanks and ticks
   teamMetrics? }   // teamMetrics present only when CASES data is available
 ```
 
@@ -710,7 +734,12 @@ app hands it on by itself, and nothing on the screen asks the team to.
   window, so a Recorder still writing the last station's report keeps it and
   the team waits; the seat falls due when the Recorder has been quiet for the
   window, or never checked in and `firstAt` is that old. Typing has nothing to do
-  with it, so a Recorder who reads before writing keeps the seat.
+  with it, so a Recorder who reads before writing keeps the seat. A device that
+  would take the seat counts the window from its own entry to the scenario in the
+  running lesson at the earliest (`entryAt`, sessionStorage
+  `marsvet-seat-entry`): in a later lesson the Recorder's last check-in is from
+  the earlier one, and until 23 Dec 2026 the first teammate on a page that
+  follows the record took the seat at once (seam `LATER-LESSON-REPORT`).
 - **The takeover.** A due seat goes to a device at that station that follows
   the record (the writing page or the AR view) and holds no Recorder's role:
   the teammate who stood in last takes it at once, else the Critic, then the

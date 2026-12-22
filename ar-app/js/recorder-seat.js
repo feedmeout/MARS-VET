@@ -31,7 +31,11 @@
  * the AR view or on the writing page): whoever took the last seat the
  * Recorder left, else the Critic, then the Narrator 15 s later, then the
  * Navigator 15 s after that (a team of two already pairs the Recorder with
- * the Critic, TeamComposition). The heir's own phone writes
+ * the Critic, TeamComposition). Before it takes a seat the heir's phone has
+ * been in the scenario for those 90 s in the running lesson: when a class
+ * goes on with the scenario in a later lesson, the Recorder's last check-in is
+ * from the earlier one, and the first teammate to open the AR view took the
+ * seat before the Recorder's phone was on. The heir's own phone writes
  * `seats.<station>` in a transaction. The rules let each station's seat be
  * written once, and only when the record shows the Recorder's silence by the
  * server's clock. From then on every phone reads the same holder for the rest
@@ -74,6 +78,7 @@
     var ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
     var HEIRS = ['critic', 'narrator', 'navigator'];
     var COLLECTION = 'teamSeats';
+    var ENTRY_KEY = 'marsvet-seat-entry';
     var BEAT_MS = 30 * 1000;          // the Recorder's check-ins
     var HEIR_STEP_MS = 15 * 1000;     // the Narrator waits this long after the Critic, the Navigator twice
     var CHECKIN_GAP_MS = 20 * 1000;   // a page that repaints the station does not check in again sooner
@@ -110,13 +115,17 @@
      * @param {number} loc        the station
      * @param {number|null} now   the server's time now, in ms, as far as the device knows it
      * @param {number} [quiet]    the grace window in ms
+     * @param {number} [from]     when the device that asks entered the scenario
+     *                            in the running lesson, in the server's time:
+     *                            the window starts there at the earliest
      * @returns {{holder: string, reason: string, why?: string, since?: number, dueAt?: number}}
      *   holder an heir with reason 'seated' (the record names them); else holder
      *   'recorder' with reason 'present' (checked in within the window),
-     *   'grace' (never checked in, the scenario is young), 'due' (a takeover is
+     *   'grace' (never checked in, or not in the running lesson, which is
+     *   young), 'due' (a takeover is
      *   due; `why` 'silent' or 'absent') or 'unknown' (no record, no clock).
      */
-    function decide(data, loc, now, quiet) {
+    function decide(data, loc, now, quiet, from) {
         var q = (typeof quiet === 'number' && quiet > 0) ? quiet : quietMs();
         if (!data || typeof data !== 'object') return { holder: 'recorder', reason: 'unknown' };
         var seats = (data.seats && typeof data.seats === 'object') ? data.seats : {};
@@ -128,8 +137,10 @@
         var since = rec !== null ? rec : ms(data.firstAt);
         var n = (typeof now === 'number' && isFinite(now)) ? now : null;
         if (since === null || n === null) return { holder: 'recorder', reason: 'unknown' };
+        var entry = typeof from === 'number' && from > since;
+        if (entry) since = from;
         var dueAt = since + q;
-        if (n < dueAt) return { holder: 'recorder', reason: rec !== null ? 'present' : 'grace', dueAt: dueAt };
+        if (n < dueAt) return { holder: 'recorder', reason: rec !== null && !entry ? 'present' : 'grace', dueAt: dueAt };
         return { holder: 'recorder', reason: 'due', why: rec !== null ? 'silent' : 'absent', since: since, dueAt: dueAt };
     }
 
@@ -179,6 +190,30 @@
     function clock() {
         var p = global.performance;
         return (p && typeof p.now === 'function') ? p.now() : Date.now();
+    }
+
+    /**
+     * When this device entered the scenario in the running lesson, by its own
+     * clock. The station page and the AR view are two documents of one tab, so
+     * it is kept in the tab's storage; null where nothing can be kept.
+     */
+    function entryAt(key) {
+        try {
+            var link = JSON.parse(global.localStorage.getItem('marsvet-active-class-session') || 'null');
+            var lesson = String((link && link.sessionId) || '');
+            var was = JSON.parse(global.sessionStorage.getItem(ENTRY_KEY) || 'null');
+            if (was && was.key === key && was.lesson === lesson && typeof was.at === 'number') return was.at;
+            var at = Date.now();
+            global.sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ key: key, lesson: lesson, at: at }));
+            return at;
+        } catch (e) { return null; }
+    }
+
+    /** decide() for this device: the record as given, its own station's seat, its own entry. */
+    function judge(data, loc) {
+        var now = estNow();
+        var from = (cur && typeof cur.entered === 'number' && now !== null) ? now - Math.max(0, Date.now() - cur.entered) : null;
+        return decide(data, loc, now, null, from);
     }
 
     /** The page's Firestore, set up as decision-system.js _getDb sets it up. */
@@ -317,7 +352,7 @@
     function evaluate() {
         var c = cur;
         if (!c) return;
-        var d = decide(c.data, c.loc, estNow());
+        var d = judge(c.data, c.loc);
         publish(d.reason === 'seated' ? { holder: d.holder, reason: 'seated' } : { holder: 'recorder', reason: d.reason });
         clearTake(c);
         if (!c.heir || !c.unsub || typeof d.dueAt !== 'number') return;
@@ -335,7 +370,7 @@
         var store = db();
         if (!c || !store || !c.heir || !c.unsub || c.taking) return;
         if (!onScreen()) return;                 // a phone in a pocket takes no seat; back on screen, evaluate() again
-        var d = decide(c.data, c.loc, estNow());
+        var d = judge(c.data, c.loc);
         if (d.reason !== 'due' || estNow() < d.dueAt + heirDelay(c.heir, c.data)) { evaluate(); return; }
         var ts = serverTime();
         if (!ts) return;
@@ -346,7 +381,7 @@
         store.runTransaction(function (tx) {
             return tx.get(c.ref).then(function (snap) {
                 var data = (snap && snap.exists) ? snap.data() : null;
-                var now = decide(data, loc, estNow());
+                var now = judge(data, loc);
                 if (!data || now.reason !== 'due') return null;
                 var update = { newSeat: key };
                 update['seats.' + key] = { role: heir, reason: now.why, at: ts };
@@ -455,11 +490,12 @@
                 heir: heirOf(roles),
                 unsub: null, data: null, anchor: null,
                 beatTimer: null, takeTimer: null, tries: 0, taking: false,
-                known: false, lastCheckIn: null, wake: null,
+                known: false, lastCheckIn: null, entered: null, wake: null,
                 state: { holder: 'recorder', reason: 'unknown' }
             };
         }
         var c = cur;
+        c.entered = entryAt(key);
         var moved = !fresh && (c.loc !== loc || c.roles.join() !== roles.join());
         if (moved) {
             c.loc = loc;

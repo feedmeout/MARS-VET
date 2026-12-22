@@ -1949,6 +1949,7 @@ class MARSVETApp {
             } catch (e) { /* admission must proceed */ }
             if (!this._inLiveScenario || !(this._liveSession && this._liveSession.sessionId === liveNow.sessionId)) {
                 this._revisionMode = false;
+                this._draftRecoveryTried = null;   // each station asks for the team's report anew
                 this._liveSession = liveNow;
                 this._inLiveScenario = true;
                 this._dropIntoLiveScenario(liveNow);
@@ -6564,14 +6565,7 @@ class MARSVETApp {
 
         // Local first: it needs no network and it is what stops the student's
         // own device believing the location is finished.
-        try {
-            const key = this._writingSubmitKeyFor(scenarioId, locationIndex);
-            if (key && this._submittedLocations) this._submittedLocations.delete(key);
-            const docId = this._teamDraftIdFor(scenarioId, locationIndex);
-            this._submissionReceipts?.delete(docId);
-            localStorage.removeItem('marsvet-submitted-' + docId);
-            if (this.currentScenario?.id === scenarioId && this.currentLocationIndex === locationIndex) this._refreshLocationNav();
-        } catch (e) { /* non-fatal */ }
+        try { this._forgetReportSent(scenarioId, locationIndex); } catch (e) { /* non-fatal */ }
 
         // Un-complete the scenario the retraction just reopened. The Recorder
         // reaches showCompletion within seconds of the last submit (the 30s
@@ -11252,12 +11246,20 @@ class MARSVETApp {
      * (_responseSavedAt) against the draft's `updatedAt`. A copy kept before
      * save times were recorded stays the device's.
      *
-     * Only for the device that writes, in the research, on the lesson's
-     * station, never after the station's report was sent, never from another
-     * station's or scenario's draft or a submitted one, and never over
-     * anything typed since the writing page opened. On Team Setup
+     * The report the team sent comes with its answers too, to whichever
+     * device writes: on another tablet, or for the teammate in the
+     * Recorder's seat, the form came up blank, and the first answer typed
+     * there replaced the team's report, in a second lesson with the scenario
+     * above all. It counts as sent there as on the device that sent it
+     * (_reopenReportFromEarlierLesson). So it does, in a later lesson, on a
+     * teammate's device: Next stayed closed there at a station whose report
+     * the earlier lesson's end had handed in.
+     *
+     * Answers only for the device that writes, in the research, on the
+     * lesson's station, never from another station's or scenario's draft, and
+     * never over anything typed since the writing page opened. On Team Setup
      * (`opts.station`, the station the device recorded) only for the
-     * Recorder's own record of it.
+     * Recorder's own record of it, and only a draft that was not sent.
      *
      * Saves the answers as the device's draft, so the end's capture hands
      * them in; with `intoForm` the open, untouched writing page shows them.
@@ -11272,9 +11274,16 @@ class MARSVETApp {
         const loc = st ? (Number(st.locationIndex) || 0) : (this.currentLocationIndex || 0);
         const key = scenId + '-loc' + loc;
         const at = scenId + '__loc' + loc;   // _draftLocationKey's shape
+        const docId = this._teamDraftIdFor(scenId, loc);
+        const lessonStart = Number(this._liveSession && this._liveSession.liveStartTimeMs) || 0;
+        let writes = true;
         const own = () => {
             const held = (this.responses && this.responses[scenId]) || {};
-            return { text: held[key], stash: held[key + '__structured'] || null };
+            // A teammate's report, kept as its text and word count once it
+            // was accepted (_onPendingSubmissionFinalized), is no draft of
+            // this device's.
+            const theirs = held[key + '__userWords'] !== undefined && !this._responseSavedAt(scenId, key);
+            return { text: theirs ? '' : held[key], stash: held[key + '__structured'] || null };
         };
         const ownHas = () => { const o = own(); return this._hasRealWrittenContent(o.text, o.stash); };
         const intoForm = (got) => (opts.intoForm && this._fillFormFromOwnCopy(at)) || got;
@@ -11284,17 +11293,17 @@ class MARSVETApp {
             if (this._teamChannelKey() === 'noteam') return Promise.resolve(false);
             if (st) {
                 if ((st.role || this.currentRole) !== 'recorder') return Promise.resolve(false);
-                const docId = this._teamDraftIdFor(scenId, loc);
-                if (localStorage.getItem('marsvet-submitted-' + docId)) return Promise.resolve(false);
+                if (this._reportReceipt(docId)) return Promise.resolve(false);
                 const lesson = this._lessonScenarioId();
                 if (lesson && lesson !== scenId) return Promise.resolve(false);
             } else {
-                if (!this._isDesignatedWriter() || this._outsideTheLesson()) return Promise.resolve(false);
-                if (this._stationReportSent() || this._isScenarioCompleted(scenId)) return Promise.resolve(false);
+                if (this._outsideTheLesson() || this._isScenarioCompleted(scenId)) return Promise.resolve(false);
+                writes = this._isDesignatedWriter();
+                if (!writes && (!lessonStart || this._reportReceipt(docId))) return Promise.resolve(false);
             }
         } catch (e) { return Promise.resolve(false); }
         return this._readTeamDraft(scenId, loc).then((data) => {
-            if (!data || data.submitted === true) return false;
+            if (!data) return false;
             if (data.scenarioId && data.scenarioId !== scenId) return false;
             if ((data.locationIndex ?? 0) !== loc) return false;
             const fields = Array.isArray(data.fields) ? data.fields.map((v) => String(v || '')) : null;
@@ -11302,6 +11311,25 @@ class MARSVETApp {
             const text = String(data.text || '');
             const stash = fields ? { fields, checks, fieldCount: fields.length, checkCount: checks.length } : null;
             const teamAt = Number(data.updatedAt) || 0;
+            const receipt = st ? 0 : this._reportReceipt(docId);
+            const sentAt = data.submitted === true ? Number(data.submittedAt) || 0 : 0;
+            if (!writes) {
+                if (sentAt && sentAt < lessonStart) this._noteReportSentElsewhere(docId, sentAt);
+                return false;
+            }
+            if (data.submitted === true) {
+                if (st || !sentAt) return false;
+                if (!this._teamReports) this._teamReports = new Map();
+                this._teamReports.set(docId, text);
+                // A report sent before its blanks were kept with it (until 23
+                // Dec 2026): its text cannot fill the form.
+                const station = this.currentScenario && this.currentScenario.locations && this.currentScenario.locations[loc];
+                if (!stash && station && this._reportInputMode(station, loc, data) === 'structured') return false;
+            } else if (!st && this._stationReportSent() && !(receipt > 1 && teamAt > receipt)) {
+                // Sent from this device, sent it stays, unless the team has
+                // written on in it since, on another device.
+                return false;
+            }
             if (ownHas()) {
                 const ownAt = this._responseSavedAt(scenId, key);
                 if (!ownAt || !(teamAt > ownAt)) return false;          // the device's copy is as new
@@ -11322,8 +11350,11 @@ class MARSVETApp {
             this.responses[scenId][key] = text;
             if (stash) this.responses[scenId][key + '__structured'] = stash;
             else delete this.responses[scenId][key + '__structured'];
+            delete this.responses[scenId][key + '__userWords'];   // counted from the answers now
             try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { /* the memory copy serves the end */ }
             this._noteResponseSaved(scenId, key, teamAt || Date.now());
+            if (!sentAt && receipt) this._forgetReportSent(scenId, loc);
+            if (sentAt && !receipt) this._noteReportSentElsewhere(docId, sentAt);
             return true;
         }).catch(() => false).then(intoForm);
     }
@@ -11477,6 +11508,84 @@ class MARSVETApp {
             const lesson = (this._liveSession && this._liveSession.sessionId) || '';
             return !!(held && held.tab !== this._tabKey() && held.lesson === lesson && Date.now() - Number(held.at) < 10 * 60000);
         } catch (e) { return false; }
+    }
+
+    /**
+     * The end of a lesson hands the station's report in as it stands. In a
+     * later lesson with the same scenario the team writes on in that report,
+     * so the writer's first edit there opens it again on the device: the
+     * teammates' pages and the teacher's live lesson follow the typing
+     * (_publishDraft), and Submit or that lesson's end hands the report in
+     * once more, with what was added. Counted as sent for good, it said
+     * "Auto-saving as you type" while nothing typed left the phone, and the
+     * later lesson's end handed in nothing.
+     *
+     * The same for a report the team sent itself in the earlier lesson. One
+     * it sent in the running lesson stays sent until it presses Submit again.
+     * Only an edit does it: opening the report sends nothing.
+     * @private
+     */
+    _reopenReportFromEarlierLesson() {
+        try {
+            const live = this._liveSession;
+            if (!live || !live.sessionId || !this.currentScenario || !this._stationReportSent()) return;
+            const scen = this.currentScenario.id;
+            if (this._revisionReadOnly() || this._isScenarioCompleted(scen)
+                || this._outsideTheLesson() || this._writerNotInResearch()) return;
+            const docId = this._teamDraftId();
+            const sentAt = this._reportReceipt(docId);
+            // Handed in by the end of another lesson: its receipt follows the
+            // capture's record within seconds (_takeEndCapture), and the record
+            // names the lesson, whatever the device's clock says.
+            const held = JSON.parse(localStorage.getItem('marsvet-end-capture-' + docId) || 'null');
+            const after = sentAt - Number(held && held.at);
+            const byItsEnd = !!held && held.lesson !== live.sessionId && after >= 0 && after < 10000;
+            if (!byItsEnd && !(sentAt > 1 && sentAt < Number(live.liveStartTimeMs))) return;
+            this._forgetReportSent(scen, this.currentLocationIndex || 0);
+        } catch (e) { /* the report stays sent, and Submit sends it again */ }
+    }
+
+    /** The team sent the report on screen from another device: it counts as sent here too, and Next opens. @private */
+    _noteReportSentElsewhere(docId, sentAt) {
+        try { localStorage.setItem('marsvet-submitted-' + docId, String(sentAt)); } catch (e) { /* no storage: as before */ }
+        try { this._refreshLocationNav(); } catch (e) { /* nav not on screen */ }
+    }
+
+    /** When a station's report was sent, by this device's receipt: 0 for none, 1 for one kept without its time. @private */
+    _reportReceipt(docId) {
+        const here = this._submissionReceipts && this._submissionReceipts.get(docId);
+        if (here) return Number(here) || 0;
+        try { return Number(localStorage.getItem('marsvet-submitted-' + docId)) || 0; } catch (e) { return 0; }
+    }
+
+    /**
+     * Does the team's record hold, as sent, exactly what stands on the
+     * writing page (_recoverDraftFromTeam reads it)? An earlier lesson's end
+     * handed it in, or the writer did before a reload, and the lesson's end
+     * (session-timer.js autoSubmitWriting) has nothing new to hand in.
+     * @private
+     */
+    _teamHasTheReport() {
+        try {
+            const sent = this._teamReports && this._teamReports.get(this._teamDraftId());
+            return typeof sent === 'string' && this._stationReportSent()
+                && sent === String(this.collectWritingResponse() || '').slice(0, 48000);
+        } catch (e) { return false; }
+    }
+
+    /**
+     * Take back on this device that a station's report was sent, so it is
+     * drafted, shared and sent again: an Undo (_retractTeamSubmission), or
+     * writing on in a later lesson (_reopenReportFromEarlierLesson).
+     * @private
+     */
+    _forgetReportSent(scenarioId, locationIndex) {
+        const key = this._writingSubmitKeyFor(scenarioId, locationIndex);
+        if (key && this._submittedLocations) this._submittedLocations.delete(key);
+        const docId = this._teamDraftIdFor(scenarioId, locationIndex);
+        this._submissionReceipts?.delete(docId);
+        localStorage.removeItem('marsvet-submitted-' + docId);
+        if (this.currentScenario?.id === scenarioId && this.currentLocationIndex === locationIndex) this._refreshLocationNav();
     }
 
     /** A scenario's data by id, built-in or the teacher's own. @private */
@@ -12315,6 +12424,24 @@ class MARSVETApp {
     }
 
     /**
+     * The template's blanks and ticks as they stand on the page, in template
+     * order (saveDraft keeps the same on the device), or null on the
+     * free-writing box.
+     * @private
+     */
+    _formState() {
+        try {
+            const structured = document.getElementById('structured-response');
+            if (!structured || structured.style.display === 'none') return null;
+            const fields = Array.from(structured.querySelectorAll('input.template-field'))
+                .map((inp) => String(inp.value || '').slice(0, 2000));
+            if (!fields.length) return null;
+            const checks = Array.from(structured.querySelectorAll('input[type="checkbox"]')).map((c) => !!c.checked);
+            return { fields, checks, fieldCount: fields.length, checkCount: checks.length };
+        } catch (e) { return null; }
+    }
+
+    /**
      * The broadcast itself: read the form, write the teamDrafts doc.
      * @private
      */
@@ -12341,20 +12468,8 @@ class MARSVETApp {
         try { text = (typeof this.collectWritingResponse === 'function') ? (this.collectWritingResponse() || '') : ''; } catch (e) { text = ''; }
         // Broadcast per-field state too, so watchers can mirror the
         // Recorder's values into their own (read-only) template inputs
-        // instead of a flat-text preview. Same shape as the saveDraft
-        // __structured stash: values/checks in template order.
-        let fields = null;
-        let checks = null;
-        try {
-            const structured = document.getElementById('structured-response');
-            if (structured && structured.style.display !== 'none') {
-                const inputs = structured.querySelectorAll('input.template-field');
-                if (inputs.length) {
-                    fields = Array.from(inputs).map((inp) => String(inp.value || '').slice(0, 2000));
-                    checks = Array.from(structured.querySelectorAll('input[type="checkbox"]')).map((c) => !!c.checked);
-                }
-            }
-        } catch (e) { fields = null; checks = null; }
+        // instead of a flat-text preview.
+        const form = this._formState();
         // Opening a report sends nothing that could overwrite the team's
         // work. Codex QA on 81b3c3d: a reload, Continue and the report
         // reopened with no edits came up blank on the Recorder's phone, and
@@ -12387,12 +12502,7 @@ class MARSVETApp {
             };
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
-            if (fields) {
-                payload.fields = fields;
-                payload.checks = checks || [];
-                payload.fieldCount = fields.length;
-                payload.checkCount = (checks || []).length;
-            }
+            if (form) Object.assign(payload, form);
             db.collection('teamDrafts').doc(this._teamDraftId()).set(payload).catch((err) => {
                 // A silent write failure makes the live view look idle
                 // forever — always leave a trace.
@@ -12801,6 +12911,8 @@ class MARSVETApp {
     _noteWritingInput() {
         // The writer has typed into this report (see _editedSinceOpen).
         this._editedSinceOpen = true;
+        // Sent in an earlier lesson: it is open again.
+        this._reopenReportFromEarlierLesson();
         // Typing the team's report is on-task work.
         if (window.LivingStory && typeof window.LivingStory.noteActivity === 'function') {
             window.LivingStory.noteActivity();
@@ -15098,11 +15210,11 @@ class MARSVETApp {
         }
 
         // Recorder-only writing: a non-Recorder role does not submit the team
-        // response — the Recorder does. Their "Continue" button (and any
-        // timer-driven auto-submit on their device) just advances past the
-        // writing step without creating a competing team submission.
+        // response — the Recorder does. Their "Continue" button just advances
+        // past the writing step without creating a competing team submission.
+        // The lesson's end moves nobody on.
         if (!this._isDesignatedWriter()) {
-            this.proceedAfterWriting();
+            if (!isAutoSubmit) this.proceedAfterWriting();
             return;
         }
 
@@ -15720,8 +15832,9 @@ class MARSVETApp {
             }
         }
 
-        // If no feedback shown, proceed directly
-        this.proceedAfterWriting();
+        // If no feedback shown, proceed directly. Not at the lesson's end: a
+        // later lesson goes on at this station.
+        if (!isAutoSubmit) this.proceedAfterWriting();
     }
 
     /**
@@ -16364,6 +16477,12 @@ class MARSVETApp {
             if (teamMetrics) payload.teamMetrics = teamMetrics;
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
+            // The blanks stay with the sent report, for the teammates' forms
+            // and for a later lesson on another device
+            // (_recoverDraftFromTeam). Within the rules' cap: the report
+            // itself must go through (isValidTeamDraft).
+            const form = this._formState();
+            if (form && form.fields.join('|').length <= 60000) Object.assign(payload, form);
 
             db.collection('teamDrafts').doc(this._teamDraftId()).set(payload)
                 .catch((err) => {

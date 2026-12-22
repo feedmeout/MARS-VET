@@ -32,6 +32,8 @@
  *      watches the rest of that station and holds the next.
  *   9. A Critic whose phone is off screen takes nothing; the Narrator takes the seat 15 s later. A
  *      takeover the server refuses is tried again.
+ *  9b. A later lesson of the scenario: the Recorder has 90 s from the teammates' entry again, however
+ *      old their last check-in, through a reload and the AR view; from then on the seat passes as before.
  *  10. The rules' 90 s and the client's window are one number.
  *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
  *      shell checks in from the station page and follows the record from the writing page, and stops
@@ -87,6 +89,7 @@ function clone(v) {
  */
 function world({ quiet = QUIET } = {}) {
     let now = 0;
+    let lesson = 'lesson-1';
     let seq = 0;
     const timers = [];
     const sched = {
@@ -213,7 +216,7 @@ function world({ quiet = QUIET } = {}) {
     }
 
     /** A phone: the real module in its own realm, on this world's clock and server. */
-    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true, watchOnly = false } = {}) {
+    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true, watchOnly = false, tab = null } = {}) {
         const logged = [];
         const events = [];
         const locks = [];
@@ -237,6 +240,13 @@ function world({ quiet = QUIET } = {}) {
             navigator: wake ? { wakeLock: { request: () => { const l = { released: false, release() { this.released = true; }, addEventListener() {} }; locks.push(l); return Promise.resolve(l); } } } : {},
             MARSVET_DEMO_SIMULATED_TEAM: demo ? true : undefined,
         };
+        // A device's storage and its own clock, which is an hour out.
+        if (tab) {
+            const kept = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
+            ctx.localStorage = { getItem: (k) => (k === 'marsvet-active-class-session' ? JSON.stringify({ sessionId: lesson }) : null) };
+            ctx.sessionStorage = kept(tab);
+            ctx.Date = class extends Date { static now() { return now + 3_600_000; } };
+        }
         ctx.window = ctx;
         ctx.globalThis = ctx;
         vm.createContext(ctx);
@@ -272,7 +282,7 @@ function world({ quiet = QUIET } = {}) {
             await settle();
         }
     }
-    return { phone, run, settle, server, now: () => now };
+    return { phone, run, settle, server, now: () => now, nextLesson: (id) => { lesson = id; } };
 }
 
 // ── 1. the rule ──────────────────────────────────────────────────────────
@@ -496,6 +506,80 @@ test('9. a Critic off screen takes nothing, the Narrator takes the seat 15 s lat
     await w.run(s(1));
     assert.equal(critic.holder(), 'narrator');
     assert.deepEqual(critic.handovers(), []);
+});
+
+// ── 9b. a later lesson ───────────────────────────────────────────────────
+
+test('9b. a later lesson: the Recorder has 90 s from the team\'s entry again, through a reload and the AR view, and then the seat passes', async () => {
+    const w = world();
+    const first = [w.phone('recorder', { roles: ['recorder'], tab: {} }), w.phone('critic', { roles: ['critic'], tab: {} })];
+    first.forEach((p) => p.at(0, true));
+    await w.run(s(600));
+    first.forEach((p) => p.dies());
+    assert.deepEqual(w.server.log, []);
+
+    // A week later the Critic is there first, and the Recorder a minute after.
+    await w.run(7 * 24 * 3600 * 1000);
+    w.nextLesson('lesson-2');
+    const start = w.now();
+    const tab = {};
+    const roles = { roles: ['critic'], tab };
+    let critic = w.phone('critic', roles);
+    critic.at(0, false);                                  // the station page
+    await w.run(s(20));
+    critic.dies();
+    critic = w.phone('critic', roles);
+    critic.at(0, true);                                   // the AR view, another document of the tab
+    await w.run(s(40));
+    assert.deepEqual(w.server.log, [], 'the Recorder may still come');
+    assert.deepEqual({ ...critic.S.state() }, { holder: 'recorder', reason: 'grace', key: 'T025__tourism-01__loc0' });
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    rec.at(0, false);
+    await w.run(s(300));
+    assert.equal(critic.holder(), 'recorder');
+    assert.deepEqual(w.server.log, []);
+    rec.dies();
+    critic.dies();
+
+    // In the third lesson the Recorder is away: the seat passes 90 s after the
+    // Critic came in, and not after each page they open.
+    await w.run(7 * 24 * 3600 * 1000);
+    w.nextLesson('lesson-3');
+    const third = w.now();
+    assert.ok(third > start);
+    critic = w.phone('critic', roles);
+    critic.at(0, false);
+    await w.run(s(70));
+    critic.dies();
+    critic = w.phone('critic', roles);
+    critic.at(0, true);
+    await w.run(third + s(89) - w.now());
+    assert.equal(critic.holder(), 'recorder');
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic');
+    assert.deepEqual(critic.handovers(), [{ scenario_id: 'tourism-01', location_index: 0, to_role: 'critic', reason: 'silent', quiet_seconds: 90 }]);
+    critic.at(1, true);
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic', 'the next station at once');
+});
+
+test('9c. a phone left open between two lessons gives the Recorder the 90 s again too', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [rec, critic].forEach((p) => p.at(0, true));
+    await w.run(s(300));
+    rec.dies();
+    critic.at(0, false);                                  // the end: off the pages that follow the seat
+    await w.run(s(900));
+    w.nextLesson('lesson-2');
+    const start = w.now();
+    critic.at(0, true);
+    await w.run(s(89));
+    assert.equal(critic.holder(), 'recorder');
+    assert.deepEqual(w.server.log, []);
+    await w.run(start + s(91) - w.now());
+    assert.equal(critic.holder(), 'critic');
 });
 
 // ── 10. one number ───────────────────────────────────────────────────────

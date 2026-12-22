@@ -1625,6 +1625,58 @@
             flag: null
         },
         notFolded: 'Nothing stored changes. Downloading the file again gives the new count.'
+    }, {
+        id: 'LATER-LESSON-REPORT',
+        metric: 'which reports are handed in (writing_submission, its text and word count, and the team\'s shared ' +
+            'report) and who writes them (recorder_seat_handover) when a class goes on with the same scenario in a ' +
+            'later lesson',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that was sent in one lesson, by the team or by the lesson\'s end, counted as sent for good on ' +
+            'the Recorder\'s phone. In a later lesson with the same scenario the Recorder could write on in it, but ' +
+            'teammates and the teacher did not see the typing, and when that lesson ended before Submit, what had been ' +
+            'added was not handed in, unless the phone had been opened anew and stood on the writing page at the end. ' +
+            'The station\'s last writing_submission then holds the earlier lesson\'s text. On another device, and for a ' +
+            'teammate in the Recorder\'s seat, the form came up blank, and what was typed there replaced the team\'s ' +
+            'report. The seat itself passed to a teammate as soon as one opened the AR view or the report before the ' +
+            'Recorder was in, where a first lesson gives the Recorder 90 seconds. Now the form opens with the team\'s ' +
+            'answers on whichever device writes, the writer\'s first edit in the later lesson opens the report again, ' +
+            'and Submit or that lesson\'s end hands in the whole of it, so a station can have a writing_submission from ' +
+            'each lesson, the last with everything the team wrote. A report nobody changed is not handed in a second ' +
+            'time, and the Recorder has the 90 seconds in every lesson.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. Before the change, a team with typing events in a later lesson of a scenario and ' +
+            'no writing_submission in that lesson may have written on in a report that was not handed in, and a ' +
+            'recorder_seat_handover whose quiet_seconds are longer than a lesson passed before the Recorder could come.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. What was added and not sent before the change is in no record.'
+    }, {
+        id: 'END-STAYS-AT-STATION',
+        metric: 'what a teammate\'s device records as a lesson ends (location_visit, location_duration, ' +
+            'station_content_delivered, cases_exclusive_info_viewed, scenario_completion, and the session\'s ' +
+            'progressPercentage)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'As a lesson ended, a device that had the team\'s report open without being the one that writes it moved ' +
+            'on to the next station by itself. It recorded a visit to that station, its own piece there as seen, and a ' +
+            'progress of one station more, with the lesson over and the screen covered; at the last station it could ' +
+            'record the scenario as completed. The class\'s next lesson then found the team at two stations. Now the ' +
+            'end leaves every device at its station. The device that writes did not move before either.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. Before the change, a location_visit (or scenario_completion) within seconds of ' +
+            'the same device\'s session_expired is the end\'s, not the student\'s.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Leave the rows that detection finds out of counts of stations visited.'
     }],
     };
     }

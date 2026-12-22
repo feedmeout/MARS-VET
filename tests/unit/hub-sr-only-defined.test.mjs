@@ -12,6 +12,9 @@
  * case keeps that true: a new sr-only use in the hub must be a live region or the
  * test names it for review.
  *
+ * After End the region is empty: it kept the last lesson's state ("— TIME IS UP")
+ * for a reader moving through the page, beside "No active session".
+ *
  * Run via:  cd tests && npm run test:unit
  */
 
@@ -20,7 +23,7 @@ import { strict as assert } from 'node:assert';
 import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSource, hubSource } from './source.mjs';
+import { readSource, hubSource, fnBody, loadFn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -72,4 +75,15 @@ test('every sr-only element the hub renders is a screen-reader live region', () 
     assert.deepEqual(notLive, [],
         'an sr-only element that is not a live region was visible before .sr-only was defined for the hub; check it is meant to be hidden');
     assert.ok(uses.some(u => u.tag.includes('id="mc-session-state-live"')));
+});
+
+test('with no lesson of the open class the region states none', () => {
+    const live = { textContent: 'Tourism 2B — TIME IS UP' };
+    loadFn(HUB, 'mcForgetAnnouncedState', {
+        document: { getElementById: (id) => (id === 'mc-session-state-live' ? live : null) },
+        _mcLastAnnouncedState: 'locked',
+    })();
+    assert.equal(live.textContent, '');
+    // Both ways out of the panel without a lesson: none, and one left locked long ago.
+    assert.equal(fnBody(HUB, 'mcUpdateSessionUI').split('mcForgetAnnouncedState();').length - 1, 2);
 });
