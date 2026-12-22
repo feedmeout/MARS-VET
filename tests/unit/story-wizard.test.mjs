@@ -305,6 +305,14 @@ test('the dialogue guide matches the selected character, including a non-ASCII f
     }
 });
 
+test('a character card left blank does not reach the students', () => {
+    const { hub, chars } = wizard();
+    hub.addCharacter();
+    hub.addCharacter();
+    chars.lastElementChild.querySelector('.char-name').value = 'Maria';
+    assert.deepEqual(Array.from(hub.storyToScenario(hub.collectStoryData()).characters, c => c.name), ['Maria']);
+});
+
 test('MV-X-31: colliding guide names keep distinct selections through rename, draft reload and publish', async () => {
     const { hub, chars, scenes, storage } = wizard();
     for (const name of ['Ana Maria', 'Ana-Maria', 'Ana Maria']) {
@@ -330,11 +338,14 @@ test('MV-X-31: colliding guide names keep distinct selections through rename, dr
     assert.equal(speaker.call({ _guide, resolveAvatarGlyph() {} }).name, 'Guide');
 });
 
-test('templates promise no scene count and the banner describes a planning guide', async () => {
+test('templates promise no scene count, and the banner plans both stations, the writing and the language', async () => {
     const { hub, prompts } = wizard();
-    await hub.selectTemplate('ripple');
-    assert.doesNotMatch(prompts[0], /Scenes:/);
-    assert.match(hub.document.getElementById('template-info-banner').innerHTML, /planning guide.*phases.*roles.*language focus/i);
+    for (const id of ['guided-protocol', 'reconstruction', 'parallel-worlds', 'inheritance', 'ripple', 'confluence']) {
+        await hub.selectTemplate(id);
+        assert.doesNotMatch(prompts.at(-1), /Scenes:/);
+        assert.match(hub.document.getElementById('template-info-banner').innerHTML,
+            /Location 1:<\/strong> \w.*Location 2:<\/strong> \w.*Writing task:<\/strong> \w[^]*Key Language Focus:<\/strong> \w/, id);
+    }
 });
 
 test('the publish step and story preview card share the bilingual English-only notice', () => {

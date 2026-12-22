@@ -30,7 +30,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
-const SAVE_FN = fnOf(HUB, 'sbSaveScene');
+const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
 const DELETE_FN = fnOf(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const ERROR_FN = fnOf(HUB, 'hubErrorText');

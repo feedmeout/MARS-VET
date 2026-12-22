@@ -545,6 +545,11 @@
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
+        #story-wizard textarea, #editor-panels textarea { font-family: inherit; }
+        .edit-el { margin-top: 4px; font-size: 0.8rem; }
+        .edit-el summary { width: fit-content; padding: 4px 0; cursor: pointer; }
+        .edit-el small { margin-left: 6px; padding: 2px 6px; border-radius: 5px; background: #F5EDDC; color: #704300; font-size: inherit; }
+        .edit-el textarea { width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font: inherit; }
         .wizard-step, .edit-tab { font: inherit; color: var(--text); background: transparent; border: 0; padding: 0; }
         .wizard-step > span, .edit-tab > span { display: block; }
         .btn-primary { background: var(--primary); color: white; }
@@ -947,10 +952,6 @@
             line-height: 1.6;
             margin-bottom: 15px;
             min-height: 4.8em;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
         }
         .template-card-tags {
             display: flex;
@@ -1064,6 +1065,7 @@
             .ce-media-row { flex-wrap: wrap; }
             .ce-media-row > select { flex: 1 1 auto; min-width: 0; }
             .ce-media-row > input { order: 1; flex: 1 1 100% !important; min-width: 0; }
+            .ce-media-row > div { order: 1; flex: 1 1 100% !important; min-width: 0; }
             .ce-vocab-grid { grid-template-columns: minmax(0, 1fr) auto !important; }
             .ce-vocab-grid > .vocab-term { grid-column: 1; grid-row: 1; min-width: 0; }
             .ce-vocab-grid > button { grid-column: 2; grid-row: 1; }
@@ -1779,7 +1781,7 @@
         }
         .lb8-medal--1 { background: #A05F12; box-shadow: 0 2px 6px rgba(245,158,11,0.4); }
         .lb8-medal--2 { background: #8A95A1; box-shadow: 0 2px 6px rgba(148,163,184,0.4); }
-        .lb8-medal--3 { background: #A05F12; box-shadow: 0 2px 6px rgba(217,119,6,0.4); }
+        .lb8-medal--3 { background: #73430C; box-shadow: 0 2px 6px rgba(217,119,6,0.4); }
 
         .lb8-td-name button { font: inherit; color: inherit; border: 0; background: none; text-decoration: underline; cursor: pointer; }
         .lb8-td-name {
@@ -3620,7 +3622,7 @@ Remember to:
 
                 <div id="editor-panels" style="display: none;">
                     <!-- Tab Navigation -->
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 25px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px; flex-wrap: wrap; gap: 5px;">
+                    <div id="edit-tabs" style="display: flex; justify-content: space-between; scroll-margin-top: 80px; margin-bottom: 25px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px; flex-wrap: wrap; gap: 5px;">
                         <button type="button" aria-current="true" class="edit-tab active" data-tab="1" data-on-click="goToEditTab(1)" style="cursor: pointer; text-align: center; flex: 1; min-width: 80px; padding: 8px 5px; border-radius: 8px; transition: all 0.2s;">
                             <span style="font-size: 1.3rem;"><span class="micon micon-pencil-line" aria-hidden="true"></span></span>
                             <span style="font-size: 0.75rem; font-weight: 600; color: var(--primary-text);" data-i18n="hub.ce.step.basicsShort">Basics</span>
@@ -3651,7 +3653,7 @@ Remember to:
                     <div id="edit-panel-1" class="edit-panel" style="display: block;">
                         <div style="background: #F7F9FB; padding: 20px; border-radius: 6px;">
                             <h3 style="margin-bottom: 15px;"><span class="micon micon-pencil-line" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.basicInfo">Basic Information</span></h3>
-                            <p id="edit-story-english-only" hidden data-i18n="hub.ce.englishOnly">The story is in English only.</p>
+                            <p id="edit-story-english-only" hidden data-i18n="hub.ee.englishOnly">The story is in English only. Under each text you can add the Greek.</p>
                             <div style="display: grid; gap: 15px;">
                                 <div>
                                     <label for="edit-name-en" style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.edit.nameEn">Scenario Name (English)</label>
@@ -3659,7 +3661,7 @@ Remember to:
                                 </div>
                                 <div>
                                     <label for="edit-desc-en" style="display: block; margin-bottom: 5px; font-weight: 500;" data-i18n="hub.ce.edit.descEn">Description (English)</label>
-                                    <textarea id="edit-desc-en" rows="3" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
+                                    <textarea id="edit-desc-en" class="auto-expand-textarea" rows="3" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;"></textarea>
                                 </div>
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                                     <div>
@@ -3797,7 +3799,7 @@ Remember to:
                                 </div>
                                 <div>
                                     <label for="edit-writing-instructions" style="display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.85rem;" data-i18n="hub.ce.edit.writingInstr">Writing Instructions</label>
-                                    <textarea id="edit-writing-instructions" rows="2" placeholder="Clear instructions for the writing task…" data-i18n-placeholder="hub.ce.edit.ph.writingInstr" style="width: 100%; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
+                                    <textarea id="edit-writing-instructions" class="auto-expand-textarea" rows="2" placeholder="Clear instructions for the writing task…" data-i18n-placeholder="hub.ce.edit.ph.writingInstr" style="width: 100%; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
                                 </div>
                             </div>
 
@@ -3863,12 +3865,13 @@ Remember to:
                                  sessionStorage copy of the unsaved edits, and the teacher gate
                                  bounces a signed-in teacher straight to student-login, so such a
                                  button would preview nothing. -->
+                            <button class="btn btn-outline" data-on-click="resetScenarioChanges()" id="edit-btn-reset" style="display: none;" data-i18n="hub.ee.resetOk">Back to the original</button>
                             <button class="btn btn-primary" data-on-click="saveScenarioChanges()"><span class="micon micon-save" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.saveChanges">Save Changes</span></button>
-                            <span id="save-status" style="font-size: 0.85rem;"></span>
                         </div>
                         <div style="flex: 1;"></div>
                         <button class="btn btn-primary" data-on-click="nextEditTab()" id="edit-btn-next">Next: Characters →</button>
                     </div>
+                    <p id="save-status" role="status" style="margin-top: 12px; min-height: 1.5em; text-align: center; font-size: 0.85rem;"></p>
                 </div>
             </div>
 
@@ -3901,7 +3904,6 @@ Remember to:
                             <span style="background: #D8E6ED; color: #4338ca; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;" data-i18n="hub.tpl.t1.tag1">Linear Flow</span>
                             <span style="background: #EFF7F1; color: #1B5E3C; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;" data-i18n="hub.tpl.t1.tag2">Fixed Roles</span>
                             <span style="background: #faf5ff; color: #6b21a8; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;" data-i18n="hub.tpl.t1.tag3">Full writing help</span>
-                            <span id="template-guided-scenes" style="background: #F2F5F8; color: #8A5210; padding: 4px 10px; border-radius: 15px; font-size: 0.75rem;"></span>
                         </div>
                         <div class="template-card-best" data-i18n-html="hub.tpl.t1.best">
                             <strong>Best for:</strong> First-time users, foundational language structures, procedural workplace tasks
@@ -4001,7 +4003,7 @@ Remember to:
 
                 <!-- Template 5: The Ripple -->
                 <div class="template-card" style="background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 2px solid transparent; transition: all 0.3s;" data-on-mouseover="this.style.borderColor='#B3261E'" data-on-mouseout="this.style.borderColor='transparent'">
-                    <div style="background: #E8857C; padding: 20px; color: white;">
+                    <div style="background: #B3261E; padding: 20px; color: white;">
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div>
                                 <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;" data-i18n="hub.tpl.t5.week">WEEK 5</span>
@@ -4030,7 +4032,7 @@ Remember to:
 
                 <!-- Template 6: The Confluence -->
                 <div class="template-card" style="background: white; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); border: 2px solid transparent; transition: all 0.3s;" data-on-mouseover="this.style.borderColor='#319795'" data-on-mouseout="this.style.borderColor='transparent'">
-                    <div style="background: #4fd1c5; padding: 20px; color: white;">
+                    <div style="background: #23696A; padding: 20px; color: white;">
                         <div style="display: flex; justify-content: space-between; align-items: start;">
                             <div>
                                 <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 600;" data-i18n="hub.tpl.t6.week">WEEK 6</span>
@@ -4052,7 +4054,7 @@ Remember to:
                             <strong>Best for:</strong> Negotiation skills, inter-professional communication, collaborative writing, meetings
                         </div>
                         <div class="template-card-footer">
-                            <button class="btn btn-primary" data-on-click="selectTemplate('confluence')" style="width: 100%; background: #319795;" data-i18n="hub.tpl.btn.use">Use Template</button>
+                            <button class="btn btn-primary" data-on-click="selectTemplate('confluence')" style="width: 100%; background: #23696A;" data-i18n="hub.tpl.btn.use">Use Template</button>
                         </div>
                     </div>
                 </div>

@@ -215,8 +215,17 @@ test('every member of a key family built at run time exists', () => {
     const ids = [...HTML.slice(at, HTML.indexOf('\n        };', at)).matchAll(/^ {12}'([a-z-]+)': \{$/gm)].map((m) => m[1]);
     assert.equal(ids.length, 6, 'the six story templates');
     for (const id of ids) {
-        for (const f of ['name', 'description']) assert.ok(HUB[`hub.tpl.${id}.${f}`], `hub.tpl.${id}.${f}`);
+        for (const f of ['name', 'description', 'plan']) assert.ok(HUB[`hub.tpl.${id}.${f}`], `hub.tpl.${id}.${f}`);
     }
+    // The card a teacher picks, the banner over the wizard and the comparison
+    // table each spell the name out; it is one name.
+    ids.forEach((id, i) => {
+        for (const lang of ['en', 'el']) {
+            const name = HUB[`hub.tpl.${id}.name`][lang];
+            assert.equal(HUB[`hub.tpl.t${i + 1}.title`][lang], name, id);
+            assert.equal(HUB[`hub.tplcmp.r${i + 1}.name`][lang].toLowerCase(), name.toLowerCase().replace(/^(the|το|η|οι|ο) /, ''), id);
+        }
+    });
     for (const flow of ['linear', 'reverse', 'simultaneous', 'handover', 'branching', 'convergent']) {
         assert.ok(HUB[`hub.ce.tpl.flow.${flow}`] && HUB[`hub.ce.tpl.flowName.${flow}`], flow);
     }

@@ -817,10 +817,27 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
     English-only form fields never erase authored Greek, and refuses the same
     media addresses. The built-in is never touched, and only the teacher's
     classes see the change.
-    `resetScenarioChanges` deletes the own copy, reverting to the
-    pristine built-in. `hubOverlayCustomScenarios` overlays own copies into
+    The Greek of a text stands folded under its English field
+    (`trackEditTranslation`): a student who reads Greek sees the Greek, so it
+    opens when the English changes and says that it is still the old text. A
+    Greek text saved that way keeps the mark (`elStale`) until it is rewritten.
+    A character's place and words are what the students' Characters panel reads:
+    `stations` (none: every station) and `line`.
+    `hubOverlayCustomScenarios` overlays own copies into
     the in-memory `SCENARIOS_DATA` at load so every selector — print, session,
-    editor — sees them.
+    editor — sees them. "Back to the original" (`resetScenarioChanges`) shows
+    while the copy says something the delivered story does not
+    (`readyStoryChanged`), and never on a story of the teacher's own. It takes
+    the story from `hubReadyStories`, filled before any overlay, deletes the
+    copy and lists the original again; a copy that carries the teacher's scenes
+    is written back as the original with those scenes wired in
+    (`readyStoryWithScenes`), for scenes are deleted in the Scene Builder. The
+    line under the buttons says which version is open and what came of a save;
+    a save that gets no answer says so (`hubWithTimeout`). Next and Previous
+    open a tab at its top here too (`openEditTab`).
+  - **Story Templates**: six narrative plans. Choosing one sets the week and
+    puts its plan (both stations, the writing task, the language focus) over
+    the wizard; it fills no field.
 - **Scene Builder** (`renderSceneBuilder`). Low-code AR observation scenes:
   a workplace photo (client-side downscaled JPEG data-URL embedded in the doc —
   there is no Firebase Storage, so deleting the doc deletes the image, which is
@@ -840,7 +857,8 @@ Four sub-tabs: Subjects, Scenarios, Scene Builder, Print Materials.
   wires the scenario doc (`customScenarios`: `location.customSceneId`, derived
   `content.hotspots`, per-role `narrativePerspectives[role].keyDetail`).
   `sbDeleteScene` deletes owned and own-legacy copies and unwires the
-  scenario. Where a scene holds objects, students can see it in 3D ("See in
+  scenario, which gets back what the scene stood in for: the station's own
+  observation points and each role's key detail (`dropSceneKeyDetail`). Where a scene holds objects, students can see it in 3D ("See in
   3D", `js/scene-3d.js`): the objects stand out of the picture, 61 of them as
   their stock 3D models (`assets/models/stock/`), and the view turns with the
   phone's tilt; see `05-ar-runtime.md` §A teacher's scene in 3D. The teacher

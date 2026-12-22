@@ -423,3 +423,12 @@ test('MV-C-01 shared account removal only unlinks the caller, even if the rules 
         assert.equal(alerts.length, +denied);
     }
 });
+
+test('the Students tab names the class of every placed student, and says who has not joined yet', () => {
+    const row = loadMethod(hub, '_row', { hubT: t }, { in: 'MCAllStudents' });
+    const label = kind => row.call({
+        _assignment: () => ({ kind, team: { name: 'Team Phoenix' } }), _classNameFor: () => 'Class B', _esc: String
+    }, { email: 'a@example.org', name: 'A', docId: 'a' });
+    assert.match(label('member'), />In Team Phoenix · Class B</);
+    assert.match(label('roster'), />Placed in Team Phoenix · Class B, not joined yet</);
+});

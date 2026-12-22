@@ -195,6 +195,9 @@ MVActions.define({
     "prevEditTab()": function (event) {
         prevEditTab()
     },
+    "resetScenarioChanges()": function (event) {
+        resetScenarioChanges()
+    },
     "saveScenarioChanges()": function (event) {
         saveScenarioChanges()
     },
@@ -586,8 +589,11 @@ MVActions.define({
     "updateEditCharacter(Number(this.dataset.index), 'role', this.value)": function (event) {
         updateEditCharacter(Number(this.dataset.index), 'role', this.value)
     },
-    "updateEditCharacter(Number(this.dataset.index), 'locationId', this.value)": function (event) {
-        updateEditCharacter(Number(this.dataset.index), 'locationId', this.value)
+    "updateEditCharacter(Number(this.dataset.index), 'line', this.value)": function (event) {
+        updateEditCharacter(Number(this.dataset.index), 'line', this.value)
+    },
+    "updateEditCharacter(Number(this.dataset.index), 'station', this.value)": function (event) {
+        updateEditCharacter(Number(this.dataset.index), 'station', this.value)
     },
     "updateEditScene(Number(this.dataset.index), 'name', this.value)": function (event) {
         updateEditScene(Number(this.dataset.index), 'name', this.value)

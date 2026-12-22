@@ -35,11 +35,13 @@ test('the editor of a ready story lists its stations in Greek, unless their Engl
         editTranslations, hubT: say('el'), hubText: (v) => v?.el || v?.en || '', getText: (v) => v?.en || '',
     });
     const loc = { name: { en: 'Front desk', el: 'Υποδοχή' } };
-    editTranslations.set(loc, { name: { en: 'Front desk' } });
+    editTranslations.set(loc, { name: { en: 'Front desk', el: 'Υποδοχή' } });
     assert.equal(name(loc, 0), 'Υποδοχή');
     loc.name.en = 'Back office';
     assert.equal(name(loc, 0), 'Back office', 'the Greek still names the old place');
     assert.equal(name({ name: { en: 'Back office', el: 'Υποδοχή', elStale: true } }, 0), 'Back office', 'and after the story was saved');
+    loc.name.el = 'Γραφείο';
+    assert.equal(name(loc, 0), 'Γραφείο', 'the teacher wrote the new place in Greek too');
     assert.equal(name({}, 2), 'Σταθμός 3', 'a station with no name goes by its number');
 });
 
