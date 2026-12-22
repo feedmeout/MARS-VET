@@ -873,6 +873,13 @@
             const frame = document.createElement('div');
             frame.className = 'scene-frame';
             frame.setAttribute('data-scene-id', sceneId);
+            // A teacher's picture keeps its own shape, and its points are
+            // percent of it. The drawn scenes have the frame's shape. An
+            // upright photo stays within the height of the screen.
+            if (scene.shape > 0) {
+                frame.style.aspectRatio = String(scene.shape);
+                frame.style.maxWidth = `min(800px, ${Math.round(scene.shape * 70)}vh)`;
+            }
             const title = (scene.title && scene.title[lang]) || (scene.title && scene.title.en) || '';
             if (title) frame.setAttribute('aria-label', title);
 

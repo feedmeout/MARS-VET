@@ -2723,8 +2723,14 @@
                 // the flat print, so no dots are overlaid — the scene's own
                 // baked-in labels pair with the numbered evidence list below.
                 const builtinScene = (!sceneDoc && location.sceneImage) ? String(location.sceneImage) : '';
+                // A photo that is not as wide as the ready pictures (3:2) is
+                // printed as tall as they are: an upright one across the whole
+                // sheet pushed the rest of the station onto a second page.
+                const photoShape = sceneDoc ? Number(sceneDoc.imageW) / Number(sceneDoc.imageH) : 0;
+                const photoWidth = (photoShape > 0 && photoShape < 1.5)
+                    ? ` style="width:${(photoShape / 1.5 * 100).toFixed(1)}%;margin-left:auto;margin-right:auto;"` : '';
                 const sceneHtml = sceneDoc ? `
-                    <div class="cm-scene">
+                    <div class="cm-scene"${photoWidth}>
                         <img src="${sceneDoc.image}" alt="">
                         ${(sceneDoc.hotspots || []).map(h =>
                             `<span class="cm-scene-dot" style="left:${Number(h.x)}%;top:${Number(h.y)}%;">${h.n}</span>`).join('')}
@@ -4921,8 +4927,8 @@
             sbScheduleCompose();
         }
 
-        // The objects layer covers exactly the picture inside the frame.
-        function sbLayoutObjectLayer(layer) {
+        // A layer (the objects', the points') covers exactly the picture inside the frame.
+        function sbLayoutLayer(layer) {
             const canvas = document.getElementById('sb-canvas');
             const W = sbState.imageW, H = sbState.imageH;
             let lw = 100, lh = 100;
@@ -4950,7 +4956,7 @@
             const layer = document.getElementById('sb-canvas-objects');
             if (!layer || !sbState || !window.ObjectPool) return;
             if (!Array.isArray(sbState.objects)) sbState.objects = [];
-            sbLayoutObjectLayer(layer);
+            sbLayoutLayer(layer);
             layer.innerHTML = '';
             const editing = sbMode === 'objects';
             let waiting = false;
@@ -5252,6 +5258,7 @@
             const canvas = document.getElementById('sb-canvas');
             if (!dotsHost || !canvas || !sbState) return;
             dotsHost.innerHTML = '';
+            sbLayoutLayer(dotsHost);
             sbState.hotspots.forEach(h => {
                 const dot = document.createElement('button');
                 dot.type = 'button';
@@ -5283,14 +5290,16 @@
                         if (!e.target.closest('.sbo-item')) sbSelectObject(null);
                         return;
                     }
+                    // Percent of the picture; the bars beside it take no point.
+                    const rect = document.getElementById('sb-canvas-dots').getBoundingClientRect();
+                    const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
+                    const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
+                    if (!(x >= 0 && x <= 100 && y >= 0 && y <= 100)) return;
                     if (sbState.hotspots.length >= SB_MAX_HOTSPOTS) {
                         sbError(sbT('hub.sb.err.maxHotspots', 'A scene can hold at most 8 hotspots — built-in scenes use 4–6.'));
                         return;
                     }
                     sbError('');
-                    const rect = canvas.getBoundingClientRect();
-                    const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
-                    const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
                     const n = sbNextN();
                     sbState.hotspots.push({
                         n, x, y,
@@ -5319,8 +5328,7 @@
         function sbWireDotDrag(dot, h) {
             dot.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
-                const canvas = document.getElementById('sb-canvas');
-                const rect = canvas.getBoundingClientRect();
+                const rect = document.getElementById('sb-canvas-dots').getBoundingClientRect();
                 let moved = false;
                 dot.setPointerCapture(e.pointerId);
                 dot.classList.add('dragging');
@@ -5573,6 +5581,7 @@
                 image: ((sbState.objects && sbState.objects.length) ? sbState.composed : '') || sbState.image,
                 imageW: sbState.imageW,
                 imageH: sbState.imageH,
+                pointsOn: 'picture',   // what x and y are percent of (CustomScenes.onPicture)
                 // Placed objects, kept beside the joined picture so the
                 // teacher can reopen the scene and move them again. Written
                 // only when there are some, so a scene without objects stays
@@ -5874,8 +5883,11 @@
 
         async function sbDeleteScene() {
             if (!sbState || !sbState.existing || !window.CustomScenes) return;
-            if (!await mvConfirm(sbT('hub.sb.confirmDelete',
-                'Delete the scene? The image is deleted with it (permanently). Students keep the text content of the location.'), { title: sbT('hub.sb.confirmDeleteTitle', 'Delete scene?'), okText: sbT('hub.sb.delete', 'Delete'), cancelText: sbT('hub.common.cancel', 'Cancel'), danger: true })) return;
+            // A ready station gets its own picture and points back (below).
+            const station = ((sbFindScenario(sbState.scenarioId) || {}).locations || []).find(l => (l.id || '') === sbState.locationId);
+            if (!await mvConfirm(station && station.sceneImage
+                ? sbT('hub.sb.confirmDeleteReady', 'Delete the scene? Your picture is deleted with it (permanently). The station gets its ready picture and points back.')
+                : sbT('hub.sb.confirmDelete', 'Delete the scene? The image is deleted with it (permanently). Students keep the text content of the location.'), { title: sbT('hub.sb.confirmDeleteTitle', 'Delete scene?'), okText: sbT('hub.sb.delete', 'Delete'), cancelText: sbT('hub.common.cancel', 'Cancel'), danger: true })) return;
             // Delete only OUR copy. `sbState.existing` may have been
             // loaded from a legacy global doc, so fall back to that id when
             // the signed-in teacher has no owned scene — a teacher must still be able to

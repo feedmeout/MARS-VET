@@ -849,6 +849,8 @@
         'hub.sb.deleted':          { en: 'Scene and its image deleted.',                           el: 'Η σκηνή και η εικόνα της διαγράφηκαν.' },
         'hub.sb.confirmDelete':    { en: 'Delete the scene? The image is deleted with it (permanently). Students keep the text content of the location.',
                                      el: 'Διαγραφή της σκηνής; Η εικόνα διαγράφεται μαζί της (οριστικά). Οι μαθητές κρατούν το κείμενο του σταθμού.' },
+        'hub.sb.confirmDeleteReady': { en: 'Delete the scene? Your picture is deleted with it (permanently). The station gets its ready picture and points back.',
+                                     el: 'Διαγραφή της σκηνής; Η εικόνα σας διαγράφεται μαζί της (οριστικά). Στον σταθμό επιστρέφουν η έτοιμη εικόνα και τα σημεία της.' },
         'hub.sb.err.pickTarget':   { en: 'Select a scenario and a location first, then upload the image.',
                                      el: 'Επιλέξτε πρώτα σενάριο και σταθμό και μετά ανεβάστε την εικόνα.' },
         'hub.sb.err.image':        { en: 'Could not process the image. Use a JPEG/PNG photo or diagram (very detailed images may not compress small enough).',
