@@ -103,6 +103,20 @@ test('MV-X-27 normalises the merged HVAC-05/06 stations before an untouched save
     }
 });
 
+test('a picture students would not see is not saved, and its station opens for the correction', async () => {
+    const original = scenario();
+    original.locations[1].arObjects = [{ type: 'diagram', id: 'd', url: 'plan.png', caption: { en: 'Plan' } }];
+    const { ctx, field, alerts, save } = await editor(original);
+    await ctx.saveScenarioToFirebase();
+    assert.equal(ctx.saved, undefined);
+    assert.match(alerts.at(-1), /“plan\.png”/);
+    assert.equal(field('edit-panel-6').style.display, 'block');
+    const [row] = field('ar-images-list').children;
+    assert.match(row.innerHTML, /value="plan\.png"/, 'a diagram must be listed here too, or it can be neither corrected nor removed');
+    ctx.updateMediaURL(0, 'https://example.org/plan.png');
+    assert.equal((await save()).locations[1].arObjects[0].url, 'https://example.org/plan.png');
+});
+
 test('MV-X-27 retains a type absent from the HTML select', async () => {
     const { save, field } = await editor();
     assert.equal(field('edit-writing-type').value, 'status_report');

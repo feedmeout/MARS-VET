@@ -6429,7 +6429,7 @@
                     // assign to. Tell the teacher to create teams first, or to
                     // form them in one go below.
                     const noTeamsNotice = teams.length === 0
-                        ? `<div style="margin-bottom:10px;padding:10px 12px;background:#FAF6EC;border:1px solid #EBD9A8;border-radius:8px;color:#73430C;font-size:0.82rem;line-height:1.45;">${hubT('hub.roster.noTeams', 'No teams in the class yet — tick the students and press <strong>Form teams</strong>, or create teams below and pick a team for each student here.')}</div>`
+                        ? `<div style="margin-bottom:10px;padding:10px 12px;background:#FAF6EC;border:1px solid #EBD9A8;border-radius:8px;color:#73430C;font-size:0.82rem;line-height:1.45;">${hubT('hub.roster.noTeams', 'No teams in the class yet — tick the students and press <strong>Form teams</strong>, or create teams above and pick a team for each student here.')}</div>`
                         : '';
                     const secTitle = (label, n) => `<div class="mcsr-sec" style="margin:12px 0 2px;font-size:0.75rem;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:#5B6470;">${this._esc(label)} (${n})</div>`;
                     const opt = (v, label, sel) => `<option value="${this._esc(v)}"${sel ? ' selected' : ''}>${this._esc(label)}</option>`;
@@ -13654,7 +13654,7 @@
 
             // Get all AR content types from CURRENT location's arObjects
             const location = currentEditScenario.locations?.[currentARContentLocationIndex];
-            const media = location?.arObjects?.filter(obj => obj.type === 'image' || obj.type === 'video') || [];
+            const media = location?.arObjects?.filter(obj => STATION_MEDIA.includes(obj.type)) || [];
 
             if (media.length === 0) {
                 container.innerHTML = `<p style="color: var(--text-light);">${hubT('hub.ee.media.empty', 'No media added.')}</p>`;
@@ -13664,12 +13664,15 @@
             media.forEach((item, index) => {
                 const div = document.createElement('div');
 
-                // Image or Video UI
-                const isVideo = item.type === 'video';
+                // Its picture and the hint in its address field, by kind.
+                const [icon, hintKey, hint] = {
+                    video: ['clapperboard', 'hub.ee.media.ph.video', 'YouTube embed URL or video URL'],
+                    document: ['file-text', 'hub.ce.row.ph.mediaUrl', 'Web address (https://…)']
+                }[item.type] || ['image', 'hub.ee.media.ph.image', 'Image URL'];
                 div.style.cssText = 'display: flex; gap: 10px; margin-bottom: 10px; padding: 10px; background: white; border-radius: 8px; align-items: center;';
                 div.innerHTML = `
-                        <span style="font-size: 1.2rem; width: 30px;">${isVideo ? '<span class="micon micon-clapperboard" aria-hidden="true"></span>' : '<span class="micon micon-image" aria-hidden="true"></span>'}</span>
-                        <input type="text" value="${mcV2Escape(item.url || '')}" placeholder="${isVideo ? 'YouTube embed URL or video URL' : 'Image URL'}" data-i18n-placeholder="${isVideo ? 'hub.ee.media.ph.video' : 'hub.ee.media.ph.image'}"
+                        <span style="font-size: 1.2rem; width: 30px;"><span class="micon micon-${icon}" aria-hidden="true"></span></span>
+                        <input type="text" value="${mcV2Escape(item.url || '')}" placeholder="${hint}" data-i18n-placeholder="${hintKey}"
                                data-index="${index}" data-on-change="updateMediaURL(Number(this.dataset.index), this.value)"
                                style="flex: 2; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px;">
                         <input type="text" value="${mcV2Escape(item.caption?.en || '')}" placeholder="Caption" data-i18n-placeholder="hub.ce.row.ph.mediaCaption"
@@ -13683,9 +13686,32 @@
             if (window.HubI18n) HubI18n.apply();
         }
 
+        // What a teacher can add to a station for the students' Info panel.
+        const STATION_MEDIA = ['image', 'video', 'diagram', 'document'];
+
+        // The students' page shows each one by its web address alone (scene
+        // viewer): it draws a picture or diagram, which the browser loads over
+        // https only, and gives a video or document as a link. This finds the
+        // first address that would show nothing, so a teacher hears of it
+        // while saving and not from the class. An empty one is a row not
+        // filled in yet.
+        function unseenMedia(media) {
+            return (media || []).find(m => {
+                const url = String(m.url || '').trim();
+                const shown = m.type === 'video' || m.type === 'document' ? /^https?:\/\/\S/i : /^https:\/\/\S/i;
+                return STATION_MEDIA.includes(m.type) && url && !shown.test(url);
+            });
+        }
+
+        function warnUnseenMedia(media) {
+            mvAlert(hubT('hub.ce.err.mediaAddress',
+                '“{url}” is not a web address that starts with https://, so students would not see it. Correct it, or leave it empty.')
+                .replace('{url}', () => media.url));
+        }
+
         // Update media URL
         function updateMediaURL(index, url) {
-            const media = currentEditScenario.locations?.[currentARContentLocationIndex]?.arObjects?.filter(obj => obj.type === 'image' || obj.type === 'video') || [];
+            const media = currentEditScenario.locations?.[currentARContentLocationIndex]?.arObjects?.filter(obj => STATION_MEDIA.includes(obj.type)) || [];
             if (media[index]) {
                 media[index].url = url;
             }
@@ -13693,7 +13719,7 @@
 
         // Update media caption
         function updateMediaCaption(index, caption) {
-            const media = currentEditScenario.locations?.[currentARContentLocationIndex]?.arObjects?.filter(obj => obj.type === 'image' || obj.type === 'video') || [];
+            const media = currentEditScenario.locations?.[currentARContentLocationIndex]?.arObjects?.filter(obj => STATION_MEDIA.includes(obj.type)) || [];
             if (media[index]) {
                 if (!media[index].caption) media[index].caption = {};
                 media[index].caption.en = caption;
@@ -13746,7 +13772,7 @@
         // Remove AR media (image or video)
         function removeARImage(index) {
             const locIdx = currentARContentLocationIndex;
-            const media = currentEditScenario.locations?.[locIdx]?.arObjects?.filter(obj => obj.type === 'image' || obj.type === 'video') || [];
+            const media = currentEditScenario.locations?.[locIdx]?.arObjects?.filter(obj => STATION_MEDIA.includes(obj.type)) || [];
             if (media[index]) {
                 const objIndex = currentEditScenario.locations[locIdx].arObjects.indexOf(media[index]);
                 if (objIndex !== -1) {
@@ -14503,6 +14529,15 @@
 
             if (!currentEditScenario) {
                 mvAlert(hubT('hub.ee.err.pickFirst', 'Please select a scenario first.'));
+                return;
+            }
+
+            const stations = currentEditScenario.locations || [];
+            const unseenAt = stations.findIndex(loc => unseenMedia(loc?.arObjects));
+            if (unseenAt !== -1) {
+                warnUnseenMedia(unseenMedia(stations[unseenAt].arObjects));
+                goToEditTab(6);
+                switchARContentLocation(unseenAt);
                 return;
             }
 
@@ -15274,14 +15309,29 @@
         // Next step
         function nextStep() {
             if (currentStoryStep < totalSteps) {
-                goToStep(currentStoryStep + 1);
+                openStoryStep(currentStoryStep + 1);
             }
         }
 
         // Previous step
         function previousStep() {
             if (currentStoryStep > 1) {
-                goToStep(currentStoryStep - 1);
+                openStoryStep(currentStoryStep - 1);
+            }
+        }
+
+        // "Next" and "Previous" sit at the foot of a tab, so the page stayed
+        // down there: the "Scenes" tab opened on its second location, with the
+        // following "Next" already under the pointer. A tab opens at its top,
+        // and a screen reader hears its heading.
+        function openStoryStep(step) {
+            goToStep(step);
+            const tabs = document.querySelector('#story-wizard .ce-steps');
+            if (tabs && typeof tabs.scrollIntoView === 'function') tabs.scrollIntoView({ block: 'start' });
+            const heading = document.querySelector(`#step-${step} h3`);
+            if (heading && typeof heading.focus === 'function') {
+                heading.tabIndex = -1;
+                heading.focus({ preventScroll: true });
             }
         }
 
@@ -15373,9 +15423,9 @@
                     </div>
                 </div>
                 <div>
-                    <label style="display: block; margin-bottom: 5px; font-weight: 500;"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="hub.ce.row.descLabel">Description (optional)</span></label>
+                    <label style="display: block; margin-bottom: 5px; font-weight: 500;"><span class="micon micon-pencil-line" aria-hidden="true"></span> <span data-i18n="hub.ce.row.descLabel">Description (optional)</span></label>
                     <input type="text" class="char-description" placeholder="e.g., Experienced HVAC technician, thorough but under pressure" data-i18n-placeholder="hub.ce.row.ph.charDesc" style="width: 100%; padding: 10px; border: 2px solid #D0D7DE; border-radius: 8px;">
-                    <p style="font-size: 0.8em; color: #3E4A57; margin-top: 5px;" data-i18n="hub.ce.row.assignHint">Assign characters to locations in Step 3.</p>
+                    <p style="font-size: 0.8em; color: #3E4A57; margin-top: 5px;" data-i18n="hub.ce.row.assignHint">You choose where each character appears in the “Scenes” tab.</p>
                 </div>
             `;
             list.appendChild(div);
@@ -15387,7 +15437,7 @@
         function getLocationOptionsForCharacters() {
             const sceneCards = document.querySelectorAll('#scenes-list .scene-card');
             if (sceneCards.length === 0) {
-                return `<option value="">${hubT('hub.ce.row.addLocFirst', '-- Add locations in Step 3 first --')}</option>`;
+                return `<option value="">${hubT('hub.ce.row.addLocFirst', '-- Add locations in the “Scenes” tab first --')}</option>`;
             }
 
             let options = `<option value="">${hubT('hub.ce.row.selectStation', '-- Select station --')}</option>`;
@@ -15426,10 +15476,10 @@
             div.className = 'decision-point';
             div.style.cssText = 'background: #F7F9FB; padding: 15px; border-radius: 6px; margin-bottom: 10px;';
             div.innerHTML = `
-                <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;">
+                <div class="ce-quiz" style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;">
                     <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
                         <span style="background: #5A6BA8; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem;"><span data-i18n="hub.ce.row.q">${hubT('hub.ce.row.q', 'Q')}</span>${num}</span>
-                        <select class="decision-location" aria-label="Location of the decision point" data-i18n-aria-label="hub.a11y.dpLocation" style="padding: 4px; border: 1px solid #D0D7DE; border-radius: 4px; font-size: 0.75rem; width: 70px;">
+                        <select class="decision-location" aria-label="Location of the decision point" data-i18n-aria-label="hub.a11y.dpLocation" style="padding: 4px; border: 1px solid #D0D7DE; border-radius: 4px; font-size: 0.75rem; min-width: 96px;">
                             <option value="1" data-i18n="hub.ce.row.loc1">Loc 1</option>
                             <option value="2" data-i18n="hub.ce.row.loc2">Loc 2</option>
                         </select>
@@ -15463,7 +15513,7 @@
                     <option value="diagram" data-i18n="hub.ce.row.media.diagram">Diagram</option>
                     <option value="document" data-i18n="hub.ce.row.media.document">Document</option>
                 </select>
-                <input type="text" class="media-url" placeholder="URL or filename" data-i18n-placeholder="hub.ce.row.ph.mediaUrl" style="flex: 2; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
+                <input type="text" class="media-url" placeholder="Web address (https://…)" data-i18n-placeholder="hub.ce.row.ph.mediaUrl" style="flex: 2; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
                 <input type="text" class="media-caption" placeholder="Caption" data-i18n-placeholder="hub.ce.row.ph.mediaCaption" style="flex: 1; padding: 8px; border: 2px solid #D0D7DE; border-radius: 6px;">
                 <button data-on-click="this.parentElement.remove()" style="background: #B3261E; color: white; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer;" aria-label="Remove media item" data-i18n-aria-label="hub.ce.row.aria.removeMedia">×</button>
             `;
@@ -15980,7 +16030,7 @@
             const filledScenes = story.scenes.filter(s =>
                 (s.location || '').trim() || (s.description || '').trim() || (s.narrative || '').trim());
             if (!filledScenes.length) {
-                mvAlert(hubT('hub.ce.pub.needScene', 'Add at least one scene (Step 3) before publishing.'));
+                mvAlert(hubT('hub.ce.pub.needScene', 'Add at least one scene (“Scenes” tab) before publishing.'));
                 goToStep(3);
                 return;
             }
@@ -15998,8 +16048,15 @@
                 ? String(ResearchConfig.getScaffoldingLevel(story.meta.week)).toUpperCase() === 'HIGH'
                 : story.meta.week <= 3;
             if (fullHelp && !story.writingTask.scaffolding.high.template.includes('___')) {
-                mvAlert(hubT('hub.ce.pub.needBlank', 'For full writing help, add a template with at least one ___ blank in Step 5.'));
+                mvAlert(hubT('hub.ce.pub.needBlank', 'For full writing help, add a template with at least one ___ blank in the “Challenges” tab.'));
                 goToStep(5);
+                return;
+            }
+
+            const unseen = unseenMedia(story.media);
+            if (unseen) {
+                warnUnseenMedia(unseen);
+                goToStep(6);
                 return;
             }
 
