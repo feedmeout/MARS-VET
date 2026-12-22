@@ -2309,6 +2309,17 @@
             });
             store.events[REPORT_EVENT + '_consensus'] = envelope(REPORT_EVENT + '_consensus', 'location_consensus',
                 { locationIndex: 0, consensus_reached: true, timestamp: reportAt });
+            // The app's own check of the report, which the Grading tab turns
+            // into the suggested grade. The numbers are what
+            // cases-framework.js gives for the text above.
+            store.events[REPORT_EVENT + '_check'] = envelope(REPORT_EVENT + '_check', 'cases_info_integration_validation', {
+                locationIndex: 0, score: 0.7910714285714285, graded: 'answers',
+                factualCorrect: 5, factualTotal: 5, openEarned: 6, openTotal: 7,
+                integrationMatched: 1, integrationTotal: 4,
+                missingElements: ['narrator', 'recorder', 'critic'].map(function (role) {
+                    return { role: role, element: 'key_information' };
+                })
+            });
             if (!store.pendingSubmissions) store.pendingSubmissions = {};
             store.pendingSubmissions[REPORT_PENDING] = {
                 teamId: 'T002', recorderStudentId: REPORT_BY, submittedByRole: 'recorder',

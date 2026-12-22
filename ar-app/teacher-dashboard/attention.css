@@ -161,7 +161,7 @@
 .attn-card {
     position: relative;
     display: grid;
-    grid-template-columns: 36px 1fr auto;
+    grid-template-columns: 36px 1fr;
     gap: 14px;
     padding: 14px 16px 14px 14px;
     background: var(--bg-card, var(--chalk-100, #F7F9FB));
@@ -224,6 +224,7 @@
     align-items: baseline;
     gap: 8px;
     flex-wrap: wrap;
+    padding-right: 18px;   /* the dismiss button shows there */
 }
 .attn-card .attn-headline .who {
     font-family: var(--font-mono);
@@ -291,14 +292,15 @@
 }
 
 
-/* ─── §7 Actions column ────────────────────────────────────── */
+/* ─── §7 Action row ────────────────────────────────────────── */
 
+/* Under the text, never beside it: the panel is at most 380 px wide on the hub
+   and on the live page, and a column of buttons left the text about 100 px. */
 .attn-actions {
-    align-self: start;
-    display: inline-flex;
-    flex-direction: column;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    min-width: 132px;
 }
 .attn-action {
     display: inline-flex;
@@ -444,40 +446,6 @@
 @keyframes attn-live-pulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(17, 101, 125, 0.5); }
     50%      { box-shadow: 0 0 0 5px rgba(17, 101, 125, 0); }
-}
-
-
-/* ─── Compact variant — for narrow sidebars ────────────────── */
-
-.attn-panel.compact .attn-card {
-    grid-template-columns: 32px 1fr;
-    padding: 12px 12px 12px 10px;
-}
-.attn-panel.compact .attn-actions {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    min-width: 0;
-    margin-top: 4px;
-}
-.attn-panel.compact .attn-action {
-    padding: 5px 10px;
-    font-size: 12px;
-}
-
-
-/* ─── Mobile · stack actions below body ────────────────────── */
-
-@media (max-width: 720px) {
-    .attn-card {
-        grid-template-columns: 32px 1fr;
-    }
-    .attn-actions {
-        grid-column: 1 / -1;
-        flex-direction: row;
-        min-width: 0;
-        margin-top: 4px;
-    }
-    .attn-action { padding: 6px 12px; font-size: 12px; }
 }
 
 

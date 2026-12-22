@@ -7791,8 +7791,22 @@
             }
         });
 
+        // The rail looks at the lesson again only on its own tick
+        // (attention-queue.js POLL_INTERVAL_MS). When the lesson starts, locks,
+        // ends or gives way to another class's, it looks at once, or a card of
+        // the lesson that ended would stay beside the new one until then.
+        let mcAttnLesson = '';
+        function mcRefreshAttnRail() {
+            const lesson = currentSession ? `${currentSession.sessionId} ${currentSession.state}` : '';
+            if (lesson === mcAttnLesson) return;
+            mcAttnLesson = lesson;
+            try { if (window.AttentionQueue) window.AttentionQueue.refresh(); }
+            catch (e) { console.warn('[hub] attention rail refresh failed:', e); }
+        }
+
         function mcUpdateSessionUI() {
             mcSyncAttnRail();
+            mcRefreshAttnRail();
             // A lesson found after the page loaded (sign-in, a reload) opens
             // its class on Session, unless the teacher has picked a tab.
             try {
@@ -11267,7 +11281,7 @@
             const lang = (window.HubI18n && HubI18n.getLanguage) ? HubI18n.getLanguage() : 'en';
             const legacyValue = { 'hvac-refrigeration': 'hvac', 'tourism': 'tourism' };
             const descKey = { 'hvac-refrigeration': 'hub.mc.modal.track.hvac', 'tourism': 'hub.mc.modal.track.tourism' };
-            host.innerHTML = SubjectsRegistry.list().map((s, i) => {
+            host.innerHTML = SubjectsRegistry.list().map((s) => {
                 const value = legacyValue[s.id] || s.id;
                 const label = mcV2Escape((s.name && (s.name[lang] || s.name.en)) || s.id);
                 const desc = descKey[s.id]
@@ -11275,7 +11289,7 @@
                     : '';
                 return `
                     <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
-                        <input type="radio" name="mc-v2-track" value="${mcV2Escape(value)}" ${i === 0 ? 'checked' : ''} />
+                        <input type="radio" name="mc-v2-track" value="${mcV2Escape(value)}" />
                         <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: ${/^#[0-9A-Fa-f]{3,8}$/.test(String(s.trackColor || '')) ? s.trackColor : '#3E4A57'}; flex-shrink: 0;"></span>
                         <span><strong>${label}</strong> ${desc}</span>
                     </label>`;
@@ -11292,8 +11306,11 @@
             if (nameInput) nameInput.value = '';
 
             mcV2RenderTrackOptions();
-            const trackRadios = document.getElementsByName('mc-v2-track');
-            trackRadios.forEach(r => { r.checked = (r.value === 'hvac'); });
+            // No subject is picked in advance: a class keeps the subject it
+            // starts with, so the teacher picks it (openClassFor picks the one
+            // it was opened for). A single subject leaves nothing to pick.
+            const trackRadios = [...document.getElementsByName('mc-v2-track')];
+            trackRadios.forEach(r => { r.checked = trackRadios.length === 1; });
 
             const condRadios = document.getElementsByName('mc-v2-condition');
             condRadios.forEach(r => { r.checked = (r.value === ''); });
@@ -11377,10 +11394,13 @@
         }
         window.mcV2CloseCreateClassModal = mcV2CloseCreateClassModal;
 
-        function mcV2SetCreateClassError(msg) {
+        // The message stands under the field it is about, which takes the focus:
+        // the form is longer than most screens.
+        function mcV2SetCreateClassError(msg, field) {
             const el = document.getElementById('mc-v2-new-class-error');
             if (!el) return;
             if (msg) {
+                if (field) field.after(el);
                 el.textContent = msg;
                 el.style.display = 'block';
             } else {
@@ -11419,7 +11439,7 @@
             const cefrLevel = (cefrSel && cefrSel.value) || 'B1';
 
             if (!name) {
-                mcV2SetCreateClassError(hubT('hub.mc.create.errNameRequired', 'Class name is required.'));
+                mcV2SetCreateClassError(hubT('hub.mc.create.errNameRequired', 'Class name is required.'), nameInput);
                 if (nameInput) nameInput.focus();
                 return;
             }
@@ -11433,15 +11453,23 @@
             // the class list, so the generic "already exists" message used
             // to mask the sandbox explanation whenever a teacher typed the name.
             if (name.toLowerCase() === 'default class') {
-                mcV2SetCreateClassError(hubT('hub.mc.create.errNameReserved', '"Default Class" is reserved for the built-in testing sandbox — pick another name.'));
+                mcV2SetCreateClassError(hubT('hub.mc.create.errNameReserved', '"Default Class" is reserved for the built-in testing sandbox — pick another name.'), nameInput);
                 if (nameInput) nameInput.focus();
                 return;
             }
 
             const classes = getClasses() || [];
             if (classes.some(c => c && c.name && c.name.toLowerCase() === name.toLowerCase())) {
-                mcV2SetCreateClassError(hubT('hub.mc.create.errNameExists', 'A class with the same name already exists.'));
+                mcV2SetCreateClassError(hubT('hub.mc.create.errNameExists', 'A class with the same name already exists.'), nameInput);
                 if (nameInput) nameInput.focus();
+                return;
+            }
+
+            if (!track) {
+                mcV2SetCreateClassError(hubT('hub.mc.create.errSubjectRequired', 'Choose a subject.'),
+                    document.getElementById('mc-v2-track-options'));
+                const first = document.getElementsByName('mc-v2-track')[0];
+                if (first) first.focus();
                 return;
             }
 

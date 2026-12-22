@@ -116,6 +116,10 @@ test('Team C needs attention within a minute; a hint reaches it and the card cle
     await expect(rail).toContainText('may be stuck', { timeout: 90000 });
     await expect(rail.locator('.attn-card')).toHaveCount(1);
     await expect(rail.locator('.attn-card .who')).toHaveText('Team C');
+    // The card's text has the card's width, with the button under it.
+    const [card, text, button] = await Promise.all(['', ' .attn-detail', ' .attn-action'].map((s) => rail.locator('.attn-card' + s).first().boundingBox()));
+    expect(text.width).toBeGreaterThan(card.width * 0.7);
+    expect(button.y).toBeGreaterThan(text.y + text.height);
 
     await rail.locator('button', { hasText: 'Send hint' }).click();
     const hints = Object.values((await demoStore(page)).hints || {});

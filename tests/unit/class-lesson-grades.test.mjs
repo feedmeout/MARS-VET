@@ -65,7 +65,8 @@ test('MV-X-17: creating and deleting stop on refusal and continue after a sync t
             const ids = { 'mc-v2-new-name': { value: 'Created' }, 'mc-new-class-status': status };
             const pins = { New: {} };
             await loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
-                ...scope, mvConfirm: async () => true, mcV2GetSelectedRadio: noop, mcValidDeliberationSeconds: () => true,
+                ...scope, mvConfirm: async () => true, mcValidDeliberationSeconds: () => true,
+                mcV2GetSelectedRadio: name => (name === 'mc-v2-track' ? 'tourism' : ''),
                 mcV2CloseCreateClassModal: noop, mcV2ApplyMode: noop, mcV2RenderClassScreen: noop,
                 CONDITION_LABELS: {}, getConditionAssignments: () => pins, saveConditionAssignments: noop,
                 document: { getElementById: id => ids[id], querySelectorAll: () => [] }, setTimeout: noop,
