@@ -64,7 +64,7 @@ function liftMethod(name) {
 
 const METHODS = ['_studentByEmail', '_placementAnywhere', '_knownTeams', '_ownClassIds', '_classNameForId', '_statusFor', '_teams', '_preflight',
     '_teamCount', '_label', '_balancedSizes', '_setBusy', '_skipLines', '_finishBulk',
-    'moveSelected', 'formTeams', 'takeOffTeam'].map(liftMethod);
+    'assign', 'moveSelected', 'formTeams', 'takeOffTeam'].map(liftMethod);
 
 /**
  * The roster in a realm: the class "Class A" (C01) with the teams given,
@@ -172,6 +172,28 @@ function world({ teams = [], students = [], ticked = [], pin = null, opts = {} }
 }
 
 const S = (l, claimed = true) => ({ uid: 'u-' + l, name: 'Student ' + l.toUpperCase(), email: 's' + l + '@x.org', claimed });
+
+test('the list beside a name fills a team up to four, like the bulk move', async () => {
+    const full = { id: 'T1', code: 'FULL', name: 'Alpha', classId: 'C01', roster: ['sa@x.org', 'sb@x.org', 'sc@x.org'], members: [{ email: 'SD@x.org' }, { email: 'sa@x.org' }] };
+    const free = { id: 'T2', code: 'FREE', name: 'Beta', classId: 'C01', roster: ['sg@x.org', 'sh@x.org', 'si@x.org'] };
+    const { roster, log, allTeams } = world({ teams: [full, free], students: ['a', 'e', 'f'].map((l) => S(l)) });
+    // It let a fifth student into a full team without a word, and the team had no seat for them.
+    await roster.assign('se@x.org', 'FULL');
+    assert.deepEqual(log.rostered, []);
+    assert.deepEqual(log.alerts, ['Alpha would have 5 students; a team holds at most 4.']);
+    assert.deepEqual(log.repainted, ['Class A'], 'the list shows the student’s real team again');
+
+    await roster.assign('se@x.org', 'FREE');
+    assert.deepEqual(log.rostered, [['FREE', 'se@x.org']]);
+    // From one team to another, the full one still refuses and nothing is taken away first.
+    await roster.assign('se@x.org', 'FULL');
+    assert.deepEqual(log.removed, []);
+    assert.ok(allTeams[1].roster.includes('se@x.org'));
+    // A student already there is no change, whatever the count.
+    log.alerts.length = 0;
+    await roster.assign('sa@x.org', 'FULL');
+    assert.deepEqual(log.alerts, []);
+});
 
 test('team sizes: as few teams as fit, sizes within one, never one, never above four', () => {
     const { roster } = world();

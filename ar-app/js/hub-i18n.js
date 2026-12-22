@@ -1356,7 +1356,7 @@
         'hub.students.removed.hint':   { en: 'Removed accounts are blocked from signing in. Restore an account to let the student back in.', el: 'Οι λογαριασμοί που αφαιρέθηκαν δεν μπορούν να συνδεθούν. Πατήστε «Επαναφορά» για να μπορεί ο μαθητής να συνδεθεί ξανά.' },
         'hub.students.badge.removed':  { en: 'Sign-in blocked', el: 'Χωρίς πρόσβαση' },
         'hub.students.restore':        { en: 'Restore', el: 'Επαναφορά' },
-        'hub.students.restoreConfirm': { en: 'Restore the student? They will be able to sign in again, and will reappear in the list above the next time they log in.', el: 'Επαναφορά του μαθητή; Θα μπορεί να συνδεθεί ξανά και θα εμφανιστεί στη λίστα παραπάνω την επόμενη φορά που θα συνδεθεί.' },
+        'hub.students.restoreConfirm': { en: 'Restore the student? They will be able to sign in again, and will be under “Active” again the next time they sign in.', el: 'Επαναφορά του μαθητή; Θα μπορεί να συνδεθεί ξανά και θα εμφανιστεί πάλι στους «Ενεργούς» την επόμενη φορά που θα συνδεθεί.' },
         'hub.students.restoreFail':    { en: 'Could not restore the student: ', el: 'Δεν ήταν δυνατή η επαναφορά του μαθητή: ' },
         'hub.students.tab.active':     { en: 'Active', el: 'Ενεργοί' },
 
@@ -1498,7 +1498,7 @@
         // team.roster.heading / team.empty.noTeams.sub); the printed team
         // code is only the manual fallback. The old string ("Share the
         // codes with your students") contradicted that — and broke on n=1.
-        'team.created':            { en: 'Created {n} teams. Place students in them from the list above; they join automatically, no code.', el: 'Δημιουργήθηκαν {n} ομάδες. Βάλτε μαθητές σε αυτές από τη λίστα πιο πάνω· μπαίνουν αυτόματα, χωρίς κωδικό.' },
+        'team.created':            { en: 'Created {n} teams. Place students in them from the list below; they join automatically, no code.', el: 'Δημιουργήθηκαν {n} ομάδες. Βάλτε μαθητές σε αυτές από τη λίστα πιο κάτω· μπαίνουν αυτόματα, χωρίς κωδικό.' },
         // Fewer teams than requested. Keeps both counts, because "some
         // of them" is the one thing the teacher needs to know before they
         // hand out codes.
@@ -2562,7 +2562,7 @@
         'hub.roster.takeOffConfirm':    { en: '{name} is on {team}, a team of a class that is not in your list (deleted, or not yours). Take them off it, so you can place them in one of your classes? The work they saved stays where it is.', el: 'Ο/Η {name} είναι στην ομάδα {team}, ομάδα μιας τάξης που δεν είναι στη λίστα σας (διαγραμμένη ή όχι δική σας). Να αφαιρεθεί, ώστε να μπει σε μία από τις τάξεις σας; Η εργασία που έχει αποθηκεύσει μένει όπου είναι.' },
         'hub.roster.tookOff':           { en: '{name} is off {team} and can be placed now.', el: 'Ο/Η {name} βγήκε από την ομάδα {team} και μπορεί τώρα να μπει σε ομάδα.' },
         'hub.roster.skip.orphan':       { en: 'On a team of a class not in your list (take them off it under “Placed in another class” first): {names}', el: 'Σε ομάδα τάξης που δεν είναι στη λίστα σας (αφαιρέστε τους πρώτα από αυτή, στο «Σε άλλη τάξη»): {names}' },
-        'team.createdOne':              { en: 'Created 1 team. Place students in it from the list above; they join automatically, no code.', el: 'Δημιουργήθηκε 1 ομάδα. Βάλτε μαθητές σε αυτήν από τη λίστα πιο πάνω· μπαίνουν αυτόματα, χωρίς κωδικό.' },
+        'team.createdOne':              { en: 'Created 1 team. Place students in it from the list below; they join automatically, no code.', el: 'Δημιουργήθηκε 1 ομάδα. Βάλτε μαθητές σε αυτήν από τη λίστα πιο κάτω· μπαίνουν αυτόματα, χωρίς κωδικό.' },
         // Display fixes: team sizes and seats in plain words.
         // Team sizes in plain words (the roster's Form teams menu, the team cards).
         'hub.team.size.2':              { en: 'Pair',                                                 el: 'Ζευγάρι' },

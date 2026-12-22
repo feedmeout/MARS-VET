@@ -242,6 +242,9 @@ test('the forms and the print materials', async ({ page }) => {
     await page.locator('#mc-session-print-btn').click();
     const cards = page.locator('#station-cards-scenario');
     await expect(cards.locator('option')).not.toHaveCount(1);
+    for (const part of ['#print-lang-select', '#base-url', '#station-cards-scenario']) {
+        await expect(page.locator(part), 'what can be printed is on screen').toBeInViewport({ ratio: 1 });
+    }
     const lesson = await cards.inputValue();
     await speak(page, 'el');
     await expect(page.locator('#station-cards-preset-note')).toContainText('Demo · Tourism & Hospitality');

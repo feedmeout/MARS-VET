@@ -43,8 +43,35 @@ test('the three print buttons sit in one box, hidden until a scenario is chosen'
         assert.ok(box[1].includes(`data-on-click="${call}"`), `${call} is in the box`);
     }
     assert.doesNotMatch(box[1], /generatePrintKit/, 'Generate stays in sight, outside the box');
-    assert.match(section, /<select id="cards-scenario-select" data-on-change="pmSyncPrintButtons\(\)">/);
+    assert.match(section, /<select id="cards-scenario-select" data-on-change="pmPrintChanged\(\)">/);
     assert.match(fn(HUB, 'populateCardsScenarioDropdown'), /pmSyncPrintButtons\(\);\s*\}$/, 'and after the list is rebuilt');
+});
+
+test('the print language stands above both tabs, and every menu keeps what is on screen current', () => {
+    // It stood among the kit's menus: the QR card of a Greek class came out in
+    // English, and nothing beside it said why.
+    const menu = HUB.indexOf('<select id="print-lang-select" data-on-change="pmPrintChanged()">');
+    assert.ok(menu > HUB.indexOf('<div class="materials-sub-tabs">') && menu < HUB.indexOf('<div id="qr-section"'));
+    assert.match(cardsSection(), /<select id="print-mech-select" data-on-change="pmPrintChanged\(\)">/);
+
+    // The old card or kit stayed under the new choice, and Print printed it.
+    const kit = { firstElementChild: null, innerHTML: '' }, select = { value: 'x' }, calls = [];
+    let card = null;
+    const ctx = {
+        window: {}, document: { querySelector: () => card, getElementById: (id) => ({ 'physical-cards-output': kit, 'cards-scenario-select': select }[id]) },
+        pmSyncPrintButtons: () => calls.push('buttons'), generateQRs: () => calls.push('card'), generatePrintKit: () => calls.push('kit'),
+    };
+    vm.createContext(ctx);
+    vm.runInContext(fn(HUB, 'pmPrintChanged'), ctx);
+    const change = () => { calls.length = 0; ctx.pmPrintChanged(); return calls.join(); };
+    assert.equal(change(), 'buttons', 'nothing is made before the teacher asks for it');
+    card = {};
+    assert.equal(change(), 'buttons,card');
+    card = null; kit.firstElementChild = {}; kit.innerHTML = 'the old kit';
+    assert.equal(change(), 'buttons,kit');
+    select.value = '';
+    assert.equal(change(), 'buttons');
+    assert.equal(kit.innerHTML, '', 'no scenario, no kit');
 });
 
 test('choosing a scenario shows them; clearing it hides them again', () => {

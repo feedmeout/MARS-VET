@@ -603,9 +603,9 @@ const TeamManagerUI = {
                     .replace('{n}', teams.length).replace('{requested}', count));
             } else if (teams.length === 1) {
                 // One team (the form's default): not "Created 1 teams … in them".
-                mvAlert(this._t('team.createdOne', 'Created 1 team. Place students in it from the list above; they join automatically, no code.'));
+                mvAlert(this._t('team.createdOne', 'Created 1 team. Place students in it from the list below; they join automatically, no code.'));
             } else {
-                mvAlert(this._t('team.created', 'Created {n} teams. Place students in them from the list above; they join automatically, no code.').replace('{n}', teams.length));
+                mvAlert(this._t('team.created', 'Created {n} teams. Place students in them from the list below; they join automatically, no code.').replace('{n}', teams.length));
             }
             this._rerenderLast(classId);
         } finally {
