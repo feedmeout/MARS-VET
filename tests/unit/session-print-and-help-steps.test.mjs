@@ -72,6 +72,7 @@ test('"Print materials for the lesson" opens the kit preset to the paper class',
         populateCardsScenarioDropdown: () => {},
     };
     ctx.mcClassRecord = () => ctx.cls;
+    ctx.mcShownClassName = (name) => name;
     ctx.getConditionAssignments = () => ctx.pins;
     ctx.window = { AppState: { getSelectedClassName: () => 'Tourism 2B' } };
     ctx.AppState = ctx.window.AppState;

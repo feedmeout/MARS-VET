@@ -532,6 +532,7 @@ function sessionTab(week, track = 'tourism') {
         // scenario dropdown with its per-class memory of the teacher's pick.
         fn(HUB, 'function mcClassRecord(name) {'),
         fn(HUB, 'function mcIsSandboxClass(cls) {'),
+        fn(HUB, 'function mcShownClassName(name) {'),
         fn(HUB, 'function mcClassSubjectId(cls) {'),
         fn(HUB, 'function mcClassSectorLabel(cls) {'),
         fn(HUB, 'function mcClassSectorNote(cls) {'),

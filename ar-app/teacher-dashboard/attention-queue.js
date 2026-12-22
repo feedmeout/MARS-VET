@@ -1025,6 +1025,12 @@
             '</div>';
     }
 
+    // The testing class keeps its stored name in every language; on screen it
+    // goes by one in the teacher's own (dashboard.js _shownClassName).
+    function shownClass(name) {
+        return name === 'Default Class' ? L({ en: 'Default Class', el: 'Δοκιμαστική τάξη' }) : name;
+    }
+
     /**
      * The line that says which class a card is about.
      *
@@ -1041,7 +1047,7 @@
         if (!where || !where.className) return '';
         var parts = [];
         if (item.who !== where.className) {
-            parts.push(L({ en: 'Class: ', el: 'Τάξη: ' }) + where.className);
+            parts.push(L({ en: 'Class: ', el: 'Τάξη: ' }) + shownClass(where.className));
         }
         if (where.otherClass) {
             // Greek awaits a native speaker's review.
@@ -1077,7 +1083,7 @@
                     escapeHtml(ICON_FOR[item.signal] || 'circle') + '"></i></div>' +
                 '<div class="attn-body">' +
                     '<div class="attn-headline">' +
-                        '<span class="who">' + escapeHtml(item.who || '') + '</span>' +
+                        '<span class="who">' + escapeHtml(shownClass(item.who || '')) + '</span>' +
                         '<span class="what">' + escapeHtml(headline) + '</span>' +
                     '</div>' +
                     '<p class="attn-detail">' + escapeHtml(detail) + '</p>' +

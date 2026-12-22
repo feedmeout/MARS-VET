@@ -144,6 +144,10 @@
         'hub.mc.loading':          { en: 'Loading…',                                                               el: 'Φόρτωση…' },
         'hub.mc.newClass':         { en: '+ New class',                                                            el: '+ Νέα τάξη' },
         'hub.mc.sidebar.empty':    { en: 'No classes — click {btn} below to create your first one.',               el: 'Δεν υπάρχουν τάξεις — πατήστε {btn} παρακάτω για να δημιουργήσετε την πρώτη σας.' },
+        'hub.mc.first.title':       { en: 'Welcome',                                                                el: 'Καλώς ήρθατε' },
+        'hub.mc.first.head':        { en: 'Create your first class',                                                el: 'Φτιάξτε την πρώτη σας τάξη' },
+        'hub.mc.first.desc':        { en: 'Press {btn}. The Default Class is for trying things out. Help has the five steps of a first lesson.',
+                                      el: 'Πατήστε {btn}. Η «Δοκιμαστική τάξη» είναι για εξάσκηση. Στη «Βοήθεια» θα βρείτε τα πέντε βήματα του πρώτου μαθήματος.' },
         'hub.mc.detailPlaceholder':{ en: 'Select a class to begin',                                                el: 'Επιλέξτε μια τάξη για να ξεκινήσετε' },
         // Create Class form
         'hub.mc.modal.title':      { en: 'New class',                                                              el: 'Νέα τάξη' },
@@ -346,7 +350,7 @@
         'hub.mc.settings.resetHelp': { en: "Wipe the testing class's sessions, responses & analytics for a clean demo. Teams are kept.", el: 'Σβήνει τις συνεδρίες, τις απαντήσεις και τα αναλυτικά στοιχεία της δοκιμαστικής τάξης, για μια δοκιμή από την αρχή. Οι ομάδες μένουν.' },
         'hub.mc.settings.deleteHelp': { en: 'Remove the class from your list. Research data already collected is not affected.', el: 'Αφαιρεί την τάξη από τη λίστα σας. Τα ερευνητικά δεδομένα που έχουν ήδη συλλεχθεί δεν επηρεάζονται.' },
         'hub.mc.settings.resetDesc': { en: 'The Default Class is the built-in testing sandbox and cannot be deleted. Resetting wipes its test sessions, responses, and locally captured analytics so the next demo starts clean.',
-                                      el: 'Η προεπιλεγμένη τάξη είναι η ενσωματωμένη δοκιμαστική τάξη και δεν διαγράφεται. Η επαναφορά σβήνει τις δοκιμαστικές συνεδρίες, τις απαντήσεις και τα αναλυτικά στοιχεία που κρατήθηκαν στη συσκευή, ώστε η επόμενη δοκιμή να ξεκινά από την αρχή.' },
+                                      el: 'Η «Δοκιμαστική τάξη» υπάρχει πάντα και δεν διαγράφεται. Η επαναφορά σβήνει τις δοκιμαστικές συνεδρίες, τις απαντήσεις και τα αναλυτικά στοιχεία που κρατήθηκαν στη συσκευή, ώστε η επόμενη δοκιμή να ξεκινά από την αρχή.' },
         'hub.mc.settings.deleteHdr': { en: 'Delete Class',                                                        el: 'Διαγραφή τάξης' },
         'hub.mc.settings.deleteDesc': { en: 'Remove {name} from your class list. Historical research data already collected is not affected.',
                                       el: 'Αφαιρεί την τάξη {name} από τη λίστα τάξεών σας. Τα ερευνητικά δεδομένα που έχουν ήδη συλλεχθεί δεν επηρεάζονται.' },
@@ -462,13 +466,13 @@
         'hub.mc.settings.enterName': { en: 'Please enter a name',                                                 el: 'Γράψτε ένα όνομα' },
         'hub.mc.settings.nameUnchanged': { en: 'Name is unchanged',                                               el: 'Το όνομα δεν άλλαξε' },
         'hub.mc.settings.nameExists': { en: 'A class with the same name already exists',                            el: 'Υπάρχει ήδη τάξη με αυτό το όνομα' },
-        'hub.mc.settings.nameReserved': { en: '"Default Class" is reserved for the testing sandbox',             el: 'Το «Default Class» είναι δεσμευμένο για τη δοκιμαστική τάξη' },
+        'hub.mc.settings.nameReserved': { en: '"Default Class" is reserved for the testing sandbox',             el: 'Το όνομα ανήκει στη δοκιμαστική τάξη' },
 
         // ── My Classes: create-class modal validation ───────────────────
         'hub.mc.create.errNameRequired': { en: 'Class name is required.',                                         el: 'Το όνομα τάξης είναι υποχρεωτικό.' },
         'hub.mc.create.errNameExists':   { en: 'A class with the same name already exists.',                        el: 'Υπάρχει ήδη τάξη με αυτό το όνομα.' },
         'hub.mc.create.errNameReserved': { en: '"Default Class" is reserved for the built-in testing sandbox — pick another name.',
-                                           el: 'Το «Default Class» είναι δεσμευμένο για την ενσωματωμένη δοκιμαστική τάξη — διαλέξτε άλλο όνομα.' },
+                                           el: 'Το όνομα ανήκει στη δοκιμαστική τάξη — διαλέξτε άλλο όνομα.' },
         'hub.mc.create.errSubjectRequired': { en: 'Choose a subject.',
                                            el: 'Διαλέξτε ειδικότητα.' },
         'hub.mc.create.errWeekRange':    { en: 'Starting week must be between 0 (training) and 6.',               el: 'Η εβδομάδα έναρξης πρέπει να είναι από 0 (εκπαίδευση) έως 6.' },
@@ -482,7 +486,7 @@
         'hub.mc.settings.confirmDeleteLivePlain': { en: 'Delete "{name}"? A session is LIVE for the class — deleting ends it now and locks its students out, in the middle of whatever they are doing. The class cannot be restored.', el: 'Διαγραφή της τάξης «{name}»; Η τάξη έχει ΖΩΝΤΑΝΟ μάθημα — η διαγραφή το τελειώνει τώρα και οι μαθητές της χάνουν την πρόσβαση στη μέση της δουλειάς τους. Η τάξη δεν μπορεί να επανέλθει.' },
         'hub.mc.settings.confirmDeleteKept': { en: 'Your students’ saved work is kept. Its teams keep their students; to place them in another class, open that class’s Teams tab and press "Take all off", or "Take off the team" for one student.', el: 'Η αποθηκευμένη εργασία των μαθητών σας κρατιέται. Οι ομάδες της κρατούν τους μαθητές τους· για να τους βάλετε σε άλλη τάξη, ανοίξτε την καρτέλα «Ομάδες» εκείνης της τάξης και πατήστε «Αφαίρεση όλων», ή «Αφαίρεση από την ομάδα» για έναν μαθητή.' },
         'hub.mc.settings.cannotDeleteSandbox': { en: 'The Default Class is the built-in testing sandbox — use Reset sandbox instead.',
-                                      el: 'Η προεπιλεγμένη τάξη είναι η ενσωματωμένη δοκιμαστική τάξη — χρησιμοποιήστε την «Επαναφορά δοκιμαστικής τάξης».' },
+                                      el: 'Η «Δοκιμαστική τάξη» δεν διαγράφεται — χρησιμοποιήστε την «Επαναφορά δοκιμαστικής τάξης».' },
         // The delete-class confirm was English-only (title and button hard-coded
         // in hub.html); it now has keys, because it is the prompt that ends a
         // live lesson and a Greek-first teacher has to read it before answering.
@@ -2486,7 +2490,8 @@
 
         // ---- Demo fix for partners ----
         // Kept in one block so these keys stay together.
-        'hub.mc.cls.sandboxBadge':  { en: 'Testing sandbox',                                                        el: 'Δοκιμαστική τάξη' },
+        'hub.mc.cls.sandboxBadge':  { en: 'Testing sandbox',                                                        el: 'Για δοκιμές' },
+        'hub.mc.cls.sandboxName':   { en: 'Default Class',                                                          el: 'Δοκιμαστική τάξη' },
         'hub.mc.session.trainingGroup':     { en: 'Training',                                                       el: 'Εκπαίδευση' },
         'hub.mc.session.libraryGroupShort': { en: 'Library',                                                        el: 'Βιβλιοθήκη' },
         // Research mode (hub Settings): the switch, and the ordinary-view
@@ -2745,7 +2750,7 @@
         'hub.roster.err.teamGone': { en: 'The team no longer exists. Refresh the page and try again.',
             el: 'Η ομάδα δεν υπάρχει πια. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.' },
         'hub.sandbox.resetOnly': { en: 'Reset is only available for the Default Class testing sandbox.',
-            el: 'Η επαναφορά γίνεται μόνο στη δοκιμαστική τάξη «Default Class».' },
+            el: 'Η επαναφορά γίνεται μόνο στη «Δοκιμαστική τάξη».' },
         'hub.sandbox.resetMsg': { en: 'Clears all sandbox student data (responses, teams, roles, local analytics). Class settings are kept.',
             el: 'Σβήνει όλα τα δεδομένα μαθητών της δοκιμαστικής τάξης (απαντήσεις, ομάδες, ρόλους, τοπικά αναλυτικά στοιχεία). Οι ρυθμίσεις της τάξης μένουν.' },
         'hub.sandbox.resetTitle': { en: 'Reset the testing sandbox?',

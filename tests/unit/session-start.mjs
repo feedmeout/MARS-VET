@@ -36,7 +36,7 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
         mcUpdateSessionUI: noop, startSessionUpdateInterval: noop, watchClassSessionDoc: noop,
         mvConfirm: async (msg, opts) => { confirmsAsked.push({ msg, opts }); return confirms; },
         mcShowSessionMessage: (msg, kind) => messages.push({ msg, kind }),
-        hubT: (_k, fallback) => fallback,
+        hubT: (_k, fallback) => fallback, mcShownClassName: name => name,
         hubWithTimeout: loadFn(hub, 'hubWithTimeout'), HUB_SAVE_TIMEOUT_MS: 60
     };
     scope._sessionWrite = loadFn(hub, '_sessionWrite', scope);

@@ -67,7 +67,7 @@ test('Session status: the class name and scenario id are escaped', () => {
     const template = HUB.slice(start, HUB.indexOf('`;', start));
     // (class="mc-session-name": a phone leaves the name to the class's header
     // above it.)
-    assert.match(template, /<strong class="mc-session-name" style="font-size: 1\.1rem;">\$\{mcV2Escape\(currentSession\.className\)\}<\/strong>/);
+    assert.match(template, /<strong class="mc-session-name" style="font-size: 1\.1rem;">\$\{mcV2Escape\(mcShownClassName\(currentSession\.className\)\)\}<\/strong>/);
     // The scenario by name ("Week N · Title"), escaped like the id was.
     assert.match(template, /'Scenario:'\)\} \$\{mcV2Escape\(mcScenarioDisplayName\(currentSession\.scenarioId\)\)\} \|/);
     // The live-region line beside it sets textContent, which needs no escaping.

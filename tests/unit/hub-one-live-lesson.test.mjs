@@ -66,12 +66,12 @@ async function teamsCheck({ cache = [], cloud, db = {}, budgetMs = 200 }) {
     const hubWithTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
     // eslint-disable-next-line no-new-func
     const run = new Function('window', 'AppState', 'TeamManager', 'db', 'hubWithTimeout', 'HUB_TEAMS_CHECK_TIMEOUT_MS',
-        'mvConfirm', 'hubT', 'mcShowSessionMessage', 'className', 'MV',
+        'mvConfirm', 'hubT', 'mcShowSessionMessage', 'className', 'MV', 'mcShownClassName',
         `return (async function () { ${block}\n return 'went on'; })();`);
     const t0 = Date.now();
     const out = await run(window, window.AppState, TeamManager, db, hubWithTimeout, budgetMs,
         async (msg, opts) => { asked.push({ msg, opts }); return false; },
-        (_k, fallback) => fallback, () => {}, 'Β1 Ψύξη', loadMV());
+        (_k, fallback) => fallback, () => {}, 'Β1 Ψύξη', loadMV(), (name) => name);
     return { asked, reads, out, ms: Date.now() - t0 };
 }
 

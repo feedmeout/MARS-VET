@@ -17,7 +17,9 @@
  *   - Settings offers "Reset sandbox" instead of the "Delete the class"
  *     danger zone;
  *   - both class kinds share the same Curriculum-week selector, and the
- *     retired dashboard/unlock-CTA copy never renders for either.
+ *     retired dashboard/unlock-CTA copy never renders for either;
+ *   - only the sandbox has no name field, and on the Greek hub it goes by a
+ *     Greek name, on the first screen of a teacher without a class too.
  *
  * Uses the same fake-Firebase fixture as scene-builder.spec.mjs so
  * hub.html's auth gate passes without a live project.
@@ -72,6 +74,8 @@ test('sandbox class opens on Teams, its Settings tab with Reset-sandbox; real cl
     // Sandbox danger zone: Reset, never Delete.
     await expect(settings).toContainText('Reset sandbox');
     await expect(settings).not.toContainText('Delete the class');
+    // It keeps its name: its lesson and its ready team find each other by it.
+    await expect(settings.locator('#mc-settings-rename-input')).toHaveCount(0);
 
     // The retired Overview dashboard never renders: no "Student app access"
     // card and no week-unlock CTA anywhere in the My Classes view.
@@ -100,9 +104,61 @@ test('sandbox class opens on Teams, its Settings tab with Reset-sandbox; real cl
     // Real-class danger zone: Delete, never Reset.
     await expect(settings).toContainText('Delete the class');
     await expect(settings).not.toContainText('Reset sandbox');
+    await expect(settings.locator('#mc-settings-rename-input')).toHaveValue('Real Class');
 
     // Still no retired unlock CTA for real classes either.
     await expect(myClasses).not.toContainText('Unlock Week');
+});
+
+test('a teacher without a class is told how to make the first one, in their language', async ({ context, page }) => {
+    await installFakeFirebase(context);
+    await page.goto('/hub.html', { waitUntil: 'load' });
+    const title = page.locator('#mc-detail-title'), pane = page.locator('#mc-v2-class-screen'), list = page.locator('#mc-class-list');
+    await expect(title).toHaveText('Welcome');
+    await expect(pane).toContainText('Create your first class');
+    await expect(list).toContainText('Default Class');
+
+    await page.locator('.mv-lang-switch [data-lang="el"]').click();
+    await expect(title).toHaveText('Καλώς ήρθατε');
+    await expect(pane).toContainText('Φτιάξτε την πρώτη σας τάξη');
+    await expect(pane).toContainText('Πατήστε + Νέα τάξη.');
+    await expect(list).toContainText('Δοκιμαστική τάξη');
+    await expect(list).not.toContainText('Default Class');
+
+    // The testing class, open, on each of its tabs.
+    await page.evaluate(() => window.mcSelectClass('Default Class'));
+    await expect(title.locator('.mc-class-label')).toHaveText('Δοκιμαστική τάξη');
+    await expect(title.locator('.mc-week-badge')).toHaveText('Για δοκιμές');
+    for (const tab of ['teams', 'session', 'grading', 'settings']) {
+        await page.evaluate((t) => window.mcV2ShowTab(t), tab);
+        await expect(page.locator('#mc-sub-' + tab)).toBeVisible();
+        await expect(page.locator('#my-classes')).not.toContainText('Default Class');
+    }
+
+    // Another class cannot take its name, stored or shown.
+    await page.evaluate(() => window.mcV2OpenCreateClassModal());
+    const form = page.getByRole('form', { name: 'Νέα τάξη' }), name = form.locator('#mc-v2-new-name');
+    for (const taken of ['Default Class', 'Δοκιμαστική τάξη']) {
+        await name.fill(taken);
+        await name.press('Enter');
+        await expect(form).toContainText('Το όνομα ανήκει στη δοκιμαστική τάξη — διαλέξτε άλλο όνομα.');
+        await name.fill('Β1');
+        await name.press('Enter');
+        await expect(form).toContainText('Διαλέξτε ειδικότητα.');
+    }
+    await page.evaluate(() => window.mcV2CloseCreateClassModal());
+
+    // With a class of their own, the plain words are back.
+    await page.evaluate(async () => {
+        const classes = window.getClasses() || [];
+        classes.push({ name: 'Β1 Ψύξη', week: 1, track: 'hvac' });
+        await window.saveClasses(classes, classes.at(-1));
+        window.mcSelectClass('Β1 Ψύξη');
+    });
+    await expect(title.locator('.mc-class-label')).toContainText('Β1 Ψύξη');
+    await page.evaluate(() => window.AppState.setSelectedClass(null));
+    await expect(title).toHaveText('Επιλέξτε μια τάξη για να ξεκινήσετε');
+    await expect(pane).toContainText('Δεν έχει επιλεγεί τάξη');
 });
 
 // The per-class settings: "Information", "Discussion time before a team

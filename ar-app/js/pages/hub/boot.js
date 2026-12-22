@@ -660,6 +660,14 @@
                                     }), 'teacherClasses migration write');
                                 }
                             }
+                            // The teacher's own list is known now, so a teacher
+                            // without a class is told how to make the first one:
+                            // at once, or by the page's first drawing when its
+                            // script has not loaded yet.
+                            if (typeof window !== 'undefined') window.__mcOwnListRead = true;
+                            if (typeof mcOwnListRead === 'function') {
+                                try { mcOwnListRead(); } catch (_) { /* the plain words stay */ }
+                            }
                             // Hydrate the class→arm pins too.
                             //
                             // They decide which cell of the 2x2 a class is in,
