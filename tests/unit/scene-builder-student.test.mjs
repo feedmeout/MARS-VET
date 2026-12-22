@@ -113,3 +113,26 @@ test('MV-X-25 a teacher photo takes priority over an inherited image and overlay
         assert.deepEqual(activations, animated ? ['built-in', 'teacher'] : ['built-in']);
     }
 });
+
+test('a ready station whose picture the teacher replaced shows the photo, not the old drawing', async () => {
+    const hosts = { 'scene-illustration-host': { innerHTML: 'old' }, 'scene-doorway': { innerHTML: '' } }, drawn = [], asked = [];
+    const ctx = {
+        console, document: { getElementById: (id) => hosts[id] || null, addEventListener() {} },
+        ARHotspots: { getSceneIdForLocation: () => 'hvac-w1', renderSceneIllustration: (host, scene) => drawn.push(scene.path) },
+        CustomScenes: { getForLocation: async (story, station) => { asked.push(story + '/' + station); return { image: 'data:photo' }; }, toSpecScene: (doc) => ({ path: doc.image }) }
+    };
+    ctx.window = ctx;
+    const render = loadMethod(appSource(), '_renderLocationScene', ctx), app = { currentSpecialization: 'hvac-refrigeration', currentLanguage: 'el' };
+    await render.call(app, { id: 's', week: 1 }, edited); await Promise.resolve();
+    assert.deepEqual([asked, drawn], [['s/one'], ['data:photo']]);
+    // Without a teacher's scene the page stays as it was: no drawing under the door.
+    await render.call(app, { id: 's', week: 1 }, builtin); await Promise.resolve();
+    assert.deepEqual([asked.length, drawn.length, hosts['scene-illustration-host'].innerHTML], [1, 1, '']);
+
+    const page = loadUmd(['ar-app/js/shared/mv-core.js', 'ar-app/js/briefing-v3.js'], { console, localStorage: { getItem: () => null }, document: { getElementById: (id) => hosts[id] || null, addEventListener() {} } });
+    const V = (page.window || page).MarsBriefingV3;
+    V.doorway({ currentLanguage: 'en' }, { id: 's' }, edited);
+    assert.doesNotMatch(hosts['scene-doorway'].innerHTML, /<img/, 'the door does not show the picture that was replaced');
+    V.doorway({ currentLanguage: 'en' }, { id: 's' }, builtin);
+    assert.match(hosts['scene-doorway'].innerHTML, /<img[^>]* src="card"/);
+});
