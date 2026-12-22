@@ -51,6 +51,23 @@
             if (!entry) return en;
             return (lang === 'el' && entry.el) ? entry.el : entry.en;
         }
+        // Why a save failed, in the teacher's language. The cloud service words
+        // its errors in English only, so the ones a teacher can meet are said
+        // here; any other is shown as it came, for whoever looks into it.
+        function hubErrorText(err) {
+            const code = String((err && err.code) || '').split('/').pop();
+            if (code === 'permission-denied') return hubT('hub.common.err.permission', 'your account is not allowed to do that.');
+            if (code === 'unauthenticated') return hubT('hub.common.err.signedOut', 'you are signed out. Sign in and try again.');
+            if (code === 'unavailable' || code === 'deadline-exceeded') return hubT('hub.common.err.offline', 'no connection. Check your internet and try again.');
+            return (err && err.message) || String(err || '');
+        }
+        // The four roles by name.
+        function hubRoleNames() {
+            return {
+                navigator: hubT('hub.role.navigator', 'Navigator'), narrator: hubT('hub.role.narrator', 'Narrator'),
+                recorder: hubT('hub.role.recorder', 'Recorder'), critic: hubT('hub.role.critic', 'Critic')
+            };
+        }
         // A story template's name or description in the teacher's language.
         function hubTemplateText(template, field) {
             if (!template) return '';
@@ -863,7 +880,7 @@
                     // both sub-tabs from the post-commit snapshots.
                 } catch (err) {
                     console.warn('[MCAllStudents] remove failed:', err);
-                    mvAlert(hubT('hub.students.removeFail', 'Could not remove the student record: ') + ((err && err.message) || err));
+                    mvAlert(hubT('hub.students.removeFail', 'Could not remove the student record: ') + hubErrorText(err));
                     return;
                 }
 
@@ -1028,7 +1045,7 @@
                     await db.collection('deletedStudents').doc(docId).delete();
                 } catch (err) {
                     console.warn('[MCAllStudents] restore failed:', err);
-                    mvAlert(hubT('hub.students.restoreFail', 'Could not restore the student: ') + ((err && err.message) || err));
+                    mvAlert(hubT('hub.students.restoreFail', 'Could not restore the student: ') + hubErrorText(err));
                 }
             },
 
@@ -1060,7 +1077,7 @@
                     }, { merge: true });
                 } catch (err) {
                     console.warn('[MCAllStudents] purge failed:', err);
-                    mvAlert(hubT('hub.students.purgeFail', 'Could not delete the student permanently: ') + ((err && err.message) || err));
+                    mvAlert(hubT('hub.students.purgeFail', 'Could not delete the student permanently: ') + hubErrorText(err));
                 }
             }
         };
@@ -1373,6 +1390,109 @@
             }
         }
 
+        // What a script drew once stays in the old language after a switch:
+        // HubI18n.apply() changes only the marked-up text. Each part is drawn
+        // again here from its own state, so a chosen story, an open station and
+        // work not saved yet stay as they were. The cards that hold the page while
+        // open (the story preview, the scene library, a question) are not here:
+        // the switch cannot be pressed under them, and one pressed in another tab
+        // reaches them when they are next opened.
+        function hubRedrawInLanguage() {
+            const byId = (id) => document.getElementById(id);
+            const part = (name, draw) => {
+                try { draw(); } catch (e) { console.warn('[hub] not redrawn after the language switch:', name, e && e.message); }
+            };
+            // A list keeps its choice. One that was never filled is left alone.
+            const list = (id, fill) => part(id, () => {
+                const select = byId(id);
+                if (!select || select.options.length < 2) return;
+                const { value, selectedIndex } = select;
+                fill(select);
+                select.value = value;
+                if (select.selectedIndex < 0) select.selectedIndex = selectedIndex;
+            });
+
+            // Write a story.
+            list('story-specialization', populateSpecializationDropdown);
+            list('story-week', populateWeekDropdown);
+            part('story rows', () => { populateSceneCharacterDropdowns(); updateCharacterStationOptions(); renderStoryDrafts(); });
+            part('story template', () => {
+                showTemplateScenes();
+                if (!selectedTemplate || !byId('template-info-banner')) return;
+                const week = byId('story-week').value;   // the teacher may have moved off the template's own
+                applyTemplateToWizard(selectedTemplate);
+                byId('story-week').value = week;
+            });
+            part('block editor', () => { if (window.TemplateBlockEditor) TemplateBlockEditor.relabel(); });
+
+            // Edit a ready story. Every field writes to the open story as it is left.
+            list('edit-scenario-select', populateEditScenarioSelect);
+            part('story editor', () => {
+                if (!currentEditScenario || byId('editor-panels').style.display === 'none') return;
+                showEditSubjectAndWeek();
+                renderEditCharactersList();
+                renderEditScenesList();
+                populateRoleInfoLocationSelector();
+                renderEditDecisionPointsList();
+                populateWritingLocationSelector();
+                renderARImagesList();
+                renderVocabEditList();
+                goToEditTab(currentEditTab);
+            });
+
+            // Scene Builder.
+            part('scene builder', () => {
+                if (byId('sb-scenario-select').options.length < 2) return;
+                const next = !byId('sb-next').hidden;
+                const opened = () => [...document.querySelectorAll('#sb-hotspot-list details')];
+                const were = opened().map(d => d.open);
+                renderSceneBuilder();
+                opened().forEach((d, i) => { if (were[i]) d.open = true; });
+                if (next) sbRenderNext();
+                const strip = byId('sb-pool-strip');
+                if (strip.querySelector('.sbo-tile')) { strip.textContent = ''; sbRenderPool(); }
+            });
+
+            // Print materials.
+            list('cards-scenario-select', populateCardsScenarioDropdown);
+            part('print kit', () => {
+                pmSyncPrintButtons();
+                pmApplyMechLabels();
+                if (window.StationCards) StationCards.relabel();
+                for (const id of ['cards-preset-note', 'station-cards-preset-note']) {
+                    const className = byId(id)?.dataset.className;
+                    if (className) pmShowPreset(id, className);
+                }
+            });
+
+            // The New class and subject forms. What the last press said goes; the
+            // next press says it in the new language.
+            part('new class', () => {
+                byId('mc-v2-new-class-error').style.display = 'none';
+                if (byId('mc-v2-create-class-modal').style.display === 'none') return;
+                const track = mcV2GetSelectedRadio('mc-v2-track');
+                mcV2RenderTrackOptions();
+                document.getElementsByName('mc-v2-track').forEach(r => { r.checked = r.value === track; });
+            });
+            list('mc-v2-new-cefr', (el) => { el.innerHTML = mcCefrLevelOptionsHtml('B1'); });
+            list('mc-v2-new-deliberation', (el) => { el.innerHTML = mcDeliberationOptionsHtml(30); });
+            list('mc-v2-new-weights', (el) => { el.innerHTML = mcLeaderboardWeightsOptionsHtml('default', false); });
+            part('subject form', () => {
+                subjectsStatus('');
+                byId('subject-editor-error').style.display = 'none';
+                if (byId('subject-editor').style.display !== 'block') return;
+                const colour = document.querySelector('input[name="subject-color"]:checked');
+                renderSubjectColorSwatches(colour ? colour.value : 'none');
+            });
+
+            // The administrators' lists.
+            part('teacher accounts', () => {
+                if (!byId('admin').classList.contains('active')) return;
+                loadTeacherList();
+                mcLoadTeacherPinStatus();
+            });
+        }
+
         // Initialize on page load
         document.addEventListener('DOMContentLoaded', () => {
             // Block builder over the fill-in scaffolding templates (opt-in via a
@@ -1392,7 +1512,7 @@
             // otherwise switching to Greek left those panels in English.
             document.addEventListener('marsvet-language-changed', () => {
                 try { if (typeof renderSubjectsManager === 'function' && document.getElementById('subjects-list')) renderSubjectsManager(); } catch (e) {}
-                try { sbRenderNoStory(); if (!document.getElementById('sb-next').hidden) sbRenderNext(); } catch (e) {}
+                hubRedrawInLanguage();
                 try { if (window.MCAllStudents && document.getElementById('mc-all-students-container') && document.getElementById('mc-all-students-container').innerHTML.trim()) MCAllStudents.render(); } catch (e) {}
                 try { if (typeof mcActiveSubtab !== 'undefined' && mcActiveSubtab && typeof mcRenderActiveSubtab === 'function') mcRenderActiveSubtab(); } catch (e) {}
                 try { if (window.LeaderboardUI && document.getElementById('teacher-leaderboard-container') && document.getElementById('teacher-leaderboard-container').children.length) LeaderboardUI.renderTeacherDashboard('teacher-leaderboard-container'); } catch (e) {}
@@ -1463,16 +1583,14 @@
             updateSystemStatistics();
             renderOverviewGlance();
 
-            // Populate template badges from TEMPLATE_DEFINITIONS (if available)
-            if (typeof TEMPLATE_DEFINITIONS !== 'undefined') {
-                const guidedBadge = document.getElementById('template-guided-scenes');
-                if (guidedBadge && TEMPLATE_DEFINITIONS['guided-protocol']) {
-                    const sceneCount = TEMPLATE_DEFINITIONS['guided-protocol'].scenes;
-                    const scenesFmt = (typeof window.i18nT === 'function') ? window.i18nT('hub.tpl.scenesFmt', '{n} Scenes') : '{n} Scenes';
-                    guidedBadge.textContent = scenesFmt.replace('{n}', sceneCount);
-                }
-            }
+            showTemplateScenes();
         });
+
+        // The template card's scene count, from TEMPLATE_DEFINITIONS.
+        function showTemplateScenes() {
+            const badge = document.getElementById('template-guided-scenes');
+            if (badge) badge.textContent = hubT('hub.tpl.scenesFmt', '{n} Scenes').replace('{n}', TEMPLATE_DEFINITIONS['guided-protocol'].scenes);
+        }
 
         // A demonstration tab (entered through demo.html): the per-tab flag the
         // demo sets, which a page opened from it carries.
@@ -1576,7 +1694,7 @@
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>MARS-VET QR Codes</title>
+                    <title>${pmPrintText('hub.pm.qr.printTitle', 'MARS-VET QR Codes', pmPrintLang())}</title>
                     <link rel="stylesheet" href="${iconsCssUrl}">
                     <style>
                         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1757,6 +1875,18 @@
             });
         }
         window.pmApplyMechLabels = pmApplyMechLabels;
+
+        // The line above a print form that was filled in for a class's lesson.
+        function pmShowPreset(id, className) {
+            const note = document.getElementById(id);
+            if (!note) return;
+            note.dataset.className = className;
+            note.textContent = (id === 'cards-preset-note'
+                ? hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then Generate Printable Cards.')
+                : hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.'))
+                .replace('{class}', () => className);
+            note.hidden = false;
+        }
         document.addEventListener('DOMContentLoaded', () => {
             pmApplyMechLabels();
             try {
@@ -3053,7 +3183,7 @@
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>MARS-VET Station Case Mats${(typeof mcResearchModeOn === 'function' && mcResearchModeOn()) ? ' (Paper Conditions)' : ''}</title>
+                    <title>${pmPrintText('hub.pm.matsTitle', 'MARS-VET Station Case Mats', pmPrintLang())}${(typeof mcResearchModeOn === 'function' && mcResearchModeOn()) ? pmPrintText('hub.pm.matsTitlePaper', ' (Paper Conditions)', pmPrintLang()) : ''}</title>
                     <style>
                         * { margin: 0; padding: 0; box-sizing: border-box; }
                         @page { size: ${paper === 'a3' ? 'A3 landscape' : 'A4 portrait'}; margin: 8mm; }
@@ -3352,7 +3482,9 @@
             const classes = all.filter(c => !mcIsVerificationClass(c));
 
             if (classes.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-light); font-style: italic; font-size: 0.9rem;">No classes — click <strong>+ New class</strong> below to create your first one.</p>';
+                container.innerHTML = '<p style="color: var(--text-light); font-style: italic; font-size: 0.9rem;">'
+                    + hubT('hub.mc.sidebar.empty', 'No classes — click {btn} below to create your first one.')
+                        .replace('{btn}', () => '<strong>' + hubT('hub.mc.newClass', '+ New class') + '</strong>') + '</p>';
                 return;
             }
 
@@ -3866,9 +3998,12 @@
             document.getElementById('subject-active').checked = existing ? existing.active !== false : true;
             document.getElementById('subject-active-row').style.display = existing ? 'flex' : 'none';
             renderSubjectColorSwatches(existing ? existing.trackColor : null);
-            if (heading) heading.textContent = existing
-                ? subjT('hub.subj.editor.editTitle', 'Edit subject')
-                : subjT('hub.subj.editor.createTitle', 'New subject');
+            if (heading) {
+                heading.dataset.i18n = existing ? 'hub.subj.editor.editTitle' : 'hub.subj.editor.createTitle';
+                heading.textContent = existing
+                    ? subjT('hub.subj.editor.editTitle', 'Edit subject')
+                    : subjT('hub.subj.editor.createTitle', 'New subject');
+            }
             if (errEl) errEl.style.display = 'none';
 
             editor.style.display = 'block';
@@ -4014,7 +4149,7 @@
                 }
                 console.error('[subjects] save failed:', err);
                 if (errEl) {
-                    errEl.textContent = subjT('hub.subj.err.save', 'Could not save: ') + (err && err.message);
+                    errEl.textContent = subjT('hub.subj.err.save', 'Could not save: ') + hubErrorText(err);
                     errEl.style.display = 'block';
                 }
             }
@@ -4165,11 +4300,16 @@
             if (!locSelect) return;
             locSelect.innerHTML = '';
             const scenario = sbFindScenario(scenarioId);
+            // The station that is open stays open when its story's list is drawn
+            // again (another sub-tab visited, the language switched). Going back
+            // to the first station dropped the hotspots not yet published.
+            const open = sbState && sbState.scenarioId === scenarioId ? sbState.locationId : '';
             (scenario?.locations || []).forEach((loc, idx) => {
                 const option = document.createElement('option');
                 option.value = loc.id || `loc_${idx + 1}`;
                 option.textContent = `${idx + 1}: ${hubText(loc.name) || option.value}`;
                 locSelect.appendChild(option);
+                if (option.value === open) option.selected = true;
             });
             sbSelectLocation();
         }
@@ -5160,8 +5300,9 @@
                 host.innerHTML = `<p style="color: var(--text-light); font-size: 0.9rem; margin: 4px 0;">${esc(sbT('hub.sb.noHotspots', 'No hotspots — click the image above to place the first one.'))}</p>`;
                 return;
             }
+            const roleNames = hubRoleNames();
             const roleOptions = (sel) => ['', ...SB_ROLES].map(r =>
-                `<option value="${r}" ${sel === r ? 'selected' : ''}>${r ? esc(r.charAt(0).toUpperCase() + r.slice(1)) : esc(sbT('hub.sb.opt.noRole', '—'))}</option>`).join('');
+                `<option value="${r}" ${sel === r ? 'selected' : ''}>${esc(r ? roleNames[r] : sbT('hub.sb.opt.noRole', '—'))}</option>`).join('');
 
             host.innerHTML = sbState.hotspots
                 .slice().sort((a, b) => a.n - b.n)
@@ -5173,7 +5314,7 @@
                             <label class="sb-field-label" style="margin: 0;" for="sb-hs-${h.n}-roles">${esc(sbT('hub.sb.f.visibleTo', 'Visible to'))}</label>
                             <select id="sb-hs-${h.n}-roles" class="sb-input" style="width: auto;" data-hotspot="${h.n}" data-on-change="sbSetHotspotRoles(Number(this.dataset.hotspot), this.value)">
                                 <option value="all" ${!h.roles ? 'selected' : ''}>${esc(sbT('hub.sb.opt.allRoles', 'All roles'))}</option>
-                                ${SB_ROLES.map(r => `<option value="${r}" ${h.roles && h.roles[0] === r && h.roles.length === 1 ? 'selected' : ''}>${esc(sbT('hub.sb.opt.onlyRole', 'Only {role}').replace('{role}', r.charAt(0).toUpperCase() + r.slice(1)))}</option>`).join('')}
+                                ${SB_ROLES.map(r => `<option value="${r}" ${h.roles && h.roles[0] === r && h.roles.length === 1 ? 'selected' : ''}>${esc(sbT('hub.sb.opt.onlyRole', 'Only {role}').replace('{role}', roleNames[r]))}</option>`).join('')}
                             </select>
                             <button type="button" class="btn btn-outline" style="padding: 4px 10px; font-size: 0.8rem; color: #96201A; border-color: #E7B9B5;" data-hotspot="${h.n}" data-on-click="sbRemoveHotspot(Number(this.dataset.hotspot))">${esc(sbT('hub.sb.btn.remove', 'Remove'))}</button>
                         </span>
@@ -5213,7 +5354,7 @@
                             </div>
                             <div>
                                 <label class="sb-field-label" for="sb-hs-${h.n}-vocab">${esc(sbT('hub.sb.f.vocab', 'Vocabulary term (links the dictionary)'))}</label>
-                                <input type="text" id="sb-hs-${h.n}-vocab" class="sb-input" value="${esc(h.vocab)}" placeholder="e.g. compressor" data-hotspot="${h.n}" data-on-input="sbSetHotspotScalar(Number(this.dataset.hotspot), 'vocab', this.value)">
+                                <input type="text" id="sb-hs-${h.n}-vocab" class="sb-input" value="${esc(h.vocab)}" placeholder="${esc(sbT('hub.sb.ph.vocab', 'e.g. compressor'))}" data-hotspot="${h.n}" data-on-input="sbSetHotspotScalar(Number(this.dataset.hotspot), 'vocab', this.value)">
                             </div>
                         </div>
                     </details>
@@ -5418,6 +5559,7 @@
                 doc.hotspots = doc.hotspots.filter(h => !h.roles || h.roles.indexOf(role) !== -1);
             }
             const inline = CustomScenes.toSpecScene(doc);
+            host.lang = lang;
             if (inline) ARHotspots.renderSceneIllustration(host, inline, { lang });
         }
         window.sbRenderPreview = sbRenderPreview;
@@ -5610,7 +5752,7 @@
                     return;
                 }
                 console.error('[sceneBuilder] save failed:', err);
-                sbStatus((sbT('hub.sb.err.save', 'Could not save: ')) + (err && err.message), 'error');
+                sbStatus(sbT('hub.sb.err.save', 'Could not save: ') + hubErrorText(err), 'error');
             }
         }
         window.sbSaveScene = sbSaveScene;
@@ -5746,7 +5888,7 @@
                     return;
                 }
                 console.error('[sceneBuilder] delete failed:', err);
-                sbStatus((sbT('hub.sb.err.delete', 'Could not delete: ')) + (err && err.message), 'error');
+                sbStatus(sbT('hub.sb.err.delete', 'Could not delete: ') + hubErrorText(err), 'error');
             }
         }
         window.sbDeleteScene = sbDeleteScene;
@@ -5785,7 +5927,7 @@
                     return;
                 }
                 console.error('[subjects] delete failed:', err);
-                subjectsStatus(subjT('hub.subj.err.delete', 'Could not delete: ') + (err && err.message), 'error');
+                subjectsStatus(subjT('hub.subj.err.delete', 'Could not delete: ') + hubErrorText(err), 'error');
             }
         }
         window.deleteSubject = deleteSubject;
@@ -6543,7 +6685,11 @@
                 if (newCode) {
                     const res = TeamManager.addToRoster(newCode, e);
                     if (!res || !res.success) {
-                        if (typeof mvAlert === 'function') mvAlert((res && res.message) || hubT('hub.roster.err.assign', 'Could not assign that student.'));
+                        const why = res && res.reason;
+                        if (typeof mvAlert === 'function') mvAlert(
+                            why === 'onTeam' ? hubT('hub.roster.err.onTeam', 'The student is already on team {team}.').replace('{team}', () => res.team)
+                                : why === 'gone' ? hubT('hub.roster.err.teamGone', 'The team no longer exists. Refresh the page and try again.')
+                                : hubT('hub.roster.err.assign', 'Could not assign that student.'));
                     } else if (res.synced) {
                         syncs.push(res.synced);
                     }
@@ -7329,9 +7475,7 @@
                     select.value = scenarioId || '';
                     if (select.dataset) select.dataset.preset = scenarioId || '';
                 }
-                const note = document.getElementById('station-cards-preset-note');
-                if (note) note.textContent = hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.')
-                    .replace('{class}', className);
+                pmShowPreset('station-cards-preset-note', className);
                 const cards = document.getElementById('station-cards');
                 if (cards && typeof cards.scrollIntoView === 'function') cards.scrollIntoView({ block: 'start' });
                 return;
@@ -7354,12 +7498,7 @@
             }
             const mech = document.getElementById('print-mech-select');
             if (mech) mech.value = symmetric ? 'SYMMETRIC' : 'ASYMMETRIC';
-            const note = document.getElementById('cards-preset-note');
-            if (note) {
-                note.textContent = hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then Generate Printable Cards.')
-                    .replace('{class}', className);
-                note.hidden = false;
-            }
+            pmShowPreset('cards-preset-note', className);
             const section = document.getElementById('cards-section');
             if (section && typeof section.scrollIntoView === 'function') section.scrollIntoView({ block: 'start' });
         }
@@ -12849,7 +12988,7 @@
             // admin-only notice instead of surfacing a permission error.
             if (!currentUserIsAdmin) {
                 const el = document.getElementById('teachers-list');
-                if (el) el.innerHTML = '<p style="margin-top: 15px; color: var(--text-light); font-style: italic;">Only admins can manage teacher accounts.</p>';
+                if (el) el.innerHTML = '<p style="margin-top: 15px; color: var(--text-light); font-style: italic;">' + hubT('hub.admin.onlyManageAccounts', 'Only admins can manage teacher accounts.') + '</p>';
                 return;
             }
 
@@ -12916,7 +13055,7 @@
                 // unconditional here.
             } catch (error) {
                 console.error('Error loading teachers:', error);
-                document.getElementById('teachers-list').innerHTML = '<p style="color: #B3261E;">Error loading data</p>';
+                document.getElementById('teachers-list').innerHTML = '<p style="color: #B3261E;">' + hubT('hub.admin.loadFail', 'Error loading data') + '</p>';
             }
         }
 
@@ -13161,6 +13300,15 @@
             fields[key] = { en: fields[key]?.en ?? original.en, badge };
         }
 
+        // A station by name in the editor's lists. Where the English name was
+        // changed here, the Greek one is out of date and the English is shown.
+        function editStationName(loc, idx) {
+            const loaded = editTranslations.get(loc)?.name;
+            const outdated = loc.name?.elStale || (loaded && loc.name?.en !== loaded.en);
+            return (outdated ? getText(loc.name) : hubText(loc.name))
+                || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
+        }
+
         // Edit Tab Navigation
         function goToEditTab(tabNum) {
             currentEditTab = tabNum;
@@ -13328,6 +13476,14 @@
             document.getElementById('edit-name-en').focus();
         }
 
+        // The two read-only fields: the subject by its name, and the week.
+        function showEditSubjectAndWeek() {
+            const specEl = document.getElementById('edit-specialization');
+            const weekEl = document.getElementById('edit-week');
+            if (specEl) specEl.value = scenarioSubjectLabel(currentEditScenario);
+            if (weekEl) weekEl.value = scenarioLibraryLabel(currentEditScenario) || (Number(currentEditScenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', (currentEditScenario.week ?? 1)));
+        }
+
         // Load scenario into editor
         async function loadScenarioForEdit() {
             const select = document.getElementById('edit-scenario-select');
@@ -13354,10 +13510,10 @@
                     if (customDoc.exists) {
                         // Merge custom fields with original
                         currentEditScenario = { ...originalScenario, ...customDoc.data() };
-                        if (statusEl) statusEl.innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-square-pen" aria-hidden="true"></span> Editing custom version</span>';
+                        if (statusEl) statusEl.innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-square-pen" aria-hidden="true"></span> <span data-i18n="hub.ee.st.custom">' + hubT('hub.ee.st.custom', 'Editing custom version') + '</span></span>';
                     } else {
                         currentEditScenario = originalScenario;
-                        if (statusEl) statusEl.innerHTML = '<span style="color: var(--text-light);"><span class="micon micon-file-text" aria-hidden="true"></span> Editing original version</span>';
+                        if (statusEl) statusEl.innerHTML = '<span style="color: var(--text-light);"><span class="micon micon-file-text" aria-hidden="true"></span> <span data-i18n="hub.ee.st.original">' + hubT('hub.ee.st.original', 'Editing original version') + '</span></span>';
                     }
                 } catch (error) {
                     console.error('Error loading custom scenario:', error);
@@ -13376,8 +13532,6 @@
             // Populate basic info - with null checks
             const nameEl = document.getElementById('edit-name-en');
             const descEl = document.getElementById('edit-desc-en');
-            const specEl = document.getElementById('edit-specialization');
-            const weekEl = document.getElementById('edit-week');
             const englishOnly = document.getElementById('edit-story-english-only');
 
             if (englishOnly) englishOnly.hidden = !currentEditScenario.id.startsWith('custom-') || !!currentEditScenario.name?.el;
@@ -13385,8 +13539,7 @@
             if (descEl) descEl.value = currentEditScenario.description?.en || '';
             trackEditTranslation(nameEl, currentEditScenario, 'name');
             trackEditTranslation(descEl, currentEditScenario, 'description');
-            if (specEl) specEl.value = currentEditScenario.specialization || data.specId || '';
-            if (weekEl) weekEl.value = scenarioLibraryLabel(currentEditScenario) || (Number(currentEditScenario.week) === 0 ? hubT('hub.mc.session.training', 'Training') : hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', (currentEditScenario.week ?? 1)));
+            showEditSubjectAndWeek();
 
             // Populate Characters
             renderEditCharactersList();
@@ -13424,8 +13577,7 @@
             currentEditScenario.locations.forEach((loc, idx) => {
                 const option = document.createElement('option');
                 option.value = idx;
-                const locName = getText(loc.name) || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
-                option.textContent = `${idx + 1}: ${locName}`;
+                option.textContent = `${idx + 1}: ${editStationName(loc, idx)}`;
                 if (idx === currentARContentLocationIndex) option.selected = true;
                 select.appendChild(option);
             });
@@ -13668,8 +13820,7 @@
             // Build location options
             let locationOptions = `<option value="">${hubT('hub.ee.char.noStation', '-- No Station Assigned --')}</option>`;
             locations.forEach((loc, idx) => {
-                const locName = loc.name?.en || hubT('hub.ce.row.locFmt', 'Location {n}').replace('{n}', idx + 1);
-                const stationLabel = hubT('hub.ee.char.stationFmt', 'Station {n}: {name}').replace('{n}', idx + 1).replace('{name}', locName);
+                const stationLabel = hubT('hub.ee.char.stationFmt', 'Station {n}: {name}').replace('{n}', idx + 1).replace('{name}', () => editStationName(loc, idx));
                 locationOptions += `<option value="${idx + 1}">${mcV2Escape(stationLabel)}</option>`;
             });
 
@@ -13778,15 +13929,15 @@
                     <div style="display: grid; gap: 10px;">
                         <div>
                             <label style="display: block; margin-bottom: 3px; font-weight: 500; font-size: 0.8rem;" data-i18n="hub.ee.scene.locName">Location Name</label>
-                            <input type="text" value="${mcV2Escape(loc.name?.en || '')}" data-index="${index}" data-on-change="updateEditScene(Number(this.dataset.index), 'name', this.value)" placeholder="e.g., Walk-in Cooler" data-i18n-placeholder="hub.ee.scene.ph.locName" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">
+                            <input type="text" lang="en" value="${mcV2Escape(loc.name?.en || '')}" data-index="${index}" data-on-change="updateEditScene(Number(this.dataset.index), 'name', this.value)" placeholder="e.g., Walk-in Cooler" data-i18n-placeholder="hub.ee.scene.ph.locName" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">
                         </div>
                         <div>
                             <label style="display: block; margin-bottom: 3px; font-weight: 500; font-size: 0.8rem;" data-i18n="hub.ee.scene.intro">Introduction</label>
-                            <textarea class="auto-expand-textarea" data-index="${index}" data-on-change="updateEditScene(Number(this.dataset.index), 'introduction', this.value)" data-on-input="autoExpandTextarea(this)" placeholder="What students see when arriving..." data-i18n-placeholder="hub.ee.scene.ph.intro" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">${mcV2Escape(loc.content?.introduction?.en || '')}</textarea>
+                            <textarea lang="en" class="auto-expand-textarea" data-index="${index}" data-on-change="updateEditScene(Number(this.dataset.index), 'introduction', this.value)" data-on-input="autoExpandTextarea(this)" placeholder="What students see when arriving..." data-i18n-placeholder="hub.ee.scene.ph.intro" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">${mcV2Escape(loc.content?.introduction?.en || '')}</textarea>
                         </div>
                         <div>
                             <label style="display: block; margin-bottom: 3px; font-weight: 500; font-size: 0.8rem;" data-i18n="hub.ee.scene.scenario">Scenario / What Happens</label>
-                            <textarea class="auto-expand-textarea" data-index="${index}" data-on-change="updateEditScene(Number(this.dataset.index), 'scenario', this.value)" data-on-input="autoExpandTextarea(this)" placeholder="What story event unfolds?" data-i18n-placeholder="hub.ee.scene.ph.scenario" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">${mcV2Escape(loc.content?.scenario?.en || '')}</textarea>
+                            <textarea lang="en" class="auto-expand-textarea" data-index="${index}" data-on-change="updateEditScene(Number(this.dataset.index), 'scenario', this.value)" data-on-input="autoExpandTextarea(this)" placeholder="What story event unfolds?" data-i18n-placeholder="hub.ee.scene.ph.scenario" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;">${mcV2Escape(loc.content?.scenario?.en || '')}</textarea>
                         </div>
                     </div>
                 `;
@@ -13848,8 +13999,7 @@
             currentEditScenario.locations.forEach((loc, idx) => {
                 const option = document.createElement('option');
                 option.value = idx;
-                const locName = getText(loc.name) || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
-                option.textContent = `${idx + 1}: ${locName}`;
+                option.textContent = `${idx + 1}: ${editStationName(loc, idx)}`;
                 if (idx === currentRoleInfoLocationIndex) option.selected = true;
                 select.appendChild(option);
             });
@@ -13999,7 +14149,6 @@
             summaryDiv.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;';
             locations.forEach((loc, idx) => {
                 const locId = loc.id || `location_${idx + 1}`;
-                const locName = getText(loc.name) || `Location ${idx + 1}`;
                 const count = dpPerLocation[locId] || 0;
                 const bgColor = count >= 2 ? '#C9E7D2' : (count === 1 ? '#F5EDDC' : '#F9E7E5');
                 summaryDiv.innerHTML += `<span style="font-size: 0.75rem; padding: 4px 8px; background: ${bgColor}; border-radius: 6px;"><span class="micon micon-map-pin" aria-hidden="true"></span>${idx + 1}: ${count}/2</span>`;
@@ -14036,7 +14185,7 @@
                 let locationOptions = '';
                 locations.forEach((loc, idx) => {
                     const locId = loc.id || `location_${idx + 1}`;
-                    const locName = getText(loc.name) || `Location ${idx + 1}`;
+                    const locName = editStationName(loc, idx);
                     const shortName = locName.length > 15 ? locName.substring(0, 12) + '...' : locName;
                     const isSelected = (locValue === locId) || (parseInt(locValue) === idx + 1);
                     locationOptions += `<option value="${mcV2Escape(locId)}" ${isSelected ? 'selected' : ''}>${idx + 1}: ${mcV2Escape(shortName)}</option>`;
@@ -14047,7 +14196,7 @@
                 div.innerHTML = `
                     <div style="display: flex; gap: 10px; align-items: start;">
                         <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
-                            <span style="background: #5A6BA8; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; white-space: nowrap;">Q${index + 1}</span>
+                            <span style="background: #5A6BA8; color: white; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; white-space: nowrap;"><span data-i18n="hub.ce.row.q">${hubT('hub.ce.row.q', 'Q')}</span>${index + 1}</span>
                             <select aria-label="${hubT('hub.a11y.dpLocation', 'Location of the decision point')}" data-index="${index}" data-on-change="updateEditDecisionPoint(Number(this.dataset.index), 'location', this.value)" style="padding: 3px; border: 1px solid #5A6BA8; border-radius: 4px; font-size: 0.75rem; min-width: 90px; background: #EEF1F8;">
                                 ${locationOptions}
                             </select>
@@ -14180,8 +14329,7 @@
             currentEditScenario.locations.forEach((loc, idx) => {
                 const option = document.createElement('option');
                 option.value = idx;
-                const locName = getText(loc.name) || hubT('hub.ce.locationN', 'Location {n}').replace('{n}', idx + 1);
-                option.textContent = `${idx + 1}: ${locName}`;
+                option.textContent = `${idx + 1}: ${editStationName(loc, idx)}`;
                 if (idx === currentWritingLocationIndex) option.selected = true;
                 select.appendChild(option);
             });
@@ -14302,7 +14450,7 @@
             }
 
             const statusEl = document.getElementById('save-status');
-            statusEl.innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-save" aria-hidden="true"></span> Saving...</span>';
+            statusEl.innerHTML = '<span style="color: var(--primary-text);"><span class="micon micon-save" aria-hidden="true"></span> ' + hubT('hub.ee.st.saving', 'Saving…') + '</span>';
 
             try {
                 // Update from form fields - Basic Info. The form only shows
@@ -14375,7 +14523,7 @@
                 // own classes will see the change.
                 const ownerUid = customScenarioOwnerUid();
                 const saveDocId = customScenarioDocId(currentEditScenario.id);
-                if (!ownerUid || !saveDocId) { throw new Error('You must be signed in to save a scenario.'); }
+                if (!ownerUid || !saveDocId) { throw new Error(hubT('hub.ee.err.signIn', 'You must be signed in to save a scenario.')); }
                 await db.collection('customScenarios').doc(saveDocId).set({
                     ...currentEditScenario,
                     ownerUid,
@@ -14403,12 +14551,12 @@
                     try { if (typeof renderSceneBuilder === 'function' && document.getElementById('sb-scenario-select')) renderSceneBuilder(); } catch (e) {}
                 }
 
-                statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).</span>';
+                statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> ' + hubT('hub.ee.st.saved', 'Saved! Your own classes will see your changes (the built-in stays unchanged for everyone else).') + '</span>';
                 if (checkingOff.length) statusEl.innerHTML += ' ' + mcV2Escape(checkingOff.join(' '));
                 setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
             } catch (error) {
                 console.error('Save error:', error);
-                statusEl.innerHTML = '<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> Error saving: ' + error.message + '</span>';
+                statusEl.innerHTML = '<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> ' + hubT('hub.ee.st.saveFail', 'Error saving: ') + mcV2Escape(hubErrorText(error)) + '</span>';
             }
         }
 
@@ -14435,11 +14583,11 @@
 
                 // Reload the original scenario
                 loadScenarioForEdit();
-                statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> Reset to original version.</span>';
+                statusEl.innerHTML = '<span style="color: var(--secondary);"><span class="micon micon-circle-check" aria-hidden="true"></span> ' + hubT('hub.ee.st.reset', 'Reset to original version.') + '</span>';
                 setTimeout(() => { statusEl.innerHTML = ''; }, 3000);
             } catch (error) {
                 console.error('Reset error:', error);
-                statusEl.innerHTML = '<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> Error: ' + error.message + '</span>';
+                statusEl.innerHTML = '<span style="color: #B3261E;"><span class="micon micon-triangle-alert" aria-hidden="true"></span> ' + hubT('hub.ee.st.fail', 'Error: ') + mcV2Escape(hubErrorText(error)) + '</span>';
             }
         }
 
@@ -14705,7 +14853,7 @@
                 mvAlert(hubT('hub.export.tablesDone', 'Exporting research tables for {n} sessions, plus {q} questionnaire response(s) — {files} CSV files and the register of known dataset discontinuities.').replace('{n}', merged.length).replace('{q}', questionnaires.length).replace('{files}', tables.length));
             } catch (error) {
                 console.error('Export error:', error);
-                mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', error.message));
+                mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
             }
         }
 
@@ -14768,7 +14916,7 @@
                 mvAlert(hubT('hub.export.bundleDone', 'Exported research bundle for {n} sessions, plus {q} questionnaire response(s).').replace('{n}', merged.length).replace('{q}', bundle.questionnaires.length));
             } catch (error) {
                 console.error('Export error:', error);
-                mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', error.message));
+                mvAlert(hubT('hub.export.failed', 'Error exporting data: {msg}').replace('{msg}', () => hubErrorText(error)));
             }
         }
 
@@ -14916,7 +15064,7 @@
                 `${hubT('hub.ce.tpl.flow', 'Narrative Flow')}: ${hubT(`hub.ce.tpl.flowName.${selectedTemplate.narrativeFlow}`, selectedTemplate.narrativeFlow)}\n` +
                 `${hubT('hub.ce.tpl.scaffolding', 'Writing help')}: ${hubT(`hub.ce.tpl.level.${selectedTemplate.scaffolding}`, selectedTemplate.scaffolding)}\n\n` +
                 `${hubTemplateText(selectedTemplate, 'description')}`,
-                { title: hubT('hub.ce.tpl.useTitle', 'Use template: ') + hubTemplateText(selectedTemplate, 'name') + '?',
+                { title: hubT('hub.ce.tpl.useTitle', 'Use template: {name}?').replace('{name}', () => hubTemplateText(selectedTemplate, 'name')),
                   okText: hubT('hub.ce.tpl.useOk', 'Use template') }
             );
 
@@ -15223,7 +15371,7 @@
             div.innerHTML = `
                 <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start;">
                     <div style="display: flex; flex-direction: column; gap: 5px; align-items: center;">
-                        <span style="background: #5A6BA8; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem;">Q${num}</span>
+                        <span style="background: #5A6BA8; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.8rem;"><span data-i18n="hub.ce.row.q">${hubT('hub.ce.row.q', 'Q')}</span>${num}</span>
                         <select class="decision-location" aria-label="Location of the decision point" data-i18n-aria-label="hub.a11y.dpLocation" style="padding: 4px; border: 1px solid #D0D7DE; border-radius: 4px; font-size: 0.75rem; width: 70px;">
                             <option value="1" data-i18n="hub.ce.row.loc1">Loc 1</option>
                             <option value="2" data-i18n="hub.ce.row.loc2">Loc 2</option>
@@ -15457,10 +15605,7 @@
                 : '';
 
             const roleText = (r) => (((story.collaboration.roleInfo || {})[r] || {}).exclusiveInfo || '').trim();
-            const roleNames = {
-                navigator: hubT('hub.role.navigator', 'Navigator'), narrator: hubT('hub.role.narrator', 'Narrator'),
-                recorder: hubT('hub.role.recorder', 'Recorder'), critic: hubT('hub.role.critic', 'Critic')
-            };
+            const roleNames = hubRoleNames();
             const told = Object.keys(roleNames).filter(roleText);
             const roleBlock = told.length
                 ? `<h3 style="${h3}">${esc(hubT('hub.ce.s4.roleExclusive', 'Role-Exclusive Information'))}</h3><ul>` + told.map(r =>
@@ -15494,7 +15639,7 @@
                 : '';
 
             const body =
-                `<div style="display: flex; gap: 8px; margin: 0 0 6px;"><span style="${tag}">${esc((typeof scenarioSubjectLabel === 'function' ? scenarioSubjectLabel({ specialization: story.meta.specialization }) : story.meta.specialization)) || '—'}</span><span style="${tag}">Week ${esc(story.meta.week)}</span></div>` +
+                `<div style="display: flex; gap: 8px; margin: 0 0 6px;"><span style="${tag}">${esc((typeof scenarioSubjectLabel === 'function' ? scenarioSubjectLabel({ specialization: story.meta.specialization }) : story.meta.specialization)) || '—'}</span><span style="${tag}">${esc(hubT('hub.mc.cls.weekN', 'Week {n}').replace('{n}', story.meta.week))}</span></div>` +
                 `<p style="${muted}">${esc(hubT('hub.ce.englishOnly', 'The story is in English only.'))}</p>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.characters', 'Characters'))}</h3><ul style="margin: 0; padding-left: 20px; line-height: 1.6;">${charList}</ul>` +
                 `<h3 style="${h3}">${esc(hubT('hub.ce.pv.scenes', 'Scenes'))}</h3><ol style="margin: 0; padding-left: 20px; line-height: 1.6;">${sceneList}</ol>` +
@@ -15809,7 +15954,7 @@
                 if (db) {
                     const pubOwnerUid = customScenarioOwnerUid();
                     const pubDocId = customScenarioDocId(scenario.id);
-                    if (!pubOwnerUid || !pubDocId) { throw new Error('You must be signed in to publish a story.'); }
+                    if (!pubOwnerUid || !pubDocId) { throw new Error(hubT('hub.ce.pub.signIn', 'You must be signed in to publish a story.')); }
                     const ref = db.collection('customScenarios').doc(pubDocId);
                     const data = {
                         ...scenario,
@@ -15866,7 +16011,7 @@
             } catch (err) {
                 console.error('[publishStory] failed:', err);
                 mvAlert(err?.message === 'timeout' ? hubT('hub.pp.saveFail', 'Save failed — check your connection.')
-                    : hubT('hub.ce.pub.fail', 'Publishing failed: ') + (err && err.message));
+                    : hubT('hub.ce.pub.fail', 'Publishing failed: ') + hubErrorText(err));
             }
             // Published whatever the teacher answers, so nothing waits for the answer.
             if (published) offerStoryScene(scenario.id);

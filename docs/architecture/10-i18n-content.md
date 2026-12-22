@@ -309,6 +309,27 @@ The attention rail (`teacher-dashboard/attention-queue.js`, on the hub and the
 live dashboard) asks `MarsI18n.lang()` first, then `HubI18n`, then
 `LoginI18n`.
 
+### What the hub draws again on a switch
+
+`HubI18n.apply()` reaches marked-up text only; what a script drew stays in the
+language it was drawn in. `hubRedrawInLanguage()`
+(`ar-app/js/pages/hub/controller.js`) draws those parts again on
+`marsvet-language-changed`: the rows and lists of the Scenario editor, the
+block editor (`TemplateBlockEditor.relabel()`), the editor of a ready story,
+the Scene Builder, the print forms (`StationCards.relabel()`), the New class
+and subject forms, and the administrators' lists.
+
+- Each part is drawn from its own state, so a chosen story, an open station,
+  typed text and work not saved yet stay as they were.
+- A part that was never opened is left alone.
+- The cards that hold the page while open (the story preview, the scene
+  library, a question) are left out: the switch cannot be pressed under them.
+- A new part that a script draws on the hub goes there too, or carries
+  `data-i18n` so that `apply()` reaches it.
+
+The cloud service words its errors in English only: `hubErrorText(err)` says
+the ones a teacher can meet in the teacher's language.
+
 ### What stays as it is, on purpose
 
 - **The student app keeps English by default** (`docs/AR_SCENE_PLAYBOOK.md`
@@ -384,6 +405,10 @@ table keeps its "AWAITS A NATIVE SPEAKER'S REVIEW" markers until then.
   marked `lang="en"`, codes and names marked `translate="no"`, the demo's own
   data as typed, and a short list of names that stay in Latin letters
   (`tests/e2e/fixtures/english-left.mjs`: MARS-VET, CEFR, QR, AR, HVAC, …).
+- `tests/e2e/hub-language-switch.spec.mjs` fills in the hub's authoring screens
+  in English, presses «ΕΛ» there and fails on any English left. It also checks
+  that what was chosen and typed is still there, and that «EN» leaves no Greek
+  behind.
 - `tests/unit/teacher-i18n-tables.test.mjs`: every key of the four tables has
   English and Greek, the same `{placeholders}`, no English words left in the
   Greek beyond names and codes, the polite plural, and every member of a key

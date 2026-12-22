@@ -33,6 +33,7 @@ const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 const SAVE_FN = fnOf(HUB, 'sbSaveScene');
 const DELETE_FN = fnOf(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
+const ERROR_FN = fnOf(HUB, 'hubErrorText');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -105,6 +106,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
         // The fallback IS the string under test: sbT resolves through
         // window.i18nT at runtime, which is not loaded in a unit realm.
         sbT: (key, fallback) => fallback,
+        hubT: (key, fallback) => fallback,
         sbStatus: (msg, kind) => calls.status.push({ msg, kind }),
         sbError: () => {},
         sbValidate: () => [],
@@ -132,7 +134,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
-    vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${saveSrc}\n${deleteSrc}`, ctx);
+    vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${ERROR_FN}\n${saveSrc}\n${deleteSrc}`, ctx);
 
     return {
         ctx, store, calls, timers, mode,

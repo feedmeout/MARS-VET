@@ -91,6 +91,8 @@
         spacer:   { tagKey: 'hub.tbe.tag.spacer',   tag: 'Blank',    addKey: 'hub.tbe.add.spacer',   add: '+ Blank line' }
     };
 
+    const attached = [];
+
     function attach(textarea) {
         if (!textarea || textarea.dataset.tbeAttached === '1') return;
         ensureStyle();
@@ -106,8 +108,8 @@
         // toggle bar
         const toggle = document.createElement('div');
         toggle.className = 'tbe-toggle';
-        const btnText = mkBtn(tbeT('hub.tbe.text', '📝 Text'), () => setMode(ctx, 'text'));
-        const btnBlocks = mkBtn(tbeT('hub.tbe.blocks', '🧱 Blocks'), () => setMode(ctx, 'blocks'));
+        const btnText = mkBtn(() => setMode(ctx, 'text'));
+        const btnBlocks = mkBtn(() => setMode(ctx, 'blocks'));
         toggle.appendChild(btnText); toggle.appendChild(btnBlocks);
         ctx.btnText = btnText; ctx.btnBlocks = btnBlocks;
 
@@ -116,16 +118,18 @@
         panel.style.display = 'none';
         const addBar = document.createElement('div');
         addBar.className = 'tbe-add';
-        ['heading', 'field', 'sentence', 'checkbox', 'spacer'].forEach(type => {
-            addBar.appendChild(mkBtn(tbeT(TYPE_META[type].addKey, TYPE_META[type].add), () => addBlock(ctx, type)));
+        ctx.addButtons = ['heading', 'field', 'sentence', 'checkbox', 'spacer'].map(type => {
+            const btn = addBar.appendChild(mkBtn(() => addBlock(ctx, type)));
+            return { type, btn };
         });
         const list = document.createElement('div');
         list.className = 'tbe-list';
         const hint = document.createElement('div');
         hint.className = 'tbe-hint';
-        hint.textContent = tbeT('hub.tbe.hint', 'Drag ⠿ or use ↑↓ to reorder. A Field shows students a blank to fill; a Sentence can contain ___ where they write.');
         panel.appendChild(addBar); panel.appendChild(list); panel.appendChild(hint);
-        ctx.panel = panel; ctx.list = list;
+        ctx.panel = panel; ctx.list = list; ctx.hint = hint;
+        attached.push(ctx);
+        label(ctx);
 
         // mount: insert the wrap right after the textarea, move the textarea inside it
         textarea.parentNode.insertBefore(wrap, textarea.nextSibling);
@@ -137,11 +141,27 @@
         return ctx;
     }
 
-    function mkBtn(label, onClick) {
+    function mkBtn(onClick) {
         const b = document.createElement('button');
-        b.type = 'button'; b.textContent = label;
+        b.type = 'button';
         b.addEventListener('click', onClick);
         return b;
+    }
+
+    // The words around the rows. The rows carry their own (rowFor).
+    function label(ctx) {
+        ctx.btnText.textContent = tbeT('hub.tbe.text', '📝 Text');
+        ctx.btnBlocks.textContent = tbeT('hub.tbe.blocks', '🧱 Blocks');
+        ctx.addButtons.forEach(({ type, btn }) => { btn.textContent = tbeT(TYPE_META[type].addKey, TYPE_META[type].add); });
+        ctx.hint.textContent = tbeT('hub.tbe.hint', 'Drag ⠿ or use ↑↓ to reorder. A Field shows students a blank to fill; a Sentence can contain ___ where they write.');
+    }
+
+    /** After a language switch: every editor on the page in the new language. */
+    function relabel() {
+        attached.forEach(ctx => {
+            label(ctx);
+            if (ctx.mode === 'blocks') render(ctx);
+        });
     }
 
     function setMode(ctx, mode) {
@@ -206,12 +226,12 @@
         });
 
         const handle = document.createElement('span');
-        handle.className = 'tbe-handle'; handle.textContent = '⠿'; handle.title = 'Drag to reorder';
+        handle.className = 'tbe-handle'; handle.textContent = '⠿'; handle.title = tbeT('hub.tbe.drag', 'Drag to reorder');
         row.appendChild(handle);
 
         if (b.type === 'spacer') {
             const lbl = document.createElement('span');
-            lbl.style.flex = '1'; lbl.textContent = '— blank line —';
+            lbl.style.flex = '1'; lbl.textContent = tbeT('hub.tbe.blankLine', '— blank line —');
             row.appendChild(lbl);
         } else {
             const tag = document.createElement('span');
@@ -220,7 +240,7 @@
 
             if (b.type === 'checkbox') {
                 const cbx = document.createElement('input');
-                cbx.type = 'checkbox'; cbx.checked = !!b.checked; cbx.title = 'Pre-checked?';
+                cbx.type = 'checkbox'; cbx.checked = !!b.checked; cbx.title = tbeT('hub.tbe.prechecked', 'Pre-checked?');
                 cbx.addEventListener('change', () => { b.checked = cbx.checked; sync(ctx); });
                 row.appendChild(cbx);
             }
@@ -228,10 +248,10 @@
             const input = document.createElement('input');
             input.type = 'text';
             input.value = (b.type === 'field' || b.type === 'checkbox') ? (b.label || '') : (b.text || '');
-            input.placeholder = b.type === 'field' ? 'Field label (e.g. Patient Name)'
-                : b.type === 'heading' ? 'Heading (e.g. OBSERVATIONS:)'
-                : b.type === 'checkbox' ? 'Checklist item'
-                : 'Sentence — use ___ where students write';
+            input.placeholder = b.type === 'field' ? tbeT('hub.tbe.ph.field', 'Field label (e.g. Patient Name)')
+                : b.type === 'heading' ? tbeT('hub.tbe.ph.heading', 'Heading (e.g. OBSERVATIONS:)')
+                : b.type === 'checkbox' ? tbeT('hub.tbe.ph.checkbox', 'Checklist item')
+                : tbeT('hub.tbe.ph.sentence', 'Sentence — use ___ where students write');
             input.addEventListener('input', () => {
                 if (b.type === 'field' || b.type === 'checkbox') b.label = input.value;
                 else b.text = input.value;
@@ -246,7 +266,7 @@
             }
             if (b.type === 'sentence') {
                 const ins = document.createElement('button');
-                ins.type = 'button'; ins.className = 'tbe-mini'; ins.textContent = '＿'; ins.title = 'Insert a blank (___)';
+                ins.type = 'button'; ins.className = 'tbe-mini'; ins.textContent = '＿'; ins.title = tbeT('hub.tbe.insertBlank', 'Insert a blank (___)');
                 ins.addEventListener('click', () => {
                     b.text = (b.text || '') + (b.text && !/\s$/.test(b.text) ? ' ' : '') + '___';
                     sync(ctx); render(ctx);
@@ -256,13 +276,13 @@
         }
 
         const up = document.createElement('button');
-        up.type = 'button'; up.className = 'tbe-mini'; up.textContent = '↑'; up.title = 'Move up';
+        up.type = 'button'; up.className = 'tbe-mini'; up.textContent = '↑'; up.title = tbeT('hub.tbe.up', 'Move up');
         up.addEventListener('click', () => move(ctx, i, i - 1));
         const down = document.createElement('button');
-        down.type = 'button'; down.className = 'tbe-mini'; down.textContent = '↓'; down.title = 'Move down';
+        down.type = 'button'; down.className = 'tbe-mini'; down.textContent = '↓'; down.title = tbeT('hub.tbe.down', 'Move down');
         down.addEventListener('click', () => move(ctx, i, i + 1));
         const del = document.createElement('button');
-        del.type = 'button'; del.className = 'tbe-mini tbe-del'; del.textContent = '×'; del.title = 'Remove';
+        del.type = 'button'; del.className = 'tbe-mini tbe-del'; del.textContent = '×'; del.title = tbeT('hub.tbe.remove', 'Remove');
         del.addEventListener('click', () => { ctx.blocks.splice(i, 1); sync(ctx); render(ctx); });
         row.appendChild(up); row.appendChild(down); row.appendChild(del);
 
@@ -288,5 +308,5 @@
         render(ctx);
     }
 
-    window.TemplateBlockEditor = { attach: attach, parse: parse, serialize: serialize, resync: resync };
+    window.TemplateBlockEditor = { attach: attach, parse: parse, serialize: serialize, resync: resync, relabel: relabel };
 }());

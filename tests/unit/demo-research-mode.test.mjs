@@ -189,7 +189,7 @@ test('no research wording left where the reviewer found it in the ordinary view'
     assert.match(HUB, /<span class="mv-ordinary-only">\$\{hubT\('hub\.mc\.settings\.cefrHelpPlain'/);
     assert.match(HUB, /\? hubT\('hub\.mc\.settings\.infoLocked', 'Set by the research condition\.'\)\s*: hubT\('hub\.mc\.settings\.infoLockedPlain', 'Fixed because the class is part of a research study\.'\)/);
     // The print window's title names the paper condition in research mode only.
-    assert.match(HUB, /<title>MARS-VET Station Case Mats\$\{\(typeof mcResearchModeOn === 'function' && mcResearchModeOn\(\)\) \? ' \(Paper Conditions\)' : ''\}<\/title>/);
+    assert.match(HUB, /<title>\$\{pmPrintText\('hub\.pm\.matsTitle', 'MARS-VET Station Case Mats', pmPrintLang\(\)\)\}\$\{\(typeof mcResearchModeOn === 'function' && mcResearchModeOn\(\)\) \? pmPrintText\('hub\.pm\.matsTitlePaper', ' \(Paper Conditions\)', pmPrintLang\(\)\) : ''\}<\/title>/);
     // The switch's help reads plainly. Worded on purpose:
     // it now says the mode turns on by itself for a class in a research arm.
     assert.match(HUB_I18N, /Students see no difference\. It is on by itself when one of your classes has a research condition; otherwise the setting is kept in your browser only\./);

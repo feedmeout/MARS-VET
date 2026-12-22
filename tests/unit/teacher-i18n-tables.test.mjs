@@ -90,10 +90,10 @@ const NAMES = new Set(['mars', 'vet', 'mars-vet', 'cefr', 'qr', 'ar', 'pin', 'cs
     'dyad', 'chrome', 'safari', 'edge', 'firefox', 'android', 'ios', 'ipad', 'iphone', 'en', 'el',
     // a keyboard key and a unit
     'delete', 'backspace', 'bar']);
-// The placeholder of the field that asks for a subject's ENGLISH name: an
-// English example is right in both languages (as hub.subj.ph.nameEl is Greek
-// in both).
-const LATIN_ON_PURPOSE = new Set(['hub.subj.ph.nameEn']);
+// The placeholders of fields that take ENGLISH (a subject's English name, a
+// vocabulary term, a label in the students' report): an English example is
+// right in both languages (as hub.subj.ph.nameEl is Greek in both).
+const LATIN_ON_PURPOSE = new Set(['hub.subj.ph.nameEn', 'hub.sb.ph.vocab', 'hub.tbe.ph.field']);
 // The live feed's catch-all: English shows the event's own type, Greek a
 // plain «Άλλη δραστηριότητα» rather than an English event code.
 const PLACEHOLDERS_ON_PURPOSE = new Set(['dash.feed.other']);

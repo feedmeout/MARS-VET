@@ -26,6 +26,7 @@ const HUB = hubSource();
 
 const DELETE_FN = fnOf(HUB, 'deleteSubject');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
+const ERROR_FN = fnOf(HUB, 'hubErrorText');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
 const tick = () => new Promise((r) => setImmediate(r));
@@ -51,6 +52,7 @@ function realm({ del, source = DELETE_FN }) {
             removeCached: (id) => calls.removed.push(id)
         },
         subjT: (key, fallback) => fallback,
+        hubT: (key, fallback) => fallback,
         mvConfirm: async () => true,
         renderSubjectsManager: () => { calls.rendered++; },
         populateSpecializationDropdown: () => {},
@@ -59,7 +61,7 @@ function realm({ del, source = DELETE_FN }) {
     };
     ctx.window = ctx;
     vm.createContext(ctx);
-    vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${source}`, ctx);
+    vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${ERROR_FN}\n${source}`, ctx);
     return {
         calls, timers,
         fireTimers() { const due = [...timers.values()]; timers.clear(); due.forEach((t) => t.fn()); },
