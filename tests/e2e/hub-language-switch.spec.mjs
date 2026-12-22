@@ -314,6 +314,33 @@ test('the live dashboard keeps the team the teacher chose', async ({ page }) => 
     }
 });
 
+test('Analytics calls a story by its name, and an open report follows the switch', async ({ page }) => {
+    await page.locator('.tab-nav .tab-btn[data-on-click*="\'analytics-hub\'"]').click();
+    const la = page.frameLocator('#dashboard-frame');
+    const story = (body, i) => la.locator(`${body} td:nth-child(2)`).nth(i);
+    const code = /hvac-refrigeration|tourism-\d/;
+
+    await la.locator('[data-on-click*="\'teams\'"]').click();
+    await expect(story('#team-table-body', 0)).toHaveText(/^[A-Z][^Α-Ωα-ω]{8,}$/);
+    await expect(la.locator('#team-table-body')).not.toContainText(code);
+    await speak(page, 'el');
+    await expect(story('#team-table-body', 0)).toHaveText(/^[Α-ΩΆ-Ώ].*[α-ωά-ώ]{4}/);
+    await expect(la.locator('#team-table-body')).not.toContainText(code);
+
+    await la.locator('.tab-navigation .tab-btn', { hasText: 'Αναφορές' }).click();
+    const list = '#submissions-list tbody';
+    await expect(story(list, 0)).toHaveText(/^[Α-ΩΆ-Ώ].*[α-ωά-ώ]{4}/);
+    const named = await story(list, 0).innerText();
+    await la.locator(`${list} .btn`).first().click();
+    await expect(la.locator('#grade-scenario')).toHaveText(named);
+    await expect(la.locator('#grading-modal [data-on-click="closeSubmissionModal()"]').first()).toHaveAccessibleName('Κλείσιμο');
+    const written = await la.locator('#grade-content').innerText();
+    await speak(page, 'en');
+    await expect(la.locator('#grading-modal')).toBeVisible();
+    await expect(la.locator('#grade-scenario')).toHaveText(/^[A-Z][^Α-Ωα-ω]{8,}$/);
+    await expect(la.locator('#grade-content')).toHaveText(written, { useInnerText: true });
+});
+
 test('a message on screen is said again in the new language', async ({ page }) => {
     // As on a network that lets the pages through and not the sign-in service.
     await page.addInitScript(() => {
