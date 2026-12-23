@@ -41,7 +41,7 @@ Shared helpers at the top of `firestore.rules`:
 | `strUnder(data, field, max)` | 159 | null-tolerant string cap — `data.get(f,'').size()` errors on a present-but-null field and denies the whole write |
 | `ownerUidOk(data)` | 170 | the survey owner stamp: `teacherUid` absent, or a string of 1–128 characters |
 | `ownsResponseOrAdmin()` | 182 | survey read: the activated teacher named in `teacherUid`, or an admin; unstamped is admin-only |
-| `isValidPendingSubmission()` | 198 | the 14-field literal the Recorder writes |
+| `isValidPendingSubmission()` | 198 | the 14-field literal the Recorder writes, plus the lesson's `sessionId` |
 | `isValidTeamDraft()` | 233 | key-locked draft shape incl. `retractedAt` and a key-locked `teamMetrics` |
 | `isValidTeamDecision()` | 277 | key-locked decision shape (validates the merged result) |
 
@@ -491,7 +491,8 @@ The transactional 30 s team-undo window.
 - **Path**: `pendingSubmissions/{teamId}__{scenarioId}__loc{N}` —
   `_pendingDocIdFor` (`ar-app/js/session-lock.js`), so resubmits are idempotent.
 - **Writers** (student devices, possibly anonymous): Recorder confirm →
-  `writePendingSubmission` does a full `.set()` of the exact 14-field shape and refuses
+  `writePendingSubmission` does a full `.set()` of the exact 14-field shape, plus the
+  running lesson's `sessionId`, and refuses
   when consent is withdrawn; any teammate's Undo → a transactional **delete**
   (`undoSubmission`, which refuses a non-`pending` doc); the first device past the
   deadline → a commit transaction `update({status:'final', finalizedAt:
@@ -508,7 +509,9 @@ The transactional 30 s team-undo window.
   legacy channel any signed-in person may use), and the data's `teamId` must be the doc
   id's. Teachers read; a `get` checks the id's team, a `list` must filter by `teamId`.
   `create` must satisfy `isValidPendingSubmission()` **and**
-  `status == 'pending'`; `update` is either a full valid re-submit while the current doc
+  `status == 'pending'`, and a report that names its lesson must come from the role in
+  that lesson's seat record for the station (`currentReportWriter()`), so a send queued
+  before a handover cannot replace the new writer's; `update` is either a full valid re-submit while the current doc
   is **not** `final` (a finalised report can never be rewritten) or a control flip whose
   diff `hasOnly(['status','finalizedAt','finalizedBy'])` **and lands on** `'final'`;
   `delete` only while the stored `status` is not `'final'` (or the doc does not exist) —
@@ -519,6 +522,7 @@ The transactional 30 s team-undo window.
 | `teamId` | string | team channel (rules cap 256) |
 | `recorderStudentId` | string \| null \| deleted | submitter's id, removed at purge |
 | `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars) |
+| `sessionId` | string, optional | the running lesson (`classSessions` id) |
 | `scenarioId` | string | scenario |
 | `locationIndex` | number | station index |
 | `responseText` | string | full rendered report (rules cap 50 000) |

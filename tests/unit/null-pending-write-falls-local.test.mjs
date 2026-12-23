@@ -97,6 +97,15 @@ test('a late refusal cannot submit the previous team’s report for the new team
     assert.equal(r.calls.restore, 0);
 });
 
+test('a late refusal leaves the new writer’s pending version and Undo in place', async () => {
+    const r = race({ write: Promise.resolve(null) });
+    r.self._pendingSubmissions = new Map([['T1__hvac-refrigeration-01__loc0', { version: 123, clear: assert.fail }]]);
+    await settle();
+    r.fireTimeout();
+    assert.equal(r.calls.local, 0);
+    assert.equal(r.calls.restore, 0);
+});
+
 test('a null resolution falls local — strip and button restore', async () => {
     const r = race({ write: Promise.resolve(null) });
     await settle();

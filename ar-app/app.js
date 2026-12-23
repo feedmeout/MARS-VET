@@ -6321,7 +6321,15 @@ class MARSVETApp {
         if (!window.MarsStates || typeof window.MarsStates.renderUndoStrip !== 'function') return;
         // The local strip owns Undo. The server timestamp starts the commit
         // timer even when no other teammate has the report open.
-        const local = this._localFallbackDocIds?.has(docId);
+        let local = this._localFallbackDocIds?.has(docId);
+        const own = this._localFallbackUndo?.get(docId);
+        if (local && own && (own.version !== data.version || data.recorderStudentId !== this.studentId)) {
+            // The new writer's report replaces this phone's local echo.
+            own.strip?.dispose?.();
+            this._localFallbackUndo.delete(docId);
+            this._localFallbackDocIds.delete(docId);
+            local = false;
+        }
         if (local && !data.recordedAt) return;
         // Ignore echoes of the same version only.
         this._pendingSubmissions = this._pendingSubmissions || new Map();
@@ -15177,7 +15185,7 @@ class MARSVETApp {
         // retract the device's local fallback too: without the handle, the
         // teammate's retraction deleted the shared doc while the device's
         // local commit stood, silently diverging its analytics and truth.
-        this._localFallbackUndo.set(docId, { strip, key: ctx.key });
+        this._localFallbackUndo.set(docId, { strip, key: ctx.key, version: ctx.version });
     }
 
     _markWritingAnalyticsCommitted(key) {
@@ -16437,6 +16445,7 @@ class MARSVETApp {
                 // and that is the case the undo strip was getting wrong on
                 // every device in the team.
                 submittedByRole: this.currentRole || '',
+                sessionId: window.MARSVET_RecorderSeat?.lessonId?.(),
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex,
                 responseText: response,
@@ -16493,6 +16502,8 @@ class MARSVETApp {
                     const localDocId = (this.teamId && sid)
                         ? `${this.teamId}__${sid}__loc${submitContext.locationIndex}` : null;
                     if (localDocId) {
+                        const pending = this._pendingSubmissions?.get(localDocId);
+                        if (pending && pending.version !== submitContext.version) return;
                         this._localFallbackDocIds = this._localFallbackDocIds || new Set();
                         this._localFallbackDocIds.add(localDocId);
                         if (this._pendingSubmissions?.has(localDocId)) {

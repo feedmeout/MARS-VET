@@ -398,6 +398,8 @@ const SessionLock = {
             status: 'pending',
             version: data.version ?? now
         };
+        // The lesson whose seat record names the writer (firestore.rules, currentReportWriter).
+        if (data.sessionId) doc.sessionId = data.sessionId;
         try {
             await this.db.collection(this.PENDING_COLLECTION).doc(id).set(doc);
             return id;

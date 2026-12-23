@@ -179,6 +179,24 @@ test('a missing button cannot throw and abort the handler', () => {
         d.ctx._onPendingSubmissionFinalized('doc_1', finalDoc())));
 });
 
+test('a different report from the new writer replaces a local Undo for the same station', () => {
+    const d = device({ canWrite: false });
+    let disposed = 0;
+    d.ctx._localFallbackDocIds = new Set(['doc_1']);
+    d.ctx._localFallbackUndo = new Map([['doc_1', { version: 101, strip: { dispose() { disposed++; } } }]]);
+    withDom(d.btn, () => {
+        window.MarsStates = { renderUndoStrip: () => ({ dismiss() {} }) };
+        d.ctx._onPendingSubmissionAppeared('doc_1', finalDoc({ version: 101, recorderStudentId: 'S002' }));
+        assert.equal(disposed, 0, 'local echo');
+        d.ctx._onPendingSubmissionAppeared('doc_1', finalDoc({ version: 99 }));
+        const pending = d.ctx._pendingSubmissions?.get('doc_1');
+        pending?.clear();
+        assert.equal(disposed, 1);
+        assert.equal(pending?.version, 99);
+        assert.equal(d.ctx._localFallbackUndo.size, 0);
+    });
+});
+
 test('the strip and the commit timer are still cleaned up', () => {
     // The one thing the old handler DID do must survive the change.
     const d = device({ canWrite: false });
