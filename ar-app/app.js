@@ -11672,7 +11672,11 @@ class MARSVETApp {
         const hit = this._teamDraftReads[id];
         if (hit && !now && Date.now() - hit.at < 3000) return hit.read;
         const read = db.collection('teamDrafts').doc(id).get(now ? { source: 'server' } : undefined)
-            .then((snap) => ((snap && snap.exists) ? (snap.data() || {}) : null));
+            .then((snap) => {
+                if (!snap || !snap.exists) return null;
+                const fresh = snap.metadata && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
+                return { ...snap.data(), fromServer: !!fresh && this._teamDraftReads[id]?.read === read };
+            });
         this._teamDraftReads[id] = { at: Date.now(), read };
         read.catch(() => { if (this._teamDraftReads[id] && this._teamDraftReads[id].read === read) delete this._teamDraftReads[id]; });
         return read;
@@ -11717,6 +11721,21 @@ class MARSVETApp {
         try { localStorage.setItem('marsvet-response-times', JSON.stringify(this._responseTimes)); } catch (e) { /* the memory copy serves this page */ }
     }
 
+    // The local save and the team's acknowledgement can arrive in either order.
+    _noteSharedDraft(data, published = false) {
+        if (data.teamId !== this._teamChannelKey()) return;
+        const id = this._teamDraftIdFor(data.scenarioId, data.locationIndex);
+        if (published) {
+            if (this._teamDraftReads) delete this._teamDraftReads[id];
+            this._lastSharedDraft = data;
+        }
+        const key = data.scenarioId + '-loc' + data.locationIndex;
+        const held = this.responses?.[data.scenarioId];
+        if (!held || !this._sameAnswers(data, held[key], held[key + '__structured'])) return;
+        const at = this._responseSavedAt(data.scenarioId, key);
+        try { if (at) localStorage.setItem('marsvet-draft-shared-' + id, String(at)); } catch (e) { /* use save times */ }
+    }
+
     /**
      * Put the team's draft for a station on the writer's device when the
      * device's own copy holds none, or an older one. Codex QA on 81b3c3d and
@@ -11725,9 +11744,8 @@ class MARSVETApp {
      * last edit, which then replaced the newer shared answer on reopening
      * and at End.
      *
-     * Newer is by time: the device's last save of the station's draft
-     * (_responseSavedAt) against the draft's `updatedAt`. A copy kept before
-     * save times were recorded stays the device's.
+     * A confirmed copy follows the server even when the next writer's clock
+     * runs slow. Otherwise compare save times and keep an undated local copy.
      *
      * The report the team sent comes with its answers too, to whichever
      * device writes: on another tablet, or for the teammate in the
@@ -11782,6 +11800,8 @@ class MARSVETApp {
         // What the form opened with.
         const base = { ...own(), at: this._responseSavedAt(scenId, key) };
         if (ownHas() && !base.at) return Promise.resolve(false);
+        let shared = false;
+        try { shared = base.at > 0 && Number(localStorage.getItem('marsvet-draft-shared-' + docId)) === base.at; } catch (e) {}
         try {
             if (this._revisionReadOnly()) return Promise.resolve(false);
             if (this._teamChannelKey() === 'noteam') return Promise.resolve(false);
@@ -11844,7 +11864,8 @@ class MARSVETApp {
             // (the station page, then the report), it is taken once.
             const had = this._hasRealWrittenContent(base.text, base.stash);
             const same = had && String(base.text || '') === text;
-            const without = !same && (had ? teamAt > base.at : this._hasRealWrittenContent(text, stash));
+            const confirmed = shared && data.fromServer;
+            const without = !same && (had ? confirmed || teamAt > base.at : this._hasRealWrittenContent(text, stash));
             const draft = docId + '@' + teamAt;
             if (!this._joinedDrafts) this._joinedDrafts = new Set();
             if (typed()) {
@@ -11856,7 +11877,7 @@ class MARSVETApp {
             if (ownHas()) {
                 const ownAt = this._responseSavedAt(scenId, key);
                 if (ownAt && String(own().text || '') === text) { noteSent(); return false; }   // the same answers
-                if (!ownAt || !(teamAt > ownAt)) {                      // the device's copy is as new
+                if (!ownAt || !(teamAt > ownAt || (confirmed && ownAt === base.at))) {
                     // Typed before the draft came, and another station's form
                     // is open by now: the answers join the report as it opens
                     // again (showWritingTask).
@@ -11882,6 +11903,7 @@ class MARSVETApp {
             let stored = true;
             try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { stored = false; }
             this._noteResponseSaved(scenId, key, teamAt || Date.now(), stored);
+            if (stored && data.fromServer) this._noteSharedDraft?.(data);
             if (!sentAt && receipt) this._forgetReportSent(scenId, loc);
             noteSent();
             return true;
@@ -13254,7 +13276,9 @@ class MARSVETApp {
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
             if (form) Object.assign(payload, form);
-            db.collection('teamDrafts').doc(this._teamDraftId()).set(payload).catch((err) => {
+            db.collection('teamDrafts').doc(this._teamDraftId()).set(payload).then(() => {
+                this._noteSharedDraft?.(payload, true);
+            }).catch((err) => {
                 // A silent write failure makes the live view look idle
                 // forever — always leave a trace.
                 console.warn('[Writing] Live draft publish failed:', err);
@@ -15569,6 +15593,11 @@ class MARSVETApp {
         }
 
         this._noteResponseSaved(this.currentScenario.id, draftKey, Date.now(), writeOk);
+        const shared = this._lastSharedDraft;
+        if (writeOk && shared && draftKey === shared.scenarioId + '-loc' + shared.locationIndex) {
+            this._noteSharedDraft(shared);
+            this._lastSharedDraft = null;
+        }
 
         // An explicit Save Draft also sends the queued live broadcast, so
         // the team sees exactly what was saved. Not the silent autosave: it

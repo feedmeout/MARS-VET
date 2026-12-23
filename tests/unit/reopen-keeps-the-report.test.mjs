@@ -176,7 +176,7 @@ const DOC = { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: worn and tor
 
 function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = DOC, writer = true, sent = false, onPage = false,
     formValues = ['', ''], edited = false, loc = 0, station = null, role = 'recorder', receipt = false, form = 'structured', lessonStart = 1000,
-    byHand = false, withdrawn = false, seatRead = null, groups = [], freeText = '', openedAgain = false, reopens = false } = {}) {
+    byHand = false, withdrawn = false, seatRead = null, groups = [], freeText = '', openedAgain = false, reopens = false, fromCache = false } = {}) {
     let reads = 0;
     const store = new Map();
     if (ownAt) store.set('marsvet-response-times', JSON.stringify({ 'tourism-02': { 'tourism-02-loc0': ownAt } }));
@@ -201,7 +201,7 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
     if (ownStash) responses['tourism-02']['tourism-02-loc0__structured'] = ownStash;
     if (ownWords !== undefined) responses['tourism-02']['tourism-02-loc0__userWords'] = ownWords;
     const db = {
-        collection: () => ({ doc: () => ({ get: () => { reads++; return Promise.resolve({ exists: !!teamDoc, data: () => teamDoc }); } }) }),
+        collection: () => ({ doc: () => ({ get: () => { reads++; return Promise.resolve({ exists: !!teamDoc, data: () => teamDoc, metadata: { fromCache } }); } }) }),
     };
     const app = {
         currentScenario: station ? null : { id: 'tourism-02', locations: [{}, {}] },
@@ -254,6 +254,45 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
 }
 
 const STASH = (fields) => ({ fields, checks: [], fieldCount: fields.length, checkCount: 0 });
+
+// The first device's clock is three minutes fast. The second device
+// corrects a shared field before the writer returns to the first one.
+for (const timing of ['before', 'after']) {
+    test('a correction on the slower phone survives an acknowledgement ' + timing + ' autosave', async () => {
+        const values = ['first', '6'];
+        const s = sender({ values, edited: true });
+        const r = recovery({ formValues: values });
+        const app = r.app;
+        const save = loadMethod(APP, 'saveDraft', { ...r.scope, Date: { now: () => 181000 } });
+        app._flashAutosaveIndicator = () => {};
+        app._sameAnswers = loadMethod(APP, '_sameAnswers');
+        if (APP.includes('    _noteSharedDraft(')) app._noteSharedDraft = loadMethod(APP, '_noteSharedDraft', r.scope);
+        s.app._noteSharedDraft = (...args) => app._noteSharedDraft?.(...args);
+        if (timing === 'after') save.call(app, true);
+        s.app._sendDraftNow();
+        await settle();
+        if (timing === 'before') save.call(app, true);
+
+        const reopen = (more = {}) => {
+            const page = recovery({ own: 'A: first B: 6', ownAt: 181000, ownStash: STASH(values),
+                onPage: true, formValues: values, ...more });
+            for (const [k, v] of r.store) page.store.set(k, v);
+            return page;
+        };
+        const cached = reopen({ fromCache: true });
+        assert.equal(await cached.app._recoverDraftFromTeam(), false, 'a cache read cannot replace the local copy');
+        const back = reopen();
+        assert.equal(await back.app._recoverDraftFromTeam({ intoForm: true }), true);
+        assert.deepEqual(back.inputs.map(i => i.value), DOC.fields);
+        const typing = reopen();
+        await typing.typing(({ inputs }) => { inputs[1].value = '8'; });
+        assert.deepEqual(typing.inputs.map(i => i.value), ['worn and torn', '8']);
+        r.inputs[0].value = 'still offline';
+        loadMethod(APP, 'saveDraft', { ...r.scope, Date: { now: () => 182000 } }).call(app, true);
+        const offline = reopen({ own: 'A: still offline B: 6', ownStash: STASH(['still offline', '6']) });
+        assert.equal(await offline.app._recoverDraftFromTeam(), false, 'a later local edit has no acknowledgement');
+    });
+}
 
 // Blur sends the answer before the one-second autosave. A larger draft
 // can exceed quota while the small timestamp still fits.
