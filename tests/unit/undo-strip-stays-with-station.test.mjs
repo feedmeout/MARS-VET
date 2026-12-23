@@ -130,6 +130,38 @@ test('a device already at another station gets no strip for the report', () => {
     assert.equal(app._pendingSubmissions.get('T__s__loc0').timer, 1, 'the commit is scheduled all the same');
 });
 
+test('the only phone on the report finalizes an offline send after acknowledgement', () => {
+    const calls = [], timers = [];
+    const window = {
+        MarsStates: { renderUndoStrip: () => assert.fail('the local strip already owns Undo') },
+        SessionLock: { commitSubmission: (...args) => calls.push(args) },
+    };
+    const app = vm.runInNewContext('({' + method(APP, '_onPendingSubmissionAppeared') + ',' +
+        method(APP, '_showPendingSubmission') + '})', {
+        window, setTimeout: (fn, ms) => timers.push({ fn, ms }),
+    });
+    const id = 'T__s__loc0';
+    app._pendingDocIsForCurrentLocation = () => true;
+    app.currentRole = 'recorder';
+    app._localFallbackDocIds = new Set([id]);
+    app._onPendingSubmissionAppeared(id, { version: 7, recordedAt: null }, { isLive: true });
+    assert.equal(timers.length, 0, 'local echo cannot start a server transaction');
+    const ack = { version: 7, recordedAt: { toMillis: () => Date.now() } };
+    app._onPendingSubmissionAppeared(id, ack, { isLive: true });
+    app._onPendingSubmissionAppeared(id, ack, { isLive: true });
+    assert.equal(timers.length, 1, 'no second phone is needed');
+    assert.equal(timers[0].ms, 30000);
+    app._showPendingSubmission(app._pendingSubmissions.get(id));
+    timers[0].fn();
+    assert.deepEqual(calls, [[id, 7]]);
+    const other = 'T__s__loc1';
+    app._localFallbackDocIds.add(other);
+    app._onPendingSubmissionAppeared(other, ack, { isLive: true });
+    app._localFallbackDocIds.delete(other);
+    timers[1].fn();
+    assert.equal(calls.length, 1, 'a local Undo still in flight cancels the commit');
+});
+
 test('"Share what you saw!" is not shown once the station\'s report is sent', () => {
     const makeEl = () => ({ className: '', id: '', innerHTML: '', textContent: '', style: {}, dataset: {}, appendChild() {}, addEventListener() {} });
     const listeners = {};

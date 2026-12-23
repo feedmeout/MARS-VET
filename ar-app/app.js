@@ -6305,12 +6305,10 @@ class MARSVETApp {
         // stop on this device too. Display only, before any early return.
         if (typeof this._noteTeamReportSent === 'function') this._noteTeamReportSent(data, true);
         if (!window.MarsStates || typeof window.MarsStates.renderUndoStrip !== 'function') return;
-        // A doc the device already committed via the LOCAL fallback:
-        // its optimistic echo (hard-offline) or late server ack (timeout
-        // ordering) must not stack a second, transaction-driven strip over
-        // the live local one — that strip's Undo cannot transact offline and
-        // its countdown parks at 0s forever.
-        if (this._localFallbackDocIds && this._localFallbackDocIds.has(docId)) return;
+        // The local strip owns Undo. The server timestamp starts the commit
+        // timer even when no other teammate has the report open.
+        const local = this._localFallbackDocIds?.has(docId);
+        if (local && !data.recordedAt) return;
         // Ignore echoes of the same version only.
         this._pendingSubmissions = this._pendingSubmissions || new Map();
         const previous = this._pendingSubmissions.get(docId);
@@ -6320,7 +6318,7 @@ class MARSVETApp {
         const remainingMs = meta?.remainingMs ?? window.SessionLock?.PENDING_WINDOW_MS ?? 30000;
         const stripUntil = Date.now() + remainingMs;
         const here = this._pendingDocIsForCurrentLocation(data);
-        const pending = { version: data.version };
+        const pending = { version: data.version, local };
         pending.renderStrip = () => window.MarsStates.renderUndoStrip({
             // WHOSE submission the doc holds, and whether it is MINE.
             //
@@ -6360,6 +6358,7 @@ class MARSVETApp {
         const commit = async () => {
             pending.timer = null;
             if (this._pendingSubmissions.get(docId) !== pending) return; // doc replaced or removed
+            if (local && !this._localFallbackDocIds?.has(docId)) return;
             if (window.SessionLock && typeof window.SessionLock.commitSubmission === 'function') {
                 const result = await window.SessionLock.commitSubmission(docId, pending.version);
                 // Transactions do not queue offline. An unchanged report
@@ -6381,6 +6380,7 @@ class MARSVETApp {
     }
 
     _showPendingSubmission(pending) {
+        if (pending.local) return;
         this._cancelSubmitReview?.();
         pending.strip = pending.renderStrip();
         const ta = document.getElementById('team-response');
