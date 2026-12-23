@@ -802,13 +802,16 @@ student_id, session_number, date, attended, ar_technical_issue,
 used_backup_paper, scaffolding_level, scenario_kind
 ```
 
-`attended` is "the session has events". `ar_technical_issue` and
+`date` and `sessions.session_date` use the Athens calendar day. `attended` is "the session has events". A dashboard session with no loaded
+events stays blank until its read completes. `ar_technical_issue` and
 `used_backup_paper` come from `_getSessionFlags()` and are **`null` unless
 recorded**; `setSessionFlags()` is the only writer and has no UI, so both columns
 are empty in practice — deliberately, so the export does not assert perfect
 protocol fidelity nobody observed. `scaffolding_level` derives from
-`_weekFromSession()` (`weekNumber` → `sessionNumber` → regex on `scenarioId`:
-`/week[_-]?(\d+)/i`, else `/-0?(\d+)$/`). `research-analytics-export.extractWeekNumber()`
+`_weekFromSession()`. Both exporters use week 0 for the training mission
+even when the class is further along. For other sessions the order is
+`weekNumber` → `sessionNumber` → regex on `scenarioId`:
+`/week[_-]?(\d+)/i`, else `/-0?(\d+)$/`. `research-analytics-export.extractWeekNumber()`
 does the same but with `/-0?(\d)$/` — one digit, not one-or-more.
 
 **`scenario_kind`** (`MARSVET_scenarioKind(scenarioId)`), appended to the three
@@ -913,7 +916,8 @@ window, so the winner is often a teammate. The event names the submitter in
 student's session for the same teacher and scenario (the scenario read from
 `data.pendingSubmissionId`, else the committing session's), the latest that
 started at or before the event, so its text, word count and vocabulary count
-with the Recorder's participant id, role and condition. An event whose
+with the Recorder's participant id, role and condition. A conflicting team,
+class or live lesson code disqualifies a candidate session. An event whose
 Recorder has no such session in the read stays where it was logged. Nothing
 stored changes: the hub's grading still reads the one `writing_submission` per
 report. Both pages load `report-credit.js` before the export modules; without
@@ -935,6 +939,9 @@ it each module logs an error and leaves the reports where they were logged.
 | `analysis_longitudinal` | one row per student × session, plus paper-only rows | see below |
 | `manipulation_check` | **one row per team × week** (AR sessions) | see below |
 | `observer_codes` | **one row per team × week × station** (paper arm, where coded) | see below |
+
+The three questionnaire tables and `paper_micro_surveys` keep the original
+UTC submission instant, including milliseconds, in `timestamp`.
 
 **`stations`** (`buildStationRecord`) carries the identifiers, the arm
 (`condition, medium, mechanism`), `week_number, scaffolding_level, station_number`,
@@ -983,6 +990,11 @@ submission's count (a real `0` when the station was reached and left unwritten),
 never the sum. `turn_balance` uses the same Gini over the fixed four-role vector,
 rounded to 3 dp, and returns `null` when no contribution carried a role.
 `consensus_source` is `'decision_events' | 'submission_fallback' | 'none'`.
+For an identified team in a live lesson, `stations` and `learning_analytics` use
+the same official decisions and role contributions on each observed member row.
+Matching requires the same teacher, class, lesson, team, story and station.
+The decision stays on the submitting phone's event stream. Without a reliable
+match, the export retains the evidence on that phone alone.
 
 **`analysis_main`** enumerates the *union* of sessions and questionnaire waves,
 keyed by `_participantKey()` → `anonymizeId()`; records with no resolvable key
@@ -1012,7 +1024,9 @@ missing), cognitive-load means from T2, attendance, station aggregates
 checks against the teachers' records, `arm_check` and `never_joined_class` (below).
 
 Attendance is auditable rather than assumed:
-`sessions_attended` counts **distinct weeks** with a session,
+`sessions_attended` counts **distinct weeks** with a session in the class on
+the latest session. A live join code identifies a lesson and cannot identify the
+class. The same scope applies to the count and the denominator.
 `sessions_expected` is the number of distinct weeks that student's class ran
 (falling back to the weeks run by the student's teacher when the class
 cannot be resolved, and to all sessions only when `teacherUid` is also missing),
@@ -1050,12 +1064,19 @@ and `duplicate_wave_count` and `duplicate_wave_rank` on every response in
 `data-export.js`'s questionnaires CSV.
 
 **`analysis_longitudinal`** emits one row per session with per-session
-aggregates, then a second pass adds a row per (student, week) for paper
+aggregates. The AR totals and flags are empty without an observed AR station.
+Where there are measured decisions, `consensus_reached` asks whether the team
+agreed on all decisions at any one of those stations. A majority counts.
+Only a session with no measured decision uses the presence of a report.
+A second pass adds a row per (student, week) for paper
 micro-surveys that no session row already covered — without that pass the paper
 arm had no row in the repeated-measures table at all. Paper micro-surveys join on
 (student, week) parsed from the kiosk station id
 `paper_<class>_W<week>_S<station>` via `_parsePaperStationId()`; two `null` keys
-never compare equal. `speaking_amount` and `team_discussed` are emitted only when
+never compare equal. A paper-only week retains the kiosk code. Its condition can
+come from a direct questionnaire match or a unique `paperStudentId` link to a
+paper arm in T1, T2 or T3 under the same teacher. Without a match it stays
+`UNKNOWN`. `speaking_amount` and `team_discussed` are emitted only when
 `medium !== 'AR'` **and** a survey was actually found — otherwise `null`, not
 `false`. Both row shapes end with `scenario_kind` (a paper row, keyed by week and
 naming no scenario, is `sequence`).
@@ -1201,6 +1222,39 @@ every page that loads an export module must load it first. It publishes
 | `UNREAD-GRADEBOOK` (discontinuity) | A team with unread activity shows incomplete data in place of a progress figure and calculated grade. The teacher grade remains visible in the CSV. Applies when the dashboard reloads and the teacher exports again. |
 | `UNMEASURED-DASHBOARD` (discontinuity) | An average or share without observations displays a dash or a chart gap. A report without a writing time leaves the time denominator alone. Measured zeros count. Applies when the dashboard reloads and the teacher exports again. |
 | `FIRST-INPUT-ZERO` (discontinuity) | A first input rounded to zero seconds exports as 0. With only milliseconds recorded, the station uses tenths of a second as in learning_analytics. The change applies to new exports, including rows from earlier lessons. |
+| `STATION-RETURN-TIME` (discontinuity) | The duration covers all timed visits to the station within its session, without counting overlapping intervals twice. The last timed exit supplies the end. A zero-second span has an end. The change applies to new exports, including rows from earlier lessons. |
+| `UNMEASURED-LONGITUDINAL` (discontinuity) | An entry with no AR station has null AR counts and flags. Zero and false require an observed AR station. The change applies to new exports, including rows from earlier lessons. |
+| `PAPER-WEEK-ARM` (discontinuity) | A kiosk week can recover its assigned paper arm through the explicit questionnaire link in any wave. The kiosk code stays in the row. The change applies to new exports, including rows from earlier lessons. |
+| `ATTENDANCE-CLASS-WEEKS` (discontinuity) | Session attendance counts distinct weeks for the class on the latest session in both counts. With no class ID the teacher fallback applies even when the lesson has a join code. The change applies to new exports, including rows from earlier lessons. |
+| `ATHENS-STUDY-DAYS` (discontinuity) | Study boundaries, overlap days and lesson dates follow Europe/Athens, including the summer offset. The change applies to new exports, including rows from earlier lessons. |
+| `SURVEY-INSTANT` (discontinuity) | Survey timestamps retain the submission time and milliseconds for all three waves and paper stations. The change applies to new exports, including rows from earlier lessons. |
+| `SESSION-ISSUE-STATUS` (discontinuity) | Without a recorded observation the technical_issues cell is empty. Explicit true and false responses remain distinct. The change applies to new exports, including rows from earlier lessons. |
+| `DASHBOARD-EMPTY-STUDY` (discontinuity) | Dashboard downloads filter local rows for demo data and study days before exporting, even when no real remote rows exist. The change applies to new exports, including rows from earlier lessons. |
+| `EVENT-ORDER-STATION` (discontinuity) | Session tables use event time within a session to select the first input and the last report when a station reopens. The change applies to new exports, including rows from earlier lessons. |
+| `REPORT-CREDIT-LESSON` (discontinuity) | A session with a conflicting team, class or live lesson code cannot receive credit for the report. Without a matching session the existing fallback keeps it on the committing device. The change applies to new exports, including rows from earlier lessons. |
+| `STATION-TEAM-DECISION` (discontinuity) | A measured team decision reaches each observed member at the same live station, including the writer. A report alone no longer overrides a recorded split on a different phone. The change applies to new exports, including rows from earlier lessons. |
+| `STATION-TEAM-BALANCE` (discontinuity) | The four-role turn balance at an identified live station includes contributions across the team phones. A team value repeats on the participating station rows. The change applies to new exports, including rows from earlier lessons. |
+| `UNREAD-ATTENDANCE` (discontinuity) | A session with no loaded events and an incomplete dashboard read has blank attendance. An observed event still establishes attendance. The change applies to new exports, including rows from earlier lessons. |
+| `SIMULTANEOUS-TEAM-SHARES` (discontinuity) | A share by another team with the same role, station and millisecond retains its own row. Replay copies still count once. The change applies to new exports, including rows from earlier lessons. |
+| `DASHBOARD-ROLE-VIEWS` (discontinuity) | The chart shows the share of role card views. A share press no longer adds two more views. Applies when the dashboard reloads and the teacher exports again. |
+| `BOARD-VOCABULARY-HELP` (discontinuity) | The board includes requests for vocabulary help in Hints Used, with the same four actions as the station export. This does not affect scores. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `REPORT-CALENDAR-DATE` (discontinuity) | The same day and month on a service record or deadline count with an optional year, including a dotted date such as 15.3.2025. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-CLOCK-NOTATION` (discontinuity) | Clock blanks recognise the hour and minute in 23h15, 23 15 and 09.00.00 as well as a colon-separated time. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-NUMBER-GROUPS` (discontinuity) | Amounts with a space as the thousands separator count alongside the listed comma form. Room labels, 24/7 service and slash-separated Celsius readings keep their meaning. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-MIXED-MASS` (discontinuity) | The refrigerant blank recognises a charge written as kilograms plus grams, including Greek and English words for the units. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-TIME-LABELS` (discontinuity) | Both pressure readings can be given together with the time before or after each value. The requested clock label selects the pressure. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-READING-DIFFERENCE` (discontinuity) | A temperature or pressure can be accompanied by how far it is above or below normal. The difference no longer substitutes for the measured reading. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `TRAINING-WEEK-ZERO` (discontinuity) | A training mission started after the class advances exports as week 0 with high support. Its telemetry stays separate from a later lesson in the same class week. The change applies to new exports, including rows from earlier lessons. |
+| `SESSION-DECISION-FIRST` (discontinuity) | A hand-in at a station without a vote cannot override measured disagreement elsewhere in that session. The report fallback applies when there are no measured decisions. The change applies to new exports, including rows from earlier lessons. |
+| `REPORT-STAFFING-PERCENT` (discontinuity) | The two Tourism 02 staffing answers accept the thirty percent cut written in words or as a negative change. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-MEASUREMENT-AM-PM` (discontinuity) | A clock such as 6 pm no longer supplies the temperature or pressure. The log can distinguish its two measurements in twelve-hour notation. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-REFERENCE-NUMBERS` (discontinuity) | The reading can follow the test or booking reference, a numbered room, a device label or a date. An alarm code alone cannot supply the temperature. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-TARGET-READING` (discontinuity) | A labelled target before an actual reading does not supply the measured value. An explicit wrong unit before the comparison remains wrong. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-MEASUREMENT-SCALE` (discontinuity) | Measurements on the form also accept equivalent metric scales for pipe length and pressure. The vacuum reading distinguishes Torr and millitorr. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-DEGREE-KEYBOARDS` (discontinuity) | A letter o or ο or a small ring between a digit and F or C carries the same scale as a degree sign. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-WRITTEN-SCALES` (discontinuity) | The room counts out of eight and the rating out of ten read both parts in words or digits. An explicit wrong denominator after the word rooms no longer earns credit. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-NUMBER-SEPARATORS` (discontinuity) | A minus directly after a word keeps its sign. A dash after a room label or between two clock times can introduce the room number or final time. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-ELAPSED-MINUTES` (discontinuity) | The shift report and four fact blanks accept the delay of forty-five minutes in words. A stated delay such as 00:45 can supply elapsed minutes. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1253,7 +1307,7 @@ so for anyone else the selector holds All dates alone. `researchStages` holds no
 teacher set, so a study cuts by days alone.
 
 A chosen study keeps only the records dated on its days, both days included,
-each date read as a calendar day in the exporting browser's time zone; a study
+each date read as a calendar day in `Europe/Athens`; a study
 with one day set is that day, as its card reads. Cut: `sessions` by
 `startTime`, `events` by `timestamp`, the questionnaire waves and the paper
 micro-surveys by `timestamp`, and every table built from them (stations,
@@ -1318,8 +1372,8 @@ appends the same as its last five columns, so a standings snapshot says which
 weights its scores used. Older snapshots and paper entries have no `weights`.
 
 Teams are grouped by roster id, falling back to teacher, class and team name
-when the id is missing. The gradebook names the class and team id alongside
-the name when available. It matches manual grades by team id. A grade carrying
+when the id is missing. The gradebook names the class and adds the team id
+when two labels match. It matches manual grades by team id. A grade carrying
 only a name needs a single team of that name in the export.
 
 **Panels and their arithmetic.**
@@ -1328,12 +1382,14 @@ only a name needs a single team of that name in the export.
   total sessions, words written, avg time and completion rate all read
   `realSessions(allData)` — one exclusion set for the whole row. Completion rate
   is per **team**: `round(teamsCompleted/teamsSeen·100)` where completed means a
-  `scenario_completion` event exists. Avg time = mean `location_duration`
-  in minutes.
+  `scenario_completion` event exists. Average time uses one measured duration
+  per session and station, in minutes. Time on a return visit counts, with
+  overlapping `location_duration` intervals counted once. The station table
+  uses the same elapsed time and the timestamp of the last recorded exit.
 - Collaboration (`updateCollaborativeMetrics`): dedupes by `eventId` first.
   Role-Specific Info Access is the per-role share of
-  `cases_exclusive_info_viewed | cases_info_sharing | rashomon_sharing` events
-  carrying a known role. Info Share Events counts `cases_info_sharing`. Decision
+  `cases_exclusive_info_viewed` events carrying a known role. Sharing a card
+  adds no views. Info Share Events counts `cases_info_sharing`. Decision
   Points counts **distinct** `team::decisionId` pairs from `decision_made`.
 - Language Learning (`updateLanguageLearningMetrics`): `vocabulary_interaction`
   splits on `data.action` — `audio_play` counts as Audio Plays, everything else

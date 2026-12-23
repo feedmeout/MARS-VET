@@ -246,3 +246,24 @@ test('Growth and the local board count only the current team when two classes re
     assert.equal((await lb.getAllTeams())[0].sessionCount, 1);
     assert.ok(storage.getItem('la_session_a'));
 });
+
+test('the class breakdown and CSV count requested vocabulary help in hints used', async () => {
+    const { lb } = board();
+    const session = { teamName: 'Red', scenarioId: 'tourism-02', condition: 'AR_SYMMETRIC' };
+    const requests = ['tap', 'audio_play', 'view', 'definition_expand', 'close'].map(action => ({
+        eventId: action, eventType: 'vocabulary_interaction', data: { locationIndex: 0, action }
+    }));
+    const events = [
+        { eventType: 'scenario_completion', data: {} },
+        { eventType: 'hint_usage', data: { locationIndex: 0, hintType: 'sentence_starter' } },
+        { eventType: 'checklist_tick', data: { locationIndex: 0 } }
+    ];
+    const read = actions => lb.processTeamsForLeaderboard(lb._aggregateTeamsFromSessions([
+        { session, events: events.concat(actions) }
+    ]));
+    const teams = read([...requests, requests[0]]);
+    assert.equal(teams[0].breakdown.hintsUsed, 5);
+    assert.equal(teams[0].compositeScore, read([])[0].compositeScore);
+    lb.getAllTeams = async () => teams;
+    assert.equal((await lb.exportToCSV()).split('\n')[1].split(',')[7], '5');
+});

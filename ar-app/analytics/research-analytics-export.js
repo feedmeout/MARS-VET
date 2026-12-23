@@ -313,7 +313,7 @@ class ResearchAnalyticsExport {
             session_date: this.formatDate(s.startTime),
             session_duration_sec: this.calculateDuration(s.startTime, s.endTime),
             attended: s.attended !== false,
-            technical_issues: s.technicalIssues || false,
+            technical_issues: s.technicalIssues ?? null,
             // Appended: a run of the six-week sequence or of a library
             // extension scenario; week_number stays the class's week.
             scenario_kind: this.scenarioKind(s.scenarioId)
@@ -339,6 +339,7 @@ class ResearchAnalyticsExport {
 
         // Build station-level records
         const stationRecords = [];
+        const teamStation = window.MARSVET_ReportCredit?.teamStations?.(sessions, events);
 
         for (const session of sessions) {
             // Apply filters
@@ -353,7 +354,8 @@ class ResearchAnalyticsExport {
             const stationEvents = this.groupByStation(sessionEvents);
 
             for (const [stationNum, stationData] of Object.entries(stationEvents)) {
-                const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents);
+                const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents,
+                    teamStation?.(stationData));
                 stationRecords.push(record);
             }
         }
@@ -367,7 +369,7 @@ class ResearchAnalyticsExport {
      * - LA metrics are NULL for Paper conditions
      * - professional_vocab_ratio and written_output_text are for ALL conditions
      */
-    buildStationRecord(session, stationNumber, events, sessionEvents) {
+    buildStationRecord(session, stationNumber, events, sessionEvents, teamEvents = events) {
         const condition = this.mapCondition(session.condition);
         const { medium, mechanism } = this.deriveFactors(condition);
         // Unresolved arms are NOT AR, so the 6 AR-only metrics below stay
@@ -380,7 +382,7 @@ class ResearchAnalyticsExport {
         const writingSubmissions = events.filter(e => e.eventType === 'writing_submission');
         const hintUsageEvents = events.filter(e => e.eventType === 'hint_usage');
         const infoSharingEvents = events.filter(e => e.eventType === 'cases_info_sharing');
-        const decisionEvents = events.filter(e => e.eventType === 'decision_made');
+        const decisionEvents = teamEvents.filter(e => e.eventType === 'decision_made');
         // The same canonical list la-module now reads. The literal it replaced was
         // missing cases_collaborative_contribution, the only turn stream that
         // exists in BOTH arms, so turn_balance in stations_export was ~0 for
@@ -390,19 +392,18 @@ class ResearchAnalyticsExport {
             'cases_collaborative_contribution', 'cases_info_sharing', 'decision_vote',
             'cases_turn_taking', 'collaborative_action', 'writing_submission', 'writing_event'
         ];
-        const turnTakingEvents = events.filter(e =>
+        const turnTakingEvents = teamEvents.filter(e =>
             CONTRIBUTION_TYPES.indexOf(e.eventType) !== -1);
         const locationVisit = events.find(e => e.eventType === 'location_visit');
-        const locationDuration = events.find(e => e.eventType === 'location_duration');
+        const timing = this.measuredStationTime(events.filter(e => e.eventType === 'location_duration'));
         const timeToFirstInput = events.find(e => e.eventType === 'time_to_first_input');
 
         // Calculate station timing
-        const stationStartTime = locationVisit?.timestamp || events[0]?.timestamp || null;
-        const stationDuration = locationDuration?.data?.durationSeconds ||
-            this.calculateStationDuration(events);
-        const stationEndTime = stationStartTime && stationDuration
+        const stationStartTime = locationVisit?.timestamp || timing?.start || events[0]?.timestamp || null;
+        const stationDuration = timing?.seconds ?? this.calculateStationDuration(events);
+        const stationEndTime = timing?.end || (stationStartTime && stationDuration != null
             ? new Date(new Date(stationStartTime).getTime() + stationDuration * 1000).toISOString()
-            : null;
+            : null);
 
         // === 6 CORE LA METRICS (AR only - NULL for Paper) ===
 
@@ -785,7 +786,7 @@ class ResearchAnalyticsExport {
             micro_survey_id: s.id,
             station_id: this._paperStationId(s.stationId),
             student_id: this.anonymizeId(s.studentId),
-            timestamp: this.formatDate(s.timestamp),
+            timestamp: s.timestamp ?? null,
             // Manipulation Check
             self_shared_info: s.selfSharedInfo,
             // Turn Balance Proxy
@@ -942,7 +943,7 @@ class ResearchAnalyticsExport {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this.anonymizeId(s.classId),
-                timestamp: this.formatDate(s.timestamp),
+                timestamp: s.timestamp ?? null,
                 age: s.age, gender: s.gender, l1: s.l1,
                 years_english: s.years_english,
                 prior_ar_experience: s.prior_ar_experience,
@@ -971,7 +972,7 @@ class ResearchAnalyticsExport {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this.anonymizeId(s.classId),
-                timestamp: this.formatDate(s.timestamp),
+                timestamp: s.timestamp ?? null,
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
                 wtc_meaning_total: score.wtc_meaning_total,
@@ -1005,7 +1006,7 @@ class ResearchAnalyticsExport {
                 response_id: s.id,
                 student_id: this.anonymizeId(s.studentId),
                 class_id: this.anonymizeId(s.classId),
-                timestamp: this.formatDate(s.timestamp),
+                timestamp: s.timestamp ?? null,
                 ...this._waveItemColumns(s),
                 sflcas_total: score.sflcas_total,
                 wtc_meaning_total: score.wtc_meaning_total,
@@ -1454,7 +1455,8 @@ class ResearchAnalyticsExport {
                 if (!weeksByTeacher.has(s.teacherUid)) weeksByTeacher.set(s.teacherUid, new Set());
                 weeksByTeacher.get(s.teacherUid).add(w);
             }
-            const cls = s.classId || s.classCode;
+            // A live join code changes at each lesson.
+            const cls = s.classId;
             if (!cls) continue;
             const classKey = `${s.teacherUid || ''}|${cls}`;
             if (!weeksByClass.has(classKey)) weeksByClass.set(classKey, new Set());
@@ -1491,12 +1493,13 @@ class ResearchAnalyticsExport {
             // Calculate session-level aggregates. Distinct WEEKS, not raw
             // session count: a student who reloaded mid-lesson has two session
             // docs for one week and must not read as twice as present.
+            const cls = latest && latest.classId;
             const weeksAttended = new Set();
             for (const s of studentSessions) {
+                if (cls && s.classId !== cls) continue;
                 const w = weekOf(s);
                 if (w !== null) weeksAttended.add(w);
             }
-            const cls = latest && (latest.classId || latest.classCode);
             const expectedWeeks = (cls && weeksByClass.get(`${latest.teacherUid || ''}|${cls}`))
                 || (teacherUid ? weeksByTeacher.get(teacherUid) || new Set() : weeksOverall);
             let sessionsAttended = weeksAttended.size;
@@ -1618,7 +1621,7 @@ class ResearchAnalyticsExport {
                 student_id: this.anonymizeId(latest?.participantId || pretest?.studentId || posttest?.studentId || delayed?.studentId),
                 // Questionnaires also carry the class and owner for survey-only rows.
                 team_id: this.teamIdOf(latest),
-                class_id: this.anonymizeId(latest?.classId || latest?.classCode ||
+                class_id: this.anonymizeId(latest?.classId ||
                                            pretest?.classId || posttest?.classId || delayed?.classId),
                 // The teacher's TCH#. It was empty on every row: a Firebase
                 // uid only translates through PseudonymisedIds' teacher map,
@@ -1927,6 +1930,7 @@ class ResearchAnalyticsExport {
         // condition is recorded, and the paper pass at the end needs them.
         let pretests = await this.getPretestSurveys(options);
         let posttests = await this.getPosttestSurveys(options);
+        posttests = posttests.concat(await this.getDelayedSurveys(options));
         const own = await this._ownSurveyFilter(sessions, null, [...pretests, ...posttests]);
         if (own) {
             paperSurveys = paperSurveys.filter(own);
@@ -1967,17 +1971,20 @@ class ResearchAnalyticsExport {
             // Aggregate station metrics for the session
             const avgWordCount = this.calculateMean(sessionStations.map(s => s.word_count));
             const avgTurnBalance = this.calculateMean(sessionStations.map(s => s.turn_balance));
-            const totalInfoSharing = sessionStations.reduce((sum, s) =>
-                sum + (s.info_sharing_events || 0), 0);
-            // The dedupe seam — the corrected total beside the raw one, for
-            // the same condition-correlated reason as analysis_main.
-            const totalInfoSharingDeduped = sessionStations.reduce((sum, s) =>
-                sum + (s.info_sharing_events_deduped || 0), 0);
-            const infoSharingDoubleCounted =
-                sessionStations.some(s => s.info_sharing_double_counted === true);
-            const totalHintsUsed = sessionStations.reduce((sum, s) =>
-                sum + (s.hints_used || 0), 0);
-            const anyConsensus = sessionStations.some(s => s.consensus_reached === true);
+            const measured = medium === 'AR' && sessionStations.length > 0;
+            const totalInfoSharing = measured ? sessionStations.reduce((sum, s) =>
+                sum + (s.info_sharing_events || 0), 0) : null;
+            // Keep the deduped total alongside the raw total.
+            const totalInfoSharingDeduped = measured ? sessionStations.reduce((sum, s) =>
+                sum + (s.info_sharing_events_deduped || 0), 0) : null;
+            const infoSharingDoubleCounted = measured
+                ? sessionStations.some(s => s.info_sharing_double_counted === true) : null;
+            const totalHintsUsed = measured ? sessionStations.reduce((sum, s) =>
+                sum + (s.hints_used || 0), 0) : null;
+            // Use the report fallback only in a session without decisions.
+            const decisions = sessionStations.filter(s => s.consensus_source === 'decision_events');
+            const evidence = decisions.length ? decisions : sessionStations;
+            const anyConsensus = measured ? evidence.some(s => s.consensus_reached === true) : null;
             const avgProfessionalVocabRatio = this.calculateMean(
                 sessionStations.map(s => s.professional_vocab_ratio)
             );
@@ -2248,13 +2255,15 @@ class ResearchAnalyticsExport {
         const events = await this.getEvents(dateRange);
         const sessions = await this.getSessions({ dateRange });
         const stationRecords = [];
+        const teamStation = window.MARSVET_ReportCredit?.teamStations?.(sessions, events);
 
         for (const session of sessions) {
             const sessionEvents = events.filter(e => e.sessionId === session.sessionId);
             const stationEvents = this.groupByStation(sessionEvents);
 
             for (const [stationNum, stationData] of Object.entries(stationEvents)) {
-                const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents);
+                const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents,
+                    teamStation?.(stationData));
                 stationRecords.push(record);
             }
         }
@@ -2311,7 +2320,7 @@ class ResearchAnalyticsExport {
                 session_date: this.formatDate(session.startTime),
                 session_duration_sec: this.calculateDuration(session.startTime, session.endTime),
                 attended: session.attended !== false,
-                technical_issues: session.technicalIssues || false,
+                technical_issues: session.technicalIssues ?? null,
                 stations_completed: Math.min(stationsCompleted, 2), // Max 2 per session
                 // Appended (scenarioKind): sequence or library extension.
                 scenario_kind: this.scenarioKind(session.scenarioId)
@@ -2897,7 +2906,9 @@ class ResearchAnalyticsExport {
         }
 
         // The chosen study's days (setStudyScope); allDates for the overlap list.
-        return options.allDates ? sessions : this._cutToStudy(sessions, 'startTime');
+        const selected = options.allDates ? sessions : this._cutToStudy(sessions, 'startTime');
+        // Training can start in any class week. Keep its telemetry in week zero.
+        return selected.map(s => /^week0-/.test(s.scenarioId) ? { ...s, weekNumber: 0 } : s);
     }
 
     /**
@@ -3253,13 +3264,15 @@ class ResearchAnalyticsExport {
         const events = await this.getEvents(options.dateRange);
         const sessions = await this.getSessions(options);
         const stationRecords = [];
+        const teamStation = window.MARSVET_ReportCredit?.teamStations?.(sessions, events);
 
         for (const session of sessions) {
             const sessionEvents = events.filter(e => e.sessionId === session.sessionId);
             const stationEvents = this.groupByStation(sessionEvents);
 
             for (const [stationNum, stationData] of Object.entries(stationEvents)) {
-                const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents);
+                const record = this.buildStationRecord(session, parseInt(stationNum), stationData, sessionEvents,
+                    teamStation?.(stationData));
                 // Analysis only. The exported station table never receives this join key.
                 record.participantKey = this._participantKey(session.participantId, session.teacherUid);
                 stationRecords.push(record);
@@ -3479,6 +3492,27 @@ class ResearchAnalyticsExport {
         return grouped;
     }
 
+    // Each duration ends at its event. A resumed clock can overlap an earlier reading.
+    measuredStationTime(durations) {
+        const spans = [];
+        for (const e of durations) {
+            const seconds = e.data?.durationSeconds;
+            if (!Number.isFinite(seconds)) continue;
+            const end = Date.parse(e.timestamp);
+            if (!Number.isFinite(end)) return { seconds, end: null };
+            spans.push({ start: end - seconds * 1000, end });
+        }
+        if (!spans.length) return null;
+        spans.sort((a, b) => a.start - b.start);
+        let last = -Infinity, elapsed = 0;
+        for (const span of spans) {
+            elapsed += Math.max(0, span.end - Math.max(last, span.start));
+            last = Math.max(last, span.end);
+        }
+        return { seconds: Math.round(elapsed / 1000),
+            start: new Date(spans[0].start).toISOString(), end: new Date(last).toISOString() };
+    }
+
     calculateStationDuration(events) {
         if (!events || events.length === 0) return null;
         const timestamps = events
@@ -3557,11 +3591,19 @@ class ResearchAnalyticsExport {
      * @private
      */
     _conditionForStudent(studentKey, pretests, posttests) {
+        const links = new Map();
         for (const rows of [pretests || [], posttests || []]) {
             for (const r of rows) {
                 if (this._participantKey(r.studentId, r.teacherUid) === studentKey && r.condition) return r.condition;
+                // Only an explicit, unambiguous link to a device-independent kiosk code supplies an arm.
+                if (!r.teacherUid || !/^P_[0-9a-f]{8}$/.test(r.paperStudentId) ||
+                    this._participantKey(r.paperStudentId, r.teacherUid) !== studentKey) continue;
+                const id = this._participantKey(r.studentId, r.teacherUid);
+                const arm = this.mapCondition(r.condition);
+                if (id && this.deriveFactors(arm).medium === 'PAPER') links.set(`${id}|${arm}`, arm);
             }
         }
+        if (links.size === 1) return links.values().next().value;
         return undefined;
     }
 
@@ -3811,9 +3853,10 @@ class ResearchAnalyticsExport {
     formatDate(timestamp) {
         if (!timestamp) return null;
         try {
+            const sw = window.MARSVET_StudyWindows;
+            if (sw) return sw.dayOf(timestamp) || null;
             const date = timestamp?.toDate?.() || new Date(timestamp);
-            // Format: YYYY-MM-DD
-            return date.toISOString().split('T')[0];
+            return Number.isFinite(date.getTime()) ? date.toLocaleDateString('sv-SE', { timeZone: 'Europe/Athens' }) : null;
         } catch {
             return null;
         }
@@ -3948,7 +3991,7 @@ class ResearchAnalyticsExport {
             icl_mean: 'Cognitive load: intrinsic, mean',
             ecl_mean: 'Cognitive load: extraneous, mean',
             gcl_mean: 'Cognitive load: germane, mean',
-            sessions_attended: 'Sessions attended',
+            sessions_attended: 'Distinct weeks attended in the class of the latest session, or weeks marked present in the paper register',
             sessions_expected: 'Distinct weeks for the class, then the teacher, then all sessions, or weeks recorded for the student in the paper log',
             attendance_rate: 'Attendance rate (attended / expected)',
             attendance_source: 'Where attendance was read from (AR sessions vs paper log)',
@@ -3980,7 +4023,7 @@ class ResearchAnalyticsExport {
             info_sharing_events: 'Information-sharing acts — AR ARMS ONLY',
             info_sharing_events_deduped: 'As above, dedupe-seam duplicates collapsed — AR ARMS ONLY',
             hints_used: 'Scaffolding hints opened — AR ARMS ONLY',
-            consensus_reached: 'Team reached unanimity on the week\'s decisions — AR ARMS ONLY',
+            consensus_reached: 'Agreement on all decisions at any station, or a report if no decisions — AR ARMS ONLY',
             professional_vocab_ratio: 'Professional-vocabulary ratio — AR ARMS ONLY',
             speaking_amount: 'SELF-REPORTED speaking amount, 1-5 — PAPER ARMS ONLY',
             team_discussed: 'SELF-REPORTED "the team discussed it" — PAPER ARMS ONLY',

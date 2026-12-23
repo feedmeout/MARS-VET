@@ -112,6 +112,13 @@ test('words, list marks and rooms beside a reading leave the mark as it is', () 
     check('hvac-refrigeration-04', 2, 23, ['301/302', '301/302/303'], ['301/402']);
 });
 
+test('a list or an amount still mentions the terms in an open explanation', () => {
+    const { CASES } = loadUmd(['ar-app/js/answer-match.js', 'ar-app/js/cases-framework.js']);
+    assert.equal(CASES._gradeOpenBlank('Inspect 105/201', ['105', '201']), 1);
+    assert.equal(CASES._gradeOpenBlank('18,500 euros', ['18', '500']), 1);
+    assert.equal(CASES._gradeOpenBlank('Inspect 1051', ['105']), 0.5);
+});
+
 test('a clock or decimal cannot supply a different numeric answer by accident', () => {
     check('tourism-02', 1, 7,
         ['45 minutes late', '10:45', '10.45', '10:45:00', '45,0 minutes'], ['09:45', '18:45', '0.45', '45,5']);
@@ -156,4 +163,145 @@ test('keyboard lookalikes and typographic forms preserve the same answer', () =>
 test('the gasket and the priority area accept the equivalent classroom wording', () => {
     check('hvac-refrigeration-01', 1, 7, ['Lower edge', 'at the bottom'], ['upper edge']);
     check('hvac-refrigeration-04', 2, 23, ['3ος όροφος', '3ο όροφο', '3rd floor'], ['4ος όροφος']);
+});
+
+test('the day and month survive local date notation with an optional year', () => {
+    check('hvac-refrigeration-03', 1, 1, ['15.3.25', '15.3.2025', '15-03-2025', '15/03/25'],
+        ['15.4.2025', '15-04-2025', '15.30.2025']);
+    check('hvac-refrigeration-03', 1, 7, ['29.3.2026', '29-3-26'], ['28.3.2026']);
+    check('tourism-x1', 1, 2, ['19.5.2025', '19.05', '19.5'], ['19.6.25', '19.45']);
+    check('tourism-04', 1, 8, ['05/10/2026', '30.9.26', '18.10.2026'], ['19.10.26']);
+    check('tourism-x1', 2, 3, ['4/10'], ['4.10']);
+});
+
+test('common clock notations give the same reading without matching a different minute', () => {
+    check('tourism-01', 1, 4, ['23h15', '23 15', '23.15.00'], ['23h50', '23.16.00', '23 16']);
+    check('tourism-01', 2, 14, ['09.00.00', 'at 9h00', '9 πμ'], ['09.15.00', '9 μμ']);
+    check('hvac-refrigeration-02', 1, 9, ['02.47.00', '2h47'], ['02.48.00', '2h47x0']);
+});
+
+test('number groups keep the meaning of a listed amount, a room label or a temperature list', () => {
+    check('tourism-02', 1, 6, ['The fee was €18 500 including the technician.', '18 500,00 ευρώ'],
+        ['18 501', '18 500,70']);
+    check('tourism-01', 1, 9, ['Room -507', 'Room –507', 'Δωμάτιο -507'], ['Room -508']);
+    check('tourism-01', 1, 14, ['24/7 desk'], ['24/8']);
+    check('hvac-refrigeration-03', 1, 11, ['32/24 °C'], ['32/24 °F', '31/25 °C']);
+    check('hvac-refrigeration-03', 2, 15, ['28/29/30 °C', '28/30 C'], ['27/31 C']);
+});
+
+test('the refrigerant charge can be expressed in kilograms and grams together', () => {
+    check('hvac-refrigeration-x1', 2, 7,
+        ['4 kg and 200 g', '4 kg 200 grams', '4,200 grams', '4.200 grams', '4 200 g',
+            '4 κιλά και 200 γραμμάρια', '4 kg + 100 g', '4 kilograms and 300 grams'],
+        ['4 kg and 20 g', '4 kg 400 grams', '4,400 grams', '4 κιλά και 350 γραμμάρια', '4.2 grams']);
+});
+
+test('a clock can label the pressure on either side of the reading', () => {
+    const readings = [
+        'At 08:00 it was 30 bar. At 09:00 it is 27.5 bar.',
+        '08.00 30 bar, 09.00 27.5 bar',
+        '30 bar at 08:00, 27.5 bar at 09:00',
+        '30 (08:00), 27.5 (09:00)',
+        '27,5 μπαρ στις 9:00 και 30 μπαρ στις 8:00',
+        '08:00 - 30 bar, 09:00 - 27.5 bar'
+    ];
+    const swapped = ['27.5 bar at 08:00, 30 bar at 09:00', '08.00 27.5 bar, 09.00 30 bar'];
+    check('hvac-refrigeration-x1', 1, 3, readings, [...swapped, '08:00 −30 bar']);
+    check('hvac-refrigeration-x1', 1, 4, readings, [...swapped, '09:00 -27.5 bar']);
+    check('hvac-refrigeration-01', 1, 3, ['at 09.30 the reading is 6 °C'], ['at 06.00 the reading is 9 °C']);
+});
+
+test('the difference from normal cannot take the place of the reading', () => {
+    check('hvac-refrigeration-01', 1, 3,
+        ['6 °C - 2 °C above normal', '6°C — 2 degrees too warm', '2 °C above normal, measured 6 °C', '6 above zero'],
+        ['6 °C above normal, measured 10 °C', '6 °C - 12 °C']);
+    check('hvac-refrigeration-01', 2, 3,
+        ['pressure was 22 bar - 4 above normal', '22 bar – 7 bar too high', '4 bar too high, now 22 bar'],
+        ['22 bar - 32 bar', '22 bar too high, now 40 bar']);
+});
+
+test('the staffing cut can be written as a fall of thirty percent or a signed change', () => {
+    for (const blank of [7, 10]) {
+        check('tourism-02', 2, blank,
+            ['Funding fell by thirty percent', 'thirty per cent', 'τριάντα τοις εκατό', '−30%', 'Funding -30 %'],
+            ['−40%', '3.30%', 'thirteen percent']);
+    }
+    check('hvac-refrigeration-03', 2, 7, ['30°C'], ['−30°C']);
+});
+
+test('AM and PM identify a time even when the minutes are omitted', () => {
+    check('hvac-refrigeration-01', 1, 3,
+        ['At 9 am it reads 6°C', '10 a.m. 6° C', 'at 2pm we saw 6 C', 'Στις 9 π.μ. είδαμε 6 βαθμούς Κελσίου.'],
+        ['at 6 pm it read 9 °C', '6am 2°C', '6 μ.μ. η θερμοκρασία ήταν 9']);
+    const log = ['8am 30 bar, 9am 27.5 bar', '30 bar at 8 am, 27.5 bar at 9 am', '8:00 AM 30, 9:00 AM 27,5'];
+    const swapped = ['27.5 bar at 8 am, 30 bar at 9 am'];
+    check('hvac-refrigeration-x1', 1, 3, log, swapped);
+    check('hvac-refrigeration-x1', 1, 4, log, swapped);
+});
+
+test('record numbers, equipment labels and dates identify the reading without replacing it', () => {
+    check('hvac-refrigeration-x1', 1, 3,
+        ['TR-114: 30 bar', 'Test TR-114: 30', 'TR-114 30 at 8 am', 'TR-114 – 30 bar', '30 bar - TR-114'],
+        ['TR-114: 27.5 bar', 'TR-114: 30 psi', 'TR-114 −30 bar']);
+    check('hvac-refrigeration-x1', 2, 7, ['4,2 kg - R-448A'], ['4.2 g - R-448A']);
+    check('hvac-refrigeration-x1', 1, 4, ['On TR-114 I found 27,5 bar.'], ['TR-114: 30 bar']);
+    check('hvac-refrigeration-02', 1, 4, ['E07: +8 °C'], ['E07: +10 °C', 'E07']);
+    check('hvac-refrigeration-01', 1, 3,
+        ['Cabinet #1: 6', 'Sensor 2 showed 6 °C', 'Reading 1: 6°C', '14 May, the cabinet reads 6°C',
+            '6, not 4 °C', 'Reading 6 instead of 4 °C', 'Display 1: 6 C', '15/3 the temperature was 6 °C'],
+        ['Sensor 6 showed 10°C', 'Cabinet #6: 4', '6 May, the cabinet reads 10°C']);
+    check('hvac-refrigeration-04', 2, 4, ['Floor 1: 6', '1st floor, 6 rooms'], ['Floor 6: 1']);
+    check('tourism-01', 1, 5, ['Room 507: 5', 'AFG-HR-23415: 5 nights'], ['Room 5: 4 nights']);
+});
+
+test('the target can precede the current reading in the same report', () => {
+    check('hvac-refrigeration-01', 1, 3,
+        ['Target: 2-4 C. Reading: 6 C.', 'The target is 2–4 degrees but it reads 6°C.',
+            'Στόχος 2–4°C, τώρα 6°C', '6°C instead of 4°C', '6°C with a target of 4°C'],
+        ['Target 6°C, now 9°C', '6°F instead of 6°C', 'The target is 6°C but it reads 10°C.']);
+    check('hvac-refrigeration-02', 1, 4,
+        ['Target -18, current +8 °C', 'It should be −18 °C but it is +8 °C.', 'The target is −18°C, actual +8°C.'],
+        ['Target 8, current -18 °C', 'Actual 8°F, target 8°C']);
+});
+
+test('the same quantity can be recorded on another decimal scale', () => {
+    check('hvac-refrigeration-04', 1, 12,
+        ['1800 cm', '18,000 mm', '18000 mm', '18.000 mm', '18 000 mm'], ['18 mm', '1800 mm', '18 cm']);
+    check('hvac-refrigeration-01', 2, 3,
+        ['2.2 MPa', '2200 kPa', '2 200 kPa', '2200000 Pa', '2,200,000 Pa', '22000 mbar', '2,1 MPa to 2.3 MPa',
+            '2100–2300 kPa', '2.1 MPa to 2.3', '2.1 MPa to 2300 kPa'],
+        ['22 kPa', '22 MPa', '21–23 kPa', '2100–2500 kPa', '2.2 MPa to 3.2 MPa', '2,000 kPa']);
+    check('hvac-refrigeration-x1', 2, 1,
+        ['0.92 mmHg', '0,920 Torr', '920 mTorr', '920 μm Hg'], ['920 Torr', '920 mm Hg', '920 mmHg', '920 mm']);
+    check('hvac-refrigeration-x1', 2, 7, ['4.200 g', '4100 grams'], ['4.2 g', '42 g']);
+});
+
+test('a degree typed with a keyboard lookalike still carries the temperature scale', () => {
+    check('hvac-refrigeration-01', 1, 3, ['6oC', '6οC', '6˚C', '6⁰C', '6◦ C'],
+        ['6oF', '6οF', '6˚F', '6⁰F', '6◦ F']);
+    check('hvac-refrigeration-02', 1, 11, ['−17οC'], ['−17οF']);
+    check('hvac-refrigeration-04', 2, 4, ['6 of 8'], ['6 of 10']);
+});
+
+test('both parts of the room count or rating can be written in words', () => {
+    for (const blank of [4, 7]) {
+        check('hvac-refrigeration-04', 2, blank,
+            ['Six of eight', 'six of 8', 'six out of eight', '6 rooms out of 8', 'έξι στα οκτώ', 'έξι από 8 δωμάτια'],
+            ['6 of ten rooms', '6 rooms out of 10', 'six out of ten', '8 of 8', '6 από 10 δωμάτια']);
+    }
+    check('tourism-x1', 1, 1, ['four out of ten', 'τέσσερα στα δέκα', 'four of 10'], ['four of five', 'fourteen of ten']);
+});
+
+test('a clock separator or a room label differs from a minus attached to a temperature', () => {
+    check('hvac-refrigeration-03', 2, 7, ['Temp 29°C'], ['Temp−29°C', 'Θερμοκρασία−29°C']);
+    check('tourism-02', 1, 7, ['10:00–10:45', '10:00-10:45', 'At 10:45'], ['10:00–10:15', '09:45']);
+    check('tourism-01', 1, 9, ['Room no. –507', 'Room No -507', 'Rm. –507', 'Room 507'], ['Room no. –508']);
+});
+
+test('the coffee delay is a duration, distinct from a clock with the same minutes', () => {
+    for (const blank of [7, 9, 10, 11, 12]) {
+        check('tourism-02', 1, blank,
+            ['Forty-five minutes late', 'forty five minutes', 'σαράντα πέντε λεπτά', 'The delay was 00:45', '0:45 late'],
+            ['Served at 00:45', '09:45 am', 'forty minutes late', 'Delay: 00:35']);
+    }
 });

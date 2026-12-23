@@ -2323,7 +2323,7 @@
             // into the suggested grade. The numbers are what
             // cases-framework.js gives for the text above.
             store.events[REPORT_EVENT + '_check'] = envelope(REPORT_EVENT + '_check', 'cases_info_integration_validation', {
-                locationIndex: 0, score: 0.7910714285714285, graded: 'answers', answerMatchVersion: 7,
+                locationIndex: 0, score: 0.7910714285714285, graded: 'answers', answerMatchVersion: 22,
                 factualCorrect: 5, factualTotal: 5, openEarned: 6, openTotal: 7,
                 integrationMatched: 1, integrationTotal: 4,
                 missingElements: ['narrator', 'recorder', 'critic'].map(function (role) {

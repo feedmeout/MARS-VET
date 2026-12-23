@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { repoSource, fn, loadMV } from './source.mjs';
+import { repoSource, fn, loadMV, loadUmd } from './source.mjs';
 
 const src = repoSource('ar-app/analytics/teacher-dashboard.html');
 
@@ -64,6 +64,25 @@ test('same-named teams have independent completion, live rows and grades', () =>
         }
         const metrics = d.computeTeamGradeMetrics(data);
         assert.deepEqual(Array.from(metrics, m => [m.completionPct, m.writingScore, m.grade]), [[100, 100, 15], [50, 20, 6]]);
+    }
+});
+
+test('the class identifies a team on its own and matching labels still distinguish two teams', () => {
+    const first = session('demo-team-A', 'B2', [report(0)]);
+    const second = session('demo-team-B', 'B2', [report(1)]);
+    const d = dashboard([]);
+    for (const data of [[first], [first, second]]) {
+        d.updateTeamTable(data);
+        d.updateGradesTable(data);
+        for (const table of ['team-table-body', 'grades-table-body']) {
+            const html = d.get(table).innerHTML;
+            assert.match(html, /B2/);
+            if (data.length === 1) assert.doesNotMatch(html, /demo-team-/);
+            else {
+                assert.match(html, /demo-team-A/);
+                assert.match(html, /demo-team-B/);
+            }
+        }
     }
 });
 
@@ -222,7 +241,7 @@ test('no observations leave a rate empty, observed zeros still count', () => {
     const rows = [session('T001', 'B2', [
         report(0, 60, { timeSpentSeconds: 240, professionalVocabRatio: 0, typeTokenRatio: 0.6 }),
         { eventType: 'scaffolding_selection', data: { level: 'low' } },
-        { eventType: 'cases_info_sharing', data: { role: 'critic' } }
+        { eventType: 'cases_exclusive_info_viewed', data: { role: 'critic' } }
     ]), session('T002', 'B9', [report(0, 90)])];
     d.updateLanguageLearningMetrics(rows);
     d.updateScaffolding(rows);
@@ -235,4 +254,64 @@ test('no observations leave a rate empty, observed zeros still count', () => {
     rows[1].events[0].data.timeSpentSeconds = 0;
     d.updateCharts(rows);
     assert.deepEqual([...d.writingChart.data.datasets[1].data], [2, null]);
+});
+
+test('average station time combines repeated visits before averaging', () => {
+    const duration = (locationIndex, durationSeconds, minute) => ({
+        eventType: 'location_duration', data: { locationIndex, durationSeconds },
+        timestamp: new Date(Date.parse(now) + minute * 60000).toISOString()
+    });
+    const data = [session('T001', 'B2', [duration(0, 240, 4), duration(1, 180, 7), duration(0, 120, 9)])];
+    const d = dashboard(data);
+    d.window.ResearchAnalyticsExport = loadUmd('ar-app/analytics/research-analytics-export.js').ResearchAnalyticsExport;
+    d.tdT = k => k === 'td.kpi.avgTimeFmt' ? '{n}m' : k;
+    d.updateStats(data);
+    assert.equal(d.get('stat-avg-time').textContent, '5m');
+});
+
+test('a demo-only dashboard keeps sample rows out of both the bundle and the study cut', () => {
+    const d = dashboard([]);
+    const store = new Map();
+    const localStorage = { getItem: key => store.get(key) || null };
+    const exportWin = loadUmd(['ar-app/js/shared/mv-core.js', 'ar-app/js/pseudonymised-ids.js',
+        'ar-app/analytics/study-windows.js', 'ar-app/analytics/report-credit.js', 'ar-app/analytics/data-export.js'],
+    { localStorage, console: { log() {}, warn() {}, error() {} } });
+    d.localStorage = localStorage;
+    d.safeParseStored = exportWin.safeParseStored;
+    d.LA_DEMO_IDS_KEY = 'la_demo_session_ids';
+    const sample = session('T001', '001', [report(0)], { sessionId: 'demo_1', startTime: now });
+    const real = session('T002', '002', [report(1)], { sessionId: 'real', startTime: '2026-03-10T09:00:00Z' });
+    store.set(d.LA_DEMO_IDS_KEY, '["demo_1"]');
+    store.set('la_session_demo_1', JSON.stringify(sample));
+    store.set('la_session_real', JSON.stringify(real));
+    store.set('la_sessions', '["demo_1"]');
+    for (const name of ['visibleLocalSessionIds', 'readLocalSessionData', 'stripDemoSessions', 'getExportSessions']) {
+        vm.runInContext(fn(src, name), d);
+    }
+    const bundle = study => JSON.parse(exportWin.DataExport.exportAllTables('json',
+        exportWin.MARSVET_StudyWindows.cutRecords(d.getExportSessions(), study)));
+    for (const merged of [[], [sample]]) {
+        d._lastMergedData = merged;
+        assert.equal(bundle().session_log.length, 0);
+        assert.equal(bundle().learning_analytics.length, 0);
+    }
+    d._lastMergedData = [];
+    store.set('la_sessions', '["demo_1","real"]');
+    assert.equal(bundle().session_log.length, 1);
+    assert.equal(bundle({ from: '2026-04-01', to: '2026-04-02' }).session_log.length, 0);
+});
+
+test('sharing once leaves the two roles that opened their own evidence at one view apiece', () => {
+    const d = dashboard([]);
+    const read = role => ({ eventId: role, eventType: 'cases_exclusive_info_viewed', data: { role, locationIndex: 0 } });
+    const shared = { eventId: 'share', eventType: 'cases_info_sharing', data: { role: 'navigator', locationIndex: 0 } };
+    const story = { eventId: 'story', eventType: 'rashomon_sharing', data: { role_shared: 'navigator', location_index: 0 } };
+    d.updateCollaborativeMetrics([session('T001', 'B2', [read('navigator'), shared, story, { ...shared }]),
+        session('T001', 'B2', [read('critic')])]);
+    assert.equal(d.get('role-access-navigator-pct').textContent, '50%');
+    assert.equal(d.get('role-access-critic-pct').textContent, '50%');
+    assert.equal(d.get('stat-info-shares').textContent, 1);
+    d.updateCollaborativeMetrics([session('T001', 'B2', [shared, story])]);
+    assert.equal(d.get('role-access-navigator-pct').textContent, '—');
+    assert.equal(d.get('stat-info-shares').textContent, 1);
 });

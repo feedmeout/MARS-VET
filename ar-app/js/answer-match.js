@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 2811 accept alternatives; 348 of the
+ * The authored catalogue contains 2834 accept alternatives; 350 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -91,6 +91,15 @@
     // Units may be omitted on the form. An explicit one must agree with the blank.
     const OTHER_TEMPERATURE = /^(?:(?:[°º]|degrees?|deg\.?|βαθμοι)?\s*(?:f|fahrenheit|φαρεναιτ|k|kelvin|κελβιν)|℉)(?!\p{L})/u;
     const UNITS = [
+        // Optional factors convert a reported quantity to the form's unit.
+        ['bar', /^mpa(?!\p{L})/u, 10],
+        ['bar', /^kpa(?!\p{L})/u, 0.01],
+        ['bar', /^pa(?!\p{L})/u, 0.00001],
+        ['bar', /^mbar(?!\p{L})/u, 0.001],
+        ['microns', /^(?:torr|mm\s*hg)(?!\p{L})/u, 1000],
+        ['microns', /^mtorr(?!\p{L})/u],
+        ['m', /^cm(?!\p{L})/u, 0.01],
+        ['m', /^mm(?!\p{L})/u, 0.001],
         ['other', OTHER_TEMPERATURE],
         ['°C', /^(?:(?:[°º]|degrees?)\s*(?:c|celsius)?|℃|celsius|c|βαθμοι κελσιου)(?!\p{L})/u],
         ['bar', /^(?:bars?|μπαρ)(?!\p{L})/u],
@@ -99,11 +108,11 @@
         ['m', /^(?:m|metres?|meters?|μετρα|μ)(?!\p{L})/u],
         ['microns', /^(?:microns?|μm|μικρον)(?!\p{L})/u],
         ['kg', /^(?:kg|kilograms?|kilos?|κιλα)(?!\p{L})/u],
-        ['g', /^(?:g|grams?|γραμμαρια)(?!\p{L})/u],
+        ['kg', /^(?:g|grams?|γραμμαρια)(?!\p{L})/u, 0.001],
         ['rolls', /^(?:rolls?|ρολα)(?!\p{L})/u],
         ['nights', /^(?:nights?|days?|ημερεσ|μερεσ|διανυκτερευσεισ|νυχτεσ)(?!\p{L})/u],
         ['€', /^(?:€|eur|euros?|ευρω)(?!\p{L})/u],
-        ['other', /^(?:mbar|atm|psi|[km]?pa|[cmdk]m|inches|in$|ft|feet|mg|tonnes?|lbs?|pounds?|days?|weeks?|years?|yrs?|hours?|min(?:utes?)?|ημερεσ|εβδομαδεσ|χρονια|λεπτα|ωρεσ|dollars?|usd|gbp|[$£])(?!\p{L})/u]
+        ['other', /^(?:atm|psi|[dk]m|inches|in$|ft|feet|mg|tonnes?|lbs?|pounds?|days?|weeks?|years?|yrs?|hours?|min(?:utes?)?|ημερεσ|εβδομαδεσ|χρονια|λεπτα|ωρεσ|dollars?|usd|gbp|[$£])(?!\p{L})/u]
     ];
 
     // Written counts on the form, in either classroom language.
@@ -126,18 +135,47 @@
             UNITS.some(pair => pair[1].exec(rest)?.[0] === rest) ? digits : v;
     }
 
+    function readingAt(v, at) {
+        const log = v.replace(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/g,
+            (_, hour, minute) => hour.padStart(2, '0') + ':' + minute);
+        const parts = log.split(/\b(\d\d:\d\d)\b/);
+        const i = parts.indexOf(at);
+        if (i < 0) return v;
+        // The labels can follow the values, e.g. 30 (08:00), 27.5 (09:00).
+        const after = /\d\s*(?:bar|μπαρ)?\s*(?:at|στισ|\()\s*$/.test(parts[0]);
+        const reading = parts[after ? i - 1 : i + 1];
+        return /\d/.test(reading) ? reading.replace(/^\s+[-–—]\s+/, '') : v;
+    }
+
     function measurement(v, unit, endpoint) {
         // Keep a labelled reading ahead of incidental times, codes and room numbers.
         if (!/\d/.test(v)) v = writtenCount(v);
         if (unit && unit[0] === '/') {
-            v = v.replace(/^(\d+ (?:out of|of|στα|απο) )(\p{L}+)[.!]?$/u,
-                (full, start, word) => COUNTS[word] ? start + COUNTS[word] : full);
+            const ratio = /^(\d+|\p{L}+)(?: (?:rooms?|δωματια))? (?:out of|of|στα|απο) (\d+|\p{L}+)(?: (?:rooms?|δωματια|complete))?[.!]?$/u;
+            v = v.replace(ratio, (full, top, bottom) => {
+                const value = (COUNTS[top] || top) + '/' + (COUNTS[bottom] || bottom);
+                return /^\d+\/\d+$/.test(value) ? value : full;
+            });
         }
-        const text = v.replace(/^target\b.*?\bactual\b/, '').replace(/\b\d{1,2}:\d\d\b/g, ' ')
+        // A target or set point can lead the sentence.
+        if (/^(?:(?:the )?(?:target|set ?point)\b|it should be\b|στοχοσ)/.test(v)) {
+            v = v.replace(/^.*?(?:\b(?:actual|current|reading|now|measured|reads|but)\b|τωρα|δειχνει|αλλα)(?=.*\d)/, '');
+        }
+        // Keep a marker so “4.2 kg - R-448A” cannot look like an unfinished interval.
+        const values = v.replace(/\b\d{1,2}:\d\d\b/g, '#')
+            .replace(/\b(?:tr-\d+|e\d\d|r-?\d{3}a|afg-hr-\d+)\b/g, '#')
+            .replace(/\b\d{1,2} (?:january|february|march|april|may(?! be)|june|july|august|september|october|november|december)\b(?:,? \d{4}\b)?/g, '#')
+            .replace(/#\s+[-–—]\s+/g, '# ')
             .replace(/\bbetween (\d+(?:[.,]\d+)?[^\d,]*?) and (?=\d)/g, '$1 to ')
             .replace(/\bminus\s+|μειον\s+/g, '-')
-            .replace(/(\d)[., ](?=\d{3}\s*g\b)/g, '$1')
-            .replace(/(\d+)\s*kg\s*(\d{1,3})\s*g\b/g, (_, kg, g) => (Number(kg) * 1000 + Number(g)) + ' g');
+            .replace(/(\d)\s*(?:grams?|γραμμαρια)(?!\p{L})/gu, '$1 g')
+            .replace(/(\d)[., ](?=\d{3}(?:[., ]\d{3})*\s*(?:g|cm|mm|k?pa|mbar)\b)/g, '$1')
+            .replace(/(\d+)\s*(?:kg|kilograms?|κιλα)\s*(?:and|και|\+)?\s*(\d{1,3})\s*g\b/g,
+                (_, kg, g) => (Number(kg) * 1000 + Number(g)) + ' g');
+        // In “6 °C – 2 °C above normal” the second figure is a difference.
+        const reading = values.replace(
+            /[-–—]?\s*\d+(?:[.,]\d+)?\s*(?:°\s*c?|degrees?(?: celsius)?|c|bar)?\s*(?:too (?:warm|hot|cold|high|low)|(?:above|below) (?:normal|target))\b/g, ' ');
+        const text = /\d/.test(reading) ? reading : values;
         const number = /([−–—+-]?)\s*([€$£]?)\s*(\d+(?:[.,]\d+)?)/g;
         let m, first = null;
         while ((m = number.exec(text))) {
@@ -152,25 +190,35 @@
             // "- 22 bar" opens a list. Only a temperature can be below zero.
             const listMark = unit !== '°C' && !before && /^[–—-]\s/.test(m[0]);
             if (m[1] && m[1] !== '+' && !listMark) n = -n;
-            const grams = label === 'g' && unit === 'kg';
-            const named = !!unit && (label === unit || grams);
+            const named = !!unit && label === unit;
+            const factor = named && suffix && suffix[0] === label ? suffix[2] || 1 : 1;
             const end = suffix ? tail.slice(suffix[1].exec(tail)[0].length).trimStart() : tail;
             const unfinished = /^(?:[-–—−]|(?:to|εωσ|μεχρι)(?!\p{L}))\s*(.*)$/u.exec(end);
             if (unfinished && (!unfinished[1] || UNITS.some(pair => pair[1].exec(unfinished[1])?.[0] === unfinished[1]))) return null;
             const range = /^(?:[-–—−]|to|up to|through|εωσ|μεχρι|με)\s*(?=[€$£+\d−-])/.exec(end);
-            const bounds = [grams ? n / 1000 : n];
+            if (endpoint) {
+                if (range || (unit && label && !named)) return null;
+                return { n, factor: label && factor };
+            }
+            const bounds = [n * factor];
             if (range) {
-                if (endpoint) return null;
                 const last = measurement(end.slice(range[0].length), unit, true);
                 if (!last) return null;
-                bounds.push(last[0]);
+                // A single unit applies to both ends of a range.
+                if (!label && last.factor) bounds[0] *= last.factor;
+                bounds.push(last.n * (last.factor || factor));
             }
             if (named) return first && first.length ? first : bounds;
-            if (endpoint) return unit && label ? null : bounds;
+            if (unit && label && !first && /^(?:instead of|rather than|[,;]?\s*target)\b/.test(end)) return null;
             // Keep a bare reading before a comparison, e.g. "6, not 4 °C".
-            const reference = /\d/.test(tail) &&
-                /(?:\b(?:room|floor|unit|odu|cabinet|gauge|r)|δωματιο|μοναδα|οροφοσ|θαλαμο)\s*#?$/.test(before);
-            if (first === null) first = (unit && label) || reference ? [] : bounds;
+            const reference = /\d/.test(tail) && (
+                /(?:\b(?:room|floor|unit|odu|cabinet|gauge|sensor|display|item|line|r)|δωματιο|μοναδα|οροφοσ|θαλαμο)\s*#?$/.test(before) ||
+                /\b(?:charged|billed) to$/.test(before) ||
+                (/\breading$/.test(before) && /^(?::|was\b)/.test(tail)) ||
+                /^(?:st|nd|rd|th) (?:floor|gauge)\b/.test(tail) ||
+                (/(?:\bat|στισ)$/.test(before) && /^\d\d?\.[0-5]\d$/.test(m[3])));
+            if (reference) continue;
+            if (first === null) first = unit && label ? [] : bounds;
             if (range) break;
         }
         return first && first.length ? first : null;
@@ -192,23 +240,39 @@
     const GREEK = /[Ͱ-Ͽἀ-῿]/;
 
     function numericTokenMatches(a, v) {
+        if (a.includes('/')) v = v.replace(/\b(\d\d?)-(\d\d?)-(\d\d(?:\d\d)?)\b/g, '$1/$2/$3');
+        if (a.includes(':')) {
+            v = v.replace(/\b(\d\d?)h(\d\d)\b/g, '$1:$2').replace(/^(\d\d?) (\d\d)$/, '$1:$2')
+                .replace(/^(\d\d?)\s*πμ$/, '$1:00');
+        }
+        if (/^\d{1,3},\d{3}$/.test(a)) v = v.replace(/\b(\d{1,3}) (?=\d{3}\b)/g, '$1,');
         const tokens = /[−–-]?\d+(?:[.,:/]\d+)*/g;
         let m;
         while ((m = tokens.exec(v))) {
             if (OTHER_TEMPERATURE.test(v.slice(tokens.lastIndex).trimStart())) continue;
-            // Keep the hyphen in a room label separate from a minus sign.
-            const label = m.index > 0 && /\p{L}/u.test(v[m.index - 1]);
+            // Dashes can separate a room label or two times. A minus can touch the preceding word.
+            const prefix = v.slice(0, m.index);
+            const label = (m[0][0] !== '−' && /\p{L}$/u.test(prefix)) ||
+                /(?:\b(?:room|rm\.?)|δωματιο)(?: (?:no|νο)\.?)?\s*$/.test(prefix) ||
+                (a.includes(':') && /\b\d\d?[:.][0-5]\d\s*$/.test(prefix));
             const value = m[0].replace(/^[−–-]/, label ? '' : '-');
-            if (value === a) return true;
+            if (value === a || (a === '24' && value === '24/7')) return true;
+            // A delay of 00:45 names a duration. A service time of 09:45 does not.
+            if (/^0?0:\d\d$/.test(value) && value.slice(-2) === a &&
+                (/(?:\bdelay(?: was| of)?|\blate by|καθυστερηση)\s*[:=]?\s*$/.test(prefix) ||
+                /^\s*(?:late\b|delay\b|καθυστερηση)/.test(v.slice(tokens.lastIndex)))) return true;
+            // A list such as 32/24 °C gives two readings, not a fraction.
+            if (/^\d{2}(\/\d{2})+$/.test(value) && /^\s*(?:°|℃|c\b)/.test(v.slice(tokens.lastIndex)) &&
+                value.split('/').includes(a)) return true;
             if (a.includes(':')) {
-                const time = value.replace(/:(\d\d):[0-5]\d$/, ':$1').replace('.', ':');
+                const time = value.replace(/([:.]\d\d)[:.][0-5]\d$/, '$1').replace('.', ':');
                 if (time.replace(/^0(?=\d)/, '') === a.replace(/^0(?=\d)/, '')) return true;
             }
             if (a.includes('/')) {
-                const date = value.replace(/^(\d{1,2})\/(\d{1,2})\/(?:\d{2}|\d{4})$/, '$1/$2');
-                if (date === a) return true;
-                if (/^\d{2}\/\d$/.test(a) &&
-                    value.replace(/^(\d\d)[./]0(\d)(?:[./](?:\d\d|\d{4}))?$/, '$1/$2') === a) return true;
+                // A year or a two-digit day distinguishes dotted dates from pipe sizes and ratings.
+                const date = /^(\d\d?)([./])(\d\d?)(?:\2(\d\d(?:\d\d)?))?$/.exec(value);
+                if (date && (date[2] === '/' || date[4] || /^\d\d\//.test(a)) &&
+                    Number(date[1]) + '/' + Number(date[3]) === a) return true;
             }
             // Trailing zeroes in readings, marks and prices do not change the value.
             if (value.replace(/[.,]0+$/, '') === a) return true;
@@ -264,14 +328,18 @@
      * none of num/range/accept — the caller decides what an unknown shape means.
      */
     function gradeAgainstSpec(spec, rawValue) {
-        const v = normalizeAnswerText(rawValue);
+        let v = normalizeAnswerText(rawValue).replace(/(\d)(?:[oο]|[˚⁰◦]\s*)(?=[cf]\b)/g, '$1°');
         if (!v) return 'empty';
+        if (spec && (spec.num || spec.range)) {
+            // Mark the hour as a clock before looking for a measurement.
+            v = v.replace(/\b(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s*([apπμ])\.?\s*[mμ]\.?(?!\p{L})/gu,
+                (_, h, minute, half) => String(Number(h) % 12 + (/[pμ]/.test(half) ? 12 : 0)).padStart(2, '0') +
+                    ':' + (minute || '00'));
+        }
         if (spec && spec.num) {
             // The same pressure log has two timed readings.
             const at = spec.num.at;
-            const timed = at && v.includes(at) && v.split(/\b\d{1,2}:\d\d\b/).length > 2
-                ? v.split(at)[1].split(/\b\d{1,2}:\d\d\b/)[0] : '';
-            const bounds = measurement(/\d/.test(timed) ? timed : v, spec.unit);
+            const bounds = measurement(at ? readingAt(v, at) : v, spec.unit);
             const tol = typeof spec.num.tol === 'number' ? spec.num.tol : 0;
             // Subtracting decimals can put an endpoint a rounding error outside the band.
             const rounding = tol > 0 ? Number.EPSILON * Math.max(Math.abs(spec.num.value), tol) : 0;
@@ -306,13 +374,18 @@
      * evidence the student used it.
      */
     function mentionsAnyTerm(terms, normalizedValue) {
-        return (terms || []).some(
-            (t) => alternativeMatches(normalizeAnswerText(t), normalizedValue)
-        );
+        return (terms || []).some(t => {
+            const term = normalizeAnswerText(t);
+            // Open explanations can list several room numbers or parts of an amount.
+            if (/^\d+([.,:/]\d+)*$/.test(term)) {
+                return new RegExp('(^|[^\\d])' + escapeRe(term) + '($|[^\\d])').test(normalizedValue);
+            }
+            return alternativeMatches(term, normalizedValue);
+        });
     }
 
     global.MARSVET_AnswerMatch = {
-        version: 7,
+        version: 22,
         normalizeAnswerText,
         firstNumber,
         acceptAlternatives,

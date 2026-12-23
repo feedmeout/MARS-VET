@@ -66,6 +66,7 @@
         const scenario = scenarioOfPendingId(d.pendingSubmissionId) || own.scenarioId || '';
         if (!scenario) return null;
         const teacher = event.teacherUid || own.teacherUid || '';
+        const team = d.teamId || event.teamId || own.teamId;
         // Compare times from the same phone. The teammate who logs the event
         // after Undo can be several minutes ahead or behind.
         const at = Number.isFinite(d.recorderSubmittedAtMs) ? d.recorderSubmittedAtMs : ms(event.timestamp);
@@ -75,6 +76,10 @@
         for (const s of sessions) {
             if (!s || s.participantId !== recorder || s.scenarioId !== scenario) continue;
             if ((s.teacherUid || '') !== teacher || !sessionIdOf(s)) continue;
+            // The same student may play the story in more than one live lesson.
+            if (team && s.teamId && team !== s.teamId) continue;
+            if (own.classId && s.classId && own.classId !== s.classId) continue;
+            if (own.classCode && s.classCode && own.classCode !== s.classCode) continue;
             const start = ms(s.startTime);
             if (!Number.isFinite(start) || start > at) continue;
             // Ties keep the first in read order, so every export picks the same session.
@@ -149,7 +154,30 @@
         });
     }
 
-    root.MARSVET_ReportCredit = { creditTeamReports, creditTeamReportRecords, scenarioOfPendingId };
+    // A team records one decision across its phones. Only pool an identified live station.
+    function teamStations(sessions, events) {
+        const byId = new Map(sessions.map(s => [sessionIdOf(s), s]));
+        const groups = new Map();
+        const station = new Map();
+        for (const e of events) {
+            const s = e && e.sessionId && byId.get(e.sessionId);
+            if (!s || !s.teacherUid || !s.teamId || !s.scenarioId) continue;
+            const lesson = e.classSessionId || s.classCode;
+            const loc = e.data?.locationIndex ?? e.locationIndex;
+            if (!lesson || loc == null) continue;
+            const key = JSON.stringify([s.teacherUid, s.classId, lesson, s.teamId, s.scenarioId, loc]);
+            if (!groups.has(key)) groups.set(key, []);
+            const shared = groups.get(key);
+            shared.push(e);
+            station.set(e, shared);
+        }
+        return local => {
+            const shared = station.get(local[0]);
+            return shared && local.every(e => station.get(e) === shared) ? shared : local;
+        };
+    }
+
+    root.MARSVET_ReportCredit = { creditTeamReports, creditTeamReportRecords, scenarioOfPendingId, teamStations };
 
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = root.MARSVET_ReportCredit;

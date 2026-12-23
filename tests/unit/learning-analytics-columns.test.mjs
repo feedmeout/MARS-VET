@@ -93,7 +93,7 @@ function deTurnBalance(events, locationIndex) {
     const ctx = { Object, Math, Array, console: { warn() {}, log() {} }, window: canonWin };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
-    vm.runInContext('function run(events, locationIndex) {\n'
+    vm.runInContext('function run(events, locationIndex, teamStation) {\n'
         + DE_BLOCK.slice(start, end) + '\n  return turnBalance;\n}', ctx);
     return ctx.run(events, locationIndex);
 }

@@ -12,8 +12,8 @@
  *
  * A window is the days from `from` to `to`, both included. A study with only
  * one day set is that one day, as its card in the Research programme reads.
- * A record belongs to a window when its date, read as a calendar day in the
- * browser's own time zone (the zone the admin set the days in), falls inside
+ * A record belongs to a window when its date, read as an Athens calendar
+ * day, falls inside
  * it; a record whose date cannot be read belongs to no study. researchStages
  * holds no teacher set (isValidResearchStage in firestore.rules lists its
  * keys), so a window cuts by days alone.
@@ -30,6 +30,9 @@
 
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const STAGES = 'researchStages';
+    const calendar = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Athens', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
 
     /**
      * The studies an export can be cut to: each platform study in
@@ -68,8 +71,9 @@
         else if (t instanceof Date) ms = t.getTime();
         else ms = Date.parse(t);
         if (!Number.isFinite(ms)) return '';
-        const d = new Date(ms);
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const parts = {};
+        for (const p of calendar.formatToParts(ms)) parts[p.type] = p.value;
+        return `${parts.year}-${parts.month}-${parts.day}`;
     }
 
     /** Does the time fall on a day of the window? No window ("All dates") holds every record. */

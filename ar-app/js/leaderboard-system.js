@@ -1421,7 +1421,11 @@ const LeaderboardSystem = {
             // written output stands as TACIT consensus, matching la-module.
             : events.some(e => e.eventType === 'writing_submission');
 
-        const hintsUsed = events.filter(e => e.eventType === 'hint_usage').length;
+        // The core hint count includes requests for vocabulary help.
+        const hintsUsed = events.filter(e => e.eventType === 'hint_usage' ||
+            (e.eventType === 'vocabulary_interaction' &&
+                ['tap', 'view', 'audio_play', 'definition_expand'].includes(e.data?.action))
+        ).length;
 
         const firstInputs = events.filter(e => e.eventType === 'time_to_first_input')
             .map(e => Number.isFinite(e.data?.timeToFirstInputMs)

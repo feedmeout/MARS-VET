@@ -1541,9 +1541,17 @@
             let totalLocationTime = 0;
             let locationCount = 0;
             scoredReal.forEach(d => {
+                const byStation = new Map();
                 d.events.filter(e => e.eventType === 'location_duration').forEach(e => {
-                    if (!Number.isFinite(e.data.durationSeconds)) return;
-                    totalLocationTime += e.data.durationSeconds;
+                    const station = e.data.locationIndex;
+                    if (!byStation.has(station)) byStation.set(station, []);
+                    byStation.get(station).push(e);
+                });
+                byStation.forEach(visits => {
+                    const timing = window.ResearchAnalyticsExport?.measuredStationTime?.(visits);
+                    const seconds = timing?.seconds ?? visits[0].data.durationSeconds;
+                    if (!Number.isFinite(seconds)) return;
+                    totalLocationTime += seconds;
                     locationCount++;
                 });
             });
@@ -1919,18 +1927,12 @@
                 });
             });
 
-            // Role-Specific Info Access: the role-tagged information events
-            // the app emits — exclusive-info views in the briefing
-            // (cases_exclusive_info_viewed), "Mark shared with my team"
-            // presses (cases_info_sharing), and the Rashomon sharing record
-            // (rashomon_sharing, which carries role_shared).
+            // Only an opened role card is a view. Sharing has its own counter.
             const roleAccess = { navigator: 0, narrator: 0, recorder: 0, critic: 0 };
             let totalRoleEvents = 0;
             uniqueEvents.forEach(e => {
-                if (e.eventType !== 'cases_exclusive_info_viewed' &&
-                    e.eventType !== 'cases_info_sharing' &&
-                    e.eventType !== 'rashomon_sharing') return;
-                const role = (e.data && (e.data.role || e.data.role_shared)) || null;
+                if (e.eventType !== 'cases_exclusive_info_viewed') return;
+                const role = e.data && e.data.role;
                 if (role && roleAccess.hasOwnProperty(role)) {
                     roleAccess[role]++;
                     totalRoleEvents++;
@@ -3571,8 +3573,8 @@
 
         // The dashboard's data lives in Firestore (merged into _lastMergedData),
         // not in the browser's localStorage or a live LA instance. Pass it to
-        // the exporters as the authoritative source; fall back to localStorage
-        // (null) only if the Firestore merge hasn't populated yet.
+        // the exporters as the authoritative source; read the local rows
+        // only if the Firestore merge hasn't populated yet.
         // Demo/sample sessions must NEVER reach an export. The Demo button
         // seeds fabricated sessions (ids prefixed demo_, tracked in
         // LA_DEMO_IDS_KEY) into the same localStorage the exporters read;
@@ -3594,10 +3596,8 @@
         }
 
         function getExportSessions() {
-            const cleaned = stripDemoSessions(_lastMergedData);
-            return (Array.isArray(cleaned) && cleaned.length > 0)
-                ? cleaned
-                : null;
+            // Resolve local rows before filtering. An empty array keeps the export empty.
+            return stripDemoSessions(_lastMergedData.length ? _lastMergedData : readLocalSessionData());
         }
 
         function exportTableJSON(tableName) {
