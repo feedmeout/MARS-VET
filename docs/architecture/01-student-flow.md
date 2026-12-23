@@ -285,7 +285,10 @@ _isGuestSolo())`. `_isGuestSolo()` (app.js) is `!teamId && !teamVerified
 The sandbox team **MARS-1234** (`TeamManager.TEST_TEAM_CODE`,
 `js/team-manager.js`) belongs to the Default Class `C00` and matches its
 live session by `className === 'Default Class'` rather than classId
-(app.js). It follows the teacher's week pointer like any real class.
+(app.js). It follows the teacher's week pointer like any real class. Its
+default arm does not make the class a study class: while the class has no
+condition of its own, its lessons list and show the teacher's own stories
+(`AppState.usesReadyStories`, `CustomScenes.usesReadyStories`).
 
 ### Role claims
 

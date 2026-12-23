@@ -300,8 +300,11 @@
         try {
             var stored = key => JSON.parse(global.localStorage.getItem(key) || 'null');
             if (!lesson && stored('marsvet-active-class-session')?.readyOnly) return true;
-            if (/^(AR|PAPER)_/.test(stored('marsvet-condition')?.condition)) return true;
             var team = stored('marsvet-team');
+            // The testing class's ready team has an arm, but is in no study
+            // (AppState.usesReadyStories; a class pinned to one is readyOnly).
+            if (team?.teamCode === 'MARS-1234') return false;
+            if (/^(AR|PAPER)_/.test(stored('marsvet-condition')?.condition)) return true;
             return /^(AR|PAPER)_/.test(team?.condition || global.TeamManager?.getTeamById?.(team?.teamId)?.condition);
         } catch (e) { return false; }
     }

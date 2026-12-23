@@ -45,6 +45,8 @@
         },
 
         // A research pin or a team still in an arm keeps the delivered story.
+        // The testing class's ready team is in an arm only to have one to try:
+        // there a teacher tries a story of their own.
         usesReadyStories: function (name, classId, owner) {
             if (!name) return false;
             var assigned = value => /^(AR|PAPER)_/.test(value);
@@ -59,6 +61,7 @@
             try {
                 if (!classId || !window.TeamManager) return false;
                 return window.TeamManager.getAllTeams(classId).some(team => team &&
+                    team.code !== (window.TeamManager.TEST_TEAM_CODE || 'MARS-1234') &&
                     (!owner || !team.createdBy || team.createdBy === owner) && assigned(team.condition));
             } catch (e) { return false; }
         },

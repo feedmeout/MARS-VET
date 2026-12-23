@@ -123,6 +123,19 @@ test('all four study arms keep the complete original on both student pages', asy
     }
 });
 
+test('the testing class shows the teacher\'s own words, although its ready team is in an arm', async () => {
+    for (const page of ['app', 'viewer']) {
+        for (const pinned of [false, true]) {
+            const { ctx, run, story } = phone(edited());
+            const kept = { 'marsvet-condition': { condition: 'AR_ASYMMETRIC' }, 'marsvet-team': { teamId: 'T001', teamCode: 'MARS-1234' },
+                'marsvet-active-class-session': { teacherUid: teacher, sessionId: 'live', readyOnly: pinned } };
+            ctx.localStorage.getItem = key => JSON.stringify(kept[key] || null);
+            await run(page);
+            assert.equal(story().ownerUid, pinned ? undefined : teacher, page + (pinned ? ' pinned' : ''));
+        }
+    }
+});
+
 test('a study lesson replaces an ordinary copy immediately, including offline', async () => {
     const { ctx, story } = phone(edited());
     const app = {};
@@ -171,10 +184,11 @@ test('the class or its teams select the original, independently of the teacher v
     const { AppState } = loadUmd('ar-app/js/app-state.js', {
         getConditionAssignments: () => ({ A: { condition: 'PAPER_SYMMETRIC' }, B: 'AR_ASYM' }),
         TeamManager: { getAllTeams: id => [{ classId: id, createdBy: id === 'C04' ? 'other' : teacher,
-            condition: id === 'C05' ? null : 'AR_ASYMMETRIC' }] },
+            code: id === 'C00' ? 'MARS-1234' : 'MARS-ABCD', condition: id === 'C05' ? null : 'AR_ASYMMETRIC' }] },
         localStorage: { getItem: () => null }
     });
-    for (const [name, id, only] of [['A', null, true], ['B', null, true], ['C', 'C03', true], ['D', 'C04', false], ['E', 'C05', false]]) {
+    for (const [name, id, only] of [['A', null, true], ['B', null, true], ['C', 'C03', true], ['D', 'C04', false], ['E', 'C05', false],
+        ['Default Class', 'C00', false], ['A', 'C00', true]]) {
         assert.equal(AppState.usesReadyStories(name, id, teacher), only, name);
     }
 });
