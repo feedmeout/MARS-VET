@@ -52,6 +52,35 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('a live update keeps the exact team, map dot, report or alert in focus', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+    const team = page.locator('.group-card[data-group-id="Team C"]');
+    await team.focus();
+    await page.evaluate(() => Dashboard.renderGroups());
+    await expect(team).toBeFocused();
+    await page.evaluate(() => Dashboard.renderGroupCard('Team C'));
+    await expect(team).toBeFocused();
+    const dot = page.locator('.group-position[data-group-id="Team A"]');
+    await dot.focus();
+    await page.evaluate(() => Dashboard.updateSpatialVisualization());
+    await expect(dot).toBeFocused();
+    await page.keyboard.press('Enter');
+    for (const selector of ['.team-reports [data-draft]', '.team-grade-link']) {
+        const action = page.locator(selector).first();
+        await action.focus();
+        await page.evaluate(() => Dashboard.updateGroupDetails('Team A'));
+        await expect(action).toBeFocused();
+    }
+    const alert = page.locator('#alert-bar [data-alert-id]').first();
+    await alert.focus();
+    await page.evaluate(() => Dashboard.updateAlertBar());
+    await expect(alert).toBeFocused();
+    await team.focus();
+    await page.evaluate(() => Dashboard.removeGroup('Team C'));
+    await expect(page.locator('#group-filter')).toBeFocused();
+});
+
 test.describe('a teacher using a touchscreen', () => {
     test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
     test('a single notice can be dismissed without first hovering a pointer', async ({ page }) => {

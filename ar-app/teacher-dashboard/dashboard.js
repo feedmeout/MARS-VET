@@ -1413,11 +1413,26 @@ const Dashboard = {
         return colors[index % colors.length];
     },
 
+    // A snapshot can replace the control under the teacher's finger.
+    _keepLiveFocus(container, fallbackId) {
+        const current = document.activeElement;
+        if (!current || !container.contains(current)) return () => {};
+        const key = ['data-group-id', 'data-draft', 'data-alert-id'].find(k => current.hasAttribute(k));
+        const selector = key ? `[${key}="${this._cssEscape(current.getAttribute(key))}"]` : '.team-grade-link';
+        return () => {
+            if (current.isConnected || document.activeElement !== document.body) return;
+            const next = container.querySelector(selector);
+            if (next) next.focus({ preventScroll: true });
+            else document.getElementById(fallbackId)?.focus();
+        };
+    },
+
     /**
      * Render all groups
      */
     renderGroups() {
         const container = document.getElementById('groups-grid');
+        const restore = this._keepLiveFocus(container, 'group-filter');
         const groupIds = Object.keys(this.groups);
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
@@ -1434,6 +1449,7 @@ const Dashboard = {
                         : T('dash.teams.waitingText', 'Teams appear here when students join the session.')}</div>
                 </div>
             `;
+            restore();
             return;
         }
 
@@ -1446,10 +1462,12 @@ const Dashboard = {
                     <div class="empty-text">${T('dash.teams.noMatchText', 'Switch the filter back to "All Teams" to see everyone')}</div>
                 </div>
             `;
+            restore();
             return;
         }
 
         container.innerHTML = visible.map(groupId => this.createGroupCardHTML(groupId)).join('');
+        restore();
     },
 
     /**
@@ -1478,12 +1496,14 @@ const Dashboard = {
      */
     renderGroupCard(groupId) {
         const container = document.getElementById('groups-grid');
+        const restore = this._keepLiveFocus(container, 'group-filter');
         const existingCard = container.querySelector(`[data-group-id="${this._cssEscape(groupId)}"]`);
 
         // Respect the Teams Overview filter on incremental updates too — a
         // card that no longer matches leaves, one that starts matching joins.
         if (!this._groupMatchesFilter(groupId)) {
             if (existingCard) existingCard.remove();
+            restore();
             return;
         }
 
@@ -1497,6 +1517,7 @@ const Dashboard = {
             }
             container.insertAdjacentHTML('beforeend', this.createGroupCardHTML(groupId));
         }
+        restore();
         // The card's inline onclick (createGroupCardHTML) is its one click
         // handler; a second listener here ran selectGroup twice per click.
 
@@ -2117,6 +2138,7 @@ const Dashboard = {
                         </div>`;
         }).join('');
         const reportsBlock = this._teamReportsHTML(group);
+        const restore = this._keepLiveFocus(container, 'team-panel-title');
         container.innerHTML = `
             <div class="group-details-grid">
                 <div class="detail-item">
@@ -2139,6 +2161,7 @@ const Dashboard = {
             </div>
             ${reportsBlock}
         `;
+        restore();
 
         if (groupId === this.selectedGroupId) {
             this._renderTeamPanelHead();
@@ -2560,7 +2583,9 @@ const Dashboard = {
                 <span>${T('dash.conn.lostSince', 'No connection since {time}. The teams are shown as they were then.', { time: clock })}</span>
             </div>`
             : '';
+        const restore = this._keepLiveFocus(alertBarInner, 'kpi-alerts-card');
         alertBarInner.innerHTML = lost + items + overflowChip;
+        restore();
     },
 
     /**
@@ -4395,7 +4420,9 @@ const Dashboard = {
             `;
         });
 
+        const restore = this._keepLiveFocus(container, 'show-trails');
         container.innerHTML = html;
+        restore();
         this.renderSpatialLegend();
     },
 
