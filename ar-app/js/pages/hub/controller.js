@@ -1247,6 +1247,18 @@
             }
         }
 
+        // A saved draft can open before its subject arrives.
+        function chooseStorySubject(select, id) {
+            select.value = id;
+            if (!id || select.value === id) return;
+            const missing = document.createElement('option');
+            missing.value = id;
+            missing.disabled = true;
+            missing.textContent = hubT('hub.ce.opt.unavailable', 'Subject unavailable ({id})').replace('{id}', () => id);
+            select.appendChild(missing);
+            select.value = id;
+        }
+
         // Populate specialization dropdown from the Subjects registry —
         // built-ins plus every ACTIVE teacher-created subject. The last
         // option deep-links to the Subjects manager so "my subject isn't
@@ -1283,10 +1295,7 @@
                 : '+ Create new subject…';
             select.appendChild(createOption);
 
-            if (previous && previous !== '__create__' &&
-                select.querySelector(`option[value="${CSS.escape(previous)}"]`)) {
-                select.value = previous;
-            }
+            if (previous && previous !== '__create__') chooseStorySubject(select, previous);
             applyStoryExamples();
         }
 
@@ -17474,7 +17483,8 @@
                 clearTemplate(false);
             }
             field('story-title').value = draft?.meta.title || '';
-            field('story-specialization').value = draft?.meta.specialization || field('story-specialization').options[0].value;
+            const subject = field('story-specialization');
+            chooseStorySubject(subject, draft?.meta.specialization || subject.options[0].value);
             applyStoryExamples();
             field('story-week').value = draft?.meta.week || 1;
 

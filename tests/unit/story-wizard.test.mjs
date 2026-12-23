@@ -621,3 +621,44 @@ test('visiting Create new subject from a story does not move it to the first sub
     hub.handleOtherOption(select, 'story-specialization-other');
     assert.equal(hub.collectStoryData().meta.specialization, 'tourism');
 });
+
+function subjectMenu(hub, field) {
+    const select = field('story-specialization');
+    let items = [{ value: 'first' }], picked = 0;
+    Object.defineProperties(select, {
+        options: { get: () => items },
+        value: { get: () => items[picked]?.value || '', set: id => { picked = items.findIndex(item => item.value === id); } },
+        innerHTML: { set: () => { items = []; picked = -1; } }
+    });
+    select.appendChild = option => { items.push(option); if (picked < 0 && !option.disabled) picked = items.length - 1; };
+    select.querySelector = query => items.find(o => query.includes('"' + o.value + '"'));
+    hub.CSS = { escape: id => id };
+    hub.SubjectsRegistry.list = () => [{ id: 'first' }];
+    hub.SubjectsRegistry.get = id => hub.SubjectsRegistry.list().find(s => s.id === id);
+    return select;
+}
+
+test('a saved draft opened before its subject loads retains the correct subject when the list arrives', async () => {
+    const { hub, field, docs } = wizard();
+    const draft = hub.collectStoryData(true);
+    const select = subjectMenu(hub, field);
+    hub.fillStoryWizard(draft);
+    assert.equal(hub.collectStoryData().meta.specialization, 'subject');
+    hub.SubjectsRegistry.list = () => [{ id: 'first' }, { id: 'subject', name: { en: 'My subject' } }];
+    hub.populateSpecializationDropdown();
+    assert.equal(select.value, 'subject');
+    await hub.publishStory();
+    assert.equal([...docs.values()][0].specialization, 'subject');
+});
+
+test('removing the selected subject while writing cannot silently publish the story to the first subject', async () => {
+    const { hub, field, docs, alerts } = wizard();
+    const select = subjectMenu(hub, field);
+    select.appendChild({ value: 'subject' });
+    select.value = 'subject';
+    hub.populateSpecializationDropdown();
+    assert.equal(hub.collectStoryData().meta.specialization, 'subject');
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts[0], /pick a subject/i);
+});

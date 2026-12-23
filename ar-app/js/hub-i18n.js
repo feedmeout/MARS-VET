@@ -944,6 +944,7 @@
         'hub.ce.btn.saveDraft':    { en: 'Save Draft',                                                            el: 'Αποθήκευση προχείρου' },
         'hub.ce.btn.exportJson':   { en: 'Export as JSON',                                                         el: 'Εξαγωγή ως JSON' },
         'hub.ce.btn.publish':      { en: 'Publish to App',                                                         el: 'Δημοσίευση στην εφαρμογή' },
+        'hub.ce.opt.unavailable':  { en: 'Subject unavailable ({id})', el: 'Η ειδικότητα δεν είναι διαθέσιμη ({id})' },
         'hub.ce.opt.createSubject':{ en: '+ Create new subject…',                                                  el: '+ Δημιουργία νέας ειδικότητας…' },
         'hub.ce.pub.needTitle':    { en: 'Please enter a story title before publishing.',                          el: 'Γράψτε τίτλο ιστορίας πριν από τη δημοσίευση.' },
         'hub.ce.draftUnavailable': { en: 'This draft is no longer available on this device.',
