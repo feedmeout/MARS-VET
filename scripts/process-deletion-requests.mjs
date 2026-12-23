@@ -257,13 +257,20 @@ async function markRequest(reqDoc) {
     // failed, which a single try/catch around the loop would lose — but a
     // failure now stops the advance.
     const failures = [];
+    // Error messages can include the document path and its account id.
+    const recordFailure = (collection, err) => {
+        const code = err && err.code;
+        const reason = Number.isInteger(code) && code >= 0 && code <= 16 ? `code ${code}` : 'failed';
+        counts[collection] = `ERROR: ${reason}`;
+        failures.push(`${collection}: ${reason}`);
+    };
     if (!refreshing && !authUid && FINAL_ID.test(pseudonym)) {
         try {
             const claims = await db.collection('studentIdClaims').where('pseudoId', '==', pseudonym).limit(2).get();
             if (claims.size === 1) authUid = claims.docs[0].id;
             else console.warn(`  request ${requestId}: ${claims.empty ? 'no claim' : 'multiple claims'}, skipping uid marks`);
         } catch (err) {
-            failures.push(`studentIdClaims: ${err.message}`);
+            recordFailure('studentIdClaims', err);
         }
     }
     const paper = /^P_/.test(pseudonym) ? { teachers: new Set(), batches: [] } : null;
@@ -272,9 +279,7 @@ async function markRequest(reqDoc) {
             try {
                 counts[collection] = await markWhere(collection, keyField, pseudonym, requestId, paper);
             } catch (err) {
-                console.error(`  mark failure on ${collection}:`, err.message);
-                counts[collection] = `ERROR: ${err.message}`;
-                failures.push(`${collection}: ${err.message}`);
+                recordFailure(collection, err);
             }
         }
     }
@@ -296,8 +301,7 @@ async function markRequest(reqDoc) {
             try {
                 await batch.commit();
             } catch (err) {
-                counts[collection] = `ERROR: ${err.message}`;
-                failures.push(`${collection}: ${err.message}`);
+                recordFailure(collection, err);
             }
         }
     }
@@ -306,9 +310,7 @@ async function markRequest(reqDoc) {
             try {
                 counts[collection] = await markUidDoc(collection, authUid, requestId);
             } catch (err) {
-                console.error(`  mark failure on ${collection}:`, err.message);
-                counts[collection] = `ERROR: ${err.message}`;
-                failures.push(`${collection}: ${err.message}`);
+                recordFailure(collection, err);
             }
         }
     }
@@ -428,6 +430,8 @@ async function purgeExpired() {
                 status: 'done',
                 processedAt: FieldValue.serverTimestamp(),
                 processedBy: 'process-deletion-requests.mjs',
+                lastError: FieldValue.delete(),
+                errorMessage: FieldValue.delete(),
                 pseudonym: FieldValue.delete(),
                 authUid: FieldValue.delete(),
                 namedAccount: !!reqDoc.get('authUid'),
@@ -474,8 +478,11 @@ async function unlinkFinishedErasures() {
             if (dryRun) continue;
             const reqRef = db.collection('deletionRequests').doc(doc.id);
             const req = await reqRef.get();
-            if (req.exists && (req.get('pseudonym') != null || req.get('authUid') != null)) {
+            if (req.exists && (req.get('pseudonym') != null || req.get('authUid') != null ||
+                req.get('lastError') || req.get('errorMessage'))) {
                 await reqRef.update({
+                    ...(req.get('lastError') ? { lastError: FieldValue.delete() } : {}),
+                    ...(req.get('errorMessage') ? { errorMessage: FieldValue.delete() } : {}),
                     pseudonym: FieldValue.delete(),
                     authUid: FieldValue.delete(),
                     namedAccount: !!(req.get('authUid') || a.authUid),
@@ -893,8 +900,8 @@ async function autoReview() {
         let reason = null;
         try {
             reason = await ownershipOf(reqDoc.data());
-        } catch (err) {
-            console.error(`  request ${reqDoc.id}: ownership check failed:`, err.message || err);
+        } catch {
+            console.error(`  request ${reqDoc.id}: ownership check failed`);
             held++;
             continue;
         }
@@ -908,8 +915,8 @@ async function autoReview() {
             // Only if nobody decided meanwhile: an admin's reject in the hub
             // must not be overwritten by a run that read the request earlier.
             await reqDoc.ref.update(update, { lastUpdateTime: reqDoc.updateTime });
-        } catch (err) {
-            console.error(`  request ${reqDoc.id}: left as it is (changed during the run):`, err.message || err);
+        } catch {
+            console.error(`  request ${reqDoc.id}: review update failed`);
         }
     }
     console.log(`[review] ${approved} approved automatically, ${held} left for an admin` +
@@ -986,6 +993,6 @@ async function main() {
 }
 
 main().catch((err) => {
-    console.error(err);
+    console.error('[erasure] processing failed', Number.isInteger(err && err.code) ? err.code : '');
     process.exit(1);
 });

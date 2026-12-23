@@ -803,7 +803,9 @@ per-collection catch (so the failing collection is named) but collects
 `failures`, and on any failure writes an `erasureAudit` record with
 `phase:'mark-failed'`, bumps `attempts`, and **leaves the request `approved`** so
 the next run retries. A failure during the repeat mark stops the purge and leaves
-the request `marked` for retry.
+the request `marked` for retry. A failed operation records the collection
+and a numeric error code when available. The processor keeps document paths
+out of logs because a student document's path includes the account id.
 
 **Audit.** One `erasureAudit/{requestId}` document per request. MARK writes it
 with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
@@ -832,9 +834,10 @@ the discontinuity register as `erasure_record_seams_<date>.json`. Rows are
 built from a fixed field list: the pseudonym (withheld when it is not in a
 pseudonym shape), the request id, and a yes/no for whether the request named
 an account. The account uid, which keys the `students` doc holding a real name
-and e-mail until the purge, never reaches the section or the record, and an
-e-mail-shaped string in free text is replaced. The processor's timing and
-purge logic are unchanged. Pinned by `tests/unit/erasure-requests-panel.test.mjs`.
+and e-mail until the purge, never reaches the section or the record.
+The download withholds free-text failures. It keeps the processor's fixed
+outcomes, collection names and error codes. See
+`tests/unit/erasure-requests-panel.test.mjs`.
 
 **Auth accounts.** The processor's purge deletes the learner's Firebase Auth
 account as its last step (`scripts/erasure-auth-account.mjs`), and never a

@@ -317,11 +317,19 @@ export function eraseRecord(rec, erasures) {
     // The erasure's own records keep what shows it was done, not the pair
     // (unlinkFinishedErasures in process-deletion-requests.mjs). The backup
     // reads the pair from Firestore, never from its own copies.
-    if ((coll === 'deletionRequests' || coll === 'erasureAudit') && ids.has(parts[1])
-        && (d.pseudonym != null || d.authUid != null)) {
-        copy();
-        if (typeof d.namedAccount !== 'boolean') d.namedAccount = !!d.authUid;
-        delete d.pseudonym; delete d.authUid;
+    if ((coll === 'deletionRequests' || coll === 'erasureAudit') && ids.has(parts[1])) {
+        if (d.pseudonym != null || d.authUid != null) {
+            copy();
+            if (typeof d.namedAccount !== 'boolean') d.namedAccount = !!d.authUid;
+            delete d.pseudonym; delete d.authUid;
+        }
+        if (d.lastError || d.errorMessage || d.failures) {
+            copy();
+            delete d.lastError; delete d.errorMessage; delete d.failures;
+        }
+        for (const [k, v] of Object.entries(d.counts || {})) {
+            if (typeof v === 'string') { copy(); delete d.counts[k]; }
+        }
     }
     if (coll === 'paperProgress') {
         const holds = (s) => (s && typeof s === 'object') ? pseudos.has(s.id) : pseudos.has(s);

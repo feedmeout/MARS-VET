@@ -121,6 +121,17 @@ test('a finished erasure loses the pair once the window has passed, on the reque
     ], 'only the pair goes: the request id, dates, counts and status stay');
 });
 
+test('unlink also drops a document path left in an earlier failure message', async () => {
+    const { audits, requests } = seed();
+    requests.old = { status: 'done', namedAccount: true, lastError: 'students/uid-1', errorMessage: 'users/uid-1' };
+    const h = unlinkHarness(audits, requests);
+    await h.run();
+    const change = h.writes.find((w) => w.path === 'deletionRequests/old');
+    assert.equal(change.data.lastError, DEL);
+    assert.equal(change.data.errorMessage, DEL);
+    assert.equal(change.data.namedAccount, true);
+});
+
 test('an erasure inside its window, still cancellable, undated or already unlinked is left alone', async () => {
     const { audits, requests } = seed();
     const h = unlinkHarness(audits, requests);

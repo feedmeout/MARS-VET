@@ -325,6 +325,21 @@ test('the record carries pseudonyms and request ids, never an account uid, a nam
     assert.match(rows.find((r) => r.request_id === 'reqStale').last_error, /\[withheld\]/);
 });
 
+test('the record withholds document paths in error messages even after the account link expires', () => {
+    const detail = '5 NOT_FOUND: no entity to update: path < Element { type: "students" name: "uidAAAA1111" } >';
+    const rows = [
+        M.buildRow('stopped', { status: 'failed', errorMessage: detail }, {}, NOW),
+        M.buildRow('old', { status: 'done', lastError: detail }, { phase: 'purged', namedAccount: true }, NOW),
+        M.buildRow('retry', { status: 'approved' }, { failures: [detail], counts: { students: detail, events: 3 } }, NOW),
+        M.buildRow('current', { status: 'approved', lastError: 'students: code 5' }, {}, NOW),
+    ];
+    for (const f of M.recordFiles(rows, NOW)) {
+        assert.doesNotMatch(f.text, /uidAAAA1111|NOT_FOUND/);
+        assert.match(f.text, /students: code 5/);
+    }
+    assert.equal(rows[2].marked_counts.events, 3);
+});
+
 test('a finished erasure without the pair still shows it was done, and whether an account was named', () => {
     // The processor drops the pseudonym and account id from both records
     // after the purge, keeping a yes/no (unlinkFinishedErasures).

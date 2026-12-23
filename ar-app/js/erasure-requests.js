@@ -35,8 +35,8 @@
  * pseudonym and the request id only, with a yes/no for whether the request
  * named an account. Rows are built from a fixed list of fields, never by
  * spreading a document; a pseudonym that is not in a pseudonym shape (the
- * isOpaqueToken shapes in firestore.rules) is withheld, and anything that
- * looks like an e-mail address in free text is replaced.
+ * isOpaqueToken shapes in firestore.rules) is withheld. Diagnostics keep
+ * collection names and error codes only.
  *
  * HOW IT OPENS. Self-contained, so hub.html carries one script tag and no
  * other change: the section card is built inside the Admin pane on first
@@ -77,7 +77,6 @@
     // The pseudonym shapes isOpaqueToken() in firestore.rules allows.
     const PSEUDONYM = /^(S[0-9]{3,}(-[a-z0-9]{4,})?|P[0-9]{3,}|P_[0-9a-f]{8}|T[0-9]{3,}|C[0-9]{2,}|SCH[0-9]+|TCH[0-9]+|k_[0-9a-f]{8})$/;
     const REQUEST_ID = /^[A-Za-z0-9_-]{1,128}$/;
-    const EMAILISH = /[^\s@"',;<>()]+@[^\s@"',;<>()]+/g;
     const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const MONTHS_EL = ['Ιαν', 'Φεβ', 'Μαρ', 'Απρ', 'Μαΐ', 'Ιουν', 'Ιουλ', 'Αυγ', 'Σεπ', 'Οκτ', 'Νοε', 'Δεκ'];
     // The month in the teacher's language (js/i18n-core.js); English where
@@ -142,10 +141,14 @@
         return (typeof v === 'string' && PSEUDONYM.test(v)) ? v : null;
     }
 
-    /** Free text with anything shaped like an e-mail address replaced, capped. */
+    // Only the processor's fixed outcomes and error codes belong in the download.
     function scrubText(v) {
         if (v === null || v === undefined || v === '') return null;
-        return String(v).replace(EMAILISH, '[withheld]').slice(0, 500);
+        if (typeof v !== 'string' || v.length > 500) return '[withheld]';
+        if (['no-account', 'kept-teacher', 'would-delete', 'deleted', 'not-found',
+            'Paper code matches multiple teacher scopes'].includes(v)) return v;
+        return v.split('; ').every((part) => /^[A-Za-z_-]+: (?:code [0-9]{1,2}|failed)$/.test(part))
+            ? v : '[withheld]';
     }
 
     /** A request id (a document id), or null. */

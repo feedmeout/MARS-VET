@@ -107,6 +107,33 @@ for (const target of ['erasureAudit', 'deletionRequests']) {
     });
 }
 
+test('a student removed during marking leaves a code and collection without a document path', async () => {
+    const docs = { students: { account: { name: 'Student' } } };
+    const detail = '5 NOT_FOUND: no entity to update: path < Element { type: "students" name: "account" } >';
+    const h = processor({ pseudonym: 'S007', authUid: 'account' }, docs, false, (name) => {
+        if (name !== 'students') return;
+        delete docs.students.account;
+        throw Object.assign(new Error(detail), { code: 5 });
+    });
+    await h.run();
+    const audit = docs.erasureAudit.req;
+    assert.doesNotMatch(h.logs.join(' '), /account|S007/);
+    assert.equal(h.req.lastError, 'students: code 5');
+    assert.deepEqual(audit.failures, ['students: code 5']);
+    assert.equal(audit.counts.students, 'ERROR: code 5');
+    h.req.lastError = detail;
+    await h.run();
+    await h.purge();
+    assert.equal(h.req.status, 'done');
+    assert.equal(h.req.lastError, undefined);
+    const old = eraseRecord({ p: 'erasureAudit/req', d: audit }, [{ requestId: 'req', authUid: 'account' }]);
+    assert.equal(old.d.failures, undefined);
+    assert.ok(!('students' in old.d.counts));
+    const req = eraseRecord({ p: 'deletionRequests/req', d: { status: 'done', lastError: detail } },
+        [{ requestId: 'req' }]);
+    assert.deepEqual(req.d, { status: 'done' });
+});
+
 test('one claim supplies the missing uid for marking, purge and the audit', async () => {
     const docs = {
         studentIdClaims: { account: { pseudoId: 'S007' }, other: { pseudoId: 'S008' } },
