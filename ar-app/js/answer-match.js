@@ -21,7 +21,7 @@
  * Both copies previously accepted an alternative if it appeared ANYWHERE in
  * the student's text:  a.length >= 2 && value.indexOf(a) !== -1
  *
- * The authored catalogue contains 2804 accept alternatives; 348 of the
+ * The authored catalogue contains 2811 accept alternatives; 348 of the
  * non-numeric ones are two to four characters long after normalisation
  * ("non-numeric" meaning not PURELY numeric — the /^\d+([.,:/]\d+)*$/ test
  * below — because only those keep their own digit-boundary rule; a mixed
@@ -55,7 +55,7 @@
  *     none is a stem, because English does not need one that short.
  *   - Anything else -> must match at a WORD START. Prefix matching survives,
  *     in both scripts, which is what the stems rely on.
- *   - Purely numeric alternatives keep their existing digit-boundary rule, so
+ *   - Purely numeric alternatives match a complete number, so
  *     "4" still does not match "45".
  *
  * Measured over the whole authored corpus when the rule landed:
@@ -88,6 +88,92 @@
         return m ? parseFloat(m[0].replace(',', '.')) : null;
     }
 
+    // Units may be omitted on the form. An explicit one must agree with the blank.
+    const OTHER_TEMPERATURE = /^(?:(?:[°º]|degrees?|deg\.?|βαθμοι)?\s*(?:f|fahrenheit|φαρεναιτ|k|kelvin|κελβιν)|℉)(?!\p{L})/u;
+    const UNITS = [
+        ['other', OTHER_TEMPERATURE],
+        ['°C', /^(?:(?:[°º]|degrees?)\s*(?:c|celsius)?|℃|celsius|c|βαθμοι κελσιου)(?!\p{L})/u],
+        ['bar', /^(?:bars?|μπαρ)(?!\p{L})/u],
+        ['months', /^(?:months?|mths?|μηνεσ|μηνων|μηνα)(?!\p{L})/u],
+        ['%', /^(?:%|percent|τοισ εκατο)/],
+        ['m', /^(?:m|metres?|meters?|μετρα|μ)(?!\p{L})/u],
+        ['microns', /^(?:microns?|μm|μικρον)(?!\p{L})/u],
+        ['kg', /^(?:kg|kilograms?|kilos?|κιλα)(?!\p{L})/u],
+        ['g', /^(?:g|grams?|γραμμαρια)(?!\p{L})/u],
+        ['rolls', /^(?:rolls?|ρολα)(?!\p{L})/u],
+        ['nights', /^(?:nights?|διανυκτερευσεισ|νυχτεσ)(?!\p{L})/u],
+        ['€', /^(?:€|eur|euros?|ευρω)(?!\p{L})/u],
+        ['other', /^(?:mbar|atm|psi|[km]?pa|[cmdk]m|inches|in$|ft|feet|mg|tonnes?|lbs?|pounds?|days?|weeks?|years?|yrs?|hours?|min(?:utes?)?|ημερεσ|εβδομαδεσ|χρονια|λεπτα|ωρεσ|dollars?|usd|gbp|[$£])(?!\p{L})/u]
+    ];
+
+    // Written counts on the form, in either classroom language.
+    const COUNTS = {
+        two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, eighteen: 18, thirty: 30,
+        δυο: 2, τρεισ: 3, τρια: 3, τεσσερισ: 4, τεσσερα: 4, πεντε: 5, εξι: 6, επτα: 7,
+        οκτω: 8, εννεα: 9, δεκα: 10, δεκατεσσερισ: 14, δεκαπεντε: 15, δεκαοκτω: 18, τριαντα: 30
+    };
+
+    function writtenCount(v) {
+        const digits = v.replace(/^(?:twenty[- ]two|εικοσι δυο)(?= |$)/, '22')
+            .replace(/^(?:forty[- ]six|σαραντα εξι)(?= |$)/, '46')
+            .replace(/\p{L}+/gu, word =>
+                Object.prototype.hasOwnProperty.call(COUNTS, word) ? String(COUNTS[word]) : word);
+        const match = /^(?:every |καθε )?\d+(?:\s*(?:to|εωσ|με|[-–])\s*\d+)?\s*(.*)$/.exec(digits);
+        if (!match) return v;
+        const rest = match[1].replace(/[.!]$/, '');
+        return !rest || /^(?:rooms?|complete|δωματια)$/.test(rest) ||
+            UNITS.some(pair => pair[1].exec(rest)?.[0] === rest) ? digits : v;
+    }
+
+    function measurement(v, unit, endpoint) {
+        // Keep a labelled reading ahead of incidental times, codes and room numbers.
+        if (!/\d/.test(v)) v = writtenCount(v);
+        if (unit && unit[0] === '/') {
+            v = v.replace(/^(\d+ (?:out of|of|στα|απο) )(\p{L}+)[.!]?$/u,
+                (full, start, word) => COUNTS[word] ? start + COUNTS[word] : full);
+        }
+        const text = v.replace(/^target\b.*?\bactual\b/, '').replace(/\b\d{1,2}:\d\d\b/g, ' ')
+            .replace(/\bbetween (\d+(?:[.,]\d+)?[^\d,]*?) and (?=\d)/g, '$1 to ')
+            .replace(/\bminus\s+|μειον\s+/g, '-')
+            .replace(/(\d)[., ](?=\d{3}\s*g\b)/g, '$1')
+            .replace(/(\d+)\s*kg\s*(\d{1,3})\s*g\b/g, (_, kg, g) => (Number(kg) * 1000 + Number(g)) + ' g');
+        const number = /([−–—+-]?)\s*([€$£]?)\s*(\d+(?:[.,]\d+)?)/g;
+        let m, first = null;
+        while ((m = number.exec(text))) {
+            const tail = text.slice(number.lastIndex).trimStart();
+            const before = text.slice(0, m.index).trimEnd();
+            const scale = /^(?:\/|out of|στα)\s*(\d+)/.exec(tail) ||
+                (unit && unit[0] === '/' && /^(?:of|απο) (\d+)/.exec(tail));
+            const suffix = UNITS.find(pair => pair[1].test(tail));
+            const currency = /\b(?:usd|gbp)$/.test(before) ? 'other' : null;
+            const label = m[2] || currency || (scale ? '/' + scale[1] : suffix && suffix[0]);
+            let n = Number(m[3].replace(',', '.'));
+            if (m[1] && m[1] !== '+') n = -n;
+            const grams = label === 'g' && unit === 'kg';
+            const named = !!unit && (label === unit || grams);
+            const end = suffix ? tail.slice(suffix[1].exec(tail)[0].length).trimStart() : tail;
+            const unfinished = /^(?:[-–—−]|to|εωσ|μεχρι)\s*(.*)$/.exec(end);
+            if (unfinished && (!unfinished[1] || UNITS.some(pair => pair[1].exec(unfinished[1])?.[0] === unfinished[1]))) return null;
+            const range = /^(?:[-–—−]|to|up to|through|εωσ|μεχρι|με)\s*(?=[€$£+\d−-])/.exec(end);
+            const bounds = [grams ? n / 1000 : n];
+            if (range) {
+                if (endpoint) return null;
+                const last = measurement(end.slice(range[0].length), unit, true);
+                if (!last) return null;
+                bounds.push(last[0]);
+            }
+            if (named) return first && first.length ? first : bounds;
+            if (endpoint) return unit && label ? null : bounds;
+            // Keep a bare reading before a comparison, e.g. "6, not 4 °C".
+            const reference = /\d/.test(tail) &&
+                /(?:\b(?:room|floor|unit|odu|cabinet|gauge|r)|δωματιο|μοναδα|οροφοσ|θαλαμο)\s*#?$/.test(before);
+            if (first === null) first = (unit && label) || reference ? [] : bounds;
+            if (range) break;
+        }
+        return first && first.length ? first : null;
+    }
+
     /** Every accept alternative, EN + EL — students may mix languages. */
     function acceptAlternatives(spec) {
         const acc = (spec && spec.accept) || {};
@@ -103,6 +189,34 @@
     // available to it however short it is.
     const GREEK = /[Ͱ-Ͽἀ-῿]/;
 
+    function numericTokenMatches(a, v) {
+        const tokens = /[−–-]?\d+(?:[.,:/]\d+)*/g;
+        let m;
+        while ((m = tokens.exec(v))) {
+            if (OTHER_TEMPERATURE.test(v.slice(tokens.lastIndex).trimStart())) continue;
+            // Keep the hyphen in a room label separate from a minus sign.
+            const label = m.index > 0 && /\p{L}/u.test(v[m.index - 1]);
+            const value = m[0].replace(/^[−–-]/, label ? '' : '-');
+            if (value === a) return true;
+            if (a.includes(':')) {
+                const time = value.replace(/:(\d\d):[0-5]\d$/, ':$1').replace('.', ':');
+                if (time.replace(/^0(?=\d)/, '') === a.replace(/^0(?=\d)/, '')) return true;
+            }
+            if (a.includes('/')) {
+                const date = value.replace(/^(\d{1,2})\/(\d{1,2})\/(?:\d{2}|\d{4})$/, '$1/$2');
+                if (date === a) return true;
+                if (/^\d{2}\/\d$/.test(a) &&
+                    value.replace(/^(\d\d)[./]0(\d)(?:[./](?:\d\d|\d{4}))?$/, '$1/$2') === a) return true;
+            }
+            // Trailing zeroes in readings, marks and prices do not change the value.
+            if (value.replace(/[.,]0+$/, '') === a) return true;
+            if (/^\d+[.,]\d$/.test(a) && value.replace(/0*(?:\/10)?$/, '') === a) return true;
+            if (value === a + '/' + a || (a === '0' && /^0\/\d+$/.test(value))) return true;
+            if (/^\d{4}$/.test(a) && value.startsWith(a + '/')) return true;
+        }
+        return false;
+    }
+
     /**
      * Does one already-normalised alternative match an already-normalised
      * student value? See the rule in the file header.
@@ -111,16 +225,10 @@
         if (!a || a.length < 1) return false;
         if (v === a) return true;
         if (/^\d+([.,:/]\d+)*$/.test(a)) {
-            // Standalone-number boundaries: "4" must not match "45".
-            // Checked BEFORE the two-character floor, because single-digit
-            // alternatives are real and are safe — the digit boundaries above
-            // already do the work the floor does for text.
-            try {
-                return new RegExp('(^|[^\\d])' + escapeRe(a) + '($|[^\\d])').test(v);
-            } catch (e) {
-                return v.indexOf(a) !== -1;
-            }
+            // Match the complete token. In 09:45 the minutes are not a 45-minute delay.
+            return numericTokenMatches(a, v);
         }
+        if (/^-\d+$/.test(a)) return numericTokenMatches(a, v);
         // One-character text alternatives are too loose to match loosely; only
         // the exact-equality case above may accept them.
         if (a.length < 2) return false;
@@ -140,6 +248,14 @@
         }
     }
 
+    // A Greek keyboard can leave identical-looking capitals in an English answer.
+    function latinVariant(value) {
+        const greek = 'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ';
+        return normalizeAnswerText(String(value).replace(/[ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]/g,
+            letter => 'ABEZHIKMNOPTYX'[greek.indexOf(letter)])
+            .replace(/[‐‑]/g, '-').replace(/₂/g, '2'));
+    }
+
     /**
      * Grade a blank whose spec is present.
      * Returns 'empty' | 'correct' | 'wrong', or null when the spec carries
@@ -149,18 +265,32 @@
         const v = normalizeAnswerText(rawValue);
         if (!v) return 'empty';
         if (spec && spec.num) {
-            const n = firstNumber(v);
+            // The same pressure log has two timed readings.
+            const at = spec.num.at;
+            const timed = at && v.includes(at) && v.split(/\b\d{1,2}:\d\d\b/).length > 2
+                ? v.split(at)[1].split(/\b\d{1,2}:\d\d\b/)[0] : '';
+            const bounds = measurement(/\d/.test(timed) ? timed : v, spec.unit);
             const tol = typeof spec.num.tol === 'number' ? spec.num.tol : 0;
-            return (n !== null && Math.abs(n - spec.num.value) <= tol) ? 'correct' : 'wrong';
+            // Subtracting decimals can put an endpoint a rounding error outside the band.
+            const rounding = tol > 0 ? Number.EPSILON * Math.max(Math.abs(spec.num.value), tol) : 0;
+            return (bounds && bounds.every(n => Math.abs(n - spec.num.value) <= tol + rounding)) ? 'correct' : 'wrong';
         }
         if (spec && spec.range) {
-            const n = firstNumber(v);
-            return (n !== null && n >= spec.range.min && n <= spec.range.max) ? 'correct' : 'wrong';
+            const bounds = measurement(v, spec.unit);
+            return (bounds && bounds.every(n => n >= spec.range.min && n <= spec.range.max)) ? 'correct' : 'wrong';
         }
         if (spec && spec.accept) {
-            const found = acceptAlternatives(spec)
-                .some((alt) => alternativeMatches(normalizeAnswerText(alt), v));
-            return found ? 'correct' : 'wrong';
+            const alternatives = acceptAlternatives(spec);
+            const found = alternatives.some((alt) => {
+                const a = normalizeAnswerText(alt);
+                // A key with a negative reading may also allow an unsigned shorthand.
+                if (alternatives.includes('-' + a) && (/\+\s*\d/.test(v) || v.includes('above zero'))) return false;
+                return alternativeMatches(a, v);
+            });
+            if (found) return 'correct';
+            const variant = latinVariant(rawValue);
+            return variant !== v && alternatives.some(alt => normalizeAnswerText(alt) === variant)
+                ? 'correct' : 'wrong';
         }
         return null;
     }
@@ -177,6 +307,7 @@
     }
 
     global.MARSVET_AnswerMatch = {
+        version: 7,
         normalizeAnswerText,
         firstNumber,
         acceptAlternatives,

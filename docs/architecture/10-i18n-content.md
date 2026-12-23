@@ -990,8 +990,10 @@ teacher's mirror (`answer-key.js`, loaded by `hub.html`). It normalises
 case, strips diacritics (NFD), folds final sigma `ς`→`σ`, and collapses
 whitespace. The matching rule an author must author against:
 
-- A **numeric** alternative matches on digit boundaries, so `"4"` does not
-  match `"45"`.
+- A **numeric** alternative matches the whole numerical token. A delay of
+  45 minutes cannot be inferred from the time 09:45. A signed reading keeps
+  its sign. Numeric and range keys compare both endpoints and check any
+  recognised units, with the printed unit assumed when none is typed.
 - A **Latin alternative of ≤3 characters** must match a **whole word** —
   every such entry in the catalogue is a complete word or acronym (`no`,
   `id`, `av`, `hot`, `spa`, `vip`, `mcb`).

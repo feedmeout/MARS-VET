@@ -377,7 +377,7 @@ Emitted by `js/cases-framework.js` `logResearchEvent`, which prefixes `cases_`:
 | `cases_exclusive_info_viewed` | `role, locationIndex, infoId, timestamp, viewed` | yes (2 callers) |
 | `cases_info_sharing` | `role, method, infoId, locationIndex, timestamp` | yes (`app.js markInfoShared`, `js/rashomon-narrative.js`) — deduped at source on `(role, locationIndex)` |
 | `cases_collaborative_contribution` | contribution record with `role` | yes (`js/collaboration-ui.js`), once per 5 s typing turn on either writing surface: the free-writing box and, from 18 December 2026, the structured template, which passes only the words typed into its blanks (seam `STRUCTURED-TYPING-TURNS`) |
-| `cases_info_integration_validation` | varies by branch: the two inner emits carry the graded payload (`locationIndex, score, graded, factualCorrect/Total, openEarned/Total, integrationMatched/Total, missingElements`); the wrapper's fallback carries `locationIndex, score, unvalidated, guarded, missingElements` | yes, on every path — `validateInfoIntegration` counts the inner emits and emits itself when none fired, covering the six early returns |
+| `cases_info_integration_validation` | varies by branch: the two inner emits carry the graded payload (`locationIndex, score, graded, answerMatchVersion (structured checks only), factualCorrect/Total, openEarned/Total, integrationMatched/Total, missingElements`); the wrapper's fallback carries `locationIndex, score, unvalidated, guarded, missingElements` | yes, on every path — `validateInfoIntegration` counts the inner emits and emits itself when none fired, covering the six early returns |
 | `cases_negotiation_event`, `cases_decision_voting`, `cases_narrative_branch`, `cases_spatial_movement`, `cases_marker_interaction`, `cases_location_dwell_time` | — | **no**: their `cases-framework` methods have no callers |
 
 > The consensus predicate in `la-module.getConsensusReached`,
@@ -385,6 +385,12 @@ Emitted by `js/cases-framework.js` `logResearchEvent`, which prefixes `cases_`:
 > tests for `cases_negotiation`; the framework's negotiation emitter would
 > produce `cases_negotiation_event`. Both facts are moot today because nothing
 > calls `trackNegotiationEvent`, but do not "fix" one without the other.
+
+For structured reports, `cases_info_integration_validation.data.answerMatchVersion`
+identifies the matcher the student used. Compare it with the version in the
+export register. A missing version is unmarked, usually an older page. The
+teacher's mirror checks saved text with its current matcher. Neither a saved
+validation score nor the teacher's recorded grade changes on export.
 
 **Decisions**
 
@@ -1169,6 +1175,32 @@ every page that loads an export module must load it first. It publishes
 | `REPORT-CREDIT-RECORDER` (discontinuity) | From 18 December 2026 (owner's decision) the research exports credit each team report to the session of the student who submitted it (`data.recorderStudentId`), not of the teammate whose device committed it, so per-student and per-session writing columns move to the Recorder. Done at export time over unchanged events, so every export made after the deploy credits every report, pilot records included; files exported before are not comparable on those columns. From the same day a withdrawn device does not commit a report. |
 | `STORY-FACTS` (discontinuity) | From 23 December 2026 the texts, finding cards and pictures of one built-in story say the same thing, in both languages: the service of hvac-refrigeration-01 is 5 months overdue and that of 02 is 8 (the cards gave the months since the last one), the plan of 06 has to fit 4 days, the coffee of tourism-02 is behind schedule, the sponsor of tourism-06 is OLIO HELLAS everywhere, and more of the kind, listed in the register. Every arm. Nine report blanks accept other words: "depleted" and "depletion", 10:45 in place of 09:45, "olio" next to "naxos", and 15 October. Tasks, clues, roles and options are the same. No event of its own: dated by the deployment, and on paper by the teacher's print date; a teacher's own copy saved before keeps its texts. |
 | `INTERDEP-SHARE-BUTTON` (discontinuity) | `collaboration_score` counts its sharing component where the student had the share button, no longer by arm. Two groups were rescored: `not_assigned` students in role-divided classes (the component was skipped although they could share) and `AR_ASYMMETRIC` students on the training scenario (the component was kept although no arm has the button there, capping a perfect team at 50, or 67 with turn data). The affected rows are detectable, which scoring a row had only partly (`collaboration_score_components`, else the session date). Regular stations of the four arms are untouched. |
+| `REPORT-DECIMAL-TOLERANCE` (discontinuity) | Decimal tolerances include their endpoints. On the pipe run, 27.2 and 27.8 bar count, as does 4.1 kg at the condensing unit. Subtraction could put these readings just outside the accepted band. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-READINGS` (discontinuity) | Numeric report blanks check the signed reading, both ends of a range and any recognised unit or denominator. A labelled quantity takes precedence over an incidental number such as a room or time. A bare number still works. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-NUMERIC-TOKENS` (discontinuity) | A numeric keyword matches a complete number. For example, 09:45 no longer supplies the 45-minute delay in tourism-02. Clock and date spellings with leading zeroes are accepted, including 19/05 for the review deadline. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-WRITTEN-COUNTS` (discontinuity) | A count spelt out in English or Greek can earn the same mark as its digits on the form. This affects blanks such as the number of nights, service interval and rolls of insulation. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-KEYBOARDS` (discontinuity) | An exact alternative can also be entered with Greek capitals that look Latin, a nonbreaking hyphen or a subscript 2. This only adds matches after the ordinary bilingual check fails. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `REPORT-EQUIVALENT-WORDING` (discontinuity) | The key accepts lower edge as the bottom of the gasket and 3ος όροφος as Floor 3. Other wordings keep the same marks. Each device changes when it loads the new matcher. The grading pane checks earlier reports again. |
+| `CLASS-RANK-TIES` (discontinuity) | Teams with equal scores on the same basis share a rank. The following rank counts all teams ahead of it. Provisional paper teams stay below graded teams. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-PENDING-TEAMS` (discontinuity) | Teams with no scored run have no place or percentage. When all teams are pending there is no class average or top score. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-FIRST-RESULT` (discontinuity) | A first result has no trend. A previous zero is retained, and a zero change requires two real results. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-SHARED-WEIGHTS` (discontinuity) | For a shared brief the breakdown and CSV omit the unavailable sharing score and give the effective weights, rounded to two decimal places. The composite is unchanged. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-FIRST-INPUT` (discontinuity) | The result card now shows the mean recorded latency in seconds across team inputs, excluding missing times. Older pooled team cards showed a dash even when timed events existed. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `PAPER-GRADE-SCALE` (discontinuity) | A grade with a denominator contributes its percentage to the team mean. For example, 8/10 contributes 80. A bare number remains a mark out of 100. Invalid marks do not count as grades. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-PAPER-PARTICIPATION` (discontinuity) | An ungraded paper team has a participation percentage. It ranks below grades and stays out of the class mean and maximum. Paper teams have no app-only metrics or health assessment. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-CSV-SCORES` (discontinuity) | The three component score headers now say Score (%). The mean professional vocabulary column is a percentage. Column positions and units stay the same. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-VOCAB-COVERAGE` (discontinuity) | The mean includes final reports with a recorded ratio, including zero. A completed run with no writing event now has an empty vocabulary cell. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-LOCAL-STANDINGS` (discontinuity) | The weekly view and locally completed results follow the current team and class when a student changes teams and keeps the same display name. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `MATCH-ONLY-UNIQUE-RENAMED-CLASS` (discontinuity) | If the linked name is absent and several classes contain the same team name, no class rank is inferred. The first matching class used to win. Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result. |
+| `CLASS-GRADEBOOK-TEAMS` (discontinuity) | Teams with the same display name have separate rows. Manual grades follow the roster id. A name alone needs a unique match. Applies when the dashboard reloads and the teacher exports again. |
+| `TEAM-PROGRESS-STORIES` (discontinuity) | Count a station once in each story on the row. A completed story no longer fills a new one. Applies when the dashboard reloads and the teacher exports again. |
+| `LIVE-TEAM-MEMBER` (discontinuity) | Count a team when the same member session is both open and recent. A closed phone cannot keep an abandoned run online. Applies when the dashboard reloads and the teacher exports again. |
+| `TEAM-STORY-RESOLUTION` (discontinuity) | Each team contributes one finish per story regardless of how many phones record completion. The station bars already count team reports. Applies when the dashboard reloads and the teacher exports again. |
+| `LAST-REPORT-VOCAB` (discontinuity) | The dashboard uses the last hand-in of each team report. A continuation replaces the terms and ratios of the earlier copy. Applies when the dashboard reloads and the teacher exports again. |
+| `GRADE-REPLAY-COPIES` (discontinuity) | A grade attached to any stored copy of a replayed event is shown against the single hand-in. An ungraded copy used to hide it. Applies when the dashboard reloads and the teacher exports again. |
+| `UNREAD-GRADEBOOK` (discontinuity) | A team with unread activity shows incomplete data in place of a progress figure and calculated grade. The teacher grade remains visible in the CSV. Applies when the dashboard reloads and the teacher exports again. |
+| `UNMEASURED-DASHBOARD` (discontinuity) | An average or share without observations displays a dash or a chart gap. A report without a writing time leaves the time denominator alone. Measured zeros count. Applies when the dashboard reloads and the teacher exports again. |
+| `FIRST-INPUT-ZERO` (discontinuity) | A first input rounded to zero seconds exports as 0. With only milliseconds recorded, the station uses tenths of a second as in learning_analytics. The change applies to new exports, including rows from earlier lessons. |
 
 If the seam module did not load, each export module's local
 `marsvetExportSeams()` fallback emits an explicit `SEAMS-UNAVAILABLE` marker
@@ -1285,6 +1317,11 @@ wordCount, turnBalance, infoSharing, consensusBonus}`, and the leaderboard CSV
 appends the same as its last five columns, so a standings snapshot says which
 weights its scores used. Older snapshots and paper entries have no `weights`.
 
+Teams are grouped by roster id, falling back to teacher, class and team name
+when the id is missing. The gradebook names the class and team id alongside
+the name when available. It matches manual grades by team id. A grade carrying
+only a name needs a single team of that name in the export.
+
 **Panels and their arithmetic.**
 
 - KPI row (`updateStats`): active teams = teams with a live/recent session;
@@ -1302,7 +1339,8 @@ weights its scores used. Older snapshots and paper entries have no `weights`.
   splits on `data.action` — `audio_play` counts as Audio Plays, everything else
   as a view, with a repeat counted the second time a term appears. Professional
   vocabulary tiles average `professionalVocabRatio` and `typeTokenRatio` over
-  `writing_submission` + `professional_vocabulary` events and collect the union
+  the newest `writing_submission` per team, story and station plus any separate
+  `professional_vocabulary` events and collect the union
   of `professionalTermsUsed` into an escaped word cloud.
 - Storytelling: narrative-arc bars beyond the scenario's real station count are
   hidden rather than drawn empty. The Character Views / Discoveries / Stakes
@@ -1310,7 +1348,9 @@ weights its scores used. Older snapshots and paper entries have no `weights`.
   `contentType`, which the live app never logs (`togglePanel`, its one caller,
   is unreachable), so they read 0 outside demo data. Story Refs and
   the vocabulary's "In Writing" are gone too: nothing ever filled them.
-- Grades: gradebook on the Greek 1–20 scale, exported by `exportGrades()` —
+- Grades: while a team has a session with `eventsComplete: false`, its calculated
+  grade and progress are unavailable. The grade CSV leaves the calculated fields
+  blank and keeps the teacher grade. The gradebook on the Greek 1–20 scale, exported by `exportGrades()` —
   explicitly *not* the research export. `computeTeamGradeMetrics()` weighs
   completion 40%, writing 35% (100% at 150 words a report) and engagement 25%
   (100% at 10 actions for each student in each scenario). An action is what

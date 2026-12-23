@@ -263,9 +263,9 @@ async function runDashboard(signature, caller, extra = {}) {
 test('a teacher\'s gradebook export keeps their hand-entered grades', async () => {
     const { result: byTeam, db } = await runDashboard(
         'async function fetchManualTeamGrades() {', { uid: A, isAdmin: false });
-    assert.ok(byTeam.has('Team 1'), 'the read was refused and the grade lost');
-    assert.equal(byTeam.get('Team 1').grade, '85/100', 'only the teacher\'s own grade');
-    assert.equal(byTeam.get('Team 1').conflict, false, 'a colleague\'s "Team 1" is not merged in');
+    assert.ok(byTeam.has('id:team_1'), 'the read was refused and the grade lost');
+    assert.equal(byTeam.get('id:team_1').grade, '85/100', 'only the teacher\'s own grade');
+    assert.equal(byTeam.get('id:team_1').conflict, false, 'a colleague\'s "Team 1" is not merged in');
     assert.ok(!byTeam.has('Team 9'), 'an unstamped decision is the admin\'s to see, not a teacher\'s');
     const reads = db.reads.filter((r) => r.name === 'gradingDecisions');
     assert.deepEqual(reads.map((r) => r.filters), [[{ field: 'teacherUid', op: '==', value: A }]]);
@@ -276,8 +276,8 @@ test('an admin\'s export is unchanged: their own decisions and the legacy ones',
     // client-side filter still drops a colleague's decisions.
     const { result: byTeam, db } = await runDashboard(
         'async function fetchManualTeamGrades() {', { uid: ADMIN, isAdmin: true });
-    assert.deepEqual([...byTeam.keys()].sort(), ['Team 1', 'Team 9']);
-    assert.equal(byTeam.get('Team 1').grade, '85/100');
+    assert.deepEqual([...byTeam.keys()].sort(), ['Team 9', 'id:team_1']);
+    assert.equal(byTeam.get('id:team_1').grade, '85/100');
     assert.equal(byTeam.get('Team 9').grade, '70/100', 'legacy decisions stay in the admin\'s export');
     const reads = db.reads.filter((r) => r.name === 'gradingDecisions');
     assert.deepEqual(reads.map((r) => r.filters), [[]], 'unscoped, as before');

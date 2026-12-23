@@ -653,7 +653,7 @@ test('the standings count each station\'s newest report, and its own score', () 
 });
 
 test('so do the teacher\'s figures, team by team', () => {
-    const newest = loadFn(DASHBOARD, 'newestReports');
+    const newest = loadFn(DASHBOARD, 'newestReports', { dashboardTeamKey: loadFn(DASHBOARD, 'dashboardTeamKey') });
     const session = (over, ...events) => ({ session: { teamName: 'Team 1', className: 'A1', teamId: 'T1', scenarioId: 'hvac-01', ...over }, events });
     const words = (all) => [...newest(all)].map((e) => e.data.wordCount).sort((a, b) => a - b);
     const old = handedIn(0, 40, '2026-12-01T09:40:00Z');
@@ -663,8 +663,8 @@ test('so do the teacher\'s figures, team by team', () => {
     assert.deepEqual(words([session({}, old), session({ scenarioId: 'hvac-02' }, now)]), [40, 55], 'another scenario');
     assert.deepEqual(words([session({}, old), session({ teamId: 'T2', className: 'A2' }, now)]), [40, 55], 'another class\'s Team 1');
     assert.deepEqual(words([session({ teamId: null }, old), session({ teamId: null, className: 'A2' }, now)]), [40, 55]);
-    // Words written, the two charts and the grade read it.
-    assert.equal(DASHBOARD.split('newestReports(').length - 1, 5);
+    // Words written, both charts, vocabulary and the grade read it.
+    assert.equal(DASHBOARD.split('newestReports(').length - 1, 6);
 });
 
 // ── The lesson's end moves nobody on ───────────────────────────────────────

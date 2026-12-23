@@ -129,7 +129,7 @@
                 'td.th.team': 'Team',
                 'td.th.scenario': 'Scenario',
                 'td.th.progress': 'Progress',
-                'td.th.currentLocation': 'Current Location',
+                'td.th.currentLocation': 'Stations',
                 'td.th.status': 'Status',
                 'td.th.completion': 'Completion',
                 'td.th.writing': 'Writing',
@@ -211,6 +211,8 @@
                 'td.grade.good': 'Good',
                 'td.grade.pass': 'Pass',
                 'td.grade.fail': 'Fail',
+                'td.grade.incomplete': 'Incomplete data',
+                'td.activity.limits': 'Only part of the activity has loaded. Reopen this page to load older lessons. Teams with missing data have no calculated grade yet.',
                 // Research export panel
                 'td.research.title': 'Research Data Export',
                 'td.research.intro': 'Export the three research-guide tables — Learning Analytics, Rashomon Sharing, Session Log — plus the Analysis Dataset the statistics run on, the Manipulation Check, the paper arm\'s Observer Coding, or every research table at once.',
@@ -437,6 +439,8 @@
                 'td.grade.good': 'Καλά',
                 'td.grade.pass': 'Βάση',
                 'td.grade.fail': 'Κάτω από τη βάση',
+                'td.grade.incomplete': 'Ελλιπή στοιχεία',
+                'td.activity.limits': 'Έχει φορτωθεί μόνο μέρος της δραστηριότητας. Ανοίξτε ξανά τη σελίδα για να δείτε παλιότερα μαθήματα. Για τις ομάδες με ελλιπή στοιχεία δεν έχει υπολογιστεί ακόμη βαθμός.',
                 // Research export panel
                 'td.research.title': 'Εξαγωγή δεδομένων της έρευνας',
                 'td.research.intro': 'Εξαγωγή των τριών πινάκων του ερευνητικού οδηγού (Μαθησιακά Αναλυτικά, Μοίρασμα Rashomon, Αρχείο Συνεδριών), μαζί με το Σύνολο Δεδομένων Ανάλυσης πάνω στο οποίο γίνεται η στατιστική, τον Έλεγχο Χειρισμού, την Κωδικοποίηση Παρατήρησης της συνθήκης χαρτιού ή όλους τους πίνακες της έρευνας μαζί.',
@@ -1314,6 +1318,11 @@
             return text.trim().split(/\s+/).filter(Boolean).length;
         }
 
+        // Team names repeat across classes. A roster id survives a rename.
+        function dashboardTeamKey(s) {
+            return s.teamId || JSON.stringify([s.teacherUid, s.classId || s.className, s.teamName]);
+        }
+
         /**
          * Each team's reports, the newest of each station. A report that goes
          * on in a later lesson is handed in by that lesson's end too, whole:
@@ -1323,7 +1332,7 @@
         function newestReports(allData) {
             const newest = new Map();
             allData.forEach(d => {
-                const team = d.session.teamId || [d.session.className, d.session.teamName].join('|');
+                const team = dashboardTeamKey(d.session);
                 d.events.filter(e => e.eventType === 'writing_submission').forEach(e => {
                     const station = [team, d.session.scenarioId, e.data.locationIndex].join('|');
                     const was = newest.get(station);
@@ -1393,9 +1402,8 @@
         }
 
         function isSessionLive(d, nowMs) {
-            // A team (groupByTeam) is live while one of its members' sessions
-            // is open; a single session, while its student has not left.
-            if (d && (d.hasOpenSession === false || (d.hasOpenSession === undefined && sessionLeft(d)))) return false;
+            if (d && d.runs) return d.runs.some(run => isSessionLive(run, nowMs));
+            if (sessionLeft(d)) return false;
             const last = sessionLastActivityMs(d);
             return last > 0 && (nowMs - last) < ACTIVE_WINDOW_MS;
         }
@@ -1437,21 +1445,21 @@
         function groupByTeam(allData) {
             const byTeam = new Map();
             realSessions(allData).forEach(d => {
-                const key = d.session.teamName || 'Unknown';
+                const key = dashboardTeamKey(d.session);
                 const cur = byTeam.get(key);
                 if (!cur) {
                     byTeam.set(key, {
                         session: d.session,
                         events: [...d.events],
+                        runs: [d],
                         sessionCount: 1,
                         scenarios: new Set([d.session.scenarioId].filter(Boolean)),
-                        roles: new Set([d.session.role].filter(Boolean)),
-                        hasOpenSession: !sessionLeft(d)
+                        roles: new Set([d.session.role].filter(Boolean))
                     });
                 } else {
                     cur.events.push(...d.events);
+                    cur.runs.push(d);
                     cur.sessionCount++;
-                    if (!sessionLeft(d)) cur.hasOpenSession = true;
                     if (d.session.scenarioId) cur.scenarios.add(d.session.scenarioId);
                     if (d.session.role) cur.roles.add(d.session.role);
                     // Keep the newest session's metadata (status/endTime/role).
@@ -1498,6 +1506,9 @@
             // figures: the Week-0 training scenario is excluded from them,
             // as from every view that scores (see scoredSessions).
             const scoredReal = scoredSessions(real);
+            const incomplete = scoredReal.some(d => d.eventsComplete === false);
+            const limits = document.getElementById('activity-limits');
+            if (limits) limits.hidden = !real.some(d => d.eventsComplete === false);
             let totalWords = 0;
             newestReports(scoredReal).forEach(e => {
                 totalWords += wordCountForSubmission(e);
@@ -1509,26 +1520,27 @@
             let locationCount = 0;
             scoredReal.forEach(d => {
                 d.events.filter(e => e.eventType === 'location_duration').forEach(e => {
-                    totalLocationTime += e.data.durationSeconds || 0;
+                    if (!Number.isFinite(e.data.durationSeconds)) return;
+                    totalLocationTime += e.data.durationSeconds;
                     locationCount++;
                 });
             });
             const avgTime = locationCount > 0 ? Math.round(totalLocationTime / locationCount / 60) : 0;
-            document.getElementById('stat-avg-time').textContent = tdT('td.kpi.avgTimeFmt').replace('{n}', avgTime);
+            document.getElementById('stat-avg-time').textContent = locationCount ? tdT('td.kpi.avgTimeFmt').replace('{n}', avgTime) : '—';
 
             // Completion rate — per TEAM, not per raw session: reconnects
             // create many sessions per team and would drag the rate down.
             const teamsSeen = new Set();
             const teamsCompleted = new Set();
             scoredReal.forEach(d => {
-                const name = d.session.teamName || 'Unknown';
-                teamsSeen.add(name);
-                if (d.events.some(e => e.eventType === 'scenario_completion')) teamsCompleted.add(name);
+                const key = dashboardTeamKey(d.session);
+                teamsSeen.add(key);
+                if (d.events.some(e => e.eventType === 'scenario_completion')) teamsCompleted.add(key);
             });
             const completionRate = teamsSeen.size > 0
                 ? Math.round((teamsCompleted.size / teamsSeen.size) * 100)
                 : 0;
-            document.getElementById('stat-completion').textContent = `${completionRate}%`;
+            document.getElementById('stat-completion').textContent = incomplete || !teamsSeen.size ? '—' : `${completionRate}%`;
         }
 
         // ==========================================
@@ -1565,18 +1577,20 @@
 
             tbody.innerHTML = teamRows.map(d => {
                 // Progress based on COMPLETED locations (writing submissions), not visits
-                const completedLocations = d.events.filter(e => e.eventType === 'writing_submission').length;
-                const uniqueCompletedLocations = [...new Set(
-                    d.events.filter(e => e.eventType === 'writing_submission')
-                        .map(e => e.data.locationIndex)
-                )].length;
-                // Was `/ 3`, so a finished team read 67% forever.
-                const stations = stationsPerScenario();
+                const reports = new Set();
+                const completed = new Set();
+                d.runs.forEach(run => {
+                    const story = run.session.scenarioId;
+                    run.events.forEach(e => {
+                        if (e.eventType === 'writing_submission') reports.add(`${story}:${e.data.locationIndex}`);
+                        if (e.eventType === 'scenario_completion') completed.add(story);
+                    });
+                });
+                const uniqueCompletedLocations = reports.size;
+                const stories = Math.max(1, d.scenarios.size);
+                const stations = stories * stationsPerScenario();
                 const progress = Math.min(100, Math.round((uniqueCompletedLocations / stations) * 100));
-                const isCompleted = d.events.some(e => e.eventType === 'scenario_completion');
-                // Recency-based (see isSessionLive): a session whose endTime was
-                // never written but has had no activity for a while is no longer
-                // "Just Entered" — so the status badge stops lingering like the KPI did.
+                const isCompleted = completed.size === stories;
                 const isActive = isSessionLive(d, Date.now());
 
                 // More nuanced status based on actual activity
@@ -1591,7 +1605,7 @@
                 if (isCompleted) {
                     statusClass = 'badge-info';
                     statusText = tdT('td.status.completed');
-                } else if (completedLocations > 0) {
+                } else if (uniqueCompletedLocations > 0) {
                     statusClass = 'badge-success';
                     statusText = `${uniqueCompletedLocations}/${stations} ${tdT('td.team.done')}`;
                 } else if (hasWritingActivity) {
@@ -1608,6 +1622,8 @@
                 // A role only where the whole row is one role's work: a team of
                 // four read "Critic · 4 sessions", the role of whoever came last.
                 const who = [
+                    d.session.className || d.session.classId,
+                    d.session.teamId,
                     d.roles && d.roles.size > 1 ? '' : tdRoleName(d.session.role),
                     d.sessionCount > 1 ? `${d.sessionCount} ${tdT('td.team.sessions')}` : ''
                 ].filter(Boolean).join(' · ');
@@ -1619,14 +1635,15 @@
                             <small style="color: var(--text-light)">${escapeHtml(who)}</small>
                         </td>
                         <td class="story-cell">${tdStoriesHtml(d.scenarios && d.scenarios.size ? [...d.scenarios] : [d.session.scenarioId])}</td>
-                        <td>
+                        ${d.runs.some(run => run.eventsComplete === false)
+                            ? `<td colspan="3">${tdT('td.grade.incomplete')}</td>` : `<td>
                             <div class="progress-bar" style="margin-bottom: 4px;">
                                 <div class="progress-fill progress-primary" style="width: ${progress}%"></div>
                             </div>
                             <small>${progress}% (${uniqueCompletedLocations}/${stations} ${tdT('td.team.submitted')})</small>
                         </td>
                         <td>${uniqueCompletedLocations > 0 ? `${uniqueCompletedLocations} ${uniqueCompletedLocations === 1 ? tdT('td.team.completedOne') : tdT('td.team.completed')}` : tdT('td.team.noneYet')}</td>
-                        <td><span class="badge ${statusClass}">${statusText}</span></td>
+                        <td><span class="badge ${statusClass}">${statusText}</span></td>`}
                     </tr>
                 `;
             }).join('');
@@ -1661,15 +1678,15 @@
                 const idx = e.data.locationIndex;
                 if (idx >= 0 && idx < stations) {
                     locationWordCounts[idx].push(wordCountForSubmission(e));
-                    locationTimes[idx].push((e.data.timeSpentSeconds || 0) / 60);
+                    if (Number.isFinite(e.data.timeSpentSeconds)) locationTimes[idx].push(e.data.timeSpentSeconds / 60);
                 }
             });
 
             const avgWords = locationWordCounts.map(arr =>
-                arr.length > 0 ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0
+                arr.length > 0 ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null
             );
             const avgTimes = locationTimes.map(arr =>
-                arr.length > 0 ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0
+                arr.length > 0 ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null
             );
 
             writingChart.data.labels = tdStationLabels();
@@ -1846,7 +1863,7 @@
                 const el = document.getElementById(`scaffold-${level}`);
                 if (el) {
                     el.style.width = `${pct}%`;
-                    el.textContent = `${pct}%`;
+                    el.textContent = total ? `${pct}%` : '—';
                 }
             });
         }
@@ -1902,7 +1919,7 @@
                 const bar = document.getElementById(`role-access-${role}`);
                 const pctEl = document.getElementById(`role-access-${role}-pct`);
                 if (bar) bar.style.width = `${pct}%`;
-                if (pctEl) pctEl.textContent = `${pct}%`;
+                if (pctEl) pctEl.textContent = totalRoleEvents ? `${pct}%` : '—';
             });
 
             // Info Share Events: the info-sharing events the app records
@@ -1953,10 +1970,14 @@
                     phaseCompletions[idx]++;
                 }
             });
+            // Each phone can finish the same team story.
+            const finished = new Set();
             allData.forEach(d => {
-                // Resolution phase = scenario fully completed
+                const story = JSON.stringify([dashboardTeamKey(d.session), d.session.scenarioId]);
+                if (finished.has(story)) return;
                 if (d.events.some(e => e.eventType === 'scenario_completion')) {
                     phaseCompletions[3]++;
+                    finished.add(story);
                 }
             });
 
@@ -1989,6 +2010,7 @@
         // LANGUAGE LEARNING METRICS
         // ==========================================
         function updateLanguageLearningMetrics(allData) {
+            const reports = newestReports(allData);
             let vocabViews = 0;
             let vocabRepeat = 0;
             let vocabAudio = 0;
@@ -2026,7 +2048,7 @@
                     }
 
                     // Collect professional vocabulary metrics from writing_submission and professional_vocabulary events
-                    if (e.eventType === 'writing_submission' || e.eventType === 'professional_vocabulary') {
+                    if (reports.has(e) || e.eventType === 'professional_vocabulary') {
                         if (e.data.professionalVocabCount) {
                             totalProfVocabCount += e.data.professionalVocabCount;
                         }
@@ -2054,12 +2076,12 @@
             const avgProfRatio = profVocabRatioCount > 0
                 ? Math.round((profVocabRatioSum / profVocabRatioCount) * 100)
                 : 0;
-            document.getElementById('stat-prof-vocab-ratio').textContent = avgProfRatio + '%';
+            document.getElementById('stat-prof-vocab-ratio').textContent = profVocabRatioCount ? avgProfRatio + '%' : '—';
 
             const avgTTR = typeTokenRatioCount > 0
                 ? (typeTokenRatioSum / typeTokenRatioCount).toFixed(2)
                 : '0.00';
-            document.getElementById('stat-type-token-ratio').textContent = avgTTR;
+            document.getElementById('stat-type-token-ratio').textContent = typeTokenRatioCount ? avgTTR : '—';
 
             document.getElementById('stat-unique-prof-terms').textContent = allProfTerms.size;
 
@@ -2193,11 +2215,11 @@
         function computeTeamGradeMetrics(allData) {
             // Denominators are TEAM-level truths, not raw session counts.
             const reports = newestReports(allData);
-            const teamData = {};
+            const teamData = new Map();
             allData.forEach(d => {
-                const teamName = d.session.teamName || 'Unknown';
-                if (!teamData[teamName]) {
-                    teamData[teamName] = {
+                const key = dashboardTeamKey(d.session);
+                if (!teamData.has(key)) {
+                    teamData.set(key, {
                         sessions: [],
                         participants: new Set(),
                         scenarios: new Set(),
@@ -2206,9 +2228,9 @@
                         totalWords: 0,
                         totalEngagement: 0,
                         completedScenarios: 0
-                    };
+                    });
                 }
-                const team = teamData[teamName];
+                const team = teamData.get(key);
                 team.sessions.push(d);
                 if (d.session.participantId) team.participants.add(d.session.participantId);
                 if (d.session.scenarioId) team.scenarios.add(d.session.scenarioId);
@@ -2237,8 +2259,16 @@
                 }
             });
 
-            return Object.entries(teamData).map(([teamName, data]) => {
+            return [...teamData.values()].map(data => {
+                const s = data.sessions[0].session;
+                const teamName = s.teamName || 'Unknown';
+                const teamLabel = [teamName, s.className || s.classId, s.teamId].filter(Boolean).join(' · ');
                 const sessionCount = data.sessions.length;
+                const participantCount = Math.max(1, data.participants.size);
+                const team = { teamName, teamLabel, teamId: s.teamId, sessionCount, participantCount };
+                if (data.sessions.some(d => d.eventsComplete === false)) {
+                    return { ...team, grade: null };
+                }
                 // 3 writing locations per scenario the team has attempted.
                 // Was `* 3`. The denominator feeds completionPct, which
                 // carries 40% of calculateGreekGrade, so the wrong constant
@@ -2258,14 +2288,11 @@
 
                 // Actions per STUDENT (distinct participants) in each scenario,
                 // target 10: the points, words, sharing and votes of one run.
-                const participantCount = Math.max(1, data.participants.size);
                 const avgEngagement = data.totalEngagement / participantCount / Math.max(1, data.scenarios.size);
                 const engagementScore = Math.min(100, Math.round((avgEngagement / 10) * 100));
 
                 return {
-                    teamName,
-                    sessionCount,
-                    participantCount,
+                    ...team,
                     submissionCount: data.submissionCount,
                     completionPct,
                     writingScore,
@@ -2298,12 +2325,15 @@
             const rows = computeTeamGradeMetrics(allData).map(m => {
                 const { teamName, sessionCount, completionPct, writingScore,
                         engagementScore, grade } = m;
+                if (grade === null) {
+                    return `<tr><td>${escapeHtml(m.teamLabel)}</td><td colspan="4">${tdT('td.grade.incomplete')}</td></tr>`;
+                }
                 const gradeClass = getGradeClass(grade);
 
                 return `
                     <tr>
                         <td>
-                            <strong>${escapeHtml(teamName)}</strong><br>
+                            <strong>${escapeHtml(m.teamLabel || teamName)}</strong><br>
                             <small style="color: var(--text-light);">${sessionCount} ${sessionCount !== 1 ? tdT('td.team.sessions') : tdT('td.team.session')}</small>
                         </td>
                         <td>
@@ -2365,7 +2395,7 @@
         // include student-originated sessions the teacher's browser has
         // never seen. Falls back to local-only when FirebaseService is
         // unavailable.
-        async function gatherAllSessionData() {
+        async function gatherAllSessionData(submissionIds) {
             // stripDemoSessions: the raw dump and the gradebook must not
             // carry the Demo button's fabricated sessions (see above).
             const local = stripDemoSessions(readLocalSessionData());
@@ -2390,9 +2420,17 @@
             for (const entry of remote) {
                 const id = entry && entry.session && (entry.session.sessionId || entry.session.id);
                 if (!id) continue;
+                // A grade can belong to any Firestore copy of the same hand-in.
+                if (submissionIds) {
+                    for (const e of entry.events || []) {
+                        if (e.eventType !== 'writing_submission' || !e.eventId || !e.id) continue;
+                        if (!submissionIds.has(e.eventId)) submissionIds.set(e.eventId, []);
+                        submissionIds.get(e.eventId).push(e.id);
+                    }
+                }
                 const prior = bySessionId.get(id);
                 const events = mergeEventArrays(prior ? prior.events : [], entry.events || []);
-                bySessionId.set(id, { session: entry.session, events });
+                bySessionId.set(id, { session: entry.session, events, eventsComplete: entry.eventsComplete });
             }
             return Array.from(bySessionId.values()).sort((a, b) => {
                 const ta = new Date(a.session.startTime || 0).getTime();
@@ -2417,7 +2455,7 @@
          * stops recognising is a hand-entered grade silently discarded, which
          * is the defect fetchManualTeamGrades exists to close.
          *
-         * Returns teamName -> { grade, gradedBy, count }, or an empty map when
+         * Returns roster id (or legacy name) -> { grade, gradedBy, count }, or an empty map when
          * offline/unauthenticated — the auto grades still export.
          */
         async function fetchManualTeamGrades() {
@@ -2466,10 +2504,11 @@
                         ? `${d.scenarioId}::${d.locationIndex}`
                         : `legacy::${d.grade}`;
 
-                    let t = byTeam.get(team);
+                    const key = d.teamId && d.teamId !== team ? 'id:' + d.teamId : team;
+                    let t = byTeam.get(key);
                     if (!t) {
                         t = { reports: new Map(), gradedBy: new Set(), conflict: false };
-                        byTeam.set(team, t);
+                        byTeam.set(key, t);
                     }
                     if (d.gradedBy) t.gradedBy.add(String(d.gradedBy));
 
@@ -2525,18 +2564,22 @@
             // always quoted (MV.csv.cell, js/shared/mv-core.js); a missing
             // name is written as "null", as it always has been.
             const textCell = (v) => MV.csv.cell(v, { quote: 'always', numbers: 'text', nullText: true });
-            computeTeamGradeMetrics(allData).forEach(m => {
-                const hand = manual.get(m.teamName);
+            const rows = computeTeamGradeMetrics(allData);
+            const names = new Map();
+            rows.forEach(m => names.set(m.teamName, (names.get(m.teamName) || 0) + 1));
+            rows.forEach(m => {
+                const hand = (m.teamId && manual.get('id:' + m.teamId)) ||
+                    (names.get(m.teamName) === 1 && manual.get(m.teamName));
                 // `teacher (conflicting)` means two
                 // different grades for the SAME report. A team graded at more than one
                 // location is normal teaching, not a disagreement: it
                 // says so instead, and carries every grade.
-                const source = !hand ? 'auto'
+                const source = !hand ? (m.grade === null ? 'pending' : 'auto')
                     : hand.conflict ? 'teacher (conflicting)'
                     : hand.reportCount > 1 ? `teacher (${hand.reportCount} reports)`
                     : 'teacher';
                 csv += [
-                    textCell(m.teamName),
+                    textCell(m.teamLabel || m.teamName),
                     m.sessionCount,
                     m.participantCount,
                     m.submissionCount,
@@ -2544,7 +2587,7 @@
                     m.writingScore,
                     m.engagementScore,
                     m.grade,
-                    getGradeLabel(m.grade),
+                    m.grade === null ? tdT('td.grade.incomplete') : getGradeLabel(m.grade),
                     hand ? textCell(hand.grade) : '',
                     source,
                     hand ? textCell(hand.gradedBy) : ''
@@ -3134,7 +3177,8 @@
             // for e.data.content / e.data.text — but the la-module writes
             // the actual text to e.data.responseText. The panel could never
             // find anything.
-            const allData = await gatherAllSessionData();
+            const submissionIds = new Map();
+            const allData = await gatherAllSessionData(submissionIds);
             const submissions = [];
 
             allData.forEach(entry => {
@@ -3207,6 +3251,7 @@
                     const names = new Map();
                     await Promise.all(submissions.map(async s => {
                         const dec = (s.docId && byId[s.docId]) ||
+                            (submissionIds.get(s.eventId) || []).map(id => byId[id]).find(Boolean) ||
                             (s.eventId && byId[s.eventId]) || null;
                         if (!dec) return;
                         if (dec.grade) s.teacherGrade = String(dec.grade);

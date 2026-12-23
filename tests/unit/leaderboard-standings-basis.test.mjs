@@ -214,8 +214,11 @@ test('the publish side still marks attendance-only entries provisional', () => {
     assert.match(c, /\(done \/ boxes\) \* 100/, 'the attendance fallback itself is unchanged');
 });
 
-test('ranks are still assigned after the sort, from 1', () => {
+test('the student merge and the publisher rank their final sorted teams alike', () => {
     const c = code(LB);
-    assert.match(c, /combined\.forEach\(\(t, i\) => \{ t\.rank = i \+ 1; \}\);/);
-    assert.match(c, /classTeams\.forEach\(\(t, i\) => \{ t\.rank = i \+ 1; \}\);/);
+    for (const list of ['combined', 'classTeams']) {
+        const sort = c.indexOf(list + '.sort(');
+        assert.ok(sort >= 0);
+        assert.ok(c.indexOf('this._assignRanks(' + list + ');') > sort);
+    }
 });

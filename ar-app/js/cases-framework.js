@@ -706,6 +706,7 @@ class MARSVETFramework {
             locationIndex,
             score,
             graded: 'answers',
+            answerMatchVersion: this._AM.version || 1,
             factualCorrect, factualTotal,
             openEarned, openTotal,
             integrationMatched, integrationTotal,

@@ -459,11 +459,11 @@ test('case 11: the teacher\'s board states the weights in force, and the CSV rec
         LB._aggregateTeamsFromSessions([run({ team: 'Plain', sessionId: 'p1' })], null, 'collaboration')
     ).concat([{ teamName: 'Paper', compositeScore: 61, rank: 2, breakdown: {}, progressDelta: null, sessionCount: 0, paper: true }]);
     const csv = (await LB.exportToCSV()).split('\n');
-    assert.equal(csv[0], 'Rank,Team Name,Composite Score,Word Count,Turn Balance,Info Sharing,Consensus Reached,'
-        + 'Hints Used,Professional Vocab Ratio,Progress Delta,Session Count,'
-        + 'Scoring Preset,Weight Word Count,Weight Turn Balance,Weight Info Sharing,Consensus Bonus');
-    assert.match(csv[1], /^1,Plain,\d+,.*,collaboration,25,30,30,15$/);
-    assert.match(csv[2], /^2,Paper,61,.*,,,,,$/, 'a paper entry has no weights to report');
+    assert.equal(csv[0], 'Rank,Team Name,Composite Score,Word Count Score (%),Turn Balance Score (%),Info Sharing Score (%),Consensus Reached,'
+        + 'Hints Used,Mean Professional Vocabulary (%),Progress Delta,Session Count,'
+        + 'Scoring Preset,Weight Word Count,Weight Turn Balance,Weight Info Sharing,Consensus Bonus,Score Basis');
+    assert.match(csv[1], /^1,Plain,\d+,.*,collaboration,25,30,30,15,Composite$/);
+    assert.match(csv[2], /^2,Paper,61,.*,,,,,Writing grade$/, 'a paper entry has no weights to report');
 });
 
 // ── the dashboard's publish ───────────────────────────────────────────────

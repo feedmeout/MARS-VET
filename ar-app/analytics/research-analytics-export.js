@@ -432,9 +432,10 @@ class ResearchAnalyticsExport {
             : null;
 
         // 2. Time to First Input (AR only)
-        const timeToFirstInputSec = isAR && timeToFirstInput?.data?.timeToFirstInputSec
-            ? Math.round(timeToFirstInput.data.timeToFirstInputSec)
-            : null;
+        const firstInput = isAR && timeToFirstInput?.data;
+        const timeToFirstInputSec = firstInput?.timeToFirstInputSec ??
+            (firstInput?.timeToFirstInputMs != null
+                ? Math.round(firstInput.timeToFirstInputMs / 100) / 10 : null);
 
         // 3. Turn Balance (AR only) - 0.0 to 1.0
         const turnBalance = isAR ? this.calculateTurnBalance(turnTakingEvents) : null;

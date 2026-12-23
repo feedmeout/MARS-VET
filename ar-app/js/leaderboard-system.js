@@ -367,6 +367,20 @@ const LeaderboardSystem = {
         };
     },
 
+    // Show the points that apply when every student receives the same brief.
+    effectiveWeights(weights, breakdown) {
+        if (!weights || breakdown?.infoSharingMeasurable !== false) return weights;
+        const applicable = weights.wordCount + weights.turnBalance;
+        if (!applicable) return weights;
+        const scale = (applicable + weights.infoSharing) / applicable;
+        return {
+            ...weights,
+            wordCount: Math.round(weights.wordCount * scale * 100) / 100,
+            turnBalance: Math.round(weights.turnBalance * scale * 100) / 100,
+            infoSharing: 0
+        };
+    },
+
     /**
      * Calculate breakdown of scores for display
      * Uses only the 6 core LA metrics
@@ -377,7 +391,7 @@ const LeaderboardSystem = {
         const infoSharingEvents = rawMetrics.infoSharingEvents || rawMetrics.info_sharing_events || 0;
         const consensusReached = rawMetrics.consensusReached || rawMetrics.consensus_reached || false;
         const hintsUsed = rawMetrics.hintsUsed || rawMetrics.hints_used || 0;
-        const timeToFirstInput = rawMetrics.timeToFirstInputSec || rawMetrics.time_to_first_input_sec || 0;
+        const timeToFirstInput = rawMetrics.timeToFirstInputSec ?? rawMetrics.time_to_first_input_sec ?? null;
 
         return {
             // Core 4 scoring metrics
@@ -401,7 +415,8 @@ const LeaderboardSystem = {
             hintsUsed: hintsUsed,
             timeToFirstInput: timeToFirstInput,
             // Professional vocab for reference
-            professionalVocabRatio: Math.round((rawMetrics.professionalVocabRatio || 0) * 100)
+            professionalVocabRatio: Number.isFinite(rawMetrics.professionalVocabRatio)
+                ? Math.round(rawMetrics.professionalVocabRatio * 100) : null
         };
     },
 
@@ -428,10 +443,20 @@ const LeaderboardSystem = {
      * comparator, used by both, is the only thing that stops that recurring.
      */
     compareStandings(a, b) {
+        if (!!a?.pending !== !!b?.pending) return a?.pending ? 1 : -1;
         const ap = (a && a.provisional) ? 1 : 0;
         const bp = (b && b.provisional) ? 1 : 0;
         if (ap !== bp) return ap - bp;
         return ((b && b.compositeScore) || 0) - ((a && a.compositeScore) || 0);
+    },
+
+    // Tied scores share the place after the teams ahead of them.
+    _assignRanks(teams) {
+        teams.forEach((team, i) => {
+            const previous = teams[i - 1];
+            if (team.pending) team.rank = null;
+            else team.rank = previous && this.compareStandings(team, previous) === 0 ? previous.rank : i + 1;
+        });
     },
 
     /**
@@ -709,7 +734,7 @@ const LeaderboardSystem = {
         // The shared comparator: sorting on compositeScore alone would
         // reinstate the ungraded-team-on-top bug the publish side already avoids.
         combined.sort((a, b) => this.compareStandings(a, b));
-        combined.forEach((t, i) => { t.rank = i + 1; });
+        this._assignRanks(combined);
         return combined;
     },
 
@@ -809,7 +834,7 @@ const LeaderboardSystem = {
                     // every graded/AR entry regardless of raw score — see
                     // _fetchPaperTeamEntries.
                     classTeams.sort((a, b) => this.compareStandings(a, b));
-                    classTeams.forEach((t, i) => { t.rank = i + 1; });
+                    this._assignRanks(classTeams);
                 }
                 if (classTeams.length === 0) continue;
                 // Doc id is scoped to the publishing teacher so two teachers
@@ -878,7 +903,7 @@ const LeaderboardSystem = {
      * Build leaderboard entries for PAPER-arm teams from the hub's paper
      * progress log. Returns Map<classNameKey, entry[]> ('default' when the
      * class has no name). Score model: the mean of the team's numeric
-     * writing grades (already 0–100); before any grade is entered, the
+     * writing grades on a 0–100 scale; before any grade is entered, the
      * participation rate (attendance + station ticks) stands in so a team
      * appears on the board from week 1. Best-effort: any failure returns
      * what was collected so the AR publish is never blocked.
@@ -914,8 +939,13 @@ const LeaderboardSystem = {
                     Object.keys(rows).forEach((sid) => {
                         const r = rows[sid] || {};
                         const agg = byStudent[sid] || (byStudent[sid] = { grades: [], done: 0, boxes: 0 });
-                        const g = parseFloat(String(r.grade == null ? '' : r.grade).replace(',', '.'));
-                        if (isFinite(g) && g >= 0 && g <= 100) agg.grades.push(g);
+                        // The form accepts fractions such as 8/10. A bare mark is out of 100.
+                        const grade = /^(\d+(?:[.,]\d+)?)\s*(?:\/\s*(\d+)|%)?$/.exec(String(r.grade ?? '').trim());
+                        if (grade) {
+                            const points = Number(grade[1].replace(',', '.'));
+                            const scale = Number(grade[2] || 100);
+                            if (scale > 0 && points <= scale) agg.grades.push(points * 100 / scale);
+                        }
                         ['att', 's1', 's2'].forEach((k) => { agg.boxes++; if (r[k]) agg.done++; });
                     });
                 });
@@ -1074,8 +1104,8 @@ const LeaderboardSystem = {
                     // (mcSettingsRenameClass) after students joined, so a stale
                     // link name must still find the teacher's doc.
                     if (!linked) {
-                        const hit = own.find(hasMine);
-                        if (hit) return pick(hit);
+                        const hits = own.filter(hasMine);
+                        if (hits.length === 1) return pick(hits[0]);
                     }
                     // The teacher has published exactly one class: plausibly
                     // ours even before our team made it into the snapshot.
@@ -1393,9 +1423,16 @@ const LeaderboardSystem = {
 
         const hintsUsed = events.filter(e => e.eventType === 'hint_usage').length;
 
-        const profVocabRatio = writingEvents.length > 0
-            ? writingEvents.reduce((sum, e) => sum + ((e.data && e.data.professionalVocabRatio) || 0), 0) / writingEvents.length
-            : 0;
+        const firstInputs = events.filter(e => e.eventType === 'time_to_first_input')
+            .map(e => Number.isFinite(e.data?.timeToFirstInputMs)
+                ? e.data.timeToFirstInputMs / 1000 : e.data?.timeToFirstInputSec)
+            .filter(n => Number.isFinite(n) && n >= 0);
+        const timeToFirstInputSec = firstInputs.length
+            ? Math.round(firstInputs.reduce((sum, n) => sum + n, 0) / firstInputs.length) : null;
+
+        const ratios = writingEvents.map(e => e.data?.professionalVocabRatio).filter(Number.isFinite);
+        const profVocabRatio = ratios.length
+            ? ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length : null;
 
         // turn_balance: approximate from role-tagged contribution events.
         // Mirror the LA module's own contribution set (calculateTurnBalance)
@@ -1477,6 +1514,7 @@ const LeaderboardSystem = {
             infoSharingMeasurable: this._shareButtonShown(session.condition, events),
             consensusReached,
             hintsUsed,
+            timeToFirstInputSec,
             professionalVocabRatio: profVocabRatio,
             integrationScore
         };
@@ -1761,8 +1799,25 @@ const LeaderboardSystem = {
         return false;
     },
 
+    localTeamScope() {
+        const read = key => {
+            try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (_) { return {}; }
+        };
+        const link = read('marsvet-active-class-session');
+        const team = read('marsvet-team');
+        return { teacherUid: link.teacherUid, className: link.className, classId: team.classId, teamId: team.teamId };
+    },
+
+    matchesLocalTeam(session, scope) {
+        if (scope.teacherUid && session.teacherUid && scope.teacherUid !== session.teacherUid) return false;
+        if (scope.teamId && session.teamId) return scope.teamId === session.teamId;
+        if (scope.classId && session.classId) return scope.classId === session.classId;
+        return !scope.className || !session.className || scope.className === session.className;
+    },
+
     getLocalCompletedSessions() {
         try {
+            const scope = this.localTeamScope();
             const index = JSON.parse(localStorage.getItem('la_sessions') || '[]');
             if (!Array.isArray(index)) return [];
             const out = [];
@@ -1771,7 +1826,7 @@ const LeaderboardSystem = {
                 try {
                     blob = JSON.parse(localStorage.getItem('la_session_' + sid) || 'null');
                 } catch (e) { continue; }
-                if (!blob || !blob.session) continue;
+                if (!blob || !blob.session || !this.matchesLocalTeam(blob.session, scope)) continue;
                 const events = Array.isArray(blob.events) ? blob.events : [];
                 const completed = events.some(e => e && e.eventType === 'scenario_completion');
                 if (!completed) continue;
@@ -1910,7 +1965,7 @@ const LeaderboardSystem = {
                 teamId: team.id,
                 teamName: team.teamName || 'Unknown',
                 compositeScore: latest?.compositeScore || 0,
-                previousScore: previous?.compositeScore || null,
+                previousScore: previous?.compositeScore ?? null,
                 progressDelta: this.calculateProgressDelta(
                     latest?.compositeScore || 0,
                     previous?.compositeScore
@@ -1938,10 +1993,7 @@ const LeaderboardSystem = {
         processed.sort((a, b) => (a.pending === true) - (b.pending === true)
             || b.compositeScore - a.compositeScore);
 
-        // Assign ranks
-        processed.forEach((team, index) => {
-            team.rank = index + 1;
-        });
+        this._assignRanks(processed);
 
         return processed;
     },
@@ -2059,7 +2111,7 @@ const LeaderboardSystem = {
 
         for (const team of allTeams) {
             // Nothing scored yet: no advice from scores that do not exist.
-            if (team && team.pending === true) continue;
+            if (team && (team.pending === true || team.paper)) continue;
             const alertLevel = this.assessTeamHealth(team);
 
             if (alertLevel !== 'healthy') {
@@ -2303,36 +2355,44 @@ const LeaderboardSystem = {
         // before the presets existed).
         const headers = [
             'Rank', 'Team Name', 'Composite Score',
-            'Word Count', 'Turn Balance', 'Info Sharing', 'Consensus Reached',
-            'Hints Used', 'Professional Vocab Ratio',
+            'Word Count Score (%)', 'Turn Balance Score (%)', 'Info Sharing Score (%)', 'Consensus Reached',
+            'Hints Used', 'Mean Professional Vocabulary (%)',
             'Progress Delta', 'Session Count',
             'Scoring Preset', 'Weight Word Count', 'Weight Turn Balance',
-            'Weight Info Sharing', 'Consensus Bonus'
+            'Weight Info Sharing', 'Consensus Bonus', 'Score Basis'
         ];
 
         const noWeights = {};
         // A team with no finished run yet (pending) has no score: its
         // score cells are empty, not 0, as on the board.
-        const rows = teams.map(team => (team.pending === true ? [
-            '', team.teamName, '', '', '', '', '', '', '', '', team.sessionCount || 0, '', '', '', '', ''
-        ] : [
-            team.rank,
-            team.teamName,
-            team.compositeScore,
-            team.breakdown.wordCount || 0,
-            team.breakdown.turnBalance || 0,
-            team.breakdown.infoSharing || 0,
-            team.breakdown.consensusReached ? 'TRUE' : 'FALSE',
-            team.breakdown.hintsUsed || 0,
-            team.breakdown.professionalVocabRatio || 0,
-            team.progressDelta,
-            team.sessionCount,
-            (team.weights || noWeights).preset,
-            (team.weights || noWeights).wordCount,
-            (team.weights || noWeights).turnBalance,
-            (team.weights || noWeights).infoSharing,
-            (team.weights || noWeights).consensusBonus
-        ]));
+        const rows = teams.map(team => {
+            const weights = this.effectiveWeights(team.weights, team.breakdown) || noWeights;
+            if (team.paper) {
+                return [team.rank, team.teamName, team.compositeScore, ...Array(13).fill(''),
+                    team.provisional ? 'Participation' : 'Writing grade'];
+            }
+            return team.pending === true ? [
+                '', team.teamName, '', '', '', '', '', '', '', '', team.sessionCount || 0, '', '', '', '', '', ''
+            ] : [
+                team.rank,
+                team.teamName,
+                team.compositeScore,
+                team.breakdown.wordCount || 0,
+                team.breakdown.turnBalance || 0,
+                team.breakdown.infoSharingMeasurable === false ? null : team.breakdown.infoSharing || 0,
+                team.breakdown.consensusReached ? 'TRUE' : 'FALSE',
+                team.breakdown.hintsUsed || 0,
+                team.breakdown.professionalVocabRatio,
+                team.sessionCount > 1 ? team.progressDelta : null,
+                team.sessionCount,
+                weights.preset,
+                weights.wordCount,
+                weights.turnBalance,
+                weights.infoSharing,
+                weights.consensusBonus,
+                'Composite'
+            ];
+        });
 
         // CSV-safe cell: neutralise formula injection (=,+,-,@ / tab / CR) and
         // RFC-4180 quote. team.teamName is attacker-supplied free text. A real
@@ -2384,7 +2444,7 @@ const LeaderboardSystem = {
 
     async getWeeklySnapshot(teamId) {
         const weekKey = this._currentISOWeekKey();
-        const cacheKey = this.SNAPSHOT_KEY_PREFIX + weekKey + '__' + teamId;
+        const cacheKey = this.SNAPSHOT_KEY_PREFIX + weekKey + '__' + JSON.stringify([this.localTeamScope(), teamId]);
         // The freeze's identity is the PUBLISHED board, not the local
         // device's first look. Keying the cache only by ISO week meant the
         // Monday-09:00 viewer froze a PRE-publish board for the whole week
@@ -2695,10 +2755,7 @@ const LeaderboardSystem = {
         // Sort by composite score
         teams.sort((a, b) => b.compositeScore - a.compositeScore);
 
-        // Assign ranks
-        teams.forEach((team, index) => {
-            team.rank = index + 1;
-        });
+        this._assignRanks(teams);
 
         return teams;
     },
@@ -2760,7 +2817,7 @@ const LeaderboardSystem = {
             };
         }).filter(t => t.sessionCount > 0);
         teams.sort((a, b) => b.compositeScore - a.compositeScore);
-        teams.forEach((team, index) => { team.rank = index + 1; });
+        this._assignRanks(teams);
         return teams;
     },
 

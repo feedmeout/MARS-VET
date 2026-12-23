@@ -325,6 +325,7 @@
             // scenario runs that never reached completion (Journey shows
             // them as in-progress; they do NOT count as completed).
             const sessions = safeParseStored('la_sessions', []);
+            const scope = LB?.localTeamScope?.();
             let grades = [];
             let gradesFailed = false;
             let inProgress = [];
@@ -336,6 +337,7 @@
                 let session;
                 try { session = JSON.parse(data); } catch (e) { return; }
                 if (!session || !session.session) return;
+                if (scope && !LB.matchesLocalTeam(session.session, scope)) return;
                 const sTeam = session.session.teamName;
                 if (!(sTeam === teamName || !realTeamName)) return;
 

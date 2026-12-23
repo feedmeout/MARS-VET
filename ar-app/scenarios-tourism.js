@@ -8994,7 +8994,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     {"accept":{"en":["fontaine","outdoor","rooftop","gala","200","live music","12"],"el":["fontaine","υπαιθρι","rooftop","ταρατσ","γκαλα","200","ζωντανη μουσικη","12"]},"hint":{"en":"What does Ms. Fontaine's brief ask for — stations, reception, music, dinner?","el":"Τι ζητά η ενημέρωση της κας Fontaine — σταθμούς, δεξίωση, μουσική, δείπνο;"}},
                     {"accept":{"en":["4","four","6","six","temporary","allergen","staff","capacity"],"el":["4","τεσσερ","6","εξι","προσωριν","αλλεργιογον","προσωπικ","δυναμικοτητ"]},"hint":{"en":"Chef Stavros set hard kitchen numbers — how many stations, how many extra staff?","el":"Ο σεφ Σταύρος έθεσε αυστηρά όρια κουζίνας — πόσοι σταθμοί, πόσο επιπλέον προσωπικό;"}},
                     {"accept":{"en":["halal","vegetarian","shellfish","separate","michelin","dietary"],"el":["χαλαλ","halal","χορτοφαγ","οστρακοειδ","ξεχωριστ","michelin","διατροφ"]},"hint":{"en":"The visiting chefs bring dietary and cultural requirements — list them.","el":"Οι φιλοξενούμενοι σεφ έχουν διατροφικές και πολιτισμικές απαιτήσεις — απαριθμήστε τις."}},
-                    {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
+                    {"accept":{"en":["permit","11 pm","23:00","noise","sound","municipality","extension","11:00"],"el":["αδεια","23:00","11","θορυβ","ηχ","δημ","παρατασ"]},"hint":{"en":"What do the municipal rules say about music, and what paper is needed?","el":"Τι ορίζουν οι δημοτικοί κανόνες για τη μουσική, και ποιο έγγραφο απαιτείται;"}},
                     {"accept":{"en":["sponsor","olio","voyatzi","banner","logo","pouring","naxos"],"el":["χορηγ","olio","voyatzi","βογιατζ","πανο","λογοτυπ","κερασμ","naxos"]},"hint":{"en":"The funding comes with brand-placement conditions — whose, and what do they demand?","el":"Η χρηματοδότηση συνοδεύεται από όρους προβολής — ποιων χορηγών, και τι απαιτούν;"}},
                     {"accept":{"en":["6","six","temporary","full capacity","staff"],"el":["6","εξι","προσωριν","πληρη","προσωπικ"]},"hint":{"en":"How many temporary staff does the kitchen need to run the festival safely?","el":"Πόσο έκτακτο προσωπικό χρειάζεται η κουζίνα για να τρέξει το φεστιβάλ με ασφάλεια;"}},
                     {"accept":{"en":["tomorrow","2 weeks","two weeks","permit","10 days","deadline","15 oct"],"el":["αυριο","2 εβδομαδ","δυο εβδομαδ","αδεια","10 ημερ","προθεσμ","15 οκτ"]},"hint":{"en":"One application has a deadline of tomorrow — which permit, and why so soon?","el":"Μία αίτηση έχει προθεσμία αύριο — ποια άδεια, και γιατί τόσο σύντομα;"}},
@@ -10518,11 +10518,13 @@ window.SCENARIOS_DATA["tourism"] = {
                       "accept": {
                         "en": [
                           "19",
-                          "72"
+                          "72",
+                          "19/5"
                         ],
                         "el": [
                           "19",
-                          "72"
+                          "72",
+                          "19/5"
                         ]
                       },
                       "hint": {
@@ -11433,11 +11435,13 @@ window.SCENARIOS_DATA["tourism"] = {
                       "accept": {
                         "en": [
                           "19",
-                          "72"
+                          "72",
+                          "19/5"
                         ],
                         "el": [
                           "19",
-                          "72"
+                          "72",
+                          "19/5"
                         ]
                       },
                       "hint": {

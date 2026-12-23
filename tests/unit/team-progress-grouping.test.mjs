@@ -63,7 +63,7 @@ function loadGrouping({ demoMode = false } = {}) {
     vm.createContext(ctx);
     // sessionLastActivityMs/isSessionLive are needed by the liveness split.
     for (const fn of ['sessionLastActivityMs', 'sessionLeft', 'isSessionLive', 'isFixtureTeam',
-                      'realSessions', 'groupByTeam']) {
+                      'realSessions', 'dashboardTeamKey', 'groupByTeam']) {
         vm.runInContext(extractFunction(SRC, fn), ctx);
     }
     return ctx;

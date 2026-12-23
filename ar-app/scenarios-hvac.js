@@ -2077,7 +2077,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["ice","iced","icy","frost","frozen"],"el":["παγο","παγωμ","παγετ"]},"hint":{"en":"Look again at the evaporator coils overlay — what has built up on them?","el":"Κοιτάξτε ξανά την επισήμανση για τα πηνία εξατμιστή — τι έχει συσσωρευτεί πάνω τους;"}},
                     {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"]},"hint":{"en":"The evaporator panel reports the fan speed — is it running normally?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — λειτουργεί κανονικά;"}},
                     {"accept":{"en":["worn","cracked","damaged","degraded","torn","perish","split","not flush"],"el":["φθαρμ","φθορ","ραγισμ","σκασμ","χαλασμ","σκισ","αποσαθρ","χαλαρ"]},"hint":{"en":"Check the door seal overlay — what condition is the gasket in?","el":"Ελέγξτε την επισήμανση του λάστιχου πόρτας — σε τι κατάσταση είναι;"}},
-                    {"accept":{"en":["bottom"],"el":["κατω"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
+                    {"accept":{"en":["bottom","lower edge"],"el":["κατω"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
                     null,
                     null,
                     null,
@@ -6361,7 +6361,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     {"accept":{"en":["pressure test","test","28 bar","nitrogen"],"el":["δοκιμη πιεσης","τεστ πιεσης","28 bar","αζωτο"]},"hint":{"en":"The ODU-1 status panel says what the night shift can begin immediately.","el":"Ο πίνακας κατάστασης ODU-1 λέει τι μπορεί να ξεκινήσει αμέσως η νυχτερινή βάρδια."}},
                     {"accept":{"en":["harness","edge","fall","safety"],"el":["ιμαντ","ζωνη","ακρη","πτωσ","ασφαλει"]},"hint":{"en":"Working near ODU-1 means working near which rooftop hazard? Check the safety protocol in your team's information.","el":"Η εργασία κοντά στην ODU-1 σημαίνει εργασία κοντά σε ποιον κίνδυνο της ταράτσας; Δείτε το πρωτόκολλο ασφαλείας στις πληροφορίες της ομάδας."}},
-                    {"accept":{"en":["8","9:30","10","20:00","tonight"],"el":["8","9:30","10","20:00","αποψε"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
+                    {"accept":{"en":["8","9:30","10","20:00","tonight","8:00","10:00"],"el":["8","9:30","10","20:00","αποψε"]},"hint":{"en":"When is the 63A breaker expected on site?","el":"Πότε αναμένεται ο διακόπτης 63A στο εργοτάξιο;"}},
                     {"accept":{"en":["electrical","install","connect","mcb","check","wire","fit","fitted"],"el":["ηλεκτρ","εγκαταστ","συνδεσ","ελεγ","καλωδ","τοποθετ"]},"hint":{"en":"What work is ODU-2 waiting on before it can be tested?","el":"Ποια εργασία περιμένει η ODU-2 πριν μπορέσει να δοκιμαστεί;"}},
                     {"accept":{"en":["comm","communication"],"el":["επικοινων"]},"hint":{"en":"The ODU-2 panel shows which wiring is still in progress.","el":"Ο πίνακας ODU-2 δείχνει ποια καλωδίωση είναι ακόμη σε εξέλιξη."}},
                     {"accept":{"en":["piping","pipe","lines 3","line 3","lines","2/4"],"el":["σωλην","γραμμ","2/4"]},"hint":{"en":"ODU-3 is 2/4 done on which task?","el":"Η ODU-3 είναι στα 2/4 σε ποια εργασία;"}},
@@ -6815,10 +6815,10 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     {"accept":{"en":["drain","condensate","drip tray","tray"],"el":["αποστραγγισ","συμπυκνωμ","δισκ","λεκαν","αποχετ","αποχ."]},"hint":{"en":"The Floor 1 status panel flags Room 105 with a specific issue.","el":"Ο πίνακας κατάστασης 1ου ορόφου επισημαίνει το Δωμάτιο 105 με συγκεκριμένο πρόβλημα."}},
                     {"accept":{"en":["blocked","furniture","no access","access"],"el":["μπλοκαρισμ","επιπλα","χωρις προσβαση","προσβασ"]},"hint":{"en":"Why can nobody work in Room 108 right now?","el":"Γιατί δεν μπορεί κανείς να εργαστεί στο Δωμάτιο 108 αυτή τη στιγμή;"}},
-                    {"num":{"value":6,"tol":0},"hint":{"en":"Count the completed rooms on the Floor 1 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 1ου ορόφου."}},
+                    {"num":{"value":6,"tol":0},"unit":"/8","hint":{"en":"Count the completed rooms on the Floor 1 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 1ου ορόφου."}},
                     {"accept":{"en":["fitting","flare","mounted only","parts","1/4"],"el":["ρακορ","εξαρτημ","μονο τοποθετ","ανταλλακτικ","1/4"]},"hint":{"en":"Room 207 is PARTIAL for a specific reason — check the parts hotspot.","el":"Το Δωμάτιο 207 είναι ΜΕΡΙΚΩΣ ολοκληρωμένο για συγκεκριμένο λόγο — δείτε το σημείο εξαρτημάτων."}},
-                    {"accept":{"en":["guest","vip","occupied","11"],"el":["επισκεπτ","πελατ","vip","κατειλημμ","11"]},"hint":{"en":"Who is in Room 208, and until when? Ask the teammate with the access schedule.","el":"Ποιος βρίσκεται στο Δωμάτιο 208 και μέχρι πότε; Ρωτήστε το μέλος με το πρόγραμμα πρόσβασης."}},
-                    {"num":{"value":6,"tol":0},"hint":{"en":"Count the completed rooms on the Floor 2 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 2ου ορόφου."}},
+                    {"accept":{"en":["guest","vip","occupied","11","11:00"],"el":["επισκεπτ","πελατ","vip","κατειλημμ","11"]},"hint":{"en":"Who is in Room 208, and until when? Ask the teammate with the access schedule.","el":"Ποιος βρίσκεται στο Δωμάτιο 208 και μέχρι πότε; Ρωτήστε το μέλος με το πρόγραμμα πρόσβασης."}},
+                    {"num":{"value":6,"tol":0},"unit":"/8","hint":{"en":"Count the completed rooms on the Floor 2 status panel.","el":"Μετρήστε τα ολοκληρωμένα δωμάτια στον πίνακα κατάστασης του 2ου ορόφου."}},
                     {"accept":{"en":["not started","pending","remaining","available","incomplete","not done","to do","open","released"],"el":["δεν ξεκινησ","εκκρεμ","διαθεσιμ","υπολοιπ","ανολοκληρωτ","ανοιχτ","ελευθερω"]},"hint":{"en":"What state are rooms 304-308 in, according to the floors panel?","el":"Σε τι κατάσταση είναι τα δωμάτια 304-308 σύμφωνα με τον πίνακα ορόφων;"}},
                     {"accept":{"en":["not started","0","available","pending","not done"],"el":["δεν ξεκινησ","0","διαθεσιμ","εκκρεμ"]},"hint":{"en":"How much of Floor 4 has been done?","el":"Πόσο από τον 4ο όροφο έχει ολοκληρωθεί;"}},
                     {"accept":{"en":["reception","front desk"],"el":["ρεσεψιον","υποδοχ"]},"hint":{"en":"Who holds the master keycards, and where must they be collected?","el":"Ποιος κρατά τις κύριες κάρτες-κλειδιά και από πού πρέπει να παραληφθούν;"}},
@@ -6828,13 +6828,13 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["empty","turn off","switch off"],"el":["αδειασ","απενεργοποι","κλεισ","σβησ"]},"hint":{"en":"What must the night shift do so the Room 105 tray does not overflow?","el":"Τι πρέπει να κάνει η νυχτερινή βάρδια ώστε ο δίσκος του 105 να μην ξεχειλίσει;"}},
                     {"accept":{"en":["fitting","flare","1/4","piping"],"el":["ρακορ","εξαρτημ","1/4","σωληνωσ"]},"hint":{"en":"What is Room 207 waiting for before piping can finish?","el":"Τι περιμένει το Δωμάτιο 207 για να ολοκληρωθούν οι σωληνώσεις;"}},
                     {"accept":{"en":["1/4","flare","fitting"],"el":["1/4","ρακορ","εξαρτημ"]},"hint":{"en":"Which exact parts are at zero stock for Room 207?","el":"Ποια ακριβώς εξαρτήματα έχουν μηδενικό απόθεμα για το Δωμάτιο 207;"}},
-                    {"accept":{"en":["7","morning","warehouse"],"el":["7","πρωι","αποθηκ"]},"hint":{"en":"When does the warehouse with the missing fittings open?","el":"Πότε ανοίγει η αποθήκη με τα εξαρτήματα που λείπουν;"}},
+                    {"accept":{"en":["7","morning","warehouse","7:00"],"el":["7","πρωι","αποθηκ"]},"hint":{"en":"When does the warehouse with the missing fittings open?","el":"Πότε ανοίγει η αποθήκη με τα εξαρτήματα που λείπουν;"}},
                     {"accept":{"en":["furniture","blocked","access"],"el":["επιπλα","μπλοκαρ","προσβασ"]},"hint":{"en":"What physically prevents work in Room 108?","el":"Τι εμποδίζει φυσικά την εργασία στο Δωμάτιο 108;"}},
                     null,
                     null,
                     {"accept":{"en":["pipe bender","bender","flaring","vacuum pump","tool"],"el":["κουρμπαδορ","εργαλει","αντλια κενου","εκχειλωσ"]},"hint":{"en":"Which tools are stored in the Floor 3 corridor?","el":"Ποια εργαλεία είναι αποθηκευμένα στον διάδρομο του 3ου ορόφου;"}},
                     {"accept":{"en":["brazing","torch","bracket","fitting","400"],"el":["συγκολλησ","φλογιστρ","βασ","εξαρτημ","400"]},"hint":{"en":"What equipment is kept in the Floor 4 storage room?","el":"Ποιος εξοπλισμός φυλάσσεται στην αποθήκη του 4ου ορόφου;"}},
-                    {"accept":{"en":["floor 3","3rd floor","301","302","303"],"el":["οροφο 3","3ο οροφο","3ου οροφου","301","τριτο"]},"hint":{"en":"The hotel manager named a priority area for the night shift — which floor comes first?","el":"Ο διευθυντής του ξενοδοχείου όρισε προτεραιότητα για τη νυχτερινή βάρδια — ποιος όροφος προηγείται;"}},
+                    {"accept":{"en":["floor 3","3rd floor","301","302","303"],"el":["οροφο 3","3ο οροφο","3ου οροφου","301","τριτο","3ος οροφος"]},"hint":{"en":"The hotel manager named a priority area for the night shift — which floor comes first?","el":"Ο διευθυντής του ξενοδοχείου όρισε προτεραιότητα για τη νυχτερινή βάρδια — ποιος όροφος προηγείται;"}},
                     {"accept":{"en":["208","floor 4","4th floor"],"el":["208","οροφο 4","4ο οροφο","τεταρτ"]},"hint":{"en":"What comes next in the recommended order, once Floor 3 is under way?","el":"Τι ακολουθεί στη συνιστώμενη σειρά, μόλις προχωρήσει ο 3ος όροφος;"}},
                     {"accept":{"en":["floor 4","4th floor","208"],"el":["οροφο 4","4ο οροφο","τεταρτ","208"]},"hint":{"en":"And which area closes out the recommended work order?","el":"Και ποια περιοχή κλείνει τη συνιστώμενη σειρά εργασιών;"}}
                   ],
@@ -10551,6 +10551,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     },
                     {
                       "num": {
+                        "at": "08:00",
                         "value": 30,
                         "tol": 0.5
                       },
@@ -10562,6 +10563,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     },
                     {
                       "num": {
+                        "at": "09:00",
                         "value": 27.5,
                         "tol": 0.3
                       },
