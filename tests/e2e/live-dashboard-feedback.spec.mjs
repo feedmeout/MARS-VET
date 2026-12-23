@@ -52,6 +52,20 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('a submitted report follows the hint and message controls in the team panel tab order', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.group-card[data-group-id="Team A"]').press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#team-panel-close')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#hint-btn')).toBeFocused();
+    await page.locator('.scaffold-btn').last().press('Tab');
+    await expect(page.locator('.team-report button').first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.team-grade-link')).toBeFocused();
+});
+
 test('opening a team on the map brings focus with it and Escape goes back to the same marker', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openDashboard(page);

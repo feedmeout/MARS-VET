@@ -1760,10 +1760,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     display: none;
 }
 
-.team-panel[data-chosen="team"] .team-panel-head { order: 0; }
-.team-panel[data-chosen="team"] .team-actions { order: 1; }
-.team-panel[data-chosen="team"] .team-details { order: 2; }
-.team-panel[data-chosen="team"] .team-analytics { order: 3; }
+.team-panel[data-chosen="none"] .team-details { order: -1; }
 
 .team-panel .detail-card {
     scroll-margin-top: calc(var(--header-height) + 16px);
