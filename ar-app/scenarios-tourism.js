@@ -6869,8 +6869,8 @@ window.SCENARIOS_DATA["tourism"] = {
           "el": "Η Κρίση Διπλής Κράτησης: Απόφαση Υπό Πίεση"
         },
         "description": {
-          "en": "A system error has double-booked 3 rooms at a full hotel in peak season. Six guests arrive tomorrow. The team weighs three options with guest, cost, reputation and legal risks.",
-          "el": "Ένα σφάλμα συστήματος προκάλεσε διπλή κράτηση 3 δωματίων σε γεμάτο ξενοδοχείο, στην υψηλή σεζόν. Έξι πελάτες φτάνουν αύριο. Η ομάδα ζυγίζει τρεις επιλογές με κινδύνους για πελάτες, κόστος, φήμη και νομική θέση."
+          "en": "A system error double-booked 3 rooms at a full hotel in peak season. Six parties arrive tomorrow. The team weighs three options with guest, cost, reputation and legal risks.",
+          "el": "Ένα σφάλμα συστήματος προκάλεσε διπλή κράτηση 3 δωματίων σε γεμάτο ξενοδοχείο, στην υψηλή σεζόν. Έξι ομάδες φτάνουν αύριο. Η ομάδα ζυγίζει τρεις επιλογές με κινδύνους για πελάτες, κόστος, φήμη και νομική θέση."
         },
         "narrativeFlow": "branching-decision",
         "targetLevel": "B1-B2",
@@ -7559,10 +7559,10 @@ window.SCENARIOS_DATA["tourism"] = {
                     {"accept":{"en":["honeymoon","andreou","journalist","maris","katsaros","anniversary","loyal","nine times","returning","platinum","repeat","vip"],"el":["μηνα μελιτος","δημοσιογραφ","maris","katsaros","επετει","πιστ","εννεα","επαναλαμβαν","platinum","μαρις","κατσαρ","ανδρεου"]},"hint":{"en":"Party 3 — a returning guest with a personal celebration. What is it?","el":"Ομάδα 3 — επαναλαμβανόμενος πελάτης με προσωπική γιορτή. Ποια είναι;"}},
                     {"accept":{"en":["partner","poseidon","suite","villa","upgrade"],"el":["συνεργαζομεν","poseidon","σουιτ","βιλα","αναβαθμισ"]},"hint":{"en":"Three kinds of alternatives exist — a partner property, better rooms in-house, a rental.","el":"Υπάρχουν τρία είδη εναλλακτικών — συνεργαζόμενο ξενοδοχείο, καλύτερα δωμάτια μέσα στο ξενοδοχείο, ενοικίαση."}},
                     {"accept":{"en":["poseidon","partner","villa"],"el":["poseidon","συνεργαζομεν","βιλα"]},"hint":{"en":"Which outside businesses can the hotel call on tonight?","el":"Σε ποιες εξωτερικές επιχειρήσεις μπορεί να απευθυνθεί το ξενοδοχείο απόψε;"}},
-                    {"accept":{"en":["2251","consumer","booking.com","insurance","law","tourism authority"],"el":["2251","καταναλωτ","booking","ασφαλ","νομο","τουρισμ"]},"hint":{"en":"A law and an insurance clause limit the options — the Critic holds the details.","el":"Ένας νόμος και ένας ασφαλιστικός όρος περιορίζουν τις επιλογές — ο Κριτικός έχει τις λεπτομέρειες."}},
+                    {"accept":{"en":["2251","consumer","booking.com","insurance","law","tourism authority","12 hours"],"el":["2251","καταναλωτ","booking","ασφαλ","νομο","τουρισμ","12 ώρες"]},"hint":{"en":"What notice does the Critic’s record say the hotel must give?","el":"Πότε πρέπει να ειδοποιηθούν οι πελάτες σύμφωνα με το αρχείο του Κριτικού;"}},
                     {"accept":{"en":["journalist","120,000","120.000","78","review","rating"],"el":["δημοσιογραφ","120.000","120,000","78","αξιολογησ","κριτικ"]},"hint":{"en":"One guest's words will reach a very wide audience — quantify the risk.","el":"Τα λόγια μίας πελάτισσας θα φτάσουν σε πολύ ευρύ κοινό — ποσοτικοποιήστε τον κίνδυνο."}},
                     {"accept":{"en":["katsaros","mobility","anniversary","loyal","honeymoon","proposed"],"el":["katsaros","κινητικ","επετει","πιστ","μελιτος","προταση","κατσαρ"]},"hint":{"en":"One guest's circumstances make a standard relocation unacceptable — whose?","el":"Οι συνθήκες ενός πελάτη κάνουν την τυπική μετεγκατάσταση απαράδεκτη — ποιανού;"}},
-                    {"accept":{"en":["future","1,000","1.000","1,080","1.080","free stays","voucher","peak season","lifetime"],"el":["μελλοντικ","1.000","1.080","δωρεαν διαμον","κουπον","αιχμης"]},"hint":{"en":"Look past tonight's bill — which cost appears only next season?","el":"Δείτε πέρα από τον αποψινό λογαριασμό — ποιο κόστος εμφανίζεται μόνο την επόμενη σεζόν;"}},
+                    {"accept":{"en":["future","1,080","1.080","free stays","voucher","peak season","lifetime","22,000"],"el":["μελλοντικ","1.080","δωρεαν διαμον","κουπον","αιχμης","22.000"]},"hint":{"en":"Look past tonight's bill — which cost appears only next season?","el":"Δείτε πέρα από τον αποψινό λογαριασμό — ποιο κόστος εμφανίζεται μόνο την επόμενη σεζόν;"}},
                     null,
                     null
                   ],
@@ -7612,7 +7612,7 @@ window.SCENARIOS_DATA["tourism"] = {
             "sceneImage": "images/scenes/tourism-05_tourism_05_loc2.svg",
             "content": {
               "introduction": {
-                "en": "It is evening at the Meltemi Beach Hotel. The partner hotel, the Poseidon Palace, has called. It can now take only 2 of the 3 rooms. Your team must adapt the plan and agree on a final strategy.",
+                "en": "It is evening at the Meltemi Beach Hotel. The partner hotel, the Poseidon Palace, has called. It now offers only 2 of the 3 rooms. Your team must adapt the plan and agree on a final strategy.",
                 "el": "Βράδυ στο Meltemi Beach Hotel. Το συνεργαζόμενο ξενοδοχείο, το Poseidon Palace, τηλεφώνησε. Μπορεί πλέον να διαθέσει μόνο 2 από τα 3 δωμάτια. Η ομάδα σου πρέπει να προσαρμόσει το σχέδιο και να συμφωνήσει σε τελική στρατηγική."
               },
               "scenario": {
@@ -7644,8 +7644,8 @@ window.SCENARIOS_DATA["tourism"] = {
                   "visualStyle": "alert",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Poseidon Palace can take only 2 rooms, not 3. Option A no longer fully resolves the crisis — a gap remains, rippling from the partner hotel's own peak-season pressure.",
-                    "el": "Το Poseidon Palace μπορεί να δεχτεί μόνο 2 δωμάτια, όχι 3. Η Επιλογή Α δεν επιλύει πλήρως την κρίση — μένει ένα κενό, συνέπεια της πίεσης που έχει και το ίδιο το συνεργαζόμενο ξενοδοχείο στην υψηλή σεζόν."
+                    "en": "Poseidon Palace has only 2 rooms free, not 3. Option A no longer fully resolves the crisis — a gap remains, rippling from the partner hotel's own peak-season pressure.",
+                    "el": "Το Poseidon Palace διαθέτει μόνο 2 δωμάτια, όχι 3. Η Επιλογή Α δεν επιλύει πλήρως την κρίση — μένει ένα κενό, συνέπεια της πίεσης που έχει και το ίδιο το συνεργαζόμενο ξενοδοχείο στην υψηλή σεζόν."
                   },
                   "reportFieldKey": "partner_capacity_shortfall",
                   "required": true,
@@ -7969,12 +7969,12 @@ window.SCENARIOS_DATA["tourism"] = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα"]},"hint":{"en":"Option A changed overnight — how many rooms can the partner hotel actually take?","el":"Η Επιλογή Α άλλαξε μέσα στη νύχτα — πόσα δωμάτια μπορεί τελικά να δεχτεί το συνεργαζόμενο ξενοδοχείο;"}},
-                    {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"]},"hint":{"en":"Option B keeps everyone in-house — at whose expense, and what contract is at risk?","el":"Η Επιλογή Β κρατά όλους εντός — σε βάρος ποιων, και ποιο συμβόλαιο κινδυνεύει;"}},
+                    {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","no lift","bad reviews"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","δεν έχει ασανσέρ"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
+                    {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"]},"hint":{"en":"Option B offers suites — at whose expense, and what contract is at risk?","el":"Η επιλογή Β δίνει σουίτες. Ποιοι ζημιώνονται και ποιο συμβόλαιο κινδυνεύει;"}},
                     {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
-                    {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
-                    {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
-                    {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
+                    {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","cannot use stairs","€252"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","δεν ανεβαίνει σκάλες"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
+                    {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written","1km","4 stars"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ","4 αστέρων"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
+                    {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news","35%"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
                     null,
                     null,
                     null,
@@ -8153,8 +8153,8 @@ window.SCENARIOS_DATA["tourism"] = {
               "el": "Προσαρμογή σε Νέες Επιπλοκές"
             },
             "situation": {
-              "en": "New complications have emerged: the Poseidon Palace can only accommodate 2 rooms (not 3), Mr. Katsaros has a mobility issue and cannot use the partner hotel (no lift), the hotel is €8,500 over budget for the quarter, and the travel journalist has already published a critical article about a competitor's overbooking disaster. How should the team adapt their approach?",
-              "el": "Νέες επιπλοκές: το Poseidon Palace μπορεί να φιλοξενήσει μόνο 2 δωμάτια (όχι 3), ο κ. Κατσαρός έχει πρόβλημα κινητικότητας και δεν μπορεί να πάει στο συνεργαζόμενο ξενοδοχείο (δεν έχει ανελκυστήρα), το ξενοδοχείο ξεπερνά τον τριμηνιαίο προϋπολογισμό κατά €8.500, και η ταξιδιωτική δημοσιογράφος έχει ήδη δημοσιεύσει επικριτικό άρθρο για την καταστροφή overbooking ενός ανταγωνιστή. Πώς πρέπει να προσαρμόσει η ομάδα την προσέγγισή της;"
+              "en": "New complications have emerged: the Poseidon Palace can offer only 2 rooms (not 3), Mr. Katsaros has a mobility issue and cannot use the partner hotel (no lift), the hotel is €8,500 over budget for the quarter, and the travel journalist has already published a critical article about a competitor's overbooking disaster. How should the team adapt their approach?",
+              "el": "Νέες επιπλοκές: το Poseidon Palace διαθέτει μόνο 2 δωμάτια (όχι 3), ο κ. Κατσαρός έχει πρόβλημα κινητικότητας και δεν μπορεί να πάει στο συνεργαζόμενο ξενοδοχείο (δεν έχει ανελκυστήρα), το ξενοδοχείο ξεπερνά τον τριμηνιαίο προϋπολογισμό κατά €8.500, και η ταξιδιωτική δημοσιογράφος έχει ήδη δημοσιεύσει επικριτικό άρθρο για την καταστροφή overbooking ενός ανταγωνιστή. Πώς πρέπει να προσαρμόσει η ομάδα την προσέγγισή της;"
             },
             "options": [
               {
