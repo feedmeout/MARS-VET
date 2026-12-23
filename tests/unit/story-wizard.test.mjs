@@ -64,7 +64,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
                 assert.equal(name, 'customScenarios');
                 return {
                     get: async () => ({ exists: docs.has(id), data: () => docs.get(id) }),
-                    set: async value => docs.set(id, value)
+                    set: async value => docs.set(id, JSON.parse(JSON.stringify(value)))
                 };
             } }),
             runTransaction: fn => fn({ get: ref => ref.get(), set: (ref, value) => ref.set(value) })
@@ -143,6 +143,62 @@ test('confirmation applies only to the published title the teacher saw', async (
     await hub.publishStory();
     assert.match(prompts[1], /Concurrent edit/);
     assert.equal(docs.get(key).name.en, 'Concurrent edit');
+});
+
+test('a story published again keeps its scenes, and asks before it replaces what was written in the scenario editor', async () => {
+    const { hub, scenes, docs, prompts } = wizard();
+    const stored = () => [...docs.values()][0];
+    hub.SCENARIOS_DATA = { subject: { scenarios: [] } };
+    await hub.publishStory();
+    const loc = stored().locations[0], point = { id: 'cs__teacher__draft-1__loc_1__h1' };
+    loc.customSceneId = 'cs__teacher__draft-1__loc_1';
+    loc.content.hotspots = [point];
+    scenes[0].querySelector('.scene-narrative').value = 'A better word';
+    await hub.publishStory();
+    assert.deepEqual(prompts, [], 'nothing but the scene was added since');
+    assert.equal(stored().locations[0].content.scenario.en, 'A better word');
+    assert.equal(stored().locations[0].customSceneId, 'cs__teacher__draft-1__loc_1', 'the class lost the picture');
+    assert.deepEqual(stored().locations[0].content.hotspots, [point]);
+    assert.equal(hub.SCENARIOS_DATA.subject.scenarios[0].locations[0].customSceneId, 'cs__teacher__draft-1__loc_1', 'the lists of the hub too');
+
+    // The Greek, written in the scenario editor.
+    stored().name.el = 'Ψυκτικός θάλαμος';
+    const confirm = hub.mvConfirm;
+    hub.mvConfirm = async message => { prompts.push(message); return false; };
+    await hub.publishStory();
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0], /Cold room!/);
+    assert.equal(stored().name.el, 'Ψυκτικός θάλαμος');
+    hub.mvConfirm = confirm;
+    await hub.publishStory();
+    assert.equal(prompts.length, 2, 'asked once, and then it is replaced');
+    assert.equal(stored().name.el, '');
+    assert.equal(stored().locations[0].customSceneId, 'cs__teacher__draft-1__loc_1');
+    await hub.publishStory();
+    assert.equal(prompts.length, 2);
+});
+
+test('a draft opened again on another day asks only when the published story says something else', async () => {
+    const { hub, field, docs, prompts, storage } = wizard();
+    field('writing-type').value = 'first';   // a list shows its first choice from the start
+    await hub.publishStory();
+    hub.saveStoryDraft();
+    const [draft] = Object.values(JSON.parse(storage.get('storyDrafts'))), key = 'teacher__' + draft.id;
+    docs.get(key).createdAt = 'another day';
+    hub.fillStoryWizard();   // another story in between
+    for (const [id, text] of [['story-title', 'Hotel'], ['story-week', '3'], ['story-specialization', 'subject'], ['scaffold-high', '___']]) field(id).value = text;
+    hub.document.querySelectorAll('.scene-card')[0].querySelector('.scene-location').value = 'Lobby';
+    await hub.publishStory();
+    assert.equal(docs.size, 2);
+    hub.fillStoryWizard(draft);
+    await hub.publishStory();
+    assert.deepEqual(prompts, []);
+    assert.notEqual(docs.get(key).createdAt, 'another day');
+
+    docs.get(key).description.el = 'Μια περιγραφή';
+    hub.fillStoryWizard(draft);
+    await hub.publishStory();
+    assert.equal(prompts.length, 1);
 });
 
 test('the start screen shows only owned drafts, and re-saving replaces one entry', () => {

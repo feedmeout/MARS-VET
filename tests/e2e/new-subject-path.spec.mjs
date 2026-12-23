@@ -111,6 +111,76 @@ test('a new subject leads to its story, its scene and its class, one button at a
     await expect(row(page).locator('.hub-next button')).toHaveCount(0);
 });
 
+test('the story form, the Scene Builder and the scenario editor leave one another’s work in place', async ({ page }) => {
+    test.setTimeout(120_000);
+    await contentLibrary(page);
+    await newSubject(page);
+    await row(page).getByRole('button', { name: /Write its first story/ }).click();
+    await page.fill('#story-title', 'The unattended burner');
+    const tab = (n) => page.locator(`.wizard-step[data-step="${n}"]`).click();
+    const words = page.locator('#scenes-list .scene-card').first().locator('.scene-narrative');
+    await tab(3);
+    await page.locator('#scenes-list .scene-card').first().locator('.scene-location').fill('Chemistry bench');
+    await words.fill('The gas burner is lit.');
+    await tab(5);
+    await page.fill('#scaffold-high', 'The burner was ___.');
+    const dialog = page.getByRole('dialog'), screen = (name) => page.click(`button[data-cl-tab="${name}"]`);
+    const stored = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('__fakefs')).customScenarios).find((s) => s.name.en === 'The unattended burner'));
+    const wired = async () => !!(await stored()).locations[0].customSceneId;
+    const publish = () => page.locator('[data-on-click="publishStory()"]').click();
+    const publishScene = async () => {
+        await page.click('#sb-library-btn');
+        await page.click('.slib-card[data-scene="chemistry-bench"]');
+        await page.locator('#sb-canvas').click({ position: { x: 60, y: 60 } });
+        for (const [field, text] of [['label-en', 'Lit burner'], ['label-el', 'Αναμμένος λύχνος'], ['obs-en', 'It is on.'], ['obs-el', 'Είναι αναμμένος.']]) {
+            await page.fill('#sb-hs-1-' + field, text);
+        }
+        await page.locator('[data-on-click="sbSaveScene()"]').click();
+        await expect(page.locator('#sb-status')).toContainText('Scene published.');
+    };
+
+    await tab(6);
+    await publish();
+    await dialog.getByRole('button', { name: 'Build its scene' }).click();
+    await publishScene();
+    expect(await wired()).toBe(true);
+
+    // The form still holds the story. A better word, and out again.
+    await screen('content-editor');
+    await tab(3);
+    await words.fill('The gas burner is lit and nobody is at the bench.');
+    await tab(6);
+    await publish();
+    await expect(dialog, 'nothing but the scene was added since').toContainText('Story published');
+    await dialog.getByRole('button', { name: 'Later' }).click();
+    expect((await stored()).locations[0].content.scenario.en).toMatch(/nobody is at the bench/);
+    expect(await wired(), 'the class lost the picture').toBe(true);
+
+    // The story stands open in the editor while its scene is deleted and made anew.
+    await page.locator('#btn-edit-story').click();
+    const list = page.locator('#edit-scenario-select');
+    await list.selectOption({ label: await list.locator('option', { hasText: 'The unattended burner' }).textContent() });
+    await expect(page.locator('#edit-name-en')).toHaveValue('The unattended burner');
+    const save = async (field, text) => {
+        await page.fill(field, text);
+        await page.locator('[data-on-click="saveScenarioChanges()"]').click();
+        await expect(page.locator('#save-status')).toContainText('Saved!');
+    };
+    await screen('scene-builder');
+    await page.click('#sb-delete-btn');
+    await dialog.locator('[data-act="ok"]').click();
+    await expect(page.locator('#sb-status')).toContainText('Scene and its image deleted.');
+    await screen('content-editor');
+    await save('#edit-desc-en', 'One word');
+    expect(await wired(), 'the deleted scene is back').toBe(false);
+    await screen('scene-builder');
+    await publishScene();
+    await screen('content-editor');
+    await save('#edit-desc-en', 'Another word');
+    expect(await wired(), 'the save took the picture away from the class').toBe(true);
+    expect(await stored()).toMatchObject({ description: { en: 'Another word' }, locations: [{ content: { hotspots: [{ label: { en: 'Lit burner' } }] } }] });
+});
+
 test('the path and the animation block speak Greek, also when the language changes on the way', async ({ page }) => {
     await contentLibrary(page);
     await newSubject(page);

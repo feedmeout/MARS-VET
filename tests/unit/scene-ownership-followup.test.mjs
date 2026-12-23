@@ -281,11 +281,11 @@ test('an untouched scene is unaffected by the reconciliation', () => {
 
 test('publishing retires the author\'s own pre-fix copy', () => {
     const code = stripComments(HUB);
-    assert.match(code, /await sbRetireOwnLegacyScene\(sbOwnerUid\);/,
+    assert.match(code, /await sbRetireOwnLegacyScene\(sbOwnerUid, saving\);/,
         'an edit-and-save of a pre-fix scene must migrate, not duplicate');
     const save = HUB.indexOf('async function sbSaveScene');
     const set = HUB.indexOf("collection('customScenes').doc(sceneDoc.id).set(", save);
-    const retire = HUB.indexOf('sbRetireOwnLegacyScene(sbOwnerUid)', save);
+    const retire = HUB.indexOf('sbRetireOwnLegacyScene(sbOwnerUid, saving)', save);
     assert.ok(set !== -1 && retire !== -1 && set < retire,
         'retire only AFTER the owned copy is safely written');
 });
@@ -293,7 +293,7 @@ test('publishing retires the author\'s own pre-fix copy', () => {
 test('deleting removes the legacy copy too', () => {
     const del = HUB.indexOf('async function sbDeleteScene');
     const body = HUB.slice(del, HUB.indexOf('window.sbDeleteScene', del));   // the whole function
-    assert.match(body, /sbRetireOwnLegacyScene\(_sbOwner\)/,
+    assert.match(body, /sbRetireOwnLegacyScene\(_sbOwner, deleting\)/,
         'choosing ONE id is what made "deleted permanently" false');
 });
 

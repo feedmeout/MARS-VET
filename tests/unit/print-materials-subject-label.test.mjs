@@ -84,6 +84,22 @@ test('the Print Materials list names Tourism as the New class dialog does', () =
     assert.ok(!select.options.some(o => /Hospitality Management/.test(o.group + o.textContent)), 'no group or option keeps the old subject string');
 });
 
+test('the chosen story stays chosen when the list is filled again, also once the teacher’s own copy is in its place', () => {
+    const { ctx, select } = hub();
+    ctx.populateCardsScenarioDropdown();
+    const picked = select.options.filter((o) => JSON.parse(o.value).id === 'tourism-x1');
+    assert.equal(picked.length, 2, 'a library scenario has an entry for each level');
+    for (const { value } of [picked[1], select.options.find((o) => JSON.parse(o.value).id === 'tourism-04')]) {
+        const { id, printLevel } = JSON.parse(value);
+        select.value = value;
+        ctx.SCENARIOS_DATA.tourism.scenarios = ctx.SCENARIOS_DATA.tourism.scenarios.map((s) => (s.id === id ? { ...s, ownerUid: 't' } : s));
+        select.children = [];
+        ctx.populateCardsScenarioDropdown();
+        const chosen = select.options.filter((o) => o.selected).map((o) => JSON.parse(o.value));
+        assert.deepEqual(chosen.map((s) => [s.id, s.printLevel, s.ownerUid]), [[id, printLevel, 't']]);
+    }
+});
+
 test('every built-in subject label is the registry name', () => {
     const { ctx } = hub();
     for (const bucket of ['tourism', 'hvac-refrigeration']) {

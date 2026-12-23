@@ -2429,6 +2429,23 @@ class MARSVETApp {
     }
 
     _dropIntoLiveScenario(live) {
+        // The lesson's story, as its teacher has it, is read for every lesson
+        // before it opens. The read as the app starts goes by the class link,
+        // which on a device's first lesson only the admission writes: the station
+        // and the report kept the ready story's own words for the whole lesson,
+        // while the AR view, which reads for itself, had the teacher's. Five
+        // seconds at most, with what the device has to fall back on.
+        if (this._storiesFor !== live.sessionId) {
+            this._lessonStory = this.loadCustomScenarios(live);
+            this._renderWaitingRoom('waiting');
+            this.showScreen('waiting-room-screen');
+        }
+        Promise.race([this._lessonStory, new Promise(ok => setTimeout(ok, 5000))]).catch(() => {}).then(() => {
+            if (this._inLiveScenario && this._liveSession === live) this._openLiveScenario(live);
+        });
+    }
+
+    _openLiveScenario(live) {
         // Specialization follows the teacher's scenario so analytics / condition
         // / role content all line up with what the class is actually running.
         // The Week 0 training scenario exists in EVERY subject bucket, so a
@@ -2454,11 +2471,8 @@ class MARSVETApp {
         // the landing screen, and the snapshot handler has already committed
         // _liveSession/_inLiveScenario — so a miss would strand the
         // student on the landing screen with every later snapshot skipping
-        // the re-drop ("sessionId already matches"). The common miss is a
-        // teacher-authored scenario: it arrives via the async
-        // customScenarios overlay, which needs the class linkage that was
-        // written seconds ago by the same admission (linkFromLiveSession),
-        // so the boot-time overlay ran too early to see it.
+        // the re-drop ("sessionId already matches"). The miss is a story of
+        // the teacher's own that a slow or lost connection has not brought yet.
         const holdsScenario = () => {
             try {
                 if (typeof SCENARIOS_DATA === 'undefined' || !SCENARIOS_DATA) return false;
@@ -2468,28 +2482,26 @@ class MARSVETApp {
             } catch (e) { return false; }
         };
         if (!holdsScenario()) {
-            // Un-commit the admission so later snapshots (and the retry
-            // below) re-attempt, and hold the student in the waiting room
-            // rather than alert + landing with the flags stuck.
+            // Un-commit the admission so that the record's next change
+            // re-attempts, and hold the student in the waiting room rather
+            // than alert + landing with the flags stuck.
             this._liveSession = null;
             this._inLiveScenario = false;
             this._renderWaitingRoom('waiting');
             this.showScreen('waiting-room-screen');
-            if (this._liveDropRetryFor !== live.sessionId) {
-                this._liveDropRetryFor = live.sessionId;
-                Promise.resolve()
-                    .then(() => this.loadCustomScenarios())
-                    .then(() => {
-                        if (this._inLiveScenario) return; // another snapshot won
-                        if (holdsScenario()) {
-                            this._revisionMode = false;
-                            this._liveSession = live;
-                            this._inLiveScenario = true;
-                            this._dropIntoLiveScenario(live);
-                        }
-                    })
-                    .catch(() => { /* stay in the waiting room; snapshots retry */ });
-            }
+            // The record is taken again, as it stands by then (paused, ended,
+            // the student out of the team), once a slow read is in, and ten
+            // seconds after one that failed. An answer without the story is
+            // final: an AR_ class is given none of the teacher's own.
+            const listener = this._liveSessionUnsub;
+            const again = () => {
+                if (!this._inLiveScenario && listener && listener === this._liveSessionUnsub) this._onLiveSessionSnapshot(this._liveSnap);
+            };
+            this._lessonStory.then(() => {
+                clearTimeout(this._liveDropRetry);
+                if (holdsScenario()) again();
+                else if (this._storiesFor !== live.sessionId) this._liveDropRetry = setTimeout(again, 10000);
+            });
             return;
         }
         // loadScenarioById resolves the scenario, shows ar-screen, and (because
@@ -8774,7 +8786,9 @@ class MARSVETApp {
     // whole student flow — picker, list, locations — renders it like a
     // built-in. Read-only and best-effort: on any error (no Firebase,
     // offline, guest mode) we silently keep the built-in content.
-    async loadCustomScenarios() {
+    // For a lesson that opens, its story alone, by name: the whole class asks
+    // in the same moment, and a teacher may have ten, a hundred KB each.
+    async loadCustomScenarios(lesson) {
         try {
             if (typeof SCENARIOS_DATA === 'undefined') return;
             if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
@@ -8782,20 +8796,49 @@ class MARSVETApp {
             // so a student only ever sees THAT teacher's scenario copies — the
             // built-ins stay pristine for everyone else. No class link
             // (solo/guest browsing) → no overlay at all, just the built-ins.
-            let ownerUid = null;
-            try {
-                const link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
-                ownerUid = (link && link.teacherUid) || null;
-            } catch (_) { /* no class link */ }
+            const teacher = () => {
+                try {
+                    return JSON.parse(localStorage.getItem('marsvet-active-class-session'))?.teacherUid || null;
+                } catch (_) { return null; /* no class link */ }
+            };
+            const ownerUid = teacher();
             if (!ownerUid) return;
-            const snap = await firebase.firestore().collection('customScenarios')
-                .where('ownerUid', '==', ownerUid).get();
-            if (snap.empty) return;
+            if (lesson) this._storiesFor = lesson.sessionId;   // see _dropIntoLiveScenario
+            const saved = firebase.firestore().collection('customScenarios');
+            const snap = await (lesson
+                ? saved.doc(`${ownerUid}__${lesson.scenarioId}`)
+                : saved.where('ownerUid', '==', ownerUid)).get();
+            const read = (lesson ? [snap] : snap.docs).filter(doc => doc.exists).map(doc => doc.data());
+            // Nothing in a phone's own store is no answer from the teacher.
+            if (!read.length && snap.metadata?.fromCache) throw new Error('offline');
+            // A new story may belong to a subject made since the page was opened.
+            // Not so the copy of a ready one, which names its subject in words.
+            const subjects = window.SubjectsRegistry;
+            const listed = Object.values(SCENARIOS_DATA).flatMap(d => d.scenarios.map(s => s.id));
+            if (subjects && read.some(s => !listed.includes(s.id) && !subjects.get(s.specialization))) await subjects.load();
+            if (teacher() !== ownerUid) {   // in another teacher's class by now
+                if (lesson) this._storiesFor = null;
+                return;
+            }
+            // One story takes its place among those read before it.
+            this._teacherCopies = lesson
+                ? (this._teacherCopies || []).filter(s => s.ownerUid === ownerUid && s.id !== lesson.scenarioId).concat(read)
+                : read;
+            // From the ready stories again: a page stays open from one lesson to
+            // the next, and a copy its teacher has taken back since, or one of
+            // another teacher's, is not to stay.
+            if (!this._readyStories) {
+                this._readyStories = new Map(Object.entries(SCENARIOS_DATA).map(([key, d]) => [key, [...d.scenarios]]));
+            }
+            for (const [key, d] of Object.entries(SCENARIOS_DATA)) {
+                const ready = this._readyStories.get(key);
+                if (ready) d.scenarios.splice(0, Infinity, ...ready);
+                else delete SCENARIOS_DATA[key];
+            }
 
             let merged = 0;
-            snap.forEach(doc => {
-                const custom = doc.data();
-                if (!custom || !custom.id || !Array.isArray(custom.locations)) return;
+            this._teacherCopies.forEach(custom => {
+                if (!custom.id || !Array.isArray(custom.locations)) return;
 
                 let placed = false;
                 // No break: the Week 0 training scenario lives in EVERY
@@ -8841,6 +8884,7 @@ class MARSVETApp {
             // The resume banner named a teacher's story by its id until it was here.
             if (merged > 0 && document.getElementById('landing-resume-banner')) this._renderResumeBanner();
         } catch (err) {
+            if (lesson) this._storiesFor = null;   // not read: the next opening asks again
             console.warn('[customScenarios] overlay skipped:', err && err.message);
         }
     }

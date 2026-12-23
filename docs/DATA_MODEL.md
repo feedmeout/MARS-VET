@@ -767,8 +767,9 @@ The transactional 30 s team-undo window.
   serverTimestamp, updatedBy: ownerUid})`; reset is a `delete()`; the unwire path reads
   and rewrites the doc (`sbDeleteScene()` in hub.html).
 - **Readers**: the hub overlays its own docs `where('ownerUid','==',uid)`; the student
-  app overlays the joined class's teacher's docs `where('ownerUid','==', link.teacherUid)`
-  (`ar-app/app.js`); `teacher-dashboard/dashboard.js`.
+  app, its AR view and the progress page overlay the joined class's teacher's docs
+  `where('ownerUid','==', link.teacherUid)`; the student app, as a lesson opens, and
+  `teacher-dashboard/dashboard.js` read the running scenario's own copy by its id.
 - **Rules**: `read: if true` — scenario content is not sensitive and visibility comes
   from the owner-scoped query; `create` teacher with `ownerUid == uid`; `update`/`delete`
   owner (checked on both the existing and the incoming stamp) or admin, which freezes

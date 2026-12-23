@@ -4109,9 +4109,11 @@ const Dashboard = {
     },
 
     /**
-     * Find a scenario by id across the loaded SCENARIOS_DATA buckets.
+     * Find a scenario by id: the teacher's own copy once it has been read
+     * (_askOwnStory), else the one in the loaded SCENARIOS_DATA buckets.
      */
     _findScenario(scenarioId) {
+        if (this._ownStory && this._ownStory.id === scenarioId) return this._ownStory;
         const data = window.SCENARIOS_DATA;
         if (!data || !scenarioId) return null;
         for (const bucket of Object.values(data)) {
@@ -4123,28 +4125,41 @@ const Dashboard = {
     },
 
     /**
+     * The active scenario as its teacher has it: a story they wrote, which is
+     * in no bucket, or their copy of a ready one, whose stations may go by
+     * other names. The students read that copy. Asked for once, and what names
+     * a station is drawn again when it comes.
+     */
+    _askOwnStory(scenarioId) {
+        const owner = (this.classSession && this.classSession.teacherId)
+            || (this.teacherScope && this.teacherScope.uid);
+        const id = `${owner}__${scenarioId}`;
+        if (!owner || !scenarioId || !this.db || this._ownStoryAsked === id) return;
+        this._ownStoryAsked = id;
+        this.db.collection('customScenarios').doc(id).get().then((doc) => {
+            if (this._ownStoryAsked !== id) return;   // another scenario by now
+            this._ownStory = doc.exists ? doc.data() : null;
+            if (!this._ownStory) return;
+            this.renderSpatialMarkers();
+            this.updateSpatialVisualization();
+            this.renderActivityFeed();
+        }).catch(() => { this._ownStoryAsked = null; });
+    },
+
+    /**
      * Render the Spatial Overview station markers from the ACTIVE
      * scenario's location names (the old markup hardcoded AC-unit
      * labels — Outdoor Unit / Thermostat / … — for every scenario,
-     * including tourism classes). Teacher-created scenarios are looked up
-     * in customScenarios; when nothing resolves, fall back to neutral
-     * "Station N" labels — never wrong-domain ones.
+     * including tourism classes). When nothing resolves, fall back to
+     * neutral "Station N" labels — never wrong-domain ones.
      */
-    async renderSpatialMarkers() {
+    renderSpatialMarkers() {
         const container = document.getElementById('spatial-markers');
         if (!container) return;
 
-        const token = (this._spatialRenderToken = (this._spatialRenderToken || 0) + 1);
         const scenarioId = this._activeScenarioId();
-        let scenario = this._findScenario(scenarioId);
-        if (!scenario && scenarioId && this.db) {
-            try {
-                const snap = await this.db.collection('customScenarios')
-                    .where('id', '==', scenarioId).limit(1).get();
-                if (!snap.empty) scenario = snap.docs[0].data();
-            } catch (_) { /* fall through to generic labels */ }
-        }
-        if (token !== this._spatialRenderToken) return; // superseded render
+        this._askOwnStory(scenarioId);
+        const scenario = this._findScenario(scenarioId);
 
         let locations = null;
         if (scenario && Array.isArray(scenario.locations) && scenario.locations.length) {

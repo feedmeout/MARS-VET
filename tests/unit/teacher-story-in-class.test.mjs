@@ -100,6 +100,221 @@ test('the pointer says when the device shows a teacher’s copy, and is unchange
     assert.deepEqual(Object.keys(write({ id: 'tourism-01' })), ['scenarioId', 'locationIndex', 'role', 'ts']);
 });
 
+// ── The way in ───────────────────────────────────────────────────────────────
+
+/** A device whose class's record is `record`. `read` answers each reading of the lesson's story, from the device's own point of view. */
+function waiting({ read = async () => {}, listens = true } = {}) {
+    const log = [], timers = [];
+    const SCENARIOS_DATA = { tourism: { scenarios: [{ id: 'tourism-01' }] } };
+    const scope = {
+        SCENARIOS_DATA, console,
+        setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+        clearTimeout: (n) => { if (n) timers[n - 1].fn = () => {}; },
+    };
+    const app = {
+        loadCustomScenarios(live) { app._storiesFor = live.sessionId; log.push('reads ' + live.scenarioId); return read(app); },
+        _renderWaitingRoom() {}, showScreen: (id) => log.push(id),
+        _readActiveScenario: () => null, _isScenarioCompleted: () => false,
+        loadScenarioById: (id) => log.push('opens ' + id + ' in ' + app._liveSession.sessionId),
+        _liveSessionUnsub: listens ? () => {} : null,
+        _dropIntoLiveScenario: loadMethod(APP, '_dropIntoLiveScenario', scope),
+        _openLiveScenario: loadMethod(APP, '_openLiveScenario', scope),
+        // As the real one treats a record: an active one admits the device once, any other keeps it out.
+        _onLiveSessionSnapshot(record) {
+            app._liveSnap = record;
+            if (record.state !== 'active') { Object.assign(app, { _inLiveScenario: false, _liveSession: null }); log.push(record.state); return; }
+            if (app._inLiveScenario && app._liveSession.sessionId === record.sessionId) return;
+            Object.assign(app, { _inLiveScenario: true, _liveSession: record });
+            app._dropIntoLiveScenario(record);
+        },
+    };
+    const says = (sessionId, state = 'active', scenarioId = 'tourism-01') => { app._onLiveSessionSnapshot({ sessionId, state, scenarioId }); return later(); };
+    /** The clock moves on to the wait of `ms` that began last. */
+    const after = (ms) => { timers.filter((t) => t.ms === ms).at(-1).fn(); return later(); };
+    return { app, log, timers, says, after, brings: (id) => SCENARIOS_DATA.tourism.scenarios.push({ id, ownerUid: 't' }) };
+}
+const later = () => new Promise((ok) => setImmediate(ok));
+
+test('a lesson opens once its story has been read for it: the class’s first one on a device too', async () => {
+    let lands;
+    const w = waiting({ read: () => new Promise((ok) => { lands = ok; }) });
+    await w.says('L1');
+    assert.deepEqual(w.log, ['reads tourism-01', 'waiting-room-screen'], 'the station does not open in the ready story’s words');
+    lands();
+    await later();
+    assert.deepEqual(w.log.splice(0), ['reads tourism-01', 'waiting-room-screen', 'opens tourism-01 in L1']);
+
+    await w.says('L1', 'locked');
+    await w.says('L1');
+    assert.deepEqual(w.log.splice(0), ['locked', 'opens tourism-01 in L1'], 'an Unlock needs no second reading');
+
+    await w.says('L2');                          // the page stayed open until the next lesson
+    lands();
+    await later();
+    assert.deepEqual(w.log, ['reads tourism-01', 'waiting-room-screen', 'opens tourism-01 in L2'], 'what the teacher changed since is read');
+});
+
+test('a slow or failed reading holds a ready story up for five seconds at most', async () => {
+    const slow = waiting({ read: () => new Promise(() => {}) });
+    await slow.says('L1');
+    assert.deepEqual(slow.timers.map((t) => t.ms), [5000]);
+    await slow.after(5000);
+    assert.equal(slow.log.at(-1), 'opens tourism-01 in L1');
+
+    const none = waiting({ read: async () => { throw new Error('offline'); } });
+    await none.says('L1');
+    assert.equal(none.log.at(-1), 'opens tourism-01 in L1');
+});
+
+test('a lesson that ended while its story was read stays closed, and another one opens instead', async () => {
+    const lands = [];
+    const w = waiting({ read: () => new Promise((ok) => lands.push(ok)) });
+    await w.says('L1');
+    await w.says('L1', 'ended');
+    lands[0]();
+    await later();
+    await w.says('L2');
+    await w.says('L3');
+    lands[1]();
+    await later();
+    lands[2]();
+    await later();
+    assert.deepEqual(w.log.filter((l) => l.startsWith('opens')), ['opens tourism-01 in L3']);
+});
+
+test('a story of the teacher’s own that takes longer opens the lesson when it comes, as the record stands by then', async () => {
+    const late = async (meanwhile = () => {}) => {
+        let lands;
+        const w = waiting({ read: () => new Promise((ok) => { lands = ok; }) });
+        await w.says('L1', 'active', 'custom-x');
+        await w.after(5000);
+        assert.deepEqual(w.log.splice(0), ['reads custom-x', 'waiting-room-screen', 'waiting-room-screen']);
+        await meanwhile(w);
+        w.brings('custom-x');
+        lands();
+        await later();
+        return w.log;
+    };
+    assert.deepEqual(await late(), ['opens custom-x in L1'], 'with no second reading, which began the wait again');
+    assert.deepEqual(await late((w) => w.says('L1', 'locked')), ['locked', 'locked'], 'paused meanwhile');
+    assert.deepEqual(await late((w) => { w.app._liveSessionUnsub = null; }), [], 'the student left the team, or went back to choose a role');
+    assert.deepEqual(await late((w) => { w.app._liveSessionUnsub = () => {}; }), [], 'and follows another class since');
+});
+
+test('a phone that cannot read the teacher’s own story asks again; one that was told there is none does not', async () => {
+    let online = false;
+    const w = waiting({ read: async (app) => { if (online) w.brings('custom-x'); else app._storiesFor = null; } });
+    await w.says('L1', 'active', 'custom-x');
+    await w.after(10000);
+    online = true;
+    await w.after(10000);
+    assert.deepEqual(w.log.filter((l) => l !== 'waiting-room-screen'), ['reads custom-x', 'reads custom-x', 'reads custom-x', 'opens custom-x in L1']);
+
+    const none = waiting();
+    await none.says('L1', 'active', 'custom-x');
+    assert.deepEqual(none.timers.map((t) => t.ms), [5000], 'an AR class: the student waits, and nothing is read again');
+    assert.ok(!none.log.some((l) => l.startsWith('opens')));
+});
+
+/** loadCustomScenarios over the stories that each teacher has `saved`; a teacher who is not in it gives no answer. */
+function reader(saved, { registry = {}, link = { teacherUid: 'one' } } = {}) {
+    const asked = [];
+    const ready = { id: 'tourism-01' };
+    const SCENARIOS_DATA = { tourism: { scenarios: [{ id: 'week0' }, ready] }, hvac: { scenarios: [{ id: 'week0' }] } };
+    const doc = (story) => ({ exists: !!story, data: () => ({ ...story }) });
+    const metadata = (uid) => ({ fromCache: !saved[uid] });      // the phone's own store, which holds nothing
+    const app = { loadScenarioList() {}, _renderResumeBanner() {} };
+    const load = loadMethod(APP, 'loadCustomScenarios', {
+        SCENARIOS_DATA, console: { warn() {} }, document: { getElementById: () => null }, localStorage: { getItem: () => JSON.stringify(link) },
+        window: { CustomScenes: { forStudent: (story) => story }, SubjectsRegistry: {
+            get: (id) => registry[id], labelFor: (id) => registry[id].name, load: async () => { asked.push('subjects'); registry['subj-lab'] ||= { name: 'Laboratory' }; },
+        } },
+        firebase: { apps: [{}], firestore: () => ({ collection: () => ({
+            doc: (key) => ({ get: async () => {
+                asked.push(key);
+                const [uid, id] = key.split('__');
+                return { ...doc((saved[uid] || []).find((s) => s.id === id)), metadata: metadata(uid) };
+            } }),
+            where: (field, op, uid) => ({ get: async () => { asked.push('all of ' + uid); return { docs: (saved[uid] || []).map(doc), metadata: metadata(uid) }; } }),
+        }) }) },
+    }).bind(app);
+    const shown = () => Object.fromEntries(Object.entries(SCENARIOS_DATA).map(([k, d]) => [k, d.scenarios.map((s) => s.id + (s.ownerUid ? ' by ' + s.ownerUid : ''))]));
+    return { app, load, shown, asked, registry, link, SCENARIOS_DATA, ready };
+}
+// A ready story names its subject in words, which no list of subjects knows.
+const by = (ownerUid, ...ids) => ids.map((id) => ({ id, ownerUid, specialization: id === 'custom-x' ? 'subj-lab' : 'Tourism & Hospitality Management', locations: [] }));
+
+test('each reading starts from the ready stories: a copy that was taken back goes, and so does another teacher’s', async () => {
+    const saved = { one: by('one', 'tourism-01', 'week0', 'custom-x'), two: [] };
+    const r = reader(saved, { registry: { tourism: {}, 'subj-lab': { name: 'Laboratory' } } });
+    await r.load();
+    assert.deepEqual(r.shown(), { tourism: ['week0 by one', 'tourism-01 by one'], hvac: ['week0 by one'], 'subj-lab': ['custom-x by one'] });
+    assert.equal(r.app._storiesFor, undefined, 'a lesson that opens still reads its own');
+
+    saved.one.shift();                            // “Back to the original”
+    await r.load();
+    assert.deepEqual(r.shown().tourism, ['week0 by one', 'tourism-01']);
+    assert.equal(r.SCENARIOS_DATA.tourism.scenarios[1], r.ready);
+
+    const { one } = saved;
+    delete saved.one;                             // the connection is gone
+    await r.load();
+    assert.deepEqual(r.shown(), { tourism: ['week0 by one', 'tourism-01'], hvac: ['week0 by one'], 'subj-lab': ['custom-x by one'] }, 'what was there stays');
+    saved.one = one;
+
+    r.link.teacherUid = 'two';
+    await r.load();
+    assert.deepEqual(r.shown(), { tourism: ['week0', 'tourism-01'], hvac: ['week0'] }, 'a class of a teacher without stories');
+});
+
+test('for a lesson that opens the phone reads its story alone, and the others it has read stay', async () => {
+    const saved = { one: by('one', 'week0', 'custom-x'), two: by('two', 'tourism-01') };
+    const r = reader(saved, { registry: { tourism: {} } });
+    await r.load();
+    saved.one.push(...by('one', 'tourism-01'));   // changed after the page was opened
+    r.asked.length = 0;
+    await r.load({ sessionId: 'L1', scenarioId: 'tourism-01' });
+    assert.deepEqual(r.asked, ['one__tourism-01'], 'one document, for a whole class asks at the same moment');
+    assert.equal(r.app._storiesFor, 'L1');
+    assert.deepEqual(r.shown(), { tourism: ['week0 by one', 'tourism-01 by one'], hvac: ['week0 by one'], 'subj-lab': ['custom-x by one'] });
+
+    saved.one.pop();                              // and taken back before the next lesson
+    await r.load({ sessionId: 'L2', scenarioId: 'tourism-01' });
+    assert.deepEqual(r.shown().tourism, ['week0 by one', 'tourism-01']);
+
+    r.link.teacherUid = 'two';                    // the tablet's next class, of another teacher
+    await r.load({ sessionId: 'L3', scenarioId: 'tourism-01' });
+    assert.deepEqual(r.shown(), { tourism: ['week0', 'tourism-01 by two'], hvac: ['week0'] });
+
+    delete saved.two;
+    await r.load({ sessionId: 'L4', scenarioId: 'tourism-01' });
+    assert.equal(r.app._storiesFor, null, 'a reading that failed is not counted as one');
+    assert.deepEqual(r.shown().tourism, ['week0', 'tourism-01 by two'], 'what was there stays');
+});
+
+test('a story in a subject that was made after the page was opened reaches the phone', async () => {
+    const r = reader({ one: by('one', 'custom-x') }, { registry: { tourism: {} } });
+    await r.load({ sessionId: 'L1', scenarioId: 'custom-x' });
+    assert.deepEqual(r.asked, ['one__custom-x', 'subjects']);
+    assert.deepEqual(r.shown()['subj-lab'], ['custom-x by one']);
+    assert.equal(r.SCENARIOS_DATA['subj-lab'].name, 'Laboratory');
+});
+
+test('an answer that comes when the tablet is already in another teacher’s class is left out', async () => {
+    const r = reader({ one: by('one', 'tourism-01'), two: [] });
+    const started = r.load();                     // the page's own reading, for the class of last time
+    r.link.teacherUid = 'two';
+    await r.load({ sessionId: 'L1', scenarioId: 'tourism-01' });
+    await started;
+    assert.deepEqual(r.shown().tourism, ['week0', 'tourism-01']);
+
+    const s = reader({ one: by('one', 'tourism-01') });
+    const opening = s.load({ sessionId: 'L1', scenarioId: 'tourism-01' });
+    s.link.teacherUid = null;                     // the class left while its lesson opened
+    await opening;
+    assert.equal(s.app._storiesFor, null, 'the lesson has not been read for');
+});
+
 test('the closing line leaves out the stations of a teacher’s story that had no report', () => {
     const line = (id) => {
         const el = { textContent: '' };

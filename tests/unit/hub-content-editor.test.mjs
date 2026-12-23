@@ -91,6 +91,85 @@ test('the scenario editor names all four basic fields in both languages', () => 
     }
 });
 
+test('a story whose copy cannot be read is not opened: from the ready words a save would replace the teacher’s own', async () => {
+    const { ctx, field, alerts } = await editor({ id: 'one' }, { name: { en: 'Our own words' } });
+    assert.equal(field('edit-name-en').value, 'Our own words');
+    const pick = () => { field('edit-scenario-select').value = JSON.stringify({ scenario: { id: 'one', name: { en: 'The ready words' } } }); };
+    ctx.fakeDb.collection = () => ({ doc: () => ({ get: async () => { throw new Error('offline'); } }) });
+    pick();
+    await ctx.loadScenarioForEdit();
+    assert.equal(field('editor-panels').style.display, 'none');
+    assert.equal(field('edit-scenario-select').value, '', 'the list asks for a choice again');
+    assert.match(alerts.pop(), /could not be opened/);
+    await ctx.saveScenarioToFirebase();
+    assert.equal(ctx.saved, undefined);
+    assert.match(alerts.pop(), /select a scenario first/);
+
+    // A second story opened meanwhile is not closed by the late answer about the first.
+    let refuse;
+    const answers = [new Promise((ok, no) => { refuse = no; }), { exists: true, data: () => ({ name: { en: 'The second one' } }) }];
+    ctx.fakeDb.collection = () => ({ doc: () => ({ get: async () => answers.shift() }) });
+    pick();
+    const first = ctx.loadScenarioForEdit();
+    field('edit-scenario-select').value = JSON.stringify({ scenario: { id: 'two' } });
+    await ctx.loadScenarioForEdit();
+    refuse(new Error('offline'));
+    await first;
+    assert.equal(field('editor-panels').style.display, 'block');
+    assert.equal(field('edit-name-en').value, 'The second one');
+    assert.deepEqual(alerts, []);
+});
+
+test('a save in the editor takes the scenes as the Scene Builder left them since the story was opened', async () => {
+    const open = scenario();
+    open.locations[0].content.hotspots = [{ id: 'ready-point' }];
+    open.locations[0].content.narrativePerspectives = { recorder: { focus: 'records', keyDetail: pair('Ready') }, critic: { keyDetail: pair('Kept') } };
+    const { ctx, field, save, copy } = await editor(open, undefined, [structuredClone(open)]);
+    const stored = () => ctx.fakeDb.collection().doc();
+
+    // A scene published for the first station while the story stands open in the editor.
+    const wired = structuredClone(open), point = { id: 'cs__teacher__s__one__h1' };
+    const said = { focus: 'records', keyDetail: pair('From the scene'), keyDetailSource: 'customScene' };
+    wired.locations[0].customSceneId = 'cs__teacher__s__one';
+    Object.assign(wired.locations[0].content, { hotspots: [point], builtinHotspots: [{ id: 'ready-point' }],
+        narrativePerspectives: { recorder: said, critic: { keyDetail: pair('Not of the scene') } } });
+    await stored().set(wired);
+    field('edit-name-en').value = 'Our own title';
+    const first = (await save()).locations[0];
+    assert.equal(copy().name.en, 'Our own title');
+    assert.equal(first.customSceneId, 'cs__teacher__s__one', 'the save took the picture away from the class');
+    assert.deepEqual(first.content.hotspots, [point]);
+    assert.deepEqual(first.content.builtinHotspots, [{ id: 'ready-point' }]);
+    assert.deepEqual(first.content.narrativePerspectives, { recorder: said, critic: { keyDetail: pair('Kept') } });
+    assert.equal(ctx.SCENARIOS_DATA.subject.scenarios[0].locations[0].customSceneId, 'cs__teacher__s__one', 'the lists of the hub too');
+
+    // The scene deleted again, with the story still open.
+    await stored().set({ ...structuredClone(open), name: pair('Our own title') });
+    field('edit-desc-en').value = 'Another word';
+    const again = (await save()).locations[0];
+    assert.equal(again.customSceneId, undefined, 'a deleted scene is not put back');
+    assert.deepEqual(again.content.hotspots, [{ id: 'ready-point' }]);
+    assert.equal(again.content.builtinHotspots, undefined);
+    assert.deepEqual(again.content.narrativePerspectives.recorder, { focus: 'records', keyDetail: pair('Ready') });
+});
+
+test('another story opened while a save runs does not go into the first one’s place', async () => {
+    const { ctx, field } = await editor(scenario());
+    const written = {};
+    let other;
+    ctx.fakeDb.collection = () => ({ doc: id => ({
+        get: async () => { await other?.(); return { exists: false }; },
+        set: async data => { written[id] = data.name.en; }
+    }) });
+    other = async () => {
+        other = null;
+        field('edit-scenario-select').value = JSON.stringify({ scenario: { ...scenario(), id: 'second', name: pair('Second') } });
+        await ctx.loadScenarioForEdit();
+    };
+    await ctx.saveScenarioToFirebase();
+    assert.deepEqual(written, { teacher__s: 'Title' });
+});
+
 test('MV-X-27 normalises the merged HVAC-05/06 stations before an untouched save', async () => {
     const data = loadUmd('ar-app/scenarios-hvac.js').SCENARIOS_DATA['hvac-refrigeration'];
     for (const id of ['hvac-refrigeration-05', 'hvac-refrigeration-06']) {
@@ -352,10 +431,14 @@ test('a save clears the question, but not for what is typed while it runs, and a
     assert.ok(leaves(ctx));
 
     ctx.hubNoteChange(typed('edit-name-en'));
-    vm.runInContext('fakeDb.collection = () => ({ doc: () => ({ set: async () => { duringSave(); } }) })', ctx);
-    ctx.duringSave = () => ctx.hubNoteChange(typed('edit-desc-en'));
-    await ctx.saveScenarioToFirebase();
-    assert.ok(!leaves(ctx), 'the words typed during the save go without a question');
+    vm.runInContext(`fakeDb.collection = () => ({ doc: () => ({
+        get: async () => { duringRead(); return { exists: false }; }, set: async () => { duringSave(); } }) })`, ctx);
+    for (const [now, other] of [['duringRead', 'duringSave'], ['duringSave', 'duringRead']]) {
+        ctx[now] = () => ctx.hubNoteChange(typed('edit-desc-en'));
+        ctx[other] = () => {};
+        await ctx.saveScenarioToFirebase();
+        assert.ok(!leaves(ctx), 'the words typed during the save go without a question');
+    }
 
     ctx.duringSave = () => { throw new Error('refused'); };
     await ctx.saveScenarioToFirebase();
@@ -375,10 +458,15 @@ test('what came of a save stays to be read, then makes room for the version; a s
     run();
     assert.match(line(field), /Editing custom version/);
 
-    vm.runInContext('fakeDb.collection = () => ({ doc: () => ({ set: () => new Promise(() => {}) }) })', ctx);
-    ctx.setTimeout = run => { queueMicrotask(run); };
-    await ctx.saveScenarioToFirebase();
-    assert.match(line(field), /Error saving: the connection is not responding/);
+    // Silent at the story's reading, then at its writing.
+    for (const read of ['new Promise(() => {})', 'Promise.resolve({ exists: false })']) {
+        vm.runInContext(`fakeDb.collection = () => ({ doc: () => ({ get: () => ${read}, set: () => { wrote = true; return new Promise(() => {}); } }) }); wrote = false`, ctx);
+        ctx.setTimeout = run => { setImmediate(run); };
+        field('save-status').innerHTML = '';
+        await ctx.saveScenarioToFirebase();
+        assert.match(line(field), /Error saving: the connection is not responding/);
+    }
+    assert.equal(ctx.wrote, true);
 });
 
 test('the Greek of a changed text is written under it, and reaches the students', async () => {

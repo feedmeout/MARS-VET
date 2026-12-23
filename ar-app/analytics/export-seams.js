@@ -1741,6 +1741,29 @@
             flag: null
         },
         notFolded: 'No correction is applied. Leave the repeats that detection finds out of counts of reports and words.'
+    }, {
+        id: 'TEACHER-COPY-FIRST-LESSON',
+        metric: 'the wording of a ready scenario that the teacher changed, as the team reads it (station page, report form, ' +
+            'hints, key words), and the text and word count of the report written in that form',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The app read the teacher\'s changes to a ready scenario as it started, by the device\'s class link, ' +
+            'which only the entry into a lesson writes. In the first lesson on a device, and on a shared one in the ' +
+            'first lesson after each change of student, the station page and the report therefore kept the original ' +
+            'wording for the whole lesson, while the AR view showed the teacher\'s. The app now reads the changes for ' +
+            'every lesson before the lesson opens, and waits five seconds for them at most. A scenario that no ' +
+            'teacher changed, and one that the teacher wrote, read the same before and after.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own. Where full writing help applies, a writing_submission carries the fixed words of ' +
+            'its form: the original\'s, in a lesson later than the teacher\'s copy (customScenarios, updatedAt), is such ' +
+            'a report.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Only classes whose teacher changed a ready scenario have such lessons.'
     }],
     };
     }

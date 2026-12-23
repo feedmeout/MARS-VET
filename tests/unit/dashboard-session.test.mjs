@@ -323,3 +323,52 @@ test('renderSpatialMarkers labels stations from the active scenario, generic fal
     assert.match(markersEl.innerHTML, /Station 1/);
     assert.ok(!/Outdoor Unit/.test(markersEl.innerHTML));
 });
+
+test('the live page names the stations as the teacher’s own copy of the scenario does, and asks for it once', async () => {
+    const { D, win, ctx } = loadDashboard();
+    seedClassState(win);
+    const place = (id, en) => ({ id, locations: [{ name: { en } }] });
+    win.SCENARIOS_DATA['hvac-refrigeration'].scenarios.push(place('hvac-refrigeration-01', 'Walk-in Cooler Interior'));
+    let markersEl = null, teamsEl = null;
+    ctx.document.getElementById = (id) => {
+        const el = stubElement();
+        if (id === 'spatial-markers') markersEl = el;
+        if (id === 'group-positions') teamsEl = el;
+        return el;
+    };
+    D.groups = { 'Team 1': { id: 'Team 1', currentLocation: 0, hasProgress: true, color: '#11657D' } };
+    const asked = [], answer = {};
+    D.db = { collection: (name) => ({ doc: (id) => ({ get: () => { asked.push(name + '/' + id); return new Promise((ok, no) => { answer[id] = { ok, no }; }); } }) }) };
+    const lands = async (id, story) => { answer[id].ok({ exists: !!story, data: () => story }); await new Promise((r) => setImmediate(r)); };
+    const lesson = (scenarioId) => { D.classSession = { state: 'active', teacherId: 'teacher', scenarioId }; D.renderSpatialMarkers(); };
+
+    lesson('hvac-refrigeration-03');
+    D.renderSpatialMarkers();
+    assert.deepEqual(asked, ['customScenarios/teacher__hvac-refrigeration-03']);
+    assert.match(markersEl.innerHTML, /The Customer/, 'the ready story’s names until the answer');
+    await lands('teacher__hvac-refrigeration-03', place('hvac-refrigeration-03', 'Our own cooler'));
+    assert.match(markersEl.innerHTML, /Our own cooler/);
+    assert.doesNotMatch(markersEl.innerHTML, /The Customer/);
+    assert.match(teamsEl.innerHTML, /title="Team 1 — Our own cooler"/);
+
+    // The next lesson: a late answer about another story does not take its place.
+    lesson('custom-late');
+    lesson('hvac-refrigeration-01');
+    await lands('teacher__hvac-refrigeration-01', place('hvac-refrigeration-01', 'Our own freezer'));
+    await lands('teacher__custom-late', place('custom-late', 'Too late'));
+    D.renderSpatialMarkers();
+    assert.match(markersEl.innerHTML, /Our own freezer/);
+
+    // A story they did not change.
+    lesson('hvac-refrigeration-03');
+    await lands('teacher__hvac-refrigeration-03', null);
+    assert.match(markersEl.innerHTML, /The Customer/);
+    assert.doesNotMatch(markersEl.innerHTML, /Our own/);
+
+    // An answer that never came is asked for again when the map is next drawn.
+    lesson('custom-late');
+    answer['teacher__custom-late'].no(new Error('offline'));
+    await new Promise((r) => setImmediate(r));
+    D.renderSpatialMarkers();
+    assert.equal(asked.filter((a) => a.endsWith('custom-late')).length, 3);
+});
