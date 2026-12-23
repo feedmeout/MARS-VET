@@ -36,6 +36,7 @@
         .mv-btn-ghost{background:#fff;color:var(--text,#1a2233);border-color:#cdd4de}
         .mv-btn:focus-visible{outline:2px solid var(--accent,#1F7A4D);outline-offset:2px}
         .mv-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);background:#1a2233;color:#fff;padding:12px 18px;border-radius:10px;font-size:.9rem;z-index:100001;opacity:0;transition:opacity .25s,transform .25s;max-width:90vw;box-shadow:0 10px 30px -8px rgba(0,0,0,.5)}
+        .mv-toast.above-help{width:max-content;padding:3px 12px;line-height:1.2;transform:translate(-50%,0)}
         .mv-toast.show{opacity:1;transform:translate(-50%,0)}`;
         (d.head || d.documentElement).appendChild(s);
     }
@@ -261,6 +262,17 @@
         t.setAttribute('aria-atomic', 'true');
         d.body.appendChild(t);
         t.textContent = message;
+        // Use the gap above Help when the message would land on the button.
+        const help = d.getElementById('student-help-btn');
+        if (help && help.offsetHeight) {
+            const button = help.getBoundingClientRect();
+            if (button.right > t.getBoundingClientRect().left && button.bottom > t.offsetTop) {
+                // The student can scroll to Help while the toast is still up.
+                const remaining = Math.max(0, d.documentElement.scrollHeight - w.innerHeight - w.scrollY);
+                t.classList.add('above-help');
+                t.style.bottom = (w.innerHeight - button.top + remaining + 2) + 'px';
+            }
+        }
         requestAnimationFrame(() => t.classList.add('show'));
         // 3.2 s is the project's success-toast lifetime (OPERATIONS.md) — the
         // same figure the attention rail's toast uses; mvToast lived 2.8 s.
