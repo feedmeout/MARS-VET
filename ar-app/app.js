@@ -5612,6 +5612,8 @@ class MARSVETApp {
         if (this._claimPending != null || (this._pendingRoleClaim && !(await this._finalizeRoleClaim()))) return;
         const saved = this._readActiveScenario();
         if (!saved) { this._renderResumeBanner(); return; }
+        // The scene viewer reads the saved role before the one in its address.
+        if (this.teamId && this.currentRole) this.saveTeamData();
         if (this._isSessionActive()) {
             this._whenScenarioHere(saved.scenarioId, () => {
                 try {
