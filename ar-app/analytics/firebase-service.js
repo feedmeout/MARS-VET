@@ -13,6 +13,7 @@
 // than any single session produces in a lesson, so in practice nothing is
 // truncated; it exists so one pathological session cannot stall the dashboard.
 const EVENTS_PER_SESSION_LIMIT = 500;
+const EVENT_WRITE_CHUNK = 450;
 
 // The read bound on the bulk event reads: getAllSessionsWithEvents and every
 // subscribeToAllSessions pass, which feed the LA dashboard, its exports and the
@@ -465,13 +466,13 @@ class FirebaseService {
      * Save session to Firebase.
      * GUEST MODE: No data is written for guest users.
      */
-    async saveSession(sessionData) {
+    async saveSession(sessionData, opts = {}) {
         if (this._isWriteBlocked()) {
             return;
         }
 
         if (!this.db) {
-            this._enqueueOffline({ type: 'session', data: sessionData });
+            if (opts.requeue !== false) this._enqueueOffline({ type: 'session', data: sessionData });
             return;
         }
 
@@ -480,17 +481,17 @@ class FirebaseService {
             // merge:true — the live-session heartbeat re-saves the session doc every
             // few minutes, and other writers (condition-system.js) merge partial
             // fields onto the same doc; a full .set() would wipe theirs.
-            const docRef = await this.db.collection('sessions').doc(sessionData.sessionId).set({
+            await this.db.collection('sessions').doc(sessionData.sessionId).set({
                 ...sessionData,
                 // Ownership stamp for server-side per-teacher isolation.
                 teacherUid: sessionData.teacherUid === undefined ? this._activeClassTeacherUid() : sessionData.teacherUid,
                 userId: this._writerUid(),
                 savedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true });
-            return docRef;
+            return true;
         } catch (error) {
             console.error('Firebase: Session save error:', error);
-            this._enqueueOffline({ type: 'session', data: sessionData });
+            if (opts.requeue !== false) this._enqueueOffline({ type: 'session', data: sessionData });
         }
     }
 
@@ -559,10 +560,9 @@ class FirebaseService {
         // dropping its oldest entries. Chunked: each chunk commits
         // atomically, so a retry can never duplicate a subset of a
         // committed chunk (the same property, now per chunk).
-        const CHUNK = 450;
         let allOk = true;
-        for (let i = 0; i < events.length; i += CHUNK) {
-            const slice = events.slice(i, i + CHUNK);
+        for (let i = 0; i < events.length; i += EVENT_WRITE_CHUNK) {
+            const slice = events.slice(i, i + EVENT_WRITE_CHUNK);
             try {
                 const batch = this.db.batch();
                 const eventsRef = this.db.collection('events');
@@ -617,43 +617,45 @@ class FirebaseService {
      * Process offline queue when connection is restored
      */
     async processOfflineQueue() {
-        if (this.offlineQueue.length === 0) return;
+        if (this._replaying || this.offlineQueue.length === 0) return;
         // A guest or a tracking preference can pause a shared device's uploads.
         if (!this.db || this._isWriteBlocked()) return;
 
-        // While offline the replayed writes never settle (they sit in
-        // the SDK's own mutation queue), so the drain below stranded the
-        // entries: gone from the persisted queue, duplicated into the SDK
-        // queue on every offline boot, and lost on a tab close if a write
-        // rejected mid-stall. The reconnect handler re-invokes
-        // processOfflineQueue() when the network returns.
+        // Offline writes wait for a connection. The online event retries them.
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
 
-        const events = [];
-        const sessions = [];
-
-        this.offlineQueue.forEach(item => {
-            // Legacy rows without an owner must stay ownerless across handovers.
-            const data = { ...item.data, teacherUid: item.data.teacherUid ?? null };
-            if (item.type === 'event') events.push(data);
-            else if (item.type === 'session') sessions.push(data);
-        });
-
-        // Drain first so a failing save can re-enqueue without being
-        // immediately wiped by the clear below.
-        this.offlineQueue = [];
-
-        // Process sessions
-        for (const session of sessions) {
-            await this.saveSession(session);
+        // Keep unsent rows on disk while another write waits or fails.
+        // A withdrawal or a new save can change the queue during an upload.
+        const sessions = [], events = [];
+        for (const item of this.offlineQueue) {
+            // A retry keeps the original teacher and uses the current writer.
+            if (item.data.teacherUid === undefined) item.data.teacherUid = null;
+            delete item.data.userId;
+            if (item.type === 'event') events.push(item);
+            else if (item.type === 'session') sessions.push(item);
         }
-
-        // Batch process events
-        if (events.length > 0) {
-            await this.saveEventsBatch(events);
+        this._replaying = true;
+        try {
+            const saved = new Set();
+            for (const item of sessions) {
+                if (await this.saveSession(item.data, { requeue: false })) saved.add(item);
+            }
+            if (saved.size) {
+                this.offlineQueue = this.offlineQueue.filter(row => !saved.has(row));
+                this._persistOfflineQueue();
+            }
+            for (let i = 0; i < events.length; i += EVENT_WRITE_CHUNK) {
+                const chunk = events.slice(i, i + EVENT_WRITE_CHUNK);
+                if (await this.saveEventsBatch(chunk.map(row => row.data), { requeue: false })) {
+                    const sent = new Set(chunk);
+                    this.offlineQueue = this.offlineQueue.filter(row => !sent.has(row));
+                    if (i + EVENT_WRITE_CHUNK < events.length) this._persistOfflineQueue();
+                }
+            }
+        } finally {
+            this._replaying = false;
+            this._persistOfflineQueue();
         }
-
-        this._persistOfflineQueue();
     }
 
     /**

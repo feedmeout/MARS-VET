@@ -72,7 +72,7 @@ test('every key a session writer sends is in the sessions key list', () => {
     // A localStorage replay may carry the truncation stamp.
     assert.match(LA, /_truncated: true/); sent.add('_truncated');
     // firebase-service.js saveSession adds its stamps.
-    const save = fnBody(FS, 'async saveSession(sessionData) {');
+    const save = fnBody(FS, 'async saveSession(sessionData, opts = {}) {');
     for (const k of ['teacherUid', 'userId', 'savedAt']) { assert.match(save, new RegExp(`${k}:`)); sent.add(k); }
     // condition-system.js merges its three.
     const cs = CS.slice(CS.indexOf("collection('sessions').doc(conditionData.sessionId).set({"));

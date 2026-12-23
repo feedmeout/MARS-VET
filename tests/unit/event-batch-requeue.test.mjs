@@ -2,11 +2,8 @@
  * Fails against the unmodified tree: 5 of 13.
  * saveEventsBatch re-enqueues on failure, so offline events are not dropped.
  *
- * saveSession already does
- *     catch (error) { ...; this._enqueueOffline({ type: 'session', data }); }
- * and the batch path does the same. processOfflineQueue drains first "so a failing
- * save can re-enqueue without being immediately wiped", so a failed save must be
- * put back or it is gone.
+ * A fresh failure joins the queue. A replay keeps the original row until
+ * the server confirms the session or the whole event batch.
  *
  * syncLocalStorageToFirebase marks events and retires finished sessions only on success.
  *
@@ -112,6 +109,72 @@ for (const reason of ['guest', 'do not track', 'database unavailable']) {
         assert.equal(store.has(key), false);
     });
 }
+
+test('pausing collection while a session uploads keeps the next rows for a later replay', async () => {
+    const { svc, store, committed } = loadService();
+    delete svc._isWriteBlocked;
+    svc.currentUser = { uid: 'student' };
+    const sent = [];
+    svc.db.collection = () => ({ doc: () => ({ set: async data => {
+        sent.push(data.sessionId);
+        if (sent.length === 1) svc.guestMode = true;
+    } }) });
+    svc._enqueueOffline({ type: 'session', data: { sessionId: 's1' } });
+    svc._enqueueOffline({ type: 'session', data: { sessionId: 's2' } });
+    svc._enqueueOffline({ type: 'event', data: evt(1) });
+    await svc.processOfflineQueue();
+    assert.deepEqual(sent, ['s1']);
+    assert.equal(committed.length, 0);
+    const saved = JSON.parse(store.get('marsvet-fb-offline-queue') || '[]');
+    assert.deepEqual(saved.map(item => item.data.eventId || item.data.sessionId), ['s2', 'e1']);
+    svc.guestMode = false;
+    await svc.processOfflineQueue();
+    assert.deepEqual(sent, ['s1', 's2']);
+    assert.deepEqual(committed.map(e => e.eventId), ['e1']);
+    assert.equal(store.has('marsvet-fb-offline-queue'), false);
+});
+
+test('a session retry keeps the untouched events on disk while the next session is pending', async () => {
+    const { svc, store } = loadService();
+    const key = 'marsvet-fb-offline-queue';
+    svc.currentUser = { uid: 'student' };
+    let during;
+    svc.db.collection = () => ({ doc: () => ({ set: async data => {
+        if (data.sessionId === 's1') throw new Error('unavailable');
+        during = JSON.parse(store.get(key));
+    } }) });
+    svc._enqueueOffline({ type: 'session', data: { sessionId: 's1' } });
+    svc._enqueueOffline({ type: 'session', data: { sessionId: 's2' } });
+    svc._enqueueOffline({ type: 'event', data: evt(1) });
+    await svc.processOfflineQueue();
+    assert.deepEqual(during.map(item => item.data.eventId || item.data.sessionId).sort(), ['e1', 's1', 's2']);
+    assert.deepEqual(JSON.parse(store.get(key)).map(item => item.data.sessionId), ['s1']);
+});
+
+test('overlapping reconnects send each confirmed batch once and keep only the failed batch', async () => {
+    const { svc, store } = loadService();
+    const key = 'marsvet-fb-offline-queue';
+    const uploaded = [];
+    let passes = 0;
+    svc.db.batch = () => {
+        const ids = [];
+        return {
+            set: (ref, data) => ids.push(data.eventId),
+            commit: async () => {
+                if (++passes === 2) throw new Error('unavailable');
+                uploaded.push(...ids);
+            },
+        };
+    };
+    svc.offlineQueue = Array.from({ length: 451 }, (_, i) => ({ type: 'event', data: evt(i) }));
+    svc._persistOfflineQueue();
+    await Promise.all([svc.processOfflineQueue(), svc.processOfflineQueue()]);
+    assert.equal(passes, 2);
+    assert.deepEqual(JSON.parse(store.get(key)).map(item => item.data.eventId), ['e450']);
+    await svc.processOfflineQueue();
+    assert.deepEqual(uploaded, Array.from({ length: 451 }, (_, i) => 'e' + i));
+    assert.equal(store.has(key), false);
+});
 
 test('a session replays after handover with its original teacher and the current writer', async () => {
     const { svc, store } = loadService();
