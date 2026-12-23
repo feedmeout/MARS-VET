@@ -126,9 +126,12 @@ test('each side says where it belongs, and each sheet carries its language', () 
 
 test('the case tells the four steps, with the app\'s shares of the station\'s time', () => {
     for (const { scenario, lang, mechanism, set, where } of SETS) {
+        const times = [];
         scenario.locations.forEach((loc, i) => {
-            const at = `${where} station ${i + 1}`, minutes = Math.round((scenario.estimatedDuration || 40) / scenario.locations.length);
-            const steps = all(sheetOf(set, 'case', i + 1).html, 'cm-step');
+            const at = `${where} station ${i + 1}`, page = sheetOf(set, 'case', i + 1);
+            const minutes = Number(/⏱ (\d+)/.exec(all(page.html, 'cm-place')[0])[1]);
+            times.push(minutes);
+            const steps = all(page.html, 'cm-step');
             const names = ['step1', mechanism === 'SYMMETRIC' ? 'stepCompare' : 'step2', 'step3', 'step4'].map((k) => LABEL[k][lang]);
             const mins = steps.map((s) => Number(/ (\d+)′/.exec(s)[1]));
             assert.deepEqual(steps.map((s) => s.slice(0, s.indexOf('′') + 1)), names.map((name, k) => `${LABEL.step[lang]} ${k + 1}: ${name} ${mins[k]}′`), at);
@@ -141,6 +144,12 @@ test('the case tells the four steps, with the app\'s shares of the station\'s ti
             assert.equal(steps[2].includes(LABEL.doDecide[lang]), decide, at);
             assert.equal(steps[3].includes(LABEL.doTurn[lang]), !decide, at);
         });
+        assert.equal(times.reduce((a, b) => a + b), scenario.estimatedDuration, where);
+        const teacher = sheetOf(set, 'teacher', 0, 'front').text;
+        if (scenario.estimatedDuration === 45) {
+            assert.deepEqual(times, [23, 22], where);
+            times.forEach((m, i) => assert.ok(teacher.includes(`${LABEL.station[lang]} ${i + 1} · ${m} ${LABEL.min[lang]}`), where));
+        }
     }
 });
 

@@ -2308,6 +2308,7 @@
             symWho:      { en: 'Every team has all four roles, and every role reads the same evidence.<br>4 students: one role each.<br>3 students: one is the Navigator and the Narrator, the other two have one role each. Each week a different student has two.<br>2 students: one is the Navigator and the Narrator, the other the Recorder and the Critic.', el: 'Κάθε ομάδα έχει και τους τέσσερις ρόλους, και κάθε ρόλος διαβάζει τα ίδια στοιχεία.<br>4 μαθητές: από έναν ρόλο.<br>3 μαθητές: ένας είναι Πλοηγός και Αφηγητής, οι άλλοι δύο έχουν από έναν ρόλο. Κάθε εβδομάδα έχει δύο ρόλους άλλος μαθητής.<br>2 μαθητές: ο ένας είναι Πλοηγός και Αφηγητής, ο άλλος Καταγραφέας και Κριτικός.' },
             tLessonH:    { en: 'In the lesson', el: 'Στο μάθημα' },
             tLesson:     { en: 'Each station takes {m} minutes. The four steps are printed on the case:', el: 'Κάθε σταθμός διαρκεί {m} λεπτά. Τα τέσσερα βήματα είναι τυπωμένα στην υπόθεση:' },
+            tTimes:      { en: 'Follow the step times on each case.', el: 'Ακολουθήστε τους χρόνους των βημάτων σε κάθε υπόθεση.' },
             tDecideAt:   { en: 'There is a decision only at station {s}.', el: 'Απόφαση υπάρχει μόνο στον σταθμό {s}.' },
             tDecide:     { en: 'The students’ sheets do not say where each choice leads. As soon as every team has decided, read it out: it is on the back of this sheet.', el: 'Τα φύλλα των μαθητών δεν λένε πού οδηγεί κάθε επιλογή. Μόλις αποφασίσουν όλες οι ομάδες, διαβάστε το: είναι στην πίσω όψη αυτού του φύλλου.' },
             tNext:       { en: 'At the next station each team takes the next two sheets.', el: 'Στον επόμενο σταθμό κάθε ομάδα παίρνει τα επόμενα δύο φύλλα.' },
@@ -2754,11 +2755,9 @@
             const skin = spec.indexOf('hvac') !== -1 ? 'workOrder'
                 : spec.indexOf('tourism') !== -1 ? 'shiftFile' : 'caseFile';
             const stationCount = scenario.locations.length || 1;
-            const perStationMinutes = Math.round((scenario.estimatedDuration || 40) / stationCount);
-            // The app's own shares: 4 of a station's 20 minutes to look, 11 to
-            // share and decide, 5 to write. The last step gets what is left.
-            const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(perStationMinutes * f)));
-            stepMins.push(Math.max(1, perStationMinutes - stepMins[0] - stepMins[1] - stepMins[2]));
+            // The first stations take any minutes left over.
+            const duration = Math.round(scenario.estimatedDuration || 40);
+            const times = scenario.locations.map((loc, i) => Math.floor(duration / stationCount) + (i < duration % stationCount ? 1 : 0));
             // A library extension scenario has no week: the kit is not tied to
             // a class, so it prints the fuller support (getScaffoldingWeekForScenario),
             // unless the teacher picked the library's lighter entry, for a class
@@ -2821,7 +2820,7 @@
             const answerKeys = [];
             const blankKeys = [];
             const decideAt = [];
-            let stepNames = null;
+            const plans = [];
 
             for (let i = 0; i < scenario.locations.length; i++) {
                 const location = scenario.locations[i];
@@ -3089,14 +3088,18 @@
                 // station has something for.
                 const words = (...keys) => keys.filter(Boolean).map(L).join(' ');
                 const compare = symmetric && judged.length > 0;
+                const minutes = times[i];
+                // In 20 minutes: 4 to check, 7 to share, 4 to decide, 5 to write.
+                const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(minutes * f)));
+                stepMins.push(Math.max(1, minutes - stepMins[0] - stepMins[1] - stepMins[2]));
                 const steps = [
                     [L('step1'), words(judged.length && 'doCover', symmetric ? 'doShareOut' : judged.some((it) => it.roles) ? 'doCardSides' : 'doCard', sceneSrc && 'doLook', judged.length && 'doTick')],
                     [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
                     [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
                     [L('step4'), words(!decisionsHtml.length && 'doTurn', symmetric ? 'symDictate' : 'doDictate')]
                 ];
-                stepNames = stepNames || steps.map(([name]) => name);
-                const place = `<div class="cm-place"><b>${L('station')} ${i + 1}/${stationCount}</b>⏱ ${together(`${perStationMinutes} ${L('min')}`)}</div>`;
+                plans.push(steps.map(([name], k) => `<li><b>${name}</b> ${stepMins[k]}′</li>`).join(''));
+                const place = `<div class="cm-place"><b>${L('station')} ${i + 1}/${stationCount}</b>⏱ ${together(`${minutes} ${L('min')}`)}</div>`;
                 const caseSheet = sheet('case', i + 1, '', `
                     ${topbar(L(skin), tl(location.name), scenarioLine, place)}
                     ${brief ? `<p class="cm-brief"><b>${L('situation')}:</b> ${brief}</p>` : ''}
@@ -3363,6 +3366,9 @@
             const some = (part) => answerKeys.some(key => key[part]);
             const every = (first) => Array.from({ length: stationCount * 2 }, (_, k) => first + k * 2).join(', ');
             const told = (...keys) => keys.filter(Boolean).map(k => `<p>${L(k)}</p>`).join('');
+            const plan = plans.every(p => p === plans[0])
+                ? `<p>${together(L('tLesson').replace('{m}', times[0]))}</p><ol>${plans[0]}</ol>`
+                : times.map((m, i) => `<p><b>${L('station')} ${i + 1}</b> · ${together(`${m} ${L('min')}`)}</p>`).join('') + told('tTimes');
             const teacherSheets = [sheet('teacher', 0, 'front', `
                 ${scenarioTop(L('tTitle'))}
                 <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', 'tGetsReport', symmetric ? 'symGetsSame' : 'tGetsCards')}</div></div>
@@ -3371,8 +3377,7 @@
                         .replace('{n}', stationCount * 4).replace('{o}', every(1)).replace('{e}', every(2))}</div>
                     <div class="cm-panel"><h4>2. ${L('tPrepareH')}</h4>${told(symmetric ? 'symNoCut' : 'tCut', some('checksKey') && 'tSeat')}</div>
                     <div class="cm-panel"><h4>3. ${L('tWhoH')}</h4>${told(symmetric ? 'symWho' : 'tWho', !symmetric && 'tFew')}</div>
-                    <div class="cm-panel"><h4>4. ${L('tLessonH')}</h4><p>${together(L('tLesson').replace('{m}', perStationMinutes))}</p>
-                        <ol>${stepNames.map((name, k) => `<li><b>${name}</b> ${stepMins[k]}′</li>`).join('')}</ol>
+                    <div class="cm-panel"><h4>4. ${L('tLessonH')}</h4>${plan}
                         ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', some('decisionsKey') && 'tDecide', stationCount > 1 && 'tNext', 'tCollect')
                             .replace('{s}', decideAt.join(', '))}</div>
                 </div>
