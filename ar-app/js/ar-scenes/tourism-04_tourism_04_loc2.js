@@ -123,7 +123,7 @@
                     gloss: { en: 'picks out specifically from the rest', el: 'ξεχωρίζει συγκεκριμένα από τα υπόλοιπα' },
                     pre: { en: 'The room-status report ', el: 'Η αναφορά κατάστασης δωματίων ' },
                     post: { en: ' 18 of 120 rooms for extra work.', el: ' 18 από τα 120 δωμάτια για επιπλέον εργασία.' },
-                    hint: { en: 'It picks out 18 rooms specifically — the report ___ them.', el: 'Ξεχωρίζει συγκεκριμένα 18 δωμάτια — η αναφορά τα ___.' },
+                    hint: { en: 'It picks out 18 rooms — the report ___ those rooms.', el: 'Ξεχωρίζει συγκεκριμένα 18 δωμάτια — η αναφορά τα ___.' },
                     options: [
                         { word: { en: 'singles out', el: 'ξεχωρίζει' }, ok: true },
                         { word: { en: 'clears', el: 'εκκαθαρίζει' }, ok: false, why: { en: 'clears means passes as ready — but the 18 rooms still need extra work.', el: 'το «εκκαθαρίζει» σημαίνει περνά κάτι ως έτοιμο — όμως τα 18 δωμάτια θέλουν ακόμη δουλειά.' } },

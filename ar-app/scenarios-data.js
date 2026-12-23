@@ -17496,8 +17496,8 @@ const SCENARIOS_DATA = {
               "el": "Να παραδώσει το τμήμα F&B χωρίς κενά και να διασφαλίσει ότι οι διάδοχοί του κατανοούν τα εκκρεμή ζητήματα προμηθευτών, αποθεμάτων και εσόδων."
             },
             "obstacle": {
-              "en": "He leaves the island on 3 October, after which no one can verify the disputed 4,700 euro airport transfer invoice, and he flagged the unreported restaurant closure as something to discuss with the general manager first.",
-              "el": "Αποχωρεί από το νησί στις 3 Οκτωβρίου, οπότε κανείς δεν θα μπορεί να επαληθεύσει το αμφισβητούμενο τιμολόγιο των 4.700 ευρώ για μεταφορές αεροδρομίου, και επισήμανε το μη αναφερθέν κλείσιμο του εστιατορίου ως θέμα προς συζήτηση πρώτα με τη γενική διεύθυνση."
+              "en": "He leaves the island on 3 October, making it harder to verify the disputed 4,700 euro airport transfer invoice, and he flagged the unreported restaurant closure as something to discuss with the general manager first.",
+              "el": "Αποχωρεί από το νησί στις 3 Οκτωβρίου, οπότε δυσκολεύει ο έλεγχος του αμφισβητούμενου τιμολογίου των 4.700 ευρώ για μεταφορές αεροδρομίου, και επισήμανε το μη αναφερθέν κλείσιμο του εστιατορίου ως θέμα προς συζήτηση πρώτα με τη γενική διεύθυνση."
             },
             "keyInfo": {
               "en": "Reveals that the 25,000 euro F&B revenue shortfall stems largely from a four-day restaurant closure due to a failed hygiene inspection that has not yet been reported to the parent company.",
@@ -17706,7 +17706,7 @@ const SCENARIOS_DATA = {
             },
             "type": "interior",
             "description": {
-              "en": "Location 1 of the The Season Handover: Summer to Winter Transition scenario.",
+              "en": "Location 1 of The Season Handover: Summer to Winter Transition scenario.",
               "el": "Τοποθεσία 1 του σεναρίου «Η Παράδοση Σεζόν: Μετάβαση από Καλοκαίρι σε Χειμώνα»."
             },
             "markerId": "marker_tourism_04_loc1",
@@ -18047,14 +18047,14 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["active","dropping","volume","slowing","good order","summer session","still on summer","not rolled"],"el":["ενεργ","μειων","πεφτ","καλη","καλοκαιρ","καλοκ.","θεριν"]},"hint":{"en":"The department panel summarises the system state and the booking volume trend.","el":"Ο πίνακας τμήματος συνοψίζει την κατάσταση του συστήματος και την τάση των κρατήσεων."}},
+                    {"accept":{"en":["active","dropping","volume","slowing","good order","summer session","still on summer","not rolled","Summer system live"],"el":["ενεργ","μειων","πεφτ","καλη","καλοκαιρ","καλοκ.","θεριν"]},"hint":{"en":"The department panel summarises the system state and the booking volume trend.","el":"Ο πίνακας τμήματος συνοψίζει την κατάσταση του συστήματος και την τάση των κρατήσεων."}},
                     {"accept":{"en":["loyalty","vip","training","arrivals"],"el":["πιστοτητ","vip","loyalty","εκπαιδευσ","αφιξε"]},"hint":{"en":"Which guest records are flagged as ready to hand to the winter crew?","el":"Ποια αρχεία πελατών επισημαίνονται ως έτοιμα για παράδοση στη χειμερινή ομάδα;"}},
-                    {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
-                    {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβάσεις, εκπαίδευση, επιστροφές;"}},
+                    {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp","free suite upgrade"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ","δωρεάν αναβάθμιση σε σουίτα"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
+                    {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor","Nikos must sign"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ","Νίκος πρέπει να υπογράψει"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβάσεις, εκπαίδευση, επιστροφές;"}},
                     {"accept":{"en":["8,400","8.400","8400","invoice","florist","transfer","4,700","2,500","1,200"],"el":["8.400","8,400","8400","τιμολογι","ανθοπωλ","4.700","2.500","1.200"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"Pick a hard date from the records — wedding or retreat.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — γάμος ή εταιρικό ταξίδι."}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
-                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"Pick a hard date from the records — wedding or retreat.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — γάμος ή εταιρικό ταξίδι."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
+                    {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
                     null,
                     null,
                     null,
@@ -18101,7 +18101,7 @@ const SCENARIOS_DATA = {
             },
             "type": "interior",
             "description": {
-              "en": "Location 2 of the The Season Handover: Summer to Winter Transition scenario.",
+              "en": "Location 2 of The Season Handover: Summer to Winter Transition scenario.",
               "el": "Τοποθεσία 2 του σεναρίου «Η Παράδοση Σεζόν: Μετάβαση από Καλοκαίρι σε Χειμώνα»."
             },
             "markerId": "marker_tourism_04_loc2",
@@ -18209,8 +18209,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "info",
                   "roleVisibility": ["navigator"],
                   "expectedDiagnosis": {
-                    "en": "Off-season supplier contracts for food, laundry, and maintenance need renegotiation at reduced volumes.",
-                    "el": "Τα συμβόλαια προμηθευτών εκτός σεζόν για τρόφιμα, πλυντήριο και συντήρηση χρειάζονται επαναδιαπραγμάτευση σε μειωμένους όγκους."
+                    "en": "Off-season supplier contracts for meat, wine and HVAC need renegotiation at reduced volumes.",
+                    "el": "Τα συμβόλαια για κρέας, κρασί και συντήρηση HVAC χρειάζονται επαναδιαπραγμάτευση λόγω μειωμένης ζήτησης εκτός σεζόν."
                   },
                   "reportFieldKey": "supplier_contracts_handover",
                   "required": false,
@@ -18444,12 +18444,12 @@ const SCENARIOS_DATA = {
                     null,
                     {"accept":{"en":["85","18","120","flagged"],"el":["85","18","120","επισημασμ"]},"hint":{"en":"The end-of-season panel gives the room counts — cleaned, flagged, total.","el":"Ο πίνακας τέλους σεζόν δίνει τους αριθμούς δωματίων — καθαρισμένα, επισημασμένα, σύνολο."}},
                     {"accept":{"en":["menu","approv","sign-off","285","wine","inventory","draft"],"el":["μενου","εγκρι","285","κρασ","απογραφ","προχειρ"]},"hint":{"en":"What state are the F&B records in — is the winter menu signed off?","el":"Σε τι κατάσταση είναι τα αρχεία εστίασης — έχει εγκριθεί το χειμερινό μενού;"}},
-                    {"accept":{"en":["205","water damage","leak","ceiling","pipe","412"],"el":["205","διαρρο","νερ","οροφη","ταβανι","σωλην","412"]},"hint":{"en":"One room has a ceiling problem that rain will make worse — which, and why?","el":"Ένα δωμάτιο έχει πρόβλημα οροφής που η βροχή θα επιδεινώσει — ποιο, και γιατί;"}},
+                    {"accept":{"en":["water damage","leak","ceiling","pipe","412"],"el":["διαρρο","νερ","οροφη","ταβανι","σωλην","412"]},"hint":{"en":"One room has a ceiling problem that rain will make worse — which, and why?","el":"Ένα δωμάτιο έχει πρόβλημα οροφής που η βροχή θα επιδεινώσει — ποιο, και γιατί;"}},
                     {"accept":{"en":["fire","15 november","november 15","15/11","safetyfirst"],"el":["πυρ","15 νοεμβριου","15/11"]},"hint":{"en":"A certified inspection is booked for a specific November date — which inspection?","el":"Μια πιστοποιημένη επιθεώρηση είναι κλεισμένη για συγκεκριμένη ημερομηνία του Νοεμβρίου — ποια;"}},
                     {"accept":{"en":["passport","34","lost and found","lost & found","laptop","watch"],"el":["διαβατηρι","34","απολεσθεντ","laptop","ρολο"]},"hint":{"en":"The lost-and-found storage holds guest property — how many items, and which stand out?","el":"Ο χώρος απολεσθέντων φυλάσσει αντικείμενα πελατών — πόσα αντικείμενα, και ποια ξεχωρίζουν;"}},
-                    {"accept":{"en":["uniform","id badge","badge","id","statement","witness"],"el":["στολ","ταυτοτητ","καρτ","κονκαρδ","καταθεσ","μαρτυρ"]},"hint":{"en":"What must seasonal staff hand back before they leave the island?","el":"Τι πρέπει να επιστρέψει το εποχικό προσωπικό πριν φύγει από το νησί;"}},
-                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου"]},"hint":{"en":"Name one task the summer team already finished — an inventory, a booking, a contact round.","el":"Αναφέρετε μία εργασία που ολοκλήρωσε ήδη η θερινή ομάδα — απογραφή, κράτηση ή ενημέρωση."}},
-                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","donat"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","δωρε"]},"hint":{"en":"A second completed action — check the other roles' records.","el":"Μια δεύτερη ολοκληρωμένη ενέργεια — δείτε τα αρχεία των άλλων ρόλων."}},
+                    {"accept":{"en":["uniform","id badge","badge","id","statement","witness"],"el":["στολ","ταυτοτητ","καρτ","κονκαρδ","καταθεσ","μαρτυρ"]},"hint":{"en":"What must seasonal staff hand in before they leave the island?","el":"Τι πρέπει να παραδώσει το εποχικό προσωπικό πριν φύγει από το νησί;"}},
+                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"]},"hint":{"en":"Name one task the summer team already finished — an inventory, a booking, a contact round.","el":"Αναφέρετε μία εργασία που ολοκλήρωσε ήδη η θερινή ομάδα — απογραφή, κράτηση ή ενημέρωση."}},
+                    {"accept":{"en":["inventory","contacted","returned","scheduled","wine","22","pest","20 september","donat","85 rooms cleaned","85 cleaned","18 flagged"],"el":["απογραφ","επικοινων","επιστραφ","προγραμματισ","κρασ","22","20 σεπτεμβριου","δωρε","85 δωμάτια καθαρίστηκαν","85 καθαρά","18 με σήμανση"]},"hint":{"en":"A second completed action — check the other roles' records.","el":"Μια δεύτερη ολοκληρωμένη ενέργεια — δείτε τα αρχεία των άλλων ρόλων."}},
                     null,
                     null,
                     null,
@@ -18566,7 +18566,7 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "document_immediately": {
-                "en": "The outgoing manager nods gratefully. 'Good — catch me today while I can still confirm the upgrade in writing and sign it into the PMS. That suite would have been rented by October 15th otherwise, and a wedding couple arriving to a double booking is a story that never ends. Thank you for protecting both of us.'",
+                "en": "The outgoing manager nods gratefully. 'Good — catch me today while I can still confirm the upgrade in writing and log it in the PMS. That suite would have been rented by October 15th otherwise, and a wedding couple arriving to a double booking is a story that never ends. Thank you for protecting both of us.'",
                 "el": "Ο απερχόμενος διευθυντής γνέφει με ευγνωμοσύνη. «Ωραία — πιάσε με σήμερα, όσο μπορώ ακόμα να επιβεβαιώσω γραπτώς την αναβάθμιση και να την καταχωρίσω επίσημα στο PMS. Αλλιώς η σουίτα θα είχε νοικιαστεί μέχρι τις 15 Οκτωβρίου, και ένα ζευγάρι που έρχεται για τον γάμο του και βρίσκει διπλοκράτηση είναι ιστορία που δεν τελειώνει. Ευχαριστώ που προστατεύεις και τους δύο μας.»"
               },
               "wait_for_confirmation": {
@@ -18588,7 +18588,7 @@ const SCENARIOS_DATA = {
               "el": "Ιεράρχηση Κρίσιμων Προθεσμιών"
             },
             "situation": {
-              "en": "Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the elevator replacement part must be ordered before end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
+              "en": "Multiple critical deadlines are approaching simultaneously: the night auditor's contract must be signed by 5 October, the pool attendant's witness statement for the insurance claim must be obtained before 30 September, the elevator replacement part must be ordered by the end of October, and the fire safety inspection on 15 November cannot be missed. How should these be prioritized?",
               "el": "Πολλαπλές κρίσιμες προθεσμίες πλησιάζουν ταυτόχρονα: η σύμβαση του νυχτερινού ελεγκτή πρέπει να υπογραφεί μέχρι τις 5 Οκτωβρίου, η μαρτυρική κατάθεση της υπαλλήλου πισίνας για την ασφαλιστική απαίτηση πρέπει να ληφθεί πριν τις 30 Σεπτεμβρίου, το ανταλλακτικό του ανελκυστήρα πρέπει να παραγγελθεί πριν από το τέλος Οκτωβρίου, και ο έλεγχος πυρασφάλειας στις 15 Νοεμβρίου δεν πρέπει να χαθεί. Πώς πρέπει να ιεραρχηθούν;"
             },
             "options": [
@@ -18641,8 +18641,8 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "earliest_deadline_first": {
-                "en": "The outgoing manager smiles. 'Exactly the right reasoning. Maria is on the island until the 30th and then she is gone — after that the insurance claim dies, no matter how carefully we handle everything else. Lock in her statement today; fire inspection and contract can wait their turn.'",
-                "el": "Ο απερχόμενος διευθυντής χαμογελά. «Ακριβώς η σωστή συλλογιστική. Η Μαρία είναι στο νησί μέχρι τις 30 και μετά φεύγει — από εκεί και πέρα η ασφαλιστική απαίτηση χάνεται, όσο προσεκτικά κι αν χειριστούμε τα άλλα. Εξασφάλισε την κατάθεσή της σήμερα· ο έλεγχος πυρασφάλειας και η σύμβαση μπορούν να περιμένουν τη σειρά τους.»"
+                "en": "The outgoing manager smiles. 'Exactly the right reasoning. Maria is on the island until the 30th and then she is gone — without her statement the insurer may deny the claim. Lock in her statement today; fire inspection and contract can wait their turn.'",
+                "el": "Ο απερχόμενος διευθυντής χαμογελά. «Ακριβώς η σωστή συλλογιστική. Η Μαρία είναι στο νησί μέχρι τις 30 και μετά φεύγει — χωρίς την κατάθεσή της η ασφαλιστική εταιρεία μπορεί να απορρίψει το αίτημα. Εξασφάλισε την κατάθεσή της σήμερα· ο έλεγχος πυρασφάλειας και η σύμβαση μπορούν να περιμένουν τη σειρά τους.»"
               },
               "highest_impact_first": {
                 "en": "The outgoing manager shakes his head. 'The fire inspection matters, but it is not until 15 November — and you have a whole team to prepare for it. Meanwhile Maria flies out on 30 September. Impact is not the only dimension; reversibility is. The highest-impact item is not always the most urgent one.'",
@@ -18716,7 +18716,7 @@ const SCENARIOS_DATA = {
             ],
             "feedbackByOptionId": {
               "report_transparently": {
-                "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Send it today, loop in the GM as courtesy, and attach the re-inspection certificate. Clean paper, clean conscience.'",
+                "en": "The incoming manager exhales with relief. 'Yes — the re-inspection passed, and a late report with full documentation looks like professional housekeeping. A concealed closure that surfaces later looks like a cover-up. Send it today, copy the GM as a courtesy, and attach the re-inspection certificate. Clean paper, clean conscience.'",
                 "el": "Ο εισερχόμενος διευθυντής αναπνέει με ανακούφιση. «Ναι — ο επανέλεγχος ήταν επιτυχής, και μια καθυστερημένη αναφορά με πλήρη τεκμηρίωση μοιάζει με επαγγελματικό νοικοκύρεμα. Ένα κρυμμένο κλείσιμο που αποκαλύπτεται αργότερα μοιάζει με συγκάλυψη. Στείλε την αναφορά σήμερα, κοινοποίησέ τη στη γενική διεύθυνση από ευγένεια και επισύναψε το πιστοποιητικό επανελέγχου. Καθαρό χαρτί, καθαρή συνείδηση.»"
               },
               "follow_outgoing_instruction": {
@@ -18724,7 +18724,7 @@ const SCENARIOS_DATA = {
                 "el": "Ο εισερχόμενος διευθυντής το σκέφτεται. «Η διαβούλευση με τη γενική διεύθυνση δείχνει σεβασμό στην ιεραρχία, το δέχομαι — αλλά βάλε προθεσμία. Αν η γενική διεύθυνση δεν εγκρίνει την αναφορά μέσα σε επτά μέρες, την υποβάλλεις έτσι κι αλλιώς. Η σημείωση του απερχόμενου ήταν συμβουλευτική· έτσι, όταν μένουν σιωπηλά στο ράφι, ζητήματα που μπορούσαν να εντοπιστούν εγκαίρως γίνονται σκάνδαλα.»"
               },
               "ignore_issue": {
-                "en": "The incoming manager's jaw sets. 'The moment you read that note, it became your problem. If the parent company audits next spring and finds an unreported health closure on your watch, 'it happened in summer' is not a defence — continued silence is. That is how careers end. Do not pretend you did not see it.'",
+                "en": "The incoming manager's jaw sets. 'The moment you read that note, it became your problem. If the parent company audits next spring and finds an unreported health closure on your watch, 'it happened in summer' is no defence, nor is continued silence. That is how careers end. Do not pretend you did not see it.'",
                 "el": "Ο εισερχόμενος διευθυντής σφίγγει το σαγόνι. «Τη στιγμή που διάβασες τη σημείωση, έγινε δικό σου πρόβλημα. Αν η μητρική εταιρεία κάνει έλεγχο την άνοιξη και βρει μη αναφερθέν υγειονομικό κλείσιμο κατά τη θητεία σου, το “έγινε το καλοκαίρι” δεν είναι δικαιολογία — το πρόβλημα είναι η συνεχιζόμενη σιωπή. Έτσι τελειώνουν καριέρες. Μην κάνεις πως δεν το είδες.»"
               }
             }
