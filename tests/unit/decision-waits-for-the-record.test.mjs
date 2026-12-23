@@ -221,6 +221,9 @@ function resumer({ rec, claimOut = { written: true }, role = 'recorder', lessonN
         _logResumedAnswer: (r, dec, opt) => logged.push([r.confirmedAt, dec.id, opt.id]),
     };
     const DecisionSystem = { PENDING_ANSWER_KEY: 'marsvet-pending-team-answer' };
+    d._pendingAnswers = loadMethod(DEC, '_pendingAnswers', { localStorage, DecisionSystem });
+    d._keepPendingAnswers = loadMethod(DEC, '_keepPendingAnswers', { localStorage, DecisionSystem });
+    d._savePendingAnswer = loadMethod(DEC, '_savePendingAnswer', { localStorage, DecisionSystem });
     d._clearPendingAnswer = loadMethod(DEC, '_clearPendingAnswer', { localStorage, DecisionSystem });
     d.resume = loadMethod(DEC, '_resumePendingAnswer', { localStorage, DecisionSystem });
     return { d, store, logged, claims };
@@ -228,6 +231,31 @@ function resumer({ rec, claimOut = { written: true }, role = 'recorder', lessonN
 
 const REC = { v: 1, teamId: 'T001', scenarioId: 'tourism-02', locationIndex: 0, decisionId: 'dp_primary_failure',
     optionId: 'opt_av_failure', role: 'recorder', confirmedAt: 1000, triggered: 400, votes: { navigator: 'opt_x' }, lesson: 'sess-1' };
+
+test('a reload keeps the first confirmation at each station', async () => {
+    const r = resumer({ rec: REC });
+    const d = r.d;
+    d.currentDecision = d.decisionPoints.dp_primary_failure;
+    d._savePendingAnswer({ id: 'opt_x' }, 1500, 0);
+    d.currentDecision = d.decisionPoints.next = { id: 'next', options: [{ id: 'second' }] };
+    d.locationIndex = 1;
+    d._savePendingAnswer({ id: 'second' }, 2000, 0);
+    await d.resume();
+    assert.deepEqual(r.claims, [['opt_av_failure', 'dp_primary_failure', 0], ['second', 'next', 1]]);
+    assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure'], [2000, 'next', 'second']]);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+});
+
+test('finishing an earlier answer leaves the one confirmed in another tab during the wait', async () => {
+    const r = resumer({ rec: REC });
+    const first = r.d.resume();
+    r.d.currentDecision = r.d.decisionPoints.next = { id: 'next', options: [{ id: 'second' }] };
+    r.d.locationIndex = 1;
+    r.d._savePendingAnswer({ id: 'second' }, 2000, 0);
+    await first;
+    await r.d.resume();
+    assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure'], [2000, 'next', 'second']]);
+});
 
 test('a reload in the same lesson: the waiting answer goes through the same checks and is logged once, as of its Confirm', async () => {
     const r = resumer({ rec: REC });
@@ -268,7 +296,7 @@ test('the answer is kept while it waits, and let go on any outcome on the page',
     // Saved at the Confirm, before the claim (44e6407: saved at the first
     // failed try, it waited out the database's own retries, and a reload in
     // that time lost it), and let go after it, whatever it gave.
-    assert.match(body, /this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);\s*const claim = \(typeof this\._claimOfficialAnswer === 'function'\)[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(\);/);
+    assert.match(body, /waiting = this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);\s*const claim = \(typeof this\._claimOfficialAnswer === 'function'\)[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(waiting\);/);
     assert.ok(!/onWait: \(\) => \{[^}]*_savePendingAnswer/.test(body), 'not first at the wait');
     assert.match(methodBodyOf('setTeamContext'), /if \(this\.teamId\) this\._resumePendingAnswer\(\);/);
 });

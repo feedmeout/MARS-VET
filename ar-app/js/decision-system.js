@@ -866,7 +866,8 @@ class DecisionSystem {
         // reload before then does not lose it (_resumePendingAnswer). Saved
         // at the first failed try, it waited for the database's own retries,
         // about eight seconds offline, and a reload in that time lost it.
-        if (typeof this._claimOfficialAnswer === 'function') this._savePendingAnswer(option, confirmedAt, pausesSeen);
+        let waiting;
+        if (typeof this._claimOfficialAnswer === 'function') waiting = this._savePendingAnswer(option, confirmedAt, pausesSeen);
         const claim = (typeof this._claimOfficialAnswer === 'function')
             ? await this._claimOfficialAnswer(option, {
                 pausesSeen,
@@ -876,7 +877,7 @@ class DecisionSystem {
                         'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
                 },
             }) : null;
-        this._clearPendingAnswer();
+        this._clearPendingAnswer(waiting);
         if (claim && claim.taken) {
             this.answerSelected = false;   // _applyRemoteAnswer takes it
             this._applyRemoteAnswer(claim.data);
@@ -1505,7 +1506,12 @@ class DecisionSystem {
             const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
             const id = this.currentDecision && this.currentDecision.id;
             const entry = (this.decisionHistory || []).filter((e) => e && e.decisionId === id).pop();
-            localStorage.setItem(DecisionSystem.PENDING_ANSWER_KEY, JSON.stringify({
+            const lesson = (live && live.sessionId) || null;
+            const kept = this._pendingAnswers().filter(r => r.lesson === lesson);
+            const first = kept.find(r => r.teamId === this.teamId && r.scenarioId === this.scenarioId
+                && r.role === this.currentRole && r.decisionId === id);
+            if (first) return first;
+            const answer = {
                 v: 1,
                 teamId: this.teamId,
                 scenarioId: this.scenarioId,
@@ -1518,15 +1524,38 @@ class DecisionSystem {
                 votes: Object.assign({}, this.currentVotes || {}),
                 votingStartTime: this.votingStartTime || null,
                 discussionStartTime: this.discussionStartTime || null,
-                lesson: (live && live.sessionId) || null,
+                lesson,
                 pausesSeen: (typeof pausesSeen === 'number') ? pausesSeen : null,
-            }));
+            };
+            this._keepPendingAnswers(kept.concat(answer));
+            return answer;
         } catch (e) { /* the page still waits for it */ }
     }
 
-    /** @private */
-    _clearPendingAnswer() {
-        try { localStorage.removeItem(DecisionSystem.PENDING_ANSWER_KEY); } catch (e) { /* nothing kept */ }
+    // Keep the first answer readable on its own, with any others in order.
+    _pendingAnswers() {
+        try {
+            const data = JSON.parse(localStorage.getItem(DecisionSystem.PENDING_ANSWER_KEY) || 'null');
+            if (data && data.v === 1) {
+                const { more = [], ...first } = data;
+                return [first, ...more];
+            }
+        } catch (e) { /* no record */ }
+        return [];
+    }
+
+    _keepPendingAnswers([first, ...more]) {
+        try {
+            if (!first) localStorage.removeItem(DecisionSystem.PENDING_ANSWER_KEY);
+            else localStorage.setItem(DecisionSystem.PENDING_ANSWER_KEY, JSON.stringify(more.length ? { ...first, more } : first));
+        } catch (e) { /* the open page still waits */ }
+    }
+
+    _clearPendingAnswer(rec) {
+        if (!rec) return;
+        this._keepPendingAnswers(this._pendingAnswers().filter(r => r.lesson !== rec.lesson || r.teamId !== rec.teamId
+            || r.scenarioId !== rec.scenarioId || r.decisionId !== rec.decisionId || r.role !== rec.role
+            || r.confirmedAt !== rec.confirmedAt));
     }
 
     static get PENDING_ANSWER_KEY() { return 'marsvet-pending-team-answer'; }
@@ -1544,28 +1573,29 @@ class DecisionSystem {
      */
     async _resumePendingAnswer() {
         if (this._resumingPending) return;
-        let rec = null;
-        try { rec = JSON.parse(localStorage.getItem(DecisionSystem.PENDING_ANSWER_KEY) || 'null'); } catch (e) { rec = null; }
-        if (!rec || rec.v !== 1) return;
+        const waiting = this._pendingAnswers();
+        if (!waiting.length) return;
         let lessonNow = null;
         try {
             const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
             if (live && typeof live.endMs === 'number' && live.endMs > Date.now()) lessonNow = live.sessionId || null;
         } catch (e) { lessonNow = null; }
-        if (!lessonNow || rec.lesson !== lessonNow) { this._clearPendingAnswer(); return; }
-        if (rec.teamId !== this.teamId || rec.scenarioId !== this.scenarioId || rec.role !== this.currentRole) return;
-        const decision = this.decisionPoints && this.decisionPoints[rec.decisionId];
-        const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
-        if (!option) { this._clearPendingAnswer(); return; }
         this._resumingPending = true;
         try {
-            const claim = await this._claimOfficialAnswer(option, {
-                decision, locationIndex: rec.locationIndex,
-                pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
-            });
-            if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+            for (const rec of waiting) {
+                if (!lessonNow || rec.lesson !== lessonNow) { this._clearPendingAnswer(rec); continue; }
+                if (rec.teamId !== this.teamId || rec.scenarioId !== this.scenarioId || rec.role !== this.currentRole) continue;
+                const decision = this.decisionPoints && this.decisionPoints[rec.decisionId];
+                const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
+                if (!option) { this._clearPendingAnswer(rec); continue; }
+                const claim = await this._claimOfficialAnswer(option, {
+                    decision, locationIndex: rec.locationIndex,
+                    pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
+                });
+                this._clearPendingAnswer(rec);
+                if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+            }
         } finally {
-            this._clearPendingAnswer();
             this._resumingPending = false;
         }
     }
