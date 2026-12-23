@@ -124,7 +124,7 @@
                     gloss: { en: 'with nothing missing; fully filled in', el: 'χωρίς τίποτα να λείπει· πλήρως συμπληρωμένες' },
                     pre: { en: 'Clerk Stavroula approves only ', el: 'Η Υπάλληλος Σταυρούλα εγκρίνει μόνο ' },
                     post: { en: ' applications — every section filled in.', el: ' αιτήσεις — με κάθε ενότητα συμπληρωμένη.' },
-                    hint: { en: 'No empty fields allowed — the form must be ___.', el: 'Δεν επιτρέπονται κενά πεδία — η αίτηση πρέπει να είναι ___.' },
+                    hint: { en: 'No empty fields allowed — the form must be ___.', el: 'Χωρίς κενά πεδία — οι αιτήσεις πρέπει να είναι ___.' },
                     options: [
                         { word: { en: 'complete', el: 'πλήρεις' }, ok: true },
                         { word: { en: 'colourful', el: 'πολύχρωμες' }, ok: false, why: { en: 'colourful describes how it looks — the stamp cares about missing fields, not decoration.', el: 'το «πολύχρωμες» περιγράφει την εμφάνιση — τη σφραγίδα την ενδιαφέρουν τα κενά πεδία, όχι η διακόσμηση.' } },
@@ -151,7 +151,7 @@
                     gloss: { en: 'attended to; given the service you came for', el: 'δέχονται εξυπηρέτηση· λαμβάνουν αυτό για το οποίο ήρθαν' },
                     pre: { en: 'Teams are ', el: 'Οι ομάδες ' },
                     post: { en: ' when all four perspectives have been heard.', el: ' όταν έχουν ακουστεί και οι τέσσερις οπτικές.' },
-                    hint: { en: 'The counter calls you forward — you are being ___.', el: 'Το γκισέ σε φωνάζει μπροστά — ___.' },
+                    hint: { en: 'The counter calls you forward — you are being ___.', el: 'Δες ποιες ομάδες ___ στο γκισέ.' },
                     options: [
                         { word: { en: 'served', el: 'εξυπηρετούνται' }, ok: true },
                         { word: { en: 'seated', el: 'κάθονται' }, ok: false, why: { en: 'seated means given a chair — the ticket is about whose turn it is.', el: 'το «κάθονται» σημαίνει παίρνουν καρέκλα — το εισιτήριο δείχνει ποιος έχει σειρά.' } },
@@ -205,7 +205,7 @@
                     gloss: { en: 'paid attention to what someone said', el: 'έδωσαν προσοχή σε αυτά που είπε κάποιος' },
                     pre: { en: 'Certified teams never ring it — everyone has ', el: 'Οι πιστοποιημένες ομάδες δεν το χτυπούν ποτέ — όλοι ' },
                     post: { en: ' to every voice.', el: ' κάθε φωνή.' },
-                    hint: { en: 'Hearing is not enough — good teams have ___ to each other.', el: 'Το να ακούς δεν αρκεί — οι καλές ομάδες έχουν ___ ο ένας τον άλλον.' },
+                    hint: { en: 'Hearing is not enough — good teams have ___ to each other.', el: 'Το να ακούς δεν αρκεί — όλοι ___ προσεκτικά ο ένας τον άλλον.' },
                     options: [
                         { word: { en: 'listened', el: 'άκουσαν' }, ok: true },
                         { word: { en: 'whistled', el: 'σφύριξαν' }, ok: false, why: { en: 'whistling is making a sound yourself — the sign is about attention to a teammate’s words.', el: 'το σφύριγμα είναι δικός σου ήχος — η ταμπέλα μιλά για προσοχή στα λόγια του συμμαθητή.' } },

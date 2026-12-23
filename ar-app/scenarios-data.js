@@ -693,8 +693,8 @@ const SCENARIOS_DATA = {
                     "narrator"
                   ],
                   "expectedDiagnosis": {
-                    "en": "One frame is empty. The engraving underneath reads: 'RESERVED FOR: the next certified team.' That could be you — today.",
-                    "el": "Μια κορνίζα είναι άδεια. Η χάραξη από κάτω γράφει: «ΔΕΣΜΕΥΜΕΝΗ ΓΙΑ: την επόμενη πιστοποιημένη ομάδα.» Αυτή θα μπορούσε να είναι η δική σας — σήμερα."
+                    "en": "One frame is empty. The engraving reads: 'RESERVED FOR: the next certified team.' That could be you — today.",
+                    "el": "Μια κορνίζα είναι άδεια. Η χάραξη γράφει: «ΔΕΣΜΕΥΜΕΝΗ ΓΙΑ: την επόμενη πιστοποιημένη ομάδα.» Αυτή θα μπορούσε να είναι η δική σας — σήμερα."
                   },
                   "reportFieldKey": "empty_frame",
                   "required": true,
@@ -707,8 +707,8 @@ const SCENARIOS_DATA = {
                     "el": "Το ύποπτα υγιές φυτό"
                   },
                   "observationPrompt": {
-                    "en": "Check the potted plant by the window and its watering log. Who has been watering it?",
-                    "el": "Ελέγξτε το φυτό στη γλάστρα δίπλα στο παράθυρο και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
+                    "en": "Check the potted plant on the left and its watering log. Who has been watering it?",
+                    "el": "Ελέγξτε το φυτό στη γλάστρα στα αριστερά και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
                   },
                   "position": {
                     "x": -0.8,
@@ -994,8 +994,8 @@ const SCENARIOS_DATA = {
                 ]
                       },
                       "hint": {
-                        "en": "Read the engraving under the empty frame again (the Narrator saw it).",
-                        "el": "Διαβάστε ξανά τη χάραξη κάτω από την άδεια κορνίζα (την είδε ο Αφηγητής)."
+                        "en": "Read the engraving in the empty frame again (the Narrator saw it).",
+                        "el": "Διαβάστε ξανά τη χάραξη στην άδεια κορνίζα (την είδε ο Αφηγητής)."
                       }
                     },
                     null,
@@ -1449,8 +1449,8 @@ const SCENARIOS_DATA = {
                 ]
                       },
                       "hint": {
-                        "en": "The route code is in the Navigator's report piece — copy it exactly.",
-                        "el": "Ο κωδικός διαδρομής βρίσκεται στο κομμάτι του Πλοηγού — αντιγράψτε τον ακριβώς."
+                        "en": "The route code is in the Navigator's record — copy it exactly.",
+                        "el": "Ο κωδικός διαδρομής βρίσκεται στο αρχείο του Πλοηγού — αντιγράψτε τον ακριβώς."
                       }
                     },
                     null,
@@ -12319,8 +12319,8 @@ const SCENARIOS_DATA = {
                     "narrator"
                   ],
                   "expectedDiagnosis": {
-                    "en": "One frame is empty. The engraving underneath reads: 'RESERVED FOR: the next certified team.' That could be you — today.",
-                    "el": "Μια κορνίζα είναι άδεια. Η χάραξη από κάτω γράφει: «ΔΕΣΜΕΥΜΕΝΗ ΓΙΑ: την επόμενη πιστοποιημένη ομάδα.» Αυτή θα μπορούσε να είναι η δική σας — σήμερα."
+                    "en": "One frame is empty. The engraving reads: 'RESERVED FOR: the next certified team.' That could be you — today.",
+                    "el": "Μια κορνίζα είναι άδεια. Η χάραξη γράφει: «ΔΕΣΜΕΥΜΕΝΗ ΓΙΑ: την επόμενη πιστοποιημένη ομάδα.» Αυτή θα μπορούσε να είναι η δική σας — σήμερα."
                   },
                   "reportFieldKey": "empty_frame",
                   "required": true,
@@ -12333,8 +12333,8 @@ const SCENARIOS_DATA = {
                     "el": "Το ύποπτα υγιές φυτό"
                   },
                   "observationPrompt": {
-                    "en": "Check the potted plant by the window and its watering log. Who has been watering it?",
-                    "el": "Ελέγξτε το φυτό στη γλάστρα δίπλα στο παράθυρο και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
+                    "en": "Check the potted plant on the left and its watering log. Who has been watering it?",
+                    "el": "Ελέγξτε το φυτό στη γλάστρα στα αριστερά και το ημερολόγιο ποτίσματος. Ποιος το ποτίζει;"
                   },
                   "position": {
                     "x": -0.8,
@@ -12620,8 +12620,8 @@ const SCENARIOS_DATA = {
                 ]
                       },
                       "hint": {
-                        "en": "Read the engraving under the empty frame again (the Narrator saw it).",
-                        "el": "Διαβάστε ξανά τη χάραξη κάτω από την άδεια κορνίζα (την είδε ο Αφηγητής)."
+                        "en": "Read the engraving in the empty frame again (the Narrator saw it).",
+                        "el": "Διαβάστε ξανά τη χάραξη στην άδεια κορνίζα (την είδε ο Αφηγητής)."
                       }
                     },
                     null,
@@ -13075,8 +13075,8 @@ const SCENARIOS_DATA = {
                 ]
                       },
                       "hint": {
-                        "en": "The route code is in the Navigator's report piece — copy it exactly.",
-                        "el": "Ο κωδικός διαδρομής βρίσκεται στο κομμάτι του Πλοηγού — αντιγράψτε τον ακριβώς."
+                        "en": "The route code is in the Navigator's record — copy it exactly.",
+                        "el": "Ο κωδικός διαδρομής βρίσκεται στο αρχείο του Πλοηγού — αντιγράψτε τον ακριβώς."
                       }
                     },
                     null,
