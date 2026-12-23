@@ -470,6 +470,8 @@
             if (titleEl && (titleEl.textContent === 'Loading...' || titleEl.textContent === UI_STRINGS.en.loading || titleEl.textContent === UI_STRINGS.el.loading)) {
                 titleEl.textContent = t('loading');
             }
+            var zoom = document.getElementById('zoom-indicator');
+            if (zoom) zoom.textContent = zoomLabel();
             set('lbl-talk', t('talk'));
             set('lbl-more', t('more'));
             set('lbl-characters', t('characters'));
@@ -3570,9 +3572,14 @@
             wrapperEl.style.transform = 'scale(' + scale + ') translate(' + translateX + 'px, ' + translateY + 'px)';
         }
 
+        function zoomLabel() {
+            var level = scale.toFixed(1);
+            return (currentLang === 'el' ? level.replace('.', ',') : level) + 'x';
+        }
+
         function showZoomLevel() {
             if (zoomIndicator) {
-                zoomIndicator.textContent = scale.toFixed(1) + 'x';
+                zoomIndicator.textContent = zoomLabel();
                 zoomIndicator.classList.add('visible');
                 clearTimeout(zoomTimeout);
                 zoomTimeout = setTimeout(function() {
