@@ -1294,7 +1294,8 @@
         }
 
         if (restore) {
-            const again = state.mountEl.querySelector(restore);
+            const again = state.mountEl.querySelector(restore) ||
+                state.mountEl.querySelector('[data-attn-filter][aria-pressed="true"]');
             if (again && typeof again.focus === 'function') {
                 try { again.focus(); } catch (_) { /* focus is best-effort */ }
             }

@@ -52,6 +52,16 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('dismissing the last attention card returns to the selected priority filter', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    const dismiss = page.locator('#attn-panel .attn-dismiss');
+    await expect(dismiss).toHaveCount(1);
+    await dismiss.press('Enter');
+    await expect(dismiss).toHaveCount(0);
+    await expect(page.locator('[data-attn-filter][aria-pressed=true]')).toBeFocused();
+});
+
 test('the lesson receipt and both next steps fit at twice the text size', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
