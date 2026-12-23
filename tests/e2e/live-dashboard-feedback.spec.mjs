@@ -52,6 +52,27 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('lesson errors reach the teacher even when the feed shows only progress', async ({ page }) => {
+    await openDashboard(page);
+    await page.locator('#activity-filter').selectOption('progress');
+    await page.evaluate(() => { Dashboard._sessionWrite = async () => false; });
+    await page.locator('#lock-session-btn').press('Enter');
+    await page.locator('.mv-dialog [data-act="ok"]').press('Enter');
+    const error = page.locator('#dash-toast-alert[role="alert"]');
+    await expect(error).toContainText('students can still submit');
+    await expect(page.locator('#activity-feed')).not.toContainText('students can still submit');
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await page.evaluate(() => {
+        const s = Dashboard.classSession;
+        s.liveStartTimeMs = Date.now() - s.durationMs - 1000;
+        s.startTime = new Date(s.liveStartTimeMs).toISOString();
+        return Dashboard._autoLockExpiredSession();
+    });
+    await expect(error).toContainText('Το κλείδωμα δεν επιβεβαιώθηκε');
+    await expect(error).toContainText('πατήστε «Τέλος»');
+    await expect(page.locator('#session-status-badge[role="status"]')).toContainText('χρόνος', { ignoreCase: true });
+});
+
 test('focus follows the lesson controls on lock, unlock and expiry, without interrupting messages', async ({ page }) => {
     await openDashboard(page);
     const lock = page.locator('#lock-session-btn');

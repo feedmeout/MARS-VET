@@ -1018,6 +1018,7 @@ const Dashboard = {
                     timestamp: Date.now(),
                     severity: 'warning',
                 });
+                this._toastLastFailure();
                 return;
             }
         }
@@ -3613,6 +3614,7 @@ const Dashboard = {
                     message: T('dash.do.notStarted', 'The session was NOT started, so students cannot join. Check your connection and press Start again.'),
                     timestamp: Date.now()
                 });
+                this._toastLastFailure();
                 return;
             }
         }
@@ -3703,6 +3705,7 @@ const Dashboard = {
                             : T('dash.do.lockFailed', 'The session was NOT locked — students can still submit. Check your connection and try again.'),
                         timestamp: Date.now()
                     });
+                    this._toastLastFailure();
                     return;
                 }
             }
@@ -3749,6 +3752,7 @@ const Dashboard = {
                     message: T('dash.do.unlockFailed', 'The session was NOT unlocked — students still cannot submit. Check your connection and try again.'),
                     timestamp: Date.now()
                 });
+                this._toastLastFailure();
                 return false;
             }
         }
@@ -3806,6 +3810,7 @@ const Dashboard = {
                         : T('dash.do.endFailed', 'The session was NOT ended — students can still join and submit. Check your connection and press End again.'),
                     timestamp: Date.now()
                 });
+                this._toastLastFailure();
                 return;
             }
         }
@@ -4017,15 +4022,17 @@ const Dashboard = {
 
             const over = this._lessonTimeIsUp(session);
             const focused = document.activeElement;
+            const status = session.startUnconfirmed ? T('dash.status.pending', 'Start unconfirmed') :
+                over ? T('dash.status.timeUp', 'Time is up') :
+                session.state === 'locked' ? T('dash.status.locked', 'Locked') : T('dash.status.active', 'Active');
+            if (statusBadge.textContent !== status) statusBadge.textContent = status;
             if (session.startUnconfirmed) {
-                statusBadge.textContent = T('dash.status.pending', 'Start unconfirmed');
                 statusBadge.className = 'session-status locked';
                 lockBtn.style.display = 'none';
                 unlockBtn.style.display = 'none';
             } else if (over || session.state === 'locked') {
                 // Once the time has run out the lesson is over on every phone,
                 // and there is nothing left to unlock.
-                statusBadge.textContent = over ? T('dash.status.timeUp', 'Time is up') : T('dash.status.locked', 'Locked');
                 statusBadge.className = 'session-status locked';
                 lockBtn.style.display = 'none';
                 unlockBtn.style.display = over ? 'none' : 'inline-flex';
@@ -4033,7 +4040,6 @@ const Dashboard = {
                     (over ? statusBadge : unlockBtn).focus();
                 }
             } else {
-                statusBadge.textContent = T('dash.status.active', 'Active');
                 statusBadge.className = 'session-status active';
                 lockBtn.style.display = 'inline-flex';
                 unlockBtn.style.display = 'none';
