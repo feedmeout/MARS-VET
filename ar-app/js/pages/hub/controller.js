@@ -3900,6 +3900,10 @@
         }
 
         // Save classes to localStorage
+        //
+        // `saveClasses.running` is the save on its way. The page's list is the
+        // old one until the server has answered, so whoever changes a class
+        // waits for the save before it and starts from the list that one leaves.
         function saveClasses(classes, changed, removed = false, previousName = null) {
             const ownerUid = window.currentTeacher?.uid || null;
             const oldName = previousName || changed?.name;
@@ -3956,9 +3960,13 @@
             const limit = ids?.MAX_CLASSROOMS || 30;
             const localNext = creating && ids ? ids.getAllMappings().nextClassroomNum : 1;
             const differs = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
+            let sentAt = null;
             const write = db.runTransaction(async tx => {
                 const snap = await tx.get(ref);
                 const data = snap.exists ? snap.data() : {};
+                // When the answer to a save is lost, Firestore runs the whole
+                // transaction again: what it finds then is this very save.
+                if (sentAt && data.updatedAt === sentAt) return data.classes;
                 const remote = Array.isArray(data.classes);
                 const list = remote ? data.classes.slice() : stamped.filter(c => !creating || c !== entry);
                 // Keep the high-water mark even when deleting the highest id.
@@ -3969,7 +3977,8 @@
                     if (num >= next && num <= limit) next = num + 1;
                 }
                 const save = () => {
-                    tx.set(ref, { classes: list, nextClassroomNum: next, ownerUid, updatedAt: new Date().toISOString() });
+                    sentAt = new Date().toISOString();
+                    tx.set(ref, { classes: list, nextClassroomNum: next, ownerUid, updatedAt: sentAt });
                     return list;
                 };
                 if (!remote && !creating) return save();
@@ -4006,7 +4015,7 @@
             });
             // A transaction cannot queue an offline merge. Keep the form and pins
             // in place until the server confirms the change, even on a slow link.
-            return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).catch(err => {
+            const saving = hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).catch(err => {
                 if (err.message !== 'timeout') throw err;
                 if (window.currentTeacher?.uid === ownerUid) {
                     mvToast(hubT('hub.mc.settings.syncing', 'Still syncing the class. Keep the page open until the save finishes.'));
@@ -4042,7 +4051,9 @@
                     && typeof mcRenderSettingsSubtab === 'function') mcRenderSettingsSubtab();
                 mvAlert(hubT('hub.mc.settings.saveFailed', 'Could not save the class online. Please try again.'));
                 return false;
-            });
+            }).finally(() => { if (saveClasses.running === saving) saveClasses.running = null; });
+            saveClasses.running = saving;
+            return saving;
         }
 
         // Raise the device's C## mint counter past every in-range id the
@@ -9388,6 +9399,7 @@
                 }
             }
 
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
             if (idx === -1) {
@@ -9427,6 +9439,7 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
             if (idx === -1) {
@@ -9463,6 +9476,7 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
             if (idx === -1) {
@@ -9498,6 +9512,7 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
             if (idx === -1) {
@@ -9537,6 +9552,7 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
             if (idx === -1) {
@@ -9797,6 +9813,8 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
+            if (AppState.getSelectedClassName() !== selected) return;   // renamed or left meanwhile
             const classes = getClasses() || [];
             // Uniqueness check (same rule as mcV2SubmitCreateClass)
             if (classes.some(c => c.name !== selected && mcSameClassName(c.name, newName))) {
@@ -9956,6 +9974,7 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c.name === selected);
             if (idx === -1) {
@@ -12018,6 +12037,7 @@
         async function mcV2UnlockNextWeek() {
             const selected = window.AppState ? AppState.getSelectedClassName() : null;
             if (!selected) return;
+            while (saveClasses.running) await saveClasses.running;
             const classes = getClasses() || [];
             const idx = classes.findIndex(c => c && c.name === selected);
             if (idx === -1) return;
@@ -12537,6 +12557,9 @@
                 return;
             }
 
+            while (saveClasses.running) await saveClasses.running;
+            // Pressed twice: the first press has made the class and closed the form.
+            if (document.getElementById('mc-v2-create-class-modal')?.style.display === 'none') return;
             const classes = getClasses() || [];
             if (classes.some(c => mcSameClassName(c?.name, name))) {
                 mcV2SetCreateClassError(hubT('hub.mc.create.errNameExists', 'A class with the same name already exists.'), nameInput);

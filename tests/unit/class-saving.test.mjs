@@ -38,6 +38,8 @@ function hub(options = {}) {
                 set: (ref, data) => { pending = data; }
             });
             if (pending) save(pending);
+            // Saved, but the answer never came: Firestore runs the work again.
+            if (pending && options.lost) { options.lost = false; return this.runTransaction(work); }
             return result;
         }
     };
@@ -291,4 +293,71 @@ test('confirmation of delete belongs to the old class even if another tab reuses
     assert.deepEqual(h.cloud.classes, newer);
     assert.deepEqual(h.local(), newer);
     assert.match(h.status[0].msg, /class.*changed/i);
+});
+
+test('the last of several quick changes to one setting stands, also when it takes the first one back', async () => {
+    for (const [weeks, expected] of [[['2', '3', '4'], 4], [['3', '1'], 1]]) {
+        const h = hub({ before: () => new Promise(ok => setImmediate(ok)) });
+        await Promise.all(weeks.map(week => h.ctx.mcSettingsUpdateWeek(week)));
+        assert.equal(h.cloud.classes[1].week, expected, weeks.join(', '));
+        assert.deepEqual(h.local(), h.cloud.classes);
+        assert.deepEqual(h.alerts, [], 'nobody else changed the class');
+        assert.equal(h.status.at(-1).msg, 'Set to Week ' + expected);
+    }
+});
+
+test('changes to different settings made in one moment are all kept', async () => {
+    const h = hub({ before: () => new Promise(ok => setImmediate(ok)) });
+    h.pins.Alpha = undefined;
+    await Promise.all([h.ctx.mcSettingsUpdateWeek('3'), h.ctx.mcSettingsUpdateCefrLevel('A2'), h.ctx.mcSettingsUpdateDeliberation('45')]);
+    const { week, cefrLevel, deliberationSeconds } = h.cloud.classes[1];
+    assert.deepEqual({ week, cefrLevel, deliberationSeconds }, { week: 3, cefrLevel: 'A2', deliberationSeconds: 45 });
+    assert.deepEqual(h.alerts, []);
+});
+
+test('a change waits for the one before it even when that one fails', async () => {
+    let first = true;
+    const h = hub({ before: async () => { if (first) { first = false; denied(); } } });
+    await Promise.all([h.ctx.mcSettingsUpdateWeek('2'), h.ctx.mcSettingsUpdateWeek('3')]);
+    assert.equal(h.cloud.classes[1].week, 3);
+    assert.equal(h.alerts.length, 1);
+});
+
+test('a save whose answer is lost on the way is recognised as the hub\u2019s own', async () => {
+    const create = hub({ lost: true });
+    create.ctx.mcResearchModeOn = () => true;
+    create.ctx.mcV2GetSelectedRadio = name => name === 'mc-v2-track' ? 'tourism' : 'AR_SYMMETRIC';
+    await create.create('Beta');
+    assert.deepEqual(create.alerts, []);
+    assert.deepEqual(create.cloud.classes.map(c => c.name), ['Default Class', 'Alpha', 'Beta']);
+    assert.ok(create.changes.includes('pins'), 'the new class gets its condition');
+    assert.equal(create.selected(), 'Beta');
+
+    const rename = hub({ lost: true });
+    await rename.rename('Beta');
+    assert.deepEqual(rename.alerts, []);
+    assert.equal(rename.cloud.classes[1].name, 'Beta');
+    assert.ok(rename.pins.Beta && !rename.pins.Alpha, 'the condition moves to the new name');
+    assert.deepEqual(rename.mapping(), { Beta: 'C01' });
+
+    const remove = hub({ lost: true });
+    await remove.ctx.mcSettingsDeleteClass();
+    assert.deepEqual(remove.alerts, []);
+    assert.deepEqual(remove.cloud.classes.map(c => c.name), ['Default Class']);
+    assert.ok(!remove.pins.Alpha, 'no later class of the same name inherits the condition');
+});
+
+test('pressing Create or Rename twice makes one class and gives no warning', async () => {
+    const wait = { before: () => new Promise(ok => setImmediate(ok)) };
+    const h = hub(wait);
+    h.ctx.mcV2CloseCreateClassModal = () => { h.field('mc-v2-create-class-modal').style.display = 'none'; };
+    await Promise.all([h.create('Beta'), h.create('Beta')]);
+    assert.deepEqual(h.cloud.classes.map(c => c.name), ['Default Class', 'Alpha', 'Beta']);
+    const r = hub(wait);
+    await Promise.all([r.rename('Beta'), r.rename('Beta')]);
+    assert.deepEqual(r.cloud.classes.map(c => c.name), ['Default Class', 'Beta']);
+    for (const run of [h, r]) {
+        assert.deepEqual(run.alerts, []);
+        assert.ok(!run.status.some(line => line.type === 'error'));
+    }
 });
