@@ -7402,9 +7402,7 @@ details.symc-fold > summary.symc-kick-tasks {
 .scenario-card.demo-card h3 { font-size: 1.05rem; margin: 2px 0 0; }
 .scenario-card.demo-card .scenario-line {
     margin: 2px 0 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
 }
 .scenario-card.demo-card > .scenario-play {
     grid-column: 2;
@@ -7436,6 +7434,10 @@ details.symc-fold > summary.symc-kick-tasks {
 }
 .scenario-card.demo-start > .scene-thumb > img { object-fit: cover; }
 .scenario-card.demo-start > .scenario-play { grid-row: 2 / span 3; }
+@media (max-width: 480px) {
+    .scenario-card.demo-card > .scenario-play { grid-row-end: span 2; }
+    .scenario-card.demo-card .scenario-line { grid-column: 1 / -1; }
+}
 .scenario-card.demo-start .scenario-eyebrow { color: var(--accent); }
 .scenario-card.demo-start h3 { font-size: 1.2rem; }
 

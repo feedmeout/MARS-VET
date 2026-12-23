@@ -9336,7 +9336,7 @@ class MARSVETApp {
      * A short demo card: the eyebrow, the title, one line and Play. The
      * title is the name up to its colon and the line the rest ("The VIP
      * Check-In" / "Hotel Guest Arrival Protocol"); a name with no colon gets
-     * the description's first sentence, cut to one line by the stylesheet.
+     * the description's first sentence.
      * @private
      */
     _demoCardHTML(scenario, o) {
