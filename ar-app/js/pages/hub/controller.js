@@ -3027,11 +3027,8 @@
                 }).join('');
 
                 // The scene's picture, the same art the AR arm sees, or the
-                // teacher's own. Each point stands on it as a numbered dot: a
-                // teacher's where the teacher put it, a built-in scene's beside
-                // its object with a line to it (js/clue-judgement.js
-                // PAPER_PLACES). cmFitKit() sets the picture's size: as large
-                // as the side allows, never higher than 127 mm.
+                // teacher's own. Built-in pointers come from PAPER_PLACES.
+                // A photo's pointers depend on its final size.
                 const sceneSrc = mcV2Escape(String((sceneDoc ? sceneDoc.image : location.sceneImage) || ''));
                 const photoShape = sceneDoc ? Number(sceneDoc.imageW) / Number(sceneDoc.imageH) : 0;
                 const marked = sceneSrc ? items.filter((it) => Number.isFinite(it.x) && Number.isFinite(it.y)) : [];
@@ -3043,7 +3040,7 @@
                 const sceneHtml = sceneSrc ? `
                     <div class="cm-scene" data-shape="${photoShape > 0 ? photoShape.toFixed(4) : ''}">
                         <img src="${sceneSrc}" alt="">
-                        ${joined.length ? `<svg class="cm-scene-lines" aria-hidden="true">${linesHtml}</svg>` : ''}
+                        ${marked.length ? `<svg class="cm-scene-lines" aria-hidden="true">${linesHtml}</svg>` : ''}
                         ${marked.map((it) => `<span class="cm-scene-dot" style="left:${it.x.toFixed(2)}%;top:${it.y.toFixed(2)}%;">${it.n}</span>`).join('')}
                     </div>` : '';
 
@@ -3553,6 +3550,36 @@
             };
             root.querySelectorAll('.cm-team-notes, .cm-my-notes').forEach((notes) => { notes.hidden = true; });
 
+            // Leave the reading under a photo point visible. Try nearby
+            // positions in mm, clear of the other points and numbers.
+            const photoNumbers = (scene, svg) => {
+                const w = wide(scene), h = tall(scene);
+                const dots = [...scene.querySelectorAll('.cm-scene-dot')];
+                const targets = dots.map(d => [parseFloat(d.style.left) * w / 100, parseFloat(d.style.top) * h / 100]);
+                const taken = targets.slice();
+                const lines = targets.map(([x, y], i) => {
+                    for (let r = 12; r < Math.max(w, h) + 8; r += 8) {
+                        for (let step = 0; step < 16; step += 1) {
+                            const dx = Math.sin(step * Math.PI / 8);
+                            const dy = Math.cos(step * Math.PI / 8) * (y < h / 2 ? 1 : -1);
+                            const a = x + r * dx, b = y + r * dy;
+                            if (a < 3.2 || a > w - 3.2 || b < 3.2 || b > h - 3.2) continue;
+                            if (taken.some(([u, v]) => Math.hypot(u - a, v - b) < 7)) continue;
+                            if (taken.some(([u, v]) => {
+                                const along = (u - x) * dx + (v - y) * dy;
+                                return along > 4 && along < r && Math.abs((u - x) * dy - (v - y) * dx) < 4;
+                            })) continue;
+                            taken.push([a, b]);
+                            dots[i].style.left = `${100 * a / w}%`;
+                            dots[i].style.top = `${100 * b / h}%`;
+                            return `x1="${dots[i].style.left}" y1="${dots[i].style.top}" x2="${100 * (x + 3 * dx) / w}%" y2="${100 * (y + 3 * dy) / h}%"`;
+                        }
+                    }
+                    return '';
+                }).filter(Boolean);
+                svg.innerHTML = ['is-edge', 'is-line'].map(cls => lines.map(line => `<line class="${cls}" ${line}/>`).join('')).join('');
+            };
+
             // Side 1. Letters and picture share the side. The picture keeps
             // four fifths of its size while the letters stay readable; below
             // that, the smaller the letters have to be, the smaller it gets.
@@ -3577,6 +3604,8 @@
                     return room(body, CM_SIDE.height) >= 0;
                 });
                 picture(Math.min(full, least(s) + Math.max(0, room(body, CM_SIDE.height))));
+                const photo = scene && scene.querySelector('.cm-scene-lines:empty');
+                if (photo) photoNumbers(scene, photo);
                 for (let n = 1; n <= 2; n += 1) {
                     write(n);
                     if (room(body, CM_SIDE.height) < 0) { write(n - 1); break; }

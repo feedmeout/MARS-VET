@@ -283,6 +283,29 @@ test('a teacher\'s own story keeps to four sides, however much is written in it,
     expect(pdfPages(await page.pdf({ preferCSSPageSize: true })).pages).toBe(10);
 });
 
+test('six numbers on a photo leave the readings and one another clear, even at the edge', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'one browser is enough');
+    await openPrint(page);
+    const points = [[0, 0], [1, 0.3], [100, 100], [50, 50], [50, 51], [51, 50]];
+    await page.evaluate((coords) => {
+        const hotspots = coords.map(([x, y], i) => ({ n: i + 1, x, y, label: 'Valve ' + (i + 1) }));
+        const image = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"/>');
+        window.CustomScenes = { readForLocation: async () => ({ image, hotspots }) };
+    }, points);
+    await show(page, { id: 'custom-pump', name: 'Pump', week: 1, locations: [{ id: 'a', name: 'Room', customSceneId: 'p' }] });
+    expect(await faults(page)).toEqual([]);
+    const scene = page.locator('#physical-cards-output .cm-scene');
+    await expect(scene.locator('.cm-scene-dot')).toHaveText(['1', '2', '3', '4', '5', '6']);
+    await expect(scene.locator('.is-line')).toHaveCount(6);
+    expect(await scene.evaluate((s, coords) => {
+        const img = s.getBoundingClientRect();
+        const dots = [...s.querySelectorAll('.cm-scene-dot')].map(d => d.getBoundingClientRect());
+        return dots.every((d, i) => dots.every((other, j) => i === j || Math.hypot(d.left - other.left, d.top - other.top) > d.width)
+            && coords.every(([x, y]) => Math.hypot(d.left + d.width / 2 - img.left - x * img.width / 100,
+                d.top + d.height / 2 - img.top - y * img.height / 100) > d.width));
+    }, points)).toBe(true);
+});
+
 test('a picture that does not come: no set, for no team can work without it, and a word about it', async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'one browser is enough');
     await openPrint(page);
