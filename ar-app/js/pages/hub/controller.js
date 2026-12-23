@@ -16622,6 +16622,8 @@
         let currentStoryStep = 1;
         let storyDraftId = null;
         let openedDraft = null;
+        let storyForm = 0;
+        const publishingStories = new Set();
         let savedStoryState = null;
         function storyWizardState() {
             return JSON.stringify([collectStoryData(true), document.getElementById('template-info-banner')?.dataset.templateId]);
@@ -16642,7 +16644,7 @@
         /** Where something waits to be saved, each place by the name it has on the page. Empty: nowhere. */
         function hubUnsaved() {
             return [...new Set([
-                () => (storyUnsaved() || editChanged || editWrites.size) && hubT('hub.cl.subtab.scenarios', 'Scenario editor'),
+                () => (storyUnsaved() || publishingStories.size || editChanged || editWrites.size) && hubT('hub.cl.subtab.scenarios', 'Scenario editor'),
                 () => sceneUnsaved() && hubT('hub.cl.subtab.sceneBuilder', 'Scene Builder'),
                 () => Object.values(window._mcGradeDrafts || {}).some(draft => draft.changed) && hubT('hub.mc.tab.grading', 'Grading'),
                 mcPpUnsaved
@@ -17474,6 +17476,7 @@
 
         function fillStoryWizard(draft) {
             const field = id => document.getElementById(id);
+            storyForm++;
             storyDraftId = draft?.id || null;
             openedDraft = draft ? JSON.stringify(draft) : null;
             publishedStory = null;
@@ -17730,6 +17733,7 @@
         // localStorage stash so local demos still round-trip.
         async function publishStory() {
             const story = collectStoryData();
+            if (publishingStories.has(story.id)) return;
 
             // Validate required fields
             if (!story.meta.title) {
@@ -17773,7 +17777,9 @@
             const scenario = storyToScenario(story);
             if (!storyStationsMatch(story, scenario)) return;
 
+            const opening = storyForm;
             const publishingState = storyWizardState();
+            publishingStories.add(story.id);
             let published = false;
             try {
                 if (db) {
@@ -17803,12 +17809,14 @@
                             return null;
                         }), HUB_SAVE_TIMEOUT_MS);
                         if (conflict === null) break;
+                        if (opening !== storyForm) return;
                         if (!await mvConfirm(hubT('hub.ce.pub.overwrite',
                             'Replace the published story “{title}” with your draft? What you changed in it after publishing is lost. Its scenes stay.')
                             .replace('{title}', () => getText(conflict.name)))) return;
+                        if (opening !== storyForm) return;
                         agreed = conflict;
                     }
-                    publishedStory = scenario;
+                    if (opening === storyForm) publishedStory = scenario;
                 } else {
                     // Local/demo mode — keep the legacy stash.
                     const customScenarios = safeParseStored('customScenarios', []);
@@ -17817,9 +17825,14 @@
                 }
 
                 hubListStory(scenario);
-
-                savedStoryState = publishingState;
+                if (opening !== storyForm) return;
                 storyHeld = true;
+                if (storyWizardState() !== publishingState) {
+                    mvAlert(hubT('hub.ce.pub.earlier', 'Published “{title}”. Publish again to include your latest changes.')
+                        .replace('{title}', () => story.meta.title));
+                    return;
+                }
+                savedStoryState = publishingState;
                 if (!db) {
                     mvAlert(hubT('hub.ce.pub.doneLocal', 'Story saved locally (cloud not configured) — it will not reach student devices.'));
                     return;
@@ -17827,8 +17840,13 @@
                 published = true;
             } catch (err) {
                 console.error('[publishStory] failed:', err);
-                mvAlert(err?.message === 'timeout' ? hubT('hub.pp.saveFail', 'Save failed — check your connection.')
-                    : hubT('hub.ce.pub.fail', 'Publishing failed: ') + hubErrorText(err));
+                if (err?.message === 'timeout') {
+                    mvAlert(story.meta.title + ' — ' + hubT('hub.sb.err.saveTimeout', 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.'));
+                } else {
+                    mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”.').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
+                }
+            } finally {
+                publishingStories.delete(story.id);
             }
             // Published whatever the teacher answers, so nothing waits for the answer.
             if (published) offerStoryScene(scenario.id);

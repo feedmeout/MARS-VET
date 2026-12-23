@@ -676,3 +676,57 @@ test('reopening an older draft in the same tab cannot undo a published revision 
     assert.equal(prompts.length, 1);
     assert.equal([...docs.values()][0].locations[0].content.scenario.en, 'The compressor stopped at noon.');
 });
+
+function holdPublish(hub) {
+    const run = hub.store.runTransaction;
+    const offers = [];
+    hub.offerStoryScene = id => offers.push(id);
+    let release, calls = 0;
+    const wait = new Promise(ok => { release = ok; });
+    hub.store.runTransaction = async work => { calls++; await wait; return run(work); };
+    return { release, offers, calls: () => calls };
+}
+
+test('a late Publish does not open a scene or dirty another saved draft', async () => {
+    const { hub, field, docs } = wizard();
+    const held = holdPublish(hub);
+    const publishing = hub.publishStory();
+    hub.fillStoryWizard();
+    field('story-title').value = 'Another story';
+    await hub.saveStoryDraft();
+    held.release();
+    await publishing;
+    assert.equal([...docs.values()][0].name.en, 'Cold room!');
+    assert.deepEqual(held.offers, []);
+    assert.equal(vm.runInContext('storyUnsaved()', hub), false);
+    assert.equal(field('story-title').value, 'Another story');
+});
+
+test('a delayed Publish leaves the newer local draft saved and names the earlier version', async () => {
+    const { hub, field, docs, alerts } = wizard();
+    const held = holdPublish(hub);
+    const publishing = hub.publishStory();
+    field('story-title').value = 'A newer revision';
+    await hub.saveStoryDraft();
+    held.release();
+    await publishing;
+    assert.equal([...docs.values()][0].name.en, 'Cold room!');
+    assert.equal(vm.runInContext('storyUnsaved()', hub), false);
+    assert.deepEqual(held.offers, []);
+    assert.match(alerts[alerts.length - 1], /Cold room!.*publish again/i);
+});
+
+test('two Publish clicks share one pending write and one offer to make its scene', async () => {
+    const { hub } = wizard();
+    await hub.saveStoryDraft();
+    const held = holdPublish(hub);
+    const pending = Promise.all([hub.publishStory(), hub.publishStory()]);
+    const calls = held.calls();
+    const warned = hub.hubUnsaved().length;
+    held.release();
+    await pending;
+    assert.equal(calls, 1);
+    assert.ok(warned);
+    assert.equal(held.offers.length, 1);
+    assert.equal(hub.hubUnsaved().length, 0);
+});
