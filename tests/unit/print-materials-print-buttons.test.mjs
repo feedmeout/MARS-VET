@@ -132,7 +132,7 @@ test('while a set is being made nothing can be printed, and on a slow line the n
     // The generator itself says when it begins and when its pages stand.
     const gen = fn(HUB, 'generateCaseMats');
     assert.match(gen, /output\.dataset\.run = String\([^;]*;\s*cmMaking\(true\);/);
-    assert.match(gen, /cmMaking\(false\);\s*pmSyncPrintButtons\(\{ small, bare \}\);\s*\}$/);
+    assert.match(gen, /cmMaking\(false\);\s*pmSyncPrintButtons\(small\);\s*\}$/);
 });
 
 test('the buttons and the note come and go with the pages, and the note counts the sheets', () => {
@@ -153,21 +153,19 @@ test('the buttons and the note come and go with the pages, and the note counts t
     ctx.pmSyncPrintButtons();
     assert.deepEqual([actions.style.display, note.hidden, note.textContent], ['none', true, '']);
     stations = 2;
-    const good = { small: [], bare: [] };
-    ctx.pmSyncPrintButtons(good);
+    ctx.pmSyncPrintButtons([]);
     assert.deepEqual([actions.style.display, note.hidden], ['inline-flex', false]);
     assert.match(note.innerHTML, /Each team gets 4 sheets of A4, printed on both sides: 2 for each station\./);
-    assert.match(note.innerHTML, /Press “Print the team sheets”\. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge\. The teacher sheet prints once\./);
-    assert.doesNotMatch(note.innerHTML, /Small|No picture/);
+    assert.match(note.innerHTML, /Press “Print the team sheets”\. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge\. The teacher sheet has a button of its own: print it once\./);
+    assert.doesNotMatch(note.innerHTML, /Small/);
     assert.deepEqual(captions, ['Station 1, sheet 1: the case, with the team report on the back', 'Station 1, sheet 2: the four role cards, front and back',
         'Station 2, sheet 2: the team’s evidence, front and back', 'For the teacher: how to use the set, and the answers', 'Observer sheet, for a class that takes part in the study']);
-    ctx.pmSyncPrintButtons({ small: [2], bare: [1, 2] });
-    assert.match(note.innerHTML, /Small letters \(station 2\): the text is long/);
-    assert.match(note.innerHTML, /No picture \(station 1, 2\): it did not load/);
+    ctx.pmSyncPrintButtons([1, 2]);
+    assert.match(note.innerHTML, /Small letters \(station 1, 2\): the text is long/);
     ctx.pmSyncPrintButtons();                         // the hub's language changed: the same set, the same note
-    assert.match(note.innerHTML, /Small letters \(station 2\)[\s\S]*No picture \(station 1, 2\)/);
-    ctx.pmSyncPrintButtons(good);
-    assert.doesNotMatch(note.innerHTML, /Small|No picture/, 'another set: its own note');
+    assert.match(note.innerHTML, /Small letters \(station 1, 2\)/);
+    ctx.pmSyncPrintButtons([]);
+    assert.doesNotMatch(note.innerHTML, /Small/, 'another set: its own note');
     stations = 0;
     ctx.pmSyncPrintButtons();
     assert.deepEqual([actions.style.display, note.hidden, note.textContent], ['none', true, '']);

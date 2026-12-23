@@ -84,15 +84,16 @@ function stations() {
     return out;
 }
 const STATIONS = stations();
+/** A clue with a number on its picture, as every built-in one has (js/clue-judgement.js placeOf). */
+const PLACE = { order: 1 };
 
 /**
  * The generator's builders, as the page runs them: its tl, deAR, together, tlx,
  * L and CM_LABELS, mcV2Escape, chipFor, chipIsAnswer, judgementOf, enLang,
  * numberSign, clueHtml and checkHtml, lifted from hub.html and bound to one
- * station and language. `placed`: the station's points stand on its picture, as
- * at every built-in one.
+ * station and language.
  */
-function kitBuilders(scenario, location, cardLang, placed = true) {
+function kitBuilders(scenario, location, cardLang) {
     const parts = ['tl', 'deAR', 'together', 'tlx', 'L', 'chipFor', 'chipIsAnswer', 'judgementOf', 'enLang', 'numberSign', 'clueHtml', 'checkHtml']
         .map((name) => `const ${name} = ${liftConstExpression(GEN, name)};`).join('\n');
     const shared = ['CM_LABELS', 'CM_ROLE_META', 'CM_ROLE_ORDER'].map((name) => `const ${name} = ${liftConstExpression(HUB, name)};`).join('\n');
@@ -106,8 +107,8 @@ function kitBuilders(scenario, location, cardLang, placed = true) {
         }));
         return { tl, tlx, paper: (text) => together(deAR(text)), judgementOf, clueHtml, checkHtml, chipIsAnswer };`;
     const window = { MARSVET_ClueJudgement: { forClue: (s, l, h, lang) => CJ.forClue(s, l, h, lang, SCENES) } };
-    return new Function('window', 'MARSVET_ClueJudgement', 'scenario', 'location', 'cardLang', 'placed', 'MV', body)(
-        window, window.MARSVET_ClueJudgement, scenario, location, cardLang, placed, loadMV());
+    return new Function('window', 'MARSVET_ClueJudgement', 'scenario', 'location', 'cardLang', 'MV', body)(
+        window, window.MARSVET_ClueJudgement, scenario, location, cardLang, loadMV());
 }
 
 const unescape = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -188,12 +189,16 @@ test('a ready station needs its config, a teacher\'s own station has none, and a
 
     // The teacher's scene: none, the scene, or a rejection that ends in cmNoSet
     // (generatePrintKit), not in the ready picture under the teacher's points.
-    const read = (loc, answer) => loadFn(HUB, 'cmReadScene', {
-        db: {}, hubWithTimeout: (p, ms) => { assert.equal(ms, 8000); return p; }, CustomScenes: { readForLocation: answer }, window: { CustomScenes: {} },
+    const read = (loc, answer, page = {}) => loadFn(HUB, 'cmReadScene', {
+        db: {}, hubWithTimeout: (p, ms) => { assert.equal(ms, 8000); return p; }, CustomScenes: { readForLocation: answer }, window: { CustomScenes: {} }, ...page,
     })({ id: 's' }, loc);
     assert.equal(await read({ id: 'a' }, () => assert.fail('nothing to ask for')), null);
     assert.equal(await read({ id: 'a', customSceneId: 'x' }, async (s, l) => `${s}/${l}`), 's/a');
     await assert.rejects(read({ id: 'a', customSceneId: 'x' }, async () => { throw new Error('offline'); }));
+    for (const page of [{ db: null }, { window: {} }]) {
+        await assert.rejects(read({ id: 'a', customSceneId: 'x' }, () => assert.fail('there is nobody to ask'), page), 'a scene is set and cannot be asked for');
+        assert.equal(await read({ id: 'a' }, () => assert.fail('nothing to ask for'), page), null, 'no scene: nothing is missing');
+    }
 });
 
 test('PARITY: every clue the paper asks equals its scene config, in every language and in both forms, in the card\'s order', () => {
@@ -209,7 +214,7 @@ test('PARITY: every clue the paper asks equals its scene config, in every langua
                 const where = `${st.scenario.id}/${h.id} ${lang}`;
                 const it = {
                     n: idx + 1, id: h.id, label: K.tlx(h.label), prompt: K.tlx(h.observationPrompt),
-                    judge: K.judgementOf(h), roles: null, vocab: h.vocabularyLink || null,
+                    judge: K.judgementOf(h), roles: null, vocab: h.vocabularyLink || null, place: PLACE,
                 };
                 assert.ok(it.judge, `${where}: the kit reads a judgement`);
                 const strip = K.checkHtml(it);
@@ -263,10 +268,10 @@ test('PARITY: every clue the paper asks equals its scene config, in every langua
 });
 
 test('a clue without a place on the picture keeps its label and prompt at its question', () => {
-    // A ready station in the teacher's own copy, with a point of the teacher's
-    // beside the ready ones: the set then prints no number on the picture.
+    // A clue in the teacher's own copy of a ready story that its picture has no
+    // ring for: nothing on the picture leads to it.
     const st = STATIONS.find((s) => s.scenario.id === 'hvac-refrigeration-01');
-    const K = kitBuilders(st.scenario, st.loc, 'en', false);
+    const K = kitBuilders(st.scenario, st.loc, 'en');
     const h = st.loc.content.hotspots[0];
     const it = { n: 1, id: h.id, label: K.tlx(h.label), prompt: K.tlx(h.observationPrompt), judge: K.judgementOf(h), roles: null, vocab: null };
     assert.ok(unescape(K.clueHtml(it, true, false)).includes(`${unescape(it.label)} — ${unescape(it.prompt)}`));

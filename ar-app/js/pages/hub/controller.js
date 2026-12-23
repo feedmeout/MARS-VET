@@ -2015,10 +2015,9 @@
         });
 
         // The captions over a set, the print buttons and the note under them.
-        // They show once a set is on the screen. `found`, with a new set: the
-        // stations whose long text prints in small letters (cmFitKit), and
-        // those whose picture did not load.
-        function pmSyncPrintButtons(found) {
+        // They show once a set is on the screen. `small`, with a new set: the
+        // stations whose long text prints in small letters (cmFitKit).
+        function pmSyncPrintButtons(small) {
             const actions = document.getElementById('cards-print-actions');
             const note = document.getElementById('cards-print-note');
             const stations = document.querySelectorAll('#physical-cards-output .cm-sheet[data-cm="case"]').length;
@@ -2036,15 +2035,10 @@
             if (!note) return;
             note.hidden = !stations;
             if (!stations) { note.textContent = ''; return; }
-            if (found) {
-                note.dataset.small = found.small.join(', ');
-                note.dataset.bare = found.bare.join(', ');
-            }
-            const about = (which, text) => (which ? ` ${text.replace('{n}', which)}` : '');
+            if (small) note.dataset.small = small.join(', ');
             note.innerHTML = `<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
-                hubT('hub.pm.print.how', 'Press “Print the team sheets”. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge. The teacher sheet prints once.')}${
-                about(note.dataset.small, hubT('hub.pm.print.small', 'Small letters (station {n}): the text is long. For larger letters, shorten it in the Scenario editor.'))}${
-                about(note.dataset.bare, hubT('hub.pm.print.noPicture', 'No picture (station {n}): it did not load. Check the connection and choose the scenario again.'))}`;
+                hubT('hub.pm.print.how', 'Press “Print the team sheets”. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge. The teacher sheet has a button of its own: print it once.')}${
+                note.dataset.small ? ` ${hubT('hub.pm.print.small', 'Small letters (station {n}): the text is long. For larger letters, shorten it in the Scenario editor.').replace('{n}', note.dataset.small)}` : ''}`;
         }
         window.pmSyncPrintButtons = pmSyncPrintButtons;
 
@@ -2073,8 +2067,8 @@
         //           cards, cut out of it, each with a front and a back.
         //           Shared: the whole team's evidence and checks, not cut.
         // The teacher's sheet comes last and prints once for the class: how to
-        // use the set, with the answers on its back. The observer sheet stands
-        // behind it for a class that needs one.
+        // use the set and mark the reports, with the answers on its back. The
+        // observer sheet stands behind it for a class that needs one.
         //
         // The side count is set by the design and never by the length of the
         // text: cmFitKit() sizes each side's letters and picture until its
@@ -2170,20 +2164,20 @@
             step1:       { en: 'Check', el: 'Έλεγχος' },
             doCard:      { en: 'Each reads their card.', el: 'Ο καθένας διαβάζει την κάρτα του.' },
             doCardSides: { en: 'Each reads both sides of their card.', el: 'Ο καθένας διαβάζει και τις δύο όψεις της κάρτας του.' },
-            doShareOut:  { en: 'Share out the four roles. The Narrator reads the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά το δεύτερο φύλλο.' },
+            doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
             doLook:      { en: 'Look at the picture.', el: 'Κοιτάξτε την εικόνα.' },
             doTick:      { en: 'Tick your answers.', el: 'Απαντήστε στις ερωτήσεις.' },
             step2:       { en: 'Share', el: 'Ενημέρωση' },
-            doRound:     { en: 'The Navigator gives each role the floor in turn. One speaks, the others listen.', el: 'Ο Πλοηγός δίνει τον λόγο με τη σειρά. Ένας μιλά, οι άλλοι ακούν.' },
+            doRound:     { en: 'The Navigator gives each role the floor in turn. One speaks, the others listen and add what is missing.', el: 'Ο Πλοηγός δίνει τον λόγο με τη σειρά. Ένας μιλά, οι άλλοι ακούν και συμπληρώνουν.' },
             stepCompare: { en: 'Compare', el: 'Σύγκριση' },
             doCompare:   { en: 'Compare your ticks. Where they differ, look at the evidence again and agree.', el: 'Συγκρίνετε τις απαντήσεις σας. Όπου διαφωνείτε, ξαναδείτε τα στοιχεία και συμφωνήστε.' },
             doLearned:   { en: 'The Recorder fills in “We learned”.', el: 'Ο Καταγραφέας συμπληρώνει το «Μάθαμε».' },
             step3:       { en: 'Connect', el: 'Συμπέρασμα' },
-            doGaps:      { en: 'The Critic looks for gaps.', el: 'Ο Κριτικός ψάχνει κενά.' },
+            doGaps:      { en: 'The Critic checks what is missing.', el: 'Ο Κριτικός ελέγχει τι λείπει.' },
             doEvery:     { en: 'Is every point “done”?', el: 'Έχει κάθε σημείο ✓ στο «έγινε»;' },
-            doDecide:    { en: 'Then turn over and decide.', el: 'Μετά γυρίστε το φύλλο και αποφασίστε.' },
+            doDecide:    { en: 'Then turn this sheet over and decide.', el: 'Μετά γυρίστε αυτό το φύλλο και αποφασίστε.' },
             step4:       { en: 'Report', el: 'Αναφορά' },
-            doTurn:      { en: 'Turn over.', el: 'Γυρίστε το φύλλο.' },
+            doTurn:      { en: 'Turn this sheet over.', el: 'Γυρίστε αυτό το φύλλο.' },
             doDictate:   { en: 'Each role dictates from its card, the Recorder writes.', el: 'Κάθε ρόλος υπαγορεύει από την κάρτα του, ο Καταγραφέας γράφει.' },
             symDictate:  { en: 'The team dictates with the second sheet in front of it, the Recorder writes.', el: 'Η ομάδα υπαγορεύει με το δεύτερο φύλλο μπροστά της, ο Καταγραφέας γράφει.' },
             // ── The points of the picture ──
@@ -2192,7 +2186,7 @@
             findCueBack: { en: 'Find each number in the picture, on the first sheet.', el: 'Βρείτε κάθε αριθμό στην εικόνα, στο πρώτο φύλλο.' },
             // A question for the whole team has a column of boxes for each role.
             voteCue:     { en: 'Each role ticks in its own column. Then fill the gap together.', el: 'Κάθε ρόλος βάζει ✓ στη δική του στήλη. Μετά συμπληρώστε μαζί το κενό.' },
-            doneCue:     { en: 'Tick “done” when the whole team has heard the point.', el: 'Βάλτε ✓ στο «έγινε» όταν ακούσει το σημείο όλη η ομάδα.' },
+            doneCue:     { en: 'The Critic ticks “done” when everyone has heard the point.', el: 'Ο Κριτικός βάζει ✓ στο «έγινε» όταν όλοι έχουν ακούσει το σημείο.' },
             done:        { en: 'done', el: 'έγινε' },
             onCard:      { en: 'Only on the card of:', el: 'Μόνο στην κάρτα:' },
             onCards:     { en: 'Only on the cards of:', el: 'Μόνο στις κάρτες:' },
@@ -2206,7 +2200,8 @@
             date:        { en: 'Date', el: 'Ημερομηνία' },
             decision:    { en: 'Decision', el: 'Απόφαση' },
             decisions:   { en: 'Decisions', el: 'Αποφάσεις' },
-            decideCue:   { en: 'Discuss the evidence and circle your team’s choice.', el: 'Συζητήστε τα στοιχεία και κυκλώστε την επιλογή της ομάδας σας.' },
+            decideCue:   { en: 'Discuss the evidence and circle your team’s choice before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε την επιλογή της ομάδας σας πριν διαβάσετε παρακάτω.' },
+            decideCues:  { en: 'Discuss the evidence and circle one choice in each box before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε μία επιλογή σε κάθε πλαίσιο πριν διαβάσετε παρακάτω.' },
             yourTask:    { en: 'Your task', el: 'Η εργασία σας' },
             beforeWrite: { en: 'Before you write', el: 'Πριν γράψετε' },
             starters:    { en: 'Sentence starters', el: 'Φράσεις για να ξεκινήσετε' },
@@ -2236,7 +2231,7 @@
             sharedTitle: { en: 'THE TEAM’S EVIDENCE', el: 'ΤΑ ΣΤΟΙΧΕΙΑ ΤΗΣ ΟΜΑΔΑΣ' },
             sharedBack:  { en: 'THE TEAM’S CHECKS', el: 'ΟΙ ΕΛΕΓΧΟΙ ΤΗΣ ΟΜΑΔΑΣ' },
             sharedNotes: { en: 'THE TEAM’S NOTES', el: 'ΟΙ ΣΗΜΕΙΩΣΕΙΣ ΤΗΣ ΟΜΑΔΑΣ' },
-            sharedCue:   { en: 'The Narrator reads this page aloud. The others follow.', el: 'Ο Αφηγητής διαβάζει δυνατά αυτή τη σελίδα. Οι άλλοι παρακολουθούν.' },
+            sharedCue:   { en: 'The Narrator reads the evidence aloud. The others follow.', el: 'Ο Αφηγητής διαβάζει δυνατά τα στοιχεία. Οι άλλοι παρακολουθούν.' },
             allJobs:     { en: 'What each role does', el: 'Τι κάνει κάθε ρόλος' },
             symMissionNarr: { en: 'You explain the evidence. Read it carefully, then tell it in your own words, so that the whole team understands it.', el: 'Εξηγείς τα στοιχεία. Τα διαβάζεις προσεκτικά και λες στους άλλους με δικά σου λόγια τι δείχνουν, ώστε να τα καταλάβουν όλοι.' },
             sharedChecks:{ en: 'Checks', el: 'Έλεγχοι' },
@@ -2261,12 +2256,12 @@
             symGetsSame: { en: '<b>Sheet 2: the evidence and the checks.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία και οι έλεγχοι.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
             tPrintH:     { en: 'Print', el: 'Εκτύπωση' },
             tPrint:      { en: 'Print pages 1 to {n} once for each team, on both sides of the paper, flipped on the long edge. Print this sheet once, for you.', el: 'Τυπώστε τις σελίδες 1 έως {n} μία φορά για κάθε ομάδα, και στις δύο όψεις του χαρτιού, με αναστροφή στη μεγάλη πλευρά. Αυτό το φύλλο τυπώστε το μία φορά, για εσάς.' },
-            tPrintTry:   { en: 'Try one sheet first: the back of each card must show the same role as its front.', el: 'Δοκιμάστε πρώτα ένα φύλλο: η πίσω όψη κάθε κάρτας πρέπει να έχει τον ίδιο ρόλο με την μπροστινή.' },
+            tPrintTry:   { en: 'Try pages 3 and 4 first: the back of each card must show the same role as its front.', el: 'Δοκιμάστε πρώτα με τις σελίδες 3 και 4: η πίσω όψη κάθε κάρτας πρέπει να έχει τον ίδιο ρόλο με την μπροστινή.' },
             tPrintOne:   { en: 'If the printer prints on one side only, print the odd pages ({o}), put the paper back in and print the even pages ({e}).', el: 'Αν ο εκτυπωτής τυπώνει μόνο στη μία όψη, τυπώστε τις μονές σελίδες ({o}), βάλτε ξανά το χαρτί και τυπώστε τις ζυγές ({e}).' },
             tPrepareH:   { en: 'Prepare', el: 'Προετοιμασία' },
             tCut:        { en: 'Cut the second sheet of each station into four along the dashed lines. Each piece is one role’s card, with a front and a back.', el: 'Κόψτε το δεύτερο φύλλο κάθε σταθμού στα τέσσερα, στις διακεκομμένες γραμμές. Κάθε κομμάτι είναι η κάρτα ενός ρόλου, με δύο όψεις.' },
             symNoCut:    { en: 'There is nothing to cut.', el: 'Δεν κόβετε τίποτα.' },
-            tSeat:       { en: 'The answers are printed upside down. Seat the team along one side of the table, or fold the strip with the answers under.', el: 'Οι απαντήσεις είναι τυπωμένες ανάποδα. Βάλτε την ομάδα να καθίσει στην ίδια πλευρά του τραπεζιού ή διπλώστε προς τα πίσω τη λωρίδα με τις απαντήσεις.' },
+            tSeat:       { en: 'The answers are printed upside down. Whoever sits opposite sees them the right way up: ask the team to cover them with a piece of paper until everyone has answered.', el: 'Οι απαντήσεις είναι τυπωμένες ανάποδα. Όποιος κάθεται απέναντι τις βλέπει ίσια: ζητήστε από την ομάδα να τις σκεπάσει με ένα χαρτί μέχρι να απαντήσουν όλοι.' },
             tWhoH:       { en: 'Who gets what', el: 'Ποιος παίρνει τι' },
             // All four roles work in every team, so a smaller team holds two
             // roles in one hand (TeamComposition.seatsFor).
@@ -2275,14 +2270,20 @@
             symWho:      { en: 'Every team has all four roles, and every role reads the same evidence.<br>4 students: one role each.<br>3 students: one is the Navigator and the Narrator, the other two have one role each. Each week a different student has two.<br>2 students: one is the Navigator and the Narrator, the other the Recorder and the Critic.', el: 'Κάθε ομάδα έχει και τους τέσσερις ρόλους, και κάθε ρόλος διαβάζει τα ίδια στοιχεία.<br>4 μαθητές: από έναν ρόλο.<br>3 μαθητές: ένας είναι Πλοηγός και Αφηγητής, οι άλλοι δύο έχουν από έναν ρόλο. Κάθε εβδομάδα έχει δύο ρόλους άλλος μαθητής.<br>2 μαθητές: ο ένας είναι Πλοηγός και Αφηγητής, ο άλλος Καταγραφέας και Κριτικός.' },
             tLessonH:    { en: 'In the lesson', el: 'Στο μάθημα' },
             tLesson:     { en: 'Each station takes {m} minutes. The four steps are printed on the case:', el: 'Κάθε σταθμός διαρκεί {m} λεπτά. Τα τέσσερα βήματα είναι τυπωμένα στην υπόθεση:' },
-            tDecide:     { en: 'The students’ sheets do not say what each choice of the decision leads to. Read it out when every team has chosen: it is on the back of this sheet.', el: 'Τα φύλλα των μαθητών δεν λένε πού οδηγεί κάθε επιλογή της απόφασης. Διαβάστε το όταν θα έχουν διαλέξει όλες οι ομάδες: είναι στην πίσω όψη αυτού του φύλλου.' },
+            tDecideAt:   { en: 'There is a decision only at station {s}.', el: 'Απόφαση υπάρχει μόνο στον σταθμό {s}.' },
+            tDecide:     { en: 'The students’ sheets do not say where each choice leads. As soon as every team has decided, read it out: it is on the back of this sheet.', el: 'Τα φύλλα των μαθητών δεν λένε πού οδηγεί κάθε επιλογή. Μόλις αποφασίσουν όλες οι ομάδες, διαβάστε το: είναι στην πίσω όψη αυτού του φύλλου.' },
             tNext:       { en: 'At the next station each team takes the next two sheets.', el: 'Στον επόμενο σταθμό κάθε ομάδα παίρνει τα επόμενα δύο φύλλα.' },
             tCollect:    { en: 'At the end, collect the signed reports.', el: 'Στο τέλος μαζέψτε τις υπογεγραμμένες αναφορές.' },
+            // What the app's Grading shows next to a report, for one on paper.
+            tReportH:    { en: 'The report: what to expect in the blanks', el: 'Η αναφορά: τι περιμένουμε στα κενά' },
+            tReport:     { en: 'One of the words is enough, or anything that means the same. A blank that is not listed has no single right answer. Where no page gives the fact, “not stated” is right too.', el: 'Αρκεί μία από τις λέξεις ή κάτι με το ίδιο νόημα. Τα κενά που δεν είναι στη λίστα δεν έχουν μία σωστή απάντηση. Αν κάτι δεν το λέει καμία σελίδα, δεκτό είναι και το «not stated».' },
+            tFreeH:      { en: 'The report: what to look for', el: 'Η αναφορά: τι να προσέξετε' },
+            tFree:       { en: 'Look in the report for the key details and the findings on the back of this sheet.', el: 'Δείτε αν η αναφορά έχει τα βασικά στοιχεία και τα ευρήματα που γράφει η πίσω όψη αυτού του φύλλου.' },
             tNotes:      { en: 'Notes', el: 'Σημειώσεις' },
             // ── The back of the teacher's sheet: the answers ──
             tAnswersTab: { en: 'ANSWERS', el: 'ΑΠΑΝΤΗΣΕΙΣ' },
             tAnswers:    { en: 'The students have the answers to the checks too, printed upside down.', el: 'Τις απαντήσεις στους ελέγχους τις έχουν και οι μαθητές, τυπωμένες ανάποδα.' },
-            tKeys:       { en: 'Every key detail has to reach the report; its source is in brackets.', el: 'Κάθε βασικό στοιχείο πρέπει να μπει στην αναφορά· σε παρένθεση, από πού προέρχεται.' },
+            tKeys:       { en: 'Every key detail has to reach the report. Its source is in brackets.', el: 'Κάθε βασικό στοιχείο πρέπει να μπει στην αναφορά. Η πηγή του είναι σε παρένθεση.' },
             tDetails:    { en: 'Key details', el: 'Βασικά στοιχεία' },
             tOpen:       { en: 'No single right answer: each team gives its reasons.', el: 'Καμία επιλογή δεν είναι η μόνη σωστή: κάθε ομάδα εξηγεί τη δική της.' },
             // ── The observer sheet (js/observer-codes.js) ──
@@ -2373,6 +2374,11 @@
             .cm-n, .cm-scene-dot { flex: 0 0 auto; width: 5.2mm; height: 5.2mm; border-radius: 50%; background: #0d5dc1; color: #fff; font-weight: 800; font-size: 11px; line-height: 1;
                     display: inline-flex; align-items: center; justify-content: center; }
             .cm-scene-dot { position: absolute; transform: translate(-50%, -50%); width: 6.2mm; height: 6.2mm; border: .5mm solid #fff; }
+            /* From the number to its object: a blue line with a white edge, which shows on every picture. */
+            .cm-scene-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+            .cm-scene-lines line { stroke: #0d5dc1; stroke-width: .6mm; stroke-linecap: round; }
+            .cm-scene-lines circle { fill: #0d5dc1; stroke: #fff; stroke-width: .3mm; }
+            .cm-scene-lines .is-edge { stroke: #fff; stroke-width: 1.3mm; }
             .cm-ev-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm; }
             .cm-ev { display: flex; gap: 2mm; border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1.3mm 2mm; break-inside: avoid; }
             .cm-ev.is-wide { grid-column: 1 / -1; }
@@ -2401,6 +2407,7 @@
             .cm-tpl-block > .cm-tpl-line, .cm-tpl-block > .cm-tpl-short { line-height: var(--cm-pitch, 6mm); padding: 0; }
             .cm-tpl-line { display: flex; flex-wrap: wrap; column-gap: 1.6mm; }
             .cm-tpl-line > .cm-fill { flex: 1 1 34mm; }
+            .cm-tpl-line > .cm-fill.is-own { flex-basis: 100%; }
             .cm-tpl-line > .is-stop { margin-left: -1.3mm; }
             .cm-tpl-h { font-weight: 700; }
             .cm-tpl .cm-tick { margin: 0 .8mm 0 1.6mm; }
@@ -2456,7 +2463,7 @@
             .cm-optw { display: inline-block; margin-left: 2.4mm; }
             .cm-optw .cm-tick { margin-right: 1.2mm; }
             .cm-word { display: inline-block; border: .25mm solid #5a6672; border-radius: 2.4mm; padding: 0 1.8mm; margin: .3mm 0 .3mm 1.2mm; line-height: 1.25; font-weight: 600; }
-            .cm-gap { display: inline-block; width: 24mm; height: 1.35em; border-bottom: .3mm solid #18222e; vertical-align: baseline; }
+            .cm-gap { display: inline-block; min-width: 24mm; height: 1.35em; border-bottom: .3mm solid #18222e; vertical-align: baseline; }
             .cm-cloze { line-height: 1.6; }
             .cm-votes { border-collapse: collapse; width: 100%; }
             .cm-votes th, .cm-votes td { padding: .25mm 0; vertical-align: middle; font-weight: 400; }
@@ -2483,6 +2490,7 @@
             /* The shared second sheet */
             .cm-cue { font-weight: 700; margin-bottom: 1.2mm; }
             .cm-pieces { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 5mm; }
+            .cm-pieces + .cm-slip-tasks { margin-top: 2.6mm; }
             .cm-sl-piece { border-top: .8mm solid var(--role); padding-top: 1mm; }
             .cm-sl-role { display: flex; gap: 2.4mm; }
             .cm-sl-jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; margin-top: 1mm; list-style: none; }
@@ -2502,6 +2510,11 @@
             .cm-key { width: 100%; border-collapse: collapse; font-size: .95em; }
             .cm-key td { border-bottom: .2mm solid #b9c2cb; padding: .7mm 2mm .7mm 0; vertical-align: top; }
             .cm-key-details, .cm-key-choice { font-size: .95em; margin-top: 1.4mm; }
+            .cm-expect { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 6mm; margin-top: 1mm; font-size: .92em; }
+            .cm-expect > * { min-width: 0; }
+            .cm-expect td { border-bottom: .2mm solid #b9c2cb; padding: .25mm 0; vertical-align: top; }
+            .cm-expect td + td { padding-left: 2mm; text-align: right; font-weight: 700; }
+            .cm-expect table { width: 100%; border-collapse: collapse; }
             .cm-obs { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8em; line-height: 1.2; }
             .cm-obs th, .cm-obs td { border: .25mm solid #5a6672; text-align: center; padding: .7mm .5mm; vertical-align: middle; }
             .cm-obs th { font-weight: 700; }
@@ -2587,9 +2600,11 @@
             return need.every(there);
         }
         // The teacher's own scene of a station, or null where it has none.
-        // Rejects when it cannot be read, or not in eight seconds.
+        // Rejects when it cannot be read, or not in eight seconds: the sheets
+        // would show the built-in picture behind it.
         function cmReadScene(scenario, loc) {
-            if (!loc || !loc.customSceneId || !window.CustomScenes || !db) return Promise.resolve(null);
+            if (!loc || !loc.customSceneId) return Promise.resolve(null);
+            if (!window.CustomScenes || !db) return Promise.reject(new Error('no scenes'));
             return hubWithTimeout(CustomScenes.readForLocation(scenario.id, loc.id), 8000);
         }
 
@@ -2763,8 +2778,11 @@
 
             // The papers of the set, in print order: { station, no, sheets }.
             const papers = [];
-            // The back of the teacher's sheet, station by station.
+            // The teacher's sheet, station by station: the answers on its back,
+            // what the report's blanks expect, and where there is a decision.
             const answerKeys = [];
+            const blankKeys = [];
+            const decideAt = [];
             let stepNames = null;
 
             for (let i = 0; i < scenario.locations.length; i++) {
@@ -2782,12 +2800,14 @@
                 // and the answers.
                 //
                 // A clue of a built-in scene goes by its number, in the order
-                // and at the place of the app's rings (`placed`). Its label is
-                // the answer the student is there to find, so the app's card
-                // leaves it out, and here it stands with the answers. The
-                // observationPrompt says where to look, which the number does,
-                // and does not print. A clue without a ring, in a teacher's own
-                // copy of a story, keeps its label and prompt at the question.
+                // of the app's rings, and the number stands on the picture with
+                // a line to its object (`place`). Its label is the answer the
+                // student is there to find, so the app's card leaves it out,
+                // and here it stands with the answers. The observationPrompt
+                // says where to look, which the number does, and does not
+                // print. A clue without a ring or a question, in a teacher's
+                // own copy of a story, comes after them and keeps its label
+                // and prompt.
                 //
                 // The expectedDiagnosis does not print. The AR card never shows
                 // it (scene-viewer.html renderJudgment; ar-overlay.js
@@ -2819,16 +2839,21 @@
                         vocab: h.vocab || null,
                         x: Number(h.x), y: Number(h.y)
                     }))
-                    : (content.hotspots || []).map((h) => ({
-                        id: h.id, label: tlx(h.label), prompt: tlx(h.observationPrompt), judge: judgementOf(h),
-                        roles: (Array.isArray(h.roleVisibility) && h.roleVisibility.length
-                            && h.roleVisibility.length < CM_ROLE_ORDER.length) ? h.roleVisibility : null,
-                        vocab: h.vocabularyLink || null,
-                        place: MARSVET_ClueJudgement.placeOf(scenario.id, location.id, h.id)
-                    }));
-                const placed = !sceneDoc && items.length > 0 && items.every((it) => it.place && it.judge);
-                if (placed) items.sort((a, b) => a.place.order - b.place.order);
-                if (!sceneDoc) items.forEach((it, k) => { it.n = k + 1; if (placed) { it.x = it.place.x; it.y = it.place.y; } });
+                    : (content.hotspots || []).map((h) => {
+                        const judge = judgementOf(h);
+                        const place = judge && MARSVET_ClueJudgement.placeOf(scenario.id, location.id, h.id);
+                        return {
+                            id: h.id, label: tlx(h.label), prompt: tlx(h.observationPrompt), judge,
+                            roles: (Array.isArray(h.roleVisibility) && h.roleVisibility.length
+                                && h.roleVisibility.length < CM_ROLE_ORDER.length) ? h.roleVisibility : null,
+                            vocab: h.vocabularyLink || null,
+                            place, x: place ? place.x : NaN, y: place ? place.y : NaN
+                        };
+                    });
+                if (!sceneDoc) {
+                    const rank = (it) => (it.place ? it.place.order : 1000);
+                    items.sort((a, b) => rank(a) - rank(b)).forEach((it, k) => { it.n = k + 1; });
+                }
 
                 // SYMMETRIC collapses the gating at the single point that
                 // creates it. With `roles` null every item takes the `shared`
@@ -2891,7 +2916,7 @@
                     // A value can end in its own stop ("8 μ.", "ROOM: ???").
                     const stop = (v) => (/[.!?…]$/.test(v) ? '' : '.');
                     const [open, close] = cardLang === 'el' ? ['«', '»'] : ['“', '”'];
-                    const name = placed ? '' : `<b>${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}`;
+                    const name = it.place ? '' : `<b>${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}`;
                     const see = (j.observed || j.expected)
                         ? `<span class="cm-clue-see">${L(shared ? 'seeTeam' : 'seeNow')}: <b class="cm-clue-obs">${j.observed || '—'}</b>${stop(j.observed)} ${L('seeExp')}: <b class="cm-clue-exp">${j.expected || '—'}</b>${stop(j.expected)}</span>`
                         : '';
@@ -2900,9 +2925,11 @@
                             `<tr><td class="cm-clue-opt">${o.label}</td>${CM_ROLE_ORDER.map(() => '<td><span class="cm-tick"></span></td>').join('')}</tr>`).join('')}</table>`
                         : `<p class="cm-clue-qline">${a}<b class="cm-clue-q">${j.question}</b> <span class="cm-optws">${j.options.map(o =>
                             `<span class="cm-optw"><span class="cm-tick"></span><span class="cm-clue-opt">${o.label}</span></span>`).join(' ')}</span></p>`;
+                    // Room for the longest of the words, whichever is right.
+                    const gap = c ? Math.min(40, Math.max(24, 2.8 * Math.max(...c.words.map((w) => w.word.length)))) : 0;
                     const cloze = c
                         ? `<p class="cm-clue-means">${b}${L(shared ? 'meansTeam' : 'clozeMeans')} ${open}<span class="cm-cloze-gloss">${c.gloss}</span>${close}. <span class="cm-words">${L(shared ? 'circleTeam' : 'clozeCircle')}${c.words.map(w => `<span class="cm-word"${enLang}>${w.word}</span>`).join('')}</span></p>
-                            <p class="cm-cloze"${enLang}><span class="cm-cloze-pre">${c.pre}</span><span class="cm-gap"></span><span class="cm-cloze-post">${c.post}</span></p>`
+                            <p class="cm-cloze"${enLang}><span class="cm-cloze-pre">${c.pre}</span><span class="cm-gap" style="width:${gap.toFixed(1)}mm"></span><span class="cm-cloze-post">${c.post}</span></p>`
                         : '';
                     return `<div class="cm-clue" data-clue="${mcV2Escape(it.id)}">
                         <p class="cm-clue-h">${[number ? numberSign(it) : '', name, see, chip].filter(Boolean).join(' ')}</p>
@@ -2925,7 +2952,7 @@
                         ? ` ✓&nbsp;<span class="cm-check-sentence"${enLang}>${c.pre}<b class="cm-check-ok">${c.answer}</b>${c.post}</span>${c.words.filter(w => !w.ok).map(w =>
                             ` · ✗&nbsp;<span class="cm-check-word"${enLang}>${w.word}</span>${w.why ? ` — <span class="cm-check-why">${w.why}</span>` : ''}`).join('')}`
                         : '';
-                    return `<p class="cm-check-clue" data-clue="${mcV2Escape(it.id)}"><b>${it.n}.${placed ? ` ${it.label}:` : ''}</b> ${calls}${words}${chipIsAnswer(it) ? ' ' + chipFor(it) : ''}</p>`;
+                    return `<p class="cm-check-clue" data-clue="${mcV2Escape(it.id)}"><b>${it.n}.${it.place ? ` ${it.label}:` : ''}</b> ${calls}${words}${chipIsAnswer(it) ? ' ' + chipFor(it) : ''}</p>`;
                 };
                 // Upside down, so that nobody reads them before they answer. On
                 // the second sheet each stands on the other side from its
@@ -2950,7 +2977,7 @@
                         // roles that see it.
                         : item.roles ? `<p class="cm-gate">${L(item.roles.length > 1 ? 'onCards' : 'onCard')} ${roleTag(item.roles)}</p>${learned}`
                         // The same for all: the second sheet asks every point.
-                        : placed ? learned
+                        : item.place ? learned
                         // A teacher-made scene has no questions: the point itself.
                         : `<p><b>${item.label}</b>${item.prompt ? ` — ${item.prompt}` : ''} ${chipFor(item)}</p><div class="cm-lines" data-most="2"></div>`;
                     return `<div class="cm-ev${item.roles ? ' cm-ev-gated' : ''}${wide ? ' is-wide' : ''}">${numberSign(item)}<div class="cm-t">${inner}</div>
@@ -2959,34 +2986,41 @@
 
                 // The scene's picture, the same art the AR arm sees, or the
                 // teacher's own. Each point stands on it as a numbered dot: a
-                // built-in scene's where the app has its ring, a teacher's where
-                // the teacher put it. cmFitKit() sets the picture's size: as
-                // large as the side allows, never higher than 127 mm.
+                // teacher's where the teacher put it, a built-in scene's beside
+                // its object with a line to it (js/clue-judgement.js
+                // PAPER_PLACES). cmFitKit() sets the picture's size: as large
+                // as the side allows, never higher than 127 mm.
                 const sceneSrc = mcV2Escape(String((sceneDoc ? sceneDoc.image : location.sceneImage) || ''));
                 const photoShape = sceneDoc ? Number(sceneDoc.imageW) / Number(sceneDoc.imageH) : 0;
-                const onPicture = sceneSrc && (sceneDoc || placed);
+                const marked = sceneSrc ? items.filter((it) => Number.isFinite(it.x) && Number.isFinite(it.y)) : [];
+                const at = (k, p) => `${k[0]}="${p.x.toFixed(2)}%" ${k[1]}="${p.y.toFixed(2)}%"`;
+                const joined = marked.filter((it) => it.place);
+                const linesHtml = ['is-edge', 'is-line'].map((cls) => joined.map((it) =>
+                    `<line class="${cls}" ${at(['x1', 'y1'], it)} ${at(['x2', 'y2'], it.place.to)}/>`).join('')).join('')
+                    + joined.map((it) => `<circle ${at(['cx', 'cy'], it.place.to)} r="0.9mm"/>`).join('');
                 const sceneHtml = sceneSrc ? `
                     <div class="cm-scene" data-shape="${photoShape > 0 ? photoShape.toFixed(4) : ''}">
                         <img src="${sceneSrc}" alt="">
-                        ${onPicture ? items.map((it) => `<span class="cm-scene-dot" style="left:${it.x.toFixed(2)}%;top:${it.y.toFixed(2)}%;">${it.n}</span>`).join('') : ''}
+                        ${joined.length ? `<svg class="cm-scene-lines" aria-hidden="true">${linesHtml}</svg>` : ''}
+                        ${marked.map((it) => `<span class="cm-scene-dot" style="left:${it.x.toFixed(2)}%;top:${it.y.toFixed(2)}%;">${it.n}</span>`).join('')}
                     </div>` : '';
 
-                const allDecisions = Array.isArray(scenario.decisionPoints) ? scenario.decisionPoints
-                    : (Array.isArray(content.decisionPoints) ? content.decisionPoints : []);
+                const allDecisions = [scenario.decisionPoints, content.decisionPoints].find((l) => Array.isArray(l) && l.length) || [];
                 const locDecisions = allDecisions.filter(dp => {
                     const dpLoc = dp.location || dp.locationId;
                     return !dpLoc || dpLoc === location.id || dpLoc === (i + 1) || String(dpLoc) === String(i + 1);
                 });
                 // An option, its letter and, for the teacher's sheet, what the
                 // app says after the vote: whether it is the right one (some
-                // decisions have none) and what it leads to. The app's longer
-                // feedback is spoken by a character; it stands in where there
-                // is no short text.
+                // decisions have none; `correctAnswer` goes before `isOptimal`,
+                // as in app.js) and what it leads to. The app's longer feedback
+                // is spoken by a character; it stands in where there is no
+                // short text.
                 const optionsOf = (dp) => (Array.isArray(dp.options) ? dp.options : []).map((opt, oi) => {
                     const o = opt && typeof opt === 'object' ? opt : { text: opt };
                     return {
                         letter: String.fromCharCode(65 + oi), text: tlx(o.text || o.label || o),
-                        right: o.isOptimal === true || (!!dp.correctAnswer && o.id === dp.correctAnswer),
+                        right: typeof dp.correctAnswer === 'string' ? o.id === dp.correctAnswer : o.isOptimal === true,
                         leads: tlx(o.consequence || o.consequences || (dp.feedbackByOptionId || {})[o.id])
                     };
                 }).filter(o => o.text);
@@ -3029,7 +3063,7 @@
                     ${brief ? `<p class="cm-brief"><b>${L('situation')}:</b> ${brief}</p>` : ''}
                     <div class="cm-protocol">${steps.map(([name, text], k) => `<div class="cm-step"><b>${L('step')} ${k + 1}: ${name} ${stepMins[k]}′</b>${text}</div>`).join('')}</div>
                     ${sceneHtml}
-                    ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(onPicture && 'findCue', asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
+                    ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(marked.length && 'findCue', asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
                     <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
                     ${asked.length ? answersHtml(asked, 'answersTeam', true) : ''}`,
                 sideFoot(i + 1, 1, 'sideCase'));
@@ -3040,7 +3074,7 @@
                 const taskHints = (task.scaffolding && task.scaffolding[scaffoldLevel] && Array.isArray(task.scaffolding[scaffoldLevel].hints))
                     ? task.scaffolding[scaffoldLevel].hints
                     : ((task.scaffolding && task.scaffolding.high && task.scaffolding.high.hints) || []);
-                const templateText = task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
+                const templateText = scaffoldLevel === 'high' && task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
                 // A blank that ends its line runs on to the edge of the column,
                 // so a student has the whole line to write on. A short one
                 // ("___ °C") keeps its place in the sentence.
@@ -3059,7 +3093,7 @@
                     const heading = /\p{Lu}{2}/u.test(read) && !/\p{Ll}/u.test(read);
                     return `<div${heading ? ' class="cm-tpl-h"' : ''}>${line || '&nbsp;'}</div>`;
                 };
-                const formHtml = (scaffoldLevel === 'high' && templateText)
+                const formHtml = templateText
                     ? `<div class="cm-tpl">${tlx(templateText).split(/\n\s*\n/).map(b =>
                         `<div class="cm-tpl-block">${b.split('\n').map(formLine).join('')}</div>`).join('')}</div><p class="cm-notes-h cm-more">${L('anythingElse')}</p><div class="cm-lines is-form"></div>`
                     : '<div class="cm-lines is-form"></div>';
@@ -3068,7 +3102,7 @@
                 // task's first sentence over the form (app.js
                 // _renderTaskInstruction). An aim that is a sentence of the
                 // printed instruction already is not printed twice.
-                const taskAim = (scaffoldLevel === 'high' && templateText) ? tlx(task.languageAim) : '';
+                const taskAim = templateText ? tlx(task.languageAim) : '';
                 const aimLine = (taskAim && taskInstruction.indexOf(taskAim) === -1) ? taskAim : '';
                 // The sentence starters the app offers for the task's genre at
                 // every level (scenarios-shared.js getSentenceStartersForTask).
@@ -3091,7 +3125,7 @@
 
                 const reportSheet = sheet('report', i + 1, '', `
                     ${topbar(L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
-                    ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L('decideCue')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
+                    ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L(decisionsHtml.length > 1 ? 'decideCues' : 'decideCue')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
                     ${taskInstruction ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}</p>` : ''}
                     <div class="cm-report-grid">
                         <div>${formHtml}</div>
@@ -3171,7 +3205,7 @@
                 const turnHtml = (allKey) => `<p class="cm-turn"><span data-turn="all">${L(allKey)}</span><span data-turn="more">${L('turnMore')}</span></p>`;
 
                 if (symmetric) {
-                    const checksHead = `<h4 class="cm-h2 cm-clues-h">${L('sharedChecks')}<span>${words(onPicture && 'findCueBack', 'voteCue')}</span></h4>`;
+                    const checksHead = `<h4 class="cm-h2 cm-clues-h">${L('sharedChecks')}<span>${words(marked.length && 'findCueBack', 'voteCue')}</span></h4>`;
                     papers.push({ station: i + 1, no: 2, sheets: [
                         sheet('evidence', i + 1, 'front', `
                             ${topbar(L('sharedTitle'), tl(location.name), scenarioLine, place)}
@@ -3249,6 +3283,25 @@
                 const decisionsKey = locDecisions.filter(dp => optionsOf(dp).some(o => o.right || o.leads)).map(dp => `
                     <div class="cm-key-choice"><p><b>⚖ ${tlx(dp.title || dp.name || dp.question || dp.prompt)}</b>${optionsOf(dp).some(o => o.right) ? '' : ` ${L('tOpen')}`}</p>
                     ${optionsOf(dp).map(o => `<p>${o.right ? `✓&nbsp;<b>${o.letter}. ${o.text}</b>${o.leads ? ' —' : ''}` : `<b>${o.letter}.</b>`} ${o.leads}</p>`).join('')}</div>`).join('');
+                if (decisionsHtml.length) decideAt.push(i + 1);
+                // The words that the hub's Grading shows next to a report
+                // (js/answer-key.js), for a report on paper: a line for each
+                // blank of the form that has a right answer. The blank goes by
+                // the label the app reads out at it, without its remarks in
+                // brackets, a long one by its end; of the words it accepts, as
+                // many as the line holds.
+                const mirror = templateText ? AnswerKey.buildMirror(location, '', 'en') : null;
+                const blankName = (label) => {
+                    const name = label.replace(/\([^()]*(?:\)|$)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s|.,;:)–-]+|[\s|.,;:–-]+$/g, '');
+                    return name.length > 38 ? `… ${name.slice(-36).replace(/^\S*\s/, '')}` : name;
+                };
+                const blankWords = (expected) => expected.split(' / ').reduce((kept, word) => {
+                    const known = word.length > 2 && kept.some((k) => k.length > 2 && (k.includes(word) || word.includes(k)));
+                    return known || (kept.length && [...kept, word].join(' / ').length > 28) ? kept : [...kept, word];
+                }, []).join(' / ');
+                const blanks = (mirror ? mirror.rows : []).filter((row) => !row.open && row.expected)
+                    .map((row) => `<tr><td>${tlx(blankName(row.label))}</td><td>${tlx(blankWords(row.expected))}</td></tr>`).join('');
+                if (blanks) blankKeys.push(`<div><p><b>${L('station')} ${i + 1}: ${tl(location.name)}</b></p><table${enLang}>${blanks}</table></div>`);
                 if (checksKey || detailsKey || decisionsKey) {
                     answerKeys.push({ checksKey, detailsKey, decisionsKey, html: `
                     <div><h4 class="cm-h2">${L('station')} ${i + 1}: ${tl(location.name)}</h4>
@@ -3259,7 +3312,8 @@
             }
 
             // ── The teacher's sheet, last: it prints once for the class. The
-            // front says how to use the set, the back holds the answers. ──
+            // front says how to use the set and what to expect in the reports,
+            // the back holds the answers. ──
             const scenarioTop = (tab, right) => topbar(tab, tl(scenario.name), weekLine, right || '');
             const some = (part) => answerKeys.some(key => key[part]);
             const every = (first) => Array.from({ length: stationCount * 2 }, (_, k) => first + k * 2).join(', ');
@@ -3274,8 +3328,11 @@
                     <div class="cm-panel"><h4>3. ${L('tWhoH')}</h4>${told(symmetric ? 'symWho' : 'tWho', !symmetric && 'tFew')}</div>
                     <div class="cm-panel"><h4>4. ${L('tLessonH')}</h4><p>${together(L('tLesson').replace('{m}', perStationMinutes))}</p>
                         <ol>${stepNames.map((name, k) => `<li><b>${name}</b> ${stepMins[k]}′</li>`).join('')}</ol>
-                        ${told(some('decisionsKey') && 'tDecide', stationCount > 1 && 'tNext', 'tCollect')}</div>
+                        ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', some('decisionsKey') && 'tDecide', stationCount > 1 && 'tNext', 'tCollect')
+                            .replace('{s}', decideAt.join(', '))}</div>
                 </div>
+                ${blankKeys.length ? `<div class="cm-panel"><h4>${L('tReportH')}</h4><p>${L('tReport')}</p><div class="cm-expect">${blankKeys.join('')}</div></div>`
+                    : some('checksKey') || some('detailsKey') ? `<div class="cm-panel"><h4>${L('tFreeH')}</h4><p>${L('tFree')}</p></div>` : ''}
                 <div class="cm-team-notes"><p class="cm-notes-h">${L('tNotes')}</p><div class="cm-lines"></div></div>`,
             L('sideTeacher'))];
             if (answerKeys.length) {
@@ -3332,36 +3389,30 @@
                 !p.station ? (p.no === 1 ? 'teacher' : 'observer') : p.no === 1 ? 'case' : symmetric ? 'shared' : 'cards'}" data-n="${p.station}">
                 <h4 class="cm-paper-cap"></h4><div class="cm-sides">${p.sheets.join('')}</div></section>`).join('');
             document.body.appendChild(stage);
-            const missing = await cmPicturesReady(stage);
+            const ready = await cmPicturesReady(stage);
             if (output.dataset.run !== run) { stage.remove(); return; }
-            // A picture that does not come leaves no empty frame, and the note
-            // on the screen names its station.
-            const bare = missing.map((img) => {
-                const station = Number(img.closest('.cm-sheet').dataset.station);
-                img.closest('.cm-scene').remove();
-                return station;
-            });
+            if (!ready) { stage.remove(); cmNoSet(); return; }
             const small = cmFitKit(stage);
             output.replaceChildren(...stage.childNodes);
             stage.remove();
             output.dataset.title = scenario.name ? (scenario.name[cardLang] || scenario.name.en || scenario.name.el || String(scenario.name)) : '';
             cmPreviewSize();
             cmMaking(false);
-            pmSyncPrintButtons({ small, bare });
+            pmSyncPrintButtons(small);
         }
         window.generateCaseMats = generateCaseMats;
 
-        // The pictures' own shapes are needed before a side can be sized.
-        // Resolves with the pictures that have not come, after eight seconds
-        // at most. Called as soon as the pictures are on the page: one that is
-        // complete by then was read before.
+        // The pictures' own shapes are needed before a side can be sized, and
+        // no team can work a station without its picture. True once all of them
+        // are there; false when one fails or has not come after eight seconds.
+        // Called as soon as the pictures are on the page: one that is complete
+        // by then was read before.
         function cmPicturesReady(root) {
-            const missing = new Set([...root.querySelectorAll('.cm-scene img')].filter((img) => !img.complete));
-            const come = [...missing].map((img) => new Promise((done) => {
-                img.onload = () => { missing.delete(img); done(); };
-                img.onerror = done;
+            const come = [...root.querySelectorAll('.cm-scene img')].filter((img) => !img.complete).map((img) => new Promise((done) => {
+                img.onload = () => done(true);
+                img.onerror = () => done(false);
             }));
-            return Promise.race([Promise.all(come), new Promise((done) => setTimeout(done, 8000))]).then(() => [...missing]);
+            return Promise.race([Promise.all(come).then((all) => all.every(Boolean)), new Promise((done) => setTimeout(() => done(false), 8000))]);
         }
 
         // Fits every side of the set to its paper. It gives each side the
@@ -3381,6 +3432,7 @@
             const mm = ruler.getBoundingClientRect().height / 1000;
             ruler.remove();
             const tall = (el) => el.getBoundingClientRect().height / mm;
+            const wide = (el) => el.getBoundingClientRect().width / mm;
             // A hair of slack, for a line that print and screen round differently.
             const room = (el, height) => height - 0.6 - tall(el);
             // The largest letters, in px, at which the side fits. Under four
@@ -3408,15 +3460,15 @@
                     n += 1;
                 }
             };
-            // The notes under a side's text: two lines at least, or none.
+            // The notes under a side's text: as many lines as fit, or none.
             const notesIn = (el, height, selector) => {
                 const notes = el.querySelector(selector);
                 if (!notes) return;
                 const box = notes.querySelector('.cm-lines');
                 notes.hidden = false;
-                rule(box, 2);
+                rule(box, 1);
                 if (room(el, height) < 0) { rule(box, 0); notes.hidden = true; return; }
-                ruleUp(box, 2, 40, () => room(el, height) >= 0);
+                ruleUp(box, 1, 40, () => room(el, height) >= 0);
             };
             // The second sheet: as many of its questions stand on the front as
             // have room there, the rest on the back, and each answer on the
@@ -3503,18 +3555,37 @@
                     widen([60, 72, 84].map((aside) => [largest(aside), aside]).reduce((best, next) => (next[0] > best[0] ? next : best))[1]);
                     s = settle(sheet, [body], 12, at);
                 }
-                let mm = form ? least(s) : 8;
-                while (mm < 8) {
-                    pitch(mm + 0.1);
-                    if (!fits()) { pitch(mm); break; }
-                    mm += 0.1;
+                if (form) {
+                    let now = least(s);
+                    const spread = (most) => {
+                        while (now < most) {
+                            pitch(now + 0.1);
+                            if (!fits()) { pitch(now); return; }
+                            now += 0.1;
+                        }
+                    };
+                    // A free line first, for what the form does not ask: a key
+                    // detail can be that. It stands under the form or, where
+                    // the form takes the whole height, under the words beside
+                    // it. Then lines far enough apart to write between, and a
+                    // line of its own for a blank that a long label leaves
+                    // little room.
+                    const free = () => { more.hidden = false; rule(lines, 1); return fits(); };
+                    if (!free()) {
+                        sheet.querySelector('.cm-report-grid').lastElementChild.append(more, lines);
+                        if (!free()) { more.hidden = true; rule(lines, 0); }
+                    }
+                    spread(6.6);
+                    form.querySelectorAll('.cm-tpl-line').forEach((line) => {
+                        const [fill, second] = line.querySelectorAll('.cm-fill');
+                        if (second || fill !== line.lastElementChild || wide(fill) >= 55) return;
+                        fill.classList.add('is-own');
+                        if (!fits()) fill.classList.remove('is-own');
+                    });
+                    spread(8);
+                    if (more.hidden) return;
                 }
                 // Room left under the form, or a page without one: free lines.
-                if (form) {
-                    more.hidden = false;
-                    rule(lines, 1);
-                    if (!fits()) { more.hidden = true; rule(lines, 0); return; }
-                }
                 ruleUp(lines, form ? 1 : 8, 40, fits);
             });
 

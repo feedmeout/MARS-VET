@@ -322,25 +322,44 @@ test('the card\'s option order: through window.MarsOptionOrder when the page has
         'option-order.js is the camera session\'s, when present');
 });
 
-test('placeOf: where the scene has its ring, for every built-in clue, and in the ring\'s order', () => {
-    // The viewer's own sum (ar-overlay.js): the anchor, moved by ringOff.
+test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
     const overlay = read('ar-app/js/ar-overlay.js');
-    assert.match(overlay, /f\.ringX0 = a\.x \+ off\.x; f\.ringY0 = a\.y \+ off\.y;/);
     assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);
+    // A number is 6.2 mm wide on a picture at most 190 mm wide: 39 of the
+    // scene's 1200 units, 45 on the smallest picture a set prints.
+    const WIDE = 45;
     let clues = 0;
+    const seen = new Set();
     for (const st of STATIONS) {
         const entry = SCENES[st.scenario.id][st.loc.id], id = `${st.scenario.id}/${st.loc.id}`;
         const { width, height } = entry.coordinateSpace || { width: 1200, height: 800 };
+        const table = CJ.PAPER_PLACES[entry.scenarioId][entry.locationId];
+        assert.deepEqual(Object.keys(table).sort(), st.hotspots.map((h) => h.id).sort(), `${id}: a place for each clue, and for nothing else`);
+        seen.add(`${entry.scenarioId}/${entry.locationId}`);
         const places = st.hotspots.map((h) => {
-            const p = CJ.placeOf(st.scenario.id, st.loc.id, h.id, SCENES), v = entry.visuals[h.id], off = v.ringOff || { x: 0, y: 0 };
-            assert.ok(Math.abs(p.x * width / 100 - (v.anchor.x + off.x)) < 1e-6 && Math.abs(p.y * height / 100 - (v.anchor.y + off.y)) < 1e-6, `${id}/${h.id}`);
-            assert.ok(p.x > 2 && p.x < 98 && p.y > 2 && p.y < 98, `${id}/${h.id}: on the picture`);
+            const p = CJ.placeOf(st.scenario.id, st.loc.id, h.id, SCENES), at = `${id}/${h.id}`;
+            const [x, y, endX, endY] = [p.x * width / 100, p.y * height / 100, p.to.x * width / 100, p.to.y * height / 100];
+            assert.deepEqual([x, y, endX, endY].map(Math.round), table[h.id], at);
+            assert.equal(p.order, entry.visuals[h.id].order, `${at}: the ring's rank`);
+            assert.ok(x > WIDE / 2 && x < width - WIDE / 2 && y > WIDE / 2 && y < height - WIDE / 2, `${at}: the whole number is on the picture`);
+            assert.ok(endX > 0 && endX < width && endY > 0 && endY < height, `${at}: and so is the end of its line`);
+            const long = Math.hypot(endX - x, endY - y);
+            assert.ok(long > WIDE / 2 + 5 && long < 200, `${at}: a line that shows and does not wander (${Math.round(long)})`);
             clues++;
-            return p.order;
+            return { x, y, order: p.order, at };
         });
-        assert.equal(new Set(places).size, places.length, `${id}: every clue has a number of its own`);
+        assert.equal(new Set(places.map((p) => p.order)).size, places.length, `${id}: every clue has a number of its own`);
+        places.forEach((a, i) => places.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > WIDE, `${a.at} and ${b.at}: one number on the other`)));
     }
     assert.ok(clues >= 140, 'every clue: ' + clues);
+    for (const [s, stations] of Object.entries(CJ.PAPER_PLACES)) {
+        for (const l of Object.keys(stations)) assert.ok(seen.has(`${s}/${l}`), `${s}/${l}: places of a station that is not there`);
+    }
+    // A scene without places of its own on paper: the ring's (ar-overlay.js:
+    // the anchor, moved by ringOff) and the object under it.
+    assert.match(overlay, /f\.ringX0 = a\.x \+ off\.x; f\.ringY0 = a\.y \+ off\.y;/);
+    const bare = { s: { l: { scenarioId: 's', locationId: 'l', coordinateSpace: { width: 1000, height: 500 }, visuals: { h: { order: 2, anchor: { x: 100, y: 200 }, ringOff: { x: 50, y: -100 } } } } } };
+    assert.deepEqual(CJ.placeOf('s', 'l', 'h', bare), { order: 2, x: 15, y: 20, to: { x: 10, y: 40 } });
     for (const [s, l, h] of [['none', 'l', 'h'], [STATIONS[0].scenario.id, 'none', 'h'], [STATIONS[0].scenario.id, STATIONS[0].loc.id, 'none']]) {
         assert.equal(CJ.placeOf(s, l, h, SCENES), null, 'no ring, no place');
     }

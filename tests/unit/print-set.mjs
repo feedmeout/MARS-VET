@@ -29,7 +29,7 @@ import { liftConstExpression } from '../../scripts/prescene-sources.mjs';
 const FILES = ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js', 'ar-app/scenarios-tourism.js',
     'ar-app/js/research-config.js', 'ar-app/js/scenario-normalize.js', 'ar-app/js/role-marker.js', 'ar-app/js/brief-model.js',
     'ar-app/js/option-order.js', 'ar-app/js/clue-judgement.js', 'ar-app/js/ar-hotspots.js', 'ar-app/js/decision-text.js',
-    'ar-app/js/observer-codes.js'];
+    'ar-app/js/observer-codes.js', 'ar-app/js/answer-match.js', 'ar-app/js/answer-key.js'];
 
 let world = null;
 /** The page as far as the generator needs it: its data, its modules, and stand-ins for the screen. */
@@ -61,7 +61,7 @@ function page() {
         function cmEnsureStyle() {}
         function cmLoadScript() { return Promise.resolve(true); }
         function cmLoadSceneConfigs() { return Promise.resolve(true); }
-        function cmPicturesReady() { return Promise.resolve([]); }
+        function cmPicturesReady() { return Promise.resolve(true); }
         function hubWithTimeout(promise) { return promise; }
         function cmFitKit() { return []; }
         function cmPreviewSize() {}
@@ -101,7 +101,8 @@ export function normalized(scenario) {
 
 /**
  * A station's points in the order the set numbers them, that of the app's rings,
- * each with its number `n` and its place on the picture (js/clue-judgement.js).
+ * each with its number `n`, the number's place on the picture and `to`, the end
+ * of its line (js/clue-judgement.js).
  */
 export function numbered(scenarioId, location) {
     return ((location.content || {}).hotspots || [])
@@ -119,6 +120,9 @@ export const gated = (hotspot) => Array.isArray(hotspot.roleVisibility) && hotsp
 /** The clue's judgement in the set's language (js/clue-judgement.js), as plain data. */
 export const judgement = (scenarioId, locationId, hotspotId, lang = 'en') =>
     JSON.parse(JSON.stringify(page().ctx.MARSVET_ClueJudgement.forClue(scenarioId, locationId, hotspotId, lang) || null));
+
+/** What the hub's Grading expects in each blank of a station's form (js/answer-key.js), or null. */
+export const formKey = (location) => JSON.parse(JSON.stringify(page().ctx.AnswerKey.buildMirror(location, '', 'en')));
 
 /** What a reader reads: no tags, the characters behind the entities, single spaces. */
 export const textOf = (html) => String(html).replace(/<(br|\/p|\/li|\/h\d|\/td|\/th|\/div)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '')

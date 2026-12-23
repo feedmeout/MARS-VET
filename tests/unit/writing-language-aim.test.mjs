@@ -132,7 +132,7 @@ test('6. the paper kit prints the aim under the task, once, wherever the form pr
         `${esc}\n${parts}
         const task = location.writingTask || {};
         const taskInstruction = tlx(task.instruction);
-        const templateText = task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
+        const templateText = ${liftConstExpression(GEN, 'templateText')};
         const taskAim = ${liftConstExpression(GEN, 'taskAim')};
         const aimLine = ${liftConstExpression(GEN, 'aimLine')};
         return { taskInstruction, aimLine };`);

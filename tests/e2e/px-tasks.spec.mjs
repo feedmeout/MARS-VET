@@ -365,7 +365,7 @@ async function t1(p) {
     await expect(teamsPane.locator('#tm-condition option:checked')).toHaveText('No Condition', { timeout: 20_000 });
     await teamsPane.locator('#tm-team-count').fill('2');
     await teamsPane.getByRole('button', { name: 'Create Teams' }).click();
-    const created = page.getByRole('dialog').filter({ hasText: 'Created 2 teams. Place students in them from the list above' });
+    const created = page.getByRole('dialog').filter({ hasText: 'Created 2 teams. Place students in them from the list below' });
     await expect(created).toBeVisible({ timeout: 20_000 });
     await created.getByRole('button', { name: 'OK', exact: true }).click();
 

@@ -1777,7 +1777,8 @@
             'scenario came to about 23 pages, most of them almost empty. No authored text changed and no role ' +
             'reads evidence that it did not read before (in Week 0 the Recorder writes on paper what the app has ' +
             'them type). What a team holds differs: (1) The points of a built-in station stand on the picture ' +
-            'as numbers, at the place and in the order of the AR rings. Before, the picture had no numbers and a ' +
+            'as numbers, in the order of the AR rings, each beside its object with a line to it (on the phone a ' +
+            'tap on the ring frames the object). Before, the picture had no numbers and a ' +
             'list under it gave each point\'s label and prompt. The label now stands with the answers, since ' +
             'the AR card does not give it before them, and the prompt, which says where to look, is not printed. ' +
             '(2) A clue that all four roles see is asked once, on the team\'s own case, with a column of boxes ' +
@@ -1789,7 +1790,8 @@
             'role held a quarter. (6) The four steps have the app\'s shares of the time: of 20 minutes, 4 to ' +
             'check, 7 to share, 4 to connect and decide and 5 to write; before, 5, 8, 4 and 3. (7) What each role ' +
             'does is printed with the evidence at every station; before, on cards printed once and kept. (8) The ' +
-            'back of the teacher\'s sheet has the answers to the checks, the key details and, for each option ' +
+            'teacher\'s sheet has, on its front, the words expected in the blanks of the report form, those the ' +
+            'hub shows in Grading, and on its back the answers to the checks, the key details and, for each option ' +
             'of a decision, what it leads to, to read out when every team has chosen. Before, the set had none ' +
             'of it, so a paper team never heard what its choice led to, which the app tells an AR team after the ' +
             'vote. (9) An observer has one sheet for all teams, where each team had its own; the codes are the ' +

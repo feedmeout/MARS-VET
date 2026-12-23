@@ -924,22 +924,26 @@ ended and a demo that starts again set `window.hubLeaving` first.
 
     | Side | `data-cm` | What it holds |
     |---|---|---|
-    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it; a line for each point with a box to tick once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here |
-    | 2 | `report` | The decision points of the station, for the vote before the writing, as in the app; the task with its language aim (seam `LANGUAGE-AIM`); the form in weeks 1 to 3 and for a library scenario, lines to write on otherwise; the hints; the sentence starters of the task's genre, in English in every set (seam `STARTERS-BY-GENRE`); the station's words; the check before signing; the four signatures |
+    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it and a line from the number to its object; a line of writing for each point, with a box the Critic ticks once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here |
+    | 2 | `report` | The decision points of the station, for the vote before the writing, as in the app; the task with its language aim (seam `LANGUAGE-AIM`); the form in weeks 0 to 3 and for a library scenario, with a free line for what it does not ask, lines to write on otherwise; the hints; the sentence starters of the task's genre, in English in every set (seam `STARTERS-BY-GENRE`); the station's words; the check before signing; the four signatures |
     | 3 and 4, Asymmetric | `cards`, `data-face` | Four cards to cut out, one for each role, printed front and back: what the role does, its piece of evidence, its key detail and job, and the question of every clue that only some roles see and this role is among |
     | 3 and 4, Symmetric | `evidence`, `data-face` | One sheet that the whole team reads: every role's piece, what each role does with its job, and the question of every clue, with a column of boxes for each role |
-    | the teacher's | `teacher`, `data-face` | Front: what each team gets, how to print this very set, what to cut, who gets what in a team of four, three and two, the steps of the lesson. Back: the answers of each station (every point's call and finished sentence, each role's key detail with its source, the right choice of a decision and what each choice leads to, which the app says after the vote and no student's sheet does). A story with nothing to answer has no back |
+    | the teacher's | `teacher`, `data-face` | Front: what each team gets, how to print this very set, what to cut, who gets what in a team of four, three and two, the steps of the lesson, and the words each blank of the form expects, from the key the hub shows in Grading (`js/answer-key.js`). Back: the answers of each station (every point's call and finished sentence, each role's key detail with its source, the right choice of a decision and what each choice leads to, which the app says after the vote and no student's sheet does). A story with nothing to answer has no back |
     | behind it | `observer` | Only for a class that is observed (`pmWantsObserverSheet`: research mode on, or a class pinned to a paper arm): a line for each of eight teams at each station, two stations to a side, the columns from `js/observer-codes.js` |
 
     **A point goes by its number.** The points of a built-in station are numbered
-    in the order of the app's rings and stand on the picture where the rings are
-    (`clue-judgement.js` `placeOf`, which reads the scene config). As on the AR
-    card, the label waits with the answers, for it often gives the call away; the
-    prompt ("Look at the panel") is not printed, since the number does its work.
-    A teacher's own scene has its numbers where the teacher put them, and its
-    points, which ask nothing, print label and prompt in the list. So do all points
-    of a built-in station to which a teacher's copy of the story added one that has
-    no place on the picture: that picture then carries no numbers.
+    in the order of the app's rings. Each number stands on the picture beside its
+    object, clear of the lettering, with a line that ends at the object
+    (`clue-judgement.js` `placeOf`, from its table `PAPER_PLACES`, set by eye picture
+    by picture): on a phone a tap on the ring frames the object, and paper has
+    nothing in that place. A new or redrawn picture needs its places there; without
+    them the number stands where the ring is. As on the AR card, the label waits
+    with the answers, for it often gives the call away; the prompt ("Look at the
+    panel") is not printed, since the number does its work. A teacher's own scene has
+    its numbers where the teacher put them, and its points, which ask nothing, print
+    label and prompt in the list. A point that a teacher adds to a copy of a built-in
+    story comes after the others, with its label and prompt and without a number on
+    the picture.
 
     Every role is held in every team: the teacher's sheet says that in a team of
     three one student takes the Navigator and the Narrator (a different student
@@ -977,10 +981,9 @@ ended and a demo that starts again set `window.hubLeaving` first.
     prints the wrong set; on a slow line the note says that the pages are being
     made. A set that breaks off shows no pages, says what to do, and puts the list
     back on its first line (`cmNoSet`). That is also what happens when a file of the
-    set does not come, or a teacher's own scene cannot be read: a set with half its
-    questions, or with the built-in picture under the teacher's points, looked like
-    a whole one. Only a picture that does not come leaves the set standing, without
-    an empty frame, and the note names its station. The set on the screen follows
+    set does not come, a picture among them, or a teacher's own scene cannot be read:
+    a set with half its questions, or with the built-in picture under the teacher's
+    points, looked like a whole one. The set on the screen follows
     the story behind it: after an edit in the Scenario editor or the Scene Builder,
     and when research mode is switched, it is made again.
 

@@ -11,14 +11,15 @@
  *   side 2  the team report: the decision, the task, the form, the words for it
  *   3 + 4   the second sheet. Per role, it is cut into the four role cards,
  *           front and back; the same for all, it stays whole on the table
- *   and one sheet for the teacher, printed once: how to use the set, and on its
- *   back the answers. An observer sheet comes behind it for the classes that are
+ *   and one sheet for the teacher, printed once: how to use the set and mark the
+ *   reports, and on its back the answers. An observer sheet comes behind it for the classes that are
  *   observed.
  *
  * These tests run the hub's own generator for every built-in scenario, in both
  * languages and both versions (print-set.mjs), and read the finished sheets:
  *   - the number, the order and the labels of the sides;
- *   - the points: numbered as in the app, on the picture and at each question;
+ *   - the points: numbered as in the app, on the picture with a line to the
+ *     object, and at each question;
  *   - who reads what: a point that only some roles see is on their cards and
  *     nowhere else; what everybody sees is asked once, on the shared side, with a
  *     box for each role; the shared version speaks of no private card;
@@ -35,7 +36,7 @@ import { strict as assert } from 'node:assert';
 import { hubSource, repoSource, loadUmd, fn } from './source.mjs';
 import { liftConstExpression } from '../../scripts/prescene-sources.mjs';
 import {
-    printSet, catalogue, normalized, sheetOf, cardOf, textOf, all, asked, answered, numbered, sees, gated, judgement, labels, blocks,
+    printSet, catalogue, normalized, sheetOf, cardOf, textOf, all, asked, answered, numbered, sees, gated, judgement, labels, blocks, formKey,
 } from './print-set.mjs';
 
 const HUB = hubSource();
@@ -53,6 +54,10 @@ const paper = (s) => textOf(String(s)).replace(/Use AR view/gi, 'Use the printed
     .replace(/\u00a0/g, ' ');
 /** What an option of a decision leads to, as the app says it after the vote. */
 const outcome = (dp, option, lang) => paper(tl(option.consequence || option.consequences || (dp.feedbackByOptionId || {})[option.id], lang));
+/** The choice the app counts as right: `correctAnswer` where the decision has one, else the option marked `isOptimal`. */
+const isRight = (dp, o) => (typeof dp.correctAnswer === 'string' ? o.id === dp.correctAnswer : o.isOptimal === true);
+/** Weeks 0 to 3 and the library print the report as a form with blanks, weeks 4 to 6 as lines. */
+const hasForm = (scenario) => scenario.week <= 3 || /-x\d/.test(scenario.id);
 /** The decisions a station prints, as the generator hands them out. */
 const decisionsAt = (scenario, location, i) => (scenario.decisionPoints || (location.content || {}).decisionPoints || [])
     .filter((dp) => { const at = dp.location || dp.locationId; return !at || at === location.id || String(at) === String(i + 1); });
@@ -91,7 +96,8 @@ test('a story of the teacher\'s own keeps the rule, whatever it lacks: one stati
             assert.equal(set.length, 4 * n + 1, `${n} station(s), ${mechanism}`);
             for (const s of set) assert.doesNotMatch(s.text, /undefined|null|NaN|\[object/, `${n} ${mechanism} ${s.kind}`);
             // And the steps name only what is on the sheets.
-            const steps = all(set[0].html, 'cm-step').join(' ');
+            const steps = all(set[0].html, 'cm-step').join(' '), front = set[4 * n].text;
+            for (const key of ['tReportH', 'tFreeH', 'tDecideAt', 'tDecide', 'tSeat']) assert.ok(!front.includes(LABEL[key].en.split('{')[0]), `${mechanism}: ${key}`);
             for (const key of ['doLook', 'doTick', 'doEvery', 'doLearned', 'doDecide', 'doCardSides', 'doCompare']) assert.ok(!steps.includes(LABEL[key].en), `${mechanism}: ${key}`);
             assert.ok(steps.includes(LABEL.doTurn.en));
             assert.doesNotMatch(set[1].text, new RegExp(LABEL.q1.en.slice(0, 20)), 'no point to have done');
@@ -136,13 +142,21 @@ test('the case tells the four steps, with the app\'s shares of the station\'s ti
     }
 });
 
-test('every point stands on the picture under its number, where the app has its ring, and the numbers run on', () => {
+test('every point stands on the picture under its number, with a line to its object, and the numbers run on', () => {
     let points = 0;
     for (const { scenario, set, where } of SETS) {
         scenario.locations.forEach((loc, i) => {
             const page = sheetOf(set, 'case', i + 1), want = numbered(scenario.id, loc), at = `${where} station ${i + 1}`;
             const dots = [...page.html.matchAll(/<span class="cm-scene-dot" style="left:([\d.]+)%;top:([\d.]+)%;">(\d+)<\/span>/g)].map((m) => m.slice(1).join());
             assert.deepEqual(dots, want.map((h) => [h.x.toFixed(2), h.y.toFixed(2), h.n].join()), at);
+            // The line from the number to its object: a white edge under it, so
+            // that it shows on every picture, and a dot at its end.
+            const path = (...values) => values.map((v) => v.toFixed(2)).join();
+            const lines = [...page.html.matchAll(/<line class="is-(edge|line)" x1="([\d.]+)%" y1="([\d.]+)%" x2="([\d.]+)%" y2="([\d.]+)%"\/>/g)].map((m) => m.slice(1).join());
+            assert.deepEqual(lines, ['edge', 'line'].flatMap((k) => want.map((h) => `${k},${path(h.x, h.y, h.to.x, h.to.y)}`)), `${at}: the lines`);
+            const ends = [...page.html.matchAll(/<circle cx="([\d.]+)%" cy="([\d.]+)%" r="[\d.]+mm"\/>/g)].map((m) => m.slice(1).join());
+            assert.deepEqual(ends, want.map((h) => path(h.to.x, h.to.y)), `${at}: their ends`);
+            assert.ok(page.html.indexOf('<img') < page.html.indexOf('cm-scene-lines') && page.html.indexOf('cm-scene-lines') < page.html.indexOf('cm-scene-dot'), `${at}: over the picture, under the numbers`);
             const rows = blocks(page.html, /<div class="cm-ev[ "][^>]*>/g).map((b) => Number(all(b, 'cm-n')[0]));
             assert.deepEqual([...rows].sort(), want.map((h) => h.n), `${at}: a line for each point`);
             assert.ok(page.text.includes(LABEL.findCue[where.includes(' el ') ? 'el' : 'en']), at);
@@ -278,7 +292,7 @@ test('each station\'s report carries that station\'s own words, each with its me
 test('every decision stands on the report of its station, over the task, with its options lettered', () => {
     // The team shares first, then decides, then writes, as in the app.
     let decisions = 0;
-    for (const { scenario, set, where } of SETS) {
+    for (const { scenario, lang, set, where } of SETS) {
         for (const s of set.filter((x) => x.kind === 'report')) {
             const boxes = blocks(s.html, /<div class="cm-decision">/g), at = `${where} station ${s.station}`;
             assert.equal(boxes.length, decisionsAt(scenario, scenario.locations[s.station - 1], s.station - 1).length, at);
@@ -288,6 +302,9 @@ test('every decision stands on the report of its station, over the task, with it
                 assert.deepEqual(letters, 'ABCDEFGH'.slice(0, letters.length).split(''), at);
                 decisions++;
             }
+            // One choice, or one in each box: before the hints to the writing,
+            // which speak of the outcome.
+            for (const [key, n] of [['decideCue', boxes.length === 1], ['decideCues', boxes.length > 1]]) assert.equal(s.text.includes(LABEL[key][lang]), n, `${at}: ${key}`);
             if (boxes.length) assert.ok(s.html.lastIndexOf('class="cm-decision"') < s.html.indexOf('class="cm-task"'), `${at}: before the writing`);
         }
         for (const s of set.filter((x) => x.kind !== 'report')) assert.doesNotMatch(s.html, /cm-decision/, `${where}: once`);
@@ -298,9 +315,8 @@ test('every decision stands on the report of its station, over the task, with it
 
 test('the report has room to write: the form with its blanks drawn, or lines', () => {
     for (const { scenario, set, where } of SETS) {
-        const high = scenario.week <= 3 || /-x\d/.test(scenario.id);
         for (const s of set.filter((x) => x.kind === 'report')) {
-            assert.equal(/<div class="cm-tpl">/.test(s.html), high, `${where} station ${s.station}: the form in weeks 0 to 3 and the library`);
+            assert.equal(/<div class="cm-tpl">/.test(s.html), hasForm(scenario), `${where} station ${s.station}: the form in weeks 0 to 3 and the library`);
             assert.match(s.html, /<div class="cm-lines is-form"><\/div>/, `${where}: and lines to write on`);
             // The author's underscores and brackets are drawn, not printed.
             assert.doesNotMatch(s.text, /_{3,}|\[ ?\]/, `${where} station ${s.station}`);
@@ -309,7 +325,7 @@ test('the report has room to write: the form with its blanks drawn, or lines', (
     }
 });
 
-test('the teacher\'s sheet has every answer on its back, and none on its front', () => {
+test('the teacher\'s sheet has every answer to the checks and the decisions on its back, and none on its front', () => {
     let choices = 0, open = 0;
     for (const { scenario, lang, set, where } of SETS) {
         const [front, back] = ['front', 'back'].map((face) => sheetOf(set, 'teacher', 0, face));
@@ -329,7 +345,7 @@ test('the teacher\'s sheet has every answer on its back, and none on its front',
             // choice leads to, which the app says after the vote and no
             // student's sheet does.
             for (const dp of decisionsAt(scenario, loc, i)) {
-                const right = dp.options.find((o) => o.isOptimal === true || (dp.correctAnswer && o.id === dp.correctAnswer));
+                const right = dp.options.find((o) => isRight(dp, o));
                 dp.options.forEach((o, k) => {
                     const leads = outcome(dp, o, lang), letter = 'ABCDEFGH'[k];
                     assert.ok(leads, `${where} ${dp.id} ${letter}: an outcome is written`);
@@ -340,9 +356,40 @@ test('the teacher\'s sheet has every answer on its back, and none on its front',
                 if (!right) { assert.ok(page.includes(LABEL.tOpen[lang]), `${where} ${dp.id}: no single right answer, and the sheet says so`); open++; }
             }
         });
-        assert.equal(front.text.includes(LABEL.tDecide[lang]), scenario.locations.some((loc, i) => decisionsAt(scenario, loc, i).length > 0), `${where}: when to read it out`);
+        const at = scenario.locations.map((loc, i) => (decisionsAt(scenario, loc, i).length ? i + 1 : 0)).filter(Boolean);
+        assert.equal(front.text.includes(LABEL.tDecide[lang]), at.length > 0, `${where}: when to read it out`);
+        assert.equal(front.text.includes(LABEL.tDecideAt[lang].replace('{s}', at.join(', '))), at.length > 0 && at.length < scenario.locations.length, `${where}: and where, if not at each station`);
     }
     assert.ok(choices >= 35 * 2 * 4 && open > 0, `choices ${choices}, without a right one ${open}`);
+});
+
+test('the teacher\'s sheet says what each blank of the form expects, in the words of the hub\'s Grading', () => {
+    // A report on paper has no Grading pane beside it. A blank without a single
+    // right answer is not on the list; without a form, the sheet says what to
+    // look for.
+    let rows = 0;
+    for (const { scenario, lang, set, where } of SETS) {
+        const front = sheetOf(set, 'teacher', 0, 'front');
+        for (const key of ['tReportH', 'tReport']) assert.equal(front.text.includes(LABEL[key][lang]), hasForm(scenario), `${where}: ${key}`);
+        for (const key of ['tFreeH', 'tFree']) assert.equal(front.text.includes(LABEL[key][lang]), !hasForm(scenario), `${where}: ${key}`);
+        const tables = [...front.html.matchAll(/<table( lang="en")?>([\s\S]*?)<\/table>/g)];
+        assert.equal(tables.length, hasForm(scenario) ? scenario.locations.length : 0, where);
+        tables.forEach(([, english, table], i) => {
+            const want = formKey(scenario.locations[i]).rows.filter((r) => !r.open), at = `${where} station ${i + 1}`;
+            assert.equal(Boolean(english), lang === 'el', `${at}: the report's English, marked so on a Greek sheet`);
+            const got = [...table.matchAll(/<tr><td>([\s\S]*?)<\/td><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [textOf(m[1]), textOf(m[2])]);
+            assert.equal(got.length, want.length, at);
+            got.forEach(([name, words], k) => {
+                const label = want[k].label.replace(/\([^()]*(\)|$)/g, ' ').replace(/\s+/g, ' ').trim(), accepted = want[k].expected.split(' / ');
+                assert.ok(name.replace(/^… /, '').length >= 2 && name.length <= 38 && label.includes(name.replace(/^… /, '')), `${at}: "${name}" for "${want[k].label}"`);
+                const list = words.split(' / ');
+                assert.equal(list[0], accepted[0], `${at} ${name}`);
+                assert.ok(list.every((w) => accepted.includes(w)) && (list.length === 1 || words.length <= 28), `${at} ${name}: ${words}`);
+                rows++;
+            });
+        });
+    }
+    assert.ok(rows > 700, 'blanks: ' + rows);
 });
 
 test('the teacher\'s sheet tells how to print this very set', () => {
@@ -386,12 +433,40 @@ test('the study data says from when a paper team holds the new sheets, and what 
     const seam = win.MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === 'PAPER-FOUR-SIDES');
     assert.ok(seam, 'the change is written down in the export');
     assert.deepEqual(seam.affectedConditions, ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC']);
-    for (const said of [/four sides of A4/, /stand on the picture as numbers/, /label now stands with the answers/, /asked once/, /shares one evidence sheet/, /words stand beside the report/,
+    for (const said of [/four sides of A4/, /stand on the picture as numbers, in the order of the AR rings, each beside its object with a line to it/, /label now stands with the answers/, /asked once/,
+        /the words expected in the blanks of the report form/, /shares one evidence sheet/, /words stand beside the report/,
         /of 20 minutes, 4 to check, 7 to share, 4 to connect and decide and 5 to write; before, 5, 8, 4 and 3/, /what it leads to, to read out when every team has chosen/, /No authored text changed/]) assert.match(seam.summary, said);
     assert.match(seam.boundaryNote, /print date/);
 });
 
 // ── A teacher's own story and photo ─────────────────────────────────────────
+
+test('a point the teacher adds to a ready story has no number on the picture, and the ready ones keep theirs', async () => {
+    const ready = SCENARIOS.find((s) => s.id === 'hvac-refrigeration-01'), own = JSON.parse(JSON.stringify(ready));
+    own.locations[0].content.hotspots.unshift({ id: 'mine', label: 'The broken lamp', observationPrompt: 'Look up.', roleVisibility: [] });
+    const picture = (set) => [...sheetOf(set, 'case', 1).html.matchAll(/<(?:span class="cm-scene-dot"|line|circle)[^>]*>\d*/g)].map((m) => m[0]);
+    const questions = (set) => set.filter((s) => s.station === 1).map((s) => blocks(s.html, /<div class="cm-check[ "][^>]*>/g).reduce((html, b) => html.replace(b, ''), s.html)).map(textOf).join(' ');
+    for (const mechanism of MECHANISMS) {
+        const [before, after] = [await printSet(ready, { mechanism }), await printSet(own, { mechanism })];
+        assert.ok(picture(before).length > 0);
+        assert.deepEqual(picture(after), picture(before), `${mechanism}: the picture is as it was`);
+        const n = hotspotsOf(ready.locations[0]).length + 1;
+        assert.ok(sheetOf(after, 'case', 1).text.includes(`${n}The broken lamp — Look up.`), `${mechanism}: the new one comes last, with its label`);
+        for (const h of hotspotsOf(ready.locations[0])) assert.ok(!questions(after).includes(tl(h.label, 'en')), `${mechanism} ${h.id}: its label waits for the answers`);
+    }
+});
+
+test('the right choice is the one the app counts, and a station\'s own decisions print when the story has none', async () => {
+    const options = [{ id: 'a', text: 'Stop', consequence: 'It stops.' }, { id: 'b', text: 'Go', isOptimal: true, consequence: 'It goes.' }];
+    const story = (decisionPoints, own) => ({ id: 'custom-5', name: 'Own', week: 2, decisionPoints, locations: [{ id: 'k', name: 'Room', content: { decisionPoints: own } }] });
+    const key = async (extra) => sheetOf(await printSet(story([{ id: 'd', prompt: 'What now?', options, ...extra }])), 'teacher', 0, 'back').text;
+    assert.match(await key({}), /What now\? A\. It stops\. ✓ B\. Go — It goes\. For the teacher/);
+    assert.match(await key({ correctAnswer: 'a' }), /✓ A\. Stop — It stops\. B\. It goes\. For the teacher/, 'correctAnswer goes before isOptimal');
+    assert.match(await key({ options: options.map(({ isOptimal, ...o }) => o) }), /What now\? No single right answer/);
+    for (const none of [undefined, []]) {
+        assert.match(sheetOf(await printSet(story(none, [{ id: 'd', prompt: 'And here?', options }])), 'report', 1).text, /And here\? AStop BGo/);
+    }
+});
 
 test('a photo scene: a numbered dot for each point, and a private point only on its roles\' cards, with its word', async () => {
     const scenario = {
@@ -437,6 +512,20 @@ test('what a teacher types prints as typed: no tag of theirs reaches a sheet', a
             assert.match(html, /&lt;/);
         }
     }
+});
+
+test('a gap has room for the longest of its words, whichever is right', () => {
+    const wide = new Set();
+    for (const { set, where } of SETS) {
+        for (const s of set) {
+            for (const clue of blocks(s.html, /<div class="cm-clue" data-clue="[^"]*">/g)) {
+                const width = Number(/<span class="cm-gap" style="width:([\d.]+)mm"><\/span>/.exec(clue)[1]);
+                assert.equal(width, Number(Math.min(40, Math.max(24, 2.8 * Math.max(...all(clue, 'cm-word').map((w) => w.length)))).toFixed(1)), `${where}: ${textOf(clue).slice(0, 60)}`);
+                wide.add(width);
+            }
+        }
+    }
+    assert.ok(wide.size > 3 && Math.max(...wide) > 35, [...wide].join(' '));
 });
 
 // ── The set's own words ─────────────────────────────────────────────────────
@@ -489,11 +578,33 @@ test('the two buttons stand on the print screen, are known to the page, and name
     assert.doesNotMatch(HUB + actions, /printPhysicalCards\('(?:once|week)'\)|generatePrintKit\(\)"/, 'the runs of the old kit are gone');
     const table = repoSource('ar-app/js/hub-i18n.js');
     for (const key of ['hub.pm.btn.printTeam', 'hub.pm.btn.printTeacher', 'hub.pm.print.generateFirst', 'hub.pm.print.making', 'hub.pm.print.loadFailed', 'hub.pm.print.perTeam',
-        'hub.pm.print.how', 'hub.pm.print.small', 'hub.pm.print.noPicture', 'hub.pm.paper.case', 'hub.pm.paper.cards', 'hub.pm.paper.shared', 'hub.pm.paper.teacher', 'hub.pm.paper.observer']) {
+        'hub.pm.print.how', 'hub.pm.print.small', 'hub.pm.paper.case', 'hub.pm.paper.cards', 'hub.pm.paper.shared', 'hub.pm.paper.teacher', 'hub.pm.paper.observer']) {
         const at = table.indexOf(`'${key}'`);
         assert.ok(at > 0, key);
         assert.match(table.slice(at, at + 700), /en: '[^']+'[\s\S]*?el: '[^']*[Ͱ-Ͽ]/, `${key}: English and Greek`);
     }
+});
+
+test('a set waits for its pictures; one that does not come stops it, as any other missing file does', async () => {
+    const wait = (images) => {
+        let late;
+        const run = new Function('setTimeout', `${fn(HUB, 'cmPicturesReady')}; return cmPicturesReady;`)((f, ms) => { assert.equal(ms, 8000); late = f; });
+        return [run({ querySelectorAll: () => images }), () => late()];
+    };
+    assert.equal(await wait([])[0], true, 'no picture to wait for');
+    assert.equal(await wait([{ complete: true }])[0], true, 'read before');
+    const two = [{ complete: false }, { complete: false }];
+    const [both] = wait(two);
+    two.forEach((img) => img.onload());
+    assert.equal(await both, true);
+    const [one] = wait(two);
+    two[0].onload(); two[1].onerror();
+    assert.equal(await one, false, 'one failed');
+    const [never, time] = wait(two);
+    two[0].onload(); time();
+    assert.equal(await never, false, 'one has not come in eight seconds');
+    // No pages then, and a word about it: no team can work without the picture.
+    assert.match(fn(HUB, 'generateCaseMats'), /const ready = await cmPicturesReady\(stage\);\s*if \(output\.dataset\.run !== run\) \{ stage\.remove\(\); return; \}\s*if \(!ready\) \{ stage\.remove\(\); cmNoSet\(\); return; \}/);
 });
 
 test('with no set on the screen a print button says what to do first, and prints nothing', () => {

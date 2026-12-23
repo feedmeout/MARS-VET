@@ -20,8 +20,8 @@
  *     (tests/unit/print-set.mjs), so what they check holds for the page too;
  * and on some of them: as PDFs, the buttons and the browser's own print command
  * give exactly these pages, on A4, and leave the page as it was; on a screen that
- * makes everything larger, the same sides; with a picture that does not come, a
- * whole set and a word about it.
+ * makes everything larger, the same sides; with a picture that does not come, no
+ * pages and a word about it.
  *
  * What the sheets say is checked without a browser
  * (tests/unit/print-set-four-sides.test.mjs, tests/unit/prescene-kit-golden.test.mjs).
@@ -36,7 +36,7 @@ test.use({ fakeFirebase: true });
 const LANGS = ['en', 'el'];
 const VERSIONS = ['ASYMMETRIC', 'SYMMETRIC'];
 /** What the note under the buttons adds when something is not as it should be. */
-const TROUBLE = /Small letters|No picture/;
+const TROUBLE = /Small letters/;
 
 /** The print screen, "Printed station kits (no app)". */
 async function openPrint(page) {
@@ -178,7 +178,7 @@ for (const lang of LANGS) {
                 expect(kinds, `${id}: four sides a station and the teacher's sheet`)
                     .toEqual([...Array.from({ length: stations }, () => ['case', 'report', second, second]).flat(), 'teacher', 'teacher']);
                 wrong.push(...(await faults(page)).map((f) => `${id}: ${f}`));
-                await expect(page.locator('#cards-print-note'), `${id}: no built-in text needs small letters, and every picture is there`).not.toContainText(TROUBLE);
+                await expect(page.locator('#cards-print-note'), `${id}: no built-in text needs small letters`).not.toContainText(TROUBLE);
                 if (known.has(id)) {
                     const shown = await page.locator('#physical-cards-output .cm-sheet').evaluateAll((s) => s.map((x) => ({ kind: x.dataset.cm, station: x.dataset.station || '', html: x.outerHTML })));
                     expect(wordsOf(shown), `${id}: the text the tests without a browser read`).toEqual(wordsOf(await printSet(known.get(id), { lang, mechanism: version })));
@@ -283,21 +283,25 @@ test('a teacher\'s own story keeps to four sides, however much is written in it,
     expect(pdfPages(await page.pdf({ preferCSSPageSize: true })).pages).toBe(10);
 });
 
-test('a picture that does not come: the set is whole, without an empty frame, and the note names the station', async ({ page }, info) => {
+test('a picture that does not come: no set, for no team can work without it, and a word about it', async ({ page }, info) => {
     test.skip(info.project.name !== 'chromium', 'one browser is enough');
     await openPrint(page);
     await show(page, 'tourism-01');
     const [there] = await page.locator('#physical-cards-output .cm-sheet[data-cm="case"][data-station="2"] .cm-scene img').evaluateAll((i) => i.map((x) => x.src));
-    await expect(page.locator('#cards-print-note')).not.toContainText(TROUBLE);
     await page.route(there, (route) => route.abort());
-    await page.evaluate(() => { document.getElementById('physical-cards-output').replaceChildren(); });
-    // Another set in between, so that no copy of the picture is at hand.
+    // The page anew, so that no copy of the picture is at hand.
     await page.reload({ waitUntil: 'load' });
     await openPrint(page);
     await show(page, 'tourism-01');
-    await expect(page.locator('#cards-print-note')).toContainText('No picture (station 2): it did not load.');
+    await expect(page.locator('.mv-dialog-body')).toContainText('The printed set could not load all of its files.');
+    await page.locator('.mv-dialog [data-act="ok"]').click();
+    expect(await sides(page)).toEqual([]);
+    await expect(page.getByRole('button', { name: 'Print the team sheets' })).toBeHidden();
+    await expect(page.locator('#cards-scenario-select'), 'the same scenario can be chosen again').toHaveValue('');
+    // The connection is back.
+    await page.unroute(there);
+    await show(page, 'tourism-01');
     expect(await sides(page)).toHaveLength(10);
-    await expect(page.locator('#physical-cards-output .cm-scene')).toHaveCount(1);
     expect(await faults(page)).toEqual([]);
 });
 
