@@ -2,16 +2,8 @@
  * Fails against the unmodified tree: 3 of 7.
  * The paper micro-survey's retry flush does not waste its budget.
  *
- * A denied response does not block the ones behind it. flushUnsynced() stops only
- * on a timeout ("one timeout means the network is down"), not at the first failure
- * of any kind. The rule for paper_micro_surveys allows create only, so a response
- * whose create landed without an observed ack is permission-denied on every retry
- * (the case PMS_MAX_SYNC_TRIES exists for); if that sat at the head of the local
- * queue and stopped the pass, responses that had never been sent would wait
- * flushes behind it (with a Firestore fake that denies A and accepts B, B must
- * reach Firestore on flush 1). _syncToCloud resolves 'synced', 'timeout' or
- * 'failed', and the pass stops only on 'timeout', as the questionnaire's
- * flushQueue does ("a rejecting (not hanging) write keeps trying the rest").
+ * A denied response does not block the ones behind it. An unchanged retry
+ * can succeed. A timeout pauses the pass while the device is offline.
  *
  * Overlapping flushes do not double the writes or the try count. show() and the
  * window "online" listener both fire-and-forget a flush, so flushUnsynced keeps
@@ -113,7 +105,7 @@ const response = (id, tries = 0) => ({
 });
 
 test('case 1: a denied response at the head does not block the ones behind it', async () => {
-    // A's create landed without an ack (tries 1); B was never sent.
+    // A has one refusal. B still needs its first attempt.
     const r = realm((id) => (id === 'A' ? 'deny' : 'ok'));
     r.seed([response('A', 1), response('B')]);
     const sent = await r.survey.flushUnsynced();

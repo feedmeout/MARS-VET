@@ -27,10 +27,7 @@
  *
  * The "stops at the first failure" case is fixtured with a write that HANGS, not one
  * that is denied: its rationale is the timeout ("ten 10s timeouts re-learning the
- * same fact"), and a permanently-denied response at the head of the queue (the
- * create-only rule denies a retry whose create already landed) must not block every
- * response behind it. The flush stops at a timeout and walks past a rejection, as
- * flushQueue does; see flush-denied-and-overlap.test.mjs.
+ * same fact"). A refusal concerns one response and the rest still go through.
  *
  * Run via:  cd tests && npm run test:unit
  */

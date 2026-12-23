@@ -30,11 +30,7 @@ const PMS_LOCAL_KEY = 'marsvet-paper-micro-surveys';
 // marks a response synced would simply never run.
 const PMS_SYNC_TIMEOUT_MS = 10000;
 
-// A cap, because the alternative is an unbounded retry. The rule for the
-// `paper_micro_surveys` collection allows `create` but not `update`, so a
-// response whose create landed without us seeing the ack is DENIED on
-// retry — permanently unsynced and re-attempted at every station otherwise.
-// Five rejections per page load leave the local copy intact.
+// Five rejections pause retries for this page load and keep the local copy.
 const PMS_MAX_SYNC_TRIES = 5;
 
 // The teacher who owns a kiosk answer, or null.
@@ -878,7 +874,7 @@ class PaperMicroSurvey {
      * Resolves to one of three outcomes, never rejects:
      *   'synced'  — the server acknowledged the write; marked locally.
      *   'timeout' — no ack within PMS_SYNC_TIMEOUT_MS; the network is down.
-     *   'failed'  — rejected (rules, a create that already landed), or a
+     *   'failed'  — rejected by the rules, or a
      *               write that could not be started. Only a rejection counts a try.
      */
     _syncToCloud(response) {
@@ -983,12 +979,7 @@ class PaperMicroSurvey {
         for (const r of pending) {
             const outcome = await this._syncToCloud(r);
             if (outcome === 'synced') { sent++; continue; }
-            // Stop at the first TIMEOUT. One timeout means the network is
-            // down, and walking the rest would spend PMS_SYNC_TIMEOUT_MS each
-            // re-learning it — the lesson from the questionnaire's flushQueue. A rejection
-            // is a verdict on that one document (typically a create that
-            // already landed, denied on retry), not on the network, so the
-            // rest are still attempted rather than left waiting behind it.
+            // A timeout pauses the queue. A rejection concerns one answer.
             if (outcome === 'timeout') break;
         }
         return sent;

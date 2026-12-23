@@ -240,7 +240,7 @@ deny.
 | `consentRecords` | the account itself, or admin | the account itself (signed-in person, fixed shape, server time) | the account itself, same shape | admin | a student's own consent choice; kept through an erasure |
 | `pretest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
-| `paper_micro_surveys` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | 7-key lock + optional `teacherUid` + caps (**no auth**) | — | — | key-lock, owner stamp |
+| `paper_micro_surveys` | stamped teacher or admin | signed in, seven fields plus optional `teacherUid` | signed in, identical retry at the response id | — | key-lock, owner stamp |
 | `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `auth` and `isValidQuestionnaire()` | `auth` and identical document only | — | required wave items, owner stamp |
 | `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
 | `aggregates` | `auth` | teacher | teacher | teacher | — |

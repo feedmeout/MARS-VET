@@ -1170,7 +1170,8 @@ coded", never 0.
   admin-only); `create` by a signed-in caller (anonymous included), key-locked
   `hasOnly(['id','stationId','studentId','timestamp','selfSharedInfo','speakingAmount',
   'teamDiscussed','teacherUid'])` with string caps and `ownerUidOk`, two booleans and a
-  `speakingAmount` integer 1–5 (the form's radio buttons).
+  `speakingAmount` integer 1–5 (the form's radio buttons). A signed-in kiosk can
+  repeat the identical answer at its own document id after a lost acknowledgement.
 
 | Field | Type | Meaning |
 |---|---|---|
