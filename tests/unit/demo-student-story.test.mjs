@@ -392,7 +392,7 @@ test('on arrival the lines come one at a time, the next teammate shown as speaki
 // ---------------------------------------------------------------------------
 
 /** _applyWritingRoleGate with every collaborator stubbed, recording what it did. */
-function writingGate({ demo, role }) {
+function writingGate({ demo, role, closed = false }) {
     const { doc, el } = miniDom();
     const calls = [];
     const area = el();
@@ -412,6 +412,7 @@ function writingGate({ demo, role }) {
         _ensureWritingGateStyle() {}, _ensureDraftInputWired() {}, _healTeamIdFromRoster() {},
         _teamChannelKey: () => 'T001', _getEffectiveRoles() { return [this.currentRole]; },
         _revisionReadOnly: () => false,
+        _reportClosed: () => closed,
         _setWritingSurfacesReadOnly: (v) => calls.push('surfaces-readonly:' + v),
         _applyResponsePlaceholder: (v) => calls.push('placeholder-writer:' + v),
         _unsubscribeTeamDraft() {}, _subscribeTeamDraft: () => calls.push('watch'),
@@ -423,7 +424,7 @@ function writingGate({ demo, role }) {
         _writerNotInResearch: () => false,
     });
     app._applyWritingRoleGate();
-    return { app, calls, saving, banner: doc.getElementById('writing-role-gate') };
+    return { app, calls, saving, submit, banner: doc.getElementById('writing-role-gate') };
 }
 
 test('in the demo, as in class, the Recorder writes and every other role watches the form fill in', () => {
@@ -456,6 +457,22 @@ test('in the demo, as in class, the Recorder writes and every other role watches
     assert.equal(APP.indexOf('_demoVisitorWrites'), -1);
     assert.equal(APP.indexOf('_writerUnlocked'), -1);
     assert.doesNotMatch(methodSource(APP, '_isDesignatedWriter') + methodSource(APP, '_applyWritingRoleGate'), /MARSVET_DEMO/);
+});
+
+// The writer's page of a report the team had sent opened for typing again,
+// "Auto-saving as you type", and a second Submit reached nobody.
+test('a report the team has sent is closed on every page, the writer\'s too: there to read, and the button goes on', () => {
+    for (const role of ['recorder', 'navigator']) {
+        const d = writingGate({ demo: false, role, closed: true });
+        assert.ok(d.calls.includes('surfaces-readonly:true'), role);
+        assert.ok(d.calls.includes('watch'), role + ' sees it as the team\'s record has it');
+        const [icon, line] = d.banner.children[0].children;
+        assert.equal(line.textContent, 'Your team has sent the report.', role);
+        assert.match(icon.className, /micon-circle-check/);
+        assert.equal(d.banner.children.length, 1, 'one line');
+        assert.match(d.submit.innerHTML, /Continue/, role);
+        assert.equal(d.saving.style.display, 'none', 'nothing is typed, so nothing saves as they type');
+    }
 });
 
 // ---------------------------------------------------------------------------

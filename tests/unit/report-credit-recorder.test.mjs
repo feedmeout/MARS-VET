@@ -266,12 +266,13 @@ test('every page that loads an export module loads report-credit.js first', () =
 
 // ─── 5. A withdrawn device does not commit ─────────────────────────────────
 
-function lockRealm(consent) {
-    const store = new Map(consent ? [['marsvet_research_consent', JSON.stringify(consent)]] : []);
+function lockRealm(consent, kept = {}) {
+    const store = new Map(Object.entries(kept));
+    if (consent) store.set('marsvet_research_consent', JSON.stringify(consent));
     const ran = [];
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
-        localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem() {}, removeItem() {} },
+        localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v), removeItem() {} },
         document: { addEventListener() {} },
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 'ts' } } },
     };
@@ -290,7 +291,7 @@ function lockRealm(consent) {
             });
         },
     };
-    return { lock, ran };
+    return { lock, ran, store };
 }
 
 test('a device whose student has withdrawn does not commit; a consenting one does', async () => {
@@ -302,6 +303,31 @@ test('a device whose student has withdrawn does not commit; a consenting one doe
     const result = await consenting.lock.commitSubmission('T001__s__loc0', 7);
     assert.equal(result.committed, true);
     assert.equal(consenting.ran.length, 1);
+});
+
+test('a device knows which reports it made final, after a reload too; another device of the same student does not', async () => {
+    const yes = { dataCollection: true };
+    const phone = lockRealm(yes);
+    assert.equal(phone.lock.finalizedHere('T001__s__loc0', 7), false, 'not yet');
+    let during;
+    const run = phone.lock.db.runTransaction;
+    phone.lock.db.runTransaction = (fn) => { during = phone.store.get('marsvet-finalizing'); return run(fn); };
+    await phone.lock.commitSubmission('T001__s__loc0', 7);
+    assert.equal(during, '["T001__s__loc0@7"]', 'kept before the database is asked: a page closed right after still records it on its next load');
+    assert.equal(phone.lock.finalizedHere('T001__s__loc0', 7), true);
+    assert.equal(phone.lock.finalizedHere('T001__s__loc0', 8), false, 'the same station, sent again after an Undo');
+    const reloaded = lockRealm(yes, { 'marsvet-finalizing': phone.store.get('marsvet-finalizing') });
+    assert.equal(reloaded.lock.finalizedHere('T001__s__loc0', 7), true);
+    for (const kept of ['not json', '{"a":1}']) {
+        const odd = lockRealm(yes, { 'marsvet-finalizing': kept });
+        assert.equal(odd.lock.finalizedHere('T001__s__loc0', 7), false);
+        await odd.lock.commitSubmission('T001__s__loc0', 7);
+        assert.equal(odd.lock.finalizedHere('T001__s__loc0', 7), true);
+    }
+    assert.equal(lockRealm(yes).lock.finalizedHere('T001__s__loc0', 7), false, 'the tablet of the next lesson');
+    const withdrawn = lockRealm({ declined: true, dataCollection: false });
+    await withdrawn.lock.commitSubmission('T001__s__loc0', 7);
+    assert.equal(withdrawn.lock.finalizedHere('T001__s__loc0', 7), false);
 });
 
 test('the write is unchanged: the commit winner logs the one report the hub grades', () => {

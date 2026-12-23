@@ -253,6 +253,7 @@ test('Submit from that writer sends nothing and says so, without the false "Resp
         currentScenario: { id: 'tourism-02' },
         _isScenarioCompleted: () => false,
         _outsideTheLesson: () => false,
+        _reportClosed: () => false,
         _writerNotInResearch: loadMethod(APP, '_writerNotInResearch'),
         _reportNotSentText: loadMethod(APP, '_reportNotSentText', { window: { i18nT: (k, f) => f } }),
         _getWritingResponseStats: () => { throw new Error('went on to build the report'); },

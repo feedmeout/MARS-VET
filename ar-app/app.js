@@ -6185,8 +6185,9 @@ class MARSVETApp {
         submitBtn.style.cursor = '';
         const canWrite = (typeof this._isDesignatedWriter === 'function')
             ? this._isDesignatedWriter() : true;
+        const closed = typeof this._reportClosed === 'function' && this._reportClosed();
         const el = (this.currentLanguage === 'el');
-        submitBtn.innerHTML = canWrite
+        submitBtn.innerHTML = !closed && canWrite
             ? '<span class="micon micon-circle-check" aria-hidden="true"></span> <span>'
                 + (window.i18nT ? window.i18nT('writing.submitBtn', 'Submit Response') : 'Submit Response') + '</span>'
             : '<span class="micon micon-arrow-right" aria-hidden="true"></span> <span>'
@@ -6406,7 +6407,7 @@ class MARSVETApp {
      */
     _onPendingSubmissionFinalized(docId, data) {
         // Final: the station's report is sent (display state only).
-        if (typeof this._noteTeamReportSent === 'function') this._noteTeamReportSent(data, true);
+        if (typeof this._noteTeamReportSent === 'function') this._noteTeamReportSent(data, true, true);
         // A finalized doc closes the local-fallback ownership window: a
         // LATER genuine resubmission of the same location (same
         // deterministic id, after reconnect) must render the pending strip
@@ -6454,6 +6455,9 @@ class MARSVETApp {
             // Only the button is an affordance to give back — it is what lets
             // a watcher advance with the team instead of waiting on a timer.
             this._setWritingSurfacesReadOnly(true);
+            // The page says so, to the student who wrote it too.
+            const page = document.getElementById('writing-screen');
+            if (page && page.classList && page.classList.contains('active')) this._applyWritingRoleGate();
         }
 
         // The watcher's way FORWARD, not just their button back.
@@ -6546,7 +6550,16 @@ class MARSVETApp {
         // keep the marker only for an event that was actually recorded — one
         // that could not be stays uncommitted so a later finalize pass (the
         // rescue fires onFinal again on every listener init) can retry.
-        if (winnerStudentId === this.studentId && window.LA && finalizeKey &&
+        //
+        // And only the device that made it final records it. The doc names the
+        // student who won, not the device, and the listener hands every final
+        // report of the team to each device that opens the app: a student on
+        // another tablet in a later lesson recorded their earlier reports a
+        // second time, in that lesson's session.
+        const lock = window.SessionLock;
+        const wonHere = !(lock && typeof lock.finalizedHere === 'function')
+            || lock.finalizedHere(docId, data && data.version);
+        if (winnerStudentId === this.studentId && wonHere && window.LA && finalizeKey &&
             window.MARSVET_SESSION_OVER !== true) {
             // The marker is taken FIRST. Final docs are never deleted, so the
             // rescue replays the key on every later page load of the winner's
@@ -8475,10 +8488,11 @@ class MARSVETApp {
      * station's phase notices stop there too (_phaseNoticeText), and one
      * already up goes. The listener tells it again at every start of the app,
      * so a later lesson knows a report the team sent itself
-     * (_reopenReportFromEarlierLesson). Nothing is written.
+     * (_reopenReportFromEarlierLesson). `final`: its Undo has passed, and it
+     * stays as it is (_reportClosed). Nothing is written.
      * @private
      */
-    _noteTeamReportSent(data, sent) {
+    _noteTeamReportSent(data, sent, final = false) {
         try {
             if (!data || !data.scenarioId || typeof this._writingSubmitKeyFor !== 'function') return;
             const key = this._writingSubmitKeyFor(data.scenarioId, data.locationIndex);
@@ -8486,6 +8500,9 @@ class MARSVETApp {
             this._teamReportsSent = this._teamReportsSent || new Set();
             if (sent) this._teamReportsSent.add(key);
             else this._teamReportsSent.delete(key);
+            this._teamReportsFinal = this._teamReportsFinal || new Set();
+            if (final) this._teamReportsFinal.add(key);
+            else this._teamReportsFinal.delete(key);
             if (sent && this._reportSentHere()) this._hidePhaseNotice();
         } catch (e) { /* a notice is a courtesy: it must never break a submission */ }
     }
@@ -11124,12 +11141,29 @@ class MARSVETApp {
         }
     }
 
-    /** One line with the pen icon, built as nodes (no markup from text). @private */
-    _penLine(text, css) {
+    /**
+     * Is the report of the station on screen closed? The team sent it itself
+     * and its Undo has passed, so the server keeps it as it was sent
+     * (firestore.rules, pendingSubmissions). The writer's page used to open for
+     * typing again, "Auto-saving as you type", and a second Submit reached
+     * neither Grading nor the research data. Now the page shows the report to
+     * read, says that it is sent, and its button goes on. A report that a
+     * lesson's end handed in is not closed: a later lesson goes on with it
+     * (_reopenReportFromEarlierLesson).
+     * @private
+     */
+    _reportClosed() {
+        if (this._revisionReadOnly()) return false;   // read-only by its own rule
+        const key = this._writingSubmitKey();
+        return !!(key && this._teamReportsFinal && this._teamReportsFinal.has(key));
+    }
+
+    /** One line with an icon, the pen by default, built as nodes (no markup from text). @private */
+    _penLine(text, css, name = 'square-pen') {
         const row = document.createElement('div');
         row.style.cssText = css;
         const icon = document.createElement('span');
-        icon.className = 'micon micon-square-pen';
+        icon.className = 'micon micon-' + name;
         icon.setAttribute('aria-hidden', 'true');
         const words = document.createElement('span');
         words.textContent = text;
@@ -12445,7 +12479,8 @@ class MARSVETApp {
         // The demo (the open demo and its camera stations) follows the same
         // rule: a visitor who holds the Recorder's role writes, any other role
         // watches the simulated Recorder fill the form in (js/demo-mode.js, 7.).
-        const canWrite = this._isDesignatedWriter();
+        const closed = this._reportClosed();
+        const canWrite = this._isDesignatedWriter() && !closed;
         const el = (this.currentLanguage === 'el');
         // A watcher types nothing, so nothing saves as they type: the strip's
         // "Auto-saving as you type" is the writer's line only, as the box's
@@ -12517,8 +12552,9 @@ class MARSVETApp {
             return;
         }
 
-        // Not the writer: the form stays fully visible but read-only,
-        // mirroring the writer's typing live; Submit is relabelled Continue.
+        // Not the writer, or the report is sent: the form stays fully visible
+        // but read-only, mirroring the team's draft (the writer's typing live,
+        // the report as it was sent); Submit is relabelled Continue.
         if (writingArea) {
             const priorSeatNote = document.getElementById('writing-seat-note');
             if (priorSeatNote) priorSeatNote.remove();
@@ -12543,13 +12579,16 @@ class MARSVETApp {
             // the app hands the seat on by itself.
             const seat = this._seatHolder();
             const who = this._roleLabel(seat && seat !== 'recorder' ? seat : 'recorder');
-            const lead = el
-                ? 'Ο ' + who + ' γράφει. Πες του τι βρήκες.'
-                : 'The ' + who + ' is writing. Tell them what you found.';
-            banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;'));
+            const lead = closed
+                ? window.i18nT('writing.reportSent', 'Your team has sent the report.')
+                : el
+                    ? 'Ο ' + who + ' γράφει. Πες του τι βρήκες.'
+                    : 'The ' + who + ' is writing. Tell them what you found.';
+            banner.appendChild(this._penLine(lead, 'display:flex; align-items:center; gap:8px; font-size:0.95rem; line-height:1.45; font-weight:600;',
+                closed ? 'circle-check' : 'square-pen'));
             // Not in the research: why this student watches, on their own
             // device only.
-            if (this.teamId && this._collectionWithdrawn()) {
+            if (!closed && this.teamId && this._collectionWithdrawn()) {
                 const why = document.createElement('p');
                 why.style.cssText = 'margin:6px 0 0; font-size:0.9rem; line-height:1.45;';
                 why.textContent = window.i18nT('writing.notInResearchWatcher',
@@ -13141,7 +13180,10 @@ class MARSVETApp {
     // _rehydrateStructuredFromText); LOW scaffolding mirrors the flat text
     // into the textarea.
     _applyDraftToReadOnlyForm(data) {
-        if (this._isDesignatedWriter()) return;   // watchers only
+        // Not over what is being written. On the writer's page of a sent report
+        // (_reportClosed) their own copy stays where the team's record is empty.
+        if (this._isDesignatedWriter()
+            && !(this._reportClosed() && data && String(data.text || '').trim())) return;
         // Never replay a broadcast from another location/scenario into the current
         // form (e.g. a stale _lastDraftData after advancing to the next
         // location — the fresh template must stay blank until the Recorder
@@ -15711,8 +15753,9 @@ class MARSVETApp {
         // Recorder-only writing: a non-Recorder role does not submit the team
         // response — the Recorder does. Their "Continue" button just advances
         // past the writing step without creating a competing team submission.
+        // So does the writer's own once the report is sent (_reportClosed).
         // The lesson's end moves nobody on.
-        if (!this._isDesignatedWriter()) {
+        if (!this._isDesignatedWriter() || this._reportClosed()) {
             if (!isAutoSubmit) this.proceedAfterWriting();
             return;
         }
@@ -17790,6 +17833,14 @@ class MARSVETApp {
                 // the scorer with zero requirements and fell into the
                 // length-only 50%-cap fallback.
                 this._initCasesForScenario(this.currentScenario);
+                // The collaboration panels too (styles and listeners): only
+                // startScenario() and a boot that knows the role brought them,
+                // so a student whose lesson opened by id drew the "Report
+                // check" after Submit as a bare list, its words run together,
+                // until the page loaded again. init() is idempotent.
+                if (window.CollabUI && this.collaborationEnabled) {
+                    window.CollabUI.init(this.currentRole);
+                }
                 // Arm the LEARNING-ANALYTICS session too. The by-id path —
                 // live-session drop-in, mid-scene reload resume, QR jump — is
                 // how every live class actually enters a scenario, and it

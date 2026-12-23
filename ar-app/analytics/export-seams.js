@@ -1716,6 +1716,29 @@
             flag: null
         },
         notFolded: 'No correction is applied. Where detection finds two reports, take the earlier one.'
+    }, {
+        id: 'REPORT-RECORDED-ONCE',
+        metric: 'writing_submission and the location_consensus beside it: their counts, and the totals of reports and ' +
+            'words built from them',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that the team sent itself, with Submit, is recorded by the student whose device made it ' +
+            'final. Every device of the team is told of it at each start of the app, and it was recognised by the ' +
+            'student alone: when the same student opened the app on another device, or on one whose data had been ' +
+            'cleared, the report was recorded once more, in the session and at the time of that day. Now only the ' +
+            'device that made it final records it. The writer\'s page of such a report is closed from then on; before, ' +
+            'it took more typing, which reached nobody.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two or more writing_submission events with the same data.pendingSubmissionId and the same text. The ' +
+            'earliest is the report; each later one is a repeat, with a location_consensus of the same station and ' +
+            'session within a second of it.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Leave the repeats that detection finds out of counts of reports and words.'
     }],
     };
     }
