@@ -1154,7 +1154,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 - **`sessions`** `where endTime == null`, plus `where teacherUid == uid` for
   non-admins. Each doc is a student's LA session; docs group into team cards keyed
   `teamName || doc id` (`updateGroup`). `_sessionBelongsToCurrentClass`
-  filters by identity first (classCode/classId), then by time with a 10-minute
+  checks the teacher and lesson code first. Where the code is missing, it uses
+  the class id, then time with a 10-minute
   clock-skew tolerance — so a lagging school tablet does not erase a present
   student and a concurrent second class does not leak in.
 - **`events`** ordered desc, limit 100, plus the teacherUid scope. Feeds the

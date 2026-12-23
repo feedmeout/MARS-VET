@@ -540,12 +540,9 @@ const Dashboard = {
                     const data = { id: change.doc.id, ...change.doc.data() };
 
                     if (!this._sessionBelongsToCurrentClass(data)) {
-                        // Stale session from another class / earlier run —
-                        // also clean it up if it was previously added.
-                        const groupKey = data.teamName || data.id;
-                        if (change.type === 'removed' || this.groups[groupKey]) {
-                            this.removeGroup(groupKey);
-                        }
+                        // Only the member previously seen here can have left.
+                        const previous = this._sessionTeam[data.id];
+                        if (previous) this.removeSession({ ...data, teamName: previous });
                         return;
                     }
 
@@ -559,8 +556,8 @@ const Dashboard = {
                         // The wrong key, and the wrong unit.
                         //
                         // Groups are keyed by `teamName || id` everywhere they
-                        // are created and looked up — including the stale
-                        // branch fifteen lines above, which gets it right.
+                        // are created and looked up — including the map
+                        // that tracks each session by id.
                         // The 'removed' branch passed the raw doc id, so removeGroup
                         // deleted this.groups[<docId>], which never exists:
                         // a session leaving the endTime==null query left its
@@ -1179,19 +1176,16 @@ const Dashboard = {
         // INCLUDES a second class the same teacher runs concurrently, because
         // those sessions also started after the cutoff.
         //
-        // Identity first. la-module stamps classCode and classId onto every
-        // session doc from the join blob, so when either side carries one the
-        // answer is definitive and no clock is consulted.
+        // A class keeps its id across lessons. The join code identifies the lesson.
         const claimed = this.classSession;
-        const sameCode = sessionData.classCode && claimed.classCode &&
-            String(sessionData.classCode) === String(claimed.classCode);
-        const sameClassId = sessionData.classId && claimed.classId &&
-            String(sessionData.classId) === String(claimed.classId);
-        if (sameCode || sameClassId) return true;
-        // A session that names a DIFFERENT class is not ours, whatever its
-        // clock says — the check here is the concurrent-class half of the fix.
-        if ((sessionData.classCode && claimed.classCode) ||
-            (sessionData.classId && claimed.classId)) return false;
+        if (sessionData.teacherUid && claimed.teacherId && claimed.teacherId !== 'unknown' &&
+            sessionData.teacherUid !== claimed.teacherId) return false;
+        if (sessionData.classCode && claimed.classCode) {
+            return String(sessionData.classCode) === String(claimed.classCode);
+        }
+        if (sessionData.classId && claimed.classId) {
+            return String(sessionData.classId) === String(claimed.classId);
+        }
 
         // Neither side carries an identity (a student who started outside any
         // live class session, or a legacy doc). Fall back to time — but with a

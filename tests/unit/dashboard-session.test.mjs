@@ -438,3 +438,74 @@ test('the live answer sheet follows the saved copy, study class, reset and end, 
     assert.ok(panel.hidden);
     assert.equal(key.textContent, '');
 });
+
+function liveCards() {
+    const { D, ctx, win, localStorage } = loadDashboard();
+    const seen = {}, fields = {};
+    const field = id => fields[id] || (fields[id] = stubElement());
+    ctx.document.getElementById = field;
+    win.MarsErasure = { isErasing: doc => doc.data()._erasurePending };
+    D.teacherScope = { uid: 'teacher' };
+    D.db = {
+        collection(name) {
+            return {
+                where() { return this; }, orderBy() { return this; }, limit() { return this; },
+                doc() { return this; },
+                onSnapshot(...args) {
+                    const watch = { emit: args.find(a => typeof a === 'function') };
+                    seen[name] = watch;
+                    return () => { watch.closed = true; };
+                }
+            };
+        }
+    };
+    D.checkGroupAlerts = D.renderGroupCard = D.renderGroups = D.updateSpatialVisualization = () => {};
+    D._showTeamPanel = D.renderSpatialMarkers = D.updateSessionLockUI = D.renderActivityFeed = () => {};
+    D.addActivityItem = event => D.activityLog.push(event);
+    D.classSession = { sessionId: 'live', teacherId: 'teacher', state: 'active', classCode: 'MARS-NEW1',
+        classId: 'C01', className: 'Class A', startTime: new Date().toISOString(), durationMs: 45 * MIN };
+    D.setupRealtimeListeners();
+    const send = (target, id, fields, type = 'added') => {
+        const feed = typeof target === 'string' ? seen[target] : target;
+        feed.emit({ docChanges: () => [{ type, doc: { id, data: () => fields } }] });
+    };
+    const student = { teamName: 'Team Unity', teamId: 'T001', classId: 'C01', teacherUid: 'teacher',
+        classCode: 'MARS-NEW1', startTime: D.classSession.startTime, currentLocationIndex: 0, progressPercentage: 50 };
+    return { D, field, seen, localStorage, send, student };
+}
+
+test('the previous lesson in the same class cannot fill the new lesson with old cards and scores', () => {
+    const { D, field, send, student } = liveCards();
+    const earlier = { ...student, classCode: 'MARS-OLD1', progressPercentage: 100 };
+    send('sessions', 'earlier', earlier);
+    assert.deepEqual(Object.keys(D.groups), []);
+    assert.equal(field('kpi-avg-progress').textContent, '—');
+    send('sessions', 'here', student);
+    send('sessions', 'earlier', earlier, 'modified');
+    assert.equal(field('kpi-avg-progress').textContent, '50%');
+    assert.equal(D.groups[student.teamName].sessions.length, 1);
+    send('sessions', 'earlier', earlier, 'removed');
+    assert.equal(field('kpi-active-groups').textContent, 1);
+});
+
+test('a session from a different class never removes the team with the same name', () => {
+    const { D, field, send, student } = liveCards();
+    send('sessions', 'here', student);
+    D.selectedGroupId = student.teamName;
+    for (const change of ['added', 'modified', 'removed']) {
+        send('sessions', 'elsewhere', { ...student, classCode: 'MARS-ELSE', classId: 'C02', teamId: 'T002' }, change);
+        assert.equal(D.selectedGroupId, student.teamName);
+        assert.equal(field('kpi-active-groups').textContent, 1);
+        assert.equal(D.groups[student.teamName].sessions[0].id, 'here');
+    }
+});
+
+test('in a live lesson, the wider admin feed cannot mix in another teacher’s C01', () => {
+    const { D, send, student } = liveCards();
+    D.teacherScope.isAdmin = true;
+    D.setupRealtimeListeners();
+    send('sessions', 'other', { ...student, teacherUid: 'colleague', classCode: null });
+    assert.deepEqual(Object.keys(D.groups), []);
+    send('sessions', 'legacy', { ...student, classCode: null });
+    assert.equal(D.groups[student.teamName].sessions.length, 1);
+});
