@@ -2549,9 +2549,12 @@ const Dashboard = {
         const alertBar = document.getElementById('alert-bar');
         const alertBarInner = document.getElementById('alert-bar-inner');
         const lostSince = this._connectionLostSince();
+        const restore = this._keepLiveFocus(alertBarInner, 'kpi-alerts-card');
 
         if (activeAlerts.length === 0 && !lostSince) {
             alertBar.classList.remove('active');
+            alertBarInner.textContent = '';
+            restore();
             return;
         }
 
@@ -2583,7 +2586,6 @@ const Dashboard = {
                 <span>${T('dash.conn.lostSince', 'No connection since {time}. The teams are shown as they were then.', { time: clock })}</span>
             </div>`
             : '';
-        const restore = this._keepLiveFocus(alertBarInner, 'kpi-alerts-card');
         alertBarInner.innerHTML = lost + items + overflowChip;
         restore();
     },
@@ -5360,7 +5362,7 @@ const Dashboard = {
             const attr = modalId === 'report-dialog' ? 'data-draft' : 'data-alert-id';
             const value = opener.getAttribute(attr);
             const next = value && document.querySelector(`[${attr}="${this._cssEscape(value)}"]`);
-            (next || document.getElementById('broadcast-btn'))?.focus();
+            (next || document.getElementById(modalId === 'alert-modal' ? 'kpi-alerts-card' : 'broadcast-btn'))?.focus();
         };
     },
 

@@ -52,6 +52,20 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('dismissing the last alert removes its button from keyboard and reading order', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+    const alert = page.locator('#alert-bar').getByRole('button');
+    await alert.press('Enter');
+    await page.locator('#alert-modal .modal-footer .btn-secondary').press('Enter');
+    await expect(page.locator('#alert-bar')).not.toHaveClass(/active/);
+    await expect(alert).toHaveCount(0);
+    await expect(page.locator('#kpi-alerts-card')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#alert-modal')).toBeHidden();
+    await expect(page.locator('#attn-panel')).toBeFocused();
+});
+
 test('a live update keeps the exact team, map dot, report or alert in focus', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openDashboard(page);
