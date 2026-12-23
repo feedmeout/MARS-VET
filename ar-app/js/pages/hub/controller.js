@@ -1295,7 +1295,7 @@
         // resolve. Wired from the select's onchange (handleOtherOption).
         function handleCreateSubjectOption(select) {
             if (!select || select.value !== '__create__') return false;
-            select.selectedIndex = 0;
+            select.value = select.dataset.subject || '';
             clSwitchSubtab('subjects-manager');
             openSubjectEditor();
             return true;
@@ -4652,7 +4652,9 @@
             'hub.ce.ph.scaffLow': 'hub.ce.ph.any.scaffLow'
         };
         function applyStoryExamples() {
-            const chosen = document.getElementById('story-specialization')?.value;
+            const select = document.getElementById('story-specialization');
+            const chosen = select?.value;
+            if (select?.dataset && chosen && chosen !== '__create__') select.dataset.subject = chosen;
             const hvac = !chosen || chosen === 'hvac-refrigeration';
             document.querySelectorAll('#story-wizard [data-i18n-placeholder]').forEach(el => {
                 const own = el.dataset.example || el.getAttribute('data-i18n-placeholder');
@@ -16673,7 +16675,7 @@
 
         // Show story mode (create, edit, templates)
         async function showStoryMode(mode, keepDraft = false) {
-            if (mode === 'create' && !keepDraft && storyDraftId) {
+            if (mode === 'create' && !keepDraft && (storyDraftId || storyHeld)) {
                 if (storyWizardState() !== savedStoryState && !await mvConfirm(hubT('hub.ce.discardStory',
                     'Discard unsaved changes and start a new story?'))) return;
                 fillStoryWizard();

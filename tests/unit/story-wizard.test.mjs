@@ -588,3 +588,36 @@ test('moving a published story to another subject removes its older version from
     assert.deepEqual(hub.SCENARIOS_DATA.subject.scenarios, [shared]);
     assert.equal(hub.SCENARIOS_DATA.second.scenarios[0], shared);
 });
+
+test('Write its first story cannot silently move an unpreviewed story into the selected subject', async () => {
+    const { hub, field, prompts } = wizard();
+    const select = field('story-specialization');
+    select.options = [{ value: 'subject' }, { value: 'new-subject' }];
+    hub.hubNoteChange({ type: 'input', target: {
+        closest: key => key === '#story-wizard', matches: () => true, value: 'Cold room!'
+    } });
+    hub.mvConfirm = async msg => { prompts.push(msg); return false; };
+    await hub.startStoryFor('new-subject');
+    assert.equal(prompts.length, 1);
+    assert.equal(select.value, 'subject');
+    assert.equal(field('story-title').value, 'Cold room!');
+    hub.mvConfirm = async () => true;
+    await hub.startStoryFor('new-subject');
+    assert.equal(select.value, 'new-subject');
+    assert.equal(field('story-title').value, '');
+});
+
+test('visiting Create new subject from a story does not move it to the first subject in the menu', () => {
+    const { hub, field } = wizard();
+    const select = field('story-specialization');
+    select.id = 'story-specialization';
+    select.options = [{ value: 'first' }, { value: 'tourism' }, { value: '__create__' }];
+    Object.defineProperty(select, 'selectedIndex', { set(i) { this.value = this.options[i].value; } });
+    hub.clSwitchSubtab = () => {};
+    hub.openSubjectEditor = () => {};
+    select.value = 'tourism';
+    hub.handleOtherOption(select, 'story-specialization-other');
+    select.value = '__create__';
+    hub.handleOtherOption(select, 'story-specialization-other');
+    assert.equal(hub.collectStoryData().meta.specialization, 'tourism');
+});
