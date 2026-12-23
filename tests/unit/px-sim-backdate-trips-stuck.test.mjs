@@ -74,7 +74,7 @@ const eventsMapper = (() => {
     const start = AQ.indexOf('caches.recentEvents = [];');
     const end = AQ.indexOf('refresh();', start);
     assert.ok(start !== -1 && end > start, 'the events listener mapping moved');
-    return new Function('snap', 'caches', 'keepVisible', AQ.slice(start, end));
+    return new Function('snap', 'caches', 'keepVisible', 'session', AQ.slice(start, end));
 })();
 // The teamDrafts row mapper passed to subscribeByTeam.
 const draftMapper = (() => {
@@ -110,7 +110,7 @@ function store() {
 function verdict(st, session, now) {
     const caches = { recentEvents: [], teamDrafts: [] };
     const docs = [...st.events.entries()].map(([id, d]) => ({ id, data: () => d, get: (k) => d[k] }));
-    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs);
+    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs, session);
     caches.teamDrafts = [...st.drafts.entries()].map(([id, d]) => draftMapper({ id, data: () => d }));
     const ev = evaluators(caches, Date, Math);
     return [...ev.evalTeamStuck(session, teams, now), ...ev.evalIdleWriter(session, teams, now)]

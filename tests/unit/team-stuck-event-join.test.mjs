@@ -50,12 +50,12 @@ const mapSnapshot = (() => {
     // events below carry the erasure tag, so the guard is a pass-through here
     // — its behaviour is tested in attention-queue-erasure.test.mjs.
     // eslint-disable-next-line no-new-func
-    const run = new Function('snap', 'caches', 'keepVisible', body);
+    const run = new Function('snap', 'caches', 'keepVisible', 'session', body);
     return (docs) => {
         const caches = { recentEvents: [] };
         const snapshot = docs.map(d => ({ data: () => d, get: (k) => d[k] }));
         run({ docs: snapshot, forEach: (fn) => snapshot.forEach(fn) }, caches,
-            (s) => s.docs);
+            (s) => s.docs, {});
         return caches;
     };
 })();

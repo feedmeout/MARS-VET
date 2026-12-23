@@ -1959,6 +1959,10 @@
         // No teams resolved means no listener at all, not an unscoped one:
         // an empty cache is the honest answer, and an unscoped listener would
         // read the whole deployment to say the same thing.
+        // A team's report from a different story can arrive after the new lesson starts.
+        function sameStory(row) {
+            return !session.scenarioId || !row.scenarioId || row.scenarioId === session.scenarioId;
+        }
         var teamChunks = chunkTeamIds(teamIdsFor(session));
 
         // pendingSubmissions — drives idle-writer + submission-flagged.
@@ -1984,7 +1988,7 @@
                 finalizedAt: d.finalizedAt,
                 finalizedAtMs: finalizedAtMs,
             };
-        }, function (rows) { caches.submissions = rows; });
+        }, function (rows) { caches.submissions = rows.filter(sameStory); });
 
         // teamDrafts — the Recorder's live draft channel (app.js
         // _publishDraft writes { teamId, scenarioId, text, updatedAt } after
@@ -2025,7 +2029,7 @@
                 updatedAtMs: (typeof d.updatedAt === 'number') ? d.updatedAt : null,
             };
         }, function (rows) {
-            caches.teamDrafts = rows;
+            caches.teamDrafts = rows.filter(sameStory);
             state.draftsLoaded = true;
             // The live dashboard's cards read the drafts (getTeamDrafts).
             try {
@@ -2061,6 +2065,7 @@
                             // students — record it (with its team, when the
                             // event names one) for client_errors attribution,
                             // BEFORE the team guard below drops team-less docs.
+                            if (d.classSessionId && session.sessionId && d.classSessionId !== session.sessionId) return;
                             if (d.sessionId) {
                                 sessionTeams[d.sessionId] = d.teamId ||
                                     (d.data && (d.data.teamId || d.data.team_id)) ||
