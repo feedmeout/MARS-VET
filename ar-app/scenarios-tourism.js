@@ -10123,7 +10123,7 @@ window.SCENARIOS_DATA["tourism"] = {
                   ],
                   "expectedDiagnosis": {
                     "en": "Ms Brennan's review of 16 May, 10:12, scores the stay 4/10 and makes four complaints: the wait for the room, the bathroom, the breakfast buffet and a €46 dinner on her bill. The public reply is due within 72 hours.",
-                    "el": "Η κριτική της κας Brennan στις 16 Μαΐου, 10:12, βάζει στη διαμονή 4/10 και κάνει τέσσερα παράπονα: την αναμονή για το δωμάτιο, το μπάνιο, τον μπουφέ πρωινού και ένα δείπνο €46 στον λογαριασμό της. Η δημόσια απάντηση πρέπει να δοθεί μέσα σε 72 ώρες."
+                    "el": "Στις 16 Μαΐου, 10:12, η κα Brennan βαθμολόγησε τη διαμονή με 4/10 και ανέφερε τέσσερα παράπονα: την αναμονή για το δωμάτιο, το μπάνιο, τον μπουφέ πρωινού και ένα δείπνο €46 στον λογαριασμό της. Η δημόσια απάντηση πρέπει να δοθεί μέσα σε 72 ώρες."
                   },
                   "reportFieldKey": "review_summary",
                   "required": true,
@@ -10632,7 +10632,6 @@ window.SCENARIOS_DATA["tourism"] = {
                           "mistake",
                           "error",
                           "wrong",
-                          "350",
                           "transpos"
                         ],
                         "el": [
@@ -10640,7 +10639,6 @@ window.SCENARIOS_DATA["tourism"] = {
                           "επιστροφ",
                           "λαθ",
                           "λανθασμ",
-                          "350",
                           "αντιμετατεθ"
                         ]
                       },
@@ -10795,8 +10793,8 @@ window.SCENARIOS_DATA["tourism"] = {
                     "el": "Πρόγραμμα ορόφων, 12 Μαΐου: 4 από τις 6 σε υπηρεσία"
                   },
                   "observationPrompt": {
-                    "en": "Mark the housekeeping roster for 12 May. Count the room attendants planned and on duty, and check the cover column.",
-                    "el": "Σημειώστε το πρόγραμμα του τμήματος ορόφων για τις 12 Μαΐου. Μετρήστε τις καμαριέρες που είχαν προγραμματιστεί και όσες ήταν σε υπηρεσία, και ελέγξτε τη στήλη κάλυψης."
+                    "en": "Mark the housekeeping roster for 12 May. Count the room attendants planned and on duty, and check the cover line.",
+                    "el": "Σημειώστε το πρόγραμμα του τμήματος ορόφων για τις 12 Μαΐου. Μετρήστε τις καμαριέρες που είχαν προγραμματιστεί και όσες ήταν σε υπηρεσία και ελέγξτε τη γραμμή κάλυψης."
                   },
                   "position": {
                     "x": -0.3,
@@ -11100,7 +11098,7 @@ window.SCENARIOS_DATA["tourism"] = {
                     "el": "Το αρχείο μου δείχνει ότι ο υπάλληλος του πρωινού πήγε στους Argolida Walkers στις 09:10."
                   },
                   "keyDetail": {
-                    "en": "Their coffee break was booked two weeks ahead; nobody planned staff.",
+                    "en": "Their coffee break was booked two weeks ahead; no cover was planned.",
                     "el": "Το διάλειμμα καφέ τους κλείστηκε δύο εβδομάδες νωρίτερα, χωρίς πρόβλεψη προσωπικού."
                   },
                   "emotionalTone": "frustrated_honest",
@@ -11214,7 +11212,9 @@ window.SCENARIOS_DATA["tourism"] = {
                           "understaff",
                           "four attendants",
                           "4 attendants",
-                          "work of six"
+                          "work of six",
+                          "4 of 6",
+                          "agency contract had run out"
                         ],
                         "el": [
                           "επιθεωρ",
@@ -11223,7 +11223,9 @@ window.SCENARIOS_DATA["tourism"] = {
                           "ελλειψ",
                           "καλυψ",
                           "υποστελεχ",
-                          "τεσσερις καμαριερ"
+                          "τεσσερις καμαριερ",
+                          "4 από τις 6",
+                          "4 από 6"
                         ]
                       },
                       "hint": {
@@ -11265,7 +11267,9 @@ window.SCENARIOS_DATA["tourism"] = {
                           "wrong room",
                           "pending",
                           "unsigned",
-                          "no signature"
+                          "no signature",
+                          "Wrong charge",
+                          "transposed"
                         ],
                         "el": [
                           "350",
@@ -11273,7 +11277,9 @@ window.SCENARIOS_DATA["tourism"] = {
                           "46",
                           "λαθος δωματιο",
                           "εκκρεμ",
-                          "χωρις υπογραφ"
+                          "χωρις υπογραφ",
+                          "Λάθος χρέωση",
+                          "αντιμετατέθηκαν"
                         ]
                       },
                       "hint": {
@@ -11308,7 +11314,8 @@ window.SCENARIOS_DATA["tourism"] = {
                           "staff",
                           "cover",
                           "shortage",
-                          "short"
+                          "short",
+                          "understaffed"
                         ],
                         "el": [
                           "προσωπικ",
@@ -11362,7 +11369,8 @@ window.SCENARIOS_DATA["tourism"] = {
                         "el": [
                           "γενικ",
                           "kostakis",
-                          "κωστακ"
+                          "κωστακ",
+                          "ΓΔ"
                         ]
                       },
                       "hint": {
@@ -11416,7 +11424,8 @@ window.SCENARIOS_DATA["tourism"] = {
                           "2 hours",
                           "two hours",
                           "call",
-                          "manager"
+                          "manager",
+                          "Front Office Mgr"
                         ],
                         "el": [
                           "εντυπ",
@@ -11668,11 +11677,11 @@ window.SCENARIOS_DATA["tourism"] = {
             "feedbackByOptionId": {
               "opt_refund_and_night": {
                 "en": "Mr Kostakis signs the voucher. 'The refund puts right what we took from her. The night is our apology for the rest. Send both today, and send them privately.'",
-                "el": "Ο κ. Κωστάκης υπογράφει τη δωροεπιταγή. «Η επιστροφή διορθώνει ό,τι της πήραμε. Η διανυκτέρευση είναι η συγγνώμη μας για τα υπόλοιπα. Στείλτε και τα δύο σήμερα, και στείλτε τα ιδιωτικά.»"
+                "el": "Ο κ. Κωστάκης υπογράφει τη δωροεπιταγή. «Η επιστροφή διορθώνει τη λάθος χρέωση. Η διανυκτέρευση είναι η συγγνώμη μας για τα υπόλοιπα. Στείλτε και τα δύο σήμερα, και στείλτε τα ιδιωτικά.»"
               },
               "opt_public_discount": {
-                "en": "Mr Kostakis frowns. 'A discount code in public invites every unhappy reader to ask for one. Recovery goes to the guest privately, and her €46.00 is still sitting on her card.'",
-                "el": "Ο κ. Κωστάκης συνοφρυώνεται. «Ένας κωδικός έκπτωσης δημόσια καλεί κάθε δυσαρεστημένο αναγνώστη να ζητήσει κι εκείνος. Η αποκατάσταση πηγαίνει στην επισκέπτρια ιδιωτικά, και τα €46,00 της είναι ακόμη χρεωμένα στην κάρτα της.»"
+                "en": "Mr Kostakis frowns. 'A discount code in public invites every unhappy reader to ask for one. Recovery goes to the guest privately, and she is still owed €46.00.'",
+                "el": "Ο κ. Κωστάκης συνοφρυώνεται. «Ένας κωδικός έκπτωσης δημόσια καλεί κάθε δυσαρεστημένο αναγνώστη να ζητήσει κι εκείνος. Της στέλνουμε την προσφορά ιδιωτικά, και τα €46,00 της είναι ακόμη χρεωμένα στην κάρτα της.»"
               },
               "opt_refund_only": {
                 "en": "Mr Kostakis taps the roster. 'Paying back a charge she never owed is not a gesture; it only corrects our mistake. The room, the bathroom and the breakfast still need an apology she can feel.'",
@@ -11725,8 +11734,8 @@ window.SCENARIOS_DATA["tourism"] = {
             ],
             "correctAnswer": "opt_no_cover",
             "explanation": {
-              "en": "Housekeeping worked with four attendants instead of six and no cover, and F&B moved its only spare attendant to a coffee break. In both departments the plan had no cover for missing staff, so checks were dropped.",
-              "el": "Το τμήμα ορόφων δούλεψε με τέσσερις καμαριέρες αντί για έξι και χωρίς κάλυψη, και το F&B μετακίνησε τον μόνο διαθέσιμο υπάλληλό του για να εξυπηρετήσει ένα διάλειμμα καφέ. Και στα δύο τμήματα το πρόγραμμα δεν είχε κάλυψη για το προσωπικό που έλειπε, οπότε οι έλεγχοι παραλείφθηκαν."
+              "en": "Housekeeping worked with four attendants instead of six and no cover, and F&B moved the breakfast attendant to a coffee break. In both departments the plan had no cover for missing staff, so checks were dropped.",
+              "el": "Το τμήμα ορόφων δούλεψε με τέσσερις καμαριέρες αντί για έξι και χωρίς κάλυψη, και το F&B μετακίνησε τον υπάλληλο του πρωινού για να εξυπηρετήσει ένα διάλειμμα καφέ. Και στα δύο τμήματα το πρόγραμμα δεν είχε κάλυψη για το προσωπικό που έλειπε, οπότε οι έλεγχοι παραλείφθηκαν."
             },
             "feedbackByOptionId": {
               "opt_no_cover": {
