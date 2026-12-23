@@ -270,7 +270,7 @@ test('8. another station picked while a scene is published or deleted is left al
     pick(t.ctx, 'another-story');
     await out;
     assert.equal(t.loc().customSceneId, SCENE_ID);
-    t.ctx.sbState = { ...t.ctx.sbState, scenarioId: SCN, locationId: LOC, existing: true };
+    t.ctx.sbState = { ...t.ctx.sbState, scenarioId: SCN, locationId: LOC, existing: true, publishedAt: true };
     const gone = t.del();
     pick(t.ctx, 'another-story');
     await gone;
@@ -373,3 +373,47 @@ for (const action of ['save', 'del']) {
         assert.equal(r.mode.status.kind, 'success');
     });
 }
+
+test('Publish asks before replacing another device’s newer picture, even on a second simultaneous edit', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID, asked = [];
+    await r.save();
+    const update = stamp => r.store.set(path, { ...r.store.get(path), image: 'other ' + stamp, updatedAt: stamp });
+    update('two');
+    r.ctx.mvConfirm = async message => {
+        asked.push(message);
+        if (asked.length === 1) { update('three'); return true; }
+        return false;
+    };
+    await r.save();
+    assert.equal(asked.length, 2);
+    assert.match(asked[0], /changed elsewhere/i);
+    assert.equal(r.store.get(path).image, 'other three');
+    assert.notEqual(r.mode.status.kind, 'success');
+    r.ctx.mvConfirm = async () => true;
+    await r.save();
+    assert.match(r.store.get(path).image, /^data:/);
+    assert.equal(r.mode.status.kind, 'success');
+});
+
+test('first publish from an empty station cannot silently replace a new photo from another device', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID;
+    r.store.set(path, { updatedAt: 'new', image: 'the new photo' });
+    r.ctx.mvConfirm = async () => false;
+    await r.save();
+    assert.equal(r.store.get(path).image, 'the new photo');
+    assert.equal(r.ctx.sbState.existing, false);
+});
+
+test('a picture replaced while the Delete question is open stays attached to the story', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID;
+    await r.save();
+    r.ctx.mvConfirm = async () => {
+        r.store.set(path, { ...r.store.get(path), updatedAt: 'two', image: 'the new photo' });
+        return true;
+    };
+    await r.del();
+    assert.equal(r.store.get(path)?.image, 'the new photo');
+    assert.equal(r.loc().customSceneId, SCENE_ID);
+    assert.equal(r.mode.status.kind, 'error');
+    assert.match(r.mode.status.text, /reopen/i);
+});

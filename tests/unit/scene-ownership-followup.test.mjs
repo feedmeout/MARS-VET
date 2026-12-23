@@ -284,10 +284,11 @@ test('publishing retires the author\'s own pre-fix copy', () => {
     assert.match(code, /await sbRetireOwnLegacyScene\(sbOwnerUid, saving\);/,
         'an edit-and-save of a pre-fix scene must migrate, not duplicate');
     const save = HUB.indexOf('async function sbSaveScene');
-    const set = HUB.indexOf("tx.set(db.collection('customScenes').doc(sceneDoc.id), sceneDoc)", save);
+    const ref = HUB.indexOf("const sceneRef = db.collection('customScenes').doc(sceneDoc.id)", save);
+    const set = HUB.indexOf('tx.set(sceneRef, sceneDoc)', ref);
     const retire = HUB.indexOf('sbRetireOwnLegacyScene(sbOwnerUid, saving)', save);
-    const committed = HUB.indexOf('}), HUB_SAVE_TIMEOUT_MS);', set);
-    assert.ok(set !== -1 && committed > set && retire > committed,
+    const committed = HUB.indexOf('await hubWithTimeout(db.runTransaction(publish), HUB_SAVE_TIMEOUT_MS);', set);
+    assert.ok(ref > save && set > ref && committed > set && retire > committed,
         'retire only AFTER the owned copy is safely written');
 });
 

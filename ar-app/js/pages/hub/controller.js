@@ -5080,6 +5080,9 @@
                         sbState.imageW = doc.imageW || 0;
                         sbState.imageH = doc.imageH || 0;
                         sbState.existing = true;
+                        if (doc.id === CustomScenes.docIdFor(scenarioId, locationId, customScenarioOwnerUid())) {
+                            opened.publishedAt = doc.updatedAt || true;
+                        }
                         sbState.hotspots = (doc.hotspots || []).map(h => ({
                             n: h.n,
                             x: Number(h.x), y: Number(h.y),
@@ -6387,7 +6390,12 @@
                 // The photo and its points belong together. Retry on the latest
                 // story if another station or the answer key changes meanwhile.
                 const storyRef = db.collection('customScenarios').doc(sbSaveDocId);
-                const full = await hubWithTimeout(db.runTransaction(async tx => {
+                const sceneRef = db.collection('customScenes').doc(sceneDoc.id);
+                let expected = saving.publishedAt || null;
+                const publish = async tx => {
+                    const photo = await tx.get(sceneRef);
+                    const current = photo.exists ? photo.data().updatedAt || true : null;
+                    if (current !== expected) return { conflict: current };
                     const stored = await tx.get(storyRef);
                     // Reset removes the copy. A list in another tab can still hold it.
                     const scenario = stored.exists ? stored.data() : hubReadyStories.get(saving.scenarioId);
@@ -6423,13 +6431,27 @@
                         }
                     });
                     if (Object.keys(persp).length) loc.content.narrativePerspectives = persp;
-                    tx.set(db.collection('customScenes').doc(sceneDoc.id), sceneDoc);
+                    tx.set(sceneRef, sceneDoc);
                     tx.set(storyRef, {
                         ...full, ownerUid: sbOwnerUid, updatedBy: sbOwnerUid,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
-                    return full;
-                }), HUB_SAVE_TIMEOUT_MS);
+                    return { full };
+                };
+                let full;
+                for (;;) {
+                    const result = await hubWithTimeout(db.runTransaction(publish), HUB_SAVE_TIMEOUT_MS);
+                    if (result.full) { full = result.full; break; }
+                    if (sbState !== saving) return;
+                    const replace = await mvConfirm(sbT('hub.sb.replace',
+                        'This scene changed elsewhere. Replace the latest picture and points with yours?'), {
+                        danger: true, okText: sbT('hub.ee.replace', 'Replace'), cancelText: sbT('hub.common.cancel', 'Cancel')
+                    });
+                    if (sbState !== saving) return;
+                    if (!replace) { sbStatus(''); return; }
+                    expected = result.conflict;
+                }
+                saving.publishedAt = sceneDoc.updatedAt || true;
                 await sbRetireOwnLegacyScene(sbOwnerUid, saving);
 
                 CustomScenes.clearCache();
@@ -6527,6 +6549,10 @@
                 const storyRef = db.collection('customScenarios').doc(sbUnwireDocId);
                 const result = await hubWithTimeout(db.runTransaction(async tx => {
                     const _ownedSnap = await tx.get(db.collection('customScenes').doc(sceneId));
+                    const current = _ownedSnap.exists ? _ownedSnap.data().updatedAt || true : null;
+                    if (current !== (deleting.publishedAt || null)) {
+                        throw new Error(sbT('hub.sb.err.changed', 'The scene changed elsewhere. Reopen this station to check the picture before deleting it.'));
+                    }
                     const _targetId = (_ownedSnap && _ownedSnap.exists)
                         ? sceneId
                         : CustomScenes.docIdFor(scenarioId, locationId);
@@ -6564,6 +6590,7 @@
                 pmPrintChanged();
                 if (sbState === deleting) {
                     sbState.existing = false;
+                    sbState.publishedAt = null;
                     sbState.image = '';
                     sbState.hotspots = [];
                     sbState.objects = [];

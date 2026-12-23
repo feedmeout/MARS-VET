@@ -157,9 +157,9 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
 // Built lazily so only the cases that need them pay for it.
 const withoutBound = src => {
     const start = 'await hubWithTimeout(db.runTransaction(';
-    const end = '}), HUB_SAVE_TIMEOUT_MS);';
+    const end = '), HUB_SAVE_TIMEOUT_MS);';
     assert.ok(src.includes(start) && src.includes(end), 'the transaction has a timeout');
-    return src.replace(start, 'await db.runTransaction(').replace(end, '});');
+    return src.replace(start, 'await db.runTransaction(').replace(end, ');');
 };
 const oldSaveFn = () => withoutBound(SAVE_FN);
 const oldDeleteFn = () => withoutBound(DELETE_FN);
