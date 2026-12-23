@@ -38,7 +38,7 @@ function fakeElement(tag) {
 }
 
 /** The three real methods on one holder, against a one-node fake DOM. */
-function manager() {
+function manager(app) {
     const body = fakeElement('body');
     const head = fakeElement('head');
     const document = {
@@ -53,8 +53,8 @@ function manager() {
         method(OM, 'showUpdateAvailable'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func
-    const m = new Function('document', 'setTimeout', 'getComputedStyle',
-        `return ({ ${src} });`)(document, () => {}, () => ({ position: 'fixed' }));
+    const m = new Function('document', 'setTimeout', 'getComputedStyle', 'window',
+        `return ({ ${src} });`)(document, () => {}, () => ({ position: 'sticky' }), { app });
     m._statesT = (k, f) => f;
     m.updateOfflineIndicator = () => {};
     return { m, body };
@@ -76,6 +76,14 @@ test('the "Back online" toast is announced', () => {
     assert.ok(toast);
     assert.equal(toast.attrs.role, 'status');
     assert.equal(toast.attrs['aria-live'], 'polite');
+});
+
+test('reconnecting with an unsaved draft asks the writer to save again', () => {
+    const { m, body } = manager({ _draftSaveFailed: true });
+    m.showReconnectedMessage();
+    const toast = body.children.find((c) => c.className === 'reconnected-message');
+    const text = toast.children.map((c) => c.textContent).join('') || toast.textContent || toast.innerHTML;
+    assert.match(text, /save your draft again/i);
 });
 
 test('the update banner is announced', () => {
