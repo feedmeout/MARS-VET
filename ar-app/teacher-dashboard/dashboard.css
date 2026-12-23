@@ -379,6 +379,7 @@ body {
 
 .alert-bar.active {
     --alert-bar-height: 48px;
+    height: auto;
 }
 
 /* The 48px override above is scoped to the bar's own subtree — the sibling
@@ -392,10 +393,12 @@ body {
 
 .alert-bar-inner {
     display: flex;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     align-items: center;
-    gap: 12px;
-    padding: 0 24px;
-    height: 48px;
+    gap: 6px 12px;
+    padding: 6px 24px;
+    min-height: var(--alert-bar-height);
     animation: slideIn 0.3s ease;
 }
 

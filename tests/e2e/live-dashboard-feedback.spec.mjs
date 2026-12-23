@@ -52,6 +52,27 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('the offline warning and live alerts show the whole message as text grows', async ({ page, context }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await context.setOffline(true);
+    const strip = page.locator('#alert-bar');
+    await expect(strip).toContainText('Χωρίς σύνδεση από', { timeout: 15000 });
+    for (const width of [320, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect.poll(() => strip.evaluate(el => {
+            const box = el.getBoundingClientRect();
+            return box.bottom <= document.querySelector('main').getBoundingClientRect().top + 1 &&
+                el.scrollWidth <= el.clientWidth && [...el.querySelectorAll('.alert-item')].every(item => {
+                    const r = item.getBoundingClientRect();
+                    return r.top >= box.top && r.bottom <= box.bottom;
+                });
+        })).toBe(true);
+    }
+});
+
 test('dismissing the last alert removes its button from keyboard and reading order', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openDashboard(page);

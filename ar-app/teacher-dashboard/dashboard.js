@@ -188,9 +188,16 @@ const Dashboard = {
         // A fixed two-line header can cover the first teams at large text sizes.
         if (typeof ResizeObserver === 'function') {
             const header = document.querySelector('.dashboard-header');
-            if (header) new ResizeObserver(() => {
-                header.classList.toggle('wrapped', header.offsetHeight > parseFloat(getComputedStyle(header).minHeight));
-            }).observe(header);
+            const bar = document.getElementById('alert-bar');
+            if (header && bar) {
+                const observer = new ResizeObserver(() => {
+                    const tall = header.offsetHeight > parseFloat(getComputedStyle(header).minHeight);
+                    const notices = bar.offsetHeight > parseFloat(getComputedStyle(bar).getPropertyValue('--alert-bar-height'));
+                    header.classList.toggle('wrapped', tall || notices);
+                });
+                observer.observe(header);
+                observer.observe(bar);
+            }
         }
 
         // Initialize Firebase
