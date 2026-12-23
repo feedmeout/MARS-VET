@@ -25,7 +25,7 @@
  *
  * Run via:  cd tests && npm run test:unit
  */
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { mkdtempSync, readFileSync, readdirSync, statSync, renameSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -142,8 +142,11 @@ function seed() {
     return s;
 }
 
+const folders = [];
+after(() => { for (const d of folders) rmSync(d, { recursive: true, force: true }); });
 function folder() {
     const d = mkdtempSync(join(tmpdir(), 'mv-backup-'));
+    folders.push(d);
     return join(d, 'backup');
 }
 function io(db, extra = {}) {
