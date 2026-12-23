@@ -42,8 +42,32 @@ const scene = (id, loc) => SCENES[id][loc];
 const picture = (id, loc) => read(story(id).locations[loc].sceneImage);
 
 function ring(v) {
-    return { x: v.anchor.x + v.ringOff.x, y: v.anchor.y + v.ringOff.y };
+    const off = v.ringOff || { x: 0, y: 0 };
+    return { x: v.anchor.x + off.x, y: v.anchor.y + off.y };
 }
+
+const cooler = scene('hvac-refrigeration-01', 0);
+
+test('the thermometer number clears the display above the cartons on a phone', () => {
+    const display = cooler.depth.parts.find((p) => p.id === 'display').box;
+    const n = ring(cooler.visuals.temp_display_warning);
+    assert.ok(n.x > display.x && n.x < display.x + display.w && n.y + 62 < display.y);
+});
+
+test('the cooler puddle and its ripple sit at the foot of the door', () => {
+    const door = cooler.depth.parts.find((p) => p.id === 'door').box;
+    const a = cooler.visuals.door_propping_evidence.anchor;
+    const ripple = cooler.lively.visuals.door_propping_evidence;
+    assert.ok(a.x - 60 >= door.x && a.x + 60 <= door.x + door.w && a.y >= cooler.depth.wall.y);
+    assert.deepEqual([ripple.x, ripple.y], [a.x, a.y + 22], 'centre of the water ellipse');
+});
+
+test('neither door number hides the cracked section of the cooler seal', () => {
+    const seal = ring(cooler.visuals.worn_door_gasket);
+    const water = ring(cooler.visuals.door_propping_evidence);
+    assert.ok(seal.y + 62 < 660 && water.x + 62 < 180, 'the crack starts at (180, 660)');
+    assert.ok(Math.hypot(water.x - seal.x, water.y - seal.y) > 125);
+});
 
 test('the Ministry plant stands by a window and the licence number stays off the glass', () => {
     const id = 'week0-ministry-01', office = scene(id, 0);

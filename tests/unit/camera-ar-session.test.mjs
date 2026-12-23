@@ -1368,6 +1368,14 @@ function readingCentre(f) {
     return { x: parseFloat(style.left) * 12, y: parseFloat(style.top) * 8 };
 }
 
+test('the cooler comparisons leave the threshold and its ripple visible', async () => {
+    const p = page({ role: 'narrator', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-01', 0);
+    const { door_propping_evidence: water, worn_door_gasket: seal } = faultsById(p);
+    assert.ok(readingCentre(water).x - 200 > water.anchor.x + 60);
+    assert.ok(readingCentre(seal).y + 60 < 550, 'clear of both door numbers');
+});
+
 test('the office readings clear the two rows of licences and the watering log', async () => {
     const p = page({ role: 'recorder', condition: 'AR_SYMMETRIC' });
     await liveAt(p, 'week0-ministry-01', 0);

@@ -322,6 +322,14 @@ test('the card\'s option order: through window.MarsOptionOrder when the page has
         'option-order.js is the camera session\'s, when present');
 });
 
+test('the printed cooler line reaches the water on the floor under the door', () => {
+    const art = read('ar-app/images/scenes/hvac-refrigeration-01_walk_in_cooler.svg');
+    const pool = art.match(/translate\((\d+),(\d+)\)">\s*<path d="M20 30 Q50 20/);
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-01'].walk_in_cooler.door_propping_evidence;
+    assert.ok(pool && +pool[1] >= 80 && +pool[1] + 240 <= 340 && +pool[2] + 22 > 700);
+    assert.ok(x > +pool[1] + 20 && x < +pool[1] + 240 && y > +pool[2] + 24 && y < +pool[2] + 42);
+});
+
 test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
     const overlay = read('ar-app/js/ar-overlay.js');
     assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);

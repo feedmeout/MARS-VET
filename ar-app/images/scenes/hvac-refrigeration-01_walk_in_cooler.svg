@@ -165,8 +165,8 @@
     </g>
   </g>
 
-  <!-- Water puddle on floor (door_propping_evidence anchor 70,85 → x=840, y=680) -->
-  <g transform="translate(720,650)">
+  <!-- Water at the door threshold -->
+  <g transform="translate(80,698)">
     <path d="M20 30 Q50 20 90 24 Q130 22 160 32 Q180 38 200 32 Q220 28 240 40 Q200 45 160 42 Q120 40 80 45 Q50 42 20 40 Z" fill="#6a8aa2" opacity="0.75"/>
     <text x="150" y="70" font-family="sans-serif" font-size="12" fill="#1a2830" text-anchor="middle" font-weight="bold" opacity="0.8">(condensation puddle — door propped)</text>
   </g>

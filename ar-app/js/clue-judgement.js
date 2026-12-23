@@ -181,7 +181,7 @@
                 temp_display_warning: [720, 266, 720, 232],
                 frost_on_evaporator: [378, 120, 378, 232],
                 defrost_timer_fault: [985, 332, 985, 296],
-                door_propping_evidence: [844, 632, 842, 684],
+                door_propping_evidence: [76, 688, 142, 730],
                 worn_door_gasket: [150, 628, 196, 666]
             },
             'condenser_unit': {
