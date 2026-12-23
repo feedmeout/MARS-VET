@@ -373,14 +373,14 @@ async function t1(p) {
     const roster = page.locator('#mc-student-roster-container');
     await expect(roster).toContainText('Logged-in students');
     // The class's own count: "in teams" and "waiting".
-    await expect(roster).toContainText('8 students · 0 in teams · 8 waiting', { timeout: 20_000 });
+    await expect(roster).toContainText('Students: 8 · In teams: 0 · Waiting: 8', { timeout: 20_000 });
     const firstSelect = roster.getByLabel(`Team for Student A1 (${s.uid}.a1@${fx.PX_EMAIL_DOMAIN})`);
     const teamNames = (await firstSelect.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —');
     expect(teamNames, 'the two new teams are offered in the roster').toHaveLength(2);
     for (let i = 1; i <= fx.STUDENTS_PER_ACCOUNT; i++) {
         const team = teamNames[i <= 4 ? 0 : 1];
         await roster.getByLabel(`Team for Student A${i} (${s.uid}.a${i}@${fx.PX_EMAIL_DOMAIN})`).selectOption({ label: team });
-        await expect(roster).toContainText(`8 students · ${i} in teams · ${8 - i} waiting`, { timeout: 15_000 });
+        await expect(roster).toContainText(`Students: 8 · In teams: ${i} · Waiting: ${8 - i}`, { timeout: 15_000 });
     }
 
     // Stored: the class on the Tourism track, two teams of four.
@@ -435,7 +435,7 @@ async function openDemoQuietly(p, { viaTeamsTab }) {
     await expect.poll(() => page.evaluate((id) => (window.TeamManager.getAllTeams(id) || []).map((t) => t.id).sort(), fx.DEMO_SPEC_ID),
         { timeout: 70_000 }).toEqual(p.demoTeamIds);
     await expect(p.rail).toContainText('Needs attention');
-    await expect(p.rail).toContainText('Nothing needs attention right now', { timeout: 30_000 });
+    await expect(p.rail).toContainText('No current alerts', { timeout: 30_000 });
     await expect(p.rail.locator('li.attn-card'), 'no team needs attention before the cue').toHaveCount(0);
 }
 

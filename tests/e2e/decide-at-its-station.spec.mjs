@@ -202,7 +202,7 @@ test('6. the reverse: station 1\'s decision skipped, station 2 opens its own, th
     // The missed one: the button is the way back.
     await expect(page.locator('#lbl-decide')).toHaveText('Go to Station 1');
     await expect(page.locator('#decide-cue')).toContainText('Station 1');
-    await expect(page.locator('#decide-cue')).toContainText('A decision there is still to make.');
+    await expect(page.locator('#decide-cue')).toContainText('Your team still has a decision to make there.');
     await page.click('#decide-btn');
     await expect.poll(async () => (await stationIds(page)).location).toBe('0');
     await expect(page.locator('#decision-container')).not.toHaveClass(/active/);

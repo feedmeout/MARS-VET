@@ -145,13 +145,14 @@ test('report entry: the band CTA navigates; the suppressed on-scene CTA is inert
     });
     await expect(page.locator('#fd-report')).toHaveClass(/ready/);
 
-    // 1) the on-scene CTA is present but inert: hidden + not clickable, and a
-    //    click where it sits must NOT navigate.
+    // 1) the on-scene CTA is present but inert: neither drawn nor clickable,
+    //    and a click low on the scene, where it would sit, must NOT navigate.
     await expect(page.locator('.arov-cta')).toHaveCSS('opacity', '0');
     expect(await page.locator('.arov-cta button').evaluate((b) => getComputedStyle(b).pointerEvents)).toBe('none');
     const beforePhantom = page.url();
-    const ctaBox = await page.locator('.arov-cta button').boundingBox();
-    await page.mouse.click(ctaBox.x + ctaBox.width / 2, ctaBox.y + ctaBox.height / 2);
+    await expect(page.locator('.arov-cta button')).toBeHidden();
+    const sceneBox = await page.locator('#scene-image').boundingBox();
+    await page.mouse.click(sceneBox.x + sceneBox.width / 2, sceneBox.y + sceneBox.height * 0.93);
     await page.waitForTimeout(300);   // a fixed wait on purpose: time for a redirect that must not come
     expect(page.url()).toBe(beforePhantom); // no phantom redirect
 

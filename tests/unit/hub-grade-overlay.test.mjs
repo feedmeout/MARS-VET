@@ -201,10 +201,13 @@ test('the modal shows the team grade, and hides the banner without one', () => {
     assert.match(fn, /gradeBanner\.style\.display = 'none';/, 'and hides again for an ungraded one');
     assert.match(fn, /grade-team-grade-value'\)\.textContent = submission\.teacherGrade/,
         'textContent — the grade and the grader email are user-supplied');
+    assert.match(fn, /grade-team-grade-note'\)\.textContent =\s*submission\.teacherFeedback \?/,
+        'and the words that the teacher wrote to the team under it');
 });
 
 test('the banner markup exists and starts hidden', () => {
     assert.match(TD, /id="grade-team-grade" style="display: none;/);
+    assert.match(TD, /<div id="grade-team-grade-note"[^>]*white-space: pre-wrap/);
     assert.match(TD, /data-i18n="td\.modal\.teamGrade"/);
     // It is no longer a warning about overwriting, because nothing overwrites.
     assert.ok(!TD.includes('td.modal.alreadyGraded'),
@@ -214,7 +217,7 @@ test('the banner markup exists and starts hidden', () => {
 test('every string on this path exists in English AND Greek', () => {
     for (const key of ['td.sub.fromHub', 'td.sub.view', 'td.modal.gradedBy',
                        'td.modal.teamGrade', 'td.modal.gradeInHub',
-                       'td.modal.viewSubmission', 'td.btn.close']) {
+                       'td.modal.viewSubmission', 'td.modal.feedback', 'td.btn.close']) {
         const hits = [...TD.matchAll(
             new RegExp(`'${key.replace(/\./g, '\\.')}':\\s*(?:'([^']*)'|"([^"]*)")`, 'g'))];
         assert.equal(hits.length, 2, `${key} must be defined in both dictionaries`);

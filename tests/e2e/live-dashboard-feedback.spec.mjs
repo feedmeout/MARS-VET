@@ -590,7 +590,7 @@ test('desktop: the header names the class, a hint answers, Message all and End s
     await expect(page.locator('#broadcast-send-btn')).toHaveText('Send to all 4 teams');
     await page.locator('#broadcast-message').fill('Five minutes left: finish your reports.');
     await page.locator('#broadcast-send-btn').click();
-    await expect(page.locator('#dash-toast')).toHaveText('Message sent to all 4 teams');
+    await expect(page.locator('#dash-toast')).toHaveText('Message sent to 4 teams');
 
     // Lock and End ask different things.
     await page.getByRole('button', { name: 'Lock the session' }).click();

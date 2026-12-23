@@ -8,7 +8,7 @@
  *   - the "Needs attention" panel is open beside the class whose lesson runs
  *     and folded to a button beside another, which then has the room: every
  *     team card in sight;
- *   - the counts add up ("15 students · 11 in teams · 4 waiting");
+ *   - the counts add up ("Students: 15 · In teams: 11 · Waiting: 4");
  *   - the session card has one clock line, and "Print materials for the
  *     lesson" opens station cards or the paper kit preset to the class;
  *   - Help starts with the first lesson in five steps;
@@ -54,7 +54,7 @@ test('a class opens on Teams with the room to show every team; the running class
     await expect(toggle).toContainText('Needs attention');
     const detail = await page.locator('#mc-detail').boundingBox();
     expect(detail.width).toBeGreaterThan(900);
-    await expect(page.locator('#mc-student-roster-container')).toContainText('15 students · 11 in teams · 4 waiting', { timeout: 20_000 });
+    await expect(page.locator('#mc-student-roster-container')).toContainText('Students: 15 · In teams: 11 · Waiting: 4', { timeout: 20_000 });
     const cards = page.locator('#mc-teams-container .tm8-card');
     await expect(cards).toHaveCount(3);
     for (const box of await cards.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {

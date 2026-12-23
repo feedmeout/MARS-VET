@@ -214,7 +214,14 @@ test('Greek instructions and verdicts surround English report text', async ({ pa
 
 test('a language switch on the page keeps the ticks and turns the button, the banner and the sent mark', async ({ page }) => {
     await openWriting(page);
-    const to = (lang) => page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
+    // A press while the page still glides to a new part lands beside the button.
+    const to = async (lang) => {
+        await page.waitForFunction(() => new Promise((done) => {
+            const from = scrollY;
+            setTimeout(() => done(scrollY === from), 150);
+        }));
+        await page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
+    };
     const submit = page.locator('#submit-btn');
     // The answer page without a form, with its checklist.
     await page.evaluate(() => window.app.switchScaffoldLevel('low'));
@@ -230,7 +237,8 @@ test('a language switch on the page keeps the ticks and turns the button, the ba
     // An open review closes with the switch; Submit opens it in the new language.
     const review = page.locator('.ms-submit-review');
     await submit.click();
-    await expect(review).toBeVisible();
+    await expect(review.locator('h3')).toBeFocused();
+    await expect(review.locator('h3')).toBeInViewport();
     await to('en');
     await expect(review).toHaveCount(0);
     await expect(submit).toHaveText('Submit Response');

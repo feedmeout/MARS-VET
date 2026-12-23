@@ -95,7 +95,7 @@ const PAGE_GLOBALS = ['window', 'AppState', 'TeamManager', 'localStorage', 'docu
     'mcRenderActiveSubtab', 'mcActiveSubtab', 'currentSession', 'SESSION_STATES', 'getClasses', 'saveClasses'];
 const PAGE = [constDecl('CONDITION_STORAGE_KEY'), constDecl('CONDITION_LABELS'), constDecl('CONDITION_LABEL_KEYS'),
     ...['mcConditionLabel', 'getConditionAssignments', 'saveConditionAssignments',
-        'mcSettingsAssignCondition', 'mcSettingsRenameClass'].map(fn),
+        'mcSettingsAssignCondition', 'mcSameClassName', 'mcSettingsRenameClass'].map(fn),
     'return { mcSettingsAssignCondition, mcSettingsRenameClass };'].join('\n');
 
 function storage(init = {}) {

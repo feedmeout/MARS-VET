@@ -456,7 +456,15 @@ test.describe('scene builder', () => {
                     select.value = [...select.options].find((o) => o.textContent.includes('Brake Inspection Bay')).value;
                     return window.generateCaseMats();
                 });
-                await onTheSquare('the printed set', hub, '.cm-scene img', '.cm-scene-dot');
+                // On paper the number (6.2 mm wide, on a preview of any scale)
+                // stands beside the point, for it would cover what the point
+                // shows; its line ends 3 mm from it.
+                const gap = await hub.locator('.cm-scene').first().evaluate((s) => {
+                    const { width, height } = s.querySelector('img').getBoundingClientRect();
+                    const end = s.querySelector('.cm-scene-lines .is-line'), at = (k) => parseFloat(end.getAttribute(k)) / 100;
+                    return Math.hypot((at('x2') - 0.8) * width, (at('y2') - 0.2) * height) / s.querySelector('.cm-scene-dot').getBoundingClientRect().width * 6.2;
+                });
+                expect(Math.abs(gap - 3), `the printed set: the line ends ${gap} mm from the square`).toBeLessThan(0.6);
                 // As tall as a ready picture there, so the station stays on its sheet.
                 const share = await hub.locator('.cm-scene').first().evaluate((s) => { const p = getComputedStyle(s.parentElement); return s.offsetHeight / (s.parentElement.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight)); });
                 expect(share, 'the photo on the sheet').toBeLessThan(0.68);
