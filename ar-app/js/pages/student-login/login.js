@@ -7,7 +7,7 @@
         // so the auth handler can tell a sign-in made here from a session
         // that was already open on the device.
         let signInStarted = false;
-
+        let teacherOnDevice = false;
         // The sign-in SDK is served from a CDN. When that load is blocked or
         // fails — a school firewall, a content blocker, a dropped connection —
         // the global is simply absent, and reading `.apps` off it threw a
@@ -400,11 +400,21 @@
             document.getElementById('alert').className = 'alert';
         }
 
+        // Match the hub's sign-out sweep. Student handovers keep these caches.
+        function clearTeacherState() {
+            try { sessionStorage.removeItem('marsvet-teacher-entered'); } catch (_) {}
+            for (const key of ['marsvet-admin', 'marsvet-classes', 'marsvet-classes-owner-uid',
+                'marsvet-selected-class', 'marsvet-condition-assignments', 'marsvet_teams']) {
+                try { localStorage.removeItem(key); } catch (_) {}
+            }
+        }
+
         // A teacher is signed in on the browser. Instead of hijacking the
         // student login (no forced redirect to the hub), show a
         // dismissible notice: a student on a shared device can sign the teacher
         // out and log in, and the teacher can still reach their hub.
         function showTeacherNotice(email) {
+            teacherOnDevice = true;
             const alertEl = document.getElementById('alert');
             if (!alertEl) return;
             const safeEmail = String(email || '').replace(/[<>&"']/g, '');
@@ -419,6 +429,8 @@
             if (link) link.onclick = async function (e) {
                 e.preventDefault();
                 try { if (auth) await auth.signOut(); } catch (_) {}
+                clearTeacherState();
+                try { await window.MARSVET_clearFirestoreCache(); } catch (_) {}
                 location.reload();
             };
         }
@@ -760,6 +772,7 @@
             // signed in on a shared device — otherwise the app would auto-place
             // and log analytics under the wrong UID.
             try { if (auth) await auth.signOut(); } catch (_) {}
+            if (auth && teacherOnDevice) clearTeacherState();
             // Same reason as handleLogout: the previous occupant's device-local
             // team/pseudonym/progress must not follow them into the guest
             // session. Sweep before recording the guest decision.

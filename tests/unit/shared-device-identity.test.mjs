@@ -270,6 +270,59 @@ test('guest entry reaches the app with consent declined after the sweep', async 
     assert.match(readSource(resolve(repo, 'ar-app/student-login.html'), 'utf8'), /src="js\/guest-mode\.js"/);
 });
 
+// A teacher hands over the device from the student login page. Only the
+// teacher's caches go with that session. Pending work still needs to sync.
+for (const exit of ['sign out', 'continue as guest', 'guest without a teacher']) {
+    test('student login hands over a shared device via ' + exit, async () => {
+        const seed = SEED();
+        const pupil = { name: 'Student A', email: 'pupil@example.invalid' };
+        seed['marsvet-classes'] = JSON.stringify([{ name: 'EL1', students: [pupil] }]);
+        seed['marsvet_teams'] = JSON.stringify([{ id: 'T001', members: [pupil] }]);
+        seed['marsvet-classes-owner-uid'] = 'teacher-A';
+        seed['marsvet-condition-assignments'] = '{"EL1":"A"}';
+        const { win, localStorage, sessionStorage } = loadConfig(seed);
+        const teacher = exit !== 'guest without a teacher';
+        if (teacher) sessionStorage.setItem('marsvet-teacher-entered', '1');
+        const calls = [];
+        const link = {};
+        let observe;
+        const auth = {
+            onAuthStateChanged(fn) { observe = fn; },
+            async signOut() { calls.push('signOut'); },
+        };
+        const db = { collection: () => ({ doc: () => ({
+            get: async () => ({ exists: true, data: () => ({ activated: true }) }),
+        }) }) };
+        win.IS_FIREBASE_CONFIGURED = true;
+        win.MARSVET_isDesignatedAdmin = async () => false;
+        win.MARSVET_clearFirestoreCache = async () => { calls.push('cache'); };
+        win.location = { reload() { calls.push('reload'); }, replace(url) { calls.push(url); } };
+        const ctx = {
+            window: win, localStorage, sessionStorage, location: win.location,
+            firebase: { apps: [{}] }, MV: { fb: { ensure: () => ({ auth, db }) } },
+            document: {
+                addEventListener() {},
+                getElementById(id) { return id === 'teacher-signout-link' ? link : {}; },
+            },
+        };
+        vm.runInNewContext(readSource(resolve(repo, 'ar-app/js/pages/student-login/login.js')), ctx);
+        await observe(teacher ? { uid: 'teacher-A' } : { isAnonymous: true });
+        if (exit === 'sign out') await link.onclick({ preventDefault() {} });
+        else await ctx.continueAsGuest();
+        for (const key of ['marsvet-classes', 'marsvet-classes-owner-uid', 'marsvet_teams',
+            'marsvet-admin', 'marsvet-selected-class']) {
+            assert.equal(localStorage.getItem(key), teacher ? null : seed[key], key);
+        }
+        if (teacher) assert.equal(localStorage.getItem('marsvet-condition-assignments'), null);
+        assert.equal(sessionStorage.getItem('marsvet-teacher-entered'), null);
+        for (const key of ['marsvet_language', 'marsvet-erasure-queue', 'marsvet_questionnaire_queue',
+            'marsvet-paper-micro-surveys', 'marsvet-fb-offline-queue']) {
+            assert.equal(localStorage.getItem(key), seed[key], key);
+        }
+        assert.deepEqual(calls, ['signOut', 'cache', exit === 'sign out' ? 'reload' : 'index.html']);
+    });
+}
+
 test('the consent-withdrawal sweep in app.js stays separate', () => {
     // Withdrawal is the OPPOSITE policy — it must preserve the consent record
     // so the student is not re-prompted after opting out. Same sweep shape,
