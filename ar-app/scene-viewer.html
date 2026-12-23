@@ -900,8 +900,9 @@
             background: #F7F9FB; border: 2px solid var(--border);
             border-radius: 6px; padding: 14px 16px; text-align: left;
             font-size: 0.95rem; color: var(--text); cursor: pointer;
-            transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+            transition: all 0.2s; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
         }
+        .decision-option .option-text { flex: 1 1 6rem; min-width: 0; overflow-wrap: anywhere; }
         .decision-option:hover { border-color: var(--primary-text); background: #E4EEF3; }
         .decision-option .option-letter {
             background: var(--primary); color: white;

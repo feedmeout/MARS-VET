@@ -62,6 +62,31 @@ for (const remote of [false, true]) {
     });
 }
 
+test('teammates’ suggestions stay with their answer at 200% text', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('marsvet-team', JSON.stringify({
+        teamName: 'Team', teamId: 'team-' + Date.now(), teamMembers: ['a', 'b', 'c', 'd'], role: 'navigator'
+    })));
+    await cooler(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('#decide-btn').press('Enter');
+    const choice = page.locator('.decision-option').first();
+    await expect(choice).toHaveClass(/decision-option-readonly/);
+    await choice.evaluate(el => {
+        const d = window.decisionSystem;
+        const id = el.dataset.optionId;
+        d._remoteSuggestions = { critic: id, narrator: id };
+        d._renderSuggestionSummary();
+    });
+    for (const lang of ['el', 'en']) {
+        if (lang === 'en') await page.locator('.mv-lang-opt[data-lang=en]').press('Enter');
+        const votes = choice.locator('.decision-badge');
+        await expect(votes).toHaveText(lang === 'el' ? ['Κριτικός', 'Αφηγητής'] : ['Critic', 'Narrator']);
+        await choice.focus();
+        await expect(votes.last()).toBeInViewport({ ratio: 0.99 });
+        expect(await choice.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+});
+
 test('scene motion can stop mid-lesson without leaving the clue', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await cooler(page);
