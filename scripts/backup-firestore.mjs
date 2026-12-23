@@ -220,6 +220,7 @@ function eventIdsHeld(key, out, state) {
 async function runBackup(opts, project, out, identityRoot, io) {
     const { key } = await unlockFolder(out, project, io, { create: true });
     const state = loadState(key, out, project);
+    L.requireIdentityFiles(state, out, opts['identity-out'] && identityRoot);
     if (opts['identity-out']) state.identitySeparate = true;
     const conn = await io.connect(project);
     const { db, deps } = conn;
@@ -316,15 +317,10 @@ async function runBackup(opts, project, out, identityRoot, io) {
 
         // 4. Erasures, on everything kept.
         const files = L.dataFiles(out, identityRoot);
-        const missing = state.identitySeparate && !existsSync(join(identityRoot, 'sets'));
         const er = L.applyErasuresToFiles(key, files, erasures);
         state.lastErasurePass = { at: new Date().toISOString(), erasures: erasures.length, ...er };
         saveState(key, out, state);
         console.log(`Erasures: ${erasures.length} finished, re-applied to ${er.files} files (${er.rewritten} rewritten, ${er.dropped} documents removed, ${er.changed} redacted).`);
-        if (missing) {
-            console.error(`The identity files were not found under ${identityRoot}: erasures were NOT re-applied to them. Pass --identity-out.`);
-            code = 1;
-        }
 
         // 5. Retention.
         code = prune(opts, state, key, out, identityRoot) || code;
@@ -361,6 +357,7 @@ function prune(opts, state, key, out, identityRoot) {
 async function runApplyErasures(opts, project, out, identityRoot, io) {
     const { key } = await unlockFolder(out, project, io, { create: false });
     const state = loadState(key, out, project);
+    L.requireIdentityFiles(state, out, opts['identity-out'] && identityRoot);
     const conn = await io.connect(project);
     try {
         const budget = new L.Budget(opts.budget ?? L.DEFAULT_BUDGET);
@@ -369,10 +366,6 @@ async function runApplyErasures(opts, project, out, identityRoot, io) {
         state.lastErasurePass = { at: new Date().toISOString(), erasures: erasures.length, ...er };
         saveState(key, out, state);
         console.log(`Erasures: ${erasures.length} finished, re-applied to ${er.files} files (${er.rewritten} rewritten, ${er.dropped} documents removed, ${er.changed} redacted). Reads used: ${budget.used}.`);
-        if (state.identitySeparate && !existsSync(join(identityRoot, 'sets'))) {
-            console.error(`The identity files were not found under ${identityRoot}: pass --identity-out.`);
-            return 1;
-        }
         return 0;
     } finally {
         await conn.close();

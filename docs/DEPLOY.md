@@ -282,6 +282,9 @@ node scripts/backup-firestore.mjs --project ar-vet --out "<backup folder>" --pru
   users, studentIdClaims, deletedStudents, teachers, the pseudonym registry,
   the erasure records, and the teams' members and rosters) goes to separate
   `identity/` files; `--identity-out "<folder>"` puts them somewhere tighter.
+  If you use that option, pass the same folder on every run, including a
+  resumed backup and `--apply-erasures`. A missing identity file stops the run
+  before it records an erasure or prunes a backup.
 - **When to run it.** After school, never before a lesson day. The read quota
   day runs 10:00 to 10:00 Athens time, and a run may use 20,000 of the 50,000
   reads (`--budget`). If the budget runs out it stops (exit code 3) and the

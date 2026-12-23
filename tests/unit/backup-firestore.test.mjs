@@ -257,6 +257,47 @@ test('identity data is written apart from the research data', async () => {
     assert.equal(noIdent.has('students/u1'), false);
 });
 
+test('erasure and backup both require every identity file in a split backup', async () => {
+    const db = new FakeDb(seed());
+    const out = folder();
+    const ident = folder();
+    const args = ['--project', 'demo-backup', '--out', out];
+    const both = [...args, '--identity-out', ident];
+    assert.equal((await run(both, db)).code, 0);
+    const { state, set } = setDocs(out, ident);
+    db.docs.set('erasureAudit/rq1', { requestId: 'rq1', pseudonym: 'S001', authUid: 'u1', phase: 'purged' });
+    for (const command of [['--apply-erasures'], ['--prune']]) {
+        await assert.rejects(run([...args, ...command], db), /--identity-out/);
+    }
+    const part = join(ident, set.files.identity.find((f) => f.includes('/students.')));
+    renameSync(part, part + '.away');
+    await assert.rejects(run([...both, '--apply-erasures'], db), /identity file/);
+    renameSync(part + '.away', part);
+    const before = setDocs(out, ident);
+    assert.deepEqual(before.state, state);
+    assert.ok(before.docs.has('students/u1'));
+    assert.equal((await run([...both, '--apply-erasures'], db)).code, 0);
+    const { docs } = setDocs(out, ident);
+    assert.ok(!docs.has('students/u1') && docs.has('students/u2'));
+    assert.deepEqual(docs.get('teams/T001').roster, ['nikos@example.org']);
+});
+
+test('a split backup checks its unfinished set before it resumes', async () => {
+    const db = new FakeDb(seed());
+    const out = folder();
+    const ident = folder();
+    const args = ['--project', 'demo-backup', '--out', out, '--identity-out', ident];
+    assert.equal((await run([...args, '--budget', '50'], db)).code, 3);
+    const key = L.unlock(JSON.parse(readFileSync(join(out, 'backup.json'), 'utf8')), PASS);
+    const state = L.readSealedJson(key, out, join(out, 'state.enc'));
+    const part = join(ident, state.current.files.identity[0]);
+    renameSync(part, part + '.away');
+    await assert.rejects(run(args, db), /identity file/);
+    renameSync(part + '.away', part);
+    assert.equal((await run(args, db)).code, 0);
+    assert.ok(setDocs(out, ident).docs.has('students/u1'));
+});
+
 test('events: one full read, then only what is newer by server time', async () => {
     const db = new FakeDb(seed());
     const out = folder();

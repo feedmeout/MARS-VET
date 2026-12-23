@@ -497,6 +497,22 @@ export function setsToPrune(sets, keepDays, now = Date.now()) {
 
 // ---- walking the files a backup holds --------------------------------------
 
+// Check every set, including one paused at the read limit.
+export function requireIdentityFiles(state, out, identityRoot) {
+    if (state.identitySeparate && !identityRoot) {
+        throw new BackupError('Pass --identity-out for this backup. Δώστε τον φάκελο στοιχείων ταυτότητας με --identity-out.');
+    }
+    const roots = identityRoot ? [out, identityRoot] : [out];
+    for (const set of [...state.sets, state.current]) {
+        if (!set) continue;
+        for (const part of set.files.identity) {
+            if (!roots.some((root) => existsSync(join(root, part)) && statSync(join(root, part)).isFile())) {
+                throw new BackupError(`Missing identity file ${part}. Check --identity-out. Λείπει αρχείο στοιχείων ταυτότητας. Ελέγξτε τον φάκελο --identity-out.`);
+            }
+        }
+    }
+}
+
 /** Every sealed data file: [{ root, file }], events and both trees of every set. */
 export function dataFiles(out, identityRoot) {
     const files = [];
