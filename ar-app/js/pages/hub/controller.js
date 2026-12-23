@@ -2045,7 +2045,7 @@
 
         // The captions over a set, the print buttons and the note under them.
         // They show once a set is on the screen. `small`, with a new set: the
-        // stations whose long text prints in small letters (cmFitKit).
+        // stations with small letters, zero for the teacher sheet (cmFitKit).
         function pmSyncPrintButtons(small) {
             const actions = document.getElementById('cards-print-actions');
             const note = document.getElementById('cards-print-note');
@@ -2064,10 +2064,17 @@
             if (!note) return;
             note.hidden = !stations;
             if (!stations) { note.textContent = ''; return; }
-            if (small) note.dataset.small = small.join(', ');
+            if (small) {
+                note.dataset.small = small.filter(Boolean).join(', ');
+                note.dataset.smallTeacher = small.includes(0) ? 'yes' : '';
+            }
+            const where = [
+                note.dataset.small && hubT('hub.pm.print.smallAt', 'station {n}').replace('{n}', note.dataset.small),
+                note.dataset.smallTeacher && hubT('hub.pm.print.smallTeacher', 'teacher sheet')
+            ].filter(Boolean).join(', ');
             note.innerHTML = `<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
                 hubT('hub.pm.print.how', 'Press “Print the team sheets”. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge. The teacher sheet has a button of its own: print it once.')}${
-                note.dataset.small ? ` ${hubT('hub.pm.print.small', 'Small letters (station {n}): the text is long. For larger letters, shorten it in the Scenario editor.').replace('{n}', note.dataset.small)}` : ''}`;
+                where ? ` ${hubT('hub.pm.print.small', 'Small letters ({where}): the text is long. Shorten it in the Scenario editor.').replace('{where}', where)}` : ''}`;
         }
         window.pmSyncPrintButtons = pmSyncPrintButtons;
 
@@ -3500,6 +3507,7 @@
                     parts.forEach((el) => { el.classList.add('is-scaled'); el.style.setProperty('--cm-scale', k.toFixed(2)); });
                 }
                 if (s < CM_SMALL && sheet.dataset.station) small.add(Number(sheet.dataset.station));
+                if (s < CM_SMALL && sheet.dataset.cm === 'teacher') small.add(0);
                 return s;
             };
             const rule = (box, n) => { box.innerHTML = '<i class="cm-line"></i>'.repeat(n); };

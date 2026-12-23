@@ -164,6 +164,9 @@ test('the buttons and the note come and go with the pages, and the note counts t
     assert.match(note.innerHTML, /Small letters \(station 1, 2\): the text is long/);
     ctx.pmSyncPrintButtons();                         // the hub's language changed: the same set, the same note
     assert.match(note.innerHTML, /Small letters \(station 1, 2\)/);
+    ctx.pmSyncPrintButtons([0, 2]);
+    ctx.pmSyncPrintButtons();
+    assert.match(note.innerHTML, /Small letters \(station 2, teacher sheet\)/);
     ctx.pmSyncPrintButtons([]);
     assert.doesNotMatch(note.innerHTML, /Small/, 'another set: its own note');
     stations = 0;

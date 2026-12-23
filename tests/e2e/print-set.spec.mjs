@@ -275,6 +275,14 @@ test('a teacher\'s own story keeps to four sides, however much is written in it,
     await expect(page.locator('#cards-print-note')).toContainText('Each team gets 4 sheets of A4');
     await expect(page.locator('#cards-print-note')).not.toContainText(TROUBLE);
 
+    const key = story('custom-key', 1);
+    key.locations.pop();
+    key.decisionPoints[0].options = ['Stop', 'Check', 'Call', 'Run'].map((text) => ({ text, consequence: long(60, text) }));
+    await show(page, key);
+    expect(await sides(page)).toHaveLength(6);
+    expect(await faults(page)).toEqual([expect.stringMatching(/teacher back: letters of/)]);
+    await expect(page.locator('#cards-print-note')).toContainText('Small letters (teacher sheet)');
+
     for (const version of VERSIONS) {
         await show(page, story('custom-long', 5), 'en', version);
         expect(await sides(page)).toHaveLength(10);
