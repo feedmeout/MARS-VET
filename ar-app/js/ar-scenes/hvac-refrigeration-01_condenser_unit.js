@@ -90,21 +90,15 @@
         },
 
         visuals: {
-            // Elevated high-pressure gauge — readout on the cluster's lower panel so the
-            // analog dial face and needle stay visible (not over the dial).
+            // The gauge and its number leave the needle clear.
             elevated_high_pressure: {
                 anim: 'gauge', anchor: { x: 860, y: 622 }, status: 'danger', order: 1,
                 // The readout climbs from 21, not from the normal band: a frame caught
                 // at the start read "16 bar" beside "NORMAL 16–18 bar", and the report's
                 // pressure blank (22 ±1) marked that wrong. Every
                 // frame now shows 21 or 22. The dial's needle still swings up from 16.
-                readout: { from: 21, to: 22, unit: ' bar', decimals: 0, chip: 'NORMAL<br>16–18 bar' },
-                // Ring above-right of the gauge cluster: the old below-the-readout spot
-                // sat in the report-CTA band, so fit()-time deconfliction lifted it onto
-                // the dial. A ring is a FIXED 40px box (±58/±64 scene units on Pixel-7/
-                // iPhone-SE), so the spot must ALSO clear the dial keep-clear and the
-                // phone-scale '22 bar' readout row, or the cascade returns on phones.
-                ringOff: { x: 140, y: -167 },
+                readout: { from: 21, to: 22, unit: ' bar', decimals: 0, chip: { en: 'NORMAL<br>16–18 bar', el: 'ΦΥΣΙΟΛ.<br>16–18 bar' } },
+                ringOff: { x: 0, y: -184 }, dataAt: { x: 705, y: 654 },
                 reading: { en: '22 bar', el: '22 bar' },
                 observed: { en: '22 bar now', el: '22 bar τώρα' },
                 expected: { en: '16–18 bar normal', el: 'φυσιολ. 16–18 bar' },
@@ -132,7 +126,7 @@
             // would bracket the gauge cluster too; a region read is intentional here).
             dirty_condenser_coils: {
                 anim: 'mark', anchor: { x: 650, y: 580 }, status: 'beacon', order: 2,
-                mark: { w: 214, h: 134 }, ringOff: { x: 0, y: -158 },
+                mark: { w: 214, h: 134 }, ringOff: { x: -56, y: -169 }, dataAt: { x: 621, y: 516 },
                 reading: { en: 'FINS fouled', el: 'ΠΤΕΡΥΓΙΑ βρώμικα' },
                 observed: { en: 'coil fins dirty', el: 'βρώμικα πτερύγια' },
                 expected: { en: 'clean fins', el: 'καθαρά πτερύγια' },
@@ -159,7 +153,7 @@
             // Blocked bottom air intake — reuse the airflow shimmer.
             blocked_air_intake: {
                 anim: 'infil', anchor: { x: 370, y: 704 }, status: 'info', order: 3,
-                ringOff: { x: 0, y: -52 },
+                ringOff: { x: 36, y: -91 }, dataAt: { x: 313, y: 414 },
                 reading: { en: 'INTAKE blocked', el: 'ΕΙΣΑΓΩΓΗ φραγμένη' },
                 observed: { en: 'airflow restricted', el: 'περιορισμένη ροή' },
                 expected: { en: 'clear intake', el: 'ελεύθερη εισαγωγή' },
@@ -186,7 +180,7 @@
             // Laboured compressor — reticle hugs the full hump; ring clear on its left.
             laboured_compressor: {
                 anim: 'mark', anchor: { x: 232, y: 673 }, status: 'danger', order: 4,
-                mark: { w: 90, h: 56 }, ringOff: { x: -136, y: -12 },
+                mark: { w: 90, h: 56 }, ringOff: { x: -165, y: -12 }, dataAt: { x: 234, y: 517 },
                 reading: { en: 'LOAD high', el: 'ΦΟΡΤΙΟ υψηλό' },
                 observed: { en: 'running laboured', el: 'δουλεύει με κόπο' },
                 expected: { en: 'steady load', el: 'σταθερό φορτίο' },
@@ -210,15 +204,11 @@
                     ]
                 }
             },
-            // Overdue service record — reticle hugs the placard; chip below it on the pad
-            // (not on the placard's own text).
+            // The chip sits to the left of the placard, clear of the stamp.
             service_history_gap: {
                 anim: 'mark', anchor: { x: 1030, y: 710 }, status: 'info', order: 5,
-                // Ring at the placard's top-right corner: above it (y −72) a phone-scale
-                // ring (±58/±64 scene units) still grazed the SERVICE RECORD keep-clear
-                // and the '22 bar' readout row, and the displaced ring collided with
-                // the coil ring (the Pixel-7 RING-RING finding).
-                mark: { w: 96, h: 46, text: { en: 'OVERDUE · 5 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 5 Μ.' }, dy: 64 }, ringOff: { x: 100, y: -120 },
+                mark: { w: 96, h: 46, text: { en: 'OVERDUE · 5 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 5 Μ.' }, dx: -355, dy: 28 }, ringOff: { x: 54, y: -118 },
+                dataAt: { x: 686, y: 744 },
                 reading: { en: 'OVERDUE 5 mo', el: 'ΕΚΠΡΟΘΕΣΜΟ 5 μ.' },
                 observed: { en: 'last one 8 mo ago', el: 'τελ. πριν 8 μήνες' },
                 expected: { en: 'on schedule', el: 'στην ώρα του' },

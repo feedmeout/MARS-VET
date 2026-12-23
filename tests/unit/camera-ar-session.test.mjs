@@ -1364,9 +1364,42 @@ const faultsById = (p) => Object.fromEntries(p.S.faults.map((f) => [f.id, f]));
 
 // The camera centres a reading on this point in the card's 1200 by 800 space.
 function readingCentre(f) {
-    const style = f.dom.data.style;
+    const style = (f.dom.data || f.dom.gauge).style;
     return { x: parseFloat(style.left) * 12, y: parseFloat(style.top) * 8 };
 }
+
+test('the hidden report button takes no space beside the condenser intake', async () => {
+    const p = page({ role: 'critic' });
+    await liveAt(p, 'hvac-refrigeration-01', 1);
+    assert.equal(p.S.suppressCallout, true);
+    assert.equal(p.S.dom.cta.style.display, 'none');
+});
+
+test('the pressure reference switches language with the other readings', async () => {
+    const p = page();
+    await liveAt(p, 'hvac-refrigeration-01', 1);
+    const chip = faultsById(p).elevated_high_pressure.dom.gauge.querySelector('.chip');
+    p.win.AROverlay.setLang('el');
+    assert.equal(chip.innerHTML, 'ΦΥΣΙΟΛ.<br>16–18 bar');
+    p.win.AROverlay.setLang('en');
+    assert.equal(chip.innerHTML, 'NORMAL<br>16–18 bar');
+});
+
+test('the condenser labels clear the dial, the intake and the service stamp', async () => {
+    const p = page({ role: 'critic', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-01', 1);
+    const f = faultsById(p);
+    const gauge = readingCentre(f.elevated_high_pressure);
+    const fins = readingCentre(f.dirty_condenser_coils);
+    const intake = readingCentre(f.blocked_air_intake);
+    const service = readingCentre(f.service_history_gap);
+    assert.ok(gauge.y - 46 > 603 && gauge.x + 230 < 940, 'the phone readout clears the dial');
+    assert.ok(Math.abs(fins.y - gauge.y) > 84, 'the fins label leaves the pressure legible');
+    assert.ok(intake.y < 680 && Math.abs(intake.y - fins.y) > 74, 'the intake comparison fits above the grille');
+    const compressor = readingCentre(f.laboured_compressor);
+    assert.ok(compressor.y < 552 && intake.y + 74 < compressor.y);
+    assert.ok(service.y < 745 && service.x + 185 < 940, 'room to the left of the stamped record');
+});
 
 test('the cooler comparisons leave the threshold and its ripple visible', async () => {
     const p = page({ role: 'narrator', condition: 'AR_SYMMETRIC' });

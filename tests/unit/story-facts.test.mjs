@@ -48,6 +48,20 @@ function ring(v) {
 
 const cooler = scene('hvac-refrigeration-01', 0);
 
+test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
+    const items = scene('hvac-refrigeration-01', 1).visuals;
+    const inlet = ring(items.blocked_air_intake);
+    const record = ring(items.service_history_gap);
+    const pressure = ring(items.elevated_high_pressure);
+    const drum = ring(items.laboured_compressor);
+    const card = items.service_history_gap;
+    assert.ok(drum.x + 62 < 158 && drum.y > 646 && drum.y < 710);
+    assert.ok(card.anchor.x + card.mark.dx + 200 < 940 && card.anchor.y + card.mark.dy < 765);
+    assert.ok(inlet.x - 62 > 337 && inlet.x < 480 && inlet.y + 62 < 680);
+    assert.ok(record.x > 940 && record.x < 1120 && record.y + 62 < 667);
+    assert.ok(pressure.x > 800 && pressure.x < 920 && pressure.y + 62 < 507);
+});
+
 test('the thermometer number clears the display above the cartons on a phone', () => {
     const display = cooler.depth.parts.find((p) => p.id === 'display').box;
     const n = ring(cooler.visuals.temp_display_warning);

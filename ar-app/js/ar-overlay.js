@@ -399,6 +399,7 @@
         root.appendChild(guide); S.dom.guide = guide;
 
         var cta = el('div', 'arov-cta');
+        if (S.suppressCallout) cta.style.display = 'none';   // The viewer reserves no space for this button.
         cta.innerHTML = '<button></button>';
         // Populate now (like the collab nudge below) so the button has its real box at
         // fit()-time, when deconflictTags() measures it to lift mark chips off it (mobile).
@@ -429,7 +430,8 @@
             // (temperature, pressure, …); defaults reproduce the Walk-in Cooler thermometer.
             var rd = f.readout || { from: 4, to: 6, unit: '°C', decimals: 1 };
             var dec = rd.decimals != null ? rd.decimals : 1;
-            var g = el('div', 'arov-gauge'); g.style.left = px(a.x); g.style.top = py(a.y);
+            var at = VISUALS[f.id].dataAt || a;
+            var g = el('div', 'arov-gauge'); g.style.left = px(at.x); g.style.top = py(at.y);
             var gv = el('div', 'v'); gv.textContent = rd.from.toFixed(dec) + (rd.unit || '');
             // Chip accepts a bilingual {en,el} object — the sibling
             // readouts localise but the TARGET chip rendered English in Greek

@@ -215,6 +215,11 @@ test('the dial: zero bottom left, 15 at the top, stopped at its pins; 22 bar poi
     // The printed red zone runs from the tick at 315 degrees (20 bar) to the end.
     const a = dialAngle(sp, 22);
     assert.ok(a > 315 && a < 405, 'in the red: ' + a);
+    for (const file of [CONDENSER.targetImg, CONDENSER.targetImg.replace('_target.svg', '.svg')]) {
+        const needle = read('ar-app/' + file).match(/<line x1="60" y1="55" x2="([\d.]+)" y2="([\d.]+)" stroke="#c0392b"/);
+        const angle = 360 + Math.atan2(+needle[2] - 55, +needle[1] - 60) * 180 / Math.PI;
+        assert.ok(Math.abs(angle - a) < 1, file + ' points to 22 bar');
+    }
 });
 
 test('the needle swings from the normal reading to 22 bar with a small overshoot, then flutters around it', () => {
