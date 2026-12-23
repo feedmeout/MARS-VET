@@ -1885,6 +1885,10 @@ class DecisionSystem {
             ? this._t('decision.notInResearchSender',
                 "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.",
                 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.')
+            : this._researchWithdrawn()
+            ? this._t('decision.tellSender',
+                'Show the {role} your choice. Your phone does not send it because you are not taking part in the research.',
+                'Δείξε την απάντησή σου στον {role}. Το κινητό σου δεν στέλνει την πρότασή σου γιατί δεν συμμετέχεις στην έρευνα.').replace('{role}', this._roleLabel(who, 'acc'))
             : this._t('decision.gateNote',
                 'Suggest an answer. The {role} sends it.',
                 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));

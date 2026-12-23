@@ -62,6 +62,36 @@ for (const remote of [false, true]) {
     });
 }
 
+test('a student outside the study can read who needs their answer after the notice goes', async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('marsvet-team', JSON.stringify({
+            teamName: 'Team', teamId: 'team-' + Date.now(), teamMembers: ['a', 'b', 'c', 'd'], role: 'navigator'
+        }));
+        localStorage.setItem('marsvet_research_consent', JSON.stringify({
+            dataCollection: false, withdrawn: true, timestamp: new Date().toISOString(), version: '1.0'
+        }));
+    });
+    await cooler(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    const decide = page.locator('#decide-btn');
+    await decide.press('Enter');
+    await page.locator('.decision-option').first().press('Enter');
+    const chip = page.locator('#sv-share-chip');
+    await expect(chip).toContainText('η συσκευή σου δεν στέλνει τίποτα');
+    const words = chip.locator('span').last();
+    await expect(words).toHaveText('Το A δεν στάλθηκε');
+    await expect(words).toBeInViewport({ ratio: 0.99 });
+    expect(await words.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+    await expect(chip).not.toHaveClass(/show/, { timeout: 8000 });
+    await expect(chip).toBeEmpty();
+    await decide.press('Enter');
+    const choice = page.locator('.decision-option').first();
+    await expect(choice).toHaveAccessibleDescription(/στον Καταγραφέα.*δεν στέλνει/);
+    await page.locator('.mv-lang-opt[data-lang=en]').press('Enter');
+    await expect(choice).toHaveAccessibleDescription(/Recorder.*does not send/);
+    await expect(choice.locator('.decision-badge')).toHaveText('You');
+});
+
 test('teammates’ suggestions stay with their answer at 200% text', async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('marsvet-team', JSON.stringify({
         teamName: 'Team', teamId: 'team-' + Date.now(), teamMembers: ['a', 'b', 'c', 'd'], role: 'navigator'

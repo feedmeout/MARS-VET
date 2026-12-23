@@ -1287,8 +1287,13 @@
            ("The Critic shared their piece (3 of 4)"). */
         #inspection-findings { position: relative; }
         .sv-share-chip { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); z-index: 7; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 0.75rem/1.25 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
-        .sv-share-chip span:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .sv-share-chip.show { opacity: 1; }
+        .ar-head-mid.is-sharing { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .ar-head-mid.is-sharing .ar-meta { grid-area: 1 / 1; }
+        .ar-head-mid.is-sharing h1 { grid-area: 2 / 1; }
+        .sv-share-chip.show {
+            position: relative; top: auto; transform: none; opacity: 1;
+            grid-area: 1 / 1 / 3 / 2; align-self: center;
+        }
         /* While it shows, the station line and name under it step aside. */
         .ar-head-mid.is-sharing > :not(.sv-share-chip) { visibility: hidden; }
         .sv-share-chip .micon { color: #5FCB99; flex: none; }
@@ -1315,6 +1320,7 @@
                 <span class="obs-count" id="obs-count"><span class="micon micon-check" aria-hidden="true"></span><span id="obs-count-text">Findings</span></span>
             </p>
             <h1 id="location-title">Loading...</h1>
+            <div class="sv-share-chip" id="sv-share-chip" role="status" aria-live="polite"></div>
         </div>
         <div class="mv-lang-switch mv-lang-switch--dark" id="lang-toggle" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" data-on-click="toggleLanguage('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" data-on-click="toggleLanguage('en')">EN</button></div>
     </div>

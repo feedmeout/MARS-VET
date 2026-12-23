@@ -887,6 +887,7 @@
         // collaborative-writing gate copy. scene-viewer.html carries a local
         // shim of the decision.* keys (it does not load login-i18n.js).
         'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+        'decision.tellSender': { en: 'Show the {role} your choice. Your phone does not send it because you are not taking part in the research.', el: 'Δείξε την απάντησή σου στον {role}. Το κινητό σου δεν στέλνει την πρότασή σου γιατί δεν συμμετέχεις στην έρευνα.' },
         'decision.you': { en: 'You', el: 'Εσύ' },
         'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },

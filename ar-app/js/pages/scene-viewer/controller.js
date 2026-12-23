@@ -274,6 +274,7 @@
                 // The same chip at a decision: the student's own suggestion,
                 // as its card closes, and the answer the team sent.
                 suggestChip: 'You suggested {opt} to the {role}',
+                unsentChoice: '{opt} was not sent',
                 // The team's answer the Recorder confirmed before a reload,
                 // sent once the team's record could be reached.
                 sentChip: 'Your answer {opt}, confirmed earlier, was sent to the team',
@@ -350,6 +351,7 @@
                 shareRole_recorder: 'Ο Καταγραφέας',
                 shareRole_critic: 'Ο Κριτικός',
                 suggestChip: 'Πρότεινες το {opt} στον {role}',
+                unsentChoice: 'Το {opt} δεν στάλθηκε',
                 sentChip: 'Η απάντησή σου {opt}, που επιβεβαίωσες νωρίτερα, στάλθηκε στην ομάδα',
                 suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα.',
                 suggestUnsentSelf: 'Η απάντησή σου είναι το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα: την απάντηση της ομάδας τη στέλνει ένα μέλος της ομάδας σου που συμμετέχει.',
@@ -377,6 +379,7 @@
             // official team answer; teammates suggest an option and watch the
             // Recorder's answer land live. Keys mirror login-i18n.js.
             'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+            'decision.tellSender': { en: 'Show the {role} your choice. Your phone does not send it because you are not taking part in the research.', el: 'Δείξε την απάντησή σου στον {role}. Το κινητό σου δεν στέλνει την πρότασή σου γιατί δεν συμμετέχεις στην έρευνα.' },
             'decision.you': { en: 'You', el: 'Εσύ' },
             'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
@@ -2589,7 +2592,7 @@
         var shareReplaying = false;
         var SHARE_CHIP_MS = 5000;
         /** One line over the station's name for a few seconds (a share, a decision); the latest one shows. */
-        function showHeadChip(text) {
+        function showHeadChip(text, summary) {
             var host = document.getElementById('ar-head-mid');
             if (!host) return;
             var chip = document.getElementById('sv-share-chip');
@@ -2602,19 +2605,28 @@
                 host.appendChild(chip);
             }
             chip.textContent = '';
+            chip.lang = currentLang;
             var ic = document.createElement('span');
-            ic.className = 'micon micon-check';
+            ic.className = summary ? 'micon micon-info' : 'micon micon-check';
             ic.setAttribute('aria-hidden', 'true');
             chip.appendChild(ic);
             var span = document.createElement('span');
             span.textContent = text;
             chip.appendChild(span);
+            if (summary) {
+                span.className = 'sr-only';
+                var short = document.createElement('span');
+                short.setAttribute('aria-hidden', 'true');
+                short.textContent = summary;
+                chip.appendChild(short);
+            }
             chip.classList.add('show');
             host.classList.add('is-sharing');
             if (shareChipTimer) clearTimeout(shareChipTimer);
             shareChipTimer = setTimeout(function () {
                 shareChipTimer = null;
                 chip.classList.remove('show');
+                chip.textContent = '';
                 host.classList.remove('is-sharing');
             }, SHARE_CHIP_MS);
         }
@@ -3104,7 +3116,8 @@
             window.minimizeDecision();
             var self = d.sent === false && d.toSelf === true;
             showHeadChip(t(self ? 'suggestUnsentSelf' : (d.sent === false ? 'suggestUnsent' : 'suggestChip')).replace('{opt}', d.letter || '')
-                .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')));
+                .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')),
+                d.sent === false ? t('unsentChoice').replace('{opt}', d.letter || '') : '');
         });
 
         /**
