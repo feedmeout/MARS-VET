@@ -17,6 +17,7 @@
  */
 
 import { test } from 'node:test';
+import vm from 'node:vm';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,38 @@ const CONTROLS = {
 // Comment-stripped, so a scan for "the old shape is gone" cannot match the
 // fix's own explanation of it.
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+
+test('End keeps the live lesson until the server confirms the local snapshot', () => {
+    let emit, closed = false, removed = false;
+    const ref = {
+        onSnapshot(opts, next) {
+            const metadata = opts.includeMetadataChanges;
+            const listener = typeof opts === 'function' ? opts : next;
+            emit = (pending, exists = true) => {
+                if (!closed && (pending || metadata)) listener({
+                    id: 'one', exists, data: () => ({ state: 'ended' }),
+                    metadata: { hasPendingWrites: pending && exists, fromCache: pending },
+                });
+            };
+            return () => { closed = true; };
+        },
+    };
+    const ctx = {
+        currentSession: { sessionId: 'one', state: 'active' }, SESSION_STATES: { ENDED: 'ended' },
+        sessionDocUnsub: null, sessionAutoLockTimer: null, sessionUpdateInterval: null,
+        localStorage: { removeItem() { removed = true; } }, mcUpdateSessionUI() {},
+        db: { collection: () => ({ doc: () => ref }) },
+    };
+    vm.runInNewContext(fn(HUB, 'watchClassSessionDoc') + '\nwatchClassSessionDoc();', ctx);
+    emit(true);
+    assert.equal(ctx.currentSession?.state, 'active');
+    emit(true, false);
+    assert.equal(removed, false, 'a cache miss is not a deletion');
+    assert.equal(closed, false);
+    emit(false);
+    assert.equal(ctx.currentSession, null);
+    assert.ok(removed && closed);
+});
 
 test('every control now checks whether the write landed', () => {
     for (const [name, body] of Object.entries(CONTROLS)) {

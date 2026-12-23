@@ -246,6 +246,36 @@ test('case 2c: a page that has lost the platform says so, and judges no team', a
     assert.equal(word.textContent, 'Connected');
 });
 
+test('the live dashboard waits for confirmation before displaying the end summary', async () => {
+    const { D, localStorage } = await started();
+    const session = D.classSession;
+    let listener, metadata;
+    const ref = {
+        onSnapshot(opts, next) {
+            listener = typeof opts === 'function' ? opts : next;
+            metadata = opts.includeMetadataChanges;
+            return () => {};
+        },
+    };
+    D.db = { collection: () => ({ doc: () => ref }) };
+    D._refreshTeamsListenerScope = () => {};
+    let summaries = 0;
+    D._showEndSummary = () => { summaries++; };
+    D._watchClassSessionDoc();
+    const emit = (state, pending) => listener({
+        id: session.sessionId, exists: true, data: () => ({ ...session, state }),
+        metadata: { hasPendingWrites: pending, fromCache: false },
+    });
+    emit('locked', true);
+    assert.equal(D.classSession.state, 'active');
+    emit('ended', true);
+    assert.equal(mirror(localStorage)?.state, 'active');
+    assert.equal(summaries, 0);
+    if (metadata) emit('ended', false);
+    assert.equal(D.classSession, null);
+    assert.equal(summaries, 1);
+});
+
 test('case 3: a rejected End keeps the handle to the still-live session', async () => {
     // The unrecoverable one. Clearing the record and the listener on a
     // failed End left a doc still ACTIVE with nothing on the dashboard able to
