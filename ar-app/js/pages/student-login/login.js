@@ -808,6 +808,12 @@
         // markup is gone, so the handler was dead code referencing missing
         // DOM nodes. Guests use continueAsGuest below.)
 
+        function showStorageError() {
+            showAlert(joinI18n('studentLogin.storage',
+                'Allow MARS-VET to save data and check that you have free space. Then try again.'), 'error');
+            document.getElementById('alert').scrollIntoView({ block: 'nearest' });
+        }
+
         // Continue as guest
         async function continueAsGuest() {
             // Clear any lingering account first, so "guest" is a true fresh
@@ -820,8 +826,10 @@
             // team/pseudonym/progress must not follow them into the guest
             // session. Sweep before recording the guest decision.
             try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
-            try { window.MARSVET_setGuestMode(); } catch (_) {}
-            sessionStorage.setItem('marsvet-entered', '1');
+            try {
+                window.MARSVET_setGuestMode();
+                sessionStorage.setItem('marsvet-entered', '1');
+            } catch (_) { return showStorageError(); }
             // clearStudentState sweeps localStorage; Firestore's IndexedDB
             // cache is a different store and kept the previous occupant's team
             // drafts. Safe here because continueAsGuest() navigates away: the clear
@@ -848,7 +856,9 @@
             // The app identifies the student from firebase.auth().currentUser
             // and the marsvet-* localStorage state; only the entry flag is
             // handed over here.
-            sessionStorage.setItem('marsvet-entered', '1');
+            try {
+                sessionStorage.setItem('marsvet-entered', '1');
+            } catch (_) { return showStorageError(); }
             window.location.replace('index.html');   // see continueAsGuest
         }
 
