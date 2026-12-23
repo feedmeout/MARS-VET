@@ -3362,10 +3362,16 @@
                     const name = label.replace(/\([^()]*(?:\)|$)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s|.,;:)–-]+|[\s|.,;:–-]+$/g, '');
                     return name.length > 38 ? `… ${name.slice(-36).replace(/^\S*\s/, '')}` : name;
                 };
-                const blankWords = (expected) => expected.split(' / ').reduce((kept, word) => {
-                    const known = word.length > 2 && kept.some((k) => k.length > 2 && (k.includes(word) || word.includes(k)));
-                    return known || (kept.length && [...kept, word].join(' / ').length > 28) ? kept : [...kept, word];
-                }, []).join(' / ');
+                // Fit numbers from key details just after the main answer.
+                const detailNumbers = new Set(keyDetails.flatMap(m => m.keyDetail.match(/\d+/g) || []));
+                const blankWords = (expected) => {
+                    const [first, ...others] = expected.split(' / ');
+                    others.sort((a, b) => Number(detailNumbers.has(b)) - Number(detailNumbers.has(a)));
+                    return others.reduce((kept, word) => {
+                        const known = word.length > 2 && kept.some((k) => k.length > 2 && (k.includes(word) || word.includes(k)));
+                        return known || [...kept, word].join(' / ').length > 28 ? kept : [...kept, word];
+                    }, [first]).join(' / ');
+                };
                 const blanks = (mirror ? mirror.rows : []).filter((row) => !row.open && row.expected)
                     .map((row) => `<tr><td>${tlx(blankName(row.label))}</td><td>${tlx(blankWords(row.expected))}</td></tr>`).join('');
                 if (blanks) blankKeys.push(`<div><p><b>${L('station')} ${i + 1}: ${tl(location.name)}</b></p><table${enLang}>${blanks}</table></div>`);

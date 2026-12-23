@@ -439,6 +439,14 @@ test('the teacher\'s sheet says what each blank of the form expects, in the word
     assert.ok(rows > 700, 'blanks: ' + rows);
 });
 
+test('the short report key keeps the night manager’s extension from the Narrator', () => {
+    for (const { scenario, set, where } of SETS.filter(s => s.scenario.id === 'tourism-01')) {
+        const row = formKey(scenario.locations[0]).rows.find(r => r.label === 'Contact the guest must receive');
+        assert.ok(row.expected.includes('501'), where);
+        assert.match(sheetOf(set, 'teacher', 0, 'front').html, /Contact the guest must receive<\/td><td>[^<]*\b501\b/, where);
+    }
+});
+
 test('the teacher\'s sheet tells how to print this very set', () => {
     for (const { scenario, lang, set, where } of SETS) {
         const text = sheetOf(set, 'teacher', 0, 'front').text, sides = scenario.locations.length * 4;
