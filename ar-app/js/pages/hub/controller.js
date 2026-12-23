@@ -4785,7 +4785,7 @@
             renderSubjectsManager();
             populateSpecializationDropdown();
             if (!previous) throw new Error(subjT('hub.subj.err.exists', 'A subject with the same name already exists.'));
-            throw new Error(subjT('hub.subj.err.changed', 'This subject changed or was deleted elsewhere. Check the latest list and reopen the subject.'));
+            throw new Error(subjT('hub.subj.err.changed', 'The subject changed or was deleted elsewhere. Check the latest list and reopen the subject.'));
         }
 
         async function saveSubject() {
@@ -6446,7 +6446,7 @@
                     const scenario = stored.exists ? stored.data() : hubReadyStories.get(saving.scenarioId);
                     const full = scenario && JSON.parse(JSON.stringify(scenario));
                     const loc = (full?.locations || []).find(l => (l.id || '') === saving.locationId);
-                    if (!loc) throw new Error(sbT('hub.sb.err.station', 'This station is no longer in the story. Reopen the story.'));
+                    if (!loc) throw new Error(sbT('hub.sb.err.station', 'The station is no longer in the story. Reopen the story.'));
                     loc.customSceneId = sceneDoc.id;
                     if (!loc.content) loc.content = {};
                     // Keep the built-in points once for Delete.
@@ -6489,7 +6489,7 @@
                     if (result.full) { full = result.full; break; }
                     if (sbState !== saving) return;
                     const replace = await mvConfirm(sbT('hub.sb.replace',
-                        'This scene changed elsewhere. Replace the latest picture and points with yours?'), {
+                        'The scene changed elsewhere. Replace the latest picture and points with yours?'), {
                         danger: true, okText: sbT('hub.ee.replace', 'Replace'), cancelText: sbT('hub.common.cancel', 'Cancel')
                     });
                     if (sbState !== saving) return;
@@ -6607,7 +6607,7 @@
                     const _ownedSnap = await tx.get(db.collection('customScenes').doc(sceneId));
                     const current = _ownedSnap.exists ? _ownedSnap.data().updatedAt || true : null;
                     if (current !== (deleting.publishedAt || null)) {
-                        throw new Error(sbT('hub.sb.err.changed', 'The scene changed elsewhere. Reopen this station to check the picture before deleting it.'));
+                        throw new Error(sbT('hub.sb.err.changed', 'The scene changed elsewhere. Reopen the station to check the picture before deleting it.'));
                     }
                     const _targetId = (_ownedSnap && _ownedSnap.exists)
                         ? sceneId
@@ -17495,7 +17495,7 @@
                     const latest = safeParseStored('storyDrafts', {})[draft.id];
                     if (!latest || latest.ownerUid !== customScenarioOwnerUid()) {
                         renderStoryDrafts();
-                        mvAlert(hubT('hub.ce.draftUnavailable', 'This draft is no longer available on this device.'));
+                        mvAlert(hubT('hub.ce.draftUnavailable', 'The draft is no longer available on your device.'));
                         return;
                     }
                     fillStoryWizard(latest);
@@ -17592,7 +17592,7 @@
             const templateId = document.getElementById('template-info-banner')?.dataset.templateId;
             const state = storyWizardState();
             storyHeld = true;
-            const failed = () => mvAlert(hubT('hub.ce.draftFailed', 'Could not save this draft on this device. Keep the tab open, check the available storage and try again.'));
+            const failed = () => mvAlert(hubT('hub.ce.draftFailed', 'Could not save the draft on your device. Keep the tab open, check the available storage and try again.'));
             let expected = openedDraft;
             for (;;) {
                 let drafts;
@@ -17602,12 +17602,12 @@
                 } catch (_) { return failed(); }
                 const previous = drafts[story.id];
                 if (previous && previous.ownerUid !== ownerUid) {
-                    mvAlert(hubT('hub.ce.draftUnavailable', 'This draft is no longer available on this device.'));
+                    mvAlert(hubT('hub.ce.draftUnavailable', 'The draft is no longer available on your device.'));
                     return;
                 }
                 const latest = previous ? JSON.stringify(previous) : null;
                 if (latest !== expected) {
-                    if (!await mvConfirm(hubT('hub.ce.draftChanged', 'This draft changed in another tab. Replace the saved draft with your version?'),
+                    if (!await mvConfirm(hubT('hub.ce.draftChanged', 'The draft changed in another tab. Replace the saved draft with your version?'),
                         { danger: true, okText: hubT('hub.ee.replace', 'Replace'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
                     if (ownerUid !== customScenarioOwnerUid() || storyDraftId !== story.id) return;
                     expected = latest;

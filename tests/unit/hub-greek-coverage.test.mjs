@@ -83,13 +83,13 @@ function table() {
  * page the moment the page changes. fallbacks() parses concatenated literals and
  * escapes so `\\'` in "student\\'s psychometrics" compares correctly.
  */
-function fallbacks() {
+function fallbacks(keys = KEYS) {
     const out = new Map();
     for (const rel of ['ar-app/hub.html', 'ar-app/js/team-manager-ui.js']) {
         const s = read(rel);
-        for (const key of KEYS) {
+        for (const key of keys) {
             if (out.has(key)) continue;
-            const m = new RegExp(`(?:hubT|this\\._t)\\(\\s*'${key.replace(/\./g, '\\.')}'\\s*,`).exec(s);
+            const m = new RegExp(`(?:hubT|sbT|subjT|this\\._t)\\(\\s*'${key.replace(/\./g, '\\.')}'\\s*,`).exec(s);
             if (!m) continue;
             let i = m.index + m[0].length;
             const parts = [];
@@ -211,4 +211,19 @@ test('no hub key is referenced without being defined — a new undefined key is 
     assert.ok(refs > 300, `only ${refs} call sites parsed — the scan broke`);
     assert.deepEqual([...missing], [],
         `referenced but undefined in hub-i18n.js: ${[...missing].join(', ')}`);
+});
+
+test('save and conflict messages name the affected work and have matching fallbacks and Greek', () => {
+    const keys = [
+        'hub.subj.err.changed', 'hub.sb.replace', 'hub.sb.err.changed', 'hub.sb.err.station',
+        'hub.ce.draftUnavailable', 'hub.ce.draftChanged', 'hub.ce.draftFailed',
+        'hub.pp.changed', 'hub.mc.settings.syncing'
+    ];
+    const map = table();
+    const found = fallbacks(keys);
+    for (const key of keys) {
+        assert.equal(found.get(key)?.text, map[key].en, key);
+        assert.match(map[key].el, /[Α-ω]/, key);
+        assert.doesNotMatch(map[key].en, /\b(this|these)\b/i, key);
+    }
 });
