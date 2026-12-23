@@ -416,14 +416,14 @@
       "locationId": "tourism_x1_loc2",
       "locationIndex": 1,
       "art": "images/scenes/tourism-x1_tourism_x1_loc2_target.svg",
-      "artSha256": "d9cb3a5680ea51a98ea0a875e5fbb258f748081d26f200a4149eca439079bcb1",
+      "artSha256": "132dd70471b9394836d0975c847b952837b075ab96da47b1fc6e3c5eb3c6a2dd",
       "mind": "assets/mind/tourism-x1_tourism_x1_loc2.mind",
-      "mindSha256": "8f3cff20bbf3d34ccefdddac12dc8d4331a88afd826897a4e83046d4c92a97b4",
-      "bytes": 498988,
+      "mindSha256": "90ca5dbc9a283d304e8ff4cd0cc2085394cf6383bbe8f16723cc44fedb20f5f4",
+      "bytes": 497849,
       "features": {
         "fullScale": 336,
-        "allScales": 2060,
-        "tracking": 50
+        "allScales": 2053,
+        "tracking": 51
       }
     },
     "week0-ministry-01_calibration_office": {

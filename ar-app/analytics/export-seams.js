@@ -3009,8 +3009,8 @@
         notFolded: 'No correction is applied.'
     }, {
         id: 'SCENE-PICTURES-REVIEWED',
-        metric: 'what an AR student sees and taps at sixteen built-in stations, and with it the time to a finding and the ' +
-            'first call on it; the picture of nine of them on the printed set',
+        metric: 'what an AR student sees and taps at seventeen built-in stations, and with it the time to a finding and the ' +
+            'first call on it; the picture of ten of them on the printed set',
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
         summary: 'Pictures and tap points were compared with the clue that they carry. Redrawn in part: Week 0, the office ' +
             '(a window beside the plant) and the counter (a velvet cushion under the stamp), as their prompts say; ' +
@@ -3020,12 +3020,13 @@
             'the law on the desk and the call log on the wall; before, the log was on the phone, the law on the wall ' +
             'and the email on the laptop, so that prompt and picture disagreed; the neighbour\'s point is at the ' +
             'statement, no longer a heat map on the window); 05, the restaurant cooler (the needle stands at 0.5 ' +
-            'bar); 06, the electrical room (the bars of the schedule show 3½ days). Only points and labels moved, off ' +
-            'the readings that they covered: 02 compressor (the oil point is at the glass on the crankcase), 04 ' +
-            'outdoor and indoor units, 05 repair, 06 server room. In the extension, x1, an open point draws what its ' +
-            'words name (the foam on tee J4 and on the flare nut, the dark scale on joint J7, the gap in sleeve W2); ' +
-            'before, the screen showed a red drop, bright copper and a filled sleeve. The clues, their order, their ' +
-            'calls and their words are the same.',
+            'bar); 06, the electrical room (the bars of the schedule show 3½ days); tourism-x1, the office (the ' +
+            'whiteboard no longer shows "Refund today · voucher to the GM", the right choice of the decision that ' +
+            'follows). Only points and labels moved, off the readings that they covered: 02 compressor (the oil point ' +
+            'is at the glass on the crankcase), 04 outdoor and indoor units, 05 repair, 06 server room. In ' +
+            'hvac-refrigeration-x1 an open point draws what its words name (the foam on tee J4 and on the flare nut, ' +
+            'the dark scale on joint J7, the gap in sleeve W2); before, the screen showed a red drop, bright copper ' +
+            'and a filled sleeve. The clues, their order, their calls and their words are the same.',
         fixCommittedUtc: '2026-12-23',
         boundaryIsApproximate: true,
         boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
