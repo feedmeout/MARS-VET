@@ -205,3 +205,24 @@ test('both Start buttons stamp study lessons without copying the research condit
         assert.equal(session.condition, undefined);
     }
 });
+
+test('removing the last playable question in a copy does not bring it back on the phone', async () => {
+    for (const questions of [[], [{ id: 'discussion', options: [] }]]) {
+        const copy = edited();
+        copy.decisionPoints = questions;
+        const { ctx, run, story } = phone(copy);
+        const ds = ctx.decisionSystem;
+        ctx.console.debug = () => {};
+        ds.setTeamContext = ds.loadTeamAnswers = undefined;
+        const open = currentScenario => loadFn(viewer, 'initSubsystems', {
+            ...ctx, currentScenario, currentLang: 'en', currentLocation: 0, currentRole: 'recorder',
+            restoreAnsweredDecisions() {}
+        })();
+        open(story());
+        assert.ok(Object.keys(ds.decisionPoints).length, 'the ready questions load before the teacher’s copy');
+        await run('viewer');
+        open(story());
+        assert.deepEqual(Object.keys(ds.decisionPoints), []);
+        assert.equal(loadFn(viewer, 'decideTarget', { window: ctx, decisionLeftOpen: () => false })().kind, 'done');
+    }
+});

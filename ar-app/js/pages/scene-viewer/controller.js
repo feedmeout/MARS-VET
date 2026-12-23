@@ -3442,15 +3442,11 @@
             if (window.decisionSystem) {
                 var decisions = Array.isArray(currentScenario.decisionPoints)
                     ? currentScenario.decisionPoints : [];
-                window.decisionSystem.init(decisions);
-                // A teacher-authored scenario published with no quizzes
-                // must not inherit the constructor's built-in HVAC fallback
-                // set: students in (say) a tourism story were quizzed about
-                // walk-in-cooler evaporator coils. Built-in scenarios keep
-                // the fallback (the legacy camera viewer relies on it).
-                if (!decisions.length && String(currentScenario.id || '').indexOf('custom-') === 0) {
+                // A teacher can remove every question. Leave no ready questions behind.
+                if (currentScenario.ownerUid || String(currentScenario.id || '').indexOf('custom-') === 0) {
                     window.decisionSystem.decisionPoints = {};
                 }
+                window.decisionSystem.init(decisions);
                 // Propagate the page language so the Decide UI (question, options,
                 // feedback) renders the scenario's authored Greek, not the 'en' default.
                 if (typeof window.decisionSystem.setLanguage === 'function') window.decisionSystem.setLanguage(currentLang);
