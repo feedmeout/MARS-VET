@@ -98,7 +98,7 @@ test('a story of the teacher\'s own keeps the rule, whatever it lacks: one stati
             // And the steps name only what is on the sheets.
             const steps = all(set[0].html, 'cm-step').join(' '), front = set[4 * n].text;
             for (const key of ['tReportH', 'tFreeH', 'tDecideAt', 'tDecide', 'tSeat']) assert.ok(!front.includes(LABEL[key].en.split('{')[0]), `${mechanism}: ${key}`);
-            for (const key of ['doLook', 'doTick', 'doEvery', 'doLearned', 'doDecide', 'doCardSides', 'doCompare']) assert.ok(!steps.includes(LABEL[key].en), `${mechanism}: ${key}`);
+            for (const key of ['doCover', 'doLook', 'doTick', 'doEvery', 'doLearned', 'doDecide', 'doCardSides', 'doCompare']) assert.ok(!steps.includes(LABEL[key].en), `${mechanism}: ${key}`);
             assert.ok(steps.includes(LABEL.doTurn.en));
             assert.doesNotMatch(set[1].text, new RegExp(LABEL.q1.en.slice(0, 20)), 'no point to have done');
         }
@@ -134,6 +134,8 @@ test('the case tells the four steps, with the app\'s shares of the station\'s ti
             assert.deepEqual(steps.map((s) => s.slice(0, s.indexOf('′') + 1)), names.map((name, k) => `${LABEL.step[lang]} ${k + 1}: ${name} ${mins[k]}′`), at);
             assert.equal(mins.reduce((a, b) => a + b), minutes, `${at}: together the station's time`);
             if (minutes === 20) assert.deepEqual(mins, [4, 7, 4, 5], at);
+            // The answers are on these sheets too: covered first of all.
+            assert.ok(steps[0].slice(steps[0].indexOf('′') + 1).startsWith(LABEL.doCover[lang]), at);
             // The step that ends on this side says what waits on the next.
             const decide = decisionsAt(scenario, loc, i).length > 0;
             assert.equal(steps[2].includes(LABEL.doDecide[lang]), decide, at);
@@ -325,6 +327,32 @@ test('the report has room to write: the form with its blanks drawn, or lines', (
     }
 });
 
+test('a team keeps a station\'s report for the next one and hands them all in at the end', async () => {
+    const rules = ['ruleKeep', 'ruleAll', 'ruleSign'];
+    const says = (sheet, lang) => rules.filter((key) => sheet.text.includes(LABEL[key][lang]));
+    for (const { scenario, lang, set, where } of SETS) {
+        const last = scenario.locations.length;
+        for (let k = 1; k <= last; k++) assert.deepEqual(says(sheetOf(set, 'report', k), lang), [k < last ? 'ruleKeep' : 'ruleAll'], `${where} station ${k}`);
+    }
+    const one = await printSet({ id: 'custom-1', name: 'My story', locations: [{ id: 'a', name: 'Kitchen' }] }, {});
+    assert.deepEqual(says(sheetOf(one, 'report', 1), 'en'), ['ruleSign']);
+});
+
+test('a Greek report side says that the report is written in English, once, as the app does over its form', async () => {
+    for (const { lang, set, where } of SETS) {
+        for (const s of set.filter((x) => x.kind === 'report')) {
+            const task = all(s.html, 'cm-task')[0];
+            assert.equal((task.match(/στα αγγλικά/gi) || []).length, lang === 'el' ? 1 : 0, `${where} station ${s.station}`);
+            assert.ok(!task.includes(LABEL.writeEnglish.en), where);
+        }
+    }
+    // A teacher's own form in Greek asks for Greek.
+    const own = JSON.parse(JSON.stringify(SCENARIOS.find((s) => s.id === 'hvac-refrigeration-01')));
+    own.locations[0].writingTask.scaffolding.high.template = 'ΑΝΑΦΟΡΑ\n\nΤι βρήκαμε: _______________';
+    const set = await printSet(own, { lang: 'el' });
+    assert.deepEqual([1, 2].map((k) => sheetOf(set, 'report', k).text.includes(LABEL.writeEnglish.el)), [false, true]);
+});
+
 test('the teacher\'s sheet has every answer to the checks and the decisions on its back, and none on its front', () => {
     let choices = 0, open = 0;
     for (const { scenario, lang, set, where } of SETS) {
@@ -452,6 +480,8 @@ test('a point the teacher adds to a ready story has no number on the picture, an
         assert.deepEqual(picture(after), picture(before), `${mechanism}: the picture is as it was`);
         const n = hotspotsOf(ready.locations[0]).length + 1;
         assert.ok(sheetOf(after, 'case', 1).text.includes(`${n}The broken lamp — Look up.`), `${mechanism}: the new one comes last, with its label`);
+        // So the team is not sent to look for each number in the picture.
+        assert.deepEqual([before, after].map((set) => ['findCue', 'findSome'].filter((key) => sheetOf(set, 'case', 1).text.includes(LABEL[key].en))), [['findCue'], ['findSome']], mechanism);
         for (const h of hotspotsOf(ready.locations[0])) assert.ok(!questions(after).includes(tl(h.label, 'en')), `${mechanism} ${h.id}: its label waits for the answers`);
     }
 });

@@ -275,6 +275,16 @@ test('R3: a stem is spelt out as the word the location uses', () => {
     assert.equal(AK.expectedText(spec, 'el', loc), 'dietary / allergy / approved / donation');
 });
 
+test('a name, a code or a motto keeps the capitals of the station\'s texts', () => {
+    const loc = { text: 'Ms Brennan has the route code MA-45. The motto: “Four voices, one story.” Heat was found. The heat rose.' };
+    const spec = { accept: { en: ['brennan', 'ma-45', 'four voices, one story', 'heat', 'xk-7'] } };
+    assert.equal(AK.expectedText(spec, 'en', loc), 'Brennan / MA-45 / Four voices, one story / heat / xk-7');
+    // Without the texts, as the key writes them.
+    assert.equal(AK.expectedText(spec, 'en'), 'brennan / ma-45 / four voices, one story / heat / xk-7');
+    // The matcher asks for no capitals, whatever the teacher reads.
+    assert.equal(AK.gradeBlank(spec, 'ma-45'), 'correct');
+});
+
 test('R3: a real word is never turned into a different word', () => {
     const loc = { text: 'Her testimony shows a shortage of slow-building pressure.' };
     const spec = { accept: { en: ['test', 'short', 'slow'] } };

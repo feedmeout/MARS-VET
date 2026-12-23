@@ -2141,8 +2141,8 @@
             // ── Each side's foot: where it belongs in the stack ──
             side:          { en: 'Station {s} · side {n} of 4', el: 'Σταθμός {s} · όψη {n} από 4' },
             sideCase:      { en: 'the case: for the whole team', el: 'η υπόθεση: για όλη την ομάδα' },
-            sideReport:    { en: 'the team report: write, sign, hand in', el: 'η αναφορά της ομάδας: γράψτε, υπογράψτε, παραδώστε' },
-            sideDecide:    { en: 'the team report: decide, write, sign, hand in', el: 'η αναφορά της ομάδας: αποφασίστε, γράψτε, υπογράψτε, παραδώστε' },
+            sideReport:    { en: 'the team report: write and sign', el: 'η αναφορά της ομάδας: γράψτε και υπογράψτε' },
+            sideDecide:    { en: 'the team report: decide, write and sign', el: 'η αναφορά της ομάδας: αποφασίστε, γράψτε και υπογράψτε' },
             sideCards:     { en: 'role cards: cut into four along the dashed lines', el: 'κάρτες ρόλων: κόψτε στα τέσσερα, στις διακεκομμένες γραμμές' },
             sideCardsBack: { en: 'the back of the role cards', el: 'η πίσω όψη των καρτών' },
             sideShared:    { en: 'the team’s evidence: read it together', el: 'τα στοιχεία της ομάδας: διαβάστε τα μαζί' },
@@ -2162,6 +2162,7 @@
             // those that the station has something for. ──
             step:        { en: 'Step', el: 'Βήμα' },
             step1:       { en: 'Check', el: 'Έλεγχος' },
+            doCover:     { en: 'Cover the upside-down answers.', el: 'Σκεπάστε τις ανάποδες απαντήσεις.' },
             doCard:      { en: 'Each reads their card.', el: 'Ο καθένας διαβάζει την κάρτα του.' },
             doCardSides: { en: 'Each reads both sides of their card.', el: 'Ο καθένας διαβάζει και τις δύο όψεις της κάρτας του.' },
             doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
@@ -2183,6 +2184,8 @@
             // ── The points of the picture ──
             evidence:    { en: 'Evidence', el: 'Στοιχεία' },
             findCue:     { en: 'Find each number in the picture.', el: 'Βρείτε κάθε αριθμό στην εικόνα.' },
+            // A point that a teacher added to a ready story has no place there.
+            findSome:    { en: 'Find the numbers that stand in the picture.', el: 'Βρείτε όσους αριθμούς έχει η εικόνα.' },
             findCueBack: { en: 'Find each number in the picture, on the first sheet.', el: 'Βρείτε κάθε αριθμό στην εικόνα, στο πρώτο φύλλο.' },
             // A question for the whole team has a column of boxes for each role.
             voteCue:     { en: 'Each role ticks in its own column. Then fill the gap together.', el: 'Κάθε ρόλος βάζει ✓ στη δική του στήλη. Μετά συμπληρώστε μαζί το κενό.' },
@@ -2203,15 +2206,21 @@
             decideCue:   { en: 'Discuss the evidence and circle your team’s choice before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε την επιλογή της ομάδας σας πριν διαβάσετε παρακάτω.' },
             decideCues:  { en: 'Discuss the evidence and circle one choice in each box before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε μία επιλογή σε κάθε πλαίσιο πριν διαβάσετε παρακάτω.' },
             yourTask:    { en: 'Your task', el: 'Η εργασία σας' },
+            // The app's note over an English form in the Greek app (app.js
+            // _applyWriteInEnglishNote), on the Greek sheets alone.
+            writeEnglish:{ en: 'Write in English.', el: 'Γράψτε στα αγγλικά.' },
             beforeWrite: { en: 'Before you write', el: 'Πριν γράψετε' },
             starters:    { en: 'Sentence starters', el: 'Φράσεις για να ξεκινήσετε' },
             words:       { en: 'Words for the report', el: 'Λέξεις για την αναφορά' },
             anythingElse:{ en: 'Anything else?', el: 'Κάτι ακόμη;' },
-            quality:     { en: 'Before you sign, the Narrator reads the report aloud and the Critic ticks:', el: 'Πριν υπογράψετε, ο Αφηγητής διαβάζει δυνατά την αναφορά και ο Κριτικός βάζει ✓:' },
+            quality:     { en: 'Before you sign, read the report aloud. The Critic ticks:', el: 'Πριν υπογράψετε, διαβάστε δυνατά την αναφορά. Ο Κριτικός βάζει ✓:' },
             q1:          { en: 'Is every point of the case “done”?', el: 'Έχουν όλα τα σημεία της υπόθεσης ✓ στο «έγινε»;' },
             q2:          { en: 'Is every role’s key detail in the report?', el: 'Υπάρχει στην αναφορά το βασικό στοιχείο κάθε ρόλου;' },
             symQ2:       { en: 'Is every key detail in the report?', el: 'Υπάρχουν στην αναφορά όλα τα βασικά στοιχεία;' },
             q3:          { en: 'Can someone else use this report without asking you anything?', el: 'Μπορεί κάποιος άλλος να δουλέψει με την αναφορά χωρίς να σας ρωτήσει τίποτα;' },
+            // The next report asks for facts of this station's sheet.
+            ruleKeep:    { en: 'Everyone signs. Keep this sheet: you need it at the next station.', el: 'Υπογράφουν όλοι. Κρατήστε αυτό το φύλλο: το χρειάζεστε στον επόμενο σταθμό.' },
+            ruleAll:     { en: 'Everyone signs. Give your teacher the reports of all the stations.', el: 'Υπογράφουν όλοι. Δώστε στον/στην εκπαιδευτικό σας τις αναφορές όλων των σταθμών.' },
             ruleSign:    { en: 'Everyone signs. Give the sheet to your teacher.', el: 'Υπογράφουν όλοι. Δώστε το φύλλο στον/στην εκπαιδευτικό σας.' },
             // ── The role cards ──
             missionNav:  { en: 'You lead the team. Give everyone a turn to speak, watch the time, and check that every role has spoken before you write the report.', el: 'Συντονίζεις την ομάδα. Δίνεις τον λόγο σε όλους με τη σειρά, προσέχεις την ώρα και φροντίζεις να μιλήσουν όλοι πριν γραφτεί η αναφορά.' },
@@ -2261,7 +2270,7 @@
             tPrepareH:   { en: 'Prepare', el: 'Προετοιμασία' },
             tCut:        { en: 'Cut the second sheet of each station into four along the dashed lines. Each piece is one role’s card, with a front and a back.', el: 'Κόψτε το δεύτερο φύλλο κάθε σταθμού στα τέσσερα, στις διακεκομμένες γραμμές. Κάθε κομμάτι είναι η κάρτα ενός ρόλου, με δύο όψεις.' },
             symNoCut:    { en: 'There is nothing to cut.', el: 'Δεν κόβετε τίποτα.' },
-            tSeat:       { en: 'The answers are printed upside down. Whoever sits opposite sees them the right way up: ask the team to cover them with a piece of paper until everyone has answered.', el: 'Οι απαντήσεις είναι τυπωμένες ανάποδα. Όποιος κάθεται απέναντι τις βλέπει ίσια: ζητήστε από την ομάδα να τις σκεπάσει με ένα χαρτί μέχρι να απαντήσουν όλοι.' },
+            tSeat:       { en: 'The answers are printed upside down, but whoever sits opposite sees them the right way up. Have some blank paper ready: each team covers them until everyone has answered.', el: 'Οι απαντήσεις είναι τυπωμένες ανάποδα, αλλά όποιος κάθεται απέναντι τις βλέπει ίσια. Έχετε έτοιμα λευκά χαρτιά: κάθε ομάδα τις σκεπάζει μέχρι να απαντήσουν όλοι.' },
             tWhoH:       { en: 'Who gets what', el: 'Ποιος παίρνει τι' },
             // All four roles work in every team, so a smaller team holds two
             // roles in one hand (TeamComposition.seatsFor).
@@ -2276,14 +2285,14 @@
             tCollect:    { en: 'At the end, collect the signed reports.', el: 'Στο τέλος μαζέψτε τις υπογεγραμμένες αναφορές.' },
             // What the app's Grading shows next to a report, for one on paper.
             tReportH:    { en: 'The report: what to expect in the blanks', el: 'Η αναφορά: τι περιμένουμε στα κενά' },
-            tReport:     { en: 'One of the words is enough, or anything that means the same. A blank that is not listed has no single right answer. Where no page gives the fact, “not stated” is right too.', el: 'Αρκεί μία από τις λέξεις ή κάτι με το ίδιο νόημα. Τα κενά που δεν είναι στη λίστα δεν έχουν μία σωστή απάντηση. Αν κάτι δεν το λέει καμία σελίδα, δεκτό είναι και το «not stated».' },
+            tReport:     { en: 'The main word or number of each answer. Other wording with the same meaning is right too. Check a blank that is not listed against the sheets. Where no page gives the fact, “not stated” is right.', el: 'Η βασική λέξη ή ο βασικός αριθμός κάθε απάντησης. Δεκτή είναι και άλλη διατύπωση με το ίδιο νόημα. Όσα κενά δεν είναι στη λίστα τα ελέγχετε με τα φύλλα. Αν κάτι δεν το λέει καμία σελίδα, δεκτό είναι και το «not stated».' },
             tFreeH:      { en: 'The report: what to look for', el: 'Η αναφορά: τι να προσέξετε' },
             tFree:       { en: 'Look in the report for the key details and the findings on the back of this sheet.', el: 'Δείτε αν η αναφορά έχει τα βασικά στοιχεία και τα ευρήματα που γράφει η πίσω όψη αυτού του φύλλου.' },
             tNotes:      { en: 'Notes', el: 'Σημειώσεις' },
             // ── The back of the teacher's sheet: the answers ──
             tAnswersTab: { en: 'ANSWERS', el: 'ΑΠΑΝΤΗΣΕΙΣ' },
             tAnswers:    { en: 'The students have the answers to the checks too, printed upside down.', el: 'Τις απαντήσεις στους ελέγχους τις έχουν και οι μαθητές, τυπωμένες ανάποδα.' },
-            tKeys:       { en: 'Every key detail has to reach the report. Its source is in brackets.', el: 'Κάθε βασικό στοιχείο πρέπει να μπει στην αναφορά. Η πηγή του είναι σε παρένθεση.' },
+            tKeys:       { en: 'Every key detail has to reach the report. Where it has a source, that is in brackets.', el: 'Κάθε βασικό στοιχείο πρέπει να μπει στην αναφορά. Όπου υπάρχει πηγή, είναι σε παρένθεση.' },
             tDetails:    { en: 'Key details', el: 'Βασικά στοιχεία' },
             tOpen:       { en: 'No single right answer: each team gives its reasons.', el: 'Καμία επιλογή δεν είναι η μόνη σωστή: κάθε ομάδα εξηγεί τη δική της.' },
             // ── The observer sheet (js/observer-codes.js) ──
@@ -3051,7 +3060,7 @@
                 const words = (...keys) => keys.filter(Boolean).map(L).join(' ');
                 const compare = symmetric && judged.length > 0;
                 const steps = [
-                    [L('step1'), words(symmetric ? 'doShareOut' : judged.some((it) => it.roles) ? 'doCardSides' : 'doCard', sceneSrc && 'doLook', judged.length && 'doTick')],
+                    [L('step1'), words(judged.length && 'doCover', symmetric ? 'doShareOut' : judged.some((it) => it.roles) ? 'doCardSides' : 'doCard', sceneSrc && 'doLook', judged.length && 'doTick')],
                     [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
                     [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
                     [L('step4'), words(!decisionsHtml.length && 'doTurn', symmetric ? 'symDictate' : 'doDictate')]
@@ -3063,7 +3072,7 @@
                     ${brief ? `<p class="cm-brief"><b>${L('situation')}:</b> ${brief}</p>` : ''}
                     <div class="cm-protocol">${steps.map(([name, text], k) => `<div class="cm-step"><b>${L('step')} ${k + 1}: ${name} ${stepMins[k]}′</b>${text}</div>`).join('')}</div>
                     ${sceneHtml}
-                    ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(marked.length && 'findCue', asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
+                    ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(marked.length && (marked.length < items.length ? 'findSome' : 'findCue'), asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
                     <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
                     ${asked.length ? answersHtml(asked, 'answersTeam', true) : ''}`,
                 sideFoot(i + 1, 1, 'sideCase'));
@@ -3074,6 +3083,12 @@
                 const taskHints = (task.scaffolding && task.scaffolding[scaffoldLevel] && Array.isArray(task.scaffolding[scaffoldLevel].hints))
                     ? task.scaffolding[scaffoldLevel].hints
                     : ((task.scaffolding && task.scaffolding.high && task.scaffolding.high.hints) || []);
+                // As in the app: said where the form, or else the task, is English,
+                // and once.
+                const formText = String((task.scaffolding && task.scaffolding.high && task.scaffolding.high.template) || (task.instruction && task.instruction.en) || '');
+                const lettersOf = (script) => (formText.match(script) || []).length;
+                const inEnglish = cardLang === 'el' && lettersOf(/[A-Za-z]/g) > lettersOf(/[\u0370-\u03ff\u1f00-\u1fff]/g)
+                    && !/στα αγγλικά/i.test(taskInstruction) ? ` <b>${L('writeEnglish')}</b>` : '';
                 const templateText = scaffoldLevel === 'high' && task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
                 // A blank that ends its line runs on to the edge of the column,
                 // so a student has the whole line to write on. A short one
@@ -3126,7 +3141,7 @@
                 const reportSheet = sheet('report', i + 1, '', `
                     ${topbar(L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
                     ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L(decisionsHtml.length > 1 ? 'decideCues' : 'decideCue')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
-                    ${taskInstruction ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}</p>` : ''}
+                    ${taskInstruction ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}${inEnglish}</p>` : ''}
                     <div class="cm-report-grid">
                         <div>${formHtml}</div>
                         <div>
@@ -3136,7 +3151,7 @@
                         </div>
                     </div>
                     <p class="cm-quality"><b>${L('quality')}</b> ${[items.length && 'q1', keyDetails.length && (symmetric ? 'symQ2' : 'q2'), 'q3'].filter(Boolean)
-                        .map(q => `<span>☐ ${L(q)}</span>`).join(' ')}<br>${L('ruleSign')}</p>
+                        .map(q => `<span>☐ ${L(q)}</span>`).join(' ')}<br>${L(stationCount < 2 ? 'ruleSign' : i + 1 < stationCount ? 'ruleKeep' : 'ruleAll')}</p>
                     <div class="cm-signrow">${CM_ROLE_ORDER.map(r =>
                         `<div class="cm-sig"><div class="cm-sigline"></div>${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}</div>`).join('')}</div>`,
                 sideFoot(i + 1, 2, decisionsHtml.length ? 'sideDecide' : 'sideReport'));

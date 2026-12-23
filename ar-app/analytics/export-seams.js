@@ -1784,12 +1784,13 @@
             '(2) A clue that all four roles see is asked once, on the team\'s own case, with a column of boxes ' +
             'for each role, where each role had it on its own check page; a clue of some roles stays on the ' +
             'cards of those roles. (3) The answers are upside down, on the other side of the sheet or at the foot ' +
-            'of the case, in place of a fold-back strip. (4) A symmetric team shares one evidence sheet with every ' +
+            'of the case, in place of a fold-back strip, and the first step says to cover them. (4) A symmetric team shares one evidence sheet with every ' +
             'role\'s piece, where each student held a copy with the own piece marked. (5) The station\'s words ' +
             'stand beside the report for the whole team, where the scenario\'s words were cut in four and each ' +
             'role held a quarter. (6) The four steps have the app\'s shares of the time: of 20 minutes, 4 to ' +
             'check, 7 to share, 4 to connect and decide and 5 to write; before, 5, 8, 4 and 3. (7) What each role ' +
-            'does is printed with the evidence at every station; before, on cards printed once and kept. (8) The ' +
+            'does is printed with the evidence at every station; before, on cards printed once and kept. A Greek ' +
+            'set says over the form that the report is written in English, as the app does; before, it did not. (8) The ' +
             'teacher\'s sheet has, on its front, the words expected in the blanks of the report form, those the ' +
             'hub shows in Grading, and on its back the answers to the checks, the key details and, for each option ' +
             'of a decision, what it leads to, to read out when every team has chosen. Before, the set had none ' +
