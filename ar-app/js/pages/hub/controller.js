@@ -6369,26 +6369,13 @@
                 }
             }
 
-            const sceneDoc = sbBuildSceneDoc();
+            const sceneDoc = JSON.parse(JSON.stringify(sbBuildSceneDoc()));
             const content = sbContent();
             if (joined) sceneDoc.image = joined;
             try {
                 if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'You cannot publish scenes from here because online storage has not been set up. Please contact the administrator.'));
 
-                // The owner is part of the scene's IDENTITY now
-                // (sbBuildSceneDoc keys the doc `cs__<uid>__…`), so it has to be
-                // checked HERE rather than beside the scenario write forty lines
-                // below. With no owner the id degrades to the legacy GLOBAL
-                // shape, and the `.set()` is a full overwrite — it would replace
-                // whatever another teacher published for the same built-in
-                // location, which is the precise defect the owner-keying closes.
-                //
-                // Unreachable today: the hub keeps the document hidden until auth
-                // resolves and redirects signed-out visitors, and the rules deny
-                // an unauthenticated write. That is exactly why it is pinned at
-                // the write instead of argued from three files away — an
-                // invariant that depends on a reader reconstructing the auth gate
-                // is one refactor away from being false.
+                // An ownerless id points at the shared legacy scene.
                 const sbOwnerUid = customScenarioOwnerUid();
                 const sbSaveDocId = customScenarioDocId(sbState.scenarioId);
                 if (!sbOwnerUid || !sbSaveDocId ||
@@ -6397,85 +6384,52 @@
                         'You must be signed in to publish a scene.'));
                 }
 
-                // Bounded like the subject save and the team-grade commit:
-                // offline, a Firestore write promise never settles, so the
-                // await would stall on "Saving scene…" forever and every extra
-                // click on Publish would queue another full copy of the image doc.
-                await hubWithTimeout(db.collection('customScenes').doc(sceneDoc.id).set(sceneDoc), HUB_SAVE_TIMEOUT_MS);
-
-                // MIGRATE, don't duplicate. The builder hydrates from the
-                // legacy global doc too (sbLoadExistingScene → getForLocation's
-                // fallback), so an ordinary edit-and-save of a legacy scene
-                // would leave BOTH documents standing — and then Delete
-                // would remove only the owned one while the legacy copy went
-                // on resolving through that same fallback. The teacher is told
-                // "the image is deleted with it (permanently)" and the photo
-                // would keep rendering for their students.
-                //
-                // Gated on createdBy, which is not optional: a legacy doc is
-                // SHARED ground, and teacher B hydrating and re-publishing
-                // must not delete teacher A's scene. Only the publishing
-                // teacher's own legacy copy is collapsed into their owned one.
-                await sbRetireOwnLegacyScene(sbOwnerUid, saving);
-
-                // Wire the scenario doc: the location carries the scene
-                // reference + the derived built-in-schema hotspots (which
-                // drive the observation tracker and role gating through the
-                // exact code paths the built-ins use), and the per-role key
-                // details land in narrativePerspectives (AR display + the
-                // 🔑 line of the printed set).
-                // From the teacher's stored copy: the page may still hold the
-                // ready story (its stories not read yet, or not at all), and
-                // that one, written back, took every word they had changed.
-                const stored = await hubWithTimeout(db.collection('customScenarios').doc(sbSaveDocId).get(), HUB_SAVE_TIMEOUT_MS);
-                const scenario = stored.exists ? stored.data() : sbFindScenario(saving.scenarioId);
-                if (!scenario) throw new Error('scenario missing from SCENARIOS_DATA');
-                const full = JSON.parse(JSON.stringify(scenario));
-                const loc = (full.locations || []).find(l => (l.id || '') === saving.locationId);
-                if (!loc) throw new Error('location missing from scenario');
-                loc.customSceneId = sceneDoc.id;
-                if (!loc.content) loc.content = {};
-                // The scene REPLACES the location's built-in observation
-                // points, so keep them beside it (once — a re-publish finds
-                // only scene-derived ids here and leaves the copy alone) for
-                // sbDeleteScene to put back. Scene-derived ids carry the
-                // `cs__` doc-id prefix; built-in ids never do.
-                const sbBuiltinHotspots = (loc.content.hotspots || []).filter(h => !isSceneHotspot(h));
-                if (sbBuiltinHotspots.length && !Array.isArray(loc.content.builtinHotspots)) {
-                    loc.content.builtinHotspots = sbBuiltinHotspots;
-                }
-                loc.content.hotspots = CustomScenes.toScenarioHotspots(sceneDoc);
-                const persp = loc.content.narrativePerspectives || {};
-                // Rebuild scene-derived key details from scratch on every
-                // save (idempotent re-publish), preserving any non-scene
-                // fields a perspective already carries.
-                SB_ROLES.forEach(role => {
-                    const lines = sceneDoc.hotspots
-                        .filter(h => h.keyDetail && h.keyDetailRole === role)
-                        .map(h => ({
-                            en: `${h.label.en}: ${h.keyDetail.en}`,
-                            el: `${h.label.el}: ${h.keyDetail.el}`
-                        }));
-                    if (lines.length) {
-                        persp[role] = persp[role] || {};
-                        persp[role].keyDetail = {
-                            en: lines.map(l => l.en).join('\n'),
-                            el: lines.map(l => l.el).join('\n')
-                        };
-                        persp[role].keyDetailSource = 'customScene';
-                    } else {
-                        dropSceneKeyDetail(persp, role, full.id, loc.id);
+                // The photo and its points belong together. Retry on the latest
+                // story if another station or the answer key changes meanwhile.
+                const storyRef = db.collection('customScenarios').doc(sbSaveDocId);
+                const full = await hubWithTimeout(db.runTransaction(async tx => {
+                    const stored = await tx.get(storyRef);
+                    const scenario = stored.exists ? stored.data() : sbFindScenario(saving.scenarioId);
+                    const full = scenario && JSON.parse(JSON.stringify(scenario));
+                    const loc = (full?.locations || []).find(l => (l.id || '') === saving.locationId);
+                    if (!loc) throw new Error(sbT('hub.sb.err.station', 'This station is no longer in the story. Reopen the story.'));
+                    loc.customSceneId = sceneDoc.id;
+                    if (!loc.content) loc.content = {};
+                    // Keep the built-in points once for Delete.
+                    const sbBuiltinHotspots = (loc.content.hotspots || []).filter(h => !isSceneHotspot(h));
+                    if (sbBuiltinHotspots.length && !Array.isArray(loc.content.builtinHotspots)) {
+                        loc.content.builtinHotspots = sbBuiltinHotspots;
                     }
-                });
-                if (Object.keys(persp).length) loc.content.narrativePerspectives = persp;
-
-                // Owner resolved and checked above, before the scene write.
-                await hubWithTimeout(db.collection('customScenarios').doc(sbSaveDocId).set({
-                    ...full,
-                    ownerUid: sbOwnerUid,
-                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    updatedBy: sbOwnerUid
+                    loc.content.hotspots = CustomScenes.toScenarioHotspots(sceneDoc);
+                    const persp = loc.content.narrativePerspectives || {};
+                    // Replace only the key details this picture supplies.
+                    SB_ROLES.forEach(role => {
+                        const lines = sceneDoc.hotspots
+                            .filter(h => h.keyDetail && h.keyDetailRole === role)
+                            .map(h => ({
+                                en: `${h.label.en}: ${h.keyDetail.en}`,
+                                el: `${h.label.el}: ${h.keyDetail.el}`
+                            }));
+                        if (lines.length) {
+                            persp[role] = persp[role] || {};
+                            persp[role].keyDetail = {
+                                en: lines.map(l => l.en).join('\n'),
+                                el: lines.map(l => l.el).join('\n')
+                            };
+                            persp[role].keyDetailSource = 'customScene';
+                        } else {
+                            dropSceneKeyDetail(persp, role, full.id, loc.id);
+                        }
+                    });
+                    if (Object.keys(persp).length) loc.content.narrativePerspectives = persp;
+                    tx.set(db.collection('customScenes').doc(sceneDoc.id), sceneDoc);
+                    tx.set(storyRef, {
+                        ...full, ownerUid: sbOwnerUid, updatedBy: sbOwnerUid,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    return full;
                 }), HUB_SAVE_TIMEOUT_MS);
+                await sbRetireOwnLegacyScene(sbOwnerUid, saving);
 
                 // Mirror into the hub's SCENARIOS_DATA so print materials
                 // pick the scene up without a reload. A set on the screen is
@@ -6497,9 +6451,6 @@
                 try { sbRenderNext(); } catch (e) { console.warn('[sceneBuilder] next step skipped:', e && e.message); }
             } catch (err) {
                 if (err && err.message === 'timeout') {
-                    // Deliberately NOT "could not save" — the queued write may
-                    // still land, but only while the tab stays open, and the
-                    // scenario wiring after it only happens on a re-publish.
                     console.warn('[sceneBuilder] save timed out:', sceneDoc.id);
                     sbStatus(sbT('hub.sb.err.saveTimeout', 'We could not confirm that the scene was published. Keep the tab open and press Publish again when you reconnect. If you close it now, you may lose your changes.'), 'error');
                     return;
@@ -6577,47 +6528,27 @@
             const _sbOwner = (window.currentTeacher || {}).uid || null;
             const sceneId = CustomScenes.docIdFor(scenarioId, locationId, _sbOwner);
             try {
-                if (db) {
-                    const _ownedSnap = await db.collection('customScenes').doc(sceneId).get()
-                        .catch(() => null);
+                if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'Cloud not configured — scenes cannot be published from the hub.'));
+                const sbUnwireDocId = customScenarioDocId(scenarioId);
+                if (!_sbOwner || !sbUnwireDocId) throw new Error(sbT('hub.common.err.signedOut', 'you are signed out. Sign in and try again.'));
+                const storyRef = db.collection('customScenarios').doc(sbUnwireDocId);
+                const result = await hubWithTimeout(db.runTransaction(async tx => {
+                    const _ownedSnap = await tx.get(db.collection('customScenes').doc(sceneId));
                     const _targetId = (_ownedSnap && _ownedSnap.exists)
                         ? sceneId
                         : CustomScenes.docIdFor(scenarioId, locationId);
-                    // Bounded: offline the delete never settles (see sbSaveScene).
-                    await hubWithTimeout(db.collection('customScenes').doc(_targetId).delete(), HUB_SAVE_TIMEOUT_MS);
-                    // And the signed-in teacher's legacy copy, if one is still standing beside
-                    // it. Choosing ONE id would make the dialog's "deleted with it
-                    // (permanently)" false whenever both existed: the legacy
-                    // doc would keep resolving through getForLocation's fallback, so
-                    // the teacher and their students would both go on seeing the
-                    // photo — and firestore.rules calls deleting the doc "the
-                    // GDPR retention story". Gated on createdBy so a
-                    // colleague's scene is never collateral.
-                    if (_targetId === sceneId) await sbRetireOwnLegacyScene(_sbOwner, deleting);
-                    // Unwire the scenario doc if it references the deleted scene.
-                    const sbUnwireDocId = customScenarioDocId(scenarioId);
-                    const snap = sbUnwireDocId
-                        ? await db.collection('customScenarios').doc(sbUnwireDocId).get()
-                        : { exists: false };
+                    const snap = await tx.get(storyRef);
+                    tx.delete(db.collection('customScenes').doc(_targetId));
                     if (snap.exists) {
                         const full = snap.data();
                         const loc = (full.locations || []).find(l => (l.id || '') === locationId);
-                        // Unwire whichever id the scenario actually
-                        // references: _targetId is the doc we just deleted, and
-                        // for a scene published under the legacy id that is the
-                        // legacy global id, not the owned one.
                         if (loc && loc.customSceneId === _targetId) {
                             delete loc.customSceneId;
                             if (loc.content) {
                                 // Only remove scene-derived content.
                                 loc.content.hotspots = (loc.content.hotspots || []).filter(h =>
                                     !(typeof h.id === 'string' && h.id.indexOf(_targetId + '__h') === 0));
-                                // Put back the built-in observation points the
-                                // scene replaced at publish (kept by sbSaveScene);
-                                // without them the location had NO hotspots and
-                                // the observation gate became vacuous. A scene
-                                // published without that copy has nothing
-                                // to restore, and stays as it is.
+                                // Restore the station’s own observation points.
                                 if (Array.isArray(loc.content.builtinHotspots)) {
                                     const kept = loc.content.hotspots;
                                     loc.content.hotspots = kept.concat(loc.content.builtinHotspots.filter(b =>
@@ -6627,13 +6558,18 @@
                                 const persp = loc.content.narrativePerspectives || {};
                                 Object.keys(persp).forEach(role => dropSceneKeyDetail(persp, role, full.id, loc.id));
                             }
-                            full.ownerUid = customScenarioOwnerUid() || full.ownerUid;
-                            await hubWithTimeout(db.collection('customScenarios').doc(customScenarioDocId(full.id)).set(full), HUB_SAVE_TIMEOUT_MS);
-                            for (const specData of Object.values(SCENARIOS_DATA)) {
-                                const idx = (specData.scenarios || []).findIndex(s => s.id === full.id);
-                                if (idx !== -1) { specData.scenarios[idx] = full; }
-                            }
+                            full.ownerUid = _sbOwner;
+                            tx.set(storyRef, full);
+                            return { full, owned: _targetId === sceneId };
                         }
+                    }
+                    return { owned: _targetId === sceneId };
+                }), HUB_SAVE_TIMEOUT_MS);
+                if (result.owned) await sbRetireOwnLegacyScene(_sbOwner, deleting);
+                if (result.full) {
+                    for (const specData of Object.values(SCENARIOS_DATA)) {
+                        const idx = (specData.scenarios || []).findIndex(s => s.id === result.full.id);
+                        if (idx !== -1) { specData.scenarios[idx] = result.full; }
                     }
                 }
                 CustomScenes.clearCache();
@@ -6655,8 +6591,6 @@
                 sbStatus(sbT('hub.sb.deleted', 'Scene and its image deleted.'), 'success');
             } catch (err) {
                 if (err && err.message === 'timeout') {
-                    // The queued delete may still land while the tab stays
-                    // open; the scenario unwiring after it needs another Delete.
                     console.warn('[sceneBuilder] delete timed out:', sceneId);
                     sbStatus(sbT('hub.sb.err.deleteTimeout', 'We could not confirm that the scene was deleted. Keep the tab open and press Delete again when you reconnect to finish removing the scene.'), 'error');
                     return;

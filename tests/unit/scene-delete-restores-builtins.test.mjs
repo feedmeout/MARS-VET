@@ -47,14 +47,52 @@ const READY_DETAIL = { en: 'Only the Recorder reads the log', el: 'Μόνο ο �
 /** The real sbSaveScene / sbDeleteScene over an in-memory document store. */
 function realm() {
     const store = new Map(), did = [];
+    const mode = {};
     const docRef = (c, id) => {
         const path = `${c}/${id}`;
         return {
-            get: async () => ({ id, exists: store.has(path), data: () => JSON.parse(JSON.stringify(store.get(path))) }),
-            set: async (data) => { store.set(path, JSON.parse(JSON.stringify(data))); },
+            path,
+            get: async () => {
+                if (mode.unreadable === path) throw new Error('unavailable');
+                const prior = store.get(path);
+                const data = prior && JSON.parse(JSON.stringify(prior));
+                if (c === 'customScenarios' && mode.edit) {
+                    mode.edit();
+                    delete mode.edit;
+                }
+                return { id, exists: !!data, data: () => data };
+            },
+            set: async (data) => {
+                if (mode.refuse === c) throw new Error('permission-denied');
+                store.set(path, JSON.parse(JSON.stringify(data)));
+            },
             delete: async () => { store.delete(path); }
         };
     };
+    async function runTransaction(change) {
+        const writes = [], reads = new Map();
+        const result = await change({
+            get(ref) {
+                assert.equal(writes.length, 0, 'all reads precede writes');
+                reads.set(ref.path, JSON.stringify(store.get(ref.path)));
+                return ref.get();
+            },
+            set(ref, data) { writes.push(() => ref.set(data)); },
+            delete(ref) { writes.push(() => ref.delete()); }
+        });
+        for (const [path, before] of reads) {
+            if (JSON.stringify(store.get(path)) !== before) return runTransaction(change);
+        }
+        const original = new Map(store);
+        try {
+            for (const write of writes) await write();
+        } catch (e) {
+            store.clear();
+            original.forEach((value, key) => store.set(key, value));
+            throw e;
+        }
+        return result;
+    }
     const scenario = {
         id: SCN, specialization: 'hvac',
         locations: [{ id: LOC, content: {
@@ -67,7 +105,7 @@ function realm() {
         console: { warn() {}, error() {}, log() {} },
         setTimeout, clearTimeout, Promise, JSON, Object, Array, String, Number,
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 'TS' } } },
-        db: { collection: (c) => ({ doc: (id) => docRef(c, id) }) },
+        db: { runTransaction, collection: (c) => ({ doc: (id) => docRef(c, id) }) },
         document: { getElementById: () => ({ style: {}, textContent: '' }) },
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
@@ -75,7 +113,7 @@ function realm() {
         hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID },
         sbT: (key, fallback) => fallback,
-        sbStatus: () => {}, sbError: () => {}, sbValidate: () => [], sbRefreshEditor: () => {},
+        hubErrorText: err => err.message, sbStatus: (text, kind) => { mode.status = { text, kind }; }, sbError: () => {}, sbValidate: () => [], sbRefreshEditor: () => {},
         mvConfirm: async () => true,
         populateScenarioDropdown: () => {},
         populateCardsScenarioDropdown: () => did.push('list'), pmPrintChanged: () => did.push('printed set'),
@@ -106,7 +144,7 @@ function realm() {
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${SAVE_FN}\n${DELETE_FN}`, ctx);
     const loc = () => store.get(`customScenarios/${UID}__${SCN}`).locations[0];
     const ids = () => (loc().content.hotspots || []).map((h) => h.id);
-    return { ctx, store, loc, ids, did, save: () => ctx.sbSaveScene(), del: () => ctx.sbDeleteScene() };
+    return { ctx, store, mode, loc, ids, did, save: () => ctx.sbSaveScene(), del: () => ctx.sbDeleteScene() };
 }
 
 // ── 1. publish keeps the built-ins beside the scene ────────────────────────
@@ -260,4 +298,43 @@ test('9. the printed set follows a published and a deleted scene, read anew', as
     r.ctx.sbState.existing = true;
     await r.del();
     assert.deepEqual(r.did, ['scenes forgotten', 'list', 'printed set'], 'deleted');
+});
+
+for (const action of ['save', 'del']) {
+    test(action + ' keeps the picture with its points when the story write is refused', async () => {
+        const r = realm();
+        await r.save();
+        const before = JSON.stringify([...r.store]);
+        const build = r.ctx.sbBuildSceneDoc;
+        r.ctx.sbBuildSceneDoc = () => ({ ...build(), image: 'changed photo' });
+        r.mode.refuse = 'customScenarios';
+        await r[action]();
+        assert.equal(r.mode.status.kind, 'error');
+        assert.equal(JSON.stringify([...r.store]), before, action);
+        assert.equal(r.ctx.sbState.existing, true);
+    });
+
+    test(action + ' keeps a new answer key written while the picture is being changed', async () => {
+        const r = realm();
+        await r.save();
+        const key = () => r.store.get(`customScenarios/${UID}__${SCN}`);
+        r.mode.edit = () => { key().locations[0].decisionPoints = [{ id: 'check', correctAnswer: 'b' }]; };
+        await r[action]();
+        assert.equal(r.mode.status.kind, 'success');
+        assert.equal(key().locations[0].decisionPoints?.[0].correctAnswer, 'b', action);
+        assert.equal(r.loc().customSceneId, action === 'save' ? SCENE_ID : undefined);
+    });
+}
+
+test('a failed ownership read cannot delete a legacy photo and leave the published one in place', async () => {
+    const r = realm();
+    await r.save();
+    const legacy = `customScenes/cs__${SCN}__${LOC}`;
+    r.store.set(legacy, { image: 'earlier', createdBy: UID });
+    r.mode.unreadable = 'customScenes/' + SCENE_ID;
+    await r.del();
+    assert.equal(r.mode.status.kind, 'error');
+    assert.equal(r.store.get(legacy).image, 'earlier');
+    assert.equal(r.ctx.sbState.existing, true);
+    assert.equal(r.loc().customSceneId, SCENE_ID);
 });

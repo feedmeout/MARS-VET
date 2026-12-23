@@ -868,6 +868,8 @@
                                      el: 'Διαγραφή της σκηνής; Η εικόνα διαγράφεται μαζί της (οριστικά). Οι μαθητές κρατούν το κείμενο του σταθμού.' },
         'hub.sb.confirmDeleteReady': { en: 'Delete the scene? Your picture is deleted with it (permanently). The station gets its ready picture and points back.',
                                      el: 'Διαγραφή της σκηνής; Η εικόνα σας διαγράφεται μαζί της (οριστικά). Στον σταθμό επιστρέφουν η έτοιμη εικόνα και τα σημεία της.' },
+        'hub.sb.err.station':      { en: 'This station is no longer in the story. Reopen the story.',
+                                     el: 'Αυτός ο σταθμός δεν υπάρχει πια στην ιστορία. Ανοίξτε ξανά την ιστορία.' },
         'hub.sb.err.load':         { en: 'Could not load the scene. Check your connection and try again.',
                                      el: 'Η σκηνή δεν φορτώθηκε. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.' },
         'hub.sb.err.pickTarget':   { en: 'Select a scenario and a location first, then upload the image.',

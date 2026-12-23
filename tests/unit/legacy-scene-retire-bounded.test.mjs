@@ -95,7 +95,19 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
         clearTimeout: (id) => { timers.delete(id); },
         Promise, JSON, Object, Array, String, Number,
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 'TS' } } },
-        db: { collection: (c) => ({ doc: (id) => docRef(c, id) }) },
+        db: {
+            collection: (c) => ({ doc: (id) => docRef(c, id) }),
+            async runTransaction(change) {
+                const writes = [];
+                const result = await change({
+                    get: ref => ref.get(),
+                    set: (ref, data) => writes.push(() => ref.set(data)),
+                    delete: ref => writes.push(() => ref.delete())
+                });
+                for (const write of writes) await write();
+                return result;
+            }
+        },
         document: { getElementById: () => ({ style: {}, textContent: '' }) },
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
