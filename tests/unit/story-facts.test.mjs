@@ -168,6 +168,19 @@ test('the rooftop reticles match the empty breaker and the bend, with the stock 
     assert.ok(stock.x > 375 && stock.x < 430 && stock.y > 500 && stock.y + 64 < 608);
 });
 
+test('the hotel drip lands inside the tray and the tool and door numbers leave the evidence clear', () => {
+    const v = scene('hvac-refrigeration-04', 1).visuals;
+    const tray = v.hvac04_room105_drain;
+    assert.ok(tray.anchor.y + tray.mark.fall * tray.mark.dir >= 664 && tray.anchor.y + tray.mark.fall * tray.mark.dir <= 669);
+    assert.ok(ring(tray).x - 64 > 270 && ring(tray).x < 430);
+    const fittings = ring(v.hvac04_room207_parts);
+    assert.ok(fittings.y + 64 < 280 && fittings.y > 190 && fittings.x - 64 > 814 && fittings.x < 930);
+    const floor = ring(v.hvac04_floor3_available);
+    assert.ok(floor.y - 64 > 400 && floor.y < 525 && floor.x > 950);
+    const tools = v.hvac04_tools_location;
+    assert.ok(tools.anchor.x + tools.mark.dx > 360 && tools.anchor.y + tools.mark.dy > 704);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);

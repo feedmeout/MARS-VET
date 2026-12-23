@@ -1441,6 +1441,20 @@ test('the rooftop comparisons fit above the first two units and beside the mater
     assert.ok(stock.x > 790 && stock.y - 60 > 580 && stock.y + 60 < 757);
 });
 
+test('the hotel room comparisons fit between the doors, directory, tray and toolbox', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-04', 1);
+    const f = faultsById(p);
+    const drain = readingCentre(f.hvac04_room105_drain);
+    const fittings = readingCentre(f.hvac04_room207_parts);
+    const sign = readingCentre(f.hvac04_floor3_available);
+    const tools = readingCentre(f.hvac04_tools_location);
+    assert.ok(drain.x > 310 && drain.x < 495 && drain.y + 60 < 575);
+    assert.ok(fittings.x < 695 && fittings.y - 60 > 322 && fittings.y < 400);
+    assert.ok(sign.x < 955 && sign.y - 60 > 398);
+    assert.ok(tools.x > 460 && tools.x < 690 && tools.y < 680);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

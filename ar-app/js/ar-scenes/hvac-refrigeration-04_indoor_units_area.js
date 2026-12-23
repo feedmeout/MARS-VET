@@ -96,8 +96,9 @@
         visuals: {
             // Room 105 condensate-drain issue — standing water in the drip tray → leak.
             hvac04_room105_drain: {
-                anim: 'leak', anchor: { x: 200, y: 660 }, status: 'danger', order: 1,
-                mark: { r: 40, text: { en: '105 DRAIN · WATER', el: '105 ΑΠΟΧ. · ΝΕΡΟ' }, dx: 100, dy: 74, fall: 40, dir: 1 }, ringOff: { x: 120, y: 0 },
+                anim: 'leak', anchor: { x: 200, y: 657 }, status: 'danger', order: 1,
+                mark: { r: 40, text: { en: '105 DRAIN · WATER', el: '105 ΑΠΟΧ. · ΝΕΡΟ' }, dx: 160, dy: -162, fall: 10, dir: 1 }, ringOff: { x: 160, y: 0 },
+                dataAt: { x: 344, y: 455 },
                 reading: { en: '105 drain · water', el: '105 αποχ. · νερό' },
                 observed: { en: 'standing water in tray', el: 'λιμνάζον νερό στον δίσκο' },
                 expected: { en: 'tray drains dry', el: 'στεγνός δίσκος' },
@@ -125,7 +126,8 @@
             hvac04_room207_parts: {
                 // Frames the mounted bracket + dangling stubs (the incomplete install).
                 anim: 'mark', anchor: { x: 765, y: 225 }, status: 'danger', order: 2,
-                mark: { w: 53, h: 40, text: { en: '207 NO FITTINGS', el: '207 ΧΩΡΙΣ ΡΑΚΟΡ' }, dy: -88 }, ringOff: { x: -150, y: 0 },
+                mark: { w: 53, h: 40, text: { en: '207 NO FITTINGS', el: '207 ΧΩΡΙΣ ΡΑΚΟΡ' }, dy: -115 }, ringOff: { x: 139, y: -12 },
+                dataAt: { x: 641, y: 383 },
                 reading: { en: '207 no fittings', el: '207 χωρίς ρακόρ' },
                 observed: { en: 'fittings missing', el: 'λείπουν τα ρακόρ' },
                 expected: { en: 'fittings installed', el: 'τοποθετημένα ρακόρ' },
@@ -152,7 +154,8 @@
             // Floors 3-4 open for the night shift — availability flag.
             hvac04_floor3_available: {
                 anim: 'mark', anchor: { x: 1035, y: 335 }, status: 'info', order: 3,
-                mark: { w: 89, h: 59, text: { en: 'F3-4 AVAILABLE', el: 'ΟΡ. 3-4 ΔΙΑΘΕΣΙΜΟΙ' }, dy: 130 }, ringOff: { x: -110, y: 0 },
+                mark: { w: 89, h: 59, text: { en: 'F3-4 AVAILABLE', el: 'ΟΡ. 3-4 ΔΙΑΘΕΣΙΜΟΙ' }, dx: -134, dy: 278 }, ringOff: { x: 0, y: 154 },
+                dataAt: { x: 876, y: 622 },
                 reading: { en: 'F3–4 AVAILABLE', el: 'ΟΡ. 3–4 ΔΙΑΘΕΣΙΜΟΙ' },
                 observed: { en: 'open for the night shift', el: 'ανοιχτοί για νυχτ. βάρδια' },
                 expected: { en: 'cleared for work', el: 'εγκεκρ. για εργασία' },
@@ -179,7 +182,8 @@
             // Tool storage location — handover note.
             hvac04_tools_location: {
                 anim: 'mark', anchor: { x: 120, y: 745 }, status: 'info', order: 4,
-                mark: { w: 84, h: 39, text: { en: 'TOOLS HERE', el: 'ΕΡΓΑΛΕΙΑ ΕΔΩ' }, dy: -70 }, ringOff: { x: -52, y: -116 },
+                mark: { w: 84, h: 39, text: { en: 'TOOLS HERE', el: 'ΕΡΓΑΛΕΙΑ ΕΔΩ' }, dx: 416, dy: -12 }, ringOff: { x: -54, y: -143 },
+                dataAt: { x: 499, y: 505 },
                 reading: { en: 'TOOLS HERE', el: 'ΕΡΓΑΛΕΙΑ ΕΔΩ' },
                 observed: { en: 'storage point noted', el: 'σημείο φύλαξης σημειωμ.' },
                 expected: { en: 'location logged for handover', el: 'καταγρ. για παράδοση' },
