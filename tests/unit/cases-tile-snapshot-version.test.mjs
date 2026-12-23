@@ -3,7 +3,7 @@
  *
  * ── Why ──
  *
- * `localStorage['marsvet-cases-tiles::<scenario>']` never comes down:
+ * The stored count for a team's scenario never comes down:
  * `_saveCasesTileSnapshot` merges field-wise with `Math.max`, so a persisted
  * number can only ever grow. So a count written by a buggy build (once "Mark
  * shared" counted one click twice) would persist, and it does not stay on the
@@ -185,6 +185,21 @@ test('reload safety still works — a stamped snapshot is not regressed', () => 
     const after = JSON.parse(store.get(key));
     assert.equal(after.totalSharingEvents, 5, 'a reload wiped the persisted count');
     assert.equal(after.interdependenceScore, 70);
+});
+
+test('changing team on the same story keeps each team’s own sharing count', () => {
+    const summary = { totalSharingEvents: 1, totalContributions: 2 };
+    const { app } = makeApp(summary);
+    app.teamId = 'T001';
+    app._saveCasesTileSnapshot();
+    app.teamId = 'T002';
+    assert.equal(app._readCasesTileSnapshot(), null);
+    summary.totalSharingEvents = 0;
+    summary.totalContributions = 0;
+    app._saveCasesTileSnapshot();
+    assert.equal(app._readCasesTileSnapshot().totalSharingEvents, 0);
+    app.teamId = 'T001';
+    assert.equal(app._readCasesTileSnapshot().totalContributions, 2);
 });
 
 test('the version field itself is never max-merged', () => {

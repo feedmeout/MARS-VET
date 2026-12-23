@@ -17761,7 +17761,7 @@ class MARSVETApp {
 
     _casesTileKey() {
         const scen = (this.currentScenario && this.currentScenario.id) || 'noscen';
-        return 'marsvet-cases-tiles::' + scen;
+        return 'marsvet-cases-tiles::' + scen + (this.teamId ? '::' + this.teamId : '');
     }
 
     _saveCasesTileSnapshot() {
