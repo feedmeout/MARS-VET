@@ -121,6 +121,9 @@
     </g>
     <circle cx="291" cy="542" r="10" fill="#c9a44a" opacity="0.5"/>
     <circle cx="891" cy="542" r="10" fill="#c9a44a" opacity="0.5"/>
+    <!-- Velvet cushion under the stamp -->
+    <path d="M268 445 Q263 434 280 437 Q312 442 344 437 Q361 434 356 445 Q361 457 344 455 Q312 452 280 455 Q263 457 268 445 Z" fill="#8e2944" stroke="#572138" stroke-width="2"/>
+    <path d="M268 445 Q312 452 356 445" fill="none" stroke="#edba67" stroke-width="1.5"/>
   </g>
 
   <!-- CLERK STAVROULA behind the counter -->
@@ -170,8 +173,6 @@
   <!-- HOTSPOT FOCUS: STAVROULA'S STAMP standing on the counter (26%,58% → 312,464) -->
   <ellipse cx="312" cy="452" rx="120" ry="95" fill="url(#lc-glow)"/>
   <g transform="translate(312,428)">
-    <!-- stamp: wooden handle + rectangular block, standing directly on the
-         counter top (the velvet display cushion read as a bad plate) -->
     <g transform="translate(0,-10)">
       <ellipse cx="0" cy="27" rx="32" ry="5" fill="#000" opacity="0.18"/>
       <rect x="-27" y="18" width="54" height="9" rx="2" fill="#3a2c1e"/>

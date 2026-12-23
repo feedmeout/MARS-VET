@@ -135,7 +135,7 @@
             // Navigator: the queue ticket dispenser.
             queue_dispenser: {
                 anim: 'mark', anchor: { x: 1008, y: 400 }, status: 'info', order: 2,
-                mark: { w: 110, h: 130 }, ringOff: { x: -108, y: -72 },
+                mark: { w: 110, h: 130 }, ringOff: { x: -108, y: -72 }, dataAt: { x: 938, y: 556 },
                 reading: { en: 'ticket Nº 4', el: 'εισιτήριο Νº 4' },
                 observed: { en: 'ticket number 4', el: 'εισιτήριο νούμερο 4' },
                 expected: { en: 'the queue is empty', el: 'η ουρά είναι άδεια' },
@@ -189,7 +189,7 @@
             // Narrator + Recorder: the complaints bell and its sign.
             complaints_bell: {
                 anim: 'mark', anchor: { x: 150, y: 330 }, status: 'info', order: 4,
-                mark: { w: 100, h: 80 }, ringOff: { x: -40, y: 140 },
+                mark: { w: 100, h: 80 }, ringOff: { x: -40, y: 140 }, dataAt: { x: 350, y: 146 },
                 reading: { en: 'never rung', el: 'δεν έχει χτυπήσει ποτέ' },
                 observed: { en: 'ring only if someone was not heard', el: 'χτυπά μόνο αν κάποιος δεν ακούστηκε' },
                 expected: { en: 'silence — every voice heard', el: 'σιωπή — κάθε φωνή ακούστηκε' },

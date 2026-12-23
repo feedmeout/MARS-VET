@@ -121,6 +121,13 @@ test('Week 0: the motto the report asks for is on the Greek card as the picture 
 });
 
 test('a picture shows what its card says', () => {
+    // The cushion lies under the stamp's block at y 445.
+    const ministry = 'week0-ministry-01';
+    for (const art of [picture(ministry, 1), read(scene(ministry, 1).targetImg)]) {
+        const counter = art.split('<!-- THE COUNTER -->')[1].split('<!-- CLERK')[0];
+        const pad = counter.match(/<path d="M(\d+) 445 .*? (\d+) 445 /);
+        assert.ok(pad && +pad[1] < 312 - 27 && +pad[2] > 312 + 27, 'the counter shows the cushion on both sides of the block');
+    }
     // The log on the freezer wall runs from the last normal reading to the alarm.
     assert.match(picture('hvac-refrigeration-02', 0), /21:45 to 02:47/);
     // A unit that waits for its pressure test does not run.

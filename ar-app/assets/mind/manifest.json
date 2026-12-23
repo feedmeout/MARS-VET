@@ -446,14 +446,14 @@
       "locationId": "licensing_counter",
       "locationIndex": 1,
       "art": "images/scenes/week0-ministry-01_licensing_counter_target.svg",
-      "artSha256": "c73ff7c7b68d3f13c198b81f32f9fb8ec74f96654a781eb5f28b17af99ad0edd",
+      "artSha256": "d1644bd5ca763b87477a92260c0f344ee9393b8e369d91a0eb82b07e387e17f5",
       "mind": "assets/mind/week0-ministry-01_licensing_counter.mind",
-      "mindSha256": "7f0a33cf5f39dfa6a49f5cba0f7a6e9ea7756166a9d9f3c2935ccb1760a2154c",
-      "bytes": 386076,
+      "mindSha256": "ffc92d46bfdf55e9c618d58c1de87dad340e5b6a2471b169890b2c5d73b69290",
+      "bytes": 386973,
       "features": {
-        "fullScale": 241,
-        "allScales": 1437,
-        "tracking": 59
+        "fullScale": 242,
+        "allScales": 1438,
+        "tracking": 56
       }
     }
   }

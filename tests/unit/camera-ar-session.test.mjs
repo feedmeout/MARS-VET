@@ -1378,6 +1378,16 @@ test('the office readings clear the two rows of licences and the watering log', 
     assert.ok(water.y - 40 > 700 && water.y + 40 < 800, 'the reading fits below the log');
 });
 
+test('the bell and ticket readings fit beside the sign and dispenser', async () => {
+    const p = page({ role: 'narrator', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'week0-ministry-01', 1);
+    const label = readingCentre(faultsById(p).complaints_bell);
+    assert.ok(label.y + 48 < 204, 'the sign starts at y 204');
+    assert.ok(label.x >= 340, 'the comparison clears the left edge');
+    const ticket = readingCentre(faultsById(p).queue_dispenser);
+    assert.ok(ticket.x + 242 < 1200, 'the Greek comparison clears the right edge');
+});
+
 test('lively clues: the condenser card\'s parts move for a student and in a camera-demo tab', async () => {
     const student = page({ host: 'ar-vet.web.app', role: 'critic', condition: 'AR_SYMMETRIC' });
     await liveAt(student, 'hvac-refrigeration-01', 1);
