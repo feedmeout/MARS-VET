@@ -170,9 +170,15 @@ const OfflineManager = {
      */
     _confirmOffline() {
         if (this._offlineProbe) return this._offlineProbe;
-        this._offlineProbe = fetch('/version.json?connectivity-probe=' + Date.now(), { cache: 'no-store' })
-            .then((r) => {
-                if (r && r.ok && !this.isOnline) {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 8000);
+        const probe = fetch('/version.json?connectivity-probe=' + Date.now(), { cache: 'no-store', signal: stop.signal })
+            // School Wi-Fi can return a sign-in page with status 200.
+            .then(r => r.ok ? r.json() : null)
+            .then(data => !!(data && data.v), () => false)
+            .then(reached => {
+                if (this._offlineProbe !== probe) return;
+                if (reached && !this.isOnline) {
                     // Actually online: clear the banner and run the same
                     // recovery path a real 'online' event would have run
                     // (flushes the queued writes too).
@@ -180,10 +186,14 @@ const OfflineManager = {
                     this.updateOfflineIndicator();
                     this.onNetworkRestored();
                 }
+                return reached;
             })
-            .catch(() => { /* genuinely offline — the banner stands */ })
-            .finally(() => { this._offlineProbe = null; });
-        return this._offlineProbe;
+            .finally(() => {
+                clearTimeout(timer);
+                if (this._offlineProbe === probe) this._offlineProbe = null;
+            });
+        this._offlineProbe = probe;
+        return probe;
     },
 
     // The LoginI18n lookup (MV.i18n.makeT, js/shared/mv-core.js).
@@ -203,12 +213,14 @@ const OfflineManager = {
      */
     setupNetworkListeners() {
         window.addEventListener('online', () => {
+            this._offlineProbe = null;
             this.isOnline = true;
             this.updateOfflineIndicator();
             this.onNetworkRestored();
         });
 
         window.addEventListener('offline', () => {
+            this._offlineProbe = null;
             this.isOnline = false;
             this.updateOfflineIndicator();
             this.onNetworkLost();
@@ -223,7 +235,10 @@ const OfflineManager = {
         // event would have taken.
         const resync = () => {
             const now = navigator.onLine;
-            if (now === this.isOnline) return;
+            if (now === this.isOnline) {
+                if (!now) this._confirmOffline();
+                return;
+            }
             const apply = () => {
                 // Re-checked: the probe below is asynchronous, and a real
                 // online/offline event may have moved the state meanwhile.
@@ -232,7 +247,7 @@ const OfflineManager = {
                 this.updateOfflineIndicator();
                 if (now) this.onNetworkRestored(); else this.onNetworkLost();
             };
-            if (now) { apply(); return; }
+            if (now) { this._offlineProbe = null; apply(); return; }
             // navigator.onLine === false is the same unverified CLAIM that
             // _confirmOffline() exists for. On a machine where the probe has
             // already proved it wrong (VPN, virtual adapter, sleep-resume),
@@ -240,9 +255,7 @@ const OfflineManager = {
             // banner, network_lost, probe, network_restored, "Back online!"
             // toast — the whole cycle, on every focus, for the entire lesson.
             // Verify first; only a failed probe takes the offline path.
-            fetch('/version.json?connectivity-probe=' + Date.now(), { cache: 'no-store' })
-                .then((r) => { if (!(r && r.ok)) apply(); })
-                .catch(apply);
+            this._confirmOffline().then(reached => { if (reached === false) apply(); });
         };
         window.addEventListener('focus', resync);
         document.addEventListener('visibilitychange', () => {

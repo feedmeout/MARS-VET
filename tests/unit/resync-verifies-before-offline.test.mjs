@@ -43,7 +43,7 @@ const settle = () => new Promise((r) => setTimeout(r, 5));
  * focus / visibility / offline event can be fired by hand. `probe` is a
  * function returning the next fetch result so it can change mid-test.
  */
-function makeManager({ onLine, probe }) {
+function makeManager({ onLine, probe, timer = setTimeout }) {
     const listeners = {};
     const log = [];
     const fetchCalls = [];
@@ -61,15 +61,15 @@ function makeManager({ onLine, probe }) {
         getElementById: () => banner,
     };
     const navigator = { onLine };
-    const fetch = (url) => { fetchCalls.push(url); return probe(); };
+    const fetch = (url, opts) => { fetchCalls.push(url); return probe(opts); };
     const body = [
         method(OM, 'setupNetworkListeners'),
         method(OM, '_confirmOffline'),
         method(OM, 'updateOfflineIndicator'),
     ].join(',\n');
     // eslint-disable-next-line no-new-func
-    const m = new Function('window', 'document', 'navigator', 'fetch', 'Date', 'console',
-        `return ({ ${body} });`)(window, document, navigator, fetch, Date, { log() {} });
+    const m = new Function('window', 'document', 'navigator', 'fetch', 'Date', 'console', 'setTimeout',
+        `return ({ ${body} });`)(window, document, navigator, fetch, Date, { log() {} }, timer);
     m.isOnline = onLine;
     m.onNetworkRestored = () => log.push('network_restored');
     m.onNetworkLost = () => log.push('network_lost');
@@ -79,11 +79,59 @@ function makeManager({ onLine, probe }) {
     return { m, listeners, log, navigator, fetchCalls };
 }
 
+const version = () => Promise.resolve({ ok: true, status: 200, json: async () => ({ v: 'one' }) });
+
+test('a school sign-in page with status 200 cannot announce recovery or hide a loss on focus', async () => {
+    const { m, log, listeners } = makeManager({
+        onLine: false, probe: async () => new Response('<html>Sign in</html>'),
+    });
+    await m._confirmOffline();
+    assert.equal(m.isOnline, false);
+    assert.deepEqual(log, []);
+    m.isOnline = true;
+    listeners['w:focus']();
+    await settle();
+    assert.deepEqual(log, ['banner shown', 'network_lost']);
+});
+
+test('after a stalled probe the next focus can prove the phone is online', async () => {
+    let expire, working = false;
+    const { m, listeners, log } = makeManager({
+        onLine: false, timer: fn => { expire = fn; },
+        probe: opts => working ? version() : new Promise((resolve, reject) => {
+            opts.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    });
+    m.updateOfflineIndicator();
+    assert.equal(typeof expire, 'function');
+    expire();
+    await settle();
+    working = true;
+    listeners['w:focus']();
+    await settle();
+    assert.deepEqual(log, ['banner shown', 'banner hidden', 'network_restored']);
+});
+
+test('a late failed probe cannot undo a more recent online event', async () => {
+    let fail;
+    const { m, listeners, log, navigator } = makeManager({
+        onLine: false, probe: () => new Promise((_, reject) => { fail = reject; }),
+    });
+    m.isOnline = true;
+    listeners['w:focus']();
+    navigator.onLine = true;
+    listeners['w:online']();
+    fail(new TypeError('old request'));
+    await settle();
+    assert.equal(m.isOnline, true);
+    assert.ok(!log.includes('network_lost'));
+});
+
 test('a probe-verified online state survives tab focus on a machine whose flag lies', async () => {
     // navigator.onLine is falsely false; the probe proves the
     // network works; the user then switches tabs and comes back — twice.
     const { m, listeners, log } = makeManager({
-        onLine: false, probe: () => Promise.resolve({ ok: true, status: 200 }),
+        onLine: false, probe: version,
     });
     m.updateOfflineIndicator();          // banner up → verified → cleared
     await settle();
@@ -106,7 +154,7 @@ test('a focus while genuinely offline still takes the offline path — once', as
     let ok = true;
     const { m, listeners, log } = makeManager({
         onLine: false,
-        probe: () => (ok ? Promise.resolve({ ok: true, status: 200 })
+        probe: () => (ok ? version()
                          : Promise.reject(new TypeError('network down'))),
     });
     m.updateOfflineIndicator();
@@ -138,7 +186,7 @@ test('a missed ONLINE event is still repaired immediately, without a probe', () 
     // The original purpose of the resync: the laptop slept through the
     // reconnect, the flag is true, the state is stale-false.
     const { m, listeners, log, fetchCalls } = makeManager({
-        onLine: true, probe: () => Promise.resolve({ ok: true, status: 200 }),
+        onLine: true, probe: version,
     });
     m.isOnline = false;
     listeners['w:focus']();
