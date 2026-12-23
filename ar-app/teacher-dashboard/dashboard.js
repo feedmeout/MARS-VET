@@ -1867,10 +1867,8 @@ const Dashboard = {
         if (!groupId || !this.groups[groupId]) return;
         // The HIGH/LOW buttons belong to the team they were set for.
         const previous = this.selectedGroupId;
-        if (previous && previous !== groupId) {
-            this._scaffoldSet[previous] = this._activeScaffoldLevel();
-            this._swapDrafts(previous, groupId);
-        }
+        if (previous && previous !== groupId) this._scaffoldSet[previous] = this._activeScaffoldLevel();
+        if (previous !== groupId) this._swapDrafts(previous, groupId);
         this.selectedGroupId = groupId;
 
         // Update UI
@@ -1897,7 +1895,8 @@ const Dashboard = {
     /**
      * What was typed for a team and has not gone waits for that team: with
      * another team chosen, the boxes hold the other team's own words. Text
-     * typed before any team was chosen stays, for the team chosen next.
+     * typed before any team was chosen stays, for the team chosen next. A
+     * team that left the page and came back finds its words again.
      * @private
      */
     _swapDrafts(from, to) {
@@ -1905,8 +1904,8 @@ const Dashboard = {
         for (const id of ['group-message', 'modal-group-message']) {
             const box = document.getElementById(id);
             if (!box) continue;
-            drafts[`${from}\n${id}`] = box.value;
-            box.value = (to && drafts[`${to}\n${id}`]) || '';
+            if (from) drafts[`${from}\n${id}`] = box.value;
+            if (from || !box.value.trim()) box.value = (to && drafts[`${to}\n${id}`]) || '';
         }
     },
 

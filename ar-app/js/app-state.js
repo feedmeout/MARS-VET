@@ -69,9 +69,17 @@
             var expected = session.state;
             var lockedAt = session.lockedAt;
             var pauses = Number(session.pausedCount) || 0;
+            var sent = false;
             return db.runTransaction(async function (tx) {
                 var snapshot = await tx.get(ref);
                 var live = snapshot.exists && snapshot.data();
+                // When the answer to a write is lost, Firestore runs this
+                // again: what it finds then is this very change.
+                if (sent && live && live.state === fields.state && live.endTime === fields.endTime &&
+                    (fields.state !== 'locked' || live.lockedAt === fields.lockedAt)) return;
+                // Every open page locks the lesson at its end: one of them is first.
+                if (fields.lockedReason === 'time-expired' && live && live.state === 'locked' &&
+                    AppState.lessonTimeIsUp(live)) return;
                 if (!live || live.state === 'ended' || (fields.state !== 'ended' && (
                     live.state !== expected || live.lockedAt !== lockedAt ||
                     (Number(live.pausedCount) || 0) !== pauses ||
@@ -79,6 +87,7 @@
                     (fields.state === 'locked' && live.state !== 'active') ||
                     (fields.lockedReason === 'time-expired' && !AppState.lessonTimeIsUp(live))
                 ))) throw new Error('lesson-changed');
+                sent = true;
                 tx.update(ref, fields);
             });
         },

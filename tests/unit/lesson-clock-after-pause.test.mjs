@@ -70,6 +70,26 @@ test('both teacher pages show time up when a lock write has not landed', () => {
     assert.equal(byId('unlock-session-btn').style.display, 'none');
 });
 
+test('the hub offers Lock, Unlock or neither, and keeps the keyboard on the page', () => {
+    const { ctx, byId } = panel();
+    const s = ctx.currentSession, lock = byId('mc-lock-session-btn'), unlock = byId('mc-unlock-session-btn'), box = byId('mc-session-status-box');
+    let focused = '';
+    for (const [name, el] of Object.entries({ lock, unlock, box })) el.focus = () => { focused = name; ctx.document.activeElement = el; };
+    const shown = () => [lock, unlock].map(el => el.style.display !== 'none');
+    s.state = 'active';
+    ctx.mcUpdateSessionUI();
+    assert.deepEqual(shown(), [true, false]);
+    lock.focus();
+    s.state = 'locked';
+    ctx.mcUpdateSessionUI();
+    assert.deepEqual(shown(), [false, true]);
+    assert.equal(focused, 'unlock');
+    s.durationMs = 30 * minute;
+    ctx.mcUpdateSessionUI();
+    assert.deepEqual(shown(), [false, false], 'the time is up: there is nothing to unlock');
+    assert.equal(focused, 'box');
+});
+
 test('the attention rail stops reporting missing students at the phone deadline, even before lock lands', () => {
     const rail = repoSource('ar-app/teacher-dashboard/attention-queue.js');
     const ctx = { window: { AppState }, SESSION_START_GRACE_MIN: 5 };

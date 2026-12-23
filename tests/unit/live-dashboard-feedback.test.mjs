@@ -509,6 +509,24 @@ test('typing the next message during a send keeps the new words in all three box
     }
 });
 
+test('a team that leaves the page for a moment finds the words typed for it again', () => {
+    for (const field of ['group-message', 'modal-group-message']) {
+        const { D, el } = loadDashboard();
+        withTeams(D);
+        D.selectGroup('Team A');
+        el(field).value = 'Look at the gauge again.';
+        D._clearSelection();
+        assert.equal(el(field).value, '');
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Look at the gauge again.');
+
+        D._clearSelection();
+        el(field).value = 'Typed with no team chosen';
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Typed with no team chosen', 'new words are never replaced');
+    }
+});
+
 test('a message that did not go waits for its team, and another team starts with its own box', async () => {
     for (const [field, method] of [['group-message', 'sendGroupMessage'], ['modal-group-message', 'sendModalGroupMessage']]) {
         const { D, el } = loadDashboard();
@@ -545,7 +563,7 @@ test('a message that did not go waits for its team, and another team starts with
         D._clearSelection();
         assert.equal(el(field).value, '');
         D.selectGroup('Team A');
-        assert.equal(el(field).value, '', 'the box had no team, so it stays as it is');
+        assert.equal(el(field).value, 'One moment.', 'and finds them again');
     }
 });
 

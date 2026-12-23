@@ -8795,12 +8795,14 @@
             activeControls.style.display = 'flex';
 
             if (lockBtn && unlockBtn) {
-                if (currentSession.state === SESSION_STATES.LOCKED) {
-                    lockBtn.style.display = 'none';
-                    unlockBtn.style.display = 'inline-block';
-                } else {
-                    lockBtn.style.display = 'inline-block';
-                    unlockBtn.style.display = 'none';
+                const locked = currentSession.state === SESSION_STATES.LOCKED;
+                const focused = document.activeElement;
+                // Once the time has run out the lesson is over on every phone:
+                // there is nothing left to lock or unlock.
+                lockBtn.style.display = timeIsUp || locked ? 'none' : 'inline-block';
+                unlockBtn.style.display = locked && !timeIsUp ? 'inline-block' : 'none';
+                if ((focused === lockBtn || focused === unlockBtn) && focused.style.display === 'none') {
+                    (timeIsUp ? document.getElementById('mc-session-status-box') : locked ? unlockBtn : lockBtn)?.focus();
                 }
             }
         }

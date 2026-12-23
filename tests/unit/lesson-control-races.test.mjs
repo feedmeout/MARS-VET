@@ -147,3 +147,42 @@ test('Unlock checks the pause and the deadline on each transaction attempt', asy
     await tryUnlock(paused);
     assert.deepEqual(saved, [['A', 'active']]);
 });
+
+test('a change whose answer was lost on the way is known as this page\u2019s own, and nobody else\u2019s is', async () => {
+    const run = async (session, fields, between = noop) => {
+        const doc = { ...session };
+        await AppState.changeLesson({
+            collection: () => ({ doc: id => id }),
+            runTransaction: async work => {
+                let sent;
+                const tx = { get: async () => ({ exists: true, data: () => ({ ...doc }) }), update: (_id, f) => { sent = f; } };
+                await work(tx);
+                for (const [key, value] of Object.entries(sent)) value === 'gone' ? delete doc[key] : doc[key] = value;
+                between(doc);
+                await work(tx);
+            }
+        }, session, fields);
+        return doc.state;
+    };
+    const live = lesson('A'), locked = { ...live, state: 'locked', lockedAt: 'one', pausedCount: 1 };
+    assert.equal(await run(live, { state: 'locked', lockedAt: 'one', pausedCount: 1 }), 'locked');
+    assert.equal(await run(locked, { state: 'active', lockedAt: 'gone' }), 'active');
+    assert.equal(await run(locked, { state: 'ended', endTime: 'now' }), 'ended');
+
+    await assert.rejects(run(live, { state: 'locked', lockedAt: 'one', pausedCount: 1 },
+        doc => { doc.lockedAt = 'two'; }), /lesson-changed/, 'paused again by another page');
+    await assert.rejects(run(live, { state: 'ended', endTime: 'now' },
+        doc => { doc.endTime = 'later'; }), /lesson-changed/, 'ended by another page');
+});
+
+test('two open pages lock the lesson at its end, and the second one finds nothing wrong', async () => {
+    const writes = [], over = { ...lesson('A'), liveStartTimeMs: Date.now() - 60000, durationMs: 10000 };
+    const lock = (live, fields) => AppState.changeLesson({
+        collection: () => ({ doc: id => id }),
+        runTransaction: work => work({ get: async () => ({ exists: true, data: () => live }), update: (_id, f) => writes.push(f.lockedAt) })
+    }, over, { state: 'locked', lockedAt: 'mine', ...fields });
+    await lock({ ...over, state: 'locked', lockedAt: 'theirs', pausedCount: 1 }, { lockedReason: 'time-expired' });
+    assert.deepEqual(writes, []);
+    await assert.rejects(lock({ ...over, state: 'locked', lockedAt: 'theirs', pausedCount: 1 }), /lesson-changed/, 'a teacher\u2019s own Lock still asks');
+    await assert.rejects(lock({ ...over, state: 'ended' }, { lockedReason: 'time-expired' }), /lesson-changed/);
+});
