@@ -3920,7 +3920,7 @@
             return hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS).catch(err => {
                 if (err.message !== 'timeout') throw err;
                 if (window.currentTeacher?.uid === ownerUid) {
-                    mvToast(hubT('hub.mc.settings.syncing', 'Still syncing the class. Please keep this page open until the save finishes.'));
+                    mvToast(hubT('hub.mc.settings.syncing', 'Still syncing the class. Keep the page open until the save finishes.'));
                 }
                 return write;
             }).then(result => {
@@ -10681,7 +10681,7 @@
                         note: hubT('hub.pp.note', 'Note (e.g. quality, help needed)') };
                     const lines = result.conflicts.map(([w, id, key, saved, typed]) =>
                         [hubT('hub.pp.week', 'Week') + ' ' + w.slice(1), id, labels[key], (saved || '—') + ' → ' + (typed || '—')].join(' · '));
-                    const replace = await mvConfirm(hubT('hub.pp.changed', 'These entries changed elsewhere. Replace the saved values with yours?')
+                    const replace = await mvConfirm(hubT('hub.pp.changed', 'The entries changed on another device or tab. Replace the saved values with yours?')
                         + '\n\n' + lines.join('\n'), { danger: true, okText: hubT('hub.pp.replace', 'Replace'), cancelText: hubT('hub.common.cancel', 'Cancel') });
                     if (!replace || _ppDoc !== doc) {
                         if (status) status.textContent = hubT('hub.pp.unsaved', 'Changes not saved. Your entries are still here.');

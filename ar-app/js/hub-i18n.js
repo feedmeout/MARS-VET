@@ -1691,7 +1691,7 @@
                                      el: 'Η αποθήκευση δεν επιβεβαιώθηκε. Αφήστε την καρτέλα ανοιχτή και δοκιμάστε ξανά μόλις συνδεθείτε. Αν κλείσετε την καρτέλα πριν αποθηκεύσετε, οι βαθμοί θα χαθούν.' },
         'hub.pp.removed':          { en: 'Saved the entries for the remaining students. Students removed from the register were left out.',
                                      el: 'Αποθηκεύτηκαν μόνο οι καταχωρίσεις για τους μαθητές που παραμένουν στο απουσιολόγιο.' },
-        'hub.pp.changed':          { en: 'These entries changed elsewhere. Replace the saved values with yours?',
+        'hub.pp.changed':          { en: 'The entries changed on another device or tab. Replace the saved values with yours?',
                                      el: 'Οι καταχωρίσεις αυτές άλλαξαν σε άλλη συσκευή ή καρτέλα. Θέλετε να αντικαταστήσετε τις αποθηκευμένες τιμές με τις δικές σας;' },
         'hub.pp.replace':          { en: 'Replace', el: 'Αντικατάσταση' },
         'hub.pp.unsaved':          { en: 'Changes not saved. Your entries are still here.',
@@ -2561,7 +2561,7 @@
                                     'cloud — students may still get the OLD condition. Check your ' +
                                     'connection, then reopen the class\'s Teams tab to retry.',
                                     el: 'Η ερευνητική συνθήκη της τάξης δεν συγχρονίστηκε σε ορισμένες ομάδες στο διαδίκτυο — οι μαθητές μπορεί να έχουν ακόμη την ΠΑΛΙΑ συνθήκη. Ελέγξτε τη σύνδεσή σας και ανοίξτε ξανά την καρτέλα Ομάδες της τάξης για νέα προσπάθεια.' },
-        'hub.mc.settings.syncing': { en: 'Still syncing the class. Please keep this page open until the save finishes.',
+        'hub.mc.settings.syncing': { en: 'Still syncing the class. Keep the page open until the save finishes.',
             el: 'Η τάξη ακόμη συγχρονίζεται. Αφήστε τη σελίδα ανοιχτή μέχρι να ολοκληρωθεί η αποθήκευση.' },
         'hub.mc.settings.changed': { en: 'The class changed elsewhere. Check the latest class list and settings before trying again.',
             el: 'Η τάξη άλλαξε από άλλη συσκευή ή καρτέλα. Ελέγξτε τη λίστα των τάξεων και τις ρυθμίσεις πριν δοκιμάσετε ξανά.' },
