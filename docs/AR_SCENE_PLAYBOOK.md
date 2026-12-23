@@ -148,8 +148,13 @@ scene-viewer.html
   root:   true,                                         // optional — the root-cause fault
   ringOff:{ x: 0, y: <±> },                             // push the numbered ring CLEAR of the machine
   fan:    { x, y },                                     // optional sub-coords some anims use
+  art:    [ [tag, attributes, [children]], … ],         // optional — the item's own look, drawn while the clue is open
 }
 ```
+
+`art` is for a clue whose words name something that the neutral redraw leaves out and no primitive
+draws: foam on a joint, dark scale on copper, a gap left open. Copy it from the printed picture, at the
+same coordinates. Without it the open clue says one thing and the picture shows the opposite.
 
 ### 5b. Animation catalog (current primitives)
 
@@ -163,7 +168,7 @@ scene-viewer.html
 | `mark` | **Generic workhorse** — physical evidence to flag/analyse | **AR scan-reticle**: corner brackets that "lock on" (scale-in) + a sweeping scan line + soft glow. Optional readout tag. Config: `mark: { r, text?, dx?, dy? }`. Reusable everywhere. *(Prefer a fit-for-purpose anim below when one matches.)* |
 | `thermal` | Heat / thermal-camera readings | hot→cool radial heat map (screen blend) that breathes like a live IR feed + temperature tag. Config: `mark: { r, text?, dx?, dy? }`. |
 | `electrical` | Burnt contactor, arcing terminal, shorted wiring | bracketed box + flickering lightning-bolt arcs. Config: `mark: { r, text? }`. |
-| `leak` | Oil / refrigerant / water leak, low sight-glass | a drip that forms and falls on a loop into a growing pool. Config: `mark: { r, text?, fall?, dir? }` (`dir` 1=down). |
+| `leak` | Oil / refrigerant / water leak, low sight-glass | a drip that forms and falls on a loop into a growing pool. Config: `mark: { r, text?, fall?, dir?, color?, pool? }` (`dir` 1=down; `color` = what drips, where it is not the alert's colour; `pool: false` = it falls away). |
 | `vibration` | Laboured compressor, loose mount, bearing wear | concentric arcs radiating outward in repeating pulses (machine "shaking"). Config: `mark: { r, text? }`. |
 | `airflow` | Blocked / obstructed airflow path (cold aisle, duct, vent, supply throw) | parallel streamlines flow toward the obstruction and break into turbulent scatter where they strike it. Config: `mark: { r, text?, dir? }` (`dir` = `up`\|`down`\|`left`\|`right` travel direction; tag defaults to the upstream end). |
 
@@ -514,7 +519,7 @@ recorded here so the checks can be rebuilt:
 | tourism-05 (Double-Booking Crisis) | Done (crisis desk) | Done (decision office, all existing `mark`) |
 | tourism-06 (Aegean Flavours Festival) | Done (initial-briefings prep desk, all existing `mark`) | Done (negotiation room, all existing `mark`) |
 | tourism-x1 (Four Out of Ten — library extension, outside the six weeks) | Done (review desk, all existing `mark`) | Done (recovery meeting, all existing `mark`) |
-| hvac-refrigeration-x1 (The Commissioning — library extension, outside the six weeks) | Done (pipe run: `gauge`, `leak`, `mark`, `infil`) | Done (condensing unit: `gauge`, `leak`, `mark`, `vibration`) |
+| hvac-refrigeration-x1 (The Commissioning — library extension, outside the six weeks) | Done (pipe run: `gauge`, `leak`, `mark`, `gasket`) | Done (condensing unit: `gauge`, `leak`, `mark`, `vibration`) |
 
 ---
 

@@ -139,6 +139,7 @@
             '.arov-on .scene-hotspot[data-arov-ring]{display:none!important}',
             '.arov-vec{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
             '.arov-vec *{vector-effect:non-scaling-stroke}',
+            '.arov-vec .arov-art,.arov-vec .arov-art *{vector-effect:none}',
             '.arov-wash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,rgba(13,93,193,0.30),rgba(13,93,193,0) 70%)}',
             '.arov-spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}',
             // Type floor for the labels drawn ON the scene: 11px. The clamps
@@ -312,7 +313,7 @@
             var v = VISUALS[h.id];
             return {
                 id: h.id, n: 0, anim: v.anim, anchor: v.anchor, status: v.status, root: !!v.root, fan: v.fan || null,
-                ringOff: v.ringOff || { x: 0, y: 0 }, readout: v.readout || null, mark: v.mark || null,
+                ringOff: v.ringOff || { x: 0, y: 0 }, readout: v.readout || null, mark: v.mark || null, art: v.art || null,
                 label: h.label || { en: h.id, el: h.id },
                 diag: h.expectedDiagnosis || { en: '', el: '' },
                 prompt: h.observationPrompt || { en: '', el: '' },
@@ -422,9 +423,23 @@
         return root;
     }
 
+    // One node of a clue's `art`: [tag, attributes, [children]].
+    function artNode(a) {
+        var n = svg(a[0], a[1]);
+        (a[2] || []).forEach(function (c) { n.appendChild(artNode(c)); });
+        return n;
+    }
     function buildFaultVisual(f, vec, root) {
         var a = f.anchor;
         f.dom = {};
+        // What the neutral picture leaves out and the clue's own words name (foam
+        // on a joint, a gap left open): drawn on the item itself, under its marks,
+        // while the clue is open. In scene units, as on the printed picture.
+        if (f.art) {
+            f.dom.art = svg('g', { 'class': 'arov-art', opacity: '0' });
+            f.art.forEach(function (n) { f.dom.art.appendChild(artNode(n)); });
+            vec.appendChild(f.dom.art);
+        }
         if (f.anim === 'gauge') {
             // readout is parameterised so the same gauge serves any out-of-range instrument
             // (temperature, pressure, …); defaults reproduce the Walk-in Cooler thermometer.
@@ -589,11 +604,13 @@
         } else if (f.anim === 'leak') {
             // Fluid leak / low level: a drip that forms and falls on a loop into a growing pool
             // (oil/refrigerant/water leak, low sight-glass). mark.fall = drop distance, dir 1=down.
+            // mark.color = what drips, where it is not the alert's colour (leak spray's foam);
+            // mark.pool false = it falls away, onto nothing that the picture shows.
             var lc = STATUS[f.status] || STATUS.info, ldir = (f.mark && f.mark.dir) || 1, lfall = (f.mark && f.mark.fall) || 46;
             var lg = svg('g', { opacity: '0' }); f.dom.leak = lg; f.dom.leakFall = lfall; f.dom.leakDir = ldir;
-            f.dom.leakPool = svg('ellipse', { cx: a.x, cy: a.y + lfall * ldir, rx: 8, ry: 4, fill: lc.line, opacity: '0.55' });
+            f.dom.leakPool = svg('ellipse', { cx: a.x, cy: a.y + lfall * ldir, rx: 8, ry: 4, fill: lc.line, opacity: (f.mark && f.mark.pool === false) ? '0' : '0.55' });
             lg.appendChild(f.dom.leakPool);
-            f.dom.leakDrip = svg('circle', { cx: a.x, cy: a.y, r: 5, fill: lc.fg, filter: 'drop-shadow(0 0 3px rgba(111,208,222,.8))' });
+            f.dom.leakDrip = svg('circle', { cx: a.x, cy: a.y, r: 5, fill: (f.mark && f.mark.color) || lc.fg, filter: 'drop-shadow(0 0 3px rgba(111,208,222,.8))' });
             lg.appendChild(f.dom.leakDrip);
             vec.appendChild(lg);
             if (f.mark && f.mark.text) {
@@ -830,6 +847,7 @@
         if (S.pinned !== f.id && (t < f.t0 - 0.2 || t >= f.t1 + LINGER)) { t = f.t0 - 1; reduced = false; }
         var a = f.anchor, lt = t - f.t0, shown = reduced || t >= f.t0 - 0.2;
         if (S.lively) S.lively.fault(f, shown ? (reduced ? 1 : appearK(lt, 0.5)) : 0);
+        if (f.dom.art) f.dom.art.setAttribute('opacity', shown ? (reduced ? 1 : appearK(lt, 0.5)) : 0);
         if (f.anim === 'gauge') {
             if (!shown) { f.dom.gauge.style.opacity = 0; return; }
             var ent = reduced ? 1 : appearK(lt, 0.4), climb = reduced ? 1 : clamp(lt / 1.8, 0, 1);

@@ -116,7 +116,15 @@
             // Flare nut on the liquid service valve — spray foam drips off the nut.
             x1_flare_weeping: {
                 anim: 'leak', anchor: { x: 724, y: 545 }, status: 'danger', order: 2, root: true,
-                mark: { fall: 26 }, ringOff: { x: 0, y: 92 },
+                mark: { fall: 26, color: '#dff0f6', pool: false }, ringOff: { x: 0, y: 92 },
+                // The bubbles on the nut, as on the printed picture.
+                art: [
+                    ['ellipse', { cx: 722, cy: 545, rx: 13, ry: 10, fill: '#eef7fa', stroke: '#9fc7d6', 'stroke-width': 1.2, opacity: 0.92 }],
+                    ['g', { fill: '#ffffff', stroke: '#8fbdcd', 'stroke-width': 1.1 }, [
+                        ['circle', { cx: 716, cy: 539, r: 3.5 }], ['circle', { cx: 726, cy: 537, r: 4 }], ['circle', { cx: 733, cy: 545, r: 3 }],
+                        ['circle', { cx: 719, cy: 551, r: 3 }], ['circle', { cx: 729, cy: 553, r: 3.5 }]
+                    ]]
+                ],
                 reading: { en: 'BUBBLES at flare', el: 'ΦΥΣΑΛΙΔΕΣ στο ρακόρ' },
                 observed: { en: 'spray foaming', el: 'το σπρέι αφρίζει' },
                 expected: { en: 'no bubbles', el: 'καμία φυσαλίδα' },
