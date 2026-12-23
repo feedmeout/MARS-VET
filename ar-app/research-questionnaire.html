@@ -52,8 +52,8 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                background: #F4F6F8; color: #121A24; min-height: 100vh; padding: 20px; }
-        .wrap { max-width: 640px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; }
+        .wrap { max-width: 640px; margin: 0 auto; overflow-wrap: anywhere; }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; }
         header h1 { font-size: 1.12rem; }
         .card { background: #fff; border: 1px solid #D0D7DE; border-radius: 14px; padding: 20px; margin-bottom: 16px;
                 box-shadow: 0 2px 10px rgba(18,26,36,.05); }
@@ -65,7 +65,10 @@
         input[type=text], input[type=number], select {
             width: 100%; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 8px; font-size: 1rem; background: #fff; }
         .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-        .setup-grid .full { grid-column: 1 / -1; }
+        .setup-grid .full, .setup-grid > .note, .setup-grid > .warn { grid-column: 1 / -1; }
+        @media (max-width: 400px) {
+            .setup-grid { grid-template-columns: minmax(0, 1fr); }
+        }
         /* Likert items are <fieldset> now, so the browser's own
            fieldset chrome has to be cleared or every question grows a groove
            border and an indent it never had. `min-width: 0` is the one that
@@ -87,7 +90,8 @@
                        font-weight: 700; font-size: .95rem; color: #3E4A57; margin: 0; background: #fff; }
         .scale label:hover { border-color: #11657D; background: #EDF1F5; }
         .scale input { accent-color: #11657D; }
-        .scale-ends { display: flex; justify-content: space-between; font-size: max(0.75rem, .72rem); color: #5B6573; margin-top: 4px; }
+        .scale-ends { display: flex; justify-content: space-between; gap: 6px; font-size: max(0.75rem, .72rem); color: #5B6573; margin-top: 4px; }
+        .scale-ends span:last-child { text-align: right; }
         .submit-btn { width: 100%; margin-top: 6px; padding: 14px; background: #11657D; color: #fff; border: none;
                       border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
         .submit-btn:disabled { background: #B6C0CA; cursor: not-allowed; }
@@ -129,7 +133,8 @@
             <h2 tabindex="-1" data-en="Before you start" data-el="Πριν ξεκινήσεις">Πριν ξεκινήσεις</h2>
             <div class="setup-grid">
                 <div class="full">
-                    <label for="timepoint" data-en="Questionnaire wave (set by your teacher)" data-el="Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)">Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)</label>
+                    <label id="wave-label" for="timepoint" data-en="Questionnaire wave (set by your teacher)" data-el="Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)">Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)</label>
+                    <output id="assigned-wave" hidden></output>
                     <select id="timepoint">
                         <option value="T1" data-en="T1 — before the programme" data-el="T1 — πριν από το πρόγραμμα">T1 — πριν από το πρόγραμμα</option>
                         <option value="T2" data-en="T2 — right after the programme" data-el="T2 — αμέσως μετά το πρόγραμμα">T2 — αμέσως μετά το πρόγραμμα</option>

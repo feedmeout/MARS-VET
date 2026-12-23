@@ -641,6 +641,15 @@
             const t = el.getAttribute('data-' + lang);
             if (t) el.textContent = t;
         });
+        // A locked select cuts off the wave and cannot open to show it.
+        if (teacherWave) {
+            const sel = document.getElementById('timepoint');
+            const assigned = document.getElementById('assigned-wave');
+            assigned.textContent = sel.selectedOptions[0].textContent;
+            assigned.hidden = false;
+            sel.hidden = true;
+            document.getElementById('wave-label').htmlFor = assigned.id;
+        }
         // Placeholders too — the class-code example stayed Greek in English.
         document.querySelectorAll('[data-en-placeholder]').forEach(el => {
             const p = el.getAttribute('data-' + lang + '-placeholder');

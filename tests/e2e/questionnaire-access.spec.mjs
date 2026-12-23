@@ -13,6 +13,22 @@ async function openForm(page, wave = 1) {
     await page.fill('#student-name', '42');
 }
 
+test('the assigned wave, language switch and all seven choices fit a phone at double text size', async ({ page }) => {
+    await openForm(page, 2);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    for (const lang of ['el', 'en']) {
+        await page.locator('.mv-lang-opt[data-lang="' + lang + '"]').press('Enter');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        const wave = page.locator('#timepoint');
+        await expect(wave).toBeDisabled();
+        await expect(wave).toHaveValue('T2');
+        const wording = await wave.locator(':checked').textContent();
+        await expect(page.getByText(wording, { exact: true }).filter({ visible: true })).toBeVisible();
+        const scale = page.locator('.scale').filter({ has: page.locator('input[value="7"]') }).first();
+        expect(await scale.evaluate(row => row.scrollWidth <= row.clientWidth)).toBe(true);
+    }
+});
+
 for (const queued of [true, false]) {
     test(`focus reads the ${queued ? 'queued' : 'recorded'} outcome before Next student`, async ({ page }) => {
         await openForm(page, 2);
