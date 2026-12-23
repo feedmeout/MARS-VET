@@ -2924,6 +2924,244 @@
             flag: 'cases_info_integration_validation.data.answerMatchVersion'
         },
         notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-EVERYDAY-ANSWERS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Forms of a right answer that students write every day now count: an article inside a phrase ("reject the ' +
+            'heat" for "reject heat", in both languages); an amount without its separator (22000 for 22,000); days ' +
+            'for nights where a blank asks for the length of a stay; several numbers of the key written side by side ' +
+            '(rooms 301/302); a reading that starts a list with a dash ("- 22 bar" is 22 bar, only a temperature can ' +
+            'be below zero); and a word after a reading that begins like "to". No wrong answer of the comparison with ' +
+            'the check before became right.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion of 23 or higher ' +
+            'identifies the new check. The changed keys of REPORT-KEYS-REVIEWED went live with it.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-KEYS-REVIEWED',
+        metric: 'structured report factualCorrect and score of the built-in scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The key of every blank was compared with what the station\'s texts, finding cards and pictures say, in ' +
+            'both languages. More than a hundred blanks accept more words for the same right answer. Some answers ' +
+            'that the evidence does not support no longer count (station, then the number of the blank): ' +
+            'hvac-refrigeration-01 st. 2 blank 12: 3 months, not 3 to 4. 02 st. 1: blank 4, 8 °C and no longer 7 to ' +
+            '9; blank 11, a bare 17. 03 st. 1 blank 12: 24 °C, not 18. 04 st. 1: blank 4, 8:00, not 9:30 or 10; blank ' +
+            '10, not 40 or full. 04 st. 2 blank 23: rooms 304 to 308 or the third floor, not 301 to 303; blanks 4 and ' +
+            '7 show "/8" after the gap. x1 st. 1: blanks 3 and 4, exactly 30 bar at 08:00 and 27.5 bar at 09:00; ' +
+            'blank 7, dark or flaking scale left by brazing without nitrogen, for which oxide stays right. x1 st. 2 ' +
+            'blank 1: exactly 920 microns. tourism-01 st. 1 blank 14: not breakfast. 03 st. 2 blank 11: theft counts ' +
+            'only where the answer says that there was none. 04 st. 1 blank 7: the airport transfer invoice of 4,700, ' +
+            'not the other amounts of the page; st. 2 blank 5: not 205. 05 st. 1 blank 12: 22,000, not 1,000. x1 st. ' +
+            '1 blank 7: not 350.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
+            'teacher\'s own copy of a scenario saved before the change keeps the key it was saved with.',
+        detection: 'data.answerMatchVersion of 23 or higher in cases_info_integration_validation: the keys and that version ' +
+            'of the check went live together, in a week without lessons. Compare the saved report text with the ' +
+            'blanks above.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded. The raw answers are in the report text, so ' +
+            'both periods can be graded again with one key.'
+    }, {
+        id: 'STORY-WORDS-REVIEWED',
+        metric: 'what a student reads in some prompts, hints, finding cards, character lines and outcomes of the built-in ' +
+            'scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A second reading of the built-in scenarios, after STORY-FACTS. Tasks, stations, clues, roles, the number ' +
+            'of options and the right choice of every decision are the same. A prompt names the place where the ' +
+            'picture shows the thing (hvac-refrigeration-02: the puddle is on the floor; 03: the blank fields are on ' +
+            'the checklist on the wall), a hint asks for what the station shows (tourism-01: the cost difference and ' +
+            'who pays it), and a text no longer says more than the evidence does. Facts that changed: ' +
+            'hvac-refrigeration-01, the condenser is identified as dirty, not cleaned; 03, Sofia never saw the limits ' +
+            'in writing, where she said that nobody gave her anything in writing although the email is; 04, ODU-3 has ' +
+            'its power but not its communication wiring; 05, the smaller valve is a risk of hunting and bearing ' +
+            'damage, not a certainty; x1, the span without clips is 4.5 m, not 3. tourism-02, the guest Wi-Fi card. ' +
+            '04, the invoice becomes harder to verify after 3 October, not impossible; the lift part is ordered by ' +
+            'the end of October; the contracts are for meat, wine and HVAC. 05, six parties, not six guests. 06, the ' +
+            'chefs beyond the kitchen\'s capacity cook at partner restaurants, without a number that did not add up. ' +
+            'x1, the breakfast attendant was moved, and the guest is still owed €46.00. The names of two stations and ' +
+            'several Greek sentences read better.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date. A teacher\'s own copy of a scenario saved before the change keeps ' +
+            'its texts.',
+        detection: 'No event of its own: date the rows by the deploy date. No class had a lesson between STORY-FACTS and ' +
+            'this change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'SCENE-PICTURES-REVIEWED',
+        metric: 'what an AR student sees and taps at sixteen built-in stations, and with it the time to a finding and the ' +
+            'first call on it; the picture of nine of them on the printed set',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Pictures and tap points were compared with the clue that they carry. Redrawn in part: Week 0, the office ' +
+            '(a window beside the plant) and the counter (a velvet cushion under the stamp), as their prompts say; ' +
+            'hvac-refrigeration-01, the cooler (the water is at the door) and the condenser (the dial reads 22 bar); ' +
+            '02, the freezer (its door, and round tubs for the ice cream); 03, the technician\'s view (the call\'s ' +
+            'transcript is on the tablet, where a phone had it) and the customer\'s view (the email is on the phone, ' +
+            'the law on the desk and the call log on the wall; before, the log was on the phone, the law on the wall ' +
+            'and the email on the laptop, so that prompt and picture disagreed; the neighbour\'s point is at the ' +
+            'statement, no longer a heat map on the window); 05, the restaurant cooler (the needle stands at 0.5 ' +
+            'bar); 06, the electrical room (the bars of the schedule show 3½ days). Only points and labels moved, off ' +
+            'the readings that they covered: 02 compressor (the oil point is at the glass on the crankcase), 04 ' +
+            'outdoor and indoor units, 05 repair, 06 server room. In the extension, x1, an open point draws what its ' +
+            'words name (the foam on tee J4 and on the flare nut, the dark scale on joint J7, the gap in sleeve W2); ' +
+            'before, the screen showed a red drop, bright copper and a filled sleeve. The clues, their order, their ' +
+            'calls and their words are the same.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date. A camera finds a station card printed before the change less ' +
+            'surely where the picture was redrawn: print those cards again.',
+        detection: 'No event of its own: date the rows by the deploy date. Compare times to a finding and first calls at ' +
+            'these stations within one side of that date.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'EDIT-LENGTH-RESTORED',
+        metric: 'text_change events and possible_paste_events',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'An edit of the free answer is measured from the text that is already in the box. Before, the length ' +
+            'started at 0 each time the writing page opened, so the first key in a saved or inherited answer of more ' +
+            'than 50 characters was logged as a rapid addition of the whole text, with possiblePaste, and a first ' +
+            'deletion was missed.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'In a session, the first text_change of a station with changeType rapid_addition whose charsAdded is ' +
+            'about the length of the text that the team draft already held, with no paste behind it.',
+        columns: {
+            raw: 'text_change.data.possiblePaste',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Leave the rows that detection finds out of counts of pasted text.'
+    }, {
+        id: 'PAUSE-ONE-VISIT',
+        metric: 'location_visit and location_duration counts, living_story_health',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A teacher\'s pause no longer splits a visit. Before, Unlock opened the same station again: a ' +
+            'location_duration up to that moment and a second location_visit were logged. Now there is one visit and ' +
+            'one duration, which includes the pause, as the two did together. In the role-divided arm the team\'s ' +
+            'collaboration score stops at the pause and goes on afterwards from where it was, and the pause is not ' +
+            'idle time; before, it started again at its first value. A lesson that closes unfinished, a change of ' +
+            'team and a new lesson end the score and the clock of the one before.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two location_visit events of one session and locationIndex with a location_duration of the same station ' +
+            'right before the second, at the time of an Unlock.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. STATION-RETURN-TIME adds the visits of a station up, so its durations compare ' +
+            'across the date.'
+    }, {
+        id: 'REPORT-LESSON-KEPT',
+        metric: 'the session that holds writing_submission and its location_consensus, and Recorder credit',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that becomes final after its lesson is logged in the session in which it was sent, where it ' +
+            'went to whichever session was open by then. When a teammate\'s device makes the report final, the event ' +
+            'carries the time of Send on the writer\'s phone, recorderSubmittedAtMs, and the credit goes by that time ' +
+            'and not by the teammate\'s clock. A report sent offline is made final on the writer\'s phone once the ' +
+            'server has it. When the seat may have passed to a teammate during a long silence, the report is recorded ' +
+            'only if the server accepts it.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'writing_submission.data.recorderSubmittedAtMs is there only after the change, and only when a teammate ' +
+            'made the report final. Before it, compare the timestamp of a writing_submission with the end of its ' +
+            'session.',
+        columns: {
+            raw: 'writing_submission.data.recorderSubmittedAtMs',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. REPORT-CREDIT-LESSON covers the credit in the exports.'
+    }, {
+        id: 'DECISION-SENDER-SEATS',
+        metric: 'decision_made and decision_vote: who sends, and the consensus and votes that go with it',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'While teammates were still joining, a phone could take the team for smaller than it is and give the ' +
+            'sending of the decision to another role. The sender now follows the seats that the teacher assigned. ' +
+            'Agreement is measured from the suggestions that the Recorder saw at Confirm; before, one that arrived ' +
+            'while the answer was on its way counted too. Every answer confirmed without a connection is kept until ' +
+            'it is sent; before, only the last one was. The first vote of a student is stored with previousVote null; ' +
+            'before, the missing value could keep the event off the server until the page was loaded again.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own: date the rows by the deploy date. A decision_vote with previousVote null and ' +
+            'isVoteChange false was written after the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'SESSION-ONE-TEAM',
+        metric: 'sessions and their events: which team, lesson and role a session belongs to',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'An analytics session closes when its student enters another lesson, moves to another team or finds the ' +
+            'role taken on another device, and a session of one team is never resumed for another. Before, a moved ' +
+            'student could go on in the old session, and the earlier reports in it then counted for the new team. ' +
+            'Events that wait for a connection stay on the device while uploads are paused or fail; before, a ' +
+            'reconnect could drop some.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Events whose teamId differs from the teamId of their session were written before the change. More ' +
+            'sessions with fewer events each are to be expected after it when students move.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'SHARES-PER-WEEK',
+        metric: 'teamShares and the shares that a student sees and logs (cases_info_sharing, rashomon_sharing)',
+        affectedConditions: ['AR_ASYMMETRIC'],
+        summary: 'What a team has shared at a station belongs to that team, story and week. Before, a phone that changed ' +
+            'team or played the same story in another week showed the earlier shares as done: "Mark shared with my ' +
+            'team" was already ticked and nothing was logged. A story that runs outside its own week has a sharing ' +
+            'record of its own, whose name ends in _w and the week.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'teamShares documents whose id ends in _w and a number were written after the change. Before it, look for ' +
+            'a second run of a story in which a role logged no share although its teammates did.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: a share that was not logged cannot be recovered.'
     }],
     };
     }
