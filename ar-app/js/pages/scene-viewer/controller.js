@@ -2591,8 +2591,15 @@
         var shareChipTimer = null;
         var shareReplaying = false;
         var SHARE_CHIP_MS = 5000;
-        /** One line over the station's name for a few seconds (a share, a decision); the latest one shows. */
-        function showHeadChip(text, summary) {
+        /**
+         * One line over the station's name for a few seconds (a share, a
+         * decision); the latest one shows. `own`: it answers the student's own
+         * press. With large text the page scrolls and the header can be out of
+         * view, so it is brought back, after the closing panel has given the
+         * focus back (that moves the page too). News from a teammate moves
+         * nobody's page.
+         */
+        function showHeadChip(text, summary, own) {
             var host = document.getElementById('ar-head-mid');
             if (!host) return;
             var chip = document.getElementById('sv-share-chip');
@@ -2622,6 +2629,7 @@
             }
             chip.classList.add('show');
             host.classList.add('is-sharing');
+            if (own) setTimeout(function () { chip.scrollIntoView({ block: 'nearest' }); }, 0);
             if (shareChipTimer) clearTimeout(shareChipTimer);
             shareChipTimer = setTimeout(function () {
                 shareChipTimer = null;
@@ -3117,7 +3125,7 @@
             var self = d.sent === false && d.toSelf === true;
             showHeadChip(t(self ? 'suggestUnsentSelf' : (d.sent === false ? 'suggestUnsent' : 'suggestChip')).replace('{opt}', d.letter || '')
                 .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')),
-                d.sent === false ? t('unsentChoice').replace('{opt}', d.letter || '') : '');
+                d.sent === false ? t('unsentChoice').replace('{opt}', d.letter || '') : '', true);
         });
 
         /**
