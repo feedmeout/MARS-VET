@@ -881,6 +881,7 @@ body {
 
 .role-item {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 10px;
@@ -933,6 +934,7 @@ body {
 
 .scaffold-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -1738,6 +1740,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
 .team-panel[data-chosen="team"] .team-panel-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 2px 4px;
@@ -1745,7 +1748,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 }
 
 .team-panel-head h2 {
-    flex: 1;
+    flex: 1 1 3em;
     min-width: 0;
     margin: 0;
     font-size: 1.2rem;
@@ -1875,7 +1878,6 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
-    white-space: nowrap;
 }
 
 .role-status.active {

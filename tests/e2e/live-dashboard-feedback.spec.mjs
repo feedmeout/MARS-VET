@@ -52,6 +52,23 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('enlarged team names, support buttons and role status fit inside the team on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('.group-card[data-group-id="Team A"]').press('Enter');
+    const panel = page.locator('#team-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('.role-status')).toHaveCount(4);
+    const rows = panel.locator('.team-panel-head, .scaffold-buttons, .role-item');
+    expect(await rows.evaluateAll(els => els.filter(el => el.scrollWidth > el.clientWidth + 1)
+        .map(el => el.className))).toEqual([]);
+    await expect(page.locator('#team-panel-close')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#team-panel-title')).toHaveText('Team A');
+    expect(await page.locator('#team-panel-title').evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(80);
+});
+
 test('a Greek live dashboard reads the submitted English report in its own language', async ({ page }) => {
     await openDashboard(page);
     await page.locator('.dashboard-header [data-lang=el]').press('Enter');
