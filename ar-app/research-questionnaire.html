@@ -126,7 +126,7 @@
         </header>
 
         <div class="card" id="setup-card">
-            <h2 data-en="Before you start" data-el="Πριν ξεκινήσεις">Πριν ξεκινήσεις</h2>
+            <h2 tabindex="-1" data-en="Before you start" data-el="Πριν ξεκινήσεις">Πριν ξεκινήσεις</h2>
             <div class="setup-grid">
                 <div class="full">
                     <label for="timepoint" data-en="Questionnaire wave (set by your teacher)" data-el="Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)">Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)</label>
@@ -194,11 +194,7 @@
         <div class="card">
             <button class="submit-btn" id="submit-btn" data-on-click="submitQuestionnaire()"
                     data-en="Submit answers" data-el="Υποβολή απαντήσεων">Υποβολή απαντήσεων</button>
-            <!-- The questionnaire's only feedback surface. Every message
-                 written here was silent: the "N answers are missing" prompt, the
-                 success line, and the "NOT saved" warning that
-                 questionnaire-save-status pins for its wording. A participant
-                 could leave believing a failed save had been recorded. -->
+            <!-- Validation and save failures stay with the form. -->
             <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
 
@@ -210,8 +206,8 @@
         -->
         <div class="card done-card" id="done-card">
             <div class="big" id="done-mark">✓</div>
-            <div id="done-msg-sent" data-en="Thank you! Your answers were recorded." data-el="Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.">Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.</div>
-            <div id="done-msg-queued" style="display:none;"
+            <div id="done-msg-sent" tabindex="-1" data-en="Thank you! Your answers were recorded." data-el="Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.">Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.</div>
+            <div id="done-msg-queued" tabindex="-1" style="display:none;"
                  data-en="Thank you! Your answers are saved on the device, but they have NOT been sent yet — there is no connection to the research database. They will be sent automatically the next time the page opens with a connection."
                  data-el="Ευχαριστούμε! Οι απαντήσεις σου είναι αποθηκευμένες σε αυτή τη συσκευή, αλλά ΔΕΝ έχουν σταλεί ακόμη — δεν υπάρχει σύνδεση με τη βάση της έρευνας. Θα σταλούν αυτόματα την επόμενη φορά που θα ανοίξει αυτή η σελίδα με σύνδεση.">Ευχαριστούμε! Οι απαντήσεις σου είναι αποθηκευμένες σε αυτή τη συσκευή, αλλά ΔΕΝ έχουν σταλεί ακόμη — δεν υπάρχει σύνδεση με τη βάση της έρευνας. Θα σταλούν αυτόματα την επόμενη φορά που θα ανοίξει αυτή η σελίδα με σύνδεση.</div>
             <button id="done-next-btn" data-on-click="resetForNextStudent()" data-en="Next student" data-el="Επόμενος μαθητής">Επόμενος μαθητής</button>

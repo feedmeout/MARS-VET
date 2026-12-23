@@ -1110,6 +1110,7 @@
         document.getElementById('done-msg-queued').style.display = queued ? '' : 'none';
         document.getElementById('done-card').style.display = 'block';
         doneShowing = true;   // renderForm() must not paint over the card
+        document.getElementById(queued ? 'done-msg-queued' : 'done-msg-sent').focus();
     }
 
     function resetForNextStudent() {
@@ -1133,6 +1134,7 @@
         document.getElementById('status').textContent = '';
         renderForm();
         window.scrollTo({ top: 0 });
+        document.querySelector('#setup-card h2').focus({ preventScroll: true });
     }
 
     // ── Init: wave from ?t=1|2|3, re-render on wave change ─────────────

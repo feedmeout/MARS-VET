@@ -13,6 +13,26 @@ async function openForm(page, wave = 1) {
     await page.fill('#student-name', '42');
 }
 
+for (const queued of [true, false]) {
+    test(`focus reads the ${queued ? 'queued' : 'recorded'} outcome before Next student`, async ({ page }) => {
+        await openForm(page, 2);
+        if (queued) await page.evaluate(() => {
+            window.MARSVET_ensureKioskAuth = () => Promise.reject(new Error('offline'));
+        });
+        for (const option of await page.locator('fieldset.item input[value="3"]').all()) await option.check();
+        await page.locator('#submit-btn').press('Enter');
+        const message = page.locator(queued ? '#done-msg-queued' : '#done-msg-sent');
+        await expect(message).toBeVisible();
+        await expect(message).toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#done-next-btn')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#student-name')).toHaveValue('');
+        await expect(page.locator('#setup-card h2')).toBeFocused();
+        await expect(page.locator('input:checked')).toHaveCount(0);
+    });
+}
+
 test('answer errors identify the field, explain its range and clear as it is corrected', async ({ page }) => {
     await openForm(page);
     const age = page.locator('#f-age');
