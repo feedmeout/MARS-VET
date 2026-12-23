@@ -542,6 +542,9 @@ body {
 
 .section-header {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    overflow-wrap: anywhere;
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
@@ -552,6 +555,10 @@ body {
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--text);
+}
+
+.section-actions, .section-actions select {
+    max-width: 100%;
 }
 
 .section-actions select {
@@ -2167,6 +2174,8 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     .section-header {
         padding: 12px 14px;
     }
+
+    .section-actions select { padding: 8px; }
 
     .section-header h2 {
         font-size: 1rem;

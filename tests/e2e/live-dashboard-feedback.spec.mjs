@@ -52,6 +52,24 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('filters and the trails switch stay inside their section at 320 px with double text', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    for (const lang of ['el', 'en']) {
+        await page.locator('.dashboard-header [data-lang=' + lang + ']').press('Enter');
+        for (const id of ['group-filter', 'show-trails', 'activity-filter']) {
+            const control = page.locator('#' + id);
+            await control.focus();
+            await expect(control).toBeInViewport({ ratio: 0.99 });
+            expect(await control.evaluate(c => {
+                const head = c.closest('.section-header');
+                return head.scrollWidth <= head.clientWidth && c.getBoundingClientRect().right <= innerWidth;
+            })).toBe(true);
+        }
+    }
+});
+
 test('lesson figures and their labels fit their own cards with 200% text', async ({ page }) => {
     await openDashboard(page);
     await page.locator('.dashboard-header [data-lang=el]').press('Enter');
