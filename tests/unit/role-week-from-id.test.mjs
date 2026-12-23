@@ -60,6 +60,8 @@ function harness({ refId, week, onGet = () => {} }) {
     vm.runInContext('var app = {\n'
         + method(APP, '_claimRole') + ',\n'
         + method(APP, '_claimRoleNow') + ',\n'
+        + method(APP, '_finalizeRoleClaim') + ',\n'
+        + method(APP, '_resumeSavedScenario') + ',\n'
         + method(APP, '_heldClaimRole') + ',\n'
         + method(APP, '_backToHeldRole') + ',\n'
         + method(APP, '_claimDocWeek') + ',\n'
@@ -229,6 +231,42 @@ test('Start still claims a role the record holds for nobody, with nothing held (
     h.app.currentRole = 'critic';
     assert.equal(await h.app._claimRole('critic', false, { keepHeld: true }), true);
     assert.equal(h.store.T001_w2.roles.critic, 'A');
+});
+
+test('Start and Continue cannot open a cached lesson on a new pick that still fails to save', async () => {
+    let offline = true;
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: () => { if (offline) throw new Error('offline'); } });
+    const app = h.app;
+    let entered = false;
+    app._readActiveScenario = () => ({ scenarioId: 'one' });
+    app._isSessionActive = () => false;
+    app.enterAfterTeamSetup = () => { entered = true; };
+    const notices = [];
+    app._roleToast = key => notices.push(key);
+    await app._claimRole('recorder');
+    assert.equal(app._pendingRoleClaim, 'recorder');
+    h.store.T001_w2 = { week: 2, roles: { recorder: 'B' } };
+    assert.equal(await app._finalizeRoleClaim(), false);
+    await app._resumeSavedScenario();
+    assert.equal(entered, false);
+    assert.deepEqual(notices, ['onboard.role.waitingWeekStart', 'onboard.role.waitingWeekStart']);
+    offline = false;
+    assert.equal(await app._finalizeRoleClaim(), false);
+    assert.equal(app.currentRole, '');
+    assert.equal(h.store.T001_w2.roles.recorder, 'B');
+});
+
+test('a save the server refuses does not keep the student out at Start', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: () => { throw Object.assign(new Error('refused'), { code: 'permission-denied' }); } });
+    h.app.currentRole = 'recorder';
+    assert.equal(await h.app._finalizeRoleClaim(), true);
+});
+
+test('Start can reopen the role already held in the cached record during an outage', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: () => { throw new Error('offline'); } });
+    h.app.currentRole = 'recorder';
+    h.app._roleClaims = { recorder: 'A' };
+    assert.equal(await h.app._finalizeRoleClaim(), true);
 });
 
 test('a choice in the picker still moves the claim', async () => {

@@ -464,8 +464,8 @@
         var cs = window.ConditionSystem;
         var rn = window.RashomonNarrative;
         if (cs && typeof cs.isAsymmetric === 'function' && cs.isAsymmetric()
-            && rn && typeof rn.init === 'function' && typeof rn.isActive === 'function' && !rn.isActive()
-            && app.currentScenario) {
+            && rn && typeof rn.init === 'function' && typeof rn.isActive === 'function'
+            && app.currentScenario && !rn.isActive(app.currentScenario.id, app.teamId, app._roleClaimWeek)) {
             try {
                 rn.init(app.currentScenario, app.currentRole, app.currentLocationIndex || 0,
                     (typeof app._rashomonOptions === 'function') ? app._rashomonOptions() : undefined);

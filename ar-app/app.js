@@ -4553,6 +4553,7 @@ class MARSVETApp {
             // pick provisionally and let the Start-button finalize retry it —
             // blocking the student on infrastructure would be worse.
             this._pendingRoleClaim = role;
+            this._claimRefused = !!(err && err.code === 'permission-denied');
             this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
             return true;
         }
@@ -4566,26 +4567,23 @@ class MARSVETApp {
         if (!this._roleCoordRef && this.teamId && this.studentId && this._getDb()) {
             try { await this._initRoleCoordination(); } catch (e) { /* degrade below */ }
         }
-        if (!this._roleCoordRef && this._roleCoordWaiting) {
-            // The week not verified (_waitForRoleWeek): the role the device
-            // holds from the week's record may start; a pick held on the
-            // device since, or a role from another week, waits for the record.
-            if (this._pendingRoleClaim || Number(this._roleClaimWeek) !== this.getCurrentWeek()) {
-                this._roleToast(window.i18nT('onboard.role.waitingWeekStart',
-                    'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.'));
-                return false;
-            }
+        if (this._roleCoordRef) {
+            if (!this.currentRole) return false;
+            // Start confirms a claim without moving one held in another tab.
+            const ok = await this._claimRole(this.currentRole, false, { keepHeld: true });
+            // A failed save keeps the pick in the list. Only a role already
+            // held in this week's record can open a cached lesson offline.
+            // A save the server refuses is not a lost connection: pressing
+            // Start again would not help, so the student goes in.
+            if (!ok || !this._pendingRoleClaim || this._claimRefused
+                || this._heldClaimRole() === this.currentRole) return ok;
+        } else if (!this._roleCoordWaiting ||
+                   (!this._pendingRoleClaim && Number(this._roleClaimWeek) === this.getCurrentWeek())) {
             return !!this.currentRole;
         }
-        if (!this._roleCoordRef) return !!this.currentRole;   // no Firebase — legacy free pick
-        if (!this.currentRole) return false;   // init's retro-claim rejected the pick
-        // Start confirms the role the record holds; it never moves the claim.
-        // A tab still showing a role the student has since left in another tab
-        // (or on another device) was let in under it, and one student entered
-        // as two roles with both roles' private clues (Codex QA on 81b3c3d). A
-        // role the record holds for nobody else, with nothing held by the
-        // student, is still claimed: a pick whose save failed is retried here.
-        return this._claimRole(this.currentRole, false, { keepHeld: true });
+        this._roleToast(window.i18nT('onboard.role.waitingWeekStart',
+            'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.'));
+        return false;
     }
 
     /**
@@ -5618,7 +5616,8 @@ class MARSVETApp {
     // (solo / offline fallback clock) re-opens the scene directly; otherwise
     // re-enter through the live-session gate, which drops the student back
     // into the teacher's running scenario on the shared clock.
-    _resumeSavedScenario() {
+    async _resumeSavedScenario() {
+        if (this._claimPending != null || (this._pendingRoleClaim && !(await this._finalizeRoleClaim()))) return;
         const saved = this._readActiveScenario();
         if (!saved) { this._renderResumeBanner(); return; }
         if (this._isSessionActive()) {
@@ -6681,6 +6680,10 @@ class MARSVETApp {
                         recorderStudentId: data.recorderStudentId || null,
                         teamId: data.teamId || null
                     };
+                    // A teammate's clock can differ. The version is the time of Send on the writer's phone.
+                    if (data.recorderStudentId && data.recorderStudentId !== winnerStudentId && Number.isFinite(data.version)) {
+                        metrics.recorderSubmittedAtMs = data.version;
+                    }
                     // Student-typed content only, for honest vocab/word analysis
                     // (the winner may be a teammate's device whose own form is
                     // empty — the pending doc is the truth).
@@ -7808,7 +7811,7 @@ class MARSVETApp {
     _rashomonOptions() {
         return {
             teamId: this.teamId || null,
-            sessionNumber: this.getCurrentWeek(),
+            sessionNumber: this._roleClaimWeek ?? this.getCurrentWeek(),
             teamSize: window.TeamSize
                 ? window.TeamSize.forGating(null, this.teamId)
                 : this._getTeamSize()
@@ -9761,14 +9764,16 @@ class MARSVETApp {
     _initCasesForScenario(scenario) {
         if (!window.CASES || !this.casesEnabled || !scenario) return;
 
-        // Don't wipe collaboration tracking if the scenario is already the
-        // one CASES is tracking (e.g. re-entry into the same scene).
-        if (window.CASES.scenarioId !== scenario.id || !window.CASES.initialized) {
+        // Keep a team's sharing history on re-entry, never on a different team.
+        if (window.CASES.scenarioId !== scenario.id || this._casesTeamId !== this.teamId ||
+            this._casesWeek !== this._roleClaimWeek || !window.CASES.initialized) {
             window.CASES.initializeScenario(scenario.id, {
                 currentRole: this.currentRole,
                 teamName: this.teamName,
                 specialization: this.currentSpecialization
             });
+            this._casesTeamId = this.teamId;
+            this._casesWeek = this._roleClaimWeek;
         }
 
         // Set required info elements for each location
@@ -10803,7 +10808,9 @@ class MARSVETApp {
         const db = this._getDb();
         if (!db || !this.teamId || !this.currentScenario) return null;
         const scenarioId = this.currentScenario.id || 'scenario';
-        const locIndex = this.currentLocationIndex || 0;
+        const week = this._roleClaimWeek ?? this.getCurrentWeek();
+        const suffix = window.RashomonNarrative?.shareWeekSuffix?.(this.currentScenario, week) || '';
+        const locIndex = (this.currentLocationIndex || 0) + suffix;
         // `__` between the parts, which firestore.rules split on to bind the id
         // to its team (scene-viewer.html builds the same id). The old
         // single-underscore id let a stranger create a look-alike doc under a

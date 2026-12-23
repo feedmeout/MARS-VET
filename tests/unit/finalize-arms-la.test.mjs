@@ -141,6 +141,22 @@ test('case 1: a boot-time finalize with LA idle ARMS the session and records the
         'and only a RECORDED commit gets the marker');
 });
 
+test('a teammate finalizing the report passes on the time the Recorder tapped Send', () => {
+    const la = laStub({ active: true });
+    const phone = winnerDevice({ la });
+    const version = Date.parse('2027-03-02T09:05:30Z');
+    const report = finalDoc({ recorderStudentId: 'S002', version });
+    withDom({ la }, () => phone._onPendingSubmissionFinalized('doc_1', report));
+    assert.equal(la.events[0].metrics.recorderSubmittedAtMs, version);
+});
+
+test('the Recorder finalizing on the same phone needs no second clock', () => {
+    const la = laStub({ active: true });
+    const phone = winnerDevice({ la });
+    withDom({ la }, () => phone._onPendingSubmissionFinalized('doc_1', finalDoc({ version: Date.now() })));
+    assert.equal('recorderSubmittedAtMs' in la.events[0].metrics, false);
+});
+
 test('case 2: a session armed solely for the commit is closed again', () => {
     // The dashboard's live view must not show a ghost active team parked on
     // the landing screen.

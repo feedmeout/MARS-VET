@@ -3310,7 +3310,8 @@
                 if (!shareTeamId || !currentScenario || typeof firebase === 'undefined' ||
                     !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
                 // Same id as app.js _teamShareDocRef: `__` between the parts.
-                var shareDocId = shareTeamId + '__' + currentScenario.id + '__loc' + currentLocation;
+                var suffix = window.RashomonNarrative?.shareWeekSuffix?.() || '';
+                var shareDocId = shareTeamId + '__' + currentScenario.id + '__loc' + currentLocation + suffix;
                 // What the record holds when the view opens was shared
                 // before the student came in: it is applied as a replay,
                 // with no chip (showShareChip). That is the first snapshot,
@@ -3469,6 +3470,7 @@
                 // caller had ever passed it. The scene viewer does not load app.js,
                 // so read the same key getCurrentWeek() reads.
                 var rashomonWeek = parseInt(localStorage.getItem('marsvet-current-week') || '1', 10);
+                if (teamBlob && Number.isInteger(teamBlob.roleWeek)) rashomonWeek = teamBlob.roleWeek;
                 window.RashomonNarrative.init(currentScenario, currentRole, currentLocation,
                     { teamId: gateTeamId, teamSize: rashomonTeamSize,
                       sessionNumber: isFinite(rashomonWeek) ? rashomonWeek : null });

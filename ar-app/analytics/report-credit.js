@@ -15,7 +15,7 @@
  * data.recorderStudentId (the pending document's recorderStudentId: the
  * Recorder, or the teammate holding the Recorder's seat). The exports move
  * each such event to that student's session for the same teacher and
- * scenario, the latest one that started at or before the event, so the
+ * scenario, the latest one that started at or before Send, so the
  * station row, the student's averages and the session tables read it as the
  * Recorder's, with the Recorder's role and condition. The stored events are
  * not changed, and an event whose Recorder has no such session in the read
@@ -66,7 +66,9 @@
         const scenario = scenarioOfPendingId(d.pendingSubmissionId) || own.scenarioId || '';
         if (!scenario) return null;
         const teacher = event.teacherUid || own.teacherUid || '';
-        const at = ms(event.timestamp);
+        // Compare times from the same phone. The teammate who logs the event
+        // after Undo can be several minutes ahead or behind.
+        const at = Number.isFinite(d.recorderSubmittedAtMs) ? d.recorderSubmittedAtMs : ms(event.timestamp);
         if (!Number.isFinite(at)) return null;
         let best = null;
         let bestStart = -Infinity;
