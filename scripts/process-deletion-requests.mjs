@@ -554,14 +554,14 @@ function reportPurged(n) {
  * `captainId` holds the first joiner's pseudonym too. It is handed on, and
  * the freed seat reopened, by the rule a teacher's removal of the student
  * follows (TeamManager.stripMemberFromTeamCloud), so the team works as before.
- * A T### team id is then retired as that removal retires it.
+ * The registry keeps the T### while reports still use it.
  */
 async function redactTeamMembership(pseudonym) {
     if (!pseudonym) {
         return { teamsRedacted: 0, membersRemoved: 0, rosterEntriesRemoved: 0, captainsCleared: 0, teamIdsRetired: 0 };
     }
     let teamsRedacted = 0, membersRemoved = 0, rosterEntriesRemoved = 0, captainsCleared = 0;
-    const freed = [];
+    let teamIdsRetired = 0;
     let cursor = null;
 
     for (;;) {
@@ -599,18 +599,17 @@ async function redactTeamMembership(pseudonym) {
                 captainsCleared++;
             }
 
+            // A retry can find the seat only until this update removes it.
+            teamIdsRetired += await retireTeamId(doc.id);
             if (!dryRun) await doc.ref.update(update);
             teamsRedacted++;
             membersRemoved += leaving.length;
             rosterEntriesRemoved += roster ? roster.length - keptRoster.length : 0;
-            freed.push(doc.id);
         }
 
         cursor = snap.docs[snap.docs.length - 1];
         if (snap.size < 200) break;
     }
-    let teamIdsRetired = 0;
-    for (const teamId of freed) teamIdsRetired += await retireTeamId(teamId);
     return { teamsRedacted, membersRemoved, rosterEntriesRemoved, captainsCleared, teamIdsRetired };
 }
 

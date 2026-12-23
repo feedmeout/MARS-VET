@@ -1,7 +1,7 @@
 // Fails against the unmodified tree: 11 of 14.
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { repoSource } from './source.mjs';
+import { loadMethod, repoSource } from './source.mjs';
 import { eraseRecord } from '../../scripts/backup-lib.mjs';
 import { deleteAuthAccount } from '../../scripts/erasure-auth-account.mjs';
 
@@ -104,6 +104,33 @@ for (const target of ['erasureAudit', 'deletionRequests']) {
         assert.equal(h.req.status, 'done');
         assert.deepEqual(docs.events, {});
         assert.deepEqual(docs.students, {});
+    });
+}
+
+// An empty team is reclaimable on deletion. Its shared report keeps the id.
+for (const target of ['pseudonymised_ids', 'teams']) {
+    test('a purge interrupted at ' + target + ' still retires the last member’s team id', async () => {
+        const docs = {
+            pseudonymised_ids: { team_T004: { entityType: 'team', pseudoId: 'T004', internalId: 'T004' } },
+            teams: { T004: { members: [{ id: 'S007' }], roster: [], captainId: 'S007' } },
+            teamDrafts: { t: { teamId: 'T004', text: 'report' } },
+        };
+        let interrupted = false;
+        const h = processor({ pseudonym: 'S007' }, docs, false, (name) => {
+            if (name === target && !interrupted) {
+                interrupted = true;
+                throw new Error('unavailable');
+            }
+        });
+        await h.run();
+        await assert.rejects(h.purge(), /unavailable/);
+        assert.equal(h.req.status, 'marked');
+        await h.purge();
+        assert.equal(h.req.status, 'done');
+        const hadMembers = loadMethod(repoSource('ar-app/js/team-manager.js'), '_teamHadMembers');
+        assert.equal(hadMembers(docs.teams.T004), false);
+        assert.equal(docs.teamDrafts.t.teamId, 'T004');
+        assert.equal(docs.pseudonymised_ids.team_T004.retired, true);
     });
 }
 
