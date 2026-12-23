@@ -219,6 +219,36 @@ test('the server room numbers distinguish the two ceiling notices from the tray'
     }
 });
 
+test('the electrical room keeps the heat map inside the monitor and the budget visible', () => {
+    const v = scene('hvac-refrigeration-06', 1).visuals;
+    const screen = v.hvac06_duct_modification_results;
+    const water = v.hvac06_pipe_route_conflict;
+    const mail = v.hvac06_budget_cap_email;
+    const radius = screen.mark.r * 1.06;
+    assert.ok(screen.anchor.y - radius > 567 && screen.anchor.y + radius < 680);
+    assert.ok(mail.anchor.y + mail.mark.dy < 510 && ring(mail).y < 480);
+    assert.ok(water.anchor.y + water.mark.dy > 388);
+    assert.ok(ring(v.hvac06_hybrid_pue_projection).x - 62 > 310);
+    assert.ok(ring(v.hvac06_parallel_schedule).x + 62 < 850);
+});
+
+test('the electrical room day scale, bars and live measure agree on 3.5 days', () => {
+    const id = 'hvac-refrigeration-06';
+    const entry = scene(id, 1);
+    const line = entry.lively.visuals.hvac06_parallel_schedule;
+    for (const art of [read(entry.targetImg), picture(id, 1)]) {
+        const chart = art.split('PARALLEL SCHEDULE')[1].split('<!-- Main switchgear')[0];
+        const ticks = [...chart.matchAll(/<line x1="(\d+)" y1="26"/g)].map((m) => Number(m[1]));
+        const day = ticks[1] - ticks[0];
+        const bars = [...chart.matchAll(/<rect x="(\d+)" y="\d+" width="(\d+)" height="8"/g)];
+        assert.equal(Number(bars[0][2]), day, 'raise the ducts in one day');
+        assert.equal(bars.reduce((sum, m) => sum + Number(m[2]), 0), 5 * day, 'five days in sequence');
+        assert.equal(line.x1, 860 + ticks[0]);
+        assert.equal(line.x2, 860 + Math.max(...bars.map((m) => Number(m[1]) + Number(m[2]))));
+        assert.equal(line.x2 - line.x1, 3.5 * day);
+    }
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);

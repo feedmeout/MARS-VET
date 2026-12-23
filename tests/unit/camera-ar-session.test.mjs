@@ -1506,6 +1506,20 @@ test('the server room readings leave the estimate, the temperature and both plac
     assert.ok(clause.y > 285 && clause.x > 279);
 });
 
+test('the electrical room comparisons leave the pipe, Gantt chart and PUE screen visible', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-06', 1);
+    const f = faultsById(p);
+    const pipe = readingCentre(f.hvac06_pipe_route_conflict);
+    const duct = readingCentre(f.hvac06_duct_modification_results);
+    const gantt = readingCentre(f.hvac06_parallel_schedule);
+    const pue = readingCentre(f.hvac06_hybrid_pue_projection);
+    assert.ok(pipe.y > 386 && pipe.y < 512);
+    assert.ok(duct.x < 924 && duct.y + 48 < 550);
+    assert.ok(gantt.y > 285 && gantt.y + 65 < duct.y);
+    assert.ok(pue.x > 260 && pue.y > 285);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);
