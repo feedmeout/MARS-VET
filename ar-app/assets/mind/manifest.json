@@ -431,14 +431,14 @@
       "locationId": "calibration_office",
       "locationIndex": 0,
       "art": "images/scenes/week0-ministry-01_calibration_office_target.svg",
-      "artSha256": "500c759a362729d8ab86b9a5baf442f03c0ba946fe76dc7adb325abcf0ed7d77",
+      "artSha256": "30414970d8c622fd30bb2030a8f01942f07a6698ee3cb4da8439c6b6bbb5b041",
       "mind": "assets/mind/week0-ministry-01_calibration_office.mind",
-      "mindSha256": "6c459cffe770d8fee8464ead0ec11ee54b9f5e12ea64828473b131b7f8107273",
-      "bytes": 492147,
+      "mindSha256": "9e91f16803c1f3211b217d50871a9fef836f2194b3f383ce8017fa2c2dad06d1",
+      "bytes": 505514,
       "features": {
-        "fullScale": 294,
-        "allScales": 2001,
-        "tracking": 68
+        "fullScale": 306,
+        "allScales": 2078,
+        "tracking": 76
       }
     },
     "week0-ministry-01_licensing_counter": {

@@ -40,6 +40,31 @@ const SCENES = (() => {
 const story = (id) => Object.values(DATA).flatMap((e) => e.scenarios || []).find((s) => s.id === id);
 const scene = (id, loc) => SCENES[id][loc];
 const picture = (id, loc) => read(story(id).locations[loc].sceneImage);
+
+function ring(v) {
+    return { x: v.anchor.x + v.ringOff.x, y: v.anchor.y + v.ringOff.y };
+}
+
+test('the Ministry plant stands by a window and the licence number stays off the glass', () => {
+    const id = 'week0-ministry-01', office = scene(id, 0);
+    const plant = office.depth.parts.find((p) => p.id === 'plant').box;
+    const frame = ring(office.visuals.licence_wall);
+    const clipboard = ring(office.visuals.inspectors_clipboard);
+    assert.ok(Math.hypot(frame.x - clipboard.x, frame.y - clipboard.y) > 40 * 1200 / 390, 'separate phone targets');
+    for (const art of [picture(id, 0), read(office.targetImg)]) {
+        const panes = [...art.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"[^>]*fill="url\(#co-window\)"/g)];
+        assert.ok(panes.some((m) => {
+            const [x, y, w, h] = m.slice(1).map(Number);
+            const pot = office.visuals.ministry_plant.anchor.x;
+            return x < pot && x + w > pot && y <= plant.y && y + h >= plant.y;
+        }), 'the window is behind the leaves');
+        for (const m of panes) {
+            const [x, y, w, h] = m.slice(1).map(Number);
+            assert.ok(frame.x + 48 < x || frame.x - 48 > x + w || frame.y + 48 < y || frame.y - 48 > y + h);
+        }
+    }
+});
+
 /** Every text of a story that somebody reads: not its ids, and not the words a blank accepts. */
 const words = (node, key = '') => typeof node === 'string' ? [node]
     : !node || typeof node !== 'object' || key === 'accept' ? []

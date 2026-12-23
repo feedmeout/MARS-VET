@@ -1362,6 +1362,22 @@ async function liveAt(p, scenarioId, index) {
 }
 const faultsById = (p) => Object.fromEntries(p.S.faults.map((f) => [f.id, f]));
 
+// The camera centres a reading on this point in the card's 1200 by 800 space.
+function readingCentre(f) {
+    const style = f.dom.data.style;
+    return { x: parseFloat(style.left) * 12, y: parseFloat(style.top) * 8 };
+}
+
+test('the office readings clear the two rows of licences and the watering log', async () => {
+    const p = page({ role: 'recorder', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'week0-ministry-01', 0);
+    const { licence_wall: wall, ministry_plant: plant } = faultsById(p);
+    const frame = readingCentre(wall), water = readingCentre(plant);
+    assert.ok(frame.y + 48 < 128, 'the open reading clears the top of the board');
+    assert.ok(frame.x >= 275 && water.x >= 230, 'room to the left for the Greek comparison');
+    assert.ok(water.y - 40 > 700 && water.y + 40 < 800, 'the reading fits below the log');
+});
+
 test('lively clues: the condenser card\'s parts move for a student and in a camera-demo tab', async () => {
     const student = page({ host: 'ar-vet.web.app', role: 'critic', condition: 'AR_SYMMETRIC' });
     await liveAt(student, 'hvac-refrigeration-01', 1);

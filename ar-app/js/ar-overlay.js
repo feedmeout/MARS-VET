@@ -1592,6 +1592,9 @@
             // A clue with a fan readout of its own (the evaporator's "420 RPM"):
             // the reading goes under that readout, not over it.
             if (f.fan && f.dom.rpm) { x = f.fan.x; y = f.fan.y + 140; }
+            // Some clues need room for evidence outside the reticle.
+            var at = VISUALS[f.id].dataAt;
+            if (at) { x = at.x; y = at.y; }
             d.style.left = px(x); d.style.top = py(Math.max(24, Math.min(SCENE.height - 24, y)));
             var col = STATUS[f.status] || STATUS.info;
             d.style.borderLeftColor = col.fg;
