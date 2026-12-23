@@ -52,6 +52,21 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('Tab from the last team keeps the priority filters clear of the fixed header and alerts', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openDashboard(page);
+    const filter = page.locator('.attn-filters button').first();
+    await expect(filter).toBeVisible();
+    await page.locator('.group-card').last().focus();
+    await filter.evaluate(el => window.scrollBy(0, el.getBoundingClientRect().top - 50));
+    await page.keyboard.press('Tab');
+    await expect(filter).toBeFocused();
+    await expect.poll(() => filter.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    })).toBe(true);
+});
+
 test('a failed live session lookup shows how to recover without offering a second start', async ({ page }) => {
     await openDashboard(page);
     await page.evaluate(async () => {

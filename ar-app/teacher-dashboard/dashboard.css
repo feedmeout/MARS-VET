@@ -1648,6 +1648,10 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
 /* A wrapped header flows above the alerts and teams. */
 @media (min-width: 1101px) {
+    .dashboard-header:not(.wrapped) ~ .dashboard-main :focus {
+        scroll-margin-top: calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h, 0px) + 10px);
+    }
+
     .dashboard-header.wrapped {
         position: static;
         margin-top: var(--mv-demo-bar-h, 0px);
