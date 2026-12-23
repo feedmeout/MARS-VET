@@ -13,8 +13,8 @@
  *     → STUDENT scene-viewer renders the photo with the dots,
  *       role-gates them in the asymmetric condition, logs taps, and
  *       reaches "All observations complete! Tap Next →"
- *     → the print kit's SHEET A carries the scene image + legend and the
- *       role strips carry the role-gated point + key detail.
+ *     → the printed set's case carries the scene image and its points, and
+ *       the role-gated point + key detail are on that role's card.
  *
  * Uses the same fake-Firebase fixture as subjects-registry.spec.mjs; the
  * subject + scenario are seeded directly into the fake store (the wizard
@@ -323,10 +323,10 @@ test.describe('scene builder', () => {
                 .toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 10_000 });
             await student.close();
 
-            // ── Print kit (Station Case Mat): SHEET A / SHEET C parity ──────
-            // The mat keeps the separation: the photo with every dot + the
-            // all-roles point's meaning on the shared desk; the role-gated
-            // point's meaning ONLY on the owning role's slip.
+            // ── The printed set keeps the separation ───────────────────────
+            // The case, which the whole team reads: the photo with every dot
+            // and the all-roles point's meaning. The role-gated point's
+            // meaning ONLY on the card of the role that sees it.
             await hub.click('button[data-cl-tab="instructional-materials"]');
             await hub.click('button:has-text("Physical Cards")');
             await hub.evaluate(() => {
@@ -334,18 +334,17 @@ test.describe('scene builder', () => {
                 const opt = [...select.options].find((o) => o.textContent.includes('Brake Inspection Bay'));
                 select.value = opt.value;
             });
-            await hub.evaluate(() => window.generateCaseMats('a4'));
+            await hub.evaluate(() => window.generateCaseMats());
             const cards = hub.locator('#physical-cards-output');
             await expect(cards.locator('.cm-scene img')).toHaveAttribute('src', /^data:image\/jpeg/, { timeout: 10_000 });
             await expect(cards.locator('.cm-scene-dot')).toHaveCount(2);
-            const desk = cards.locator('.cm-sheet[data-cm="desk"]');
-            await expect(desk).toContainText('Brake disc');
-            await expect(desk).not.toContainText('Hydraulic line');
-            await expect(desk.locator('.cm-log-box')).toHaveCount(2);
-            const navSlip = cards.locator('.cm-slip', { hasText: 'NAVIGATOR' });
-            await expect(navSlip).toContainText('Hydraulic line');
-            const recSlip = cards.locator('.cm-slip', { hasText: 'RECORDER' });
-            await expect(recSlip).toContainText('22 mm');
+            const caseSide = cards.locator('.cm-sheet[data-cm="case"]');
+            await expect(caseSide).toContainText('Brake disc');
+            await expect(caseSide).not.toContainText('Hydraulic line');
+            await expect(caseSide.locator('.cm-ev')).toHaveCount(2);
+            const holders = (text) => cards.locator('.cm-card', { hasText: text }).evaluateAll((c) => [...new Set(c.map((x) => x.dataset.role))]);
+            expect(await holders('Hydraulic line')).toEqual(['navigator']);
+            expect(await holders('22 mm')).toEqual(['recorder']);
         } finally {
             await ownBrowser.close();
         }
@@ -449,15 +448,15 @@ test.describe('scene builder', () => {
                 expect(tall, 'an upright photo leaves room for the rest').toBeLessThan(0.72);
                 await page.close();
 
-                // The printed kit.
+                // The printed set.
                 await hub.click('button[data-cl-tab="instructional-materials"]');
                 await hub.click('button:has-text("Physical Cards")');
                 await hub.evaluate(() => {
                     const select = document.getElementById('cards-scenario-select');
                     select.value = [...select.options].find((o) => o.textContent.includes('Brake Inspection Bay')).value;
-                    return window.generateCaseMats('a4');
+                    return window.generateCaseMats();
                 });
-                await onTheSquare('the printed kit', hub, '.cm-scene img', '.cm-scene-dot');
+                await onTheSquare('the printed set', hub, '.cm-scene img', '.cm-scene-dot');
                 // As tall as a ready picture there, so the station stays on its sheet.
                 const share = await hub.locator('.cm-scene').first().evaluate((s) => { const p = getComputedStyle(s.parentElement); return s.offsetHeight / (s.parentElement.clientWidth - parseFloat(p.paddingLeft) - parseFloat(p.paddingRight)); });
                 expect(share, 'the photo on the sheet').toBeLessThan(0.68);
@@ -486,7 +485,7 @@ test.describe('scene builder', () => {
     // The scene doc then stores the scene's page-relative path as `image`.
     // Nothing on the student side changed for this: the same code that shows
     // an uploaded photo must show the library file, in the scene viewer and
-    // in the print kit's mat.
+    // on the printed set's first side.
     test('scene library: pick the fault version, publish, students and the print kit show the same file', async ({ baseURL }) => {
         test.setTimeout(150_000);
         const LIB_PATH = 'assets/scene-library/marsvet-stem/science-lab-fault.svg';
@@ -586,7 +585,7 @@ test.describe('scene builder', () => {
             await expect(nav.locator('.scene-hotspot[data-hotspot-id]:visible')).toHaveCount(1);
             await nav.close();
 
-            // Print kit mat: the same file, loaded, with the dot.
+            // The printed set: the same file, loaded, with the dot.
             await hub.click('button[data-cl-tab="instructional-materials"]');
             await hub.click('button:has-text("Physical Cards")');
             await hub.evaluate(() => {
@@ -594,10 +593,10 @@ test.describe('scene builder', () => {
                 const opt = [...select.options].find((o) => o.textContent.includes('Brake Inspection Bay'));
                 select.value = opt.value;
             });
-            await hub.evaluate(() => window.generateCaseMats('a4'));
-            const matImg = hub.locator('#physical-cards-output .cm-scene img');
-            await expect(matImg).toHaveAttribute('src', LIB_PATH, { timeout: 10_000 });
-            await expect.poll(() => matImg.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+            await hub.evaluate(() => window.generateCaseMats());
+            const printed = hub.locator('#physical-cards-output .cm-scene img');
+            await expect(printed).toHaveAttribute('src', LIB_PATH, { timeout: 10_000 });
+            await expect.poll(() => printed.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
             await expect(hub.locator('#physical-cards-output .cm-scene-dot')).toHaveCount(1);
         } finally {
             await ownBrowser.close();
@@ -827,7 +826,7 @@ test.describe('scene builder', () => {
                 await still.close();
             }
 
-            // Print kit mat: the same picture, loaded.
+            // The printed set: the same picture, loaded.
             await hub.click('button[data-cl-tab="instructional-materials"]');
             await hub.click('button:has-text("Physical Cards")');
             await hub.evaluate(() => {
@@ -835,10 +834,10 @@ test.describe('scene builder', () => {
                 const opt = [...select.options].find((o) => o.textContent.includes('Brake Inspection Bay'));
                 select.value = opt.value;
             });
-            await hub.evaluate(() => window.generateCaseMats('a4'));
-            const matImg = hub.locator('#physical-cards-output .cm-scene img');
-            await expect(matImg).toHaveAttribute('src', scene.image, { timeout: 10_000 });
-            await expect.poll(() => matImg.evaluate((img) => img.naturalWidth)).toBe(1200);
+            await hub.evaluate(() => window.generateCaseMats());
+            const printed = hub.locator('#physical-cards-output .cm-scene img');
+            await expect(printed).toHaveAttribute('src', scene.image, { timeout: 10_000 });
+            await expect.poll(() => printed.evaluate((img) => img.naturalWidth)).toBe(1200);
 
             // Reopening: the library scene comes back as the background and
             // the three objects as objects, where they were.

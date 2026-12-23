@@ -275,7 +275,9 @@
             'paragraph, the key details joined and only the holder\'s tasks). A known older difference ' +
             'stays: in the AR arm the Week 0 training scenario shows every clue to every role in both ' +
             'arms (PRACTICE_SHARED, with the team brief), while the paper asymmetric kit gates Week 0\'s ' +
-            'clues by role and prints role slips.',
+            'clues by role and prints role slips. The slips, check pages, mat and strip named here are those ' +
+            'of the kits printed until 23 December 2026; the later sheets ask the same questions (seam ' +
+            'PAPER-FOUR-SIDES).',
         fixCommittedUtc: '2026-12-03',
         boundaryIsApproximate: true,
         boundaryNote: 'The teacher\'s print date, not the merge: a kit printed before the change keeps ' +
@@ -1764,6 +1766,46 @@
             flag: null
         },
         notFolded: 'No correction is applied. Only classes whose teacher changed a ready scenario have such lessons.'
+    }, {
+        id: 'PAPER-FOUR-SIDES',
+        metric: 'what a paper team holds at a station and how it reads it (the layout of the printed set)',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'The printed set of a station fits four sides of A4 for each team, two sheets printed on both ' +
+            'sides, and one sheet for the teacher (owner decision of 23 December 2026). Before, each part was a ' +
+            'sheet of its own (assembly guide, station mat, report sheet, role cards, word cards, evidence slips, ' +
+            'a check page for each role, observer sheets), many were taller than the paper, and the set of one ' +
+            'scenario came to about 23 pages, most of them almost empty. No authored text changed and no role ' +
+            'reads evidence that it did not read before (in Week 0 the Recorder writes on paper what the app has ' +
+            'them type). What a team holds differs: (1) The points of a built-in station stand on the picture ' +
+            'as numbers, at the place and in the order of the AR rings. Before, the picture had no numbers and a ' +
+            'list under it gave each point\'s label and prompt. The label now stands with the answers, since ' +
+            'the AR card does not give it before them, and the prompt, which says where to look, is not printed. ' +
+            '(2) A clue that all four roles see is asked once, on the team\'s own case, with a column of boxes ' +
+            'for each role, where each role had it on its own check page; a clue of some roles stays on the ' +
+            'cards of those roles. (3) The answers are upside down, on the other side of the sheet or at the foot ' +
+            'of the case, in place of a fold-back strip. (4) A symmetric team shares one evidence sheet with every ' +
+            'role\'s piece, where each student held a copy with the own piece marked. (5) The station\'s words ' +
+            'stand beside the report for the whole team, where the scenario\'s words were cut in four and each ' +
+            'role held a quarter. (6) The four steps have the app\'s shares of the time: of 20 minutes, 4 to ' +
+            'check, 7 to share, 4 to connect and decide and 5 to write; before, 5, 8, 4 and 3. (7) What each role ' +
+            'does is printed with the evidence at every station; before, on cards printed once and kept. (8) The ' +
+            'back of the teacher\'s sheet has the answers to the checks, the key details and, for each option ' +
+            'of a decision, what it leads to, to read out when every team has chosen. Before, the set had none ' +
+            'of it, so a paper team never heard what its choice led to, which the app tells an AR team after the ' +
+            'vote. (9) An observer has one sheet for all teams, where each team had its own; the codes are the ' +
+            'same.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The teacher\'s print date, not the merge: a kit printed before the change keeps the older ' +
+            'layout. Establish from the printing record which layout each paper class used in each week.',
+        detection: 'Not detectable in the data: the printed set leaves no trace in any collection.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. The reports, the micro-surveys and the observer\'s codes keep their ' +
+            'names and their meaning.'
     }],
     };
     }

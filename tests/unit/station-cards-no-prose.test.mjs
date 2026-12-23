@@ -2,7 +2,7 @@
  * The station cards print no scenario prose.
  *
  * js/station-cards.js builds the printed cards the camera AR mode tracks: target art, the station number and the scenario's
- * name (and a QR code on the camera demo's). The texts students read before the scene reach the printed kit through the case-mat generator only, so the
+ * name (and a QR code on the camera demo's). The texts students read before the scene reach paper through the printed set's generator only, so the
  * cards must not read any of those texts, or a card printed before a rewrite of them would carry the old ones. The test runs the
  * module's own functions (scenarioList, scenarioName, buildSheets, and mount with the camera switch on) over a catalogue whose
  * scenarios record every property read, and checks that only a scenario's id and name were read. A second case reads the source for

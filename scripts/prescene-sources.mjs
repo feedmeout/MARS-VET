@@ -16,8 +16,10 @@
  *                                   brace matching (the grading terms), and
  *                                   _teamWordedPiece (Week 0's pinned lines)
  *   ar-app/js/cases-framework.js    hasTerm, the grader's term match
- *   ar-app/hub.html                 deAR and the role-task split of the
- *                                   case-mat generator (the printed kit)
+ *   ar-app/hub.html                 deAR of the printed set's generator, which
+ *                                   words AR texts for paper teams
+ *   ar-app/js/brief-model.js        jobSteps, the split of a role's job into
+ *                                   steps, on the AR card and on paper
  *   tests/audit-copy.mjs            its RULES array (the copy rules)
  *   tests/unit/greek-student-voice.test.mjs
  *                                   its PLURAL / NOT_PLURAL patterns
@@ -365,42 +367,21 @@ export function loadGraderHasTerm(paths) {
 }
 
 /**
- * The printed kit's own text handling, from hub.html's case-mat generator
- * (generateCaseMats): deAR, which rewrites AR wording for paper teams, and
- * the split that turns a role's instructions into task items. Both are
- * lifted from inside the generator, so a change there reaches the lint.
+ * The printed set's own text handling: deAR, which rewrites AR wording for
+ * paper teams, lifted from inside hub.html's generator (generateCaseMats), and
+ * the split that turns a role's job into steps, js/brief-model.js jobSteps, as
+ * the generator and the AR card both take it. A change to either reaches the
+ * lint.
  */
 export function loadKitText(paths) {
     const hub = readFileSync(paths.hub, 'utf8');
     const gen = liftFunction(hub, 'generateCaseMats');
     const deAR = evalExpression(liftConstExpression(gen.body, 'deAR'));
     if (typeof deAR !== 'function') throw new Error('hub.html deAR is not a function');
-    const splits = [];
-    let at = gen.body.indexOf('.split(/');
-    while (at >= 0) {
-        const recv = /([A-Za-z_$][\w$]*)$/.exec(gen.body.slice(Math.max(0, at - 40), at));
-        const end = skipRegex(gen.body, at + 7);
-        if (recv && /stepsraw$/i.test(recv[1]) && end > 0) {
-            splits.push({ receiver: recv[1], literal: gen.body.slice(at + 7, end), after: gen.body.slice(end, end + 18) });
-        }
-        at = gen.body.indexOf('.split(/', at + 1);
-    }
-    if (!splits.length) throw new Error('hub.html: no role-task split found in generateCaseMats');
-    const literals = [...new Set(splits.map((s) => s.literal))];
-    if (literals.length !== 1) throw new Error('hub.html: the role-task splits differ: ' + literals.join(' / '));
-    for (const s of splits) {
-        if (!s.after.startsWith(').filter(Boolean)')) {
-            throw new Error(`hub.html: ${s.receiver}.split is no longer followed by .filter(Boolean)`);
-        }
-    }
-    const splitRe = evalExpression(literals[0]);
-    /**
-     * The kit's task items for one role's instructions, as quadHtml (the A3
-     * mat's role boxes) builds them. The slips take a job's steps from
-     * js/brief-model.js jobSteps, as the AR card does.
-     */
-    const taskItems = (text) => String(text || '').split(splitRe).filter(Boolean).map((s) => s.trim());
-    return { deAR, splitRe, splitSource: literals[0], taskItems, receivers: splits.map((s) => s.receiver) };
+    if (!/\bm\.jobSteps\b/.test(gen.body)) throw new Error('hub.html: generateCaseMats no longer splits a job with js/brief-model.js jobSteps');
+    const { jobSteps } = loadBriefModel(paths);
+    const taskItems = (text) => [...jobSteps(text)];
+    return { deAR, taskItems, splitSource: 'js/brief-model.js jobSteps' };
 }
 
 /** tests/audit-copy.mjs's RULES array, read out of its source. */

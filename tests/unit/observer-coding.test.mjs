@@ -9,7 +9,7 @@
  * export hierarchy, from school down to student".
  *
  *   - js/observer-codes.js defines the codes once, each naming its app-side
- *     column; the kit's observer coding sheet, the hub's entry form and the
+ *     column; the printed set's observer sheet, the hub's entry form and the
  *     export all read it, and firestore.rules lists the same keys;
  *   - the research export ships observer_codes (data_source OBSERVER_CODED) under
  *     the stations_export column names and join keys, in exportAllTables, and one
@@ -31,6 +31,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource, hubSource, withMV } from './source.mjs';
+import { printSet, catalogue, textOf } from './print-set.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -194,22 +195,35 @@ test('construct equivalence: tallied turns are scored by the export\'s own formu
 
 // ── (b) the printed sheet ───────────────────────────────────────────────────
 
-test('the weekly print run carries an observer coding sheet per station, built from the module', () => {
-    assert.match(HUB, /week: \['mat', 'desk', 'report', 'wordbank', 'slips', 'observer'\]/);
+test('the observer sheet of the printed set is built from the module: every code, a line for each team at each station', async () => {
     assert.match(HUB, /<script src="js\/observer-codes\.js"><\/script>/);
-    const at = HUB.indexOf('const OC = window.MARSVET_ObserverCodes;\n                if (OC) {');
-    assert.notEqual(at, -1, 'the sheet reads the module');
-    const sheet = HUB.slice(at, HUB.indexOf('observerSheets.push(', at) + 200);
-    assert.match(sheet, /OC\.CODES\.map\(c =>/, 'one block per code');
-    assert.match(sheet, /data-cm="observer" data-station="\$\{i \+ 1\}"/, 'one sheet per station');
-    assert.match(sheet, /c\.counterpart\.column/, 'each code names its app counterpart on paper too');
-    // Teacher-only, outside the students' SHEET n / N numbering.
-    assert.match(HUB, /observer: L\('kitObserver'\)/);
-    for (const k of ['kitObserver', 'kitGuideObsHdr', 'kitGuideObs', 'obsTitle', 'obsIntro', 'obsCoder',
-        'obsYes', 'obsNo', 'obsTotal', 'obsCounterpart']) {
-        const m = HUB.match(new RegExp(k + ':\\s*\\{ en: \'(?:[^\'\\\\]|\\\\.)+\', el: \'(?:[^\'\\\\]|\\\\.)+\' \\}'));
-        assert.ok(m, `${k} has en and el on the kit`);
+    const CODES = loadOC().CODES;
+    const ROLES = 4;
+    const scenario = catalogue().find((s) => s.id === 'tourism-04');
+    for (const lang of ['en', 'el']) {
+        for (const mechanism of ['ASYMMETRIC', 'SYMMETRIC']) {
+            const set = await printSet(scenario, { lang, mechanism, observer: true });
+            const sheets = set.filter((s) => s.kind === 'observer');
+            assert.equal(sheets.length, Math.ceil(scenario.locations.length / 2), 'two stations to a side, once for all teams');
+            const html = sheets.map((s) => s.html).join('');
+            const tables = [...html.matchAll(/<table class="cm-obs">([\s\S]*?)<\/table>/g)].map((m) => m[1]);
+            assert.equal(tables.length, scenario.locations.length, 'a table for each station');
+            for (const table of tables) {
+                // The columns are the module's codes, in its order, one for each role where the code is per role.
+                assert.deepEqual([...table.matchAll(/data-code="([^"]+)"/g)].map((m) => m[1]), Array.from(CODES, (c) => c.id));
+                const perRole = Array.from(CODES).filter((c) => /-role$/.test(c.kind)).length;
+                const rows = table.split('<tr>').slice(3);
+                assert.equal(rows.length, 8, 'a line for each of eight teams');
+                for (const row of rows) assert.equal((row.match(/<td/g) || []).length, 1 + perRole * ROLES + (CODES.length - perRole));
+            }
+            // What each code means stands above the tables, once, in the set's language.
+            const text = textOf(html);
+            for (const c of CODES) assert.ok(text.includes(textOf(c.label[lang])) && text.includes(textOf(c.hint[lang])), `${lang}: ${c.id}`);
+            // How the numbers reach the export is the hub's business, not the observer's.
+            assert.doesNotMatch(text, /_[a-z]+_|counterpart/, 'no column name of the export on paper');
+        }
     }
+    assert.ok(CODES.every((c) => c.counterpart && c.counterpart.column), 'the module still names each code\'s app counterpart, for the export');
 });
 
 // ── (c) the entry form ──────────────────────────────────────────────────────

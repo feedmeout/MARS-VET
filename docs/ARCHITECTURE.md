@@ -247,7 +247,7 @@ disables its feature and nothing else.
 | 32 | `js/scenario-normalize.js` | `MARSVET_normalizeScenarioShape` | nothing |
 | 33-34 | `js/answer-match.js`, `js/answer-key.js` | `MARSVET_AnswerMatch`, `AnswerKey` | `MARSVET_AnswerMatch` |
 | 35-36 | `js/decision-text.js`, `js/role-marker.js` | `MARSVET_DecisionText`, `MARSVET_RoleMarker` | nothing |
-| 37 | `js/pages/hub/controller.js` (the hub controller, about fifteen thousand lines) | `hubT`, `gotoTab`, `mcV2ShowTab`, `MCStudentRoster`, the print and kit generators (`generatePrintKit`, `generateCaseMats`) and the class, session and grading functions the panels call from their markup | `QRCode`, `firebase` and `MV.fb`, `currentTeacher`, `i18nT`, `SCENARIOS_DATA`, `SubjectsRegistry`, `CustomScenes`, `mvConfirm` and the other dialogs |
+| 37 | `js/pages/hub/controller.js` (the hub controller, about fifteen thousand lines) | `hubT`, `gotoTab`, `mcV2ShowTab`, `MCStudentRoster`, the generators of the QR card and the printed set (`generatePrintKit`, `generateCaseMats`) and the class, session and grading functions the panels call from their markup | `QRCode`, `firebase` and `MV.fb`, `currentTeacher`, `i18nT`, `SCENARIOS_DATA`, `SubjectsRegistry`, `CustomScenes`, `mvConfirm` and the other dialogs |
 | 38-41 | `js/research-config.js`, `js/pseudonymised-ids.js`, `js/guest-mode.js`, `analytics/erasure-filter.js` | `ResearchConfig`, `PseudonymisedIds`, `MARSVET_isGuestMode`, `MarsErasure` | nothing at load |
 | 42-43 | `analytics/export-seams.js`, `js/contribution-types.js` | `MARSVET_exportSeams`, `MARSVET_ContributionTypes` | nothing |
 | 44-45 | `js/collab-trend.js`, `js/observer-codes.js` | `MARSVET_CollabTrend`, `MARSVET_ObserverCodes` | nothing |

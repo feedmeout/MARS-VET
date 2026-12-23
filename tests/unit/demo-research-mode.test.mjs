@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
 import { hubSource, repoSource } from './source.mjs';
+import { labels } from './print-set.mjs';
 
 const read = (rel) => repoSource(rel);
 const HUB = hubSource();
@@ -188,8 +189,12 @@ test('no research wording left where the reviewer found it in the ordinary view'
     // The CEFR help and the Information status have plain variants.
     assert.match(HUB, /<span class="mv-ordinary-only">\$\{hubT\('hub\.mc\.settings\.cefrHelpPlain'/);
     assert.match(HUB, /\? hubT\('hub\.mc\.settings\.infoLocked', 'Set by the research condition\.'\)\s*: hubT\('hub\.mc\.settings\.infoLockedPlain', 'Fixed because the class is part of a research study\.'\)/);
-    // The print window's title names the paper condition in research mode only.
-    assert.match(HUB, /<title>\$\{pmPrintText\('hub\.pm\.matsTitle', 'MARS-VET Station Case Mats', pmPrintLang\(\)\)\}\$\{\(typeof mcResearchModeOn === 'function' && mcResearchModeOn\(\)\) \? pmPrintText\('hub\.pm\.matsTitlePaper', ' \(Paper Conditions\)', pmPrintLang\(\)\) : ''\}<\/title>/);
+    // The printed set speaks of no condition: a saved file has the scenario's
+    // name, and the sheets' own words name no arm. (The observer sheet, for the
+    // classes that are observed, is tests/unit/print-set-four-sides.test.mjs's.)
+    assert.match(HUB, /document\.title = `MARS-VET · \$\{output\.dataset\.title\}`/);
+    assert.doesNotMatch(HUB + HUB_I18N, /Paper Conditions\)|hub\.pm\.matsTitle/);
+    assert.doesNotMatch(JSON.stringify(labels()), /symmetric|condition|συμμετρικ|συνθήκη/i);
     // The switch's help reads plainly. Worded on purpose:
     // it now says the mode turns on by itself for a class in a research arm.
     assert.match(HUB_I18N, /Students see no difference\. It is on by itself when one of your classes has a research condition; otherwise the setting is kept in your browser only\./);

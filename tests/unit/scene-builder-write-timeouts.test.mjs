@@ -114,6 +114,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
         mvConfirm: async () => true,
         populateScenarioDropdown: () => {},
         populateCardsScenarioDropdown: () => {},
+        pmPrintChanged: () => {},
         sbRetireOwnLegacyScene: async () => false,
         customScenarioOwnerUid: () => UID,
         customScenarioDocId: (id) => `${UID}__${id}`,

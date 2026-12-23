@@ -467,7 +467,7 @@ needs it — **Teams · Session · Grading · Settings** — rendered by
 runs (`mcDefaultTabFor`); a new class opens on Teams. The Session tab's live
 card has one clock line ("Running 15 min · locks automatically at 18:30") and
 a "Print materials for the lesson" button (`mcOpenPrintForClass`) that opens
-Print Materials on the printed station kits, preset to the class's scenario
+Print Materials on the printed set, preset to the class's scenario
 and Information. The Teams tab counts the class's own students ("15 students ·
 11 in teams · 4 waiting"); its team cards wrap in a grid, "Delete all teams"
 sits in a "More" menu, and every × is a 44 px target on a row of its own.
@@ -737,9 +737,9 @@ concurrent tabs or colleagues editing different weeks do not clobber each other
 (`mcPpSave`).
 
 **PAPER classes — observer coding** (the `#ppo` section under the log, `mcPpo*`).
-The teacher (or an observer in the room) types in the station kit's observer coding
-sheet: pick a team and a station, for the week selected above, and enter each code —
-turns per role, roles that shared their slip, roles that voted, hints asked,
+The teacher (or an observer in the room) types in the printed set's observer sheet:
+pick a team and a station, for the week selected above, and enter each code —
+turns per role, roles that shared their evidence, roles that voted, hints asked,
 agreement reached (— / yes / no), words in the report — and who coded it. The fields,
 their bounds and the app-side column each fills come from `js/observer-codes.js`
 (`MARSVET_ObserverCodes`). An empty box is "not coded", never 0. Save writes one
@@ -900,127 +900,146 @@ ended and a demo that starts again set `window.hubLeaving` first.
   their stock 3D models (`assets/models/stock/`), and the view turns with the
   phone's tilt; see `05-ar-runtime.md` §A teacher's scene in 3D. The teacher
   does nothing more for it.
-- **Print Materials** — the paper-arm kit generator plus QR posters. All
+- **Print Materials** — the printed set for classes on paper, plus QR posters. All
   client-side printing, no Firestore writes. Its scenario list (and the Scene
   Builder's) names each subject by its registry name (`scenarioSubjectLabel`:
   a built-in by the `SCENARIOS_DATA` bucket it sits in), the name the New class
   dialog shows. It is a label only: the scenario's `specialization` is unchanged.
   "Print language" stands above both tabs and holds for both; when a menu
-  changes, the QR card or kit on screen is made again (`pmPrintChanged`).
+  changes, the QR card or set on screen is made again (`pmPrintChanged`).
   - **QR codes** (`generateQRs`, `printQRs`): one front-page QR for the
     whole class — deep-link QRs were dropped — from a persisted base URL
     (`marsvet_hub_base_url`); prints via a popup window, and a blocked popup is
     reported.
-  - **Station case-mat kit** (`generatePrintKit` → `generateCaseMats`).
-    Pick scenario plus **Mechanism (Asymmetric/Symmetric)** from
-    `#print-mech-select`; the two kits differ, and the Help tab warns
-    Paper+Symmetric classes to switch the toggle. `generatePrintKit`
-    hard-codes the `a4` paper argument, and on that path the sheets are:
-    assembly guide (page 1, teacher instructions, excluded from the "SHEET n / N"
-    numbering), per-station evidence desk, per-station team report
-    sheet, role deck (print once, laminate), weekly word bank (only when
-    the scenario has one), and per-role per-station evidence slips — which
-    carry each role's task steps, because the standalone role-task quads sheet
-    was dropped with A4. The combined `mat` sheet and the quads exist
-    only in the `a3` branch, which nothing calls. Every role card and
-    slip is used in every team: the guide's "Who gets what" panel adds
-    `kitGuidePairs` (a team of three hands one student the Navigator and
-    Narrator cards, a different student each week; a team of two hands out
-    Navigator+Narrator and Recorder+Critic), and the team report sheet's rules
-    line prints the platform's range from `TeamManager.getAllowedSizes()` (2–4)
-    rather than the scenario's `groupSize`; its four role signature lines stay,
-    signed by whoever holds each role. The report sheet carries the scaffold
-    the app gives the same task: under the task, its language aim where the
-    form prints (seam `LANGUAGE-AIM`), and beside it the hints and the
-    sentence starters of the task's genre, in English on every kit (seam
-    `STARTERS-BY-GENRE`).
-    Print subsets (`CM_SUBSETS`):
+  - **The printed set** (`generatePrintKit` → `generateCaseMats`), for a class
+    that works without the app. A chosen scenario shows its pages at once, for
+    the chosen print language and **Mechanism (Asymmetric/Symmetric)**
+    (`#print-mech-select`; "Information" in the ordinary view); the two versions
+    differ, and the Help tab warns Paper+Symmetric classes to switch the menu.
+    Each team gets **four sides of A4 for each station, two sheets printed on
+    both sides**, and the teacher one sheet (owner's rule of 23 December 2026,
+    seam `PAPER-FOUR-SIDES`; before, a part of the kit was a sheet of its own and
+    many were taller than the paper, so a scenario printed on 23 pages, most of
+    them almost empty):
 
-    | Subset | Sheets |
-    |---|---|
-    | `all` | everything, unfiltered |
-    | `once` (once per class) | `guide`, `deck` |
-    | `week` (weekly) | `mat`, `desk`, `report`, `wordbank`, `slips`, `observer` |
+    | Side | `data-cm` | What it holds |
+    |---|---|---|
+    | 1 | `case` | The situation; the four steps with their minutes (check, share, connect, report: 4, 7, 4 and 5 of 20, the app's shares); the picture with every point's number on it; a line for each point with a box to tick once the whole team has heard it. A clue that every role sees is asked here, with a column of boxes for each role; a point for some roles only says "Only on the cards of: …" and has room for what the team learned. At the foot, upside down, the answers to the questions asked here |
+    | 2 | `report` | The decision points of the station, for the vote before the writing, as in the app; the task with its language aim (seam `LANGUAGE-AIM`); the form in weeks 1 to 3 and for a library scenario, lines to write on otherwise; the hints; the sentence starters of the task's genre, in English in every set (seam `STARTERS-BY-GENRE`); the station's words; the check before signing; the four signatures |
+    | 3 and 4, Asymmetric | `cards`, `data-face` | Four cards to cut out, one for each role, printed front and back: what the role does, its piece of evidence, its key detail and job, and the question of every clue that only some roles see and this role is among |
+    | 3 and 4, Symmetric | `evidence`, `data-face` | One sheet that the whole team reads: every role's piece, what each role does with its job, and the question of every clue, with a column of boxes for each role |
+    | the teacher's | `teacher`, `data-face` | Front: what each team gets, how to print this very set, what to cut, who gets what in a team of four, three and two, the steps of the lesson. Back: the answers of each station (every point's call and finished sentence, each role's key detail with its source, the right choice of a decision and what each choice leads to, which the app says after the vote and no student's sheet does). A story with nothing to answer has no back |
+    | behind it | `observer` | Only for a class that is observed (`pmWantsObserverSheet`: research mode on, or a class pinned to a paper arm): a line for each of eight teams at each station, two stations to a side, the columns from `js/observer-codes.js` |
 
-    The kit asks each clue's judgement as the AR loupe asks it (owner decision
-    of 3 December 2026; seam `PAPER-KIT-LOUPE`), on a **check page** per role
-    at each station. Before it builds a sheet the generator loads
-    `js/clue-judgement.js`, the chosen built-in scenario's scene configs and,
-    when the app ships it, the card's option order (`js/option-order.js`,
-    `window.MarsOptionOrder`; `cmLoadSceneConfigs`; a load that fails or stalls
-    settles after a timeout, and the kit then prints label and observation
-    alone, as for a teacher-made scene), and `js/brief-model.js` (without it
-    the kit says so and prints nothing, `kitLoadFailed`). A check page carries
-    every clue its role sees by the AR arm's predicate (`ARHotspots.isVisibleTo`
-    with `PAPER_ASYMMETRIC` or `PAPER_SYMMETRIC`), so in the asymmetric kit the
-    clues all roles see and a clue two roles see reach each of those pages.
-    Per clue: number, label and prompt with the vocabulary chip; the observed
-    and expected values; the question with its calls as tick boxes; the finding
+    **A point goes by its number.** The points of a built-in station are numbered
+    in the order of the app's rings and stand on the picture where the rings are
+    (`clue-judgement.js` `placeOf`, which reads the scene config). As on the AR
+    card, the label waits with the answers, for it often gives the call away; the
+    prompt ("Look at the panel") is not printed, since the number does its work.
+    A teacher's own scene has its numbers where the teacher put them, and its
+    points, which ask nothing, print label and prompt in the list. So do all points
+    of a built-in station to which a teacher's copy of the story added one that has
+    no place on the picture: that picture then carries no numbers.
+
+    Every role is held in every team: the teacher's sheet says that in a team of
+    three one student takes the Navigator and the Narrator (a different student
+    each week), and in a team of two the other takes the Recorder and the Critic
+    (`TeamComposition.seatsFor`); the four signature lines stay, signed by
+    whoever holds each role. The parts of the older kit that stood on sheets of
+    their own (the assembly guide, the role cards to laminate, the words cut in
+    four, a check page for each role, an observer sheet for each team) are gone
+    or on these sides, and so is the A3 version, which no button reached.
+
+    **Every side fits its paper.** The design sets the number of sides, never the
+    length of a text. `cmFitKit` measures each side off the screen at its printed
+    size, whatever the screen's own scaling (a side sized in the dots of a screen
+    at 125 % ran into its foot on paper), and gives it the largest letters its text
+    leaves room for, the case the largest picture, and what is left as lines to
+    write on. On the second sheet it puts as many questions on the front as have
+    room there and the rest on the back, and each answer on the other side from its
+    question; the backs of the four cards change places left and right, so that
+    each lies behind its front when the paper is turned over on its long edge.
+    However long a teacher's own story is, it ends inside its sides. Its letters are
+    then small: under 10 px (`CM_SMALL`), which no built-in text needs, the note
+    over the pages names the station and says how to get larger ones.
+
+    **One way to print.** The sheets print from the page itself, so the two buttons
+    (`printPhysicalCards`; `CM_SUBSETS`: `team`, the team's sides, and `teacher`,
+    the sheet behind them) and the browser's own command (Ctrl+P, `beforeprint`)
+    give the same pages: `cmPrintStart` marks what is not a sheet of the run, which
+    the print styles leave out, and sets the paper to A4 without margins, since each
+    sheet carries its own; `cmPrintEnd` takes the marks off. The kit used to print
+    through a pop-up window, and Ctrl+P printed the hub around it.
+    `pmSyncPrintButtons` shows the buttons with the pages, and a note that says how
+    many sheets a team gets and how to print them: Copies set to the number of
+    teams, both sides, flipped on the long edge. While a set is being made the pages
+    of the one before are gone and the buttons wait (`cmMaking`), so that nobody
+    prints the wrong set; on a slow line the note says that the pages are being
+    made. A set that breaks off shows no pages, says what to do, and puts the list
+    back on its first line (`cmNoSet`). That is also what happens when a file of the
+    set does not come, or a teacher's own scene cannot be read: a set with half its
+    questions, or with the built-in picture under the teacher's points, looked like
+    a whole one. Only a picture that does not come leaves the set standing, without
+    an empty frame, and the note names its station. The set on the screen follows
+    the story behind it: after an edit in the Scenario editor or the Scene Builder,
+    and when research mode is switched, it is made again.
+
+    **The judgement of each clue** is asked as the AR loupe asks it (owner decision
+    of 3 December 2026; seam `PAPER-KIT-LOUPE`). Before it builds a sheet the
+    generator loads `js/clue-judgement.js`, the card's option order
+    (`js/option-order.js`, `window.MarsOptionOrder`), the scene config of each
+    built-in station (`cmLoadSceneConfigs`; a teacher's own station or scene has
+    none, and prints label and prompt alone) and `js/brief-model.js`. A load that
+    fails or stalls settles after a timeout, and no set is made without its files
+    (`hub.pm.print.loadFailed`). Which role is
+    asked about a clue follows the AR arm's predicate (`ARHotspots.isVisibleTo` with
+    `PAPER_ASYMMETRIC` or `PAPER_SYMMETRIC`): in the asymmetric set a clue of every
+    role is asked on the case, where each role ticks in its own column, and a clue of
+    some roles on the card of each of them; in the symmetric set every clue is asked
+    on the shared sheet. Per clue: its number, the observed and expected values and
+    the vocabulary chip; the question with its calls as tick boxes; the finding
     sentence with its gap, the word's meaning and the words to circle, in the
     card's order (`clue-judgement.js` orders both lists through
-    `MarsOptionOrder.apply` with the card's keys `[scenarioId, locationId,
-    clueId, 'call' | 'cloze']`, else the authored order). At the page's foot,
-    below a dotted fold line labelled "FOLD BACK HERE — DO NOT CUT", an
-    upside-down strip headed "Tick first. Then fold back and check." gives the
-    right call and word, the finished sentence and the `why` of every wrong
-    one. In a Greek kit the words, the sentence around the gap, the finished
-    sentence and the term print in English, the report's language
-    (`clue-judgement.js` `REPORT_LANG`, marked `lang="en"`), while the
-    question, its calls, the meaning, every `why`, the values and the kit's
-    own words are Greek (owner decision of 3 December 2026, 10:30: what a
-    student copies into the report stays English; never both languages for
-    one text).
+    `MarsOptionOrder.apply` with the card's keys `[scenarioId, locationId, clueId,
+    'call' | 'cloze']`). Its answer, upside down, gives the clue's label, the right
+    call and word, the finished sentence and the `why` of every wrong one. In a
+    Greek set the words, the sentence around the gap, the finished sentence and the
+    term print in English, the report's language (`clue-judgement.js` `REPORT_LANG`,
+    marked `lang="en"`), while the question, its calls, the meaning, every `why`, the
+    values and the set's own words are Greek (owner decision of 3 December 2026,
+    10:30: what a student copies into the report stays English; never both languages
+    for one text). No side prints a clue's `expectedDiagnosis`.
 
-    **Layout (b).** The check pages are `slips` sheets (`data-part="checks"`,
-    so they print in the slips' weekly run, with their own footer label): one
-    page per role with a clue to judge, a whole A4 page each (plain edge,
-    handed out whole) or two per A3 sheet (cut down the middle). The evidence
-    slips are back to four to a sheet, without the judgement. A slip's text
-    comes from `js/brief-model.js`, the model the AR station page draws
-    (plan addendum 3.1b; parity test `tests/unit/paper-slip-brief-parity.test.mjs`):
-    asymmetric, the role's card (`forRole`, the role marker stripped from the
-    head only): the clock, who and scene, the clue's lead-ins and its lines as
-    a list, the key detail and, on A4, the job (`jobSteps`); symmetric, the
-    team brief (`forStation` order, `forRole` with every marker stripped): every
-    role's piece, then every role's job, the holder's own piece and job marked
-    "YOUR ROLE". A symmetric card takes a whole A4 page (two per A3 sheet):
-    measured with the shortened texts it needs 160-210 mm of an A4 width, more
-    than a quarter or half page holds. The arm and the paper set every count,
-    never the length of the text, so a station prints the same sheets in either
-    language. No sheet prints a clue's `expectedDiagnosis`: the mat lists
-    number, label and prompt, and a gated point's tag names every role whose
-    check page carries it.
+    **The role's text** comes from `js/brief-model.js`, the model the AR station page
+    draws (parity test `tests/unit/paper-slip-brief-parity.test.mjs`): asymmetric, the
+    role's card (`forRole`, the role marker stripped from the head only): the clock,
+    who and scene, the clue's lead-ins and its lines as a list, the key detail and the
+    job (`jobSteps`); symmetric, the team brief (`forStation` order, `forRole` with
+    every marker stripped): every role's piece, then every role's job.
 
     Deliberate deviations from the loupe spec and the AR card, kept on purpose:
-    - **A full check page per role** rather than the strip on the slip itself:
-      with every clue a role sees asked on paper, the judgement does not fit a
-      slip (a symmetric station's five clues fill most of an A4 page).
-    - **The "FOLD BACK HERE — DO NOT CUT" label** on the fold line: the cut
-      lines are dashed, and the strip must stay on.
+    - **A clue of every role is asked once, on the case**, with a column of boxes for
+      each role, not on each role's own paper: four copies of the same question were
+      what filled the old kit's pages. Every role still answers for itself.
     - **The meaning line** ("Choose the word that means: …") prints beside the
       words from the start: on the card it appears only at step two, after the
       right call; on paper both steps are on the page at once.
-    - **The finished sentence on the strip**: the card shows it only once the
-      right word is chosen; on paper the strip is where the answer is checked.
+    - **The finished sentence among the answers**: the card shows it only once the
+      right word is chosen; on paper the answers are where the word is checked.
     - **Chips with judged clues**: each judged clue prints its vocabulary chip
-      on the check page (the card shows "fill in" until the word is found); a
-      chip that names the gap's own answer moves to the strip.
-    - **Two-role clues on both roles' pages**: each role that sees a clue in the
-      AR arm judges it on paper too (the old kit printed a gated clue on the
-      first listed role's slip only).
+      with its question (the card shows "fill in" until the word is found); a
+      chip that names the gap's own answer waits for the answers.
+    - **Two-role clues on both roles' cards**: each role that sees a clue in the
+      AR arm judges it on paper too.
 
     Known older difference, kept and declared in the seam: the AR app runs the
     Week 0 training scenario with every clue for every role in both arms
-    (`PRACTICE_SHARED`, with the team brief), while the paper asymmetric kit
-    gates Week 0's clues by role and prints role slips.
+    (`PRACTICE_SHARED`, with the team brief), while the asymmetric set gates Week
+    0's clues by role and prints role cards.
 
-    The word bank is weekly because each scenario's vocabulary differs. `week`
-    still filters for `mat`, which the A4 path never emits. The `observer` sheets
-    — one observer coding sheet per station, built from `js/observer-codes.js`
-    (each code with its tally boxes, a box or tick per role where the code is per
-    role, and the app counterpart it maps to) — are teacher pages: kept, not handed
-    out, and left out of the students' "SHEET n / N" numbering; the assembly guide
-    gains a fourth panel for them.
+    `tests/unit/print-set.mjs` runs the generator without a browser for the tests of
+    what the sides say; `tests/e2e/print-set.spec.mjs` measures every set in a browser
+    (at 100, 125 and 150 % of screen scaling too) and counts the pages of its PDFs.
 
 ## hub.html: Analytics (`ahSwitchSubtab`)
 

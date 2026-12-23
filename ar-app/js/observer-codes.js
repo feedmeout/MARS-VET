@@ -14,8 +14,9 @@
  * station on a printed sheet and types the tallies into the hub afterwards.
  *
  * ONE MODULE, THREE READERS, so the three cannot drift apart:
- *   - the printed coding sheet in the station kit (hub.html generateCaseMats,
- *     the `observer` sheet) — labels, hints and the tally layout;
+ *   - the printed coding sheet behind the station kit's teacher sheet (hub.html
+ *     generateCaseMats, the `observer` sheet) — labels, hints and the tally
+ *     layout, a line for each team at each station;
  *   - the entry form in the hub's Grading pane for PAPER classes
  *     (hub.html mcPpo*) — the fields, their bounds, the document id;
  *   - the research export (analytics/research-analytics-export.js
@@ -67,10 +68,10 @@
         },
         {
             id: 'shared', kind: 'check-role', prefix: 'shared_',
-            label: { en: 'Evidence slip shared', el: 'Δελτίο στοιχείων που μοιράστηκε' },
+            label: { en: 'Evidence shared', el: 'Στοιχεία που μοιράστηκαν' },
             hint: {
-                en: 'Tick a role once it reads or shows its slip’s private evidence to the team.',
-                el: 'Σημειώστε έναν ρόλο μόλις διαβάσει ή δείξει στην ομάδα τα προσωπικά στοιχεία του δελτίου του.',
+                en: 'Tick a role once it reads or shows its evidence to the team.',
+                el: 'Σημειώστε έναν ρόλο μόλις διαβάσει ή δείξει στην ομάδα τα στοιχεία του.',
             },
             counterpart: {
                 column: 'info_sharing_events',

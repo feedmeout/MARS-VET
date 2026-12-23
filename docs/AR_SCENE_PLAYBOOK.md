@@ -601,10 +601,11 @@ teacher's story once they join a lesson of that teacher
 `location.customSceneId` (image resolution in scene-viewer + the intro
 illustration via `renderSceneIllustration`, which now also accepts an inline
 scene object), and `location.content.narrativePerspectives[role].keyDetail`
-(AR key detail + print kit SHEET C). There is **no second student-side code
+(AR key detail + the role's printed card). There is **no second student-side code
 path** — see `docs/architecture/05-ar-runtime.md` (§Scenario object shape,
 §Teacher-authored scenes) for the full model, constraints, and
-paper-condition parity (SHEET A scene image + legend, SHEET C role lines).
+paper-condition parity (the printed case's picture and points, the role cards'
+lines).
 
 **Scene library.** In place of a photo, a teacher can pick a whole drawn
 scene ("Choose from scene library"), in its normal version or the one with a

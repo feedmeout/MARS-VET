@@ -108,6 +108,7 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
         sbRefreshEditor: () => {},
         populateScenarioDropdown: () => {},
         populateCardsScenarioDropdown: () => {},
+        pmPrintChanged: () => {},
         customScenarioOwnerUid: () => UID,
         customScenarioDocId: (id) => `${UID}__${id}`,
         sbFindScenario: (id) => (ctx.SCENARIOS_DATA.hvac.scenarios.find((s) => s.id === id) || null),

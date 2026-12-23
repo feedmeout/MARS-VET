@@ -1,6 +1,6 @@
 /**
  * js/clue-judgement.js: a clue's judgement as the AR loupe asks it, for the
- * printed kit (the slips ask the judgement instead of printing each clue's
+ * printed set (it asks the judgement instead of printing each clue's
  * expectedDiagnosis).
  *
  * The module reads the scene configs (js/ar-scenes/*.js). These tests run it
@@ -9,7 +9,7 @@
  *
  *   1. Order. The card (scene-viewer.html renderJudgment / renderBuild) shows the
  *      calls and the words in js/option-order.js's fixed order for the clue, and
- *      the module follows it, so the slip prints the card's order. When
+ *      the module follows it, so the paper prints the card's order. When
  *      js/option-order.js is on the page (window.MarsOptionOrder) the module
  *      orders the calls and the words through it with the card's keys; without
  *      it, the authored order (tested with a stub; the real module is checked
@@ -122,7 +122,7 @@ test('verify 1: the card shows the calls and the words in its fixed order for th
     // The card does not list the options as authored: it
     // shows them in js/option-order.js's fixed order for the clue (the right
     // option stood first at nearly every clue), and the module, which the kit
-    // loads with option-order.js, prints that same order on the check page.
+    // loads with option-order.js, prints that same order with the clue's question.
     const at = VIEWER.indexOf('var Findings = (function () {');
     const end = VIEWER.indexOf('return { boot: boot, setScene: setScene', at);
     assert.ok(at > 0 && end > at, 'the Findings block is found');
@@ -316,10 +316,35 @@ test('the card\'s option order: through window.MarsOptionOrder when the page has
     }
     assert.deepEqual(CJ.forClue('s', 'loc-1', 'c', 'en', set).options.map((o) => o.label), ['A', 'B'], 'no module: the authored order');
     // The kit loads the module with the scene configs when the page lacks it.
-    assert.match(hubSource(), /window\.MarsOptionOrder \? \[\] : \[cmLoadScript\('js\/option-order\.js'\)\]/);
+    assert.match(hubSource(), /window\.MarsOptionOrder \|\| cmLoadScript\('js\/option-order\.js'\)/);
     // And this branch does not ship one of its own.
     assert.ok(!existsSync(resolve(REPO, 'ar-app/js/option-order.js')) || /MarsOptionOrder/.test(read('ar-app/js/option-order.js')),
         'option-order.js is the camera session\'s, when present');
+});
+
+test('placeOf: where the scene has its ring, for every built-in clue, and in the ring\'s order', () => {
+    // The viewer's own sum (ar-overlay.js): the anchor, moved by ringOff.
+    const overlay = read('ar-app/js/ar-overlay.js');
+    assert.match(overlay, /f\.ringX0 = a\.x \+ off\.x; f\.ringY0 = a\.y \+ off\.y;/);
+    assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);
+    let clues = 0;
+    for (const st of STATIONS) {
+        const entry = SCENES[st.scenario.id][st.loc.id], id = `${st.scenario.id}/${st.loc.id}`;
+        const { width, height } = entry.coordinateSpace || { width: 1200, height: 800 };
+        const places = st.hotspots.map((h) => {
+            const p = CJ.placeOf(st.scenario.id, st.loc.id, h.id, SCENES), v = entry.visuals[h.id], off = v.ringOff || { x: 0, y: 0 };
+            assert.ok(Math.abs(p.x * width / 100 - (v.anchor.x + off.x)) < 1e-6 && Math.abs(p.y * height / 100 - (v.anchor.y + off.y)) < 1e-6, `${id}/${h.id}`);
+            assert.ok(p.x > 2 && p.x < 98 && p.y > 2 && p.y < 98, `${id}/${h.id}: on the picture`);
+            clues++;
+            return p.order;
+        });
+        assert.equal(new Set(places).size, places.length, `${id}: every clue has a number of its own`);
+    }
+    assert.ok(clues >= 140, 'every clue: ' + clues);
+    for (const [s, l, h] of [['none', 'l', 'h'], [STATIONS[0].scenario.id, 'none', 'h'], [STATIONS[0].scenario.id, STATIONS[0].loc.id, 'none']]) {
+        assert.equal(CJ.placeOf(s, l, h, SCENES), null, 'no ring, no place');
+    }
+    assert.equal(CJ.placeOf('s', 'l', 'h', { s: { l: { visuals: { h: { order: 1 } } } } }), null, 'an entry without an anchor has no ring');
 });
 
 test('pure: no DOM, no network, and the diagnosis is never read', () => {

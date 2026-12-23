@@ -1065,7 +1065,7 @@ The transactional 30 s team-undo window.
 ### observer_codes
 
 The paper arm's observer-coded process measures: what the teacher (or an observer in
-the room) tallied on the station kit's observer coding sheet, typed in afterwards. The
+the room) tallied on the printed set's observer sheet, typed in afterwards. The
 scheme — codes, bounds, document id, and the app-side column each code fills — is
 `ar-app/js/observer-codes.js` (`MARSVET_ObserverCodes`), read by the printed sheet, the
 entry form and the export alike.
@@ -1099,7 +1099,7 @@ entry form and the export alike.
 | `coder` | `'teacher' \| 'observer'` | who coded the station |
 | `updatedAt` | ISO string ≤ 40 | last save |
 | `turns_<role>` | int 0–99, per role | turns taken (tally) → `turn_balance`, scored by the export's own 1 − Gini |
-| `shared_<role>` | bool, per role | evidence slip shared → `info_sharing_events` (roles that shared) |
+| `shared_<role>` | bool, per role | evidence shared → `info_sharing_events` (roles that shared) |
 | `voted_<role>` | bool, per role | voted on the decision → `decision_votes` (the `decision_vote` events) |
 | `hints_asked` | int 0–99 | hints asked of the teacher → `hints_used` |
 | `consensus` | bool | agreement reached → `consensus_reached` |

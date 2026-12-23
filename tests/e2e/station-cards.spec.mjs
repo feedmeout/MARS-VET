@@ -8,8 +8,8 @@
  * class the student app opens each station; the camera demo's sheets carry
  * one, tests/e2e/camera-demo.spec.mjs) and the teacher footer "Print on
  * matte paper. Do not laminate." With the switch off the section is exactly
- * as it was. Paper-condition case mats are a different generator
- * (tests/e2e/case-mat.spec.mjs).
+ * as it was. The printed set of the classes on paper is a different generator
+ * (tests/e2e/print-set.spec.mjs).
  *
  * Uses the fake-Firebase fixture so hub.html's auth gate passes.
  */

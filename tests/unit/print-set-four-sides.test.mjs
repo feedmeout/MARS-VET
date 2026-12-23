@@ -1,0 +1,538 @@
+/**
+ * The printed set: a team gets four sides of A4 for each station, never more,
+ * and all it needs is on them.
+ *
+ * The owner printed one set of the old kit at random: 23 pages for one team,
+ * most of them empty or half a sheet, because a sheet was taller than the paper
+ * and the browser broke it in two. The owner's rule for its successor: at most four
+ * sides a station, two sheets printed on both sides.
+ *
+ *   side 1  the case: situation, the four steps, the picture, the points
+ *   side 2  the team report: the decision, the task, the form, the words for it
+ *   3 + 4   the second sheet. Per role, it is cut into the four role cards,
+ *           front and back; the same for all, it stays whole on the table
+ *   and one sheet for the teacher, printed once: how to use the set, and on its
+ *   back the answers. An observer sheet comes behind it for the classes that are
+ *   observed.
+ *
+ * These tests run the hub's own generator for every built-in scenario, in both
+ * languages and both versions (print-set.mjs), and read the finished sheets:
+ *   - the number, the order and the labels of the sides;
+ *   - the points: numbered as in the app, on the picture and at each question;
+ *   - who reads what: a point that only some roles see is on their cards and
+ *     nowhere else; what everybody sees is asked once, on the shared side, with a
+ *     box for each role; the shared version speaks of no private card;
+ *   - that nothing a team needs went with the sheets that went: each station's
+ *     words, the decisions, the form, the answers, the teacher's key;
+ *   - the two print buttons and what each prints.
+ * That each side fits its paper is measured in a browser
+ * (tests/e2e/print-set.spec.mjs).
+ *
+ * Run via:  cd tests && npm run test:unit
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { hubSource, repoSource, loadUmd, fn } from './source.mjs';
+import { liftConstExpression } from '../../scripts/prescene-sources.mjs';
+import {
+    printSet, catalogue, normalized, sheetOf, cardOf, textOf, all, asked, answered, numbered, sees, gated, judgement, labels, blocks,
+} from './print-set.mjs';
+
+const HUB = hubSource();
+const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
+const LANGS = ['en', 'el'];
+const MECHANISMS = ['ASYMMETRIC', 'SYMMETRIC'];
+const LABEL = labels();
+const NAMES = Object.fromEntries(Object.entries(new Function(`return (${liftConstExpression(HUB, 'CM_ROLE_META')});`)()).map(([role, meta]) => [role, meta.label]));
+const SCENARIOS = catalogue();
+const hotspotsOf = (location) => (location.content || {}).hotspots || [];
+const tl = (v, lang) => (typeof v === 'string' ? v : (v && (v[lang] || v.en || v.el)) || '');
+/** The paper wording of a text about the app's view, as the sheets print it. */
+const paper = (s) => textOf(String(s)).replace(/Use AR view/gi, 'Use the printed scene').replace(/the AR view|AR view/gi, 'the printed scene')
+    .replace(/προβολή AR/g, 'τυπωμένη σκηνή').replace(/the DECIDE button asks everyone/, 'everyone is asked').replace(/το κουμπί ΑΠΟΦΑΣΗ ρωτά όλους/, 'ρωτάμε όλους')
+    .replace(/\u00a0/g, ' ');
+/** What an option of a decision leads to, as the app says it after the vote. */
+const outcome = (dp, option, lang) => paper(tl(option.consequence || option.consequences || (dp.feedbackByOptionId || {})[option.id], lang));
+/** The decisions a station prints, as the generator hands them out. */
+const decisionsAt = (scenario, location, i) => (scenario.decisionPoints || (location.content || {}).decisionPoints || [])
+    .filter((dp) => { const at = dp.location || dp.locationId; return !at || at === location.id || String(at) === String(i + 1); });
+
+/** Every set of the catalogue, made once. */
+const SETS = [];
+for (const scenario of SCENARIOS) {
+    for (const lang of LANGS) {
+        for (const mechanism of MECHANISMS) {
+            SETS.push({ scenario: normalized(scenario), lang, mechanism, where: `${scenario.id} ${lang} ${mechanism}`, set: await printSet(scenario, { lang, mechanism }) });
+        }
+    }
+}
+const kinds = (set) => set.map((s) => [s.kind, s.station || '', s.face].filter(Boolean).join(' '));
+
+// ── The sides ───────────────────────────────────────────────────────────────
+
+test('every set is four sides a station and one sheet for the teacher, in the order they are printed', () => {
+    assert.equal(SETS.length, SCENARIOS.length * 4);
+    for (const { scenario, mechanism, set, where } of SETS) {
+        const second = mechanism === 'SYMMETRIC' ? 'evidence' : 'cards';
+        const want = scenario.locations.flatMap((loc, i) => [`case ${i + 1}`, `report ${i + 1}`, `${second} ${i + 1} front`, `${second} ${i + 1} back`]);
+        // Case and report share a sheet, and so do front and back: always an
+        // even number before the teacher's sheet, so both-sided printing holds.
+        assert.deepEqual(kinds(set), [...want, 'teacher front', 'teacher back'], where);
+    }
+});
+
+test('a story of the teacher\'s own keeps the rule, whatever it lacks: one station or five, no picture, no text', async () => {
+    const bare = (id) => ({ id, name: 'Kitchen' });
+    for (const n of [1, 5]) {
+        for (const mechanism of MECHANISMS) {
+            const scenario = { id: 'custom-1', name: 'My story', week: 2, locations: Array.from({ length: n }, (x, i) => bare('loc-' + i)) };
+            const set = await printSet(scenario, { mechanism });
+            // Nothing is asked, so the teacher's sheet has no answers to give.
+            assert.equal(set.length, 4 * n + 1, `${n} station(s), ${mechanism}`);
+            for (const s of set) assert.doesNotMatch(s.text, /undefined|null|NaN|\[object/, `${n} ${mechanism} ${s.kind}`);
+            // And the steps name only what is on the sheets.
+            const steps = all(set[0].html, 'cm-step').join(' ');
+            for (const key of ['doLook', 'doTick', 'doEvery', 'doLearned', 'doDecide', 'doCardSides', 'doCompare']) assert.ok(!steps.includes(LABEL[key].en), `${mechanism}: ${key}`);
+            assert.ok(steps.includes(LABEL.doTurn.en));
+            assert.doesNotMatch(set[1].text, new RegExp(LABEL.q1.en.slice(0, 20)), 'no point to have done');
+        }
+    }
+    // A story of the teacher's own may have no week: the set prints none.
+    const set = await printSet({ id: 'custom-1', name: 'My story', locations: [bare('a')] }, {});
+    assert.equal(all(sheetOf(set, 'case', 1).html, 'cm-title')[0], 'KitchenMy story');
+    assert.equal(textOf(cardOf(set, 1, 'critic').front).startsWith('🔍 CriticStation 1'), true);
+});
+
+test('each side says where it belongs, and each sheet carries its language', () => {
+    const side = { case: [1, 'sideCase'], report: [2, 'sideReport'], 'cards front': [3, 'sideCards'], 'cards back': [4, 'sideCardsBack'], 'evidence front': [3, 'sideShared'], 'evidence back': [4, 'sideSharedBack'] };
+    for (const { scenario, set, lang, where } of SETS) {
+        for (const s of set) {
+            assert.equal(s.lang, lang, where);
+            const foot = all(s.html, 'cm-foot')[0];
+            const [n, what] = side[`${s.kind} ${s.face}`.trim()] || [];
+            if (!n) { assert.equal(foot, LABEL.sideTeacher[lang], where); continue; }
+            // The report's side says to decide where there is something to decide.
+            const decide = s.kind === 'report' && decisionsAt(scenario, scenario.locations[s.station - 1], s.station - 1).length;
+            assert.equal(foot, `${LABEL.side[lang].replace('{s}', s.station).replace('{n}', n)} · ${LABEL[decide ? 'sideDecide' : what][lang]}`, where);
+        }
+    }
+});
+
+test('the case tells the four steps, with the app\'s shares of the station\'s time', () => {
+    for (const { scenario, lang, mechanism, set, where } of SETS) {
+        scenario.locations.forEach((loc, i) => {
+            const at = `${where} station ${i + 1}`, minutes = Math.round((scenario.estimatedDuration || 40) / scenario.locations.length);
+            const steps = all(sheetOf(set, 'case', i + 1).html, 'cm-step');
+            const names = ['step1', mechanism === 'SYMMETRIC' ? 'stepCompare' : 'step2', 'step3', 'step4'].map((k) => LABEL[k][lang]);
+            const mins = steps.map((s) => Number(/ (\d+)′/.exec(s)[1]));
+            assert.deepEqual(steps.map((s) => s.slice(0, s.indexOf('′') + 1)), names.map((name, k) => `${LABEL.step[lang]} ${k + 1}: ${name} ${mins[k]}′`), at);
+            assert.equal(mins.reduce((a, b) => a + b), minutes, `${at}: together the station's time`);
+            if (minutes === 20) assert.deepEqual(mins, [4, 7, 4, 5], at);
+            // The step that ends on this side says what waits on the next.
+            const decide = decisionsAt(scenario, loc, i).length > 0;
+            assert.equal(steps[2].includes(LABEL.doDecide[lang]), decide, at);
+            assert.equal(steps[3].includes(LABEL.doTurn[lang]), !decide, at);
+        });
+    }
+});
+
+test('every point stands on the picture under its number, where the app has its ring, and the numbers run on', () => {
+    let points = 0;
+    for (const { scenario, set, where } of SETS) {
+        scenario.locations.forEach((loc, i) => {
+            const page = sheetOf(set, 'case', i + 1), want = numbered(scenario.id, loc), at = `${where} station ${i + 1}`;
+            const dots = [...page.html.matchAll(/<span class="cm-scene-dot" style="left:([\d.]+)%;top:([\d.]+)%;">(\d+)<\/span>/g)].map((m) => m.slice(1).join());
+            assert.deepEqual(dots, want.map((h) => [h.x.toFixed(2), h.y.toFixed(2), h.n].join()), at);
+            const rows = blocks(page.html, /<div class="cm-ev[ "][^>]*>/g).map((b) => Number(all(b, 'cm-n')[0]));
+            assert.deepEqual([...rows].sort(), want.map((h) => h.n), `${at}: a line for each point`);
+            assert.ok(page.text.includes(LABEL.findCue[where.includes(' el ') ? 'el' : 'en']), at);
+            points += dots.length;
+        });
+    }
+    assert.ok(points >= 140 * 4, 'points: ' + points);
+});
+
+test('no sheet prints a gap in the data or a word of the app\'s screen', () => {
+    for (const { set, where } of SETS) {
+        for (const s of set) {
+            assert.doesNotMatch(s.text, /undefined|NaN|\[object|\bnull\b/, `${where} ${s.kind} ${s.station}`);
+            assert.doesNotMatch(s.text, /AR view|προβολή AR/i, `${where} ${s.kind} ${s.station}: a paper team has no such view`);
+            assert.doesNotMatch(s.text, /DECIDE button|κουμπί ΑΠΟΦΑΣΗ|Recorder types|[Ππ]ληκτρολογ/, `${where} ${s.kind} ${s.station}: nor a button or a keyboard`);
+        }
+    }
+});
+
+// ── Who reads what: per role ────────────────────────────────────────────────
+
+test('per role: a point only some roles see is on their cards, and the shared sides say no more than whose it is', () => {
+    let points = 0;
+    for (const { scenario, lang, mechanism, set, where } of SETS.filter((x) => x.mechanism === 'ASYMMETRIC')) {
+        scenario.locations.forEach((loc, i) => {
+            const st = i + 1;
+            const common = sheetOf(set, 'case', st).text + ' ' + sheetOf(set, 'report', st).text;
+            const rows = blocks(sheetOf(set, 'case', st).html, /<div class="cm-ev cm-ev-gated[^>]*>/g).map(textOf);
+            const cards = Object.fromEntries(ROLES.map((r) => [r, cardOf(set, st, r)]));
+            numbered(scenario.id, loc).forEach((h) => {
+                if (!gated(h)) return;
+                const who = `${where} station ${st} ${h.id}`;
+                const j = judgement(scenario.id, loc.id, h.id, lang);
+                const row = rows.find((r) => r.startsWith(`${h.n}${LABEL[h.roleVisibility.length > 1 ? 'onCards' : 'onCard'][lang]}`));
+                assert.ok(row, `${who}: its line on the case`);
+                assert.deepEqual(ROLES.filter((r) => row.includes(NAMES[r][lang])), ROLES.filter((r) => sees(h, r, mechanism)), `${who}: whose it is`);
+                assert.ok(row.includes(LABEL.weLearned[lang]), `${who}: and a line for what the team is told`);
+                for (const secret of [paper(tl(h.label, lang)), paper(tl(h.observationPrompt, lang)), j.question, j.cloze.gloss]) {
+                    if (secret && secret.length > 12) assert.ok(!common.includes(textOf(secret)), `${who}: "${secret}" is on a side everybody reads`);
+                }
+                for (const role of ROLES) {
+                    const has = cards[role].text.includes(paper(tl(h.label, lang)));
+                    assert.equal(has, sees(h, role, mechanism), `${who}: on the ${role}'s card`);
+                }
+                points++;
+            });
+        });
+    }
+    assert.ok(points > 200, 'points checked: ' + points);
+});
+
+test('per role: each card asks the points its role alone or with another sees, in the case\'s order, and answers each', () => {
+    for (const { scenario, mechanism, set, where } of SETS.filter((x) => x.mechanism === 'ASYMMETRIC')) {
+        scenario.locations.forEach((loc, i) => {
+            for (const role of ROLES) {
+                const want = numbered(scenario.id, loc).filter((h) => gated(h) && sees(h, role, mechanism));
+                const card = cardOf(set, i + 1, role);
+                assert.deepEqual(asked(card.html), want.map((h) => h.id), `${where} station ${i + 1} ${role}`);
+                assert.deepEqual(answered(card.html), want.map((h) => h.id), `${where} station ${i + 1} ${role}: an answer for each`);
+                assert.deepEqual(all(card.html, 'cm-n').map(Number), want.map((h) => h.n), `${where} station ${i + 1} ${role}: by the numbers of the picture`);
+                // One student's box for each call, and one word to circle.
+                assert.doesNotMatch(card.html, /cm-votes/, 'a card is one student\'s: no columns');
+            }
+        });
+    }
+});
+
+test('what every role sees is asked once, on the shared side, with a box for each role', () => {
+    for (const { scenario, lang, mechanism, set, where } of SETS) {
+        scenario.locations.forEach((loc, i) => {
+            const shared = numbered(scenario.id, loc).filter((h) => mechanism === 'SYMMETRIC' || !gated(h)).map((h) => h.id);
+            const place = mechanism === 'SYMMETRIC'
+                ? sheetOf(set, 'evidence', i + 1, 'front').html + sheetOf(set, 'evidence', i + 1, 'back').html
+                : sheetOf(set, 'case', i + 1).html;
+            assert.deepEqual(asked(place), shared, `${where} station ${i + 1}`);
+            assert.deepEqual(answered(place), shared, `${where} station ${i + 1}: an answer for each`);
+            const calls = shared.map((id) => judgement(scenario.id, loc.id, id, lang).options.length).reduce((a, b) => a + b, 0);
+            const votes = [...place.matchAll(/<table class="cm-votes">([\s\S]*?)<\/table>/g)].map((m) => m[1]).join('');
+            assert.equal((votes.match(/class="cm-tick"/g) || []).length, calls * 4, `${where} station ${i + 1}: four boxes for each call`);
+        });
+    }
+});
+
+test('what each role does is on that role\'s card, and in the shared set all four are on the team\'s sheet', () => {
+    // It used to be a pack of cards of its own, printed once a term.
+    const own = { navigator: 'missionNav', narrator: 'missionNarr', recorder: 'missionRec', critic: 'missionCrit' };
+    for (const { scenario, lang, mechanism, set, where } of SETS) {
+        scenario.locations.forEach((loc, i) => {
+            const at = `${where} station ${i + 1}`;
+            if (mechanism === 'ASYMMETRIC') {
+                for (const role of ROLES) assert.deepEqual(all(cardOf(set, i + 1, role).html, 'cm-mission'), [textOf(LABEL[own[role]][lang])], `${at}: ${role}`);
+                return;
+            }
+            // The Narrator's own card speaks of "your card": the sheet has none.
+            const want = ROLES.map((role) => textOf(LABEL[role === 'narrator' ? 'symMissionNarr' : own[role]][lang]));
+            assert.deepEqual(all(sheetOf(set, 'evidence', i + 1).html, 'cm-mission').sort(), want.sort(), at);
+        });
+    }
+});
+
+// ── Who reads what: the same for all ────────────────────────────────────────
+
+test('the same for all: no page speaks of a private card, and every point waits for what the team agreed', () => {
+    const own = ['onCard', 'onCards', 'doCard', 'doCardSides', 'doDictate', 'q2', 'yourJob', 'yourPoints', 'clueHead', 'myNotes', 'sideCards', 'sideCardsBack',
+        'tGetsCards', 'tPrintTry', 'tCut', 'tWho', 'tFew', 'missionNarr'];
+    for (const { scenario, lang, set, where } of SETS.filter((x) => x.mechanism === 'SYMMETRIC')) {
+        const text = set.map((s) => s.text).join(' ');
+        for (const key of own) assert.ok(!text.includes(textOf(LABEL[key][lang])), `${where}: "${LABEL[key][lang]}"`);
+        assert.doesNotMatch(text, /(NAVIGATOR|NARRATOR|RECORDER|CRITIC) ONLY|ΜΟΝΟ (ΠΛΟΗΓΟΣ|ΑΦΗΓΗΤΗΣ|ΚΑΤΑΓΡΑΦΕΑΣ|ΚΡΙΤΙΚΟΣ)/, where);
+        assert.ok(sheetOf(set, 'teacher').text.includes(LABEL.symNoCut[lang]), `${where}: nothing to cut`);
+        scenario.locations.forEach((loc, i) => {
+            const rows = blocks(sheetOf(set, 'case', i + 1).html, /<div class="cm-ev[ "][^>]*>/g).map(textOf);
+            for (const h of numbered(scenario.id, loc)) assert.equal(rows[h.n - 1], `${h.n}${LABEL.weLearned[lang]} ${LABEL.done[lang]}`, `${where} ${h.id}: on the case`);
+        });
+    }
+});
+
+// ── What the sheets that went used to carry ─────────────────────────────────
+
+test('each station\'s report carries that station\'s own words, each with its meaning, and no other station\'s', () => {
+    // They were one list for the scenario, on a page of its own, cut in four:
+    // a team wrote with a quarter of it in each hand. The weeks teach almost no
+    // word twice, so a list belongs to its scenario, never to the course.
+    for (const { scenario, lang, set, where } of SETS) {
+        scenario.locations.forEach((loc, i) => {
+            const words = ((loc.content || {}).vocabulary || []).filter((v) => tl(v.term, lang));
+            const report = sheetOf(set, 'report', i + 1);
+            assert.deepEqual(all(report.html, 'cm-wbterm'), words.map((v) => textOf(`${tl(v.term, lang)} — ${tl(v.definition, lang)}`)), `${where} station ${i + 1}`);
+        });
+    }
+});
+
+test('every decision stands on the report of its station, over the task, with its options lettered', () => {
+    // The team shares first, then decides, then writes, as in the app.
+    let decisions = 0;
+    for (const { scenario, set, where } of SETS) {
+        for (const s of set.filter((x) => x.kind === 'report')) {
+            const boxes = blocks(s.html, /<div class="cm-decision">/g), at = `${where} station ${s.station}`;
+            assert.equal(boxes.length, decisionsAt(scenario, scenario.locations[s.station - 1], s.station - 1).length, at);
+            for (const box of boxes) {
+                const letters = all(box, 'cm-opt');
+                assert.ok(letters.length >= 2, `${at}: options`);
+                assert.deepEqual(letters, 'ABCDEFGH'.slice(0, letters.length).split(''), at);
+                decisions++;
+            }
+            if (boxes.length) assert.ok(s.html.lastIndexOf('class="cm-decision"') < s.html.indexOf('class="cm-task"'), `${at}: before the writing`);
+        }
+        for (const s of set.filter((x) => x.kind !== 'report')) assert.doesNotMatch(s.html, /cm-decision/, `${where}: once`);
+    }
+    // 35 decision points, some at each station of their scenario; four sets each.
+    assert.ok(decisions >= 35 * 4, 'decisions printed: ' + decisions);
+});
+
+test('the report has room to write: the form with its blanks drawn, or lines', () => {
+    for (const { scenario, set, where } of SETS) {
+        const high = scenario.week <= 3 || /-x\d/.test(scenario.id);
+        for (const s of set.filter((x) => x.kind === 'report')) {
+            assert.equal(/<div class="cm-tpl">/.test(s.html), high, `${where} station ${s.station}: the form in weeks 0 to 3 and the library`);
+            assert.match(s.html, /<div class="cm-lines is-form"><\/div>/, `${where}: and lines to write on`);
+            // The author's underscores and brackets are drawn, not printed.
+            assert.doesNotMatch(s.text, /_{3,}|\[ ?\]/, `${where} station ${s.station}`);
+            assert.equal(all(s.html, 'cm-sig').length, 4, 'every role signs');
+        }
+    }
+});
+
+test('the teacher\'s sheet has every answer on its back, and none on its front', () => {
+    let choices = 0, open = 0;
+    for (const { scenario, lang, set, where } of SETS) {
+        const [front, back] = ['front', 'back'].map((face) => sheetOf(set, 'teacher', 0, face));
+        const page = back.text.replace(/\u00a0/g, ' ');
+        assert.doesNotMatch(front.html, /cm-key/, where);
+        scenario.locations.forEach((loc, i) => {
+            for (const h of hotspotsOf(loc)) {
+                const j = judgement(scenario.id, loc.id, h.id, lang);
+                assert.ok(page.includes(paper(j.options.find((o) => o.ok).label)), `${where} ${h.id}: the call`);
+                assert.ok(page.includes(paper(j.cloze.sentence)), `${where} ${h.id}: the sentence`);
+            }
+            for (const role of ROLES) {
+                const detail = tl((((loc.content || {}).narrativePerspectives || {})[role] || {}).keyDetail, lang);
+                if (detail) assert.ok(page.includes(paper(detail)), `${where} ${role}: the key detail`);
+            }
+            // A decision: the right choice, where there is one, and what each
+            // choice leads to, which the app says after the vote and no
+            // student's sheet does.
+            for (const dp of decisionsAt(scenario, loc, i)) {
+                const right = dp.options.find((o) => o.isOptimal === true || (dp.correctAnswer && o.id === dp.correctAnswer));
+                dp.options.forEach((o, k) => {
+                    const leads = outcome(dp, o, lang), letter = 'ABCDEFGH'[k];
+                    assert.ok(leads, `${where} ${dp.id} ${letter}: an outcome is written`);
+                    assert.ok(page.includes(o === right ? `✓ ${letter}. ${paper(tl(o.text || o.label, lang))} — ${leads}` : `${letter}. ${leads}`), `${where} ${dp.id} ${letter}: ${leads}`);
+                    for (const s of set.filter((x) => x.kind !== 'teacher')) assert.ok(!s.text.replace(/\u00a0/g, ' ').includes(leads), `${where} ${dp.id} ${letter}: on a student's ${s.kind}`);
+                    choices++;
+                });
+                if (!right) { assert.ok(page.includes(LABEL.tOpen[lang]), `${where} ${dp.id}: no single right answer, and the sheet says so`); open++; }
+            }
+        });
+        assert.equal(front.text.includes(LABEL.tDecide[lang]), scenario.locations.some((loc, i) => decisionsAt(scenario, loc, i).length > 0), `${where}: when to read it out`);
+    }
+    assert.ok(choices >= 35 * 2 * 4 && open > 0, `choices ${choices}, without a right one ${open}`);
+});
+
+test('the teacher\'s sheet tells how to print this very set', () => {
+    for (const { scenario, lang, set, where } of SETS) {
+        const text = sheetOf(set, 'teacher', 0, 'front').text, sides = scenario.locations.length * 4;
+        assert.ok(text.includes(LABEL.tPrint[lang].replace('{n}', sides)), where);
+        const pages = Array.from({ length: sides }, (x, i) => i + 1), every = (rest) => pages.filter((p) => p % 2 === rest).join(', ');
+        assert.ok(text.includes(LABEL.tPrintOne[lang].replace('{o}', every(1)).replace('{e}', every(0))), where);
+        assert.ok(set.slice(0, sides).every((s) => s.kind !== 'teacher') && set[sides].kind === 'teacher', `${where}: and those are the pages`);
+    }
+});
+
+test('the teacher\'s sheet says who holds what in a team of four, three and two, the sizes the platform allows', () => {
+    const { TeamManager } = loadUmd('ar-app/js/team-manager.js', { document: { addEventListener() {} }, localStorage: { getItem: () => null } });
+    const sizes = [...TeamManager.getAllowedSizes()].sort();
+    for (const key of ['tWho', 'symWho']) {
+        assert.deepEqual([...LABEL[key].en.matchAll(/(\d) students:/g)].map((m) => Number(m[1])).sort(), sizes, key);
+        assert.deepEqual([...LABEL[key].el.matchAll(/(\d) μαθητές:/g)].map((m) => Number(m[1])).sort(), sizes, key);
+    }
+});
+
+test('the observer sheet comes behind the teacher\'s, and only for a class that is observed', async () => {
+    const s = SCENARIOS[0];
+    const plain = await printSet(s, {});
+    const observed = await printSet(s, { observer: true });
+    assert.deepEqual(kinds(observed), [...kinds(plain), 'observer']);
+    const five = { id: 'custom-2', name: 'Five', week: 1, locations: Array.from({ length: 5 }, (x, i) => ({ id: 'l' + i, name: 'Room ' + (i + 1) })) };
+    assert.equal((await printSet(five, { observer: true })).filter((x) => x.kind === 'observer').length, 3, 'two stations to a side');
+    // The hub asks for it in research mode, or when a class is pinned to a paper arm.
+    const ask = (research, pins) => new Function('mcResearchModeOn', 'getConditionAssignments', `${fn(HUB, 'pmWantsObserverSheet')}; return pmWantsObserverSheet();`)(() => research, () => pins);
+    assert.equal(ask(false, {}), false);
+    assert.equal(ask(false, { A: 'AR_SYMMETRIC' }), false);
+    assert.equal(ask(false, { A: { condition: 'PAPER_SYMMETRIC' } }), true);
+    assert.equal(ask(false, { A: 'PAPER_ASYMMETRIC' }), true);
+    assert.equal(ask(true, null), true);
+});
+
+test('the study data says from when a paper team holds the new sheets, and what is different on them', () => {
+    const win = {};
+    new Function('window', repoSource('ar-app/analytics/export-seams.js'))(win);
+    const seam = win.MARSVET_exportSeams().knownDiscontinuities.find((s) => s.id === 'PAPER-FOUR-SIDES');
+    assert.ok(seam, 'the change is written down in the export');
+    assert.deepEqual(seam.affectedConditions, ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC']);
+    for (const said of [/four sides of A4/, /stand on the picture as numbers/, /label now stands with the answers/, /asked once/, /shares one evidence sheet/, /words stand beside the report/,
+        /of 20 minutes, 4 to check, 7 to share, 4 to connect and decide and 5 to write; before, 5, 8, 4 and 3/, /what it leads to, to read out when every team has chosen/, /No authored text changed/]) assert.match(seam.summary, said);
+    assert.match(seam.boundaryNote, /print date/);
+});
+
+// ── A teacher's own story and photo ─────────────────────────────────────────
+
+test('a photo scene: a numbered dot for each point, and a private point only on its roles\' cards, with its word', async () => {
+    const scenario = {
+        id: 'custom-3', name: 'Kitchen', week: 1, locations: [{ id: 'k', name: 'Kitchen', customSceneId: 'x',
+            content: { vocabulary: [{ term: 'valve', definition: 'A part that opens and closes.' }] } }],
+    };
+    const customScenes = { 'custom-3/k': { image: 'data:image/png;base64,AAAA', imageW: 400, imageH: 600, hotspots: [
+        { n: 1, id: 'a', x: 10, y: 20, label: 'The label', observation: 'Read it.' },
+        { n: 2, id: 'b', x: 50, y: 60, label: 'The hidden valve', observation: 'Is it shut?', roles: ['critic'], vocab: 'valve' }] } };
+    const set = await printSet(scenario, { customScenes });
+    const page = sheetOf(set, 'case', 1);
+    assert.match(page.html, /<img src="data:image\/png;base64,AAAA"/);
+    assert.match(page.html, /class="cm-scene-dot" style="left:10\.00%;top:20\.00%;">1</);
+    assert.ok(page.text.includes('The label — Read it.') && !page.text.includes('hidden valve'));
+    assert.match(cardOf(set, 1, 'critic').text, /2 The hidden valve — Is it shut\? valve — A part that opens and closes\./);
+    for (const role of ['navigator', 'narrator', 'recorder']) assert.doesNotMatch(cardOf(set, 1, role).text, /hidden valve|A part that opens/);
+    const same = await printSet(scenario, { customScenes, mechanism: 'SYMMETRIC' });
+    assert.match(sheetOf(same, 'case', 1).text, /The hidden valve — Is it shut\? valve — A part that opens and closes\./, 'the same for all: on the case');
+});
+
+test('what a teacher types prints as typed: no tag of theirs reaches a sheet', async () => {
+    const bad = (x) => ({ en: `${x} <b>1</b> & "2" <img src=x onerror=y>`, el: `${x} <i>α</i> & «β» <script>z</script>` });
+    const roles = (f) => Object.fromEntries(ROLES.map((r) => [r, f(r)]));
+    const scenario = {
+        id: 'custom-4', name: bad('Name'), week: 2, decisionPoints: [{ id: 'd', prompt: bad('Decide'), options: [bad('One'), bad('Two')] }],
+        locations: [{
+            id: 'k', name: bad('Room'), sceneImage: 'a"onerror="alert(1)',
+            content: {
+                scenario: bad('Brief'), hotspots: [{ id: 'h"><u>', label: bad('Point'), observationPrompt: bad('Look'), roleVisibility: ['critic'], vocabularyLink: 'wo<b>rd' }, { id: 'g', label: bad('All') }],
+                vocabulary: [{ term: 'te<b>rm', definition: bad('Meaning') }], roleExclusiveInfo: roles(() => bad('Clue')),
+                narrativePerspectives: roles(() => ({ keyDetail: bad('Key'), witness: bad('Who'), timeframe: bad('When') })), roleInstructions: roles(() => bad('Job')),
+            },
+            writingTask: { instruction: bad('Write'), scaffolding: { high: { hints: [bad('Hint')], template: 'Form <u>x</u>: ____________' } } },
+        }],
+    };
+    for (const lang of LANGS) {
+        for (const mechanism of MECHANISMS) {
+            const set = await printSet(scenario, { lang, mechanism });
+            assert.equal(set.length, 6);
+            const html = set.map((s) => s.html).join('');
+            assert.doesNotMatch(html, /<script|<u>|<i>α|onerror=y>|<b>1<\/b>|<img src=x|wo<b>|te<b>/, `${lang} ${mechanism}`);
+            assert.doesNotMatch(html, /"onerror="/, 'a picture\'s address cannot end its attribute');
+            assert.match(html, /&lt;/);
+        }
+    }
+});
+
+// ── The set's own words ─────────────────────────────────────────────────────
+
+test('a Greek set: every heading, step and label is Greek, and what a student copies is English and marked so', () => {
+    // The set's own words, apart from the scenario's: a label once printed in
+    // English on a Greek report, because one call left the label table out.
+    const own = ['cm-tab', 'cm-place', 'cm-h2', 'cm-step', 'cm-log', 'cm-gate', 'cm-learned', 'cm-notes-h', 'cm-clues-h', 'cm-mission', 'cm-quality',
+        'cm-sig', 'cm-write', 'cm-foot', 'cm-obs-hints'];
+    let read = 0;
+    for (const { set, where } of SETS.filter((x) => x.lang === 'el')) {
+        for (const s of set) {
+            const texts = own.flatMap((cls) => all(s.html, cls)).concat([...s.html.matchAll(/<h[45][^>]*>([\s\S]*?)<\/h[45]>/g)].map((m) => textOf(m[1])));
+            for (const t of texts.filter((x) => !/^Σταθμός \d+:/.test(x))) {
+                const latin = (t.match(/[A-Za-z]{2,}/g) || []).filter((w) => !/^(MARS|VET)$/.test(w));
+                assert.deepEqual(latin, [], `${where} ${s.kind} ${s.station}: "${t.slice(0, 80)}"`);
+                read++;
+            }
+            for (const cls of ['cm-word', 'cm-cloze', 'cm-check-sentence', 'cm-check-word']) {
+                for (const m of s.html.matchAll(new RegExp(`<\\w+ class="${cls}"([^>]*)>`, 'g'))) assert.match(m[1], /lang="en"/, `${where}: ${cls}`);
+            }
+        }
+    }
+    assert.ok(read > 3000, 'labels read: ' + read);
+});
+
+// ── The buttons ─────────────────────────────────────────────────────────────
+
+const SUBSETS = new Function(`return (${liftConstExpression(HUB, 'CM_SUBSETS')});`)();
+
+test('one button prints the team\'s sides, one the teacher\'s sheet: together everything, and nothing twice', () => {
+    assert.deepEqual(SUBSETS, { all: null, team: ['case', 'report', 'cards', 'evidence'], teacher: ['teacher', 'observer'] });
+    const made = new Set(SETS.flatMap((x) => x.set.map((s) => s.kind)));
+    for (const kind of made) assert.equal([...SUBSETS.team, ...SUBSETS.teacher].filter((k) => k === kind).length, 1, kind);
+    // The team's sides stand first and are even in number: printed on both
+    // sides, copy after copy, no team's sheet starts on the back of another's.
+    for (const { set, where } of SETS) {
+        const team = set.filter((s) => SUBSETS.team.includes(s.kind));
+        assert.equal(team.length % 2, 0, where);
+        assert.deepEqual(set.slice(0, team.length), team, where);
+    }
+});
+
+test('the two buttons stand on the print screen, are known to the page, and name what they print in both languages', () => {
+    const box = /<span id="cards-print-actions"[^>]*>([\s\S]*?)<\/span>\s*<\/div>/.exec(HUB)[1];
+    const calls = [...box.matchAll(/data-on-click="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(calls, ["printPhysicalCards('team')", "printPhysicalCards('teacher')"]);
+    const actions = repoSource('ar-app/js/actions/hub.js');
+    for (const c of calls) assert.ok(actions.includes(c), `${c} is registered (js/event-actions.js runs nothing else)`);
+    assert.doesNotMatch(HUB + actions, /printPhysicalCards\('(?:once|week)'\)|generatePrintKit\(\)"/, 'the runs of the old kit are gone');
+    const table = repoSource('ar-app/js/hub-i18n.js');
+    for (const key of ['hub.pm.btn.printTeam', 'hub.pm.btn.printTeacher', 'hub.pm.print.generateFirst', 'hub.pm.print.making', 'hub.pm.print.loadFailed', 'hub.pm.print.perTeam',
+        'hub.pm.print.how', 'hub.pm.print.small', 'hub.pm.print.noPicture', 'hub.pm.paper.case', 'hub.pm.paper.cards', 'hub.pm.paper.shared', 'hub.pm.paper.teacher', 'hub.pm.paper.observer']) {
+        const at = table.indexOf(`'${key}'`);
+        assert.ok(at > 0, key);
+        assert.match(table.slice(at, at + 700), /en: '[^']+'[\s\S]*?el: '[^']*[Ͱ-Ͽ]/, `${key}: English and Greek`);
+    }
+});
+
+test('with no set on the screen a print button says what to do first, and prints nothing', () => {
+    const run = (ready) => {
+        const calls = [];
+        const scope = { cmPrintStart: () => ready, mvAlert: (t) => calls.push(t), hubT: (k) => k, window: { print: () => calls.push('print') } };
+        new Function(...Object.keys(scope), `let cmPrintAsked = null; ${fn(HUB, 'printPhysicalCards')}; printPhysicalCards('team');`)(...Object.values(scope));
+        return calls;
+    };
+    assert.deepEqual(run(false), ['hub.pm.print.generateFirst']);
+    assert.deepEqual(run(true), ['print']);
+});
+
+test('a number stays on the line of its unit, a tick on that of its word, and nothing else is tied together', () => {
+    let tied = 0;
+    for (const { set, where } of SETS) {
+        for (const s of set) {
+            const text = s.html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, '\u00a0').replace(/[✓✗]\u00a0 ?(?=\S)/g, '');
+            assert.doesNotMatch(text, /[·:] [✓✗]/, `${where} ${s.kind}: a mark apart from its word`);
+            const apart = text.match(/\d (?:°C|%|€|bar|cm|mm|kg|min|λεπτ|π\.μ\.|μ\.μ\.|a\.m\.|p\.m\.)/);
+            assert.equal(apart && apart[0], null, `${where} ${s.kind} ${s.station}`);
+            for (const m of text.matchAll(/(.)\u00a0(.)/g)) { assert.match(m[0], /^(?:\d\u00a0[°%€bcmkλπμap]|.\u00a0\s|\s\u00a0.)$/, `${where} ${s.kind}: "${m[0]}"`); tied++; }
+        }
+    }
+    assert.ok(tied > 500, 'tied: ' + tied);
+});
+
+test('the set\'s own words: every label is used, and says the same in both languages', () => {
+    const gen = fn(HUB, 'generateCaseMats');
+    const meta = liftConstExpression(HUB, 'CM_ROLE_META');
+    const used = (key) => new RegExp(`['"]${key}['"]`).test(gen) || new RegExp(`'${key}'`).test(meta)
+        || /^q[1-3]$/.test(key);
+    for (const [key, v] of Object.entries(LABEL)) {
+        assert.ok(used(key), `${key}: no sheet prints it`);
+        assert.ok(v.en && v.el, `${key}: both languages`);
+        if (/[A-Za-z]{3}/.test(v.en.replace(/<br>/g, ''))) assert.match(v.el, /[Ͱ-Ͽ]/, `${key}: Greek`);
+        assert.deepEqual([...v.en.matchAll(/\{\w\}/g)].map((m) => m[0]).sort(), [...v.el.matchAll(/\{\w\}/g)].map((m) => m[0]).sort(), `${key}: the same places to fill`);
+    }
+    // What one student holds speaks to one student; what the team reads, to the team.
+    for (const key of ['clueHead', 'clozeMeans', 'clozeCircle', 'answersCard', 'myNotes']) assert.doesNotMatch(LABEL[key].el, /(?:ε|ά|ί)(?:τε|στε)(?![Ͱ-Ͽ])/, key);
+    for (const key of ['voteCue', 'answersTeam', 'answersBack', 'decideCue']) assert.doesNotMatch(LABEL[key].el, /διάλεξε|απάντησε|διάβασε|κύκλωσε/i, key);
+});

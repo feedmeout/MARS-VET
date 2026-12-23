@@ -1002,11 +1002,8 @@
             .qr-card {
                 break-inside: avoid;
             }
-            #physical-cards-output {
-                display: grid !important;
-                grid-template-columns: 1fr;
-                gap: 20px;
-            }
+            /* A station set on the screen prints by its own rules: the
+               sheets alone (CM_CSS and cmPrintStart, js/pages/hub/controller.js). */
         }
 
         @media (max-width: 768px) {
@@ -1102,12 +1099,6 @@
             color: var(--text-light);
         }
 
-        /* Physical Station Cards */
-        .physical-cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 20px;
-        }
         /* ===== Unified Empty State ===== */
         .empty-state-unified {
             display: flex;
@@ -4410,9 +4401,9 @@ Remember to:
 
             <!-- Section B: Physical Cards -->
             <div id="cards-section" class="materials-section">
-                <span class="materials-label mv-research-only" data-i18n="hub.pm.cards.label">For teams in the Paper conditions — printable station kits without AR. Pick the mechanism that matches the class's assigned arm: Asymmetric gives each role private evidence, Symmetric gives every role the same evidence.</span>
+                <span class="materials-label mv-research-only" data-i18n="hub.pm.cards.label">For teams in the Paper conditions — printable station kits without AR. Choose a scenario to see its pages. Pick the mechanism that matches the class's assigned arm: Asymmetric gives each role private evidence, Symmetric gives every role the same evidence.</span>
                 <p id="cards-preset-note" role="status" hidden style="margin: 0 0 10px; padding: 8px 12px; background: #EEF6FA; border: 1px solid #B9D6E2; border-radius: 8px; color: #13384A; font-size: 0.88rem;"></p>
-                <span class="materials-label mv-ordinary-only" data-i18n="hub.pm.cards.labelPlain">Printable station kits for classes that work on paper, without the app. Pick the Information that matches the class: Role-divided gives each role private evidence, Shared gives every role the same evidence.</span>
+                <span class="materials-label mv-ordinary-only" data-i18n="hub.pm.cards.labelPlain">Printable station kits for classes that work on paper, without the app. Choose a scenario to see its pages. Pick the Information that matches the class: Role-divided gives each role private evidence, Shared gives every role the same evidence.</span>
                 <div class="qr-controls">
                     <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <label for="cards-scenario-select" data-i18n="hub.pm.scenario.label" style="font-size: 0.88rem; font-weight: 600; color: var(--text-light);">Scenario</label>
@@ -4421,8 +4412,8 @@ Remember to:
                         </select>
                     </span>
                     <!-- The print MECHANISM. There is one generator; the asymmetric
-                         kit has gated evidence on the mat ("Details on the role
-                         slip") plus one private "your eyes only" slip per role, and
+                         kit has role-gated points on the case ("Only on the card
+                         of …") plus one private card per role, and
                          the symmetric kit must not get that treatment, or one whole
                          cell of the 2x2 would never be manipulated.
                          An explicit control, not inferred from the selected class:
@@ -4442,27 +4433,18 @@ Remember to:
                             <option value="SYMMETRIC" data-pm-mech="sym">Shared — same evidence for every role</option>
                         </select>
                     </label>
-                    <!-- Print layout: the Station Case Mat prints as an A4 set (any
-                         school printer). A3 was dropped — teachers print in-house on A4. -->
-                    <button class="btn btn-primary" data-on-click="generatePrintKit()" data-i18n="hub.pm.btn.generateCards">Generate Printable Cards</button>
-                    <!-- One Print button made every week cost a full kit; the
-                         split is the kit's own assembly guide, made actionable.
-                         Each title names exactly the sheets CM_SUBSETS prints:
-                         once = guide + role deck, week = word bank (weekly: each
-                         scenario has its own terms), mats, reports, slips and the
-                         observer coding sheets. "Print
-                         whole kit" stays first, so a first run is one press.
-                         The three show only once a scenario is chosen, since
-                         before that they could only say "generate the cards
-                         first". pmSyncPrintButtons() shows them. -->
+                    <!-- A chosen scenario shows its pages at once. A team's
+                         sheets print once for each team, the teacher's sheet
+                         once for the class, so each has its own button.
+                         pmSyncPrintButtons() shows them with the pages. -->
                     <span id="cards-print-actions" class="pm-print-actions" style="display: none; gap: 15px; flex-wrap: wrap;">
-                        <button class="btn btn-secondary" data-on-click="printPhysicalCards()"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.printCards">Print whole kit</span></button>
-                        <button class="btn btn-secondary" data-on-click="printPhysicalCards('once')" data-i18n-title="hub.pm.btn.printOnce.title" title="The assembly guide and role deck — cut and laminate the role cards once, then reuse them every week."><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.printOnce">Print once (reusable)</span></button>
-                        <button class="btn btn-secondary" data-on-click="printPhysicalCards('week')" data-i18n-title="hub.pm.btn.printWeek.title" title="The word bank, station mats, report sheets, evidence slips and observer coding sheets — the current week’s terms, the pages students write on and the teacher’s coding sheets, all printed fresh each week."><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.printWeek">Print weekly pages</span></button>
+                        <button class="btn btn-primary" data-on-click="printPhysicalCards('team')"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.printTeam">Print the team sheets</span></button>
+                        <button class="btn btn-secondary" data-on-click="printPhysicalCards('teacher')"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.printTeacher">Print the teacher sheet</span></button>
                     </span>
                 </div>
 
-                <div id="physical-cards-output" class="physical-cards-grid"></div>
+                <p id="cards-print-note" role="status" hidden style="margin: 0 0 18px; font-size: 0.95rem; line-height: 1.5;"></p>
+                <div id="physical-cards-output"></div>
 
                 <!-- Paper-condition micro-survey (data collection).
                      Paper classes never open the student app, so their
@@ -4938,8 +4920,8 @@ Remember to:
                     <h3 style="margin: 0 0 8px 0; color: #6B5A2E;"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.help.rc.pasym.title">Paper + Asymmetric</span></h3>
                     <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #5A4B24;" data-i18n-html="hub.help.rc.pasym.p1">
                         <strong>Each role sees different information — no app.</strong> Each role gets a
-                        different printed evidence slip from the station kit and must share
-                        what their slip shows to complete the written report. Students never
+                        different printed role card from the station kit and must share
+                        what their card shows to complete the written report. Students never
                         open the AR app; they only sign in to fill the research questionnaire.
                     </p>
                 </div>
@@ -4950,7 +4932,7 @@ Remember to:
                         four students see the full printed station kit; nothing is
                         role-exclusive. Collaboration without forced information-sharing, on
                         paper. <strong>Set Mechanism to “Symmetric” in Print Materials before you
-                        generate the kit</strong> — the generator defaults to Asymmetric, and the
+                        print the kit</strong> — the default is Asymmetric, and the
                         two kits differ.
                     </p>
                 </div>

@@ -33,12 +33,16 @@ function hub() {
     // The list holds optgroups of options (decision 24):
     // `options` reads them flat, each with the label of its group.
     const select = {
-        innerHTML: '', children: [],
+        children: [],
+        set innerHTML(first) { this.children = [{ value: '', textContent: first }]; },
         appendChild(o) { this.children.push(o); },
         get options() {
             return this.children.flatMap((c) => (c.children ? c.children.map((o) => Object.assign(o, { group: c.label })) : [c]));
         },
+        get value() { return (this.options.find((o) => o.selected) || this.options[0] || { value: '' }).value; },
+        set value(v) { this.options.forEach((o) => { o.selected = o.value === v; }); },
     };
+    const did = [];
     const ctx = {
         console: { log() {}, warn() {}, error() {} },
         localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
@@ -51,6 +55,9 @@ function hub() {
         HubI18n: { getLanguage: () => 'en' },
         // The hub's key lookup, as the list's library label calls it.
         hubT: (key, fallback) => fallback,
+        // What the printed set on the screen does after the list is filled.
+        pmPrintChanged: () => did.push('made again'),
+        pmSyncPrintButtons: () => did.push('stays'),
     };
     ctx.window = ctx;
     vm.createContext(ctx);
@@ -66,8 +73,9 @@ function hub() {
         'window.scenarioSubjectLabel = scenarioSubjectLabel;',
         'window.populateCardsScenarioDropdown = populateCardsScenarioDropdown;',
     ].join('\n'), ctx);
-    return { ctx, select };
+    return { ctx, select, did };
 }
+const real = (select) => select.options.filter((o) => o.value);
 
 const byWeek = (ctx, bucket, week) => ctx.SCENARIOS_DATA[bucket].scenarios.find(s => s.week === week);
 
@@ -81,23 +89,39 @@ test('the Print Materials list names Tourism as the New class dialog does', () =
     const week4 = select.options.find(o => o.textContent === 'Week 4 · The Season Handover: Summer to Winter Transition');
     assert.ok(week4, select.options.map(o => o.group + ' / ' + o.textContent).join('\n'));
     assert.equal(week4.group, name);
-    assert.ok(!select.options.some(o => /Hospitality Management/.test(o.group + o.textContent)), 'no group or option keeps the old subject string');
+    assert.ok(!real(select).some(o => /Hospitality Management/.test(o.group + o.textContent)), 'no group or option keeps the old subject string');
 });
 
 test('the chosen story stays chosen when the list is filled again, also once the teacher’s own copy is in its place', () => {
     const { ctx, select } = hub();
     ctx.populateCardsScenarioDropdown();
-    const picked = select.options.filter((o) => JSON.parse(o.value).id === 'tourism-x1');
+    const picked = real(select).filter((o) => JSON.parse(o.value).id === 'tourism-x1');
     assert.equal(picked.length, 2, 'a library scenario has an entry for each level');
-    for (const { value } of [picked[1], select.options.find((o) => JSON.parse(o.value).id === 'tourism-04')]) {
+    for (const { value } of [picked[1], real(select).find((o) => JSON.parse(o.value).id === 'tourism-04')]) {
         const { id, printLevel } = JSON.parse(value);
         select.value = value;
         ctx.SCENARIOS_DATA.tourism.scenarios = ctx.SCENARIOS_DATA.tourism.scenarios.map((s) => (s.id === id ? { ...s, ownerUid: 't' } : s));
-        select.children = [];
         ctx.populateCardsScenarioDropdown();
         const chosen = select.options.filter((o) => o.selected).map((o) => JSON.parse(o.value));
         assert.deepEqual(chosen.map((s) => [s.id, s.printLevel, s.ownerUid]), [[id, printLevel, 't']]);
     }
+});
+
+test('the printed set on the screen follows its story: made again with another text, gone with the story', () => {
+    // The pages of the old text stayed, and Print printed them.
+    const { ctx, select, did } = hub();
+    const fill = () => { did.length = 0; ctx.populateCardsScenarioDropdown(); return did.join(); };
+    const stories = ctx.SCENARIOS_DATA.tourism.scenarios;
+    assert.equal(fill(), 'stays', 'no story chosen');
+    select.value = real(select).find((o) => JSON.parse(o.value).id === 'tourism-04').value;
+    assert.equal(fill(), 'stays', 'the same story, the same text');
+    ctx.SCENARIOS_DATA.tourism.scenarios = stories.map((s) => (s.id === 'tourism-03' ? { ...s, name: 'New name' } : s));
+    assert.equal(fill(), 'stays', 'another story changed');
+    ctx.SCENARIOS_DATA.tourism.scenarios = stories.map((s) => (s.id === 'tourism-04' ? { ...s, name: 'New name' } : s));
+    assert.equal(fill(), 'made again', 'this one changed');
+    ctx.SCENARIOS_DATA.tourism.scenarios = stories.filter((s) => s.id !== 'tourism-04');
+    assert.equal(fill(), 'made again', 'this one is gone');
+    assert.equal(select.value, '', 'and nothing is chosen');
 });
 
 test('every built-in subject label is the registry name', () => {
@@ -124,7 +148,7 @@ test('the scenario data printed sheets and exports read is unchanged', () => {
     ctx.populateCardsScenarioDropdown();
     const sc = byWeek(ctx, 'tourism', 4);
     assert.equal(sc.specialization, 'Tourism & Hospitality Management');
-    const option = select.options.find(o => JSON.parse(o.value).id === sc.id);
+    const option = real(select).find(o => JSON.parse(o.value).id === sc.id);
     assert.equal(JSON.parse(option.value).specialization, 'Tourism & Hospitality Management',
         'the kit is built from the option value, which still carries the scenario as authored');
 });

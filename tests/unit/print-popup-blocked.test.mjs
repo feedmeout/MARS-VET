@@ -1,5 +1,5 @@
 /**
- * A blocked pop-up does not make the teacher print buttons die silently.
+ * A blocked pop-up does not make the QR sheet's Print button die silently.
  *
  *     const printWindow = window.open('', '_blank');
  *     printWindow.document.write(`...`);          // TypeError when blocked
@@ -10,9 +10,10 @@
  * will never open. A control that appears to do nothing must say why, so the guard does
  * not merely return: it tells the teacher, in both languages, what to change.
  *
- * The two print functions are ~200-line template-literal builders inside hub.html, so the
- * cases are structural assertions over the guard's placement plus a behavioural check of
- * the null semantics.
+ * One window is left: the QR sheet's. The station set prints from the page itself, so no
+ * pop-up blocker stands between its buttons and the printer
+ * (tests/unit/print-kit-split-runs.test.mjs). The cases are structural assertions over the
+ * guard's placement plus a behavioural check of the null semantics.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -51,10 +52,9 @@ test('window.open returns null when blocked — it does not throw', () => {
         'and dereferencing it is the crash the teacher never saw');
 });
 
-test('both print windows are null-guarded', () => {
-    // Two buttons, each guarded.
+test('the print window is null-guarded', () => {
     const sites = openSites(HUB);
-    assert.ok(sites.length >= 2, `expected the print sites, found ${sites.length}`);
+    assert.equal(sites.length, 1, `the QR sheet's, and no other: ${sites.map((s) => s.line)}`);
     for (const site of sites) {
         assert.match(site.after, new RegExp(`if \\(!${site.name}\\)`),
             `window.open at hub.html:${site.line} is dereferenced without a null check`);
@@ -76,7 +76,7 @@ test('the guard returns before any dereference', () => {
 test('a blocked pop-up TELLS the teacher rather than failing silently', () => {
     // The half that matters in a classroom: silence reads as a broken button.
     const count = (HUB.match(/hub\.print\.popupBlocked/g) || []).length;
-    assert.equal(count, 2, 'both print paths must surface the message');
+    assert.equal(count, 1, 'the print path must surface the message');
     assert.match(HUB, /mvAlert\(hubT\('hub\.print\.popupBlocked'/,
         'it must be shown, not only logged');
 });

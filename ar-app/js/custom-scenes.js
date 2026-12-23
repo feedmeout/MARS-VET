@@ -89,14 +89,16 @@
     }
 
     /**
-     * Direct lookup for a scenario location. Resolves null on any miss/error.
+     * The scene of a scenario location, or null where there is none. Rejects
+     * when it cannot be read, for a caller that must know the difference (the
+     * printed set); every view asks getForLocation, below.
      *
      * The owner's scene first, then the pre-fix global id. The fallback
      * is what keeps already-published scenes rendering; it is deliberately
      * second, so once a teacher re-publishes, their own copy wins for their
      * own classes and can no longer be overwritten by anyone else.
      */
-    function getForLocation(scenarioId, locationId, ownerUid) {
+    function readForLocation(scenarioId, locationId, ownerUid) {
         if (!scenarioId || !locationId) return Promise.resolve(null);
         var owner = ownerUid || resolveOwnerUid();
         var key = 'loc:' + (owner || '-') + ':' + legacyDocIdFor(scenarioId, locationId);
@@ -108,22 +110,28 @@
                 ? col().doc(docIdFor(scenarioId, locationId, owner)).get()
                     .then(function (snap) { return snap.exists ? withId(snap) : null; })
                 : Promise.resolve(null);
-            return first
-                .then(function (found) {
-                    if (found) return found;
-                    return col().doc(legacyDocIdFor(scenarioId, locationId)).get()
-                        .then(function (snap) { return snap.exists ? withId(snap) : null; });
-                })
-                .catch(function (err) {
-                    console.warn('[CustomScenes] lookup failed:', err && err.message);
-                    return null;
-                });
+            return first.then(function (found) {
+                if (found) return found;
+                return col().doc(legacyDocIdFor(scenarioId, locationId)).get()
+                    .then(function (snap) { return snap.exists ? withId(snap) : null; });
+            });
         })().then(function (doc) {
             if ((!doc || !doc.image) && cache.get(key) === p) cache.delete(key);
             return doc;
+        }, function (err) {
+            if (cache.get(key) === p) cache.delete(key);
+            throw err;
         });
         cache.set(key, p);
         return p;
+    }
+
+    /** The same, null on any miss or error: the view then shows the ready scene. */
+    function getForLocation(scenarioId, locationId, ownerUid) {
+        return readForLocation(scenarioId, locationId, ownerUid).catch(function (err) {
+            console.warn('[CustomScenes] lookup failed:', err && err.message);
+            return null;
+        });
     }
 
     function withId(snap) {
@@ -310,6 +318,7 @@
     global.CustomScenes = {
         docIdFor: docIdFor,
         getForLocation: getForLocation,
+        readForLocation: readForLocation,
         forStudent: forStudent,
         onPicture: onPicture,
         toStage: toStage,

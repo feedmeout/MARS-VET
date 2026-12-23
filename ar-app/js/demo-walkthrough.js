@@ -1176,7 +1176,7 @@
         {
             label: 'Task 6',
             task: 'Some students have no phone. Produce the printable station kit for the Tourism scenario.',
-            where: 'Content Library, Print Materials, Physical Cards (Control Condition), the Tourism week 4 scenario, Generate Printable Cards, Print whole kit.',
+            where: 'Content Library, Print Materials, Physical Cards (Control Condition), the Tourism week 4 scenario, Print the team sheets.',
         },
         {
             label: 'The end',

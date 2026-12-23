@@ -7,8 +7,8 @@
  * "(manual)"), the build badge. Over the AR scene the guide's and the team nudge's lines and the clue card's chips are 12 px at least. The
  * student pages hold the same 12 px floor (learner-text-floor.test.mjs).
  *
- * The printed sheets the hub builds (the QR sheet, the case mats) keep their paper sizes: they are set in mm for A4 and never shown at
- * those sizes on screen. On the AR scene, the labels drawn on the art keep their 11 px floor (learner-text-floor.test.mjs).
+ * The printed sheets the hub builds (the QR sheet, the printed set) keep their paper sizes: they are set in mm for A4, and the screen
+ * shows a small picture of the page to be printed. On the AR scene, the labels drawn on the art keep their 11 px floor (learner-text-floor.test.mjs).
  *
  * The resolver reads px as px and rem/em as 16 px a unit, clamp() by its minimum, max() by its largest term, var() within the same
  * source. A value it cannot resolve is not judged.

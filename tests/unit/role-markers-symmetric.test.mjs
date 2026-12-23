@@ -1,13 +1,13 @@
 /**
- * Paper SYMMETRIC slips do not say "NAVIGATOR ONLY:".
+ * Paper SYMMETRIC sheets do not say "NAVIGATOR ONLY:".
  *
  * The authored roleExclusiveInfo strings open with a role-scoping heading ("NAVIGATOR ONLY:", "ΜΟΝΟ ΠΛΟΗΓΟΣ:").
  * Every piece is one block (224 headings, all at the head); a teacher's own scenario may still join blocks, so the
  * rule below also strips an interior heading and is tested on such a string.
  *
- * In the SYMMETRIC arm every card carries the UNION of all four roles' evidence; that union IS the manipulation.
+ * In the SYMMETRIC arm the evidence carries the UNION of all four roles' evidence; that union IS the manipulation.
  * The AR symmetric panel strips every heading, so the printed kit must too: a head-only stripOnly() would have a
- * paper symmetric team read "NAVIGATOR ONLY:" on a card the whole team is meant to share, while an AR symmetric
+ * paper symmetric team read "NAVIGATOR ONLY:" on a sheet the whole team is meant to share, while an AR symmetric
  * team read none. That would be a difference between two cells of a 2x2 produced by a missing regex flag, on the
  * axis the study is measuring.
  *
@@ -163,13 +163,13 @@ test('the printed kit uses the SYMMETRIC rule for the shared union', () => {
     // the model delegates to this module (forRole: the leading rule by
     // default, every marker with { marker: 'all' }). The printed strings are
     // compared with the AR card and team brief in
-    // paper-slip-brief-parity.test.mjs; the kit golden checks the markers
-    // slip by slip in the real print.
+    // paper-slip-brief-parity.test.mjs; the kit golden checks where every
+    // piece prints.
     const gen = HUB.slice(HUB.indexOf('async function generateCaseMats('));
     assert.match(gen, /teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/,
-        'the union printed on every card must carry no role headings');
+        'the union printed on the shared sheet must carry no role headings');
     assert.match(gen, /const m = BM\.forRole\(location, role, cardLang\);/,
-        'and the asymmetric slip keeps its interior separators (the leading rule)');
+        'and the asymmetric card keeps its interior separators (the leading rule)');
     assert.match(read('ar-app/js/brief-model.js'), /return mode === 'all' \? rm\.stripAll\(s\) : rm\.stripLeading\(s\);/,
         'the model goes through the module for both');
     assert.ok(!/const stripOnly = \(s\) =>/.test(HUB),

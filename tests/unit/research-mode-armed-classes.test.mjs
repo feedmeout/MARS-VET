@@ -40,6 +40,7 @@ function fnSrc(signature) {
 /** The hub's research-mode functions over a fake page; `pins` is the class->pin map. */
 function hub(pins, { on = false } = {}) {
     const store = new Map(on ? [['mvet-research-mode', '1']] : []);
+    const did = [];
     const classes = new Set(on ? ['mv-research-mode'] : []);
     const ctx = {
         localStorage: {
@@ -59,6 +60,7 @@ function hub(pins, { on = false } = {}) {
         window: {},
         CONDITION_LABELS: { AR_ASYMMETRIC: 1, AR_SYMMETRIC: 1, PAPER_ASYMMETRIC: 1, PAPER_SYMMETRIC: 1 },
         getConditionAssignments: () => pins,
+        pmPrintChanged: () => did.push('printed set'),
     };
     vm.createContext(ctx);
     for (const sig of ['function mcResearchModeOn() {', 'function mcSetResearchMode(on) {', 'function mcResearchModeForArmedClasses() {']) {
@@ -66,7 +68,7 @@ function hub(pins, { on = false } = {}) {
         assert.ok(src, sig + ' not found');
         vm.runInContext(src, ctx);
     }
-    return { run: () => vm.runInContext('mcResearchModeForArmedClasses()', ctx), store, classes };
+    return { run: () => vm.runInContext('mcResearchModeForArmedClasses()', ctx), set: (on) => ctx.mcSetResearchMode(on), store, classes, did };
 }
 
 test('a class in a research arm turns research mode on, and keeps it for the next load', () => {
@@ -87,6 +89,13 @@ test('research mode switched on by hand stays on without an armed class', () => 
     const h = hub({}, { on: true });
     h.run();
     assert.ok(h.classes.has('mv-research-mode'), 'never switched off by the check');
+});
+
+test('the printed set on the screen follows the switch: research mode adds the observer sheet', () => {
+    const h = hub({});
+    h.set(true);
+    h.set(false);
+    assert.deepEqual(h.did, ['printed set', 'printed set']);
 });
 
 test('it runs when the pins arrive: after the sign-in hydration and on a later pin', () => {

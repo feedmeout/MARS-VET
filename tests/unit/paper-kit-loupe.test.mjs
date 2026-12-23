@@ -1,39 +1,42 @@
 /**
- * The printed slips ask the AR loupe's judgement instead of printing the
+ * The printed set asks the AR loupe's judgement instead of printing the
  * expected finding (seam PAPER-KIT-LOUPE; "match AR").
  *
- * hub.html's case-mat generator never reads a clue's expectedDiagnosis: the AR card
+ * hub.html's generator never reads a clue's expectedDiagnosis: the AR card
  * does not show it (scene-viewer.html renderJudgment; ar-overlay.js suppresses its
  * callout there), so paper students must not read a finding AR students never saw.
- * Each slip asks, for every clue its role sees, what the card asks: the observed
- * and expected values, the question and its calls, the finding sentence with its
- * gap and its words; the answers and each wrong answer's `why` sit on an
- * upside-down strip at the slip's foot, below a fold line.
+ * For every clue the paper asks what the card asks: the observed and expected
+ * values, the question and its calls, the finding sentence with its gap and its
+ * words. The answers and each wrong answer's `why` stand upside down: at the foot of
+ * the case for the clues the whole team answers there, on the other side of the
+ * sheet from the question everywhere else. As on the card, a clue goes by its
+ * number: its label, "the answer the student is there to find", stands with the
+ * answers.
  *
- * Layout (b): the judgement is on a check page of its own, one per role at each
- * station (a whole A4 page, two per A3 sheet), and the evidence slips are four to a
- * sheet (a symmetric card, the whole team brief, takes a page). In a Greek kit what
- * a student copies into the report stays English (the words, the sentence around
- * the gap, the finished sentence on the strip); the instructions, the question, its
- * calls, the word's meaning and every `why` are Greek.
+ * A clue some roles see is asked on the cards of those roles, one box for a call. A
+ * clue every role sees is asked once, on the sheet the team shares, with a box for
+ * each role, since on a phone every student gives an answer of their own. In a Greek
+ * set what a student copies into the report stays English (the words, the sentence
+ * around the gap, the finished sentence with the answers); the instructions, the
+ * question, its calls, the word's meaning and every `why` are Greek.
  *
  * What these tests hold:
  *   - the generator reads no expectedDiagnosis, and loads the scene configs
  *     (through js/clue-judgement.js) and the card's option order
- *     (js/option-order.js, when the app ships it) before it builds a sheet, with a
- *     timeout;
- *   - PARITY: the generator's own clue and strip builders (clueHtml, checkHtml,
+ *     (js/option-order.js) before it builds a sheet, with a timeout, and builds
+ *     none without them;
+ *   - PARITY: the generator's own clue and answer builders (clueHtml, checkHtml,
  *     judgementOf, lifted from hub.html and run with its own tl, tlx, L and
- *     escaping) print, for every built-in station, clue and language, exactly the
- *     question, calls, whys, meaning, sentence and words of the scene config, in the
- *     card's order, and nothing of the diagnosis;
- *   - a Greek kit prints the copied text in English, marked so, and the rest in
+ *     escaping) print, for every built-in station, clue and language, in both forms,
+ *     exactly the question, calls, whys, meaning, sentence and words of the scene
+ *     config, in the card's order, with the clue's label at the answer alone, and
+ *     nothing of the diagnosis;
+ *   - a Greek set prints the copied text in English, marked so, and the rest in
  *     Greek;
- *   - the check page takes its clues with the AR arm's visibility predicate, the
- *     strip is turned upside down below a dotted fold line, and every label is
- *     bilingual.
- * The printed kit itself, every scenario in both arms, is checked in a browser by
- * tests/e2e/kit-loupe.spec.mjs.
+ *   - the clues are given out by the AR arm's visibility predicate, the answers are
+ *     turned upside down, and no finding stands on any sheet.
+ * Which question stands on which side is tests/unit/print-set-four-sides.test.mjs's;
+ * that each fits its paper, tests/e2e/print-set.spec.mjs's.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -47,7 +50,8 @@ import vm from 'node:vm';
 import {
     parseScenariosData, repoPaths, loadNormalizer, liftFunction, liftConstExpression,
 } from '../../scripts/prescene-sources.mjs';
-import { readSource, hubSource, withMV, loadMV } from './source.mjs';
+import { readSource, hubSource, withMV, loadMV, loadFn } from './source.mjs';
+import { printSet, catalogue, sheetOf, cardOf, blocks, textOf } from './print-set.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(here, '..', '..');
@@ -82,27 +86,28 @@ function stations() {
 const STATIONS = stations();
 
 /**
- * The generator's builders, as the page runs them: its tl, deAR, tlx, L and
- * CM_LABELS, mcV2Escape, chipFor, chipIsAnswer, judgementOf, enLang,
- * clueHtml and checkHtml, lifted from hub.html and bound to one station and
- * language.
+ * The generator's builders, as the page runs them: its tl, deAR, together, tlx,
+ * L and CM_LABELS, mcV2Escape, chipFor, chipIsAnswer, judgementOf, enLang,
+ * numberSign, clueHtml and checkHtml, lifted from hub.html and bound to one
+ * station and language. `placed`: the station's points stand on its picture, as
+ * at every built-in one.
  */
-function kitBuilders(scenario, location, cardLang) {
-    const parts = ['tl', 'deAR', 'tlx', 'L', 'chipFor', 'chipIsAnswer', 'judgementOf', 'enLang', 'clueHtml', 'checkHtml']
+function kitBuilders(scenario, location, cardLang, placed = true) {
+    const parts = ['tl', 'deAR', 'together', 'tlx', 'L', 'chipFor', 'chipIsAnswer', 'judgementOf', 'enLang', 'numberSign', 'clueHtml', 'checkHtml']
         .map((name) => `const ${name} = ${liftConstExpression(GEN, name)};`).join('\n');
-    const labels = liftConstExpression(HUB, 'CM_LABELS');
+    const shared = ['CM_LABELS', 'CM_ROLE_META', 'CM_ROLE_ORDER'].map((name) => `const ${name} = ${liftConstExpression(HUB, name)};`).join('\n');
     const esc = liftFunction(HUB, 'mcV2Escape').text;
     // The scenario's pooled vocabulary, as generateCaseMats pools it.
-    const body = `${esc}\nconst CM_LABELS = ${labels};\n${parts}
+    const body = `${esc}\n${shared}\n${parts}
         const kitVocabByTerm = {};
         (scenario.locations || []).forEach((loc) => (((loc.content || {}).vocabulary) || []).forEach((v) => {
             const t = tl(v.term) || '';
             if (t && !kitVocabByTerm[t.toLowerCase()]) kitVocabByTerm[t.toLowerCase()] = v;
         }));
-        return { tl, tlx, deAR, judgementOf, clueHtml, checkHtml, chipIsAnswer };`;
+        return { tl, tlx, paper: (text) => together(deAR(text)), judgementOf, clueHtml, checkHtml, chipIsAnswer };`;
     const window = { MARSVET_ClueJudgement: { forClue: (s, l, h, lang) => CJ.forClue(s, l, h, lang, SCENES) } };
-    return new Function('window', 'MARSVET_ClueJudgement', 'scenario', 'location', 'cardLang', 'MV', body)(
-        window, window.MARSVET_ClueJudgement, scenario, location, cardLang, loadMV());
+    return new Function('window', 'MARSVET_ClueJudgement', 'scenario', 'location', 'cardLang', 'placed', 'MV', body)(
+        window, window.MARSVET_ClueJudgement, scenario, location, cardLang, placed, loadMV());
 }
 
 const unescape = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -116,34 +121,82 @@ test('the generator reads no expectedDiagnosis any more', () => {
     assert.doesNotMatch(HUB, /\.cm-finding\s*\{/, 'its style is gone');
 });
 
+test('no sheet of any built-in scenario prints a finding, the teacher\'s included', async () => {
+    const squash = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+    let findings = 0;
+    for (const { scenario } of STATIONS.filter((st) => st.li === 0)) {
+        const own = scenario.locations.flatMap((loc) => ((loc.content || {}).hotspots || []).flatMap((h) => ['en', 'el'].map((l) => squash(h.expectedDiagnosis && h.expectedDiagnosis[l])))).filter(Boolean);
+        assert.ok(own.length > 0, `${scenario.id}: findings are authored, so there is something to look for`);
+        findings += own.length;
+        const raw = catalogue().find((s) => s.id === scenario.id);
+        for (const lang of ['en', 'el']) {
+            for (const mechanism of ['ASYMMETRIC', 'SYMMETRIC']) {
+                for (const sheet of await printSet(raw, { lang, mechanism })) {
+                    const text = squash(unescape(sheet.html.replace(/></g, '> <')));
+                    assert.deepEqual(own.filter((d) => text.includes(d)), [], `${scenario.id} ${lang} ${mechanism}: ${sheet.kind} ${sheet.station}`);
+                }
+            }
+        }
+    }
+    assert.ok(findings > 280, 'findings looked for: ' + findings);
+});
+
 test('the old reason for printing the finding is rewritten, with the reason it stopped', () => {
     assert.doesNotMatch(GEN, /Carry\s+both for medium parity/, 'the comment that justified printing it');
     assert.match(GEN, /The expectedDiagnosis does not print\./);
     assert.match(GEN, /seam PAPER-KIT-LOUPE/);
 });
 
-test('the scene configs load before any sheet is built, through the module, with a timeout', () => {
-    const at = GEN.indexOf('cmLoadSceneConfigs(scenario)');
-    assert.ok(at > 0, 'the generator loads them');
-    assert.match(GEN, /const \[sceneDocs\] = await Promise\.all\(\[/, 'awaited, beside the custom-scene fetch');
-    assert.ok(at < GEN.indexOf('for (let i = 0; i < scenario.locations.length; i++)'), 'before the station loop');
-    assert.ok(at < GEN.indexOf('sheets.push('), 'before the first sheet');
-    const loader = liftFunction(HUB, 'cmLoadSceneConfigs').body;
-    assert.match(loader, /cmLoadScript\('js\/clue-judgement\.js'\)/, 'the module first');
-    assert.match(loader, /MARSVET_ClueJudgement\.configSrc\(scenario\.id, loc\.id\)/, 'then each station\'s config, by the module\'s path rule');
-    assert.match(loader, /\.concat\(window\.MarsOptionOrder \? \[\] : \[cmLoadScript\('js\/option-order\.js'\)\]\)/,
-        'and the card\'s option order, when the app ships it (a missing file settles as a failed load)');
-    assert.match(loader, /some\(\(s\) => s && s\.id === scenario\.id\)/, 'built-in scenarios only');
-    // The slips' text model loads beside them, and the kit stops, saying so, without it.
-    assert.match(GEN, /window\.MARSVET_BriefModel \? null : cmLoadScript\('js\/brief-model\.js'\)/);
-    assert.match(GEN, /if \(!window\.MARSVET_BriefModel\) \{ mvAlert\(L\('kitLoadFailed'\)\); return; \}/);
-    assert.ok(GEN.indexOf("mvAlert(L('kitLoadFailed'))") < GEN.indexOf('sheets.push('), 'before the first sheet');
+test('the scene configs load before any sheet is built, with a timeout, and no set is made without them', () => {
+    // A file that did not come used to leave its questions out, or to print
+    // the answers in another order than the app's, and nobody was told.
+    const wait = GEN.indexOf('const [sceneDocs, ...loaded] = await Promise.all([');
+    const stop = GEN.indexOf('if (!loaded.every(Boolean)) { cmNoSet(); return; }');
+    assert.ok(wait > 0 && wait < stop && stop < GEN.indexOf('for (let i = 0; i < scenario.locations.length; i++)'), 'read, checked, then the first station');
+    const asked = GEN.slice(wait, stop);
+    assert.match(asked, /cmReadScene\(scenario, loc\)/, 'the teacher\'s own scenes');
+    assert.match(asked, /cmLoadSceneConfigs\(scenario\)/, 'the configs');
+    assert.match(asked, /window\.MARSVET_BriefModel \? true : cmLoadScript\('js\/brief-model\.js'\)/, 'and the cards\' text model');
     const one = liftFunction(HUB, 'cmLoadScript').body;
     assert.match(one, /setTimeout\(\(\) => done\(false\), \d+\)/, 'a stalled load settles');
     assert.match(one, /s\.onerror = \(\) => done\(false\)/, 'a failed load settles');
 });
 
-test('PARITY: every clue the slip asks equals its scene config, in every language, in the card\'s order', () => {
+test('a ready station needs its config, a teacher\'s own station has none, and a scene that cannot be read is told', async () => {
+    const run = (scenario, { fail = [], ready = ['a', 'b'] } = {}) => {
+        const asked = [];
+        const scope = {
+            hubReadyStories: new Map([['s', { locations: ready.map((id) => ({ id })) }]]),
+            MARSVET_ClueJudgement: { configSrc: (s, l) => `${s}_${l}` },
+            cmLoadScript: async (src) => {
+                asked.push(src);
+                if (fail.includes(src)) return false;
+                if (/^s_/.test(src)) { const all = scope.AR_SCENES = scope.AR_SCENES || { s: {} }; all.s[src.slice(2)] = {}; }
+                return true;
+            },
+        };
+        scope.window = scope;
+        return loadFn(HUB, 'cmLoadSceneConfigs', scope)(scenario).then((ok) => [ok, asked.join(' ')]);
+    };
+    const two = { id: 's', locations: [{ id: 'a' }, { id: 'b' }] };
+    const modules = 'js/clue-judgement.js js/option-order.js';
+    assert.deepEqual(await run(two), [true, `${modules} s_a s_b`]);
+    assert.deepEqual(await run(two, { fail: ['s_b'] }), [false, `${modules} s_a s_b`], 'one station\'s file is missing');
+    assert.deepEqual(await run(two, { fail: ['js/option-order.js'] }), [false, modules], 'or the card\'s order');
+    assert.deepEqual(await run({ id: 's', locations: [{ id: 'a', customSceneId: 'x' }, { id: 'new' }] }), [true, modules], 'the teacher\'s scene, and a station the teacher added');
+    assert.deepEqual(await run({ id: 'custom-1', locations: [{ id: 'a' }] }), [true, modules], 'a story of the teacher\'s own');
+
+    // The teacher's scene: none, the scene, or a rejection that ends in cmNoSet
+    // (generatePrintKit), not in the ready picture under the teacher's points.
+    const read = (loc, answer) => loadFn(HUB, 'cmReadScene', {
+        db: {}, hubWithTimeout: (p, ms) => { assert.equal(ms, 8000); return p; }, CustomScenes: { readForLocation: answer }, window: { CustomScenes: {} },
+    })({ id: 's' }, loc);
+    assert.equal(await read({ id: 'a' }, () => assert.fail('nothing to ask for')), null);
+    assert.equal(await read({ id: 'a', customSceneId: 'x' }, async (s, l) => `${s}/${l}`), 's/a');
+    await assert.rejects(read({ id: 'a', customSceneId: 'x' }, async () => { throw new Error('offline'); }));
+});
+
+test('PARITY: every clue the paper asks equals its scene config, in every language and in both forms, in the card\'s order', () => {
     let checked = 0;
     for (const st of STATIONS) {
         for (const lang of ['en', 'el']) {
@@ -159,26 +212,34 @@ test('PARITY: every clue the slip asks equals its scene config, in every languag
                     judge: K.judgementOf(h), roles: null, vocab: h.vocabularyLink || null,
                 };
                 assert.ok(it.judge, `${where}: the kit reads a judgement`);
-                const clue = K.clueHtml(it);
                 const strip = K.checkHtml(it);
-                const kit = (s) => K.deAR(s);   // the kit's deAR, applied to what it prints
-                assert.match(clue, new RegExp(`data-clue="${h.id}"`), `${where}: the clue block names its clue`);
-                // The comparison line, as the card shows it.
-                assert.deepEqual(all(clue, 'cm-clue-obs'), [kit(fc.observed)], `${where}: you see`);
-                assert.deepEqual(all(clue, 'cm-clue-exp'), [kit(fc.expected)], `${where}: expected`);
-                // Step one: the question and its calls, as tick boxes, in order.
-                assert.deepEqual(all(clue, 'cm-clue-q'), [kit(fc.question)], `${where}: question`);
-                assert.deepEqual(all(clue, 'cm-clue-opt'), fc.options.map((o) => kit(o.label)), `${where}: calls`);
-                assert.equal((clue.match(/class="cm-tick"/g) || []).length, fc.options.length, `${where}: a box per call`);
-                // Step two: the meaning, the sentence with its gap, the words.
-                assert.deepEqual(all(clue, 'cm-cloze-gloss'), [kit(fc.cloze.gloss)], `${where}: meaning`);
-                assert.deepEqual(all(clue, 'cm-cloze-pre'), [kit(fc.cloze.pre)], `${where}: sentence before the gap`);
-                assert.deepEqual(all(clue, 'cm-cloze-post'), [kit(fc.cloze.post)], `${where}: sentence after the gap`);
-                assert.equal((clue.match(/class="cm-gap"/g) || []).length, 1, `${where}: one gap`);
-                assert.deepEqual(all(clue, 'cm-word'), fc.cloze.words.map((w) => kit(w.word)), `${where}: words`);
-                // No answer on the front: the right call and word are only on the strip.
-                assert.doesNotMatch(clue, /cm-check/, `${where}: no answer above the fold`);
-                // The strip: the right call, each wrong call and its why; the
+                const kit = (s) => K.paper(s);   // what the kit does to every text it prints
+                // By its number: on a role's own card and on the shared sheet it
+                // stands at the question, on the case beside it.
+                assert.match(K.clueHtml(it, false, true), new RegExp(`<p class="cm-clue-h"><span class="cm-n">${it.n}</span> <span class="cm-clue-see">`), `${where}: its number`);
+                assert.doesNotMatch(K.clueHtml(it, true, false), /class="cm-n"/, where);
+                assert.ok(unescape(strip).startsWith(`${it.n}. ${unescape(it.label)}: ✓`), `${where}: its label, at the answer`);
+                // On a role's own card, and on the sheet the whole team shares.
+                for (const [clue, students] of [[K.clueHtml(it, false, true), 1], [K.clueHtml(it, true, true), 4]]) {
+                    assert.match(clue, new RegExp(`data-clue="${h.id}"`), `${where}: the clue block names its clue`);
+                    const head = /<p class="cm-clue-h">([\s\S]*?)<\/p>/.exec(clue)[1].replace(/<span class="cm-(n|clue-see|vchip)">[\s\S]*?<\/span>/g, '');
+                    assert.equal(head.trim(), '', `${where}: the number, the values and the word, no label`);
+                    // The comparison line, as the card shows it.
+                    assert.deepEqual(all(clue, 'cm-clue-obs'), [kit(fc.observed)], `${where}: you see`);
+                    assert.deepEqual(all(clue, 'cm-clue-exp'), [kit(fc.expected)], `${where}: expected`);
+                    // Step one: the question and its calls, as tick boxes, in order.
+                    assert.deepEqual(all(clue, 'cm-clue-q'), [kit(fc.question)], `${where}: question`);
+                    assert.deepEqual(all(clue, 'cm-clue-opt'), fc.options.map((o) => kit(o.label)), `${where}: calls`);
+                    assert.equal((clue.match(/class="cm-tick"/g) || []).length, fc.options.length * students, `${where}: a box per call for each student`);
+                    // Step two: the meaning, the sentence with its gap, the words.
+                    assert.deepEqual(all(clue, 'cm-cloze-gloss'), [kit(fc.cloze.gloss)], `${where}: meaning`);
+                    assert.deepEqual(all(clue, 'cm-cloze-pre'), [kit(fc.cloze.pre)], `${where}: sentence before the gap`);
+                    assert.deepEqual(all(clue, 'cm-cloze-post'), [kit(fc.cloze.post)], `${where}: sentence after the gap`);
+                    assert.equal((clue.match(/class="cm-gap"/g) || []).length, 1, `${where}: one gap`);
+                    assert.deepEqual(all(clue, 'cm-word'), fc.cloze.words.map((w) => kit(w.word)), `${where}: words`);
+                    assert.doesNotMatch(clue, /cm-check/, `${where}: no answer beside its question`);
+                }
+                // The answers: the right call, each wrong call and its why; the
                 // finished sentence and each wrong word and its why.
                 const okCall = fc.options.find((o) => o.ok);
                 const wrongCalls = fc.options.filter((o) => !o.ok);
@@ -189,10 +250,10 @@ test('PARITY: every clue the slip asks equals its scene config, in every languag
                 assert.deepEqual(all(strip, 'cm-check-why'), [...wrongCalls.map((o) => kit(o.why)), ...wrongWords.map((w) => kit(w.why))],
                     `${where}: every why, in order`);
                 assert.deepEqual(all(strip, 'cm-check-sentence'), [kit(fc.cloze.sentence)], `${where}: the finished sentence`);
-                // Nothing of the diagnosis, on either side of the fold.
+                // Nothing of the diagnosis, in the question or in the answer.
                 for (const l of ['en', 'el']) {
                     const d = (h.expectedDiagnosis && h.expectedDiagnosis[l]) || '';
-                    if (d) assert.ok(!unescape(clue + strip).includes(d), `${where}: the ${l} diagnosis is not printed`);
+                    if (d) assert.ok(!unescape(K.clueHtml(it, false, true) + strip).includes(d), `${where}: the ${l} diagnosis is not printed`);
                 }
                 checked++;
             });
@@ -201,7 +262,18 @@ test('PARITY: every clue the slip asks equals its scene config, in every languag
     assert.ok(checked >= 280, 'every clue in both languages: ' + checked);
 });
 
-test('a chip that names the gap\'s answer waits for the strip, as the card hides the word', () => {
+test('a clue without a place on the picture keeps its label and prompt at its question', () => {
+    // A ready station in the teacher's own copy, with a point of the teacher's
+    // beside the ready ones: the set then prints no number on the picture.
+    const st = STATIONS.find((s) => s.scenario.id === 'hvac-refrigeration-01');
+    const K = kitBuilders(st.scenario, st.loc, 'en', false);
+    const h = st.loc.content.hotspots[0];
+    const it = { n: 1, id: h.id, label: K.tlx(h.label), prompt: K.tlx(h.observationPrompt), judge: K.judgementOf(h), roles: null, vocab: null };
+    assert.ok(unescape(K.clueHtml(it, true, false)).includes(`${unescape(it.label)} — ${unescape(it.prompt)}`));
+    assert.ok(unescape(K.checkHtml(it)).startsWith('1. ✓'), 'and the answer goes by the number alone');
+});
+
+test('a chip that names the gap\'s answer waits for the answers, as the card hides the word', () => {
     // Week 0's stamp clue links "approval", the cloze's own answer.
     const st = STATIONS.find((s) => s.scenario.id === 'week0-ministry-01'
         && ((s.loc.content || {}).hotspots || []).some((h) => h.id === 'stavroulas_stamp'));
@@ -210,8 +282,8 @@ test('a chip that names the gap\'s answer waits for the strip, as the card hides
     const h = st.loc.content.hotspots.find((x) => x.id === 'stavroulas_stamp');
     const it = { n: 1, id: h.id, label: K.tlx(h.label), prompt: '', judge: K.judgementOf(h), roles: null, vocab: h.vocabularyLink };
     assert.ok(K.chipIsAnswer(it), 'the chip is the answer');
-    assert.doesNotMatch(K.clueHtml(it), /cm-vchip/, 'not above the fold');
-    assert.match(K.checkHtml(it), /cm-vchip/, 'on the strip');
+    for (const shared of [false, true]) assert.doesNotMatch(K.clueHtml(it, shared), /cm-vchip/, 'not beside the question');
+    assert.match(K.checkHtml(it), /cm-vchip/, 'with the answer');
     // Any other chip stays with its clue.
     const other = st.loc.content.hotspots.find((x) => x.vocabularyLink && x.id !== 'stavroulas_stamp');
     const it2 = { n: 2, id: other.id, label: K.tlx(other.label), prompt: '', judge: K.judgementOf(other), roles: null, vocab: other.vocabularyLink };
@@ -231,14 +303,14 @@ test('a Greek kit: the copied text in English, marked so; instructions, question
             // As plain data: the configs ran in a sandbox.
             const v = JSON.parse(JSON.stringify(SCENES[st.scenario.id][st.loc.id].visuals[h.id]));
             const where = `${st.scenario.id}/${h.id}`;
-            const en = (x) => K.deAR(CJ.pick(x, 'en'));
-            const el = (x) => K.deAR(CJ.pick(x, 'el'));
+            const en = (x) => K.paper(CJ.pick(x, 'en'));
+            const el = (x) => K.paper(CJ.pick(x, 'el'));
             const it = { n: idx + 1, id: h.id, label: K.tlx(h.label), prompt: K.tlx(h.observationPrompt), judge: K.judgementOf(h), roles: null, vocab: h.vocabularyLink || null };
             const clue = K.clueHtml(it);
             const strip = K.checkHtml(it);
             const right = v.note.options.find((o) => o.ok);
             // English: the words to circle, the sentence around the gap, the
-            // finished sentence and every wrong word on the strip.
+            // finished sentence and every wrong word among the answers.
             assert.deepEqual(all(clue, 'cm-word'), v.note.options.map((o) => en(o.word)), `${where}: the words, in English`);
             assert.deepEqual([all(clue, 'cm-cloze-pre')[0], all(clue, 'cm-cloze-post')[0]], [en(v.note.pre), en(v.note.post)], `${where}: the sentence, in English`);
             assert.deepEqual(all(strip, 'cm-check-sentence'), [en(v.note.pre) + en(right.word) + en(v.note.post)], `${where}: the finished sentence, in English`);
@@ -272,14 +344,12 @@ test('a Greek kit: the copied text in English, marked so; instructions, question
     assert.ok(differs >= 140, 'the rule matters: the configs author Greek sentences and words (' + differs + ')');
 });
 
-test('a check page holds every clue its role sees, by the AR arm\'s own predicate', () => {
+test('a role\'s card asks the clues that are its own to see, by the AR arm\'s own predicate', () => {
     const body = code(GEN);
     assert.match(body, /const armCondition = symmetric \? 'PAPER_SYMMETRIC' : 'PAPER_ASYMMETRIC';/);
     assert.match(body, /window\.ARHotspots\.isVisibleTo\(\{ roleVisibility: it\.roles \|\| \[\] \}, role, armCondition\)/);
-    const pages = body.indexOf('const checkPages = CM_ROLE_ORDER.map(role => {');
-    assert.ok(pages > 0, 'one check page per role');
-    assert.match(body.slice(pages, pages + 200), /const clueItems = items\.filter\(it => it\.judge && sees\(it, role\)\);/,
-        'clues with a judgement: every one the role sees, shared ones included');
+    assert.match(body, /const judged = items\.filter\(it => it\.judge\);/, 'clues with a judgement');
+    assert.match(body, /const own = judged\.filter\(it => it\.roles && sees\(it, role\)\);/, 'and of these the ones not every role sees; the case asks the others');
     // The predicate the generator relies on, as js/ar-hotspots.js defines it.
     const src = readSource(resolve(REPO, 'ar-app/js/ar-hotspots.js'), 'utf8');
     const ctx = withMV(vm.createContext({ window: {}, document: { querySelectorAll: () => [] }, console }));
@@ -288,70 +358,51 @@ test('a check page holds every clue its role sees, by the AR arm\'s own predicat
     const AH = ctx.window.ARHotspots || ctx.ARHotspots;
     assert.ok(AH && typeof AH.isVisibleTo === 'function', 'ARHotspots.isVisibleTo loads');
     assert.equal(AH.isVisibleTo({ roleVisibility: ['navigator', 'critic'] }, 'critic', 'PAPER_ASYMMETRIC'), true,
-        'a two-role clue reaches the second role too (it used to print on roles[0]\'s slip only)');
+        'a two-role clue reaches the second role too (it used to print on the first role\'s slip only)');
     assert.equal(AH.isVisibleTo({ roleVisibility: ['navigator', 'critic'] }, 'narrator', 'PAPER_ASYMMETRIC'), false);
     assert.equal(AH.isVisibleTo({ roleVisibility: [] }, 'narrator', 'PAPER_ASYMMETRIC'), true, 'a shared clue reaches every role');
     assert.equal(AH.isVisibleTo({ roleVisibility: ['navigator'] }, 'critic', 'PAPER_SYMMETRIC'), true, 'symmetric: every clue, every role');
-    // The mat's tag names every role whose slip carries the point.
+    // The case names every role whose card carries the point.
     assert.match(body, /const roleTag = \(roles\) => \(roles \|\| \[\]\)\.filter\(\(r\) => CM_ROLE_META\[r\]\)/);
     assert.match(body, /\.join\(' · '\);/);
 });
 
-test('the mat lists number, label and prompt; a judged clue\'s chip goes to the slips', () => {
-    const body = code(GEN);
-    const at = body.indexOf('const evidenceHtml = items.map(item => {');
-    assert.ok(at > 0);
-    const shared = body.slice(at, body.indexOf('cm-ev-gated', at));
-    assert.match(shared, /<b>\$\{item\.label\}<\/b>\$\{item\.prompt \? `<p>\$\{item\.prompt\}<\/p>` : ''\}\$\{item\.judge \? '' : chipFor\(item\)\}/);
+test('the answers stand upside down, each headed by the rule: answer first, then turn the page', async () => {
+    assert.match(HUB, /\.cm-check \{[^}]*transform: rotate\(180deg\);/);
+    const words = new Function(`return (${liftConstExpression(HUB, 'CM_LABELS')});`)();
+    const raw = catalogue().find((s) => s.id === 'hvac-refrigeration-01');
+    for (const lang of ['en', 'el']) {
+        const divided = await printSet(raw, { lang });
+        const shared = await printSet(raw, { lang, mechanism: 'SYMMETRIC' });
+        const heads = (html) => blocks(html, /<div class="cm-check[ "][^>]*>/g).map((b) => textOf(b).slice(0, 60));
+        const first = (html, key) => assert.ok(heads(html).every((h) => h.startsWith(textOf(words[key][lang]).slice(0, 60))) && heads(html).length > 0, `${lang} ${key}: ${heads(html)}`);
+        first(sheetOf(divided, 'case', 1).html, 'answersTeam');
+        first(cardOf(divided, 1, 'critic').back, 'answersCard');
+        first(sheetOf(shared, 'evidence', 1, 'back').html, 'answersBack');
+    }
+    // The rule in the words themselves: both steps, in order.
+    for (const key of ['answersTeam', 'answersCard', 'answersBack']) {
+        assert.match(words[key].en, /first/i, key);
+        assert.match(words[key].el, /[Ππ]ρώτα/, key);
+    }
 });
 
-test('the strip is upside down, below a dotted, labelled fold line, at the check page\'s foot', () => {
-    assert.match(HUB, /\.cm-check \{ transform: rotate\(180deg\); \}/);
-    assert.match(HUB, /\.cm-fold \{ margin-top: auto; border-top: 1\.3px dotted #18222e;/,
-        'dotted, not dashed like the cut lines, and pushed to the foot');
-    const body = code(GEN);
-    assert.match(body, /<div class="cm-fold"><span>\$\{L\('foldHere'\)\}<\/span><\/div>\s*<div class="cm-check"><h5>\$\{L\('checkHead'\)\}<\/h5>/);
-});
-
-test('layout (b): a check page per role, a page each; the slips four to a sheet; the counts set by arm and paper', () => {
-    const body = code(GEN);
-    // The check pages: one per A4 sheet, two per A3, in the slips' print run
-    // (data-cm="slips", data-part="checks"), with a label of their own.
-    assert.match(body, /const perCheckSheet = paper === 'a3' \? 2 : 1;/);
-    assert.match(body, /<div class="cm-sheet" data-cm="slips" data-station="\$\{i \+ 1\}" data-part="checks">/);
-    assert.match(body, /<div class="cm-checks-grid">\$\{checkPages\.slice\(k, k \+ perCheckSheet\)\.join\(''\)\}<\/div>/);
-    assert.match(body, /KIT_SHEET_LABELS\[part \|\| kind\]/);
-    assert.match(body, /checks: L\('kitChecks'\)/);
-    // No judgement on a slip any more: its text is the brief model's (tests/unit/paper-slip-brief-parity.test.mjs).
-    const slips = body.slice(body.indexOf('const slips = CM_ROLE_ORDER.map(role => {'), body.indexOf('const checkPages = CM_ROLE_ORDER.map'));
-    assert.doesNotMatch(slips, /clueHtml|checkHtml|cm-fold/, 'the slips hold no judgement');
-    // Four to a sheet; a symmetric card, the whole team brief, a page (two per A3).
-    assert.match(body, /const perSlipSheet = symmetric \? \(paper === 'a3' \? 2 : 1\) : 4;/);
-    assert.match(body, /<div class="cm-slips-grid\$\{symmetric \? ' cm-slips-full' : ''\}">/);
-    assert.match(HUB, /\.cm-a4 \.cm-slips-grid\.cm-slips-full \{ grid-template-columns: 1fr; \}/);
-    // Nothing in the counts reads the text: no length, no measuring.
-    assert.doesNotMatch(body.slice(body.indexOf('const perSlipSheet'), body.indexOf('const perSlipSheet') + 60), /length \/|\.length\s*[<>]/);
-});
-
-test('every new label is bilingual, and the Greek speaks to one student', () => {
+test('the paper uses the card\'s own words for step two, and one student\'s card speaks to one student', () => {
     const CM_LABELS = new Function(`return (${liftConstExpression(HUB, 'CM_LABELS')});`)();
-    for (const key of ['clueHead', 'seeNow', 'seeExp', 'clozeMeans', 'clozeCircle', 'foldHere', 'checkHead', 'kitGuideCheck',
-        'checksTitle', 'checksCut', 'checksCutA3', 'kitChecks', 'allJobs', 'yourRole', 'kitLoadFailed']) {
+    for (const key of ['clueHead', 'seeNow', 'seeExp', 'clozeMeans', 'clozeCircle', 'answersTeam', 'answersCard', 'answersBack', 'allJobs']) {
         assert.ok(CM_LABELS[key] && CM_LABELS[key].en, key + ' has English');
         assert.match(CM_LABELS[key].el || '', /[Ͱ-Ͽ]/, key + ' has Greek');
     }
-    assert.equal(CM_LABELS.checkHead.en, 'Tick first. Then fold back and check.', 'the spec\'s heading');
-    // The card's own words for step two.
-    assert.equal(CM_LABELS.clozeMeans.en, 'Choose the word that means:');
-    assert.equal(CM_LABELS.clozeMeans.el, 'Διάλεξε τη λέξη που σημαίνει:');
-    for (const key of ['clueHead', 'clozeMeans', 'clozeCircle', 'foldHere', 'checkHead', 'yourRole']) {
-        assert.doesNotMatch(CM_LABELS[key].el, /(ε|ά|ί)(τε|στε)\b/, key + ': no polite plural to a single student');
+    // On the case the same words stand for the whole team, one student at a time.
+    assert.match(CM_LABELS.clozeMeans.en, /^(Choose|Circle) the word that means:?$/);
+    assert.match(CM_LABELS.clozeMeans.el, /λέξη που σημαίνει:?$/);
+    for (const key of ['clueHead', 'clozeMeans', 'clozeCircle', 'answersCard']) {
+        assert.doesNotMatch(CM_LABELS[key].el, /(ε|ά|ί)(τε|στε)(?![Ͱ-Ͽ])/, key + ': no polite plural to a single student');
     }
-    // Capitals as written, without the tonos (the print window sets no language).
-    for (const key of ['foldHere', 'checksTitle', 'allJobs', 'yourRole']) {
-        const el = CM_LABELS[key].el;
-        assert.equal(el, el.toUpperCase(), key + ': written in capitals');
-        assert.doesNotMatch(el, /[ΆΈΉΊΌΎΏ]/, key + ': Greek capitals carry no accent');
+    // Capitals as written, without the tonos; what the styling capitalises is
+    // marked with its language, which drops it.
+    for (const [key, v] of Object.entries(CM_LABELS)) {
+        for (const word of String(v.el).match(/[Ͱ-Ͽ]{3,}/g) || []) if (word === word.toUpperCase()) assert.doesNotMatch(word, /[ΆΈΉΊΌΎΏ]/, `${key}: ${word}`);
     }
 });
 

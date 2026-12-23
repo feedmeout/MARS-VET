@@ -596,7 +596,7 @@ async function t5(p, browser) {
     }
 }
 
-/** T6: the printable station kit for the Tourism week-4 scenario. */
+/** T6: the printed station set for the Tourism week-4 scenario. */
 async function t6(p) {
     const { page } = p;
     await page.locator('nav.tab-nav').getByRole('button', { name: 'Content Library' }).click();
@@ -611,31 +611,29 @@ async function t6(p) {
     const label = 'Week 4 · The Season Handover: Summer to Winter Transition';
     await expect(cards.locator('#cards-scenario-select optgroup[label="Tourism & Hospitality"] option', { hasText: label })).toHaveCount(1);
     await cards.locator('#cards-scenario-select').selectOption({ label });
-    await cards.getByRole('button', { name: 'Generate Printable Cards' }).click();
+    // Its pages show at once: four sides for each of the two stations, and the two of the teacher's sheet.
     const preview = page.locator('#physical-cards-output .cm-sheet');
-    await expect(preview.first()).toBeVisible({ timeout: 20_000 });
-    const sheets = await preview.count();
-    expect(sheets).toBeGreaterThan(0);
+    await expect(preview).toHaveCount(10, { timeout: 20_000 });
+    await expect(preview.first()).toBeVisible();
     await expect(page.locator('#physical-cards-output')).toContainText('The Season Handover');
     await page.evaluate(() => document.getElementById('cards-section').scrollIntoView({ block: 'start' }));
     await shot(page, p.order, 'T6-print-kit');
 
-    // The print window: print() is stubbed so the run does not block on a dialog.
-    await page.context().addInitScript(() => {
-        window.print = () => { window.__pxPrinted = (window.__pxPrinted || 0) + 1; };
+    // print() is stubbed so the run does not block on a dialog. The team's
+    // sides print from the page itself, and nothing else on it does.
+    await page.evaluate(() => {
+        window.print = () => { window.__pxPrinted = (window.__pxPrinted || 0) + 1; window.dispatchEvent(new Event('beforeprint')); };
     });
-    const [popup] = await Promise.all([
-        page.waitForEvent('popup'),
-        cards.getByRole('button', { name: 'Print whole kit' }).click(),
-    ]);
-    await popup.waitForLoadState('domcontentloaded');
-    // "(Paper Conditions)" only in research mode (item 2); see the tab above.
-    await expect(popup).toHaveTitle(/^MARS-VET Station Case Mats( \(Paper Conditions\))?$/);
-    await expect(popup.locator('.cm-sheet')).toHaveCount(sheets);
-    await expect(popup.locator('body')).toContainText('The Season Handover');
-    await expect.poll(() => popup.evaluate(() => window.__pxPrinted || 0), { timeout: 10_000 }).toBeGreaterThan(0);
-    await shot(popup, p.order, 'T6-print-window');
-    await popup.close();
+    await cards.getByRole('button', { name: 'Print the team sheets' }).click();
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.evaluate(() => window.__pxPrinted)).toBe(1);
+    await expect(page).toHaveTitle(/^MARS-VET · .*The Season Handover/);
+    await expect(preview.filter({ visible: true })).toHaveCount(8);
+    await expect(page.locator('nav.tab-nav')).toBeHidden();
+    await shot(page, p.order, 'T6-printed-sides');
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await page.emulateMedia({ media: null });
+    await expect(page.locator('nav.tab-nav')).toBeVisible();
 }
 
 /** T7 (optional, after the six): the class's leaderboard scoring set to Collaboration first. */

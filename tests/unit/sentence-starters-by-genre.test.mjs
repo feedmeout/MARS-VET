@@ -175,7 +175,7 @@ test('4. offered and opened at the same levels as before, eight, in every condit
 test('5. the printed report sheet carries the same list, at both levels', () => {
     const HUB = hubSource();
     const GEN = liftFunction(HUB, 'generateCaseMats').body;
-    assert.match(liftConstExpression(HUB, 'CM_LABELS'), /starters: +\{ en: 'SENTENCE STARTERS', el: 'ΓΙΑ ΝΑ ΞΕΚΙΝΗΣΕΤΕ' \}/);
+    assert.match(liftConstExpression(HUB, 'CM_LABELS'), /starters: +\{ en: 'Sentence starters', el: 'Φράσεις για να ξεκινήσετε' \}/);
     const esc = liftFunction(HUB, 'mcV2Escape').text;
     const panelAt = GEN.indexOf('${taskStarters.length ?');
     assert.ok(panelAt > 0, 'the report sheet has the panel');
@@ -184,6 +184,7 @@ test('5. the printed report sheet carries the same list, at both levels', () => 
         `${esc}
         const tl = ${liftConstExpression(GEN, 'tl')};
         const L = (k) => k;
+        const enLang = ${liftConstExpression(GEN, 'enLang')};
         const taskStarters = ${liftConstExpression(GEN, 'taskStarters')};
         return ${panel};`);
     const MV = loadMV();

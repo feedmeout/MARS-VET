@@ -28,6 +28,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource, appSource, hubSource } from './source.mjs';
+import { printSet, catalogue, sheetOf } from './print-set.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -303,12 +304,14 @@ test('the copy names the pairs, in English and Greek, and no longer drops the Cr
     assert.match(appSource(), /_teamSizeRange\(\) \{[\s\S]{0,400}getAllowedSizes\(\)/);
 });
 
-test('the print kit tells the teacher who holds two cards', () => {
-    const HUB = hubSource();
-    const at = HUB.indexOf('kitGuidePairs:');
-    assert.notEqual(at, -1);
-    const line = HUB.slice(at, HUB.indexOf('\n', at));
-    assert.match(line, /en: 'Teams of 3: one student holds the Navigator AND Narrator cards/);
-    assert.match(line, /el: 'Ομάδες των 3:/);
-    assert.match(HUB, /<li>\$\{L\('kitGuidePairs'\)\}<\/li>/, 'printed in the kit\'s "who gets what" panel');
+test('the printed set tells the teacher who takes two roles', async () => {
+    // On the teacher's sheet, for the cards and for the set that is the same for all.
+    const scenario = catalogue().find((s) => s.id === 'tourism-01');
+    for (const [mechanism, en, el] of [
+        ['ASYMMETRIC', '3 students: one holds the Navigator and the Narrator, the other two hold one card each. Each week a different student holds two.', /3 μαθητές: ένας κρατά τον Πλοηγό και τον Αφηγητή/],
+        ['SYMMETRIC', '3 students: one is the Navigator and the Narrator, the other two have one role each. Each week a different student has two.', /3 μαθητές: ένας είναι Πλοηγός και Αφηγητής/],
+    ]) {
+        assert.ok(sheetOf(await printSet(scenario, { mechanism }), 'teacher').text.includes(en), mechanism);
+        assert.match(sheetOf(await printSet(scenario, { mechanism, lang: 'el' }), 'teacher').text, el, mechanism);
+    }
 });

@@ -15,10 +15,10 @@
  *      the student carries to the report.
  *
  * The printed kit (hub.html, generateCaseMats) asks the same two things on
- * each role's slip, with the answers on a fold-back strip. This module reads the content for it out of the
- * scene configs (js/ar-scenes/*.js, which self-register into
- * window.AR_SCENES), so the slip and the card take every string from the same
- * place. The scene viewer keeps its own reading; this is the paper side's.
+ * the team's sheets, with the answers printed upside down. This module reads
+ * the content for it out of the scene configs (js/ar-scenes/*.js, which
+ * self-register into window.AR_SCENES), so the paper and the card take every
+ * string from the same place. The scene viewer keeps its own reading; this is the paper side's.
  *
  * Pure: no DOM, no network. The kit loads the configs (they register
  * themselves and call nothing else, so they need no ar-overlay.js) and this
@@ -32,7 +32,7 @@
  *   'call' for the judgement and 'cloze' for the words, since the configs
  *   list the right option first at nearly every clue. forClue orders both
  *   lists through it with the same keys (the kit loads it with the configs),
- *   so the slip prints the card's order; without it, the authored order.
+ *   so the paper prints the card's order; without it, the authored order.
  *   Each option carries its `ok`, so the answers are named by their text in
  *   any order.
  *
@@ -42,11 +42,15 @@
  *   differently, so `observed` below is the value the card shows, not the
  *   config's `observed` field as such.
  *
+ *   The clue's name. The card calls a clue by its number and never by its
+ *   label, "the answer the student is there to find" (ar-overlay.js ringName).
+ *   So the kit prints the number, on the picture and at the question, and the
+ *   label with the answers. placeOf gives the number and its place.
+ *
  *   Language. A field is { en, el }; the card picks the language asked for,
- *   then English, then Greek (pick). So does forClue, with one rule on top
- * on top: in Greek, what a student
- *   copies into the report stays in English, the report's language
- *   (REPORT_LANG). So the cloze's words, the sentence around the gap, the
+ *   then English, then Greek (pick). So does forClue, with one rule on top:
+ *   in Greek, what a student copies into the report stays in English, the
+ *   report's language (REPORT_LANG). So the cloze's words, the sentence around the gap, the
  *   right word, the finished sentence and the term are English in every
  *   language; the question, its calls, every `why`, the word's meaning
  *   (gloss) and the observed and expected values are the instructions and
@@ -75,6 +79,12 @@
  *
  *   `locId` is the location's id or its index: each config registers under
  *   both. `scenes` defaults to window.AR_SCENES; tests pass their own.
+ *
+ *   placeOf(scenarioId, locId, hotspotId[, scenes]) -> { order, x, y }
+ *   where the scene's ring for the clue stands on the station's picture
+ *   (ar-overlay.js buildFaults: `anchor` moved by `ringOff`), in percent of
+ *   the picture, and the rank its number comes from (`order`); null when the
+ *   clue has no ring.
  *
  *   configSrc(scenarioId, locId) is the path of a built-in scene config, for
  *   the kit to load.
@@ -156,12 +166,20 @@
         };
     }
 
+    function placeOf(scenarioId, locId, hotspotId, scenes) {
+        var v = visualsFor(scenarioId, locId, hotspotId, scenes);
+        if (!v || !v.anchor || !(v.order > 0)) return null;
+        var space = (scenes || root.AR_SCENES)[scenarioId][locId].coordinateSpace || { width: 1200, height: 800 };
+        var off = v.ringOff || { x: 0, y: 0 };
+        return { order: v.order, x: (v.anchor.x + off.x) / space.width * 100, y: (v.anchor.y + off.y) / space.height * 100 };
+    }
+
     function configSrc(scenarioId, locId) {
         return 'js/ar-scenes/' + encodeURIComponent(String(scenarioId)) + '_'
             + encodeURIComponent(String(locId)) + '.js';
     }
 
-    var api = { forClue: forClue, configSrc: configSrc, pick: pick, REPORT_LANG: REPORT_LANG };
+    var api = { forClue: forClue, placeOf: placeOf, configSrc: configSrc, pick: pick, REPORT_LANG: REPORT_LANG };
     root.MARSVET_ClueJudgement = api;
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
 }(typeof window !== 'undefined' ? window : globalThis));

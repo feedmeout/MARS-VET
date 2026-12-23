@@ -98,7 +98,7 @@ test('3. the comment states the catalogue total and credits the pooled corpus wi
     assert.ok(m, 'the gap comment must still sit on the lookup');
     const c = counts();
     assert.equal(Number(m[2]), c.total, 'the total must match the catalogue');
-    assert.match(comment, new RegExp(`${word(c.crossStation.length)} more resolve only in the scenario's OTHER station, which the pooled corpus below covers`),
+    assert.match(comment, new RegExp(`${word(c.crossStation.length)} more resolve only in the scenario's OTHER station, which the pooled corpus covers`),
         `the comment must credit the pooled corpus with the ${c.crossStation.length} cross-station links`);
     assert.equal(c.ownMiss - c.pooledMiss, c.crossStation.length, 'and those links are exactly the difference between the two counts');
 });

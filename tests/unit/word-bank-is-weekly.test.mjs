@@ -1,161 +1,70 @@
 /**
- * The word bank is printed in the WEEKLY run, not the "print once, reuse every week" run.
+ * A station's words are on that station's report, and nothing tells a teacher
+ * to keep them for another week.
  *
- * The printed kit has two runs, taken from the kit's own assembly guide:
+ * The weeks teach almost no word twice. Measured over the shipped catalogue,
+ * terms shared with week 1:
  *
- *   Print ONCE per class (reusable): "The ROLE DECK + WORD BANK sheet. Cut the four role cards and the four word-bank quarters, laminate if you can, and reuse them
- *   every week."
+ *     hvac    01->02  0/10   01->03  0/10   01->04  0/8    01->05  0/16   01->06  0/16
+ *     tourism 01->02  0/16   01->03  0/16   01->04  1/16   01->05  1/16   01->06  0/16
  *
- * The role cards are genuinely reusable: the four roles never change. The word bank is not: kitVocab is pooled from the SELECTED SCENARIO's locations, and the
- * scenarios' vocabularies are almost disjoint. Measured over the shipped catalogue, terms shared with week 1:
- *
- *     hvac    01->02  0/8    01->03  0/8    01->04  0/8
- *     tourism 01->02  0/16   01->03  0/16   01->04  1/16
- *             01->05  1/16   01->06  0/16
- *
- * So a teacher who follows the instruction would hand their paper teams week 1's terms for the whole six-week study and none of the other ~40-80. The AR arm gets
- * each week's terms through its vocabulary popups, so that would be a content difference along the study's medium variable (the same shape as decision points
- * missing from the same kit).
- *
- * The word bank is therefore on its own sheet in the WEEKLY run. The physical design is unchanged: the quarters are cut out and tucked into the laminated role
- * cards' pockets, as the guide says, and the cards are not reprinted with them. This is a deliberate trade against a standalone near-blank page: one third of an A4
- * per team per week is the price of the paper arm having the week's vocabulary at all.
+ * The first kit printed one list for the whole scenario on the sheet its guide
+ * said to laminate and use every week, which handed paper teams week 1's words
+ * for the whole course; the AR arm has each week's words in its cards. A list on
+ * a page of its own followed, cut into four, a quarter in each student's hand.
+ * The set prints each station's words beside the form the team writes in, all of
+ * them, for all four (tests/unit/print-set-four-sides.test.mjs checks them
+ * one by one).
  *
  * Run via:  cd tests && npm run test:unit
  */
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
-import { readSource, hubSource } from './source.mjs';
+import { hubSource, repoSource, fn } from './source.mjs';
+import { liftConstExpression } from '../../scripts/prescene-sources.mjs';
+import { catalogue, normalized, printSet, all, labels } from './print-set.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const repo = resolve(here, '..', '..');
-const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
-
-function loadCatalogue() {
-    const ctx = {
-        console: { log() {}, warn() {}, error() {} },
-        Object, Array, String, Number, JSON, Math, Date, module: undefined,
-    };
-    ctx.window = ctx;
-    vm.createContext(ctx);
-    for (const f of ['ar-app/scenarios-shared.js', 'ar-app/scenarios-hvac.js',
-                     'ar-app/scenarios-tourism.js']) {
-        vm.runInContext(read(f), ctx, { filename: f });
-    }
-    return ctx.window.SCENARIOS_DATA;
-}
-const DATA = loadCatalogue();
+// The older stories keep their words elsewhere in the data; the repair the hub runs first puts them in place.
+const SCENARIOS = catalogue().map(normalized);
 const tl = (o) => (typeof o === 'string' ? o : ((o && (o.en || o.el)) || ''));
+const termsOf = (locations) => new Set((locations || []).flatMap((loc) => (((loc.content || {}).vocabulary) || []).map((v) => tl(v.term).toLowerCase()).filter(Boolean)));
 
-/** The kit's pooled vocabulary for one scenario — the same pooling hub.html does. */
-function kitVocab(scenario) {
-    const terms = new Set();
-    (scenario.locations || []).forEach((loc) => {
-        (((loc.content || {}).vocabulary) || []).forEach((v) => {
-            const t = tl(v.term);
-            if (t) terms.add(t.toLowerCase());
-        });
-    });
-    return terms;
-}
-
-/** CM_SUBSETS, read out of the page rather than restated here. */
-function subsets() {
-    const at = HUB.indexOf('const CM_SUBSETS = {');
-    assert.notEqual(at, -1, 'CM_SUBSETS must still exist');
-    const body = HUB.slice(at, HUB.indexOf('};', at));
-    const pick = (name) => {
-        const m = body.match(new RegExp(name + ":\\s*\\[([^\\]]*)\\]"));
-        assert.ok(m, `${name} run must be a literal list`);
-        return m[1].split(',').map((s) => s.trim().replace(/^'|'$/g, '')).filter(Boolean);
-    };
-    return { once: pick('once'), week: pick('week') };
-}
-
-test('the premise — each week teaches different words', () => {
-    for (const key of Object.keys(DATA)) {
-        const list = (DATA[key].scenarios || []).filter((s) => s.week >= 1);
+test('the premise: each week teaches different words', () => {
+    let compared = 0;
+    for (const sector of ['hvac', 'tourism']) {
+        const list = SCENARIOS.filter((s) => s.id.startsWith(sector) && s.week >= 1);
         const base = list.find((s) => s.week === 1);
-        if (!base || list.length < 3) continue;
-        const baseTerms = kitVocab(base);
-        assert.ok(baseTerms.size >= 8, `${key} week 1 should carry a real bank`);
+        const baseTerms = termsOf(base.locations);
+        assert.ok(baseTerms.size >= 8, `${sector} week 1 carries its words`);
         for (const s of list) {
-            if (s.week === 1) continue;
-            const terms = kitVocab(s);
-            if (!terms.size) continue;                    // hvac 05/06 author none
+            const terms = termsOf(s.locations);
+            if (s === base || !terms.size) continue;
             const shared = [...terms].filter((t) => baseTerms.has(t)).length;
-            assert.ok(shared <= 1,
-                `${s.id}: week 1's bank covers ${shared}/${terms.size} of it — if the `
-                + 'vocabulary ever becomes shared across weeks, a reusable bank is fine again');
+            assert.ok(shared <= 1, `${s.id}: week 1's words cover ${shared}/${terms.size} of it`);
+            compared++;
         }
     }
+    assert.ok(compared >= 9, 'weeks compared: ' + compared);
 });
 
-test('the word bank prints in the WEEKLY run', () => {
-    const { once, week } = subsets();
-    assert.ok(week.includes('wordbank'), 'it changes every week, so it prints every week');
-    assert.ok(!once.includes('wordbank'), 'and it is not part of the laminate-once run');
+test('a team has each station\'s words whole, on its own report, and no list to cut up or keep', async () => {
+    for (const s of SCENARIOS) {
+        const set = await printSet(s, {});
+        s.locations.forEach((loc, i) => {
+            const report = set.find((x) => x.kind === 'report' && x.station === i + 1);
+            const printed = all(report.html, 'cm-wbterm').map((t) => t.split(' — ')[0].toLowerCase());
+            assert.deepEqual(printed, [...termsOf([loc])], `${s.id} station ${i + 1}`);
+        });
+        assert.ok(!set.some((x) => /^(wordbank|deck|guide)$/.test(x.kind)), s.id);
+    }
 });
 
-test('the role deck stays reusable', () => {
-    // The four roles never change. Reprinting the cards weekly is the waste
-    // the fix removed, and the word-bank move must not put it back.
-    const { once, week } = subsets();
-    assert.ok(once.includes('deck'));
-    assert.ok(!week.includes('deck'));
-});
-
-test('the word bank is its own sheet, not folded back into the deck', () => {
-    assert.match(HUB, /<div class="cm-sheet" data-cm="wordbank">/,
-        'a run can only include or exclude whole sheets');
-    const deckAt = HUB.indexOf('<div class="cm-sheet" data-cm="deck">');
-    assert.notEqual(deckAt, -1);
-    const deck = HUB.slice(deckAt, HUB.indexOf('`);', deckAt));
-    assert.ok(!/wordBankHtml/.test(deck),
-        'the deck sheet must no longer carry the bank');
-});
-
-test('every sheet type still lands in a run', () => {
-    // The guard the fix wrote against exactly the kind of addition a new sheet is.
-    const markers = new Set(
-        (HUB.match(/data-cm="(\w+)"/g) || []).map((m) => m.replace(/data-cm="|"/g, '')));
-    const known = new Set([...subsets().once, ...subsets().week]);
-    for (const m of markers) assert.ok(known.has(m), `sheet type "${m}" is in neither run`);
-});
-
-test('the new sheet is numbered and labelled like the others', () => {
-    // The footer reads "SHEET n / total · what it is" so a shuffled stack can
-    // be re-sorted. A sheet with no label prints a bare number.
-    assert.match(HUB, /wordbank: L\('kitWordBank'\)/);
-    assert.match(HUB, /kitWordBank:\s*\{ en: '[^']+', el: '[^']*[Ͱ-Ͽ][^']*' \}/,
-        'and the label is bilingual, like every other kit label');
-});
-
-test('the assembly guide no longer promises a reusable word bank', () => {
-    const once = HUB.match(/kitGuideOnce:\s*\{ en: '([^']+)'/);
-    assert.ok(once, 'the once-run guidance must still exist');
-    assert.ok(!/WORD BANK/.test(once[1]),
-        'the once run is the role deck alone now');
-    assert.match(once[1], /ROLE DECK/);
-    const week = HUB.match(/kitGuideWeek:\s*\{ en: '([^']+)'/);
-    assert.ok(week, 'the weekly guidance must still exist');
-    assert.match(week[1], /WORD BANK/,
-        'and the weekly run has to tell the teacher the bank is in it');
-    // Greek teachers get the same instruction, not a stale one. The kit's own
-    // term for the bank is ΤΡΑΠΕΖΑ ΛΕΞΕΩΝ (see the `wordBank` label), so that
-    // is what the guide has to say — matching on ΛΕΞΙΛΟΓΙΟ would be asserting
-    // against a word the sheet does not use.
-    const onceEl = HUB.match(/kitGuideOnce:\s*\{ en: '[^']+', el: '([^']+)'/);
-    const weekEl = HUB.match(/kitGuideWeek:\s*\{ en: '[^']+', el: '([^']+)'/);
-    assert.ok(onceEl, 'EL once-run guidance must exist');
-    assert.ok(!/ΚΑΡΤΕΣ ΡΟΛΩΝ \+ ΛΕΞΙΛΟΓΙΟ/.test(onceEl[1]),
-        'EL once-run must stop naming the bank as part of the laminated sheet');
-    assert.ok(weekEl && /ΤΡΑΠΕΖΑ ΛΕΞΕΩΝ/.test(weekEl[1]), 'EL weekly run gains it');
-    assert.match(HUB, /wordBankNote:\{ en: '[^']+', el: '[^']*[Ͱ-Ͽ][^']*' \}/,
-        'and the sheet itself carries a bilingual "reprint this weekly" note');
+test('no text of the set or of the hub tells a teacher to laminate or to reuse a sheet', () => {
+    const words = /laminat|reusable|reuse|πλαστικοποι|επαναχρησιμοποι/i;
+    assert.doesNotMatch(JSON.stringify(labels()), words, 'the sheets');
+    assert.doesNotMatch(fn(HUB, 'generateCaseMats') + liftConstExpression(HUB, 'CM_ROLE_META'), words, 'the generator');
+    const table = repoSource('ar-app/js/hub-i18n.js');
+    for (const m of table.matchAll(/'(hub\.(?:pm|help\.rc)\.[^']+)':\s*\{([\s\S]*?)\}/g)) assert.doesNotMatch(m[2], words, m[1]);
 });

@@ -26,7 +26,7 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { readSource, appSource, hubSource } from './source.mjs';
+import { readSource, appSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -55,13 +55,13 @@ test('1. the premise: the renderers really do fall back as described', () => {
     assert.ok(app.includes('${scenario.estimatedDuration || 45}'), 'student card fallback is 45');
     assert.ok(hub.includes('(scenario.estimatedDuration || 40)'), 'print kit fallback is 40');
     // The group size no longer comes from the catalogue: teams of two, three
-    // or four run in every arm, so the card and the kit print the platform's
-    // rule (TeamManager.getAllowedSizes) — "2–4" — and the catalogue's
-    // groupSize (still 3–4, cases 2 to 4) is not read for display. Updated
-    // from the renderers' old `groupSize` expressions.
+    // or four run in every arm, so the card prints the platform's rule
+    // (TeamManager.getAllowedSizes), "2–4", and the printed set's teacher page
+    // says who holds what in a team of each size
+    // (tests/unit/print-set-four-sides.test.mjs). The catalogue's groupSize
+    // (still 3–4, cases 2 to 4) is not read for display.
     assert.ok(app.includes('${this._teamSizeRange()}'), 'student card prints the platform rule');
-    assert.match(hub, /TeamManager\.getAllowedSizes\(\) : \[2, 3, 4\];\s*\n\s*return `\$\{Math\.min\(\.\.\.sizes\)\}–\$\{Math\.max\(\.\.\.sizes\)\} · `;/,
-        'the kit team-rules line prints the platform rule');
+    assert.doesNotMatch(fn(hub, 'generateCaseMats'), /groupSize/, 'and the printed set does not read it');
 });
 
 test('2. every scenario declares estimatedDuration, groupSize and targetLevel', () => {

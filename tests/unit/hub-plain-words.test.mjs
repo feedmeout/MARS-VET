@@ -132,7 +132,7 @@ test('the Greek print kit names the hub\'s labels as they appear on screen', () 
     // Greek tabs, «Οι τάξεις μου → Βαθμολόγηση», as hub-i18n.js names them, not
     // to "My Classes → Grading".
     assert.doesNotMatch(HUB, /στον κόμβο \(My Classes → Grading\)/);
-    assert.equal((HUB.match(/στον χώρο εκπαιδευτικού \(Οι τάξεις μου → Βαθμολόγηση\)/g) || []).length, 2);
+    assert.equal((HUB.match(/στον χώρο εκπαιδευτικού \(Οι τάξεις μου → Βαθμολόγηση\)/g) || []).length, 1, 'the observer sheet');
     const t = table();
     assert.equal(t['hub.nav.myClasses'].el, 'Οι τάξεις μου');
     assert.equal(t['hub.mc.tab.grading'].el, 'Βαθμολόγηση');

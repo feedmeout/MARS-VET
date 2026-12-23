@@ -12,8 +12,8 @@
  *     forStation(location, lang)     ->  { line, order }
  *
  * The role card and the shared team brief (js/briefing-v3.js) are drawn from
- * these objects, and the printed slips are to take their text from the same
- * calls (plan addendum 3.1b), so the card and the slip cannot drift apart.
+ * these objects, and the printed set takes its text from the same calls (plan
+ * addendum 3.1b), so the screen and the paper cannot drift apart.
  *
  * Text is returned as authored, trimmed, never cut: a teacher's long text is
  * shown in full. Nothing here escapes HTML; the renderers do, at the sink.
@@ -165,7 +165,7 @@
         // Printed once: in 56 of the catalogue's 120 role cards (English) the
         // scene line was the clue itself, or a part of it, so the card read it
         // twice. The clue stays: it is what the
-        // student tells, and what the printed slip carries. No card has a
+        // student tells, and what the printed card carries. No card has a
         // scene line that holds more than its clue, so nothing is lost.
         if (sameText(scene, clueText)) scene = '';
         // The witness line too: in

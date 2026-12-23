@@ -100,7 +100,7 @@ test('pre-fix scenes stay readable, and are tried SECOND', () => {
     // once a teacher re-publishes, their own copy wins for their own classes.
     const body = code(CS);
     assert.match(body, /function legacyDocIdFor\(scenarioId, locationId\) \{/);
-    const at = body.indexOf('function getForLocation');
+    const at = body.indexOf('function readForLocation');
     const fn = body.slice(at, at + 1400);
     // Compare the two LOOKUPS, not any mention — the cache key names the
     // legacy id first and would otherwise win the comparison.
