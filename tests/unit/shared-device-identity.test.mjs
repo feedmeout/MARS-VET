@@ -329,7 +329,7 @@ for (const exit of ['sign out', 'continue as guest', 'guest without a teacher'])
         win.location = { reload() { calls.push('reload'); }, replace(url) { calls.push(url); } };
         const ctx = {
             window: win, localStorage, sessionStorage, location: win.location,
-            firebase: { apps: [{}] }, MV: { fb: { ensure: () => ({ auth, db }) } },
+            firebase: { apps: [{}], auth() {}, firestore() {} }, MV: { fb: { ensure: () => ({ auth, db }) } },
             document: {
                 addEventListener() {},
                 getElementById(id) { return id === 'teacher-signout-link' ? link : {}; },

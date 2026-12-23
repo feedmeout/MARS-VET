@@ -27,6 +27,7 @@
  */
 
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -137,7 +138,8 @@ async function uncached({ destination, stalled = false, status = 200 }) {
     assert.notEqual(start, -1, 'the uncached branch must still be there');
     // Lifted whole: `if (!cached) { … }` is balanced on its own, and running it
     // with `cached` undefined is exactly the branch under test.
-    const body = SW.slice(start, end);
+    const idle = SW.slice(SW.indexOf('function idleTimeout('), SW.indexOf('const offlineFallback ='));
+    const body = 'let onProgress;\n' + idle + SW.slice(start, end);
 
     const response = { ok: status >= 200 && status < 300, status, body: `network-${status}` };
     const fromNetwork = stalled ? new Promise(() => {}) : Promise.resolve(response);
@@ -162,6 +164,76 @@ test('a stalled script request gives up instead of freezing the parser forever',
 test('a stalled stylesheet request is bounded too', async () => {
     const r = await uncached({ destination: 'style', stalled: true });
     assert.equal(r.body, 'offline-fallback');
+});
+
+test('a stalled navigation reaches the retry page before any script can run', async () => {
+    const r = await Promise.race([
+        uncached({ destination: 'document', stalled: true }),
+        new Promise(resolve => setTimeout(() => resolve({ body: 'still waiting' }), 120)),
+    ]);
+    assert.equal(r.body, 'offline-fallback');
+});
+
+// A large script can take much longer than the limit on a school network.
+// The browser must use the new script if bytes keep arriving after a release.
+async function download(destination, cached, moving) {
+    let handle;
+    const self = {
+        location: new URL('https://school.test/sw.js'),
+        addEventListener(name, fn) { if (name === 'fetch') handle = fn; },
+    };
+    const caches = {
+        match: async req => req === '/offline.html' ? new Response('retry page') : cached,
+        open: async () => ({ put() {} }),
+    };
+    const stream = new ReadableStream({
+        start(controller) {
+            controller.enqueue(new Uint8Array(65536));
+            if (!moving) return;
+            let left = 7;
+            const timer = setInterval(() => {
+                controller.enqueue(new Uint8Array(65536));
+                if (!--left) {
+                    clearInterval(timer);
+                    controller.close();
+                }
+            }, 20);
+        },
+    });
+    const network = new Response(stream, { headers: { 'X-Release': 'new' } });
+    runInNewContext(SW, {
+        self, caches, URL, Response, console, fetch: async () => network, clearTimeout,
+        setTimeout: (f, ms) => setTimeout(f, ms / 50),
+    });
+    const page = destination === 'document';
+    const request = {
+        url: self.location.origin + (page ? '/hub.html' : '/app.js'),
+        method: 'GET', destination, mode: page ? 'navigate' : 'cors', headers: new Headers(),
+    };
+    let response;
+    handle({ request, respondWith: p => { response = p; } });
+    return Promise.race([
+        response,
+        new Promise(resolve => setTimeout(() => resolve(new Response('frozen')), 600)),
+    ]);
+}
+
+test('a slow script with regular progress keeps its new release', async () => {
+    const response = await download('script', new Response('old script'), true);
+    assert.equal(response.headers.get('X-Release'), 'new');
+    assert.equal((await response.arrayBuffer()).byteLength, 512 * 1024);
+});
+
+test('a stalled page and script fall back to their own cached copies', async () => {
+    for (const dest of ['document', 'script']) {
+        const response = await download(dest, new Response('saved ' + dest), false);
+        assert.equal(await response.text(), 'saved ' + dest);
+    }
+});
+
+test('a stalled first navigation gets the retry page and a script gets a failure', async () => {
+    assert.equal(await (await download('document', null, false)).text(), 'retry page');
+    assert.equal((await download('script', null, false)).status, 503);
 });
 
 test('a stalled IMAGE still waits — slow downloads must not be cut off', async () => {

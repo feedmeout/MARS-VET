@@ -284,7 +284,8 @@ async function serve({ status, cached, slow = false }) {
     const start = SW.indexOf('const TIMED_OUT = Symbol');
     const end = SW.indexOf('})());', start);
     assert.notEqual(start, -1, 'the race must still be there');
-    const body = SW.slice(start, end);
+    const idle = SW.slice(SW.indexOf('function idleTimeout('), SW.indexOf('const offlineFallback ='));
+    const body = 'let onProgress;\n' + idle + SW.slice(start, end);
     assert.ok(body.length > 200, 'the extracted race must not be empty');
 
     const response = { ok: status >= 200 && status < 300, status, body: `network-${status}` };

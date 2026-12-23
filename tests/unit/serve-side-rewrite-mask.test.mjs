@@ -41,7 +41,8 @@ async function serve({ contentType, pathname, destination, mode = 'cors' }) {
     const start = SW.indexOf('const TIMED_OUT = Symbol');
     const end = SW.indexOf('})());', start);
     assert.notEqual(start, -1);
-    const body = SW.slice(start, end);
+    const idle = SW.slice(SW.indexOf('function idleTimeout('), SW.indexOf('const offlineFallback ='));
+    const body = 'let onProgress;\n' + idle + SW.slice(start, end);
     const response = {
         ok: true, status: 200, body: `network:${contentType}`,
         headers: { get: (h) => (String(h).toLowerCase() === 'content-type' ? contentType : null) },

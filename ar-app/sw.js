@@ -495,13 +495,7 @@ self.addEventListener('activate', event => {
     );
 });
 
-// How long to wait for the network before falling back to a cached copy.
-// The timeout is the key reliability fix: a plain network-first (no timeout) lets a
-// STALLED connection (flaky mobile, captive portal, half-open socket) hang the
-// fetch for a long time before it errors — so the app sat on a loading screen
-// even though a perfectly good cached copy existed. With a timeout we serve
-// the cache fast when the network is slow, while still updating it in the
-// background, so the app always boots.
+// A cached copy takes over only after this much time without progress.
 const NETWORK_TIMEOUT_MS = 4000;
 
 // The ceiling for an UNCACHED render-blocking subresource (see the fetch
@@ -512,15 +506,8 @@ const NETWORK_TIMEOUT_MS = 4000;
 // grace so the explanatory panel lands first.
 const UNCACHED_BLOCKING_TIMEOUT_MS = 10000;
 
-// Fetch event — network-first WITH a timeout, then cache fallback.
-//
-// Cache-first would hide deployed changes until users cleared storage; plain
-// network-first could hang on a stalled network. The handler races the network
-// against a short timeout: the network wins when it's quick (fresh content),
-// the cache serves within NETWORK_TIMEOUT_MS when it's slow (reliable boot),
-// and the background fetch still refreshes the cache for next time. Uncached
-// requests always wait for the network (with a graceful offline fallback) so
-// nothing legitimate is dropped.
+// Network-first. Pages, scripts and styles restart the limit on each chunk.
+// The fetch can still refresh the cache after a timeout.
 self.addEventListener('fetch', event => {
     const request = event.request;
     const url = new URL(request.url);
@@ -558,7 +545,23 @@ self.addEventListener('fetch', event => {
     // minted a brand-new immortal cache entry on every poll for the life of
     // the CACHE_NAME. One path, one entry.
     const cacheKey = url.origin + url.pathname;
-    const fromNetwork = fetch(request).then(networkResponse => {
+    let onProgress;
+    const fromNetwork = fetch(request).then(async networkResponse => {
+        // Once the parser starts, it cannot switch to a different copy.
+        if (networkResponse.body && (request.mode === 'navigate' ||
+                ['document', 'script', 'style'].includes(request.destination))) {
+            const reader = networkResponse.clone().body.getReader();
+            if (onProgress) onProgress();
+            try {
+                for (;;) {
+                    const chunk = await reader.read();
+                    if (chunk.done) break;
+                    if (chunk.value.byteLength && onProgress) onProgress();
+                }
+            } finally {
+                reader.releaseLock();
+            }
+        }
         // The rewrite-fallback guard (see isRewriteFallback above) keeps a
         // deleted file's masked 200-HTML response from poisoning the runtime
         // cache under a JS/CSS/SVG URL.
@@ -572,6 +575,19 @@ self.addEventListener('fetch', event => {
         }
         return networkResponse;
     });
+
+    function idleTimeout(ms, result) {
+        return new Promise(resolve => {
+            let timer;
+            const stop = () => { clearTimeout(timer); onProgress = null; };
+            onProgress = () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => { stop(); resolve(result); }, ms);
+            };
+            onProgress();
+            fromNetwork.then(stop, stop);
+        });
+    }
 
     const offlineFallback = () => {
         const acceptHeader = request.headers.get('Accept') || '';
@@ -622,14 +638,14 @@ self.addEventListener('fetch', event => {
         // The background fetch is NOT cancelled — it still resolves and still
         // populates the cache, so the next load has the file locally.
         if (!cached) {
-            const blocksParser = request.destination === 'script' ||
-                                 request.destination === 'style';
+            const blocksParser = request.mode === 'navigate' ||
+                ['document', 'script', 'style'].includes(request.destination);
             if (!blocksParser) {
                 try { return await fromNetwork; }
                 catch (e) { return offlineFallback(); }
             }
             const STALLED = Symbol('stalled');
-            const cap = new Promise(resolve => setTimeout(() => resolve(STALLED), UNCACHED_BLOCKING_TIMEOUT_MS));
+            const cap = idleTimeout(UNCACHED_BLOCKING_TIMEOUT_MS, STALLED);
             try {
                 const winner = await Promise.race([fromNetwork, cap]);
                 if (winner === STALLED) return offlineFallback();
@@ -657,7 +673,7 @@ self.addEventListener('fetch', event => {
         // refreshes the entry anyway.
         const TIMED_OUT = Symbol('timeout');
         const FAILED = Symbol('failed');
-        const timeout = new Promise(resolve => setTimeout(() => resolve(TIMED_OUT), NETWORK_TIMEOUT_MS));
+        const timeout = idleTimeout(NETWORK_TIMEOUT_MS, TIMED_OUT);
         try {
             const winner = await Promise.race([fromNetwork.catch(() => FAILED), timeout]);
             let usable = winner && winner !== TIMED_OUT && winner !== FAILED && winner.ok;
