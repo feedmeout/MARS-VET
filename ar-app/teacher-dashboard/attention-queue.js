@@ -1395,7 +1395,7 @@
         var nextTeamKey = nextId ? teamScopeKey(session) : null;
         if (nextId === state.subscribedSessionId &&
             nextTeamKey === state.subscribedTeamKey) return;
-        unsubscribeAll();
+        unsubscribeAll(state.subscribedSessionId && nextId !== state.subscribedSessionId);
         state.subscribedSessionId = nextId;
         state.subscribedTeamKey = nextTeamKey;
         if (nextId) subscribeAll();
@@ -1463,12 +1463,14 @@
      * cannot wipe an earlier one.
      */
     function subscribeByTeam(db, collection, chunks, mapDoc, onCache) {
+        var listeners = state.unsubFns;
         var slices = chunks.map(function () { return []; });
         chunks.forEach(function (chunk, i) {
             try {
                 var unsub = db.collection(collection)
                     .where('teamId', 'in', chunk)
                     .onSnapshot(function (snap) {
+                        if (listeners !== state.unsubFns) return;
                         var rows = [];
                         keepVisible(snap).forEach(function (doc) { rows.push(mapDoc(doc)); });
                         slices[i] = rows;
@@ -1870,6 +1872,8 @@
     // ─── Firestore listeners (live caches) ────────────────────────────────
 
     function subscribeAll() {
+        // Each set of listeners has its own list, including while sign-in finishes.
+        var listeners = state.unsubFns;
         var db = getDb();
         if (!db) return;
 
@@ -1885,6 +1889,7 @@
                 .where('classCode', '==', session.classCode || '__none__')
                 .where('teacherUid', '==', authUid() || '__none__')
                 .onSnapshot(function (snap) {
+                    if (listeners !== state.unsubFns) return;
                     caches.helpRequests = [];
                     keepVisible(snap).forEach(function (doc) {
                         var d = doc.data() || {};
@@ -1916,6 +1921,7 @@
                 .where('teacherUid', '==', authUid() || '__none__')
                 .where('timestamp', '>=', new Date(sessionStartMs).toISOString())
                 .onSnapshot(function (snap) {
+                    if (listeners !== state.unsubFns) return;
                     caches.permissionErrors = [];
                     keepVisible(snap).forEach(function (doc) {
                         var d = doc.data() || {};
@@ -2045,7 +2051,7 @@
         // query would be denied outright.
         state.eventsLoaded = false;
         waitForTeacherScope(function (scope) {
-            if (!state.mountEl) return; // unmounted while waiting
+            if (!state.mountEl || listeners !== state.unsubFns) return;
             try {
                 var sinceIso = new Date(now() - 60 * 60 * 1000).toISOString();
                 var evtQuery = db.collection('events');
@@ -2055,6 +2061,7 @@
                 var unsubEvts = evtQuery
                     .where('timestamp', '>=', sinceIso)
                     .onSnapshot(function (snap) {
+                        if (listeners !== state.unsubFns) return;
                         state.eventsLoaded = true;
                         caches.recentEvents = [];
                         var sessionTeams = {};
@@ -2123,7 +2130,17 @@
 
     function now() { return Date.now(); }
 
-    function unsubscribeAll() {
+    function unsubscribeAll(clearLesson) {
+        if (clearLesson) {
+            state.signals = [];
+            state.lastTeamHydrateAt = 0;
+            caches.helpRequests = [];
+            caches.permissionErrors = [];
+            caches.recentEvents = [];
+            caches.teamDrafts = [];
+            caches.submissions = [];
+            caches.sessionTeams = {};
+        }
         state.unsubFns.forEach(function (fn) {
             try { fn(); } catch (_) {}
         });
@@ -2195,7 +2212,7 @@
                 clearInterval(state.pollHandle);
                 state.pollHandle = null;
             }
-            unsubscribeAll();
+            unsubscribeAll(true);
             if (state.mountEl) {
                 state.mountEl.removeEventListener('click', onClick);
                 state.mountEl.innerHTML = '';

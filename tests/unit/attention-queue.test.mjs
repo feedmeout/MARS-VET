@@ -588,3 +588,35 @@ test('formatAgo renders hours past 60 minutes', () => {
     assert.equal(api._test.formatAgo(120, 'en'), '2 h');
     assert.equal(api._test.formatAgo(825, 'el'), '13 ώ. 45 λεπ.');
 });
+
+test('a switch clears a help note even when the next class is offline or still loading', () => {
+    for (const offline of [false, true]) {
+        const now = Date.now();
+        const { api, win } = loadQueue({ teams: [teamFixture()] });
+        const listeners = {};
+        win.MarsErasure = { keep: docs => docs };
+        win.MARSVET_TEACHER_SCOPE = { uid: 'teacher' };
+        win.db = { collection: name => ({
+            where() { return this; },
+            onSnapshot(fn) { listeners[name] = fn; return () => {}; }
+        }) };
+        win.currentSession = sessionFixture(now);
+        const text = draw(api);
+        const old = { ...listeners };
+        const help = note => ({ docs: [{ id: 'help', data: () => ({ teamId: 'team_1', note, createdAt: new Date(now).toISOString() }) }] });
+        old['help-requests'](help('First note'));
+        assert.match(text(), /First note/);
+        if (offline) win.MARSVET_Connection = { offlineSince: now - MIN };
+        win.currentSession = sessionFixture(now, { sessionId: 'next', classCode: 'MARS-NEW2', className: 'Second class' });
+        api.refresh();
+        assert.doesNotMatch(text(), /First note/);
+        assert.equal(api._caches.helpRequests.length, 0);
+        win.MARSVET_Connection = null;
+        listeners['help-requests'](help('Second note'));
+        old['help-requests'](help('Late reply'));
+        assert.match(text(), /Second note/);
+        assert.doesNotMatch(text(), /Late reply/);
+        old.teamDrafts({ docs: [{ id: 'earlier', data: () => ({ teamId: 'team_1', updatedAt: now }) }] });
+        assert.equal(api.getTeamDrafts(), null, 'the current report feed has yet to arrive');
+    }
+});
