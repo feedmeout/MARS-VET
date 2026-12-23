@@ -52,6 +52,34 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('a failed live session lookup shows how to recover without offering a second start', async ({ page }) => {
+    await openDashboard(page);
+    await page.evaluate(async () => {
+        localStorage.removeItem('marsvet-active-session');
+        const db = Dashboard.db;
+        const collection = db.collection;
+        db.collection = function (name) {
+            if (name !== 'classSessions') return collection.call(this, name);
+            return {
+                where() { return this; }, orderBy() { return this; }, limit() { return this; },
+                async get() { throw new Error('offline'); },
+            };
+        };
+        try { await Dashboard._initClassSession(); } finally { db.collection = collection; }
+    });
+    const status = page.locator('#session-status-badge');
+    await expect(status).toHaveText('Session unknown — reload');
+    await expect(status).toBeVisible();
+    await expect(page.locator('#session-code-value')).toBeHidden();
+    await expect(page.locator('#start-session-btn')).toBeHidden();
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await expect(status).toContainText('ανανεώστε τη σελίδα');
+    await page.evaluate(() => Dashboard._initClassSession());
+    await expect(status).toHaveText('Ενεργό');
+    await expect(page.locator('#session-code-value')).toBeVisible();
+    await expect(status).not.toHaveAttribute('title', /Firestore/);
+});
+
 test('lesson errors reach the teacher even when the feed shows only progress', async ({ page }) => {
     await openDashboard(page);
     await page.locator('#activity-filter').selectOption('progress');

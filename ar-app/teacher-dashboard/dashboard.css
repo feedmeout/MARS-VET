@@ -225,6 +225,11 @@ body {
     opacity: 0.9;
 }
 
+.session-code-display.unknown .session-code-label,
+.session-code-display.unknown .session-code {
+    display: none;
+}
+
 .session-code {
     font-size: 1.2rem;
     font-weight: 700;

@@ -4015,6 +4015,8 @@ const Dashboard = {
             if (this._endSummary) this._showEndSummary(null);
             // Session is live (active or locked)
             codeDisplay.style.display = 'flex';
+            codeDisplay.classList.remove('unknown');
+            statusBadge.title = '';
             codeValue.textContent = session.classCode || '—';
             codeDisplay.title = session.className ? T('dash.code.classTitle', `Class: ${session.className}`, { name: this._shownClassName(session.className) }) : '';
             startBtn.style.display = 'none';
@@ -4054,7 +4056,9 @@ const Dashboard = {
             // a teacher to start a SECOND class session while their real one is
             // still live. Say what actually happened instead, in the page's
             // language like the rest of it.
-            codeDisplay.style.display = 'none';
+            codeDisplay.classList.add('unknown');
+            codeDisplay.style.display = 'flex';
+            codeDisplay.title = '';
             statusBadge.textContent = T('dash.status.unknown', 'Session unknown — reload');
             statusBadge.className = 'session-status locked';
             statusBadge.title = T('dash.status.unknownTitle', 'Could not reach Firestore to check for a live class session. ' +
