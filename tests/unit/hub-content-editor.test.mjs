@@ -1299,3 +1299,15 @@ test('accepting a text overwrite from an older form cannot remove a new station 
     assert.match(field('save-status').innerHTML, /two.*Scene Builder/);
     assert.equal(field('edit-name-en').value, 'Changed title');
 });
+
+test('opening a story moved to a new subject on another device removes the old subject entry', async () => {
+    const older = { ...scenario(), id: 'custom-mine', specialization: 'subject' };
+    const { ctx } = await editor(older);
+    ctx.SCENARIOS_DATA.subject.scenarios = [older];
+    ctx.SCENARIOS_DATA.newSubject = { scenarios: [] };
+    const newer = { ...older, specialization: 'newSubject', name: pair('Moved') };
+    await ctx.fakeDb.collection().doc().set(newer);
+    await ctx.loadScenarioForEdit();
+    assert.equal(ctx.SCENARIOS_DATA.subject.scenarios.length, 0);
+    assert.equal(ctx.subjectStories('newSubject')[0].name.en, 'Moved');
+});

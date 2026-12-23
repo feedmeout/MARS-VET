@@ -50,7 +50,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
     };
     const docs = new Map(), prompts = [], alerts = [];
     let serial = 0;
-    const hub = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js', 'ar-app/js/pages/hub/controller.js'], {
+    const hub = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js', 'ar-app/js/decision-text.js', 'ar-app/js/pages/hub/controller.js'], {
         document, setTimeout, clearTimeout, currentTeacher: { uid },
         localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
         MARSVET_uuid: () => 'draft-' + ++serial,
@@ -569,4 +569,22 @@ test('if the list cannot be read, saving a new draft cannot wipe the other draft
     await hub.saveStoryDraft();
     assert.equal(storage.get('storyDrafts'), original);
     assert.match(alerts[0], /could not save.*tab open/i);
+});
+
+test('moving a published story to another subject removes its older version from lesson and picture lists', async () => {
+    const { hub, field, docs } = wizard();
+    const shared = { id: 'week0', name: { en: 'Practice' } };
+    hub.SCENARIOS_DATA = { subject: { scenarios: [shared] }, second: { scenarios: [shared] } };
+    await hub.publishStory();
+    const [key] = docs.keys();
+    const id = docs.get(key).id;
+    field('story-specialization').value = 'second';
+    field('story-title').value = 'Hotel kitchen';
+    await hub.publishStory();
+    assert.equal(docs.get(key).specialization, 'second');
+    assert.equal(hub.sbFindScenario(id).name.en, 'Hotel kitchen');
+    assert.equal(hub.subjectStories('subject').length, 0);
+    assert.equal(hub.subjectStories('second').length, 1);
+    assert.deepEqual(hub.SCENARIOS_DATA.subject.scenarios, [shared]);
+    assert.equal(hub.SCENARIOS_DATA.second.scenarios[0], shared);
 });

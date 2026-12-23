@@ -37,8 +37,11 @@ test('the hub asks for the teacher’s stories once it knows who has signed in, 
     const SubjectsRegistry = { get: (id) => (id === 'subj-lab' ? { id } : null), labelFor: () => 'Laboratory' };
     const overlay = loadFn(HUB, 'hubOverlayCustomScenarios', {
         SCENARIOS_DATA, db: store(written, asked), SubjectsRegistry, console,
-        MARSVET_DecisionText: loadUmd('ar-app/js/decision-text.js').MARSVET_DecisionText,
-        hubReadyStories: new Map(SCENARIOS_DATA.tourism.scenarios.map(s => [s.id, s])),
+        hubListStory: loadFn(HUB, 'hubListStory', {
+            SCENARIOS_DATA, SubjectsRegistry, window: { SubjectsRegistry },
+            MARSVET_DecisionText: loadUmd('ar-app/js/decision-text.js').MARSVET_DecisionText,
+            hubReadyStories: new Map(SCENARIOS_DATA.tourism.scenarios.map(s => [s.id, s])),
+        }),
         window: { SubjectsRegistry, MCStudentQuery: { whenTeacher: (ms) => { waits.push(ms); return new Promise((ok) => { signedIn = ok; }); } } },
         customScenarioOwnerUid: () => teacher,
     });

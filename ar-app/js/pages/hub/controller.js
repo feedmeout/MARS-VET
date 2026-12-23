@@ -1428,17 +1428,29 @@
             return storyDiffers(copy, hubReadyStories.get(copy.id));
         }
 
-        // A story just written to the cloud takes its place in the hub's own
-        // catalogue and lists: Scene Builder and the print materials read it
-        // there. A copy, so that what is typed next and not saved stays out; and
-        // in every bucket, for the Week 0 story sits in all of them.
-        function hubListStory(story) {
-            if (typeof SCENARIOS_DATA === 'undefined') return;
-            const copy = JSON.parse(JSON.stringify(MARSVET_DecisionText.withAnswers(story, hubReadyStories.get(story.id))));
-            for (const { scenarios } of Object.values(SCENARIOS_DATA)) {
-                const idx = (scenarios || []).findIndex(s => s && s.id === copy.id);
-                if (idx !== -1) scenarios[idx] = copy;
+        // Week 0 belongs in every subject. A wizard story follows its subject.
+        function hubListStory(story, redraw = true) {
+            if (typeof SCENARIOS_DATA === 'undefined') return false;
+            const ready = hubReadyStories.get(story.id);
+            const copy = JSON.parse(JSON.stringify(MARSVET_DecisionText.withAnswers(story, ready)));
+            const own = !ready && copy.specialization;
+            if (own && !SCENARIOS_DATA[own] && window.SubjectsRegistry?.get(own)) {
+                SCENARIOS_DATA[own] = { name: SubjectsRegistry.labelFor(own, 'en'), scenarios: [] };
             }
+            let placed = false;
+            for (const [subject, data] of Object.entries(SCENARIOS_DATA)) {
+                const list = data?.scenarios;
+                if (!Array.isArray(list)) continue;
+                const idx = list.findIndex(s => s && s.id === copy.id);
+                if (own && subject !== own) {
+                    if (idx !== -1) list.splice(idx, 1);
+                } else if (idx !== -1 || subject === own) {
+                    if (idx === -1) list.push(copy);
+                    else list[idx] = copy;
+                    placed = true;
+                }
+            }
+            if (!redraw) return placed;
             try { populateScenarioDropdown(); } catch (e) { /* dropdown refresh is best-effort */ }
             try { if (typeof populateCardsScenarioDropdown === 'function') populateCardsScenarioDropdown(); } catch (e) {}
             try { if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect(); } catch (e) {}
@@ -1470,28 +1482,7 @@
                 snap.forEach(docSnap => {
                     const stored = docSnap.data();
                     if (!stored || !stored.id || !Array.isArray(stored.locations)) return;
-                    const custom = MARSVET_DecisionText.withAnswers(stored, hubReadyStories.get(stored.id));
-                    let placed = false;
-                    for (const specData of Object.values(SCENARIOS_DATA)) {
-                        if (!specData || !Array.isArray(specData.scenarios)) continue;
-                        const idx = specData.scenarios.findIndex(s => s.id === custom.id);
-                        // No break: replace every bucket copy (Week 0 lives in all subjects).
-                        if (idx !== -1) { specData.scenarios[idx] = custom; if (!placed) merged++; placed = true; }
-                    }
-                    if (!placed && custom.specialization) {
-                        if (!SCENARIOS_DATA[custom.specialization] &&
-                            window.SubjectsRegistry && SubjectsRegistry.get(custom.specialization)) {
-                            SCENARIOS_DATA[custom.specialization] = {
-                                name: SubjectsRegistry.labelFor(custom.specialization, 'en'),
-                                scenarios: []
-                            };
-                        }
-                        if (SCENARIOS_DATA[custom.specialization] &&
-                            Array.isArray(SCENARIOS_DATA[custom.specialization].scenarios)) {
-                            SCENARIOS_DATA[custom.specialization].scenarios.push(custom);
-                            merged++;
-                        }
-                    }
+                    if (hubListStory(stored, false)) merged++;
                 });
                 return merged > 0;
             } catch (err) {
@@ -17812,22 +17803,7 @@
                     localStorage.setItem('customScenarios', JSON.stringify(customScenarios));
                 }
 
-                // Overlay into the hub's own SCENARIOS_DATA so the print
-                // selector and class screens see it without a reload.
-                if (typeof SCENARIOS_DATA !== 'undefined') {
-                    if (!SCENARIOS_DATA[scenario.specialization] && subject) {
-                        SCENARIOS_DATA[scenario.specialization] = { name: subject.name.en, scenarios: [] };
-                    }
-                    const bucket = SCENARIOS_DATA[scenario.specialization];
-                    if (bucket && Array.isArray(bucket.scenarios)) {
-                        const idx = bucket.scenarios.findIndex(s => s.id === scenario.id);
-                        if (idx === -1) bucket.scenarios.push(scenario);
-                        else bucket.scenarios[idx] = scenario;
-                    }
-                    populateScenarioDropdown();
-                    if (typeof populateCardsScenarioDropdown === 'function') populateCardsScenarioDropdown();
-                    if (typeof populateEditScenarioSelect === 'function') populateEditScenarioSelect();
-                }
+                hubListStory(scenario);
 
                 savedStoryState = publishingState;
                 storyHeld = true;
