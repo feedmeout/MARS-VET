@@ -160,6 +160,8 @@ const ConsentManager = {
         };
         const service = window.FirebaseService;
         if (service && Array.isArray(service.offlineQueue)) {
+            // Pending saves can fail during cache cleanup, before the page reloads.
+            service.keepAfterErasure = otherParticipant;
             service.offlineQueue = service.offlineQueue.filter(otherParticipant);
         }
         // Nothing to match on. Dropping the queues anyway would take the

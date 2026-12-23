@@ -190,6 +190,7 @@ class FirebaseService {
     }
 
     _enqueueOffline(item) {
+        if (this.keepAfterErasure && !this.keepAfterErasure(item)) return;
         const { userId, ...data } = item.data;
         if (data.teacherUid === undefined) data.teacherUid = this._activeClassTeacherUid();
         item.data = data;

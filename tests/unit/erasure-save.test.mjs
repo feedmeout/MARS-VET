@@ -150,3 +150,36 @@ test('a failed filter write never preserves a mixed queue with the withdrawing s
     assert.equal(localStorage[key], undefined);
     assert.deepEqual(ctx.FirebaseService.offlineQueue, [earlier]);
 });
+
+test('a late write failure during cache cleanup cannot put the deleted writing back in the queue', async () => {
+    const { ctx, localStorage, steps } = device({ blocked: null });
+    vm.runInContext(repoSource('ar-app/analytics/firebase-service.js'), ctx);
+    const service = ctx.FirebaseService;
+    const key = 'marsvet-fb-offline-queue';
+    await service.saveEvent({ eventId: 'earlier', participantId: 'S004' });
+    let rejectUpload;
+    const pending = new Promise((resolve, reject) => { rejectUpload = reject; });
+    const started = [];
+    service.db = {
+        collection: () => ({
+            add: (data) => { started.push(data.eventId); return pending; },
+            doc: () => ({ set: (data) => { started.push(data.sessionId); return pending; } }),
+        }),
+    };
+    const event = service.saveEvent({ eventId: 'mine', participantId: 'S007', data: { text: 'My report' } });
+    const session = service.saveSession({ sessionId: 's7', participantId: 'S007-temp' });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(started.sort(), ['mine', 's7']);
+    ctx.MARSVET_clearFirestoreCache = async () => {
+        steps.push(localStorage[participant] === undefined ? 'swept' : 'unswept');
+        rejectUpload(new Error('unavailable'));
+        await Promise.all([event, session]);
+    };
+    await ctx.handleRevokeConsent();
+    assert.ok(steps.includes('swept'));
+    assert.equal(steps[steps.length - 1], 'reload');
+    assert.deepEqual(JSON.parse(localStorage[key]).map((e) => e.data.eventId), ['earlier']);
+    assert.equal(service.offlineQueue.length, 1);
+    service._enqueueOffline({ type: 'event', data: { eventId: 'other', participantId: 'S003' } });
+    assert.deepEqual(JSON.parse(localStorage[key]).map((e) => e.data.eventId), ['earlier', 'other']);
+});
