@@ -155,6 +155,20 @@ test('a change of suggestion after Confirm cannot turn a split into unanimity', 
     assert.equal(verdict.isUnanimous, false);
 });
 
+test('Continue takes the focus from the locked answer, never from something in use', () => {
+    const { ds, els } = page();
+    const next = els['decision-continue-btn'] = Object.assign(node('decision-continue-btn'), { offsetWidth: 100 });
+    let focused = 0;
+    next.focus = () => { focused++; };
+    ds._bringIntoView = () => {};
+    const document = ds.constructor.constructor('return document')();
+    for (const [at, moved] of [[document.body = node('body'), 1], [{ disabled: true }, 2], [{ disabled: false }, 2]]) {
+        document.activeElement = at;
+        ds._revealContinue();
+        assert.equal(focused, moved);
+    }
+});
+
 test('an answer stopped because a teammate answers now says that it was not sent', async () => {
     for (const [lang, said] of [['en', /not sent/], ['el', /δεν στάλθηκε/]]) {
         const { ds, els, seat } = page({ role: 'recorder', lang });

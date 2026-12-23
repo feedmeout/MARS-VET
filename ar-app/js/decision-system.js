@@ -1220,8 +1220,10 @@ class DecisionSystem {
     _revealContinue() {
         if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
         const next = document.getElementById('decision-continue-btn');
-        // Disabling the chosen answer can leave focus on the page.
-        if (next && next.offsetWidth && document.activeElement === document.body) {
+        // Disabling the chosen answer can leave focus on the page, or, in
+        // Safari, on the answer that no longer takes a key.
+        const at = document.activeElement;
+        if (next && next.offsetWidth && (at === document.body || at?.disabled)) {
             next.focus({ preventScroll: true });
         }
         this._bringIntoView(next);
