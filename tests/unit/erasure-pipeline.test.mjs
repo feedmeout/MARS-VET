@@ -10,7 +10,7 @@ const body = source.slice(source.indexOf('const CASCADE ='), source.indexOf('asy
 const removed = Symbol('delete');
 const FieldValue = { delete: () => removed, serverTimestamp: () => 'now', increment: () => 1 };
 
-function processor(request, docs, dryRun = false) {
+function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
     const logs = [];
     const deleted = [];
     const log = (...args) => logs.push(args.join(' '));
@@ -25,6 +25,7 @@ function processor(request, docs, dryRun = false) {
                         id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => rows[id]?.[k],
                     }),
                     update(data) {
+                        beforeWrite(name, id, data);
                         assert.ok(rows[id]);
                         for (const [k, v] of Object.entries(data)) {
                             if (v === removed) delete rows[id][k];
@@ -67,15 +68,43 @@ function processor(request, docs, dryRun = false) {
         },
     };
     const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS',
-        body + '\nreturn { markRequest, purgeExpired, cancelRequest };');
+        body + '\nreturn { markRequest, markApproved, purgeExpired, cancelRequest };');
     const api = load(db, FieldValue, { deleteUser: (uid) => deleted.push(uid) }, deleteAuthAccount, dryRun,
         { log, warn: log, error: log }, 7);
     return {
         req, deleted, logs,
+        run: () => api.markApproved(),
         mark: async () => api.markRequest(await db.collection('deletionRequests').doc('req').get()),
         purge: () => { req.purgeAfter = new Date(0); return api.purgeExpired(); },
         cancel: () => api.cancelRequest('req'),
     };
+}
+
+for (const target of ['erasureAudit', 'deletionRequests']) {
+    test('an interrupted ' + target + ' write lets the next daily run finish marking', async () => {
+        const docs = { students: { account: { name: 'Student' } }, events: { e: { participantId: 'S007' } } };
+        let interrupted = false;
+        const h = processor({ pseudonym: 'S007', authUid: 'account' }, docs, false, (name) => {
+            if (name === target && !interrupted) {
+                interrupted = true;
+                throw new Error('unavailable');
+            }
+        });
+        await h.run();
+        assert.ok(interrupted);
+        assert.equal(h.req.status, 'approved');
+        assert.equal(h.req.attempts, 1);
+        assert.ok(!h.req.purgeAfter);
+        assert.equal(docs.events.e._erasurePending, true);
+        await h.run();
+        assert.equal(h.req.status, 'marked');
+        assert.ok(h.req.purgeAfter > new Date());
+        assert.equal(docs.erasureAudit.req.phase, 'marked');
+        await h.purge();
+        assert.equal(h.req.status, 'done');
+        assert.deepEqual(docs.events, {});
+        assert.deepEqual(docs.students, {});
+    });
 }
 
 test('one claim supplies the missing uid for marking, purge and the audit', async () => {

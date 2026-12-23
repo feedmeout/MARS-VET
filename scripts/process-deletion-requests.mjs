@@ -930,13 +930,13 @@ async function markApproved() {
     for (const reqDoc of snap.docs) {
         try {
             await markRequest(reqDoc);
-        } catch (err) {
-            console.error(`  request ${reqDoc.id} failed:`, err);
+        } catch {
+            console.error(`  MARK INCOMPLETE for ${reqDoc.id} — leaving it approved for retry`);
             if (!dryRun) {
+                // A failed acknowledgement can follow a successful mark. Keep its status.
                 await reqDoc.ref.update({
-                    status: 'failed',
-                    processedAt: FieldValue.serverTimestamp(),
-                    errorMessage: String(err.message || err),
+                    lastAttemptAt: FieldValue.serverTimestamp(),
+                    attempts: FieldValue.increment(1),
                 });
             }
         }
