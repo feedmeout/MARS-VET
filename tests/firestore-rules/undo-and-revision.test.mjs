@@ -121,6 +121,21 @@ const RETRACTION = () => ({
     writerUid: 'stud-1',
 });
 
+test('a delayed retraction cannot withdraw a resubmission or its word count', async () => {
+    await seedSubmitted();
+    const draft = doc(student(), DRAFT_KEY);
+    await assertSucceeds(setDoc(draft, RETRACTION(), { merge: true }));
+    const next = { submitted: true, wordCount: 5, text: 'second report with more words', writerUid: 'stud-1' };
+    for (const status of ['pending', 'final']) {
+        await testEnv.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(),
+            DRAFT_KEY.replace('teamDrafts/', 'pendingSubmissions/')), { status, version: 2 }));
+        await assertSucceeds(setDoc(draft, next, { merge: true }));
+        await assertFails(setDoc(draft, RETRACTION(), { merge: true }));
+        await assertFails(setDoc(draft, { teamId: 'T001', text: 'old draft', writerUid: 'stud-1' }));
+        assert.equal((await getDoc(draft)).data().wordCount, 5);
+    }
+});
+
 test('a teammate CAN retract the shared submission', async () => {
     await seedSubmitted();
     await assertSucceeds(setDoc(doc(student(), DRAFT_KEY), RETRACTION(), { merge: true }));

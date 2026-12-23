@@ -238,6 +238,24 @@ async function seedPending(overrides = {}) {
     });
 }
 
+test('a queued send from before a handover cannot take the station back', async () => {
+    await seedTeam('team1');
+    const ref = doc(teammate(), 'pendingSubmissions/' + PS_ID);
+    await testEnv.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'teamSeats/team1__sc1__lesson1'), {
+        seats: { '0': { role: 'critic' }, '1': { role: 'narrator' } }
+    }));
+    const sent = (more) => validPending({ sessionId: 'lesson1', ...more });
+    await assertFails(setDoc(ref, sent()));
+    await assertSucceeds(setDoc(ref, sent({ submittedByRole: 'critic' })));
+    await assertFails(setDoc(ref, sent({ version: 2 })));
+    await assertSucceeds(setDoc(doc(teammate(), 'pendingSubmissions/team1__sc1__loc1'),
+        sent({ locationIndex: 1, submittedByRole: 'navigator' })));
+    await assertSucceeds(setDoc(doc(teammate(), 'pendingSubmissions/team1__sc1__loc2'), sent({ locationIndex: 2 })));
+    // The next lesson starts with its own seats, and a page from before the lesson was named still sends.
+    await assertSucceeds(setDoc(ref, sent({ sessionId: 'lesson2' })));
+    await assertSucceeds(setDoc(ref, validPending({ version: 3 })));
+});
+
 test('pendingSubmissions: a rostered Recorder CAN create a valid pending doc', async () => {
     await seedTeam('team1');
     await assertSucceeds(setDoc(doc(teammate(), `pendingSubmissions/${PS_ID}`),

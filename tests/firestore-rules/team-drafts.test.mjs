@@ -128,6 +128,46 @@ test('teamDrafts: a teammate on the roster CAN take over the draft (role rotatio
         { merge: true }));
 });
 
+test('a former Recorder reconnecting cannot undo the new writer’s work', async () => {
+    const email = 'second@school.gr';
+    await seedTeam('T025', [ROSTER_EMAIL, email]);
+    const path = 'teamDrafts/' + TD_ID;
+    const former = doc(teammate(), path);
+    const next = doc(authedEmail('second-uid', email), path);
+    const heir = { role: 'critic', writerUid: 'second-uid', text: 'shared work' };
+    await assertSucceeds(setDoc(former, validDraft()));
+    await testEnv.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'teamSeats/T025__tourism-01'),
+        { seats: { '0': { role: 'critic' } } }));
+    await assertSucceeds(setDoc(next, validDraft(heir)));
+    await assertFails(setDoc(former, validDraft({ text: 'earlier offline' })));
+    await assertSucceeds(setDoc(next, validFinalizedDraft({ ...heir, submittedByRole: 'critic' })));
+    await assertFails(setDoc(former, validDraft({ text: 'earlier offline' })));
+    await assertSucceeds(setDoc(former, { submitted: false, wordCount: 0, writerUid: 'teammate-uid' }, { merge: true }));
+    await assertFails(setDoc(former, validDraft({ text: 'still queued' })));
+});
+
+test('a repeated lesson has its own writing seat', async () => {
+    const email = 'second@school.gr';
+    await seedTeam('T025', [ROSTER_EMAIL, email]);
+    const path = 'teamDrafts/' + TD_ID;
+    const recorder = doc(teammate(), path);
+    const next = doc(authedEmail('second-uid', email), path);
+    const heir = { role: 'critic', writerUid: 'second-uid' };
+    const seat = lesson => testEnv.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'teamSeats/T025__tourism-01__' + lesson),
+        { seats: { '0': { role: 'critic' } } }));
+    await assertSucceeds(setDoc(recorder, validDraft({ sessionId: 'S1' })));
+    await assertFails(setDoc(next, validDraft({ ...heir, sessionId: 'S1' })));
+    await seat('S1');
+    await assertSucceeds(setDoc(next, validDraft({ ...heir, sessionId: 'S1' })));
+    await assertFails(setDoc(recorder, validDraft({ sessionId: 'S1', text: 'earlier offline' })));
+    // The next lesson starts with the Recorder again, and has its own handover.
+    await assertSucceeds(setDoc(recorder, validDraft({ sessionId: 'S2' })));
+    await assertFails(setDoc(next, validDraft({ ...heir, sessionId: 'S2' })));
+    await seat('S2');
+    await assertSucceeds(setDoc(next, validDraft({ ...heir, sessionId: 'S2' })));
+    await assertFails(setDoc(next, validDraft({ ...heir, sessionId: 'x'.repeat(200) })));
+});
+
 test('teamDrafts: the same writer carrying on is not re-checked against the roster', async () => {
     // The quota trade, pinned: once the stored writerUid is theirs, a writer
     // removed from the roster mid-session keeps typing until a teammate takes
