@@ -1,17 +1,16 @@
 /**
- * The printed case-mat kit shows the target vocabulary the AR arm shows.
+ * The printed set shows the target vocabulary the AR arm shows.
  *
  * `chipFor` in hub.html's generateCaseMats resolves a hotspot's `vocabularyLink` against the
- * scenario-wide corpus (shared with the word bank so the two cannot drift), and prints the
- * term with or without a gloss. Resolving only against the hotspot's OWN location's
- * `content.vocabulary`, and returning '' on a miss, would be wrong twice:
- *   1. The printed WORD BANK pools every location's terms onto the role-card backs, so a
- *      link naming a term defined in the scenario's OTHER station would be omitted from the
- *      chip while its definition sat on the sheet in front of the team. Four links in the
- *      shipped catalogue are in the cross-station state (hvac-03 "set point", hvac-05 "cold
- *      chain", hvac-06 "PUE", tourism-03 "incident report").
- *   2. Dozens of the catalogue's links name a term no word bank defines (more miss their
- *      OWN station's bank; the four above are the difference, and the counts are stated
+ * scenario-wide corpus, and prints the term with or without a gloss. Resolving only against
+ * the hotspot's OWN location's `content.vocabulary`, and returning '' on a miss, would be
+ * wrong twice:
+ *   1. A link may name a term that the scenario's OTHER station defines. The chip would go
+ *      without a meaning the data holds. Four links in the shipped catalogue are in the
+ *      cross-station state (hvac-03 "set point", hvac-05 "cold chain", hvac-06 "PUE",
+ *      tourism-03 "incident report").
+ *   2. Dozens of the catalogue's links name a term no station defines (more miss their
+ *      OWN station's list; the four above are the difference, and the counts are stated
  *      beside chipFor in hub.html, where a unit test measures them against the catalogue).
  *      The AR arm treats `vocabularyLink` as a DISPLAY STRING, not a key: it prints the raw
  *      text in the judgment panel and in the finding sentence (scene-viewer.html
@@ -32,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { readSource, hubSource, fn } from './source.mjs';
+import { printSet, catalogue, normalized, sheetOf, cardOf, sees, gated, judgement, textOf } from './print-set.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -142,9 +142,9 @@ test('a teacher-authored link is escaped on the way to the printed sheet', () =>
     assert.match(html, /&lt;img/, 'it prints escaped instead');
 });
 
-test('the corpus is scenario-wide, so the chip matches the printed word bank', () => {
-    // hvac-05 station 1 links "cold chain"; the term is defined on station 2
-    // and prints in the word bank. Location-scoped lookup missed it.
+test('the corpus is scenario-wide, so a chip finds the meaning wherever the scenario defines it', () => {
+    // hvac-05 station 1 links "cold chain"; the term is defined on station 2,
+    // whose report prints it. Location-scoped lookup missed it.
     const hvac05 = SCENARIOS.find((s) => s.id === 'hvac-refrigeration-05');
     assert.ok(hvac05, 'hvac-refrigeration-05 must be in the catalogue');
     const chipFor = realChipFor(pooled(hvac05));
@@ -152,58 +152,49 @@ test('the corpus is scenario-wide, so the chip matches the printed word bank', (
     assert.match(html, /—/, 'the cross-station gloss must now print');
 });
 
-test('hub.html builds ONE corpus, shared by the chips and the word bank', () => {
+test('hub.html builds ONE corpus for the chips, of the whole scenario\'s words', () => {
     const src = code(HUB);
-    assert.match(src, /const kitVocabByTerm = \{\}/, 'the pooled map must exist');
-    assert.match(src, /kitVocab\.forEach\(\(v, idx\) => quarters\[idx % 4\]\.push\(v\)\)/,
-        'the word bank must consume the SAME pooled list, not a second dedupe loop');
-    assert.doesNotMatch(src, /const allVocab = \[\]/,
-        'the word bank\'s private second corpus must be gone');
-    assert.doesNotMatch(src, /const vocabByTerm = \{\}/,
-        'the per-location lookup that caused the miss must be gone');
-    assert.doesNotMatch(src, /usedTerms/,
-        'usedTerms was written and never read — dead weight, removed');
+    assert.match(src, /const kitVocabByTerm = \{\};\s*\(scenario\.locations \|\| \[\]\)\.forEach\(loc => \{/, 'pooled over every station');
+    assert.doesNotMatch(src, /const allVocab = \[\]/, 'no second corpus');
+    assert.doesNotMatch(src, /const vocabByTerm = \{\}/, 'the per-location lookup that caused the miss must be gone');
 });
 
-test('the role-gated slip carries the chip too, or 72 terms reach nobody', () => {
-    // 103 of the 132 links sit on role-gated points. In ASYMMETRIC the mat
-    // prints "see slip" for those, so the slip is the ONLY place the term can
-    // appear on paper — and for 72 of them the term is absent from the label,
-    // prompt and finding. The AR role-holder sees it in the judgment panel.
-    const src = code(HUB);
-    const gated = src.slice(src.indexOf('const gatedLines = items'));
-    assert.ok(gated.length, 'gatedLines must still exist');
-    const line = gated.slice(0, gated.indexOf('});') + 3);
-    assert.match(line, /chipFor\(it\)/,
-        'the gated slip line must render the vocabulary chip');
-    assert.match(line, /const chip = chipFor\(it\)/,
-        'compute the chip once, not twice per line');
-});
-
-test('a point\'s chip prints on the mat or on the slips, never both', () => {
-    // The mat's shared branch and the slip's gated branch key off the SAME
-    // `it.roles` flag, and SYMMETRIC nulls it for every item.
-    //
-    // With the loupe slips (seam PAPER-KIT-LOUPE) a slip carries every point its role
-    // sees, by the AR arm's predicate (ARHotspots.isVisibleTo), so a point two
-    // roles see prints on both their slips, not only on roles[0]'s
-    // alone; and a point with a judgement (every built-in) carries its chip in
-    // its clue block on the slips, shared or gated, not on the mat. The mat
-    // keeps the chip only for a shared point without a judgement (a
-    // teacher-made scene), and the slips' plain gated lines take only gated
-    // points without one. A chip can print on several slips, as each of those
-    // students sees the clue on the AR card; it never prints on the mat as well.
-    const src = code(HUB);
-    assert.match(src, /if \(symmetric\) items\.forEach\(\(it\) => \{ it\.roles = null; \}\);/,
-        'SYMMETRIC must still un-gate every item at the single choke point');
-    assert.match(src, /const shared = !item\.roles;/,
-        'the mat must still branch on the same flag the slips filter by');
-    assert.match(src, /\$\{item\.judge \? '' : chipFor\(item\)\}/,
-        'the mat prints a chip only for a point without a judgement');
-    assert.match(src, /\.filter\(it => !it\.judge && it\.roles && sees\(it, role\)\)/,
-        'plain gated lines: gated points without a judgement, on each slip whose role sees them');
-    assert.match(src, /const clueItems = items\.filter\(it => it\.judge && sees\(it, role\)\);/,
-        'clue blocks (with their chip): the points with a judgement');
+test('a point\'s word stands with the point\'s question, once for each student who reads it, and nowhere else', async () => {
+    // 103 of the 132 links sit on role-gated points, and for 72 of them the
+    // term is in no other text of the point: the role's card is the only place
+    // the term can reach a paper student, as the judgement panel is on a phone.
+    // The case and the cards key off the same `it.roles`, which SYMMETRIC nulls
+    // for every point, so a word is on the shared sheet or on the cards, never on
+    // both. Where the word is the gap's own answer it waits for the answers.
+    const chips = (html) => [...html.matchAll(/<span class="cm-vchip"><b>([\s\S]*?)<\/b>/g)].map((m) => textOf(m[1]).toLowerCase());
+    const wordOf = (h) => textOf(String(h.vocabularyLink).replace(/&/g, '&amp;').replace(/</g, '&lt;')).toLowerCase();
+    const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
+    let words = 0, waiting = 0;
+    for (const raw of catalogue()) {
+        const scenario = normalized(raw);
+        const divided = await printSet(raw, {}), shared = await printSet(raw, { mechanism: 'SYMMETRIC' });
+        scenario.locations.forEach((loc, i) => {
+            const st = i + 1, where = `${raw.id} station ${st}`;
+            const linked = ((loc.content || {}).hotspots || []).filter((h) => h.vocabularyLink);
+            const list = (of) => linked.filter(of).map(wordOf).sort();
+            assert.deepEqual(chips(sheetOf(divided, 'case', st).html).sort(), list((h) => !gated(h)), `${where}: the case, the words of what every role sees`);
+            for (const role of ROLES) {
+                assert.deepEqual(chips(cardOf(divided, st, role).html).sort(), list((h) => gated(h) && sees(h, role)), `${where}: the ${role}'s card, the words of its own points`);
+            }
+            const evidence = sheetOf(shared, 'evidence', st, 'front').html + sheetOf(shared, 'evidence', st, 'back').html;
+            assert.deepEqual(chips(evidence).sort(), list(() => true), `${where}: the same for all, every word on the shared sheet`);
+            assert.deepEqual(chips(sheetOf(shared, 'case', st).html), [], `${where}: and none a second time on the case`);
+            words += linked.length;
+            for (const h of linked) {
+                const answer = judgement(raw.id, loc.id, h.id).cloze.answer.toLowerCase();
+                if (answer !== wordOf(h)) continue;
+                const clue = new RegExp(`data-clue="${h.id}">[\\s\\S]*?</div>\\s*</div>`).exec(evidence);
+                assert.ok(clue && !/cm-vchip/.test(clue[0]), `${where} ${h.id}: the word is the answer, so the question goes without it`);
+                waiting++;
+            }
+        });
+    }
+    assert.ok(words >= 132 && waiting > 0, `words ${words}, of them answers ${waiting}`);
 });
 
 test('unresolved links across the shipped catalogue stay at or below 48/132', () => {

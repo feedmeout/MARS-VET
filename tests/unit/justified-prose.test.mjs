@@ -15,7 +15,7 @@
  *  1. One policy for both arms. The asymmetric role card and the symmetric shared brief
  *     are drawn with the same classes (.bv3-clue-line and the rest), so a change to one
  *     is a change to the other, and the 2x2 gets no arm-to-arm difference in how the
- *     briefing reads. The paper arms' printed deck (hub.html .cm-*) is justified too.
+ *     briefing reads. The paper arms' printed set (hub.html .cm-*) is justified too.
  *  2. English words are never broken. Hyphenation is a comprehension cost for students
  *     reading their second language. Greek text breaks at syllables where the browser
  *     can, as Greek print does (:lang(el) only); where it cannot, nothing changes.
@@ -23,7 +23,7 @@
  * alignment: justification is for paragraphs and list items of running text.
  *
  * The other five cases pin neighbouring intent: no small-phone hatch, nothing interactive
- * justified, the printed deck, the card's single frame, the two columns only on a wide
+ * justified, the printed set, the card's single frame, the two columns only on a wide
  * screen.
  *
  * Run via:  cd tests && npm run test:unit
@@ -116,13 +116,17 @@ test('4. nothing interactive is justified: buttons, chips, options and titles ke
     }
 });
 
-test('5. the printed classroom deck is untouched, on purpose', () => {
+test('5. the printed set is justified too, on purpose, and only its Greek breaks at syllables', () => {
     // Print is a different typographic call and the comment beside it records
     // a teacher request. If someone removes it later the test fails, which is the
     // point: it should be a decision, not a sweep.
     const HUB = hubSource();
-    assert.match(HUB, /\.cm-rcard \.cm-rbody, \.cm-decision p, \.cm-panel ul, \.cm-deck-note \{ text-align: justify; \}/,
-        'the printed deck lost its justification — was that asked for?');
+    const css = code(HUB.slice(HUB.indexOf('const CM_CSS = `'), HUB.indexOf('function cmEnsureStyle')));
+    const rules = rulesWith(css, /text-align: *justify/).join(' , ');
+    for (const sel of ['.cm-brief', '.cm-task', '.cm-mission', '.cm-decision p', '.cm-panel li', '.cm-sl-who', '.cm-sl-clue li', '.cm-sl-clue-line', '.cm-sl-job', '.cm-kd']) {
+        assert.ok(rules.includes(sel), sel + ': the printed set lost its justification — was that asked for?');
+    }
+    for (const sel of rulesWith(css, /(^|[;\s])hyphens: *auto/)) assert.match(sel, /:lang\(el\)$/, sel + ' hyphenates English too');
     assert.match(HUB, /teacher request/,
         'the note recording WHY it is justified is gone');
 });

@@ -7,12 +7,12 @@
  * `content`, and writingTask.prompt / .lowScaffolding instead of .instruction /
  * .scaffolding.{low,high}.
  *
- * app.js repairs that at runtime, so the AR arm never sees a problem. hub.html generates
- * the paper station kit and does NOT load app.js, so it has to read the original keys too;
- * otherwise there would be no writing task, no scaffolding hints, no role task steps and,
- * because the word bank is built by walking loc.content.vocabulary across every location,
- * no vocabulary sheet either: the AR arm would get the full material and the paper arm a
- * blank sheet, a manipulation failure on one of the two IVs.
+ * app.js repairs that at runtime, so the AR arm never sees a problem. hub.html makes the
+ * paper arm's printed set and does NOT load app.js, so it has to read the original keys
+ * too; otherwise there would be no writing task, no scaffolding hints, no role task steps
+ * and, because the station's words come from loc.content.vocabulary, no words either: the
+ * AR arm would get the full material and the paper arm a blank sheet, a manipulation
+ * failure on one of the two IVs.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -69,7 +69,7 @@ test('normalising fills exactly what the print kit reads', () => {
                 `${scenario.id}/${loc.id}: the role strips read content.roleInstructions`);
             const t = loc.writingTask;
             if (t) {
-                assert.ok(t.instruction, `${scenario.id}/${loc.id}: the mat prints writingTask.instruction`);
+                assert.ok(t.instruction, `${scenario.id}/${loc.id}: the report side prints writingTask.instruction`);
                 assert.ok(t.type, `${scenario.id}/${loc.id}: type is required downstream`);
                 assert.ok(t.scaffolding && (t.scaffolding.low || t.scaffolding.high),
                     `${scenario.id}/${loc.id}: the hints block reads scaffolding.{low,high}`);

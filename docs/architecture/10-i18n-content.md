@@ -655,7 +655,7 @@ its data, its scene configs and art, and their registration:
 |---|---|
 | canonical header → `scenarios-shared.js` | `isExtensionScenario(s)`; `getScaffoldingWeekForScenario(s, classWeek)` — a sequence scenario's own week, an extension's the class's current week (0–6), week 1 when no class week is known |
 | hub My Classes → Session | listed after the weeks in an optgroup *Library — outside the six-week sequence*; the week pre-selection and `mcV2ResolveScenarioForWeek` never pick one |
-| hub Content Library lists, print kit | labelled *Library* in place of *Week n* (`scenarioLibraryLabel`); the kit's file bar prints LIBRARY/ΒΙΒΛΙΟΘΗΚΗ and the fuller (HIGH) support, since the kit is not tied to a class; a second kit entry, *weeks 4–6, lighter support* (`printLevel: 'low'`), prints the LOW sheets a class in weeks 4–6 writes on in the app, so its paper teams match its AR teams |
+| hub Content Library lists, printed set | labelled *Library* in place of *Week n* (`scenarioLibraryLabel`), on the sheets too («Βιβλιοθήκη»), which print the fuller (HIGH) support, since the set is not tied to a class; a second entry of the print list, *weeks 4–6, lighter support* (`printLevel: 'low'`), prints the LOW sheets a class in weeks 4–6 writes on in the app, so its paper teams match its AR teams |
 | hub grading mirror | the level is the selected class's week |
 | live dashboard | `_resolveScenarioForClass` never picks one |
 | `app.js` | the live session drops into it like any scenario; the picker lists it (labelled *Library*) only when the session names it or no teacher runs the device (guest, demo, revision); `_courseComplete` skips it; the writing screen runs at the class week's level |
@@ -808,11 +808,10 @@ A hotspot (the unit of AR/paper evidence):
 Notes an author needs:
 
 - **`roleVisibility` is the asymmetry.** A hotspot listing fewer than all
-  four roles is role-gated. The print kit collapses gating for the symmetric
-  arm at one point — `hub.html` (`generateCaseMats`),
-  `if (symmetric) items.forEach((it) => { it.roles = null; });` — after which
-  every item takes the shared branch and the per-role slips carry no gated
-  lines.
+  four roles is role-gated. The printed set collapses gating for the symmetric
+  arm at one point (`generateCaseMats`,
+  `if (symmetric) items.forEach((it) => { it.roles = null; });`), after which
+  every item is the whole team's.
 - **`roleExclusiveInfo` is the graded ground truth.** `app.js`
   `extractRequiredInfoElements` reads
   `location.content.roleExclusiveInfo || location.roleExclusiveInfo` and
@@ -826,22 +825,21 @@ Notes an author needs:
   it raw (`scene-viewer.html` `findingText`/`renderJudgment`,
   `ar-overlay.js`). The catalogue carries **132** `vocabularyLink` values,
   and **43** of them name a term no word bank defines when resolved against
-  the scenario-wide corpus the kit pools. The print kit prints the term
-  either way and adds a gloss only when one resolves (`hub.html` `chipFor`);
+  the scenario-wide corpus the printed set pools. The set prints the term
+  either way and adds a gloss only when one resolves (`chipFor`);
   `tests/unit/kit-vocab-chips.test.mjs` pins `total` at exactly 132 and
   the unresolved count as a **ceiling** (`unresolved <= 48`), not an
-  equality, so a new bad link cannot slip in unnoticed. The comment at
-  `hub.html` (`generateCaseMats`) and the ceiling both say 48; the test's own header says 43,
-  and 43 is what the shipped catalogue measures. Why the two numbers differ
-  is not documented — treat 48 as the ceiling it is, not as a count.
+  equality, so a new bad link cannot slip in unnoticed. 43 is what the
+  shipped catalogue measures (the comment beside `chipFor` says so too);
+  48 is the ceiling, not a count.
 - **`keyInformation`** is the only source for the "key information" panel —
   `app.js` `renderKeyInformation` returns `''` when a location has none.
 - **`keyDiscovery`, `transitionHook`, `markerId`, `marker`** are authored
   throughout and read off no location object anywhere in `ar-app/` — see the
   scenario-field note above for the `markerId` lookalike.
 - **`sceneImage`** is the illustration the AR page renders
-  (`scene-viewer.html`) and the print kit falls back to
-  (`hub.html`).
+  (`scene-viewer.html`) and the printed set shows on its first side when the
+  teacher has built no scene.
 
 ### Scene configs: overlay tags and authored feedback
 
@@ -907,7 +905,7 @@ sentence shows it (owner's decision of 18 December 2026, seam
 aim quotes that sentence word for word (`hvac-refrigeration-01` station 2,
 `hvac-refrigeration-02` both stations); the two `tourism-x1` stations, whose
 instruction names the language only within a longer sentence, carry an aim
-drawn from it and from their hints. The printed kit's report sheet prints the
+drawn from it and from their hints. The printed set's report side prints the
 aim under the task where the form prints, unless the printed instruction
 already holds it (`generateCaseMats`). Without the template the whole
 instruction stands and no aim line is added.
@@ -922,7 +920,7 @@ The lists are kept in one place, the shared header of `scenarios-data.js`
 (`SENTENCE_STARTERS_BY_GENRE`, with `SENTENCE_STARTERS_GENERAL` for a task
 without a genre: a teacher-made task, the training scenario's licence form),
 and read through `getSentenceStartersForTask(task)` by `app.js`
-`getSentenceStarters` and by the printed kit's report sheet. They are
+`getSentenceStarters` and by the printed set's report side. They are
 English, name no fact of any station, and hold eight starters each, as the
 general list does, so `sentenceStartersCount` is the same for every task.
 Where they are offered and whether they start open is unchanged (the fade
@@ -1184,9 +1182,9 @@ rather than 28.
 | `scaffolding[level].promptQuestions` | `scaffolding[level].hints` |
 
 It is a **file** rather than a method because `hub.html` — which generates
-the paper arm's printed kit — does not load `app.js`. Before it existed, the
+the paper arm's printed set — does not load `app.js`. Before it existed, the
 paper arm's HVAC kit for weeks 5–6 printed with no writing task, no
-scaffolding hints, no role task steps and no word bank: a manipulation
+scaffolding hints, no role task steps and no words: a manipulation
 failure on one of the two independent variables. Both callers run it:
 `app.js` `_normalizeScenarioShape` (a thin delegate) and
 `hub.html` (`generateCaseMats`) before generating the kit. Three other defensive
@@ -1199,48 +1197,47 @@ supported alternative.
 
 ---
 
-## Print / case-mat kits
+## The printed set
 
-The paper conditions get a printable station kit from the Content Library →
-Print Materials pane. Three explicit controls, none inferred from the
-selected class (the pane is a subtab, so the selected class need not be the
-class being printed for):
+The paper conditions get a printed set from the Content Library →
+Print Materials pane: four sides of A4 for each station and one sheet for the
+teacher ([02-teacher-flow.md](02-teacher-flow.md) has what is on each side).
+Three explicit controls, none inferred from the selected class (the pane is a
+subtab, so the selected class need not be the class being printed for):
 
 | Control | Default | Feeds |
 |---|---|---|
-| `#print-lang-select` | `en` | `cardLang` — all kit chrome and content resolution |
-| `#print-mech-select` | `ASYMMETRIC` | private evidence slips vs identical evidence cards |
-| Print subset buttons | whole kit | `CM_SUBSETS` (`hub.html`) |
+| `#print-lang-select` | `en` | `cardLang` — the set's own words and content resolution |
+| `#print-mech-select` | `ASYMMETRIC` | a card for each role vs one sheet for the whole team |
+| Print buttons | the team's sheets, the teacher's sheet | `CM_SUBSETS` |
 
-`CM_SUBSETS`: `once` = `['guide','deck']` (laminate and reuse);
-`week` = `['mat','desk','report','wordbank','slips']` (reprinted every week —
-the word bank moved from `once` to `week` because each scenario teaches a
-near-disjoint term set).
-
-The kit's own chrome is its own bilingual table, `CM_LABELS`
-(`hub.html`, `{ key: {en, el} }`), with a distinct `sym*` family for
-the symmetric arm — printing "your eyes only" and "possession of the slip
-IS the information asymmetry" over identical contents would contradict the
-sheet the student is holding. Role names and colours live in `CM_ROLE_META`.
+The set's own words are its own bilingual table, `CM_LABELS`
+(`{ key: {en, el} }`). The sides that the team reads together speak to the
+team (plural in Greek), a role's card to the one student who holds it
+(singular, as the AR card does). The symmetric version has words of its own
+(`shared*`, `sym*`): a sheet that everyone reads must not speak of a private
+card. Role names and colours live in `CM_ROLE_META`.
 
 Three helpers shape how authored content reaches paper:
 
 - `tl(obj)` picks `obj[cardLang] || obj.en || obj.el || ''` and **escapes**
   at that single choke point — every teacher-authored field printed flows
   through it.
-- `tlx = deAR(tl(obj))` additionally rewrites AR-app phrasing into its
-  printed-scene equivalent, in both languages ("Open the AR view" → "Study
+- `tlx = together(deAR(tl(obj)))` additionally rewrites the app's phrasing into
+  its equivalent on paper, in both languages ("Open the AR view" → "Study
   the printed scene"; "Ανοίξτε την προβολή AR" → "Μελετήστε την τυπωμένη
-  σκηνή"). **If you author new "AR view" phrasing, add its `deAR` pair** or
-  paper teams are told to open a view they do not have.
+  σκηνή"; Week 0's "The Recorder types" → "The Recorder writes"), and keeps a
+  number and its unit on one line. **If you author new "AR view" phrasing, add
+  its `deAR` pair**: `tests/unit/print-set-four-sides.test.mjs` fails on a side
+  that tells a paper team of a view it does not have.
 - `upper(s)` wraps in `text-transform:uppercase` rather than calling
   `toUpperCase()`, for the Greek tonos reason above.
 
-The word bank pools **every location's** `content.vocabulary` for the
-scenario into one corpus (`kitVocab` / `kitVocabByTerm`, `hub.html`),
-deals it round-robin into four quarters (one per role card), and prints
-`term` with the language-selected `definition`. The same corpus backs
-`chipFor`, so a chip and the bank cannot drift.
+Each station's report side prints that station's `content.vocabulary`, `term`
+with the language-selected `definition`, for the whole team, as the app's word
+list is open to every student. A question's chip takes its gloss from **every
+location's** vocabulary, pooled for the scenario (`kitVocabByTerm`, `chipFor`),
+since a clue may name a word of the other station.
 
 ---
 
@@ -1531,7 +1528,7 @@ credited a non-existent `audit-i18n` script). It scans eight files in all
    you can — an unresolved link prints the bare term with no gloss.
 11. **Use `question` or `prompt` for decision points** (the two shapes both
     surfaces have always handled); if you use `title` + `situation`, check
-    the printed kit as well as the AR screen.
+    the printed set as well as the AR screen.
 12. **Add any new "AR view" phrasing to the `deAR` map** in `hub.html` so the
     paper arm is not told to open a view it does not have.
 13. **Add every new UI string as a key in the right table**, in both
@@ -1554,8 +1551,8 @@ cd tests && npm run test:adversarial
 ```
 
 16. **Check both arms by eye.** Open the scenario in `index.html` in EN and
-    in EL (toggle mid-station, not just at boot), and generate the print kit
-    from the hub in **both** print languages and **both** mechanisms.
+    in EL (toggle mid-station, not just at boot), and look at its printed set
+    in the hub in **both** print languages and **both** mechanisms.
 
 ---
 

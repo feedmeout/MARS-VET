@@ -159,6 +159,8 @@
     //   - Greek alternatives are left out: the report is checked in English;
     //   - a stem is spelt out as the word the location's own texts use
     //     ("allerg" → "allergy");
+    //   - a name or a code has the capitals those texts give it ("ma-45" →
+    //     "MA-45");
     //   - spelling variants show once ("wi-fi" / "wifi", "09:15" / "9:15",
     //     "18,500" / "18.500" / "18500").
     const GREEK = /[Ͱ-Ͽἀ-῿]/;
@@ -214,6 +216,23 @@
     }
 
     /**
+     * A name, a code or a motto as `words` write it: "brennan" → "Brennan". In
+     * small letters where they have it so anywhere, or do not have it at all.
+     */
+    function asWritten(word, words) {
+        if (!words || !/[a-z]/.test(word)) return word;
+        const esc = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp('(^|[^\\p{L}\\p{N}])(' + esc + ')(?![\\p{L}\\p{N}])', 'giu');
+        const counts = new Map();
+        let m;
+        while ((m = re.exec(words)) !== null) {
+            if (m[2] === word) return word;
+            counts.set(m[2], (counts.get(m[2]) || 0) + 1);
+        }
+        return counts.size ? [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0] : word;
+    }
+
+    /**
      * The accepted answers as the teacher reads them: English, whole words,
      * each spelling once. `words` (locationWords) lets a stem be spelt out.
      */
@@ -224,7 +243,7 @@
         const out = [];
         const seen = new Set();
         english.forEach((alt) => {
-            const word = spellOut(alt, words) || alt;
+            const word = spellOut(alt, words) || asWritten(alt, words);
             const k = variantKey(word);
             if (seen.has(k)) return;
             seen.add(k);

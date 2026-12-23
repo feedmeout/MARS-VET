@@ -2,7 +2,7 @@
  * The open demo never says a clue's expectedDiagnosis, the text the AR loupe
  * deliberately never shows a student.
  *
- * The demo and the printed slips match the loupe: where the loupe shows a finished
+ * The demo and the printed set match the loupe: where the loupe shows a finished
  * sentence (pre + the right word + post, scene-viewer.html buildSentence) or the
  * clue's label, the demo uses the same. Each simulated teammate says one line, as
  * speech, the way a teammate in class tells one key fact (app.js

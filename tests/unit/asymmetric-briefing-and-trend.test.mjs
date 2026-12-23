@@ -20,7 +20,7 @@
  * stays its own paragraph or list, so two pieces of private evidence do not run
  * together (formatExclusiveInfo drops blank lines); the shared brief strips
  * every heading; role-marker.js loads before the model; without it the clue is
- * shown untouched and not thrown over. The PAPER_ASYMMETRIC printed slip keeps
+ * shown untouched and not thrown over. The PAPER_ASYMMETRIC printed card keeps
  * the interior headings, so the same authored text reads the same to both halves
  * of one factor level. Case 2 sweeps the tree for inline copies of the marker
  * rule: it names no files, because a check that names two files misses a third.

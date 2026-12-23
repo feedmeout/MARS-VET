@@ -16,7 +16,6 @@ authoritative.
 
 ## Teacher flow
 
-- Field-by-field parity between an authored scenario and its printed case mats. generateCaseMats (ar-app/hub.html) builds the sheets, labels and print subset; a comment above generatePrintKit names tests/e2e/case-mat.spec.mjs as the guard for the parity mapping, which the reference does not restate.
 - Whether any deployment still carries live legacy docs the migration paths expect (settings/classes, settings/conditionAssignments, bare-id paperProgress docs, the legacy global customScenes id) cannot be established from code — the code handles both presence and absence.
 - The dashboard carries no per-learner CEFR management code: nothing under ar-app/ defines window.CEFRLearnerModel, CEFRContentAdapter or CEFRDiagnosticQuiz, and no diagnostic.html ships in the hosting root. Whether such modules exist outside ar-app/ is not documented.
 - Dashboard demo mode (loadDemoData, ar-app/teacher-dashboard/dashboard.js) seeds sample content that the reference does not catalogue.
@@ -80,7 +79,6 @@ authoritative.
 - Whether `location-targets` in vocab-spec.json is meant to grow beyond the extension stations. It has 14 entries against 30 shipped locations (the four extension stations' entries added by the owner's decision of 30 October 2026, the ten seed entries unchanged), its own `$how-to-use` describes it as the per-location target-word declaration, but the only consumer (analytics/la-module.js `_getSectorVocabulary`) pools it by sector prefix and ignores the per-location grouping entirely.
 - Whether the inert authoring affordances should be removed or completed: `loadTemplate()` in hub.html (defined, never called, and its genre/tone/hook/conflict/stakes fields have no matching form elements), and `window.currentTemplate` (written twice, never read). (The `data-i18n-keep` / `key + '_prefix'` branch in login-i18n.js, which had neither an attribute nor a key anywhere in the repo, has been removed.)
 - **Decided by the owner on 16 December 2026.** The story wizard supports English authoring only. The hub labels these stories as English only in the publish step and on the story card.
-- How the print kit's `deAR` rewrite list is expected to be maintained. It is a fixed list of EN and EL substitutions (`deAR` inside `generateCaseMats` in hub.html); nothing tests it against the authored corpus, so new "AR view" phrasing in a scenario would reach the paper arm untranslated.
 
 ## Firestore data model
 

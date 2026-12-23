@@ -127,12 +127,12 @@ test('6. the paper kit prints the aim under the task, once, wherever the form pr
     const HUB = hubSource();
     const GEN = liftFunction(HUB, 'generateCaseMats').body;
     const esc = liftFunction(HUB, 'mcV2Escape').text;
-    const parts = ['tl', 'deAR', 'tlx'].map((n) => `const ${n} = ${liftConstExpression(GEN, n)};`).join('\n');
+    const parts = ['tl', 'deAR', 'together', 'tlx'].map((n) => `const ${n} = ${liftConstExpression(GEN, n)};`).join('\n');
     const kit = new Function('MV', 'cardLang', 'scaffoldLevel', 'location',
         `${esc}\n${parts}
         const task = location.writingTask || {};
         const taskInstruction = tlx(task.instruction);
-        const templateText = task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
+        const templateText = ${liftConstExpression(GEN, 'templateText')};
         const taskAim = ${liftConstExpression(GEN, 'taskAim')};
         const aimLine = ${liftConstExpression(GEN, 'aimLine')};
         return { taskInstruction, aimLine };`);
@@ -153,5 +153,5 @@ test('6. the paper kit prints the aim under the task, once, wherever the form pr
     // Lighter support prints lines, not the form, and no aim, as the app shows none.
     assert.equal(kit(MV, 'en', 'low', x1.locations[1]).aimLine, '');
     // The line sits in the task's paragraph of the report sheet.
-    assert.match(GEN, /<p class="cm-task"><b>\$\{L\('yourTask'\)\} —<\/b> \$\{taskInstruction\}\$\{aimLine \? `<br>\$\{aimLine\}` : ''\}<\/p>/);
+    assert.match(GEN, /<p class="cm-task"><b>\$\{L\('step'\)\} 4: \$\{L\('yourTask'\)\}\.<\/b> \$\{taskInstruction\}\$\{aimLine \? `<br>\$\{aimLine\}` : ''\}\$\{inEnglish\}<\/p>/);
 });

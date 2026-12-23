@@ -303,17 +303,11 @@ MVActions.define({
     "pmPrintChanged()": function (event) {
         pmPrintChanged()
     },
-    "generatePrintKit()": function (event) {
-        generatePrintKit()
+    "printPhysicalCards('team')": function (event) {
+        printPhysicalCards('team')
     },
-    "printPhysicalCards()": function (event) {
-        printPhysicalCards()
-    },
-    "printPhysicalCards('once')": function (event) {
-        printPhysicalCards('once')
-    },
-    "printPhysicalCards('week')": function (event) {
-        printPhysicalCards('week')
+    "printPhysicalCards('teacher')": function (event) {
+        printPhysicalCards('teacher')
     },
     "ahSwitchSubtab('analytics', this)": function (event) {
         ahSwitchSubtab('analytics', this)

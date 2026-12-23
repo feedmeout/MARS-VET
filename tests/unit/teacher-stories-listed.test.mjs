@@ -104,11 +104,12 @@ test('the lists already on the page are filled again, and what nobody has opened
             renderSubjectsManager: Object.assign(note('subjects'), { _subscribed: subjects }) };
         scope.window = scope;
         for (const f of ['populateSpecializationDropdown', 'populateScenarioDropdown', 'populateCardsScenarioDropdown', 'populateEditScenarioSelect',
-            'renderSceneBuilder', 'pmPrintChanged', 'mcV2FillScenarioSelect', 'mcUpdateSessionUI']) scope[f] = note(f);
+            'renderSceneBuilder', 'mcV2FillScenarioSelect', 'mcUpdateSessionUI']) scope[f] = note(f);
         loadFn(HUB, 'hubRefillStoryLists', scope)();
         return did.filter(([name]) => !name.startsWith('populate')).map(([name, , cls]) => (cls ? name + ' of ' + cls : name));
     };
-    const print = ['pmPrintChanged', 'station cards'];
+    // The printed set follows its own list (populateCardsScenarioDropdown).
+    const print = ['station cards'];
     assert.deepEqual(run(), print);
     assert.deepEqual(run({ stories: 14, session: true, subjects: true }),
         ['renderSceneBuilder', ...print, 'subjects', 'mcV2FillScenarioSelect of Class A', 'mcUpdateSessionUI']);

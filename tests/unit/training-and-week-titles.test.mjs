@@ -52,6 +52,7 @@ function world() {
         },
         HubI18n: { getLanguage: () => 'en' },
         hubT: (k, fallback) => (map[k] && map[k].en) || fallback,
+        pmSyncPrintButtons() {},
     };
     ctx.window = ctx;
     withMV(vm.createContext(ctx));

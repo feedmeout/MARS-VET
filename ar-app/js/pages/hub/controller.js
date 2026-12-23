@@ -1502,7 +1502,6 @@
             populateEditScenarioSelect();
             // A redraw under the fields of an open station takes the keyboard away.
             if (byId('sb-scenario-select')?.options.length > 1 && !document.activeElement?.closest('#sb-editor')) renderSceneBuilder();
-            pmPrintChanged();
             if (window.StationCards) StationCards.relabel();
             // The stories decide each subject's next step.
             if (renderSubjectsManager._subscribed) renderSubjectsManager();
@@ -1795,7 +1794,7 @@
             // 'noopener' in the features would make window.open return null,
             // so the link back to this page is cut here instead.
             printWindow.opener = null;
-            // Same trick as printPhysicalCards so any micon
+            // The icon stylesheet, so any micon
             // icons that get spliced into the QR sheet (header crests,
             // role chips) resolve in the print window's about:blank
             // context. The QR sheet doesn't currently use micons in
@@ -1914,7 +1913,8 @@
             // The chosen story stays chosen when the list is filled again. By its
             // id (and level), for the teacher's own copy of it has another text.
             const which = (value) => { const s = JSON.parse(value || '{}'); return s.id + ' ' + s.printLevel; };
-            const chosen = which(select.value);
+            const before = select.value;
+            const chosen = which(before);
             select.innerHTML = `<option value="">${(typeof window.i18nT === 'function') ? window.i18nT('hub.pm.opt.selectScenario', '-- Select Scenario --') : '-- Select Scenario --'}</option>`;
 
             if (typeof SCENARIOS_DATA !== 'undefined') {
@@ -1969,7 +1969,10 @@
                 subjects.forEach(g => group(g.label, g.items.sort((a, b) => a.week - b.week)));
                 group(hubT('hub.mc.session.libraryGroupShort', 'Library'), library);
             }
-            if (typeof pmSyncPrintButtons === 'function') pmSyncPrintButtons();
+            // The printed set follows its story: with another text it is made
+            // again, and a story that has gone takes its set with it.
+            if (select.value !== before) pmPrintChanged();
+            else pmSyncPrintButtons();
         }
 
         // The print kit's Information options in the view's words (decision
@@ -1999,7 +2002,7 @@
             if (!note) return;
             note.dataset.className = className;
             note.textContent = (id === 'cards-preset-note'
-                ? hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then Generate Printable Cards.')
+                ? hubT('hub.pm.presetFor', 'Set for {class}: choose the print language, then print the team sheets.')
                 : hubT('hub.pm.stationPresetFor', 'For {class}, press Station cards to print.'))
                 .replace('{class}', () => mcShownClassName(className));
             note.hidden = false;
@@ -2011,463 +2014,560 @@
             } catch (e) { /* no observer: the start-up labels stay */ }
         });
 
-        // The three print buttons show only once a scenario is chosen
-        // Run on every change of the
-        // scenario select and after the list is rebuilt.
-        function pmSyncPrintButtons() {
-            const select = document.getElementById('cards-scenario-select');
+        // The captions over a set, the print buttons and the note under them.
+        // They show once a set is on the screen. `small`, with a new set: the
+        // stations whose long text prints in small letters (cmFitKit).
+        function pmSyncPrintButtons(small) {
             const actions = document.getElementById('cards-print-actions');
-            if (!actions) return;
-            actions.style.display = (select && select.value) ? 'inline-flex' : 'none';
+            const note = document.getElementById('cards-print-note');
+            const stations = document.querySelectorAll('#physical-cards-output .cm-sheet[data-cm="case"]').length;
+            const captions = {
+                case: hubT('hub.pm.paper.case', 'Station {n}, sheet 1: the case, with the team report on the back'),
+                cards: hubT('hub.pm.paper.cards', 'Station {n}, sheet 2: the four role cards, front and back'),
+                shared: hubT('hub.pm.paper.shared', 'Station {n}, sheet 2: the team’s evidence, front and back'),
+                teacher: hubT('hub.pm.paper.teacher', 'For the teacher: how to use the set, and the answers'),
+                observer: hubT('hub.pm.paper.observer', 'Observer sheet, for a class that takes part in the study')
+            };
+            document.querySelectorAll('#physical-cards-output .cm-paper').forEach((paper) => {
+                paper.querySelector('.cm-paper-cap').textContent = captions[paper.dataset.paper].replace('{n}', paper.dataset.n);
+            });
+            if (actions) actions.style.display = stations ? 'inline-flex' : 'none';
+            if (!note) return;
+            note.hidden = !stations;
+            if (!stations) { note.textContent = ''; return; }
+            if (small) note.dataset.small = small.join(', ');
+            note.innerHTML = `<b>${hubT('hub.pm.print.perTeam', 'Each team gets {n} sheets of A4, printed on both sides: 2 for each station.').replace('{n}', stations * 2)}</b> ${
+                hubT('hub.pm.print.how', 'Press “Print the team sheets”. In the print window, set Copies to the number of teams and choose to print on both sides, flipped on the long edge. The teacher sheet has a button of its own: print it once.')}${
+                note.dataset.small ? ` ${hubT('hub.pm.print.small', 'Small letters (station {n}): the text is long. For larger letters, shorten it in the Scenario editor.').replace('{n}', note.dataset.small)}` : ''}`;
         }
         window.pmSyncPrintButtons = pmSyncPrintButtons;
 
-        // A menu of the print screen changed. What was already made is made
-        // again: the old QR card or kit stayed on screen under the new choice,
-        // and Print printed the old one.
+        // A menu of the print screen changed. What stands on the screen
+        // follows it: the old QR card or set used to stay under the new
+        // choice, and Print printed the old one. Choosing a scenario is all it
+        // takes to see its printed set.
         function pmPrintChanged() {
-            pmSyncPrintButtons();
             if (document.querySelector('#qr-output .qr-card')) generateQRs();
             const kit = document.getElementById('physical-cards-output');
-            if (!kit || !kit.firstElementChild) return;
-            if (document.getElementById('cards-scenario-select').value) generatePrintKit();
-            else kit.innerHTML = '';
+            if (!kit) return;
+            if (document.getElementById('cards-scenario-select').value) { generatePrintKit(); return; }
+            kit.dataset.run = '';
+            kit.replaceChildren();
+            cmMaking(false);
+            pmSyncPrintButtons();
         }
         window.pmPrintChanged = pmPrintChanged;
 
-        // Print the generated station case mats. They print through a
-        // dedicated window (own @page size + the mat stylesheet); the
-        // on-page preview is the same markup.
-        // Which sheets belong to which print run.
+        // The printed station set. Every .cm-sheet is one side of A4, and a
+        // team's set is four sides for each station: two sheets, printed on
+        // both sides.
+        //   side 1  the case: situation, the four steps, picture, points to check
+        //   side 2  the team report, handed in: decision, writing task, signatures
+        //   sides 3 and 4  the second sheet. Role-divided: the four role
+        //           cards, cut out of it, each with a front and a back.
+        //           Shared: the whole team's evidence and checks, not cut.
+        // The teacher's sheet comes last and prints once for the class: how to
+        // use the set and mark the reports, with the answers on its back. The
+        // observer sheet stands behind it for a class that needs one.
         //
-        // Taken from the kit's OWN assembly guide rather than invented here, so
-        // the buttons and the cover page can never disagree:
-        //   "Print ONCE per class (reusable): The ROLE DECK sheet."
-        //   "[EVERY week] The WORD BANK for the week’s scenario … for each station:
-        //    the case mat … the report sheet … the EVIDENCE SLIPS."
-        //
-        // The guide page itself goes with `once` and the full kit, but NOT with
-        // the weekly run: the teacher laminated it on the first print, and
-        // reprinting a full cover page every week is precisely the waste the
-        // `week` row is about.
-        // The word bank moved from `once` to `week`. It sat on the deck
-        // sheet, which the guide says to laminate and reuse, but it carries
-        // the SELECTED SCENARIO's vocabulary and the weeks teach almost
-        // disjoint sets — so "reuse it every week" meant paper teams saw week
-        // one's terms all study long.
-        // The observer coding sheet (js/observer-codes.js) is weekly too: one
-        // per team per station, filled in during the lesson by the teacher or
-        // an observer — a teacher page, not handed out, so it sits at the end
-        // of the stack and carries no SHEET n / N counter.
-        // A station's check pages (one per role, the loupe's judgement on
-        // paper) are `slips` sheets too (data-part="checks"): they go with
-        // the slips, every week.
+        // The side count is set by the design and never by the length of the
+        // text: cmFitKit() sizes each side's letters and picture until its
+        // text fits. A set used to be 16 pages, and a page a few millimetres
+        // too long went on to a second one, which printed almost empty.
         const CM_SUBSETS = {
-            all:  null,                                   // everything, unfiltered
-            once: ['guide', 'deck'],
-            week: ['mat', 'desk', 'report', 'wordbank', 'slips', 'observer']
+            all: null,                                    // everything, unfiltered
+            team: ['case', 'report', 'cards', 'evidence'],
+            teacher: ['teacher', 'observer']
         };
 
         function printPhysicalCards(subset) {
-            const cardsOutput = document.getElementById('physical-cards-output');
-            if (!cardsOutput || cardsOutput.querySelectorAll('.cm-sheet').length === 0) {
-                mvAlert(hubT('hub.pm.print.generateFirst',
-                    'Please generate the cards first before printing.'));
-                return;
-            }
-            printCaseMatsWindow(cardsOutput, subset);
+            cmPrintAsked = subset || 'all';
+            if (cmPrintStart(cmPrintAsked)) { window.print(); return; }
+            mvAlert(hubT('hub.pm.print.generateFirst',
+                'Choose a scenario first. Its pages appear on the screen, ready to print.'));
         }
 
-        // ==========================================
-        // STATION CASE MAT (control-condition print kit)
-        // ==========================================
-        // One station = one mat (the team sits around it) + a report side +
-        // a print-once role deck with per-station evidence slips. The
-        // field-by-field parity mapping is guarded by the case-mat e2e
-        // spec. The case mat is the only control-condition print format (the
-        // legacy multi-page packet was removed).
-
-        // Dispatcher for the Generate button — the case mat prints as an A4 set
-        // (A3 was dropped; teachers print in-house on A4).
+        // Dispatcher for the menus: a change of scenario, language or
+        // information makes the set again (pmPrintChanged).
         function generatePrintKit() {
             const mechSel = document.getElementById('print-mech-select');
-            return generateCaseMats('a4',
-                (mechSel && mechSel.value === 'SYMMETRIC') ? 'SYMMETRIC' : 'ASYMMETRIC');
+            const output = document.getElementById('physical-cards-output');
+            const making = generateCaseMats((mechSel && mechSel.value === 'SYMMETRIC') ? 'SYMMETRIC' : 'ASYMMETRIC');
+            const run = output.dataset.run;
+            return making.catch((e) => {
+                console.error('Printed set:', e);
+                if (output.dataset.run === run) cmNoSet();
+            });
         }
         window.generatePrintKit = generatePrintKit;
 
-        // Bilingual chrome for the mat. Greek strings reviewed against the
-        // register the scenario data uses (formal plural for the team).
+        // From a choice to its pages. The old set goes at once, so that
+        // neither a button nor Ctrl+P prints it under the new choice; its room
+        // stays, so that the page does not jump. On a slow line the files take
+        // seconds: then the note says so.
+        let cmMakingNote = 0;
+        function cmMaking(on) {
+            const output = document.getElementById('physical-cards-output');
+            document.querySelectorAll('#cards-print-actions button').forEach((button) => { button.disabled = on; });
+            clearTimeout(cmMakingNote);
+            output.style.minHeight = on ? `${output.offsetHeight}px` : '';
+            if (!on) return;
+            output.replaceChildren();
+            cmMakingNote = setTimeout(() => {
+                const note = document.getElementById('cards-print-note');
+                note.textContent = hubT('hub.pm.print.making', 'Making the pages…');
+                note.hidden = false;
+            }, 400);
+        }
+
+        // A set that cannot be made: no pages rather than wrong ones, and what
+        // to do about it. The list goes back to its first line, so that the
+        // same scenario can be chosen again. A set can also be made while the
+        // teacher is elsewhere in the hub, after a change to its story: then
+        // the message would come out of nowhere.
+        function cmNoSet() {
+            const output = document.getElementById('physical-cards-output');
+            output.replaceChildren();
+            document.getElementById('cards-scenario-select').value = '';
+            cmMaking(false);
+            pmSyncPrintButtons();
+            if (output.getClientRects().length) mvAlert(hubT('hub.pm.print.loadFailed', 'The printed set could not load all of its files. Check the connection and choose the scenario again.'));
+        }
+
+        // The set's own words, in both print languages. The sheets the team
+        // reads together speak to the team (plural in Greek), a role card to
+        // the one student who holds it (singular), as the AR card does.
         const CM_LABELS = {
-            // ── Kit assembly guide + per-sheet ordering footer ──
-            kitGuideTitle:  { en: 'HOW TO ASSEMBLE THE KIT — read me first', el: 'ΠΩΣ ΣΥΝΑΡΜΟΛΟΓΕΙΤΑΙ ΤΟ ΚΙΤ — διαβάστε πρώτα αυτό' },
-            kitGuideIntro:  { en: 'Every sheet in the kit carries a "SHEET n / total" footer so the stack can always be re-sorted. Print order = use order.', el: 'Κάθε φύλλο του κιτ έχει υποσέλιδο «ΦΥΛΛΟ n / σύνολο», ώστε η στοίβα να ξαναμπαίνει πάντα στη σειρά. Σειρά εκτύπωσης = σειρά χρήσης.' },
-            kitGuideOnceHdr:{ en: 'Print ONCE per class (reusable)', el: 'Εκτυπώνεται ΜΙΑ φορά ανά τάξη (επαναχρησιμοποιείται)' },
-            kitGuideOnce:   { en: 'The ROLE DECK sheet. Cut the four role cards, laminate if you can, and reuse them every week. (The word bank used to be on the same sheet — it is a weekly page now, because each scenario teaches different terms.)', el: 'Το φύλλο ΚΑΡΤΕΣ ΡΟΛΩΝ. Κόψτε τις τέσσερις κάρτες ρόλων, πλαστικοποιήστε αν μπορείτε, και επαναχρησιμοποιήστε τις κάθε εβδομάδα. (Η τράπεζα λέξεων ήταν σε αυτό το φύλλο — τώρα είναι εβδομαδιαία σελίδα, γιατί κάθε σενάριο διδάσκει άλλους όρους.)' },
-            kitGuideWeekHdr:{ en: 'Print for EVERY team, EVERY week', el: 'Εκτυπώνεται για ΚΑΘΕ ομάδα, ΚΑΘΕ εβδομάδα' },
-            kitGuideWeek:   { en: 'The WORD BANK for the week’s scenario — cut it into four and tuck a quarter into each laminated role card; next week’s terms are different, so the page is reprinted. Then, for each station, in order: ① the case mat (stays on the table for the whole team) ② the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE SLIPS — cut along the dashed lines: one slip per role per station. Each slip carries that role’s own tasks and their private evidence.', el: 'Η ΤΡΑΠΕΖΑ ΛΕΞΕΩΝ αυτού του σεναρίου — κόψτε τη στα τέσσερα και βάλτε ένα τέταρτο σε κάθε πλαστικοποιημένη κάρτα ρόλου· οι όροι της επόμενης εβδομάδας είναι άλλοι, γι’ αυτό η σελίδα ξανατυπώνεται. Έπειτα, για κάθε σταθμό, με αυτή τη σειρά: ① το πλάνο σταθμού (μένει στο τραπέζι για όλη την ομάδα) ② το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν τα ΔΕΛΤΙΑ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: ένα δελτίο ανά ρόλο ανά σταθμό. Κάθε δελτίο έχει τις εργασίες του ρόλου και τα προσωπικά του στοιχεία.' },
-            kitGuideWeekA3: { en: 'For each station: the combined case mat (stays on the table — it holds the scene, the evidence and all four role task-boxes) and the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE SLIPS — cut along the dashed lines: one private evidence slip per role per station.', el: 'Για κάθε σταθμό: το συνδυασμένο πλάνο σταθμού (μένει στο τραπέζι — περιέχει τη σκηνή, τα στοιχεία και τα τέσσερα πλαίσια εργασιών ρόλων) και το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν τα ΔΕΛΤΙΑ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: ένα προσωπικό δελτίο στοιχείων ανά ρόλο ανά σταθμό.' },
-            kitGuideHandHdr:{ en: 'Who gets what', el: 'Ποιος παίρνει τι' },
-            kitGuideHand:   { en: 'Each student: their role card + their word-bank quarter + their Station 1 slip tucked behind the card. When the team moves station, swap in the next station\'s slips. The mat and report sheet belong to the whole team.', el: 'Κάθε μαθητής: την κάρτα ρόλου του + το τέταρτο λεξιλογίου του + το δελτίο του Σταθμού 1 πίσω από την κάρτα. Όταν η ομάδα αλλάζει σταθμό, βάλτε τα δελτία του επόμενου σταθμού. Το πλάνο και το φύλλο αναφοράς ανήκουν σε όλη την ομάδα.' },
-            // All four roles operate in every team, so a smaller team holds
-            // two roles' cards and slips in one hand (TeamComposition.seatsFor).
-            kitGuidePairs:  { en: 'Teams of 3: one student holds the Navigator AND Narrator cards and slips (a different student each week); the others hold the Recorder and the Critic. Teams of 2: one student holds Navigator + Narrator, the other Recorder + Critic. Every role card is used in every team.', el: 'Ομάδες των 3: ένας μαθητής κρατά τις κάρτες και τα δελτία του Πλοηγού ΚΑΙ του Αφηγητή (άλλος μαθητής κάθε εβδομάδα)· οι άλλοι κρατούν τον Καταγραφέα και τον Κριτικό. Ομάδες των 2: ο ένας κρατά Πλοηγό + Αφηγητή, ο άλλος Καταγραφέα + Κριτικό. Κάθε κάρτα ρόλου χρησιμοποιείται σε κάθε ομάδα.' },
-            kitSheet:       { en: 'SHEET',  el: 'ΦΥΛΛΟ' },
-            kitGuideTab:    { en: 'Assembly guide (teacher — do not hand out)', el: 'Οδηγός συναρμολόγησης (εκπαιδευτικός — δεν μοιράζεται)' },
-            kitMat:         { en: 'Case mat — stays on the team table', el: 'Πλάνο σταθμού — μένει στο τραπέζι της ομάδας' },
-            kitDesk:        { en: 'Case mat — evidence desk (stays on the table)', el: 'Πλάνο σταθμού — στοιχεία (μένει στο τραπέζι)' },
-            kitQuads:       { en: 'Role tasks — place next to the mat', el: 'Εργασίες ρόλων — δίπλα στο πλάνο' },
-            kitReport:      { en: 'Team report — write, sign, hand in', el: 'Αναφορά ομάδας — γράψτε, υπογράψτε, παραδώστε' },
-            kitDeck:        { en: 'Role deck — print ONCE, laminate, reuse', el: 'Κάρτες ρόλων — εκτυπώνεται ΜΙΑ φορά, πλαστικοποιήστε' },
-            kitWordBank:    { en: 'Word bank — the CURRENT week’s terms; cut into four and tuck into the role cards', el: 'Τράπεζα λέξεων — οι όροι ΑΥΤΗΣ της εβδομάδας· κόψτε στα τέσσερα και βάλτε τα στις κάρτες ρόλων' },
-            kitSlips:       { en: 'Evidence slips — cut; one per role, tucked behind the role card', el: 'Δελτία στοιχείων — κόψτε· ένα ανά ρόλο, πίσω από την κάρτα ρόλου' },
-            kitObserver:    { en: 'Observer coding sheet (teacher — do not hand out)', el: 'Φύλλο κωδικοποίησης παρατήρησης (εκπαιδευτικός — δεν μοιράζεται)' },
-            kitGuideObsHdr: { en: 'Observer coding (teacher or observer)', el: 'Κωδικοποίηση παρατήρησης (εκπαιδευτικός ή παρατηρητής)' },
-            kitGuideObs:    { en: 'The last pages are the OBSERVER CODING SHEETS: one per station for each team. Keep them; do not hand them out. During the station, tally what the team does in the boxes; after the lesson, count the words of the report and type every sheet into the hub (My Classes → Grading). Each code is the paper version of a measure the app logs for the AR classes.', el: 'Οι τελευταίες σελίδες είναι τα ΦΥΛΛΑ ΚΩΔΙΚΟΠΟΙΗΣΗΣ ΠΑΡΑΤΗΡΗΣΗΣ: ένα ανά σταθμό για κάθε ομάδα. Κρατήστε τα· δεν μοιράζονται. Στη διάρκεια του σταθμού, σημειώστε στα κουτιά τι κάνει η ομάδα· μετά το μάθημα, μετρήστε τις λέξεις της αναφοράς και περάστε κάθε φύλλο στον χώρο εκπαιδευτικού (Οι τάξεις μου → Βαθμολόγηση). Κάθε κωδικός είναι η έντυπη μορφή ενός μέτρου που η εφαρμογή καταγράφει για τις τάξεις AR.' },
-            obsTitle:       { en: 'OBSERVER CODING SHEET', el: 'ΦΥΛΛΟ ΚΩΔΙΚΟΠΟΙΗΣΗΣ ΠΑΡΑΤΗΡΗΣΗΣ' },
-            obsIntro:       { en: 'One sheet per team per station. Tally during the station; count the report\'s words after the lesson; then type the sheet into the hub (My Classes → Grading). Leave a box empty if you did not observe it — empty is “not coded”, not zero.', el: 'Ένα φύλλο ανά ομάδα ανά σταθμό. Σημειώστε στη διάρκεια του σταθμού· μετρήστε τις λέξεις της αναφοράς μετά το μάθημα· έπειτα περάστε το φύλλο στον χώρο εκπαιδευτικού (Οι τάξεις μου → Βαθμολόγηση). Αφήστε ένα κουτί κενό αν δεν το παρατηρήσατε — κενό σημαίνει «δεν κωδικοποιήθηκε», όχι μηδέν.' },
-            obsCoder:       { en: 'Coded by: ☐ teacher ☐ observer', el: 'Κωδικοποίηση από: ☐ εκπαιδευτικό ☐ παρατηρητή' },
-            obsYes:         { en: 'yes', el: 'ναι' },
-            obsNo:          { en: 'no', el: 'όχι' },
-            obsTotal:       { en: 'total', el: 'σύνολο' },
-            obsCounterpart: { en: 'App counterpart', el: 'Αντίστοιχο στην εφαρμογή' },
+            // ── Each side's foot: where it belongs in the stack ──
+            side:          { en: 'Station {s} · side {n} of 4', el: 'Σταθμός {s} · όψη {n} από 4' },
+            sideCase:      { en: 'the case: for the whole team', el: 'η υπόθεση: για όλη την ομάδα' },
+            sideReport:    { en: 'the team report: write and sign', el: 'η αναφορά της ομάδας: γράψτε και υπογράψτε' },
+            sideDecide:    { en: 'the team report: decide, write and sign', el: 'η αναφορά της ομάδας: αποφασίστε, γράψτε και υπογράψτε' },
+            sideCards:     { en: 'role cards: cut into four along the dashed lines', el: 'κάρτες ρόλων: κόψτε στα τέσσερα, στις διακεκομμένες γραμμές' },
+            sideCardsBack: { en: 'the back of the role cards', el: 'η πίσω όψη των καρτών' },
+            sideShared:    { en: 'the team’s evidence: read it together', el: 'τα στοιχεία της ομάδας: διαβάστε τα μαζί' },
+            sideSharedBack:{ en: 'the team’s checks', el: 'οι έλεγχοι της ομάδας' },
+            sideNotes:     { en: 'the team’s notes', el: 'οι σημειώσεις της ομάδας' },
+            sideTeacher:   { en: 'For the teacher: do not hand out', el: 'Για τον/την εκπαιδευτικό: δεν μοιράζεται' },
+            // ── The case ──
             workOrder:   { en: 'WORK ORDER',          el: 'ΕΝΤΟΛΗ ΕΡΓΑΣΙΑΣ' },
             shiftFile:   { en: 'SHIFT HANDOVER FILE', el: 'ΦΑΚΕΛΟΣ ΠΑΡΑΔΟΣΗΣ ΒΑΡΔΙΑΣ' },
             caseFile:    { en: 'CASE FILE',           el: 'ΦΑΚΕΛΟΣ ΥΠΟΘΕΣΗΣ' },
-            situation:   { en: 'SITUATION',           el: 'ΚΑΤΑΣΤΑΣΗ' },
-            action:      { en: 'ACTION',              el: 'ΕΝΕΡΓΕΙΑ' },
-            evidence:    { en: 'EVIDENCE ON THE DESK — log each item you check', el: 'ΣΤΟΙΧΕΙΑ ΣΤΟ ΓΡΑΦΕΙΟ — καταγράψτε κάθε στοιχείο που ελέγχετε' },
-            logged:      { en: 'LOGGED',              el: 'ΚΑΤΑΓΡΑΦΗΚΕ' },
-            allRoles:    { en: 'ALL ROLES',           el: 'ΟΛΟΙ ΟΙ ΡΟΛΟΙ' },
-            only:        { en: 'ONLY',                el: 'ΜΟΝΟ' },
-            seeSlip:     { en: 'Details on the role slip', el: 'Λεπτομέρειες στο δελτίο ρόλου' },
-            myNotes:     { en: 'MY NOTES — write before you speak', el: 'ΟΙ ΣΗΜΕΙΩΣΕΙΣ ΜΟΥ — γράψτε πριν μιλήσετε' },
-            yourSlip:    { en: 'YOUR EVIDENCE → your slip, on your role card', el: 'ΤΑ ΣΤΟΙΧΕΙΑ ΣΑΣ → στο δελτίο σας, στην κάρτα ρόλου' },
-            yourTasks:   { en: 'YOUR TASKS', el: 'ΟΙ ΕΡΓΑΣΙΕΣ ΣΟΥ' },
-            step1: { en: 'CHECK',   el: 'ΕΛΕΓΧΟΣ' },   step1d: { en: 'Each role reads their slip + the desk. Notes in YOUR zone.', el: 'Κάθε ρόλος διαβάζει το δελτίο του + το γραφείο. Σημειώσεις στη ζώνη ΣΑΣ.' },
-            step2: { en: 'SHARE',   el: 'ΜΟΙΡΑΣΜΑ' },  step2d: { en: 'Navigator runs the round. One speaks, all listen.', el: 'Ο Πλοηγός συντονίζει τον κύκλο. Ένας μιλά, όλοι ακούν.' },
-            step3: { en: 'CONNECT', el: 'ΣΥΝΔΕΣΗ' },   step3d: { en: 'Critic challenges gaps. Tick every LOGGED box you covered.', el: 'Ο Κριτικός εντοπίζει κενά. Τσεκάρετε κάθε πλαίσιο ΚΑΤΑΓΡΑΦΗΚΕ.' },
-            step4: { en: 'REPORT',  el: 'ΑΝΑΦΟΡΑ' },   step4d: { en: 'Flip the sheet. Recorder writes, team dictates, all sign.', el: 'Γυρίστε το φύλλο. Ο Καταγραφέας γράφει, η ομάδα υπαγορεύει, όλοι υπογράφουν.' },
-            yourTask:    { en: 'YOUR TASK', el: 'Η ΕΡΓΑΣΙΑ ΣΑΣ' },
-            beforeWrite: { en: 'BEFORE YOU WRITE', el: 'ΠΡΙΝ ΓΡΑΨΕΤΕ' },
-            starters:    { en: 'SENTENCE STARTERS', el: 'ΓΙΑ ΝΑ ΞΕΚΙΝΗΣΕΤΕ' },
-            quality:     { en: 'QUALITY CHECK — Critic reads aloud before signing', el: 'ΕΛΕΓΧΟΣ ΠΟΙΟΤΗΤΑΣ — ο Κριτικός διαβάζει δυνατά πριν τις υπογραφές' },
-            q1: { en: 'Every LOGGED box on the mat ticked?', el: 'Όλα τα πλαίσια ΚΑΤΑΓΡΑΦΗΚΕ τσεκαρισμένα;' },
-            q2: { en: "Every role's key detail appears in the report?", el: 'Η βασική λεπτομέρεια κάθε ρόλου υπάρχει στην αναφορά;' },
-            q3: { en: 'Could someone act on the report without asking questions?', el: 'Θα μπορούσε κάποιος να ενεργήσει χωρίς επιπλέον ερωτήσεις;' },
-            rules:       { en: 'STATION RULES', el: 'ΚΑΝΟΝΕΣ ΣΤΑΘΜΟΥ' },
-            ruleTime:    { en: 'min per station', el: 'λεπτά σε αυτόν τον σταθμό' },
-            ruleSign:    { en: 'everyone signs', el: 'όλοι υπογράφουν' },
-            ruleHand:    { en: 'Hand the file to your teacher at the bell', el: 'Παραδώστε τον φάκελο στον/στην εκπαιδευτικό στο κουδούνι' },
-            deckTitle:   { en: 'ROLE DECK — print once per class, laminate, reuse every week', el: 'ΚΑΡΤΕΣ ΡΟΛΩΝ — εκτυπώστε μία φορά ανά τάξη, πλαστικοποιήστε, επαναχρησιμοποιήστε κάθε εβδομάδα' },
-            deckNote:    { en: 'Each student keeps their role card for the session. The week’s evidence slip tucks behind the card: possession of the slip IS the information asymmetry.', el: 'Κάθε μαθητής/τρια κρατά την κάρτα ρόλου του/της στη συνεδρία. Το δελτίο στοιχείων της εβδομάδας μπαίνει πίσω από την κάρτα: η κατοχή του δελτίου ΕΙΝΑΙ η ασυμμετρία πληροφορίας.' },
-            tuck:        { en: 'TUCK THE WEEK’S SLIP HERE', el: 'ΤΟΠΟΘΕΤΗΣΤΕ ΕΔΩ ΤΟ ΔΕΛΤΙΟ ΤΗΣ ΕΒΔΟΜΑΔΑΣ' },
-            slipsTitle:  { en: 'EVIDENCE SLIPS', el: 'ΔΕΛΤΙΑ ΣΤΟΙΧΕΙΩΝ' },
-            slipsCut:    { en: 'cut the dashed lines — one slip per role, your eyes only', el: 'κόψτε τις διακεκομμένες γραμμές — ένα δελτίο ανά ρόλο, μόνο για τα μάτια σας' },
-            keyDetail:   { en: 'KEY DETAIL', el: 'ΒΑΣΙΚΟ ΣΤΟΙΧΕΙΟ' },
-            sceneOnlyYou:{ en: 'Scene points only YOUR role checks', el: 'Σημεία σκηνής που ελέγχει ΜΟΝΟ ο ρόλος σας' },
-            // ── The SYMMETRIC twins ──────────────────────────────────────
-            // The kit above is written throughout for the asymmetric arm —
-            // "your eyes only", "possession of the slip IS the information
-            // asymmetry", "only YOUR role checks". Printing that wording over
-            // symmetric contents would contradict the sheet the student is
-            // holding, so the symmetric kit gets its own strings rather than
-            // silently reusing the asymmetric ones.
-            symSlipsCut:  { en: 'cut the dashed lines — one card per role; every card carries the same evidence', el: 'κόψτε τις διακεκομμένες γραμμές — μία κάρτα ανά ρόλο· κάθε κάρτα έχει τα ίδια στοιχεία' },
-            symSceneAll:  { en: 'Scene points — shared by the whole team', el: 'Σημεία σκηνής — τα έχει όλη η ομάδα' },
-            symDeckNote:  { en: 'Each student keeps their role card for the session. The week’s card tucks behind it: every role holds the SAME evidence, so the work is in organising it together, not in trading it.', el: 'Κάθε μαθητής/τρια κρατά την κάρτα ρόλου του/της στη συνεδρία. Η κάρτα της εβδομάδας μπαίνει πίσω της: κάθε ρόλος έχει ΤΑ ΙΔΙΑ στοιχεία, οπότε η δουλειά είναι να τα οργανώσετε μαζί, όχι να τα ανταλλάξετε.' },
-            symYourSlip:  { en: 'THE TEAM’S EVIDENCE → on your card, and on everyone else’s', el: 'ΤΑ ΣΤΟΙΧΕΙΑ ΤΗΣ ΟΜΑΔΑΣ → στην κάρτα σας, και σε όλων των άλλων' },
-            symSlipsTitle:{ en: 'EVIDENCE CARDS', el: 'ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ' },
-            symKitSlips:  { en: 'Evidence cards — cut; one per role, identical contents', el: 'Κάρτες στοιχείων — κόψτε· μία ανά ρόλο, ίδιο περιεχόμενο' },
-            symKitGuideWeek: { en: 'For each station, in order: ① the case mat (stays on the table for the whole team) ② the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE CARDS — cut along the dashed lines: one card per role per station. Each card carries the SAME evidence as every other card, and every role’s tasks with its own marked.', el: 'Για κάθε σταθμό, με αυτή τη σειρά: ① το πλάνο σταθμού (μένει στο τραπέζι για όλη την ομάδα) ② το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν οι ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: μία κάρτα ανά ρόλο ανά σταθμό. Κάθε κάρτα έχει ΤΑ ΙΔΙΑ στοιχεία με όλες τις άλλες και τις εργασίες όλων των ρόλων, με σημειωμένες τις εργασίες του δικού της ρόλου.' },
-            symKitGuideWeekA3: { en: 'For each station: the combined case mat (stays on the table — it holds the scene, the evidence and all four role task-boxes) and the report sheet (filled in at step ④ REPORT, handed in at the bell). After the stations come the EVIDENCE CARDS — cut along the dashed lines: one card per role per station, all carrying the same evidence.', el: 'Για κάθε σταθμό: το συνδυασμένο πλάνο σταθμού (μένει στο τραπέζι — περιέχει τη σκηνή, τα στοιχεία και τα τέσσερα πλαίσια εργασιών ρόλων) και το φύλλο αναφοράς (συμπληρώνεται στο βήμα ④ ΑΝΑΦΟΡΑ, παραδίδεται στο κουδούνι). Μετά τους σταθμούς ακολουθούν οι ΚΑΡΤΕΣ ΣΤΟΙΧΕΙΩΝ — κόψτε στις διακεκομμένες: μία κάρτα ανά ρόλο ανά σταθμό, όλες με τα ίδια στοιχεία.' },
-            symKitGuideHand: { en: 'Each student: their role card + their word-bank quarter + their Station 1 evidence card tucked behind the card. When the team moves station, swap in the next station\'s cards. The mat and report sheet belong to the whole team.', el: 'Κάθε μαθητής/τρια: την κάρτα ρόλου του/της + το τέταρτο λεξιλογίου + την κάρτα στοιχείων του Σταθμού 1 πίσω από την κάρτα ρόλου. Όταν η ομάδα αλλάζει σταθμό, βάλτε τις κάρτες του επόμενου σταθμού. Το πλάνο και το φύλλο αναφοράς ανήκουν σε όλη την ομάδα.' },
-            wordBank:    { en: 'WORD BANK — cut into four, each role keeps their quarter with the role card', el: 'ΤΡΑΠΕΖΑ ΛΕΞΕΩΝ — κόψτε στα τέσσερα, κάθε ρόλος κρατά το τέταρτό του με την κάρτα ρόλου' },
-            // The bank is the current WEEK's terms, not a permanent set. Each
-            // scenario teaches a different vocabulary (week 1's words cover at
-            // most one of any other week's), so a bank kept from an earlier
-            // week is the wrong one.
-            wordBankNote:{ en: 'Terms for the CURRENT scenario only — the next week teaches different ones, so print the sheet fresh each week. The role cards themselves are the reusable part.', el: 'Αυτοί είναι οι όροι ΑΥΤΟΥ του σεναρίου — η επόμενη εβδομάδα διδάσκει άλλους, γι’ αυτό εκτυπώστε αυτό το φύλλο κάθε εβδομάδα. Οι κάρτες ρόλων είναι το επαναχρησιμοποιήσιμο μέρος.' },
-            station:     { en: 'STATION', el: 'ΣΤΑΘΜΟΣ' },
-            week:        { en: 'WEEK', el: 'ΕΒΔΟΜΑΔΑ' },
-            library:     { en: 'LIBRARY', el: 'ΒΙΒΛΙΟΘΗΚΗ' },
-            team:        { en: 'TEAM', el: 'ΟΜΑΔΑ' },
-            date:        { en: 'DATE', el: 'ΗΜΕΡΟΜΗΝΙΑ' },
-            min:         { en: 'MIN', el: 'ΛΕΠΤΑ' },
-            decision:    { en: 'DECISION POINT', el: 'ΣΗΜΕΙΟ ΑΠΟΦΑΣΗΣ' },
-            decideCue:   { en: 'Discuss the evidence and circle your team’s choice:', el: 'Συζητήστε τα στοιχεία και κυκλώστε την επιλογή της ομάδας σας:' },
-            missionNav:  { en: 'You steer the team. You open the sharing round, keep the time, and make sure every role gets heard before the report is written.', el: 'Κατευθύνετε την ομάδα. Ανοίγετε τον κύκλο μοιράσματος, κρατάτε τον χρόνο και φροντίζετε να ακουστεί κάθε ρόλος πριν γραφτεί η αναφορά.' },
-            missionNarr: { en: 'You give voice to the evidence. You read your slip carefully and retell it so the whole team understands what it means.', el: 'Δίνετε φωνή στα στοιχεία. Διαβάζετε προσεκτικά το δελτίο σας και το αφηγείστε ώστε όλη η ομάδα να καταλάβει τι σημαίνει.' },
-            missionRec:  { en: 'You hold the pen. You capture what each member shares and write the team’s report — the team dictates, you verify.', el: 'Κρατάτε το στυλό. Καταγράφετε ό,τι μοιράζεται κάθε μέλος και γράφετε την αναφορά — η ομάδα υπαγορεύει, εσείς επαληθεύετε.' },
-            missionCrit: { en: 'You stress-test the story. You hunt for gaps and contradictions and refuse to sign until every key detail is in the report.', el: 'Δοκιμάζετε την ιστορία. Ψάχνετε κενά και αντιφάσεις και δεν υπογράφετε μέχρι κάθε βασική λεπτομέρεια να μπει στην αναφορά.' },
-            // ── The slip's text, from js/brief-model.js as the AR card draws it ──
-            // The symmetric card carries the team brief: every role's piece
-            // and every role's tasks, the holder's own marked.
-            allJobs:     { en: 'EVERYONE’S TASKS', el: 'ΟΙ ΕΡΓΑΣΙΕΣ ΟΛΩΝ' },
-            yourRole:    { en: 'YOUR ROLE', el: 'Ο ΡΟΛΟΣ ΣΟΥ' },
-            // ── The check pages: the loupe's judgement (js/clue-judgement.js) ──
-            // Student-facing, so the Greek speaks in the singular, as the AR
-            // card it mirrors does. True in both arms, so no symmetric twins.
-            // In a Greek kit these frame English words: what a student copies
-            // into the report stays English (the owner's decision).
-            checksTitle: { en: 'CHECK PAGES', el: 'ΣΕΛΙΔΕΣ ΕΛΕΓΧΟΥ' },
-            checksCut:   { en: 'one page per role, handed out whole', el: 'μία σελίδα για κάθε ρόλο, δίνεται ολόκληρη' },
-            checksCutA3: { en: 'cut down the middle — one page per role', el: 'κόψτε στη μέση — μία σελίδα για κάθε ρόλο' },
-            kitChecks:   { en: 'Check page — one per role; the answer strip folds back', el: 'Σελίδα ελέγχου — μία ανά ρόλο· η λωρίδα απαντήσεων διπλώνει προς τα πίσω' },
-            clueHead:    { en: 'YOUR CHECKS — tick one answer, then fill the gap', el: 'ΟΙ ΕΛΕΓΧΟΙ ΣΟΥ — βάλε ✓ σε μία απάντηση και μετά συμπλήρωσε το κενό' },
+            station:     { en: 'Station', el: 'Σταθμός' },
+            week:        { en: 'Week', el: 'Εβδομάδα' },
+            library:     { en: 'Library', el: 'Βιβλιοθήκη' },
+            min:         { en: 'min', el: 'λεπτά' },
+            situation:   { en: 'Situation', el: 'Κατάσταση' },
+            // ── The four steps, one sentence to an action. The case prints
+            // those that the station has something for. ──
+            step:        { en: 'Step', el: 'Βήμα' },
+            step1:       { en: 'Check', el: 'Έλεγχος' },
+            doCover:     { en: 'Cover the upside-down answers.', el: 'Σκεπάστε τις ανάποδες απαντήσεις.' },
+            doCard:      { en: 'Each reads their card.', el: 'Ο καθένας διαβάζει την κάρτα του.' },
+            doCardSides: { en: 'Each reads both sides of their card.', el: 'Ο καθένας διαβάζει και τις δύο όψεις της κάρτας του.' },
+            doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
+            doLook:      { en: 'Look at the picture.', el: 'Κοιτάξτε την εικόνα.' },
+            doTick:      { en: 'Tick your answers.', el: 'Απαντήστε στις ερωτήσεις.' },
+            step2:       { en: 'Share', el: 'Ενημέρωση' },
+            doRound:     { en: 'The Navigator gives each role the floor in turn. One speaks, the others listen and add what is missing.', el: 'Ο Πλοηγός δίνει τον λόγο με τη σειρά. Ένας μιλά, οι άλλοι ακούν και συμπληρώνουν.' },
+            stepCompare: { en: 'Compare', el: 'Σύγκριση' },
+            doCompare:   { en: 'Compare your ticks. Where they differ, look at the evidence again and agree.', el: 'Συγκρίνετε τις απαντήσεις σας. Όπου διαφωνείτε, ξαναδείτε τα στοιχεία και συμφωνήστε.' },
+            doLearned:   { en: 'The Recorder fills in “We learned”.', el: 'Ο Καταγραφέας συμπληρώνει το «Μάθαμε».' },
+            step3:       { en: 'Connect', el: 'Συμπέρασμα' },
+            doGaps:      { en: 'The Critic checks what is missing.', el: 'Ο Κριτικός ελέγχει τι λείπει.' },
+            doEvery:     { en: 'Is every point “done”?', el: 'Έχει κάθε σημείο ✓ στο «έγινε»;' },
+            doDecide:    { en: 'Then turn this sheet over and decide.', el: 'Μετά γυρίστε αυτό το φύλλο και αποφασίστε.' },
+            step4:       { en: 'Report', el: 'Αναφορά' },
+            doTurn:      { en: 'Turn this sheet over.', el: 'Γυρίστε αυτό το φύλλο.' },
+            doDictate:   { en: 'Each role dictates from its card, the Recorder writes.', el: 'Κάθε ρόλος υπαγορεύει από την κάρτα του, ο Καταγραφέας γράφει.' },
+            symDictate:  { en: 'The team dictates with the second sheet in front of it, the Recorder writes.', el: 'Η ομάδα υπαγορεύει με το δεύτερο φύλλο μπροστά της, ο Καταγραφέας γράφει.' },
+            // ── The points of the picture ──
+            evidence:    { en: 'Evidence', el: 'Στοιχεία' },
+            findCue:     { en: 'Find each number in the picture.', el: 'Βρείτε κάθε αριθμό στην εικόνα.' },
+            // A point that a teacher added to a ready story has no place there.
+            findSome:    { en: 'Find the numbers that stand in the picture.', el: 'Βρείτε όσους αριθμούς έχει η εικόνα.' },
+            findCueBack: { en: 'Find each number in the picture, on the first sheet.', el: 'Βρείτε κάθε αριθμό στην εικόνα, στο πρώτο φύλλο.' },
+            // A question for the whole team has a column of boxes for each role.
+            voteCue:     { en: 'Each role ticks in its own column. Then fill the gap together.', el: 'Κάθε ρόλος βάζει ✓ στη δική του στήλη. Μετά συμπληρώστε μαζί το κενό.' },
+            doneCue:     { en: 'The Critic ticks “done” when everyone has heard the point.', el: 'Ο Κριτικός βάζει ✓ στο «έγινε» όταν όλοι έχουν ακούσει το σημείο.' },
+            done:        { en: 'done', el: 'έγινε' },
+            onCard:      { en: 'Only on the card of:', el: 'Μόνο στην κάρτα:' },
+            onCards:     { en: 'Only on the cards of:', el: 'Μόνο στις κάρτες:' },
+            weLearned:   { en: 'We learned:', el: 'Μάθαμε:' },
+            answersTeam: { en: 'Answers. Tick first, then read.', el: 'Απαντήσεις. Πρώτα απαντήστε, μετά διαβάστε.' },
+            answersBack: { en: 'Answers for the other side. Tick first, then read.', el: 'Απαντήσεις για την άλλη όψη. Πρώτα απαντήστε, μετά διαβάστε.' },
+            teamNotes:   { en: 'Team notes', el: 'Σημειώσεις ομάδας' },
+            // ── The team report ──
+            teamReport:  { en: 'TEAM REPORT', el: 'ΑΝΑΦΟΡΑ ΟΜΑΔΑΣ' },
+            team:        { en: 'Team', el: 'Ομάδα' },
+            date:        { en: 'Date', el: 'Ημερομηνία' },
+            decision:    { en: 'Decision', el: 'Απόφαση' },
+            decisions:   { en: 'Decisions', el: 'Αποφάσεις' },
+            decideCue:   { en: 'Discuss the evidence and circle your team’s choice before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε την επιλογή της ομάδας σας πριν διαβάσετε παρακάτω.' },
+            decideCues:  { en: 'Discuss the evidence and circle one choice in each box before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε μία επιλογή σε κάθε πλαίσιο πριν διαβάσετε παρακάτω.' },
+            yourTask:    { en: 'Your task', el: 'Η εργασία σας' },
+            // The app's note over an English form in the Greek app (app.js
+            // _applyWriteInEnglishNote), on the Greek sheets alone.
+            writeEnglish:{ en: 'Write in English.', el: 'Γράψτε στα αγγλικά.' },
+            beforeWrite: { en: 'Before you write', el: 'Πριν γράψετε' },
+            starters:    { en: 'Sentence starters', el: 'Φράσεις για να ξεκινήσετε' },
+            words:       { en: 'Words for the report', el: 'Λέξεις για την αναφορά' },
+            anythingElse:{ en: 'Anything else?', el: 'Κάτι ακόμη;' },
+            quality:     { en: 'Before you sign, read the report aloud. The Critic ticks:', el: 'Πριν υπογράψετε, διαβάστε δυνατά την αναφορά. Ο Κριτικός βάζει ✓:' },
+            q1:          { en: 'Is every point of the case “done”?', el: 'Έχουν όλα τα σημεία της υπόθεσης ✓ στο «έγινε»;' },
+            q2:          { en: 'Is every role’s key detail in the report?', el: 'Υπάρχει στην αναφορά το βασικό στοιχείο κάθε ρόλου;' },
+            symQ2:       { en: 'Is every key detail in the report?', el: 'Υπάρχουν στην αναφορά όλα τα βασικά στοιχεία;' },
+            q3:          { en: 'Can someone else use this report without asking you anything?', el: 'Μπορεί κάποιος άλλος να δουλέψει με την αναφορά χωρίς να σας ρωτήσει τίποτα;' },
+            // The next report asks for facts of this station's sheet.
+            ruleKeep:    { en: 'Everyone signs. Keep this sheet: you need it at the next station.', el: 'Υπογράφουν όλοι. Κρατήστε αυτό το φύλλο: το χρειάζεστε στον επόμενο σταθμό.' },
+            ruleAll:     { en: 'Everyone signs. Give your teacher the reports of all the stations.', el: 'Υπογράφουν όλοι. Δώστε στον/στην εκπαιδευτικό σας τις αναφορές όλων των σταθμών.' },
+            ruleSign:    { en: 'Everyone signs. Give the sheet to your teacher.', el: 'Υπογράφουν όλοι. Δώστε το φύλλο στον/στην εκπαιδευτικό σας.' },
+            // ── The role cards ──
+            missionNav:  { en: 'You lead the team. Give everyone a turn to speak, watch the time, and check that every role has spoken before you write the report.', el: 'Συντονίζεις την ομάδα. Δίνεις τον λόγο σε όλους με τη σειρά, προσέχεις την ώρα και φροντίζεις να μιλήσουν όλοι πριν γραφτεί η αναφορά.' },
+            missionNarr: { en: 'You explain the evidence. Read your card carefully, then tell it in your own words, so that the whole team understands it.', el: 'Εξηγείς τα στοιχεία. Διαβάζεις προσεκτικά την κάρτα σου και λες στους άλλους με δικά σου λόγια τι δείχνει, ώστε να το καταλάβουν όλοι.' },
+            missionRec:  { en: 'You write for the team. Note what each person says and write the report: the team tells you what to write, you check it.', el: 'Γράφεις για την ομάδα. Σημειώνεις όσα λέει ο καθένας και γράφεις την αναφορά: η ομάδα υπαγορεύει, εσύ ελέγχεις ότι είναι σωστά.' },
+            missionCrit: { en: 'You test the story. Look for gaps and for things that do not fit. Do not sign until every key detail is in the report.', el: 'Ελέγχεις αν στέκει η ιστορία. Ψάχνεις κενά και αντιφάσεις και δεν υπογράφεις μέχρι να μπουν στην αναφορά όλα τα βασικά στοιχεία.' },
+            keyDetail:   { en: 'Key detail', el: 'Βασικό στοιχείο' },
+            yourJob:     { en: 'Your job', el: 'Η δουλειά σου' },
+            yourPoints:  { en: 'Points for your role', el: 'Σημεία για τον ρόλο σου' },
+            clueHead:    { en: 'Your checks: find each number in the picture', el: 'Οι έλεγχοί σου: βρες κάθε αριθμό στην εικόνα' },
+            turnAll:     { en: 'Your checks are on the other side.', el: 'Οι έλεγχοί σου είναι στην άλλη όψη.' },
+            turnMore:    { en: 'More checks on the other side.', el: 'Κι άλλοι έλεγχοι στην άλλη όψη.' },
+            answersCard: { en: 'Answers for the other side. Tick first, then read.', el: 'Απαντήσεις για την άλλη όψη. Πρώτα απάντησε, μετά διάβασε.' },
+            myNotes:     { en: 'My notes: write before you speak', el: 'Οι σημειώσεις μου: γράψε πριν μιλήσεις' },
+            // ── The shared (symmetric) second sheet. Every role holds the
+            // same evidence, so nothing on it may speak of a private card. ──
+            sharedTitle: { en: 'THE TEAM’S EVIDENCE', el: 'ΤΑ ΣΤΟΙΧΕΙΑ ΤΗΣ ΟΜΑΔΑΣ' },
+            sharedBack:  { en: 'THE TEAM’S CHECKS', el: 'ΟΙ ΕΛΕΓΧΟΙ ΤΗΣ ΟΜΑΔΑΣ' },
+            sharedNotes: { en: 'THE TEAM’S NOTES', el: 'ΟΙ ΣΗΜΕΙΩΣΕΙΣ ΤΗΣ ΟΜΑΔΑΣ' },
+            sharedCue:   { en: 'The Narrator reads the evidence aloud. The others follow.', el: 'Ο Αφηγητής διαβάζει δυνατά τα στοιχεία. Οι άλλοι παρακολουθούν.' },
+            allJobs:     { en: 'What each role does', el: 'Τι κάνει κάθε ρόλος' },
+            symMissionNarr: { en: 'You explain the evidence. Read it carefully, then tell it in your own words, so that the whole team understands it.', el: 'Εξηγείς τα στοιχεία. Τα διαβάζεις προσεκτικά και λες στους άλλους με δικά σου λόγια τι δείχνουν, ώστε να τα καταλάβουν όλοι.' },
+            sharedChecks:{ en: 'Checks', el: 'Έλεγχοι' },
+            turnTeam:    { en: 'The checks are on the other side.', el: 'Οι έλεγχοι είναι στην άλλη όψη.' },
+            // ── A clue's judgement (js/clue-judgement.js) ──
+            // In a Greek set these frame English words: what a student copies
+            // into the report stays English (the owner's decision). The team's
+            // sheets speak to the team, a card to the student who holds it.
+            seeTeam:     { en: 'You see', el: 'Βλέπετε' },
             seeNow:      { en: 'You see', el: 'Βλέπεις' },
             seeExp:      { en: 'Expected', el: 'Κανονικά' },
+            meansTeam:   { en: 'Choose the word that means:', el: 'Διαλέξτε τη λέξη που σημαίνει:' },
             clozeMeans:  { en: 'Choose the word that means:', el: 'Διάλεξε τη λέξη που σημαίνει:' },
+            circleTeam:  { en: 'Circle one:', el: 'Κυκλώστε μία:' },
             clozeCircle: { en: 'Circle one:', el: 'Κύκλωσε μία:' },
-            // Capitals as written: CSS uppercase would keep the Greek tonos in
-            // the print window, which sets no language.
-            foldHere:    { en: 'FOLD BACK HERE — DO NOT CUT', el: 'ΔΙΠΛΩΣΕ ΕΔΩ ΠΡΟΣ ΤΑ ΠΙΣΩ — ΜΗΝ ΤΟ ΚΟΨΕΙΣ' },
-            checkHead:   { en: 'Tick first. Then fold back and check.', el: 'Πρώτα απάντησε. Μετά δίπλωσε προς τα πίσω και έλεγξε.' },
-            kitGuideCheck: { en: 'After each station’s slips come its CHECK PAGES: one page per role, handed out with the role’s slip. The answers are on a strip printed upside down below the dotted line. The strip stays on: students answer first, then fold it back and check.', el: 'Μετά τα δελτία κάθε σταθμού ακολουθούν οι ΣΕΛΙΔΕΣ ΕΛΕΓΧΟΥ: μία σελίδα για κάθε ρόλο, που δίνεται μαζί με το δελτίο του ρόλου. Οι απαντήσεις είναι σε μια λωρίδα τυπωμένη ανάποδα, κάτω από τη διάστικτη γραμμή. Η λωρίδα δεν κόβεται: οι μαθητές απαντούν πρώτα και μετά τη διπλώνουν προς τα πίσω για να ελέγξουν τις απαντήσεις τους.' },
-            // A kit file that would not load (js/brief-model.js): no kit
-            // rather than slips with nothing on them.
-            kitLoadFailed: { en: 'The kit could not load all of its files. Check the connection and try again.', el: 'Το κιτ δεν φόρτωσε όλα τα αρχεία του. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.' }
+            // ── The teacher's sheet: how to use the set ──
+            tTitle:      { en: 'TEACHER SHEET', el: 'ΦΥΛΛΟ ΕΚΠΑΙΔΕΥΤΙΚΟΥ' },
+            tGetsH:      { en: 'What each team gets at each station', el: 'Τι παίρνει κάθε ομάδα σε κάθε σταθμό' },
+            tGetsCase:   { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps, the picture and the points to check.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα, η εικόνα και τα σημεία που ελέγχουν.' },
+            tGetsReport: { en: '<b>Sheet 1, back: the team report.</b> The decision, the writing task and the signatures. This is the sheet you collect.', el: '<b>Φύλλο 1, πίσω: η αναφορά της ομάδας.</b> Η απόφαση, η εργασία γραφής και οι υπογραφές. Αυτό το φύλλο το μαζεύετε.' },
+            tGetsCards:  { en: '<b>Sheet 2: four role cards.</b> Each role has evidence that the others do not have, so they need each other.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε ρόλος έχει στοιχεία που δεν έχουν οι άλλοι, οπότε χρειάζονται ο ένας τον άλλον.' },
+            symGetsSame: { en: '<b>Sheet 2: the evidence and the checks.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία και οι έλεγχοι.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
+            tPrintH:     { en: 'Print', el: 'Εκτύπωση' },
+            tPrint:      { en: 'Print pages 1 to {n} once for each team, on both sides of the paper, flipped on the long edge. Print this sheet once, for you.', el: 'Τυπώστε τις σελίδες 1 έως {n} μία φορά για κάθε ομάδα, και στις δύο όψεις του χαρτιού, με αναστροφή στη μεγάλη πλευρά. Αυτό το φύλλο τυπώστε το μία φορά, για εσάς.' },
+            tPrintTry:   { en: 'Try pages 3 and 4 first: the back of each card must show the same role as its front.', el: 'Δοκιμάστε πρώτα με τις σελίδες 3 και 4: η πίσω όψη κάθε κάρτας πρέπει να έχει τον ίδιο ρόλο με την μπροστινή.' },
+            tPrintOne:   { en: 'If the printer prints on one side only, print the odd pages ({o}), put the paper back in and print the even pages ({e}).', el: 'Αν ο εκτυπωτής τυπώνει μόνο στη μία όψη, τυπώστε τις μονές σελίδες ({o}), βάλτε ξανά το χαρτί και τυπώστε τις ζυγές ({e}).' },
+            tPrepareH:   { en: 'Prepare', el: 'Προετοιμασία' },
+            tCut:        { en: 'Cut the second sheet of each station into four along the dashed lines. Each piece is one role’s card, with a front and a back.', el: 'Κόψτε το δεύτερο φύλλο κάθε σταθμού στα τέσσερα, στις διακεκομμένες γραμμές. Κάθε κομμάτι είναι η κάρτα ενός ρόλου, με δύο όψεις.' },
+            symNoCut:    { en: 'There is nothing to cut.', el: 'Δεν κόβετε τίποτα.' },
+            tSeat:       { en: 'The answers are printed upside down, but whoever sits opposite sees them the right way up. Have some blank paper ready: each team covers them until everyone has answered.', el: 'Οι απαντήσεις είναι τυπωμένες ανάποδα, αλλά όποιος κάθεται απέναντι τις βλέπει ίσια. Έχετε έτοιμα λευκά χαρτιά: κάθε ομάδα τις σκεπάζει μέχρι να απαντήσουν όλοι.' },
+            tWhoH:       { en: 'Who gets what', el: 'Ποιος παίρνει τι' },
+            // All four roles work in every team, so a smaller team holds two
+            // roles in one hand (TeamComposition.seatsFor).
+            tWho:        { en: 'Every team uses all four cards.<br>4 students: one card each.<br>3 students: one holds the Navigator and the Narrator, the other two hold one card each. Each week a different student holds two.<br>2 students: one holds the Navigator and the Narrator, the other the Recorder and the Critic.', el: 'Κάθε ομάδα χρησιμοποιεί και τις τέσσερις κάρτες.<br>4 μαθητές: από μία κάρτα.<br>3 μαθητές: ένας κρατά τον Πλοηγό και τον Αφηγητή, οι άλλοι δύο από μία κάρτα. Κάθε εβδομάδα κρατά δύο κάρτες άλλος μαθητής.<br>2 μαθητές: ο ένας κρατά τον Πλοηγό και τον Αφηγητή, ο άλλος τον Καταγραφέα και τον Κριτικό.' },
+            tFew:        { en: 'With 2 or 3 students, give the first step two more minutes and the second step two fewer.', el: 'Με 2 ή 3 μαθητές δώστε στο πρώτο βήμα δύο λεπτά παραπάνω και στο δεύτερο δύο λιγότερα.' },
+            symWho:      { en: 'Every team has all four roles, and every role reads the same evidence.<br>4 students: one role each.<br>3 students: one is the Navigator and the Narrator, the other two have one role each. Each week a different student has two.<br>2 students: one is the Navigator and the Narrator, the other the Recorder and the Critic.', el: 'Κάθε ομάδα έχει και τους τέσσερις ρόλους, και κάθε ρόλος διαβάζει τα ίδια στοιχεία.<br>4 μαθητές: από έναν ρόλο.<br>3 μαθητές: ένας είναι Πλοηγός και Αφηγητής, οι άλλοι δύο έχουν από έναν ρόλο. Κάθε εβδομάδα έχει δύο ρόλους άλλος μαθητής.<br>2 μαθητές: ο ένας είναι Πλοηγός και Αφηγητής, ο άλλος Καταγραφέας και Κριτικός.' },
+            tLessonH:    { en: 'In the lesson', el: 'Στο μάθημα' },
+            tLesson:     { en: 'Each station takes {m} minutes. The four steps are printed on the case:', el: 'Κάθε σταθμός διαρκεί {m} λεπτά. Τα τέσσερα βήματα είναι τυπωμένα στην υπόθεση:' },
+            tDecideAt:   { en: 'There is a decision only at station {s}.', el: 'Απόφαση υπάρχει μόνο στον σταθμό {s}.' },
+            tDecide:     { en: 'The students’ sheets do not say where each choice leads. As soon as every team has decided, read it out: it is on the back of this sheet.', el: 'Τα φύλλα των μαθητών δεν λένε πού οδηγεί κάθε επιλογή. Μόλις αποφασίσουν όλες οι ομάδες, διαβάστε το: είναι στην πίσω όψη αυτού του φύλλου.' },
+            tNext:       { en: 'At the next station each team takes the next two sheets.', el: 'Στον επόμενο σταθμό κάθε ομάδα παίρνει τα επόμενα δύο φύλλα.' },
+            tCollect:    { en: 'At the end, collect the signed reports.', el: 'Στο τέλος μαζέψτε τις υπογεγραμμένες αναφορές.' },
+            // What the app's Grading shows next to a report, for one on paper.
+            tReportH:    { en: 'The report: what to expect in the blanks', el: 'Η αναφορά: τι περιμένουμε στα κενά' },
+            tReport:     { en: 'The main word or number of each answer. Other wording with the same meaning is right too. Check a blank that is not listed against the sheets. Where no page gives the fact, “not stated” is right.', el: 'Η βασική λέξη ή ο βασικός αριθμός κάθε απάντησης. Δεκτή είναι και άλλη διατύπωση με το ίδιο νόημα. Όσα κενά δεν είναι στη λίστα τα ελέγχετε με τα φύλλα. Αν κάτι δεν το λέει καμία σελίδα, δεκτό είναι και το «not stated».' },
+            tFreeH:      { en: 'The report: what to look for', el: 'Η αναφορά: τι να προσέξετε' },
+            tFree:       { en: 'Look in the report for the key details and the findings on the back of this sheet.', el: 'Δείτε αν η αναφορά έχει τα βασικά στοιχεία και τα ευρήματα που γράφει η πίσω όψη αυτού του φύλλου.' },
+            tNotes:      { en: 'Notes', el: 'Σημειώσεις' },
+            // ── The back of the teacher's sheet: the answers ──
+            tAnswersTab: { en: 'ANSWERS', el: 'ΑΠΑΝΤΗΣΕΙΣ' },
+            tAnswers:    { en: 'The students have the answers to the checks too, printed upside down.', el: 'Τις απαντήσεις στους ελέγχους τις έχουν και οι μαθητές, τυπωμένες ανάποδα.' },
+            tKeys:       { en: 'Every key detail has to reach the report. Where it has a source, that is in brackets.', el: 'Κάθε βασικό στοιχείο πρέπει να μπει στην αναφορά. Όπου υπάρχει πηγή, είναι σε παρένθεση.' },
+            tDetails:    { en: 'Key details', el: 'Βασικά στοιχεία' },
+            tOpen:       { en: 'No single right answer: each team gives its reasons.', el: 'Καμία επιλογή δεν είναι η μόνη σωστή: κάθε ομάδα εξηγεί τη δική της.' },
+            // ── The observer sheet (js/observer-codes.js) ──
+            obsTitle:    { en: 'OBSERVER SHEET', el: 'ΦΥΛΛΟ ΠΑΡΑΤΗΡΗΣΗΣ' },
+            obsClass:    { en: 'Class', el: 'Τάξη' },
+            obsIntro:    { en: 'Each line of the table is one team at one station. Fill it in during the station, count the words of the report after the lesson, then type the lines into the hub (My Classes → Grading). Leave a box empty if you did not observe it: empty means “not coded”, not zero.', el: 'Κάθε γραμμή του πίνακα είναι μία ομάδα σε έναν σταθμό. Συμπληρώστε τη στη διάρκεια του σταθμού, μετρήστε τις λέξεις της αναφοράς μετά το μάθημα και έπειτα περάστε τις γραμμές στον χώρο εκπαιδευτικού (Οι τάξεις μου → Βαθμολόγηση). Αφήστε ένα κουτί κενό αν δεν το παρατηρήσατε: κενό σημαίνει «δεν κωδικοποιήθηκε», όχι μηδέν.' },
+            obsCoder:    { en: 'Filled in by:', el: 'Το συμπλήρωσε:' },
+            obsTeacher:  { en: 'the teacher', el: 'εκπαιδευτικός' },
+            obsObserver: { en: 'an observer', el: 'παρατηρητής/τρια' },
+            obsYes:      { en: 'yes', el: 'ναι' },
+            obsNo:       { en: 'no', el: 'όχι' }
         };
 
         const CM_ROLE_META = {
             navigator: { label: { en: 'Navigator', el: 'Πλοηγός' },     icon: '\u{1F9ED}', color: '#1F7A4D', mission: 'missionNav' },
-            narrator:  { label: { en: 'Narrator',  el: 'Αφηγητής' },    icon: '\u{1F3A4}', color: '#A05F12', mission: 'missionNarr' },
+            narrator:  { label: { en: 'Narrator',  el: 'Αφηγητής' },    icon: '\u{1F3A4}', color: '#A05F12', mission: 'missionNarr', symMission: 'symMissionNarr' },
             recorder:  { label: { en: 'Recorder',  el: 'Καταγραφέας' }, icon: '\u{1F4DD}', color: '#0D5DC1', mission: 'missionRec' },
             critic:    { label: { en: 'Critic',    el: 'Κριτικός' },    icon: '\u{1F50D}', color: '#B3261E', mission: 'missionCrit' }
         };
         const CM_ROLE_ORDER = ['navigator', 'narrator', 'recorder', 'critic'];
+        // The back of the cut sheet: left and right change places, so that
+        // each role's back lies behind its front (flip on the long edge).
+        const CM_ROLE_ORDER_BACK = ['narrator', 'navigator', 'critic', 'recorder'];
 
-        // Shared screen+print stylesheet for the mat sheets. Sizes are in mm
-        // so the print output is deterministic; the on-screen preview shows
-        // the same sheets scaled by the container.
+        // The room of one side, in mm. A side is 296 and not 297 high: at the
+        // full height a rounding to whole pixels could open an empty page. The
+        // sheets carry their own margins and the printed page none (@page in
+        // cmPrintStart), so the browser has no room for its header and footer.
+        const CM_SIDE = { width: 190, height: 276 };
+        const CM_CARD_HEIGHT = 133;
+
+        // Shared screen and print stylesheet of the sheets. Letters are sized
+        // in em of their .cm-body (or card), which is what cmFitKit() changes;
+        // what must stay the same on every sheet is in mm or px. Nothing on a
+        // sheet needs "Background graphics": lines are borders, and the few
+        // coloured areas ask for exact colours.
         const CM_CSS = `
-            /* The on-screen preview container is a grid for the classic
-               cards — mat sheets stack vertically instead. */
-            #physical-cards-output.cm-a4, #physical-cards-output.cm-a3 { display: block; }
-            .cm-sheet { background: #fdfcf8; color: #18222e; font-family: "Segoe UI", Roboto, Arial, sans-serif;
-                        page-break-after: always; break-after: page; border: 1px solid #d8d2c0; margin: 0 auto 14px;
-                        position: relative; overflow: hidden; display: flex; flex-direction: column; }
-            .cm-sheet .cm-protocol { margin-top: auto; }
-            /* min-height < printable area (A4 @8mm margin ≈ 281mm tall) so a
-               nominally one-page sheet never spills a few mm onto a second
-               page. Print CSS resets min-height to 0 anyway; this governs the
-               on-screen preview. */
-            .cm-a4 .cm-sheet { width: 200mm; min-height: 272mm; padding: 7mm; }
-            .cm-a3 .cm-sheet { width: 404mm; min-height: 270mm; padding: 8mm; }
-            .cm-filebar { display: flex; align-items: center; gap: 12px; border-bottom: 2.2px solid #18222e; padding-bottom: 4px; margin-bottom: 5mm; flex-wrap: wrap; }
-            .cm-filebar .cm-tab { background: #18222e; color: #fff; padding: 5px 14px 4px; font-weight: 800; letter-spacing: .12em; font-size: 11.5px; }
-            .cm-filebar .cm-meta { flex: 1; display: flex; gap: 14px; align-items: center; font-size: 10.5px; flex-wrap: wrap; }
-            .cm-filebar b { font-size: 12px; }
-            .cm-blank { border-bottom: 1.3px solid #18222e; min-width: 34mm; display: inline-block; }
-            .cm-stamp { border: 2.4px solid #b3261e; color: #b3261e; font-weight: 900; letter-spacing: .08em;
-                        padding: 2px 8px; transform: rotate(-4deg); font-size: 10.5px; border-radius: 3px; }
-            .cm-brief { font-size: 12px; line-height: 1.5; border-left: 4px solid #0d5dc1; padding: 4px 9px; background: #f1f4f8; margin-bottom: 4mm; }
-            .cm-h2 { font-size: 12.5px; letter-spacing: .12em; margin: 0 0 2.5mm; display: flex; align-items: center; gap: 8px; font-weight: 800;
-                     break-after: avoid; page-break-after: avoid; break-inside: avoid; }
-            .cm-h2::after { content: ""; flex: 1; border-top: 1.5px solid #18222e; }
-            /* Keep a grid glued to the heading that introduces it — defence in
-               depth against an orphaned heading even when sheets are split. */
-            .cm-slips-grid, .cm-deck-grid, .cm-wb-grid { break-before: avoid; page-break-before: avoid; }
-            /* Scenes are vector SVG, so scaling never pixelates. The sheet is a
-               flex column, so an auto side-margin would shrink the figure to its
-               intrinsic size and centre it — width:100% (not just max-width)
-               forces it to span the FULL sheet content width (A4 ≈ 186mm; A3
-               desk column its own width). height:auto keeps aspect ratio. */
-            .cm-scene { position: relative; width: 100%; margin: 0 0 4mm; }
-            .cm-scene img { width: 100%; height: auto; display: block; border: 1.5px solid #18222e; border-radius: 4px; }
-            .cm-scene-dot { position: absolute; transform: translate(-50%, -50%); width: 7mm; height: 7mm; border-radius: 50%;
-                            background: #0d5dc1; color: #fff; border: 2px solid #fff; font-weight: 800; font-size: 10.5px;
-                            display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-            /* The evidence list grows to fill the sheet between the header
-               and the CHECK→SHARE→CONNECT→REPORT strip, and the boxes share
-               the surplus height evenly — no dead gap above the strip on a
-               short station. When content already fills the page the boxes
-               keep their intrinsic height (flex only distributes surplus). */
-            .cm-ev-list { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 5mm; margin-bottom: 5mm; }
-            .cm-ev { display: flex; gap: 8px; border: 1.4px solid #18222e; border-radius: 6px; padding: 7px 10px; margin-bottom: 0; flex: 1 1 auto;
-                     background: #fff; box-shadow: 2px 2px 0 #d8d2c0; position: relative; page-break-inside: avoid; break-inside: avoid; }
-            .cm-ev .cm-n { flex: 0 0 auto; width: 6.5mm; height: 6.5mm; border-radius: 50%; background: #0d5dc1; color: #fff;
-                           font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-            .cm-ev .cm-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-            .cm-ev .cm-t .cm-vchip { align-self: flex-start; }
-            /* Ruled writing zone inside each evidence box — soaks up the
-               box's grown height so the space is usable for observations,
-               not blank (same rule pattern as .cm-notes). */
-            .cm-ev-notes { flex: 1; min-height: 6mm; margin-top: 2mm;
-                           background: repeating-linear-gradient(transparent, transparent 6.8mm, #ddd6c4 6.8mm, #ddd6c4 calc(6.8mm + 1px)); }
-            .cm-ev .cm-t b { font-size: 12.5px; }
-            .cm-ev .cm-t p { font-size: 11px; line-height: 1.4; margin: 1.5px 0 0; }
-            .cm-gate { position: absolute; top: -3.2mm; right: 8px; font-size: 9.5px; font-weight: 800; letter-spacing: .05em;
-                       background: #fdfcf8; border: 1.2px solid #18222e; border-radius: 8px; padding: 1px 7px; }
-            .cm-log { flex: 0 0 auto; align-self: center; text-align: center; font-size: 9px; font-weight: 800; color: #555; }
-            .cm-log-box { width: 7.5mm; height: 7.5mm; border: 1.7px solid #18222e; border-radius: 3px; margin: 0 auto 1px; background: #fff; }
-            .cm-vchip { display: inline-block; font-size: 10px; background: #eee8d8; border: 1px solid #c9c2b2; border-radius: 8px;
-                        padding: 1px 6px; margin: 2px 4px 0 0; line-height: 1.35; }
-            .cm-vchip b { color: #5c4a12; }
-            .cm-protocol { border-top: 1.6px solid #18222e; padding-top: 3mm; margin-top: 2mm; display: flex; gap: 5px; align-items: stretch; }
-            .cm-protocol .cm-step { flex: 1; border: 1.3px solid #18222e; border-radius: 6px; padding: 3px 6px; font-size: 10.5px; line-height: 1.35; background: #fff; }
-            .cm-protocol .cm-step b { font-size: 11px; display: block; }
-            .cm-protocol .cm-arr { align-self: center; font-size: 13px; font-weight: 900; }
-            .cm-quads { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; flex: 1; grid-auto-rows: 1fr; }
-            /* The mat grid grows to fill its sheet so the desk column and the
-               role quadrants share the full A3 height (no dead bottom half);
-               single-column quad stacks split their column's height evenly
-               and the MY NOTES zones absorb the extra room. */
-            .cm-a3-mat { display: grid; grid-template-columns: 84mm 1fr 84mm; gap: 6mm; flex: 1 1 auto; min-height: 0; }
-            .cm-a3-mat .cm-quads { grid-template-columns: 1fr; }
-            /* The A3 mat's middle column reuses the desk markup — make it a
-               flex column so the evidence list distributes height there too. */
-            .cm-desk-col { display: flex; flex-direction: column; min-height: 0; }
-            .cm-quad { border: 1.4px solid #c9c2b2; border-radius: 7px; padding: 4mm; display: flex; flex-direction: column;
-                       min-height: 0; page-break-inside: avoid; break-inside: avoid; background: #fff; }
-            .cm-quad h3 { font-size: 14px; letter-spacing: .06em; margin: 0 0 2px; display: flex; align-items: center; gap: 6px; }
-            .cm-quad .cm-roledot { width: 13px; height: 13px; border-radius: 4px; display: inline-block; }
-            .cm-quad ol { font-size: 11.5px; line-height: 1.45; margin: 2px 0 4px; padding-left: 14px; }
-            .cm-slipline { font-size: 10px; border: 1.2px dashed #18222e; border-radius: 4px; padding: 2.5px 6px; font-weight: 700; }
-            .cm-notes { flex: 1; margin-top: 4px; border: 1.3px solid #c9c2b2; border-radius: 5px; position: relative; min-height: 22mm;
-                        background: repeating-linear-gradient(transparent, transparent 6.8mm, #ddd6c4 6.8mm, #ddd6c4 calc(6.8mm + 1px)); }
-            .cm-notes::before { content: attr(data-label); position: absolute; top: -7px; left: 7px; background: #fff;
-                                font-size: 7.6px; letter-spacing: .1em; color: #8a8470; padding: 0 4px; font-weight: 700; }
-            .cm-task { font-size: 12px; line-height: 1.5; border-left: 4px solid #a05f12; background: #faf4e8; padding: 4px 9px; margin-bottom: 4mm; }
-            .cm-report-grid { display: grid; grid-template-columns: 1fr 52mm; gap: 6mm; }
-            .cm-a3 .cm-report-grid { grid-template-columns: 1fr 64mm; }
-            .cm-tpl { font-size: 11.5px; line-height: 1.9; white-space: pre-line; }
-            .cm-tpl .cm-tpl-block { page-break-inside: avoid; break-inside: avoid; margin-bottom: 2.5mm; }
-            .cm-fill { display: inline-block; min-width: 52mm; border-bottom: 1.2px solid #b9b2a0; height: 1em; vertical-align: bottom; }
-            .cm-line { border-bottom: 1.2px solid #b9b2a0; height: 8mm; }
-            .cm-panel { border: 1.4px solid #18222e; border-radius: 7px; padding: 4px 8px 6px; background: #fff; margin-bottom: 4mm; page-break-inside: avoid; break-inside: avoid; }
-            .cm-panel h4 { font-size: 10.5px; letter-spacing: .11em; margin: 2px 0 3px; }
-            .cm-panel ul { font-size: 10.5px; line-height: 1.5; margin: 0; padding-left: 13px; }
-            .cm-signrow { display: flex; gap: 5mm; margin-top: 5mm; }
-            .cm-sig { flex: 1; text-align: center; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; color: #666; }
-            .cm-sig .cm-sigline { border-bottom: 1.3px solid #18222e; height: 8mm; margin-bottom: 2px; }
-            .cm-decision { border: 1.4px solid #a05f12; border-radius: 7px; padding: 4px 9px 6px; margin: 0 0 4mm; background: #fffbf2; page-break-inside: avoid; break-inside: avoid; }
-            .cm-decision h4 { font-size: 9.4px; letter-spacing: .1em; color: #a05f12; margin: 2px 0 3px; }
-            .cm-decision p { font-size: 10px; line-height: 1.45; margin: 0 0 2px; }
-            .cm-decision ol { list-style: none; font-size: 10px; line-height: 1.55; margin: 0; padding: 0; }
-            .cm-decision .cm-opt { display: inline-flex; width: 5.5mm; height: 5.5mm; border: 1.4px solid #18222e; border-radius: 50%;
-                                   align-items: center; justify-content: center; font-weight: 800; font-size: 9px; margin-right: 6px; }
-            /* Deck + word-bank grids size to content (no full-page stretch)
-               so both fit on ONE shared sheet instead of a page each. */
-            .cm-deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin-bottom: 6mm; }
-            .cm-rcard { border: 1.7px solid #18222e; border-radius: 8px; overflow: hidden; min-height: 44mm; display: flex; flex-direction: column; background: #fff; page-break-inside: avoid; break-inside: avoid; }
-            .cm-rcard .cm-rhead { color: #fff; font-weight: 900; letter-spacing: .1em; font-size: 12.5px; padding: 3px 9px; display: flex; justify-content: space-between; }
-            .cm-rcard .cm-rbody { font-size: 11px; line-height: 1.45; padding: 4px 9px 6px; }
-            .cm-rcard .cm-pocket { margin-top: auto; border-top: 1.4px dashed #18222e; font-size: 8px; font-weight: 800; letter-spacing: .06em; padding: 2.5px 9px 4px; color: #555; background: #f4f1e8; }
-            .cm-slips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin-bottom: 6mm; flex: 1; grid-auto-rows: 1fr; }
-            .cm-slip { border: 1.4px dashed #18222e; border-radius: 5px; padding: 3.5mm 4mm; background: #fffdf4; page-break-inside: avoid; break-inside: avoid; }
-            .cm-slip .cm-sh { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 11px; letter-spacing: .08em; margin-bottom: 2px; }
-            .cm-slip p { font-size: 11px; line-height: 1.45; margin: 0 0 2px; }
-            .cm-slip .cm-kd { font-size: 10.5px; background: #fff3cd; border: 1px solid #e3cf8f; border-radius: 4px; padding: 2.5px 6px; margin-top: 2px; }
-            .cm-slip-tasks { margin: 0 0 3px; }
-            .cm-slip-tasks > b { font-size: 9.5px; letter-spacing: .06em; color: #3E4A57; }
-            .cm-slip-tasks ol { margin: 1px 0 2px 15px; padding: 0; font-size: 10.5px; line-height: 1.4; }
-            /* The slip's text (js/brief-model.js, as the AR card draws it). */
-            .cm-slip .cm-sl-when, .cm-slip .cm-sl-who { font-size: 10.5px; margin: 0 0 2px; }
-            .cm-sl-clock { font-weight: 700; color: #3E4A57; }
-            .cm-slip .cm-sl-lead { font-weight: 700; margin: 2px 0 0; }
-            .cm-slip .cm-sl-clue { margin: 1px 0 2px 15px; padding: 0; font-size: 10.5px; line-height: 1.4; }
-            .cm-sl-piece + .cm-sl-piece { border-top: 1px solid #e3dccb; padding-top: 1.5mm; margin-top: 1.5mm; }
-            .cm-slip .cm-sl-role { font-size: 10px; letter-spacing: .06em; margin: 0 0 1px; }
-            .cm-sl-jobs { list-style: none; margin: 1px 0 2px; padding: 0; font-size: 10.5px; line-height: 1.4; }
-            .cm-sl-jobs li { margin: 0 0 2px; }
-            .cm-sl-jobs li.is-mine { border-left: 3px solid #18222e; padding-left: 5px; }
-            .cm-sl-jobs b { font-size: 9.5px; letter-spacing: .05em; display: block; }
-            .cm-slip .cm-sl-job { font-size: 10.5px; }
-            /* A symmetric card is the team brief: every role's piece and
-               every role's tasks. Measured with the shortened pre-scene texts
-               it needs 160-210 mm of a full A4 width, more than a quarter or a
-               half page, so it takes a whole A4 page (two per A3 sheet). */
-            .cm-slips-grid.cm-slips-full { grid-template-rows: 1fr; }
-            .cm-a4 .cm-slips-grid.cm-slips-full { grid-template-columns: 1fr; }
-            /* The check page (js/clue-judgement.js): one per role at each
-               station, a whole A4 page (two per A3 sheet). It carries every
-               clue the role sees, which takes up to a page for the five clues
-               of a symmetric station, more in Greek, so the evidence slips
-               keep four to a sheet. The count is set by the roles, not by the
-               length of the text, so a station prints the same sheets whatever
-               its prose says. On A4 the page is handed out whole, so its edge
-               is a plain line, not a dashed cut line. */
-            .cm-checks-grid { display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; gap: 4mm; flex: 1; margin-bottom: 6mm;
-                              break-before: avoid; page-break-before: avoid; }
-            .cm-a3 .cm-checks-grid { grid-template-columns: 1fr 1fr; }
-            .cm-checkpage { border: 1.4px dashed #18222e; border-radius: 5px; padding: 3.5mm 4mm; background: #fffdf4; display: flex; flex-direction: column;
-                            page-break-inside: avoid; break-inside: avoid; }
-            .cm-a4 .cm-checkpage { border-style: solid; }
-            .cm-checkpage .cm-ch { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 11px; letter-spacing: .08em; margin-bottom: 2px; }
-            .cm-clues-h { font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: #3E4A57; margin: 3px 0 1px; }
-            .cm-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 5mm; margin-bottom: 2mm; }
-            .cm-clue { border-top: 1px solid #d8d2c0; padding-top: 1mm; break-inside: avoid; page-break-inside: avoid; }
-            .cm-clue p { font-size: 9.5px; line-height: 1.32; margin: 0 0 .8px; text-align: left; }
-            .cm-clue .cm-vchip { font-size: 9px; margin: 0; line-height: 1.25; }
-            .cm-clue .cm-clue-see { color: #3E4A57; }
-            .cm-clue .cm-clue-means { color: #3E4A57; }
-            .cm-tick { display: inline-block; width: 3.2mm; height: 3.2mm; border: 1.3px solid #18222e; border-radius: .7mm;
-                       vertical-align: -.6mm; margin: 0 1.1mm 0 2.2mm; background: #fff; }
-            .cm-gap { display: inline-block; min-width: 20mm; border-bottom: 1.2px solid #18222e; height: 1em; vertical-align: bottom; }
-            .cm-word { display: inline-block; border: 1px solid #b9b2a0; border-radius: 8px; padding: 0 5px; margin-left: 3px; background: #fff; line-height: 1.25; }
-            .cm-optw { white-space: nowrap; }
-            /* The fold line: dotted, and labelled, because the cut lines are
-               dashed and the strip must stay on. */
-            .cm-fold { margin-top: auto; border-top: 1.3px dotted #18222e; position: relative; min-height: 2mm; }
-            .cm-fold span { position: absolute; top: -1.9mm; left: 50%; transform: translateX(-50%); background: #fffdf4; white-space: nowrap;
-                            font-size: 7.6px; font-weight: 800; letter-spacing: .07em; color: #555; padding: 0 5px; }
-            /* The answers, upside down: read by turning the page, or from the
-               back once the strip is folded back. */
-            .cm-check { transform: rotate(180deg); }
-            .cm-check h5 { font-size: 9.5px; letter-spacing: .04em; margin: 0 0 1px; }
-            .cm-check-list { display: grid; grid-template-columns: 1fr 1fr; gap: .5mm 5mm; }
-            .cm-check-list p { font-size: 8.5px; line-height: 1.28; margin: 0 0 1px; text-align: left; }
-            .cm-deck-note { font-size: 9.6px; color: #555; line-height: 1.45; margin: 0 0 4mm; }
-            .cm-wb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
-            .cm-wb { border: 1.4px dashed #18222e; border-radius: 5px; padding: 3mm 4mm; page-break-inside: avoid; break-inside: avoid; background: #fff; }
-            .cm-wb h4 { font-size: 11px; letter-spacing: .08em; margin: 0 0 2px; }
-            .cm-wb dl { font-size: 10.5px; line-height: 1.4; margin: 0; }
-            .cm-wb dt { font-weight: 800; display: inline; }
-            .cm-wb dd { display: inline; margin: 0 0 0 3px; }
-            .cm-wb .cm-wbterm { margin-bottom: 1.5px; }
-            /* Observer coding sheet (js/observer-codes.js). */
-            .cm-obs-intro { font-size: 10px; line-height: 1.45; margin: 0 0 3mm; color: #3E4A57; }
-            .cm-obs-code { border: 1.4px solid #18222e; border-radius: 7px; padding: 3mm 4mm; margin-bottom: 3.5mm; background: #fff;
-                           page-break-inside: avoid; break-inside: avoid; }
-            .cm-obs-code h4 { font-size: 11.5px; letter-spacing: .06em; margin: 0 0 1px; }
-            .cm-obs-code .cm-obs-hint { font-size: 9.5px; color: #555; margin: 0 0 2mm; }
-            .cm-obs-code .cm-obs-cp { font-size: 8px; letter-spacing: .06em; color: #8a8470; text-transform: uppercase; }
-            .cm-obs-roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
-            .cm-obs-role { font-size: 10px; font-weight: 700; }
-            .cm-obs-box { border: 1.3px solid #b9b2a0; border-radius: 4px; height: 13mm; margin-top: 1mm; position: relative; }
-            .cm-obs-box.cm-obs-small { height: 8mm; }
-            .cm-obs-box .cm-obs-total { position: absolute; right: 1.5mm; bottom: 0.8mm; font-size: 7.5px; color: #8a8470; }
-            .cm-obs-tick { display: inline-block; width: 4.5mm; height: 4.5mm; border: 1.4px solid #18222e; border-radius: 1mm; vertical-align: middle; margin-right: 1.5mm; }
-            .cm-obs-yn { font-size: 10.5px; }
-            .cm-obs-yn span { margin-right: 6mm; }
-            /* Kit-order footer: bottom-right of every sheet. */
-            .cm-kitbadge { position: absolute; bottom: 1.4mm; right: 7mm; font-size: 8px; font-weight: 800;
-                           letter-spacing: .08em; color: #8a8470; text-transform: uppercase; }
-            /* Full justification for the prose blocks (teacher request —
-               matches the app's justified content panels). */
-            .cm-brief, .cm-task, .cm-ev .cm-t p, .cm-slip p, .cm-slip .cm-kd,
-            .cm-rcard .cm-rbody, .cm-decision p, .cm-panel ul, .cm-deck-note { text-align: justify; }
+            #physical-cards-output { display: block; }
+            #cards-print-actions button:disabled { opacity: .5; cursor: default; }
+            .cm-paper { margin: 0 0 26px; }
+            .cm-paper-cap { margin: 0 0 8px; font-size: 0.95rem; font-weight: 700; color: #18222e; }
+            .cm-sides { display: flex; flex-wrap: wrap; gap: 24px; }
+            .cm-sheet { position: relative; flex: none; width: 210mm; height: 296mm; padding: 8mm 10mm 0; overflow: hidden; box-sizing: border-box;
+                        background: #fff; color: #18222e; font: 12px/1.34 "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+                        text-align: left; text-rendering: geometricPrecision; overflow-wrap: break-word; box-shadow: 0 0 0 1px #c9d3dc, 0 3px 12px rgba(24, 34, 46, .14);
+                        -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: none; text-size-adjust: none; }
+            /* The hub's own rules for headings, lists and tables stop here. */
+            .cm-sheet *, .cm-sheet *::before, .cm-sheet *::after { box-sizing: border-box; }
+            .cm-sheet :where(p, h3, h4, h5, ul, ol, li, table, th, td, figure) { margin: 0; padding: 0; border: 0; font: inherit; letter-spacing: 0;
+                        text-transform: none; text-align: inherit; color: inherit; background: none; max-width: none; }
+            .cm-sheet :where(b, strong) { font-weight: 700; }
+            .cm-sheet [hidden] { display: none !important; }
+            .cm-body { height: ${CM_SIDE.height}mm; display: flex; flex-direction: column; justify-content: space-between; gap: 2.2mm; }
+            /* A long word breaks rather than push its column over the edge. */
+            :is(.cm-pieces, .cm-ev-list, .cm-report-grid, .cm-shared-clues, .cm-judge, .cm-check-list, .cm-sl-jobs, .cm-decisions, .cm-gets, .cm-guide, .cm-protocol) > * { min-width: 0; }
+            .cm-foot { position: absolute; left: 10mm; right: 10mm; bottom: 4.6mm; font-size: 9px; line-height: 1.2; color: #5a6672; text-align: right; }
+            /* The preview shows them smaller (cmPreviewSize), the paper never. */
+            @media screen { #physical-cards-output .cm-sheet { zoom: var(--cm-zoom, 1); } }
+            /* While the sizes are tried out, a side is as tall as its text. */
+            .cm-measure { position: fixed; left: 0; top: 0; width: 210mm; visibility: hidden; pointer-events: none; }
+            .cm-measure .cm-body, .cm-measure .cm-card-in { height: auto !important; }
+            /* A side whose text fits at no size of letters is made smaller as a whole (cmFitKit). */
+            .is-scaled { width: calc(100% / var(--cm-scale)); transform: scale(var(--cm-scale)); transform-origin: 0 0; }
+            .cm-body.is-scaled { height: calc(${CM_SIDE.height}mm / var(--cm-scale)); }
+            .cm-card-in.is-scaled { height: calc(${CM_CARD_HEIGHT}mm / var(--cm-scale)); }
+
+            /* The head of a side */
+            .cm-top { display: flex; align-items: stretch; gap: 3.2mm; border-bottom: .5mm solid #18222e; padding-bottom: 1.8mm; font-size: 11.5px; line-height: 1.25; }
+            .cm-tab { background: #18222e; color: #fff; padding: 1.4mm 3mm; font-weight: 800; letter-spacing: .06em; font-size: 10.5px; display: flex; align-items: center;
+                      max-width: 48mm; border-radius: .8mm; }
+            .cm-title { flex: 1 1 auto; min-width: 0; align-self: center; }
+            .cm-title b { display: block; font-size: 16.5px; line-height: 1.15; }
+            .cm-title span { color: #3e4a57; }
+            .cm-place { align-self: center; text-align: right; font-weight: 700; white-space: nowrap; }
+            .cm-place b { display: block; font-size: 14px; }
+            .cm-write { align-self: flex-end; font-weight: 700; white-space: nowrap; text-align: right; }
+            .cm-write p + p { margin-top: 2.4mm; }
+            .cm-blank { display: inline-block; width: 36mm; border-bottom: .3mm solid #18222e; }
+            .cm-h2 { font-weight: 800; font-size: 1.02em; line-height: 1.25; border-bottom: .3mm solid #18222e; }
+            .cm-h2 span { font-weight: 400; font-size: .92em; margin-left: 2.4mm; }
+
+            /* Side 1: the case */
+            .cm-brief, .cm-task { font-size: 1.05em; padding: .5mm 0 .5mm 2.6mm; border-left: 1.1mm solid #0d5dc1; }
+            .cm-task { border-left-color: #a05f12; }
+            .cm-scene { position: relative; align-self: center; width: 100%; }
+            .cm-scene img { width: 100%; height: 100%; display: block; border: .3mm solid #18222e; border-radius: 1mm; }
+            /* A point's number: the look of the app's ring, on the picture and in the text. */
+            .cm-n, .cm-scene-dot { flex: 0 0 auto; width: 5.2mm; height: 5.2mm; border-radius: 50%; background: #0d5dc1; color: #fff; font-weight: 800; font-size: 11px; line-height: 1;
+                    display: inline-flex; align-items: center; justify-content: center; }
+            .cm-scene-dot { position: absolute; transform: translate(-50%, -50%); width: 6.2mm; height: 6.2mm; border: .5mm solid #fff; }
+            /* From the number to its object: a blue line with a white edge, which shows on every picture. */
+            .cm-scene-lines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+            .cm-scene-lines line { stroke: #0d5dc1; stroke-width: .6mm; stroke-linecap: round; }
+            .cm-scene-lines circle { fill: #0d5dc1; stroke: #fff; stroke-width: .3mm; }
+            .cm-scene-lines .is-edge { stroke: #fff; stroke-width: 1.3mm; }
+            .cm-ev-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm; }
+            .cm-ev { display: flex; gap: 2mm; border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1.3mm 2mm; break-inside: avoid; }
+            .cm-ev.is-wide { grid-column: 1 / -1; }
+            .cm-t { flex: 1; min-width: 0; }
+            .cm-gate { font-size: .92em; font-weight: 700; }
+            .cm-learned { display: flex; align-items: flex-end; gap: 1.6mm; height: 6.4mm; }
+            .cm-learned .cm-line { flex: 1; }
+            .cm-log { flex: 0 0 auto; text-align: center; font-size: 9px; line-height: 1.1; color: #3e4a57; }
+            .cm-log-box { width: 5.4mm; height: 5.4mm; border: .4mm solid #18222e; border-radius: .7mm; margin: 0 auto .6mm; }
+            .cm-line { display: block; height: 6.6mm; border-bottom: .22mm solid #8d98a3; }
+            .cm-decisions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2mm; }
+            .cm-decision { border: .3mm solid #a05f12; border-radius: 1.4mm; padding: 1.2mm 2.2mm 1.5mm; }
+            .cm-h2.is-decision { color: #8a4f0c; border-bottom-color: #a05f12; }
+            .cm-opts { display: flex; flex-wrap: wrap; gap: .7mm 5mm; list-style: none; margin-top: .6mm; }
+            .cm-opts li { display: flex; align-items: center; gap: 1.6mm; }
+            .cm-opt { flex: 0 0 auto; width: 4.8mm; height: 4.8mm; border: .35mm solid #18222e; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+                      font-weight: 800; font-size: 9.5px; }
+            .cm-protocol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm; font-size: .92em; line-height: 1.28; }
+            .cm-step { border: .3mm solid #18222e; border-radius: 1.4mm; padding: .9mm 1.7mm; }
+            .cm-step b { display: block; }
+
+            /* Side 2: the team report */
+            .cm-report-grid { flex: 1 1 auto; display: grid; grid-template-columns: 1fr var(--cm-aside, 60mm); gap: 6mm; }
+            .cm-tpl-block + .cm-tpl-block { margin-top: 2.2mm; }
+            .cm-tpl-block > div { padding: .5mm 0; }
+            .cm-tpl-block > .cm-tpl-line, .cm-tpl-block > .cm-tpl-short { line-height: var(--cm-pitch, 6mm); padding: 0; }
+            .cm-tpl-line { display: flex; flex-wrap: wrap; column-gap: 1.6mm; }
+            .cm-tpl-line > .cm-fill { flex: 1 1 34mm; }
+            .cm-tpl-line > .cm-fill.is-own { flex-basis: 100%; }
+            .cm-tpl-line > .is-stop { margin-left: -1.3mm; }
+            .cm-tpl-h { font-weight: 700; }
+            .cm-tpl .cm-tick { margin: 0 .8mm 0 1.6mm; }
+            .cm-more { margin-top: 2mm; }
+            .cm-lines.is-form .cm-line { height: 8mm; }
+            .cm-fill { display: inline-block; min-width: 22mm; height: calc(var(--cm-pitch, 6mm) - 1.3mm); border-bottom: .25mm solid #7b8793; vertical-align: baseline; }
+            .cm-panel { border-top: .5mm solid #18222e; padding: 1mm 0 2.6mm; }
+            .cm-panel h4 { font-weight: 800; margin-bottom: .5mm; }
+            .cm-top + .cm-panel { border-top: 0; }
+            .cm-panel ul { padding-left: 3.6mm; font-size: .95em; list-style: disc; }
+            .cm-wbterm { font-size: .95em; margin-bottom: .5mm; }
+            .cm-quality { border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1mm 2.2mm; font-size: .93em; }
+            .cm-quality span { display: inline-block; margin-right: 4mm; }
+            .cm-signrow { display: flex; gap: 5mm; }
+            .cm-sig { flex: 1; text-align: center; font-size: 9.5px; font-weight: 700; color: #3e4a57; }
+            .cm-sigline { border-bottom: .3mm solid #18222e; height: 8.6mm; margin-bottom: .6mm; }
+
+            /* The role cards: four to a side, cut in the middle both ways */
+            .cm-sheet.is-cut { padding: 0; }
+            .cm-card-grid { display: grid; grid-template: repeat(2, 148mm) / repeat(2, 105mm); }
+            .cm-card { padding: 6mm 6.5mm 0; overflow: hidden; }
+            .cm-card-in { height: ${CM_CARD_HEIGHT}mm; display: flex; flex-direction: column; gap: 1.8mm; }
+            .cm-cut-v, .cm-cut-h { position: absolute; border: 0 dashed #18222e; }
+            .cm-cut-v { left: 105mm; top: 0; bottom: 0; border-left-width: .3mm; }
+            .cm-cut-h { top: 148mm; left: 0; right: 0; border-top-width: .3mm; }
+            .cm-sheet.is-cut .cm-foot { bottom: 4.4mm; right: 6.5mm; font-size: 8px; }
+            .cm-role { display: flex; justify-content: space-between; align-items: center; border-radius: 1mm; padding: .8mm 2.2mm; background: var(--role); color: #fff;
+                       font-weight: 800; font-size: 12px; line-height: 1.3; }
+            .cm-role span + span { font-size: 10.5px; font-weight: 700; }
+            .cm-mission { font-size: .92em; font-style: italic; color: #3e4a57; }
+            .cm-slip p, .cm-slip li { font-size: 1em; }
+            .cm-sl-when { font-weight: 700; }
+            .cm-sl-lead { font-weight: 700; margin-top: .4mm; }
+            .cm-sl-clue { padding-left: 3.8mm; list-style: disc; }
+            .cm-kd { border: .3mm solid #b98a00; border-radius: 1mm; padding: .6mm 1.6mm; margin-top: .8mm; font-weight: 600; }
+            .cm-slip-tasks { margin-top: 1mm; }
+            .cm-slip-tasks ol { padding-left: 4.4mm; list-style: decimal; }
+            .cm-points > p + p { margin-top: .8mm; }
+            .cm-card .cm-clues-h { font-weight: 800; font-size: .92em; border-bottom: .3mm solid #18222e; }
+            /* Questions on the other side: all of them, or more of them (cmFitKit). */
+            .cm-turn { margin-top: auto; font-weight: 700; text-align: right; }
+            .cm-turn[data-show="all"] [data-turn="more"], .cm-turn[data-show="more"] [data-turn="all"] { display: none; }
+            .cm-turn:not([hidden]) + .cm-check { margin-top: 0; }
+            .cm-clue { break-inside: avoid; }
+            .cm-clues .cm-clue + .cm-clue { margin-top: 1.6mm; border-top: .22mm solid #b9c2cb; padding-top: 1.2mm; }
+            .cm-clue p + p { margin-top: .4mm; }
+            .cm-vchip { font-size: .92em; color: #4d3d08; }
+            .cm-vchip b { display: inline-block; max-width: 100%; border: .22mm solid #b98a00; border-radius: 2mm; padding: 0 1.3mm; line-height: 1.2; }
+            .cm-tick { display: inline-block; width: 3.4mm; height: 3.4mm; border: .35mm solid #18222e; border-radius: .6mm; vertical-align: -.6mm; }
+            /* The calls of a question stay together: beside it, or under it.
+               So do the words to circle. */
+            .cm-optws, .cm-words { display: inline-block; }
+            .cm-optw { display: inline-block; margin-left: 2.4mm; }
+            .cm-optw .cm-tick { margin-right: 1.2mm; }
+            .cm-word { display: inline-block; border: .25mm solid #5a6672; border-radius: 2.4mm; padding: 0 1.8mm; margin: .3mm 0 .3mm 1.2mm; line-height: 1.25; font-weight: 600; }
+            .cm-gap { display: inline-block; min-width: 24mm; height: 1.35em; border-bottom: .3mm solid #18222e; vertical-align: baseline; }
+            .cm-cloze { line-height: 1.6; }
+            .cm-votes { border-collapse: collapse; width: 100%; }
+            .cm-votes th, .cm-votes td { padding: .25mm 0; vertical-align: middle; font-weight: 400; }
+            .cm-votes th:not(:first-child), .cm-votes td:not(:first-child) { width: 7mm; text-align: center; font-size: 11px; line-height: 1; }
+            .cm-votes tr + tr td { border-top: .2mm solid #cfd6dd; }
+            .cm-votes th:first-child, .cm-votes td:first-child { padding-right: 2mm; }
+            .cm-judge { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 5mm; margin-top: .6mm; }
+            /* The answers: small, upside down, under a dotted line */
+            .cm-check { transform: rotate(180deg); margin-top: auto; border-bottom: .3mm dotted #18222e; padding-bottom: .8mm; line-height: 1.28; color: #18222e;
+                        font-size: max(.84em, min(9px, 1em)); }
+            .cm-check h5 { font-weight: 800; }
+            .cm-check:not(.is-wide) .cm-check-clue + .cm-check-clue { margin-top: .3mm; }
+            .cm-check.is-wide .cm-check-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; }
+            .cm-check.is-wide .cm-check-clue:only-child { grid-column: 1 / -1; }
+            .cm-notes-h { font-weight: 700; font-size: .88em; color: #3e4a57; }
+            /* The running text that students read is justified, as on the app's
+               pages (a teacher request). Greek may break at syllables, the
+               English of a Greek set never. */
+            .cm-brief, .cm-task, .cm-mission, .cm-decision p, .cm-panel li, .cm-wbterm, .cm-sl-who, .cm-sl-lead, .cm-sl-clue li,
+            .cm-sl-clue-line, .cm-sl-job, .cm-slip-tasks li, .cm-kd { text-align: justify; }
+            :is(.cm-brief, .cm-task, .cm-mission, .cm-decision p, .cm-panel li, .cm-wbterm, .cm-sl-who, .cm-sl-lead, .cm-sl-clue li,
+            .cm-sl-clue-line, .cm-sl-job, .cm-slip-tasks li, .cm-kd):lang(el) { -webkit-hyphens: auto; hyphens: auto; }
+
+            /* The shared second sheet */
+            .cm-cue { font-weight: 700; margin-bottom: 1.2mm; }
+            .cm-pieces { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 5mm; }
+            .cm-pieces + .cm-slip-tasks { margin-top: 2.6mm; }
+            .cm-sl-piece { border-top: .8mm solid var(--role); padding-top: 1mm; }
+            .cm-sl-role { display: flex; gap: 2.4mm; }
+            .cm-sl-jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; margin-top: 1mm; list-style: none; }
+            .cm-sl-jobs ol { padding-left: 4.4mm; list-style: decimal; }
+            .cm-shared-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 6mm; }
+            .cm-shared-clues .cm-clue { border-top: .22mm solid #b9c2cb; padding-top: 1.2mm; }
+            .cm-shared-clues .cm-judge { grid-template-columns: 1fr; }
+
+            /* The teacher's sheet and the observer sheet */
+            .cm-gets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin-top: 1mm; }
+            .cm-gets p { border: .3mm solid #18222e; border-radius: 1.4mm; padding: 1.4mm 2.2mm; }
+            .cm-gets b { display: block; }
+            .cm-sheet[data-cm="teacher"][data-face="back"] .cm-body { justify-content: flex-start; gap: 3.6mm; }
+            .cm-guide { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+            .cm-guide p + p, .cm-guide ol + p { margin-top: 1.2mm; }
+            .cm-guide ol { padding-left: 5mm; list-style: decimal; }
+            .cm-key { width: 100%; border-collapse: collapse; font-size: .95em; }
+            .cm-key td { border-bottom: .2mm solid #b9c2cb; padding: .7mm 2mm .7mm 0; vertical-align: top; }
+            .cm-key-details, .cm-key-choice { font-size: .95em; margin-top: 1.4mm; }
+            .cm-expect { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6mm 6mm; margin-top: 1mm; font-size: .92em; }
+            .cm-expect > * { min-width: 0; }
+            .cm-expect td { border-bottom: .2mm solid #b9c2cb; padding: .25mm 0; vertical-align: top; }
+            .cm-expect td + td { padding-left: 2mm; text-align: right; font-weight: 700; }
+            .cm-expect table { width: 100%; border-collapse: collapse; }
+            .cm-obs { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .8em; line-height: 1.2; }
+            .cm-obs th, .cm-obs td { border: .25mm solid #5a6672; text-align: center; padding: .7mm .5mm; vertical-align: middle; }
+            .cm-obs th { font-weight: 700; }
+            .cm-obs td { height: 10.4mm; }
+            .cm-obs .is-group { border-left-width: .6mm; }
+            .cm-obs .cm-optw { display: block; margin: .6mm 0 .6mm 3.6mm; text-align: left; }
+            .cm-obs-hints { columns: 2; column-gap: 6mm; font-size: .88em; line-height: 1.3; }
+            .cm-obs-hints p { break-inside: avoid; margin-bottom: .6mm; }
+
+            /* Printing (cmPrintStart marks the page): the sheets and nothing
+               else, one to a page. Every box around them gives up its size,
+               margins and background, whatever tab or card they stand in. */
+            @media print {
+                html.cm-printing, html.cm-printing body { margin: 0 !important; padding: 0 !important; background: #fff !important; height: auto !important; min-height: 0 !important; }
+                .cm-print-hide { display: none !important; }
+                .cm-print-path { display: block !important; position: static !important; float: none !important; overflow: visible !important; zoom: 1 !important;
+                                 width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important; max-height: none !important;
+                                 margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: none !important;
+                                 transform: none !important; animation: none !important; opacity: 1 !important; }
+                .cm-printing .cm-paper, .cm-printing .cm-sides { display: block; margin: 0; }
+                .cm-printing .cm-paper-cap { display: none; }
+                .cm-printing .cm-sheet { box-shadow: none; break-before: page; break-inside: avoid; }
+                .cm-printing .cm-sheet.cm-print-first { break-before: auto; }
+            }
         `;
 
+        // With the first set of the page: its styles, and what it listens to.
         function cmEnsureStyle() {
             if (document.getElementById('cm-style')) return;
             const s = document.createElement('style');
             s.id = 'cm-style';
             s.textContent = CM_CSS;
             document.head.appendChild(s);
+            cmListen();
         }
 
-        // The slips ask each clue's judgement as the AR scene's loupe does,
+        // The set asks each clue's judgement as the AR scene's loupe does,
         // from the scene configs (js/ar-scenes/<scenarioId>_<locationId>.js)
         // read through js/clue-judgement.js. The hub loads neither at page
-        // load, so the kit loads them for the chosen scenario before it
+        // load, so the set loads them for the chosen scenario before it
         // builds a sheet. A config registers itself into window.AR_SCENES and
         // calls nothing else, so it needs none of the scene viewer's modules.
-        // Each script loads once per page. A load that fails or stalls
-        // settles after a timeout rather than holding the kit, and the slips
-        // then print the label and observation alone, as for a teacher-made
-        // scene.
+        // Each script loads once per page. One that has not come after eight
+        // seconds counts as failed.
         const cmScriptLoads = {};
         function cmLoadScript(src) {
             if (!cmScriptLoads[src]) {
@@ -2478,7 +2578,7 @@
                         if (settled) return;
                         settled = true;
                         clearTimeout(timer);
-                        if (!ok) delete cmScriptLoads[src];   // a later Generate tries again
+                        if (!ok) delete cmScriptLoads[src];   // the next choice tries again
                         resolve(ok);
                     };
                     const timer = setTimeout(() => done(false), 8000);
@@ -2490,21 +2590,31 @@
             }
             return cmScriptLoads[src];
         }
+        // True once all of them are there. False: no set, for without them a
+        // ready station would print without its questions, or with the answers
+        // in another order than the app's.
         async function cmLoadSceneConfigs(scenario) {
-            if (!(await cmLoadScript('js/clue-judgement.js')) || !window.MARSVET_ClueJudgement) return;
+            // The option order (js/option-order.js) belongs to the questions:
+            // clue-judgement.js prints the calls and the words as the card
+            // shows them.
+            const read = await Promise.all([cmLoadScript('js/clue-judgement.js'), window.MarsOptionOrder || cmLoadScript('js/option-order.js')]);
+            if (!read.every(Boolean)) return false;
             // Built-in scenarios only: a teacher's own scenario has no config file.
-            const builtIn = Object.values(window.SCENARIOS_DATA || {}).some((entry) =>
-                (Array.isArray(entry) ? entry : ((entry && entry.scenarios) || [])).some((s) => s && s.id === scenario.id));
-            if (!builtIn) return;
-            const have = (window.AR_SCENES && window.AR_SCENES[scenario.id]) || {};
-            // With the configs, the card's option order (js/option-order.js,
-            // window.MarsOptionOrder) when the app ships it: clue-judgement.js
-            // then prints the calls and the words in the order the card shows
-            // them, else in the authored order. A missing file is no error.
-            await Promise.all((scenario.locations || [])
-                .filter((loc) => loc && loc.id && !loc.customSceneId && !have[loc.id])
-                .map((loc) => cmLoadScript(MARSVET_ClueJudgement.configSrc(scenario.id, loc.id)))
-                .concat(window.MarsOptionOrder ? [] : [cmLoadScript('js/option-order.js')]));
+            const ready = hubReadyStories.get(scenario.id);
+            const there = (loc) => !!((window.AR_SCENES || {})[scenario.id] || {})[loc.id];
+            const need = (scenario.locations || []).filter((loc) => loc && !loc.customSceneId
+                && ready && ready.locations.some((l) => l.id === loc.id));
+            await Promise.all(need.filter((loc) => !there(loc))
+                .map((loc) => cmLoadScript(MARSVET_ClueJudgement.configSrc(scenario.id, loc.id))));
+            return need.every(there);
+        }
+        // The teacher's own scene of a station, or null where it has none.
+        // Rejects when it cannot be read, or not in eight seconds: the sheets
+        // would show the built-in picture behind it.
+        function cmReadScene(scenario, loc) {
+            if (!loc || !loc.customSceneId) return Promise.resolve(null);
+            if (!window.CustomScenes || !db) return Promise.reject(new Error('no scenes'));
+            return hubWithTimeout(CustomScenes.readForLocation(scenario.id, loc.id), 8000);
         }
 
         // `mechanism` is the class's arm within the PAPER medium: 'ASYMMETRIC'
@@ -2513,7 +2623,7 @@
         // ar-overlay.js visibleToRole
         // — symmetry is about INFORMATION, not about roles, so the four roles
         // and their distinct tasks survive in both arms.
-        async function generateCaseMats(paper, mechanism) {
+        async function generateCaseMats(mechanism) {
             const symmetric = mechanism === 'SYMMETRIC';
             const scenarioJson = document.getElementById('cards-scenario-select').value;
             if (!scenarioJson) { mvAlert(hubT('hub.pm.err.selectScenario', 'Please select a scenario')); return; }
@@ -2533,33 +2643,26 @@
             }
             const output = document.getElementById('physical-cards-output');
             cmEnsureStyle();
-            output.innerHTML = '';
-            output.dataset.layout = 'mat';
-            output.dataset.paper = paper;
-            output.classList.remove('cm-a3', 'cm-a4');
-            output.classList.add(paper === 'a3' ? 'cm-a3' : 'cm-a4');
-            // A menu that changes while the scenes load starts a kit of its
+            // A menu that changes while the scenes load starts a set of its
             // own: only the last one is shown.
             const run = output.dataset.run = String(Date.now() + Math.random());
+            cmMaking(true);
 
-            // Teacher-authored scenes, same best-effort fetch as the classic
-            // kit, and, alongside, the built-in scene configs the check pages
-            // read each clue's judgement from (cmLoadSceneConfigs) and the
-            // model the slips take their text from (js/brief-model.js, the
-            // AR station page's; checked once the kit's language is known).
-            const [sceneDocs] = await Promise.all([
-                Promise.all((scenario.locations || []).map(loc =>
-                    (loc && loc.customSceneId && window.CustomScenes && db)
-                        ? CustomScenes.getForLocation(scenario.id, loc.id).catch(() => null)
-                        : Promise.resolve(null)
-                )),
+            // The teacher's own scenes and, alongside, the built-in scene
+            // configs each clue's judgement is read from (cmLoadSceneConfigs)
+            // and the model the cards take their text from (js/brief-model.js,
+            // the AR station page's). A scene that cannot be read rejects, and
+            // generatePrintKit() says so.
+            const [sceneDocs, ...loaded] = await Promise.all([
+                Promise.all((scenario.locations || []).map((loc) => cmReadScene(scenario, loc))),
                 cmLoadSceneConfigs(scenario),
-                window.MARSVET_BriefModel ? null : cmLoadScript('js/brief-model.js')
+                window.MARSVET_BriefModel ? true : cmLoadScript('js/brief-model.js')
             ]);
 
             if (output.dataset.run !== run) return;
+            if (!loaded.every(Boolean)) { cmNoSet(); return; }
 
-            // Kit language comes from the explicit "Print language" control in
+            // The set's language comes from the explicit "Print language" control in
             // the Print Materials pane (default EN), NOT from the hub UI
             // language — the hub is pinned to the teacher's UI preference,
             // which said nothing about what language the class prints in.
@@ -2581,12 +2684,10 @@
                 return mcV2Escape(v);
             };
             const L = (k) => (CM_LABELS[k] && (CM_LABELS[k][cardLang] || CM_LABELS[k].en)) || '';
-            // Every slip's text comes from the brief model: without it there
-            // is no kit to print, so say so (a later Generate loads it again).
-            if (!window.MARSVET_BriefModel) { mvAlert(L('kitLoadFailed')); return; }
             // Role labels print in all-caps, but String.toUpperCase
             // keeps the Greek tonos (ΠΛΟΗΓΌΣ), a misspelling in all-caps
-            // Greek. CSS text-transform applies the locale rule instead.
+            // Greek. CSS text-transform applies the locale rule instead (each
+            // sheet carries its language).
             const upper = (s) => `<span style="text-transform:uppercase">${s}</span>`;
             // The kit serves the PAPER conditions — swap AR-app phrasing in
             // the shared narrative text for its printed-scene equivalent so
@@ -2601,8 +2702,21 @@
                 .replace(/Χρησιμοποιήστε την προβολή AR/g, 'Χρησιμοποιήστε την τυπωμένη σκηνή')
                 .replace(/στην προβολή AR/g, 'στην τυπωμένη σκηνή')
                 .replace(/την προβολή AR/g, 'την τυπωμένη σκηνή')
-                .replace(/προβολή AR/g, 'τυπωμένη σκηνή');
-            const tlx = (obj) => deAR(tl(obj));
+                .replace(/προβολή AR/g, 'τυπωμένη σκηνή')
+                // Week 0 has its Recorder type, where a paper team writes, and
+                // its answers speak of a button.
+                .replace(/The Recorder types/g, 'The Recorder writes')
+                .replace(/Type one section/g, 'Write one section')
+                .replace(/Ο Καταγραφέας πληκτρολογεί/g, 'Ο Καταγραφέας γράφει')
+                .replace(/Πληκτρολόγησε /g, 'Γράψε ')
+                .replace(/the DECIDE button asks everyone/g, 'everyone is asked')
+                .replace(/το κουμπί ΑΠΟΦΑΣΗ ρωτά όλους/g, 'ρωτάμε όλους');
+            // A number and its unit stay on one line.
+            const together = (t) => t.replace(/(\d) (?=°C|%|€|bar|cm|mm|kg|min|λεπτ|π\.μ\.|μ\.μ\.|a\.m\.|p\.m\.)/g, '$1\u00a0');
+            const tlx = (obj) => together(deAR(tl(obj)));
+            // The words a student copies are English in every set, the report's
+            // language (clue-judgement.js REPORT_LANG): marked so on a Greek one.
+            const enLang = cardLang === 'en' ? '' : ' lang="en"';
 
             // specialization carries the display name ("Tourism & Hospitality
             // Management"), so match case-insensitively and fall back to the
@@ -2612,7 +2726,10 @@
                 : spec.indexOf('tourism') !== -1 ? 'shiftFile' : 'caseFile';
             const stationCount = scenario.locations.length || 1;
             const perStationMinutes = Math.round((scenario.estimatedDuration || 40) / stationCount);
-            const stepMins = [0.25, 0.4, 0.2, 0.15].map(f => Math.max(1, Math.round(perStationMinutes * f)));
+            // The app's own shares: 4 of a station's 20 minutes to look, 11 to
+            // share and decide, 5 to write. The last step gets what is left.
+            const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(perStationMinutes * f)));
+            stepMins.push(Math.max(1, perStationMinutes - stepMins[0] - stepMins[1] - stepMins[2]));
             // A library extension scenario has no week: the kit is not tied to
             // a class, so it prints the fuller support (getScaffoldingWeekForScenario),
             // unless the teacher picked the library's lighter entry, for a class
@@ -2627,58 +2744,55 @@
                 ? ResearchConfig.getScaffoldingLevel(scaffoldWeek)
                 : (scaffoldWeek <= 3 ? 'high' : 'low')).toString().toLowerCase();
 
-            const filebar = (tabKey, stationIdx, stampText) => `
-                <div class="cm-filebar">
-                    <span class="cm-tab">${L(tabKey)}</span>
-                    <span class="cm-meta">
-                        <b>${tl(scenario.name)}</b>
-                        <span>${scenarioLibraryLabel(scenario) ? L('library') : L('week') + ' ' + scenario.week} · ${L('station')} ${stationIdx + 1}/${stationCount} · ⏱ ${perStationMinutes} ${L('min')}</span>
-                        <span>${L('team')} <span class="cm-blank"></span></span>
-                        <span>${L('date')} <span class="cm-blank" style="min-width:22mm"></span></span>
-                    </span>
-                    ${stampText ? `<span class="cm-stamp">${stampText}</span>` : ''}
+            // A story without a week, a teacher's own, prints none.
+            const weekLine = scenarioLibraryLabel(scenario) ? L('library')
+                : /^\d+$/.test(String(scenario.week)) ? `${L('week')} ${scenario.week}` : '';
+            const list = (...parts) => parts.filter(Boolean).join(' · ');
+            const scenarioLine = list(tl(scenario.name), weekLine);
+            const topbar = (tab, title, line, right) => `
+                <div class="cm-top">
+                    <span class="cm-tab">${tab}</span>
+                    <div class="cm-title"><b>${title}</b><span>${line}</span></div>
+                    ${right}
                 </div>`;
+            const sheet = (kind, station, face, inner, foot) => {
+                const cut = kind === 'cards';
+                return `<div class="cm-sheet${cut ? ' is-cut' : ''}" lang="${cardLang}" data-cm="${kind}"${station ? ` data-station="${station}"` : ''}${face ? ` data-face="${face}"` : ''}>
+                    ${cut ? inner : `<div class="cm-body">${inner}</div>`}
+                    <div class="cm-foot">${foot}</div>
+                </div>`;
+            };
+            const sideFoot = (station, n, what) => `${L('side').replace('{s}', station).replace('{n}', n)} · ${L(what)}`;
 
-            // A gated point's tag names every role whose slip carries it, in
+            // A gated point's tag names every role whose card carries it, in
             // the authoring order: each role that sees the point in the AR arm
-            // judges it on their own slip (see `sees` below). Each name keeps
+            // judges it on their own card (see `sees` below). Each name keeps
             // its own icon and the names are a list (" · "), not a pair joined
             // by "+", which would read as one student holding two roles.
             const roleTag = (roles) => (roles || []).filter((r) => CM_ROLE_META[r])
-                .map((r) => `${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}`).join(' · ');
-
-            const sheets = [];
-            // Evidence slips become their OWN sheet(s) — not appended to the
-            // role-deck sheet — so a long deck can never push a slips heading
-            // across a page break (orphaned-heading bug). Collected here,
-            // pushed right after the deck so the "deck + slips to tuck in"
-            // grouping is preserved.
-            const slipSheets = [];
-            // Whether any slip asks the loupe's judgement (the guide then
-            // says how the fold-back strip works).
-            let kitHasLoupe = false;
-            // The observer coding sheets, one per station, appended after
-            // everything students handle (see CM_SUBSETS).
-            const observerSheets = [];
+                .map((r) => `${CM_ROLE_META[r].icon} ${tl(CM_ROLE_META[r].label)}`).join(' · ');
 
             // ── The kit's vocabulary corpus, pooled ONCE for the whole
-            // scenario. The printed word bank has always pooled every
-            // location's terms (the team keeps one laminated set for the
-            // session), so resolving an evidence chip against its OWN
-            // location's list alone omitted glosses that were sitting on the
-            // sheet in front of the team. One corpus, one lookup — the chip
-            // and the bank cannot drift apart. ──
-            const kitVocab = [];
+            // scenario. A clue may name a term the other station defines, so
+            // a station's list alone left some chips without their meaning.
+            // One corpus, one lookup: the chips and the station's word list
+            // cannot drift apart. ──
             const kitVocabByTerm = {};
             (scenario.locations || []).forEach(loc => {
                 (((loc.content || {}).vocabulary) || []).forEach(v => {
-                    const t = (tl(v.term)) || '';
-                    if (t && !kitVocabByTerm[t.toLowerCase()]) {
-                        kitVocabByTerm[t.toLowerCase()] = v;
-                        kitVocab.push(v);
-                    }
+                    const t = tl(v.term);
+                    if (t && !kitVocabByTerm[t.toLowerCase()]) kitVocabByTerm[t.toLowerCase()] = v;
                 });
             });
+
+            // The papers of the set, in print order: { station, no, sheets }.
+            const papers = [];
+            // The teacher's sheet, station by station: the answers on its back,
+            // what the report's blanks expect, and where there is a decision.
+            const answerKeys = [];
+            const blankKeys = [];
+            const decideAt = [];
+            let stepNames = null;
 
             for (let i = 0; i < scenario.locations.length; i++) {
                 const location = scenario.locations[i];
@@ -2686,13 +2800,23 @@
                 const sceneDoc = sceneDocs[i] && sceneDocs[i].image ? sceneDocs[i] : null;
 
                 // Normalised evidence items. Custom scenes carry their own
-                // hotspots (n/x/y/label/observation/roles) and no judgement.
-                // Built-ins use content.hotspots: the label and the
-                // observationPrompt print, and so does the judgement the AR
-                // card asks about the clue, read from its scene config by
+                // hotspots (n/x/y/label/observation/roles) and no judgement:
+                // the label and the observation print. Built-ins use
+                // content.hotspots and print the judgement the AR card asks
+                // about the clue, read from its scene config by
                 // js/clue-judgement.js: the observed and expected values, the
                 // question and its calls, the finding sentence with its gap,
                 // and the answers.
+                //
+                // A clue of a built-in scene goes by its number, in the order
+                // of the app's rings, and the number stands on the picture with
+                // a line to its object (`place`). Its label is the answer the
+                // student is there to find, so the app's card leaves it out,
+                // and here it stands with the answers. The observationPrompt
+                // says where to look, which the number does, and does not
+                // print. A clue without a ring or a question, in a teacher's
+                // own copy of a story, comes after them and keeps its label
+                // and prompt.
                 //
                 // The expectedDiagnosis does not print. The AR card never shows
                 // it (scene-viewer.html renderJudgment; ar-overlay.js
@@ -2700,7 +2824,7 @@
                 // a finding AR students never saw (the owner's decision).
                 // See seam PAPER-KIT-LOUPE. The data comes from the
                 // config's observed and expected values whatever the art shows,
-                // and the finished sentence on the slip's check strip is the
+                // and the finished sentence among the answers is the
                 // finding an AR student carries to the report.
                 const judgementOf = (h) => {
                     const fc = window.MARSVET_ClueJudgement
@@ -2719,32 +2843,38 @@
                 };
                 const items = sceneDoc
                     ? (sceneDoc.hotspots || []).map(h => ({
-                        n: h.n, id: h.id || '', label: tlx(h.label), prompt: tlx(h.observation), judge: null,
+                        n: Number(h.n) || '', id: h.id || '', label: tlx(h.label), prompt: tlx(h.observation), judge: null,
                         roles: (Array.isArray(h.roles) && h.roles.length) ? h.roles : null,
                         vocab: h.vocab || null,
                         x: Number(h.x), y: Number(h.y)
                     }))
-                    : (content.hotspots || []).map((h, idx) => ({
-                        n: idx + 1, id: h.id, label: tlx(h.label), prompt: tlx(h.observationPrompt), judge: judgementOf(h),
-                        roles: (Array.isArray(h.roleVisibility) && h.roleVisibility.length
-                            && h.roleVisibility.length < CM_ROLE_ORDER.length) ? h.roleVisibility : null,
-                        vocab: h.vocabularyLink || null,
-                        x: null, y: null
-                    }));
+                    : (content.hotspots || []).map((h) => {
+                        const judge = judgementOf(h);
+                        const place = judge && MARSVET_ClueJudgement.placeOf(scenario.id, location.id, h.id);
+                        return {
+                            id: h.id, label: tlx(h.label), prompt: tlx(h.observationPrompt), judge,
+                            roles: (Array.isArray(h.roleVisibility) && h.roleVisibility.length
+                                && h.roleVisibility.length < CM_ROLE_ORDER.length) ? h.roleVisibility : null,
+                            vocab: h.vocabularyLink || null,
+                            place, x: place ? place.x : NaN, y: place ? place.y : NaN
+                        };
+                    });
+                if (!sceneDoc) {
+                    const rank = (it) => (it.place ? it.place.order : 1000);
+                    items.sort((a, b) => rank(a) - rank(b)).forEach((it, k) => { it.n = k + 1; });
+                }
 
                 // SYMMETRIC collapses the gating at the single point that
                 // creates it. With `roles` null every item takes the `shared`
-                // branch below (label and prompt on the team mat), every slip
-                // asks every clue's judgement, and `gatedLines` on the slips
-                // comes out empty, so no evidence is withheld from anyone.
-                // Doing it here rather than in each consumer is what keeps the
-                // two in step.
+                // branch below, the shared second sheet asks every clue's
+                // judgement, and no evidence is withheld from anyone. Doing it
+                // here rather than in each consumer is what keeps them in step.
                 if (symmetric) items.forEach((it) => { it.roles = null; });
 
                 // 43 of the catalogue's 132 vocabularyLink values name a term
                 // no station's word bank defines (tourism-05 "occupancy rate",
                 // hvac-06 "load rating", …); four more resolve only in the
-                // scenario's OTHER station, which the pooled corpus below
+                // scenario's OTHER station, which the pooled corpus
                 // covers. The AR arm shows the link as
                 // plain text regardless — it treats vocabularyLink as a
                 // display string, not a key (scene-viewer.html findingText and
@@ -2762,119 +2892,149 @@
                     const gloss = v ? tl(v.definition) : '';
                     return `<span class="cm-vchip"><b>${term}</b>${gloss ? ` — ${gloss}` : ''}</span>`;
                 };
+                // A clue whose chip names the gap's own answer: the AR card
+                // hides that word until it is found, so the question goes
+                // without the chip and the answers carry it.
+                const chipIsAnswer = (it) => {
+                    const c = it.judge && it.judge.cloze;
+                    if (!c || !c.answer || !it.vocab) return false;
+                    const v = kitVocabByTerm[String(it.vocab).toLowerCase()];
+                    const term = v ? tl(v.term) : tl(it.vocab);
+                    return term.trim().toLowerCase() === c.answer.trim().toLowerCase();
+                };
 
-                const evidenceHtml = items.map(item => {
-                    const shared = !item.roles;
-                    if (shared) {
-                        // Number, label and prompt. A clue with a judgement
-                        // carries its target vocabulary on the slips, beside
-                        // the gap it may fill; one without (a teacher-made
-                        // scene) keeps its chip here.
-                        return `<div class="cm-ev"><span class="cm-gate">${L('allRoles')}</span>
-                            <span class="cm-n">${item.n}</span>
-                            <div class="cm-t"><b>${item.label}</b>${item.prompt ? `<p>${item.prompt}</p>` : ''}${item.judge ? '' : chipFor(item)}<div class="cm-ev-notes"></div></div>
-                            <div class="cm-log"><div class="cm-log-box"></div>${L('logged')}</div>
-                        </div>`;
-                    }
-                    // Role-gated: the mat shows THAT a numbered point exists and
-                    // who checks it — meaning stays on the slips of the roles
-                    // that see it (same SHEET A / SHEET C separation the
-                    // classic kit keeps).
-                    return `<div class="cm-ev cm-ev-gated"><span class="cm-gate">${roleTag(item.roles)} ${L('only')}</span>
-                        <span class="cm-n">${item.n}</span>
-                        <div class="cm-t"><p style="margin-top:3px">${L('seeSlip')}.</p><div class="cm-ev-notes"></div></div>
-                        <div class="cm-log"><div class="cm-log-box"></div>${L('logged')}</div>
-                    </div>`;
-                }).join('');
+                // The number of a point, as it stands on the picture.
+                const numberSign = (it) => `<span class="cm-n">${it.n}</span>`;
 
-                // Scene picture on the mat. Custom (teacher-authored) scenes
-                // carry 2D hotspot coordinates, so they get numbered dots.
-                // Built-ins had NO picture at all — paper teams saw only text
-                // while the AR arm saw the illustrated scene, breaking medium
-                // parity. Fall back to the location's own illustrated SVG
-                // (the SAME art the AR arm sees, e.g. the licensing counter).
-                // Built-in hotspots use AR 3D coordinates that don't map onto
-                // the flat print, so no dots are overlaid — the scene's own
-                // baked-in labels pair with the numbered evidence list below.
-                const builtinScene = (!sceneDoc && location.sceneImage) ? String(location.sceneImage) : '';
-                // A photo that is not as wide as the ready pictures (3:2) is
-                // printed as tall as they are: an upright one across the whole
-                // sheet pushed the rest of the station onto a second page.
-                const photoShape = sceneDoc ? Number(sceneDoc.imageW) / Number(sceneDoc.imageH) : 0;
-                const photoWidth = (photoShape > 0 && photoShape < 1.5)
-                    ? ` style="width:${(photoShape / 1.5 * 100).toFixed(1)}%;margin-left:auto;margin-right:auto;"` : '';
-                const sceneHtml = sceneDoc ? `
-                    <div class="cm-scene"${photoWidth}>
-                        <img src="${sceneDoc.image}" alt="">
-                        ${(sceneDoc.hotspots || []).map(h =>
-                            `<span class="cm-scene-dot" style="left:${Number(h.x)}%;top:${Number(h.y)}%;">${h.n}</span>`).join('')}
-                    </div>`
-                    : builtinScene ? `
-                    <div class="cm-scene">
-                        <img src="${builtinScene}" alt="">
-                    </div>` : '';
-
-                const brief = tlx(content.scenario) || tlx(content.introduction) || '';
-                const protocolHtml = `
-                    <div class="cm-protocol">
-                        <div class="cm-step"><b>① ${L('step1')} (${stepMins[0]}′)</b>${L('step1d')}</div><span class="cm-arr">→</span>
-                        <div class="cm-step"><b>② ${L('step2')} (${stepMins[1]}′)</b>${L('step2d')}</div><span class="cm-arr">→</span>
-                        <div class="cm-step"><b>③ ${L('step3')} (${stepMins[2]}′)</b>${L('step3d')}</div><span class="cm-arr">→</span>
-                        <div class="cm-step"><b>④ ${L('step4')} (${stepMins[3]}′)</b>${L('step4d')}</div>
-                    </div>`;
-
-                const deskCore = `
-                    ${brief ? `<p class="cm-brief"><b>${L('situation')} —</b> ${brief}</p>` : ''}
-                    ${sceneHtml}
-                    <h4 class="cm-h2">${L('evidence')}</h4>
-                    <div class="cm-ev-list">${evidenceHtml}</div>`;
-
-                const roleInstructions = content.roleInstructions || {};
-                const quadHtml = (role) => {
-                    const meta = CM_ROLE_META[role];
-                    const stepsRaw = tlx(roleInstructions[role]);
-                    const steps = stepsRaw
-                        ? stepsRaw.split(/\s*\d+\.\s*/).filter(Boolean).map(s => `<li>${s.trim()}</li>`).join('')
+                // One clue as the AR card asks it (scene-viewer.html
+                // renderJudgment, renderBuild): its number, the observed and
+                // expected values, the chip, the question with its calls as
+                // tick boxes (a), then the finding sentence with its gap, the
+                // word's meaning as the clue and the words to circle (b), in
+                // the order the card shows them (js/clue-judgement.js).
+                //
+                // `shared`: the clue stands on a sheet the whole team reads.
+                // On a phone every student gives an answer of their own, so
+                // here each call has four boxes, a column for each role.
+                const clueHtml = (it, shared, number) => {
+                    const j = it.judge;
+                    const c = j.cloze;
+                    const chip = chipIsAnswer(it) ? '' : chipFor(it);
+                    const both = j.question && c;
+                    const [a, b] = !both ? ['', ''] : cardLang === 'el' ? ['α) ', 'β) '] : ['a) ', 'b) '];
+                    // A value can end in its own stop ("8 μ.", "ROOM: ???").
+                    const stop = (v) => (/[.!?…]$/.test(v) ? '' : '.');
+                    const [open, close] = cardLang === 'el' ? ['«', '»'] : ['“', '”'];
+                    const name = it.place ? '' : `<b>${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}`;
+                    const see = (j.observed || j.expected)
+                        ? `<span class="cm-clue-see">${L(shared ? 'seeTeam' : 'seeNow')}: <b class="cm-clue-obs">${j.observed || '—'}</b>${stop(j.observed)} ${L('seeExp')}: <b class="cm-clue-exp">${j.expected || '—'}</b>${stop(j.expected)}</span>`
                         : '';
-                    return `<div class="cm-quad">
-                        <h3 style="color:${meta.color}"><span class="cm-roledot" style="background:${meta.color}"></span>${meta.icon} ${upper(tl(meta.label))}</h3>
-                        ${steps ? `<ol>${steps}</ol>` : ''}
-                        <div class="cm-slipline">${L(symmetric ? 'symYourSlip' : 'yourSlip')}</div>
-                        <div class="cm-notes" data-label="${L('myNotes')}"></div>
+                    const question = !j.question ? '' : shared
+                        ? `<table class="cm-votes"><tr><th>${a}<b class="cm-clue-q">${j.question}</b></th>${CM_ROLE_ORDER.map(r => `<th>${CM_ROLE_META[r].icon}</th>`).join('')}</tr>${j.options.map(o =>
+                            `<tr><td class="cm-clue-opt">${o.label}</td>${CM_ROLE_ORDER.map(() => '<td><span class="cm-tick"></span></td>').join('')}</tr>`).join('')}</table>`
+                        : `<p class="cm-clue-qline">${a}<b class="cm-clue-q">${j.question}</b> <span class="cm-optws">${j.options.map(o =>
+                            `<span class="cm-optw"><span class="cm-tick"></span><span class="cm-clue-opt">${o.label}</span></span>`).join(' ')}</span></p>`;
+                    // Room for the longest of the words, whichever is right.
+                    const gap = c ? Math.min(40, Math.max(24, 2.8 * Math.max(...c.words.map((w) => w.word.length)))) : 0;
+                    const cloze = c
+                        ? `<p class="cm-clue-means">${b}${L(shared ? 'meansTeam' : 'clozeMeans')} ${open}<span class="cm-cloze-gloss">${c.gloss}</span>${close}. <span class="cm-words">${L(shared ? 'circleTeam' : 'clozeCircle')}${c.words.map(w => `<span class="cm-word"${enLang}>${w.word}</span>`).join('')}</span></p>
+                            <p class="cm-cloze"${enLang}><span class="cm-cloze-pre">${c.pre}</span><span class="cm-gap" style="width:${gap.toFixed(1)}mm"></span><span class="cm-cloze-post">${c.post}</span></p>`
+                        : '';
+                    return `<div class="cm-clue" data-clue="${mcV2Escape(it.id)}">
+                        <p class="cm-clue-h">${[number ? numberSign(it) : '', name, see, chip].filter(Boolean).join(' ')}</p>
+                        ${shared && question && cloze ? `<div class="cm-judge"><div>${question}</div><div>${cloze}</div></div>` : question + cloze}
                     </div>`;
                 };
-                const quadsAll = CM_ROLE_ORDER.map(quadHtml).join('');
+                // The answers, as the card gives them: what the point is, the
+                // right call and the `why` of each wrong one, then the finished
+                // sentence (the finding the AR student carries to the report)
+                // and the `why` of each wrong word. Named by their text, so any
+                // order holds.
+                const checkHtml = (it) => {
+                    const j = it.judge;
+                    const c = j.cloze;
+                    const calls = j.question
+                        ? `✓&nbsp;<b class="cm-check-ok">${j.options.filter(o => o.ok).map(o => o.label).join(' / ')}</b>${j.options.filter(o => !o.ok).map(o =>
+                            ` · ✗&nbsp;<span class="cm-check-opt">${o.label}</span>${o.why ? ` — <span class="cm-check-why">${o.why}</span>` : ''}`).join('')}`
+                        : '';
+                    const words = c
+                        ? ` ✓&nbsp;<span class="cm-check-sentence"${enLang}>${c.pre}<b class="cm-check-ok">${c.answer}</b>${c.post}</span>${c.words.filter(w => !w.ok).map(w =>
+                            ` · ✗&nbsp;<span class="cm-check-word"${enLang}>${w.word}</span>${w.why ? ` — <span class="cm-check-why">${w.why}</span>` : ''}`).join('')}`
+                        : '';
+                    return `<p class="cm-check-clue" data-clue="${mcV2Escape(it.id)}"><b>${it.n}.${it.place ? ` ${it.label}:` : ''}</b> ${calls}${words}${chipIsAnswer(it) ? ' ' + chipFor(it) : ''}</p>`;
+                };
+                // Upside down, so that nobody reads them before they answer. On
+                // the second sheet each stands on the other side from its
+                // question: the front has a box too, and cmFitKit() fills it.
+                const answersHtml = (list, headKey, wide) => (list
+                    ? `<div class="cm-check${wide ? ' is-wide' : ''}"><h5>${L(headKey)}</h5><div class="cm-check-list">${list.map(checkHtml).join('')}</div></div>` : '');
 
-                // ── Report side (the writing task printed as the form) ──
-                const task = location.writingTask || {};
-                const taskInstruction = tlx(task.instruction);
-                const taskHints = (task.scaffolding && task.scaffolding[scaffoldLevel] && Array.isArray(task.scaffolding[scaffoldLevel].hints))
-                    ? task.scaffolding[scaffoldLevel].hints
-                    : ((task.scaffolding && task.scaffolding.high && task.scaffolding.high.hints) || []);
-                const templateText = task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
-                const formHtml = (scaffoldLevel === 'high' && templateText)
-                    ? `<div class="cm-tpl">${String(templateText).split(/\n\s*\n/).map(b =>
-                        `<div class="cm-tpl-block">${b.replace(/_{3,}/g, '<span class="cm-fill"></span>')}</div>`).join('')}</div>`
-                    : Array.from({ length: 18 }, () => '<div class="cm-line"></div>').join('');
-                // The task's language aim (writingTask.languageAim) under the
-                // task wherever the form prints, as the app keeps it under the
-                // task's first sentence over the form (app.js
-                // _renderTaskInstruction). An aim that is a sentence of the
-                // printed instruction already is not printed twice.
-                const taskAim = (scaffoldLevel === 'high' && templateText) ? tlx(task.languageAim) : '';
-                const aimLine = (taskAim && taskInstruction.indexOf(taskAim) === -1) ? taskAim : '';
-                // The sentence starters the app offers for the task's genre at
-                // every level (scenarios-shared.js getSentenceStartersForTask).
-                // English, the report's language: marked so on a Greek kit.
-                const taskStarters = (typeof window.getSentenceStartersForTask === 'function')
-                    ? window.getSentenceStartersForTask(task) : [];
+                // ── Side 1: the case ──
+                // The points whose question every role answers come first, the
+                // width of the page; the rest stand two abreast, and one left
+                // over takes the whole width.
+                const askedHere = (item) => !!item.judge && !item.roles && !symmetric;
+                const asked = items.filter(askedHere);
+                const half = items.filter(item => !askedHere(item));
+                // The team writes down what it was told, or what it agreed on.
+                const learned = `<p class="cm-learned">${L('weLearned')} <i class="cm-line"></i></p><div class="cm-lines" data-most="2"></div>`;
+                const evidenceHtml = asked.concat(half).map(item => {
+                    const wide = askedHere(item) || (half.length % 2 === 1 && item === half[half.length - 1]);
+                    const inner = askedHere(item) ? clueHtml(item, true, false)
+                        // Role-gated: the case shows THAT a numbered point exists
+                        // and who checks it — its meaning stays on the cards of the
+                        // roles that see it.
+                        : item.roles ? `<p class="cm-gate">${L(item.roles.length > 1 ? 'onCards' : 'onCard')} ${roleTag(item.roles)}</p>${learned}`
+                        // The same for all: the second sheet asks every point.
+                        : item.place ? learned
+                        // A teacher-made scene has no questions: the point itself.
+                        : `<p><b>${item.label}</b>${item.prompt ? ` — ${item.prompt}` : ''} ${chipFor(item)}</p><div class="cm-lines" data-most="2"></div>`;
+                    return `<div class="cm-ev${item.roles ? ' cm-ev-gated' : ''}${wide ? ' is-wide' : ''}">${numberSign(item)}<div class="cm-t">${inner}</div>
+                        <div class="cm-log"><div class="cm-log-box"></div>${L('done')}</div></div>`;
+                }).join('');
 
-                const allDecisions = Array.isArray(scenario.decisionPoints) ? scenario.decisionPoints
-                    : (Array.isArray(content.decisionPoints) ? content.decisionPoints : []);
+                // The scene's picture, the same art the AR arm sees, or the
+                // teacher's own. Each point stands on it as a numbered dot: a
+                // teacher's where the teacher put it, a built-in scene's beside
+                // its object with a line to it (js/clue-judgement.js
+                // PAPER_PLACES). cmFitKit() sets the picture's size: as large
+                // as the side allows, never higher than 127 mm.
+                const sceneSrc = mcV2Escape(String((sceneDoc ? sceneDoc.image : location.sceneImage) || ''));
+                const photoShape = sceneDoc ? Number(sceneDoc.imageW) / Number(sceneDoc.imageH) : 0;
+                const marked = sceneSrc ? items.filter((it) => Number.isFinite(it.x) && Number.isFinite(it.y)) : [];
+                const at = (k, p) => `${k[0]}="${p.x.toFixed(2)}%" ${k[1]}="${p.y.toFixed(2)}%"`;
+                const joined = marked.filter((it) => it.place);
+                const linesHtml = ['is-edge', 'is-line'].map((cls) => joined.map((it) =>
+                    `<line class="${cls}" ${at(['x1', 'y1'], it)} ${at(['x2', 'y2'], it.place.to)}/>`).join('')).join('')
+                    + joined.map((it) => `<circle ${at(['cx', 'cy'], it.place.to)} r="0.9mm"/>`).join('');
+                const sceneHtml = sceneSrc ? `
+                    <div class="cm-scene" data-shape="${photoShape > 0 ? photoShape.toFixed(4) : ''}">
+                        <img src="${sceneSrc}" alt="">
+                        ${joined.length ? `<svg class="cm-scene-lines" aria-hidden="true">${linesHtml}</svg>` : ''}
+                        ${marked.map((it) => `<span class="cm-scene-dot" style="left:${it.x.toFixed(2)}%;top:${it.y.toFixed(2)}%;">${it.n}</span>`).join('')}
+                    </div>` : '';
+
+                const allDecisions = [scenario.decisionPoints, content.decisionPoints].find((l) => Array.isArray(l) && l.length) || [];
                 const locDecisions = allDecisions.filter(dp => {
                     const dpLoc = dp.location || dp.locationId;
                     return !dpLoc || dpLoc === location.id || dpLoc === (i + 1) || String(dpLoc) === String(i + 1);
                 });
+                // An option, its letter and, for the teacher's sheet, what the
+                // app says after the vote: whether it is the right one (some
+                // decisions have none; `correctAnswer` goes before `isOptimal`,
+                // as in app.js) and what it leads to. The app's longer feedback
+                // is spoken by a character; it stands in where there is no
+                // short text.
+                const optionsOf = (dp) => (Array.isArray(dp.options) ? dp.options : []).map((opt, oi) => {
+                    const o = opt && typeof opt === 'object' ? opt : { text: opt };
+                    return {
+                        letter: String.fromCharCode(65 + oi), text: tlx(o.text || o.label || o),
+                        right: typeof dp.correctAnswer === 'string' ? o.id === dp.correctAnswer : o.isOptimal === true,
+                        leads: tlx(o.consequence || o.consequences || (dp.feedbackByOptionId || {})[o.id])
+                    };
+                }).filter(o => o.text);
+                // On the report's side, before the writing, as in the app: the
+                // team shares first, then decides, then writes.
                 const decisionsHtml = locDecisions.map(dp => {
                     // The decision text was `tl(dp.prompt || dp.question)`, which
                     // resolves only two of the four authored schemas. The
@@ -2889,72 +3049,118 @@
                     // open the AR view.
                     const q = tlx(MARSVET_DecisionText.build(dp));
                     if (!q) return '';
-                    const opts = (Array.isArray(dp.options) ? dp.options : []).map((opt, oi) => {
-                        const t = typeof opt === 'object' ? tl(opt.text || opt.label || opt) : tl(opt);
-                        return t ? `<li><span class="cm-opt">${String.fromCharCode(65 + oi)}</span>${t}</li>` : '';
-                    }).join('');
-                    return `<div class="cm-decision"><h4>⚖ ${L('decision')}</h4><p>${q}</p>
-                        ${opts ? `<p style="font-size:9px;color:#a05f12">${L('decideCue')}</p><ol>${opts}</ol>` : ''}</div>`;
-                }).join('');
+                    const opts = optionsOf(dp).map(o => `<li><span class="cm-opt">${o.letter}</span><span>${o.text}</span></li>`).join('');
+                    return `<div class="cm-decision"><p>${q}</p>${opts ? `<ol class="cm-opts">${opts}</ol>` : ''}</div>`;
+                }).filter(Boolean);
 
-                const reportHtml = `
-                    ${filebar(skin, i, L('action'))}
+                const brief = tlx(content.scenario) || tlx(content.introduction) || '';
+                const judged = items.filter(it => it.judge);
+                // What the team does here, step by step, in the sentences this
+                // station has something for.
+                const words = (...keys) => keys.filter(Boolean).map(L).join(' ');
+                const compare = symmetric && judged.length > 0;
+                const steps = [
+                    [L('step1'), words(judged.length && 'doCover', symmetric ? 'doShareOut' : judged.some((it) => it.roles) ? 'doCardSides' : 'doCard', sceneSrc && 'doLook', judged.length && 'doTick')],
+                    [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
+                    [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
+                    [L('step4'), words(!decisionsHtml.length && 'doTurn', symmetric ? 'symDictate' : 'doDictate')]
+                ];
+                stepNames = stepNames || steps.map(([name]) => name);
+                const place = `<div class="cm-place"><b>${L('station')} ${i + 1}/${stationCount}</b>⏱ ${together(`${perStationMinutes} ${L('min')}`)}</div>`;
+                const caseSheet = sheet('case', i + 1, '', `
+                    ${topbar(L(skin), tl(location.name), scenarioLine, place)}
+                    ${brief ? `<p class="cm-brief"><b>${L('situation')}:</b> ${brief}</p>` : ''}
+                    <div class="cm-protocol">${steps.map(([name, text], k) => `<div class="cm-step"><b>${L('step')} ${k + 1}: ${name} ${stepMins[k]}′</b>${text}</div>`).join('')}</div>
+                    ${sceneHtml}
+                    ${items.length ? `<h4 class="cm-h2">${L('evidence')}<span>${words(marked.length && (marked.length < items.length ? 'findSome' : 'findCue'), asked.length && 'voteCue', 'doneCue')}</span></h4><div class="cm-ev-list">${evidenceHtml}</div>` : ''}
+                    <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
+                    ${asked.length ? answersHtml(asked, 'answersTeam', true) : ''}`,
+                sideFoot(i + 1, 1, 'sideCase'));
+
+                // ── Side 2: the team report (the writing task printed as the form) ──
+                const task = location.writingTask || {};
+                const taskInstruction = tlx(task.instruction);
+                const taskHints = (task.scaffolding && task.scaffolding[scaffoldLevel] && Array.isArray(task.scaffolding[scaffoldLevel].hints))
+                    ? task.scaffolding[scaffoldLevel].hints
+                    : ((task.scaffolding && task.scaffolding.high && task.scaffolding.high.hints) || []);
+                // As in the app: said where the form, or else the task, is English,
+                // and once.
+                const formText = String((task.scaffolding && task.scaffolding.high && task.scaffolding.high.template) || (task.instruction && task.instruction.en) || '');
+                const lettersOf = (script) => (formText.match(script) || []).length;
+                const inEnglish = cardLang === 'el' && lettersOf(/[A-Za-z]/g) > lettersOf(/[\u0370-\u03ff\u1f00-\u1fff]/g)
+                    && !/στα αγγλικά/i.test(taskInstruction) ? ` <b>${L('writeEnglish')}</b>` : '';
+                const templateText = scaffoldLevel === 'high' && task.scaffolding && task.scaffolding.high && task.scaffolding.high.template;
+                // A blank that ends its line runs on to the edge of the column,
+                // so a student has the whole line to write on. A short one
+                // ("___ °C") keeps its place in the sentence.
+                // Its "[ ]" print as boxes and its headings, the lines in
+                // capitals, in bold. Only a line to write on needs the height
+                // of a line of handwriting; the rest stand close.
+                const formLine = (text) => {
+                    const fill = '<span class="cm-fill"></span>';
+                    const line = text.replace(/\[ ?\]/g, '<span class="cm-tick"></span>');
+                    if (/_{5,}/.test(line)) {
+                        return `<div class="cm-tpl-line">${line.split(/(_{3,})/).filter((p) => p.trim())
+                            .map((p) => (/^_{3,}$/.test(p) ? fill : `<span${/^\s*[.,;)]/.test(p) ? ' class="is-stop"' : ''}>${p.trim()}</span>`)).join('')}</div>`;
+                    }
+                    if (/_{3,}/.test(line)) return `<div class="cm-tpl-short">${line.replace(/_{3,}/g, fill)}</div>`;
+                    const read = text.replace(/&\w+;/g, ' ');       // "&amp;" is no small letter
+                    const heading = /\p{Lu}{2}/u.test(read) && !/\p{Ll}/u.test(read);
+                    return `<div${heading ? ' class="cm-tpl-h"' : ''}>${line || '&nbsp;'}</div>`;
+                };
+                const formHtml = templateText
+                    ? `<div class="cm-tpl">${tlx(templateText).split(/\n\s*\n/).map(b =>
+                        `<div class="cm-tpl-block">${b.split('\n').map(formLine).join('')}</div>`).join('')}</div><p class="cm-notes-h cm-more">${L('anythingElse')}</p><div class="cm-lines is-form"></div>`
+                    : '<div class="cm-lines is-form"></div>';
+                // The task's language aim (writingTask.languageAim) under the
+                // task wherever the form prints, as the app keeps it under the
+                // task's first sentence over the form (app.js
+                // _renderTaskInstruction). An aim that is a sentence of the
+                // printed instruction already is not printed twice.
+                const taskAim = templateText ? tlx(task.languageAim) : '';
+                const aimLine = (taskAim && taskInstruction.indexOf(taskAim) === -1) ? taskAim : '';
+                // The sentence starters the app offers for the task's genre at
+                // every level (scenarios-shared.js getSentenceStartersForTask).
+                // English, the report's language: marked so on a Greek kit.
+                const taskStarters = (typeof window.getSentenceStartersForTask === 'function')
+                    ? window.getSentenceStartersForTask(task) : [];
+                // The station's words, for the whole team at the moment it
+                // writes: the app's word list is open to every student too. A
+                // team used to get the scenario's list as a page of its own,
+                // cut in four, a quarter to each role.
+                const stationWords = (content.vocabulary || []).filter(v => tl(v.term));
+                const wordsHtml = stationWords.map(v =>
+                    `<p class="cm-wbterm"><b>${tl(v.term)}</b> — ${tl(v.definition)}</p>`).join('');
+
+                // What each role tells the others: its card, or its piece of the
+                // shared sheet.
+                const BM = window.MARSVET_BriefModel;
+                const teamOrder = BM.forStation(location, cardLang).order;
+                const keyDetails = teamOrder.map(role => BM.forRole(location, role, cardLang)).filter(m => m.keyDetail);
+
+                const reportSheet = sheet('report', i + 1, '', `
+                    ${topbar(L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
+                    ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L(decisionsHtml.length > 1 ? 'decideCues' : 'decideCue')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
+                    ${taskInstruction ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}${inEnglish}</p>` : ''}
                     <div class="cm-report-grid">
+                        <div>${formHtml}</div>
                         <div>
-                            ${taskInstruction ? `<p class="cm-task"><b>${L('yourTask')} —</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}</p>` : ''}
-                            ${decisionsHtml}
-                            ${formHtml}
-                            <div class="cm-signrow">${CM_ROLE_ORDER.map(r =>
-                                `<div class="cm-sig"><div class="cm-sigline"></div>${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}</div>`).join('')}
-                            </div>
+                            ${taskHints.length ? `<div class="cm-panel"><h4>${L('beforeWrite')}</h4><ul>${taskHints.map(h => `<li>${tlx(h)}</li>`).join('')}</ul></div>` : ''}
+                            ${taskStarters.length ? `<div class="cm-panel"><h4>${L('starters')}</h4><ul${enLang}>${taskStarters.map(t => `<li>${tl(t)}</li>`).join('')}</ul></div>` : ''}
+                            ${wordsHtml ? `<div class="cm-panel"><h4>${L('words')}</h4>${wordsHtml}</div>` : ''}
                         </div>
-                        <div>
-                            ${taskHints.length ? `<div class="cm-panel"><h4>✎ ${L('beforeWrite')}</h4><ul>${taskHints.map(h => `<li>${tlx(h)}</li>`).join('')}</ul></div>` : ''}
-                            ${taskStarters.length ? `<div class="cm-panel"><h4>❝ ${L('starters')}</h4><ul${cardLang === 'en' ? '' : ' lang="en"'}>${taskStarters.map(t => `<li>${tl(t)}</li>`).join('')}</ul></div>` : ''}
-                            <div class="cm-panel"><h4>☑ ${L('quality')}</h4><ul><li>${L('q1')}</li><li>${L('q2')}</li><li>${L('q3')}</li></ul></div>
-                            <div class="cm-panel"><h4>⏱ ${L('rules')}</h4><ul>
-                                <li>${perStationMinutes} ${L('ruleTime')}</li>
-                                <li>${(() => {
-                                    // The platform's rule (teams of two, three or four in
-                                    // every arm), not the catalogue's older groupSize.
-                                    const sizes = (window.TeamManager && TeamManager.getAllowedSizes) ? TeamManager.getAllowedSizes() : [2, 3, 4];
-                                    return `${Math.min(...sizes)}–${Math.max(...sizes)} · `;
-                                })()}${L('ruleSign')}</li>
-                                <li>${L('ruleHand')}</li>
-                            </ul></div>
-                        </div>
-                    </div>`;
+                    </div>
+                    <p class="cm-quality"><b>${L('quality')}</b> ${[items.length && 'q1', keyDetails.length && (symmetric ? 'symQ2' : 'q2'), 'q3'].filter(Boolean)
+                        .map(q => `<span>☐ ${L(q)}</span>`).join(' ')}<br>${L(stationCount < 2 ? 'ruleSign' : i + 1 < stationCount ? 'ruleKeep' : 'ruleAll')}</p>
+                    <div class="cm-signrow">${CM_ROLE_ORDER.map(r =>
+                        `<div class="cm-sig"><div class="cm-sigline"></div>${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}</div>`).join('')}</div>`,
+                sideFoot(i + 1, 2, decisionsHtml.length ? 'sideDecide' : 'sideReport'));
+                papers.push({ station: i + 1, no: 1, sheets: [caseSheet, reportSheet] });
 
-                if (paper === 'a3') {
-                    sheets.push(`<div class="cm-sheet" data-cm="mat" data-station="${i + 1}">
-                        ${filebar(skin, i, tl(location.name))}
-                        <div class="cm-a3-mat">
-                            <div class="cm-quads">${quadHtml('navigator')}${quadHtml('narrator')}</div>
-                            <div class="cm-desk-col">${deskCore}${protocolHtml}</div>
-                            <div class="cm-quads">${quadHtml('recorder')}${quadHtml('critic')}</div>
-                        </div>
-                    </div>`);
-                } else {
-                    // Compact A4: mat + report only. The role-tasks (quads)
-                    // sheet is gone — each role's task-steps ride on their own
-                    // evidence slip below, cutting one sheet per station.
-                    sheets.push(`<div class="cm-sheet" data-cm="desk" data-station="${i + 1}">
-                        ${filebar(skin, i, tl(location.name))}
-                        ${deskCore}
-                        ${protocolHtml}
-                    </div>`);
-                }
-                sheets.push(`<div class="cm-sheet" data-cm="report" data-station="${i + 1}">${reportHtml}</div>`);
-
-                // ── Evidence slips for the station ──
-                // Compact A4: the standalone role-tasks (quads) sheet is
-                // dropped and each role's job prints on that role's own slip,
-                // so a student holds ONE private card. On A3 the job stays on
-                // the combined mat (quadHtml), so slips must NOT repeat it.
-                const showTasksOnSlip = paper !== 'a3';
-                // The slip's text comes from js/brief-model.js, the model the
+                // ── Sides 3 and 4: the second sheet ──
+                // The text comes from js/brief-model.js, the model the
                 // AR station page draws (js/briefing-v3.js), so the card and
-                // the slip carry the same authored items in the same order
+                // the print carry the same authored items in the same order
                 // (plan addendum 3.1b). ASYMMETRIC: the role's card (forRole,
                 // the role marker stripped from the head only): the clock,
                 // who and scene, the clue (its lead-in, then its lines as a
@@ -2962,18 +3168,17 @@
                 // brief, in the station's time order (forStation): every
                 // role's piece with every role marker stripped (marker
                 // 'all', the shared brief's rule: a heading that says
-                // NAVIGATOR ONLY on a card the Narrator holds would re-impose
-                // the scoping the arm removes; js/role-marker.js), then every
-                // role's job, this card's own piece and job marked. Symmetry
-                // removes the information asymmetry, not the roles, so the
-                // cards stay one per role. Every string goes through tlx at
-                // the sink. (The A3 mat's role boxes keep the job, quadHtml.)
-                const BM = window.MARSVET_BriefModel;
-                const pieceHtml = (m, labelled, mine) => {
+                // NAVIGATOR ONLY on a sheet the whole team reads would re-impose
+                // the scoping the arm removes; js/role-marker.js), then what
+                // each role does, with its job at this station if it has one.
+                // Symmetry removes the information asymmetry, not the roles.
+                // Every string goes through tlx at the sink.
+                const pieceHtml = (m, labelled) => {
                     const meta = CM_ROLE_META[m.role];
-                    const clock = m.when ? `<span class="cm-sl-clock">⏱ ${tlx(m.when)}</span>` : '';
+                    // The clock stands for an hour; tourism-06 names a department here.
+                    const clock = m.when ? `<span class="cm-sl-clock">${/\d/.test(m.when) ? '⏱ ' : ''}${tlx(m.when)}</span>` : '';
                     let h = labelled
-                        ? `<p class="cm-sl-role" style="color:${meta.color}"><b>${meta.icon} ${upper(tl(meta.label))}${mine ? ` · ${L('yourRole')}` : ''}</b>${clock ? ' ' + clock : ''}</p>`
+                        ? `<p class="cm-sl-role"><b style="color:${meta.color}">${meta.icon} ${upper(tl(meta.label))}</b>${clock}</p>`
                         : (clock ? `<p class="cm-sl-when">${clock}</p>` : '');
                     const who = [m.who, m.scene].filter(Boolean).map(tlx).join(' ');
                     if (who) h += `<p class="cm-sl-who">${who}</p>`;
@@ -2982,367 +3187,536 @@
                             ? `<ul class="cm-sl-clue">${b.lines.map(l => `<li>${tlx(l)}</li>`).join('')}</ul>`
                             : (b.lines.length === 1 ? `<p class="cm-sl-clue-line">${tlx(b.lines[0])}</p>` : ''))).join('');
                     if (m.keyDetail) h += `<div class="cm-kd">\u{1F511} ${L('keyDetail')}: <span class="cm-kd-text">${tlx(m.keyDetail)}</span></div>`;
-                    return labelled ? `<div class="cm-sl-piece${mine ? ' is-mine' : ''}" data-role="${m.role}">${h}</div>` : h;
+                    return labelled ? `<div class="cm-sl-piece" style="--role:${meta.color}" data-role="${m.role}">${h}</div>` : h;
                 };
                 const jobHtml = (m) => (m.jobSteps.length > 1
                     ? `<ol>${m.jobSteps.map(s => `<li>${tlx(s)}</li>`).join('')}</ol>`
                     : (m.job ? `<p class="cm-sl-job">${tlx(m.job)}</p>` : ''));
-                const teamOrder = BM.forStation(location, cardLang).order;
                 const slipTextHtml = (role) => {
                     if (symmetric) {
-                        const models = teamOrder.map(r => BM.forRole(location, r, cardLang, { marker: 'all' }))
-                            .filter(m => !BM.isEmpty(m));
-                        const taskSteps = showTasksOnSlip ? models.filter(m => m.job).map(m =>
-                            `<li class="cm-sl-jobrole${m.role === role ? ' is-mine' : ''}"><b style="color:${CM_ROLE_META[m.role].color}">${CM_ROLE_META[m.role].icon} ${upper(tl(CM_ROLE_META[m.role].label))}${m.role === role ? ` · ${L('yourRole')}` : ''}</b>${jobHtml(m)}</li>`).join('') : '';
-                        return `${models.map(m => pieceHtml(m, true, m.role === role)).join('')}
-                            ${taskSteps ? `<div class="cm-slip-tasks"><b>${L('allJobs')}</b><ul class="cm-sl-jobs">${taskSteps}</ul></div>` : ''}`.trim();
+                        const models = teamOrder.map(r => BM.forRole(location, r, cardLang, { marker: 'all' }));
+                        const pieces = models.filter(m => m.when || m.who || m.scene || m.clueBlocks.length || m.keyDetail);
+                        const roles = models.map(m => {
+                            const meta = CM_ROLE_META[m.role];
+                            return `<li class="cm-sl-jobrole"><b style="color:${meta.color}">${meta.icon} ${upper(tl(meta.label))}</b><p class="cm-mission">${L(meta.symMission || meta.mission)}</p>${jobHtml(m)}</li>`;
+                        }).join('');
+                        return `${pieces.length ? `<p class="cm-cue">${L('sharedCue')}</p><div class="cm-pieces">${pieces.map(m => pieceHtml(m, true)).join('')}</div>` : ''}
+                            <div class="cm-slip-tasks"><h4 class="cm-h2">${L('allJobs')}</h4><ul class="cm-sl-jobs">${roles}</ul></div>`.trim();
                     }
                     const m = BM.forRole(location, role, cardLang);
-                    const taskSteps = showTasksOnSlip ? jobHtml(m) : '';
+                    const taskSteps = jobHtml(m);
                     return `${BM.isEmpty(m) ? '' : pieceHtml(m, false)}
-                        ${taskSteps ? `<div class="cm-slip-tasks"><b>${L('yourTasks')}</b>${taskSteps}</div>` : ''}`.trim();
-                };
-                // A clue whose chip names the gap's own answer: the AR card
-                // hides that word until it is found, so the check page keeps
-                // the chip for its strip.
-                const chipIsAnswer = (it) => {
-                    const c = it.judge && it.judge.cloze;
-                    if (!c || !c.answer || !it.vocab) return false;
-                    const v = kitVocabByTerm[String(it.vocab).toLowerCase()];
-                    const term = v ? tl(v.term) : tl(it.vocab);
-                    return term.trim().toLowerCase() === c.answer.trim().toLowerCase();
-                };
-                // One clue as the AR card asks it (scene-viewer.html
-                // renderJudgment, renderBuild): its label and prompt, the
-                // observed and expected values, the question with its calls
-                // as tick boxes, then the finding sentence with its gap, the
-                // word's meaning as the clue and the words to circle, in the
-                // order the card shows them (js/clue-judgement.js). Then the chip.
-                // The words and the sentence are English in every kit, the
-                // report's language (clue-judgement.js REPORT_LANG): marked
-                // so on a Greek kit, around Greek instructions.
-                const enLang = cardLang === 'en' ? '' : ' lang="en"';
-                const clueHtml = (it) => {
-                    const j = it.judge;
-                    const c = j.cloze;
-                    const chip = chipIsAnswer(it) ? '' : chipFor(it);
-                    // A value can end in its own stop ("8 μ.", "ROOM: ???").
-                    const stop = (v) => (/[.!?…]$/.test(v) ? '' : '.');
-                    const see = (j.observed || j.expected)
-                        ? `<p class="cm-clue-see">${L('seeNow')}: <b class="cm-clue-obs">${j.observed || '—'}</b>${stop(j.observed)} ${L('seeExp')}: <b class="cm-clue-exp">${j.expected || '—'}</b>${stop(j.expected)}</p>`
-                        : '';
-                    const question = j.question
-                        ? `<p class="cm-clue-qline">① <b class="cm-clue-q">${j.question}</b>${j.options.map(o =>
-                            `<span class="cm-optw"><span class="cm-tick"></span><span class="cm-clue-opt">${o.label}</span></span>`).join(' ')}</p>`
-                        : '';
-                    const cloze = c
-                        ? `<p class="cm-clue-means">${j.question ? '② ' : ''}${L('clozeMeans')} “<span class="cm-cloze-gloss">${c.gloss}</span>” ${L('clozeCircle')}${c.words.map(w => `<span class="cm-word"${enLang}>${w.word}</span>`).join('')}</p>
-                            <p class="cm-cloze"${enLang}><span class="cm-cloze-pre">${c.pre}</span><span class="cm-gap"></span><span class="cm-cloze-post">${c.post}</span></p>`
-                        : '';
-                    return `<div class="cm-clue" data-clue="${mcV2Escape(it.id)}">
-                        <p class="cm-clue-h"><b>#${it.n} ${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}${chip ? ' ' + chip : ''}</p>
-                        ${see}${question}${cloze}
-                    </div>`;
-                };
-                // The answers, as the card gives them: the right call and the
-                // `why` of each wrong one, then the finished sentence (the
-                // finding the AR student carries to the report) and the `why`
-                // of each wrong word. Named by their text, so any order holds.
-                const checkHtml = (it) => {
-                    const j = it.judge;
-                    const c = j.cloze;
-                    const calls = j.question
-                        ? `✓ <b class="cm-check-ok">${j.options.filter(o => o.ok).map(o => o.label).join(' / ')}</b>${j.options.filter(o => !o.ok).map(o =>
-                            ` · ✗ <span class="cm-check-opt">${o.label}</span>${o.why ? ` — <span class="cm-check-why">${o.why}</span>` : ''}`).join('')}`
-                        : '';
-                    const words = c
-                        ? ` ✓ <span class="cm-check-sentence"${enLang}>${c.pre}<b class="cm-check-ok">${c.answer}</b>${c.post}</span>${c.words.filter(w => !w.ok).map(w =>
-                            ` · ✗ <span class="cm-check-word"${enLang}>${w.word}</span>${w.why ? ` — <span class="cm-check-why">${w.why}</span>` : ''}`).join('')}`
-                        : '';
-                    return `<p class="cm-check-clue" data-clue="${mcV2Escape(it.id)}"><b>#${it.n}</b> ${calls}${words}${chipIsAnswer(it) ? ' ' + chipFor(it) : ''}</p>`;
+                        ${taskSteps ? `<div class="cm-slip-tasks"><b>${L('yourJob')}</b>${taskSteps}</div>` : ''}`.trim();
                 };
                 // The AR arm's visibility predicate (js/ar-hotspots.js), asked
-                // with this paper arm's condition: in ASYMMETRIC a role holds
+                // with the paper arm's condition: in ASYMMETRIC a role sees
                 // the clues all roles see and every gated clue its role is
                 // among; in SYMMETRIC `roles` is null for every item, so every
-                // role holds every clue.
+                // role sees every clue.
                 const armCondition = symmetric ? 'PAPER_SYMMETRIC' : 'PAPER_ASYMMETRIC';
                 const sees = (it, role) => window.ARHotspots.isVisibleTo({ roleVisibility: it.roles || [] }, role, armCondition);
-                const slips = CM_ROLE_ORDER.map(role => {
-                    const meta = CM_ROLE_META[role];
-                    const text = slipTextHtml(role);
-                    // A role-gated clue with no judgement (a teacher-made
-                    // scene) prints its label, prompt and target vocabulary
-                    // on the slip of each role that sees it.
-                    //
-                    // The chip belongs here for the same reason it belongs on
-                    // the mat: in ASYMMETRIC the mat prints "see slip" for a
-                    // gated point, so without the chip its term would reach no
-                    // paper student. It stays inside the gate: the slip goes
-                    // only to the roles that see the point, so the asymmetry
-                    // manipulation is untouched. (In SYMMETRIC every item is
-                    // un-gated above, gatedLines is empty, and such chips print
-                    // on the shared mat instead — never both.)
-                    const gatedLines = items
-                        .filter(it => !it.judge && it.roles && sees(it, role))
-                        .map(it => {
-                            const chip = chipFor(it);
-                            return `<b>#${it.n} ${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}${chip ? ' ' + chip : ''}`;
-                        });
-                    if (!text && !gatedLines.length) return '';
-                    return `<div class="cm-slip" data-role="${role}">
-                        <div class="cm-sh" style="color:${meta.color}"><span>✂ ${meta.icon} ${upper(tl(meta.label))}</span><span>${L('station')} ${i + 1}</span></div>
-                        ${text}
-                        ${gatedLines.length ? `<p><b>${L(symmetric ? 'symSceneAll' : 'sceneOnlyYou')}:</b><br>${gatedLines.join('<br>')}</p>` : ''}
-                    </div>`;
-                }).filter(Boolean);
-                // Four slips to a sheet. A symmetric card carries the whole
-                // team brief, so it takes a whole A4 page (two per A3 sheet,
-                // CM_CSS .cm-slips-full). The arm and the paper set the count,
-                // not the length of the text, so a station prints the same
-                // sheets whatever its prose says, in either language.
-                const perSlipSheet = symmetric ? (paper === 'a3' ? 2 : 1) : 4;
-                for (let k = 0; k < slips.length; k += perSlipSheet) {
-                    slipSheets.push(`<div class="cm-sheet" data-cm="slips" data-station="${i + 1}" data-mech="${symmetric ? 'SYMMETRIC' : 'ASYMMETRIC'}">
-                        <h4 class="cm-h2">${L('station')} ${i + 1} · ${L(symmetric ? 'symSlipsTitle' : 'slipsTitle')} <span style="font-weight:400;text-transform:none">(${L(symmetric ? 'symSlipsCut' : 'slipsCut')})</span></h4>
-                        <div class="cm-slips-grid${symmetric ? ' cm-slips-full' : ''}">${slips.slice(k, k + perSlipSheet).join('')}</div>
-                    </div>`);
+                // Questions on the other side: all of them, or more of them.
+                // cmFitKit() shows the line that holds.
+                const turnHtml = (allKey) => `<p class="cm-turn"><span data-turn="all">${L(allKey)}</span><span data-turn="more">${L('turnMore')}</span></p>`;
+
+                if (symmetric) {
+                    const checksHead = `<h4 class="cm-h2 cm-clues-h">${L('sharedChecks')}<span>${words(marked.length && 'findCueBack', 'voteCue')}</span></h4>`;
+                    papers.push({ station: i + 1, no: 2, sheets: [
+                        sheet('evidence', i + 1, 'front', `
+                            ${topbar(L('sharedTitle'), tl(location.name), scenarioLine, place)}
+                            <div class="cm-slip">${slipTextHtml(null)}</div>
+                            ${checksHead}<div class="cm-shared-clues"></div>
+                            <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
+                            ${turnHtml('turnTeam')}
+                            ${answersHtml([], 'answersBack', true)}`,
+                        sideFoot(i + 1, 3, 'sideShared')),
+                        sheet('evidence', i + 1, 'back', `
+                            ${topbar(L(judged.length ? 'sharedBack' : 'sharedNotes'), tl(location.name), scenarioLine, place)}
+                            ${checksHead}<div class="cm-shared-clues">${judged.map(it => clueHtml(it, true, true)).join('')}</div>
+                            <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
+                            ${answersHtml(judged, 'answersBack', true)}`,
+                        sideFoot(i + 1, 4, judged.length ? 'sideSharedBack' : 'sideNotes'))
+                    ] });
+                } else {
+                    const cardHead = (role) => `<div class="cm-role"><span>${CM_ROLE_META[role].icon} ${upper(tl(CM_ROLE_META[role].label))}</span><span>${list(weekLine, `${L('station')} ${i + 1}`)}</span></div>`;
+                    const card = (role, face, inner) => `<div class="cm-card" data-role="${role}" data-face="${face}" style="--role:${CM_ROLE_META[role].color}"><div class="cm-card-in">${cardHead(role)}${inner}</div></div>`;
+                    const front = (role) => {
+                        // A role-gated clue with no judgement (a teacher-made
+                        // scene) prints its label, prompt and target vocabulary
+                        // on the card of each role that sees it.
+                        //
+                        // The chip belongs here for the same reason it belongs on
+                        // the case: in ASYMMETRIC the case prints "on the role
+                        // card" for a gated point, so without the chip its term
+                        // would reach no paper student. It stays inside the gate:
+                        // the card goes only to the roles that see the point, so
+                        // the asymmetry manipulation is untouched. (In SYMMETRIC
+                        // every item is un-gated above and such chips print on
+                        // the case instead — never both.)
+                        const gatedLines = items
+                            .filter(it => !it.judge && it.roles && sees(it, role))
+                            .map(it => {
+                                const chip = chipFor(it);
+                                return `<p>${numberSign(it)} <b>${it.label}</b>${it.prompt ? ' — ' + it.prompt : ''}${chip ? ' ' + chip : ''}</p>`;
+                            });
+                        return card(role, 'front', `
+                            <p class="cm-mission">${L(CM_ROLE_META[role].mission)}</p>
+                            <div class="cm-slip" data-role="${role}">${slipTextHtml(role)}
+                                ${gatedLines.length ? `<div class="cm-points"><p class="cm-clues-h">${L('yourPoints')}</p>${gatedLines.join('')}</div>` : ''}</div>
+                            <p class="cm-clues-h">${L('clueHead')}</p><div class="cm-clues"></div>
+                            <div class="cm-my-notes"><p class="cm-notes-h">${L('myNotes')}</p><div class="cm-lines"></div></div>
+                            ${turnHtml('turnAll')}
+                            ${answersHtml([], 'answersCard', false)}`);
+                    };
+                    const back = (role) => {
+                        // Each student judges alone each clue that only their
+                        // role, or theirs and another, can see, in the case's
+                        // numbering. The clues all four see are asked on the
+                        // case, once.
+                        const own = judged.filter(it => it.roles && sees(it, role));
+                        return card(role, 'back', `
+                            <p class="cm-clues-h">${L('clueHead')}</p><div class="cm-clues">${own.map(it => clueHtml(it, false, true)).join('')}</div>
+                            <div class="cm-my-notes"><p class="cm-notes-h">${L('myNotes')}</p><div class="cm-lines"></div></div>
+                            ${answersHtml(own, 'answersCard', false)}`);
+                    };
+                    const cutLines = '<i class="cm-cut-v"></i><i class="cm-cut-h"></i>';
+                    papers.push({ station: i + 1, no: 2, sheets: [
+                        sheet('cards', i + 1, 'front', `<div class="cm-card-grid">${CM_ROLE_ORDER.map(front).join('')}</div>${cutLines}`, sideFoot(i + 1, 3, 'sideCards')),
+                        sheet('cards', i + 1, 'back', `<div class="cm-card-grid">${CM_ROLE_ORDER_BACK.map(back).join('')}</div>${cutLines}`, sideFoot(i + 1, 4, 'sideCardsBack'))
+                    ] });
                 }
 
-                // ── Check pages for the station: one per role with a clue
-                // to judge, a whole A4 page each (two per A3 sheet), so the
-                // evidence slips keep four to a sheet. Each student judges
-                // each clue they can see, alone, as on the AR card: every
-                // clue with a judgement that the role sees, shared ones
-                // included, in the mat's numbering; the answers on an
-                // upside-down strip below a fold line at the page's foot. ──
-                const checkPages = CM_ROLE_ORDER.map(role => {
-                    const clueItems = items.filter(it => it.judge && sees(it, role));
-                    if (!clueItems.length) return '';
-                    const meta = CM_ROLE_META[role];
-                    return `<div class="cm-checkpage" data-role="${role}">
-                        <div class="cm-ch" style="color:${meta.color}"><span>${meta.icon} ${upper(tl(meta.label))}</span><span>${L('station')} ${i + 1}</span></div>
-                        <div class="cm-clues-h">${L('clueHead')}</div>
-                        <div class="cm-clues">${clueItems.map(clueHtml).join('')}</div>
-                        <div class="cm-fold"><span>${L('foldHere')}</span></div>
-                        <div class="cm-check"><h5>${L('checkHead')}</h5><div class="cm-check-list">${clueItems.map(checkHtml).join('')}</div></div>
-                    </div>`;
-                }).filter(Boolean);
-                if (checkPages.length) kitHasLoupe = true;
-                const perCheckSheet = paper === 'a3' ? 2 : 1;
-                for (let k = 0; k < checkPages.length; k += perCheckSheet) {
-                    slipSheets.push(`<div class="cm-sheet" data-cm="slips" data-station="${i + 1}" data-part="checks">
-                        <h4 class="cm-h2">${L('station')} ${i + 1} · ${L('checksTitle')} <span style="font-weight:400;text-transform:none">(${L(paper === 'a3' ? 'checksCutA3' : 'checksCut')})</span></h4>
-                        <div class="cm-checks-grid">${checkPages.slice(k, k + perCheckSheet).join('')}</div>
-                    </div>`);
-                }
-
-                // ── Observer coding sheet for the station: the codes, hints
-                // and layout come from js/observer-codes.js, the module the
-                // hub's entry form and the research export also read. ──
-                const OC = window.MARSVET_ObserverCodes;
-                if (OC) {
-                    const codesHtml = OC.CODES.map(c => {
-                        const roleCells = (inner) => `<div class="cm-obs-roles">${CM_ROLE_ORDER.map(r =>
-                            `<div class="cm-obs-role" style="color:${CM_ROLE_META[r].color}">${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}${inner}</div>`).join('')}</div>`;
-                        const body = c.kind === 'tally-role'
-                            ? roleCells(`<div class="cm-obs-box"><span class="cm-obs-total">${L('obsTotal')}: ___</span></div>`)
-                            : c.kind === 'check-role'
-                                ? roleCells(`<div><span class="cm-obs-tick"></span></div>`)
-                                : c.kind === 'yesno'
-                                    ? `<div class="cm-obs-yn"><span><span class="cm-obs-tick"></span>${L('obsYes')}</span><span><span class="cm-obs-tick"></span>${L('obsNo')}</span></div>`
-                                    : c.kind === 'tally'
-                                        ? `<div class="cm-obs-box"><span class="cm-obs-total">${L('obsTotal')}: ___</span></div>`
-                                        : `<div class="cm-obs-box cm-obs-small"></div>`;
-                        return `<div class="cm-obs-code" data-code="${c.id}">
-                            <h4>${tl(c.label)}</h4>
-                            <p class="cm-obs-hint">${tl(c.hint)} <span class="cm-obs-cp">· ${L('obsCounterpart')}: ${mcV2Escape(c.counterpart.column)}</span></p>
-                            ${body}
-                        </div>`;
-                    }).join('');
-                    observerSheets.push(`<div class="cm-sheet" data-cm="observer" data-station="${i + 1}">
-                        ${filebar(skin, i, L('obsTitle'))}
-                        <p class="cm-obs-intro">${L('obsIntro')}</p>
-                        <p class="cm-obs-intro"><b>${L('obsCoder')}</b></p>
-                        ${codesHtml}
-                    </div>`);
+                // ── The station's answers, for the teacher ──
+                const checksKey = judged.map(it => `<tr><td>${numberSign(it)}</td><td>${it.label}</td>
+                    <td>✓&nbsp;<b>${it.judge.options.filter(o => o.ok).map(o => o.label).join(' / ')}</b></td>
+                    <td${enLang}>${it.judge.cloze ? `${it.judge.cloze.pre}<b>${it.judge.cloze.answer}</b>${it.judge.cloze.post}` : ''}</td></tr>`).join('');
+                // A key detail and where it comes from. In week 0 the student is
+                // the source ("You, first in the queue."), which says nothing to
+                // the teacher.
+                const source = (m) => (!m.who || /^(You|Εσύ)[ ,]/.test(m.who) ? '' : ` (${tlx(m.who).replace(/\.$/, '')})`);
+                const detailsKey = keyDetails.map(m => `<p><b>${CM_ROLE_META[m.role].icon} ${tl(CM_ROLE_META[m.role].label)}:</b> ${tlx(m.keyDetail)}${source(m)}</p>`).join('');
+                const decisionsKey = locDecisions.filter(dp => optionsOf(dp).some(o => o.right || o.leads)).map(dp => `
+                    <div class="cm-key-choice"><p><b>⚖ ${tlx(dp.title || dp.name || dp.question || dp.prompt)}</b>${optionsOf(dp).some(o => o.right) ? '' : ` ${L('tOpen')}`}</p>
+                    ${optionsOf(dp).map(o => `<p>${o.right ? `✓&nbsp;<b>${o.letter}. ${o.text}</b>${o.leads ? ' —' : ''}` : `<b>${o.letter}.</b>`} ${o.leads}</p>`).join('')}</div>`).join('');
+                if (decisionsHtml.length) decideAt.push(i + 1);
+                // The words that the hub's Grading shows next to a report
+                // (js/answer-key.js), for a report on paper: a line for each
+                // blank of the form that has a right answer. The blank goes by
+                // the label the app reads out at it, without its remarks in
+                // brackets, a long one by its end; of the words it accepts, as
+                // many as the line holds.
+                const mirror = templateText ? AnswerKey.buildMirror(location, '', 'en') : null;
+                const blankName = (label) => {
+                    const name = label.replace(/\([^()]*(?:\)|$)/g, ' ').replace(/\s+/g, ' ').replace(/^[\s|.,;:)–-]+|[\s|.,;:–-]+$/g, '');
+                    return name.length > 38 ? `… ${name.slice(-36).replace(/^\S*\s/, '')}` : name;
+                };
+                const blankWords = (expected) => expected.split(' / ').reduce((kept, word) => {
+                    const known = word.length > 2 && kept.some((k) => k.length > 2 && (k.includes(word) || word.includes(k)));
+                    return known || (kept.length && [...kept, word].join(' / ').length > 28) ? kept : [...kept, word];
+                }, []).join(' / ');
+                const blanks = (mirror ? mirror.rows : []).filter((row) => !row.open && row.expected)
+                    .map((row) => `<tr><td>${tlx(blankName(row.label))}</td><td>${tlx(blankWords(row.expected))}</td></tr>`).join('');
+                if (blanks) blankKeys.push(`<div><p><b>${L('station')} ${i + 1}: ${tl(location.name)}</b></p><table${enLang}>${blanks}</table></div>`);
+                if (checksKey || detailsKey || decisionsKey) {
+                    answerKeys.push({ checksKey, detailsKey, decisionsKey, html: `
+                    <div><h4 class="cm-h2">${L('station')} ${i + 1}: ${tl(location.name)}</h4>
+                        ${checksKey ? `<table class="cm-key">${checksKey}</table>` : ''}
+                        ${detailsKey ? `<div class="cm-key-details"><p><b>\u{1F511} ${L('tDetails')}</b></p>${detailsKey}</div>` : ''}
+                        ${decisionsKey}</div>` });
                 }
             }
 
-            // ── Word bank: the pooled scenario vocabulary (kitVocab, built
-            // above and shared with the evidence chips), split across four
-            // quarters that tuck into the role cards' pockets.
-            //
-            // Its OWN sheet, in the WEEKLY run, not on the role-deck sheet,
-            // which the kit's assembly guide tells the teacher to "laminate
-            // if you can, and reuse them every week" — and kitVocab is pooled
-            // from the SELECTED SCENARIO only. Terms a later week shares with
-            // week 1 are almost none (hvac 0/8, tourism 0/16 to 1/16), so a
-            // reusable bank would hand paper teams week one's vocabulary for
-            // the whole six-week study, while the AR arm gets each week's
-            // terms from its vocab popups — a content difference along the
-            // study's medium variable.
-            //
-            // A run can only include or exclude whole sheets, so the bank
-            // lives outside the deck to be weekly. The physical design is
-            // unchanged — the quarters are still cut out and tucked into the
-            // laminated cards — and a third of an A4 per team per week is
-            // what it costs for the paper arm to have the week's words at
-            // all. ──
-            let wordBankHtml = '';
-            if (kitVocab.length) {
-                const quarters = CM_ROLE_ORDER.map(() => []);
-                kitVocab.forEach((v, idx) => quarters[idx % 4].push(v));
-                const wbHtml = CM_ROLE_ORDER.map((role, qi) => {
-                    const meta = CM_ROLE_META[role];
-                    return `<div class="cm-wb"><h4 style="color:${meta.color}">✂ ${meta.icon} ${upper(tl(meta.label))}</h4>
-                        <dl>${quarters[qi].map(v => {
-                            const term = (tl(v.term));
-                            return `<div class="cm-wbterm"><dt>${term}</dt><dd>${tl(v.definition)}</dd></div>`;
-                        }).join('')}</dl>
-                    </div>`;
-                }).join('');
-                wordBankHtml = `
-                    <h4 class="cm-h2">${L('wordBank')}</h4>
-                    <div class="cm-wb-grid">${wbHtml}</div>`;
+            // ── The teacher's sheet, last: it prints once for the class. The
+            // front says how to use the set and what to expect in the reports,
+            // the back holds the answers. ──
+            const scenarioTop = (tab, right) => topbar(tab, tl(scenario.name), weekLine, right || '');
+            const some = (part) => answerKeys.some(key => key[part]);
+            const every = (first) => Array.from({ length: stationCount * 2 }, (_, k) => first + k * 2).join(', ');
+            const told = (...keys) => keys.filter(Boolean).map(k => `<p>${L(k)}</p>`).join('');
+            const teacherSheets = [sheet('teacher', 0, 'front', `
+                ${scenarioTop(L('tTitle'))}
+                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', 'tGetsReport', symmetric ? 'symGetsSame' : 'tGetsCards')}</div></div>
+                <div class="cm-guide">
+                    <div class="cm-panel"><h4>1. ${L('tPrintH')}</h4>${told('tPrint', !symmetric && 'tPrintTry', 'tPrintOne')
+                        .replace('{n}', stationCount * 4).replace('{o}', every(1)).replace('{e}', every(2))}</div>
+                    <div class="cm-panel"><h4>2. ${L('tPrepareH')}</h4>${told(symmetric ? 'symNoCut' : 'tCut', some('checksKey') && 'tSeat')}</div>
+                    <div class="cm-panel"><h4>3. ${L('tWhoH')}</h4>${told(symmetric ? 'symWho' : 'tWho', !symmetric && 'tFew')}</div>
+                    <div class="cm-panel"><h4>4. ${L('tLessonH')}</h4><p>${together(L('tLesson').replace('{m}', perStationMinutes))}</p>
+                        <ol>${stepNames.map((name, k) => `<li><b>${name}</b> ${stepMins[k]}′</li>`).join('')}</ol>
+                        ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', some('decisionsKey') && 'tDecide', stationCount > 1 && 'tNext', 'tCollect')
+                            .replace('{s}', decideAt.join(', '))}</div>
+                </div>
+                ${blankKeys.length ? `<div class="cm-panel"><h4>${L('tReportH')}</h4><p>${L('tReport')}</p><div class="cm-expect">${blankKeys.join('')}</div></div>`
+                    : some('checksKey') || some('detailsKey') ? `<div class="cm-panel"><h4>${L('tFreeH')}</h4><p>${L('tFree')}</p></div>` : ''}
+                <div class="cm-team-notes"><p class="cm-notes-h">${L('tNotes')}</p><div class="cm-lines"></div></div>`,
+            L('sideTeacher'))];
+            if (answerKeys.length) {
+                teacherSheets.push(sheet('teacher', 0, 'back', `
+                    ${scenarioTop(L('tAnswersTab'))}
+                    <p class="cm-brief">${[some('checksKey') && L('tAnswers'), some('detailsKey') && L('tKeys')].filter(Boolean).join(' ')}</p>
+                    ${answerKeys.map(key => key.html).join('')}`,
+                L('sideTeacher')));
             }
 
-            // ── Deck sheet: the four role cards, and nothing that changes
-            //    week to week. The deck is the sheet the guide says to laminate.
-            //    Slips follow on their own sheets. ──
-            const deckCards = CM_ROLE_ORDER.map(role => {
-                const meta = CM_ROLE_META[role];
-                return `<div class="cm-rcard">
-                    <div class="cm-rhead" style="background:${meta.color}"><span>${meta.icon} ${upper(tl(meta.label))}</span><span>MARS-VET</span></div>
-                    <div class="cm-rbody">${L(meta.mission)}</div>
-                    <div class="cm-pocket">▼ ${L('tuck')}</div>
-                </div>`;
-            }).join('');
-            sheets.push(`<div class="cm-sheet" data-cm="deck">
-                <h4 class="cm-h2">${L('deckTitle')}</h4>
-                <p class="cm-deck-note">${L(symmetric ? 'symDeckNote' : 'deckNote')}</p>
-                <div class="cm-deck-grid">${deckCards}</div>
-            </div>`);
-            // The word bank next, so the "cut the quarters and tuck them into the
-            // cards" pair still comes off the printer together on a whole-kit
-            // run — it is simply a separate sheet, and a weekly one.
-            if (wordBankHtml) {
-                sheets.push(`<div class="cm-sheet" data-cm="wordbank">
-                    <p class="cm-deck-note">${L('wordBankNote')}</p>
-                    ${wordBankHtml}
-                </div>`);
+            // ── The observer sheet: the codes, hints and layout come from
+            // js/observer-codes.js, the module the hub's entry form and the
+            // research export also read. One line for each team at each
+            // station, two stations to a side. It is for the classes whose
+            // hub asks for the tallies (pmWantsObserverSheet). ──
+            const observerSheets = [];
+            const OC = window.MARSVET_ObserverCodes;
+            if (OC && pmWantsObserverSheet()) {
+                const perRole = (c) => c.kind === 'tally-role' || c.kind === 'check-role';
+                const TEAMS = 8;
+                for (let from = 0; from < stationCount; from += 2) {
+                    const tables = scenario.locations.slice(from, from + 2).map((loc, k) => `
+                        <div><h4 class="cm-h2">${L('station')} ${from + k + 1}: ${tl(loc.name)}</h4>
+                        <table class="cm-obs"><colgroup><col style="width:22mm">${OC.CODES.map(c => (perRole(c)
+                            ? CM_ROLE_ORDER.map(() => `<col style="width:${c.kind === 'tally-role' ? 12.5 : 7}mm">`).join('') : '<col>')).join('')}</colgroup>
+                            <tr><th rowspan="2">${L('team')}</th>${OC.CODES.map(c => `<th class="is-group" data-code="${c.id}"${perRole(c) ? ' colspan="4"' : ' rowspan="2"'}>${tl(c.label)}</th>`).join('')}</tr>
+                            <tr>${OC.CODES.filter(perRole).map(() => CM_ROLE_ORDER.map((r, x) => `<th${x ? '' : ' class="is-group"'}>${CM_ROLE_META[r].icon}</th>`).join('')).join('')}</tr>
+                            ${Array.from({ length: TEAMS }, () => `<tr><td></td>${OC.CODES.map(c => (perRole(c)
+                                ? CM_ROLE_ORDER.map((r, x) => `<td${x ? '' : ' class="is-group"'}>${c.kind === 'check-role' ? '<span class="cm-tick"></span>' : ''}</td>`).join('')
+                                : `<td class="is-group">${c.kind === 'yesno' ? ['obsYes', 'obsNo'].map(k => `<span class="cm-optw"><span class="cm-tick"></span>${L(k)}</span>`).join('') : ''}</td>`)).join('')}</tr>`).join('')}
+                        </table></div>`).join('');
+                    observerSheets.push(sheet('observer', 0, '', `
+                        ${scenarioTop(L('obsTitle'), `<div class="cm-write"><p>${L('obsClass')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
+                        <p class="cm-brief">${L('obsIntro')}</p>
+                        <p><b>${L('obsCoder')}</b> ${['obsTeacher', 'obsObserver'].map(k => `<span class="cm-optw"><span class="cm-tick"></span>${L(k)}</span>`).join(' ')}</p>
+                        <div class="cm-obs-hints">${OC.CODES.map(c => `<p data-code="${c.id}"><b>${tl(c.label)}:</b> ${tl(c.hint)}</p>`).join('')}
+                            <p>${CM_ROLE_ORDER.map(r => `${CM_ROLE_META[r].icon} ${tl(CM_ROLE_META[r].label)}`).join(' · ')}</p></div>
+                        ${tables}`,
+                    L('sideTeacher')));
+                }
             }
-            // Per-station evidence-slip sheets, right after the deck.
-            slipSheets.forEach(s => sheets.push(s));
-            // The observer coding sheets last: teacher pages, not handed out.
-            observerSheets.forEach(s => sheets.push(s));
+            papers.push({ station: 0, no: 1, sheets: teacherSheets });
+            if (observerSheets.length) papers.push({ station: 0, no: 2, sheets: observerSheets });
 
-            // ── Assembly guide as page 1: teachers reported the loose stack
-            // was chaotic — no way to tell what order the pages go in, what
-            // prints once vs weekly, or who gets what. ──
-            sheets.unshift(`<div class="cm-sheet" data-cm="guide">
-                <h4 class="cm-h2">${L('kitGuideTitle')}</h4>
-                <p class="cm-brief">${L('kitGuideIntro')}</p>
-                <div class="cm-panel"><h4>1 · ${L('kitGuideOnceHdr')}</h4><ul><li>${L('kitGuideOnce')}</li></ul></div>
-                <div class="cm-panel"><h4>2 · ${L('kitGuideWeekHdr')}</h4><ul><li>${paper === 'a3'
-                    ? L(symmetric ? 'symKitGuideWeekA3' : 'kitGuideWeekA3')
-                    : L(symmetric ? 'symKitGuideWeek' : 'kitGuideWeek')}</li></ul></div>
-                <div class="cm-panel"><h4>3 · ${L('kitGuideHandHdr')}</h4><ul><li>${L(symmetric ? 'symKitGuideHand' : 'kitGuideHand')}</li><li>${L('kitGuidePairs')}</li>${kitHasLoupe ? `<li>${L('kitGuideCheck')}</li>` : ''}</ul></div>
-                ${observerSheets.length ? `<div class="cm-panel"><h4>4 · ${L('kitGuideObsHdr')}</h4><ul><li>${L('kitGuideObs')}</li></ul></div>` : ''}
-            </div>`);
-
-            // Kit-order footer on every sheet ("SHEET n / total · what it is")
-            // so a dropped or shuffled stack can always be re-sorted.
-            const KIT_SHEET_LABELS = {
-                guide: L('kitGuideTab'), mat: L('kitMat'), desk: L('kitDesk'),
-                quads: L('kitQuads'), report: L('kitReport'), deck: L('kitDeck'),
-                wordbank: L('kitWordBank'),
-                slips: L(symmetric ? 'symKitSlips' : 'kitSlips'),
-                checks: L('kitChecks'),
-                observer: L('kitObserver')
-            };
-            // The assembly guide is a TEACHER instruction sheet, not part of
-            // the numbered student kit — it keeps its label but carries no
-            // "SHEET n / N" counter. The real kit sheets are numbered 1..N
-            // over the non-guide sheets only.
-            // The observer coding sheets are teacher pages too, so they are
-            // left out of the count like the guide.
-            const kitTotal = sheets.filter(h => !/data-cm="(guide|observer)"/.test(h)).length;
-            let seq = 0;
-            output.innerHTML = sheets.map((html) => {
-                const m = html.match(/data-cm="(\w+)"(?:\s+data-station="(\d+)")?/);
-                // A part of a run (the check pages among the slips) has a label of its own.
-                const part = (html.match(/^<div class="cm-sheet"[^>]*\sdata-part="(\w+)"/) || [])[1];
-                const kind = m ? m[1] : '';
-                const st = (m && m[2]) ? `${L('station')} ${m[2]} · ` : '';
-                const badge = (kind === 'guide' || kind === 'observer')
-                    ? `<div class="cm-kitbadge">${kind === 'observer' ? st : ''}${KIT_SHEET_LABELS[kind] || ''}</div>`
-                    : `<div class="cm-kitbadge">${L('kitSheet')} ${++seq} / ${kitTotal} · ${st}${KIT_SHEET_LABELS[part || kind] || ''}</div>`;
-                return html.replace(/(<div class="cm-sheet"[^>]*>)/, `$1${badge}`);
-            }).join('');
+            // Sized off the screen, so the tab, the window's width and the
+            // zoom of the preview make no difference, then shown. The stage
+            // undoes the screen's own scaling (125 % on many laptops, a phone's
+            // 300 %): lines and letters round to whole dots of the screen, and
+            // a side sized with those would not be the side that prints.
+            const stage = document.createElement('div');
+            stage.className = 'cm-measure';
+            stage.style.zoom = 1 / (window.devicePixelRatio || 1);
+            stage.innerHTML = papers.map((p) => `<section class="cm-paper" data-paper="${
+                !p.station ? (p.no === 1 ? 'teacher' : 'observer') : p.no === 1 ? 'case' : symmetric ? 'shared' : 'cards'}" data-n="${p.station}">
+                <h4 class="cm-paper-cap"></h4><div class="cm-sides">${p.sheets.join('')}</div></section>`).join('');
+            document.body.appendChild(stage);
+            const ready = await cmPicturesReady(stage);
+            if (output.dataset.run !== run) { stage.remove(); return; }
+            if (!ready) { stage.remove(); cmNoSet(); return; }
+            const small = cmFitKit(stage);
+            output.replaceChildren(...stage.childNodes);
+            stage.remove();
+            output.dataset.title = scenario.name ? (scenario.name[cardLang] || scenario.name.en || scenario.name.el || String(scenario.name)) : '';
+            cmPreviewSize();
+            cmMaking(false);
+            pmSyncPrintButtons(small);
         }
         window.generateCaseMats = generateCaseMats;
 
-        // Print window for the mat layout — own @page size per paper choice.
-        function printCaseMatsWindow(output, subset) {
-            const paper = output.dataset.paper === 'a3' ? 'a3' : 'a4';
-            // Print the requested run, not always the whole kit.
-            //
-            // Selected from a CLONE, so filtering can never mutate what the
-            // teacher is looking at on screen: a "Print weekly pages" that emptied
-            // the preview would look like it had deleted their kit.
-            const want = CM_SUBSETS[subset] || null;
-            let bodyHtml = output.innerHTML;
-            if (want) {
-                const scratch = document.createElement('div');
-                scratch.innerHTML = output.innerHTML;
-                Array.from(scratch.querySelectorAll('.cm-sheet')).forEach((sheet) => {
-                    if (want.indexOf(sheet.getAttribute('data-cm')) === -1) sheet.remove();
-                });
-                if (!scratch.querySelector('.cm-sheet')) {
-                    // Nothing in the run — say so rather than opening a blank
-                    // print window, which reads as the browser having failed.
-                    mvAlert(hubT('hub.pm.print.nothingInRun',
-                        'The kit has no pages for that print run. Generate the cards again, or use Print whole kit.'));
-                    return;
+        // The pictures' own shapes are needed before a side can be sized, and
+        // no team can work a station without its picture. True once all of them
+        // are there; false when one fails or has not come after eight seconds.
+        // Called as soon as the pictures are on the page: one that is complete
+        // by then was read before.
+        function cmPicturesReady(root) {
+            const come = [...root.querySelectorAll('.cm-scene img')].filter((img) => !img.complete).map((img) => new Promise((done) => {
+                img.onload = () => done(true);
+                img.onerror = () => done(false);
+            }));
+            return Promise.race([Promise.all(come).then((all) => all.every(Boolean)), new Promise((done) => setTimeout(() => done(false), 8000))]);
+        }
+
+        // Fits every side of the set to its paper. It gives each side the
+        // largest letters its text leaves room for, the case the largest
+        // picture, and turns what is left into lines to write on. The sides
+        // are measured at their printed size, off the screen, so the outcome
+        // depends on the text alone. However long a teacher's own text is, it
+        // ends inside its side. Its letters are then small: the stations with
+        // letters under CM_SMALL px are returned, for the note on the screen.
+        const CM_SMALL = 10;
+        function cmFitKit(root) {
+            const small = new Set();
+            // How much a printed mm measures here, whatever the stage's zoom.
+            const ruler = document.createElement('i');
+            ruler.style.cssText = 'position: absolute; height: 1000mm;';
+            root.appendChild(ruler);
+            const mm = ruler.getBoundingClientRect().height / 1000;
+            ruler.remove();
+            const tall = (el) => el.getBoundingClientRect().height / mm;
+            const wide = (el) => el.getBoundingClientRect().width / mm;
+            // A hair of slack, for a line that print and screen round differently.
+            const room = (el, height) => height - 0.6 - tall(el);
+            // The largest letters, in px, at which the side fits. Under four
+            // nobody could read them, and a browser can be set to a smallest
+            // size of its own: from there the side shrinks as a whole, so
+            // that nothing is ever cut off. `parts`: the boxes of the side.
+            const settle = (sheet, parts, from, fits) => {
+                let s = from, k = 1;
+                while (!fits(s) && s > 4) s -= 0.25;
+                while (!fits(s) && k > 0.1) {
+                    k -= 0.05;
+                    parts.forEach((el) => { el.classList.add('is-scaled'); el.style.setProperty('--cm-scale', k.toFixed(2)); });
                 }
-                bodyHtml = scratch.innerHTML;
+                if (s < CM_SMALL && sheet.dataset.station) small.add(Number(sheet.dataset.station));
+                return s;
+            };
+            const rule = (box, n) => { box.innerHTML = '<i class="cm-line"></i>'.repeat(n); };
+            // As many lines to write on as fit, from `least` up to `most`.
+            const ruleUp = (box, least, most, fits) => {
+                let n = least;
+                rule(box, n);
+                while (n < most) {
+                    rule(box, n + 1);
+                    if (!fits()) { rule(box, n); break; }
+                    n += 1;
+                }
+            };
+            // The notes under a side's text: as many lines as fit, or none.
+            const notesIn = (el, height, selector) => {
+                const notes = el.querySelector(selector);
+                if (!notes) return;
+                const box = notes.querySelector('.cm-lines');
+                notes.hidden = false;
+                rule(box, 1);
+                if (room(el, height) < 0) { rule(box, 0); notes.hidden = true; return; }
+                ruleUp(box, 1, 40, () => room(el, height) >= 0);
+            };
+            // The second sheet: as many of its questions stand on the front as
+            // have room there, the rest on the back, and each answer on the
+            // other side from its question.
+            const halves = (front, back, boxClass, height) => {
+                const clues = [...back.querySelectorAll('.cm-clue')];
+                const answers = [...back.querySelectorAll('.cm-check-clue')];
+                const turn = front.querySelector(':scope > .cm-turn');
+                const fill = (face, own, others) => {
+                    const box = face.querySelector(`:scope > .${boxClass}`);
+                    box.replaceChildren(...own);
+                    box.hidden = face.querySelector(':scope > .cm-clues-h').hidden = !own.length;
+                    face.querySelector('.cm-check-list').replaceChildren(...others);
+                    face.querySelector(':scope > .cm-check').hidden = !others.length;
+                };
+                return () => {
+                    for (let k = clues.length; k >= 0; k -= 1) {
+                        fill(front, clues.slice(0, k), answers.slice(k));
+                        fill(back, clues.slice(k), answers.slice(0, k));
+                        turn.hidden = k === clues.length;
+                        turn.dataset.show = k ? 'more' : 'all';
+                        if (room(front, height) >= 0 && room(back, height) >= 0) return true;
+                    }
+                    return false;
+                };
+            };
+            root.querySelectorAll('.cm-team-notes, .cm-my-notes').forEach((notes) => { notes.hidden = true; });
+
+            // Side 1. Letters and picture share the side. The picture keeps
+            // four fifths of its size while the letters stay readable; below
+            // that, the smaller the letters have to be, the smaller it gets.
+            root.querySelectorAll('.cm-sheet[data-cm="case"]').forEach((sheet) => {
+                const body = sheet.querySelector('.cm-body');
+                const scene = sheet.querySelector('.cm-scene');
+                const learned = [...sheet.querySelectorAll('.cm-ev .cm-lines')];
+                const img = scene && scene.querySelector('img');
+                const shape = scene ? (Number(scene.dataset.shape) || (img.naturalWidth / img.naturalHeight) || 1.5) : 0;
+                const full = scene ? Math.min(CM_SIDE.width / shape, 127) : 0;
+                const picture = (h) => {
+                    if (!scene) return;
+                    scene.style.height = `${h.toFixed(2)}mm`;
+                    scene.style.width = `${(h * shape).toFixed(2)}mm`;
+                };
+                const write = (n) => learned.forEach((box) => rule(box, Math.min(n, Number(box.dataset.most))));
+                const least = (s) => full * (s >= 10 ? 0.8 + (s - 10) * 0.1 : Math.max(0.2, 0.8 - (10 - s) * 0.2));
+                const s = settle(sheet, [body], 12, (size) => {
+                    body.style.fontSize = `${size}px`;
+                    write(0);
+                    picture(least(size));
+                    return room(body, CM_SIDE.height) >= 0;
+                });
+                picture(Math.min(full, least(s) + Math.max(0, room(body, CM_SIDE.height))));
+                for (let n = 1; n <= 2; n += 1) {
+                    write(n);
+                    if (room(body, CM_SIDE.height) < 0) { write(n - 1); break; }
+                }
+                notesIn(body, CM_SIDE.height, '.cm-team-notes');
+            });
+
+            // Side 2. Students write between the lines of the form, so its
+            // lines keep their distance before the letters keep their size.
+            root.querySelectorAll('.cm-sheet[data-cm="report"]').forEach((sheet) => {
+                const body = sheet.querySelector('.cm-body');
+                const form = sheet.querySelector('.cm-tpl');
+                const more = sheet.querySelector('.cm-more');
+                const lines = sheet.querySelector('.cm-lines.is-form');
+                const pitch = (mm) => form.style.setProperty('--cm-pitch', `${mm.toFixed(1)}mm`);
+                const fits = () => room(body, CM_SIDE.height) >= 0;
+                const least = (s) => 5.8 * Math.min(1, s / 10);
+                if (form) more.hidden = true;
+                const at = (size) => {
+                    body.style.fontSize = `${size}px`;
+                    if (form) pitch(least(size));
+                    else rule(lines, 8);
+                    return fits();
+                };
+                // Where a long list of words beside the form makes the letters
+                // small, its column gets wider: whichever width leaves them
+                // largest.
+                const widen = (aside) => body.style.setProperty('--cm-aside', `${aside}mm`);
+                let s = 12;
+                if (!at(s)) {
+                    const largest = (aside) => { widen(aside); let size = 12; while (!at(size) && size > 4) size -= 0.25; return size; };
+                    widen([60, 72, 84].map((aside) => [largest(aside), aside]).reduce((best, next) => (next[0] > best[0] ? next : best))[1]);
+                    s = settle(sheet, [body], 12, at);
+                }
+                if (form) {
+                    let now = least(s);
+                    const spread = (most) => {
+                        while (now < most) {
+                            pitch(now + 0.1);
+                            if (!fits()) { pitch(now); return; }
+                            now += 0.1;
+                        }
+                    };
+                    // A free line first, for what the form does not ask: a key
+                    // detail can be that. It stands under the form or, where
+                    // the form takes the whole height, under the words beside
+                    // it. Then lines far enough apart to write between, and a
+                    // line of its own for a blank that a long label leaves
+                    // little room.
+                    const free = () => { more.hidden = false; rule(lines, 1); return fits(); };
+                    if (!free()) {
+                        sheet.querySelector('.cm-report-grid').lastElementChild.append(more, lines);
+                        if (!free()) { more.hidden = true; rule(lines, 0); }
+                    }
+                    spread(6.6);
+                    form.querySelectorAll('.cm-tpl-line').forEach((line) => {
+                        const [fill, second] = line.querySelectorAll('.cm-fill');
+                        if (second || fill !== line.lastElementChild || wide(fill) >= 55) return;
+                        fill.classList.add('is-own');
+                        if (!fits()) fill.classList.remove('is-own');
+                    });
+                    spread(8);
+                    if (more.hidden) return;
+                }
+                // Room left under the form, or a page without one: free lines.
+                ruleUp(lines, form ? 1 : 8, 40, fits);
+            });
+
+            // Sides 3 and 4, front and back at one size of letters: cut, each
+            // role's card on its own; shared, the whole sheet.
+            const twoSided = (front, back, from, boxClass, height, notes) => {
+                const place = halves(front, back, boxClass, height);
+                settle(front.closest('.cm-sheet'), [front, back], from, (size) => {
+                    front.style.fontSize = back.style.fontSize = `${size}px`;
+                    return place();
+                });
+                [front, back].forEach((face) => {
+                    // Two questions stand side by side on the shared sheet: beside
+                    // one left over there is half a row for the notes.
+                    const box = face.querySelector(':scope > .cm-shared-clues');
+                    if (box && box.children.length % 2) box.append(face.querySelector(notes));
+                    notesIn(face, height, notes);
+                });
+            };
+            const backOf = (front) => root.querySelector(`.cm-sheet[data-cm="${front.dataset.cm}"][data-face="back"][data-station="${front.dataset.station}"]`);
+            root.querySelectorAll('.cm-sheet[data-cm="cards"][data-face="front"]').forEach((sheet) => {
+                sheet.querySelectorAll('.cm-card').forEach((card) => {
+                    const other = backOf(sheet).querySelector(`.cm-card[data-role="${card.dataset.role}"]`);
+                    twoSided(card.firstElementChild, other.firstElementChild, 12.5, 'cm-clues', CM_CARD_HEIGHT, '.cm-my-notes');
+                });
+            });
+            root.querySelectorAll('.cm-sheet[data-cm="evidence"][data-face="front"]').forEach((sheet) => {
+                twoSided(sheet.querySelector('.cm-body'), backOf(sheet).querySelector('.cm-body'), 13, 'cm-shared-clues', CM_SIDE.height, '.cm-team-notes');
+            });
+
+            root.querySelectorAll('.cm-sheet[data-cm="teacher"], .cm-sheet[data-cm="observer"]').forEach((sheet) => {
+                const body = sheet.querySelector('.cm-body');
+                settle(sheet, [body], 13, (size) => {
+                    body.style.fontSize = `${size}px`;
+                    return room(body, CM_SIDE.height) >= 0;
+                });
+                notesIn(body, CM_SIDE.height, '.cm-team-notes');
+            });
+            return [...small].sort((a, b) => a - b);
+        }
+
+        // The observer sheet is for the classes whose Grading pane asks for
+        // the tallies: a study's paper classes. The research view is a switch
+        // of each browser, so a class in a paper arm counts too.
+        function pmWantsObserverSheet() {
+            if (typeof mcResearchModeOn === 'function' && mcResearchModeOn()) return true;
+            const pins = (typeof getConditionAssignments === 'function') ? (getConditionAssignments() || {}) : {};
+            return Object.values(pins).some((pin) => /^PAPER_/.test(String((pin && pin.condition) || pin || '')));
+        }
+
+        // On the screen the front and the back of a sheet stand next to each
+        // other, as large as the page is wide; where that would be too small
+        // to read, one under the other.
+        function cmPreviewSize() {
+            const output = document.getElementById('physical-cards-output');
+            const width = output ? output.clientWidth : 0;
+            if (!width) return;
+            const side = 210 * 96 / 25.4;
+            const pair = (width - 26) / 2 / side;
+            output.style.setProperty('--cm-zoom', Math.min(1, pair >= 0.45 ? pair : (width - 2) / side).toFixed(3));
+        }
+
+        // Printing. The sheets print from the page itself, so the Print
+        // buttons and the browser's own command (Ctrl+P) give the same pages:
+        // everything on the page that is not a sheet of the run is marked and
+        // left out, and the paper is A4 without margins, since each sheet
+        // carries its own. They used to print through a window of their own,
+        // and Ctrl+P printed the hub around them, a sheet broken over two or
+        // three pages. `subset` is a key of CM_SUBSETS. False: no sheet is on
+        // the screen.
+        let cmPrintEnd = null;
+        let cmPrintAsked = null;
+        function cmPrintStart(subset) {
+            if (cmPrintEnd) cmPrintEnd();
+            const output = document.getElementById('physical-cards-output');
+            const want = CM_SUBSETS[subset] || null;
+            const sheets = output ? [...output.querySelectorAll('.cm-sheet')] : [];
+            const run = sheets.filter((sheet) => !want || want.indexOf(sheet.dataset.cm) !== -1);
+            if (!run.length || !output.getClientRects().length) return false;
+            const marks = [];
+            const mark = (el, name) => { el.classList.add(name); marks.push([el, name]); };
+            sheets.forEach((sheet) => { if (run.indexOf(sheet) === -1) mark(sheet, 'cm-print-hide'); });
+            mark(run[0], 'cm-print-first');
+            for (let el = output; el !== document.body; el = el.parentElement) {
+                mark(el, 'cm-print-path');
+                [...el.parentElement.children].forEach((other) => { if (other !== el) mark(other, 'cm-print-hide'); });
             }
-            const printWindow = window.open('', '_blank');
-            // window.open returns NULL when a pop-up blocker stops it,
-            // and the next line dereferences it. Without a check, the teacher
-            // presses Print, nothing happens, and the only trace is a TypeError
-            // in a console they will never open. As with the questionnaire's
-            // Submit, a control that appears to do nothing must say why.
-            if (!printWindow) {
-                mvAlert(hubT('hub.print.popupBlocked',
-                    'Your browser blocked the print window. Allow pop-ups for the hub, then press Print again.'));
-                return;
-            }
-            printWindow.opener = null;
-            printWindow.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>${pmPrintText('hub.pm.matsTitle', 'MARS-VET Station Case Mats', pmPrintLang())}${(typeof mcResearchModeOn === 'function' && mcResearchModeOn()) ? pmPrintText('hub.pm.matsTitlePaper', ' (Paper Conditions)', pmPrintLang()) : ''}</title>
-                    <style>
-                        * { margin: 0; padding: 0; box-sizing: border-box; }
-                        @page { size: ${paper === 'a3' ? 'A3 landscape' : 'A4 portrait'}; margin: 8mm; }
-                        body { background: #fff; }
-                        ${CM_CSS}
-                        /* Keep the full-page sheet height at print time (was
-                           min-height:0, which collapsed each sheet to its short
-                           content inside a full A4 — the lead's "huge empty space"
-                           / wasted-paper report). The 272mm/270mm floors are < the
-                           ~281mm printable area, so a one-page sheet never spills. */
-                        .cm-sheet { border: none; margin: 0; }
-                    </style>
-                </head>
-                <body class="${paper === 'a3' ? 'cm-a3' : 'cm-a4'}">${bodyHtml}</body>
-                </html>
-            `);
-            printWindow.document.close();
-            setTimeout(() => printWindow.print(), 300);
+            mark(document.documentElement, 'cm-printing');
+            const paper = document.createElement('style');
+            paper.textContent = '@page { size: A4 portrait; margin: 0; }';
+            document.head.appendChild(paper);
+            // The name a saved PDF gets.
+            const title = document.title;
+            if (output.dataset.title) document.title = `MARS-VET · ${output.dataset.title}`;
+            cmPrintEnd = () => {
+                cmPrintEnd = null;
+                marks.forEach(([el, name]) => el.classList.remove(name));
+                paper.remove();
+                document.title = title;
+            };
+            return true;
+        }
+        // Once, with the first set. What a button asked for holds until the
+        // teacher is back on the page: a phone makes the pages again, with a
+        // beforeprint of their own, when the paper is changed in its print
+        // window. A browser that never says that the printing is over gets its
+        // page back with the next touch or key.
+        function cmListen() {
+            window.addEventListener('focus', () => { cmPrintAsked = null; }, true);
+            ['pointerdown', 'keydown'].forEach((name) => window.addEventListener(name, () => {
+                cmPrintAsked = null;
+                if (cmPrintEnd) cmPrintEnd();
+            }, true));
+            window.addEventListener('beforeprint', () => cmPrintStart(cmPrintAsked || 'all'));
+            window.addEventListener('afterprint', () => { if (cmPrintEnd) cmPrintEnd(); });
+            if (window.ResizeObserver) new ResizeObserver(cmPreviewSize).observe(document.getElementById('physical-cards-output'));
         }
 
         // ==========================================
@@ -4327,7 +4701,7 @@
         //     customSceneId, content.hotspots (built-in schema, drives the
         //     observation tracker + role gating in scene-viewer), and
         //     content.narrativePerspectives[role].keyDetail (drives the AR
-        //     key-detail display and the SHEET C 🔑 line).
+        //     key-detail display and the 🔑 line of the printed set).
         // The image is a client-side downscaled JPEG data-URL (≤200 KB)
         // embedded in the scene doc — the project has no Firebase Storage
         // configured, and the embedded form means deleting the scene doc
@@ -4671,7 +5045,7 @@
         // scenes use, and the student pages render it through the code that
         // already draws the uploaded photo: scene-viewer sets img.src from
         // doc.image, renderSceneIllustration uses it as the path, and the
-        // print kit puts it in the mat's <img>. Hotspots are placed exactly
+        // printed set shows it on its first side. Hotspots are placed exactly
         // as on a photo. The picker (js/scene-library.js) knows nothing of
         // these packs, so other apps can reuse it with their own.
         async function sbOpenLibrary(opener) {
@@ -5858,7 +6232,7 @@
                 // drive the observation tracker and role gating through the
                 // exact code paths the built-ins use), and the per-role key
                 // details land in narrativePerspectives (AR display + the
-                // print kit's SHEET C 🔑 line).
+                // 🔑 line of the printed set).
                 // From the teacher's stored copy: the page may still hold the
                 // ready story (its stories not read yet, or not at all), and
                 // that one, written back, took every word they had changed.
@@ -5913,14 +6287,16 @@
                 }), HUB_SAVE_TIMEOUT_MS);
 
                 // Mirror into the hub's SCENARIOS_DATA so print materials
-                // pick the scene up without a reload.
+                // pick the scene up without a reload. A set on the screen is
+                // made again: another picture leaves the story's text as it is.
+                CustomScenes.clearCache();
                 for (const specData of Object.values(SCENARIOS_DATA)) {
                     const idx = (specData.scenarios || []).findIndex(s => s.id === full.id);
                     if (idx !== -1) { specData.scenarios[idx] = full; }
                 }
                 populateScenarioDropdown();
-                if (typeof populateCardsScenarioDropdown === 'function') populateCardsScenarioDropdown();
-                CustomScenes.clearCache();
+                populateCardsScenarioDropdown();
+                pmPrintChanged();
 
                 saving.existing = true;
                 saving.kept = content;
@@ -6070,6 +6446,9 @@
                     }
                 }
                 CustomScenes.clearCache();
+                populateScenarioDropdown();
+                populateCardsScenarioDropdown();
+                pmPrintChanged();
                 if (sbState === deleting) {
                     sbState.existing = false;
                     sbState.image = '';
@@ -8419,6 +8798,8 @@
                     try { ahSwitchSubtab('analytics'); } catch (e) { /* non-fatal */ }
                 }
             }
+            // The observer sheet belongs to a printed set in research mode only.
+            pmPrintChanged();
         }
         window.mcResearchModeOn = mcResearchModeOn;
         window.mcSetResearchMode = mcSetResearchMode;
@@ -9604,11 +9985,11 @@
 
                 <!-- Observer coding (js/observer-codes.js): the paper arm's
                      process measures, typed in from the printed observer
-                     coding sheet, one record per team x station for the week
+                     sheet, one record per team x station for the week
                      selected above. -->
                 <section id="ppo" style="margin-top: 26px; padding-top: 16px; border-top: 1px solid #D0D7DE;" aria-labelledby="ppo-title">
                     <h4 id="ppo-title" style="margin: 0 0 4px; font-size: 1rem;"><span class="micon micon-clipboard-list" aria-hidden="true"></span> ${hubT('hub.ppo.title', 'Observer coding')}</h4>
-                    <p style="color: var(--text-light); font-size: 0.85rem; margin: 0 0 10px;">${hubT('hub.ppo.intro', 'Type in the observer coding sheet from the print kit: one record per team and station, for the week selected above. Leave a box empty if it was not observed — empty means “not coded”, not zero. The research export carries the codes as OBSERVER_CODED beside the app’s own measures.')}</p>
+                    <p style="color: var(--text-light); font-size: 0.85rem; margin: 0 0 10px;">${hubT('hub.ppo.intro', 'Type in the observer sheet from the printed set: one record for each team at each station, for the week selected above. Leave a box empty if it was not observed — empty means “not coded”, not zero. The research export carries the codes as OBSERVER_CODED beside the app’s own measures.')}</p>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px;">
                         <label style="display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; font-weight: 600;">${hubT('hub.ppo.team', 'Team')}
                             <select id="ppo-team" style="padding: 6px 10px; border: 1px solid #B6C0CA; border-radius: 6px; min-width: 160px;"></select></label>

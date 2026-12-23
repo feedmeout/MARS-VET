@@ -100,7 +100,8 @@
  *              words, not the writer's (the same for greek-plural)
  *   screen-control E  a text naming the AR view, a control or the app
  *   kit-deAR E  the printed kit would rewrite the station line (hub.html deAR)
- *   kit-job E/W  the job under the kit's task split: one clean item (W for a
+ *   kit-job E/W  the job under the card's and the printed set's task split
+ *              (js/brief-model.js jobSteps): one clean item (W for a
  *              clean "1. … 2. …" list of two)
  *   terms-empty, terms-unique E  the grading terms app.js mines from each
  *              clue: none, or fewer than two facts that only this role's
@@ -826,7 +827,7 @@ export function lintStation(ctx, st, opts = {}) {
     for (const [n, rs] of seenNum) {
         if (rs.length > 1) issues.push(issue('W', 'number-shared', `${st.key}:content.roleExclusiveInfo`, 'en', `the number ${n} is in the clues of ${rs.join(' and ')}`));
     }
-    // The printed kit's role tasks.
+    // The role's tasks as the AR card and the printed set list them.
     for (const r of ROLES) {
         for (const lang of LANGS) {
             const a = fieldAt[`${r}.job.${lang}`];

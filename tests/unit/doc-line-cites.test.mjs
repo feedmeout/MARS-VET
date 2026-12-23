@@ -101,9 +101,7 @@ test('case 4: 10-i18n-content.md resolver cites point at the i18nT definitions a
 test('case 5: student-flow, known-unknowns and DATA_MODEL cites point at the named code', () => {
     check(DOCS.student, { cite: /`openARCameraView\(\)` \(app\.js:(\d+)\)/, mention: '`openARCameraView()`', file: 'ar-app/app.js', anchor: 'function openARCameraView' });
     check(DOCS.student, { cite: /`launchARMarkerScanner\(\)`\s*\(app\.js:(\d+)\)/, mention: '`launchARMarkerScanner()`', file: 'ar-app/app.js', anchor: 'function launchARMarkerScanner' });
-    check(DOCS.unknowns, { cite: /generateCaseMats \(ar-app\/hub\.html (\d+) onward\)/, mention: 'generateCaseMats', file: 'ar-app/hub.html', anchor: 'function generateCaseMats' });
     check(DOCS.unknowns, { cite: /loadDemoData, ar-app\/teacher-dashboard\/dashboard\.js (\d+)\)/, mention: 'loadDemoData', file: 'ar-app/teacher-dashboard/dashboard.js', anchor: 'loadDemoData()' });
-    check(DOCS.unknowns, { cite: /substitutions in hub\.html:(\d+);/, mention: '`deAR`', file: 'ar-app/hub.html', anchor: 'const deAR' });
     check(DOCS.data, { cite: /`ar-app\/hub\.html` line (\d+); `teacher-dashboard\/dashboard\.js` line \d+ mirrors it/, mention: "`'session_' + liveStartTimeMs`", file: 'ar-app/hub.html', anchor: "'session_' +" });
     check(DOCS.data, { cite: /`ar-app\/hub\.html` line \d+; `teacher-dashboard\/dashboard\.js` line (\d+) mirrors it/, mention: "`'session_' + liveStartTimeMs`", file: 'ar-app/teacher-dashboard/dashboard.js', anchor: "'session_' +" });
     check(DOCS.data, { cite: /initialised `\[\]` \(hub\.html line (\d+), dashboard\.js line \d+\)/, mention: '| `submissions` | array |', file: 'ar-app/hub.html', anchor: 'submissions: []' });

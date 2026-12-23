@@ -101,9 +101,14 @@ the default run). After a target SVG changes, recompile its camera target:
 
 ## Deliberate product decisions (do not "fix")
 
-- **The printed slips ask the AR loupe's judgement** (owner decision, 3 December
+- **The printed set is four sides of A4 for each station and team** (the owner,
+  23 December 2026; seam `PAPER-FOUR-SIDES`): two sheets printed on both sides,
+  and one sheet for the teacher. A new text goes on one of the four sides, which
+  make room for it (`cmFitKit`); it never opens a page of its own. See
+  `docs/architecture/02-teacher-flow.md`, "The printed set".
+- **The printed set asks the AR loupe's judgement** (owner decision, 3 December
   2026): no printed sheet carries a clue's expected finding (seam
-  `PAPER-KIT-LOUPE`). Paper classes reprint their kits before the March 2027
+  `PAPER-KIT-LOUPE`). Paper classes print their sets again before the March 2027
   study; a kit printed earlier still prints the findings.
 - **Teacher surfaces are bilingual, on one layer** (the owner, 2 Dec 2026,
   reversing the earlier English-only rule): every teacher page resolves its

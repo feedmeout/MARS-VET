@@ -1,6 +1,6 @@
 /**
  * js/clue-judgement.js: a clue's judgement as the AR loupe asks it, for the
- * printed kit (the slips ask the judgement instead of printing each clue's
+ * printed set (it asks the judgement instead of printing each clue's
  * expectedDiagnosis).
  *
  * The module reads the scene configs (js/ar-scenes/*.js). These tests run it
@@ -9,7 +9,7 @@
  *
  *   1. Order. The card (scene-viewer.html renderJudgment / renderBuild) shows the
  *      calls and the words in js/option-order.js's fixed order for the clue, and
- *      the module follows it, so the slip prints the card's order. When
+ *      the module follows it, so the paper prints the card's order. When
  *      js/option-order.js is on the page (window.MarsOptionOrder) the module
  *      orders the calls and the words through it with the card's keys; without
  *      it, the authored order (tested with a stub; the real module is checked
@@ -122,7 +122,7 @@ test('verify 1: the card shows the calls and the words in its fixed order for th
     // The card does not list the options as authored: it
     // shows them in js/option-order.js's fixed order for the clue (the right
     // option stood first at nearly every clue), and the module, which the kit
-    // loads with option-order.js, prints that same order on the check page.
+    // loads with option-order.js, prints that same order with the clue's question.
     const at = VIEWER.indexOf('var Findings = (function () {');
     const end = VIEWER.indexOf('return { boot: boot, setScene: setScene', at);
     assert.ok(at > 0 && end > at, 'the Findings block is found');
@@ -316,10 +316,54 @@ test('the card\'s option order: through window.MarsOptionOrder when the page has
     }
     assert.deepEqual(CJ.forClue('s', 'loc-1', 'c', 'en', set).options.map((o) => o.label), ['A', 'B'], 'no module: the authored order');
     // The kit loads the module with the scene configs when the page lacks it.
-    assert.match(hubSource(), /window\.MarsOptionOrder \? \[\] : \[cmLoadScript\('js\/option-order\.js'\)\]/);
+    assert.match(hubSource(), /window\.MarsOptionOrder \|\| cmLoadScript\('js\/option-order\.js'\)/);
     // And this branch does not ship one of its own.
     assert.ok(!existsSync(resolve(REPO, 'ar-app/js/option-order.js')) || /MarsOptionOrder/.test(read('ar-app/js/option-order.js')),
         'option-order.js is the camera session\'s, when present');
+});
+
+test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
+    const overlay = read('ar-app/js/ar-overlay.js');
+    assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);
+    // A number is 6.2 mm wide on a picture at most 190 mm wide: 39 of the
+    // scene's 1200 units, 45 on the smallest picture a set prints.
+    const WIDE = 45;
+    let clues = 0;
+    const seen = new Set();
+    for (const st of STATIONS) {
+        const entry = SCENES[st.scenario.id][st.loc.id], id = `${st.scenario.id}/${st.loc.id}`;
+        const { width, height } = entry.coordinateSpace || { width: 1200, height: 800 };
+        const table = CJ.PAPER_PLACES[entry.scenarioId][entry.locationId];
+        assert.deepEqual(Object.keys(table).sort(), st.hotspots.map((h) => h.id).sort(), `${id}: a place for each clue, and for nothing else`);
+        seen.add(`${entry.scenarioId}/${entry.locationId}`);
+        const places = st.hotspots.map((h) => {
+            const p = CJ.placeOf(st.scenario.id, st.loc.id, h.id, SCENES), at = `${id}/${h.id}`;
+            const [x, y, endX, endY] = [p.x * width / 100, p.y * height / 100, p.to.x * width / 100, p.to.y * height / 100];
+            assert.deepEqual([x, y, endX, endY].map(Math.round), table[h.id], at);
+            assert.equal(p.order, entry.visuals[h.id].order, `${at}: the ring's rank`);
+            assert.ok(x > WIDE / 2 && x < width - WIDE / 2 && y > WIDE / 2 && y < height - WIDE / 2, `${at}: the whole number is on the picture`);
+            assert.ok(endX > 0 && endX < width && endY > 0 && endY < height, `${at}: and so is the end of its line`);
+            const long = Math.hypot(endX - x, endY - y);
+            assert.ok(long > WIDE / 2 + 5 && long < 200, `${at}: a line that shows and does not wander (${Math.round(long)})`);
+            clues++;
+            return { x, y, order: p.order, at };
+        });
+        assert.equal(new Set(places.map((p) => p.order)).size, places.length, `${id}: every clue has a number of its own`);
+        places.forEach((a, i) => places.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > WIDE, `${a.at} and ${b.at}: one number on the other`)));
+    }
+    assert.ok(clues >= 140, 'every clue: ' + clues);
+    for (const [s, stations] of Object.entries(CJ.PAPER_PLACES)) {
+        for (const l of Object.keys(stations)) assert.ok(seen.has(`${s}/${l}`), `${s}/${l}: places of a station that is not there`);
+    }
+    // A scene without places of its own on paper: the ring's (ar-overlay.js:
+    // the anchor, moved by ringOff) and the object under it.
+    assert.match(overlay, /f\.ringX0 = a\.x \+ off\.x; f\.ringY0 = a\.y \+ off\.y;/);
+    const bare = { s: { l: { scenarioId: 's', locationId: 'l', coordinateSpace: { width: 1000, height: 500 }, visuals: { h: { order: 2, anchor: { x: 100, y: 200 }, ringOff: { x: 50, y: -100 } } } } } };
+    assert.deepEqual(CJ.placeOf('s', 'l', 'h', bare), { order: 2, x: 15, y: 20, to: { x: 10, y: 40 } });
+    for (const [s, l, h] of [['none', 'l', 'h'], [STATIONS[0].scenario.id, 'none', 'h'], [STATIONS[0].scenario.id, STATIONS[0].loc.id, 'none']]) {
+        assert.equal(CJ.placeOf(s, l, h, SCENES), null, 'no ring, no place');
+    }
+    assert.equal(CJ.placeOf('s', 'l', 'h', { s: { l: { visuals: { h: { order: 1 } } } } }), null, 'an entry without an anchor has no ring');
 });
 
 test('pure: no DOM, no network, and the diagnosis is never read', () => {

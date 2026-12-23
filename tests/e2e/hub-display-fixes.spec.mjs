@@ -97,27 +97,28 @@ test('after a class is deleted, "Take all off" frees its students in one go', as
     expect(waitingAfter).toBeGreaterThan(waitingBefore);
 });
 
-test('the print buttons appear once a scenario is chosen; the address box and the list are labelled', async ({ page }) => {
+test('a chosen scenario shows its pages and the print buttons; the address box and the list are labelled', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await enterAsTeacher(page);
     await page.locator('nav.tab-nav').getByRole('button', { name: 'Content Library' }).click();
     await page.getByRole('button', { name: 'Print Materials' }).click();
     await expect(page.getByLabel('Address the QR code opens')).toBeVisible();
     await page.getByRole('button', { name: 'Printed station kits (no app)' }).click();
-    const cards = page.locator('#cards-section');
-    await expect(cards.getByRole('button', { name: 'Generate Printable Cards' })).toBeVisible();
-    for (const name of ['Print whole kit', 'Print once (reusable)', 'Print weekly pages']) {
-        await expect(cards.getByRole('button', { name })).toBeHidden();
-    }
+    const cards = page.locator('#cards-section'), sheets = page.locator('#physical-cards-output .cm-sheet'), note = page.locator('#cards-print-note');
+    const buttons = ['Print the team sheets', 'Print the teacher sheet'];
+    for (const name of buttons) await expect(cards.getByRole('button', { name })).toBeHidden();
+    await expect(note).toBeHidden();
     const list = cards.getByLabel('Scenario', { exact: true });
     const option = list.locator('option', { hasText: 'The Season Handover' }).first();
     await expect(option).toBeAttached({ timeout: 20_000 });
     await list.selectOption({ label: (await option.textContent()).trim() });
-    for (const name of ['Print whole kit', 'Print once (reusable)', 'Print weekly pages']) {
-        await expect(cards.getByRole('button', { name })).toBeVisible();
-    }
+    await expect(sheets, 'four sides for each of its two stations, and the two of the teacher\'s sheet').toHaveCount(10);
+    for (const name of buttons) await expect(cards.getByRole('button', { name })).toBeVisible();
+    await expect(note).toContainText('Each team gets 4 sheets of A4, printed on both sides: 2 for each station.');
     await list.selectOption({ index: 0 });
-    await expect(cards.getByRole('button', { name: 'Print whole kit' })).toBeHidden();
+    await expect(sheets).toHaveCount(0);
+    for (const name of buttons) await expect(cards.getByRole('button', { name })).toBeHidden();
+    await expect(note).toBeHidden();
 });
 
 test('the print language is chosen beside the QR card too, and what is on screen follows the menus', async ({ page }) => {
@@ -135,18 +136,23 @@ test('the print language is chosen beside the QR card too, and what is on screen
     await page.getByRole('button', { name: 'Printed station kits (no app)' }).click();
     await expect(language).toBeVisible();
     const list = page.locator('#cards-scenario-select'), kit = page.locator('#physical-cards-output'), sheets = kit.locator('.cm-sheet');
+    await expect(sheets, 'no scenario, no pages').toHaveCount(0);
     await list.selectOption({ index: 2 });
-    await expect(sheets, 'nothing is made before the teacher asks for it').toHaveCount(0);
-    await page.getByRole('button', { name: 'Generate Printable Cards' }).click();
-    await expect(kit).toContainText('ΠΩΣ ΣΥΝΑΡΜΟΛΟΓΕΙΤΑΙ ΤΟ ΚΙΤ');
-    const all = await sheets.count(), title = await kit.locator('.cm-meta b').first().textContent();
+    await expect(kit).toContainText('Βήμα 1: Έλεγχος');
+    const all = await sheets.count(), title = await kit.locator('.cm-title b').first().textContent();
     await language.selectOption('en');
-    await expect(kit).toContainText('HOW TO ASSEMBLE THE KIT');
+    await expect(kit).toContainText('Step 1: Check');
     await expect(sheets).toHaveCount(all);
     await language.selectOption('el');
-    await expect(kit.locator('.cm-meta b').first()).toHaveText(title);
+    await expect(kit.locator('.cm-title b').first()).toHaveText(title);
+    // The other version: the cards give way to a sheet the team shares.
+    await expect(kit.locator('.cm-card')).not.toHaveCount(0);
+    await page.locator('#print-mech-select').selectOption('SYMMETRIC');
+    await expect(kit.locator('.cm-card')).toHaveCount(0);
+    await expect(sheets).toHaveCount(all);
+    await page.locator('#print-mech-select').selectOption('ASYMMETRIC');
     await list.selectOption({ index: 3 });
-    await expect(kit.locator('.cm-meta b').first()).not.toHaveText(title);
+    await expect(kit.locator('.cm-title b').first()).not.toHaveText(title);
     await list.selectOption({ index: 0 });
     await expect(sheets).toHaveCount(0);
 });

@@ -46,7 +46,7 @@ const READY_DETAIL = { en: 'Only the Recorder reads the log', el: 'Μόνο ο �
 
 /** The real sbSaveScene / sbDeleteScene over an in-memory document store. */
 function realm() {
-    const store = new Map();
+    const store = new Map(), did = [];
     const docRef = (c, id) => {
         const path = `${c}/${id}`;
         return {
@@ -77,7 +77,8 @@ function realm() {
         sbT: (key, fallback) => fallback,
         sbStatus: () => {}, sbError: () => {}, sbValidate: () => [], sbRefreshEditor: () => {},
         mvConfirm: async () => true,
-        populateScenarioDropdown: () => {}, populateCardsScenarioDropdown: () => {},
+        populateScenarioDropdown: () => {},
+        populateCardsScenarioDropdown: () => did.push('list'), pmPrintChanged: () => did.push('printed set'),
         sbRetireOwnLegacyScene: async () => false,
         customScenarioOwnerUid: () => UID,
         customScenarioDocId: (id) => `${UID}__${id}`,
@@ -100,10 +101,12 @@ function realm() {
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    const { clearCache } = ctx.CustomScenes;
+    ctx.CustomScenes.clearCache = () => { did.push('scenes forgotten'); clearCache(); };
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${SAVE_FN}\n${DELETE_FN}`, ctx);
     const loc = () => store.get(`customScenarios/${UID}__${SCN}`).locations[0];
     const ids = () => (loc().content.hotspots || []).map((h) => h.id);
-    return { ctx, store, loc, ids, save: () => ctx.sbSaveScene(), del: () => ctx.sbDeleteScene() };
+    return { ctx, store, loc, ids, did, save: () => ctx.sbSaveScene(), del: () => ctx.sbDeleteScene() };
 }
 
 // ── 1. publish keeps the built-ins beside the scene ────────────────────────
@@ -245,4 +248,16 @@ test('8. another station picked while a scene is published or deleted is left al
         assert.equal(s.store.size, 0);
         assert.deepEqual(said, [''], 'no complaint at the station that is open now');
     }
+});
+
+// ── 9. the printed set of the story, if it is on the screen ────────────────
+test('9. the printed set follows a published and a deleted scene, read anew', async () => {
+    // Its list still held the story of before: after a delete the set printed
+    // the points of the scene that had gone.
+    const r = realm();
+    await r.save();
+    assert.deepEqual(r.did.splice(0), ['scenes forgotten', 'list', 'printed set'], 'published');
+    r.ctx.sbState.existing = true;
+    await r.del();
+    assert.deepEqual(r.did, ['scenes forgotten', 'list', 'printed set'], 'deleted');
 });

@@ -43,6 +43,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { readSource, appSource, hubSource, withMV } from './source.mjs';
+import { printSet } from './print-set.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -599,7 +600,7 @@ test('a teacher can start a session on an extension scenario from the Session ta
     }
 });
 
-test('the print kit lists an extension scenario under the library and labels its sheets', () => {
+test('the print kit lists an extension scenario under the library and labels its sheets', async () => {
     someExtensions();
     const ctx = loadWorld(['ar-app/js/subjects-registry.js']);
     // The list holds optgroups: `options`
@@ -616,6 +617,7 @@ test('the print kit lists an extension scenario under the library and labels its
         },
         HubI18n: { getLanguage: () => 'en' },
         hubT: (key, fallback) => fallback,
+        pmSyncPrintButtons() {},
     });
     vm.runInContext([fn(HUB, 'function scenarioSubjectLabel(scenario) {'), fn(HUB, 'function scenarioLibraryLabel(scenario) {'), fn(HUB, 'function hubScenarioName(scenario) {'),
         fn(HUB, 'function populateCardsScenarioDropdown() {'), 'window.populate = populateCardsScenarioDropdown;'].join('\n'), ctx);
@@ -637,9 +639,19 @@ test('the print kit lists an extension scenario under the library and labels its
     assert.ok(texts.includes('Library / HVAC & Refrigeration · The Commissioning: New Cold-Room Installation (weeks 4–6, lighter support)'));
     assert.ok(texts.includes('Library / Tourism & Hospitality · Four Out of Ten: Answering an Online Review (weeks 4–6, lighter support)'));
     assert.equal(select.options.filter((o) => o.value && JSON.parse(o.value).printLevel).length, EXT.length);
-    // The sheets: a LIBRARY stamp in both print languages, and the fuller support.
-    assert.match(HUB, /library: {5}\{ en: 'LIBRARY', el: 'ΒΙΒΛΙΟΘΗΚΗ' \}/);
-    assert.match(HUB, /\$\{scenarioLibraryLabel\(scenario\) \? L\('library'\) : L\('week'\) \+ ' ' \+ scenario\.week\}/);
+    // The sheets: "Library" where a week stands, in both print languages, and the fuller support.
+    for (const { sc } of EXT) {
+        for (const [lang, library, week] of [['en', 'Library', /Week/], ['el', 'Βιβλιοθήκη', /Εβδομάδα/]]) {
+            const set = await printSet(JSON.parse(JSON.stringify(sc)), { lang });
+            for (const s of set.filter((x) => /^(case|report|teacher)$/.test(x.kind))) {
+                assert.match(s.html, new RegExp(`<div class="cm-title"><b>[^<]*</b><span>[^<]*${library}</span>`), `${sc.id} ${lang} ${s.kind}`);
+                assert.doesNotMatch(s.html.slice(0, s.html.indexOf('class="cm-title"') + 400), week, `${sc.id} ${lang} ${s.kind}: no week to print`);
+            }
+            assert.match(set.find((x) => x.kind === 'report').html, /<div class="cm-tpl">/, `${sc.id}: the form`);
+        }
+        const lighter = await printSet({ ...JSON.parse(JSON.stringify(sc)), printLevel: 'low' }, {});
+        assert.doesNotMatch(lighter.find((x) => x.kind === 'report').html, /<div class="cm-tpl">/, `${sc.id}: lines, not the form, for weeks 4 to 6`);
+    }
     assert.match(HUB, /getScaffoldingWeekForScenario\(scenario, null\)/);
     assert.match(HUB, /scenario\.printLevel === 'low' && scenarioLibraryLabel\(scenario\)\s*\? window\.getScaffoldingWeekForScenario\(scenario, 4\)/,
         'the lighter entry prints at the level of a class in week 4');

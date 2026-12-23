@@ -29,7 +29,7 @@
  * Running text is justified. The rules are pinned in
  * tests/unit/teacher-phone-layout.test.mjs.
  */
-import { test, expect, installFakeFirebase } from '../fixtures.mjs';
+import { test, expect, installFakeFirebase, settled } from '../fixtures.mjs';
 
 test.skip(({ isMobile }) => isMobile, 'sets its own phone and laptop sizes, in the chromium project');
 
@@ -218,8 +218,11 @@ test('phone, in Greek: every control of the Content Library stays on the page', 
     await expect(page.locator('#station-cards-scenario option')).not.toHaveCount(1);
     await onThePage('station cards');
     await page.locator('.materials-sub-tab[data-on-click*="cards-section"]').click();
+    await page.locator('#cards-scenario-select').selectOption({ index: 2 });
+    await expect(page.locator('#physical-cards-output .cm-sheet')).toHaveCount(10);
     await onThePage('the printed kits');
     await page.setViewportSize({ width: 768, height: 1024 });
+    await settled(page);   // the tabs glide to their new width
     await onThePage('the printed kits on a tablet');
 
     // Analytics on a tablet: the reports' table scrolls inside its card.

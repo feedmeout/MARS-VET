@@ -4,15 +4,15 @@
  * The manuscript: "under the symmetric condition, all four roles see the full scenario, providing the control against which the
  * contribution of role-differentiated information can be measured." An AR_SYMMETRIC student (or a class whose Information setting is
  * Shared) must see every role's timeframe, witness, scene and key detail, which an AR_ASYMMETRIC student holds only for their own role.
- * The printed symmetric kit (hub.html, the slips' sharedKeyDetails) prints every role's key detail on every slip, so a symmetric arm
+ * The printed symmetric set (hub.html, its shared evidence sheet) prints every role's key detail, so a symmetric arm
  * that saw LESS than one asymmetric role would be the opposite of the design.
  *
  * The shared brief is drawn by js/briefing-v3.js teamBrief from js/brief-model.js (app.js renderSymmetricConditionContent is a call
  * into it). It carries no tone line and no AR overlay chips (js/perspective-facets.js is gone; the data keys stay). The manuscript's
  * claim is pinned on the real renderer over every location of the catalogue, in both languages: every role's clock, who and scene
- * lines, every line of every role's piece (its role markers gone, as the printed symmetric kit prints it), its key detail and its job
- * are on the brief, with no role marker left and no tone or overlay drawn (cases 1 and 2); every key detail the printed symmetric slips
- * carry is on it (case 3); a Scene Builder perspective holding only a key detail renders, escaped, with no empty clock or who line
+ * lines, every line of every role's piece (its role markers gone, as the printed symmetric set prints it), its key detail and its job
+ * are on the brief, with no role marker left and no tone or overlay drawn (cases 1 and 2); every key detail the printed symmetric sheet
+ * carries is on it (case 3); a Scene Builder perspective holding only a key detail renders, escaped, with no empty clock or who line
  * (case 4); and the brief is no role card, carries no share control and has its words in both languages (case 5).
  *
  * Checked by mutation: the brief's pieces drawn without their who line fails cases 1 and 2; without the key detail, cases 1 to 3; the
@@ -129,11 +129,10 @@ for (const lang of ['en', 'el']) {
     });
 }
 
-test('the shared brief matches the printed symmetric kit: every key detail the slips print', () => {
-    // The kit's symmetric cards print every role's piece from the brief
-    // model, its key detail included. (The kit's own sharedKeyDetails went with the
-    // slips on js/brief-model.js; paper-slip-brief-parity.test.mjs compares each card
-    // with this brief, string by string.)
+test('the shared brief matches the printed symmetric set: every key detail it prints', () => {
+    // The shared evidence sheet prints every role's piece from the brief model,
+    // its key detail included. (paper-slip-brief-parity.test.mjs compares the
+    // sheet with this brief, string by string.)
     const gen = HUB.slice(HUB.indexOf('async function generateCaseMats('));
     assert.match(gen, /const models = teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/,
         'the premise: the kit prints every role\'s piece under the symmetric arm');

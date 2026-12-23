@@ -3,21 +3,20 @@
  * caught it.
  *
  * 1. THE PAPER_SYMMETRIC KIT IS NOT THE ASYMMETRIC KIT.
- *    There is one print generator, and it takes the condition. A symmetric kit puts
- *    every clue on the team mat in full and does not withhold role-gated points to
- *    a private per-role slip "your eyes only"; otherwise every PAPER_SYMMETRIC
- *    class (one full cell of the 2x2) would receive the asymmetric treatment while
- *    every export labelled them SYMMETRIC. The AR arm branches (ar-overlay
- *    visibleToRole), which is what makes the defect specific to the paper medium:
- *    nobody could notice, since the teacher prints what the hub gives them and the
- *    CSV says what the class was ASSIGNED, not what was handed out.
+ *    There is one print generator, and it takes the condition. A symmetric set puts
+ *    every clue on the sheets the whole team reads and withholds none to a role's
+ *    own card; otherwise every PAPER_SYMMETRIC class (one full cell of the 2x2)
+ *    would receive the asymmetric treatment while every export labelled them
+ *    SYMMETRIC. The AR arm branches (ar-overlay visibleToRole), which is what makes
+ *    the defect specific to the paper medium: nobody could notice, since the teacher
+ *    prints what the hub gives them and the CSV says what the class was ASSIGNED,
+ *    not what was handed out. The tests read the finished sheets of every built-in
+ *    scenario (tests/unit/print-set.mjs).
  *
- *    No sheet prints the expected finding, in either arm (the loupe slips,
- *    tests/unit/paper-kit-loupe.test.mjs): a slip asks, for every clue its role
- *    sees, the judgement the AR card asks; in SYMMETRIC that is every clue on every
- *    slip, and one pin below says so. A slip's text is the AR card's (asymmetric) or
- *    the AR team brief's (symmetric), from js/brief-model.js; the two pins on the
- *    union pin the model's union.
+ *    No sheet prints the expected finding, in either arm
+ *    (tests/unit/paper-kit-loupe.test.mjs). A role card's text is the AR card's and
+ *    the shared sheet's the AR team brief's, both from js/brief-model.js
+ *    (tests/unit/paper-slip-brief-parity.test.mjs).
  *
  * 2. A PAPER-KIOSK STUDENT DOES NOT EXPORT attendance_rate = 0.
  *    research-analytics-export has a guard written for paper students, and it must
@@ -51,6 +50,8 @@ import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource, appSource, hubSource } from './source.mjs';
+import { printSet, catalogue, normalized, sheetOf, cardOf, textOf, gated, labels, blocks } from './print-set.mjs';
+import { loadBriefModel, loadKitText, repoPaths } from '../../scripts/prescene-sources.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -80,119 +81,110 @@ function fnBody(src, name) {
 }
 
 // ---------------------------------------------------------------------------
-// The printed kit.
+// The printed set.
 // ---------------------------------------------------------------------------
+
+const ROLES = ['navigator', 'narrator', 'recorder', 'critic'];
+const ROLE_NAMES = { navigator: ['Navigator', 'Πλοηγός'], narrator: ['Narrator', 'Αφηγητής'], recorder: ['Recorder', 'Καταγραφέας'], critic: ['Critic', 'Κριτικός'] };
+const pick = (v, lang) => (typeof v === 'string' ? v : (v && (v[lang] || v.en || v.el)) || '');
+/** Both versions of every built-in scenario, in both languages. */
+const PAIRS = [];
+for (const raw of catalogue()) {
+    for (const lang of ['en', 'el']) {
+        PAIRS.push({ scenario: normalized(raw), lang, where: `${raw.id} ${lang}`,
+            divided: await printSet(raw, { lang, mechanism: 'ASYMMETRIC' }), shared: await printSet(raw, { lang, mechanism: 'SYMMETRIC' }) });
+    }
+}
+const BM = loadBriefModel(repoPaths(repo));
+const { deAR } = loadKitText(repoPaths(repo));
+const evidence = (set, st) => ['front', 'back'].map((f) => sheetOf(set, 'evidence', st, f).html).join('');
 
 test('the print generator takes a mechanism', () => {
     const body = code(HUB);
-    assert.match(body, /async function generateCaseMats\(paper, mechanism\)/);
+    assert.match(body, /async function generateCaseMats\(mechanism\)/);
     assert.match(body, /const symmetric = mechanism === 'SYMMETRIC';/);
 });
 
 test('the teacher chooses it explicitly, and the default is unchanged', () => {
     // NOT inferred from the selected class: Print Materials is a Content
     // Library subtab, so the selected class need not be the class being
-    // printed for, and guessing would silently print the wrong kit.
+    // printed for, and guessing would silently print the wrong set.
     assert.match(HUB, /<select id="print-mech-select"[^>]*>/);
-    assert.match(HUB, /<option value="ASYMMETRIC" selected/,
-        'untouched output must stay byte-identical');
+    assert.match(HUB, /<option value="ASYMMETRIC" selected/);
     assert.match(HUB, /<option value="SYMMETRIC"/);
     assert.match(code(HUB), /mechSel && mechSel\.value === 'SYMMETRIC'\) \? 'SYMMETRIC' : 'ASYMMETRIC'/);
 });
 
-test('SYMMETRIC ungates the evidence at the single point that gates it', () => {
-    // One collapse, before both consumers: the mat's shared/gated branch and
-    // the slips' gatedLines read the same `roles`. Ungating in one and not the
-    // other is how the mat and the cards would drift apart.
-    const body = code(HUB);
-    assert.match(body, /if \(symmetric\) items\.forEach\(\(it\) => \{ it\.roles = null; \}\);/);
-    // And the branch it feeds is still the one that prints the full detail
-    // on the mat (label and prompt; the expected finding prints nowhere).
-    assert.match(body, /const shared = !item\.roles;/);
+test('SYMMETRIC withholds nothing: every point of the scene is open to the whole team', () => {
+    // One collapse, before every consumer of an item's roles (the case, the
+    // checks, the teacher's key). Ungating in one and not another is how the
+    // sheets would drift apart.
+    assert.match(code(HUB), /if \(symmetric\) items\.forEach\(\(it\) => \{ it\.roles = null; \}\);/);
+    let points = 0;
+    for (const { scenario, divided, shared, where } of PAIRS) {
+        scenario.locations.forEach((loc, i) => {
+            const n = ((loc.content || {}).hotspots || []).filter(gated).length;
+            const closed = (set) => blocks(sheetOf(set, 'case', i + 1).html, /<div class="cm-ev cm-ev-gated[^>]*>/g).length;
+            assert.equal(closed(divided), n, `${where} station ${i + 1}: per role, the case says whose card holds each`);
+            assert.equal(closed(shared), 0, `${where} station ${i + 1}: the same for all, none is closed`);
+            points += n;
+        });
+        assert.ok(shared.every((s) => s.kind !== 'cards') && divided.every((s) => s.kind !== 'evidence'), `${where}: no role has a card of its own in the shared set`);
+    }
+    assert.ok(points > 100, 'points checked: ' + points);
 });
 
-test('the symmetric kit asks every clue on every slip', () => {
-    // The slips take their clues by the AR arm's predicate with this arm's
-    // condition; with `roles` null for every item, as above, it is true for
-    // every clue and every role, as the AR symmetric arm shows every ring to
-    // every student. In ASYMMETRIC a slip asks the clues all roles see and
-    // each gated clue its role is among.
+test('who sees a clue is the AR arm\'s own rule, asked with the paper arm\'s condition', () => {
     const body = code(HUB);
     assert.match(body, /const armCondition = symmetric \? 'PAPER_SYMMETRIC' : 'PAPER_ASYMMETRIC';/);
     assert.match(body, /const sees = \(it, role\) => window\.ARHotspots\.isVisibleTo\(\{ roleVisibility: it\.roles \|\| \[\] \}, role, armCondition\);/);
-    assert.match(body, /const clueItems = items\.filter\(it => it\.judge && sees\(it, role\)\);/);
+    assert.match(body, /it\.judge/, 'and a clue without a judgement is asked by nobody');
 });
 
-test('symmetric cards carry the UNION of the roles evidence', () => {
-    // The union is the AR team brief, read from js/brief-model.js, not a union
-    // the kit builds itself.
-    // Every role's piece (clock, who and scene, clue, key detail), in the
-    // station's time order, on every symmetric card. Not the per-role slice,
-    // which is what made the arms identical.
-    const body = code(HUB);
-    assert.match(body, /if \(symmetric\) \{\s*const models = teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/);
-    assert.match(body, /const teamOrder = BM\.forStation\(location, cardLang\)\.order;/);
-    assert.match(body, /return `\$\{models\.map\(m => pieceHtml\(m, true, m\.role === role\)\)\.join\(''\)\}/,
-        'every role\'s piece on every symmetric card');
-    // Every marker stripped (marker 'all', role-marker.js stripAll), not the
-    // head-only strip. 136 of the catalogue's 272 role headings were
-    // INTERIOR, so the union once printed on every symmetric card still said
-    // "NAVIGATOR ONLY:" three times, while the AR symmetric panel stripped them
-    // all: the two symmetric cells of the 2x2 differed by a regex flag. See
-    // role-markers-symmetric.test.mjs; the printed strings are compared with
-    // the AR brief in paper-slip-brief-parity.test.mjs.
-    assert.match(read('ar-app/js/brief-model.js'), /return mode === 'all' \? rm\.stripAll\(s\) : rm\.stripLeading\(s\);/);
-});
-
-test('symmetry removes the information asymmetry, not the roles', () => {
-    // The AR
-    // symmetric branch keeps roles too: the team brief lists every role's job
-    // and marks the reader's. The cards stay one per role; on A4 each lists
-    // every role's tasks with its own marked (on A3 the tasks are on the mat's
-    // role boxes), so collapsing to one card would strip role structure from
-    // the arm rather than symmetrise it.
-    const body = code(HUB);
-    assert.match(body, /const slips = CM_ROLE_ORDER\.map\(role => \{/,
-        'still one card per role');
-    assert.match(body, /const taskSteps = showTasksOnSlip \? models\.filter\(m => m\.job\)\.map\(m =>/,
-        'a symmetric A4 card lists every role\'s tasks');
-    assert.match(body, /<li class="cm-sl-jobrole\$\{m\.role === role \? ' is-mine' : ''\}">/, 'its own marked');
-    assert.match(body, /taskSteps \? `<div class="cm-slip-tasks"><b>\$\{L\('allJobs'\)\}<\/b>/);
-    assert.match(body, /taskSteps \? `<div class="cm-slip-tasks"><b>\$\{L\('yourTasks'\)\}<\/b>\$\{taskSteps\}<\/div>`/,
-        'an asymmetric card carries its own tasks');
-});
-
-test('the symmetric kit does not print asymmetric instructions over it', () => {
-    // "your eyes only", "possession of the slip IS the information asymmetry",
-    // "only YOUR role checks" — printed over identical contents, the phrases
-    // contradict the sheet in the student's hand.
-    const body = code(HUB);
-    for (const [asym, sym] of [
-        ['slipsCut', 'symSlipsCut'],
-        ['slipsTitle', 'symSlipsTitle'],
-        ['sceneOnlyYou', 'symSceneAll'],
-        ['deckNote', 'symDeckNote'],
-        ['yourSlip', 'symYourSlip'],
-        ['kitSlips', 'symKitSlips'],
-        ['kitGuideWeek', 'symKitGuideWeek'],
-        ['kitGuideHand', 'symKitGuideHand'],
-    ]) {
-        assert.match(body, new RegExp("symmetric \\? '" + sym + "' : '" + asym + "'"),
-            asym + ' has no symmetric twin at its use site');
+test('the shared sheet carries every role\'s evidence and every role\'s job, each under its role\'s name', () => {
+    // Symmetry removes the information asymmetry, not the roles: the AR team
+    // brief lists every role's piece and every role's job, and so does the
+    // sheet. Without the names the arm would lose its role structure as well.
+    let pieces = 0, jobs = 0;
+    for (const { scenario, lang, shared, divided, where } of PAIRS) {
+        scenario.locations.forEach((loc, i) => {
+            const html = evidence(shared, i + 1), at = `${where} station ${i + 1}`;
+            for (const role of ROLES) {
+                const name = ROLE_NAMES[role][lang === 'el' ? 1 : 0];
+                const m = BM.forRole(loc, role, lang, { marker: 'all' });
+                if (!BM.isEmpty(m)) {
+                    const piece = blocks(html, new RegExp(`<div class="cm-sl-piece"[^>]*data-role="${role}"`, 'g')).map(textOf);
+                    assert.equal(piece.length, 1, `${at}: ${role}'s piece, once`);
+                    assert.ok(piece[0].includes(name) && (!m.keyDetail || piece[0].includes(deAR(textOf(m.keyDetail)))), `${at}: ${role}'s piece, named and whole`);
+                    pieces++;
+                }
+                if (m.job) {
+                    const row = textOf(html.slice(html.indexOf('<ul class="cm-sl-jobs">')));
+                    assert.ok(row.includes(name) && m.jobSteps.every((step) => row.includes(deAR(textOf(step)))), `${at}: ${role}'s job, named and whole`);
+                    // In the divided set it is on that role's card and on no other.
+                    for (const r of ROLES) assert.equal(cardOf(divided, i + 1, r).text.includes(deAR(textOf(m.jobSteps[0]))), r === role, `${at}: ${role}'s job on the ${r}'s card`);
+                    jobs++;
+                }
+            }
+        });
     }
+    assert.ok(pieces > 200 && jobs > 60, `pieces ${pieces}, jobs ${jobs}`);
 });
 
-test('every symmetric string is bilingual', () => {
-    // Greek is the classroom language, and the symmetric text is printed and
-    // handed to students — an English fallback here is a defect, not a nicety.
-    for (const key of ['symSlipsCut', 'symSceneAll', 'symDeckNote', 'symYourSlip',
-                       'symSlipsTitle', 'symKitSlips', 'symKitGuideWeek',
-                       'symKitGuideWeekA3', 'symKitGuideHand']) {
-        const at = HUB.indexOf(key + ':');
-        assert.ok(at > 0, key + ' is defined');
-        const entry = HUB.slice(at, at + 1400);
-        assert.match(entry, /en: '[^']+'/, key + ' has English');
-        assert.match(entry, /el: '[^']*[Ͱ-Ͽ][^']*'/, key + ' has real Greek');
+test('the shared set does not print the divided set\'s instructions over it', () => {
+    // "Your card holds what only you know", "share it aloud", "cut along the
+    // dashed lines", printed over a sheet the whole team reads: the words
+    // would contradict the paper in the students' hands. Each text that differs
+    // has a twin, chosen where it is used.
+    const body = code(HUB), words = labels();
+    for (const [own, twin] of [['doDictate', 'symDictate'], ['q2', 'symQ2'], ['tGetsCards', 'symGetsSame'], ['tCut', 'symNoCut'], ['tWho', 'symWho']]) {
+        assert.match(body, new RegExp("symmetric \\? '" + twin + "' : '" + own + "'"), own + ' has no shared twin at its use site');
+        for (const { lang, shared, divided, where } of PAIRS) {
+            const [a, b] = [shared, divided].map((set) => set.map((s) => s.text).join(' '));
+            const [mine, other] = [textOf(words[twin][lang]), textOf(words[own][lang])];
+            assert.ok(a.includes(mine) && !a.includes(other), `${where}: ${twin}`);
+            assert.ok(b.includes(other) && !b.includes(mine), `${where}: ${own}`);
+        }
     }
 });
 
@@ -216,7 +208,7 @@ test('the two hub texts that were false now say what is true', () => {
         'the Help card names the control the teacher must set');
     // In Greek it names the control by its Greek name («Τι βλέπει κάθε μαθητής»,
     // option «Τα ίδια για όλους»), since the hub is in Greek too now.
-    assert.match(I18N, /ορίστε «Τα ίδια για όλους» πριν δημιουργήσετε το σετ/, 'and says so in Greek');
+    assert.match(I18N, /ορίστε «Τα ίδια για όλους» πριν τυπώσετε το σετ/, 'and says so in Greek');
 });
 
 test('the export discloses that earlier PAPER_SYMMETRIC rows were mislabelled', () => {

@@ -608,7 +608,7 @@ and the LA dashboard's scoring panels and gradebook export
   same three general lines, and no job ends with a step that only says to
   tell the team, which the card's "Tell your team" and the brief's lead
   already say (17 jobs lost that step: week0-ministry-01, hvac-refrigeration-01
-  station 1 and hvac-refrigeration-x1). The printed kit follows the same data.
+  station 1 and hvac-refrigeration-x1). The printed set follows the same data.
 
 **Sharing**: the **"Mark shared with my team"** button is in the team block
 after the scene doorway (read, see, tell), an outline in the role's colour,
@@ -819,7 +819,7 @@ template). The form does not carry the language the task asks for, so
 since the owner's decision of 18 Dec 2026 (seam `LANGUAGE-AIM`) a task's
 `writingTask.languageAim` stays on a line of its own under that first
 sentence while the template is on screen ("Use past tense for events that
-already happened."); the printed kit's report sheet carries the same aim
+already happened."); the printed set's report side carries the same aim
 under its task. Nothing else is added: the Rashomon "still to gather" nudge
 (`RashomonNarrative.getWritingPrompt`) is gone, and in the asymmetric arm
 four role marks under the task show who has told the class (`#writing-told`,

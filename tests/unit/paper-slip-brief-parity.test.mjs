@@ -1,24 +1,24 @@
 /**
- * The printed slip says what the AR station page says (pre-scene plan, addendum
- * 3.1b; the slips on js/brief-model.js).
+ * A printed role card says what the AR station page's card says, and the team's
+ * printed evidence what its shared brief says (pre-scene plan, addendum 3.1b).
  *
  * The station page draws the role card and the shared team brief from
- * js/brief-model.js (js/briefing-v3.js). The printed kit's slips take every line
- * from the same model (the clock, who and scene lines included), so the two arms of
- * each medium read the same items in the same order.
+ * js/brief-model.js (js/briefing-v3.js). The printed set takes every line from the
+ * same model (the clock, who and scene lines included), so the two arms of each
+ * medium read the same items in the same order.
  *
  * PARITY, for every built-in station and both languages, with the real renderers on
  * both sides (MarsBriefingV3.html.card / .teamBrief, and hub.html generateCaseMats's
- * slip builders lifted with their own tl, tlx, deAR, L and escaping):
+ * text builders lifted with their own tl, tlx, deAR, L and escaping):
  *   - ASYMMETRIC: the authored strings on a role's AR card equal those on that
- *     role's slip, in order: the clock, the who-and-scene line, the clue's lead-ins
- *     and lines, the key detail and the job (A4; on A3 the job is on the mat's role
- *     box, so the slip ends at the key detail).
+ *     role's printed card, in order: the clock, the who-and-scene line, the clue's
+ *     lead-ins and lines, the key detail and the job.
  *   - SYMMETRIC: the team brief's strings (every role, the station's time order,
- *     every role marker stripped) equal each role's symmetric card, and the role the
- *     card belongs to is the one marked, as the brief marks the reader's.
- * The kit prints every string through deAR (paper wording for AR wording), so a
- * slip's string is deAR of the card's.
+ *     every role marker stripped) equal those of the one evidence sheet the team
+ *     shares. The brief on a phone marks the reader's own role; a sheet all four
+ *     read names each role instead.
+ * The set prints every string through deAR (paper wording for AR wording), so a
+ * printed string is deAR of the card's.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -60,21 +60,20 @@ function realm() {
 const R = realm();
 
 /**
- * The kit's slip builders for one station, as generateCaseMats runs them:
- * its tl, deAR, tlx, L (with CM_LABELS), upper, CM_ROLE_META and escaping,
+ * The set's text builders for one station, as generateCaseMats runs them:
+ * its tl, deAR, together, tlx, L (with CM_LABELS), upper, CM_ROLE_META and escaping,
  * then BM, pieceHtml, jobHtml, teamOrder and slipTextHtml, lifted.
  */
-function kitSlips(location, cardLang, { symmetric, paper }) {
-    const parts = ['tl', 'deAR', 'tlx', 'L', 'upper', 'BM', 'pieceHtml', 'jobHtml', 'teamOrder', 'slipTextHtml']
+function kitText(location, cardLang, symmetric) {
+    const parts = ['tl', 'deAR', 'together', 'tlx', 'L', 'upper', 'BM', 'pieceHtml', 'jobHtml', 'teamOrder', 'slipTextHtml']
         .map((name) => `const ${name} = ${liftConstExpression(GEN, name)};`).join('\n');
     const body = `${liftFunction(HUB, 'mcV2Escape').text}
         const CM_LABELS = ${liftConstExpression(HUB, 'CM_LABELS')};
         const CM_ROLE_META = ${liftConstExpression(HUB, 'CM_ROLE_META')};
-        const showTasksOnSlip = paper !== 'a3';
         ${parts}
-        return { slipTextHtml, deAR };`;
-    return new Function('window', 'location', 'cardLang', 'symmetric', 'paper', 'MV', body)(
-        { MARSVET_BriefModel: R.M }, location, cardLang, symmetric, paper, loadMV());
+        return { slipTextHtml, paper: (text) => together(deAR(text)), name: (role) => tl(CM_ROLE_META[role].label) };`;
+    return new Function('window', 'location', 'cardLang', 'symmetric', 'MV', body)(
+        { MARSVET_BriefModel: R.M }, location, cardLang, symmetric, loadMV());
 }
 
 const unescape = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -98,7 +97,7 @@ const AR_ITEMS = new RegExp([
     '<p class="bv3-job-text">([\\s\\S]*?)</p>',
 ].join('|'), 'g');
 const KIT_ITEMS = new RegExp([
-    '<span class="cm-sl-clock">⏱ ([\\s\\S]*?)</span>',
+    '<span class="cm-sl-clock">(?:⏱ )?([\\s\\S]*?)</span>',
     '<p class="cm-sl-who">([\\s\\S]*?)</p>',
     '<p class="cm-sl-lead">([\\s\\S]*?)</p>',
     '<ul class="cm-sl-clue">([\\s\\S]*?)</ul>',
@@ -120,10 +119,7 @@ function strings(html, re, map = (s) => s) {
     return out;
 }
 
-/** The roles a rendering marks as the reader's. */
-const marked = (html, re) => [...html.matchAll(re)].map((m) => m[1]).sort();
-
-test('the slip builders read the brief model, and nothing else of the role texts', () => {
+test('the printed texts come from the brief model, and nothing else reads the role texts', () => {
     const at = GEN.indexOf('const slipTextHtml = (role) => {');
     assert.ok(at > 0, 'slipTextHtml is in the generator');
     assert.match(GEN, /const BM = window\.MARSVET_BriefModel;/);
@@ -132,79 +128,71 @@ test('the slip builders read the brief model, and nothing else of the role texts
     assert.match(slip, /teamOrder\.map\(r => BM\.forRole\(location, r, cardLang, \{ marker: 'all' \}\)\)/,
         'symmetric: every role in the time order, every marker stripped (the shared brief\'s rule)');
     assert.match(liftConstExpression(GEN, 'teamOrder'), /^BM\.forStation\(location, cardLang\)\.order$/);
-    // The role texts reach the slips only through the model now.
+    // The role texts reach the paper only through the model.
     const code = GEN.replace(/\/\/[^\n]*/g, '');
     assert.doesNotMatch(code, /roleExclusiveInfo|narrativePerspectives|sharedExclusive|sharedKeyDetails/,
         'no second reading of the clue, the perspective or the key detail in the generator');
 });
 
-test('PARITY, asymmetric: each role\'s slip prints its AR card\'s strings, in order (A4 and A3)', () => {
+test('PARITY, asymmetric: each role\'s printed card has its AR card\'s strings, in order', () => {
     let compared = 0;
     for (const s of R.scenarios) {
         s.locations.forEach((loc, li) => {
             for (const lang of ['en', 'el']) {
-                for (const paper of ['a4', 'a3']) {
-                    const K = kitSlips(loc, lang, { symmetric: false, paper });
-                    for (const role of ROLES) {
-                        const where = `${s.id} #${li} ${lang} ${paper} ${role}`;
-                        const card = R.V.html.card({ lang, models: [R.M.forRole(loc, role, lang)] });
-                        let want = strings(card, AR_ITEMS, K.deAR);
-                        // On A3 the job is on the mat's role box (quadHtml), not on the slip.
-                        if (paper === 'a3') want = want.filter(([k]) => k !== 'job');
-                        const got = strings(K.slipTextHtml(role), KIT_ITEMS);
-                        assert.ok(want.length >= 3, `${where}: the card has text to compare (${want.length})`);
-                        assert.deepEqual(got, want, `${where}: the slip's strings are the card's`);
-                        compared += got.length;
-                    }
+                const K = kitText(loc, lang, false);
+                for (const role of ROLES) {
+                    const where = `${s.id} #${li} ${lang} ${role}`;
+                    const card = R.V.html.card({ lang, models: [R.M.forRole(loc, role, lang)] });
+                    const want = strings(card, AR_ITEMS, K.paper);
+                    const got = strings(K.slipTextHtml(role), KIT_ITEMS);
+                    assert.ok(want.length >= 3, `${where}: the card has text to compare (${want.length})`);
+                    assert.deepEqual(got, want, `${where}: the printed strings are the card's`);
+                    compared += got.length;
                 }
             }
         });
     }
     // A floor on how many strings are compared.
-    assert.ok(compared > 2400, 'strings compared: ' + compared);
+    assert.ok(compared > 1200, 'strings compared: ' + compared);
 });
 
-test('PARITY, symmetric: every role\'s card prints the team brief\'s strings, its own role marked (A4 and A3)', () => {
+test('PARITY, symmetric: the team\'s one evidence sheet has the team brief\'s strings, each role named', () => {
     let compared = 0;
     for (const s of R.scenarios) {
         s.locations.forEach((loc, li) => {
             for (const lang of ['en', 'el']) {
+                const where = `${s.id} #${li} ${lang}`;
                 const models = R.M.order(loc).map((r) => R.M.forRole(loc, r, lang, { marker: 'all' }));
-                for (const paper of ['a4', 'a3']) {
-                    const K = kitSlips(loc, lang, { symmetric: true, paper });
-                    for (const role of ROLES) {
-                        const where = `${s.id} #${li} ${lang} ${paper} ${role}`;
-                        const brief = R.V.html.teamBrief({ lang, models, mine: [role] });
-                        let want = strings(brief, AR_ITEMS, K.deAR);
-                        if (paper === 'a3') want = want.filter(([k]) => k !== 'job');
-                        const slip = K.slipTextHtml(role);
-                        assert.deepEqual(strings(slip, KIT_ITEMS), want, `${where}: the card's strings are the team brief's`);
-                        // The pieces in the station's time order, each named.
-                        assert.deepEqual([...slip.matchAll(/<div class="cm-sl-piece(?: is-mine)?" data-role="(\w+)">/g)].map((m) => m[1]),
-                            [...models.filter((m) => !R.M.isEmpty(m)).map((m) => m.role)], `${where}: every role's piece, in time order`);
-                        // The reader's own role is the marked one, as on the brief.
-                        assert.deepEqual(marked(brief, /<article class="bv3-brief-piece is-mine"[^>]*>[\s\S]*?data-role="(\w+)"/g), [role]);
-                        assert.deepEqual(marked(slip, /<div class="cm-sl-piece is-mine" data-role="(\w+)">/g), [role], `${where}: its own piece marked`);
-                        // Its own job marked, where it has one: a station may give a role none
-                        // (tourism-01 to 06, seam GENERIC-JOBS-GONE).
-                        if (paper === 'a4') {
-                            const hasJob = models.some((m) => m.role === role && m.job);
-                            assert.equal((slip.match(/<li class="cm-sl-jobrole is-mine">/g) || []).length, hasJob ? 1 : 0,
-                                `${where}: its own job marked` + (hasJob ? '' : ' (none: the station gives it no job)'));
-                        }
-                        // No role marker survives on a card every role holds.
-                        assert.doesNotMatch(unescape(slip), /(NAVIGATOR|NARRATOR|RECORDER|CRITIC) ONLY:|ΜΟΝΟ (ΠΛΟΗΓΟΣ|ΑΦΗΓΗΤΗΣ|ΚΑΤΑΓΡΑΦΕΑΣ|ΚΡΙΤΙΚΟΣ):/,
-                            `${where}: no role marker`);
-                        compared += want.length;
-                    }
+                const K = kitText(loc, lang, true);
+                const sheet = K.slipTextHtml(null);
+                // The brief is the same text on every phone; only the mark on
+                // the reader's own role moves.
+                for (const role of ROLES) {
+                    const brief = R.V.html.teamBrief({ lang, models, mine: [role] });
+                    assert.deepEqual(strings(sheet, KIT_ITEMS), strings(brief, AR_ITEMS, K.paper), `${where}: the sheet's strings are the ${role}'s team brief's`);
                 }
+                // The pieces in the station's time order, each named; then what
+                // each role does, in the same order, with its job if it has one
+                // (a station may give a role none, seam GENERIC-JOBS-GONE).
+                const roleOf = (html) => ROLES.find((r) => html.includes(K.name(r)));
+                const pieces = [...sheet.matchAll(/<div class="cm-sl-piece"[^>]*data-role="(\w+)"><p class="cm-sl-role">([\s\S]*?)<\/p>/g)];
+                assert.deepEqual(pieces.map((m) => m[1]), [...models.filter((m) => !R.M.isEmpty(m)).map((m) => m.role)], `${where}: every role's piece, in time order`);
+                assert.deepEqual(pieces.map((m) => roleOf(m[2])), pieces.map((m) => m[1]), `${where}: each piece under its role's name`);
+                const entries = sheet.split('<li class="cm-sl-jobrole">').slice(1);
+                assert.deepEqual(entries.map((html) => roleOf(html.slice(0, html.indexOf('</b>')))), [...models.map((m) => m.role)], `${where}: every role, in time order`);
+                entries.forEach((html, k) => assert.equal(strings(html, KIT_ITEMS).length, models[k].jobSteps.length, `${where}: the ${models[k].role}'s job under the ${models[k].role}'s name`));
+                // Nobody's own: the sheet marks no reader, and no role marker survives on it.
+                assert.doesNotMatch(sheet, /is-mine/, where);
+                assert.doesNotMatch(unescape(sheet), /(NAVIGATOR|NARRATOR|RECORDER|CRITIC) ONLY:|ΜΟΝΟ (ΠΛΟΗΓΟΣ|ΑΦΗΓΗΤΗΣ|ΚΑΤΑΓΡΑΦΕΑΣ|ΚΡΙΤΙΚΟΣ):/,
+                    `${where}: no role marker`);
+                compared += strings(sheet, KIT_ITEMS).length;
             }
         });
     }
-    assert.ok(compared > 10000, 'strings compared: ' + compared);
+    assert.ok(compared > 1200, 'strings compared: ' + compared);
 });
 
-test('a slip escapes what it prints, as the card does', () => {
+test('a printed card escapes what it prints, as the AR card does', () => {
     const loc = {
         id: 'x', content: {
             roleExclusiveInfo: { navigator: { en: 'NAVIGATOR ONLY: From the log:\nTank <b>A</b> & B\nValve "C"' } },
@@ -212,7 +200,7 @@ test('a slip escapes what it prints, as the card does', () => {
             roleInstructions: { navigator: { en: 'Read the <u>log</u>.' } },
         },
     };
-    const html = kitSlips(loc, 'en', { symmetric: false, paper: 'a4' }).slipTextHtml('navigator');
+    const html = kitText(loc, 'en', false).slipTextHtml('navigator');
     assert.doesNotMatch(html, /<(i|script|img|u)>|<b>A<\/b>/, 'no authored tag reaches the sheet');
     assert.match(html, /Tank &lt;b&gt;A&lt;\/b&gt; &amp; B/);
     assert.match(html, /<p class="cm-sl-lead">From the log:<\/p>/, 'the marker went, the lead-in heads the list');

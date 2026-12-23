@@ -43,7 +43,7 @@ import {
     sentenceLengths, numberTokens, wordCount, budgetFor, stationsOf, tokenFound, findAnswer, main,
 } from '../../scripts/prescene-lint.mjs';
 import { matchBracket, liftMethod, skipRegex, parseScenariosData } from '../../scripts/prescene-sources.mjs';
-import { readSource, appSource } from './source.mjs';
+import { readSource, appSource, hubSource, fn } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -859,15 +859,16 @@ test('the grading terms lifted from app.js are the ones app.js loaded whole comp
     assert.ok(n >= 20, `checked ${n} locations`);
 });
 
-test('the kit\'s deAR and task split come from hub.html and behave as the kit does', () => {
+test('the printed set\'s own words for AR texts, and the split of a job, come from the code that prints it', () => {
     assert.equal(ctx.kit.deAR('Use AR view to confirm the failure.'), 'Use the printed scene to confirm the failure.');
     assert.equal(ctx.kit.deAR('Χρησιμοποιήστε την προβολή AR.'), 'Χρησιμοποιήστε την τυπωμένη σκηνή.');
     assert.deepEqual(ctx.kit.taskItems('1. Check the valve. 2. Ask the owner.'), ['Check the valve.', 'Ask the owner.']);
     assert.deepEqual(ctx.kit.taskItems('Give each option two minutes.'), ['Give each option two minutes.']);
-    // The A4 slip takes a job's steps from the model's jobSteps, as the AR card does
-    // (tests/unit/paper-slip-brief-parity.test.mjs), so the kit's own split is
-    // left in the A3 mat's role boxes (quadHtml), and that is the one read.
-    assert.deepEqual(ctx.kit.receivers.sort(), ['stepsRaw'], 'the A3 quadrant\'s split is read');
+    assert.deepEqual(ctx.kit.taskItems('Read the 30 bars for 207. Then ask.'), ['Read the 30 bars for 207. Then ask.'], 'a number that ends a sentence is no step');
+    // One split, js/brief-model.js jobSteps, for the AR card and the role card
+    // on paper: neither has one of its own.
+    assert.equal(ctx.kit.splitSource, 'js/brief-model.js jobSteps');
+    assert.doesNotMatch(fn(hubSource(), 'generateCaseMats'), /\.split\(\/\\s\*\\d|stepsRaw/);
 });
 
 test('the copy rules are tests/audit-copy.mjs\'s own, and the Greek plural pattern is the voice test\'s', () => {

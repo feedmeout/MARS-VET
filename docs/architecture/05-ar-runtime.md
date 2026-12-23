@@ -1272,8 +1272,8 @@ AR module load map (actual `<script src>` tags, not comment mentions):
 |---|---|
 | `js/ar-hotspots.js` | `hub.html`, `index.html`, `scene-viewer.html` |
 | `js/ar-overlay-spec.js`, `js/ar-overlay.js` | `scene-viewer.html` only |
-| `js/ar-scenes/*.js` | `scene-viewer.html`; `hub.html`'s printed kit loads the chosen scenario's configs when it generates a kit (`cmLoadSceneConfigs`) |
-| `js/clue-judgement.js` (a clue's judgement for the printed slips) | `hub.html`, loaded by the printed kit with the configs |
+| `js/ar-scenes/*.js` | `scene-viewer.html`; `hub.html`'s printed set loads the chosen scenario's configs (`cmLoadSceneConfigs`) |
+| `js/clue-judgement.js` (a clue's judgement for the printed set) | `hub.html`, loaded by the printed set with the configs |
 | `js/camera-ar-config.js` (the switch and the camera copy) | `scene-viewer.html`, `index.html`, `hub.html` |
 | `js/camera-mode.js` | `scene-viewer.html` only |
 | `js/ar-lively.js`, `js/ar-depth.js` (the lively clues and the 3D room: the camera view's, and a teacher's scene in 3D) | `scene-viewer.html` only |
@@ -1458,7 +1458,7 @@ SCENARIOS_DATA
 | `timeLimit`, `stakeholderApproval` | 3 | |
 
 The question text is resolved by `js/decision-text.js` (`MARSVET_DecisionText.build`),
-shared with `hub.html` so the printed paper kit reaches the same sentence.
+shared with `hub.html` so the printed set reaches the same sentence.
 Normalisation output is `{id, locationId, question, reflection, options[{id, text,
 npcResponse, points, isOptimal}]}`; `reflection: true` (no `correctAnswer` and no
 `isOptimal`) means open-ended, so no score is shown.
@@ -1533,7 +1533,7 @@ mark, reading, observed, expected, judge, note, order`. Everything else in a
 fault comes from the hotspot: `label`, `expectedDiagnosis` → `diag`,
 `observationPrompt` → `prompt`, `vocabularyLink` → `vocab`.
 
-The printed kit reads the configs too. `hub.html`'s case-mat generator loads
+The printed set reads the configs too. The hub's generator (`generateCaseMats`) loads
 the chosen scenario's two configs and `js/clue-judgement.js`, whose
 `forClue(scenarioId, locId, hotspotId, lang)` returns what the card asks about
 a clue: the observed value as the card shows it (`reading`, else `observed`),
@@ -1541,7 +1541,7 @@ a clue: the observed value as the card shows it (`reading`, else `observed`),
 authored order, with every wrong answer's `why`; `null` when the clue has
 neither a `judge` nor a `note`. A config registers itself into
 `window.AR_SCENES` and calls nothing else, so the hub needs none of the scene
-viewer's modules. The kit never prints `expectedDiagnosis`
+viewer's modules. The set never prints `expectedDiagnosis`
 ([02-teacher-flow.md](02-teacher-flow.md)); the scene viewer keeps its own
 reading of the configs.
 
@@ -1859,7 +1859,7 @@ Two Firestore collections feed the runtime:
   resolved lazily by `CustomScenes.getForLocation(scenarioId, locationId)` with
   an owner-keyed doc id `cs__<uid>__<scenario>__<loc>` and a legacy fallback.
   A point's `x` and `y` are percent of the picture on every surface: the
-  builder, the station page, the AR view, the effects and the printed kit.
+  builder, the station page, the AR view, the effects and the printed set.
   Older scenes held percent of the builder's frame; `onPicture(doc)` turns them
   into the same on every read.
 

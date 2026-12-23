@@ -19,8 +19,8 @@
  * visitor's phone opens the station from it (js/camera-demo.js passes the
  * address).
  * The stations are the ones with a compiled target (assets/mind/manifest.json),
- * so a card is printed exactly where the camera can find one. Paper-condition
- * case mats are a different generator and are not touched.
+ * so a card is printed exactly where the camera can find one. The printed set
+ * of the paper conditions is a different generator and is not touched.
  *
  * Teacher surface: the button and the line beside it follow the teacher's
  * language (js/i18n-core.js); the printed cards follow the print language
@@ -149,8 +149,8 @@
         return { fragment: frag, ready: Promise.all(pending) };
     }
 
-    // The print window, written whole as the hub's other print windows are
-    // (printQRs, printCaseMatsWindow). The preview's markup was built with
+    // The print window, written whole as the hub's other print window is
+    // (printQRs). The preview's markup was built with
     // textContent, so its serialisation is escaped; <base> resolves the art's
     // relative paths against the hub. It prints once every image has loaded,
     // or after a few seconds with what has.

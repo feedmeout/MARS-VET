@@ -111,7 +111,10 @@ test('"Print materials for the lesson" opens the paper kit for a paper-pinned cl
     const list = page.locator('#cards-scenario-select');
     await expect(list.locator('option:checked')).toHaveText(/^Week 4 · The Season Handover/);
     await expect(page.locator('#cards-preset-note')).toContainText('Set for Demo · Tourism & Hospitality');
-    await expect(page.locator('#cards-section').getByRole('button', { name: 'Print whole kit' })).toBeVisible();
+    await expect(page.locator('#cards-section').getByRole('button', { name: 'Print the team sheets' })).toBeVisible();
+    // Its pages, at once. A class of a paper condition is observed: the observer's sheet stands behind the teacher's.
+    await expect(page.locator('#physical-cards-output .cm-sheet')).toHaveCount(11);
+    await expect(page.locator('#physical-cards-output .cm-sheet').last()).toHaveAttribute('data-cm', 'observer');
     await expect(page.locator('#print-mech-select')).toHaveValue('SYMMETRIC');
 });
 

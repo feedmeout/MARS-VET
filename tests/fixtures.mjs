@@ -131,6 +131,13 @@ const CSP_HEADERS = (() => {
     if (!out['content-security-policy'] || !out['content-security-policy-report-only']) {
         throw new Error('fixtures.mjs: firebase.json no longer has both CSP headers on "**"');
     }
+    // The PX rig's pages sign in at the local emulators, which the site's own
+    // policy does not name.
+    if (PX_EMULATOR) {
+        const key = 'content-security-policy-report-only';
+        const emulators = [PX_EMULATOR.authPort, PX_EMULATOR.fsPort].map((p) => `http://127.0.0.1:${p}`).join(' ');
+        out[key] = out[key].replace("connect-src 'self'", `connect-src 'self' ${emulators}`);
+    }
     return out;
 })();
 
@@ -212,6 +219,10 @@ export async function prepareContext(context, { pxEmulator = false, cameraSwitch
     });
     if (pxEmulator && PX_EMULATOR) {
         await context.addInitScript((ports) => { window.MARSVET_USE_EMULATOR = ports; }, PX_EMULATOR);
+        // enforceSiteCsp serves the pages by a route, so Chrome counts them
+        // outside the loopback network and, without this permission, keeps
+        // them from the emulators.
+        await context.grantPermissions(['local-network-access']);
     }
 }
 
