@@ -8,7 +8,7 @@
  * fixture that claims to "mirror" the literal carries all of them. The count below is
  * derived from the client (brace-matching the literal and the allowlist and counting),
  * so a future field lands here instead of in a stale comment. The rule itself matches
- * the client.
+ * the client, and allows the running lesson too (sessionId), which is no part of the literal.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -92,7 +92,8 @@ test('case 1: the client literal and the hasOnly allowlist are the same key set'
     const client = clientKeys();
     const allowed = allowlist();
     assert.equal(client.length, 14);
-    assert.deepEqual([...client].sort(), [...allowed].sort());
+    // The running lesson is no part of the literal.
+    assert.deepEqual([...client, 'sessionId'].sort(), [...allowed].sort());
 });
 
 test('case 2: every field count in the rules comments is the real one', () => {

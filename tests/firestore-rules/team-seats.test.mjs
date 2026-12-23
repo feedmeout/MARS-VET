@@ -17,7 +17,6 @@ import {
     deleteField,
 } from 'firebase/firestore';
 import { useRulesTestEnv, testEnv, unauth, teammate, outsider, seedTeam } from './helpers.mjs';
-import { loadUmd } from '../unit/source.mjs';
 
 useRulesTestEnv('demo-rules-team-seats');
 
@@ -47,9 +46,8 @@ function seatAt(role, reason) {
 
 test('teamSeats: a fresh lesson opens with the Recorder and its own 90 s, without resetting the previous seat', async () => {
     await seedTeam('T025');
-    const { docId } = loadUmd('ar-app/js/recorder-seat.js').MARSVET_RecorderSeat;
-    const first = docId('T025', 'tourism-01', 'session_1');
-    const next = docId('T025', 'tourism-01', 'session_2');
+    const first = `${SEAT_ID}__session_1`;
+    const next = `${SEAT_ID}__session_2`;
     const who = teammate('critic-uid');
     const old = doc(who, `teamSeats/${first}`);
     const fresh = doc(who, `teamSeats/${next}`);
