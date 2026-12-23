@@ -68,6 +68,7 @@ function run(docs, { inRun = false } = {}) {
         _dropIntoLiveScenario: () => out.push('drop-in'),
         _courseComplete: () => false,
         _enterRevisionMode() {}, _cacheActiveSession() {}, _clearLiveSessionEnded() {}, _renderWaitingDiag() {},
+        _readActiveScenario: () => null,
     };
     try {
         s._onLiveSessionSnapshot({ forEach: (fn) => docs.forEach((d, i) => fn({ id: 'd' + i, data: () => d })) });

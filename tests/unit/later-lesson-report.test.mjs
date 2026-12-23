@@ -413,7 +413,7 @@ const NEWER = { text: 'A: worn B: iced', fields: ['worn', 'iced'] };
  * virtual. Says what the device did, and when, in seconds after the end.
  */
 async function theEnd({ roles = ['recorder'], holders = ['recorder', 'recorder'], unsure = false, own = OWN, records = [null, null], left = [], openedAgain = [],
-    byHand = [], words = null, station = true, seat = true, withdrawn = false, online = 0, goesOn = Infinity, reads = null } = {}) {
+    byHand = [], words = null, station = true, seat = true, withdrawn = false, online = 0, goesOn = Infinity, reads = null, marks = {}, screen = 'ar-screen' } = {}) {
     let now = 0;
     const timers = [];
     const setTimeout = (fn, ms) => { timers.push({ at: now + ms, fn }); return timers.length; };
@@ -421,8 +421,9 @@ async function theEnd({ roles = ['recorder'], holders = ['recorder', 'recorder']
     const say = (what) => did.push(what + ' ' + now / 1000);
     const id = (n) => 'team_1__hvac-01__loc' + n;
     const store = new Map(openedAgain.map((n) => ['marsvet-reopened-' + id(n), 'lesson-2']));
-    const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+    const localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
     const receipts = new Map();
+    const owed = () => (store.has('marsvet-end-owed') ? JSON.parse(store.get('marsvet-end-owed')).sessionId : null);
     const copy = (n) => ({ ['hvac-01-loc' + n]: own.text, ['hvac-01-loc' + n + '__structured']: { fields: own.fields, checks: [] } });
     const app = {
         _liveSession: { sessionId: 'lesson-2', liveStartTimeMs: START },
@@ -452,16 +453,20 @@ async function theEnd({ roles = ['recorder'], holders = ['recorder', 'recorder']
             return Promise.resolve(typeof records[n] === 'function' ? records[n](now) : records[n]);
         },
         _recoverDraftFromTeam: async (opts) => { assert.equal(opts.intoForm, true); say('takes ' + opts.loc); },
+        // `marks`: the tab that a station's mark speaks of, open or gone.
+        _otherTabWritingHere: (n = app.currentLocationIndex) => !!marks[n],
+        _askOtherTabs: () => { say('asks the tabs'); return new Promise((go) => setTimeout(go, 2000)).then(() => { for (const n in marks) if (marks[n] === 'gone') delete marks[n]; }); },
         _deferredRoleRekey: true, teamId: 'team_1', studentId: 'S001',
         _initRoleCoordination: () => { roles = say('new roles'); },
     };
-    for (const m of ['_runDeferredRoleRekey', '_isDesignatedWriter', '_readReportAtTheEnd', '_sameAnswers', '_writtenInTheLesson', '_openedAgainHere', '_endCaptureTakenElsewhere', '_handInAtTheEnd']) {
-        app[m] = loadMethod(APP, m, { window: { MARSVET_RecorderSeat: seat && { unsure: () => unsure, whenRead: () => reads || Promise.resolve() } }, localStorage, setTimeout, console: { warn() {} } });
+    for (const m of ['_runDeferredRoleRekey', '_isDesignatedWriter', '_readReportAtTheEnd', '_sameAnswers', '_writtenInTheLesson', '_openedAgainHere', '_endCaptureTakenElsewhere', '_endHandedIn', '_handInAtTheEnd']) {
+        app[m] = loadMethod(APP, m, { window: { MARSVET_RecorderSeat: seat && { unsure: () => unsure, whenRead: () => reads || Promise.resolve() } }, localStorage, setTimeout, console: { warn() {} }, MV_END_OWED_KEY: 'marsvet-end-owed',
+            document: { querySelector: (q) => { assert.equal(q, '.screen.active'); return { id: screen }; } } });
     }
     const handsIn = (n) => {
         assert.equal(app._endingLessonScenarioId, 'hvac-01', 'of the lesson that ended');
         app.currentLocationIndex = n;
-        if (!app._endCaptureTakenElsewhere() && app._isDesignatedWriter()) say('sends ' + n);
+        if (!(marks[n] && !(n === 0 && screen === 'writing-screen')) && !app._endCaptureTakenElsewhere() && app._isDesignatedWriter()) say('sends ' + n);
         app.currentLocationIndex = 0;
     };
     app._handInReportsLeftOpen = () => left.forEach(handsIn);
@@ -469,6 +474,9 @@ async function theEnd({ roles = ['recorder'], holders = ['recorder', 'recorder']
     app._endingLessonScenarioId = null;                   // _captureAtLessonEnd is done
     app._runDeferredRoleRekey();                          // as _lockOutLiveSession goes on
     did.push('card');
+    // A page closed from here on finds, when it is opened again, that this
+    // lesson's end is still to be handed in; one that waits for nothing has done it.
+    assert.equal(owed(), app._atTheEnd ? 'lesson-2' : null);
     const settle = () => new Promise((r) => setImmediate(r));
     await settle();
     for (;;) {
@@ -482,6 +490,7 @@ async function theEnd({ roles = ['recorder'], holders = ['recorder', 'recorder']
     }
     assert.equal(app._endingLessonScenarioId, null);
     assert.ok(!app._atTheEnd, 'and nothing of it stays');
+    assert.equal(owed(), null);
     // The class may have moved to its next week during the lesson: whoever
     // wrote hands in, and takes the new role after that.
     const roled = did.findIndex((d) => d.startsWith('new roles'));
@@ -539,6 +548,18 @@ test('a phone just woken has its network a moment later; without one, the writer
     assert.deepEqual((await theEnd({ ...woken, reads: new Promise(() => {}) })).did, ['card', 'sends 0 10'], 'the seat\'s record never came');
 });
 
+test('a station whose report another tab has open is that tab\'s, once the tab has said that it is there', async () => {
+    assert.deepEqual((await theEnd({ marks: { 0: 'open' } })).did, ['asks the tabs 0', 'card']);
+    assert.deepEqual((await theEnd({ marks: { 0: 'gone' }, records: [draft(NEWER)] })).did, ['asks the tabs 0', 'card', 'read 0 2', 'takes 0 2', 'sends 0 2'], 'the browser was killed on the report');
+    assert.deepEqual((await theEnd({ marks: { 1: 'gone' }, left: [1], records: [null, draft(NEWER)] })).did,
+        ['asks the tabs 0', 'sends 0 0', 'card', 'read 1 2', 'takes 1 2', 'sends 1 2'], 'the station on screen does not wait for it');
+    assert.deepEqual((await theEnd({ marks: { 1: 'open' }, left: [1] })).did, ['asks the tabs 0', 'sends 0 0', 'card']);
+    assert.deepEqual((await theEnd({ marks: { 1: 'open' } })).did, ['sends 0 0', 'card'], 'nothing of that station is left open here');
+    // On its writing page a tab hands the station in itself, whatever another has open.
+    assert.deepEqual((await theEnd({ marks: { 0: 'open' }, screen: 'writing-screen' })).did, ['sends 0 0', 'card']);
+    assert.deepEqual((await theEnd({ marks: { 0: 'open' }, screen: 'writing-screen', unsure: true, records: [draft(NEWER)] })).did, ['card', 'read 0 0', 'takes 0 0', 'sends 0 0']);
+});
+
 test('words typed while the team\'s draft is being read go in with it', async () => {
     assert.deepEqual((await theEnd({ words: 2, records: [draft(NEWER)] })).did, ['card', 'read 0 2', 'takes 0 2', 'sends 0 2']);
 });
@@ -553,7 +574,7 @@ test('until the end has handed in, the page, the seat and the role stay as they 
         const did = [];
         const doc = { state: 'ended', liveStartTimeMs: Date.now() - 60000, durationMs: 2700000 };
         loadMethod(APP, '_onLiveSessionSnapshot', { window: {}, document: { getElementById: () => null } }).call({
-            _renderWaitingRoom: () => {}, showScreen: (id) => did.push(id), _lockOutLiveSession: () => did.push('lockout'), _courseComplete: () => false, ...app,
+            _renderWaitingRoom: () => {}, showScreen: (id) => did.push(id), _lockOutLiveSession: () => did.push('lockout'), _courseComplete: () => false, _readActiveScenario: () => null, ...app,
         }, { forEach: (fn) => fn({ id: 'lesson-2', data: () => doc }) });
         return did;
     };
@@ -574,8 +595,9 @@ test('a page loaded again in the pause hands in as well: the lesson is the one i
         return app.known;
     };
     assert.equal(ends(null, doc), doc);
-    const own = { sessionId: 'lesson-2' };
-    assert.equal(ends(own, doc), own);
+    assert.equal(ends({ sessionId: 'lesson-2' }, doc), doc, 'and says when it ended');
+    const other = { sessionId: 'lesson-3' };
+    assert.equal(ends(other, doc), other);
     assert.equal(ends(null, null), null);
 });
 

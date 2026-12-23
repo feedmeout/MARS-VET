@@ -622,6 +622,60 @@ test('9c. and after the teacher\'s pause, when every phone had been put away', a
     assert.equal(critic.holder(), 'critic');
 });
 
+test('9c. nor does a phone that slept through the pause take the seat as it wakes: it learns of the pause a moment later', async () => {
+    const wakes = async (learns) => {
+        const w = world();
+        const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+        const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+        [rec, critic].forEach((p) => p.at(0, true));
+        await w.run(s(300));
+        [rec, critic].forEach((p) => p.hide());
+        await w.run(s(600));
+        const on = w.now();
+        critic.show();
+        await w.run(s(2));
+        learns(w, critic);
+        await w.run(s(80));
+        assert.deepEqual(w.server.log, [], 'the Recorder\'s phone may still be waking');
+        rec.show();
+        await w.run(s(300));
+        assert.equal(critic.holder(), 'recorder');
+        assert.deepEqual(w.server.log, []);
+        return w.now() - on;
+    };
+    await wakes((w) => w.pause());                                                // the app: its lesson cache
+    await wakes((w, critic) => { critic.page.MARSVET_LESSON_PAUSES = 1; });       // the AR page: its own follow of the lesson
+    // With no pause to learn of, the seat of a Recorder who is away passes 5 s after.
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [rec, critic].forEach((p) => p.at(0, true));
+    await w.run(s(300));
+    [rec, critic].forEach((p) => p.hide());
+    await w.run(s(600));
+    critic.show();
+    await w.run(s(4));
+    assert.equal(critic.holder(), 'recorder');
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic');
+});
+
+test('9g. nor as it wakes after the lesson\'s end, which it learns of a moment later too', async () => {
+    const w = world();
+    let over = false;
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [rec, critic].forEach((p) => p.at(0, true, () => over));
+    await w.run(s(300));
+    [rec, critic].forEach((p) => p.hide());
+    await w.run(s(600));
+    critic.show();
+    await w.run(s(1));
+    over = true;
+    await w.run(s(300));
+    assert.deepEqual(w.server.log, []);
+});
+
 // ── 9d to 9g. what a page knows of the seat, and when it stands still ────
 
 test('9d. the station page knows the holder: from its check-in, and from the pages before it', async () => {

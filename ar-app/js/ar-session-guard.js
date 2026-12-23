@@ -22,8 +22,9 @@
  *     so the styles ride along) and window.MARSVET_SESSION_OVER = true —
  *     which decision-system's _canSubmit and la-module's logEvent consult,
  *     so post-deadline actions neither submit nor pollute the research data.
- *     When the lesson's time runs out on the page, it then goes back to
- *     index.html by itself, which hands in the report left unsent.
+ *     Where the app has not closed the lesson yet, as when its time runs out
+ *     on the page, the page then goes back to index.html by itself, which
+ *     hands in the report left unsent.
  *
  *  2. TEACHER LOCK/END — when the device holds a class-session linkage
  *     (marsvet-active-class-session) and Firebase is configured, follow the
@@ -360,17 +361,24 @@
         else document.addEventListener('DOMContentLoaded', attach);
     }
 
-    // Opened in the running lesson: when its time runs out the student goes
-    // back to the app, as at the teacher's Lock and End (armSessionDocWatch).
-    // The app hands in the report they had written and not sent; behind the
-    // overlay here nothing was handed in. A page opened after the end stays on
-    // the overlay: the app has closed that lesson.
-    var inLesson = liveClockStillRunning();
+    // When the lesson's time runs out the student goes back to the app, as at
+    // the teacher's Lock and End (armSessionDocWatch): it hands in the report
+    // they had written and not sent, and behind the overlay here nothing was
+    // handed in. So does a page loaded again after the time. The app takes the
+    // live cache away as it closes the lesson, so where a spent one is left it
+    // has not, for two hours as there (app.js _lessonEndMissed). A page opened
+    // later, or once the app has closed the lesson, stays on the overlay.
+    function appOwesTheEnd() {
+        try {
+            var c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
+            return liveWindowSpent() && !!c.sessionId && Date.now() - c.endMs < 2 * 60 * 60 * 1000;
+        } catch (e) { return false; }
+    }
 
     function checkClock() {
         if (liveWindowSpent() || localWindowSpent()) {
             showOverlay();
-            if (inLesson && liveWindowSpent()) window.location.replace('index.html');
+            if (appOwesTheEnd()) window.location.replace('index.html');
             return;
         }
         if (liveSessionEnded()) showOverlay(liveSessionPaused() ? PAUSED : STRINGS);

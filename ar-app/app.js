@@ -519,6 +519,15 @@ const MV_BOOT_STALE_LOCAL_TIMER = (function () {
 const MV_LIVE_ENDED_KEY = 'marsvet-live-session-ended';
 
 /**
+ * The lesson whose end the device is still handing in for, with the time it
+ * began: { sessionId, at }. The end asks the server first, and a page closed
+ * in those seconds handed its report in neither then nor later, as the lock
+ * had taken the live cache away. It is removed once the reports are in; one
+ * left behind is an end the device missed (_lessonEndMissed).
+ */
+const MV_END_OWED_KEY = 'marsvet-end-owed';
+
+/**
  * When the student arrived at the station they are on.
  *
  * Persisted because the trip into the AR view is a full page
@@ -1621,6 +1630,7 @@ class MARSVETApp {
             // in every guard, so retiring it here is the whole of the
             // bookkeeping.
             this._clearLiveSessionEnded();
+            this._endHandedIn(live.sessionId);   // another lesson's end is past
         } catch (e) { /* no-op */ }
     }
 
@@ -1688,6 +1698,18 @@ class MARSVETApp {
             };
             this._liveClassId = classId;
             this._subscribeLiveSession(classId, db);
+            // Team Setup runs no clock, and with no teacher's page open the
+            // record says nothing when the lesson's time is up: the report on
+            // the page waited until the app was opened anew. The record is
+            // looked at again a minute after the time, as it counts then
+            // (_onLiveSessionSnapshot).
+            clearInterval(this._endWatch);
+            this._endWatch = setInterval(() => {
+                const clock = window.SessionTimer;
+                if (this._inLiveScenario && (Date.now() <= Number(c.endMs) + 60000 || (clock && clock.isRunning))) return;
+                clearInterval(this._endWatch);
+                if (this._inLiveScenario && this._liveSnap) this._onLiveSessionSnapshot(this._liveSnap);
+            }, 5000);
         } catch (e) { /* the lesson continues even if the follow cannot re-arm */ }
     }
 
@@ -1821,6 +1843,7 @@ class MARSVETApp {
     }
 
     _onLiveSessionSnapshot(snap) {
+        this._liveSnap = snap;
         const sessions = [];
         snap.forEach(d => { const v = d.data() || {}; v.sessionId = v.sessionId || d.id; sessions.push(v); });
         // The query matches by classId, and classroom ids are minted per
@@ -1963,6 +1986,16 @@ class MARSVETApp {
                 this._inLiveScenario = true;
                 this._dropIntoLiveScenario(liveNow);
             }
+            return;
+        }
+        // No lesson runs, and the page has only just opened (back from the AR
+        // view at the end, a reload): a teacher's own story comes a moment
+        // after the class's record, and a lesson closed before it was here
+        // handed in nothing of it. The record is handled once it is.
+        const at = this.currentScenario ? null : this._readActiveScenario();
+        if (at && this._storyAskedFor !== snap) {
+            this._storyAskedFor = snap;
+            this._whenScenarioHere(at.scenarioId, () => { if (this._liveSnap === snap) this._onLiveSessionSnapshot(snap); });
             return;
         }
         // A pause that did not end in an Unlock: the teacher ended the lesson
@@ -2698,28 +2731,45 @@ class MARSVETApp {
      * (_lockOutLiveSession), so where a spent one is left the device never saw
      * the end, and what its student had typed and not sent was not handed in.
      * The app keeps the student's station (maybeResumeARScene) and closes the
-     * lesson once the class's record is here (_onLiveSessionSnapshot). For two
-     * hours, as long as a lesson's record counts there; null else.
+     * lesson once the class's record is here (_onLiveSessionSnapshot). The same
+     * where the page was closed while the end was still handing in
+     * (MV_END_OWED_KEY). For two hours, as long as a lesson's record counts
+     * there; null else.
      * @private
      */
     _lessonEndMissed() {
         try {
+            if (this._isDemoMode()) return null;
+            const lately = (at) => Date.now() - Number(at) < 2 * 60 * 60 * 1000;
+            const owed = this._atTheEnd ? null : JSON.parse(localStorage.getItem(MV_END_OWED_KEY) || 'null');
+            if (owed && owed.sessionId && lately(owed.at)) return owed;
             if (!this._liveWindowSpent()) return null;
             const c = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
-            return (c.sessionId && Date.now() - c.endMs < 2 * 60 * 60 * 1000) ? c : null;
+            return (c.sessionId && lately(c.endMs)) ? c : null;
         } catch (e) { return null; }
     }
 
+    /** This lesson's end is done here (_handInAtTheEnd), or `running`, another lesson, has begun. @private */
+    _endHandedIn(running) {
+        try {
+            const owed = JSON.parse(localStorage.getItem(MV_END_OWED_KEY) || 'null');
+            if (owed && !(running && owed.sessionId === running)) localStorage.removeItem(MV_END_OWED_KEY);
+        } catch (e) { /* no storage, no mark */ }
+    }
+
     /**
-     * Was the page opened when the lesson's time had been up for a minute or
-     * more? Its student was not there at the end: the page hands in a report
-     * that was left, and logs nothing else of the lesson. An expiry logged an
-     * hour later would lengthen the student's session by that hour.
+     * Was the page opened when the lesson had been over for a minute or more,
+     * by its time or by the teacher's End? Its student was not there at the
+     * end: the page hands in a report that was left, and logs nothing else of
+     * the lesson. An expiry logged an hour later would lengthen the student's
+     * session by that hour.
      * @private
      */
     _openedAfterTheLesson() {
         const s = this._liveSession || {};
-        return this._openedAt > Number(s.liveStartTimeMs) + Number(s.durationMs) + 60000;
+        const ends = Number(s.liveStartTimeMs) + Number(s.durationMs);
+        const ended = s.state === 'ended' ? Date.parse(s.endTime || '') : NaN;
+        return this._openedAt > (ended < ends ? ended : ends) + 60000;
     }
 
     /**
@@ -5000,6 +5050,7 @@ class MARSVETApp {
         // longer about them — and the team they are placed on next may be
         // mid-lesson. Dropped alongside the cache, for the same reason.
         this._clearLiveSessionEnded();
+        this._endHandedIn();
         try {
             if (typeof mvAlert === 'function') {
                 mvAlert(window.i18nT('team.membershipLost',
@@ -11243,8 +11294,11 @@ class MARSVETApp {
         const t = window.SessionTimer;
         if (!t || !t.warnings || t.warnings.expiredShown || typeof t.handleExpiration !== 'function') return;
         this._endingLessonScenarioId = (lockedDoc && lockedDoc.scenarioId) || null;
-        // A page loaded in the pause has the lesson from its record alone.
-        if (!this._liveSession && lockedDoc && lockedDoc.sessionId) this._liveSession = lockedDoc;
+        // The lesson as its record has it now, ended: all that a page loaded
+        // in the pause has of it, and when it ended (_openedAfterTheLesson).
+        if (lockedDoc && lockedDoc.sessionId && (!this._liveSession || this._liveSession.sessionId === lockedDoc.sessionId)) {
+            this._liveSession = lockedDoc;
+        }
         try { t.handleExpiration(reason); } finally { this._endingLessonScenarioId = null; }
     }
 
@@ -11260,7 +11314,10 @@ class MARSVETApp {
      * teammate the seat passed to, who may hold no copy, or whose phone may
      * wake long after the end, and a writer whose words still wait for the
      * team's draft (_holdDraftUntil). What the record says decides
-     * (_readReportAtTheEnd).
+     * (_readReportAtTheEnd). So does a tab that would leave the station to
+     * another one: it asks whether that tab is still open (_askOtherTabs). A
+     * page closed meanwhile goes on when the app is next opened
+     * (MV_END_OWED_KEY).
      *
      * A Recorder's phone woken after the lesson handed in its own, older copy
      * over the report of the teammate in the seat, or over what the Recorder
@@ -11278,18 +11335,25 @@ class MARSVETApp {
         const left = asking ? this._reportsLeftOpen() : [];
         const wasRecorder = asking && !this._collectionWithdrawn() && this._getEffectiveRoles().indexOf('recorder') !== -1;
         const words = asking && this._teamDraftComing && this._teamDraftComing.words ? this._teamDraftComing.over : null;
-        const asks = (i) => asking && (seat.unsure(i) || (i === here && !!words)
+        // On its writing page a tab hands the station in itself.
+        const writing = (document.querySelector('.screen.active') || {}).id === 'writing-screen';
+        const inTab = (i) => !(writing && i === here) && this._otherTabWritingHere(i);
+        const tabs = asking && [here].concat(left).some(inTab) ? this._askOtherTabs() : null;
+        const asks = (i) => asking && (seat.unsure(i) || (i === here && !!words) || (!!tabs && inTab(i))
             || ((this._seatHolder(i) || 'recorder') !== 'recorder' && (wasRecorder || this._isDesignatedWriter(i))));
         const waits = asks(here);
         if (!waits) capture();
-        if (!waits && !left.some(asks)) { this._handInReportsLeftOpen(); return; }
+        if (!waits && !left.some(asks)) { this._handInReportsLeftOpen(); this._endHandedIn(); return; }
         const live = this._liveSession;
+        try {
+            if (live && live.sessionId) localStorage.setItem(MV_END_OWED_KEY, JSON.stringify({ sessionId: live.sessionId, at: Date.now() }));
+        } catch (e) { /* no storage: the page has to stay open, as before */ }
         const lesson = this._endingLessonScenarioId;
         const after = (ms) => new Promise((go) => setTimeout(go, ms));
         const theirs = wasRecorder ? after(8000) : null;
         this._atTheEnd = { sent: new Set(), forTheSeat: new Set() };
-        const read = Promise.all([seat.whenRead(8000), words]).then(() => Promise.all(
-            (waits ? [here] : []).concat(left).map((i) => this._readReportAtTheEnd(i, theirs))));
+        const read = Promise.all([seat.whenRead(8000), words, tabs]).then(() => Promise.all(
+            (waits ? [here] : []).concat(left).filter((i) => !inTab(i)).map((i) => this._readReportAtTheEnd(i, theirs))));
         return Promise.race([read, after(10000)]).catch(() => { /* by what the device knows */ }).then(() => {
             if (this._liveSession !== live) return;   // the class goes on, and its end hands in
             this._endingLessonScenarioId = lesson;
@@ -11298,6 +11362,7 @@ class MARSVETApp {
         }).catch((e) => console.warn('[Writing] the end did not hand the report in:', e)).then(() => {
             this._endingLessonScenarioId = null;
             this._atTheEnd = null;
+            this._endHandedIn();
             this._runDeferredRoleRekey();
         });
     }
@@ -11882,7 +11947,8 @@ class MARSVETApp {
      * for the same station. Each tab says where it is (`marsvet-tab-<id>`,
      * refreshed while open, removed as it closes), and at the end:
      *   - a tab off the writing page leaves the station to a tab on its
-     *     writing page, and logs nothing (_otherTabWritingHere);
+     *     writing page, and logs nothing (_otherTabWritingHere), once that
+     *     tab has said that it is open (_askOtherTabs);
      *   - the first tab to hand the station's report in takes it for the
      *     lesson (`marsvet-end-capture-<draft id>`), and a second sends
      *     nothing (_takeEndCapture).
@@ -11907,15 +11973,17 @@ class MARSVETApp {
             if (!this._tabStateWired) {
                 this._tabStateWired = true;
                 setInterval(() => this._noteTabState(), 15000);
+                window.addEventListener('storage', (e) => { if (e.key === 'marsvet-tabs-asked') this._noteTabState(); });
                 window.addEventListener('pagehide', () => { try { localStorage.removeItem(this._tabKey()); } catch (e) {} });
             }
         } catch (e) { /* no storage: the tab decides alone, as before */ }
     }
 
-    /** Is another open tab of this browser on the writing page of the station this tab would capture? @private */
-    _otherTabWritingHere() {
+    /** Is another open tab of this browser on the writing page of a station, the one this tab would capture by default? @private */
+    _otherTabWritingHere(loc) {
         try {
-            let station = this.currentScenario ? this._draftLocationKey() : null;
+            let station = !this.currentScenario ? null
+                : loc === undefined ? this._draftLocationKey() : this.currentScenario.id + '__loc' + loc;
             if (!station) {
                 const saved = this._readActiveScenario();
                 if (saved && saved.scenarioId) station = saved.scenarioId + '__loc' + (Number(saved.locationIndex) || 0);
@@ -11933,6 +12001,31 @@ class MARSVETApp {
             }
         } catch (e) { /* no storage */ }
         return false;
+    }
+
+    /**
+     * Are the tabs whose marks are here still open? A browser that was killed
+     * takes no mark away, and for 70 s a page opened again at the lesson's end
+     * left the report to a tab that was gone. An open tab renews its mark when
+     * asked; one not renewed within 2 s is taken away.
+     * @returns {Promise} done with it
+     * @private
+     */
+    _askOtherTabs() {
+        const asked = Date.now();
+        try { localStorage.setItem('marsvet-tabs-asked', String(asked)); } catch (e) { /* no storage, no marks */ }
+        return new Promise((go) => setTimeout(go, 2000)).then(() => {
+            try {
+                const marks = [];
+                for (let i = 0; i < localStorage.length; i++) marks.push(localStorage.key(i));
+                for (const k of marks) {
+                    if (!k || k === this._tabKey() || k.indexOf('marsvet-tab-') !== 0) continue;
+                    let t = null;
+                    try { t = JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { t = null; }
+                    if (!t || !(Number(t.at) >= asked)) localStorage.removeItem(k);
+                }
+            } catch (e) { /* no storage */ }
+        });
     }
 
     /**

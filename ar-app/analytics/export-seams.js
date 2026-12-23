@@ -1687,22 +1687,24 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'From 7 December 2026 (RECORDER-SEAT) a device could be wrong about who holds the seat as a lesson ' +
             'ended, because the station page did not read the record of it. A teammate in the seat who was in the AR ' +
-            'view, or had come back from it, counted as a watcher, and the team\'s report was not handed in at all; nor ' +
-            'was it when that teammate\'s phone was off by then. A Recorder\'s phone that had been dark while the seat ' +
-            'passed, or while the Recorder went on with a tablet, and woke after the end, handed in its own, older copy ' +
-            'as well, and that copy stood as the station\'s last report. A seat could pass after the end too, or during ' +
-            'a pause, to a teammate\'s phone that was still lit, and the Recorder could no longer write at that station. ' +
-            'A report that the writer had left unsent to go back to an earlier station was not handed in, nor was one ' +
-            'whose writer\'s page had been loaded again in a pause that the lesson\'s end followed, one whose writer ' +
-            'was in the AR view, or whose phone had closed the app, when the lesson\'s time ran out, or any in a pause ' +
-            'that the teacher did not end; from the change on each is. A phone in the AR view goes back to the app ' +
-            'then and logs session_expired there, which it did not; a page opened over a minute after the lesson logs ' +
-            'only a report that it hands in, at the time it does. Now a ' +
-            'device knows the seat on every page of the station; every device but a Recorder\'s phone that was in touch ' +
-            'all along reads the team\'s record before it hands anything in, for 10 seconds at most; the Recorder\'s ' +
+            'view, or had come back from it, counted as a watcher, and the team\'s report was not handed in at all; ' +
+            'nor was it when that teammate\'s phone was off by then. A Recorder\'s phone that had been dark while ' +
+            'the seat passed, or while the Recorder went on with a tablet, and woke after the end, handed in its ' +
+            'own, older copy as well, and that copy stood as the station\'s last report. A seat could pass after the ' +
+            'end too, or during a pause, to a teammate\'s phone that was still lit, and the Recorder could no longer ' +
+            'write at that station. A report that the writer had left unsent to go back to an earlier station was ' +
+            'not handed in, nor was one whose writer\'s page had been loaded again in a pause that the lesson\'s end ' +
+            'followed, one whose writer was in the AR view, or whose phone had closed the app, when the lesson\'s ' +
+            'time ran out, one of a story that the teacher wrote whose writer was in the AR view at the end, or any ' +
+            'in a pause that the teacher did not end; from the change on each is. A phone in the AR view goes back ' +
+            'to the app then and logs session_expired there, which it did not; a page opened over a minute after the ' +
+            'lesson, by its time or by the teacher\'s End, logs only a report that it hands in, at the time it does. ' +
+            'Now a device knows the seat on every page of the station; every device but a Recorder\'s phone that was ' +
+            'in touch all along reads the team\'s record before it hands anything in, for 10 seconds at most, and ' +
+            'one whose app was closed in those seconds does so when it is next opened, for 2 hours; the Recorder\'s ' +
             'phone hands in for a teammate in the seat whose phone has not done so after 8 seconds; no seat passes ' +
-            'once a lesson is over or paused; and the end hands in every station written in during the lesson and left ' +
-            'unsent.',
+            'once a lesson is over or paused; and the end hands in every station written in during the lesson and ' +
+            'left unsent.',
         fixCommittedUtc: '2026-12-23',
         boundaryIsApproximate: true,
         boundaryNote: 'Each device changes when it loads the new bundle after deployment.',

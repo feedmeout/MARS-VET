@@ -59,9 +59,10 @@ function lessonStore(over = {}) {
 /** Run the whole guard as scene-viewer.html does, on `?scenario=<page>`. */
 function runGuard(page, store) {
     const appended = [];
+    const went = [];
     const ctx = loadUmd([GUARD], {
         localStorage: storage(store),
-        location: { search: page ? '?scenario=' + page + '&location=0' : '' },
+        location: { search: page ? '?scenario=' + page + '&location=0' : '', replace: (to) => went.push(to) },
         URLSearchParams,
         document: {
             body: { appendChild: (n) => appended.push(n) },
@@ -73,7 +74,7 @@ function runGuard(page, store) {
         setInterval: () => 1,
         clearInterval() {},
     });
-    return { w: ctx, appended };
+    return { w: ctx, appended, went };
 }
 
 test('an old Week 1 AR link in the Week 2 lesson closes before anything starts', () => {
@@ -99,6 +100,7 @@ test('outside a lesson (practice, revision) an old link opens as before', () => 
         'marsvet-active-class-session': JSON.stringify({ sessionId: 'sess_w2', scenarioId: 'tourism-03' }),
     }));
     assert.notEqual(spent.w.MARSVET_NOT_THIS_LESSON, true, 'a spent clock is the session-over case, not this one');
+    assert.deepEqual(spent.went, ['index.html'], 'which the app closes');
 });
 
 test('no class link (solo, guest, demo) changes nothing', () => {
