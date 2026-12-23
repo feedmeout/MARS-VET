@@ -513,6 +513,25 @@ test('the right choice is the one the app counts, and a station\'s own decisions
     }
 });
 
+test('a teacher sees which choices have no outcome, even when none has one', async () => {
+    for (const lang of LANGS) {
+        const options = ['Stop', 'Restart', 'Check', 'Replace'].map((text, i) => ({ id: 'opt' + i, text }));
+        const story = { id: 'custom-pump', name: 'Pump', week: 1, locations: [{ id: 'a', name: 'Room' }],
+            decisionPoints: [{ id: 'd', question: 'What next?', options }] };
+        const open = await printSet(story, { lang });
+        assert.equal(open.length, 5);
+        assert.ok(open[4].text.includes(LABEL.tOpen[lang]));
+        assert.ok(!open[4].text.includes(LABEL.tDecide[lang]));
+        options[2].isOptimal = true;
+        options[2].consequence = 'You find the fault.';
+        const set = await printSet(story, { lang });
+        assert.equal(set.length, 6);
+        assert.ok(set[4].text.includes(LABEL.tDecide[lang]));
+        assert.ok(set[5].text.includes('✓ C. Check — You find the fault. D. ' + LABEL.tNoOutcome[lang]));
+        assert.equal(set[1].text, open[1].text);
+    }
+});
+
 test('a photo scene: a numbered dot for each point, and a private point only on its roles\' cards, with its word', async () => {
     const scenario = {
         id: 'custom-3', name: 'Kitchen', week: 1, locations: [{ id: 'k', name: 'Kitchen', customSceneId: 'x',
@@ -530,6 +549,14 @@ test('a photo scene: a numbered dot for each point, and a private point only on 
     for (const role of ['navigator', 'narrator', 'recorder']) assert.doesNotMatch(cardOf(set, 1, role).text, /hidden valve|A part that opens/);
     const same = await printSet(scenario, { customScenes, mechanism: 'SYMMETRIC' });
     assert.match(sheetOf(same, 'case', 1).text, /The hidden valve — Is it shut\? valve — A part that opens and closes\./, 'the same for all: on the case');
+    for (const lang of LANGS) {
+        const shared = await printSet(scenario, { customScenes, lang, mechanism: 'SYMMETRIC' });
+        const steps = all(shared[0].html, 'cm-step').join(' ');
+        assert.ok(steps.includes(LABEL.doRoles[lang]) && !steps.includes(LABEL.doShareOut[lang]));
+        assert.ok(steps.includes(LABEL.doTell[lang]));
+        assert.ok(!shared[2].text.includes(LABEL.sharedTitle[lang]), 'only roles are on sheet two');
+        assert.ok(!shared[4].text.includes(LABEL.tDecide[lang]), 'no decision');
+    }
 });
 
 test('what a teacher types prints as typed: no tag of theirs reaches a sheet', async () => {

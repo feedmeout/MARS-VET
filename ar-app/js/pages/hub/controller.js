@@ -2203,6 +2203,7 @@
             doCard:      { en: 'Each reads their card.', el: 'Ο καθένας διαβάζει την κάρτα του.' },
             doCardSides: { en: 'Each reads both sides of their card.', el: 'Ο καθένας διαβάζει και τις δύο όψεις της κάρτας του.' },
             doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
+            doRoles:     { en: 'Share out the roles on sheet 2. The Narrator reads the case aloud.', el: 'Μοιράστε τους ρόλους του δεύτερου φύλλου. Ο Αφηγητής διαβάζει δυνατά την υπόθεση.' },
             doLook:      { en: 'Look at the picture.', el: 'Κοιτάξτε την εικόνα.' },
             doTick:      { en: 'Tick your answers.', el: 'Απαντήστε στις ερωτήσεις.' },
             step2:       { en: 'Share', el: 'Ενημέρωση' },
@@ -2218,6 +2219,7 @@
             doTurn:      { en: 'Turn this sheet over.', el: 'Γυρίστε αυτό το φύλλο.' },
             doDictate:   { en: 'Each role dictates from its card, the Recorder writes.', el: 'Κάθε ρόλος υπαγορεύει από την κάρτα του, ο Καταγραφέας γράφει.' },
             symDictate:  { en: 'The team dictates with the second sheet in front of it, the Recorder writes.', el: 'Η ομάδα υπαγορεύει με το δεύτερο φύλλο μπροστά της, ο Καταγραφέας γράφει.' },
+            doTell:      { en: 'Tell the Recorder what to write.', el: 'Πείτε στον Καταγραφέα τι να γράψει.' },
             // ── The points of the picture ──
             evidence:    { en: 'Evidence', el: 'Στοιχεία' },
             findCue:     { en: 'Find each number in the picture.', el: 'Βρείτε κάθε αριθμό στην εικόνα.' },
@@ -2300,6 +2302,7 @@
             tGetsReport: { en: '<b>Sheet 1, back: the team report.</b> The decision, the writing task and the signatures. This is the sheet you collect.', el: '<b>Φύλλο 1, πίσω: η αναφορά της ομάδας.</b> Η απόφαση, η εργασία γραφής και οι υπογραφές. Αυτό το φύλλο το μαζεύετε.' },
             tGetsCards:  { en: '<b>Sheet 2: four role cards.</b> Each role has evidence that the others do not have, so they need each other.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε ρόλος έχει στοιχεία που δεν έχουν οι άλλοι, οπότε χρειάζονται ο ένας τον άλλον.' },
             symGetsSame: { en: '<b>Sheet 2: the evidence and the checks.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία και οι έλεγχοι.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
+            symGetsRoles: { en: '<b>Sheet 2: the four roles.</b> It says what each role does. The sheet stays on the table.', el: '<b>Φύλλο 2: οι τέσσερις ρόλοι.</b> Λέει τι κάνει κάθε ρόλος. Το φύλλο μένει στο τραπέζι.' },
             tPrintH:     { en: 'Print', el: 'Εκτύπωση' },
             tPrint:      { en: 'Print pages 1 to {n} once for each team, on both sides of the paper, flipped on the long edge. Print this sheet once, for you.', el: 'Τυπώστε τις σελίδες 1 έως {n} μία φορά για κάθε ομάδα, και στις δύο όψεις του χαρτιού, με αναστροφή στη μεγάλη πλευρά. Αυτό το φύλλο τυπώστε το μία φορά, για εσάς.' },
             tPrintTry:   { en: 'Try pages 3 and 4 first: the back of each card must show the same role as its front.', el: 'Δοκιμάστε πρώτα με τις σελίδες 3 και 4: η πίσω όψη κάθε κάρτας πρέπει να έχει τον ίδιο ρόλο με την μπροστινή.' },
@@ -2333,6 +2336,7 @@
             tKeys:       { en: 'Every key detail has to reach the report. Where it has a source, that is in brackets.', el: 'Κάθε βασικό στοιχείο πρέπει να μπει στην αναφορά. Όπου υπάρχει πηγή, είναι σε παρένθεση.' },
             tDetails:    { en: 'Key details', el: 'Βασικά στοιχεία' },
             tOpen:       { en: 'No single right answer: each team gives its reasons.', el: 'Καμία επιλογή δεν είναι η μόνη σωστή: κάθε ομάδα εξηγεί τη δική της.' },
+            tNoOutcome:  { en: 'No outcome given.', el: 'Δεν δίνεται αποτέλεσμα.' },
             // ── The observer sheet (js/observer-codes.js) ──
             obsTitle:    { en: 'OBSERVER SHEET', el: 'ΦΥΛΛΟ ΠΑΡΑΤΗΡΗΣΗΣ' },
             obsClass:    { en: 'Class', el: 'Τάξη' },
@@ -2832,6 +2836,7 @@
             const answerKeys = [];
             const blankKeys = [];
             const decideAt = [];
+            let jobsOnlyAt = 0;
             const plans = [];
 
             for (let i = 0; i < scenario.locations.length; i++) {
@@ -3097,15 +3102,21 @@
                 // station has something for.
                 const words = (...keys) => keys.filter(Boolean).map(L).join(' ');
                 const compare = symmetric && judged.length > 0;
+                const BM = window.MARSVET_BriefModel;
+                const teamOrder = BM.forStation(location, cardLang).order;
+                const briefs = teamOrder.map(role => BM.forRole(location, role, cardLang));
+                const jobsOnly = !judged.length && !items.some(it => it.roles) && briefs.every(m => BM.isEmpty({ ...m, job: '' }));
+                if (jobsOnly) jobsOnlyAt++;
+                const firstRead = symmetric ? (jobsOnly ? 'doRoles' : 'doShareOut') : judged.some(it => it.roles) ? 'doCardSides' : 'doCard';
                 const minutes = times[i];
                 // In 20 minutes: 4 to check, 7 to share, 4 to decide, 5 to write.
                 const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(minutes * f)));
                 stepMins.push(Math.max(1, minutes - stepMins[0] - stepMins[1] - stepMins[2]));
                 const steps = [
-                    [L('step1'), words(judged.length && 'doCover', symmetric ? 'doShareOut' : judged.some((it) => it.roles) ? 'doCardSides' : 'doCard', sceneSrc && 'doLook', judged.length && 'doTick')],
+                    [L('step1'), words(judged.length && 'doCover', firstRead, sceneSrc && 'doLook', judged.length && 'doTick')],
                     [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
                     [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
-                    [L('step4'), words(!decisionsHtml.length && 'doTurn', symmetric ? 'symDictate' : 'doDictate')]
+                    [L('step4'), words(!decisionsHtml.length && 'doTurn', jobsOnly ? 'doTell' : symmetric ? 'symDictate' : 'doDictate')]
                 ];
                 plans.push(steps.map(([name], k) => `<li><b>${name}</b> ${stepMins[k]}′</li>`).join(''));
                 const place = `<div class="cm-place"><b>${L('station')} ${i + 1}/${stationCount}</b>⏱ ${together(`${minutes} ${L('min')}`)}</div>`;
@@ -3176,9 +3187,7 @@
 
                 // What each role tells the others: its card, or its piece of the
                 // shared sheet.
-                const BM = window.MARSVET_BriefModel;
-                const teamOrder = BM.forStation(location, cardLang).order;
-                const keyDetails = teamOrder.map(role => BM.forRole(location, role, cardLang)).filter(m => m.keyDetail);
+                const keyDetails = briefs.filter(m => m.keyDetail);
 
                 const reportSheet = sheet('report', i + 1, '', `
                     ${topbar(L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
@@ -3265,13 +3274,13 @@
                     const checksHead = `<h4 class="cm-h2 cm-clues-h">${L('sharedChecks')}<span>${words(marked.length && 'findCueBack', 'voteCue')}</span></h4>`;
                     papers.push({ station: i + 1, no: 2, sheets: [
                         sheet('evidence', i + 1, 'front', `
-                            ${topbar(L('sharedTitle'), tl(location.name), scenarioLine, place)}
+                            ${topbar(jobsOnly ? upper(L('allJobs')) : L('sharedTitle'), tl(location.name), scenarioLine, place)}
                             <div class="cm-slip">${slipTextHtml(null)}</div>
                             ${checksHead}<div class="cm-shared-clues"></div>
                             <div class="cm-team-notes"><p class="cm-notes-h">${L('teamNotes')}</p><div class="cm-lines"></div></div>
                             ${turnHtml('turnTeam')}
                             ${answersHtml([], 'answersBack', true)}`,
-                        sideFoot(i + 1, 3, 'sideShared')),
+                        sideFoot(i + 1, 3, jobsOnly ? 'allJobs' : 'sideShared')),
                         sheet('evidence', i + 1, 'back', `
                             ${topbar(L(judged.length ? 'sharedBack' : 'sharedNotes'), tl(location.name), scenarioLine, place)}
                             ${checksHead}<div class="cm-shared-clues">${judged.map(it => clueHtml(it, true, true)).join('')}</div>
@@ -3340,7 +3349,7 @@
                 const detailsKey = keyDetails.map(m => `<p><b>${CM_ROLE_META[m.role].icon} ${tl(CM_ROLE_META[m.role].label)}:</b> ${tlx(m.keyDetail)}${source(m)}</p>`).join('');
                 const decisionsKey = locDecisions.filter(dp => optionsOf(dp).some(o => o.right || o.leads)).map(dp => `
                     <div class="cm-key-choice"><p><b>⚖ ${tlx(dp.question || dp.title || dp.name || dp.prompt)}</b>${optionsOf(dp).some(o => o.right) ? '' : ` ${L('tOpen')}`}</p>
-                    ${optionsOf(dp).map(o => `<p>${o.right ? `✓&nbsp;<b>${o.letter}. ${o.text}</b>${o.leads ? ' —' : ''}` : `<b>${o.letter}.</b>`} ${o.leads}</p>`).join('')}</div>`).join('');
+                    ${optionsOf(dp).map(o => `<p>${o.right ? `✓&nbsp;<b>${o.letter}. ${o.text}</b> —` : `<b>${o.letter}.</b>`} ${o.leads || L('tNoOutcome')}</p>`).join('')}</div>`).join('');
                 if (decisionsHtml.length) decideAt.push(i + 1);
                 // The words that the hub's Grading shows next to a report
                 // (js/answer-key.js), for a report on paper: a line for each
@@ -3381,14 +3390,14 @@
                 : times.map((m, i) => `<p><b>${L('station')} ${i + 1}</b> · ${together(`${m} ${L('min')}`)}</p>`).join('') + told('tTimes');
             const teacherSheets = [sheet('teacher', 0, 'front', `
                 ${scenarioTop(L('tTitle'))}
-                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', 'tGetsReport', symmetric ? 'symGetsSame' : 'tGetsCards')}</div></div>
+                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', 'tGetsReport', symmetric ? (jobsOnlyAt === stationCount ? 'symGetsRoles' : 'symGetsSame') : 'tGetsCards')}</div></div>
                 <div class="cm-guide">
                     <div class="cm-panel"><h4>1. ${L('tPrintH')}</h4>${told('tPrint', !symmetric && 'tPrintTry', 'tPrintOne')
                         .replace('{n}', stationCount * 4).replace('{o}', every(1)).replace('{e}', every(2))}</div>
                     <div class="cm-panel"><h4>2. ${L('tPrepareH')}</h4>${told(symmetric ? 'symNoCut' : 'tCut', some('checksKey') && 'tSeat')}</div>
                     <div class="cm-panel"><h4>3. ${L('tWhoH')}</h4>${told(symmetric ? 'symWho' : 'tWho', !symmetric && 'tFew')}</div>
                     <div class="cm-panel"><h4>4. ${L('tLessonH')}</h4>${plan}
-                        ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', some('decisionsKey') && 'tDecide', stationCount > 1 && 'tNext', 'tCollect')
+                        ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', decideAt.length && (some('decisionsKey') ? 'tDecide' : 'tOpen'), stationCount > 1 && 'tNext', 'tCollect')
                             .replace('{s}', decideAt.join(', '))}</div>
                 </div>
                 ${blankKeys.length ? `<div class="cm-panel"><h4>${L('tReportH')}</h4><p>${L('tReport')}</p><div class="cm-expect">${blankKeys.join('')}</div></div>`
