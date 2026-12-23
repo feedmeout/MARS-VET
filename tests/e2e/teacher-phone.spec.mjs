@@ -263,6 +263,7 @@ test('phone: the live dashboard\'s header in four short rows, the stuck team sai
     // The Greek words are longer: each stays inside its own button.
     await page.locator('.mv-lang-opt[data-lang="el"]:visible').click();
     await expect(page.locator('#broadcast-btn')).toContainText('Μήνυμα σε όλους');
+    await expect(page.locator('#broadcast-btn')).toHaveAccessibleName('Μήνυμα σε όλους');
     for (const btn of await page.locator('.header-right .btn:visible').all()) {
         const [button, word] = await Promise.all([box(btn), box(btn.locator('.btn-label'))]);
         expect(word.width, 'a word inside its button').toBeLessThanOrEqual(button.width);

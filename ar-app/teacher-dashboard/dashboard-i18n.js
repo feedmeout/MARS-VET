@@ -58,7 +58,7 @@
         'dash.btn.end.aria':        { en: 'End the session',                      el: 'Τέλος του μαθήματος' },
         'dash.btn.end.title':       { en: 'Finish the session for everyone',      el: 'Τέλος του μαθήματος για όλους' },
         'dash.btn.broadcast':       { en: 'Message all',                          el: 'Μήνυμα σε όλους' },
-        'dash.btn.broadcast.aria':  { en: 'Message all teams',                    el: 'Μήνυμα σε όλες τις ομάδες' },
+        'dash.btn.broadcast.aria':  { en: 'Message all teams',                    el: 'Μήνυμα σε όλους' },
         'dash.btn.export':          { en: 'Export',                               el: 'Εξαγωγή' },
         'dash.btn.export.aria':     { en: 'Export the session data',              el: 'Εξαγωγή των δεδομένων του μαθήματος' },
         'dash.btn.researchExport':  { en: 'Research export',                      el: 'Ερευνητική εξαγωγή' },
