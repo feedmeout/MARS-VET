@@ -1904,6 +1904,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 /* --- After End: the summary ------------------------------------------- */
 .end-summary {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 16px;
     background: var(--card);
@@ -1918,6 +1919,11 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
 .end-summary[hidden] {
     display: none;
+}
+
+.end-summary-body {
+    flex: 1 1 12rem;
+    overflow-wrap: anywhere;
 }
 
 .end-summary-icon {

@@ -52,6 +52,22 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('the lesson receipt and both next steps fit at twice the text size', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('#end-session-btn').press('Enter');
+    await page.locator('.mv-dialog [data-act="ok"]').press('Enter');
+    await expect(page.locator('#end-summary-title')).toBeFocused();
+    expect(await page.locator('#end-summary').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    for (const id of ['end-open-grading', 'end-new-session']) {
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#' + id)).toBeFocused();
+        await expect(page.locator('#' + id)).toBeInViewport({ ratio: 1 });
+    }
+});
+
 test('both columns of quick messages stay readable on an enlarged phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
