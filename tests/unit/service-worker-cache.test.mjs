@@ -218,6 +218,15 @@ test('a missing ILLUSTRATION does not fail the install', () => {
     });
 });
 
+test('the first offline scene has the same answer order as the printed card', async () => {
+    // The async script escapes the parser check. Without it the card puts
+    // the right word first at every clue, and a script error reloads the scene.
+    const { state, fire } = runInstall();
+    fire();
+    await state.waited;
+    assert.ok(state.added.includes('/js/option-order.js'), 'no previous scene visit is needed');
+});
+
 test('a clean install caches both lists and activates', () => {
     const { state, fire } = runInstall();
     fire();

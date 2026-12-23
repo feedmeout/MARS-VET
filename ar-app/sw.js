@@ -164,6 +164,7 @@ const CACHE_FILES = [
     '/js/custom-scenes.js',
     '/js/ar-overlay-spec.js',
     '/js/ar-overlay.js',
+    '/js/option-order.js',
     '/js/ar-lively.js',
     '/js/ar-depth.js',
     // A teacher's scene in 3D: the object pool reads its picture. The models

@@ -126,10 +126,7 @@
          picture; the object pool reads the joined picture. -->
     <script src="js/object-pool.js"></script>
     <script src="js/scene-3d.js"></script>
-    <!-- The fixed shuffled order of a clue's answer options (the findings card).
-         async: it may not be in sw.js's precache list, and an uncached script
-         must never hold the parser; the card reads it when a clue opens and
-         keeps the authored order until it has loaded. -->
+    <!-- The findings card reads the fixed answer order when a clue opens. -->
     <script src="js/option-order.js" async></script>
     <!-- AR scene configs (self-register into window.AR_SCENES; add one per scene) -->
     <script src="js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js"></script>

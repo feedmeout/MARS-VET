@@ -97,8 +97,7 @@ test('the shipped clues: orders differ across clues, and the right option is no 
 });
 
 test('the findings card shows the options in that order and still logs the authored index', () => {
-    // async: not precached yet (sw.js), so it must never hold the parser; the
-    // card reads it when a clue opens.
+    // The card reads it when a clue opens, so it need not hold up the parser.
     assert.match(SV, /<script src="js\/option-order\.js" async><\/script>/);
     assert.match(SV, /var O = window\.MarsOptionOrder;\s*if \(!O \|\| typeof O\.permutation !== 'function'/, 'the authored order until it has loaded');
     assert.match(SV, /optionOrder\(j\.opts\.length, 'call'\)\.forEach\(function \(i\) \{/);
