@@ -559,6 +559,9 @@ MVActions.define({
     "mcToggleGradedShowAll()": function (event) {
         mcToggleGradedShowAll()
     },
+    "mcClassTabKey(event)": function (event) {
+        mcClassTabKey(event)
+    },
     "mcV2ShowTab(this.dataset.tab)": function (event) {
         mcV2ShowTab(this.dataset.tab)
     },

@@ -52,7 +52,7 @@ test('opening a class names it, brings focus to its heading and keeps the select
     await expect(title).toBeInViewport();
     await expect(tourism).toHaveAttribute('aria-current', 'true');
     await page.keyboard.press('Tab');
-    await expect(page.locator('#mc-class-tabs [role="tab"]').first()).toBeFocused();
+    await expect(page.locator('#mc-class-tabs [role="tab"][aria-selected="true"]')).toBeFocused();
     const hvac = page.locator('.mc-class-btn', { hasText: HVAC });
     await hvac.focus();
     await page.evaluate(() => mcRenderClassList());
@@ -61,6 +61,26 @@ test('opening a class names it, brings focus to its heading and keeps the select
     await expect(title).toHaveText(/HVAC/);
     await expect(title).toBeFocused();
     await expect(tourism).not.toHaveAttribute('aria-current', 'true');
+});
+
+test('section tabs keep focus when a class opens its team, session, grading or settings panel', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.mc-class-btn', { hasText: TOURISM }).press('Enter');
+    const tab = name => page.locator(`#mc-class-tabs [data-tab="${name}"]`);
+    await tab('session').press('Enter');
+    await expect(tab('session')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#mc-open-live-dashboard-btn')).toBeFocused();
+    await tab('session').focus();
+    for (const [key, name] of [['ArrowRight', 'grading'], ['End', 'settings'], ['ArrowRight', 'teams'], ['ArrowLeft', 'settings'], ['Home', 'teams']]) {
+        await page.keyboard.press(key);
+        await expect(tab(name)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(tab(name)).toBeFocused();
+        await expect(tab(name)).toHaveAttribute('aria-selected', 'true');
+        await expect(tab(name)).toHaveAttribute('aria-controls', 'mc-sub-' + name);
+        await expect(page.locator('#mc-sub-' + name)).toHaveAccessibleName(await tab(name).innerText());
+    }
 });
 
 test('on a phone a student row is about 60 px, with the team menu beside the name', async ({ page }) => {

@@ -12258,18 +12258,34 @@
                 return;
             }
             const active = mcActiveSubtab || 'teams';
+            const resume = document.activeElement?.parentElement === nav && document.activeElement.dataset.tab;
             nav.style.display = 'flex';
             nav.innerHTML = MC_CLASS_TABS.map(t => {
                 const isActive = t.id === active;
                 const label = mcV2Escape(hubT(t.key, t.label));
                 return `<button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}"`
+                    + ` id="mc-tab-${t.id}" aria-controls="mc-sub-${t.id}" tabindex="${isActive ? '0' : '-1'}"`
                     + ` class="mc-class-tab${isActive ? ' mc-class-tab--active' : ''}"`
                     + ` data-tab="${mcV2Escape(t.id)}" data-on-click="mcV2ShowTab(this.dataset.tab)">`
                     + `<span class="micon ${t.icon}" aria-hidden="true"></span>`
                     + `<span class="mc-class-tab__label">${label}</span></button>`;
             }).join('');
+            if (resume) document.getElementById('mc-tab-' + resume)?.focus();
         }
         window.mcV2RenderClassTabs = mcV2RenderClassTabs;
+
+        // Arrows move focus. Enter or Space opens the section.
+        function mcClassTabKey(event) {
+            const tabs = Array.from(document.querySelectorAll('#mc-class-tabs [role="tab"]'));
+            const i = tabs.indexOf(event.target);
+            if (i < 0) return;
+            const n = tabs.length;
+            const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[event.key];
+            if (typeof next !== 'number') return;
+            event.preventDefault();
+            tabs[next].focus();
+        }
+        window.mcClassTabKey = mcClassTabKey;
 
         // Tab click handler: make `name` the active section and show it.
         // Clicking the already-active tab just re-renders it (harmless).

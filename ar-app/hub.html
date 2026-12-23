@@ -2939,7 +2939,7 @@
                         lesson needs them: Teams · Session · Grading, then
                         Settings — each one click away, no "back" step.
                     -->
-                    <nav id="mc-class-tabs" class="mc-class-tabs" style="display: none;" role="tablist" aria-label="Class sections" data-i18n-aria-label="hub.mc.tabs.aria"></nav>
+                    <nav id="mc-class-tabs" class="mc-class-tabs" style="display: none;" role="tablist" aria-label="Class sections" data-i18n-aria-label="hub.mc.tabs.aria" data-on-keydown="mcClassTabKey(event)"></nav>
 
                     <!--
                         No-class empty-state holder. mcV2ApplyMode() shows the holder
@@ -2955,7 +2955,7 @@
                         its tab is selected; the active tab in the strip above
                         stays highlighted.
                     -->
-                    <div id="mc-sub-teams" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-teams" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-teams" style="padding: 20px 0; display: none;">
                         <!-- Roles rotate automatically each week — surfaced here so
                              teachers don't hunt for a manual reassign control.
                              Filled by mcRenderTeamsSubtab (hubT) when a class is
@@ -2974,13 +2974,13 @@
                              first, teacher assigns). Populated by MCStudentRoster. -->
                         <div id="mc-student-roster-container"></div>
                     </div>
-                    <div id="mc-sub-session" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-session" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-session" style="padding: 20px 0; display: none;">
                         <!-- Populated by mcRenderSessionSubtab() -->
                     </div>
-                    <div id="mc-sub-grading" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-grading" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-grading" style="padding: 20px 0; display: none;">
                         <!-- Populated by mcRenderGradingSubtab() -->
                     </div>
-                    <div id="mc-sub-settings" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-settings" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-settings" style="padding: 20px 0; display: none;">
                         <!-- Populated by mcRenderSettingsSubtab() -->
                     </div>
                 </section>
