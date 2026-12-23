@@ -183,7 +183,7 @@
             passport_verification: {
                 anim: 'mark', anchor: { x: 419, y: 403 }, status: 'info', order: 3,
                 mark: { w: 63, h: 49, text: { en: 'VERIFY IDENTITY', el: 'ΕΛΕΓΧΟΣ ΤΑΥΤΟΤΗΤΑΣ' }, dy: 86, rotate: -6 }, ringOff: { x: 11, y: -81 },
-                reading: { en: 'ID: passport', el: 'ΤΑΥΤ.: διαβατήριο' },
+                reading: { en: 'ID: not checked', el: 'ΤΑΥΤ.: χωρίς έλεγχο' },
                 observed: { en: 'not yet verified', el: 'χωρίς επαλήθευση' },
                 expected: { en: 'verify before key', el: 'επαλήθευση πριν το κλειδί' },
                 judge: {
@@ -237,7 +237,7 @@
             call_bell_unused: {
                 anim: 'mark', anchor: { x: 940, y: 349 }, status: 'beacon', order: 5,
                 mark: { w: 72, h: 54, text: { en: 'CALL NIGHT MGR?', el: 'ΚΛΗΣΗ ΥΠΕΥΘ. ΝΥΧΤΑΣ;' }, dx: -90, dy: -100 }, ringOff: { x: 95, y: -14 },
-                reading: { en: 'BELL: idle', el: 'ΚΟΥΔΟΥΝΙ: αδρανές' },
+                reading: { en: 'BELL: not rung', el: 'ΚΟΥΔΟΥΝΙ: δεν χτύπησε' },
                 observed: { en: 'not yet used', el: 'αχρησιμοποίητο' },
                 expected: { en: 'ring to escalate', el: 'χτύπα για κλιμάκωση' },
                 judge: {

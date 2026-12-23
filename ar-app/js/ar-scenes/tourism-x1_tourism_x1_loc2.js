@@ -170,9 +170,9 @@
                 note: {
                     term: { en: 'credited', el: 'πιστωθούν' },
                     gloss: { en: 'paid back into an account', el: 'επιστραφούν σε έναν λογαριασμό' },
-                    pre: { en: 'The €46.00 must be ', el: 'Τα €46,00 πρέπει να ' },
-                    post: { en: ' to the guest\'s card the same day.', el: ' στην κάρτα της επισκέπτριας την ίδια μέρα.' },
-                    hint: { en: 'Paid back into her account — the €46.00 must be ___ today.', el: 'Επιστρέφονται στον λογαριασμό της — τα €46,00 πρέπει να ___ σήμερα.' },
+                    pre: { en: 'If refunded today, the €46.00 will be ', el: 'Αν η επιστροφή γίνει σήμερα, τα €46,00 θα ' },
+                    post: { en: ' to her card in 5–7 working days.', el: ' στην κάρτα της σε 5–7 εργάσιμες ημέρες.' },
+                    hint: { en: 'Paid back into her account — the €46.00 will be ___ in 5–7 working days.', el: 'Επιστρέφονται στον λογαριασμό της — τα €46,00 θα ___ σε 5–7 εργάσιμες ημέρες.' },
                     options: [
                         { word: { en: 'credited', el: 'πιστωθούν' }, ok: true },
                         { word: { en: 'debited', el: 'χρεωθούν' }, ok: false, why: { en: 'debited means taken out of an account — but the €46.00 goes back onto her card.', el: 'το «χρεωθούν» σημαίνει να αφαιρεθούν από έναν λογαριασμό — όμως τα €46,00 επιστρέφουν στην κάρτα της.' } },
@@ -198,7 +198,7 @@
                     term: { en: 'valid', el: 'ισχύει' },
                     gloss: { en: 'able to be used officially', el: 'μπορεί να χρησιμοποιηθεί επίσημα' },
                     pre: { en: 'The free night is ', el: 'Η δωρεάν διανυκτέρευση ' },
-                    post: { en: ' for 12 months from the day the voucher is sent.', el: ' για 12 μήνες από την ημέρα που θα σταλεί η δωροεπιταγή.' },
+                    post: { en: ' for 12 months from the day the voucher is issued.', el: ' για 12 μήνες από την έκδοση της δωροεπιταγής.' },
                     hint: { en: 'Able to be used officially — the free night is ___ for 12 months.', el: 'Μπορεί να χρησιμοποιηθεί επίσημα — η δωρεάν διανυκτέρευση ___ για 12 μήνες.' },
                     options: [
                         { word: { en: 'valid', el: 'ισχύει' }, ok: true },

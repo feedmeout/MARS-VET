@@ -1809,6 +1809,46 @@
         },
         notFolded: 'No correction is applied. The reports, the micro-surveys and the observer\'s codes keep their ' +
             'names and their meaning.'
+    }, {
+        id: 'STORY-FACTS',
+        metric: 'what a student reads in some finding cards, decisions, pictures and pieces of the built-in ' +
+            'scenarios, and which words nine blanks of the report accept',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The facts of the built-in scenarios were compared with each other, in both languages, and where a ' +
+            'text, a finding card or a picture said another thing than the rest of its story, it was corrected. ' +
+            'Tasks, stations, clues, roles and the number of options are the same. Week 0: the Greek Narrator reads ' +
+            'the motto in English, as the report asks for it, and the ticket\'s note is the one on the picture. ' +
+            'hvac-refrigeration-01: the service is 5 months overdue (last one 8 months ago, every 3 months); the card ' +
+            'said 8. 02: 8 months overdue (14 months ago, every 6 months); the card said 14; the log on the picture ' +
+            'covers 21:45 to 02:47; the shared-responsibility option names the three-hour wait for help, in place ' +
+            'of an untrained guard whom no evidence shows. 03: the unit went in on 15 March, not six weeks ago, and ' +
+            'the picture\'s 20 cm label is no longer half covered. 04: ODU-1 can be commissioned only after its ' +
+            'pressure test and is off on the picture; the card called it commissioned and the picture showed it on. ' +
+            '05: the picture shows the spare valve\'s name and size. 06: the plan has to fit 4 days; the answer ' +
+            'said 10. tourism-01: the guest\'s ID is not checked and the bell not rung. 02: the first coffee break ' +
+            'is behind schedule by 45 minutes; the card said that it overran, and its three words changed with that. ' +
+            '05: the review rating falls from 4.7 towards 4.5; the picture\'s chart had the 4.5 above the curve. ' +
+            '06: the sponsor has one name, OLIO HELLAS, where some texts ' +
+            'said Naxos Gold; two overlaps are unresolved, where the card had four events overlap; and the best ' +
+            'option says that the ballroom holds 180 of the 235 people. The extension scenarios have a few such ' +
+            'corrections too, and a few answers to a decision no longer say more than the evidence does. Report blanks accept more: "depleted" and "depletion" (hvac-refrigeration-02), the ' +
+            'time the coffee came, 10:45 (tourism-02, in place of 09:45, which no text gave), and "olio" ' +
+            '(next to "naxos") and the deadline of the permit, 15 October (tourism-06).',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the ' +
+            'paper arms the boundary is the teacher\'s print date. A teacher\'s own copy of a scenario saved before ' +
+            'the change keeps its texts and its accepted words, while its finding cards and pictures are the new ones.',
+        detection: 'No event of its own. In finding_attempt, step cloze of the clue coffee_break_delay_log ' +
+            '(tourism-02) has other words behind choice 0, 1 and 2 after the change; the choice that is correct is ' +
+            'the same.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. A blank is graded with the words of the day it is graded, so a report ' +
+            'that said "depleted", 10:45, "olio" or 15 October before the change is right when it is graded again.'
     }],
     };
     }

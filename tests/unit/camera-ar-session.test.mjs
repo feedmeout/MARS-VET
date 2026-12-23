@@ -1454,9 +1454,9 @@ test('lively clues follow the overlay\'s rules: the role\'s clues, an open clue 
     for (const kind of ['dial', 'dust', 'debris', 'strain']) assert.ok(shownLively(p, kind) > 0, kind + ' is back on the live card');
     // The stamp reads the clue's own tag, in the student's language.
     const stampText = () => lively(p, 'stamp').querySelectorAll('text').map((t) => t.textContent);
-    assert.deepEqual(stampText(), ['OVERDUE', '8 MO']);
+    assert.deepEqual(stampText(), ['OVERDUE', '5 MO']);
     p.win.AROverlay.setLang('el');
-    assert.deepEqual(stampText(), ['ΕΚΠΡΟΘΕΣΜΟ', '8 Μ.']);
+    assert.deepEqual(stampText(), ['ΕΚΠΡΟΘΕΣΜΟ', '5 Μ.']);
 
     // Reduced motion: still poses, and the fan stays the print's own.
     const still = page({ host: 'ar-vet.web.app', role: 'critic', condition: 'AR_SYMMETRIC' });

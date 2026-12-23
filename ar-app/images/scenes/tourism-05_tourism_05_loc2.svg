@@ -207,20 +207,17 @@
       <rect width="236" height="60" fill="#0a1020"/>
       <text x="8" y="13" font-family="sans-serif" font-size="9" fill="#a0c0d8">recent trend (last 30 d)</text>
       <!-- Axis -->
-      <line x1="8" y1="50" x2="228" y2="50" stroke="#2a4060"/>
-      <line x1="8" y1="16" x2="228" y2="16" stroke="#3a1818" stroke-dasharray="2 2"/>
-      <text x="228" y="21" font-family="Courier New,monospace" font-size="9" fill="#ff6060" text-anchor="end">4.5</text>
+      <!-- the rating slides from 4.7 towards the threshold, which stands below it -->
+      <text x="8" y="26" font-family="Courier New,monospace" font-size="9" fill="#ffd040">4.7</text>
+      <line x1="30" y1="51" x2="228" y2="51" stroke="#ff6060" stroke-dasharray="4 3"/>
+      <text x="8" y="54" font-family="Courier New,monospace" font-size="9" fill="#ff6060">4.5</text>
       <!-- Polyline -->
-      <polyline points="12,22 40,24 68,26 96,28 124,30 152,34 180,38 208,42 224,46" stroke="#ffd040" stroke-width="1.5" fill="none"/>
+      <polyline points="34,23 62,24 88,26 114,28 140,30 164,33 188,37 208,41 224,45" stroke="#ffd040" stroke-width="1.5" fill="none"/>
       <g fill="#ffd040">
-        <circle cx="12" cy="22" r="2"/>
-        <circle cx="96" cy="28" r="2"/>
-        <circle cx="180" cy="38" r="2"/>
-        <circle cx="224" cy="46" r="2"/>
-      </g>
-      <!-- Arrow warning -->
-      <g transform="translate(216,42)">
-        <path d="M0 0 L8 -6 L6 -4 L10 -6 L8 0 Z" fill="#c03020"/>
+        <circle cx="34" cy="23" r="2"/>
+        <circle cx="114" cy="28" r="2"/>
+        <circle cx="188" cy="37" r="2"/>
+        <circle cx="224" cy="45" r="2"/>
       </g>
     </g>
     <!-- Review snippet -->

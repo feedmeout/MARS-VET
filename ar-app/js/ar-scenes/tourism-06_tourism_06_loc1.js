@@ -118,19 +118,19 @@
                     q: { en: 'Master schedule?', el: 'Κεντρικό πρόγραμμα;' },
                     opts: [
                         { label: { en: 'Has overlaps', el: 'Έχει επικαλύψεις' }, ok: true },
-                        { label: { en: 'Conflict-free', el: 'Χωρίς συγκρούσεις' }, ok: false, why: { en: '“Conflict-free” would mean no overlaps — but four events still overlap on the schedule.', el: 'το «Χωρίς συγκρούσεις» θα σήμαινε καμία επικάλυψη — όμως τέσσερις εκδηλώσεις ακόμη επικαλύπτονται.' } }
+                        { label: { en: 'Conflict-free', el: 'Χωρίς συγκρούσεις' }, ok: false, why: { en: '“Conflict-free” would mean no overlaps — but the schedule still lists two unresolved overlaps.', el: 'το «Χωρίς συγκρούσεις» θα σήμαινε καμία επικάλυψη — όμως το πρόγραμμα γράφει δύο άλυτες επικαλύψεις.' } }
                     ]
                 },
                 note: {
                     term: { en: 'collide', el: 'συγκρούονται' },
                     gloss: { en: 'clash, overlap in conflict', el: 'έρχονται σε αντίθεση, επικαλύπτονται' },
-                    pre: { en: 'On the master schedule, four events ', el: 'Στο κεντρικό πρόγραμμα, τέσσερις εκδηλώσεις ' },
-                    post: { en: ' with unresolved time overlaps.', el: ' με άλυτες χρονικές επικαλύψεις.' },
-                    hint: { en: 'Four events clash and overlap in time — they ___.', el: 'Τέσσερις εκδηλώσεις έρχονται σε αντίθεση και επικαλύπτονται χρονικά — αυτές ___.' },
+                    pre: { en: 'On the master schedule, some activities ', el: 'Στο κεντρικό πρόγραμμα, κάποιες δραστηριότητες ' },
+                    post: { en: ': two overlaps are still unresolved.', el: ': δύο επικαλύψεις μένουν άλυτες.' },
+                    hint: { en: 'They clash and overlap in time — some activities ___.', el: 'Έρχονται σε αντίθεση και επικαλύπτονται χρονικά — κάποιες δραστηριότητες ___.' },
                     options: [
                         { word: { en: 'collide', el: 'συγκρούονται' }, ok: true },
-                        { word: { en: 'align', el: 'ευθυγραμμίζονται' }, ok: false, why: { en: 'align means fit neatly together — but the four events overlap in time.', el: 'το «ευθυγραμμίζονται» σημαίνει ταιριάζουν αρμονικά — όμως οι τέσσερις εκδηλώσεις επικαλύπτονται χρονικά.' } },
-                        { word: { en: 'separate', el: 'διαχωρίζονται' }, ok: false, why: { en: 'separate means stay apart — but the four events run into each other.', el: 'το «διαχωρίζονται» σημαίνει μένουν χωριστά — όμως οι τέσσερις εκδηλώσεις πέφτουν η μία πάνω στην άλλη.' } }
+                        { word: { en: 'align', el: 'ευθυγραμμίζονται' }, ok: false, why: { en: 'align means fit neatly together — but two overlaps are still unresolved.', el: 'το «ευθυγραμμίζονται» σημαίνει ταιριάζουν αρμονικά — όμως δύο επικαλύψεις μένουν άλυτες.' } },
+                        { word: { en: 'separate', el: 'διαχωρίζονται' }, ok: false, why: { en: 'separate means stay apart — but two pairs of activities still overlap.', el: 'το «διαχωρίζονται» σημαίνει μένουν χωριστά — όμως δύο ζευγάρια δραστηριοτήτων επικαλύπτονται ακόμη.' } }
                     ]
                 }
             },
@@ -172,7 +172,7 @@
                     q: { en: 'Chef dietary requirements?', el: 'Διατροφικές απαιτήσεις σεφ;' },
                     opts: [
                         { label: { en: 'Conflicting needs', el: 'Αντικρουόμενες' }, ok: true },
-                        { label: { en: 'All compatible', el: 'Όλες συμβατές' }, ok: false, why: { en: '“All compatible” would mean one menu suits every chef — but the three needs pull apart.', el: 'το «Όλες συμβατές» θα σήμαινε ένα μενού για όλους τους σεφ — όμως οι τρεις ανάγκες δεν συμβιβάζονται.' } }
+                        { label: { en: 'All compatible', el: 'Όλες συμβατές' }, ok: false, why: { en: '“All compatible” would mean one shared kitchen works — but each chef needs something kept separate.', el: 'το «Όλες συμβατές» θα σήμαινε μία κοινή κουζίνα — όμως κάθε σεφ θέλει κάτι να μένει χωριστά.' } }
                     ]
                 },
                 note: {
@@ -183,7 +183,7 @@
                     hint: { en: 'They are incompatible and clash — the requirements ___.', el: 'Είναι ασύμβατες και συγκρούονται — οι απαιτήσεις ___.' },
                     options: [
                         { word: { en: 'conflict', el: 'αντικρούονται' }, ok: true },
-                        { word: { en: 'agree', el: 'συμφωνούν' }, ok: false, why: { en: 'agree means fit together easily — but no single dish meets all three needs.', el: 'το «συμφωνούν» σημαίνει ταιριάζουν εύκολα — όμως κανένα πιάτο δεν καλύπτει και τις τρεις ανάγκες.' } },
+                        { word: { en: 'agree', el: 'συμφωνούν' }, ok: false, why: { en: 'agree means fit together easily — but each chef needs separate tools or a separate area.', el: 'το «συμφωνούν» σημαίνει ταιριάζουν εύκολα — όμως κάθε σεφ χρειάζεται ξεχωριστά σκεύη ή ξεχωριστό χώρο.' } },
                         { word: { en: 'match', el: 'ταιριάζουν' }, ok: false, why: { en: 'match means are the same — but each chef needs something different.', el: 'το «ταιριάζουν» σημαίνει είναι ίδιες — όμως κάθε σεφ χρειάζεται κάτι διαφορετικό.' } }
                     ]
                 }

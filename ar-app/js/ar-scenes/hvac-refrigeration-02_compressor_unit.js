@@ -189,9 +189,9 @@
             // Maintenance log — last service 14 months ago, oil change never done.
             maintenance_log_overdue: {
                 anim: 'mark', anchor: { x: 1076, y: 410 }, status: 'info', order: 5,
-                mark: { w: 84, h: 74, text: { en: 'OVERDUE · 14 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 14 Μ.' }, dx: 20, dy: 96 }, ringOff: { x: 0, y: -118 },
-                reading: { en: 'OVERDUE 14 mo', el: 'ΕΚΠΡΟΘΕΣΜΟ 14 μ.' },
-                observed: { en: 'last service +14 mo', el: 'τελ. σέρβις +14 μ.' },
+                mark: { w: 84, h: 74, text: { en: 'OVERDUE · 8 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 8 Μ.' }, dx: 20, dy: 96 }, ringOff: { x: 0, y: -118 },
+                reading: { en: 'OVERDUE 8 mo', el: 'ΕΚΠΡΟΘΕΣΜΟ 8 μ.' },
+                observed: { en: 'last one 14 mo ago', el: 'τελ. πριν 14 μήνες' },
                 expected: { en: 'on schedule', el: 'στην ώρα του' },
                 judge: {
                     q: { en: 'Maintenance log?', el: 'Αρχείο συντήρησης;' },

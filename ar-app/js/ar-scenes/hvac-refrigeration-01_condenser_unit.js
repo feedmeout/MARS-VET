@@ -218,9 +218,9 @@
                 // ring (±58/±64 scene units) still grazed the SERVICE RECORD keep-clear
                 // and the '22 bar' readout row, and the displaced ring collided with
                 // the coil ring (the Pixel-7 RING-RING finding).
-                mark: { w: 96, h: 46, text: { en: 'OVERDUE · 8 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 8 Μ.' }, dy: 64 }, ringOff: { x: 100, y: -120 },
-                reading: { en: 'OVERDUE 8 mo', el: 'ΕΚΠΡΟΘΕΣΜΟ 8 μ.' },
-                observed: { en: 'service +8 mo', el: 'σέρβις +8 μήνες' },
+                mark: { w: 96, h: 46, text: { en: 'OVERDUE · 5 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 5 Μ.' }, dy: 64 }, ringOff: { x: 100, y: -120 },
+                reading: { en: 'OVERDUE 5 mo', el: 'ΕΚΠΡΟΘΕΣΜΟ 5 μ.' },
+                observed: { en: 'last one 8 mo ago', el: 'τελ. πριν 8 μήνες' },
                 expected: { en: 'on schedule', el: 'στην ώρα του' },
                 judge: {
                     q: { en: 'Service record status?', el: 'Κατάσταση μητρώου σέρβις;' },

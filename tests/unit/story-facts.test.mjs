@@ -1,0 +1,114 @@
+/**
+ * The texts, the finding cards and the picture of one story say the same thing.
+ *
+ * A team reads a fact in four places: on the picture, on the finding card, in a
+ * role's piece and in the options of the decision. On paper all four lie side
+ * by side, so a card that gives the months since the last service as the months
+ * overdue, or a sponsor with two names, is seen at once. What this file pins is
+ * the facts that differed once.
+ *
+ * Run via:  cd tests && node --test unit/story-facts.test.mjs
+ */
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const app = resolve(here, '..', '..', 'ar-app');
+const read = (rel) => readFileSync(join(app, rel), 'utf8');
+
+const AM = new Function('window', 'module', read('js/answer-match.js') + '\nreturn window.MARSVET_AnswerMatch;')({}, { exports: {} });
+
+const DATA = (() => {
+    const ctx = { window: {}, console };
+    vm.createContext(ctx);
+    for (const f of ['scenarios-shared.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) vm.runInContext(read(f), ctx, { filename: f });
+    return ctx.window.SCENARIOS_DATA;
+})();
+const SCENES = (() => {
+    const ctx = { window: {}, console: { log() {}, warn() {} } };
+    vm.createContext(ctx);
+    for (const f of readdirSync(join(app, 'js/ar-scenes')).filter((x) => x.endsWith('.js')).sort()) {
+        vm.runInContext(read('js/ar-scenes/' + f), ctx, { filename: f });
+    }
+    return ctx.window.AR_SCENES;
+})();
+
+const story = (id) => Object.values(DATA).flatMap((e) => e.scenarios || []).find((s) => s.id === id);
+const scene = (id, loc) => SCENES[id][loc];
+const picture = (id, loc) => read(story(id).locations[loc].sceneImage);
+/** Every text of a story that somebody reads: not its ids, and not the words a blank accepts. */
+const words = (node, key = '') => typeof node === 'string' ? [node]
+    : !node || typeof node !== 'object' || key === 'accept' ? []
+        : Object.entries(node).flatMap(([k, v]) => words(v, k));
+const blank = (id, loc, n) => story(id).locations[loc].writingTask.scaffolding.high.answers[n];
+const grade = (id, loc, n, text) => AM.gradeAgainstSpec(blank(id, loc, n), text);
+
+test('the months overdue are the months since the last service less the interval', () => {
+    for (const [id, since, every] of [['hvac-refrigeration-01', 8, 3], ['hvac-refrigeration-02', 14, 6]]) {
+        const late = since - every;
+        const placard = words(story(id)).find((s) => s.includes(`Last service: ${since} months ago`));
+        assert.ok(placard, `${id}: the placard on the service`);
+        assert.match(placard, new RegExp(`(Recommended interval: |Every )${every} months`), id);
+        const card = Object.values(scene(id, 1).visuals).find((v) => /OVERDUE/.test(JSON.stringify(v)));
+        assert.ok(card, `${id} has a card on the service`);
+        assert.equal(card.mark.text.en, `OVERDUE · ${late} MO`);
+        assert.equal(card.mark.text.el, `ΕΚΠΡΟΘΕΣΜΟ · ${late} Μ.`);
+        const read = JSON.stringify(scene(id, 1)).match(/OVERDUE \d+ mo/g);
+        assert.deepEqual([...new Set(read)], [`OVERDUE ${late} mo`], id);
+    }
+});
+
+test('the sponsor of the festival has the name on the contract, and the older name is still accepted', () => {
+    assert.match(picture('tourism-06', 1), /OLIO HELLAS/);
+    const texts = words(story('tourism-06')).concat(words(scene('tourism-06', 0)), words(scene('tourism-06', 1)));
+    assert.deepEqual(texts.filter((s) => /naxos/i.test(s)), []);
+    assert.ok(texts.some((s) => /OLIO HELLAS/.test(s)));
+    for (const [loc, n] of [[0, 6], [1, 5], [1, 6]]) {
+        assert.equal(grade('tourism-06', loc, n, 'Olio Hellas'), 'correct', `station ${loc + 1}, blank ${n}`);
+        assert.equal(grade('tourism-06', loc, n, 'Naxos Gold'), 'correct', `station ${loc + 1}, blank ${n}: as the page said before`);
+    }
+});
+
+test('the coffee due at 10:00 came at 10:45, 45 minutes behind schedule', () => {
+    const card = JSON.stringify(scene('tourism-02', 0));
+    assert.match(card, /behind schedule/);
+    assert.doesNotMatch(card, /overran|ξεπέρασε/);
+    for (const [loc, n] of [[0, 6], [0, 8], [0, 9], [1, 3]]) {
+        assert.equal(grade('tourism-02', loc, n, '10:45'), 'correct', `station ${loc + 1}, blank ${n}`);
+        assert.ok(!Object.values(blank('tourism-02', loc, n).accept).flat().some((w) => /^0?9:45$/.test(w)), 'a time no text gives');
+    }
+});
+
+test('the deadline of the sound permit is the date on the notice, and a report may give it', () => {
+    assert.match(picture('tourism-06', 0), /deadline 15 Oct/);
+    assert.equal(grade('tourism-06', 0, 8, 'Apply by 15 October'), 'correct');
+    assert.equal(grade('tourism-06', 0, 8, 'Αίτηση έως τις 15 Οκτωβρίου'), 'correct');
+});
+
+test('Week 0: the motto the report asks for is on the Greek card as the picture has it', () => {
+    const el = story('week0-ministry-01').locations[1].content;
+    assert.match(el.roleExclusiveInfo.narrator.el, /«Four voices, one story\.»/);
+    assert.match(el.narrativePerspectives.narrator.scene.el, /«Four voices, one story\.»/);
+});
+
+test('a picture shows what its card says', () => {
+    // The log on the freezer wall runs from the last normal reading to the alarm.
+    assert.match(picture('hvac-refrigeration-02', 0), /21:45 to 02:47/);
+    // A unit that waits for its pressure test does not run.
+    const roof = picture('hvac-refrigeration-04', 0);
+    assert.match(roof, />OFF</);
+    assert.doesNotMatch(roof, />ON</);
+    // The rating slides from 4.7 towards 4.5 and has not reached it: the curve
+    // falls all the way and the line of the threshold lies below it.
+    const chart = picture('tourism-05', 1).match(/recent trend[\s\S]*?<\/g>/)[0];
+    const threshold = Number(chart.match(/<line [^>]*y1="(\d+)"[^>]*stroke-dasharray/)[1]);
+    const heights = chart.match(/<polyline points="([^"]+)"/)[1].split(' ').map((p) => Number(p.split(',')[1]));
+    assert.ok(heights.length > 4 && heights.every((y, i) => i === 0 || y > heights[i - 1]), `the curve falls: ${heights}`);
+    assert.ok(heights.every((y) => y < threshold), `the threshold (${threshold}) lies below the curve: ${heights}`);
+    // The plan of the last cooling story fits four days, and nobody gives it ten.
+    assert.deepEqual(words(story('hvac-refrigeration-06')).filter((s) => /10-day|10 ημερών/.test(s)), []);
+});

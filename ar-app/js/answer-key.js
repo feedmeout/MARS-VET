@@ -216,8 +216,12 @@
     }
 
     /**
-     * A name, a code or a motto as `words` write it: "brennan" → "Brennan". In
-     * small letters where they have it so anywhere, or do not have it at all.
+     * A name or a code as `words` write it: "brennan" → "Brennan". Every word
+     * has a capital at the start of a line, a label, a quotation or beside a
+     * tick box ("Fan speed: Reduced"), so there it tells nothing: it counts
+     * inside a sentence, and anywhere for a code with a digit ("MA-45") and
+     * for a name of several words ("Guest Relations"). In small letters where
+     * the texts have it so, or do not have it at all.
      */
     function asWritten(word, words) {
         if (!words || !/[a-z]/.test(word)) return word;
@@ -226,8 +230,14 @@
         const counts = new Map();
         let m;
         while ((m = re.exec(words)) !== null) {
-            if (m[2] === word) return word;
-            counts.set(m[2], (counts.get(m[2]) || 0) + 1);
+            const form = m[2];
+            if (form === word) return word;
+            if (/\b(NO|NOT|ALL|ONLY)\b/.test(form)) continue; // stressed ("NO ice"), not a name
+            const start = m.index + m[1].length;
+            const inSentence = /[\p{L}\p{N},] $/u.test(words.slice(Math.max(0, start - 2), start));
+            const parts = form.split(' ');
+            const isName = /\d/.test(form) || (parts.length > 1 && parts.every((w) => /^\p{Lu}/u.test(w)));
+            if (inSentence || isName) counts.set(form, (counts.get(form) || 0) + 1);
         }
         return counts.size ? [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0] : word;
     }

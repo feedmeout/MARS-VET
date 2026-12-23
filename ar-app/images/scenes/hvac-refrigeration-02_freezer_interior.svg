@@ -92,7 +92,7 @@
       <text x="10" y="108">09:00 arrived</text>
     </g>
     <text x="10" y="134" font-family="sans-serif" font-size="13" fill="#c83c2a" font-weight="bold">Gap: 5 h silent</text>
-    <text x="10" y="152" font-family="sans-serif" font-size="10" fill="#555">(no alarm escalation)</text>
+    <text x="10" y="152" font-family="sans-serif" font-size="10" fill="#555">(21:45 to 02:47)</text>
   </g>
 
   <!-- Shelving (thawed_inventory_damage 45,55 -> x=540, y=440) -->
