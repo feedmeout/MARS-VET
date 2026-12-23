@@ -1295,6 +1295,23 @@ const LeaderboardSystem = {
     },
 
     /**
+     * The newest of each station, of a team's reports or of the scores that go
+     * with them. A report that goes on in a later lesson is handed in by that
+     * lesson's end too, whole: with both counted, the words of the first
+     * counted twice. An event that names no station stands by itself.
+     */
+    _newestPerStation(events) {
+        const newest = new Map();
+        events.forEach((e, i) => {
+            const at = e.data && e.data.locationIndex;
+            const station = (at === undefined || at === null) ? 'event ' + i : at;
+            const was = newest.get(station);
+            if (!was || String(e.timestamp || '') >= String(was.timestamp || '')) newest.set(station, e);
+        });
+        return Array.from(newest.values());
+    },
+
+    /**
      * Derive the 6 core LA metrics for ONE session from its raw event log.
      * Shared by the Firestore aggregation (teacher hub) and the local
      * completed-session evidence path (student progress page) so both
@@ -1319,14 +1336,14 @@ const LeaderboardSystem = {
         // so a later page load that replays the finalized doc logs again).
         // The pending doc id is the honest identity of one submission.
         const seenSubmissions = new Set();
-        const writingEvents = events.filter(e => {
+        const writingEvents = this._newestPerStation(events.filter(e => {
             if (e.eventType !== 'writing_submission') return false;
             const key = (e.data && e.data.pendingSubmissionId) || e.eventId ||
                 ('loc' + (e.data && e.data.locationIndex));
             if (seenSubmissions.has(key)) return false;
             seenSubmissions.add(key);
             return true;
-        });
+        }));
         const eventWordCount = writingEvents
             .reduce((sum, e) => sum + ((e.data && e.data.wordCount) || 0), 0);
         let wordCount = eventWordCount;
@@ -1416,11 +1433,11 @@ const LeaderboardSystem = {
         // The genuine zeros (no submission, empty template, too short) are NOT
         // excluded: they carry no flag because they were checked and earned a
         // zero, and counting them is the point of the M fix.
-        const integrationEvents = events.filter(e =>
+        const integrationEvents = this._newestPerStation(events.filter(e =>
             (e.eventType === 'cases_info_integration_validation' ||
              e.eventType === 'cases_integration_validation') &&
             !(e.data && e.data.unvalidated === true)
-        );
+        ));
         let integrationScore = null;
         if (integrationEvents.length > 0) {
             const avg = integrationEvents.reduce((sum, e) => {

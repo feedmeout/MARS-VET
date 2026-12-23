@@ -76,6 +76,7 @@ function writer({ startedMsAgo = 5000, alreadyTracked = false, la = true } = {})
     vm.createContext(ctx);
     vm.runInContext('var app = { ' + method(APP, '_noteWritingInput() {') + ' };', ctx);
     Object.assign(ctx.app, {
+        _reopenReportFromEarlierLesson() {},   // its own cases: later-lesson-report.test.mjs
         firstInputTracked: alreadyTracked,
         writingStartTime: startedMsAgo === null ? null : Date.now() - startedMsAgo,
         currentLocationIndex: 2,

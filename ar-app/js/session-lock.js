@@ -499,6 +499,7 @@ const SessionLock = {
         if (!ctx || !ctx.teamId) return false;
         this.teardownPendingListener();
         this._pendingListenerCtx = ctx;
+        this._pendingRead = false;
         // Armed late rather than skipped. app.js boots at readyState
         // 'interactive', before this module's DOMContentLoaded init() has its
         // database, so a returning student (every reload, every return from
@@ -575,10 +576,36 @@ const SessionLock = {
                             if (typeof cb.onRemoved === 'function') cb.onRemoved(docId, data);
                         }
                     });
+                    if (isInitial) this._notePendingRead();
                 },
-                (err) => console.warn('[SessionLock] pending listener error:', err)
+                (err) => {
+                    console.warn('[SessionLock] pending listener error:', err);
+                    this._notePendingRead();
+                }
             );
         return true;
+    },
+
+    /**
+     * The first snapshot tells the app which reports the team sent itself. Has
+     * it still to come? False too where no listener was asked for.
+     */
+    pendingUnread() {
+        return !!this._pendingListenerCtx && !this._pendingRead;
+    },
+
+    /** Resolves when it has come, or after `wait` ms without it. */
+    whenPendingRead(wait) {
+        if (!this.pendingUnread()) return Promise.resolve();
+        return new Promise((done) => {
+            this._pendingWaiting = (this._pendingWaiting || []).concat(done);
+            setTimeout(done, wait);
+        });
+    },
+
+    _notePendingRead() {
+        this._pendingRead = true;
+        (this._pendingWaiting || []).splice(0).forEach((done) => done());
     },
 
     teardownPendingListener() {

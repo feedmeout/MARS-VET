@@ -7946,6 +7946,13 @@
             catch (e) { console.warn('[hub] attention rail refresh failed:', e); }
         }
 
+        /** No lesson of the open class: the hidden line states none, and the next start is announced. */
+        function mcForgetAnnouncedState() {
+            _mcLastAnnouncedState = null;
+            const live = document.getElementById('mc-session-state-live');
+            if (live) live.textContent = '';
+        }
+
         function mcUpdateSessionUI() {
             mcSyncAttnRail();
             mcRefreshAttnRail();
@@ -7996,7 +8003,7 @@
                     ? _staleLockedHTML()
                     : `<p style="color: var(--text-light);">${hubT('hub.mc.session.none', 'No active session. Start a session below.')}</p>`)
                     + mcOneLiveNoteHtml(_selectedClass);
-                _mcLastAnnouncedState = null;
+                mcForgetAnnouncedState();
                 if (activeControls.contains(document.activeElement)) {
                     const box = document.getElementById('mc-session-status-box');
                     if (box && typeof box.focus === 'function') box.focus();
@@ -8014,7 +8021,7 @@
                     : new Date(currentSession.startTime).getTime() + (currentSession.durationMs || 0);
                 if (Number.isFinite(_lockedTs) && (Date.now() - _lockedTs) > STALE_LOCK_MS) {
                     statusContent.innerHTML = _staleLockedHTML();
-                    _mcLastAnnouncedState = null;
+                    mcForgetAnnouncedState();
                     if (activeControls.contains(document.activeElement)) {
                         const box = document.getElementById('mc-session-status-box');
                         if (box && typeof box.focus === 'function') box.focus();

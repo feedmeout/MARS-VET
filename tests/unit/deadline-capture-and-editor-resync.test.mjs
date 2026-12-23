@@ -119,6 +119,7 @@ function lockRun({ lockedAt, endTime, state, endedReason, liveStartTimeMs, durat
             // keeps the marker's contents genuinely under test.
             _recordLiveSessionEnded: liftMethod(APP, '_recordLiveSessionEnded'),
             _isPausedLock: liftMethod(APP, '_isPausedLock'),
+            _endedByItsClock: liftMethod(APP, '_endedByItsClock'),
             // The end's capture, now its own method (any page, any clock).
             _captureAtLessonEnd: liftMethod(APP, '_captureAtLessonEnd'),
             _isDemoMode: () => false,
@@ -134,7 +135,7 @@ function lockRun({ lockedAt, endTime, state, endedReason, liveStartTimeMs, durat
     return calls;
 }
 
-const START = 1755000000000;             // an arbitrary fixed teacher epoch
+const START = Date.now() - 12 * 60 * 1000;   // the lesson runs: a pause is one only until its time is up
 const DURATION = 40 * 60 * 1000;
 const iso = (ms) => new Date(ms).toISOString();
 
@@ -268,16 +269,31 @@ test('a lock with no doc still records the ending', () => {
     assert.ok(lastLockStore.get('marsvet-live-session-ended'));
 });
 
-test('the deadline comparison uses only teacher-side timestamps', () => {
+test('the deadline comparison goes by the teacher\'s times, and by the device\'s clock only where nobody ended the lesson', () => {
     // A student tablet skewed hours ahead must not lose its class's data, nor
-    // manufacture a capture on a manual lock. Date.now() has no place here.
+    // take a teacher's End for the clock's. Its own clock has a say only where
+    // the teacher's record holds no end: a pause that nobody undid, or a lesson
+    // left active, once its time is up.
     const body = code(APP);
     const at = body.indexOf('_lockOutLiveSession(lockedDoc) {');
     assert.ok(at > 0);
     const region = body.slice(at, body.indexOf('showExpirationModal', at));
-    assert.ok(!/Date\.now\(\)/.test(region), 'no device clock in the comparison');
-    assert.match(region, /lockedDoc\.lockedAt \|\| lockedDoc\.endTime/);
-    assert.match(region, /Number\(lockedDoc\.liveStartTimeMs\) \+ Number\(lockedDoc\.durationMs\)/);
+    assert.ok(!/Date\.now\(\)/.test(region), 'no device clock in the lock-out');
+    assert.match(region, /const atDeadline = this\._endedByItsClock\(lockedDoc\);/);
+    const END = START + DURATION, HOUR = 60 * 60 * 1000, MINUTE = 60 * 1000;
+    const byItsClock = (deviceNow, doc) => {
+        const now = Date.now;
+        Date.now = () => deviceNow;
+        try { return liftMethod(APP, '_endedByItsClock').call({}, doc && { liveStartTimeMs: START, durationMs: DURATION, ...doc }); } finally { Date.now = now; }
+    };
+    const pause = { state: 'locked', lockedAt: iso(START + MINUTE) };
+    assert.equal(byItsClock(END - 3 * HOUR, { state: 'locked', lockedAt: iso(END) }), true, 'a slow device: the lock at the deadline is the end');
+    assert.equal(byItsClock(END + 3 * HOUR, { state: 'ended', endTime: iso(START + MINUTE) }), false, 'a fast one: the teacher\'s End stays an End');
+    assert.equal(byItsClock(END + 3 * HOUR, { state: 'ended', endedReason: 'superseded', endTime: iso(START + MINUTE) }), false, 'and a lesson that another one replaced files nothing');
+    assert.equal(byItsClock(END - MINUTE, pause), false, 'a pause');
+    assert.equal(byItsClock(END, pause), true, 'which nobody undid');
+    assert.equal(byItsClock(END, { state: 'active' }), true, 'no teacher\'s page was open to lock it');
+    assert.equal(byItsClock(END, null), false);
 });
 
 test('the snapshot handler passes the locking doc down', () => {

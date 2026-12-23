@@ -432,6 +432,12 @@ test('a lesson: sign-ins, a team, role claims, the live draft, a report, its gra
 // the page said "All your work has been automatically saved". Back from AR
 // before End graded once but left the team draft's submitted flag unset.
 
+/** Start the lesson of the open class. */
+async function startLesson(hub) {
+    await hub.getByRole('button', { name: /Start Session/ }).click();
+    await expect(hub.locator('#mc-session-message')).toHaveText('Session started — students join automatically.', { timeout: 20_000 });
+}
+
 /** A class of one team (Recorder, Navigator), the lesson started, both on Station 1. */
 async function lessonOnStation(browser, className, { subject, track, scenario, recorderInit } = {}) {
     await seedTeacher(TEACHER);
@@ -457,8 +463,7 @@ async function lessonOnStation(browser, className, { subject, track, scenario, r
     const team = (await emu.listDocs('teams'))[0];
     await classTab(hub, 'Session').click();
     if (scenario) await hub.locator('#mc-session-scenario-select').selectOption(scenario);
-    await hub.getByRole('button', { name: /Start Session/ }).click();
-    await expect(hub.locator('#mc-session-message')).toHaveText('Session started — students join automatically.', { timeout: 20_000 });
+    await startLesson(hub);
 
     const phone = { viewport: { width: 412, height: 915 } };
     const recorderContext = await emulatorContext(browser, phone);
@@ -528,15 +533,47 @@ async function teacherEnds(hub) {
     await expect(hub.locator('#mc-session-message')).toContainText('Session ended.', { timeout: 20_000 });
 }
 
-/** The team's report for Station 1 reached the team draft, the events and Grading, once. */
-async function reportHandedIn(hub, team, scen = 'hvac-refrigeration-01') {
+/** The running lesson's time is up in `seconds`, as if it had begun earlier; `phones`, in the app, have heard. */
+async function timeIsUpIn(hub, seconds, phones) {
+    const { id, durationMs } = (await emu.listDocs('classSessions')).find((d) => d.state === 'active');
+    const ends = Date.now() + seconds * 1000;
+    await hub.evaluate(([lesson, liveStartTimeMs]) => firebase.firestore().collection('classSessions').doc(lesson).update({ liveStartTimeMs }),
+        [id, ends - durationMs]);
+    for (const page of phones) {
+        await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null') || {}).endMs),
+            { timeout: 15_000 }).toBe(ends);
+    }
+    return ends;
+}
+
+/** The class's next lesson, with the same scenario: the phones go into it by themselves. */
+async function startNextLesson(hub, phones) {
+    await classTab(hub, 'Session').click();
+    await startLesson(hub);
+    for (const page of phones) {
+        await expect(page.locator('#session-expired-modal')).toHaveCount(0, { timeout: 30_000 });
+        await expect(page.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    }
+}
+
+/** The team was last here a week ago: its record of who was there (teamSeats) says so. */
+async function aWeekLater(team, scen) {
+    const path = `teamSeats/${team.id}__${scen}`;
+    const record = await emu.readDoc(path);
+    const before = (t) => new Date(Date.parse(t) - 7 * 24 * 60 * 60 * 1000);
+    const beats = Object.fromEntries(Object.entries(record.beats).map(([role, t]) => [role, before(t)]));
+    await emu.setDoc(path, { ...record, firstAt: before(record.firstAt), beats });
+}
+
+/** The team's report for Station 1 reached the team draft, the events and Grading, once (or once a lesson: `times`). */
+async function reportHandedIn(hub, team, scen = 'hvac-refrigeration-01', times = 1) {
     await expect.poll(async () => {
         const d = await emu.readDoc(`teamDrafts/${team.id}__${scen}__loc0`);
         return d && { submitted: d.submitted === true, text: /worn and torn/.test(String(d.text || '')) };
     }, { timeout: 45_000, message: 'the team draft is marked submitted' }).toEqual({ submitted: true, text: true });
     await expect.poll(async () => (await emu.listDocs('events'))
         .filter((e) => e.eventType === 'writing_submission' && (e.data || {}).locationIndex === 0).length,
-    { timeout: 45_000, message: 'one writing_submission' }).toBe(1);
+    { timeout: 45_000, message: 'one writing_submission a lesson' }).toBe(times);
     await classTab(hub, 'Grading').click();
     const card = hub.locator('#mc-pending-submissions > div', { hasText: team.name });
     await expect(async () => {
@@ -552,6 +589,20 @@ test('the lesson ends with the Recorder in the AR view: the drafted report is ha
     await draftAndBack(recorder);
     await intoAR(recorder);
     await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+});
+
+test('the lesson\'s time runs out with the Recorder in the AR view: the phone goes back to the app and hands the drafted report in, once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, team } = await lessonOnStation(browser, 'Flow 1b2');
+    await draftAndBack(recorder);
+    const ends = await timeIsUpIn(hub, 40, [recorder]);
+    await intoAR(recorder);
+    expect(Date.now(), 'the AR view opened in the lesson').toBeLessThan(ends);
+    await hub.waitForTimeout(ends - Date.now());
+    await hub.evaluate(() => lockClassSession({ silent: true }));   // as the hub's own timer does
+    await recorder.waitForURL(/index\.html/, { timeout: 15_000 });
+    await expect(recorder.locator('#session-expired-modal')).toBeVisible({ timeout: 20_000 });
     await reportHandedIn(hub, team);
 });
 
@@ -1154,6 +1205,151 @@ test('finding 7: a reload during the teacher\'s pause keeps the pause screen; Un
     await navigator.reload();
     await expect(navigator.locator('#session-expired-modal')).toBeVisible({ timeout: 20_000 });
     await expect(paused(navigator)).toHaveCount(0);
+});
+
+test('a lesson paused and never unlocked: when its time is up, the report is handed in, once', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2h2');
+    await writeDraft(recorder);
+    const ends = await timeIsUpIn(hub, 30, [recorder, navigator]);
+    await hub.evaluate(() => lockClassSession({ silent: true }));   // the live page's Lock, without its question
+    const paused = (p) => p.locator('#session-expired-modal[data-kind="paused"]');
+    for (const p of [recorder, navigator]) await expect(paused(p)).toBeVisible({ timeout: 20_000 });
+    expect((await emu.listDocs('events')).filter((e) => e.eventType === 'writing_submission'), 'a pause hands nothing in').toHaveLength(0);
+    for (const p of [recorder, navigator]) await expect(paused(p)).toHaveCount(0, { timeout: 60_000 });
+    expect(Date.now(), 'the pause lasted as long as the lesson').toBeGreaterThanOrEqual(ends);
+    for (const p of [recorder, navigator]) await expect(p.locator('#session-expired-modal')).toBeVisible();
+    await reportHandedIn(hub, team);
+});
+
+// A class of two hours: the end of the first lesson hands in what the Recorder
+// had drafted, and the next lesson goes on with the same scenario. What was
+// added there reached neither the teammates nor the teacher unless the Recorder
+// pressed Submit.
+test('a class goes on with the scenario in a second lesson, and a third on a phone opened anew: what the Recorder adds reaches the Navigator, and each end hands the whole report in', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2j');
+    const fields = (page) => page.locator('#structured-response input.template-field');
+    await writeDraft(recorder);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+
+    await startNextLesson(hub, [recorder, navigator]);
+    for (const page of [navigator, recorder]) {
+        await page.locator('#writing-task-btn').click();
+        await expect(page.locator('#writing-screen')).toHaveClass(/active/);
+    }
+    await expect(fields(recorder).nth(5)).toHaveValue('worn and torn');
+    await fields(recorder).nth(3).fill('from the second lesson');
+    await expect(fields(navigator).nth(3)).toHaveValue('from the second lesson', { timeout: 20_000 });
+    await expect(fields(navigator).nth(5)).toHaveValue('worn and torn');
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, 'hvac-refrigeration-01', 2);
+    await gradedWith(hub, team, ['from the second lesson']);
+
+    await recorder.reload();
+    await startNextLesson(hub, [recorder, navigator]);
+    await recorder.locator('#writing-task-btn').click();
+    await expect(fields(recorder).nth(3)).toHaveValue('from the second lesson');
+    await fields(recorder).nth(4).fill('from the third lesson');
+    await recorder.locator('#writing-screen .back-btn').click();
+    await expect(recorder.locator('#ar-screen')).toHaveClass(/active/);
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, 'hvac-refrigeration-01', 3);
+    await gradedWith(hub, team, ['from the second lesson', 'from the third lesson']);
+});
+
+// The same a week later, with the Recorder on another device (a school's
+// tablets) and the last to come, and away in the third lesson, so that a teammate
+// writes. The form came up blank, and the first answer typed there replaced the
+// team's report; the pen passed to the teammate before the Recorder was in; and
+// the end moved a teammate's phone on to the next station.
+test('the second lesson on another tablet, and a third with the Recorder away: whoever writes finds the team\'s answers, and each end hands the whole report in', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const scen = 'hvac-refrigeration-01';
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2k');
+    const fields = (page) => page.locator('#structured-response input.template-field');
+    const openReport = async (page) => {
+        await page.locator('#writing-task-btn').click();
+        await expect(page.locator('#writing-screen')).toHaveClass(/active/);
+        await expect(fields(page).nth(0)).toHaveValue('answer 1', { timeout: 20_000 });
+        await expect(fields(page).nth(5)).toHaveValue('worn and torn');
+    };
+    await writeDraft(recorder, { all: true });
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+    await recorder.context().close();
+
+    await aWeekLater(team, scen);
+    await navigator.reload();
+    const tablet = await studentSignIn(await emulatorContext(browser, { viewport: { width: 820, height: 1180 } }), STUDENTS[0]);
+    await expect(tablet.locator('#role-select')).toHaveValue('recorder', { timeout: 30_000 });
+    await startNextLesson(hub, [navigator]);
+    await openReport(navigator);
+    await navigator.waitForTimeout(3_000);
+    await expect(tablet.locator('#start-btn')).toBeEnabled({ timeout: 20_000 });
+    await tablet.locator('#start-btn').click();
+    await expect(tablet.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    // Its report is with the teacher: both can go on to Station 2.
+    for (const page of [tablet, navigator]) await expect(page.locator('#next-location-btn')).toBeEnabled({ timeout: 20_000 });
+    await openReport(tablet);
+    await fields(tablet).nth(3).fill('from the second lesson');
+    await expect(fields(navigator).nth(3)).toHaveValue('from the second lesson', { timeout: 20_000 });
+    await expect(fields(navigator).nth(0)).toHaveValue('answer 1');
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, scen, 2);
+    await gradedWith(hub, team, ['answer 1', 'from the second lesson']);
+
+    await tablet.context().close();
+    await aWeekLater(team, scen);
+    await startNextLesson(hub, [navigator]);
+    // The 90 s the Recorder has to come, shortened on the phone; the record's
+    // silence, which the rules check, is a week.
+    await navigator.evaluate(() => { window.DecisionSystem = { RECORDER_QUIET_MS: 1_000 }; });
+    await openReport(navigator);
+    await expect(navigator.locator('#writing-seat-note')).toBeVisible({ timeout: 40_000 });
+    await expect(fields(navigator).nth(3)).toHaveValue('from the second lesson');
+    await fields(navigator).nth(4).fill('from the third lesson');
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team, scen, 3);
+    await gradedWith(hub, team, ['answer 1', 'from the second lesson', 'from the third lesson']);
+});
+
+// A report the team sent itself is final once its Undo has passed, and the
+// server keeps it as it was. Opened again in the second lesson, it was left in the
+// team's record as a draft that no end handed in.
+test('a report the team sent itself stays as it was sent, whatever is typed in it in a second lesson', async ({ browser }) => {
+    test.setTimeout(420_000);
+    const scen = 'hvac-refrigeration-01';
+    const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2l');
+    const openedAnew = async () => {
+        await recorder.reload();
+        await recorder.getByRole('button', { name: 'Continue', exact: true }).click();
+        await expect(recorder.locator('#ar-screen')).toHaveClass(/active/, { timeout: 30_000 });
+    };
+    await writeDraft(recorder, { all: true });
+    await recorder.locator('#submit-btn').click();
+    await recorder.locator('.ms-submit-review').getByRole('button', { name: 'Submit response', exact: true }).click();
+    await expect.poll(async () => ((await emu.readDoc(`pendingSubmissions/${team.id}__${scen}__loc0`)) || {}).status,
+        { timeout: 60_000 }).toBe('final');
+    await teacherEnds(hub);
+    await reportHandedIn(hub, team);
+
+    await startNextLesson(hub, [recorder, navigator]);
+    await openedAnew();
+    await recorder.locator('#writing-task-btn').click();
+    const field = recorder.locator('#structured-response input.template-field').nth(3);
+    await expect(field).toHaveValue('answer 4');
+    await field.fill('from the second lesson');
+    await expect.poll(() => recorder.evaluate(() => /from the second lesson/.test(localStorage.getItem('marsvet-responses') || '')),
+        { timeout: 15_000, message: 'the phone keeps it' }).toBe(true);
+    await openedAnew();
+    await teacherEnds(hub);
+    await expect(recorder.locator('#session-expired-modal')).toBeVisible({ timeout: 30_000 });
+    await recorder.waitForTimeout(3_000);
+    await reportHandedIn(hub, team);
+    expect(await draftText(team, scen), 'the team has it as it was sent').toMatch(/answer 4/);
+    await gradedWith(hub, team, ['answer 4'], ['from the second lesson']);
 });
 
 test('findings 8 and 9: End from the live dashboard counts the team that played, and Open grading shows its report', async ({ browser }) => {

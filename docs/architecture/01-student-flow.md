@@ -387,13 +387,17 @@ Start runs `enterAfterTeamSetup()` (app.js):
    teacher's Lock before the clock's end (`_isPausedLock`, the teacher's own
    times) is a pause: the page reads "Class paused" and the marker carries
    `midLesson`, so the AR page's guard says the same; if the teacher then
-   ends the lesson, the page and the marker move on to "Session Complete"
-   (seam `LOCK-IS-A-PAUSE`).
+   ends the lesson, or its time runs out (`_pauseWatch`), the page and the marker
+   move on to "Session Complete", with the end's capture (seam
+   `LOCK-IS-A-PAUSE`). A page loaded again in the pause keeps
+   `marsvet-active-scenario`, so Unlock takes the student back to their station.
+   A device that was in the AR view, or had the app closed, as the lesson's time
+   ran out takes the lock-out when it is back (`_lessonEndMissed`).
    `_followClassAfterLockout` (app.js) keeps a `classSessions` listener
    alive so a teacher Unlock re-admits.
 3. **`ended-stale`** — an 'active' doc past its clock (teacher tab closed
    before auto-lock) shows the "Session ended" waiting room with a
-   check-your-device-clock hint.
+   check-your-device-clock hint, on a device that was not in that lesson.
 4. **Revision (class)** — any `state:'revision'` doc opens free untimed
    browsing.
 5. **Revision (per student)** — `_courseComplete()` (app.js) is true for
@@ -661,7 +665,8 @@ when `ConditionSystem.getCondition()` returns one).
   `marsvet-local-session-window` and `marsvet-live-session-ended` → a
   "Session Complete" page plus
   `window.MARSVET_SESSION_OVER=true` (which `decision-system`'s submit check
-  and `la-module.logEvent` consult). It also follows the linked `classSessions`
+  and `la-module.logEvent` consult), and back to `index.html` by itself when the
+  lesson's time ran out on the page. It also follows the linked `classSessions`
   doc, so a teacher Lock or End mid-clock `location.replace`s the student into
   `index.html` and the standard lockout.
 - **Exits all use `location.replace`** (`leaveViewer`, scene-viewer.html):
@@ -893,8 +898,11 @@ line, with the button to write unchanged.
   watcher's Submit is relabelled Continue and just advances.
 - The report is untimed (owner's test of 7 Dec 2026, second round, seam
   `REPORT-UNTIMED`): the team writes for as long as it needs, and the lesson
-  clock ends the lesson, sending a report in progress
-  (`SessionTimer.autoSubmitWriting`). `showWritingTask` starts no
+  clock ends the lesson, sending every report in progress
+  (`_handInAtTheEnd`, app.js). In a later lesson with the same scenario
+  the team goes on at the same station and writes on in the report that end
+  handed in, which is sent again once something is added (seam `LATER-LESSON-REPORT`,
+  [04-collab-realtime.md](04-collab-realtime.md)). `showWritingTask` starts no
   `WritingTaskTimer` and drops a deadline a tab parked before the change.
   Until then a per-task timer ran the Integrated Output phase (5 min, 30 s a
   blank on a long form) and auto-submitted on expiry.
@@ -907,7 +915,7 @@ delegates to `_submitWritingTaskInner` (app.js), which runs, in order:
 | Revision refusal | `_revisionReadOnly()` refuses the submit and shows the revision notice |
 | Auto-submit dedupe | an auto-submit for a location already in `_submittedLocations` is skipped; a manual re-submit is still allowed. The re-entry guard for a submit already in flight is `_submitting`, in `submitWritingTask` (app.js) |
 | Completed-scenario refusal | a finished scenario cannot be re-submitted |
-| Non-writer advance | watchers continue without submitting |
+| Non-writer advance | watchers continue without submitting; the lesson's end moves nobody on (seam `END-STAYS-AT-STATION`) |
 | Hotspot observation gate | manual submits blocked while `ARHotspots.getObservationState()` reports `total > 0 && !complete` (a location with no hotspots never blocks); logged via `LA.logHotspotSubmissionBlocked`. Auto-submit bypasses it so end-of-phase data is still captured |
 | `SessionLock.canSubmit()` | a locked session refuses manual submits, logs the attempt, and lets the timer's deadline capture through |
 | Empty-submission gate | reads live `<input>`s (`_getWritingResponseStats`), not serialized prose; logs `empty_submission_blocked`. Auto-submit bypasses it |
@@ -1168,6 +1176,7 @@ to localStorage.
 | `marsvet-entered` | login page / gate / demo | passed the student login gate in the current tab |
 | `marsvet-demo-mode` | `demo.html` | per-tab demo flag; drives `demo-mode.js` injection |
 | `marsvet-teacher-entered` | demo bootstrap | passes the hub gate in demo |
+| `marsvet-seat-entry` | `js/recorder-seat.js` | when the device entered the scenario in the running lesson |
 
 ### localStorage (per device/browser)
 
@@ -1176,7 +1185,7 @@ to localStorage.
 | Identity & consent | `marsvet_research_consent`, `marsvet_guest_mode`, `marsvet-student-id`, `marsvet-participant-id`, `marsvet_pseudonymised_ids`, `marsvet-owner-uid`, `mars-vet:tour-seen-v1` |
 | Team & class | `marsvet-team`, `marsvet-team-name`, `marsvet-active-class-session`, `marsvet-condition`, `marsvet-condition-assignments`, `marsvet-current-week`, `marsvet-deliberation-seconds`, `marsvet-class-info-mode` (the specialization lives inside the `marsvet-team` blob; nothing writes a `marsvet-specialization` key) |
 | Session clocks & locks | `marsvet-live-cache`, `marsvet-live-session-ended`, `marsvet-local-session-window`, `marsvet-session-timer`, `marsvet-station-clock` |
-| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
+| Progress & work | `marsvet-active-scenario`, `marsvet-completed-scenarios`, `marsvet-responses`, `marsvet-response-times`, `marsvet-submitted-<draft id>`, `marsvet-end-capture-<draft id>`, `marsvet-reopened-<draft id>`, `marsvet-seats`, `marsvet:findings:<key>`, `mvet:tapped:<locationKey>`, `la_session_*`, `marsvet_questionnaire_done` |
 | Prefs & ops | `marsvet_language`, `marsvet-font-scale`, `marsvet-disable-gate`, `marsvet-debug` |
 | Offline queues | `marsvet-erasure-queue`, `marsvet-fb-offline-queue`, `marsvet_questionnaire_queue`, `marsvet-paper-micro-surveys` |
 | Demo | `__fakefs`, `marsvet-demo-touched` |

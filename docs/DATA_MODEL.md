@@ -542,7 +542,8 @@ The transactional 30 s team-undo window.
   fieldCount?, checkCount?})` (`_publishDraft`; `fields`/`checks` mirror the
   structured template per input). On a successful submit the acting writer overwrites
   with the finalized shape adding `submitted:true, wordCount, integrationScore,
-  submittedByRole, submittedAt, teamMetrics?` (`_syncTeamSubmission`). An in-window Undo
+  submittedByRole, submittedAt, teamMetrics?` (`_syncTeamSubmission`) and keeping the
+  template's `fields`/`checks`, so another device can go on with the report. An in-window Undo
   merges `{submitted:false, wordCount:0, retractedAt, updatedAt}`
   (`_retractTeamSubmission`).
 - **Readers**: teammates' read-only mirrored form via an `onSnapshot` on the same doc;

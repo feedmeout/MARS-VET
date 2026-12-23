@@ -311,7 +311,8 @@ Key behaviours, all in `ar-app/hub.html`:
 - **The end of the lesson's time.** Every student's device goes by the lesson's
   own clock (`liveStartTimeMs + durationMs`): at its end the device hands in the
   open report as it stands and stays locked, whatever the doc's state says. A
-  Lock before it is a pause, which Unlock ends; after it Unlock opens nothing.
+  Lock before it is a pause, which Unlock ends; after it Unlock opens nothing,
+  and a pause that nobody ended hands the reports in then, as End does.
   `AppState.lessonTimeIsUp(session)` answers for both teacher pages: the hub's
   Session tab and the live dashboard's badge then say "Time is up" in place of
   "Locked", the dashboard's Unlock goes, and the attention queue raises no

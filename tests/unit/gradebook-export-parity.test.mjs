@@ -43,6 +43,7 @@ const { computeTeamGradeMetrics, calculateGreekGrade } = (() => {
     const parts = [
         fnOf(TD, 'calculateGreekGrade'),
         fnOf(TD, 'wordCountForSubmission'),
+        fnOf(TD, 'newestReports'),
         // The fix factored the per-scenario station count out of the metric
         // function. Lifted too, so the suite exercises the real collaborator
         // instead of a stub that could drift from it.
@@ -204,6 +205,15 @@ test('a submission with no stored wordCount is recounted, not scored zero', () =
     assert.equal(m.writingScore, 100, 'recounted from the typed text');
     assert.equal(oldExportGrade(data)[0].grade < m.grade, true,
         'the raw-field read scored it as zero words');
+});
+
+test('a report that goes on in a second lesson is one report, the newest', () => {
+    const at = (timestamp, words) => ({ ...submission(0, words), timestamp });
+    const both = [sess('S001', [at('2026-12-01T09:40:00Z', 50)]), sess('S001', [at('2026-12-08T09:40:00Z', 150)])];
+    const m = computeTeamGradeMetrics(both)[0];
+    assert.equal(m.submissionCount, 1);
+    assert.equal(m.writingScore, 100, 'its 150 words, and not 100 on average');
+    assert.deepEqual(computeTeamGradeMetrics([...both].reverse())[0].writingScore, 100);
 });
 
 test('both surfaces call the one function — no second copy of the maths', () => {

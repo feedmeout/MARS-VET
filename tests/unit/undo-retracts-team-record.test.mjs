@@ -59,6 +59,7 @@ function device({ submitted = [], noFirebase = false, failWrite = false } = {}) 
     };
     const src = [
         method(APP, '_retractTeamSubmission'),
+        method(APP, '_forgetReportSent'),
         method(APP, '_writingSubmitKeyFor'),
         method(APP, '_teamDraftIdFor'),
         method(APP, '_draftWriterUid'),

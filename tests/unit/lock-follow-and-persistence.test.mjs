@@ -41,7 +41,7 @@ const app = (() => {
     return new Function(`return ({ ${body} });`)();
 })();
 
-function landing({ cacheActive }) {
+function landing({ cacheActive, paused = false, missed = null }) {
     const calls = { rearm: 0, cleared: 0, load: 0 };
     const ctx = {
         ...app,
@@ -50,6 +50,8 @@ function landing({ cacheActive }) {
         _readActiveScenario: () => ({ scenarioId: 'week-1', locationIndex: 1 }),
         _isSessionActive: () => false,          // shared clocks never persist here
         _liveCacheStillActive: () => cacheActive,
+        _restoredLockIsPause: () => paused,
+        _lessonEndMissed: () => missed,
         _clearActiveScenario: () => { calls.cleared++; },
         _rearmLiveFollowAfterNavigation: () => { calls.rearm++; },
         _mayRunScenario: () => true,
@@ -73,6 +75,18 @@ test('case 2: a stale pointer is still cleared, not followed', () => {
     const calls = landing({ cacheActive: false });
     assert.equal(calls.cleared, 1);
     assert.equal(calls.rearm, 0, 'no lesson, nothing to follow');
+});
+
+test('case 2a: a page loaded again in the teacher\'s pause keeps its station', () => {
+    // Unlock took the student to Station 1, and an End from the pause handed
+    // no report in: the phone no longer knew where it had been.
+    const calls = landing({ cacheActive: false, paused: true });
+    assert.equal(calls.cleared, 0);
+    assert.equal(calls.load, 0);
+});
+
+test('case 2a: and so does a page opened after a lesson whose end the device missed', () => {
+    assert.equal(landing({ cacheActive: false, missed: { sessionId: 'session_1' } }).cleared, 0);
 });
 
 test('case 2b: explicit entry RESETS the seeded follow, so Continue still admits', () => {

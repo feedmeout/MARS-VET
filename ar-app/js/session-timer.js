@@ -446,8 +446,13 @@ const SessionTimer = {
         this.warnings.expiredShown = true;
         this.stop();
 
-        // Auto-submit any current writing
-        this.autoSubmitWriting();
+        // Auto-submit any current writing, and what was written and left
+        // unsent at another station (app.js _handInAtTheEnd).
+        const app = window.app;
+        const capture = () => this.autoSubmitWriting();
+        let asking;
+        if (app && typeof app._handInAtTheEnd === 'function') asking = app._handInAtTheEnd(capture);
+        else capture();
 
         // Close the phase log for the station the team was on when the
         // clock ran out. Nothing else does: PhaseTimer.endLocation() is
@@ -461,12 +466,15 @@ const SessionTimer = {
         }
 
         // Log expiration. An End before the deadline carries its reason, so
-        // the data can tell it from the clock running out.
-        if (window.LA && window.LA.isActive) {
-            const data = { timestamp: new Date().toISOString() };
-            if (reason) data.reason = reason;
-            window.LA.logEvent('session_expired', data);
-        }
+        // the data can tell it from the clock running out. On a page that has
+        // only just opened (back from the AR view, a reload) the hand-in
+        // starts the log, once the team's record has answered.
+        const data = { timestamp: new Date().toISOString() };
+        if (reason) data.reason = reason;
+        const logs = () => !!(window.LA && window.LA.isActive);
+        const log = () => { if (logs()) window.LA.logEvent('session_expired', data); };
+        if (asking && !logs()) asking.then(log);
+        else log();
 
         this.showExpirationModal();
     },
@@ -540,9 +548,25 @@ const SessionTimer = {
             hasContent = !!(textarea && textarea.value.trim());
         }
 
+        // On a teammate's writing page stands the Recorder's text, theirs to
+        // hand in. The end leaves the page as it is: it used to save that text
+        // as the teammate's own and move the device on to the next station, or
+        // at the last one say "One report left" over Session Complete, and the
+        // class's next lesson found the team at two stations.
+        if (hasContent && typeof app._isDesignatedWriter === 'function' && !app._isDesignatedWriter()) {
+            return;
+        }
+
         // Another tab took this station's end capture in this lesson: one
         // report, and one research outcome, per station.
         if (typeof app._endCaptureTakenElsewhere === 'function' && app._endCaptureTakenElsewhere()) {
+            return;
+        }
+
+        // The team's record holds this very report as sent, by an earlier
+        // lesson's end or by the writer before a reload: a second one would
+        // stand beside it in the teacher's Grading and in the research data.
+        if (hasContent && typeof app._teamHasTheReport === 'function' && app._teamHasTheReport()) {
             return;
         }
 

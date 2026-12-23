@@ -109,7 +109,7 @@ const DRAFT_METHODS = [
     '_publishDraft() {', '_draftLocationKey() {', '_flushDraftPublish() {',
     '_cancelDraftPublish() {', '_sendDraftNow(opts = {}) {', '_ensureDraftInputWired() {',
     '_teamDraftId() {', '_teamDraftIdFor(scenarioId, locationIndex) {',
-    '_formHoldsNoWork(fields, checks, text) {',
+    '_formHoldsNoWork(fields, checks, text) {', '_formState() {',
 ];
 
 function recorder() {

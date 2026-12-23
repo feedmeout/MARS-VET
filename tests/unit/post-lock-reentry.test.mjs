@@ -120,7 +120,7 @@ test('only a device that WATCHED the lesson end ever writes one', () => {
     // too, so the rule above holds.
     assert.equal((CODE.match(/this\._recordLiveSessionEnded\(/g) || []).length, 2,
         'two callers: the lockout, and a pause that ends without an Unlock');
-    assert.match(CODE, /shown\.getAttribute\('data-kind'\) === 'paused' && !this\._isPausedLock\(newestOnClock\)\) \{\s*this\._recordLiveSessionEnded\(newestOnClock\);/);
+    assert.match(CODE, /if \(this\._isPausedLock\(newestOnClock\)\) \{[\s\S]*?\} else if \(paused\(\)\) \{\s*this\._recordLiveSessionEnded\(newestOnClock\);/);
 });
 
 // ── the guards it feeds ──────────────────────────────────────────────────
@@ -165,7 +165,7 @@ test('the AR page has the same guard, because it had the same hole', () => {
     assert.match(GUARD, /'marsvet-live-session-ended'/);
     // Rewritten on purpose (18 Dec 2026): the marker of a teacher's pause
     // shows the paused wording, every other end the "Session Complete" one.
-    assert.match(GUARD, /if \(liveWindowSpent\(\) \|\| localWindowSpent\(\)\) \{ showOverlay\(\); return; \}/);
+    assert.match(GUARD, /if \(liveWindowSpent\(\) \|\| localWindowSpent\(\)\) \{\s*showOverlay\(\);/);
     assert.match(GUARD, /if \(liveSessionEnded\(\)\) showOverlay\(liveSessionPaused\(\) \? PAUSED : STRINGS\);/);
     const at = GUARD.indexOf('function liveSessionEnded() {');
     const b = GUARD.slice(at, GUARD.indexOf('\n    }', at));

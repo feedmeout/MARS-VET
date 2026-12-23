@@ -98,6 +98,7 @@ function reopen({ draft = 'The fault is in the compressor relay and the coil is 
         _hasRealWrittenContent: (t) => String(t).trim().split(/\s+/).length > 3,
         _stationReportSent: () => sent,
         // On the lesson's station (its own cases: reopen-keeps-the-report).
+        _openedAfterTheLesson: () => false,
         _restoreStationForCapture: () => true,
         showWritingTask() { opened.push({ quiet: this._openingForCapture === true }); },
     };

@@ -168,7 +168,24 @@ test('every auto caller goes through the guarded wrapper', () => {
     // Calling _submitWritingTaskInner directly would bypass the guard entirely.
     assert.ok(!/_submitWritingTaskInner\(/.test(read('ar-app/js/session-timer.js')),
         'session-timer.js must call the public guarded method');
-    const innerCalls = APP.match(/this\._submitWritingTaskInner\(/g) || [];
-    assert.equal(innerCalls.length, 1,
-        'only the wrapper may call the inner implementation');
+    const calls = (src) => (src.match(/this\._submitWritingTaskInner\(/g) || []).length;
+    assert.equal(calls(WRAPPER), 1);
+    assert.equal(calls(APP), 2,
+        'only the wrapper may call the inner implementation, and the lesson\'s end for the stations left open');
+});
+
+test('the stations left open are sent past the guard, one after the other, and none twice', () => {
+    // The capture of the station on screen still holds the guard as they are sent
+    // (_handInReportsLeftOpen). That is safe while an automatic send waits for nothing...
+    const inner = methodBody(APP, '_submitWritingTaskInner');
+    const review = inner.indexOf('if (!isAutoSubmit && window.MarsStates) {');
+    const waits = [...inner.matchAll(/\bawait\b/g)].map((m) => m.index).filter((i) => !/^\s*(\/\/|\*)/.test(inner.slice(inner.lastIndexOf('\n', i) + 1, i)));
+    assert.equal(waits.length, 2, 'the team\'s draft and the review are all that a send waits for');
+    assert.match(inner, /if \(!isAutoSubmit && this\._teamDraftComing && !\(await this\._waitForTeamDraft\(\)\)\) return;/, 'an automatic one does not wait for the draft');
+    assert.ok(review !== -1 && waits[1] > review && waits[1] < inner.indexOf('this.saveDraft(true);', review), 'and shows no review');
+    // ...and while a station sent already is refused, before the send and in it.
+    assert.match(methodBody(APP, '_handInReportsLeftOpen'),
+        /if \([^;]*!this\._openSavedReportForCapture\(\)[^;]*\) continue;\s*this\._submitWritingTaskInner\(true\)/);
+    assert.match(methodBody(APP, '_openSavedReportForCapture'), /if \(this\._stationReportSent\(\)\) return false;/);
+    assert.match(inner, /if \(isAutoSubmit && submitKey && this\._submittedLocations &&\s*this\._submittedLocations\.has\(submitKey\)\) \{\s*return;/);
 });

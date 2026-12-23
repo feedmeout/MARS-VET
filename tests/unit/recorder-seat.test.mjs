@@ -32,6 +32,16 @@
  *      watches the rest of that station and holds the next.
  *   9. A Critic whose phone is off screen takes nothing; the Narrator takes the seat 15 s later. A
  *      takeover the server refuses is tried again.
+ *  9b. A later lesson of the scenario: the Recorder has 90 s from the teammates' entry again, however
+ *      old their last check-in, through a reload and the AR view; from then on the seat passes as before.
+ *  9c. So they have on a phone left open between two lessons, and after the teacher's pause.
+ *  9d. The station page does not follow the record, and knows the holder all the same: a check-in reads
+ *      it, and a seat once read stays on the device for its next page. It takes no seat there.
+ *  9e. whenRead(): resolves once the record is read, at once where none is coming, after the wait when
+ *      nothing answers, and on leaving. Without a network it asks again every second.
+ *  9f. The Recorder's phone, dark while the seat passes, or lit and offline: it is unsure from 90 s on,
+ *      asks the record on whenRead() and when it is back in touch, and then watches. For less, it is sure.
+ *  9g. No seat passes once the lesson is over, or paused, on the app's pages and on the AR page.
  *  10. The rules' 90 s and the client's window are one number.
  *  11. The pages: both load the module before decision-system.js and the service worker keeps it; the
  *      shell checks in from the station page and follows the record from the writing page, and stops
@@ -87,6 +97,8 @@ function clone(v) {
  */
 function world({ quiet = QUIET } = {}) {
     let now = 0;
+    let lesson = 'lesson-1';
+    let pauses = 0;
     let seq = 0;
     const timers = [];
     const sched = {
@@ -96,6 +108,8 @@ function world({ quiet = QUIET } = {}) {
     const MAIN = 'teamSeats/T025__tourism-01';
     const server = {
         docs: {}, listeners: [], log: [], refuseNext: 0,
+        down: new Set(),                                  // the phones without a network
+        reads: 0,
         get doc() { return this.docs[MAIN] || null; },
         paths() { return Object.keys(this.docs).sort(); },
     };
@@ -184,9 +198,14 @@ function world({ quiet = QUIET } = {}) {
 
     function firebaseFor(who) {
         const refs = {};
+        const offline = () => Promise.reject(Object.assign(new Error('offline'), { code: 'unavailable' }));
         const refFor = (path) => refs[path] || (refs[path] = {
             path,
-            set: (data, opts) => { try { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); return Promise.resolve(); } catch (e) { return Promise.reject(e); } },
+            get: () => { if (server.down.has(who)) return offline(); server.reads++; return Promise.resolve(snapOf(server.docs[path] || null)); },
+            set: (data, opts) => {
+                if (server.down.has(who)) return new Promise(() => {});      // it waits for the network
+                try { apply({ kind: 'set', data, merge: !!(opts && opts.merge) }, who, path); return Promise.resolve(); } catch (e) { return Promise.reject(e); }
+            },
             onSnapshot: (opts, cb) => {
                 const l = { who, path, cb, off: false };
                 server.listeners.push(l);
@@ -198,6 +217,7 @@ function world({ quiet = QUIET } = {}) {
         const store = {
             collection: (name) => ({ doc: (id) => refFor(name + '/' + id) }),
             runTransaction: (fn) => {
+                if (server.down.has(who)) return offline();
                 const ops = [];
                 const tx = {
                     get: (r) => Promise.resolve(snapOf(server.docs[r.path] || null)),
@@ -213,7 +233,7 @@ function world({ quiet = QUIET } = {}) {
     }
 
     /** A phone: the real module in its own realm, on this world's clock and server. */
-    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true, watchOnly = false } = {}) {
+    function phone(name, { roles, team = 'T025', scenarioId = 'tourism-01', demo = false, noDb = false, wake = true, watchOnly = false, tab = null, disk = null } = {}) {
         const logged = [];
         const events = [];
         const locks = [];
@@ -237,6 +257,15 @@ function world({ quiet = QUIET } = {}) {
             navigator: wake ? { wakeLock: { request: () => { const l = { released: false, release() { this.released = true; }, addEventListener() {} }; locks.push(l); return Promise.resolve(l); } } } : {},
             MARSVET_DEMO_SIMULATED_TEAM: demo ? true : undefined,
         };
+        // A device's storage and its own clock, which is an hour out.
+        if (tab) {
+            const kept = (o) => ({ getItem: (k) => (k in o ? o[k] : null), setItem: (k, v) => { o[k] = String(v); } });
+            const onDisk = kept(disk || {});
+            const link = { 'marsvet-active-class-session': () => ({ sessionId: lesson }), 'marsvet-live-cache': () => ({ pausedCount: pauses }) };
+            ctx.localStorage = { ...onDisk, getItem: (k) => (k in link ? JSON.stringify(link[k]()) : onDisk.getItem(k)) };
+            ctx.sessionStorage = kept(tab);
+            ctx.Date = class extends Date { static now() { return now + 3_600_000; } };
+        }
         ctx.window = ctx;
         ctx.globalThis = ctx;
         vm.createContext(ctx);
@@ -247,8 +276,8 @@ function world({ quiet = QUIET } = {}) {
         const S = ctx.MARSVET_RecorderSeat;
         const visibility = (v) => { document.visibilityState = v; (listeners.visibilitychange || []).forEach((f) => f()); };
         return {
-            name, S, logged, events, locks, ref: fb && fb.refFor('teamSeats/' + team + '__' + scenarioId),
-            at: (loc, listen) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen, watchOnly }),
+            name, S, logged, events, locks, page: ctx, ref: fb && fb.refFor('teamSeats/' + team + '__' + scenarioId),
+            at: (loc, listen, over) => S.enter({ team, scenarioId, locationIndex: loc, roles, listen, watchOnly, over }),
             holder: () => (S.state() || {}).holder,
             hide: () => visibility('hidden'),
             show: () => visibility('visible'),
@@ -272,7 +301,7 @@ function world({ quiet = QUIET } = {}) {
             await settle();
         }
     }
-    return { phone, run, settle, server, now: () => now };
+    return { phone, run, settle, server, now: () => now, nextLesson: (id) => { lesson = id; pauses = 0; }, pause: () => { pauses++; } };
 }
 
 // ── 1. the rule ──────────────────────────────────────────────────────────
@@ -498,6 +527,271 @@ test('9. a Critic off screen takes nothing, the Narrator takes the seat 15 s lat
     assert.deepEqual(critic.handovers(), []);
 });
 
+// ── 9b. a later lesson ───────────────────────────────────────────────────
+
+test('9b. a later lesson: the Recorder has 90 s from the team\'s entry again, through a reload and the AR view, and then the seat passes', async () => {
+    const w = world();
+    const first = [w.phone('recorder', { roles: ['recorder'], tab: {} }), w.phone('critic', { roles: ['critic'], tab: {} })];
+    first.forEach((p) => p.at(0, true));
+    await w.run(s(600));
+    first.forEach((p) => p.dies());
+    assert.deepEqual(w.server.log, []);
+
+    // A week later the Critic is there first, and the Recorder a minute after.
+    await w.run(7 * 24 * 3600 * 1000);
+    w.nextLesson('lesson-2');
+    const start = w.now();
+    const tab = {};
+    const roles = { roles: ['critic'], tab };
+    let critic = w.phone('critic', roles);
+    critic.at(0, false);                                  // the station page
+    await w.run(s(20));
+    critic.dies();
+    critic = w.phone('critic', roles);
+    critic.at(0, true);                                   // the AR view, another document of the tab
+    await w.run(s(40));
+    assert.deepEqual(w.server.log, [], 'the Recorder may still come');
+    assert.deepEqual({ ...critic.S.state() }, { holder: 'recorder', reason: 'grace', key: 'T025__tourism-01__loc0' });
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    rec.at(0, false);
+    await w.run(s(300));
+    assert.equal(critic.holder(), 'recorder');
+    assert.deepEqual(w.server.log, []);
+    rec.dies();
+    critic.dies();
+
+    // In the third lesson the Recorder is away: the seat passes 90 s after the
+    // Critic came in, and not after each page they open.
+    await w.run(7 * 24 * 3600 * 1000);
+    w.nextLesson('lesson-3');
+    const third = w.now();
+    assert.ok(third > start);
+    critic = w.phone('critic', roles);
+    critic.at(0, false);
+    await w.run(s(70));
+    critic.dies();
+    critic = w.phone('critic', roles);
+    critic.at(0, true);
+    await w.run(third + s(89) - w.now());
+    assert.equal(critic.holder(), 'recorder');
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic');
+    assert.deepEqual(critic.handovers(), [{ scenario_id: 'tourism-01', location_index: 0, to_role: 'critic', reason: 'silent', quiet_seconds: 90 }]);
+    critic.at(1, true);
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic', 'the next station at once');
+});
+
+test('9c. a phone left open between two lessons gives the Recorder the 90 s again too', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [rec, critic].forEach((p) => p.at(0, true));
+    await w.run(s(300));
+    rec.dies();
+    critic.at(0, false);                                  // the end: off the pages that follow the seat
+    await w.run(s(900));
+    w.nextLesson('lesson-2');
+    const start = w.now();
+    critic.at(0, true);
+    await w.run(s(89));
+    assert.equal(critic.holder(), 'recorder');
+    assert.deepEqual(w.server.log, []);
+    await w.run(start + s(91) - w.now());
+    assert.equal(critic.holder(), 'critic');
+});
+
+test('9c. and after the teacher\'s pause, when every phone had been put away', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    [rec, critic].forEach((p) => p.at(0, true));
+    await w.run(s(300));
+    [rec, critic].forEach((p) => p.hide());
+    await w.run(s(600));
+    w.pause();                                            // counted on the lesson, and gone on with
+    const on = w.now();
+    critic.show();
+    critic.at(0, true);                                   // the first to wake opens the report
+    await w.run(s(60));
+    assert.deepEqual(w.server.log, [], 'the Recorder\'s phone may still be waking');
+    critic.at(1, true);
+    await w.run(on + s(89) - w.now());
+    assert.deepEqual(w.server.log, [], 'one window for the lesson that goes on, not one for each page');
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic');
+});
+
+// ── 9d to 9g. what a page knows of the seat, and when it stands still ────
+
+test('9d. the station page knows the holder: from its check-in, and from the pages before it', async () => {
+    const w = world();
+    const mine = { roles: ['critic'], tab: {}, disk: {} };
+    let critic = w.phone('critic', mine);
+    critic.at(0, false);
+    await w.run(s(200));
+    assert.deepEqual(w.server.log, [], 'the station page takes no seat');
+    critic.at(0, true);
+    await w.run(s(2));
+    assert.equal(critic.holder(), 'critic');
+    critic.dies();                                        // off to the AR view, and back to the station page
+    critic = w.phone('critic', mine);
+    critic.at(0, false);
+    assert.equal(critic.holder(), 'critic', 'at once: a seat, once written, stays');
+    assert.equal(critic.S.unsure(), false);
+    assert.equal(critic.S.state(1).holder, 'recorder', 'that station\'s only');
+
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {}, disk: {} });
+    rec.at(0, false);
+    assert.equal(rec.holder(), 'recorder');
+    assert.equal(rec.S.unsure(), true, 'its page has only just opened');
+    await w.run(0);
+    assert.equal(rec.holder(), 'critic', 'the check-in read the record');
+    assert.equal(rec.S.unsure(), false);
+    rec.at(1, false);
+    assert.equal(rec.S.state(0).holder, 'critic');
+    assert.equal(rec.S.unsure(), true, 'another station: its seat may have passed since');
+    await w.run(0);
+    assert.equal(rec.S.unsure(), false);
+    assert.equal(rec.holder(), 'recorder');
+});
+
+test('9e. whenRead(): once the record is read, at once where none is coming, and never for good', async () => {
+    const w = world();
+    const answers = (p, wait) => { const a = { at: null }; p.S.whenRead(wait).then(() => { a.at = w.now(); }); return a; };
+    const nobody = w.phone('x', { roles: ['critic'] });
+    const none = answers(nobody, s(3));
+    await w.settle();
+    assert.equal(none.at, 0, 'in no scenario');
+    const watcher = w.phone('watcher', { roles: ['recorder'], watchOnly: true });
+    watcher.at(0, false);
+    assert.equal(watcher.S.unsure(), false);
+    const watching = answers(watcher, s(3));
+    await w.settle();
+    assert.equal(watching.at, 0, 'a watching phone on a page that does not follow');
+
+    const follows = w.phone('narrator', { roles: ['narrator'] });
+    follows.at(0, true);
+    const read = answers(follows, s(3));
+    await w.run(LATENCY - 1);
+    assert.equal(read.at, null);
+    await w.run(s(1));
+    assert.equal(read.at, LATENCY, 'with the listener\'s first snapshot');
+
+    // No network: it asks every second. A phone just woken has its network a
+    // moment later, and at the lesson's end it is asked but once.
+    w.server.down.add('recorder');
+    const rec = w.phone('recorder', { roles: ['recorder'] });
+    rec.at(0, false);
+    let off = answers(rec, s(3));
+    let from = w.now();
+    await w.run(s(3) - 1);
+    assert.equal(off.at, null);
+    await w.run(1);
+    assert.equal(off.at, from + s(3), 'by what it knows');
+    assert.equal(rec.S.unsure(), true);
+    from = w.now();
+    off = answers(rec, s(8));
+    await w.run(1500);
+    assert.equal(off.at, null);
+    w.server.down.delete('recorder');
+    await w.run(s(1));
+    assert.equal(off.at, from + s(2));
+    assert.equal(rec.S.unsure(), false);
+    const { reads } = w.server;
+    await w.run(s(10));
+    assert.equal(w.server.reads, reads, 'read, it is not asked for again');
+
+    const critic = w.phone('critic', { roles: ['critic'] });
+    critic.ref.onSnapshot = () => () => {};               // connected, and nothing comes
+    critic.at(1, true);
+    const late = answers(critic, s(3));
+    await w.run(s(3) - 1);
+    assert.equal(late.at, null);
+    await w.run(1);
+    assert.equal(late.at, w.now());
+    const leaving = answers(critic, s(3));
+    critic.S.leave();
+    await w.settle();
+    assert.equal(leaving.at, w.now());
+});
+
+test('9f. the Recorder\'s phone, dark while the seat passes: unsure, it asks the record, and watches', async () => {
+    for (const asks of ['the end', 'back on screen']) {
+        const w = world();
+        const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+        const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+        rec.at(0, false);
+        critic.at(0, true);
+        await w.run(s(45));
+        assert.equal(rec.S.unsure(), false, 'on screen, its own check-ins hold the seat');
+        rec.hide();
+        await w.run(s(60));
+        assert.equal(rec.S.unsure(), false, 'the last check-in is 75 s old');
+        const before = w.server.reads;
+        await rec.S.whenRead(s(8));
+        assert.equal(w.server.reads, before, 'sure: nothing is read');
+        await w.run(s(40));
+        assert.equal(critic.holder(), 'critic');
+        assert.equal(rec.holder(), 'recorder', 'as it last read it');
+        assert.equal(rec.S.unsure(), true);
+        if (asks === 'the end') {
+            await rec.S.whenRead(s(8));
+        } else {
+            rec.show();
+            assert.equal(rec.S.unsure(), true, 'until the record is read');
+            await w.run(0);
+        }
+        assert.equal(rec.holder(), 'critic', asks);
+        assert.equal(rec.S.unsure(), false);
+    }
+});
+
+test('9f. nor does a lit screen without a network hold the seat: back in touch, it reads the record', async () => {
+    const w = world();
+    const rec = w.phone('recorder', { roles: ['recorder'], tab: {} });
+    const critic = w.phone('critic', { roles: ['critic'], tab: {} });
+    rec.at(0, false);
+    critic.at(0, true);
+    await w.run(s(45));
+    w.server.down.add('recorder');
+    await w.run(s(60));
+    assert.equal(rec.S.unsure(), false, 'the server had its check-in 75 s ago');
+    await w.run(s(40));
+    assert.equal(critic.holder(), 'critic');
+    assert.equal(rec.S.unsure(), true, 'its later ones never left it');
+    assert.equal(rec.S.unsure(1), true, 'another station\'s seat may have passed as well');
+    w.server.down.delete('recorder');
+    await w.run(s(30));
+    assert.equal(rec.holder(), 'critic', 'the next check-in went out, and it asked');
+    assert.equal(rec.S.unsure(), false);
+    assert.equal(rec.S.unsure(1), false);
+});
+
+test('9g. no seat passes once the lesson is over, or paused: every phone is put away', async () => {
+    for (const page of ['the app', 'the AR page']) {
+        const w = world();
+        const rec = w.phone('recorder', { roles: ['recorder'] });
+        const critic = w.phone('critic', { roles: ['critic'] });
+        let over = false;
+        const says = page === 'the app' ? () => over : undefined;
+        rec.at(0, false);
+        critic.at(0, true, says);
+        await w.run(s(40));
+        rec.dies();                                       // dark in the lesson's last minute, the report on it not sent
+        over = true;
+        if (!says) critic.page.MARSVET_SESSION_OVER = true;
+        await w.run(s(300));                              // the Critic's phone, lit on "Session Complete"
+        assert.deepEqual(w.server.log, [], page);
+        assert.equal(critic.holder(), 'recorder');
+        over = false;                                     // unlocked, the station is entered again
+        if (!says) critic.page.MARSVET_SESSION_OVER = false;
+        critic.at(0, true, says);
+        await w.run(s(1));
+        assert.equal(critic.holder(), 'critic', page);
+    }
+});
+
 // ── 10. one number ───────────────────────────────────────────────────────
 
 test('10. the rules\' 90 s and the client\'s window are one number', () => {
@@ -529,6 +823,7 @@ test('11. the pages load the module first, check in from the station page, follo
     const enterSeat = body(APP, '    _enterSeat(listen) {');
     assert.match(enterSeat, /const team = this\.teamId \? String\(this\.teamId\) : '';/, 'the team\'s own id, as the rules check it');
     assert.match(enterSeat, /listen: !!listen/);
+    assert.match(enterSeat, /over: \(\) => this\._liveSessionEnded\(\) \|\| this\._liveWindowSpent\(\)/);
     const show = body(APP, '    showScreen(screenId) {');
     assert.match(show, /screenId === 'scenario-screen' \|\| screenId === 'waiting-room-screen'/);
     assert.match(show, /S\.leave\(\)/);

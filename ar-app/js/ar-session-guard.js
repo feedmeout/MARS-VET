@@ -22,6 +22,8 @@
  *     so the styles ride along) and window.MARSVET_SESSION_OVER = true —
  *     which decision-system's _canSubmit and la-module's logEvent consult,
  *     so post-deadline actions neither submit nor pollute the research data.
+ *     When the lesson's time runs out on the page, it then goes back to
+ *     index.html by itself, which hands in the report left unsent.
  *
  *  2. TEACHER LOCK/END — when the device holds a class-session linkage
  *     (marsvet-active-class-session) and Firebase is configured, follow the
@@ -358,8 +360,19 @@
         else document.addEventListener('DOMContentLoaded', attach);
     }
 
+    // Opened in the running lesson: when its time runs out the student goes
+    // back to the app, as at the teacher's Lock and End (armSessionDocWatch).
+    // The app hands in the report they had written and not sent; behind the
+    // overlay here nothing was handed in. A page opened after the end stays on
+    // the overlay: the app has closed that lesson.
+    var inLesson = liveClockStillRunning();
+
     function checkClock() {
-        if (liveWindowSpent() || localWindowSpent()) { showOverlay(); return; }
+        if (liveWindowSpent() || localWindowSpent()) {
+            showOverlay();
+            if (inLesson && liveWindowSpent()) window.location.replace('index.html');
+            return;
+        }
         if (liveSessionEnded()) showOverlay(liveSessionPaused() ? PAUSED : STRINGS);
     }
 
