@@ -214,7 +214,7 @@
                 wall_extension_blockage: [936, 376, 854, 352],
                 thermal_camera_scan: [505, 668, 562, 616],
                 blank_limitation_fields: [260, 245, 226, 245],
-                phone_recording_excerpt: [1035, 660, 1077, 660]
+                phone_recording_excerpt: [400, 660, 310, 660]
             },
             'customer_view': {
                 customer_temp_diary: [497, 610, 448, 610],

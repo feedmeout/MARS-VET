@@ -152,6 +152,9 @@
     </g>
     <rect x="16" y="124" width="160" height="36" fill="#fff" stroke="#888"/>
     <path d="M24 150 Q40 138 60 148 T100 150 Q130 140 160 148" stroke="#222" stroke-width="1.5" fill="none"/>
+    <rect id="call-excerpt" x="181" y="71" width="68" height="90" rx="3" fill="#e1e9f4" stroke="#7999bb"/>
+    <path d="M195 88h7l4 -6 5 12 6 -17 5 22 5 -14 5 3h10" stroke="#2a6fca" stroke-width="2" fill="none"/>
+    <path d="M186 109h56 M186 117h35 M186 136h56 M186 144h35" stroke="#516477" stroke-width="3"/>
   </g>
 
   <!-- Clipboard hanging on the wall (anchor 140,258 — the blank limitation fields flagged as AR) -->
@@ -174,8 +177,7 @@
     </g>
   </g>
 
-  <!-- Phone with the recorded complaint, propped right of the extension
-       (anchor 1135,650 — recording flagged as AR) -->
+  <!-- Phone with the recorded complaint -->
   <g transform="translate(1075,550)">
     <ellipse cx="60" cy="204" rx="62" ry="8" fill="#000" opacity="0.22"/>
     <rect width="120" height="200" fill="#1a1d20" stroke="#000" stroke-width="2" rx="14"/>

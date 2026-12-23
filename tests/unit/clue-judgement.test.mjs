@@ -336,6 +336,11 @@ test('the printed oil line ends on the rim of the crankcase sight glass', () => 
     assert.ok(d >= 11 && d <= 15);
 });
 
+test('the call line on paper ends beside the transcript on the tablet', () => {
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-03'].technician_view.phone_recording_excerpt;
+    assert.ok(x > 300 && x <= 320 && y > 640 && y < 720);
+});
+
 test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
     const overlay = read('ar-app/js/ar-overlay.js');
     assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);

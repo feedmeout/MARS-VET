@@ -102,6 +102,26 @@ test('the machinery room numbers clear the code, K2 and the service label', () =
     assert.ok(label - 32 > 484 && ring(log).y - 46 > label + 20);
 });
 
+test('the call excerpt is on the tablet alongside the signed record', () => {
+    const room = scene('hvac-refrigeration-03', 0);
+    const rec = room.visuals.phone_recording_excerpt;
+    const wave = room.lively.visuals.phone_recording_excerpt;
+    const tablet = room.depth.parts.find((part) => part.id === 'tablet');
+    assert.ok(tablet.clues.includes('phone_recording_excerpt'));
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-03', 0)]) {
+        const panel = art.slice(art.indexOf('COMMISSIONING FORM'), art.indexOf('LIMITATIONS CHECKLIST'));
+        assert.match(panel, /id="call-excerpt"/);
+    }
+    const paper = picture('hvac-refrigeration-03', 0);
+    assert.match(paper.slice(paper.indexOf('COMMISSIONING FORM'), paper.indexOf('LIMITATIONS CHECKLIST')), /perfect cooling[\s\S]*within capacity/);
+    assert.ok(rec.anchor.x - rec.mark.w > 235 && rec.anchor.x + rec.mark.w < 320);
+    assert.ok(wave.rec.x > 240 && wave.rec.x < 310 && wave.rec.y > 630 && wave.rec.y < 720);
+    assert.ok(wave.x >= 318 && wave.dir === 0 && wave.x + wave.r < ring(rec).x - 46);
+    const signed = room.visuals.tech_install_records;
+    assert.ok(signed.anchor.x + signed.mark.w < rec.anchor.x - rec.mark.w);
+    assert.ok(ring(signed).y + 62 < 560 && ring(signed).x < 230);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);

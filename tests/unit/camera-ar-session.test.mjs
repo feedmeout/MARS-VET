@@ -1399,6 +1399,20 @@ test('the E07 time and K2 stay clear of the numbers and the maintenance record',
     assert.ok(amps.x + 210 < 730 && Math.abs(amps.x - oil.x) > 400, 'clear of the low oil reading');
 });
 
+test('the technician comparisons fit beside the form and leave the measured gap visible', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-03', 0);
+    const f = faultsById(p);
+    const form = readingCentre(f.tech_install_records);
+    const gap = readingCentre(f.wall_extension_blockage);
+    const heat = readingCentre(f.thermal_camera_scan);
+    const checklist = readingCentre(f.blank_limitation_fields);
+    const call = readingCentre(f.phone_recording_excerpt);
+    assert.ok(form.x > 330 && form.y < 510 && checklist.x > 265, 'the longer comparisons fit at the left');
+    assert.ok(gap.y - 56 > 549 && gap.x - heat.x > 290, 'measuring ticks and exhaust temperature both visible');
+    assert.ok(call.x < 790 && call.x - 212 > 320, 'beside the tablet');
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);
