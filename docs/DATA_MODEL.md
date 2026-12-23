@@ -852,7 +852,7 @@ The transactional 30 s team-undo window.
   single-tenant `settings/classes`.
 - **Writer**: the hub's `saveClasses` writes `{classes, nextClassroomNum, ownerUid, updatedAt}`
   in one transaction. The optional `nextClassroomNum` starts above the teacher's
-  existing C01–C30 ids and never decreases, even on deletion. The sandbox and
+  existing C01–C89 ids and never decreases, even on deletion. The sandbox and
   demo ids do not count. A one-time legacy migration adds `migratedFromLegacy: true`. `classes` entries are
   class objects `{name, week, isDefault?, specId (C##; Default Class pinned to C00),
   ownerUid, deliberationSeconds?, infoMode?, leaderboardWeights?, cefrLevel?, …}`.

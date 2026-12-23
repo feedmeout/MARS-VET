@@ -231,7 +231,7 @@ test('a stale create or rename cannot take a name that now belongs to another cl
 });
 
 test('a full class id range leaves no unusable class and takes no id on refusal', async () => {
-    const cloud = { classes: [...plain(initial), { name: 'Last', specId: 'C30', week: 1 }] };
+    const cloud = { classes: [...plain(initial), { name: 'Last', specId: 'C89', week: 1 }] };
     const h = hub({ cloud });
     await h.create('Beta');
     assert.equal(cloud.classes.length, 3);

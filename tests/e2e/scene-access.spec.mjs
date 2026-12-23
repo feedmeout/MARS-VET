@@ -211,7 +211,9 @@ test('the station, findings count, language switch and actions fit at double tex
             const count = box('#obs-count-text'), lang = box('#lang-toggle');
             const clipped = ['#location-title', '#lbl-more', '#lbl-decide'].filter(s => {
                 const el = document.querySelector(s);
-                return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+                // Tall Greek letters reach past their line; a hidden line is far more.
+                const line = parseFloat(getComputedStyle(el).fontSize) / 2;
+                return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + line;
             });
             return {
                 separate: count.right <= lang.left || count.top >= lang.bottom || count.bottom <= lang.top,
@@ -225,7 +227,8 @@ test('the station, findings count, language switch and actions fit at double tex
     }
 });
 
-test('zoom follows keyboard focus across clues on opposite edges', async ({ page }) => {
+test('zoom follows keyboard focus across clues on opposite edges', async ({ page, isMobile }) => {
+    test.skip(!!isMobile, 'a touch screen magnifies under More');
     await cooler(page);
     await page.locator('#zoom-in').focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press('Enter');
