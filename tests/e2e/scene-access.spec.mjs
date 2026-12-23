@@ -125,12 +125,31 @@ test('English words and restored report sentences keep their language on a Greek
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
 });
 
-async function openLine(page) {
+async function openLine(page, index = 0) {
     await page.locator('#more-btn').press('Enter');
     await page.keyboard.press('Tab');
     await page.keyboard.press('Enter');
-    await page.locator('#agents-list [role="button"]').first().press('Enter');
+    await page.locator('#agents-list [role="button"]').nth(index).press('Enter');
 }
+
+test('switching languages keeps the speaker and translates the open line without another visit', async ({ page }) => {
+    await cooler(page);
+    await page.evaluate(() => {
+        window.visits = [];
+        window.LA = { logEvent: name => window.visits.push(name) };
+    });
+    await openLine(page, 1);
+    const speaker = page.getByRole('region', { name: 'Nikos Stavros' });
+    await expect(speaker).toContainText('Η θερμοκρασία ανεβαίνει');
+    await page.locator('.mv-lang-opt[data-lang=en]').press('Enter');
+    await expect(speaker).toContainText('Restaurant Manager');
+    await expect(speaker).toContainText('Lunch service cannot stop.');
+    await expect(speaker.getByRole('button', { name: /Continue/ })).toBeVisible();
+    await page.locator('.mv-lang-opt[data-lang=el]').press('Enter');
+    await expect(speaker).toContainText('Η θερμοκρασία ανεβαίνει');
+    await expect(speaker.getByRole('button', { name: /Συνέχεια/ })).toBeVisible();
+    expect(await page.evaluate(() => window.visits.filter(name => name === 'character_line_opened'))).toHaveLength(1);
+});
 
 for (const reduce of [false, true]) {
     test('a character line is available in full ' + (reduce ? 'with reduced motion' : 'by keyboard'), async ({ page }) => {

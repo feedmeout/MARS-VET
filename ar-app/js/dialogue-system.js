@@ -731,6 +731,7 @@ class DialogueSystem {
      * @private
      */
     _cancelTyping() {
+        this.refreshCharacter = null;
         if (this.skipButton && !this.skipButton.hidden) {
             this.skipButton.hidden = true;
             this.textElement.setAttribute('aria-busy', 'false');
@@ -834,7 +835,8 @@ class DialogueSystem {
 
     setLanguage(lang) {
         this.language = lang;
-        this.updateNPCDisplay();
+        if (this.refreshCharacter && this.isVisible) this.refreshCharacter(true);
+        else this.updateNPCDisplay();
         // A guide line on screen follows the toggle, and so does an
         // intervention's header, which updateNPCDisplay just overwrote.
         if (this._guideBubble) this._guidePaint(this._guideBubble);

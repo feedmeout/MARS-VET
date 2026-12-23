@@ -2660,16 +2660,24 @@
                 if (v == null) return '';
                 return (typeof v === 'object') ? (v[currentLang] || v.en || '') : v;
             };
-            // The character's Greek name where the scenario gives one
-            // (nameEl), the form its Greek story uses.
-            var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || 'Character');
-            var role = localized(char.role);
-            // One line in the character's own words (a greeting, a bio and the
-            // facts would run to 60 words and
-            // more). The header already names them. A character without a
-            // line (a teacher-made scenario) says what they know.
-            var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
-            var pieces = [said];
+            // Language changes repaint this line without opening another visit.
+            function paintGreeting(instant) {
+                var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || (currentLang === 'el' ? 'Χαρακτήρας' : 'Character'));
+                var role = localized(char.role);
+                var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
+                var pieces = [said];
+                var avatarGlyph = (typeof ds.resolveAvatarGlyph === 'function')
+                    ? ds.resolveAvatarGlyph(char.avatar) : '\u{1F9D1}';
+                if (ds.avatarElement) ds.avatarElement.textContent = avatarGlyph;
+                if (ds.nameElement) ds.nameElement.textContent = name;
+                if (ds.roleElement) ds.roleElement.textContent = role;
+                if (instant) ds.showInstantMessage(pieces.join('\n\n'));
+                else {
+                    ds.show();
+                    ds.displayDialogue(pieces.join('\n\n'));
+                }
+                ds.refreshCharacter = paintGreeting;
+            }
             try {
                 var LAx = window.LA;
                 if (LAx && typeof LAx.logEvent === 'function') {
@@ -2685,13 +2693,7 @@
                 }
             } catch (e) { /* telemetry never blocks the line */ }
             try {
-                var avatarGlyph = (typeof ds.resolveAvatarGlyph === 'function')
-                    ? ds.resolveAvatarGlyph(char.avatar) : '\u{1F9D1}';
-                if (ds.avatarElement) ds.avatarElement.textContent = avatarGlyph;
-                if (ds.nameElement) ds.nameElement.textContent = name;
-                if (ds.roleElement) ds.roleElement.textContent = role;
-                ds.show();
-                ds.displayDialogue(pieces.join('\n\n'));
+                paintGreeting(false);
                 return true;
             } catch (err) {
                 console.warn('[SceneViewer] Character greeting failed:', err);
