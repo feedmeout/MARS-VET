@@ -17649,7 +17649,7 @@
             }
             savedStoryState = state;
             renderStoryDrafts();
-            mvAlert(hubT('hub.ce.draftSaved', 'Draft saved in this browser. You will find it again under “Create New Story”.'));
+            mvAlert(hubT('hub.ce.draftSaved', 'Draft saved in your browser. You will find it again under “Create New Story”.'));
         }
 
         // Convert the wizard's story object into the MARS-VET scenario
