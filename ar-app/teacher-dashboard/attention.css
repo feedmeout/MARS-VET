@@ -416,7 +416,7 @@
 .attn-panel-footer .live-dot {
     width: 8px; height: 8px; border-radius: 50%;
     background: var(--field-500, #11657D);
-    animation: attn-live-pulse 2.2s ease-in-out infinite;
+    animation: attn-live-pulse 2.2s ease-in-out 2;
 }
 
 /* "Clear all" — persistent bulk dismiss, right-aligned in the footer.

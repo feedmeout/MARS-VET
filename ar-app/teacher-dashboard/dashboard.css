@@ -171,7 +171,7 @@ body {
 
 .status-dot.connecting {
     background: #f6e05e;
-    animation: blink 1s infinite;
+    animation: blink 1s 3;
 }
 
 @keyframes blink {
@@ -248,12 +248,6 @@ body {
 .session-status.locked {
     background: var(--danger);
     color: white;
-    animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
 }
 
 /* ==================== BUTTONS ==================== */
@@ -489,7 +483,7 @@ body {
 }
 
 .kpi-card.warning.active {
-    animation: alertPulse 2s infinite;
+    animation: alertPulse 2s 2;
 }
 
 @keyframes alertPulse {
@@ -2322,6 +2316,9 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 }
 @media (max-width: 22em) {
     .header-right .btn { grid-column: span 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* Running text is justified (full justification where possible): the activity feed's lines, the map's

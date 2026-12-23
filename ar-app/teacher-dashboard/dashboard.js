@@ -2001,7 +2001,11 @@ const Dashboard = {
         const r = head.getBoundingClientRect();
         const vh = window.innerHeight || 0;
         if (r.top >= 64 && r.top < vh * 0.5) return;
-        try { head.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
+        try { head.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
+    },
+
+    _scrollBehavior() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     },
 
     _openTeamSheet() {
@@ -3942,7 +3946,7 @@ const Dashboard = {
         // On a reload the page opens on the summary: nothing to scroll to.
         if (opts && opts.quiet) return;
         if (typeof box.scrollIntoView === 'function') {
-            try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
+            try { box.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
         }
         if (title && typeof title.focus === 'function') {
             try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
@@ -4134,7 +4138,7 @@ const Dashboard = {
         if (!panel) return;
         this.closeTeamSheet();
         if (typeof panel.scrollIntoView === 'function') {
-            try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
+            try { panel.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
         }
         if (typeof panel.focus === 'function') {
             try { panel.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }

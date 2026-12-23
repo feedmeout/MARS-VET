@@ -52,6 +52,21 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('a locked lesson and an attention request remain legible without continuous pulsing', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openDashboard(page);
+    await page.locator('#lock-session-btn').press('Enter');
+    await page.locator('.mv-dialog [data-act="ok"]').press('Enter');
+    await expect(page.locator('#session-status-badge')).toHaveText('Locked');
+    await expect(page.locator('#kpi-alerts-card')).toHaveClass(/active/);
+    const loops = () => page.evaluate(() => document.getAnimations().filter(a =>
+        a.effect.getTiming().iterations === Infinity).map(a => a.animationName));
+    expect(await loops()).toEqual([]);
+    await expect(page.locator('#alert-bar-inner')).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await loops()).toEqual([]);
+});
+
 test('the offline warning and live alerts show the whole message as text grows', async ({ page, context }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
