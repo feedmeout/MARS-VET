@@ -267,7 +267,9 @@ test('a teacher\'s own story keeps to four sides, however much is written in it,
             writingTask: { instruction: long(1, 'Write'), scaffolding: { high: { hints: [long(1, 'Hint')], template: Array.from({ length: 12 * n }, (e, i) => `Line ${i + 1}: ______________________`).join('\n') } } },
         })),
     });
-    await show(page, story('custom-short', 1));
+    const short = story('custom-short', 1);
+    short.decisionPoints[0].options.push('Use part ' + 'HVAC'.repeat(55));
+    await show(page, short);
     expect(await sides(page)).toHaveLength(10);
     expect(await faults(page)).toEqual([]);
     await expect(page.locator('#cards-print-note')).toContainText('Each team gets 4 sheets of A4');

@@ -2433,7 +2433,7 @@
             .cm-decision { border: .3mm solid #a05f12; border-radius: 1.4mm; padding: 1.2mm 2.2mm 1.5mm; }
             .cm-h2.is-decision { color: #8a4f0c; border-bottom-color: #a05f12; }
             .cm-opts { display: flex; flex-wrap: wrap; gap: .7mm 5mm; list-style: none; margin-top: .6mm; }
-            .cm-opts li { display: flex; align-items: center; gap: 1.6mm; }
+            .cm-opts li { display: flex; align-items: center; gap: 1.6mm; overflow-wrap: anywhere; }
             .cm-opt { flex: 0 0 auto; width: 4.8mm; height: 4.8mm; border: .35mm solid #18222e; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
                       font-weight: 800; font-size: 9.5px; }
             .cm-protocol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6mm; font-size: .92em; line-height: 1.28; }
