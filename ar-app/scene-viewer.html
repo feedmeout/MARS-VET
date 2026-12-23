@@ -849,6 +849,7 @@
            the typewriter types with innerHTML = text.substring(0, i + 1) — it
            would slice a tag down the middle and render "<b" on its way past. */
         .dialogue-text { font-size: 1.05rem; line-height: 1.6; color: var(--text); min-height: 60px; white-space: pre-line; }
+        #dialogue-skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); padding: 0; border: 0; overflow: hidden; }
         .dialogue-options { max-width: 640px; margin-inline: auto; box-sizing: border-box; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 8px; }
         .dialogue-option {
             background: #F7F9FB; border: 2px solid var(--border);
@@ -1436,7 +1437,8 @@
             <button class="dialogue-close" data-on-click="closeDialogue()" aria-label="Close">×</button>
         </div>
         <div class="dialogue-body">
-            <div class="dialogue-text" id="dialogue-text"></div>
+            <button type="button" class="dialogue-option" id="dialogue-skip" hidden></button>
+            <div class="dialogue-text" id="dialogue-text" tabindex="-1" aria-live="polite" aria-atomic="true"></div>
         </div>
         <div class="dialogue-options" id="dialogue-options"></div>
     </div>

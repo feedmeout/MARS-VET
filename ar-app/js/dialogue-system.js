@@ -418,6 +418,8 @@ class DialogueSystem {
         // Attached to the text element only, so option buttons keep working.
         if (this.textElement && !this._skipTapWired) {
             this.textElement.addEventListener('click', () => this.skipTyping());
+            this.skipButton = document.getElementById('dialogue-skip');
+            if (this.skipButton) this.skipButton.addEventListener('click', () => this.skipTyping());
             this._skipTapWired = true;
         }
 
@@ -653,6 +655,15 @@ class DialogueSystem {
         this._fullText = text;
         this._pendingOptions = options || null;
 
+        if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this._finishTyping();
+            return;
+        }
+        if (this.skipButton) {
+            this.skipButton.textContent = this.language === 'el' ? 'Δείξε όλο το μήνυμα' : 'Show the full message';
+            this.skipButton.hidden = false;
+            this.textElement.setAttribute('aria-busy', 'true');
+        }
         const cursorSpan = document.createElement('span');
         cursorSpan.className = 'typing-cursor';
 
@@ -688,6 +699,11 @@ class DialogueSystem {
         if (this.textElement && this._fullText != null) {
             this.textElement.textContent = this._fullText;
         }
+        if (this.skipButton) {
+            this.textElement.setAttribute('aria-busy', 'false');
+            if (document.activeElement === this.skipButton) this.textElement.focus();
+            this.skipButton.hidden = true;
+        }
         const options = this._pendingOptions;
         this._pendingOptions = null;
         if (options) {
@@ -715,6 +731,10 @@ class DialogueSystem {
      * @private
      */
     _cancelTyping() {
+        if (this.skipButton && !this.skipButton.hidden) {
+            this.skipButton.hidden = true;
+            this.textElement.setAttribute('aria-busy', 'false');
+        }
         if (this._typingTimeoutId) {
             clearTimeout(this._typingTimeoutId);
             this._typingTimeoutId = null;

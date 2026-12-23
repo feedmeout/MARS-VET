@@ -125,6 +125,35 @@ test('English words and restored report sentences keep their language on a Greek
     await expect(page.locator('html')).toHaveAttribute('lang', 'el');
 });
 
+async function openLine(page) {
+    await page.locator('#more-btn').press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.locator('#agents-list [role="button"]').first().press('Enter');
+}
+
+for (const reduce of [false, true]) {
+    test('a character line is available in full ' + (reduce ? 'with reduced motion' : 'by keyboard'), async ({ page }) => {
+        await cooler(page);
+        await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+        await page.evaluate(() => { window.dialogueSystem.typewriterSpeed = 200; });
+        await openLine(page);
+        const line = page.locator('#dialogue-text');
+        if (!reduce) {
+            await page.keyboard.press('Tab');
+            await page.keyboard.press('Tab');
+            await expect(page.getByRole('button', { name: 'Δείξε όλο το μήνυμα' })).toBeFocused();
+            await expect(line).toHaveAttribute('aria-busy', 'true');
+            await page.keyboard.press('Enter');
+            await expect(line).toBeFocused();
+        }
+        await expect(line).toHaveText(await page.evaluate(() => window.dialogueSystem._fullText));
+        await expect(line).toHaveAttribute('aria-busy', 'false');
+        await expect(page.locator('.dialogue-continue')).toBeVisible();
+        await expect(page.locator('#dialogue-skip')).toBeHidden();
+    });
+}
+
 test('station information, character and speaker leave space for the close button at 200%', async ({ page }) => {
     await cooler(page);
     await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
