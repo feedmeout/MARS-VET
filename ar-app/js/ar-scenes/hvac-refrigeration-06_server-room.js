@@ -104,6 +104,7 @@
             hvac06_cable_tray_crossing: {
                 anim: 'airflow', anchor: { x: 600, y: 232 }, status: 'beacon', order: 1,
                 mark: { r: 96, dir: 'up', text: { en: 'AIRFLOW BLOCKED', el: 'ΡΟΗ ΦΡΑΓΜΕΝΗ' } }, ringOff: { x: 150, y: 10 },
+                dataAt: { x: 575, y: 525 },
                 reading: { en: 'AIRFLOW blocked', el: 'ΡΟΗ φραγμένη' },
                 observed: { en: 'tray crosses cold aisle', el: 'καλωδιοσκάλα κόβει τον διάδρομο' },
                 expected: { en: 'clear supply path', el: 'ελεύθερη διαδρομή αέρα' },
@@ -130,7 +131,8 @@
             // CFD thermal readout (navigator) — live heat-map on the neutralised monitor.
             hvac06_cfd_thermal_data: {
                 anim: 'thermal', anchor: { x: 230, y: 647 }, status: 'danger', order: 2,
-                mark: { r: 62, text: { en: '38°C · LIMIT 35°C', el: '38°C · ΟΡΙΟ 35°C' }, dy: 90 }, ringOff: { x: 175, y: 0 },
+                mark: { r: 52, text: { en: '38°C · LIMIT 35°C', el: '38°C · ΟΡΙΟ 35°C' }, dy: 111 }, ringOff: { x: 207, y: -10 },
+                dataAt: { x: 302, y: 398 },
                 reading: { en: '38°C', el: '38°C' },
                 observed: { en: '38°C at the racks', el: '38°C στα racks' },
                 expected: { en: 'limit 35°C', el: 'όριο 35°C' },
@@ -157,7 +159,8 @@
             // Electrical reroute cost sheet (narrator) — a real €21,600 expense; reticle scans it.
             hvac06_electrical_cost_sheet: {
                 anim: 'mark', anchor: { x: 970, y: 640 }, status: 'info', order: 3,
-                mark: { w: 136, h: 86 }, ringOff: { x: 0, y: -120 },
+                mark: { w: 136, h: 86 }, ringOff: { x: -222, y: 0 },
+                dataAt: { x: 875, y: 425 },
                 reading: { en: 'REROUTE €21,600', el: 'ΑΝΑΔΡΟΜΟΛ. €21.600' },
                 observed: { en: 'reroute quote €21,600', el: 'προσφορά €21.600' },
                 expected: { en: 'cost on file', el: 'κόστος στο αρχείο' },
@@ -184,7 +187,8 @@
             // Structural load certificate (recorder) — unlocks the unseen "raise the tray" solution.
             hvac06_ceiling_load_rating: {
                 anim: 'mark', anchor: { x: 970, y: 120 }, status: 'info', order: 4,
-                mark: { w: 114, h: 44, text: { en: 'RAISE 3.0m', el: 'ΑΝΥΨΩΣΗ 3.0m' }, dx: -170, dy: 0 }, ringOff: { x: 148, y: 0 },
+                mark: { w: 114, h: 44, text: { en: 'RAISE 3.0m', el: 'ΑΝΥΨΩΣΗ 3.0m' }, dy: 168 }, ringOff: { x: -191, y: -29 },
+                dataAt: { x: 916, y: 338 },
                 reading: { en: 'RAISE to 3.0 m', el: 'ΑΝΥΨΩΣΗ στα 3.0 m' },
                 observed: { en: 'ceiling rated for the raise', el: 'οροφή αντέχει την ανύψωση' },
                 expected: { en: 'load within rating', el: 'φορτίο εντός αντοχής' },
@@ -211,7 +215,8 @@
             // PUE penalty clause (critic) — the cost of inaction, annualised.
             hvac06_pue_penalty_clause: {
                 anim: 'mark', anchor: { x: 210, y: 120 }, status: 'danger', order: 5,
-                mark: { w: 114, h: 44, text: { en: '€168k/yr', el: '€168k/έτος' }, dx: 160, dy: 0 }, ringOff: { x: -148, y: 0 },
+                mark: { w: 114, h: 44, text: { en: '€168k/yr', el: '€168k/έτος' }, dy: 168 }, ringOff: { x: 198, y: -29 },
+                dataAt: { x: 341, y: 318 },
                 reading: { en: '€168k/yr', el: '€168k/έτος' },
                 observed: { en: 'penalty €168k/yr', el: 'ποινή €168k/έτος' },
                 expected: { en: 'no penalty if resolved', el: 'καμία ποινή αν λυθεί' },

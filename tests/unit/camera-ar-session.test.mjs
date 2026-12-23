@@ -1490,6 +1490,22 @@ test('the repair temperatures and contract fit in Greek without covering the rep
     assert.ok(blank.y < 443 && Math.abs(blank.x - hot.x) > 283);
 });
 
+test('the server room readings leave the estimate, the temperature and both placards in view', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-06', 0);
+    const f = faultsById(p);
+    const flow = readingCentre(f.hvac06_cable_tray_crossing);
+    const map = readingCentre(f.hvac06_cfd_thermal_data);
+    const cost = readingCentre(f.hvac06_electrical_cost_sheet);
+    const load = readingCentre(f.hvac06_ceiling_load_rating);
+    const clause = readingCentre(f.hvac06_pue_penalty_clause);
+    assert.ok(flow.y > 400 && flow.y < 555);
+    assert.ok(map.y + 62 < 510);
+    assert.ok(cost.y + 55 < 560 && cost.x < 935);
+    assert.ok(load.y > 285 && load.x < 941);
+    assert.ok(clause.y > 285 && clause.x > 279);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

@@ -208,6 +208,17 @@ test('the repair numbers identify the monitor, hot compressor, form and contract
     assert.ok(flag.anchor.y + flag.mark.dy < 150);
 });
 
+test('the server room numbers distinguish the two ceiling notices from the tray', () => {
+    const v = scene('hvac-refrigeration-06', 0).visuals;
+    const map = v.hvac06_cfd_thermal_data;
+    assert.ok(map.anchor.y + map.mark.r < 705 && map.anchor.y + map.mark.dy > 745);
+    for (const notice of [v.hvac06_pue_penalty_clause, v.hvac06_ceiling_load_rating]) {
+        const pos = ring(notice);
+        assert.ok(pos.y + 62 < 195 && Math.abs(600 - pos.x) < 225);
+        assert.ok(notice.anchor.y + notice.mark.dy > 260, 'show the penalty and the load above the labels');
+    }
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);
