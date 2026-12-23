@@ -335,8 +335,9 @@
         announce.className = 'sr-only';
         announce.style.cssText = 'position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;';
 
+        const label = t('submit-review.unconfirmed', 'Delivery unconfirmed · you can still undo').split(' · ');
         strip.innerHTML = `
-            <span class="label"><strong>${escapeHtml(t('submit-review.sent-label', 'Response sent · your team can still undo').split(' · ')[0])}</strong> · ${escapeHtml(t('submit-review.sent-label', 'Response sent · your team can still undo').split(' · ')[1] || '')}</span>
+            <span class="label"><strong>${escapeHtml(label[0])}</strong> · ${escapeHtml(label[1] || '')}</span>
             <span class="countdown" data-ms-countdown>${seconds}${escapeHtml(t('submit-review.countdown-suffix', 's'))}</span>
             <button type="button" data-ms-undo>${escapeHtml(t('submit-review.undo', 'Undo'))}</button>
         `;
@@ -356,12 +357,11 @@
         }
         requestAnimationFrame(tickBar);
 
+        strip.confirm = () => {
+            strip.querySelector('.label').textContent = t('submit-review.sent-label', 'Response sent · your team can still undo');
+        };
         const announceTime = (s) => {
-            const key = s <= 5 ? 'submit-review.announce-final' : 'submit-review.announce-time';
-            const fallback = s <= 5
-                ? `Seconds until submission is final: ${s}`
-                : `${s} seconds remaining to undo`;
-            announce.textContent = formatStr(t(key, fallback), { seconds: s });
+            announce.textContent = formatStr(t('submit-review.announce-time', '{seconds} seconds remaining to undo'), { seconds: s });
         };
 
         // The window runs until it expires, is undone or is disposed, on

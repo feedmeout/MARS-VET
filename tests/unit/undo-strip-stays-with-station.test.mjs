@@ -49,6 +49,7 @@ function loadMarsStates() {
             get() { return html; },
             set(v) {
                 html = v;
+                if (v.includes('class="label"')) el.parts['.label'] = makeEl('span');
                 if (v.includes('data-ms-countdown')) el.parts['[data-ms-countdown]'] = makeEl('span');
                 if (v.includes('data-ms-undo')) el.parts['[data-ms-undo]'] = makeEl('button');
             },
@@ -73,6 +74,17 @@ function loadMarsStates() {
     const tick = (n) => { for (let k = 0; k < n; k++) ticks.forEach((fn) => fn && fn()); };
     return { MS: window.MarsStates, body, tick };
 }
+
+test('a local report offers Undo without claiming delivery before confirmation', () => {
+    const { MS, tick } = loadMarsStates();
+    const strip = MS.showUndoWindow({ seconds: 4 });
+    assert.doesNotMatch(strip.innerHTML, /Response sent|your team can/);
+    assert.match(strip.innerHTML, /unconfirmed/i);
+    tick(1);
+    assert.match(strip.children[0].textContent, /remaining to undo/);
+    strip.confirm();
+    assert.match(strip.querySelector('.label').textContent, /Response sent/);
+});
 
 test('hide(): the strip leaves the page, the commit still comes on expiry, and dispose() still stops it', () => {
     const { MS, body, tick } = loadMarsStates();
@@ -130,6 +142,15 @@ test('a device already at another station gets no strip for the report', () => {
     assert.equal(app._pendingSubmissions.get('T__s__loc0').timer, 1, 'the commit is scheduled all the same');
 });
 
+test('the local echo before the timeout cannot announce a submitted report', () => {
+    const window = { MarsStates: { renderUndoStrip: () => assert.fail('still sending') } };
+    const app = vm.runInNewContext('({' + method(APP, '_onPendingSubmissionAppeared') + ',' +
+        method(APP, '_showPendingSubmission') + '})', { window });
+    app._pendingDocIsForCurrentLocation = () => true;
+    app._onPendingSubmissionAppeared('T__s__loc0', { version: 7, recordedAt: null }, { isLive: true });
+    assert.ok(!app._pendingSubmissions?.size);
+});
+
 test('the only phone on the report finalizes an offline send after acknowledgement', () => {
     const calls = [], timers = [];
     const window = {
@@ -144,12 +165,16 @@ test('the only phone on the report finalizes an offline send after acknowledgeme
     app._pendingDocIsForCurrentLocation = () => true;
     app.currentRole = 'recorder';
     app._localFallbackDocIds = new Set([id]);
+    let confirmed = 0;
+    app._localFallbackUndo = new Map([[id, { strip: { confirm() { confirmed++; } } }]]);
     app._onPendingSubmissionAppeared(id, { version: 7, recordedAt: null }, { isLive: true });
+    assert.equal(confirmed, 0);
     assert.equal(timers.length, 0, 'local echo cannot start a server transaction');
     const ack = { version: 7, recordedAt: { toMillis: () => Date.now() } };
     app._onPendingSubmissionAppeared(id, ack, { isLive: true });
     app._onPendingSubmissionAppeared(id, ack, { isLive: true });
     assert.equal(timers.length, 1, 'no second phone is needed');
+    assert.equal(confirmed, 1, 'the active strip shows delivery once');
     assert.equal(timers[0].ms, 30000);
     app._showPendingSubmission(app._pendingSubmissions.get(id));
     timers[0].fn();

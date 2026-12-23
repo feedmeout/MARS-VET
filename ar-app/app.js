@@ -6300,6 +6300,8 @@ class MARSVETApp {
     }
 
     _onPendingSubmissionAppeared(docId, data, meta) {
+        // A server timestamp is null on the writer's unconfirmed local copy.
+        if (data.recordedAt === null) return;
         window.LA?.reportSession?.(data, true);
         // The station's report is sent, whoever sent it: its phase notices
         // stop on this device too. Display only, before any early return.
@@ -6314,6 +6316,7 @@ class MARSVETApp {
         const previous = this._pendingSubmissions.get(docId);
         if (previous && previous.version === data.version) return;
         if (previous) previous.clear();
+        if (local) this._localFallbackUndo?.get(docId)?.strip?.confirm?.();
         // Use the same time as the listener's close-tab recovery.
         const remainingMs = meta?.remainingMs ?? window.SessionLock?.PENDING_WINDOW_MS ?? 30000;
         const stripUntil = Date.now() + remainingMs;
@@ -16363,6 +16366,7 @@ class MARSVETApp {
             if (pendingBtn) {
                 pendingBtn.disabled = true;
                 pendingBtn.dataset.pending = 'true';
+                pendingBtn.textContent = window.i18nT('writing.sendingBtn', 'Sending…');
             }
 
             const version = Date.now();

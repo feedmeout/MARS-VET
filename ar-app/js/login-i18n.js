@@ -236,6 +236,7 @@
         'submit-review.cancel':       { en: 'Keep editing',                                            el: 'Συνέχισε να γράφεις' },
         'submit-review.submit':       { en: 'Submit response',                                         el: 'Στείλε την αναφορά' },
         'submit-review.sent-label':   { en: 'Response sent · your team can still undo',               el: 'Η αναφορά στάλθηκε · η ομάδα μπορεί ακόμα να κάνει αναίρεση' },
+        'submit-review.unconfirmed':  { en: 'Delivery unconfirmed · you can still undo',                el: 'Η αποστολή δεν έχει επιβεβαιωθεί · μπορείς ακόμα να κάνεις αναίρεση' },
         // Role-aware strip labels. The .ms-review-undo strip
         // appears on all four teammates' devices while a submission is
         // in its 30s pending window; the Recorder sees `sent`, the other
@@ -1205,6 +1206,7 @@
         'team-code.err.captainFailed': { en: 'Could not create your team. Check your connection and try again.',
                                           el: 'Δεν ήταν δυνατή η δημιουργία της ομάδας σου. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.' },
         'writing.submittedBtn':       { en: '✓ Submitted',                                                 el: '✓ Στάλθηκε' },
+        'writing.sendingBtn':         { en: 'Sending…',                                                     el: 'Γίνεται αποστολή…' },
         'writing.autosaved':          { en: '✓ Saved',                                                     el: '✓ Αποθηκεύτηκε' },
         // An Undo can land after the Recorder already reached the
         // completion screen; the retraction reopens the scenario and says so.
