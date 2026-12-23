@@ -52,6 +52,17 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('a Greek live dashboard reads the submitted English report in its own language', async ({ page }) => {
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await page.locator('.group-card[data-group-id="Team A"]').press('Enter');
+    await page.locator('.team-report button').first().press('Enter');
+    const report = page.locator('#report-dialog .report-text');
+    await expect(report).toContainText('Handover notes');
+    await expect(report).toHaveAttribute('lang', 'en');
+    await expect(page.locator('#report-dialog-title:lang(el)')).toBeVisible();
+});
+
 test('a submitted report follows the hint and message controls in the team panel tab order', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);

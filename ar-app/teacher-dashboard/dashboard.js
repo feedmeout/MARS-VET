@@ -2230,7 +2230,7 @@ const Dashboard = {
         const n = (Number(d.locationIndex) || 0) + 1;
         const title = T('dash.report.title', `${group.id} · station ${n} report`, { team: group.id, n });
         dlg.innerHTML = '<h2 id="report-dialog-title">' + Dashboard._escapeHtml(title) + '</h2>' +
-            '<div class="report-text" translate="no">' + Dashboard._escapeHtml(String(d.text || '')) + '</div>' +
+            '<div class="report-text" lang="en" translate="no">' + Dashboard._escapeHtml(String(d.text || '')) + '</div>' +
             '<div class="report-actions">' +
             '<a class="btn btn-primary" href="../hub.html#class-grading" data-on-click="Dashboard.rememberClassForHub()">' + T('dash.end.openGrading', 'Open grading') + '</a>' +
             '<button type="button" class="btn btn-secondary" data-on-click="Dashboard.closeModal(\'report-dialog\')">' + T('dash.panel.close', 'Close') + '</button>' +
