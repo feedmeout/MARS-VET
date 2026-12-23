@@ -422,8 +422,6 @@ function isRewriteFallback(path, response) {
 // baked in until the next CACHE_NAME bump.
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
-        const cache = await caches.open(CACHE_NAME);
-
         // The app shell — all or nothing, and VERIFIED. Every file is
         // fetched and inspected before ANY of them is cached; one missing
         // (or rewrite-masked) file fails the whole install.
@@ -438,7 +436,19 @@ self.addEventListener('install', event => {
             }
             return [path, resp];
         }));
-        await Promise.all(shell.map(([path, resp]) => cache.put(path, resp)));
+        const existing = await caches.has(CACHE_NAME);
+        const cache = await caches.open(CACHE_NAME);
+        const writes = await Promise.allSettled(shell.map(([path, resp]) => cache.put(path, resp)));
+        const failure = writes.find(write => write.status === 'rejected');
+        if (failure) {
+            // Entries in an open cache still use space after its name is deleted.
+            if (!existing) {
+                const keys = await cache.keys();
+                await Promise.all(keys.map(key => cache.delete(key)));
+                await caches.delete(CACHE_NAME);
+            }
+            throw failure.reason;
+        }
 
         // The artwork, cached individually and tolerantly. A missing
         // illustration degrades one station's appearance; it must not cost
