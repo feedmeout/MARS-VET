@@ -71,8 +71,32 @@ function run({ storage }) {
         sandbox.localStorage = { getItem: () => storage };
     }
     vm.runInContext(recoveryScript(), sandbox);
-    return { timers, body };
+    return { timers, body, sandbox };
 }
+
+test('resetting the app files leaves unsent work and erasure requests intact', async () => {
+    const { timers, body, sandbox } = run({ storage: 'el' });
+    const queue = new Map([
+        ['marsvet_questionnaire_queue', 'answer'],
+        ['marsvet-erasure-queue', 'request'],
+        ['marsvet-fb-offline-queue', 'events'],
+    ]);
+    const drafts = new Map([['marsvet_questionnaire_draft', 'text']]);
+    sandbox.localStorage = queue;
+    sandbox.sessionStorage = drafts;
+    const removed = [];
+    sandbox.window.caches = sandbox.caches = {
+        keys: async () => ['marsvet-old'],
+        delete: async k => removed.push(k),
+    };
+    const reloaded = new Promise(resolve => { sandbox.location.reload = resolve; });
+    timers[0].fn();
+    body.children[0].children[2].onclick();
+    await reloaded;
+    assert.deepEqual(removed, ['marsvet-old']);
+    assert.deepEqual([...queue.values()], ['answer', 'request', 'events']);
+    assert.equal(drafts.get('marsvet_questionnaire_draft'), 'text');
+});
 
 test('a throwing localStorage accessor does not kill the recovery bar', () => {
     // With storage denied, the timer must still be registered.

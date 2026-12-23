@@ -40,8 +40,6 @@
                             var ks = await caches.keys();
                             await Promise.all(ks.map(function (k) { return caches.delete(k); }));
                         }
-                        try { localStorage.clear(); } catch (e) {}
-                        try { sessionStorage.clear(); } catch (e) {}
                     } catch (e) {}
                     location.reload();
                 })();
