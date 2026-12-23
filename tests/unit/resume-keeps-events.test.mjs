@@ -180,6 +180,23 @@ test('a different class session or teacher starts a new lesson, even in the same
     }
 });
 
+test('a submitted report stays with the first roster team when the Recorder joins a second one', () => {
+    const ls = store(), ss = store();
+    ls.setItem('marsvet-active-class-session', '{"sessionId":"lesson","teacherUid":"teacher"}');
+    ls.setItem('marsvet-team', '{"teamId":"T001"}');
+    const { la, id } = walkPageOne(ls, ss);
+    la.endSession();
+    ls.setItem('marsvet-team', '{"teamId":"T002"}');
+    const next = pageLoad(ls, ss);
+    const second = next.startSession('Team B', 'recorder', 'hvac-refrigeration-01');
+    // Grading and the station export read the team from the session.
+    assert.equal(blobOf(ls, id).session.teamId, 'T001');
+    assert.equal(blobOf(ls, second).session.teamId, 'T002');
+    assert.notEqual(id, second);
+    assert.equal(next.getWordCountForLocation(0), 0);
+    assert.equal(pageLoad(ls, ss).startSession('Team B', 'navigator', 'hvac-refrigeration-01'), second);
+});
+
 test('the first save after resume retains scaffolding across team and role changes', () => {
     const ls = store(), ss = store();
     ls.setItem('marsvet-active-class-session', '{"sessionId":"lesson","teacherUid":"teacher"}');

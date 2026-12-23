@@ -368,7 +368,7 @@ class LearningAnalytics {
      * The id is therefore held in sessionStorage for the life of the TAB,
      * which is the closest thing the browser has to "the current lesson on the
      * current device": it survives navigation and reload, and dies when the tab does.
-     * The participant, scenario, class session and teacher must all match.
+     * The participant, roster team, scenario, class session and teacher must match.
      */
     _resumableSession(scenarioId) {
         try {
@@ -379,6 +379,9 @@ class LearningAnalytics {
             // A different student on a shared device must never inherit a
             // session — that would file their work under someone else's id.
             if (rec.participantId !== this.participantId) return null;
+            // Reusing the id moves every earlier report to the new team in grading.
+            const team = rec.teamId && this.getOwningTeamId();
+            if (team && team !== rec.teamId) return null;
             // A different scenario is a different lesson.
             if (String(rec.scenarioId || '') !== String(scenarioId || '')) return null;
             if ((rec.classSessionId ?? null) !== (this._classSessionId ?? null) ||
@@ -399,6 +402,7 @@ class LearningAnalytics {
                 sessionId: this.sessionId,
                 startTime: this.sessionData ? this.sessionData.startTime : null,
                 participantId: this.participantId,
+                teamId: this.sessionData && this.sessionData.teamId,
                 classSessionId: this._classSessionId,
                 teacherUid: this._teacherUid,
                 scenarioId: scenarioId === undefined
