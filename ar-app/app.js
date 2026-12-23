@@ -4330,6 +4330,8 @@ class MARSVETApp {
             if (!movedHere && !takenHere) return;
             this._cancelSubmitReview?.();
             try { this._flushDraftAutosave(); } catch (e) { /* the copy stays as last saved */ }
+            this._endPhaseLog('role changed');
+            try { window.LA?.endSession?.(); } catch (e) { /* still leave the lesson */ }
             try { if (window.SessionTimer && typeof window.SessionTimer.stop === 'function') window.SessionTimer.stop(); } catch (e) {}
             try { this._teardownLiveSession(); } catch (e) {}
             this._inLiveScenario = false;

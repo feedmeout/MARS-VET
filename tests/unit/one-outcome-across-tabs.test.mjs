@@ -140,7 +140,11 @@ function lessonTab({ role = 'recorder', claims, screen = 'ar-screen' }) {
     const el = (id) => ({ classList: { contains: (c) => c === 'active' && !!shown[id] }, value: '' });
     const sel = el('role-select');
     const document = { getElementById: (id) => (id === 'role-select' ? sel : el(id)) };
-    const window = { i18nT: (k, f) => f, SessionTimer: { stop: () => calls.push('stop') } };
+    const window = {
+        i18nT: (k, f) => f,
+        SessionTimer: { stop: () => calls.push('stop') },
+        LA: { endSession: () => calls.push('end') }
+    };
     const app = {
         currentRole: role,
         studentId: 'S001',
@@ -151,6 +155,7 @@ function lessonTab({ role = 'recorder', claims, screen = 'ar-screen' }) {
         _heldClaimRole: loadMethod(APP, '_heldClaimRole'),
         _cancelSubmitReview: () => calls.push('review'),
         _flushDraftAutosave: () => calls.push('save'),
+        _endPhaseLog: () => calls.push('phase'),
         _teardownLiveSession: () => calls.push('live'),
         showScreen: (id) => calls.push('screen:' + id),
         updateStartButton: () => {},
@@ -176,6 +181,13 @@ test('4. a teammate now holds the page\'s role: the page leaves too (a replaceme
     t.app.leave();
     assert.ok(t.calls.includes('screen:landing-screen'));
     assert.equal(t.app.currentRole, '');
+});
+
+test('a tab leaving the report after a role change stops scoring before returning to setup', () => {
+    const t = lessonTab({ claims: { navigator: 'S001' }, screen: 'writing-screen' });
+    t.app.leave();
+    assert.deepEqual(t.calls.filter(c => ['save', 'phase', 'end', 'screen:landing-screen'].includes(c)),
+        ['save', 'phase', 'end', 'screen:landing-screen']);
 });
 
 test('4. the record holds the role, or a re-read without the student\'s claim: nothing changes', () => {
