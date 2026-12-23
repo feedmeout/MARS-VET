@@ -447,6 +447,21 @@ test('the short report key keeps the night manager’s extension from the Narrat
     }
 });
 
+test('repeated report blanks show enough examples for the sequence and the timeline', () => {
+    for (const { scenario, set, where } of SETS) {
+        const key = sheetOf(set, 'teacher', 0, 'front').html;
+        if (scenario.id === 'tourism-02') {
+            const failures = [...key.matchAll(/Failure \d<\/td><td>([^<]+)/g)].map(m => m[1]);
+            assert.equal(new Set(failures).size, 4, where);
+            assert.match(failures.join(' '), /Athena/, where);
+        }
+        if (scenario.id === 'tourism-03') {
+            assert.match(key, /Next confirmed fact<\/td><td>[^<]*11:15[^<]*13:45/, where);
+            assert.match(key, /Latest confirmed fact<\/td><td>[^<]*14:00[^<]*17:00/, where);
+        }
+    }
+});
+
 test('the teacher\'s sheet tells how to print this very set', () => {
     for (const { scenario, lang, set, where } of SETS) {
         const text = sheetOf(set, 'teacher', 0, 'front').text, sides = scenario.locations.length * 4;

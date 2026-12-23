@@ -3364,13 +3364,24 @@
                 };
                 // Fit numbers from key details just after the main answer.
                 const detailNumbers = new Set(keyDetails.flatMap(m => m.keyDetail.match(/\d+/g) || []));
+                const shown = new Set();
+                let previous = [];
                 const blankWords = (expected) => {
                     const [first, ...others] = expected.split(' / ');
-                    others.sort((a, b) => Number(detailNumbers.has(b)) - Number(detailNumbers.has(a)));
-                    return others.reduce((kept, word) => {
+                    // Repeated blanks share examples. Give the ones that did not fit a turn.
+                    if (!shown.has(first)) {
+                        shown.clear();
+                        previous = [];
+                    }
+                    const priority = word => detailNumbers.has(word) ? 2 : Number(previous.includes(word) && !shown.has(word));
+                    others.sort((a, b) => priority(b) - priority(a));
+                    const words = others.reduce((kept, word) => {
                         const known = word.length > 2 && kept.some((k) => k.length > 2 && (k.includes(word) || word.includes(k)));
                         return known || [...kept, word].join(' / ').length > 28 ? kept : [...kept, word];
-                    }, [first]).join(' / ');
+                    }, [first]);
+                    previous = others;
+                    words.forEach(word => shown.add(word));
+                    return words.join(' / ');
                 };
                 const blanks = (mirror ? mirror.rows : []).filter((row) => !row.open && row.expected)
                     .map((row) => `<tr><td>${tlx(blankName(row.label))}</td><td>${tlx(blankWords(row.expected))}</td></tr>`).join('');
