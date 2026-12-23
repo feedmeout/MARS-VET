@@ -112,6 +112,7 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
         SCENARIOS_DATA: { hvac: { scenarios: [scenario] } },
+        hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID, email: 'teacher@school.gr' },
         sbT: (key, fallback) => fallback,
         sbStatus: (msg, kind) => calls.status.push({ msg, kind }),

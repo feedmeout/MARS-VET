@@ -101,6 +101,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
         SCENARIOS_DATA: { hvac: { scenarios: [scenario] } },
+        hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID, email: 'teacher@school.gr' },
         // The fallback IS the string under test: sbT resolves through
         // window.i18nT at runtime, which is not loaded in a unit realm.

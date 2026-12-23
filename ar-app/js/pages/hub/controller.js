@@ -6389,7 +6389,8 @@
                 const storyRef = db.collection('customScenarios').doc(sbSaveDocId);
                 const full = await hubWithTimeout(db.runTransaction(async tx => {
                     const stored = await tx.get(storyRef);
-                    const scenario = stored.exists ? stored.data() : sbFindScenario(saving.scenarioId);
+                    // Reset removes the copy. A list in another tab can still hold it.
+                    const scenario = stored.exists ? stored.data() : hubReadyStories.get(saving.scenarioId);
                     const full = scenario && JSON.parse(JSON.stringify(scenario));
                     const loc = (full?.locations || []).find(l => (l.id || '') === saving.locationId);
                     if (!loc) throw new Error(sbT('hub.sb.err.station', 'This station is no longer in the story. Reopen the story.'));

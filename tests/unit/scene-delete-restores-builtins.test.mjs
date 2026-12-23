@@ -338,3 +338,17 @@ test('a failed ownership read cannot delete a legacy photo and leave the publish
     assert.equal(r.ctx.sbState.existing, true);
     assert.equal(r.loc().customSceneId, SCENE_ID);
 });
+
+test('publishing a first picture after another tab resets the story cannot bring back the discarded answers', async () => {
+    const r = realm();
+    const ready = r.ctx.hubReadyStories.get(SCN);
+    ready.decisionPoints = [{ id: 'check', correctAnswer: 'a', options: [{ id: 'a' }, { id: 'b' }] }];
+    const stale = JSON.parse(JSON.stringify(ready));
+    stale.decisionPoints[0].correctAnswer = 'b';
+    r.ctx.SCENARIOS_DATA.hvac.scenarios[0] = stale;
+    await r.save();
+    const copy = r.store.get(`customScenarios/${UID}__${SCN}`);
+    assert.equal(copy.decisionPoints[0].correctAnswer, 'a');
+    assert.equal(r.loc().customSceneId, SCENE_ID);
+    assert.equal(r.ctx.SCENARIOS_DATA.hvac.scenarios[0].decisionPoints[0].correctAnswer, 'a');
+});
