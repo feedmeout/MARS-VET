@@ -1413,6 +1413,22 @@ test('the technician comparisons fit beside the form and leave the measured gap 
     assert.ok(call.x < 790 && call.x - 212 > 320, 'beside the tablet');
 });
 
+test('the customer readings fit and reveal the diary, promise and statement', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-03', 1);
+    const f = faultsById(p);
+    const diary = readingCentre(f.customer_temp_diary);
+    const mail = readingCentre(f.salesperson_email_promise);
+    const note = readingCentre(f.neighbor_heat_testimony);
+    const law = readingCentre(f.consumer_law_printout);
+    const calls = readingCentre(f.service_call_history);
+    assert.ok(diary.y > 705 && diary.y < 755);
+    assert.ok(mail.x > 280 && mail.x < 400 && mail.y + 52 < 290);
+    assert.ok(note.x < 640 && note.y + 52 < 160);
+    assert.ok(law.x < 950 && law.y - 52 > 676);
+    assert.ok(calls.x > 500 && calls.x < 800 && calls.y - 50 > 445);
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

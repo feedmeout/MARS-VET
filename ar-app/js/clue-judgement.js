@@ -218,10 +218,10 @@
             },
             'customer_view': {
                 customer_temp_diary: [497, 610, 448, 610],
-                salesperson_email_promise: [850, 659, 938, 642],
-                neighbor_heat_testimony: [1155, 522, 1155, 456],
-                consumer_law_printout: [500, 352, 583, 352],
-                service_call_history: [198, 428, 141, 428]
+                salesperson_email_promise: [198, 445, 139, 445],
+                neighbor_heat_testimony: [916, 295, 916, 224],
+                consumer_law_printout: [855, 584, 928, 584],
+                service_call_history: [515, 350, 590, 350]
             }
         },
         'hvac-refrigeration-04': {

@@ -167,25 +167,24 @@
     <path d="M700 256 Q700 280 694 304"/>
   </g>
 
-  <!-- Consumer law printout pinned below the AC, clear of the louvre (anchor 660,352 — document) -->
-  <g transform="translate(580,272)">
-    <rect width="160" height="160" fill="#f8f4e4" stroke="#6a5030" stroke-width="3" transform="rotate(-2)"/>
-    <g transform="rotate(-2)">
-      <rect width="160" height="22" fill="#2c5f9a"/>
-      <text x="80" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">GR CONSUMER LAW</text>
+  <!-- Call log printout below the air conditioner -->
+  <g transform="translate(603,262)">
+    <rect x="-15" width="134" height="186" fill="#f8f4e4" stroke="#6a5030" stroke-width="3"/>
+    <circle cx="52" cy="5" r="4" fill="#c83030"/>
+      <rect x="7" y="12" width="90" height="18" fill="#2a6fca"/>
+      <text x="52" y="25" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CALL LOG</text>
       <g font-family="sans-serif" font-size="9" fill="#222">
-        <text x="10" y="42" font-weight="bold">Article 534</text>
-        <text x="10" y="58">Goods must be</text>
-        <text x="10" y="70">"fit for purpose</text>
-        <text x="10" y="82">as described by</text>
-        <text x="10" y="94">the seller."</text>
-        <rect x="8" y="62" width="100" height="11" fill="#fff060" opacity="0.7"/>
-        <text x="10" y="120" font-weight="bold">Article 540</text>
-        <text x="10" y="134">Buyer may reject</text>
-        <text x="10" y="146">or demand refund</text>
+        <text x="13" y="46">CoolTech Support</text>
+        <path d="M13 51H89" stroke="#aaa"/>
+        <text x="13" y="64" fill="#a83030">✗ Jul 3  no reply</text>
+        <text x="13" y="77" fill="#a83030">✗ Jul 9  no reply</text>
+        <text x="13" y="90" fill="#a83030">✗ Jul 14  no reply</text>
+        <text x="13" y="103" fill="#a83030">✗ Jul 20  no reply</text>
+        <text x="13" y="116" fill="#a83030">✗ Jul 26  no reply</text>
+        <text x="13" y="133" font-weight="bold">5 unanswered</text>
       </g>
-      <circle cx="80" cy="6" r="5" fill="#c83030" stroke="#601818" stroke-width="1"/>
-    </g>
+      <rect x="17" y="146" width="70" height="26" fill="#c83030" rx="13"/>
+      <text x="52" y="163" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CALL AGAIN</text>
   </g>
 
   <!-- ── Sofa + coffee table (anchor 395,615 — the temperature diary lies on the table) ── -->
@@ -298,7 +297,7 @@
     </g>
   </g>
 
-  <!-- ── Side table with the customer's phone, propped on a stand (anchor 90,460 — call-history document) ── -->
+  <!-- ── Side table with the customer's phone, showing the email ── -->
   <g>
     <rect x="22" y="556" width="158" height="14" fill="#8a6a40" stroke="#5a4020" stroke-width="2" rx="3"/>
     <g fill="#5a4020">
@@ -312,24 +311,22 @@
     <g transform="translate(38,358)">
       <rect width="104" height="200" fill="#1a1d20" stroke="#000" stroke-width="2" rx="13"/>
       <rect x="7" y="12" width="90" height="176" fill="#e8eaf0"/>
-      <rect x="7" y="12" width="90" height="18" fill="#2a6fca"/>
-      <text x="52" y="25" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CALL LOG</text>
-      <g font-family="sans-serif" font-size="9" fill="#222">
-        <text x="13" y="46">CoolTech Support</text>
-        <path d="M13 51H89" stroke="#aaa"/>
-        <text x="13" y="64" fill="#a83030">✗ Jul 3  no reply</text>
-        <text x="13" y="77" fill="#a83030">✗ Jul 9  no reply</text>
-        <text x="13" y="90" fill="#a83030">✗ Jul 14  no reply</text>
-        <text x="13" y="103" fill="#a83030">✗ Jul 20  no reply</text>
-        <text x="13" y="116" fill="#a83030">✗ Jul 26  no reply</text>
-        <text x="13" y="133" font-weight="bold">5 unanswered</text>
+      <g transform="translate(3,52) scale(.7)">
+        <rect x="6" y="6" width="128" height="14" fill="#ca3030"/>
+        <text x="70" y="17" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">EMAIL — SALESPERSON</text>
+        <g font-family="sans-serif" fill="#222">
+          <text x="10" y="32" font-size="9">From: dimitris@cooltech</text>
+          <text x="10" y="50" font-size="9" font-weight="bold">"The 3.5 kW unit will</text>
+          <text x="10" y="62" font-size="9" font-weight="bold">perfectly cool your</text>
+          <text x="10" y="74" font-size="9" font-weight="bold">45 m² apartment."</text>
+          <text x="10" y="85" font-size="9" fill="#888">— Binding promise</text>
+          <rect x="7" y="40" width="120" height="38" fill="#fff060" opacity="0.45"/>
+        </g>
       </g>
-      <rect x="17" y="146" width="70" height="26" fill="#c83030" rx="13"/>
-      <text x="52" y="163" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">CALL AGAIN</text>
     </g>
   </g>
 
-  <!-- ── Desk with the laptop showing the salesperson's email (anchor 1006,633 — document) ── -->
+  <!-- ── Desk with the laptop behind the printout ── -->
   <g>
     <rect x="888" y="676" width="228" height="14" fill="#6a6e76" stroke="#4a4e56" stroke-width="2" rx="3"/>
     <g fill="#4a4e56">
@@ -340,18 +337,27 @@
     <g transform="translate(936,584)">
       <rect width="140" height="94" fill="#1a1d20" stroke="#000" stroke-width="2" rx="4"/>
       <rect x="6" y="6" width="128" height="82" fill="#f4f6f8"/>
-      <rect x="6" y="6" width="128" height="14" fill="#ca3030"/>
-      <text x="70" y="17" font-family="sans-serif" font-size="9" fill="#fff" text-anchor="middle" font-weight="bold">EMAIL — SALESPERSON</text>
-      <g font-family="sans-serif" fill="#222">
-        <text x="10" y="32" font-size="9">From: dimitris@cooltech</text>
-        <text x="10" y="50" font-size="9" font-weight="bold">"The 3.5 kW unit will</text>
-        <text x="10" y="62" font-size="9" font-weight="bold">perfectly cool your</text>
-        <text x="10" y="74" font-size="9" font-weight="bold">45 m² apartment."</text>
-        <text x="10" y="85" font-size="9" fill="#888">— Binding promise</text>
-        <rect x="7" y="40" width="120" height="38" fill="#fff060" opacity="0.45"/>
-      </g>
       <path d="M-8 94 H148 L138 106 H2 Z" fill="#2a2d30"/>
     </g>
   </g>
 
+  <!-- Consumer law printout on the desk -->
+  <g transform="translate(924,517)">
+    <rect width="160" height="160" fill="#f8f4e4" stroke="#6a5030" stroke-width="3" transform="rotate(-2)"/>
+    <g transform="rotate(-2)">
+      <rect width="160" height="22" fill="#2c5f9a"/>
+      <text x="80" y="16" font-family="sans-serif" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">GR CONSUMER LAW</text>
+      <g font-family="sans-serif" font-size="9" fill="#222">
+        <text x="10" y="42" font-weight="bold">Article 534</text>
+        <text x="10" y="58">Goods must be</text>
+        <rect x="8" y="62" width="100" height="11" fill="#fff060" opacity="0.7"/>
+        <text x="10" y="70">"fit for purpose</text>
+        <text x="10" y="82">as described by</text>
+        <text x="10" y="94">the seller."</text>
+        <text x="10" y="120" font-weight="bold">Article 540</text>
+        <text x="10" y="134">Buyer may reject</text>
+        <text x="10" y="146">or demand refund</text>
+      </g>
+    </g>
+  </g>
 </svg>

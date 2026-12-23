@@ -341,6 +341,18 @@ test('the call line on paper ends beside the transcript on the tablet', () => {
     assert.ok(x > 300 && x <= 320 && y > 640 && y < 720);
 });
 
+test('the customer paper lines reach the phone, testimony, law and printed calls', () => {
+    const sites = CJ.PAPER_PLACES['hvac-refrigeration-03'].customer_view;
+    function reaches(id, left, top, right, bottom) {
+        const [, , x, y] = sites[id];
+        assert.ok(x >= left && x <= right && y >= top && y <= bottom, id);
+    }
+    reaches('salesperson_email_promise', 38, 410, 142, 480);
+    reaches('neighbor_heat_testimony', 905, 159, 945, 234);
+    reaches('consumer_law_printout', 924, 563, 1086, 611);
+    reaches('service_call_history', 588, 310, 722, 395);
+});
+
 test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
     const overlay = read('ar-app/js/ar-overlay.js');
     assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);

@@ -122,6 +122,37 @@ test('the call excerpt is on the tablet alongside the signed record', () => {
     assert.ok(ring(signed).y + 62 < 560 && ring(signed).x < 230);
 });
 
+test('the customer evidence belongs to the device or sheet that the card names', () => {
+    const room = scene('hvac-refrigeration-03', 1);
+    const owners = { customer_temp_diary: 'table', salesperson_email_promise: 'side', neighbor_heat_testimony: 'testimony',
+        consumer_law_printout: 'printout', service_call_history: 'calls' };
+    for (const [clue, id] of Object.entries(owners)) {
+        const part = room.depth.parts.find((p) => p.id === id);
+        assert.ok(part && part.clues.includes(clue), clue);
+    }
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-03', 1)]) {
+        const phone = art.slice(art.indexOf('translate(38,358)'), art.indexOf('Desk with the laptop'));
+        assert.match(phone, /EMAIL — SALESPERSON[\s\S]*perfectly cool your/);
+        assert.doesNotMatch(phone, /CALL LOG/);
+        const law = /Consumer law printout[^>]+>\s*<g transform="translate\((\d+),(\d+)\)"/.exec(art);
+        assert.ok(law && +law[1] >= 888 && +law[1] + 160 < 1116 && Math.abs(+law[2] + 160 - 676) < 3);
+        assert.equal((art.match(/no reply<\/text>/g) || []).length, 5);
+    }
+});
+
+test('the diary number and frame sit with the four entries, and the five counts follow the printout', () => {
+    const room = scene('hvac-refrigeration-03', 1);
+    const diary = room.visuals.customer_temp_diary;
+    assert.ok(ring(diary).x + 62 < 340 && ring(diary).y > 580 && ring(diary).y < 652);
+    assert.ok(diary.anchor.y + diary.mark.h <= 660 && diary.anchor.y - diary.mark.h <= 580);
+    const live = room.lively.visuals;
+    assert.deepEqual(Array.from(live.service_call_history.items, (line) => [line.x, line.y]),
+        [323, 336, 349, 362, 375].map((y) => [646, y]));
+    for (const line of live.salesperson_email_promise.items) assert.ok(line.x < 140 && line.y > 420 && line.y < 480);
+    assert.ok(live.consumer_law_printout.items.some((line) => Math.abs(line.y - 585) < 5 && line.x > 930), 'fitness clause');
+    assert.ok(live.neighbor_heat_testimony.items[0].x > 790 && live.neighbor_heat_testimony.items[0].x < 940);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);
