@@ -52,6 +52,26 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('the priority filters and hint fit a 320 px phone with enlarged labels', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    const panel = page.locator('#attn-panel');
+    await expect(panel.locator('.attn-action').first()).toBeVisible();
+    // Include fixed-size labels when doubling the text.
+    await panel.evaluate(root => {
+        const nodes = [...root.querySelectorAll('*')];
+        const sizes = nodes.map(el => parseFloat(getComputedStyle(el).fontSize));
+        nodes.forEach((el, i) => { el.style.fontSize = 2 * sizes[i] + 'px'; });
+    });
+    const last = panel.locator('.attn-filters button').last();
+    await last.focus();
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    expect(await panel.evaluate(el =>
+        document.documentElement.scrollWidth <= innerWidth &&
+        el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth)).toBe(true);
+});
+
 test('filters and the trails switch stay inside their section at 320 px with double text', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
