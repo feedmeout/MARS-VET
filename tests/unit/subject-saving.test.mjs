@@ -154,3 +154,57 @@ test('teachers can still edit and delete another teacher’s unchanged shared su
     await ctx.deleteSubject('subj-lab');
     assert.equal(data.size, 0);
 });
+
+test('a late subject save cannot close a different subject or put its error on the new form', async () => {
+    for (const fail of [false, true]) {
+        const { ctx, field, enter, db } = subjectsPage([subject('subj-lab'), subject('subj-hotel')]);
+        let release;
+        const wait = new Promise(ok => { release = ok; });
+        const run = db.runTransaction;
+        db.runTransaction = async fn => {
+            await wait;
+            if (fail) throw new Error('Try later');
+            return run(fn);
+        };
+        ctx.openSubjectEditor('subj-lab');
+        enter('Workshop');
+        const saving = ctx.saveSubject();
+        await ctx.openSubjectEditor('subj-hotel');
+        enter('Hotel services');
+        release();
+        await saving;
+        assert.equal(field('subject-editor').style.display, 'block');
+        assert.equal(field('subject-name-en').value, 'Hotel services');
+        assert.equal(field('subject-editor-error').style.display, 'none');
+        if (fail) assert.match(field('subjects-status').textContent, /Workshop.*Try later/);
+    }
+});
+
+test('words typed after a new subject is sent are kept and Save updates the same subject', async () => {
+    const { ctx, field, data, enter } = subjectsPage();
+    ctx.openSubjectEditor();
+    enter('Lab');
+    const saved = ctx.saveSubject();
+    enter('Workshop');
+    await saved;
+    assert.equal(field('subject-editor').style.display, 'block');
+    assert.match(field('subjects-status').textContent, /save again/i);
+    assert.equal(data.get('subj-lab').name.en, 'Lab');
+    await ctx.saveSubject();
+    assert.equal(data.get('subj-lab').name.en, 'Workshop');
+    assert.equal(data.size, 1);
+    assert.equal(field('subject-editor').style.display, 'none');
+});
+
+test('opening another subject respects a teacher who decides to keep unsaved work', async () => {
+    const { ctx, field, enter } = subjectsPage([subject('subj-lab'), subject('subj-hotel')]);
+    ctx.openSubjectEditor('subj-lab');
+    assert.equal(ctx.hubUnsaved().length, 0);
+    enter('Workshop');
+    assert.ok(ctx.hubUnsaved().includes('Subjects'));
+    ctx.mvConfirm = async () => false;
+    await ctx.openSubjectEditor('subj-hotel');
+    assert.equal(field('subject-name-en').value, 'Workshop');
+    await ctx.saveSubject();
+    assert.equal(ctx.hubUnsaved().length, 0);
+});

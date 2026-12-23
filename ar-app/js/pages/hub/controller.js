@@ -4696,8 +4696,26 @@
             });
         }
 
-        function openSubjectEditor(id) {
+        function readSubjectDraft() {
+            const colorInput = document.querySelector('input[name="subject-color"]:checked');
+            return {
+                name: {
+                    en: document.getElementById('subject-name-en').value.trim(),
+                    el: document.getElementById('subject-name-el').value.trim()
+                },
+                shortCode: SubjectsRegistry.normalizeShortCode(document.getElementById('subject-short-code').value),
+                trackColor: colorInput ? colorInput.value : '',
+                active: document.getElementById('subject-active').checked
+            };
+        }
+
+        function subjectUnsaved() {
+            return subjectForm && (subjectForm.saving || subjectForm.initial !== JSON.stringify(readSubjectDraft()));
+        }
+
+        async function openSubjectEditor(id) {
             if (!window.SubjectsRegistry) return;
+            if (subjectUnsaved() && !await hubLoseChanges()) return;
             const editor = document.getElementById('subject-editor');
             const heading = document.getElementById('subject-editor-heading');
             const errEl = document.getElementById('subject-editor-error');
@@ -4706,14 +4724,13 @@
             const existing = id ? SubjectsRegistry.get(id) : null;
             if (id && (!existing || existing.builtin)) return; // built-ins are locked
             subjectEditingId = id || null;
-            subjectForm = { existing };
-
             document.getElementById('subject-name-en').value = existing ? (existing.name.en || '') : '';
             document.getElementById('subject-name-el').value = existing ? (existing.name.el || '') : '';
             document.getElementById('subject-short-code').value = existing ? (existing.shortCode || '') : '';
             document.getElementById('subject-active').checked = existing ? existing.active !== false : true;
             document.getElementById('subject-active-row').style.display = existing ? 'flex' : 'none';
             renderSubjectColorSwatches(existing ? existing.trackColor : null);
+            subjectForm = { existing, initial: JSON.stringify(readSubjectDraft()) };
             if (heading) {
                 heading.dataset.i18n = existing ? 'hub.subj.editor.editTitle' : 'hub.subj.editor.createTitle';
                 heading.textContent = existing
@@ -4772,19 +4789,10 @@
         }
 
         async function saveSubject() {
-            if (!window.SubjectsRegistry) return;
+            const form = subjectForm;
+            if (!window.SubjectsRegistry || !form || form.saving) return;
             const errEl = document.getElementById('subject-editor-error');
-            const colorInput = document.querySelector('input[name="subject-color"]:checked');
-            const draft = {
-                name: {
-                    en: document.getElementById('subject-name-en').value.trim(),
-                    el: document.getElementById('subject-name-el').value.trim()
-                },
-                shortCode: SubjectsRegistry.normalizeShortCode(document.getElementById('subject-short-code').value),
-                trackColor: colorInput ? colorInput.value : '',
-                active: document.getElementById('subject-active').checked
-            };
-
+            const draft = readSubjectDraft();
             const errors = SubjectsRegistry.validateDraft(draft);
             if (errors.length) {
                 const msgs = {
@@ -4838,7 +4846,7 @@
                 return;
             }
 
-            const existing = subjectForm?.existing || null;
+            const existing = form.existing;
             const isNew = !existing;
             const subject = {
                 id,
@@ -4852,12 +4860,26 @@
                 updatedAt: new Date().toISOString()
             };
 
+            form.saving = true;
+            if (errEl) errEl.style.display = 'none';
             try {
                 if (db) await writeSubject(id, existing, subject);
                 SubjectsRegistry.upsertCached(subject);
-                closeSubjectEditor();
                 renderSubjectsManager();
                 populateSpecializationDropdown();
+                if (subjectForm !== form) return;
+                form.initial = JSON.stringify(draft);
+                if (form.initial !== JSON.stringify(readSubjectDraft())) {
+                    subjectEditingId = id;
+                    form.existing = subject;
+                    const heading = document.getElementById('subject-editor-heading');
+                    heading.dataset.i18n = 'hub.subj.editor.editTitle';
+                    heading.textContent = subjT('hub.subj.editor.editTitle', 'Edit subject');
+                    document.getElementById('subject-active-row').style.display = 'flex';
+                    subjectsStatus(subjT('hub.ee.st.newer', 'Saved the earlier changes. Save again to include your latest edits.'));
+                    return;
+                }
+                closeSubjectEditor();
                 subjectsStatus(db
                     ? subjT('hub.subj.saved', 'Subject saved.')
                     : subjT('hub.subj.savedLocal', 'Subject saved locally (cloud not configured).'), 'success');
@@ -4865,19 +4887,17 @@
                 // The form has closed, so the next step takes the focus.
                 if (isNew) document.querySelector(`#subjects-list button[data-subject-action="next"][data-subject-id="${CSS.escape(id)}"]`)?.focus();
             } catch (err) {
-                if (err && err.message === 'timeout') {
-                    console.warn('[subjects] save timed out:', id);
-                    if (errEl) {
-                        errEl.textContent = subjT('hub.subj.err.saveTimeout', 'Save still unconfirmed. Keep the tab open and try again when you are back online.');
-                        errEl.style.display = 'block';
-                    }
-                    return;
-                }
-                console.error('[subjects] save failed:', err);
-                if (errEl) {
-                    errEl.textContent = subjT('hub.subj.err.save', 'Could not save: ') + hubErrorText(err);
+                const message = err?.message === 'timeout'
+                    ? subjT('hub.subj.err.saveTimeout', 'Save still unconfirmed. Keep the tab open and try again when you are back online.')
+                    : subjT('hub.subj.err.save', 'Could not save: ') + hubErrorText(err);
+                if (subjectForm !== form) {
+                    subjectsStatus(subject.name.en + ' — ' + message, 'error');
+                } else if (errEl) {
+                    errEl.textContent = message;
                     errEl.style.display = 'block';
                 }
+            } finally {
+                form.saving = false;
             }
         }
         window.saveSubject = saveSubject;
@@ -16656,6 +16676,7 @@
             return [...new Set([
                 () => (storyUnsaved() || publishingStories.size || editChanged || editWrites.size) && hubT('hub.cl.subtab.scenarios', 'Scenario editor'),
                 () => sceneUnsaved() && hubT('hub.cl.subtab.sceneBuilder', 'Scene Builder'),
+                () => subjectUnsaved() && hubT('hub.cl.subtab.subjects', 'Subjects'),
                 () => Object.values(window._mcGradeDrafts || {}).some(draft => draft.changed) && hubT('hub.mc.tab.grading', 'Grading'),
                 mcPpUnsaved
             ].flatMap(place => { try { return place() || []; } catch (_) { return []; } }))];
