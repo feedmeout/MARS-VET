@@ -1930,6 +1930,17 @@ class MARSVETApp {
         } catch (e) {}
         if (liveNow) {
             this._cacheActiveSession(liveNow); // remember for offline/blip tolerance
+            const previousLesson = this._liveSession?.sessionId || window.SessionJoin?.getActive?.()?.sessionId;
+            if (previousLesson && previousLesson !== liveNow.sessionId) {
+                this._endPhaseLog('new lesson');
+                this.locationStartTime = this.sessionStartTime = null;
+                this._clearStationClock();
+            }
+            // Close under the old class link, even when the story repeats.
+            try {
+                if (window.LA?.isActive && window.LA._classSessionId !== liveNow.sessionId &&
+                    this._liveSession?.sessionId !== liveNow.sessionId) window.LA.endSession();
+            } catch (e) { /* admission still goes ahead */ }
             // Write the class-session linkage the code-entry UI wrote
             // (localStorage marsvet-active-class-session).
             // Everything that attributes research data to the owning teacher
@@ -3434,6 +3445,8 @@ class MARSVETApp {
             this._rosterWatchUnsub = firebase.firestore().collection('teams')
                 .where('roster', 'array-contains', email)
                 .onSnapshot(
+                    // An unchanged cached roster becomes authoritative on a metadata-only update.
+                    { includeMetadataChanges: true },
                     (snap) => this._onRosterSnapshot(snap, email),
                     (err) => {
                         // Transient failure (offline blip, auth token not yet
@@ -5044,6 +5057,14 @@ class MARSVETApp {
             }
         } catch (e) {}
         try { this._teardownLiveSession(); } catch (e) {}
+        try { this._teamShareUnsub?.(); } catch (e) {}
+        this._endPhaseLog?.('team changed');
+        try { window.LA?.endSession?.(); } catch (e) { /* the next team resumes on entry */ }
+        this._moveTeamReports?.(true);
+        this._liveSession = null;
+        this.currentScenario = null;
+        this._clearActiveScenario?.();
+        try { window.SessionTimer?.stop?.(); } catch (e) {}
         this.teamId = null;
         this.teamName = null;
         this.teamCode = null;
@@ -5058,9 +5079,7 @@ class MARSVETApp {
         try { localStorage.removeItem('marsvet-team'); } catch (e) {}
         try { localStorage.removeItem('marsvet-team-name'); } catch (e) {}
         try { localStorage.removeItem('marsvet-live-cache'); } catch (e) {}
-        // The student is off the team whose lesson ended, so that ending is no
-        // longer about them — and the team they are placed on next may be
-        // mid-lesson. Dropped alongside the cache, for the same reason.
+        // The next team may still be in class.
         this._clearLiveSessionEnded();
         this._endHandedIn();
         try {
@@ -5079,6 +5098,37 @@ class MARSVETApp {
             const em = (live && live.email) ? live.email.trim().toLowerCase() : null;
             if (em) this._armRosterWatch(em);
         } catch (e) { /* the recheck ladder re-arms when auth resolves */ }
+    }
+
+    // Keep the active copy where progress reads it. Only this team can resume it.
+    _moveTeamReports(leaving) {
+        if (!this.teamId) return;
+        if (leaving) {
+            try { this._flushDraftAutosave(); } catch (e) {}
+            try { this._cancelDraftPublish(); } catch (e) {}
+            if (this._teamDraftComing) this._teamDraftComing.words = false;
+            this._teamDraftComing = null;
+            this._pendingSubmissions?.forEach(p => p.clear());
+            this._localFallbackUndo?.forEach(p => p.strip?.dispose?.());
+            this._localFallbackUndo?.clear();
+            this.responses = {};
+            this._teamReportsSent?.clear();
+            this._teamReportsFinal?.clear();
+            this._submittedLocations?.clear();
+            this._responseTimes = null;
+            this._writingAnalyticsCommitted = null;
+        }
+        for (const key of ['marsvet-responses', 'marsvet-response-times', 'marsvet-writing-committed']) {
+            const held = key + '-' + this.teamId;
+            try {
+                const raw = localStorage.getItem(leaving ? key : held);
+                if (!raw) continue;
+                if (leaving) localStorage.removeItem(key);
+                localStorage.setItem(leaving ? held : key, raw);
+                if (!leaving) localStorage.removeItem(held);
+                if (!leaving && key === 'marsvet-responses') this.responses = JSON.parse(raw) || {};
+            } catch (e) { /* the team copy still serves recovery */ }
+        }
     }
 
     showScreen(screenId) {
@@ -6274,6 +6324,7 @@ class MARSVETApp {
     }
 
     _onPendingSubmissionAppeared(docId, data, meta) {
+        window.LA?.reportSession?.(data, true);
         // The station's report is sent, whoever sent it: its phase notices
         // stop on this device too. Display only, before any early return.
         if (typeof this._noteTeamReportSent === 'function') this._noteTeamReportSent(data, true);
@@ -6289,23 +6340,8 @@ class MARSVETApp {
         const previous = this._pendingSubmissions.get(docId);
         if (previous && previous.version === data.version) return;
         if (previous) previous.clear();
-        // Deadlines must not compare the RECORDER's clock against the LOCAL
-        // device's. For a LIVE arrival (fresh submit; arrival ≈ write time)
-        // schedule the full window RELATIVE to now — immune to absolute
-        // skew (a device >30s ahead would see pendingUntilMs as
-        // already past and commit instantly, destroying the team's undo
-        // window). For an initial-snapshot doc (reload mid-window) anchor to
-        // the doc's SERVER timestamp when present; the recorder's own
-        // latency-compensated echo has recordedAt still null and falls back
-        // to pendingUntilMs, which is self-consistent there (same clock).
-        const windowMs = (window.SessionLock && window.SessionLock.PENDING_WINDOW_MS) || 30000;
-        const isLive = !!(meta && meta.isLive);
-        const anchoredDeadline = (data.recordedAt && typeof data.recordedAt.toMillis === 'function')
-            ? data.recordedAt.toMillis() + windowMs
-            : data.pendingUntilMs;
-        const remainingMs = isLive
-            ? windowMs
-            : Math.max(0, (typeof anchoredDeadline === 'number' ? anchoredDeadline : Date.now()) - Date.now());
+        // Use the same time as the listener's close-tab recovery.
+        const remainingMs = meta?.remainingMs ?? window.SessionLock?.PENDING_WINDOW_MS ?? 30000;
         const stripUntil = Date.now() + remainingMs;
         const here = this._pendingDocIsForCurrentLocation(data);
         const pending = { version: data.version };
@@ -6360,6 +6396,7 @@ class MARSVETApp {
     }
 
     _showPendingSubmission(pending) {
+        this._cancelSubmitReview?.();
         pending.strip = pending.renderStrip();
         const ta = document.getElementById('team-response');
         if (ta) ta.dataset.prePendingValue = ta.value;
@@ -6663,14 +6700,15 @@ class MARSVETApp {
                     // (the winner may be a teammate's device whose own form is
                     // empty — the pending doc is the truth).
                     if (typeof data.userText === 'string') metrics.userText = data.userText;
-                    window.LA.trackWritingSubmission(
+                    const la = window.LA.reportSession?.(data) || window.LA;
+                    la.trackWritingSubmission(
                         data.locationIndex,
                         data.responseText || '',
                         data.wordCount || 0,
                         data.timeSpentSec || 0,
                         metrics
                     );
-                    window.LA.trackLocationConsensus(data.locationIndex, true);
+                    la.trackLocationConsensus(data.locationIndex, true);
                 } catch (err) {
                     console.warn('[App] trackWritingSubmission on finalize failed:', err);
                 }
@@ -6856,6 +6894,7 @@ class MARSVETApp {
     }
 
     saveTeamData() {
+        this._moveTeamReports?.(false);
         // Get team data from TeamManager
         let teamMembers = [];
         let teamMaxSize = 4;
@@ -8334,6 +8373,8 @@ class MARSVETApp {
      * @private
      */
     _endPhaseLog(why) {
+        // A locked class has no activity to score or coach.
+        try { window.LivingStory?.endSession?.(); } catch (e) { /* still close the phase */ }
         if (!window.PhaseTimer || typeof window.PhaseTimer.isActive !== 'function') return;
         if (!window.PhaseTimer.isActive()) return;
         try {
@@ -11638,10 +11679,11 @@ class MARSVETApp {
     }
 
     /** @private */
-    _noteResponseSaved(scenarioId, key, at) {
+    _noteResponseSaved(scenarioId, key, at, stored = true) {
         this._responseSavedAt(scenarioId, key);   // loads the map
         if (!this._responseTimes[scenarioId]) this._responseTimes[scenarioId] = {};
         this._responseTimes[scenarioId][key] = Number(at) || Date.now();
+        if (!stored) return;   // the older text on disk keeps its own time
         try { localStorage.setItem('marsvet-response-times', JSON.stringify(this._responseTimes)); } catch (e) { /* the memory copy serves this page */ }
     }
 
@@ -11702,7 +11744,8 @@ class MARSVETApp {
             return { text: theirs ? '' : held[key], stash: held[key + '__structured'] || null };
         };
         const ownHas = () => { const o = own(); return this._hasRealWrittenContent(o.text, o.stash); };
-        const intoForm = (got) => (opts.intoForm && this._fillFormFromOwnCopy(at)) || got;
+        const sameTeam = () => docId === this._teamDraftIdFor(scenId, loc);
+        const intoForm = (got) => (opts.intoForm && sameTeam() && this._fillFormFromOwnCopy(at)) || got;
         // Typed into the station's form since the report opened. The form stays
         // as the student leaves for another station, until the next one opens.
         const typed = () => !!(!st && this._editedSinceOpen && this.currentScenario && this._formStation === at);
@@ -11727,7 +11770,7 @@ class MARSVETApp {
             writes = !this._collectionWithdrawn() && this._isDesignatedWriter(loc);
             return (writes || (lessonStart && !this._reportReceipt(docId))) ? this._readTeamDraft(scenId, loc) : null;
         }).then((data) => {
-            if (!data) return false;
+            if (!data || !sameTeam()) return false;
             if (data.scenarioId && data.scenarioId !== scenId) return false;
             if ((data.locationIndex ?? 0) !== loc) return false;
             const fields = Array.isArray(data.fields) ? data.fields.map((v) => String(v || '')) : null;
@@ -11806,14 +11849,16 @@ class MARSVETApp {
             if (stash) this.responses[scenId][key + '__structured'] = stash;
             else delete this.responses[scenId][key + '__structured'];
             delete this.responses[scenId][key + '__userWords'];   // counted from the answers now
-            try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { /* the memory copy serves the end */ }
-            this._noteResponseSaved(scenId, key, teamAt || Date.now());
+            let stored = true;
+            try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { stored = false; }
+            this._noteResponseSaved(scenId, key, teamAt || Date.now(), stored);
             if (!sentAt && receipt) this._forgetReportSent(scenId, loc);
             noteSent();
             return true;
         }).catch(() => false).then(intoForm).then((got) => {
             // Typed into before it was known that an earlier lesson's end had
             // handed the report in: it opens again now, and the words go out.
+            if (!sameTeam()) return false;
             if (typed() && onScreen() && this._reopenReportFromEarlierLesson()) this._publishDraft();
             return got;
         });
@@ -12618,6 +12663,7 @@ class MARSVETApp {
         // watches the simulated Recorder fill the form in (js/demo-mode.js, 7.).
         const closed = this._reportClosed();
         const canWrite = this._isDesignatedWriter() && !closed;
+        if (!canWrite) this._cancelSubmitReview?.();
         const el = (this.currentLanguage === 'el');
         // A watcher types nothing, so nothing saves as they type: the strip's
         // "Auto-saving as you type" is the writer's line only, as the box's
@@ -12825,6 +12871,7 @@ class MARSVETApp {
         } catch (e) { /* auth unavailable */ }
         if (!email) return;   // anonymous / signed out — a roster read would be denied
         this._teamHealInFlight = true;
+        const checked = this.teamId;
         try {
             const snap = await db.collection('teams')
                 .where('roster', 'array-contains', email)
@@ -12832,7 +12879,7 @@ class MARSVETApp {
             const active = (snap && snap.docs ? snap.docs : [])
                 .map((d) => d.data() || {})
                 .filter((t) => t.isActive !== false && t.id);
-            if (!active.length) return;
+            if (!active.length || this.teamId !== checked) return;
             const codeNow = (this.teamCode || '').trim().toUpperCase();
             // Prefer the team whose code the device knows; after a re-seed
             // with a NEW code the old one matches nothing, so fall back to
@@ -12845,6 +12892,10 @@ class MARSVETApp {
             const idChanged = team.id !== this.teamId;
             const codeChanged = !!canonCode && canonCode !== codeNow;
             if (!idChanged && !codeChanged) return;
+            if (checked && this.teamVerified && idChanged && codeChanged) {
+                this._onTeamMembershipLost('removed-from-team');
+                return;
+            }
             console.warn('[Writing] Cached team state diverged from the canonical team doc:',
                 this.teamId, '→', team.id, '— adopting the canonical team.');
             this.teamId = team.id;
@@ -13150,8 +13201,9 @@ class MARSVETApp {
         // team's draft is otherwise the newer word.
         if (!opts.teamDraftChecked && !this._editedSinceOpen) {
             const at = this._draftLocationKey();
+            const team = this.teamId;
             this._teamDraftWritten().then((written) => {
-                if (written || this._draftLocationKey() !== at) return;
+                if (written || this.teamId !== team || this._draftLocationKey() !== at) return;
                 this._sendDraftNow({ teamDraftChecked: true });
             });
             return;
@@ -13162,7 +13214,7 @@ class MARSVETApp {
                 scenarioId: String((this.currentScenario && this.currentScenario.id) || ''),
                 locationIndex: this.currentLocationIndex || 0,
                 text: String(text).slice(0, 48000),
-                role: 'recorder',
+                role: this._seatHolder?.() || 'recorder',
                 updatedAt: Date.now()
             };
             const writerUid = this._draftWriterUid();
@@ -14937,25 +14989,31 @@ class MARSVETApp {
         const sid = ctx.scenarioId || (this.currentScenario && this.currentScenario.id) || null;
         const docId = (this.teamId && sid)
             ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
+        // The local strip replaces the shared timer. Finalize once both
+        // the write and Undo finish, in either order.
+        let confirmed = false;
+        let expired = false;
+        const finalize = () => window.SessionLock.commitSubmission(docId, ctx.version);
+        if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.commitSubmission) {
+            ctx.pendingWrite.then(id => {
+                if (id !== docId || (ctx.teamId && this.teamId !== ctx.teamId)) return;
+                confirmed = true;
+                if (expired) finalize();
+            }, () => { /* no shared write */ });
+        }
         const commit = () => {
+            expired = true;
+            if (confirmed) { finalize(); return; }
             if (!this._markWritingAnalyticsCommitted(ctx.key)) return;
             if (!window.LA) return;
-            // Stamp the same deterministic pendingSubmissions doc id
-            // the online path carries (teamId__scenarioId__locN, computable
-            // offline). Consumers dedupe by pendingSubmissionId and fall
-            // back to the per-event id when absent — so without the stamp
-            // the local-offline event and the finalize-path event for the
-            // SAME work could never collapse, double-counting the station.
-            const sid = (this.currentScenario && this.currentScenario.id) || null;
-            const pendingId = (this.teamId && sid)
-                ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
-            window.LA.trackWritingSubmission(
+            const la = window.LA.reportSession?.(ctx) || window.LA;
+            la.trackWritingSubmission(
                 ctx.locationIndex, ctx.response, ctx.wordCount, ctx.timeSpent,
                 { userText: ctx.userText, teamId: this.teamId || null,
-                  pendingSubmissionId: pendingId,
+                  pendingSubmissionId: docId,
                   finalizedVia: 'local-offline' }
             );
-            window.LA.trackLocationConsensus(ctx.locationIndex, true);
+            la.trackLocationConsensus(ctx.locationIndex, true);
         };
         if (!window.MarsStates) {
             // No undo UI available — commit straight away rather than lose it.
@@ -15423,9 +15481,6 @@ class MARSVETApp {
             this.responses[this.currentScenario.id] = {};
         }
         this.responses[this.currentScenario.id][draftKey] = response;
-        // When this copy was saved: compared with the team draft's time
-        // (_recoverDraftFromTeam).
-        this._noteResponseSaved(this.currentScenario.id, draftKey, Date.now());
 
         // For HIGH-scaffolding structured templates also stash raw field
         // values so a reload can repopulate the actual <input>s instead of
@@ -15470,6 +15525,8 @@ class MARSVETApp {
                 });
             }
         }
+
+        this._noteResponseSaved(this.currentScenario.id, draftKey, Date.now(), writeOk);
 
         // An explicit Save Draft also sends the queued live broadcast, so
         // the team sees exactly what was saved. Not the silent autosave: it
@@ -16140,7 +16197,8 @@ class MARSVETApp {
                 ]
             });
             this._cancelSubmitReview = null;
-            if (choice !== 'submit' || submitKey !== this._writingSubmitKey()) {
+            if (choice !== 'submit' || submitKey !== this._writingSubmitKey()
+                || !this._isDesignatedWriter() || this._teamReportsSent?.has(submitKey)) {
                 // User chose Keep editing (or Esc'd) — abort silently
                 return;
             }
@@ -16323,15 +16381,18 @@ class MARSVETApp {
             // thing it can be.
             const submitContext = {
                 version, pendingWrite,
+                teamId: this.teamId,
                 scenarioId: this.currentScenario.id,
                 key: submitKey, response, wordCount, timeSpent,
                 userText: userTextForCount,
                 locationIndex: this.currentLocationIndex,
             };
+            window.LA?.reportSession?.(submitContext, true);
             let settled = false;
             const goLocal = (why) => {
                 if (settled) return;
                 settled = true;
+                if (this.teamId !== submitContext.teamId) return;
                 console.warn('[App] pending submission not confirmed (' + why +
                     ') — committing locally so the work is not lost');
                 const here = this._pendingDocIsForCurrentLocation(submitContext);
@@ -17148,7 +17209,7 @@ class MARSVETApp {
                 scenarioId: String((this.currentScenario && this.currentScenario.id) || ''),
                 locationIndex: this.currentLocationIndex || 0,
                 text: text.slice(0, 48000),
-                role: 'recorder',
+                role: this._seatHolder?.() || 'recorder',
                 updatedAt: Date.now(),
                 submitted: true,
                 wordCount: Number(wordCount) || 0,
@@ -17836,10 +17897,7 @@ class MARSVETApp {
                 if (who) owners.add(String(who));
             });
             if (owners.size > 1) return true;
-            // Every teamDrafts doc the client writes is stamped role:'recorder'
-            // (_publishDraft, _finalizeTeamDraft), so the owner count above
-            // never exceeds one on a real team. Two cross-device signals that
-            // do distinguish a team from a lone student:
+            // Until the seat passes, the drafts all name the Recorder.
             //  - a submitted team draft on a device that is NOT the designated
             //    writer was written by someone else's device;
             //  - more than one role voted on / answered the team's decisions

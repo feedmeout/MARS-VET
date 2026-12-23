@@ -31,7 +31,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource } from './source.mjs';
+import { appSource, loadMethod } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -219,6 +219,29 @@ test('the app ends the session when the scenario completes', () => {
     // Guarded, because nothing may block the completion screen.
     assert.match(body, /typeof window\.LivingStory\.endSession === 'function'/);
 });
+
+// The teacher can end or pause an unfinished story without a completion screen.
+for (const why of ['session locked', 'session expired', 'new lesson', 'team changed']) {
+    test(why + ' stops health ticks even when no phase timer is running', () => {
+        const h = loadEngine();
+        h.LS.init();
+        h.LS.startSession('hvac-refrigeration-01');
+        h.tick();
+        const scope = { window: { LivingStory: h.LS }, console: { warn() {} } };
+        const app = {
+            teamId: 'A', _clearLiveSessionEnded() {}, _endHandedIn() {},
+            _endPhaseLog: loadMethod(APP, '_endPhaseLog', scope),
+            _onTeamMembershipLost: loadMethod(APP, '_onTeamMembershipLost', scope)
+        };
+        if (why === 'team changed') app._onTeamMembershipLost('removed-from-team');
+        else app._endPhaseLog(why);
+        const count = h.events.length;
+        h.tick(10);
+        assert.equal(h.events.length, count);
+        assert.equal(h.intervals.size, 0);
+        assert.equal(h.LS.isActive(), false, 'the next story can start its own clock');
+    });
+}
 
 // ── The interruption with no cooldown ──────────────────────────────────
 

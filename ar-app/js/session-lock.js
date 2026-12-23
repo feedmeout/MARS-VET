@@ -283,10 +283,7 @@ const SessionLock = {
     // to notice runs a commit transaction that flips status to "final" —
     // the team-level analytics commit fires from that transaction winner.
     //
-    // Resilience: on every team-listener init, we also scan for any
-    // status="pending" doc whose pendingUntilMs is already in the past
-    // (Recorder's tab closed mid-window, all four tabs closed) and run
-    // the commit transaction so no submission gets stuck pending.
+    // On listener start, rescue reports left pending when every tab closed.
 
     PENDING_WINDOW_MS: 30000,
     PENDING_COLLECTION: 'pendingSubmissions',
@@ -396,9 +393,7 @@ const SessionLock = {
             timeSpentSec: data.timeSpentSec || 0,
             vocabUsed: data.vocabUsed || [],
             recordedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            // Client-computed deadline so all devices count down against
-            // the same target without an extra server round-trip. 30s
-            // tolerates any realistic clock skew.
+            // The writer's local deadline before the server confirms.
             pendingUntilMs: now + this.PENDING_WINDOW_MS,
             status: 'pending',
             version: data.version ?? now
@@ -464,6 +459,7 @@ const SessionLock = {
         // timer in app.js and the rescue in the listener below.
         if (this._consentWithdrawn()) return { committed: false, reason: 'consent-withdrawn' };
         const ref = this.db.collection(this.PENDING_COLLECTION).doc(docId);
+        const owner = this._pendingListenerCtx;
         const myStudentId = this._pendingListenerCtx ? this._pendingListenerCtx.studentId : 'unknown';
         this._noteFinalizing(docId, expectedVersion);
         try {
@@ -482,8 +478,31 @@ const SessionLock = {
             });
         } catch (err) {
             console.error('[SessionLock] commitSubmission failed:', err);
+            if (owner && this._pendingListenerCtx === owner &&
+                ['unavailable', 'deadline-exceeded', 'aborted'].includes(err?.code)) {
+                this._retryCommit(docId, expectedVersion);
+            }
             return { committed: false, reason: 'error', error: err };
         }
+    },
+
+    // Transactions do not queue offline. Retry the same version on return.
+    _retryCommit(docId, version) {
+        const waiting = this._commitRetries || (this._commitRetries = new Map());
+        waiting.get(docId)?.();
+        let timer;
+        const cancel = () => {
+            clearTimeout(timer);
+            window.removeEventListener('online', retry);
+            waiting.delete(docId);
+        };
+        const retry = () => {
+            cancel();
+            this.commitSubmission(docId, version);
+        };
+        waiting.set(docId, cancel);
+        if (navigator.onLine === false) window.addEventListener('online', retry);
+        else timer = setTimeout(retry, 10000);
     },
 
     /**
@@ -509,6 +528,33 @@ const SessionLock = {
         try { localStorage.setItem('marsvet-finalizing', JSON.stringify(all)); } catch (_) { /* quota */ }
     },
 
+    // Measure a reload from this phone's first sight of this version.
+    // Allow five minutes of clock drift before rescuing an unseen report.
+    _undoRemaining(docId, data, live) {
+        const now = Date.now();
+        const key = 'marsvet-undo-' + docId;
+        const span = this.PENDING_WINDOW_MS;
+        try {
+            const seen = JSON.parse(localStorage.getItem(key) || 'null');
+            // A jump of several minutes can be a phone correcting its clock.
+            if (seen && seen.version === data.version && Math.abs(seen.until - now) <= span) {
+                return Math.max(0, seen.until - now);
+            }
+        } catch (e) { /* first sight */ }
+        let left = span;
+        if (!live) {
+            const recorded = data.recordedAt?.toMillis?.();
+            if (recorded) {
+                if (now - recorded >= span + 5 * 60000) return 0;
+            } else if (typeof data.pendingUntilMs === 'number') {
+                left = Math.max(0, Math.min(span, data.pendingUntilMs - now));
+            }
+        }
+        try { localStorage.setItem(key, JSON.stringify({ version: data.version, until: now + left })); }
+        catch (e) { /* this page still has its timer */ }
+        return left;
+    },
+
     /**
      * Per-team listener. Reacts to all pending submission docs for the
      * student's team. Callbacks:
@@ -516,8 +562,7 @@ const SessionLock = {
      *   - onFinal(docId, data)    — status flipped to 'final' (commit winner's txn)
      *   - onRemoved(docId, last)  — doc deleted (Undo by anyone)
      *
-     * Also runs the close-tab recovery scan: any doc with status='pending'
-     * and pendingUntilMs < Date.now() is committed via the transaction.
+     * Also recovers pending reports when all tabs close during Undo.
      */
     initPendingSubmissionsListener(ctx) {
         if (!ctx || !ctx.teamId) return false;
@@ -553,15 +598,7 @@ const SessionLock = {
             return true;
         }
         const cb = (ctx.callbacks || {});
-        // The recovery auto-commit below must run for INITIAL-snapshot
-        // docs only (its documented purpose: a doc left pending after every
-        // tab closed). It also ran on live 'added' events, where a teammate
-        // device with a clock >30s ahead of the recorder's saw the freshly
-        // stamped pendingUntilMs as already past and committed IMMEDIATELY —
-        // silently destroying the whole team's undo window (and any smaller
-        // forward skew shortened it by exactly the skew). Staleness is also
-        // measured from the doc's SERVER timestamp when present, so the
-        // reader's clock only enters as a delta, not an absolute.
+        // Only the first snapshot rescues abandoned reports.
         let initialSnapshotDone = false;
         // Team-wide on purpose, with no time bound. The initial snapshot is
         // not just the live 30 s window: it is the rescue of a doc left
@@ -584,13 +621,12 @@ const SessionLock = {
                     snap.docChanges().forEach((change) => {
                         const data = change.doc.data();
                         const docId = change.doc.id;
+                        if (change.type === 'removed' || data.status === 'final') this._commitRetries?.get(docId)?.();
                         if (change.type === 'added' || change.type === 'modified') {
                             if (data.status === 'pending') {
-                                if (typeof cb.onPending === 'function') cb.onPending(docId, data, { isLive: !isInitial });
-                                const deadline = (data.recordedAt && typeof data.recordedAt.toMillis === 'function')
-                                    ? data.recordedAt.toMillis() + this.PENDING_WINDOW_MS
-                                    : data.pendingUntilMs;
-                                if (isInitial && typeof deadline === 'number' && deadline < Date.now()) {
+                                const remainingMs = this._undoRemaining(docId, data, !isInitial);
+                                if (typeof cb.onPending === 'function') cb.onPending(docId, data, { isLive: !isInitial, remainingMs });
+                                if (isInitial && remainingMs === 0) {
                                     this.commitSubmission(docId, data.version).catch(() => { /* noop */ });
                                 }
                             } else if (data.status === 'final') {
@@ -633,6 +669,7 @@ const SessionLock = {
     },
 
     teardownPendingListener() {
+        this._commitRetries?.forEach(cancel => cancel());
         if (typeof this._pendingListenerUnsub === 'function') {
             try { this._pendingListenerUnsub(); } catch (_) { /* noop */ }
         }

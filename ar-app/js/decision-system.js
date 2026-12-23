@@ -880,6 +880,10 @@ class DecisionSystem {
         }
         if (claim && (claim.stopped || claim.roleMoved)) {
             this.answerSelected = false;
+            if (claim.stopped === 'denied') {
+                window.location.replace('index.html');
+                return;
+            }
             if (claim.roleMoved && typeof window.MARSVET_closeForMovedRole === 'function') {
                 try { window.MARSVET_closeForMovedRole(); } catch (e) { /* the page's guard closes it */ }
             }
@@ -1730,6 +1734,8 @@ class DecisionSystem {
 
     /** #43 — team size for combined-role resolution; null lets TC decide. */
     _teamSizeForRoles() {
+        // Seats match the role card even while teammates are joining.
+        if (window.TeamSize?.capacity) return window.TeamSize.capacity(this.teamId);
         if (Array.isArray(this.teamMembers) && this.teamMembers.length > 0) {
             return this.teamMembers.length;
         }
@@ -2136,6 +2142,12 @@ class DecisionSystem {
             const snap = await t.get(ref);
             const there = answerIn((snap && snap.exists) ? (snap.data() || {}) : null);
             if (there) return there;
+            // A station can change writer without changing anyone's class role.
+            if (lesson && myRole) {
+                const seats = await t.get(db.collection('teamSeats').doc(payload.teamId + '__' + payload.scenarioId));
+                const holder = seats.exists && seats.data().seats?.[payload.locationIndex]?.role;
+                if (holder && this._heldRoles().indexOf(holder) === -1) return { stopped: 'seat' };
+            }
             t.set(ref, payload, { merge: true });
             return { written: true };
         });
@@ -2156,7 +2168,9 @@ class DecisionSystem {
                     // not retry. Ask the record again.
                     const seen = await reread();
                     if (seen) return seen;
-                    if (e && e.code === 'permission-denied' && ++denied >= 3) return { written: false };
+                    if (e && e.code === 'permission-denied' && ++denied >= 3) {
+                        return lesson ? { stopped: 'denied' } : { written: false };
+                    }
                     if (!told && typeof opts.onWait === 'function') {
                         told = true;
                         try { opts.onWait(); } catch (_) { /* the wait goes on */ }
@@ -2269,9 +2283,8 @@ class DecisionSystem {
                     (snap) => {
                         const data = (snap && snap.exists) ? (snap.data() || {}) : null;
                         if (!data || data.decisionId !== decisionId) return;
-                        // Teammate suggestions → per-member vote telemetry (the
-                        // submitter folds them into votingPattern/consensus).
-                        if (data.suggestions && typeof data.suggestions === 'object') {
+                        // Consensus uses the suggestions seen at Confirm.
+                        if (!this.answerSelected && data.suggestions && typeof data.suggestions === 'object') {
                             this._remoteSuggestions = data.suggestions;
                             Object.keys(data.suggestions).forEach((role) => {
                                 if (role !== this.currentRole) {

@@ -165,8 +165,8 @@ function review(open = true) {
     return { result, listeners, get section() { return section; } };
 }
 
-test('R2-MV-01: leaving writing or changing station cancels review and a stale confirmation cannot submit', async () => {
-    for (const action of ['leave', 'move', 'confirm']) {
+test('a stale review cannot submit after leaving, changing station, handing over or sending elsewhere', async () => {
+    for (const action of ['leave', 'move', 'confirm', 'handover', 'sent']) {
         const r = review(false);
         const screen = { classList: { add() {} } };
         Object.assign(r.document, { getElementById: id => id === 'ar-screen' ? screen : null, querySelectorAll: () => [] });
@@ -188,6 +188,11 @@ test('R2-MV-01: leaving writing or changing station cancels review and a stale c
         if (action === 'confirm') {
             r.listeners['[data-ms-submit]']();
             app.currentLocationIndex++;
+        }
+        if (action === 'handover' || action === 'sent') {
+            r.listeners['[data-ms-submit]']();
+            if (action === 'handover') app._isDesignatedWriter = () => false;
+            else app._teamReportsSent = new Set([app._writingSubmitKey()]);
         }
         assert.equal(r.section, null, action);
         await result;

@@ -41,18 +41,31 @@
                     } catch (e) {}
                     window.location.replace('student-progress.html?tab=research&paper=1');
                 };
-                var check = function () {
-                    firebase.firestore().collection('teams').doc(teamId).get().then(function (doc) {
+                var check = function (user) {
+                    var ref = firebase.firestore().collection('teams').doc(teamId);
+                    var inspect = function (doc) {
                         var cond = doc && doc.exists && (doc.data() || {}).condition;
                         if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') eject(cond);
-                    }).catch(function () { /* offline / not rostered — the sync guard already ran */ });
+                    };
+                    // A change to the roster can revoke access while Confirm is open.
+                    var live = MV.json.parseStored('marsvet-live-cache', null);
+                    if (user && user.emailVerified && live && live.endMs > Date.now()) {
+                        ref.onSnapshot(inspect, function (err) {
+                            if (err && err.code === 'permission-denied') {
+                                window.MARSVET_SESSION_OVER = true;
+                                window.location.replace('index.html');
+                            }
+                        });
+                    } else {
+                        ref.get().then(inspect).catch(function () { /* the sync guard already ran */ });
+                    }
                 };
                 if (firebase.auth) {
                     // Wait for the persisted session to restore first — an
                     // unauthenticated team read is always denied by rules.
-                    var off = firebase.auth().onAuthStateChanged(function () {
+                    var off = firebase.auth().onAuthStateChanged(function (user) {
                         try { off(); } catch (e) {}
-                        check();
+                        check(user);
                     });
                 } else {
                     check();

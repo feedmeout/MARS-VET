@@ -1397,6 +1397,40 @@ class LearningAnalytics {
         });
     }
 
+    // Undo can outlast the lesson. Remember the session on first sight of
+    // this version; append there without reopening it on the dashboard.
+    reportSession(data, remember = false) {
+        if (!this.isActive || !data || data.version == null || !data.teamId) return this;
+        const key = `la_report_${data.teamId}__${data.scenarioId}__loc${data.locationIndex}`;
+        const saved = safeParseStored(key, null);
+        if (!saved || saved.version !== data.version) {
+            if (remember && this.sessionData?.teamId === data.teamId && this.sessionData.scenarioId === data.scenarioId) {
+                try {
+                    localStorage.setItem(key, JSON.stringify({
+                        sessionId: this.sessionId, classSessionId: this._classSessionId, version: data.version
+                    }));
+                } catch (_) { /* storage full */ }
+            }
+            return this;
+        }
+        if (remember || saved.sessionId === this.sessionId) return this;
+        // Two stations can finish together. Their acknowledgments save one list.
+        const last = this._pastReport?.sessionData;
+        if (last && last.sessionId === saved.sessionId && last.participantId === this.participantId &&
+            last.teamId === data.teamId && last.scenarioId === data.scenarioId) return this._pastReport;
+        const old = safeParseStored('la_session_' + saved.sessionId, null);
+        const s = old?.session;
+        if (!s || s.sessionId !== saved.sessionId || s.participantId !== this.participantId ||
+            s.teamId !== data.teamId || s.scenarioId !== data.scenarioId || !Array.isArray(old.events)) return this;
+        const report = Object.assign(Object.create(this), {
+            sessionId: s.sessionId, sessionData: s, events: old.events,
+            getActiveClassSessionId: () => saved.classSessionId
+        });
+        report._reopenRetiredSession();
+        this._pastReport = report;
+        return report;
+    }
+
     /**
      * Track writing submission - stores actual response text for qualitative analysis
      * Automatically includes professional vocabulary metrics for research

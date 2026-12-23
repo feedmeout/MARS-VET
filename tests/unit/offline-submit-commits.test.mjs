@@ -54,6 +54,7 @@ const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, ''
 function recorder({ hasUndoUI = true } = {}) {
     const tracked = [];
     const logged = [];
+    const commits = [];
     let undoWindow = null;
     const self = {
         teamId: 'T007',
@@ -61,6 +62,7 @@ function recorder({ hasUndoUI = true } = {}) {
         currentLocationIndex: 1,
     };
     const window_ = {
+        SessionLock: { commitSubmission: async (id, version) => commits.push([id, version]) },
         LA: {
             trackWritingSubmission: (...a) => tracked.push({ fn: 'submission', a }),
             trackLocationConsensus: (...a) => tracked.push({ fn: 'consensus', a }),
@@ -87,7 +89,7 @@ function recorder({ hasUndoUI = true } = {}) {
         });`)(window_, Set, localStorage_);
     for (const k of Object.keys(obj)) self[k] = obj[k];
     return {
-        s: self, tracked, logged,
+        s: self, tracked, logged, commits,
         expire: () => undoWindow && undoWindow.onExpire && undoWindow.onExpire(),
         undo: () => undoWindow && undoWindow.onUndo && undoWindow.onUndo(),
         hasStrip: () => !!undoWindow,
@@ -171,6 +173,37 @@ test('a write that lands LATER does not commit a second time', () => {
     r.expire();
     assert.equal(r.s._markWritingAnalyticsCommitted('hvac-refrigeration-01:1'), false,
         'the finalize handler is refused');
+});
+
+// The optimistic strip has no timer after the local window takes over.
+// The writer may be the only phone still connected when the write lands.
+for (const late of [false, true]) {
+    test('a write confirmed ' + (late ? 'after' : 'before') + ' local expiry reaches the final transaction', async () => {
+        const r = recorder();
+        const id = 'T007__hvac-refrigeration-01__loc1';
+        let confirm;
+        const pendingWrite = new Promise(resolve => { confirm = resolve; });
+        r.s._localSubmitFallback({ ...CTX, pendingWrite, version: 123 });
+        if (late) r.expire();
+        confirm(id);
+        await pendingWrite;
+        if (!late) {
+            assert.deepEqual(r.commits, [], 'Undo is still open');
+            r.expire();
+        }
+        assert.deepEqual(r.commits, [[id, 123]]);
+        assert.equal(r.tracked.length, late ? 2 : 0, 'only a still-offline phone records locally');
+        assert.equal(r.s._markWritingAnalyticsCommitted(CTX.key), !late, 'a confirmed write leaves credit to the winner');
+    });
+}
+
+test('a local Undo never starts a final transaction on reconnect', async () => {
+    const r = recorder();
+    const pendingWrite = Promise.resolve('T007__hvac-refrigeration-01__loc1');
+    r.s._localSubmitFallback({ ...CTX, pendingWrite, version: 123 });
+    r.undo();
+    await pendingWrite;
+    assert.deepEqual(r.commits, []);
 });
 
 test('a DIFFERENT location is unaffected', () => {

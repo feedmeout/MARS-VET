@@ -123,6 +123,10 @@ function gate({ role, teamMembers = null, stored = null, seat = null,
     };
     ctx.globalThis = ctx;
     vm.createContext(ctx);
+    if (stored?.teamMaxSize) {
+        ctx.window.localStorage = ctx.localStorage;
+        vm.runInContext(readFileSync(resolve(repo, 'ar-app/js/team-size.js'), 'utf8'), ctx);
+    }
     vm.runInContext(`var obj = { currentRole: null, teamId: null, teamMembers: null,
                                  ${src} };`, ctx);
     Object.assign(ctx.obj, { currentRole: role, teamId, teamMembers });
@@ -138,6 +142,22 @@ test('in a 2-member dyad the critic-seat holder CAN submit decisions', () => {
     // student writes the response — and is not blocked on every decision.
     const g = gate({ role: 'critic', teamMembers: [{ role: 'critic' }, { role: 'navigator' }] });
     assert.equal(g._canSubmit(), true);
+});
+
+test('the first two arrivals in a four-seat team are not paired', () => {
+    const stored = { teamMaxSize: 4, teamRosterSize: 4, teamMembers: [{ role: 'recorder' }, { role: 'critic' }] };
+    const critic = gate({ role: 'critic', stored, seat: 'recorder' });
+    assert.equal(critic._canSubmit(), false);
+    assert.deepEqual([...critic._heldRoles()], ['critic']);
+    assert.equal(gate({ role: 'recorder', stored, seat: 'recorder' })._canSubmit(), true);
+    assert.equal(gate({ role: 'critic', stored, seat: 'critic' })._canSubmit(), true);
+    assert.equal(gate({ role: 'recorder', stored, seat: 'critic' })._canSubmit(), false);
+});
+
+test('a late partner does not change who holds the paired roles', () => {
+    const stored = { teamMaxSize: 3, teamRosterSize: 3, teamMembers: [{ role: 'navigator' }] };
+    assert.equal(gate({ role: 'navigator', stored, seat: 'narrator' })._canSubmit(), true);
+    assert.equal(gate({ role: 'critic', stored: { ...stored, teamMaxSize: 2, teamRosterSize: 2 } })._canSubmit(), true);
 });
 
 test('their teammate in that dyad still cannot', () => {

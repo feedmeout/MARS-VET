@@ -59,6 +59,7 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
         teamId: 'T001', scenarioId: 'tourism-02', locationIndex: 0, currentRole: 'recorder',
         currentDecision: { id: 'dp_primary_failure' },
         _getDb: () => db,
+        _heldRoles() { return [this.currentRole]; },
         _teamDecisionDocId: (id) => `T001__tourism-02__${id}`,
     };
     d.claim = loadMethod(DEC, '_claimOfficialAnswer', { setTimeout: fast, window, DecisionSystem });
@@ -67,6 +68,39 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
 
 const DOC = 'teamDecisions/T001__tourism-02__dp_primary_failure';
 const err = (code) => Object.assign(new Error(code), { code });
+
+test('a waiting answer follows the seat at its own station even if the class role stays the same', async () => {
+    const r = scripted({
+        lesson: 'active', roleDoc: { recorder: 'S001' },
+        failures: [{ error: err('unavailable'), land: {
+            'teamSeats/T001__tourism-02': { seats: { '0': { role: 'critic' } } }
+        } }]
+    });
+    r.d.locationIndex = 1;
+    const out = await r.d.claim({ id: 'old' }, { locationIndex: 0 });
+    assert.equal(out.stopped, 'seat');
+    assert.equal(r.docs[DOC], undefined);
+    assert.equal((await r.d.claim({ id: 'new' })).written, true);
+});
+
+test('a paired successor can send and an existing answer still wins after a handover', async () => {
+    const r = scripted({ lesson: 'active', docs: {
+        'teamSeats/T001__tourism-02': { seats: { '0': { role: 'narrator' } } }
+    } });
+    r.d.currentRole = 'navigator';
+    r.d._heldRoles = () => ['navigator', 'narrator'];
+    assert.equal((await r.d.claim({ id: 'heir' })).written, true);
+    r.d.currentRole = 'recorder';
+    r.d._heldRoles = () => ['recorder'];
+    assert.equal((await r.d.claim({ id: 'old' })).data.optionId, 'heir');
+});
+
+test('a live lesson refuses the former Recorder after removal, even when no teammate has answered', async () => {
+    const r = scripted({ lesson: 'active', failures: Array.from({ length: 3 }, () => ({ error: err('permission-denied') })) });
+    const out = await r.d.claim({ id: 'opt_av_failure' });
+    assert.equal(out.stopped, 'denied');
+    assert.equal(r.docs[DOC], undefined);
+});
 
 test('a commit refused because the other tab\'s answer landed: the team\'s answer is taken, nothing written', async () => {
     const r = scripted({ failures: [{ error: err('permission-denied'), land: { [DOC]: { decisionId: 'dp_primary_failure', optionId: 'opt_av_failure' } } }] });

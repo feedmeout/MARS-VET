@@ -110,6 +110,7 @@ const DRAFT_METHODS = [
     '_cancelDraftPublish() {', '_sendDraftNow(opts = {}) {', '_ensureDraftInputWired() {',
     '_teamDraftId() {', '_teamDraftIdFor(scenarioId, locationIndex) {',
     '_formHoldsNoWork(fields, checks, text) {', '_formState() {',
+    '_finalizeTeamDraft(finalText, wordCount, writingStats, integrationResult) {',
 ];
 
 function recorder() {
@@ -165,6 +166,22 @@ function recorder() {
     const keystroke = (ch) => { state.text += ch; fire(on.wa, 'input'); };
     return { app, clock, writes, state, on, fire, document_, keystroke };
 }
+
+test('a queued draft and both of the next writer’s saves carry their station seat', () => {
+    const r = recorder();
+    let holder = 'recorder';
+    r.app._seatHolder = () => holder;
+    r.state.text = 'earlier offline';
+    r.app._sendDraftNow();
+    holder = 'narrator';
+    r.app.currentRole = 'navigator';  // paired with Narrator
+    r.state.text = 'shared work';
+    r.app._sendDraftNow();
+    r.app._finalizeTeamDraft('shared work', 2);
+    assert.deepEqual(r.writes.map(w => w.payload.role), ['recorder', 'narrator', 'narrator']);
+    assert.equal(r.writes[2].payload.submittedByRole, 'navigator');
+    assert.equal(r.writes[2].payload.submitted, true);
+});
 
 /** A student typing steadily: 150 ms between keys, a 500 ms gap between words. */
 function typeWords(r, n) {
@@ -515,6 +532,6 @@ test('case 16: the pendingSubmissions listener stays team-wide (rescue and final
     const fn = code(liftAt(LOCK, 'initPendingSubmissionsListener(ctx) {'));
     assert.match(fn, /\.where\('teamId', '==', ctx\.teamId\)\s*\.onSnapshot\(/,
         'a recency bound would strand a lesson-end pending doc and skip the stash/analytics replay');
-    assert.match(fn, /if \(isInitial && typeof deadline === 'number' && deadline < Date\.now\(\)\) \{\s*this\.commitSubmission\(docId, data\.version\)/,
+    assert.match(fn, /if \(isInitial && remainingMs === 0\) \{\s*this\.commitSubmission\(docId, data\.version\)/,
         'the close-tab rescue is what the history is for');
 });

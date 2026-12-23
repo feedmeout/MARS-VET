@@ -132,6 +132,29 @@ function page({ role = 'navigator', lang = 'en' } = {}) {
     return { ds, els, open, chip, seat, answer, label: () => els['lbl-decide'].textContent, said: () => els['decide-state'].textContent };
 }
 
+test('a change of suggestion after Confirm cannot turn a split into unanimity', async () => {
+    const { ds } = page({ role: 'recorder' });
+    let receive;
+    ds.teamSize = 2;
+    ds._renderSuggestionSummary = () => {};
+    ds._getDb = () => ({ collection: () => ({ doc: () => ({ onSnapshot(fn) { receive = fn; } }) }) });
+    ds._subscribeTeamDecision('dp1');
+    const suggest = navigator => receive({ exists: true, data: () => ({ decisionId: 'dp1', suggestions: { navigator } }) });
+    suggest('a');
+    ds.optionsElement = node('options');
+    ds._styledConfirm = async () => true;
+    ds._claimOfficialAnswer = async () => {
+        suggest('b');
+        return { written: true };
+    };
+    await ds.selectOption(OPTIONS[1], node('chosen'));
+    const verdict = ds.decisionHistory[0];
+    assert.equal(verdict.selectedOption, 'b');
+    assert.equal(verdict.votingPattern.navigator, 'a');
+    assert.equal(verdict.consensusReached, false);
+    assert.equal(verdict.isUnanimous, false);
+});
+
 test('a suggestion closes the card, says what was suggested and to whom, and leaves the decision open', () => {
     const p = page();
     p.ds.suggestOption(OPTIONS[0], null);

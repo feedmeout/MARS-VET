@@ -250,10 +250,39 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
         keys({ inputs, boxes, box });
         return read;
     };
-    return { app, reads: () => reads, store, inputs, boxes, box, did, typing };
+    return { app, reads: () => reads, store, inputs, boxes, box, did, typing, scope };
 }
 
 const STASH = (fields) => ({ fields, checks: [], fieldCount: fields.length, checkCount: 0 });
+
+// Blur sends the answer before the one-second autosave. A larger draft
+// can exceed quota while the small timestamp still fits.
+for (const source of ['typing', 'team recovery']) {
+    test(source + ' keeps the time of the stored text when the replacement does not fit', async () => {
+        const key = 'tourism-02-loc0';
+        const old = 'A: first B: 6';
+        const r = recovery({ own: old, ownAt: 1000, formValues: DOC.fields });
+        r.store.set('marsvet-responses', JSON.stringify(r.app.responses));
+        r.scope.localStorage.setItem = (k, v) => {
+            if (k === 'marsvet-responses') throw new Error('quota');
+            r.store.set(k, v);
+        };
+        if (source === 'typing') {
+            r.app._flashAutosaveIndicator = status => { assert.equal(status, 'error'); };
+            const save = loadMethod(APP, 'saveDraft', { ...r.scope, console: { warn() {} }, Date: { now: () => 3000 } });
+            save.call(r.app, true);
+        } else {
+            assert.equal(await r.app._recoverDraftFromTeam(), true);
+        }
+        assert.equal(r.app.responses['tourism-02'][key], DOC.text);
+        assert.ok(r.app._responseSavedAt('tourism-02', key) >= DOC.updatedAt);
+        const own = JSON.parse(r.store.get('marsvet-responses'))['tourism-02'][key];
+        const ownAt = JSON.parse(r.store.get('marsvet-response-times'))['tourism-02'][key];
+        const reload = recovery({ own, ownAt });
+        assert.equal(await reload.app._recoverDraftFromTeam(), true);
+        assert.equal(reload.app.responses['tourism-02'][key], DOC.text);
+    });
+}
 
 test('2. the device\'s own copy is as new as the team\'s: nothing changes', async () => {
     const r = recovery({ own: 'A: mine B: 7', ownStash: STASH(['mine', '7']), ownAt: 5000 });
@@ -705,7 +734,7 @@ test('2. the phone saves its copy as the page hides or unloads, not a second lat
     const wired = methodBody(APP, '_ensureDraftInputWired');
     assert.match(wired, /if \(document\.visibilityState === 'hidden'\) \{ this\._flushDraftAutosave\(\); this\._flushDraftPublish\(\); \}/);
     assert.match(wired, /addEventListener\('pagehide', \(\) => \{ this\._flushDraftAutosave\(\); this\._flushDraftPublish\(\); \}\)/);
-    assert.match(methodBody(APP, 'saveDraft'), /this\._noteResponseSaved\(this\.currentScenario\.id, draftKey, Date\.now\(\)\);/);
+    assert.match(methodBody(APP, 'saveDraft'), /this\._noteResponseSaved\(this\.currentScenario\.id, draftKey, Date\.now\(\), writeOk\);/);
 });
 
 test('2. the writing page asks on opening, and the station page once per station', () => {
