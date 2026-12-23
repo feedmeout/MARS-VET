@@ -3192,7 +3192,7 @@
                 const reportSheet = sheet('report', i + 1, '', `
                     ${topbar(L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
                     ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L(decisionsHtml.length > 1 ? 'decideCues' : 'decideCue')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
-                    ${taskInstruction ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}${inEnglish}</p>` : ''}
+                    ${taskInstruction || aimLine || inEnglish ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}${inEnglish}</p>` : ''}
                     <div class="cm-report-grid">
                         <div>${formHtml}</div>
                         <div>

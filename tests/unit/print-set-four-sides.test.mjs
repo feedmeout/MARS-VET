@@ -366,6 +366,10 @@ test('a Greek report side says that the report is written in English, once, as t
     own.locations[0].writingTask.scaffolding.high.template = 'ΑΝΑΦΟΡΑ\n\nΤι βρήκαμε: _______________';
     const set = await printSet(own, { lang: 'el' });
     assert.deepEqual([1, 2].map((k) => sheetOf(set, 'report', k).text.includes(LABEL.writeEnglish.el)), [false, true]);
+    // The form can stand alone, without a separate task sentence.
+    const writingTask = { scaffolding: { high: { template: 'Report\nReading: __________' } } };
+    const form = await printSet({ id: 'custom-form', week: 1, locations: [{ id: 'a', name: 'Lab', writingTask }] }, { lang: 'el' });
+    assert.ok(sheetOf(form, 'report', 1).text.includes(LABEL.writeEnglish.el));
 });
 
 test('the teacher\'s sheet has every answer to the checks and the decisions on its back, and none on its front', () => {
