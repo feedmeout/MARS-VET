@@ -71,14 +71,14 @@
       "locationId": "customer_view",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-03_customer_view_target.svg",
-      "artSha256": "096173bbc90f63abe9156c7354ea77d435377ccbd822917697106590904b717b",
+      "artSha256": "4bd424a5ba4d7d2d9b87c3ba75d1acb761c9867f736dff7190b4e549847c039b",
       "mind": "assets/mind/hvac-refrigeration-03_customer_view.mind",
-      "mindSha256": "2da5579a8db8ff3fece6af86ca23998f5d214a0ae649f5f1e99f38f1e9ea06d4",
-      "bytes": 448262,
+      "mindSha256": "fddc704d07e5f0c6a688244c5ed2245f949701dd4f6e2496becc1eebc5677e03",
+      "bytes": 450248,
       "features": {
-        "fullScale": 255,
-        "allScales": 1798,
-        "tracking": 58
+        "fullScale": 262,
+        "allScales": 1811,
+        "tracking": 57
       }
     },
     "hvac-refrigeration-03_technician_view": {
@@ -86,14 +86,14 @@
       "locationId": "technician_view",
       "locationIndex": 0,
       "art": "images/scenes/hvac-refrigeration-03_technician_view_target.svg",
-      "artSha256": "5eb935e8eaef9bccbbb59d19c798de25ea5fd15eafed2843cc169aedba0e70f7",
+      "artSha256": "886077cbe0883934c5860a3962d26768ffd0c9ce44335e561784beff89d2f6a2",
       "mind": "assets/mind/hvac-refrigeration-03_technician_view.mind",
-      "mindSha256": "537398a1ba104bc5089fb37d89185ec671ef727eb121fced5179d39e90acafba",
-      "bytes": 468925,
+      "mindSha256": "e685608c3c21cc5f23c6593fffc19f7e2f7ae2d88ce6c5b21baa8a6a6a4a628c",
+      "bytes": 473230,
       "features": {
-        "fullScale": 298,
-        "allScales": 1889,
-        "tracking": 56
+        "fullScale": 297,
+        "allScales": 1916,
+        "tracking": 59
       }
     },
     "hvac-refrigeration-04_indoor_units_area": {
@@ -146,14 +146,14 @@
       "locationId": "walk-in-cooler",
       "locationIndex": 0,
       "art": "images/scenes/hvac-refrigeration-05_walk-in-cooler_target.svg",
-      "artSha256": "8c4d515df9e5eb4e31112d599a243e533bae893e341657b52d35ad6cd9dd53a1",
+      "artSha256": "0b3c7e31cd2c9918a7a09f3c9b38ef8abd07c0ae94fb14723487559da82bf847",
       "mind": "assets/mind/hvac-refrigeration-05_walk-in-cooler.mind",
-      "mindSha256": "be77d2958ba794f515093ff55dd3234b9395e4bf7cf7e4a519ad5e9f8021f918",
-      "bytes": 440290,
+      "mindSha256": "adcd529bc9736e05963afea5782dbe0bd907258543808e4e4f38d18d1fb255b9",
+      "bytes": 438617,
       "features": {
         "fullScale": 275,
-        "allScales": 1737,
-        "tracking": 62
+        "allScales": 1731,
+        "tracking": 63
       }
     },
     "hvac-refrigeration-06_electrical-room": {
@@ -161,14 +161,14 @@
       "locationId": "electrical-room",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-06_electrical-room_target.svg",
-      "artSha256": "f1ab10b8d6a357c0677867e67635e4276cb4e7c74ab8960066c5678ab1082326",
+      "artSha256": "131590de3f7607c40f65f68ddf04df1a8fab1ec8051692e3458b001e5e7707e2",
       "mind": "assets/mind/hvac-refrigeration-06_electrical-room.mind",
-      "mindSha256": "fc76a4b66d2fc57bf42f3fefa40795add0fc83c0f85d6095ca657d994562a96e",
-      "bytes": 491520,
+      "mindSha256": "1cac915dcb9c34553d4565e43220bb74567fd2889a5631f5bb259b0bf11627e7",
+      "bytes": 497511,
       "features": {
-        "fullScale": 358,
-        "allScales": 2032,
-        "tracking": 67
+        "fullScale": 360,
+        "allScales": 2064,
+        "tracking": 63
       }
     },
     "hvac-refrigeration-06_server-room": {

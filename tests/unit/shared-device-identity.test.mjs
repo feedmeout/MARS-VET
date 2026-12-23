@@ -325,6 +325,7 @@ for (const exit of ['sign out', 'continue as guest', 'guest without a teacher'])
         }) }) };
         win.IS_FIREBASE_CONFIGURED = true;
         win.MARSVET_isDesignatedAdmin = async () => false;
+        win.MARSVET_setGuestMode = () => {};
         win.MARSVET_clearFirestoreCache = async () => { calls.push('cache'); };
         win.location = { reload() { calls.push('reload'); }, replace(url) { calls.push(url); } };
         const ctx = {
