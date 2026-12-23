@@ -455,7 +455,7 @@ body {
 /* ==================== KPI ROW ==================== */
 .kpi-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -501,6 +501,8 @@ body {
 
 .kpi-content {
     flex: 1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .kpi-value {
@@ -1475,9 +1477,7 @@ body {
 }
 
 @media (max-width: 768px) {
-    .kpi-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .kpi-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 
     .details-section {
         grid-template-columns: 1fr;
@@ -2105,10 +2105,9 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
         letter-spacing: 1px;
     }
 
-    /* Four figures in one short row, not four full-width cards filling the
-       first screen. */
+    /* A second row leaves room for enlarged figures and labels. */
     .kpi-row {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
         gap: 6px;
         margin-bottom: 12px;
     }

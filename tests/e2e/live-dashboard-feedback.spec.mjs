@@ -52,6 +52,22 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('lesson figures and their labels fit their own cards with 200% text', async ({ page }) => {
+    await openDashboard(page);
+    await page.locator('.dashboard-header [data-lang=el]').press('Enter');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    const row = page.locator('.kpi-row');
+    for (const width of [320, 980, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth &&
+            [...el.querySelectorAll('.kpi-content')].every(c => {
+                const card = c.parentElement.getBoundingClientRect();
+                const box = c.getBoundingClientRect();
+                return box.left >= card.left && box.right <= card.right && c.scrollWidth <= c.clientWidth + 1;
+            }))).toBe(true);
+    }
+});
+
 test('the connection, clock, lesson controls and language switch fit at 320 px and 200% text', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);
