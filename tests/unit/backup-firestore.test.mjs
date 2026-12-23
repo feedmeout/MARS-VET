@@ -257,6 +257,93 @@ test('identity data is written apart from the research data', async () => {
     assert.equal(noIdent.has('students/u1'), false);
 });
 
+test('research files keep the work apart from student accounts and teacher e-mails', async () => {
+    const userId = 'student-account';
+    const pins = { updatedBy: 'teacher@example.org', assignments: {
+        Room: { condition: 'AR_SYMMETRIC', assignedBy: 'teacher@example.org' },
+    } };
+    const db = new FakeDb({
+        'teacherConditions/owner': pins,
+        'settings/conditionAssignments': pins,
+        'consentRecords/student-account': { status: 'consented' },
+        'teamDrafts/draft': { text: 'Our report', writerUid: userId },
+        'sessions/s': { participantId: 'S001', userId, teamId: 'T001' },
+        'events/e': { participantId: 'S001', userId, eventType: 'tap', savedAt: ts('2026-11-01T00:00:00Z') },
+    });
+    const out = folder();
+    const ident = folder();
+    const args = ['--project', 'demo-backup', '--out', out, '--identity-out', ident];
+    const clock = { now: () => new Date(db.now) };
+    assert.equal((await run(args, db, clock)).code, 0);
+    db.now += 86400000;
+    db.docs.set('events/new', { participantId: 'S001', userId, eventType: 'tap', savedAt: Timestamp.fromMillis(db.now) });
+    assert.equal((await run(args, db, clock)).code, 0);
+    const { key, state, set, docs } = setDocs(out, ident);
+    for (const [path, data] of db.docs) assert.deepEqual(docs.get(path), L.encodeValue(data, types), path);
+    const research = L.collectSet(key, out, ident, set, state, { identity: false });
+    assert.equal(research.get('teamDrafts/draft').text, 'Our report');
+    for (const p of ['sessions/s', 'events/e', 'events/new']) assert.equal(research.get(p).participantId, 'S001');
+    assert.doesNotMatch(JSON.stringify([...research]), /student-account|@example/);
+    for (const f of L.dataFiles(out, out)) {
+        assert.doesNotMatch(JSON.stringify(L.readRecords(key, f.root, f.file)), /student-account|@example/);
+    }
+
+    db.docs.set('erasureAudit/done', { requestId: 'done', phase: 'purged', pseudonym: 'S001', authUid: userId });
+    assert.equal((await run([...args, '--apply-erasures'], db)).code, 0);
+    const restored = setDocs(out, ident).docs;
+    assert.deepEqual(restored.get('teamDrafts/draft'), { text: 'Our report' });
+    assert.ok(restored.has('consentRecords/student-account'));
+    for (const p of ['sessions/s', 'events/e', 'events/new']) assert.ok(!restored.has(p), p);
+    for (const f of L.dataFiles(out, ident)) {
+        const rows = L.readRecords(key, f.root, f.file).filter((r) => !r.p.startsWith('consentRecords/'));
+        assert.doesNotMatch(JSON.stringify(rows), /student-account|S001/);
+    }
+});
+
+test('a research restore filters older records without converting the original files', async () => {
+    const db = new FakeDb({
+        'events/e': { participantId: 'S001', eventType: 'tap', savedAt: ts('2026-11-01T00:00:00Z') },
+        'sessions/s': { participantId: 'S001' },
+        'settings/other': { enabled: true },
+    });
+    const out = folder();
+    const ident = folder();
+    const args = ['--project', 'demo-backup', '--out', out, '--identity-out', ident];
+    const clock = { now: () => new Date(db.now) };
+    assert.equal((await run(args, db, clock)).code, 0);
+    const { key, state, set } = setDocs(out, ident);
+    const userId = 'student-account';
+    const settings = { p: 'settings/conditionAssignments', d: { updatedBy: 'teacher@example.org' } };
+    for (const f of L.dataFiles(out, out)) {
+        const rows = L.readRecords(key, f.root, f.file);
+        if (rows[0].p === 'settings/other') rows.push(settings);
+        else rows[0].d.userId = userId;
+        L.writeRecords(key, f.root, f.file, rows);
+    }
+    delete state.accountFieldsSeparate;
+    L.writeSealedJson(key, out, join(out, 'state.enc'), state);
+    const originals = allBytes(out).filter(([file]) => file !== join(out, 'state.enc'));
+    const target = new FakeDb();
+    const restore = await quiet(() => S.main(['--out', out, '--restore', set.id, '--no-identity'],
+        { FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080' }, io(target)));
+    assert.equal(restore.code, 0);
+    assert.equal(target.docs.get('events/e').participantId, 'S001');
+    assert.equal(target.docs.get('sessions/s').participantId, 'S001');
+    assert.doesNotMatch(JSON.stringify([...target.docs]), /student-account|@example/);
+
+    db.now += 86400000;
+    for (const command of [[...args, '--apply-erasures'], args]) {
+        assert.equal((await run(command, db, clock)).code, 0);
+        for (const [file, bytes] of originals) assert.ok(readFileSync(file).equals(bytes), file);
+        assert.equal(L.dataFiles(ident, ident).length, 0);
+    }
+    const restored = L.collectSet(key, out, ident, set, state);
+    assert.equal(restored.get('sessions/s').userId, userId);
+    assert.equal(restored.get('events/e').userId, userId);
+    assert.deepEqual(restored.get(settings.p), settings.d);
+    assert.equal(restored.get('settings/other').enabled, true);
+});
+
 test('erasure and backup both require every identity file in a split backup', async () => {
     const db = new FakeDb(seed());
     const out = folder();
