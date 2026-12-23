@@ -75,7 +75,7 @@
                     lines: [{ text: { en: 'PUE 1.41', el: 'PUE 1.41' }, size: 22 }]
                 },
                 // Under the plan's bars, from the first bar's start to the last one's end (the card at 860, 110).
-                hvac06_parallel_schedule: { kind: 'measure', base: 'hide', x1: 940, y1: 190, x2: 1030, y2: 190 }
+                hvac06_parallel_schedule: { kind: 'measure', base: 'hide', x1: 940, y1: 190, x2: 1010, y2: 190 }
             }
         },
 
@@ -113,7 +113,8 @@
             // conflict (ALL roles). electrical box + arcs straddle the pipe→switchgear pinch.
             hvac06_pipe_route_conflict: {
                 anim: 'electrical', anchor: { x: 600, y: 298 }, status: 'beacon', order: 1,
-                mark: { w: 206, h: 24, text: { en: 'WATER ↔ 2000A LIVE', el: 'ΝΕΡΟ ↔ 2000A ΥΠΟ ΤΑΣΗ' }, dy: -84 }, ringOff: { x: 240, y: 0 },
+                mark: { w: 206, h: 24, text: { en: 'WATER ↔ 2000A LIVE', el: 'ΝΕΡΟ ↔ 2000A ΥΠΟ ΤΑΣΗ' }, dy: 139 }, ringOff: { x: 258, y: -16 },
+                dataAt: { x: 564, y: 438 },
                 reading: { en: 'WATER ↔ 2000A', el: 'ΝΕΡΟ ↔ 2000A' },
                 observed: { en: 'pipe over live switchgear', el: 'σωλήνας πάνω από πίνακα' },
                 expected: { en: 'IEC 60364 clearance', el: 'απόσταση IEC 60364' },
@@ -139,8 +140,9 @@
             },
             // Revised CFD duct-modification results (navigator) — live thermal field on the monitor.
             hvac06_duct_modification_results: {
-                anim: 'thermal', anchor: { x: 980, y: 608 }, status: 'info', order: 2,
-                mark: { r: 95, text: { en: 'OPTION A · 85% FLOW', el: 'ΕΠΙΛΟΓΗ Α · 85% ΡΟΗ' }, dy: -113 }, ringOff: { x: -150, y: 0 },
+                anim: 'thermal', anchor: { x: 980, y: 623 }, status: 'info', order: 2,
+                mark: { r: 47, text: { en: 'OPTION A · 85% FLOW', el: 'ΕΠΙΛΟΓΗ Α · 85% ΡΟΗ' }, dx: -55, dy: -144 }, ringOff: { x: -187, y: 0 },
+                dataAt: { x: 906, y: 491 },
                 reading: { en: 'OPTION A · 85%', el: 'ΕΠΙΛΟΓΗ Α · 85%' },
                 observed: { en: 'mod restores 85% flow', el: 'αποκαθιστά 85% ροής' },
                 expected: { en: 'full design flow', el: 'πλήρης ροή σχεδιασμού' },
@@ -155,11 +157,11 @@
                     term: { en: 'recovers', el: 'ανακτά' },
                     gloss: { en: 'regains, gets back part of', el: 'ανακτά, κερδίζει πίσω ένα μέρος' },
                     pre: { en: 'The revised duct option ', el: 'Η αναθεωρημένη επιλογή αεραγωγού ' },
-                    post: { en: ' 85% of the design airflow, short of full flow.', el: ' το 85% της ροής σχεδιασμού, κάτω από το πλήρες.' },
+                    post: { en: ' 85% of the design airflow, short of full flow.', el: ' το 85% της ροής σχεδιασμού, κάτω από το 100%.' },
                     hint: { en: 'It regains 85% of the airflow — the option ___ it.', el: 'Κερδίζει πίσω το 85% της ροής — η επιλογή το ___.' },
                     options: [
                         { word: { en: 'recovers', el: 'ανακτά' }, ok: true },
-                        { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: false, why: { en: 'to exceed means to go above full flow — but 85% is below it.', el: 'το «ξεπερνά» σημαίνει πάει πάνω από την πλήρη ροή — όμως το 85% είναι κάτω από αυτήν.' } },
+                        { word: { en: 'exceeds', el: 'ξεπερνά' }, ok: false, why: { en: 'to exceed means to go above — the flow is exactly 85%.', el: 'το «ξεπερνά» σημαίνει «είναι πάνω από» — η ροή είναι ακριβώς 85%.' } },
                         { word: { en: 'blocks', el: 'μπλοκάρει' }, ok: false, why: { en: 'to block is to stop the airflow — but the option restores 85% of it.', el: 'το «μπλοκάρει» σημαίνει σταματά τη ροή — όμως η επιλογή αποκαθιστά το 85% της.' } }
                     ]
                 }
@@ -167,7 +169,8 @@
             // Project budget approval email (narrator) — €10k cap, client prefers <€8k; reticle scans it.
             hvac06_budget_cap_email: {
                 anim: 'mark', anchor: { x: 410, y: 620 }, status: 'info', order: 3,
-                mark: { w: 154, h: 84, text: { en: 'CAP €10k · IDEAL <€8k', el: 'ΟΡΙΟ €10k · ΙΔΑΝ. <€8k' }, dy: 122 }, ringOff: { x: -184, y: -8 },
+                mark: { w: 154, h: 84, text: { en: 'CAP €10k · IDEAL <€8k', el: 'ΟΡΙΟ €10k · ΙΔΑΝ. <€8k' }, dx: 140, dy: -143 }, ringOff: { x: -107, y: -176 },
+                dataAt: { x: 391, y: 748 },
                 reading: { en: 'CAP €10k · ideal <€8k', el: 'ΟΡΙΟ €10k · ιδαν. <€8k' },
                 observed: { en: 'budget capped at €10k', el: 'όριο προϋπ. €10k' },
                 expected: { en: 'solution within cap', el: 'λύση εντός ορίου' },
@@ -194,7 +197,8 @@
             // Parallel-work schedule (recorder) — semi-parallel completes in 3.5 days; reticle scans it.
             hvac06_parallel_schedule: {
                 anim: 'mark', anchor: { x: 975, y: 155 }, status: 'info', order: 4,
-                mark: { w: 119, h: 49, text: { en: '3.5 DAYS TOTAL', el: 'ΣΥΝΟΛΟ 3.5 ΗΜΕΡΕΣ' }, dy: -113 }, ringOff: { x: -156, y: 0 },
+                mark: { w: 119, h: 49, text: { en: '3.5 DAYS TOTAL', el: 'ΣΥΝΟΛΟ 3.5 ΗΜΕΡΕΣ' }, dy: -113 }, ringOff: { x: -202, y: -34 },
+                dataAt: { x: 913, y: 384 },
                 reading: { en: '3.5 DAYS', el: '3.5 ΗΜΕΡΕΣ' },
                 observed: { en: 'parallel plan: 3.5 days', el: 'παράλληλο πλάνο: 3.5 ημ.' },
                 expected: { en: 'schedule on file', el: 'πρόγραμμα στο αρχείο' },
@@ -221,7 +225,8 @@
             // Combined-solution PUE forecast (critic) — hybrid yields ~1.41, under the relaxed 1.42 target.
             hvac06_hybrid_pue_projection: {
                 anim: 'mark', anchor: { x: 200, y: 155 }, status: 'danger', order: 5,
-                mark: { w: 104, h: 49, text: { en: 'PUE 1.41 · ≤1.42 ✓', el: 'PUE 1.41 · ≤1.42 ✓' }, dy: -103 }, ringOff: { x: 145, y: 0 },
+                mark: { w: 104, h: 49, text: { en: 'PUE 1.41 · ≤1.42 ✓', el: 'PUE 1.41 · ≤1.42 ✓' }, dy: -103 }, ringOff: { x: 202, y: -34 },
+                dataAt: { x: 284, y: 329 },
                 reading: { en: 'PUE 1.41', el: 'PUE 1.41' },
                 observed: { en: 'hybrid PUE 1.41', el: 'υβριδικό PUE 1.41' },
                 expected: { en: '≤ 1.42 target', el: 'στόχος ≤ 1.42' },

@@ -50,7 +50,7 @@ function wizard(storage = new Map(), uid = 'teacher') {
     };
     const docs = new Map(), prompts = [], alerts = [];
     let serial = 0;
-    const hub = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js', 'ar-app/js/pages/hub/controller.js'], {
+    const hub = loadUmd([MV_CORE, 'ar-app/js/hub-i18n.js', 'ar-app/js/decision-text.js', 'ar-app/js/pages/hub/controller.js'], {
         document, setTimeout, clearTimeout, currentTeacher: { uid },
         localStorage: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
         MARSVET_uuid: () => 'draft-' + ++serial,
@@ -437,4 +437,308 @@ test('the published story card shows the notice for wizard stories and clears it
     field('edit-scenario-select').value = JSON.stringify({ scenario: { id: 'built-in', name: { en: 'Example' } } });
     await hub.loadScenarioForEdit();
     assert.equal(field('edit-story-english-only').hidden, true);
+});
+
+test('the second card keeps its own media and questions when it is the only filled station', async () => {
+    const { hub, media, scenes, decisions, docs } = wizard();
+    scenes[0].querySelector('.scene-location').value = '';
+    scenes[1].querySelector('.scene-location').value = 'Plant room';
+    hub.addMediaItem(2);
+    media(2).lastElementChild.querySelector('.media-url').value = 'https://example.org/dial.jpg';
+    hub.addDecisionPoint();
+    decisions.lastElementChild.querySelector('.decision-location').value = '2';
+    decisions.lastElementChild.querySelector('.decision-question').value = 'Is the dial red?';
+    decisions.lastElementChild.querySelector('.decision-options').value = 'Yes, No';
+    await hub.publishStory();
+    const [story] = docs.values();
+    assert.equal(story.locations.length, 1);
+    assert.equal(story.locations[0].arObjects[0]?.url, 'https://example.org/dial.jpg');
+    assert.equal(story.locations[0].id, story.decisionPoints[0].location);
+    assert.equal(story.locations[0].id, 'loc_2');
+    assert.equal(story.locations[0].order, 1);
+    assert.ok(story.locations[0].writingTask);
+});
+
+for (const item of ['media', 'question']) {
+    test('before publishing, point out ' + item + ' assigned to an empty station', async () => {
+        const { hub, media, scenes, decisions, docs, alerts, field } = wizard();
+        if (item === 'media') {
+            hub.addMediaItem(2);
+            media(2).lastElementChild.querySelector('.media-url').value = 'https://example.org/dial.jpg';
+        } else {
+            hub.addDecisionPoint();
+            decisions.lastElementChild.querySelector('.decision-location').value = '2';
+            decisions.lastElementChild.querySelector('.decision-question').value = 'Is the dial red?';
+            decisions.lastElementChild.querySelector('.decision-options').value = 'Yes, No';
+        }
+        await hub.publishStory();
+        assert.equal(docs.size, 0);
+        assert.match(alerts[0], /station 2/i);
+        assert.equal(field('step-3').style.display, 'block');
+        scenes[1].querySelector('.scene-location').value = 'Plant room';
+        await hub.publishStory();
+        assert.equal(docs.size, 1);
+    });
+}
+
+test('clearing a station in the wizard cannot hide a published picture from the class and its author', async () => {
+    const { hub, scenes, docs, alerts } = wizard();
+    scenes[1].querySelector('.scene-location').value = 'Plant room';
+    await hub.publishStory();
+    const [key] = docs.keys();
+    docs.get(key).locations[1].customSceneId = 'cs__teacher__draft-1__loc_2';
+    docs.get(key).locations[1].content.hotspots = [{ id: 'cs__teacher__draft-1__loc_2__h1' }];
+    let asked = 0;
+    hub.mvConfirm = async () => ++asked <= 1;
+    scenes[1].querySelector('.scene-location').value = '';
+    await hub.publishStory();
+    assert.equal(docs.get(key).locations[1]?.customSceneId, 'cs__teacher__draft-1__loc_2');
+    assert.match(alerts[0], /Plant room.*Scene Builder/);
+    delete docs.get(key).locations[1].customSceneId;
+    docs.get(key).locations[1].content.hotspots = [];
+    await hub.publishStory();
+    assert.equal(docs.get(key).locations.length, 1);
+});
+
+test('Open reads the draft as last saved, even when its row predates another tab’s edits', async () => {
+    const { hub, field, storage } = wizard();
+    hub.saveStoryDraft();
+    const next = wizard(storage);
+    next.hub.renderStoryDrafts();
+    const open = next.field('story-draft-list').children[0].querySelector('button');
+    field('story-title').value = 'Newer title';
+    hub.saveStoryDraft();
+    await open.click();
+    assert.equal(next.field('story-title').value, 'Newer title');
+});
+
+test('a stale draft save confirms only the changes the other tab had made when the question opened', async () => {
+    const { hub, field, storage } = wizard();
+    hub.saveStoryDraft();
+    const other = wizard(storage);
+    other.hub.renderStoryDrafts();
+    await other.field('story-draft-list').children[0].querySelector('button').click();
+    other.field('story-title').value = 'My revision';
+    const savedTitle = () => Object.values(JSON.parse(storage.get('storyDrafts')))[0].meta.title;
+    field('story-title').value = 'A newer revision';
+    hub.saveStoryDraft();
+    other.hub.mvConfirm = async message => {
+        other.prompts.push(message);
+        if (other.prompts.length === 1) {
+            field('story-title').value = 'One more revision';
+            hub.saveStoryDraft();
+            return true;
+        }
+        return false;
+    };
+    await other.hub.saveStoryDraft();
+    assert.equal(other.prompts.length, 2);
+    assert.equal(savedTitle(), 'One more revision');
+    assert.equal(other.field('story-title').value, 'My revision');
+    assert.equal(vm.runInContext('storyUnsaved()', other.hub), true);
+    other.hub.mvConfirm = async () => true;
+    await other.hub.saveStoryDraft();
+    assert.equal(savedTitle(), 'My revision');
+    assert.equal(vm.runInContext('storyUnsaved()', other.hub), false);
+});
+
+test('a full device keeps the last draft and the new words in the form, with a way to retry', async () => {
+    const { hub, field, alerts, storage } = wizard();
+    await hub.saveStoryDraft();
+    const before = storage.get('storyDrafts');
+    const write = hub.localStorage.setItem;
+    hub.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+    field('story-title').value = 'My unsaved revision';
+    alerts.length = 0;
+    await hub.saveStoryDraft();
+    assert.match(alerts[0], /could not save.*tab open/i);
+    assert.equal(storage.get('storyDrafts'), before);
+    assert.equal(field('story-title').value, 'My unsaved revision');
+    assert.equal(vm.runInContext('storyUnsaved()', hub), true);
+    hub.localStorage.setItem = write;
+    await hub.saveStoryDraft();
+    assert.equal(vm.runInContext('storyUnsaved()', hub), false);
+    assert.equal(Object.values(JSON.parse(storage.get('storyDrafts')))[0].meta.title, 'My unsaved revision');
+});
+
+test('if the list cannot be read, saving a new draft cannot wipe the other drafts on this device', async () => {
+    const { hub, storage, alerts } = wizard();
+    const original = JSON.stringify({ first: { id: 'first', ownerUid: 'teacher', meta: { title: 'First' } } });
+    storage.set('storyDrafts', original);
+    hub.localStorage.getItem = () => { throw new Error('storage unavailable'); };
+    await hub.saveStoryDraft();
+    assert.equal(storage.get('storyDrafts'), original);
+    assert.match(alerts[0], /could not save.*tab open/i);
+});
+
+test('moving a published story to another subject removes its older version from lesson and picture lists', async () => {
+    const { hub, field, docs } = wizard();
+    const shared = { id: 'week0', name: { en: 'Practice' } };
+    hub.SCENARIOS_DATA = { subject: { scenarios: [shared] }, second: { scenarios: [shared] } };
+    await hub.publishStory();
+    const [key] = docs.keys();
+    const id = docs.get(key).id;
+    field('story-specialization').value = 'second';
+    field('story-title').value = 'Hotel kitchen';
+    await hub.publishStory();
+    assert.equal(docs.get(key).specialization, 'second');
+    assert.equal(hub.sbFindScenario(id).name.en, 'Hotel kitchen');
+    assert.equal(hub.subjectStories('subject').length, 0);
+    assert.equal(hub.subjectStories('second').length, 1);
+    assert.deepEqual(hub.SCENARIOS_DATA.subject.scenarios, [shared]);
+    assert.equal(hub.SCENARIOS_DATA.second.scenarios[0], shared);
+});
+
+test('Write its first story cannot silently move an unpreviewed story into the selected subject', async () => {
+    const { hub, field, prompts } = wizard();
+    const select = field('story-specialization');
+    select.options = [{ value: 'subject' }, { value: 'new-subject' }];
+    hub.hubNoteChange({ type: 'input', target: {
+        closest: key => key === '#story-wizard', matches: () => true, value: 'Cold room!'
+    } });
+    hub.mvConfirm = async msg => { prompts.push(msg); return false; };
+    await hub.startStoryFor('new-subject');
+    assert.equal(prompts.length, 1);
+    assert.equal(select.value, 'subject');
+    assert.equal(field('story-title').value, 'Cold room!');
+    hub.mvConfirm = async () => true;
+    await hub.startStoryFor('new-subject');
+    assert.equal(select.value, 'new-subject');
+    assert.equal(field('story-title').value, '');
+});
+
+test('visiting Create new subject from a story does not move it to the first subject in the menu', () => {
+    const { hub, field } = wizard();
+    const select = field('story-specialization');
+    select.id = 'story-specialization';
+    select.options = [{ value: 'first' }, { value: 'tourism' }, { value: '__create__' }];
+    Object.defineProperty(select, 'selectedIndex', { set(i) { this.value = this.options[i].value; } });
+    hub.clSwitchSubtab = () => {};
+    hub.openSubjectEditor = () => {};
+    select.value = 'tourism';
+    hub.handleOtherOption(select, 'story-specialization-other');
+    select.value = '__create__';
+    hub.handleOtherOption(select, 'story-specialization-other');
+    assert.equal(hub.collectStoryData().meta.specialization, 'tourism');
+});
+
+function subjectMenu(hub, field) {
+    const select = field('story-specialization');
+    let items = [{ value: 'first' }], picked = 0;
+    Object.defineProperties(select, {
+        options: { get: () => items },
+        value: { get: () => items[picked]?.value || '', set: id => { picked = items.findIndex(item => item.value === id); } },
+        innerHTML: { set: () => { items = []; picked = -1; } }
+    });
+    select.appendChild = option => { items.push(option); if (picked < 0 && !option.disabled) picked = items.length - 1; };
+    select.querySelector = query => items.find(o => query.includes('"' + o.value + '"'));
+    hub.CSS = { escape: id => id };
+    hub.SubjectsRegistry.list = () => [{ id: 'first' }];
+    hub.SubjectsRegistry.get = id => hub.SubjectsRegistry.list().find(s => s.id === id);
+    return select;
+}
+
+test('a saved draft opened before its subject loads retains the correct subject when the list arrives', async () => {
+    const { hub, field, docs } = wizard();
+    const draft = hub.collectStoryData(true);
+    const select = subjectMenu(hub, field);
+    hub.fillStoryWizard(draft);
+    assert.equal(hub.collectStoryData().meta.specialization, 'subject');
+    hub.SubjectsRegistry.list = () => [{ id: 'first' }, { id: 'subject', name: { en: 'My subject' } }];
+    hub.populateSpecializationDropdown();
+    assert.equal(select.value, 'subject');
+    await hub.publishStory();
+    assert.equal([...docs.values()][0].specialization, 'subject');
+});
+
+test('removing the selected subject while writing cannot silently publish the story to the first subject', async () => {
+    const { hub, field, docs, alerts } = wizard();
+    const select = subjectMenu(hub, field);
+    select.appendChild({ value: 'subject' });
+    select.value = 'subject';
+    hub.populateSpecializationDropdown();
+    assert.equal(hub.collectStoryData().meta.specialization, 'subject');
+    await hub.publishStory();
+    assert.equal(docs.size, 0);
+    assert.match(alerts[0], /pick a subject/i);
+});
+
+test('reopening an older draft in the same tab cannot undo a published revision with the same title', async () => {
+    const { hub, field, scenes, prompts, docs } = wizard();
+    field('writing-type').value = 'first';
+    await hub.saveStoryDraft();
+    scenes[0].querySelector('.scene-narrative').value = 'The compressor stopped at noon.';
+    await hub.publishStory();
+    await field('story-draft-list').children[0].querySelector('button').click();
+    assert.equal(scenes[0].querySelector('.scene-narrative').value, '');
+    hub.mvConfirm = async message => { prompts.push(message); return false; };
+    await hub.publishStory();
+    assert.equal(prompts.length, 1);
+    assert.equal([...docs.values()][0].locations[0].content.scenario.en, 'The compressor stopped at noon.');
+});
+
+function holdPublish(hub) {
+    const run = hub.store.runTransaction;
+    const offers = [];
+    hub.offerStoryScene = id => offers.push(id);
+    let release, calls = 0;
+    const wait = new Promise(ok => { release = ok; });
+    hub.store.runTransaction = async work => { calls++; await wait; return run(work); };
+    return { release, offers, calls: () => calls };
+}
+
+test('a late Publish does not open a scene or dirty another saved draft', async () => {
+    const { hub, field, docs } = wizard();
+    const held = holdPublish(hub);
+    const publishing = hub.publishStory();
+    hub.fillStoryWizard();
+    field('story-title').value = 'Another story';
+    await hub.saveStoryDraft();
+    held.release();
+    await publishing;
+    assert.equal([...docs.values()][0].name.en, 'Cold room!');
+    assert.deepEqual(held.offers, []);
+    assert.equal(vm.runInContext('storyUnsaved()', hub), false);
+    assert.equal(field('story-title').value, 'Another story');
+});
+
+test('a delayed Publish leaves the newer local draft saved and names the earlier version', async () => {
+    const { hub, field, docs, alerts } = wizard();
+    const held = holdPublish(hub);
+    const publishing = hub.publishStory();
+    field('story-title').value = 'A newer revision';
+    await hub.saveStoryDraft();
+    held.release();
+    await publishing;
+    assert.equal([...docs.values()][0].name.en, 'Cold room!');
+    assert.equal(vm.runInContext('storyUnsaved()', hub), false);
+    assert.deepEqual(held.offers, []);
+    assert.match(alerts[alerts.length - 1], /Cold room!.*publish again/i);
+});
+
+test('two Publish clicks share one pending write and one offer to make its scene', async () => {
+    const { hub } = wizard();
+    await hub.saveStoryDraft();
+    const held = holdPublish(hub);
+    const pending = Promise.all([hub.publishStory(), hub.publishStory()]);
+    const calls = held.calls();
+    const warned = hub.hubUnsaved().length;
+    held.release();
+    await pending;
+    assert.equal(calls, 1);
+    assert.ok(warned);
+    assert.equal(held.offers.length, 1);
+    assert.equal(hub.hubUnsaved().length, 0);
+});
+
+test('a story published once is no older version to replace, though the answer was lost on the way', async () => {
+    const { hub, field, docs, prompts } = wizard();
+    const run = hub.store.runTransaction;
+    hub.offerStoryScene = () => {};
+    hub.store.runTransaction = async work => { await run(work); return run(work); };
+    await hub.publishStory();
+    field('story-title').value = 'Cold room, second edition';
+    await hub.publishStory();
+    assert.equal([...docs.values()][0].name.en, 'Cold room, second edition');
+    assert.equal(prompts.length, 1, 'the new title is asked about once');
 });

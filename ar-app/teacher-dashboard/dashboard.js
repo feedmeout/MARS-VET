@@ -127,12 +127,11 @@ const Dashboard = {
     // Charts
     speakingChart: null,
 
-    // Stations per session — the denominator for a group's derived progress
-    // and the "Station n/N" labels. ResearchConfig when loaded, else the
-    // default. (The session clock is `durationMs` on the classSessions doc;
-    // no other study-calendar constant is read on the dashboard.)
+    // A teacher's own story may have just one station.
     get STATIONS_PER_SESSION() {
-        return window.ResearchConfig?.STATIONS_PER_SESSION || 2;
+        const id = this.classSession?.scenarioId;
+        const story = id && this._findScenario(id);
+        return story?.locations?.length || window.ResearchConfig?.STATIONS_PER_SESSION || 2;
     },
 
     // Deadline for every Firestore write that gates a control. An offline
@@ -185,6 +184,20 @@ const Dashboard = {
      * Initialize the dashboard
      */
     async init() {
+        // A fixed two-line header can cover the first teams at large text sizes.
+        if (typeof ResizeObserver === 'function') {
+            const header = document.querySelector('.dashboard-header');
+            const bar = document.getElementById('alert-bar');
+            if (header && bar) {
+                const observer = new ResizeObserver(() => {
+                    const tall = header.offsetHeight > parseFloat(getComputedStyle(header).minHeight);
+                    const notices = bar.offsetHeight > parseFloat(getComputedStyle(bar).getPropertyValue('--alert-bar-height'));
+                    header.classList.toggle('wrapped', tall || notices);
+                });
+                observer.observe(header);
+                observer.observe(bar);
+            }
+        }
 
         // Initialize Firebase
         if (window.IS_FIREBASE_CONFIGURED) {
@@ -495,6 +508,34 @@ const Dashboard = {
     setupRealtimeListeners() {
         if (!this.db) return;
 
+        // A new lesson needs the first snapshot too, including teams already here.
+        if (this._lessonFeeds) {
+            this._lessonFeeds.stop();
+            this.groups = {};
+            this.alerts = [];
+            this.activityLog = [];
+            this._sessionTeam = {};
+            this._teamIdName = {};
+            this._teamEvents = [];
+            this._teamTotals = {};
+            this._countedEventIds = new Set();
+            this._hintsSent = {};
+            this._encourageNext = {};
+            this._scaffoldSet = {};
+            this._clearSelection();
+            this._teamDrafts = {};
+            for (const id of ['report-dialog', 'group-message-modal', 'alert-modal', 'broadcast-modal', 'session-code-modal']) {
+                this.closeModal(id);
+            }
+            window.AttentionQueue?.refresh?.();
+            this.renderGroups();
+            this.renderActivityFeed();
+            this.updateAlertBar();
+            this.updateKPIs();
+            this.updateSpatialVisualization();
+        }
+        const feeds = this._lessonFeeds = {};
+
         // Scope the groups listener to the teacher's CURRENT class session.
         // Without the scope the dashboard counts every active student session in
         // Firestore (including stale ones from previous tests/classes), so
@@ -519,6 +560,7 @@ const Dashboard = {
         const sessionsUnsubscribe = sessionsQuery
             .where('endTime', '==', null)
             .onSnapshot(snapshot => {
+                if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
                     // A learner mid-erasure must vanish from the live
                     // dashboard too, not just from exports.
@@ -526,12 +568,9 @@ const Dashboard = {
                     const data = { id: change.doc.id, ...change.doc.data() };
 
                     if (!this._sessionBelongsToCurrentClass(data)) {
-                        // Stale session from another class / earlier run —
-                        // also clean it up if it was previously added.
-                        const groupKey = data.teamName || data.id;
-                        if (change.type === 'removed' || this.groups[groupKey]) {
-                            this.removeGroup(groupKey);
-                        }
+                        // Only the member previously seen here can have left.
+                        const previous = this._sessionTeam[data.id];
+                        if (previous) this.removeSession({ ...data, teamName: previous });
                         return;
                     }
 
@@ -545,8 +584,8 @@ const Dashboard = {
                         // The wrong key, and the wrong unit.
                         //
                         // Groups are keyed by `teamName || id` everywhere they
-                        // are created and looked up — including the stale
-                        // branch fifteen lines above, which gets it right.
+                        // are created and looked up — including the map
+                        // that tracks each session by id.
                         // The 'removed' branch passed the raw doc id, so removeGroup
                         // deleted this.groups[<docId>], which never exists:
                         // a session leaving the endTime==null query left its
@@ -574,6 +613,7 @@ const Dashboard = {
             .orderBy('timestamp', 'desc')
             .limit(100)
             .onSnapshot(snapshot => {
+                if (this._lessonFeeds !== feeds) return;
                 const bumpedGroups = new Set();
                 snapshot.docChanges().forEach(change => {
                     if (window.MarsErasure.isErasing(change.doc)) return;
@@ -601,6 +641,7 @@ const Dashboard = {
             });
 
         this.unsubscribers.push(eventsUnsubscribe);
+        feeds.stop = () => { sessionsUnsubscribe(); eventsUnsubscribe(); };
 
         // Listen to teams collection for group data
         this._armTeamsListener();
@@ -664,7 +705,9 @@ const Dashboard = {
         // teacher list only their own teams and legacy unowned ones
         // (createdBy 'teacher'), since a team holds its students' names and
         // e-mails. One listener per owner value, sharing the handler.
+        const feeds = this._lessonFeeds;
         const onTeams = snapshot => {
+                if (this._lessonFeeds !== feeds) return;
                 snapshot.docChanges().forEach(change => {
                     if (window.MarsErasure.isErasing(change.doc)) return;
                     const data = { id: change.doc.id, ...change.doc.data() };
@@ -748,6 +791,14 @@ const Dashboard = {
             await this._withTimeout(run(), this.WRITE_TIMEOUT_MS);
             return true;
         } catch (error) {
+            if (error && error.message === 'lesson-changed') {
+                this.addActivityItem({
+                    type: 'alert',
+                    message: dashT('dash.do.changed', 'The lesson has changed. Check its status before trying again.'),
+                    timestamp: Date.now()
+                });
+                return null;
+            }
             if (error && error.message === 'timeout') {
                 console.error('[Dashboard] session control write timed out — the session state ' +
                     'on the server is UNCONFIRMED:', error);
@@ -809,6 +860,10 @@ const Dashboard = {
      */
     _clearClassSession() {
         this.classSession = null;
+        if (this._storyRead) {
+            this._forgetOwnStory();
+            this._renderLessonAnswers(null);
+        }
         // _clearClassSession cleared the session and the cutoff but never this.groups,
         // so a dashboard tab reused across class periods kept the previous
         // period's group cards on screen and in every KPI average. Ghost teams
@@ -832,7 +887,7 @@ const Dashboard = {
         try { localStorage.removeItem('marsvet-active-session'); } catch (_) {}
         this._clearSessionAutoLock();
         if (this._classSessionUnsub) {
-            try { this._classSessionUnsub(); } catch (_) {}
+            try { this._classSessionUnsub(); window.MARSVET_Connection?.feed?.(true); } catch (_) {}
             this._classSessionUnsub = null;
         }
     },
@@ -975,23 +1030,24 @@ const Dashboard = {
         const session = this.classSession;
         if (!session || !session.sessionId || session.state !== 'active') return;
 
-        // The server decides whether students are locked out, so it is asked
-        // before local state changes; a failed write leaves the session
-        // active here too, and says so.
+        // The clock stops submissions even if the record still says active.
         const lockedAt = new Date().toISOString();
         if (this.db) {
-            const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+            const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                 state: 'locked',
                 lockedAt: lockedAt,
                 lockedReason: 'time-expired',
             }));
+            if (this.classSession?.sessionId !== session.sessionId || ok === null) return;
             if (!ok) {
+                this.updateSessionLockUI();
                 this.addActivityItem({
                     type: 'alert',
-                    message: T('dash.do.autoLockFailed', 'Session time is up but the session was NOT locked — students can still submit. Check your connection and press Lock.'),
+                    message: T('dash.do.autoLockFailed', 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End.'),
                     timestamp: Date.now(),
                     severity: 'warning',
                 });
+                this._toastLastFailure();
                 return;
             }
         }
@@ -1016,21 +1072,24 @@ const Dashboard = {
      */
     _watchClassSessionDoc() {
         if (this._classSessionUnsub) {
-            try { this._classSessionUnsub(); } catch (_) {}
+            try { this._classSessionUnsub(); window.MARSVET_Connection?.feed?.(true); } catch (_) {}
             this._classSessionUnsub = null;
         }
         if (!this.db || !this.classSession || !this.classSession.sessionId) return;
 
+        const watchedId = this.classSession.sessionId;
         this._classSessionUnsub = this.db.collection('classSessions')
-            .doc(this.classSession.sessionId)
-            .onSnapshot(doc => {
-                if (!doc.exists) return;
-                const data = { ...doc.data(), sessionId: doc.id };
-                if (data.state === 'ended') {
+            .doc(watchedId)
+            .onSnapshot({ includeMetadataChanges: true }, doc => {
+                if (this.classSession?.sessionId !== watchedId) return;
+                window.MARSVET_Connection?.feed?.(!doc.metadata?.fromCache);
+                if (doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
+                const data = doc.exists ? { ...doc.data(), sessionId: doc.id } : null;
+                if (!data || data.state === 'ended') {
                     // Ended elsewhere (the hub, another device): the same
                     // summary as an End pressed here, counted before the
                     // teams go.
-                    const summary = this._endSummaryFor(this.classSession || data, data.endTime);
+                    const summary = this._endSummaryFor(this.classSession, data?.endTime);
                     this._clearClassSession();
                     this._showEndSummary(summary);
                 } else {
@@ -1044,6 +1103,7 @@ const Dashboard = {
                 this._refreshClassSessionCutoff();
                 this._refreshTeamsListenerScope();
                 this.updateSessionLockUI();
+                if (this.classSession) this.renderSpatialMarkers();
             }, error => {
                 console.warn('[Dashboard] Class session listener error:', error);
             });
@@ -1065,11 +1125,12 @@ const Dashboard = {
         if (!next && prevId) this._checkEndedElsewhere(prev);
         if (!next) {
             if (this._classSessionUnsub) {
-                try { this._classSessionUnsub(); } catch (_) {}
+                try { this._classSessionUnsub(); window.MARSVET_Connection?.feed?.(true); } catch (_) {}
                 this._classSessionUnsub = null;
             }
         } else if (nextId !== prevId) {
             this._watchClassSessionDoc();
+            if (this._lessonFeeds) this.setupRealtimeListeners();
         }
         // A hub tab just told us about a session, so "unknown" no
         // longer applies however the earlier Firestore read went.
@@ -1149,19 +1210,16 @@ const Dashboard = {
         // INCLUDES a second class the same teacher runs concurrently, because
         // those sessions also started after the cutoff.
         //
-        // Identity first. la-module stamps classCode and classId onto every
-        // session doc from the join blob, so when either side carries one the
-        // answer is definitive and no clock is consulted.
+        // A class keeps its id across lessons. The join code identifies the lesson.
         const claimed = this.classSession;
-        const sameCode = sessionData.classCode && claimed.classCode &&
-            String(sessionData.classCode) === String(claimed.classCode);
-        const sameClassId = sessionData.classId && claimed.classId &&
-            String(sessionData.classId) === String(claimed.classId);
-        if (sameCode || sameClassId) return true;
-        // A session that names a DIFFERENT class is not ours, whatever its
-        // clock says — the check here is the concurrent-class half of the fix.
-        if ((sessionData.classCode && claimed.classCode) ||
-            (sessionData.classId && claimed.classId)) return false;
+        if (sessionData.teacherUid && claimed.teacherId && claimed.teacherId !== 'unknown' &&
+            sessionData.teacherUid !== claimed.teacherId) return false;
+        if (sessionData.classCode && claimed.classCode) {
+            return String(sessionData.classCode) === String(claimed.classCode);
+        }
+        if (sessionData.classId && claimed.classId) {
+            return String(sessionData.classId) === String(claimed.classId);
+        }
 
         // Neither side carries an identity (a student who started outside any
         // live class session, or a legacy doc). Fall back to time — but with a
@@ -1387,8 +1445,22 @@ const Dashboard = {
     getGroupColor(index) {
         // The fourth is not the danger red (#B3261E): a team
         // colour must not look like an alert.
-        const colors = ['#121A24', '#11657D', '#0D5DC1', '#6B4FA0', '#4E5F94', '#2D9D93', '#C28E0E', '#A8612C'];
+        const colors = ['#121A24', '#11657D', '#0D5DC1', '#6B4FA0', '#4E5F94', '#247D75', '#8A650A', '#A8612C'];
         return colors[index % colors.length];
+    },
+
+    // A snapshot can replace the control under the teacher's finger.
+    _keepLiveFocus(container, fallbackId) {
+        const current = document.activeElement;
+        if (!current || !container.contains(current)) return () => {};
+        const key = ['data-group-id', 'data-draft', 'data-alert-id'].find(k => current.hasAttribute(k));
+        const selector = key ? `[${key}="${this._cssEscape(current.getAttribute(key))}"]` : '.team-grade-link';
+        return () => {
+            if (current.isConnected || document.activeElement !== document.body) return;
+            const next = container.querySelector(selector);
+            if (next) next.focus({ preventScroll: true });
+            else document.getElementById(fallbackId)?.focus();
+        };
     },
 
     /**
@@ -1396,6 +1468,7 @@ const Dashboard = {
      */
     renderGroups() {
         const container = document.getElementById('groups-grid');
+        const restore = this._keepLiveFocus(container, 'group-filter');
         const groupIds = Object.keys(this.groups);
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
@@ -1412,6 +1485,7 @@ const Dashboard = {
                         : T('dash.teams.waitingText', 'Teams appear here when students join the session.')}</div>
                 </div>
             `;
+            restore();
             return;
         }
 
@@ -1424,10 +1498,12 @@ const Dashboard = {
                     <div class="empty-text">${T('dash.teams.noMatchText', 'Switch the filter back to "All Teams" to see everyone')}</div>
                 </div>
             `;
+            restore();
             return;
         }
 
         container.innerHTML = visible.map(groupId => this.createGroupCardHTML(groupId)).join('');
+        restore();
     },
 
     /**
@@ -1456,12 +1532,14 @@ const Dashboard = {
      */
     renderGroupCard(groupId) {
         const container = document.getElementById('groups-grid');
+        const restore = this._keepLiveFocus(container, 'group-filter');
         const existingCard = container.querySelector(`[data-group-id="${this._cssEscape(groupId)}"]`);
 
         // Respect the Teams Overview filter on incremental updates too — a
         // card that no longer matches leaves, one that starts matching joins.
         if (!this._groupMatchesFilter(groupId)) {
             if (existingCard) existingCard.remove();
+            restore();
             return;
         }
 
@@ -1475,6 +1553,7 @@ const Dashboard = {
             }
             container.insertAdjacentHTML('beforeend', this.createGroupCardHTML(groupId));
         }
+        restore();
         // The card's inline onclick (createGroupCardHTML) is its one click
         // handler; a second listener here ran selectGroup twice per click.
 
@@ -1789,6 +1868,7 @@ const Dashboard = {
         // The HIGH/LOW buttons belong to the team they were set for.
         const previous = this.selectedGroupId;
         if (previous && previous !== groupId) this._scaffoldSet[previous] = this._activeScaffoldLevel();
+        if (previous !== groupId) this._swapDrafts(previous, groupId);
         this.selectedGroupId = groupId;
 
         // Update UI
@@ -1813,11 +1893,35 @@ const Dashboard = {
     },
 
     /**
+     * What was typed for a team and has not gone waits for that team: with
+     * another team chosen, the boxes hold the other team's own words. Text
+     * typed before any team was chosen stays, for the team chosen next. A
+     * team that left the page and came back finds its words again.
+     * @private
+     */
+    _swapDrafts(from, to) {
+        const drafts = this._teamDrafts || (this._teamDrafts = {});
+        for (const id of ['group-message', 'modal-group-message']) {
+            const box = document.getElementById(id);
+            if (!box) continue;
+            if (from) drafts[`${from}\n${id}`] = box.value;
+            if (from || !box.value.trim()) box.value = (to && drafts[`${to}\n${id}`]) || '';
+        }
+    },
+
+    /** @private A message that went while another team was chosen does not wait in the box any more. */
+    _draftSent(groupId, id, message) {
+        const key = `${groupId}\n${id}`;
+        if (this._teamDrafts?.[key]?.trim() === message) delete this._teamDrafts[key];
+    },
+
+    /**
      * No team chosen: the selection is dropped everywhere it shows (the
      * card, the details, the actions, the panel). Runs when the chosen team
      * leaves and when the session ends.
      */
     _clearSelection() {
+        if (this.selectedGroupId) this._swapDrafts(this.selectedGroupId, null);
         this.selectedGroupId = null;
         document.querySelectorAll('.group-card').forEach((card) => {
             card.classList.remove('selected');
@@ -1916,6 +2020,10 @@ const Dashboard = {
         }
         if (this._isSheetLayout()) this._openTeamSheet();
         else this._bringPanelIntoView();
+        const title = document.getElementById('team-panel-title');
+        if (title && typeof title.focus === 'function') {
+            try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
+        }
     },
 
     _renderTeamPanelHead() {
@@ -1950,22 +2058,23 @@ const Dashboard = {
         if (!head || typeof head.getBoundingClientRect !== 'function') return;
         const r = head.getBoundingClientRect();
         const vh = window.innerHeight || 0;
-        if (r.top >= 64 && r.top < vh * 0.5) return;
-        try { head.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
+        const offset = parseFloat(getComputedStyle(head).scrollMarginTop) || 64;
+        if (r.top >= offset && r.top < vh * 0.5) return;
+        try { head.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
+    },
+
+    _scrollBehavior() {
+        return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
     },
 
     _openTeamSheet() {
         const panel = document.getElementById('team-panel');
         if (!panel) return;
-        if (!panel.classList.contains('open')) this._sheetOpener = MV.html.opener() || null;
+        this._sheetOpener = MV.html.opener() || null;
         panel.classList.add('open');
         if (!this._sheetKeyHandler) this._sheetKeyHandler = (ev) => this._onSheetKey(ev);
         if (typeof document.addEventListener === 'function') document.addEventListener('keydown', this._sheetKeyHandler);
         panel.scrollIntoView({ block: 'start' });
-        const title = document.getElementById('team-panel-title');
-        if (title && typeof title.focus === 'function') {
-            try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
-        }
     },
 
     closeTeamSheet() {
@@ -1979,7 +2088,9 @@ const Dashboard = {
         if (!wasOpen) return;
         // The team list can redraw while the panel is open.
         const id = this.selectedGroupId;
-        let back = id ? document.querySelector(`.group-card[data-group-id="${this._cssEscape(id)}"]`) : null;
+        const marker = this._sheetOpener && this._sheetOpener.classList && this._sheetOpener.classList.contains('group-position');
+        const source = marker ? '.group-position' : '.group-card';
+        let back = id ? document.querySelector(`${source}[data-group-id="${this._cssEscape(id)}"]`) : null;
         if (!back) back = this._sheetOpener;
         this._sheetOpener = null;
         if (back && typeof back.focus === 'function' && back.isConnected !== false) {
@@ -2095,10 +2206,11 @@ const Dashboard = {
                         </div>`;
         }).join('');
         const reportsBlock = this._teamReportsHTML(group);
+        const restore = this._keepLiveFocus(container, 'team-panel-title');
         container.innerHTML = `
             <div class="group-details-grid">
                 <div class="detail-item">
-                    <div class="detail-item-label">${T('dash.details.station', 'Station')}</div>
+                    <div class="detail-item-label" id="team-station-name">${T('dash.details.station', 'Station')}</div>
                     <div class="detail-item-value">${stationText}</div>
                 </div>
                 <div class="detail-item">
@@ -2117,6 +2229,8 @@ const Dashboard = {
             </div>
             ${reportsBlock}
         `;
+        this._showStationName(group);
+        restore();
 
         if (groupId === this.selectedGroupId) {
             this._renderTeamPanelHead();
@@ -2142,7 +2256,9 @@ const Dashboard = {
             const n = (Number(d.locationIndex) || 0) + 1;
             const words = (Number.isFinite(d.wordCount) && d.wordCount > 0) ? d.wordCount
                 : String(d.text || '').trim().split(/\s+/).filter(Boolean).length;
-            const line = T('dash.details.reportLine', `Station ${n} · ${words} words`, { n, words });
+            const line = Number(words) === 1
+                ? T('dash.details.reportLineOne', `Station ${n} · ${words} word`, { n, words })
+                : T('dash.details.reportLine', `Station ${n} · ${words} words`, { n, words });
             return '<li class="team-report"><span>' + Dashboard._escapeHtml(line) + '</span>' +
                 '<button type="button" class="btn btn-secondary btn-sm" data-draft="' + Dashboard._escapeHtml(String(d.id || '')) + '"' +
                 ' data-on-click="Dashboard.openTeamReport(this.dataset.draft)">' + T('dash.details.readReport', 'Read report') + '</button></li>';
@@ -2168,7 +2284,7 @@ const Dashboard = {
         const n = (Number(d.locationIndex) || 0) + 1;
         const title = T('dash.report.title', `${group.id} · station ${n} report`, { team: group.id, n });
         dlg.innerHTML = '<h2 id="report-dialog-title">' + Dashboard._escapeHtml(title) + '</h2>' +
-            '<div class="report-text" translate="no">' + Dashboard._escapeHtml(String(d.text || '')) + '</div>' +
+            '<div class="report-text" lang="en" translate="no">' + Dashboard._escapeHtml(String(d.text || '')) + '</div>' +
             '<div class="report-actions">' +
             '<a class="btn btn-primary" href="../hub.html#class-grading" data-on-click="Dashboard.rememberClassForHub()">' + T('dash.end.openGrading', 'Open grading') + '</a>' +
             '<button type="button" class="btn btn-secondary" data-on-click="Dashboard.closeModal(\'report-dialog\')">' + T('dash.panel.close', 'Close') + '</button>' +
@@ -2502,9 +2618,12 @@ const Dashboard = {
         const alertBar = document.getElementById('alert-bar');
         const alertBarInner = document.getElementById('alert-bar-inner');
         const lostSince = this._connectionLostSince();
+        const restore = this._keepLiveFocus(alertBarInner, 'kpi-alerts-card');
 
         if (activeAlerts.length === 0 && !lostSince) {
             alertBar.classList.remove('active');
+            alertBarInner.textContent = '';
+            restore();
             return;
         }
 
@@ -2537,6 +2656,7 @@ const Dashboard = {
             </div>`
             : '';
         alertBarInner.innerHTML = lost + items + overflowChip;
+        restore();
     },
 
     /**
@@ -2947,7 +3067,9 @@ const Dashboard = {
         const textEl = isPair ? (message.el || null) : null;
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
         // What the feed quotes: the side of a pair in the page's language.
-        const quoted = { en: String(textEn).substring(0, 50), el: String((isPair && textEl) ? textEl : textEn).substring(0, 50) };
+        // Its first 50 characters, with dots only where the rest is left out.
+        const start = (text) => { const s = String(text); return s.length > 50 ? s.slice(0, 50).trimEnd() + '…' : s; };
+        const quoted = { en: start(textEn), el: start((isPair && textEl) ? textEl : textEn) };
         if (this.db) {
             const teamId = this._realTeamId(groupId);
             if (!teamId) {
@@ -2994,7 +3116,7 @@ const Dashboard = {
                 this.addActivityItem({
                     type: 'message',
                     groupId,
-                    message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${String(textEn).substring(0, 50)}..."`,
+                    message: T('dash.do.messageSentLog', `Message sent to ${groupId}: "${quoted.en}"`,
                         { team: groupId, text: quoted }),
                     timestamp: Date.now()
                 });
@@ -3048,7 +3170,8 @@ const Dashboard = {
         } finally {
             done();
         }
-        if (sent) textarea.value = '';
+        if (sent && this.selectedGroupId !== groupId) this._draftSent(groupId, 'group-message', message);
+        else if (sent && textarea.value.trim() === message) textarea.value = '';
         if (sent) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         else this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
     },
@@ -3071,7 +3194,7 @@ const Dashboard = {
         const btn = document.getElementById('broadcast-send-btn');
         if (btn && !btn.disabled) {
             btn.textContent = n
-                ? T(n === 1 ? 'dash.broadcast.sendAllOne' : 'dash.broadcast.sendAllN', `Send to all ${n} ${n === 1 ? 'team' : 'teams'}`, { n })
+                ? T(n === 1 ? 'dash.broadcast.sendAllOne' : 'dash.broadcast.sendAllN', n === 1 ? 'Send to 1 team' : `Send to all ${n} teams`, { n })
                 : T('dash.broadcast.sendAll', 'Send to all teams');
         }
     },
@@ -3081,7 +3204,8 @@ const Dashboard = {
      */
     async sendBroadcast() {
         const type = document.getElementById('broadcast-type').value;
-        const message = document.getElementById('broadcast-message').value.trim();
+        const box = document.getElementById('broadcast-message');
+        const message = box.value.trim();
         const playSound = document.getElementById('broadcast-sound').checked;
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
@@ -3112,6 +3236,8 @@ const Dashboard = {
         const teams = (n) => `${n} ${n === 1 ? 'team' : 'teams'}`;
         // The count in the page's language, for the words below.
         const teamsHere = (n) => T(n === 1 ? 'dash.n.teamsOne' : 'dash.n.teams', teams(n), { n });
+        // The feed quotes the start of the message, with dots only where the rest is left out.
+        const start = message.length > 50 ? message.slice(0, 50).trimEnd() + '…' : message;
         if (total === 0) {
             this.addActivityItem({
                 type: 'alert',
@@ -3122,11 +3248,11 @@ const Dashboard = {
         } else if (ok === total) {
             this.addActivityItem({
                 type: 'broadcast',
-                message: T('dash.do.broadcastLog', `Broadcast sent to all ${teams(total)}: "${message.substring(0, 50)}..."`,
-                    { teams: teamsHere(total), text: message.substring(0, 50) }),
+                message: T('dash.do.broadcastLog', `Broadcast sent to ${teams(total)}: "${start}"`,
+                    { teams: teamsHere(total), text: start }),
                 timestamp: Date.now()
             });
-            this._toast(T('dash.do.broadcastToast', `Message sent to all ${teams(total)}`, { teams: teamsHere(total) }));
+            this._toast(T('dash.do.broadcastToast', `Message sent to ${teams(total)}`, { teams: teamsHere(total) }));
         } else {
             this.addActivityItem({
                 type: 'alert',
@@ -3140,8 +3266,9 @@ const Dashboard = {
 
         // The modal closes either way: leaving it open on a partial failure
         // invites a second full broadcast to the groups that already got it.
+        if (box.value.trim() !== message) return;
         this.closeModal('broadcast-modal');
-        document.getElementById('broadcast-message').value = '';
+        if (ok) box.value = '';
     },
 
     /**
@@ -3316,10 +3443,13 @@ const Dashboard = {
         } finally {
             done();
         }
-        this.closeModal('group-message-modal');
-        // The words stay for a retry when the message did not go.
+        if (this.selectedGroupId !== groupId) {
+            if (sent) this._draftSent(groupId, 'modal-group-message', message);
+        } else if (box.value.trim() === message) {
+            this.closeModal('group-message-modal');
+            if (sent) box.value = '';
+        }
         if (sent) {
-            box.value = '';
             this._toast(T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         } else {
             this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
@@ -3494,6 +3624,8 @@ const Dashboard = {
             submissions: []
         };
 
+        if (window.AppState?.usesReadyStories?.(cls.name, session.classId, session.teacherId)) session.readyOnly = true;
+
         if (this.db) {
             const batch = this.db.batch();
             // One active session per class (mirrors hub.html): end any prior
@@ -3549,12 +3681,14 @@ const Dashboard = {
                     message: T('dash.do.notStarted', 'The session was NOT started, so students cannot join. Check your connection and press Start again.'),
                     timestamp: Date.now()
                 });
+                this._toastLastFailure();
                 return;
             }
         }
 
         this.classSession = session;
         this._persistLocalSessionRecord();
+        if (this._lessonFeeds) this.setupRealtimeListeners();
         this._refreshClassSessionCutoff();
         this._watchClassSessionDoc();
         this._armSessionAutoLock();
@@ -3615,30 +3749,36 @@ const Dashboard = {
         // Lock and End ask different things, so a teacher can tell the pause
         // from the finish. Lock pauses and can be
         // undone, so it is not dressed as a danger; End is (below).
-        if (await mvConfirm(T('dash.lock.message', 'Pause submissions: students cannot send their reports while the session is locked. You can unlock it at any time.'),
+        if (await mvConfirm(T('dash.lock.message', 'Pause submissions: students cannot send their reports while the session is locked. You can unlock it until the session time is up.'),
             { title: T('dash.lock.title', 'Lock the session?'), okText: T('dash.lock.ok', 'Lock'), cancelText: T('dash.dialog.cancel', 'Cancel') })) {
             // The server decides whether students are locked out, so it is
             // asked BEFORE local state changes (hub.html lockClassSession,
             // same order). A failed write leaves the session active here too, and
             // the auto-lock timer armed, and says so.
+            if (this.classSession?.sessionId !== session.sessionId) return;
             const lockedAt = new Date().toISOString();
             if (this.db) {
-                const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+                const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                     state: 'locked',
                     // Each pause counted (see the hub's lockClassSession).
                     pausedCount: firebase.firestore.FieldValue.increment(1),
                     lockedAt: lockedAt
                 }));
+                if (this.classSession?.sessionId !== session.sessionId || ok === null) return;
                 if (!ok) {
                     this.addActivityItem({
                         type: 'alert',
-                        message: T('dash.do.lockFailed', 'The session was NOT locked — students can still submit. Check your connection and try again.'),
+                        message: this._lessonTimeIsUp(session)
+                            ? T('dash.do.autoLockFailed', 'Session time is up. Students’ phones stop accepting reports at the deadline. The lock was not confirmed. Check your connection and press End.')
+                            : T('dash.do.lockFailed', 'The session was NOT locked — students can still submit. Check your connection and try again.'),
                         timestamp: Date.now()
                     });
+                    this._toastLastFailure();
                     return;
                 }
             }
 
+            session.pausedCount = (Number(session.pausedCount) || 0) + 1;
             session.state = 'locked';
             session.lockedAt = lockedAt;
 
@@ -3660,31 +3800,34 @@ const Dashboard = {
      */
     async unlockCurrentSession() {
         const session = this.classSession;
-        if (!session || !session.sessionId || session.state === 'ended') return;
+        if (!session || !session.sessionId || session.state !== 'locked') return false;
         // The time ran out while the button was on screen.
-        if (this._lessonTimeIsUp(session)) { this.updateSessionLockUI(); return; }
+        if (this._lessonTimeIsUp(session)) { this.updateSessionLockUI(); return false; }
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
         // Same order as lock: confirm on the server, then adopt. Showing
         // "Active" over a doc still LOCKED left the class frozen while the
         // teacher had been told they could submit again.
         if (this.db) {
-            const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+            const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                 state: 'active',
                 lockedAt: firebase.firestore.FieldValue.delete()
             }));
+            if (this.classSession?.sessionId !== session.sessionId || ok === null) return false;
             if (!ok) {
                 this.addActivityItem({
                     type: 'alert',
                     message: T('dash.do.unlockFailed', 'The session was NOT unlocked — students still cannot submit. Check your connection and try again.'),
                     timestamp: Date.now()
                 });
-                return;
+                this._toastLastFailure();
+                return false;
             }
         }
 
         session.state = 'active';
         delete session.lockedAt;
+        this._armSessionAutoLock();
 
         this._persistLocalSessionRecord();
         this.updateSessionLockUI();
@@ -3694,7 +3837,7 @@ const Dashboard = {
             message: T('dash.do.unlocked', 'Session UNLOCKED - submissions enabled'),
             timestamp: Date.now()
         });
-
+        return true;
     },
 
     /**
@@ -3714,6 +3857,7 @@ const Dashboard = {
         // local record and the doc listener, so an End that failed used to
         // leave a doc still ACTIVE — still admitting students — with no way
         // to reach it from here.
+        if (this.classSession?.sessionId !== session.sessionId) return;
         const endTime = new Date().toISOString();
         // Counted before the write. While it is on its way the session
         // listener sees the session end, shows the summary and lets the teams
@@ -3721,16 +3865,20 @@ const Dashboard = {
         // 9a5aa64).
         const summary = this._endSummaryFor(session, endTime);
         if (this.db) {
-            const ok = await this._sessionWrite(() => this.db.collection('classSessions').doc(session.sessionId).update({
+            const ok = await this._sessionWrite(() => window.AppState.changeLesson(this.db, session, {
                 state: 'ended',
                 endTime: endTime
             }));
+            if (this.classSession?.sessionId !== session.sessionId || ok === null) return;
             if (!ok) {
                 this.addActivityItem({
                     type: 'alert',
-                    message: T('dash.do.endFailed', 'The session was NOT ended — students can still join and submit. Check your connection and press End again.'),
+                    message: this._lessonTimeIsUp(session)
+                        ? T('dash.do.endLate', 'Time is up. We could not confirm that the session closed. Check your connection and press End again.')
+                        : T('dash.do.endFailed', 'The session was NOT ended — students can still join and submit. Check your connection and press End again.'),
                     timestamp: Date.now()
                 });
+                this._toastLastFailure();
                 return;
             }
         }
@@ -3871,7 +4019,7 @@ const Dashboard = {
         // On a reload the page opens on the summary: nothing to scroll to.
         if (opts && opts.quiet) return;
         if (typeof box.scrollIntoView === 'function') {
-            try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
+            try { box.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
         }
         if (title && typeof title.focus === 'function') {
             try { title.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
@@ -3935,24 +4083,37 @@ const Dashboard = {
             if (this._endSummary) this._showEndSummary(null);
             // Session is live (active or locked)
             codeDisplay.style.display = 'flex';
+            codeDisplay.classList.remove('unknown');
+            statusBadge.title = '';
             codeValue.textContent = session.classCode || '—';
             codeDisplay.title = session.className ? T('dash.code.classTitle', `Class: ${session.className}`, { name: this._shownClassName(session.className) }) : '';
             startBtn.style.display = 'none';
             if (endBtn) endBtn.style.display = 'inline-flex';
 
-            if (session.state === 'locked') {
+            const over = this._lessonTimeIsUp(session);
+            const focused = document.activeElement;
+            const status = session.startUnconfirmed ? T('dash.status.pending', 'Start unconfirmed') :
+                over ? T('dash.status.timeUp', 'Time is up') :
+                session.state === 'locked' ? T('dash.status.locked', 'Locked') : T('dash.status.active', 'Active');
+            if (statusBadge.textContent !== status) statusBadge.textContent = status;
+            if (session.startUnconfirmed) {
+                statusBadge.className = 'session-status locked';
+                lockBtn.style.display = 'none';
+                unlockBtn.style.display = 'none';
+            } else if (over || session.state === 'locked') {
                 // Once the time has run out the lesson is over on every phone,
                 // and there is nothing left to unlock.
-                const over = this._lessonTimeIsUp(session);
-                statusBadge.textContent = over ? T('dash.status.timeUp', 'Time is up') : T('dash.status.locked', 'Locked');
                 statusBadge.className = 'session-status locked';
                 lockBtn.style.display = 'none';
                 unlockBtn.style.display = over ? 'none' : 'inline-flex';
+                if (focused === lockBtn || (over && focused === unlockBtn)) {
+                    (over ? statusBadge : unlockBtn).focus();
+                }
             } else {
-                statusBadge.textContent = T('dash.status.active', 'Active');
                 statusBadge.className = 'session-status active';
                 lockBtn.style.display = 'inline-flex';
                 unlockBtn.style.display = 'none';
+                if (focused === unlockBtn) lockBtn.focus();
             }
         } else if (this._classSessionRecoveryFailed) {
             // "we could not check" is not "there is no session".
@@ -3963,7 +4124,9 @@ const Dashboard = {
             // a teacher to start a SECOND class session while their real one is
             // still live. Say what actually happened instead, in the page's
             // language like the rest of it.
-            codeDisplay.style.display = 'none';
+            codeDisplay.classList.add('unknown');
+            codeDisplay.style.display = 'flex';
+            codeDisplay.title = '';
             statusBadge.textContent = T('dash.status.unknown', 'Session unknown — reload');
             statusBadge.className = 'session-status locked';
             statusBadge.title = T('dash.status.unknownTitle', 'Could not reach Firestore to check for a live class session. ' +
@@ -4058,7 +4221,7 @@ const Dashboard = {
         if (!panel) return;
         this.closeTeamSheet();
         if (typeof panel.scrollIntoView === 'function') {
-            try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { /* old browser */ }
+            try { panel.scrollIntoView({ behavior: this._scrollBehavior(), block: 'start' }); } catch (_) { /* old browser */ }
         }
         if (typeof panel.focus === 'function') {
             try { panel.focus({ preventScroll: true }); } catch (_) { /* focus is best-effort */ }
@@ -4113,7 +4276,14 @@ const Dashboard = {
      * (_askOwnStory), else the one in the loaded SCENARIOS_DATA buckets.
      */
     _findScenario(scenarioId) {
-        if (this._ownStory && this._ownStory.id === scenarioId) return this._ownStory;
+        const ready = this._readyScenario(scenarioId);
+        if (this._ownStory && this._ownStory.id === scenarioId && !this._readyOnly()) {
+            return window.MARSVET_DecisionText?.withAnswers(this._ownStory, ready) || this._ownStory;
+        }
+        return ready;
+    },
+
+    _readyScenario(scenarioId) {
         const data = window.SCENARIOS_DATA;
         if (!data || !scenarioId) return null;
         for (const bucket of Object.values(data)) {
@@ -4124,26 +4294,78 @@ const Dashboard = {
         return null;
     },
 
-    /**
-     * The active scenario as its teacher has it: a story they wrote, which is
-     * in no bucket, or their copy of a ready one, whose stations may go by
-     * other names. The students read that copy. Asked for once, and what names
-     * a station is drawn again when it comes.
-     */
+    _readyOnly() {
+        const session = this.classSession;
+        const cls = session || this._resolveTeacherClass();
+        return session?.readyOnly || window.AppState?.usesReadyStories?.(
+            cls?.className || cls?.name, cls?.classId || cls?.specId, session?.teacherId || this.teacherScope?.uid);
+    },
+
+    _forgetOwnStory() {
+        const read = this._storyRead;
+        this._storyRead = null;
+        this._ownStory = null;
+        if (read?.stop) read.stop();
+        const panel = document.getElementById('lesson-answers');
+        if (panel) panel.open = false;
+    },
+
+    // Keep an open lesson in step with edits and resets in the hub.
     _askOwnStory(scenarioId) {
-        const owner = (this.classSession && this.classSession.teacherId)
-            || (this.teacherScope && this.teacherScope.uid);
-        const id = `${owner}__${scenarioId}`;
-        if (!owner || !scenarioId || !this.db || this._ownStoryAsked === id) return;
-        this._ownStoryAsked = id;
-        this.db.collection('customScenarios').doc(id).get().then((doc) => {
-            if (this._ownStoryAsked !== id) return;   // another scenario by now
+        const owner = this.classSession?.teacherId || this.teacherScope?.uid;
+        const sessionId = this.classSession?.sessionId;
+        const id = owner && scenarioId && this.db && !this._readyOnly() ? `${owner}__${scenarioId}` : null;
+        const prev = this._storyRead;
+        if (prev && prev.id === id && prev.sessionId === sessionId && !prev.failed) return;
+        this._forgetOwnStory();
+        const read = this._storyRead = { id, sessionId, pending: !!id };
+        if (!id) return;
+        const receive = doc => {
+            if (this._storyRead !== read || doc.metadata?.hasPendingWrites || doc.metadata?.fromCache) return;
+            read.pending = false;
+            const count = this.STATIONS_PER_SESSION;
             this._ownStory = doc.exists ? doc.data() : null;
-            if (!this._ownStory) return;
+            if (sessionId && count !== this.STATIONS_PER_SESSION) {
+                Object.keys(this.groups).forEach(id => this.renderGroupCard(id));
+                this.updateKPIs();
+            }
             this.renderSpatialMarkers();
             this.updateSpatialVisualization();
             this.renderActivityFeed();
-        }).catch(() => { this._ownStoryAsked = null; });
+        };
+        const failed = () => {
+            if (this._storyRead !== read) return;
+            read.failed = true;
+            this._ownStory = null;
+            this._renderLessonAnswers(null);
+        };
+        const ref = this.db.collection('customScenarios').doc(id);
+        if (sessionId && ref.onSnapshot) {
+            read.stop = ref.onSnapshot({ includeMetadataChanges: true }, receive, failed);
+        } else {
+            ref.get().then(receive, failed);
+        }
+    },
+
+    _renderLessonAnswers(scenario) {
+        const panel = document.getElementById('lesson-answers');
+        const list = document.getElementById('lesson-answer-list');
+        if (!panel || !list) return;
+        const points = this.classSession && !this._storyRead?.pending && scenario?.decisionPoints;
+        panel.hidden = !points?.length;
+        if (panel.hidden) {
+            list.textContent = '';
+            return;
+        }
+        const lang = dashLang();
+        list.textContent = points.map((dp, i) => {
+            const station = scenario.locations?.find(loc => loc.id === (dp.location || dp.locationId));
+            const name = station?.name;
+            const label = typeof name === 'string' ? name : name?.[lang] || name?.en || name?.el;
+            const key = window.MARSVET_DecisionText.answerKey(dp, lang,
+                dashT('dash.map.correct', 'Correct answer'), dashT('dash.map.discussion', 'Discussion without a score'));
+            return `${i + 1}. ${label ? label + '\n' : ''}${key}`;
+        }).join('\n\n\n');
     },
 
     /**
@@ -4160,6 +4382,7 @@ const Dashboard = {
         const scenarioId = this._activeScenarioId();
         this._askOwnStory(scenarioId);
         const scenario = this._findScenario(scenarioId);
+        this._renderLessonAnswers(scenario);
 
         let locations = null;
         if (scenario && Array.isArray(scenario.locations) && scenario.locations.length) {
@@ -4197,6 +4420,15 @@ const Dashboard = {
         }
         this._stationLabels = labels;
         container.innerHTML = html;
+        this._showStationName(this.groups && this.groups[this.selectedGroupId]);
+    },
+
+    // The full name remains available when the map shortens it.
+    _showStationName(group) {
+        const label = group && group.hasProgress && this._stationLabels && this._stationLabels[group.currentLocation];
+        if (!label) return;
+        const name = document.getElementById('team-station-name');
+        if (name) name.textContent = label;
     },
 
     /**
@@ -4248,6 +4480,14 @@ const Dashboard = {
         const SPACING = 32;
         const LIFT = 52;
 
+        // Keep each row of teams inside its station's share of a scrollable map.
+        const map = document.getElementById('spatial-map');
+        if (map && map.style) {
+            const count = this._stationLabels ? this._stationLabels.length : this.STATIONS_PER_SESSION;
+            const widths = Object.keys(atSlot).map(k => atSlot[k].length * SPACING * 100 / this._markerLabelWidth(Number(k), count));
+            map.style.minWidth = Math.ceil(Math.max(0, ...widths)) + 4 + 'px';
+        }
+
         let html = '';
         groups.forEach((group) => {
             // Same slots as the station markers so dots land on stations.
@@ -4298,7 +4538,9 @@ const Dashboard = {
             `;
         });
 
+        const restore = this._keepLiveFocus(container, 'show-trails');
         container.innerHTML = html;
+        restore();
         this.renderSpatialLegend();
     },
 
@@ -4315,8 +4557,14 @@ const Dashboard = {
             box.innerHTML = '<div class="legend-item legend-empty">' + T('dash.map.noTeams', 'No teams yet') + '</div>';
             return;
         }
+        const trail = (g) => {
+            if (!this.showTrails || !g.locationHistory || g.locationHistory.length < 2) return '';
+            const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
+            const route = g.locationHistory.map(i => T('dash.map.station', `Station ${i + 1}`, { n: i + 1 }));
+            return '<br>' + this._escapeHtml(route.join(' → '));
+        };
         box.innerHTML = groups.map((g) => `
-            <div class="legend-item"><span class="legend-dot" style="background: ${g.color};" aria-hidden="true">${this._escapeHtml(this._teamMark(g.id))}</span> <span translate="no">${this._escapeHtml(g.id)}</span></div>
+            <div class="legend-item"><span class="legend-dot" style="background: ${g.color};" aria-hidden="true">${this._escapeHtml(this._teamMark(g.id))}</span> <span><span translate="no">${this._escapeHtml(g.id)}</span>${trail(g)}</span></div>
         `).join('');
     },
 
@@ -4643,7 +4891,7 @@ const Dashboard = {
             ? T('dash.role.' + r, r.charAt(0).toUpperCase() + r.slice(1)) : null;
         const CONTENT = { introduction: 'the introduction', scenario: 'the scenario', vocabulary: 'the vocabulary list', info_overlay: 'the station information' };
         // A raw id the event carries (a phase, a writing step, a kind of
-        // help), worded in Greek on a Greek page; English keeps the id.
+        // help), worded in the page’s language.
         const word = (group, id) => (id == null || id === '') ? id : T(group + id, String(id));
         let term = null;
 
@@ -4662,11 +4910,13 @@ const Dashboard = {
                     ? T('dash.feed.phaseDone', `Completed phase ${data.phaseId}`, { phase: word('dash.phase.', data.phaseId) })
                     : T('dash.feed.phaseDoneAny', 'Completed phase');
                 case 'writing_event':    return data.action
-                    ? T('dash.feed.writing', `Writing ${data.action}`, { action: word('dash.writingAction.', data.action) })
+                    ? T('dash.feed.writing', `Writing: ${data.action}`, { action: word('dash.writingAction.', data.action) })
                     : T('dash.feed.writingAny', 'Writing');
                 case 'writing_submission': {
                     if (data.wordCount != null) {
-                        return T('dash.feed.report', `Submitted report (${data.wordCount} words)`, { words: data.wordCount });
+                        return Number(data.wordCount) === 1
+                            ? T('dash.feed.reportOne', `Submitted report (${data.wordCount} word)`, { words: data.wordCount })
+                            : T('dash.feed.report', `Submitted report (${data.wordCount} words)`, { words: data.wordCount });
                     }
                     return T('dash.feed.reportAny', 'Submitted report (submitted)');
                 }
@@ -4679,7 +4929,7 @@ const Dashboard = {
                     : T('dash.feed.checkOff', 'Unticked a checklist item');
                 case 'scaffolding_selection': return data.level
                     ? T('dash.feed.scaffold', `Scaffolding set to ${data.level}`, { level: word('dash.scaffold.level.', data.level) })
-                    : T('dash.feed.scaffoldAny', 'Scaffolding set to');
+                    : T('dash.feed.scaffoldAny', 'Writing support changed');
                 case 'cases_exclusive_info_viewed':
                     return T('dash.feed.exclusive', `${data.role || 'team member'} viewed their exclusive info`,
                         { role: roleName(data.role) || T('dash.role.member', 'team member') });
@@ -5234,7 +5484,7 @@ const Dashboard = {
             const attr = modalId === 'report-dialog' ? 'data-draft' : 'data-alert-id';
             const value = opener.getAttribute(attr);
             const next = value && document.querySelector(`[${attr}="${this._cssEscape(value)}"]`);
-            (next || document.getElementById('broadcast-btn'))?.focus();
+            (next || document.getElementById(modalId === 'alert-modal' ? 'kpi-alerts-card' : 'broadcast-btn'))?.focus();
         };
     },
 

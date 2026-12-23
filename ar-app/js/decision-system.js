@@ -635,6 +635,7 @@ class DecisionSystem {
         }
 
         this.currentDecision = decision;
+        this._answerNote = null;
         this.answerSelected = false;  // Reset for new decision
         this._suggestionSelection = null;  // advisory pick is per-decision
         this._remoteSuggestions = {};
@@ -749,6 +750,7 @@ class DecisionSystem {
             letterSpan.className = 'option-letter';
             letterSpan.textContent = letters[index];
             const textSpan = document.createElement('span');
+            textSpan.className = 'option-text';
             textSpan.textContent = this.getText(option.text);
             btn.appendChild(letterSpan);
             btn.appendChild(textSpan);
@@ -842,10 +844,12 @@ class DecisionSystem {
             btn.style.pointerEvents = 'none';
             btn.onclick = null;  // Remove onclick handler completely
             btn.classList.remove('selected');
+            btn.removeAttribute('aria-current');
             btn.style.opacity = '0.6';  // Dim unselected buttons
         });
         // Then mark the selected one
         buttonElement.classList.add('selected');
+        buttonElement.setAttribute('aria-current', 'true');
         buttonElement.style.opacity = '1';
 
         // ONE TEAM ANSWER. The team's record decides before this page shows
@@ -862,7 +866,8 @@ class DecisionSystem {
         // reload before then does not lose it (_resumePendingAnswer). Saved
         // at the first failed try, it waited for the database's own retries,
         // about eight seconds offline, and a reload in that time lost it.
-        if (typeof this._claimOfficialAnswer === 'function') this._savePendingAnswer(option, confirmedAt, pausesSeen);
+        let waiting;
+        if (typeof this._claimOfficialAnswer === 'function') waiting = this._savePendingAnswer(option, confirmedAt, pausesSeen);
         const claim = (typeof this._claimOfficialAnswer === 'function')
             ? await this._claimOfficialAnswer(option, {
                 pausesSeen,
@@ -872,7 +877,7 @@ class DecisionSystem {
                         'Χωρίς σύνδεση. Η απάντηση της ομάδας θα σταλεί μόλις επανέλθει η σύνδεση.'));
                 },
             }) : null;
-        this._clearPendingAnswer();
+        this._clearPendingAnswer(waiting);
         if (claim && claim.taken) {
             this.answerSelected = false;   // _applyRemoteAnswer takes it
             this._applyRemoteAnswer(claim.data);
@@ -880,6 +885,10 @@ class DecisionSystem {
         }
         if (claim && (claim.stopped || claim.roleMoved)) {
             this.answerSelected = false;
+            if (claim.stopped === 'denied') {
+                window.location.replace('index.html');
+                return;
+            }
             if (claim.roleMoved && typeof window.MARSVET_closeForMovedRole === 'function') {
                 try { window.MARSVET_closeForMovedRole(); } catch (e) { /* the page's guard closes it */ }
             }
@@ -894,6 +903,13 @@ class DecisionSystem {
                 this._finalizeGateNote(this._t('decision.notSentPausedMeanwhile',
                     "The class was paused while your answer was waiting, so it was not sent. Choose the team's answer again.",
                     'Το μάθημα σταμάτησε προσωρινά όσο η απάντησή σου περίμενε, οπότε δεν στάλθηκε. Διάλεξε ξανά την απάντηση της ομάδας.'));
+            } else if (claim.stopped === 'seat') {
+                // The options are suggestions now, under a line that names the sender.
+                const text = this._t('decision.notSentSeat',
+                    'Your answer was not sent: a teammate answers for the team now.',
+                    'Η απάντησή σου δεν στάλθηκε: για την ομάδα απαντά πλέον άλλο μέλος.');
+                if (document.getElementById('decision-gate-status')) this._setGateStatus(text);
+                else this._finalizeGateNote(text);
             }
             return;
         }
@@ -1146,7 +1162,7 @@ class DecisionSystem {
         document.head.appendChild(s);
     }
 
-    showFeedback(option) {
+    showFeedback(option, translateOnly = false) {
         // Defensively re-fetch feedbackElement if null (first-time initialization issue)
         if (!this.feedbackElement) {
             this.feedbackElement = document.getElementById('decision-feedback');
@@ -1187,6 +1203,7 @@ class DecisionSystem {
             }
         }
 
+        if (translateOnly) return;
         // Ensure the feedback panel becomes visible
         this.feedbackElement.style.display = 'block';
         this.feedbackElement.classList.add('active');
@@ -1202,7 +1219,14 @@ class DecisionSystem {
      */
     _revealContinue() {
         if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
-        this._bringIntoView(document.getElementById('decision-continue-btn'));
+        const next = document.getElementById('decision-continue-btn');
+        // Disabling the chosen answer can leave focus on the page, or, in
+        // Safari, on the answer that no longer takes a key.
+        const at = document.activeElement;
+        if (next && next.offsetWidth && (at === document.body || at?.disabled)) {
+            next.focus({ preventScroll: true });
+        }
+        this._bringIntoView(next);
     }
 
     /**
@@ -1389,16 +1413,27 @@ class DecisionSystem {
 
     setLanguage(lang) {
         this.language = lang;
-        // A mid-decision EN/EL toggle repaints the OPEN decision (question,
-        // options, gate note, suggestion summary) in the new language — before
-        // the change, setLanguage only affected the next render.
-        if (this.currentDecision && !this.answerSelected) {
-            if (this.questionElement) {
-                this.questionElement.textContent = this.getText(this.currentDecision.question);
-            }
+        if (!this.currentDecision) return;
+        if (this.questionElement) {
+            this.questionElement.textContent = this.getText(this.currentDecision.question);
+        }
+        if (!this.answerSelected) {
             this.renderOptions(this.currentDecision.options);
             this._renderSuggestionSummary();
+            return;
         }
+        // Keep submitted options locked. A pending answer has no feedback yet.
+        if (!this.optionsElement) return;
+        this.optionsElement.querySelectorAll('.decision-option').forEach(btn => {
+            const option = this.currentDecision.options.find(o => String(o.id) === btn.dataset.optionId);
+            if (!option) return;
+            btn.querySelector('.option-text').textContent = this.getText(option.text);
+            if (btn.classList.contains('selected') && this.feedbackElement && this.feedbackElement.classList.contains('active')) {
+                this.showFeedback(option, true);
+            }
+        });
+        if (this._answerNote) this._finalizeGateNote(this._answerNote());
+        this._renderSuggestionBadges();
     }
 
     getText(obj) {
@@ -1480,7 +1515,12 @@ class DecisionSystem {
             const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
             const id = this.currentDecision && this.currentDecision.id;
             const entry = (this.decisionHistory || []).filter((e) => e && e.decisionId === id).pop();
-            localStorage.setItem(DecisionSystem.PENDING_ANSWER_KEY, JSON.stringify({
+            const lesson = (live && live.sessionId) || null;
+            const kept = this._pendingAnswers().filter(r => r.lesson === lesson);
+            const first = kept.find(r => r.teamId === this.teamId && r.scenarioId === this.scenarioId
+                && r.role === this.currentRole && r.decisionId === id);
+            if (first) return first;
+            const answer = {
                 v: 1,
                 teamId: this.teamId,
                 scenarioId: this.scenarioId,
@@ -1493,15 +1533,38 @@ class DecisionSystem {
                 votes: Object.assign({}, this.currentVotes || {}),
                 votingStartTime: this.votingStartTime || null,
                 discussionStartTime: this.discussionStartTime || null,
-                lesson: (live && live.sessionId) || null,
+                lesson,
                 pausesSeen: (typeof pausesSeen === 'number') ? pausesSeen : null,
-            }));
+            };
+            this._keepPendingAnswers(kept.concat(answer));
+            return answer;
         } catch (e) { /* the page still waits for it */ }
     }
 
-    /** @private */
-    _clearPendingAnswer() {
-        try { localStorage.removeItem(DecisionSystem.PENDING_ANSWER_KEY); } catch (e) { /* nothing kept */ }
+    // Keep the first answer readable on its own, with any others in order.
+    _pendingAnswers() {
+        try {
+            const data = JSON.parse(localStorage.getItem(DecisionSystem.PENDING_ANSWER_KEY) || 'null');
+            if (data && data.v === 1) {
+                const { more = [], ...first } = data;
+                return [first, ...more];
+            }
+        } catch (e) { /* no record */ }
+        return [];
+    }
+
+    _keepPendingAnswers([first, ...more]) {
+        try {
+            if (!first) localStorage.removeItem(DecisionSystem.PENDING_ANSWER_KEY);
+            else localStorage.setItem(DecisionSystem.PENDING_ANSWER_KEY, JSON.stringify(more.length ? { ...first, more } : first));
+        } catch (e) { /* the open page still waits */ }
+    }
+
+    _clearPendingAnswer(rec) {
+        if (!rec) return;
+        this._keepPendingAnswers(this._pendingAnswers().filter(r => r.lesson !== rec.lesson || r.teamId !== rec.teamId
+            || r.scenarioId !== rec.scenarioId || r.decisionId !== rec.decisionId || r.role !== rec.role
+            || r.confirmedAt !== rec.confirmedAt));
     }
 
     static get PENDING_ANSWER_KEY() { return 'marsvet-pending-team-answer'; }
@@ -1519,28 +1582,29 @@ class DecisionSystem {
      */
     async _resumePendingAnswer() {
         if (this._resumingPending) return;
-        let rec = null;
-        try { rec = JSON.parse(localStorage.getItem(DecisionSystem.PENDING_ANSWER_KEY) || 'null'); } catch (e) { rec = null; }
-        if (!rec || rec.v !== 1) return;
+        const waiting = this._pendingAnswers();
+        if (!waiting.length) return;
         let lessonNow = null;
         try {
             const live = JSON.parse(localStorage.getItem('marsvet-live-cache') || 'null');
             if (live && typeof live.endMs === 'number' && live.endMs > Date.now()) lessonNow = live.sessionId || null;
         } catch (e) { lessonNow = null; }
-        if (!lessonNow || rec.lesson !== lessonNow) { this._clearPendingAnswer(); return; }
-        if (rec.teamId !== this.teamId || rec.scenarioId !== this.scenarioId || rec.role !== this.currentRole) return;
-        const decision = this.decisionPoints && this.decisionPoints[rec.decisionId];
-        const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
-        if (!option) { this._clearPendingAnswer(); return; }
         this._resumingPending = true;
         try {
-            const claim = await this._claimOfficialAnswer(option, {
-                decision, locationIndex: rec.locationIndex,
-                pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
-            });
-            if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+            for (const rec of waiting) {
+                if (!lessonNow || rec.lesson !== lessonNow) { this._clearPendingAnswer(rec); continue; }
+                if (rec.teamId !== this.teamId || rec.scenarioId !== this.scenarioId || rec.role !== this.currentRole) continue;
+                const decision = this.decisionPoints && this.decisionPoints[rec.decisionId];
+                const option = decision && (decision.options || []).find((o) => o.id === rec.optionId);
+                if (!option) continue;   // one the teacher added: their story comes after the page's own start
+                const claim = await this._claimOfficialAnswer(option, {
+                    decision, locationIndex: rec.locationIndex,
+                    pausesSeen: (typeof rec.pausesSeen === 'number') ? rec.pausesSeen : undefined,
+                });
+                this._clearPendingAnswer(rec);
+                if (claim && claim.written) this._logResumedAnswer(rec, decision, option);
+            }
         } finally {
-            this._clearPendingAnswer();
             this._resumingPending = false;
         }
     }
@@ -1730,6 +1794,8 @@ class DecisionSystem {
 
     /** #43 — team size for combined-role resolution; null lets TC decide. */
     _teamSizeForRoles() {
+        // Seats match the role card even while teammates are joining.
+        if (window.TeamSize?.capacity) return window.TeamSize.capacity(this.teamId);
         if (Array.isArray(this.teamMembers) && this.teamMembers.length > 0) {
             return this.teamMembers.length;
         }
@@ -1828,6 +1894,10 @@ class DecisionSystem {
             ? this._t('decision.notInResearchSender',
                 "You are not taking part in the research, so your device does not send the team's answer. It passes to a teammate who takes part. If nobody in your team takes part, tell your teacher.",
                 'Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει την απάντηση της ομάδας. Περνά σε ένα μέλος της ομάδας σου που συμμετέχει. Αν κανείς στην ομάδα σου δεν συμμετέχει, πες το στον εκπαιδευτικό σου.')
+            : this._researchWithdrawn()
+            ? this._t('decision.tellSender',
+                'Show the {role} your choice. Your phone does not send it because you are not taking part in the research.',
+                'Δείξε την απάντησή σου στον {role}. Το κινητό σου δεν στέλνει την πρότασή σου γιατί δεν συμμετέχεις στην έρευνα.').replace('{role}', this._roleLabel(who, 'acc'))
             : this._t('decision.gateNote',
                 'Suggest an answer. The {role} sends it.',
                 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.').replace('{role}', this._roleLabel(who)));
@@ -2112,9 +2182,18 @@ class DecisionSystem {
         const lesson = DecisionSystem._liveLessonRef(db);
         const claimRec = DecisionSystem._roleClaimRef(db);
         const myRole = this.currentRole || null;
+        // Sent, and the reply got lost: the next attempt finds this very
+        // answer in the record, and it is this phone's, not another's.
+        let sent = false;
+        const own = (d) => sent && !!d && d.optionId === payload.optionId
+            && d.submittedByRole === payload.submittedByRole && d.updatedAt === payload.updatedAt;
         const answerIn = (d) => (d && d.optionId && (!d.decisionId || d.decisionId === decisionId))
-            ? { taken: true, data: Object.assign({}, d, { decisionId }) } : null;
+            ? (own(d) ? { written: true } : { taken: true, data: Object.assign({}, d, { decisionId }) }) : null;
         const attempt = () => db.runTransaction(async (t) => {
+            if (sent) {
+                const mine = await t.get(ref);
+                if (mine && mine.exists && own(mine.data())) return { written: true };
+            }
             if (lesson) {
                 const ls = await t.get(lesson);
                 const ld = (ls && ls.exists) ? (ls.data() || {}) : {};
@@ -2136,6 +2215,15 @@ class DecisionSystem {
             const snap = await t.get(ref);
             const there = answerIn((snap && snap.exists) ? (snap.data() || {}) : null);
             if (there) return there;
+            // A station can change writer without changing anyone's class role.
+            if (lesson && myRole) {
+                const seat = window.MARSVET_RecorderSeat;
+                const seats = seat && await t.get(db.collection('teamSeats')
+                    .doc(seat.docId(payload.teamId, payload.scenarioId, seat.lessonId())));
+                const holder = seats && seats.exists && seats.data().seats?.[payload.locationIndex]?.role;
+                if (holder && this._heldRoles().indexOf(holder) === -1) return { stopped: 'seat' };
+            }
+            sent = true;
             t.set(ref, payload, { merge: true });
             return { written: true };
         });
@@ -2156,7 +2244,9 @@ class DecisionSystem {
                     // not retry. Ask the record again.
                     const seen = await reread();
                     if (seen) return seen;
-                    if (e && e.code === 'permission-denied' && ++denied >= 3) return { written: false };
+                    if (e && e.code === 'permission-denied' && ++denied >= 3) {
+                        return lesson ? { stopped: 'denied' } : { written: false };
+                    }
                     if (!told && typeof opts.onWait === 'function') {
                         told = true;
                         try { opts.onWait(); } catch (_) { /* the wait goes on */ }
@@ -2269,9 +2359,8 @@ class DecisionSystem {
                     (snap) => {
                         const data = (snap && snap.exists) ? (snap.data() || {}) : null;
                         if (!data || data.decisionId !== decisionId) return;
-                        // Teammate suggestions → per-member vote telemetry (the
-                        // submitter folds them into votingPattern/consensus).
-                        if (data.suggestions && typeof data.suggestions === 'object') {
+                        // Consensus uses the suggestions seen at Confirm.
+                        if (!this.answerSelected && data.suggestions && typeof data.suggestions === 'object') {
                             this._remoteSuggestions = data.suggestions;
                             Object.keys(data.suggestions).forEach((role) => {
                                 if (role !== this.currentRole) {
@@ -2402,18 +2491,21 @@ class DecisionSystem {
                 btn.style.pointerEvents = 'none';
                 btn.onclick = null;
                 btn.classList.remove('selected');
+                btn.removeAttribute('aria-current');
                 btn.style.opacity = '0.6';
                 if (btn.dataset && btn.dataset.optionId === String(option.id)) {
                     btn.classList.add('selected');
+                    btn.setAttribute('aria-current', 'true');
                     btn.style.opacity = '1';
                 }
             });
         }
 
         const submittedByRole = data.submittedByRole || 'recorder';
-        this._finalizeGateNote(submittedByRole === 'recorder'
+        this._answerNote = () => submittedByRole === 'recorder'
             ? this._t('decision.answeredByRecorder', 'Answered by your Recorder.', 'Απάντησε ο Καταγραφέας της ομάδας σου.')
-            : this._t('decision.answeredByTeam', 'Answered by your team.', 'Απάντησε η ομάδα σου.'));
+            : this._t('decision.answeredByTeam', 'Answered by your team.', 'Απάντησε η ομάδα σου.');
+        this._finalizeGateNote(this._answerNote());
 
         this.showFeedback(option);
         this._noteDemoRecorderConfirmed(data, option);
@@ -2458,10 +2550,11 @@ class DecisionSystem {
         if (!data || data.demoSimulated !== true || !option) return;
         if (typeof window === 'undefined' || window.MARSVET_DEMO_SIMULATED_TEAM !== true) return;
         if (this._suggestionSelection == null || String(this._suggestionSelection) !== String(option.id)) return;
-        this._finalizeGateNote(this._t('decision.demoRecorderConfirmed',
+        this._answerNote = () => this._t('decision.demoRecorderConfirmed',
             'Your Recorder (simulated in the demo) confirmed your suggestion: {opt}.',
             'Ο Καταγραφέας σου (εικονικός στη δοκιμή) επιβεβαίωσε την πρότασή σου: {opt}.')
-            .replace('{opt}', this._optionLetter(option.id)));
+            .replace('{opt}', this._optionLetter(option.id));
+        this._finalizeGateNote(this._answerNote());
     }
 
     // ==========================================
@@ -2668,7 +2761,7 @@ class DecisionSystem {
                 decisionId: this.currentDecision?.id,
                 role,
                 optionId,
-                previousVote,
+                previousVote: previousVote ?? null,
                 isVoteChange: previousVote !== undefined && previousVote !== optionId,
                 currentVoteCount: Object.keys(this.currentVotes).length,
                 teamSize: this.teamSize,

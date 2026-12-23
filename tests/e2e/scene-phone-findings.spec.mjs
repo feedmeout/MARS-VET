@@ -90,6 +90,39 @@ test.describe('findings panel on a phone', () => {
         test.skip(testInfo.project.name !== 'chromium', 'one run; the viewport is set here');
     });
 
+    for (const [prefix, lang] of [['mvet:tapped:', 'en'], ['marsvet:findings:', 'el']]) {
+        test(`a full phone can retry a finding without answering again (${lang})`, async ({ page }) => {
+            await page.setViewportSize({ width: 360, height: 740 });
+            // Guest practice deliberately starts clean on reload.
+            await page.addInitScript(() => localStorage.setItem('marsvet_research_consent', JSON.stringify({ dataCollection: true })));
+            await page.goto('/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=navigator&lang=' + lang);
+            await waitActive(page);
+            await page.evaluate(prefix => {
+                const set = Storage.prototype.setItem;
+                Storage.prototype.setItem = function (key, value) {
+                    if (key.startsWith(prefix)) throw new DOMException('Full', 'QuotaExceededError');
+                    return set.call(this, key, value);
+                };
+                window.freeSpace = () => { Storage.prototype.setItem = set; };
+            }, prefix);
+            await page.locator('.arov-hotspot').first().click();
+            await makeRightCall(page);
+            await page.locator('#fd-build .fd-word').filter({ hasText: 'exceeds' }).click();
+            const retry = page.getByRole('button', { name: lang === 'el' ? /δεν αποθηκεύτηκαν/ : /not saved/ });
+            await expect(retry).toBeInViewport({ ratio: 0.95, timeout: 2000 });
+            await page.evaluate(() => window.freeSpace());
+            await retry.click();
+            await expect(retry).toHaveCount(0);
+            expect(await page.evaluate(() => {
+                const read = prefix => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.startsWith(prefix))));
+                return [read('mvet:tapped:').length, Object.keys(read('marsvet:findings:').findings).length];
+            })).toEqual([1, 1]);
+            await page.reload();
+            await waitActive(page);
+            expect(await page.evaluate(() => window.ARHotspots.getObservationState().markedTotal)).toBe(1);
+        });
+    }
+
     test('Greek, 390 px: the bottom bar is one row and all three words of a finding are in view (R10)', async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(TRAINING('el'));
@@ -186,7 +219,7 @@ test.describe('findings panel on an iPhone in Safari', () => {
         await expect(more).toHaveAttribute('aria-expanded', 'false');
         await more.click();
         await expect(more).toHaveAttribute('aria-expanded', 'true');
-        const rows = menu.locator('button');
+        const rows = menu.locator(':scope > button');
         await expect(rows).toHaveText(['Station Info', 'Characters']);
         await expect(rows.first()).toBeFocused();
         const at = await page.evaluate(() => {

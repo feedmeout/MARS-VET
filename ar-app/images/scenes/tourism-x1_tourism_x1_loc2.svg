@@ -65,7 +65,6 @@
     </g>
     <line x1="752" y1="146" x2="800" y2="146" stroke="#9aa1aa" stroke-width="1.5"/>
     <circle cx="776" cy="138" r="20" fill="none" stroke="#b42318" stroke-width="2.4"/><text x="776" y="144" font-size="18" fill="#b42318" font-weight="bold" text-anchor="middle">?</text>
-    <text x="398" y="278" font-size="12" fill="#2f6b3a" font-style="italic">Refund today · voucher to the GM</text>
   </g>
 
   <!-- SERVICE-RECOVERY POLICY card (recovery_policy_card ~186,558) -->

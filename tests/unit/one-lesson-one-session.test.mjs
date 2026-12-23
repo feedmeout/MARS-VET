@@ -181,8 +181,8 @@ test('it is tab-scoped, like the analytics session id', () => {
 
 test('every way a lesson ends closes the phase log', () => {
     const body = code(APP);
-    assert.match(body, /_endPhaseLog\(why\) \{/, 'one helper, so the next path added cannot be a third hole');
-    assert.match(body, /this\._endPhaseLog\('session locked'\);/, 'teacher Lock/End');
+    assert.match(body, /_endPhaseLog\(why, paused\) \{/, 'one helper, so the next path added cannot be a third hole');
+    assert.match(body, /this\._endPhaseLog\('session locked', this\._isPausedLock\(lockedDoc\)\);/, 'teacher Lock/End');
     assert.match(body, /this\._endPhaseLog\('scenario complete'\);/, 'the completion path, now routed through it');
     assert.match(code(TIMER), /window\.app\._endPhaseLog\('session expired'\)/, 'the clock running out');
 });
@@ -197,7 +197,7 @@ test('the expiry path closes the log AFTER the auto-submit', () => {
 
 test('the helper is a no-op when no station is running', () => {
     const body = code(APP);
-    const at = body.indexOf('_endPhaseLog(why) {');
+    const at = body.indexOf('_endPhaseLog(why, paused) {');
     const fn = body.slice(at, body.indexOf('\n    }', at));
     assert.match(fn, /if \(!window\.PhaseTimer/, 'the module may be absent');
     assert.match(fn, /if \(!window\.PhaseTimer\.isActive\(\)\) return;/);

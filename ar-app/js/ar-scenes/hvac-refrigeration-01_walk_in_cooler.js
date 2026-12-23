@@ -44,7 +44,7 @@
                     kind: 'glint', points: [{ x: 296, y: 212, s: 7 }, { x: 348, y: 228, s: 6 }, { x: 392, y: 204, s: 8 }, { x: 478, y: 226, s: 6 }]
                 },
                 // On the floor at the door's threshold, flat: the floor recedes steeply there.
-                door_propping_evidence: { kind: 'ripple', x: 840, y: 712, rx: 52, ry: 3 }
+                door_propping_evidence: { kind: 'ripple', x: 206, y: 734, rx: 52, ry: 3 }
             }
         },
 
@@ -69,7 +69,7 @@
 
         visuals: {
             temp_display_warning: {
-                anim: 'gauge', anchor: { x: 720, y: 196 }, status: 'danger', order: 1, ringOff: { x: 0, y: 70 },
+                anim: 'gauge', anchor: { x: 720, y: 196 }, status: 'danger', order: 1, ringOff: { x: 0, y: -116 },
                 // The default readout climbs from 4.0 °C, inside the 2–4 °C target, and the
                 // report's temperature blank is 6 ±0.5: a frame caught early read as a
                 // normal value the report then marked wrong. From 5.6 every frame
@@ -149,9 +149,8 @@
                 }
             },
             door_propping_evidence: {
-                // Ring lifted above the threshold shimmer — the default (on-anchor) spot
-                // sat in the report-CTA's bottom band and got displaced at fit()-time.
-                anim: 'infil', anchor: { x: 840, y: 712 }, status: 'info', order: 4, ringOff: { x: 4, y: -80 },
+                anim: 'infil', anchor: { x: 206, y: 712 }, status: 'info', order: 4,
+                ringOff: { x: -110, y: -40 }, dataAt: { x: 550, y: 738 },
                 reading: { en: 'PUDDLE at door', el: 'ΝΕΡΟ στην πόρτα' },
                 observed: { en: 'water residue', el: 'κατάλοιπα νερού' },
                 expected: { en: 'dry threshold', el: 'στεγνό κατώφλι' },
@@ -177,6 +176,7 @@
             },
             worn_door_gasket: {
                 anim: 'gasket', anchor: { x: 245, y: 674 }, status: 'beacon', order: 5, root: true,
+                ringOff: { x: 0, y: -90 }, dataAt: { x: 275, y: 478 },
                 reading: { en: 'SEAL: not flush', el: 'ΛΑΣΤΙΧΟ: χαλαρό' },
                 observed: { en: 'cracked ~15 cm', el: 'σκισμένο ~15 cm' },
                 expected: { en: 'flush, sealed', el: 'ερμητικό κλείσιμο' },

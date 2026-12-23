@@ -275,14 +275,14 @@ test('a lesson: sign-ins, a team, role claims, the live draft, a report, its gra
         await created.getByRole('button', { name: 'OK', exact: true }).click();
 
         const roster = hub.locator('#mc-student-roster-container');
-        await expect(roster).toContainText('2 students · 0 in teams · 2 waiting', { timeout: 20_000 });
+        await expect(roster).toContainText('Students: 2 · In teams: 0 · Waiting: 2', { timeout: 20_000 });
         const first = roster.getByLabel(`Team for ${STUDENTS[0].name} (${STUDENTS[0].email})`);
         const teamNames = (await first.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —');
         expect(teamNames).toHaveLength(1);
         await first.selectOption({ label: teamNames[0] });
-        await expect(roster).toContainText('2 students · 1 in teams · 1 waiting', { timeout: 15_000 });
+        await expect(roster).toContainText('Students: 2 · In teams: 1 · Waiting: 1', { timeout: 15_000 });
         await roster.getByLabel(`Team for ${STUDENTS[1].name} (${STUDENTS[1].email})`).selectOption({ label: teamNames[0] });
-        await expect(roster).toContainText('2 students · 2 in teams · 0 waiting', { timeout: 15_000 });
+        await expect(roster).toContainText('Students: 2 · In teams: 2 · Waiting: 0', { timeout: 15_000 });
         await expect.poll(async () => (await emu.listDocs('teams')).map((t) => [t.name, [...(t.roster || [])].sort()]), { timeout: 15_000 })
             .toEqual([[teamNames[0], STUDENTS.map((s) => s.email).sort()]]);
         team = (await emu.listDocs('teams'))[0];
@@ -418,7 +418,7 @@ test('a lesson: sign-ins, a team, role claims, the live draft, a report, its gra
         ]);
         expect(download.suggestedFilename()).toMatch(/^marsvet-research-export-\d{4}-\d{2}-\d{2}\.json$/);
         const bundle = JSON.parse(readFileSync(await download.path(), 'utf8'));
-        await expect(owner.getByRole('dialog')).toContainText(/Exported research bundle for [1-9]\d* sessions/);
+        await expect(owner.getByRole('dialog')).toContainText(/The research bundle has been exported\. Sessions: [1-9]\d*\./);
         const text = JSON.stringify(bundle);
         // Pseudonymous: neither student's e-mail or name is in the export.
         for (const s of STUDENTS) {
@@ -464,13 +464,13 @@ async function lessonOnStation(browser, className, { subject, track, scenario, r
     await teamsPane.getByRole('button', { name: 'Create Teams' }).click();
     await hub.getByRole('dialog').filter({ hasText: 'Created 1 team.' }).getByRole('button', { name: 'OK', exact: true }).click();
     const roster = hub.locator('#mc-student-roster-container');
-    await expect(roster).toContainText('2 students · 0 in teams · 2 waiting', { timeout: 20_000 });
+    await expect(roster).toContainText('Students: 2 · In teams: 0 · Waiting: 2', { timeout: 20_000 });
     const first = roster.getByLabel(`Team for ${STUDENTS[0].name} (${STUDENTS[0].email})`);
     const teamName = (await first.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —')[0];
     await first.selectOption({ label: teamName });
-    await expect(roster).toContainText('2 students · 1 in teams · 1 waiting', { timeout: 15_000 });
+    await expect(roster).toContainText('Students: 2 · In teams: 1 · Waiting: 1', { timeout: 15_000 });
     await roster.getByLabel(`Team for ${STUDENTS[1].name} (${STUDENTS[1].email})`).selectOption({ label: teamName });
-    await expect(roster).toContainText('2 students · 2 in teams · 0 waiting', { timeout: 15_000 });
+    await expect(roster).toContainText('Students: 2 · In teams: 2 · Waiting: 0', { timeout: 15_000 });
     const team = (await emu.listDocs('teams'))[0];
     await classTab(hub, 'Session').click();
     if (scenario) await hub.locator('#mc-session-scenario-select').selectOption(scenario);
@@ -567,13 +567,11 @@ async function startNextLesson(hub, phones) {
     }
 }
 
-/** The team was last here a week ago: its record of who was there (teamSeats) says so. */
-async function aWeekLater(team, scen) {
-    const path = `teamSeats/${team.id}__${scen}`;
-    const record = await emu.readDoc(path);
-    const before = (t) => new Date(Date.parse(t) - 7 * 24 * 60 * 60 * 1000);
-    const beats = Object.fromEntries(Object.entries(record.beats).map(([role, t]) => [role, before(t)]));
-    await emu.setDoc(path, { ...record, firstAt: before(record.firstAt), beats });
+async function lessonSeat(page, team, scen) {
+    const id = await page.evaluate(() => JSON.parse(localStorage.getItem('marsvet-active-class-session')).sessionId);
+    const path = `teamSeats/${team.id}__${scen}__${id}`;
+    await expect.poll(() => emu.readDoc(path)).toBeTruthy();
+    return path;
 }
 
 /** The team's report for Station 1 reached the team draft, the events and Grading, once (or once a lesson: `times`). */
@@ -761,12 +759,12 @@ async function setupOfFour(browser, className, scenario = 'tourism-02') {
     await teamsPane.getByRole('button', { name: 'Create Teams' }).click();
     await hub.getByRole('dialog').filter({ hasText: 'Created 1 team.' }).getByRole('button', { name: 'OK', exact: true }).click();
     const roster = hub.locator('#mc-student-roster-container');
-    await expect(roster).toContainText('4 students · 0 in teams · 4 waiting', { timeout: 20_000 });
+    await expect(roster).toContainText('Students: 4 · In teams: 0 · Waiting: 4', { timeout: 20_000 });
     const first = roster.getByLabel(`Team for ${FOUR[0].name} (${FOUR[0].email})`);
     const teamName = (await first.locator('option').allTextContents()).filter((t) => t !== '— Unassigned —')[0];
     for (let i = 0; i < FOUR.length; i++) {
         await roster.getByLabel(`Team for ${FOUR[i].name} (${FOUR[i].email})`).selectOption({ label: teamName });
-        await expect(roster).toContainText(`4 students · ${i + 1} in teams`, { timeout: 15_000 });
+        await expect(roster).toContainText(`Students: 4 · In teams: ${i + 1}`, { timeout: 15_000 });
     }
     const team = (await emu.listDocs('teams'))[0];
     await classTab(hub, 'Session').click();
@@ -1263,7 +1261,10 @@ test('a lesson paused and never unlocked: when its time is up, the report is han
     const { hub, recorder, navigator, team } = await lessonOnStation(browser, 'Flow 2h2');
     await writeDraft(recorder);
     const ends = await timeIsUpIn(hub, 30, [recorder, navigator]);
-    await hub.evaluate(() => lockClassSession({ silent: true }));   // the live page's Lock, without its question
+    // The teacher's own Lock. The silent one is the lock at the end of the time, and before that end it is refused.
+    const locked = hub.evaluate(() => lockClassSession());
+    await hub.getByRole('dialog', { name: 'Lock the session now?' }).getByRole('button', { name: 'Lock', exact: true }).click();
+    await locked;
     const paused = (p) => p.locator('#session-expired-modal[data-kind="paused"]');
     for (const p of [recorder, navigator]) await expect(paused(p)).toBeVisible({ timeout: 20_000 });
     expect((await emu.listDocs('events')).filter((e) => e.eventType === 'writing_submission'), 'a pause hands nothing in').toHaveLength(0);
@@ -1327,16 +1328,21 @@ test('the second lesson on another tablet, and a third with the Recorder away: w
         await expect(fields(page).nth(5)).toHaveValue('worn and torn');
     };
     await writeDraft(recorder, { all: true });
+    const first = await lessonSeat(recorder, team, scen);
     await teacherEnds(hub);
     await reportHandedIn(hub, team);
     await recorder.context().close();
 
-    await aWeekLater(team, scen);
+    // The Navigator holds the seat at the end of the first lesson.
+    const week = Date.now() - 7 * 24 * 3600 * 1000;
+    await emu.setDoc(first, { teamId: team.id, scenarioId: scen, firstAt: new Date(week),
+        beats: { navigator: new Date(week) }, seats: { 0: { role: 'navigator', reason: 'absent', at: new Date(week + 120000) } }, newSeat: '0' });
     await navigator.reload();
     const tablet = await studentSignIn(await emulatorContext(browser, { viewport: { width: 820, height: 1180 } }), STUDENTS[0]);
     await expect(tablet.locator('#role-select')).toHaveValue('recorder', { timeout: 30_000 });
     await startNextLesson(hub, [navigator]);
     await openReport(navigator);
+    await expect(fields(navigator).first()).not.toBeEditable();
     await navigator.waitForTimeout(3_000);
     await expect(tablet.locator('#start-btn')).toBeEnabled({ timeout: 20_000 });
     await tablet.locator('#start-btn').click();
@@ -1352,10 +1358,12 @@ test('the second lesson on another tablet, and a third with the Recorder away: w
     await gradedWith(hub, team, ['answer 1', 'from the second lesson']);
 
     await tablet.context().close();
-    await aWeekLater(team, scen);
     await startNextLesson(hub, [navigator]);
-    // The 90 s the Recorder has to come, shortened on the phone; the record's
-    // silence, which the rules check, is a week.
+    // Shorten the wait on the phone and give this lesson 120 s of silence.
+    const third = await lessonSeat(navigator, team, scen);
+    const record = await emu.readDoc(third);
+    expect(record.seats).toBeUndefined();
+    await emu.setDoc(third, { ...record, firstAt: new Date(Date.now() - 120000) });
     await navigator.evaluate(() => { window.DecisionSystem = { RECORDER_QUIET_MS: 1_000 }; });
     await openReport(navigator);
     await expect(navigator.locator('#writing-seat-note')).toBeVisible({ timeout: 40_000 });
@@ -1437,6 +1445,33 @@ test('findings 8 and 9: End from the live dashboard counts the team that played,
     }).toPass({ timeout: 60_000 });
     await expect(hub.getByText('Submissions could not be loaded')).toHaveCount(0);
     await expect(card.locator('.mc-grading-report')).toContainText('worn and torn');
+});
+
+test('the live page says that the connection is gone when the network lets the site through and holds back the live updates, and recovers by itself', async ({ browser }) => {
+    test.setTimeout(300_000);
+    const { hub } = await lessonOnStation(browser, 'Flow 2j');
+    await hub.getByRole('button', { name: /Open live lesson/ }).click();
+    await hub.waitForURL(/teacher-dashboard/, { timeout: 30_000 });
+    await expect.poll(() => hub.evaluate(() => Object.keys((window.Dashboard && Dashboard.groups) || {}).length), { timeout: 45_000 }).toBe(1);
+    const light = hub.locator('#connection-status');
+    await expect(light).toContainText('Connected', { timeout: 20_000 });
+
+    // The open channel is cut; from then on the site answers and the database does not.
+    const ctx = hub.context();
+    const db = (url) => url.port === String(PAGE_PORTS.fsPort);
+    await ctx.setOffline(true);
+    await ctx.route(db, (route) => route.abort());
+    await ctx.setOffline(false);
+    await expect.poll(() => hub.evaluate(() => fetch('/version.json?' + Date.now(), { cache: 'no-store' }).then((r) => r.status, () => 0)),
+        { timeout: 20_000, message: 'the site itself answers' }).toBeGreaterThan(0);
+    await hub.waitForTimeout(25_000);
+    await expect(light).toContainText('No connection', { timeout: 60_000 });
+    await expect(light).toHaveClass(/connection-lost/);
+    await expect(hub.locator('#attn-panel')).toContainText('No connection since');
+
+    await ctx.unroute(db);
+    await expect(light).toContainText('Connected', { timeout: 120_000 });
+    await expect(light).not.toHaveClass(/connection-lost/);
 });
 
 // ─── 1e. Codex QA on cbcdaba ─────────────────────────────────────────────────
@@ -1882,7 +1917,7 @@ test('the owner\'s research archive: a table is verified and downloads byte for 
         await expect(stage.locator('.ra-stage-title')).toHaveText('A synthetic evaluation', { timeout: 20_000 });
         await stage.locator('.ra-table-btn[data-sub="tasks"]').click();
         const view = stage.locator('.ra-table-view');
-        await expect(view.locator('.ra-check')).toHaveText('✓ Verified: the 3 rows match the original data file.', { timeout: 20_000 });
+        await expect(view.locator('.ra-check')).toHaveText('✓ Rows verified against the original file: 3.', { timeout: 20_000 });
         await expect(view.locator('tbody tr')).toHaveCount(3);
         const [download] = await Promise.all([hub.waitForEvent('download'), view.locator('#ra-download').click()]);
         expect(download.suggestedFilename()).toBe('TEST_tasks.csv');

@@ -240,7 +240,7 @@ deny.
 | `consentRecords` | the account itself, or admin | the account itself (signed-in person, fixed shape, server time) | the account itself, same shape | admin | a student's own consent choice; kept through an erasure |
 | `pretest_surveys` | `isExistingAdmin()` | — | — | — | — |
 | `posttest_surveys` | `isExistingAdmin()` | — | — | — | — |
-| `paper_micro_surveys` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | 7-key lock + optional `teacherUid` + caps (**no auth**) | — | — | key-lock, owner stamp |
+| `paper_micro_surveys` | stamped teacher or admin | signed in, seven fields plus optional `teacherUid` | signed in, identical retry at the response id | — | key-lock, owner stamp |
 | `questionnaires` | `ownsResponseOrAdmin()`: the stamped teacher, or admin; unstamped admin-only | `auth` and `isValidQuestionnaire()` | `auth` and identical document only | — | required wave items, owner stamp |
 | `paperProgress/{docId}` | `get`: teacher, legacy bare id or `docId.split('__')[0]==uid`; `list`: teacher **and** `teacherUid == uid` | teacher, same id rule, `teacherUid == uid` if present | same | same | id + stamp |
 | `aggregates` | `auth` | teacher | teacher | teacher | — |
@@ -622,14 +622,14 @@ button is chosen.
    If any request lacks both server confirmation and a saved retry, the sweep
    stops here. `handleRevokeConsent` keeps Firestore persistence and the retry
    button available and asks the student to try again online.
-5. Still under `clearData` — `_dropOwnEntriesFromSharedQueues()` removes the student's own rows from
-   `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys` — two arrays
-   that span students on a shared classroom tablet and hold the **only** copy of
-   an untransmitted answer. Filtered by author, never blanket-cleared.
-6. Still under `clearData` — sweeps localStorage by prefix —
-   `/^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i` — preserving exactly five keys:
-   the consent record, the guest flag, `marsvet-erasure-queue`, and the two
-   shared queues. Then `sessionStorage.clear()`.
+5. With `clearData`, `_dropOwnEntriesFromSharedQueues()` removes the student's
+   answers from `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys`.
+   It also filters `marsvet-fb-offline-queue` in memory and on disk. Sign-out
+   keeps unsent sessions and events, so the queue can span several students.
+   The filter keeps only rows with a different participant ID.
+6. The localStorage sweep keeps the consent record and its sync marker, the
+   guest flag, `marsvet-erasure-queue`, the two answer queues and any filtered
+   analytics queue with classmates' work. It then clears sessionStorage.
 7. Calls `RoleCompliance.clearState()`, because a module
    holding an in-memory copy writes it straight back on the next save.
 
@@ -776,6 +776,7 @@ documents are **never marked**, only redacted at purge, and the document is kept
 | `redactRoleRotation` | `roleRotationHistory` | `roles.<role>` entries whose **value** is the pseudonym |
 | `redactTeamShares` | `teamShares` | `shares.<role>` entries whose `by` is the pseudonym |
 | `redactReportField` | `teamDrafts` | only `writerUid` matching the account. The team keeps the text. |
+| `redactReportField` | `events`, `sessions` | After the participant's rows are deleted, purge removes their `userId` from any remaining rows they uploaded for a classmate on a shared device. |
 | `redactReportField` and `redactFinalizedBy` | `pendingSubmissions` | only `recorderStudentId` and `finalizedBy` values matching the pseudonym or uid. The team keeps the text and any other teammate's attribution. Purge and cancel also clear tags left by earlier processor versions. |
 | `scrubDeletedStudentTombstone` | `deletedStudents` | `name` and `email`. The doc itself must survive — it is what blocks a re-registration. |
 
@@ -803,7 +804,9 @@ per-collection catch (so the failing collection is named) but collects
 `failures`, and on any failure writes an `erasureAudit` record with
 `phase:'mark-failed'`, bumps `attempts`, and **leaves the request `approved`** so
 the next run retries. A failure during the repeat mark stops the purge and leaves
-the request `marked` for retry.
+the request `marked` for retry. A failed operation records the collection
+and a numeric error code when available. The processor keeps document paths
+out of logs because a student document's path includes the account id.
 
 **Audit.** One `erasureAudit/{requestId}` document per request. MARK writes it
 with a plain `set()` — per-collection `counts`, `purgeAfter`, `graceDays`
@@ -832,9 +835,10 @@ the discontinuity register as `erasure_record_seams_<date>.json`. Rows are
 built from a fixed field list: the pseudonym (withheld when it is not in a
 pseudonym shape), the request id, and a yes/no for whether the request named
 an account. The account uid, which keys the `students` doc holding a real name
-and e-mail until the purge, never reaches the section or the record, and an
-e-mail-shaped string in free text is replaced. The processor's timing and
-purge logic are unchanged. Pinned by `tests/unit/erasure-requests-panel.test.mjs`.
+and e-mail until the purge, never reaches the section or the record.
+The download withholds free-text failures. It keeps the processor's fixed
+outcomes, collection names and error codes. See
+`tests/unit/erasure-requests-panel.test.mjs`.
 
 **Auth accounts.** The processor's purge deletes the learner's Firebase Auth
 account as its last step (`scripts/erasure-auth-account.mjs`), and never a

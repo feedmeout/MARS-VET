@@ -197,5 +197,5 @@ test('"grant consent from guest" still clears BOTH and re-asks', () => {
     const body = APP.slice(at, end === -1 ? at + 1200 : end);
     assert.match(body, /localStorage\.removeItem\(ConsentManager\.GUEST_MODE_KEY\);/);
     assert.match(body, /localStorage\.removeItem\(ConsentManager\.STORAGE_KEY\);/);
-    assert.match(body, /consent-screen'\)\.classList\.add\('active'\)/);
+    assert.match(body, /window\.app\.showScreen\('consent-screen'\)/);
 });

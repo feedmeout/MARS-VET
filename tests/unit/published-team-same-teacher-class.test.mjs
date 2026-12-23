@@ -129,3 +129,11 @@ test('case 5 (unchanged): the lone-doc fallback still serves our own class witho
     assert.ok(r);
     assert.equal(r.updatedAt, 'pub-B9');
 });
+
+test('a stale class name and two matching teams leave the standings unresolved', async () => {
+    const other = { ...B9, teams: [{ teamName: 'Team 1', compositeScore: 40, rank: 1 }] };
+    for (const docs of [[B2, other], [other, B2]]) {
+        const r = await fetchWith(docs, { teacherUid: 'uid-B', className: 'B7' }, { teamId: 'Team 1' });
+        assert.equal(r, null);
+    }
+});

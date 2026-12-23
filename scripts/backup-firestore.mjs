@@ -173,6 +173,11 @@ function loadState(key, out, project) {
 }
 function saveState(key, out, state) { L.writeSealedJson(key, out, stateFile(out), state); }
 
+function prepareFiles(out, state, opts, identityRoot) {
+    L.requireIdentityFiles(state, out, opts['identity-out'] && identityRoot);
+    if (opts['identity-out']) state.identitySeparate = true;
+}
+
 async function readErasures(db, budget) {
     const snap = await db.collection('erasureAudit').get();
     budget.charge(snap.docs.length);
@@ -202,12 +207,19 @@ function writeSetPart(key, out, identityRoot, set, name, records) {
     set.counts[name] = (set.counts[name] || 0) + records.filter((r) => L.collectionOf(r.p) === name && r.p.split('/').length === 2).length;
 }
 
-function writeEventChunk(key, out, state, records, kind) {
+function writeEventChunk(key, out, identityRoot, state, records, kind) {
     if (!records.length) return;
     const seq = state.events.nextSeq++;
     const rel = `events/${pad(seq)}.jsonl.enc`;
-    L.writeRecords(key, out, join(out, rel), records);
-    state.events.chunks.push({ seq, file: rel, count: records.length, kind, at: new Date().toISOString() });
+    const rows = records.map(L.splitRecord);
+    const identity = rows.map((r) => r.identity).filter(Boolean);
+    const chunk = { seq, file: rel, count: records.length, kind, at: new Date().toISOString() };
+    if (identity.length) {
+        chunk.identityFile = `events/identity-${pad(seq)}.jsonl.enc`;
+        L.writeRecords(key, identityRoot, join(identityRoot, chunk.identityFile), identity);
+    }
+    L.writeRecords(key, out, join(out, rel), rows.map((r) => r.research));
+    state.events.chunks.push(chunk);
 }
 
 function eventIdsHeld(key, out, state) {
@@ -220,7 +232,7 @@ function eventIdsHeld(key, out, state) {
 async function runBackup(opts, project, out, identityRoot, io) {
     const { key } = await unlockFolder(out, project, io, { create: true });
     const state = loadState(key, out, project);
-    if (opts['identity-out']) state.identitySeparate = true;
+    prepareFiles(out, state, opts, identityRoot);
     const conn = await io.connect(project);
     const { db, deps } = conn;
     const budget = new L.Budget(opts.budget ?? L.DEFAULT_BUDGET);
@@ -268,7 +280,7 @@ async function runBackup(opts, project, out, identityRoot, io) {
             ev.full = ev.full || { cursor: null, startedAt: null };
             const page = await L.readCollectionPage(db, deps, L.EVENTS, ev.full.cursor, budget);
             if (ev.full.startedAt == null) ev.full.startedAt = page.readTime ?? Date.now();
-            writeEventChunk(key, out, state, L.eraseRecords(page.records, erasures).records, 'full');
+            writeEventChunk(key, out, identityRoot, state, L.eraseRecords(page.records, erasures).records, 'full');
             ev.full.cursor = page.cursor;
             if (page.done) {
                 ev.fullDone = true;
@@ -287,7 +299,7 @@ async function runBackup(opts, project, out, identityRoot, io) {
                 ev.pass = { since: ev.highWater, cursors: {}, doneFields: [], startedAt: null, countBefore: n };
             }
             const inc = await L.readEventsIncrement(db, deps, ev.pass, budget);
-            writeEventChunk(key, out, state, L.eraseRecords(inc.records, erasures).records, 'since');
+            writeEventChunk(key, out, identityRoot, state, L.eraseRecords(inc.records, erasures).records, 'since');
             if (inc.done) {
                 const held = eventIdsHeld(key, out, state).size;
                 if (held < ev.pass.countBefore) {
@@ -316,15 +328,10 @@ async function runBackup(opts, project, out, identityRoot, io) {
 
         // 4. Erasures, on everything kept.
         const files = L.dataFiles(out, identityRoot);
-        const missing = state.identitySeparate && !existsSync(join(identityRoot, 'sets'));
         const er = L.applyErasuresToFiles(key, files, erasures);
         state.lastErasurePass = { at: new Date().toISOString(), erasures: erasures.length, ...er };
         saveState(key, out, state);
         console.log(`Erasures: ${erasures.length} finished, re-applied to ${er.files} files (${er.rewritten} rewritten, ${er.dropped} documents removed, ${er.changed} redacted).`);
-        if (missing) {
-            console.error(`The identity files were not found under ${identityRoot}: erasures were NOT re-applied to them. Pass --identity-out.`);
-            code = 1;
-        }
 
         // 5. Retention.
         code = prune(opts, state, key, out, identityRoot) || code;
@@ -361,6 +368,7 @@ function prune(opts, state, key, out, identityRoot) {
 async function runApplyErasures(opts, project, out, identityRoot, io) {
     const { key } = await unlockFolder(out, project, io, { create: false });
     const state = loadState(key, out, project);
+    prepareFiles(out, state, opts, identityRoot);
     const conn = await io.connect(project);
     try {
         const budget = new L.Budget(opts.budget ?? L.DEFAULT_BUDGET);
@@ -369,10 +377,6 @@ async function runApplyErasures(opts, project, out, identityRoot, io) {
         state.lastErasurePass = { at: new Date().toISOString(), erasures: erasures.length, ...er };
         saveState(key, out, state);
         console.log(`Erasures: ${erasures.length} finished, re-applied to ${er.files} files (${er.rewritten} rewritten, ${er.dropped} documents removed, ${er.changed} redacted). Reads used: ${budget.used}.`);
-        if (state.identitySeparate && !existsSync(join(identityRoot, 'sets'))) {
-            console.error(`The identity files were not found under ${identityRoot}: pass --identity-out.`);
-            return 1;
-        }
         return 0;
     } finally {
         await conn.close();

@@ -4,7 +4,7 @@
 // Styled replacements for the browser's alert() / confirm() / prompt()
 // ("<site> says" boxes), matching the app's cards/buttons. Loaded by the
 // student app (index.html) and the teacher hub (hub.html). Exposes:
-//   window.mvConfirm(message, opts?) -> Promise<boolean>
+//   window.mvConfirm(message, opts?) -> Promise<boolean> (null for otherText)
 //   window.mvPrompt(message, default?, opts?) -> Promise<string|null>
 //   window.mvAlert(message, opts?)   -> Promise<void>   (fire-and-forget OK)
 //   window.mvToast(message)          -> transient bottom toast (3.2 s)
@@ -36,6 +36,7 @@
         .mv-btn-ghost{background:#fff;color:var(--text,#1a2233);border-color:#cdd4de}
         .mv-btn:focus-visible{outline:2px solid var(--accent,#1F7A4D);outline-offset:2px}
         .mv-toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);background:#1a2233;color:#fff;padding:12px 18px;border-radius:10px;font-size:.9rem;z-index:100001;opacity:0;transition:opacity .25s,transform .25s;max-width:90vw;box-shadow:0 10px 30px -8px rgba(0,0,0,.5)}
+        .mv-toast.above-help{width:max-content;padding:3px 12px;line-height:1.2;transform:translate(-50%,0)}
         .mv-toast.show{opacity:1;transform:translate(-50%,0)}`;
         (d.head || d.documentElement).appendChild(s);
     }
@@ -196,6 +197,7 @@
                 ${isPrompt && opts.note ? `<label class="mv-dialog-note-label" for="${uid}-n">${esc(opts.note.label)}</label><textarea class="mv-dialog-note" id="${uid}-n" rows="3"></textarea>` : ''}
                 <div class="mv-dialog-actions">
                   ${(isConfirm || isPrompt) ? `<button type="button" class="mv-btn mv-btn-ghost" data-act="cancel">${esc(opts.cancelText || ((w.MarsI18n && typeof w.MarsI18n.t === 'function') ? w.MarsI18n.t('common.cancel', 'Cancel') : 'Cancel'))}</button>` : ''}
+                  ${opts.otherText ? `<button type="button" class="mv-btn mv-btn-ghost" data-act="other">${esc(opts.otherText)}</button>` : ''}
                   <button type="button" class="mv-btn ${opts.danger ? 'mv-btn-danger' : 'mv-btn-primary'}" data-act="ok">${esc(opts.okText || 'OK')}</button>
                 </div>`;
             const input = ov.querySelector('.mv-dialog-input');
@@ -227,6 +229,7 @@
             ov.querySelector('[data-act="ok"]').addEventListener('click', ok);
             const cb = ov.querySelector('[data-act="cancel"]');
             if (cb) cb.addEventListener('click', cancel);
+            if (opts.otherText) ov.querySelector('[data-act="other"]').addEventListener('click', () => fin(null));
             const initial = input
                 || (opts.danger && cb ? cb : ov.querySelector('[data-act="ok"]'));
             const close = w.mvPageCard(ov, { initial, cancel });
@@ -243,7 +246,7 @@
         if (core && typeof core.has === 'function' && core.has(common)) return core.t(common, fallback);
         return (typeof w.i18nT === 'function') ? w.i18nT(key, fallback) : fallback;
     };
-    w.mvConfirm = (message, opts) => { opts = opts || {}; return mvDialog({ kind: 'confirm', message, title: opts.title || dT('dialog.confirmTitle', 'Please confirm'), okText: opts.okText || 'OK', cancelText: opts.cancelText || dT('dialog.cancel', 'Cancel'), danger: opts.danger }); };
+    w.mvConfirm = (message, opts) => { opts = opts || {}; return mvDialog({ kind: 'confirm', message, title: opts.title || dT('dialog.confirmTitle', 'Please confirm'), okText: opts.okText || 'OK', cancelText: opts.cancelText || dT('dialog.cancel', 'Cancel'), otherText: opts.otherText, danger: opts.danger }); };
     w.mvAlert = (message, opts) => { opts = opts || {}; return mvDialog({ kind: 'alert', message, title: opts.title || '', okText: opts.okText || 'OK' }); };
     w.mvPrompt = (message, defaultValue, opts) => { opts = opts || {}; return mvDialog({ kind: 'prompt', message, title: opts.title || '', defaultValue: defaultValue || '', okText: opts.okText || 'OK', cancelText: opts.cancelText || dT('dialog.cancel', 'Cancel'), note: opts.note || null }); };
     // A toast is the ONLY feedback several hub actions give, and it was
@@ -259,6 +262,17 @@
         t.setAttribute('aria-atomic', 'true');
         d.body.appendChild(t);
         t.textContent = message;
+        // Use the gap above Help when the message would land on the button.
+        const help = d.getElementById('student-help-btn');
+        if (help && help.offsetHeight) {
+            const button = help.getBoundingClientRect();
+            if (button.right > t.getBoundingClientRect().left && button.bottom > t.offsetTop) {
+                // The student can scroll to Help while the toast is still up.
+                const remaining = Math.max(0, d.documentElement.scrollHeight - w.innerHeight - w.scrollY);
+                t.classList.add('above-help');
+                t.style.bottom = (w.innerHeight - button.top + remaining + 2) + 'px';
+            }
+        }
         requestAnimationFrame(() => t.classList.add('show'));
         // 3.2 s is the project's success-toast lifetime (OPERATIONS.md) — the
         // same figure the attention rail's toast uses; mvToast lived 2.8 s.

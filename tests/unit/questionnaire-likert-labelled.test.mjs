@@ -272,7 +272,7 @@ test('the class, name and wave fields are associated too', () => {
     // Static markup rather than rendered, but the same defect and the same
     // student — the three fields are the first controls on the page.
     for (const id of ['timepoint', 'class-name', 'student-name']) {
-        assert.match(SRC, new RegExp(`<label for="${id}"`), id + ' has no label');
+        assert.match(SRC, new RegExp(`<label[^>]* for="${id}"`), id + ' has no label');
         assert.match(SRC, new RegExp(`id="${id}"`), id + ' must exist');
     }
 });

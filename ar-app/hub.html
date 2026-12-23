@@ -214,9 +214,9 @@
             scrollbar-width: none;
         }
         .tab-nav::-webkit-scrollbar { display: none; }
-        @media (max-width: 768px) {
+        @media (max-width: 820px) {
             .tab-nav { justify-content: flex-start; }
-            .tab-btn { padding: 15px 18px; flex: 0 0 auto; white-space: nowrap; }
+            .tab-nav .tab-btn { padding: 15px 10px; flex: 1 1 auto; }
         }
         /* On a phone the five tabs did not fit, and the hidden scrollbar gave
            no sign that "Content Library", "Analytics" and "Help" were off to
@@ -546,6 +546,16 @@
         }
 
         #story-wizard textarea, #editor-panels textarea { font-family: inherit; }
+        .edit-answer { min-width: 0; margin: 8px 0 12px; padding: 4px 12px 12px; background: white; border: 1px solid #D0D7DE; border-radius: 8px; }
+        .edit-answer-choice { display: inline-flex; gap: 8px; align-items: center; padding: 6px; cursor: pointer; font-size: .86rem; font-weight: 600; }
+        .edit-answer-choice input { width: 18px; height: 18px; margin: 0; accent-color: #16673A; }
+        #edit-role-checks { margin-top: 12px; font-size: .9rem; }
+        #edit-role-checks legend { font-weight: 600; }
+        #edit-role-checks [role="status"]:not(:empty) { margin: 6px 0 10px; padding: 8px; background: #FFF4CF; color: #693C00; }
+        #edit-role-checks input { width: 7em; max-width: 100%; padding: 6px; border: 1px solid #8794A0; border-radius: 6px; }
+        .edit-comments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .edit-comments label { display: block; font-size: .82rem; color: #3E4A57; }
+        .edit-comments textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: .9rem; line-height: 1.4; resize: vertical; }
         .edit-el { margin-top: 4px; font-size: 0.8rem; }
         .edit-el summary { width: fit-content; padding: 4px 0; cursor: pointer; }
         .edit-el small { margin-left: 6px; padding: 2px 6px; border-radius: 5px; background: #F5EDDC; color: #704300; font-size: inherit; }
@@ -2330,34 +2340,29 @@
 
         /* ===== Update Available Banner ===== */
         .update-banner {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
+            margin: 12px 12px 12px auto;
             background: #121A24;
             color: white;
             padding: 14px 20px;
             border-radius: 6px;
             box-shadow: 0 8px 32px rgba(18, 26, 36,0.4);
-            display: flex;
+            display: none;
+            flex-wrap: wrap;
             align-items: center;
             gap: 14px;
-            z-index: 10000;
-            transform: translateY(120%);
-            opacity: 0;
-            transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
             max-width: 380px;
             font-size: 0.9rem;
         }
         .update-banner.show {
-            transform: translateY(0);
-            opacity: 1;
+            display: flex;
         }
         .update-banner-icon {
             font-size: 1.4rem;
             flex-shrink: 0;
         }
         .update-banner-text {
-            flex: 1;
+            flex: 1 1 9em;
+            overflow-wrap: anywhere;
             line-height: 1.4;
         }
         .update-banner-text strong {
@@ -2385,6 +2390,8 @@
             background: rgba(255,255,255,0.35);
         }
         .update-banner-close {
+            min-width: 24px;
+            min-height: 24px;
             background: none;
             border: none;
             color: rgba(255,255,255,0.6);
@@ -2788,14 +2795,16 @@
          flash up in the ordinary view (see .mv-research-only). -->
     <script src="js/pages/hub/research-mode-body.js"></script>
     <!-- Update available banner (hidden by default) -->
-    <div id="update-banner" class="update-banner">
-        <span class="update-banner-icon"><span class="micon micon-rotate-cw" aria-hidden="true"></span></span>
-        <div class="update-banner-text">
-            <strong data-i18n="hub.update.title">Update Available</strong>
-            <span data-i18n="hub.update.text">A new version has been deployed.</span>
+    <div aria-live="polite">
+        <div id="update-banner" class="update-banner">
+            <span class="update-banner-icon"><span class="micon micon-rotate-cw" aria-hidden="true"></span></span>
+            <div class="update-banner-text">
+                <strong data-i18n="hub.update.title">Update Available</strong>
+                <span data-i18n="hub.update.text">A new version of the app is available.</span>
+            </div>
+            <button class="update-banner-btn" data-on-click="location.reload()" data-i18n="hub.update.refresh">Refresh</button>
+            <button class="update-banner-close" data-on-click="dismissUpdate()" title="Dismiss" aria-label="Dismiss update banner" data-i18n-title="hub.update.dismiss" data-i18n-aria-label="hub.update.dismissAria">&times;</button>
         </div>
-        <button class="update-banner-btn" data-on-click="location.reload()" data-i18n="hub.update.refresh">Refresh</button>
-        <button class="update-banner-close" data-on-click="dismissUpdate()" title="Dismiss" aria-label="Dismiss update banner" data-i18n-title="hub.update.dismiss" data-i18n-aria-label="hub.update.dismissAria">&times;</button>
     </div>
 
     <header class="main-header">
@@ -2919,7 +2928,7 @@
                      width when there is less than that to give. -->
                 <section id="mc-detail" style="flex: 1 1 420px; min-width: min(320px, 100%);">
                     <div id="mc-detail-header" style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #E1E7ED;">
-                        <h3 id="mc-detail-title" style="margin: 0; color: var(--text-light); font-weight: 500;" data-i18n="hub.mc.detailPlaceholder">Select a class to begin</h3>
+                        <h3 id="mc-detail-title" tabindex="-1" style="margin: 0; color: var(--text-light); font-weight: 500;" data-i18n="hub.mc.detailPlaceholder">Select a class to begin</h3>
                         <div id="mc-detail-subtitle" style="margin-top: 4px; font-size: 0.9rem; color: var(--text-light);"></div>
                     </div>
 
@@ -2930,7 +2939,7 @@
                         lesson needs them: Teams · Session · Grading, then
                         Settings — each one click away, no "back" step.
                     -->
-                    <nav id="mc-class-tabs" class="mc-class-tabs" style="display: none;" role="tablist" aria-label="Class sections" data-i18n-aria-label="hub.mc.tabs.aria"></nav>
+                    <nav id="mc-class-tabs" class="mc-class-tabs" style="display: none;" role="tablist" aria-label="Class sections" data-i18n-aria-label="hub.mc.tabs.aria" data-on-keydown="mcClassTabKey(event)"></nav>
 
                     <!--
                         No-class empty-state holder. mcV2ApplyMode() shows the holder
@@ -2946,7 +2955,7 @@
                         its tab is selected; the active tab in the strip above
                         stays highlighted.
                     -->
-                    <div id="mc-sub-teams" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-teams" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-teams" style="padding: 20px 0; display: none;">
                         <!-- Roles rotate automatically each week — surfaced here so
                              teachers don't hunt for a manual reassign control.
                              Filled by mcRenderTeamsSubtab (hubT) when a class is
@@ -2965,13 +2974,13 @@
                              first, teacher assigns). Populated by MCStudentRoster. -->
                         <div id="mc-student-roster-container"></div>
                     </div>
-                    <div id="mc-sub-session" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-session" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-session" style="padding: 20px 0; display: none;">
                         <!-- Populated by mcRenderSessionSubtab() -->
                     </div>
-                    <div id="mc-sub-grading" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-grading" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-grading" style="padding: 20px 0; display: none;">
                         <!-- Populated by mcRenderGradingSubtab() -->
                     </div>
-                    <div id="mc-sub-settings" class="mc-subtab-content" style="padding: 20px 0; display: none;">
+                    <div id="mc-sub-settings" class="mc-subtab-content" role="tabpanel" aria-labelledby="mc-tab-settings" style="padding: 20px 0; display: none;">
                         <!-- Populated by mcRenderSettingsSubtab() -->
                     </div>
                 </section>
@@ -3041,11 +3050,11 @@
                         <div id="mc-v2-track-options" style="display: flex; flex-direction: column; gap: 6px;">
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
                                 <input type="radio" name="mc-v2-track" value="hvac" />
-                                <span><strong>HVAC</strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.track.hvac">· climate, refrigeration, service calls</span></span>
+                                <span><strong>HVAC</strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.track.hvac">· air conditioning, refrigeration, repairs</span></span>
                             </label>
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
                                 <input type="radio" name="mc-v2-track" value="tourism" />
-                                <span><strong>Tourism</strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.track.tourism">· hospitality, guiding, front-desk</span></span>
+                                <span><strong>Tourism</strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.track.tourism">· hospitality, guiding, front desk</span></span>
                             </label>
                         </div>
                         <p style="margin: 6px 0 0; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.mc.modal.track.keep">A class keeps the subject it starts with.</p>
@@ -3073,11 +3082,11 @@
                                  paper notice. -->
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
                                 <input type="radio" name="mc-v2-condition" value="PAPER_ASYMMETRIC" />
-                                <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperAsym">Paper + Asymmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperAsym">· printed kit, role-differentiated</span></span>
+                                <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperAsym">Paper + Asymmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperAsym">· printed cards, role-differentiated</span></span>
                             </label>
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
                                 <input type="radio" name="mc-v2-condition" value="PAPER_SYMMETRIC" />
-                                <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperSym">Paper + Symmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperSym">· printed kit, identical content</span></span>
+                                <span><strong><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.mc.settings.cond.paperSym">Paper + Symmetric</span></strong> <span style="color: var(--text-light); font-size: 0.85rem;" data-i18n="hub.mc.modal.cond.paperSym">· printed cards, identical content</span></span>
                             </label>
                             <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #E1E7ED; border-radius: 6px; cursor: pointer;">
                                 <input type="radio" name="mc-v2-condition" value="" checked />
@@ -3283,7 +3292,7 @@
                     <div style="background: #0D5DC120; padding: 25px; border-radius: 6px; margin-bottom: 20px;">
                         <h3 style="margin-bottom: 20px; color: var(--accent);"><span class="micon micon-clapperboard" aria-hidden="true"></span> <span data-i18n="hub.ce.h.scenes">Scenes & Locations</span></h3>
                         <p style="color: var(--text-light); margin-bottom: 20px;" data-i18n="hub.ce.i.scenes">
-                            Define the 2 physical locations students will visit. Give each one a character from the “Characters” tab.
+                            Set up one or two stations. Choose a character for each from the “Characters” tab.
                         </p>
 
                         <div id="scenes-list">
@@ -3596,7 +3605,7 @@ Remember to:
 
                 <!-- Navigation Buttons -->
                 <div style="display: flex; justify-content: space-between; margin-top: 20px;">
-                    <button class="btn btn-outline" data-on-click="previousStep()" id="btn-prev" style="display: none;" data-i18n="hub.ce.btn.prev">← Previous</button>
+                    <button class="btn btn-outline" data-on-click="previousStep()" id="btn-prev" style="display: none;" data-i18n="hub.ce.btn.prev">Previous</button>
                     <div style="flex: 1;"></div>
                     <button class="btn btn-primary" data-on-click="nextStep()" id="btn-next">Next: Characters →</button>
                 </div>
@@ -3611,6 +3620,7 @@ Remember to:
                     </select>
                 </div>
 
+                <p id="edit-loading" role="status" hidden data-i18n="hub.mc.loading">Loading…</p>
                 <div id="editor-panels" style="display: none;">
                     <!-- Tab Navigation -->
                     <div id="edit-tabs" style="display: flex; justify-content: space-between; scroll-margin-top: 80px; margin-bottom: 25px; background: #F7F9FB; padding: 15px 20px; border-radius: 6px; flex-wrap: wrap; gap: 5px;">
@@ -3717,7 +3727,7 @@ Remember to:
                                 <p style="font-size: 0.8em; color: #3E4A57; margin-bottom: 12px; background: #EEF1F8; padding: 8px; border-radius: 6px;" data-i18n-html="hub.ce.edit.roleTip">
                                     <span class="micon micon-lightbulb" aria-hidden="true"></span> Each role sees <strong>unique secret information</strong> they must share with the team. Edit per location above.
                                 </p>
-                                <div style="display: grid; gap: 12px;">
+                                <div style="display: grid; gap: 12px;" data-on-input="renderEditRoleChecks()">
                                     <div style="background: #D8E6ED; padding: 12px; border-radius: 8px; border-left: 3px solid var(--primary);">
                                         <label style="display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.85rem;"><span class="micon micon-compass" aria-hidden="true"></span> <span data-i18n="hub.ce.edit.navInfo">Navigator's Exclusive Info</span></label>
                                         <textarea id="edit-collab-navigator" class="auto-expand-textarea" placeholder="e.g., Inspection sequence: 1) Check X, 2) Check Y..." data-i18n-placeholder="hub.ce.edit.ph.nav" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
@@ -3735,6 +3745,7 @@ Remember to:
                                         <textarea id="edit-collab-critic" class="auto-expand-textarea" placeholder="e.g., Quality checklist items to verify..." data-i18n-placeholder="hub.ce.edit.ph.cri" style="width: 100%; padding: 8px; border: 1px solid #D0D7DE; border-radius: 6px; font-size: 0.85rem;"></textarea>
                                     </div>
                                 </div>
+                                <div id="edit-role-checks" hidden></div>
                             </div>
 
                             <!-- Decision Points -->
@@ -3804,8 +3815,9 @@ Remember to:
                                 </div>
 
                                 <div style="background: #C9E7D2; padding: 12px; border-radius: 8px;">
-                                    <label style="display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.85rem; color: #1B5E3C;"><span class="status-dot" aria-hidden="true"></span><span data-i18n="hub.ce.edit.scaffLow">Light writing help (minimal)</span></label>
-                                    <textarea id="edit-scaffold-low" class="auto-expand-textarea scaffold-textarea" placeholder="Hints and reminders only…" data-i18n-placeholder="hub.ce.edit.ph.scaffLow" style="width: 100%; padding: 8px; border: 1px solid #11657D; border-radius: 6px; font-family: monospace; font-size: 0.8rem;"></textarea>
+                                    <label for="edit-scaffold-low" style="display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.85rem; color: #1B5E3C;"><span class="status-dot" aria-hidden="true"></span><span data-i18n="hub.ce.edit.scaffLow">Light writing help (minimal)</span></label>
+                                    <textarea id="edit-scaffold-low" lang="en" class="auto-expand-textarea scaffold-textarea" placeholder="Hints and reminders only…" data-i18n-placeholder="hub.ce.edit.ph.scaffLow" style="width: 100%; padding: 8px; border: 1px solid #11657D; border-radius: 6px; font-family: monospace; font-size: 0.8rem;"></textarea>
+                                    <details class="edit-el" id="edit-hints-el"></details>
                                 </div>
                             </div>
                         </div>
@@ -3848,7 +3860,7 @@ Remember to:
 
                     <!-- Navigation & Save Actions -->
                     <div class="ce-row" style="display: flex; justify-content: space-between; margin-top: 25px; padding-top: 20px; border-top: 2px solid #D0D7DE;">
-                        <button class="btn btn-outline" data-on-click="prevEditTab()" id="edit-btn-prev" style="display: none;" data-i18n="hub.ce.btn.prev">← Previous</button>
+                        <button class="btn btn-outline" data-on-click="prevEditTab()" id="edit-btn-prev" style="display: none;" data-i18n="hub.ce.btn.prev">Previous</button>
                         <div style="flex: 1;"></div>
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <!-- No "Preview" button here: no preview mode exists. The
@@ -4138,7 +4150,7 @@ Remember to:
                     </div>
                     <div>
                         <label for="subject-name-el" style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 6px;" data-i18n="hub.subj.f.nameEl">Name (Greek)</label>
-                        <input type="text" id="subject-name-el" maxlength="60" placeholder="π.χ. Συντήρηση Αυτοκινήτων" data-i18n-placeholder="hub.subj.ph.nameEl" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 6px;">
+                        <input type="text" id="subject-name-el" maxlength="60" placeholder="e.g. Συντήρηση Αυτοκινήτων" data-i18n-placeholder="hub.subj.ph.nameEl" style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 6px;">
                     </div>
                 </div>
                 <div class="ce-stack" style="display: grid; grid-template-columns: 220px 1fr; gap: 14px; margin-bottom: 14px;">
@@ -4207,7 +4219,7 @@ Remember to:
                 display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 0.75rem; line-height: 1.2; color: #1A2233;
                 touch-action: pan-x; user-select: none; -webkit-user-select: none; }
             .sbo-tile img { width: 76px; height: 60px; object-fit: contain; pointer-events: none; }
-            .sbo-tile[hidden] { display: none; }
+            .sbo-tile[hidden], #sb-retry[hidden] { display: none; }
             .sbo-tile { position: relative; }
             .sbo-3d { position: absolute; top: 4px; right: 4px; padding: 1px 5px; border-radius: 4px; background: #0D5DC1; color: #fff; font-size: 0.75rem; line-height: 1.3; }
             .sb-pool-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
@@ -4348,6 +4360,7 @@ Remember to:
                 </div>
             </div>
             <div id="sb-status" aria-live="polite" style="margin-top: 10px; font-size: 0.85rem; color: var(--text-light);"></div>
+            <button type="button" class="btn btn-outline" id="sb-retry" data-on-click="sbSelectLocation()" data-i18n="hub.ppo.retry" hidden>Try again</button>
             <!-- What the story needs after its scene is published (sbRenderNext) -->
             <div id="sb-next" class="hub-next" hidden></div>
         </div>
@@ -4382,7 +4395,7 @@ Remember to:
 
             <!-- Section A: QR Codes -->
             <div id="qr-section" class="materials-section active">
-                <span class="materials-label mv-research-only" data-i18n="hub.pm.qr.label">For teams assigned to AR conditions — generates scannable QR codes for each station</span>
+                <span class="materials-label mv-research-only" data-i18n="hub.pm.qr.label">For teams in the AR condition — generates one QR code that opens the student app (students sign in or continue as a guest)</span>
                 <span class="materials-label mv-ordinary-only" data-i18n="hub.pm.qr.labelPlain">Generates one QR code that opens the student app (students sign in or continue as a guest)</span>
                 <div class="qr-controls">
                     <!-- The address box needs a label: a "Base URL" placeholder
@@ -4392,7 +4405,7 @@ Remember to:
                         <label for="base-url" data-i18n="hub.pm.baseUrl.label" style="font-size: 0.88rem; font-weight: 600; color: var(--text-light);">Address the QR code opens</label>
                         <input type="text" id="base-url" value="https://ar-vet.web.app/" placeholder="Base URL" data-i18n-placeholder="hub.pm.ph.baseUrl" style="flex: 1 1 240px; min-width: 0;">
                     </span>
-                    <button class="btn btn-primary" data-on-click="generateQRs()" data-i18n="hub.pm.btn.generateQR">Generate QR Codes</button>
+                    <button class="btn btn-primary" data-on-click="generateQRs()" data-i18n="hub.pm.btn.generateQR">Generate QR Code</button>
                     <button class="btn btn-secondary" data-on-click="printQRs()"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.pm.btn.print">Print</span></button>
                 </div>
 
@@ -4405,6 +4418,13 @@ Remember to:
                 <p id="cards-preset-note" role="status" hidden style="margin: 0 0 10px; padding: 8px 12px; background: #EEF6FA; border: 1px solid #B9D6E2; border-radius: 8px; color: #13384A; font-size: 0.88rem;"></p>
                 <span class="materials-label mv-ordinary-only" data-i18n="hub.pm.cards.labelPlain">Printable station kits for classes that work on paper, without the app. Choose a scenario to see its pages. Pick the Information that matches the class: Role-divided gives each role private evidence, Shared gives every role the same evidence.</span>
                 <div class="qr-controls">
+                    <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <label for="print-version-select" data-i18n="hub.pm.version">Story version</label>
+                        <select id="print-version-select" data-on-change="pmStoryVersionChanged()">
+                            <option value="own" data-i18n="hub.pm.versionOwn">My copy when available</option>
+                            <option value="original" data-i18n="hub.pm.versionOriginal">Originals for the study</option>
+                        </select>
+                    </span>
                     <span class="pm-field" style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <label for="cards-scenario-select" data-i18n="hub.pm.scenario.label" style="font-size: 0.88rem; font-weight: 600; color: var(--text-light);">Scenario</label>
                         <select id="cards-scenario-select" data-on-change="pmPrintChanged()">
@@ -4884,9 +4904,8 @@ Remember to:
         <div class="section-card mv-research-only">
             <h2><span class="micon micon-microscope" aria-hidden="true"></span> <span data-i18n="hub.help.rc.title">Research Conditions</span></h2>
             <p style="margin-bottom: 16px; color: var(--text-light);" data-i18n="hub.help.rc.intro">
-                When you create a class you assign one research condition. The
-                condition controls what students see during the writing task and
-                what comparison the data supports.
+                When you create a class, you can assign a research condition. It sets how
+                students work, what they see and what comparisons the data can support.
             </p>
             <style>
                 /* Each card: bold lead-in on its OWN line, then the explanation
@@ -4901,10 +4920,9 @@ Remember to:
                 <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 6px; padding: 16px;">
                     <h3 style="margin: 0 0 8px 0; color: #0C4E32;"><span class="micon micon-shuffle" aria-hidden="true"></span> <span data-i18n="hub.help.rc.asym.title">AR + Asymmetric</span></h3>
                     <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #064e3b;" data-i18n-html="hub.help.rc.asym.p1">
-                        <strong>Each role sees different information.</strong> The Navigator,
-                        Narrator, Recorder, and Critic each see only their own slice
-                        of the scenario. To complete the writing task they have to
-                        share what they saw with their teammates.
+                        <strong>Each role has some private information.</strong> The team also sees
+                        shared evidence. To write the report, the Navigator, Narrator, Recorder and
+                        Critic need to tell each other what they found.
                     </p>
                 </div>
                 <div style="background: #E4EEF3; border: 1px solid #a5b4fc; border-radius: 6px; padding: 16px;">
@@ -4929,11 +4947,11 @@ Remember to:
                     <h3 style="margin: 0 0 8px 0; color: #5B5647;"><span class="micon micon-printer" aria-hidden="true"></span> <span data-i18n="hub.help.rc.psym.title">Paper + Symmetric</span></h3>
                     <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #4C4838;" data-i18n-html="hub.help.rc.psym.p1">
                         <strong>Everyone gets the same printed materials — no app.</strong> All
-                        four students see the full printed station kit; nothing is
-                        role-exclusive. Collaboration without forced information-sharing, on
-                        paper. <strong>Set Mechanism to “Symmetric” in Print Materials before you
-                        print the kit</strong> — the default is Asymmetric, and the
-                        two kits differ.
+                        students see the full printed station kit; nothing is role-exclusive.
+                        Collaboration without forced information-sharing, on paper. <strong>Set
+                        Mechanism to “Shared (symmetric)” in Print Materials before you print the
+                        kit</strong> — the default is “Role-divided (asymmetric)”, and the two kits
+                        differ.
                     </p>
                 </div>
             </div>
@@ -4981,10 +4999,10 @@ Remember to:
             <div style="background: #F7F9FB; border-left: 4px solid var(--primary); padding: 20px; border-radius: 0 12px 12px 0;">
                 <p class="help-lead" style="font-weight: 600; color: var(--primary-text); margin-bottom: 12px;" data-i18n="hub.help.writing.lead">Writing takes place IN THE APP — every student is signed in on their OWN device, in their own role.</p>
                 <ul class="help-list" style="margin: 0 0 0 20px; color: var(--text);">
-                    <li style="margin-bottom: 8px;" data-i18n-html="hub.help.writing.li1"><strong>One device per student</strong> — all four teammates use the app simultaneously; the Recorder types the team response on their own device</li>
+                    <li style="margin-bottom: 8px;" data-i18n-html="hub.help.writing.li1"><strong>One device per student</strong> — all teammates use the app simultaneously; the Recorder types the team response on their own device</li>
                     <li style="margin-bottom: 8px;" data-i18n-html="hub.help.writing.li2"><strong>Writing help</strong> (templates, sentence starters, a word bank) appears in the Writing Task screen</li>
                     <li style="margin-bottom: 8px;" data-i18n-html="hub.help.writing.li3"><strong>All team members contribute</strong> — the Recorder types while teammates see the draft appear live on their own screens</li>
-                    <li style="margin-bottom: 8px;" data-i18n-html="hub.help.writing.li4"><strong>Drafts auto-save</strong> and can be exported at the end</li>
+                    <li style="margin-bottom: 8px;" data-i18n-html="hub.help.writing.li4"><strong>Drafts auto-save</strong> on the Recorder’s device</li>
                     <li data-i18n-html="hub.help.writing.li5"><strong>Optional:</strong> the Recorder can use a laptop for easier typing</li>
                 </ul>
             </div>
@@ -5028,7 +5046,7 @@ Remember to:
                  secureSettings/teacherActivation and verified at login. Writable
                  only by an admin (firestore.rules secureSettings). -->
             <div style="background: #EEF4FF; border: 2px solid #B9CCF0; padding: 20px; border-radius: 6px; margin-bottom: 20px;">
-                <h3 style="margin-bottom: 6px; color: #1A3A6B;"><span class="micon micon-key-round" aria-hidden="true"></span> <span data-i18n="hub.admin.pin.title">Teacher activation PIN</span></h3>
+                <h3 style="margin-bottom: 6px; color: #1A3A6B;"><span class="micon micon-key-round" aria-hidden="true"></span> <span data-i18n="hub.admin.pin.title">Teacher PIN</span></h3>
                 <p style="color: #3E4A57; margin: 0 0 10px; font-size: 0.9rem;" data-i18n="hub.admin.pin.hint">Set the PIN new teachers type to request an account. Share it only with teachers you invite, then approve each request below. Changing it takes effect immediately; existing teachers are unaffected.</p>
                 <p id="pin-current-status" style="font-size: 0.85rem; color: var(--text-light); margin: 0 0 12px;"></p>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
@@ -5096,7 +5114,7 @@ Remember to:
                      PseudonymisedIds and MarsErasure), so it offered a choice
                      that does not exist. Stated as a fact instead. -->
                 <p style="margin: 0; font-size: 0.85rem; color: var(--text-light);" data-i18n="hub.admin.export.anonymize">
-                    Student data is always pseudonymised in exports — names never leave the device.
+                    In the research export, each student is identified by a code and their name is omitted.
                 </p>
             </div>
         </div>

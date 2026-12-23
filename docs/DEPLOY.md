@@ -280,8 +280,19 @@ node scripts/backup-firestore.mjs --project ar-vet --out "<backup folder>" --pru
   where the study keeps its other secrets. The folder must be outside the
   repository (the script refuses one inside it). Identity data (students,
   users, studentIdClaims, deletedStudents, teachers, the pseudonym registry,
-  the erasure records, and the teams' members and rosters) goes to separate
-  `identity/` files; `--identity-out "<folder>"` puts them somewhere tighter.
+  the erasure records, consent records, the teams' members and rosters,
+  student account IDs on sessions, events and drafts, and condition records
+  with teacher e-mails) goes to separate files. The event identity files
+  live under `events/identity-*` and the others under each set's `identity/`.
+  Use `--identity-out "<folder>"` to put both somewhere tighter.
+  If you use that option, pass the same folder on every run, including a
+  resumed backup and `--apply-erasures`. A missing identity file stops the run
+  before it records an erasure or prunes a backup.
+  Only new files use this split. Keep older research files as private as
+  identity files because they can still contain account IDs and e-mails.
+  A restore with `--no-identity` filters those fields as it reads them and
+  leaves the originals untouched. It still includes study codes and
+  classroom writing. Erasures and retention still apply to older backups.
 - **When to run it.** After school, never before a lesson day. The read quota
   day runs 10:00 to 10:00 Athens time, and a run may use 20,000 of the 50,000
   reads (`--budget`). If the budget runs out it stops (exit code 3) and the

@@ -124,7 +124,7 @@ test('Team C needs attention within a minute; a hint reaches it and the card cle
     await rail.locator('button', { hasText: 'Send hint' }).click();
     const hints = Object.values((await demoStore(page)).hints || {});
     expect(hints.map((h) => h.teamId)).toEqual(['demo-team-C']);
-    await expect(rail).toContainText('All teams making progress', { timeout: 90000 });
+    await expect(rail).toContainText('No current alerts', { timeout: 90000 });
 });
 
 test('"Restart the demo" after the lesson ended brings the lesson and its teams back', async ({ page, isMobile }) => {
@@ -154,14 +154,14 @@ test('students to place, a report to grade, the demo’s own teams on the Leader
     test.skip(isMobile, 'the same data at any width; the phone path is in the tests above');
     await enterAsTeacher(page);
     await openClass(page, HVAC, 'Teams');
-    await expect(page.locator('#mc-student-roster-container')).toContainText('15 students · 11 in teams · 4 waiting');
+    await expect(page.locator('#mc-student-roster-container')).toContainText('Students: 15 · In teams: 11 · Waiting: 4');
     await expect(page.locator('#mc-student-roster-container')).toContainText('Student O');
 
     await openClass(page, HVAC, 'Grading');
     const grading = page.locator('#mc-sub-grading');
     await expect(grading).toContainText('Team Phoenix');
     await expect(grading).toContainText('Week 1 · The Routine Check');
-    await expect(grading).toContainText('5 correct');
+    await expect(grading).toContainText('Correct: 5 · No match: 0');
 
     await page.locator('.tab-nav .tab-btn', { hasText: 'Analytics' }).click();
     await page.locator('#analytics-hub [data-ah-tab="leaderboard"]').click();

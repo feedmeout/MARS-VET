@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
-    <title>MARS-VET Camera AR Demo</title>
+    <title data-el="MARS-VET · Δοκιμή κάμερας AR">MARS-VET Camera AR Demo</title>
     <!-- The camera AR mode on sample data:
          every station of the built-in scenarios, each one in the phone's
          camera, with its card to show or print. js/camera-demo.js makes the
@@ -96,8 +96,8 @@
         body.view-station #cd-feat, body.view-station #cd-all { display: none; }
 
         /* The full-screen card, for a second screen the phone is pointed at. */
-        .card { position: fixed; inset: 0; background: #fff; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 2vw; }
-        .card img.art { max-width: 78vw; max-height: 94vh; }
+        .card { position: fixed; inset: 0; background: #fff; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 52px 2vw 2vw; }
+        .card img.art { max-width: 78vw; max-height: 100%; }
         .card .side { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px; text-align: center; max-width: 18vw; }
         .card .side canvas { max-width: 100%; height: auto; }
         .card .side .how-card { color: #3E4A57; font-size: 13px; line-height: 1.4; }
@@ -125,79 +125,79 @@
 <body>
     <header id="top">
         <div class="bar">
-            <a class="back" href="demo.html">&#8592; Demo</a>
-            <label class="lang" for="cd-lang">Stations in
+            <a class="back" href="demo.html" data-el="← Δοκιμή">&#8592; Demo</a>
+            <label class="lang" for="cd-lang" data-el="Γλώσσα">Language
                 <select id="cd-lang">
                     <option value="en">English</option>
                     <option value="el">Ελληνικά</option>
                 </select>
             </label>
         </div>
-        <h1>MARS<em>-VET</em> Camera AR demo</h1>
-        <p class="lead">In AR classes, every station of a scenario has a printed card. Students point a phone at the card, and the station&#8217;s clues appear on the paper, in the camera picture.</p>
-        <p class="sub">The demo runs on sample data in your browser: nothing is saved and no account is needed.</p>
+        <h1 data-el="MARS&lt;em&gt;-VET&lt;/em&gt; Δοκιμή κάμερας AR">MARS<em>-VET</em> Camera AR demo</h1>
+        <p class="lead" data-el="Στα μαθήματα AR κάθε σταθμός έχει μια τυπωμένη κάρτα. Οι μαθητές στρέφουν την κάμερα του κινητού στην κάρτα και βλέπουν τα στοιχεία πάνω της στην οθόνη.">In AR classes, every station of a scenario has a printed card. Students point a phone at the card, and the station&#8217;s clues appear on the paper, in the camera picture.</p>
+        <p class="sub" data-el="Η δοκιμή χρησιμοποιεί έτοιμα δεδομένα. Δεν χρειάζεσαι λογαριασμό. Η πρόοδός σου μένει στο πρόγραμμα περιήγησης στη συσκευή σου.">The demo uses sample data. You don’t need an account. Your progress stays in the browser on your device.</p>
     </header>
     <main id="cd-main">
         <p class="note" id="cd-note" role="status"></p>
 
         <section id="cd-how" aria-labelledby="cd-how-h">
-            <h2 id="cd-how-h">Try it in three steps</h2>
+            <h2 id="cd-how-h" data-el="Δοκιμή σε τρία βήματα">Try it in three steps</h2>
             <ol class="steps">
-                <li><span>Show a station card on your screen: press <b>Show card</b> below, or print the card.</span></li>
-                <li><span>Open the station on your phone: scan the card&#8217;s QR code with the phone&#8217;s camera and choose a role.</span></li>
-                <li><span>Point the phone&#8217;s camera at the card: the clues appear on it. Tap a clue to examine it.</span></li>
+                <li><span data-el="Για να δεις την κάρτα στην οθόνη, πάτα &lt;b&gt;Κάρτα&lt;/b&gt; παρακάτω. Μπορείς και να την τυπώσεις.">Show a station card on your screen: press <b>Show card</b> below, or print the card.</span></li>
+                <li><span data-el="Για να ανοίξεις τον σταθμό στο κινητό, σάρωσε τον κωδικό QR της κάρτας με την κάμερα και διάλεξε ρόλο.">Open the station on your phone: scan the card&#8217;s QR code with the phone&#8217;s camera and choose a role.</span></li>
+                <li><span data-el="Στρέψε την κάμερα του κινητού στην κάρτα. Πάτα ένα από τα στοιχεία που εμφανίζονται για να το εξετάσεις.">Point the phone&#8217;s camera at the card: the clues appear on it. Tap a clue to examine it.</span></li>
             </ol>
         </section>
 
         <section id="cd-feat" aria-labelledby="cd-feat-h" hidden>
-            <h2 id="cd-feat-h">Start with one station</h2>
+            <h2 id="cd-feat-h" data-el="Ξεκίνα με έναν σταθμό">Start with one station</h2>
             <div class="feat-box" id="cd-feat-box"></div>
         </section>
 
         <section id="cd-one" hidden></section>
 
         <details class="fold" id="cd-all">
-            <summary>All stations <span class="n" id="cd-all-n"></span></summary>
+            <summary data-el="Όλοι οι σταθμοί">All stations <span class="n" id="cd-all-n"></span></summary>
             <div class="fold-body">
-                <p class="fold-intro">Each station opens as one of the team&#8217;s four roles. <b>Show card</b> shows its card full screen; <b>Print cards</b> prints a scenario&#8217;s cards on A4.</p>
+                <p class="fold-intro" data-el="Διάλεξε έναν από τους τέσσερις ρόλους. Πάτα &lt;b&gt;Κάρτα&lt;/b&gt; για πλήρη οθόνη ή &lt;b&gt;Εκτύπωση&lt;/b&gt; για να τυπώσεις τις κάρτες του σεναρίου σε Α4.">Each station opens as one of the team&#8217;s four roles. <b>Show card</b> shows its card full screen; <b>Print cards</b> prints a scenario&#8217;s cards on A4.</p>
                 <div id="cd-list"></div>
             </div>
         </details>
 
         <details class="fold" id="cd-adv">
-            <summary>Advanced options (for the research team) <span class="n" id="cd-adv-n"></span></summary>
+            <summary data-el="Ρυθμίσεις για προχωρημένους (για την ερευνητική ομάδα)">Advanced options (for the research team) <span class="n" id="cd-adv-n"></span></summary>
             <div class="fold-body">
-                <p class="fold-intro">Settings for the study&#8217;s tests of the camera view. A change reloads the page and stays for the tab.</p>
+                <p class="fold-intro" data-el="Ρυθμίσεις δοκιμής της κάμερας. Κάθε αλλαγή ανανεώνει τη σελίδα και ισχύει μόνο σε αυτή την καρτέλα.">Settings for the study&#8217;s tests of the camera view. A change reloads the page and stays for the tab.</p>
                 <div class="opts">
-                    <label for="cd-arm">Information (research arm)
+                    <label for="cd-arm" data-el="Πληροφορίες (ερευνητική συνθήκη)">Information (research arm)
                         <select id="cd-arm">
-                            <option value="AR_ASYMMETRIC">Role-divided (asymmetric)</option>
-                            <option value="AR_SYMMETRIC">Shared (symmetric)</option>
+                            <option value="AR_ASYMMETRIC" data-el="Ανά ρόλο (ασύμμετρη)">Role-divided (asymmetric)</option>
+                            <option value="AR_SYMMETRIC" data-el="Κοινή (συμμετρική)">Shared (symmetric)</option>
                         </select>
                     </label>
-                    <label for="cd-steady">Steady view
+                    <label for="cd-steady" data-el="Σταθερότητα">Steady view
                         <select id="cd-steady">
-                            <option value="on">On: the card holds still</option>
-                            <option value="off">Off: as before, to compare</option>
+                            <option value="on" data-el="Ναι, σταθερή κάρτα">On: the card holds still</option>
+                            <option value="off" data-el="Όχι, σύγκριση με πριν">Off: as before, to compare</option>
                         </select>
                     </label>
-                    <label for="cd-lively">Lively clues
+                    <label for="cd-lively" data-el="Κίνηση στοιχείων">Lively clues
                         <select id="cd-lively">
-                            <option value="on">On: the card&#8217;s parts move</option>
-                            <option value="off">Off: the clues without motion</option>
+                            <option value="on" data-el="Ναι, κινούμενα στοιχεία">On: the card&#8217;s parts move</option>
+                            <option value="off" data-el="Όχι, στατικά στοιχεία">Off: the clues without motion</option>
                         </select>
                     </label>
-                    <label for="cd-depth">3D room
+                    <label for="cd-depth" data-el="Τρισδιάστατος χώρος">3D room
                         <select id="cd-depth">
-                            <option value="on">On: drawn from the card&#8217;s art</option>
-                            <option value="live">On: from the camera picture (a test)</option>
-                            <option value="off">Off: the flat card</option>
+                            <option value="on" data-el="Ναι, από την εικόνα της κάρτας">On: drawn from the card&#8217;s art</option>
+                            <option value="live" data-el="Ναι, από την κάμερα (δοκιμή)">On: from the camera picture (a test)</option>
+                            <option value="off" data-el="Όχι, επίπεδη κάρτα">Off: the flat card</option>
                         </select>
                     </label>
                 </div>
                 <div class="reset">
-                    <button type="button" id="cd-reset">Start again</button>
-                    <span>Clears the clues and findings the demo has kept.</span>
+                    <button type="button" id="cd-reset" data-el="Επαναφορά">Start again</button>
+                    <span data-el="Διαγράφει τα στοιχεία και τα ευρήματα της δοκιμής.">Clears the clues and findings the demo has kept.</span>
                 </div>
                 <p class="reset-note" id="cd-reset-note" role="status"></p>
             </div>

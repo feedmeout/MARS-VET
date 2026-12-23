@@ -38,6 +38,7 @@
 /* ─── §1 Outer panel ───────────────────────────────────────── */
 
 .attn-panel {
+    overflow-wrap: anywhere;
     background: var(--bg-card-raised, #FFFFFF);
     border: 1px solid var(--border-soft, var(--ink-200, #DDE3EA));
     border-radius: 6px;
@@ -89,6 +90,8 @@
 .attn-filters {
     margin-left: auto;
     display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: stretch;
     gap: 2px;
     padding: 3px;
@@ -315,7 +318,8 @@
     cursor: pointer;
     border: 1px solid transparent;
     transition: background var(--dur-1, 120ms) ease;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
 }
 .attn-action.primary {
     background: var(--ink-800, #121A24);
@@ -354,11 +358,8 @@
     color: var(--fg-3, var(--text-muted, #57626E));
     cursor: pointer;
     display: grid; place-items: center;
-    opacity: 0;
-    transition: opacity var(--dur-1, 120ms) ease, background var(--dur-1, 120ms) ease;
+    transition: background var(--dur-1, 120ms) ease;
 }
-.attn-card:hover .attn-dismiss,
-.attn-dismiss:focus-visible { opacity: 1; }
 .attn-dismiss:hover { background: var(--bg-inset, var(--chalk-200, #E5EAF0)); }
 
 
@@ -408,13 +409,14 @@
     font-size: 0.75rem;
     color: var(--fg-3, var(--text-muted, #57626E));
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
 }
 .attn-panel-footer .live-dot {
     width: 8px; height: 8px; border-radius: 50%;
     background: var(--field-500, #11657D);
-    animation: attn-live-pulse 2.2s ease-in-out infinite;
+    animation: attn-live-pulse 2.2s ease-in-out 2;
 }
 
 /* "Clear all" — persistent bulk dismiss, right-aligned in the footer.

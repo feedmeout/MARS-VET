@@ -179,6 +179,24 @@ test('a missing button cannot throw and abort the handler', () => {
         d.ctx._onPendingSubmissionFinalized('doc_1', finalDoc())));
 });
 
+test('a different report from the new writer replaces a local Undo for the same station', () => {
+    const d = device({ canWrite: false });
+    let disposed = 0;
+    d.ctx._localFallbackDocIds = new Set(['doc_1']);
+    d.ctx._localFallbackUndo = new Map([['doc_1', { version: 101, strip: { dispose() { disposed++; } } }]]);
+    withDom(d.btn, () => {
+        window.MarsStates = { renderUndoStrip: () => ({ dismiss() {} }) };
+        d.ctx._onPendingSubmissionAppeared('doc_1', finalDoc({ version: 101, recorderStudentId: 'S002' }));
+        assert.equal(disposed, 0, 'local echo');
+        d.ctx._onPendingSubmissionAppeared('doc_1', finalDoc({ version: 99 }));
+        const pending = d.ctx._pendingSubmissions?.get('doc_1');
+        pending?.clear();
+        assert.equal(disposed, 1);
+        assert.equal(pending?.version, 99);
+        assert.equal(d.ctx._localFallbackUndo.size, 0);
+    });
+});
+
 test('the strip and the commit timer are still cleaned up', () => {
     // The one thing the old handler DID do must survive the change.
     const d = device({ canWrite: false });
@@ -232,10 +250,11 @@ test('every restore goes through the one restorer', () => {
         /this\._restoreSubmitButtonAffordance\(\);/);
 });
 
-test('both handlers share one definition of "same location"', () => {
-    const body = code(APP);
-    const calls = body.match(/this\._pendingDocIsForCurrentLocation\(data\)/g) || [];
-    assert.equal(calls.length, 3, 'the finalize guard, the same-location draft guard and the undo strip\'s station (R12)');
+test('the strip, draft, result and finalization share one definition of "same location"', () => {
+    for (const name of ['_onPendingSubmissionAppeared', '_onPendingSubmissionRemoved',
+        '_retractTeamSubmission', '_onPendingSubmissionFinalized']) {
+        assert.match(code(method(APP, name)), /this\._pendingDocIsForCurrentLocation(?:\?\.)?\(data\)/, name);
+    }
     // And the predicate itself still compares both halves.
     const pred = method(APP, '_pendingDocIsForCurrentLocation');
     assert.match(pred, /data\.locationIndex === this\.currentLocationIndex/);

@@ -52,8 +52,8 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                background: #F4F6F8; color: #121A24; min-height: 100vh; padding: 20px; }
-        .wrap { max-width: 640px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; }
+        .wrap { max-width: 640px; margin: 0 auto; overflow-wrap: anywhere; }
+        header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; }
         header h1 { font-size: 1.12rem; }
         .card { background: #fff; border: 1px solid #D0D7DE; border-radius: 14px; padding: 20px; margin-bottom: 16px;
                 box-shadow: 0 2px 10px rgba(18,26,36,.05); }
@@ -65,7 +65,10 @@
         input[type=text], input[type=number], select {
             width: 100%; padding: 10px 12px; border: 1px solid #B6C0CA; border-radius: 8px; font-size: 1rem; background: #fff; }
         .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-        .setup-grid .full { grid-column: 1 / -1; }
+        .setup-grid .full, .setup-grid > .note, .setup-grid > .warn { grid-column: 1 / -1; }
+        @media (max-width: 400px) {
+            .setup-grid { grid-template-columns: minmax(0, 1fr); }
+        }
         /* Likert items are <fieldset> now, so the browser's own
            fieldset chrome has to be cleared or every question grows a groove
            border and an indent it never had. `min-width: 0` is the one that
@@ -76,6 +79,7 @@
         .item { padding: 12px 0 6px; border: 0; border-top: 1px solid #EDF1F5;
                 margin: 0; min-width: 0; }
         .item.missing { background: #FDF3E7; border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+        .item-error { margin-top: 6px; font-size: .85rem; font-weight: 600; color: #A33A2E; }
         /* Likewise <legend>: laid out as an ordinary block so it sits where
            the old .item-text div did. */
         .item-text { font-size: .95rem; line-height: 1.45; margin-bottom: 8px;
@@ -86,7 +90,8 @@
                        font-weight: 700; font-size: .95rem; color: #3E4A57; margin: 0; background: #fff; }
         .scale label:hover { border-color: #11657D; background: #EDF1F5; }
         .scale input { accent-color: #11657D; }
-        .scale-ends { display: flex; justify-content: space-between; font-size: max(0.75rem, .72rem); color: #5B6573; margin-top: 4px; }
+        .scale-ends { display: flex; justify-content: space-between; gap: 6px; font-size: max(0.75rem, .72rem); color: #5B6573; margin-top: 4px; }
+        .scale-ends span:last-child { text-align: right; }
         .submit-btn { width: 100%; margin-top: 6px; padding: 14px; background: #11657D; color: #fff; border: none;
                       border-radius: 10px; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
         .submit-btn:disabled { background: #B6C0CA; cursor: not-allowed; }
@@ -125,10 +130,11 @@
         </header>
 
         <div class="card" id="setup-card">
-            <h2 data-en="Before you start" data-el="Πριν ξεκινήσεις">Πριν ξεκινήσεις</h2>
+            <h2 tabindex="-1" data-en="Before you start" data-el="Πριν ξεκινήσεις">Πριν ξεκινήσεις</h2>
             <div class="setup-grid">
                 <div class="full">
-                    <label for="timepoint" data-en="Questionnaire wave (set by your teacher)" data-el="Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)">Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)</label>
+                    <label id="wave-label" for="timepoint" data-en="Questionnaire wave (set by your teacher)" data-el="Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)">Κύμα ερωτηματολογίου (το ορίζει ο εκπαιδευτικός)</label>
+                    <output id="assigned-wave" hidden></output>
                     <select id="timepoint">
                         <option value="T1" data-en="T1 — before the programme" data-el="T1 — πριν από το πρόγραμμα">T1 — πριν από το πρόγραμμα</option>
                         <option value="T2" data-en="T2 — right after the programme" data-el="T2 — αμέσως μετά το πρόγραμμα">T2 — αμέσως μετά το πρόγραμμα</option>
@@ -193,11 +199,7 @@
         <div class="card">
             <button class="submit-btn" id="submit-btn" data-on-click="submitQuestionnaire()"
                     data-en="Submit answers" data-el="Υποβολή απαντήσεων">Υποβολή απαντήσεων</button>
-            <!-- The questionnaire's only feedback surface. Every message
-                 written here was silent: the "N answers are missing" prompt, the
-                 success line, and the "NOT saved" warning that
-                 questionnaire-save-status pins for its wording. A participant
-                 could leave believing a failed save had been recorded. -->
+            <!-- Validation and save failures stay with the form. -->
             <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
 
@@ -209,8 +211,8 @@
         -->
         <div class="card done-card" id="done-card">
             <div class="big" id="done-mark">✓</div>
-            <div id="done-msg-sent" data-en="Thank you! Your answers were recorded." data-el="Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.">Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.</div>
-            <div id="done-msg-queued" style="display:none;"
+            <div id="done-msg-sent" tabindex="-1" data-en="Thank you! Your answers were recorded." data-el="Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.">Ευχαριστούμε! Οι απαντήσεις σου καταγράφηκαν.</div>
+            <div id="done-msg-queued" tabindex="-1" style="display:none;"
                  data-en="Thank you! Your answers are saved on the device, but they have NOT been sent yet — there is no connection to the research database. They will be sent automatically the next time the page opens with a connection."
                  data-el="Ευχαριστούμε! Οι απαντήσεις σου είναι αποθηκευμένες σε αυτή τη συσκευή, αλλά ΔΕΝ έχουν σταλεί ακόμη — δεν υπάρχει σύνδεση με τη βάση της έρευνας. Θα σταλούν αυτόματα την επόμενη φορά που θα ανοίξει αυτή η σελίδα με σύνδεση.">Ευχαριστούμε! Οι απαντήσεις σου είναι αποθηκευμένες σε αυτή τη συσκευή, αλλά ΔΕΝ έχουν σταλεί ακόμη — δεν υπάρχει σύνδεση με τη βάση της έρευνας. Θα σταλούν αυτόματα την επόμενη φορά που θα ανοίξει αυτή η σελίδα με σύνδεση.</div>
             <button id="done-next-btn" data-on-click="resetForNextStudent()" data-en="Next student" data-el="Επόμενος μαθητής">Επόμενος μαθητής</button>

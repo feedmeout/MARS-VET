@@ -26,11 +26,11 @@
         // All three condenser units are labelled equipment (F 7-9 carries no fault,
         // so for every role it is unprotected art); the card routes to the open sky.
         keepClear: [
-            { x: 95, y: 368, w: 250, h: 228 },   // condenser unit F 1-3
-            { x: 450, y: 368, w: 255, h: 228 },  // condenser unit F 4-6
+            { x: 95, y: 368, w: 237, h: 228 },   // condenser unit F 1-3
+            { x: 468, y: 368, w: 237, h: 228 },  // condenser unit F 4-6
             { x: 830, y: 368, w: 205, h: 228 },  // condenser unit F 7-9 (no fault)
             { x: 140, y: 608, w: 408, h: 135 },  // SUPPLIES crate + N₂ cylinder + lumber
-            { x: 812, y: 156, w: 96, h: 96 }     // rooftop carton (bend hazard)
+            { x: 892, y: 318, w: 56, h: 38 }     // tight bend on ODU-3
         ],
 
         // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the low sun glows, the new
@@ -95,6 +95,7 @@
             hvac04_odu1_ready: {
                 anim: 'mark', anchor: { x: 220, y: 440 }, status: 'info', order: 1,
                 mark: { w: 124, h: 144, text: { en: 'ODU-1 READY', el: 'ODU-1 ΕΤΟΙΜΗ' }, dy: 164 }, ringOff: { x: 0, y: -150 },
+                dataAt: { x: 315, y: 154 },
                 reading: { en: 'ODU-1 READY', el: 'ODU-1 ΕΤΟΙΜΗ' },
                 observed: { en: 'install complete', el: 'εγκατάσταση ολοκληρωμένη' },
                 expected: { en: 'ready for pressure test', el: 'έτοιμη για δοκιμή πίεσης' },
@@ -121,10 +122,11 @@
             // ODU-2 blocked waiting for the 63A breaker — the empty panel slot → electrical.
             // Box hugs the slot; chip above the unit's top edge, ring in the ODU-2/3 gap.
             hvac04_odu2_breaker_wait: {
-                anim: 'electrical', anchor: { x: 580, y: 440 }, status: 'danger', order: 2,
+                anim: 'electrical', anchor: { x: 661, y: 414 }, status: 'danger', order: 2,
                 // Ring centred in the ODU-2/ODU-3 gap (125u wide): a phone-scale ring is
                 // ±58/±64 scene units, so x 736 still protruded into the ODU-2 keep-clear.
-                mark: { w: 124, h: 144, text: { en: 'AWAITING 63A BREAKER', el: 'ΑΝΑΜΟΝΗ ΔΙΑΚΟΠΤΗ 63A' }, dy: -164 }, ringOff: { x: 187, y: 0 },
+                mark: { w: 22, h: 39, text: { en: 'AWAITING 63A BREAKER', el: 'ΑΝΑΜΟΝΗ ΔΙΑΚΟΠΤΗ 63A' }, dx: -81, dy: -138 }, ringOff: { x: 106, y: 23 },
+                dataAt: { x: 568, y: 261 },
                 reading: { en: 'AWAITING 63A', el: 'ΑΝΑΜΟΝΗ 63A' },
                 observed: { en: 'no breaker fitted', el: 'χωρίς ασφαλειοδ.' },
                 expected: { en: 'breaker installed', el: 'τοποθετημένος διακόπτης' },
@@ -148,11 +150,11 @@
                     ]
                 }
             },
-            // ODU-3 tight pipe bend on line 3 — reticle re-anchored onto the kink itself
-            // (not floating on the unit below); chip to its right, ring below-left.
+            // Line 3 bends just above the third unit.
             hvac04_odu3_bend_hazard: {
-                anim: 'mark', anchor: { x: 860, y: 205 }, status: 'danger', order: 3,
-                mark: { w: 46, h: 41, text: { en: 'TIGHT BEND · LINE 3', el: 'ΚΛΕΙΣΤΗ ΚΑΜΠΗ · ΓΡ. 3' }, dx: 0, dy: -78 }, ringOff: { x: -30, y: 95 },
+                anim: 'mark', anchor: { x: 920, y: 337 }, status: 'danger', order: 3,
+                mark: { w: 29, h: 20, text: { en: 'TIGHT BEND · LINE 3', el: 'ΚΛΕΙΣΤΗ ΚΑΜΠΗ · ΓΡ. 3' }, dy: -165 }, ringOff: { x: 125, y: -50 },
+                dataAt: { x: 860, y: 181 },
                 reading: { en: 'TIGHT BEND · L3', el: 'ΚΛΕΙΣΤΗ ΚΑΜΠΗ · Γ3' },
                 observed: { en: 'kinked pipe run', el: 'τσακισμένη σωλήνωση' },
                 expected: { en: 'smooth bend radius', el: 'ομαλή ακτίνα κάμψης' },
@@ -178,8 +180,9 @@
             },
             // Materials running low (3/8" pipe + supplies) — handover note.
             hvac04_materials_low: {
-                anim: 'mark', anchor: { x: 340, y: 680 }, status: 'info', order: 4,
-                mark: { w: 194, h: 64, text: { en: 'MATERIALS LOW · 3/8"', el: 'ΥΛΙΚΑ ΧΑΜΗΛΑ · 3/8"' }, dx: 50, dy: -92 }, ringOff: { x: 76, y: -132 },
+                anim: 'mark', anchor: { x: 454, y: 677 }, status: 'info', order: 4,
+                mark: { w: 88, h: 74, text: { en: 'MATERIALS LOW · 3/8"', el: 'ΥΛΙΚΑ ΧΑΜΗΛΑ · 3/8"' }, dx: 345, dy: -10 }, ringOff: { x: -54, y: -155 },
+                dataAt: { x: 872, y: 670 },
                 reading: { en: 'MATERIALS low', el: 'ΥΛΙΚΑ χαμηλά' },
                 observed: { en: '3/8" stock low', el: 'απόθεμα 3/8" χαμηλό' },
                 expected: { en: 'enough to finish', el: 'αρκετά για ολοκλήρωση' },

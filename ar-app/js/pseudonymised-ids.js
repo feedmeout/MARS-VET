@@ -8,7 +8,7 @@
  * Required ID Formats (caps are the MAX_* constants below):
  * - Students: S001–S500 (500 students max; paper arm: P_xxxxxxxx)
  * - Teams: T001–T150 (150 teams max)
- * - Classrooms: C01–C30 (30 classrooms; C00 is the Default Class sandbox)
+ * - Classrooms: C01–C89 (89 classrooms; C00 is the Default Class sandbox)
  * - Schools: SCH1–SCH2 (2 schools)
  * - Teachers: TCH1–TCH2 (2 teachers)
  *
@@ -65,7 +65,8 @@ const PseudonymisedIds = {
     RESERVE_BACKOFF_MS: 120,    // first retry lands somewhere in [0, 120)
     RESERVE_BACKOFF_MAX_MS: 2000,
     MAX_TEAMS: 150,       // ~25 sections × 6 teams
-    MAX_CLASSROOMS: 30,   // multi-grade, multi-school deployment
+    MAX_CLASSROOMS: 89,   // every class a teacher ever made: a number is not
+                          // used again, and C90 up is kept for the demo
     MAX_SCHOOLS: 9,       // the 1-digit SCH# format's bound (SCH1..SCH9)
     MAX_TEACHERS: 9,      // the 1-digit TCH# format's bound (TCH1..TCH9)
 
@@ -1509,7 +1510,7 @@ const PseudonymisedIds = {
      * Assign a pseudonymised classroom ID.
      *
      * @param {string} internalClassId - The internal classroom identifier
-     * @returns {string} Pseudonymised ID in format "C01"–"C30" (MAX_CLASSROOMS)
+     * @returns {string} Pseudonymised ID in format "C01"–"C89" (MAX_CLASSROOMS)
      */
     assignClassroomId(internalClassId) {
         if (!internalClassId) return null;
@@ -1540,6 +1541,15 @@ const PseudonymisedIds = {
         this._syncToFirebase('classroom', internalClassId, pseudoId);
 
         return pseudoId;
+    },
+
+    // Store only the id confirmed by the class list transaction.
+    rememberClassroomId(name, id) {
+        const mappings = this._getStoredMappings();
+        mappings.classrooms[name] = id;
+        mappings.nextClassroomNum = Math.max(mappings.nextClassroomNum || 1, Number(id.slice(1)) + 1);
+        this._saveMappings(mappings);
+        this._syncToFirebase('classroom', name, id);
     },
 
     /**

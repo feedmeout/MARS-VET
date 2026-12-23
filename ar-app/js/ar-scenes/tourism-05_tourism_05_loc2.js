@@ -131,7 +131,7 @@
                     term: { en: 'accommodate', el: 'φιλοξενήσει' },
                     gloss: { en: 'provide room or space for', el: 'παρέχει χώρο/δωμάτιο για' },
                     pre: { en: 'The partner hotel can now ', el: 'Το συνεργαζόμενο ξενοδοχείο μπορεί τώρα να ' },
-                    post: { en: ' only two of the three rooms needed.', el: ' μόνο δύο από τα τρία δωμάτια που χρειάζονται.' },
+                    post: { en: ' only two of the three parties.', el: ' μόνο δύο από τις τρεις ομάδες πελατών.' },
                     hint: { en: 'Provide room for — the partner can now ___ only two.', el: 'Να παρέχει χώρο για — το ξενοδοχείο μπορεί να ___ μόνο δύο.' },
                     options: [
                         { word: { en: 'accommodate', el: 'φιλοξενήσει' }, ok: true },
@@ -186,7 +186,7 @@
                     gloss: { en: 'leaving out, barring', el: 'αφήνοντας απέξω, εμποδίζοντας' },
                     pre: { en: 'As offered, neither alternative works, ', el: 'Όπως προσφέρονται, καμία εναλλακτική δεν λειτουργεί, ' },
                     post: { en: ' a guest who needs step-free access.', el: ' έναν πελάτη που χρειάζεται πρόσβαση χωρίς σκαλιά.' },
-                    hint: { en: 'Leaving out a guest who needs it — neither option, ___ him.', el: 'Αφήνοντας έξω έναν πελάτη που τη χρειάζεται — καμία επιλογή, ___ τον.' },
+                    hint: { en: 'Leaving a guest out means ___ that guest.', el: '«Αφήνοντας τον πελάτη απ’ έξω» σημαίνει «___ τον πελάτη».' },
                     options: [
                         { word: { en: 'excluding', el: 'αποκλείοντας' }, ok: true },
                         { word: { en: 'accommodating', el: 'φιλοξενώντας' }, ok: false, why: { en: 'accommodating means making room for someone’s needs — but neither option works for him as offered.', el: 'το «φιλοξενώντας» σημαίνει καλύπτοντας τις ανάγκες κάποιου — όμως καμία επιλογή δεν του ταιριάζει ως έχει.' } },

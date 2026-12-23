@@ -61,6 +61,32 @@ function page(store = new Map()) {
     return { app, ta, form, els, timers, window };
 }
 
+test('a failed autosave cannot give the older device copy a newer timestamp', () => {
+    const store = new Map();
+    const { app, ta, window, els, timers } = page(store);
+    delete app._flashAutosaveIndicator;
+    const indicator = els['writing-autosave-indicator'] = { textContent: '', style: {} };
+    ta.value = 'Older';
+    app.saveDraft(true);
+    app._noteResponseSaved('s', 's-loc1', 100);
+    const set = window.localStorage.setItem;
+    window.localStorage.setItem = (key, value) => {
+        if (key === 'marsvet-responses') throw new Error('quota');
+        set(key, value);
+    };
+    ta.value = 'Newer';
+    app.saveDraft(true);
+    const reopened = page(store).app;
+    assert.equal(reopened.responses.s['s-loc1'], 'Older');
+    assert.equal(reopened._responseSavedAt('s', 's-loc1'), 100);
+    assert.equal(app.responses.s['s-loc1'], 'Newer');
+    for (const fn of timers.keys()) fn();
+    assert.match(indicator.textContent, /Could not save/);
+    window.localStorage.setItem = set;
+    app.saveDraft(true);
+    assert.match(indicator.textContent, /Saved/);
+});
+
 test('MV-X-01: an autosave or checked box cannot enable Next or Finish', () => {
     const { app, ta, els } = page();
     ta.value = 'Draft';
@@ -282,6 +308,33 @@ test('MV-C-25: a new version restarts the strip and timer once, with the right v
     assert.deepEqual(undos, [['a', 'recorder', 11]]);
     for (const fn of timers.keys()) fn();
     assert.deepEqual(commits, [['a', 11]]);
+});
+
+test('a disconnect when Undo expires retries only the same pending version', async () => {
+    const { app, window, appear, data, timers, strips } = pendingPage();
+    const calls = [];
+    window.SessionLock.commitSubmission = async (...args) => {
+        calls.push(args);
+        return calls.length === 2 ? { committed: true } :
+            { committed: false, reason: 'error', error: { code: 'unavailable' } };
+    };
+    const fire = async () => {
+        const [fn] = timers.keys();
+        timers.delete(fn);
+        await fn();
+    };
+    appear('a', data);
+    await fire();
+    assert.equal(timers.size, 1, 'no new snapshot arrives when the connection returns');
+    await fire();
+    assert.deepEqual(calls, [['a', 10], ['a', 10]]);
+    assert.equal(timers.size, 0);
+    assert.equal(strips.length, 1, 'the retry never restarts Undo');
+    appear('b', data);
+    const attempt = fire();
+    app._onPendingSubmissionRemoved('b', data);
+    await attempt;
+    assert.equal(timers.size, 0, 'removal while the transaction runs cancels the retry');
 });
 
 test('MV-C-26: returning restores the pending report without restarting it, and local Undo handles stay independent', () => {

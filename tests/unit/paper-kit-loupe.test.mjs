@@ -193,7 +193,10 @@ test('a ready station needs its config, a teacher\'s own station has none, and a
         db: {}, hubWithTimeout: (p, ms) => { assert.equal(ms, 8000); return p; }, CustomScenes: { readForLocation: answer }, window: { CustomScenes: {} }, ...page,
     })({ id: 's' }, loc);
     assert.equal(await read({ id: 'a' }, () => assert.fail('nothing to ask for')), null);
-    assert.equal(await read({ id: 'a', customSceneId: 'x' }, async (s, l) => `${s}/${l}`), 's/a');
+    assert.equal((await read({ id: 'a', customSceneId: 'x' }, async (s, l) => ({ image: `${s}/${l}` }))).image, 's/a');
+    for (const scene of [null, { image: '' }]) {
+        await assert.rejects(read({ id: 'a', customSceneId: 'x' }, async () => scene), 'the assigned picture is missing');
+    }
     await assert.rejects(read({ id: 'a', customSceneId: 'x' }, async () => { throw new Error('offline'); }));
     for (const page of [{ db: null }, { window: {} }]) {
         await assert.rejects(read({ id: 'a', customSceneId: 'x' }, () => assert.fail('there is nobody to ask'), page), 'a scene is set and cannot be asked for');

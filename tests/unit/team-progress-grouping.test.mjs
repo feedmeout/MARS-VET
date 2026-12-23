@@ -63,7 +63,7 @@ function loadGrouping({ demoMode = false } = {}) {
     vm.createContext(ctx);
     // sessionLastActivityMs/isSessionLive are needed by the liveness split.
     for (const fn of ['sessionLastActivityMs', 'sessionLeft', 'isSessionLive', 'isFixtureTeam',
-                      'realSessions', 'groupByTeam']) {
+                      'realSessions', 'dashboardTeamKey', 'teamCodeWhereNeeded', 'groupByTeam']) {
         vm.runInContext(extractFunction(SRC, fn), ctx);
     }
     return ctx;
@@ -291,6 +291,24 @@ test('a row names a role only when the whole row is one role’s work', () => {
     assert.equal(label('Four'), '4 sessions');
     assert.equal(label('Solo'), 'recorder');
     assert.equal(label('Again'), 'recorder · 2 sessions');
+});
+
+test('a row shows a team\u2019s code only where two teams of one class share its name', () => {
+    const ctx = loadGrouping();
+    const tbody = { innerHTML: '' };
+    Object.assign(ctx, {
+        document: { getElementById: () => tbody },
+        escapeHtml: (s) => String(s), stationsPerScenario: () => 2,
+        tdT: (k) => k.split('.').pop(), tdRoleName: (r) => r, tdStoriesHtml: () => '',
+    });
+    vm.runInContext(extractFunction(SRC, 'updateTeamTable'), ctx);
+    const of = (teamId, teamName, className) => ({
+        session: { sessionId: teamId, teamId, teamName, className, role: 'critic', scenarioId: 's1', startTime: ago(20) },
+        events: [],
+    });
+    ctx.updateTeamTable([of('T001', 'Olive', 'A1'), of('T002', 'Olive', 'A1'), of('T003', 'Olive', 'B2'), of('T004', 'Pine', 'A1')]);
+    const labels = [...tbody.innerHTML.matchAll(/<strong>([^<]*)<\/strong><br>\s*<small[^>]*>([^<]*)<\/small>/g)].map((m) => m[1] + ': ' + m[2]).sort();
+    assert.deepEqual(labels, ['Olive: A1 · T001 · critic', 'Olive: A1 · T002 · critic', 'Olive: B2 · critic', 'Pine: A1 · critic']);
 });
 
 test('a team that opened the scene or a point is exploring; one that only entered is not', () => {

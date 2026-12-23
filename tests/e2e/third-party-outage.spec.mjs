@@ -38,6 +38,18 @@ import { test, expect } from '../fixtures.mjs';
 // The self-hosted Firebase SDK.
 const FIREBASE_SDK = '**/vendor/firebase/**';
 
+for (const [pageName, missing] of [['student', 'auth'], ['teacher', 'firestore']]) {
+    test(`${pageName} sign-in explains an incomplete download without blaming the setup`, async ({ page }) => {
+        await page.route('**/firebase-config.js', route => route.fulfill({
+            contentType: 'application/javascript', body: 'window.IS_FIREBASE_CONFIGURED = true;',
+        }));
+        await page.route(`**/firebase-${missing}-compat.js`, route => route.abort());
+        await page.goto('/' + pageName + '-login.html', { waitUntil: 'domcontentloaded' });
+        await expect(page.getByText('Cannot reach the sign-in service', { exact: true })).toBeVisible();
+        await expect(page.locator('body')).not.toContainText(/not configured/i);
+    });
+}
+
 // REFUSED — fails in milliseconds, the friendly kind of outage.
 const REFUSED = [
     FIREBASE_SDK,

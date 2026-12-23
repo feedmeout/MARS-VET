@@ -9,8 +9,8 @@
  * the Recorder is not there and hands the seat on, and nothing on the screen
  * asks the team to do it.
  *
- * HOW THE APP KNOWS. One record per team and scenario,
- * teamSeats/{team}__{scenario}. The Recorder's phone checks in every 30 s
+ * HOW THE APP KNOWS. One record per team's scenario in a lesson,
+ * teamSeats/{team}__{scenario}__{session}. The Recorder's phone checks in every 30 s
  * while the scenario is on its screen, at any station and on any of its
  * pages (the station page, the AR view, the writing page): a write of the
  * server's own time under `beats.recorder`. Every phone checks in when it
@@ -32,10 +32,8 @@
  * Recorder left, else the Critic, then the Narrator 15 s later, then the
  * Navigator 15 s after that (a team of two already pairs the Recorder with
  * the Critic, TeamComposition). Before it takes a seat the heir's phone has
- * been in the scenario for those 90 s in the running lesson: when a class
- * goes on with the scenario in a later lesson, or after the teacher's pause,
- * the Recorder's last check-in is from before it, and the first teammate to
- * open the AR view took the seat before the Recorder's phone was on. A phone
+ * been in the scenario for those 90 s in the running lesson. After a pause
+ * the Recorder has the same 90 s to check in again. A phone
  * that slept through the pause learns of it a moment after it wakes, so it
  * takes no seat in its first 5 s back on screen. The heir's own phone writes
  * `seats.<station>` in a transaction. The rules let each station's seat be
@@ -195,9 +193,16 @@
         return best;
     }
 
-    /** The record's id for a team's scenario. */
-    function docId(team, scenarioId) {
-        return String(team) + '__' + String(scenarioId || 'noscen');
+    /** A new lesson opens a fresh record. A pause keeps it. */
+    function docId(team, scenarioId, sessionId) {
+        return String(team) + '__' + String(scenarioId || 'noscen') + (sessionId ? '__' + sessionId : '');
+    }
+
+    function lessonId() {
+        try {
+            var link = JSON.parse(global.localStorage.getItem('marsvet-active-class-session') || 'null');
+            return link && typeof link.sessionId === 'string' && !link.sessionId.includes('/') ? link.sessionId : '';
+        } catch (e) { return ''; }
     }
 
     // ── The scenario a device is in ───────────────────────────────────────
@@ -217,14 +222,12 @@
      */
     function entryAt(key) {
         try {
-            var link = JSON.parse(global.localStorage.getItem('marsvet-active-class-session') || 'null');
             var live = JSON.parse(global.localStorage.getItem('marsvet-live-cache') || 'null');
             var pauses = Math.max(Number(live && live.pausedCount) || 0, Number(global.MARSVET_LESSON_PAUSES) || 0);
-            var lesson = String((link && link.sessionId) || '') + '/' + pauses;
             var was = JSON.parse(global.sessionStorage.getItem(ENTRY_KEY) || 'null');
-            if (was && was.key === key && was.lesson === lesson && typeof was.at === 'number') return was.at;
+            if (was && was.key === key && was.pauses === pauses && typeof was.at === 'number') return was.at;
             var at = Date.now();
-            global.sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ key: key, lesson: lesson, at: at }));
+            global.sessionStorage.setItem(ENTRY_KEY, JSON.stringify({ key: key, pauses: pauses, at: at }));
             return at;
         } catch (e) { return null; }
     }
@@ -375,7 +378,9 @@
         var c = cur;
         if (!c || c.unsub) return;
         try {
-            c.unsub = c.ref.onSnapshot({ includeMetadataChanges: true }, onSnap, function () { /* listener error: the seat stays as it was */ });
+            c.unsub = c.ref.onSnapshot({ includeMetadataChanges: true }, function (snap) {
+                if (cur === c) onSnap(snap);
+            }, function () { /* listener error: the seat stays as it was */ });
         } catch (e) { c.unsub = null; }
     }
 
@@ -619,8 +624,7 @@
 
     /**
      * Enter a station: check in, and with `listen` follow the record and
-     * keep state() current. Within one scenario the record stays; a new
-     * scenario starts another.
+     * keep state() current for this lesson and scenario.
      *   opts: { team, scenarioId, locationIndex, roles: [...], listen, watchOnly, over }
      * `watchOnly` (a student not in the research): follow and read only; the
      * device checks in under no role, never beats and never takes a seat.
@@ -635,7 +639,7 @@
         if (!roles.length) { leave(); return null; }
         // The roles the device writes under and takes a seat as: none, watching.
         if (opts.watchOnly === true) roles = [];
-        var key = docId(opts.team, opts.scenarioId);
+        var key = docId(opts.team, opts.scenarioId, lessonId());
         var loc = stationOf(opts.locationIndex);
         var fresh = !cur || cur.key !== key;
         if (fresh) {
@@ -715,6 +719,7 @@
         heirOf: heirOf,
         heirDelay: heirDelay,
         docId: docId,
+        lessonId: lessonId,
         enter: enter,
         leave: leave,
         state: state,

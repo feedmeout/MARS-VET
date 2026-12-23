@@ -193,7 +193,7 @@ test('the paper log keeps the entries of a class the teacher leaves before savin
     await row.locator('.pp-att').check();
     await row.locator('.pp-grade').fill('17/20');
     await grading('HVAC');
-    await expect(page.locator('#pp-grid')).toContainText('No students.');
+    await expect(page.locator('#pp-grid')).toContainText('No students are listed yet.');
     await page.locator('#pp-week').selectOption('W3');
     expect(await reloadAsks(page), 'entries of the other class').toBe(true);
 

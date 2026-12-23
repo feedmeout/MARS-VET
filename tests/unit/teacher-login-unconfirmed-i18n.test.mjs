@@ -2,9 +2,9 @@
  * The "activation unconfirmed" alerts have dictionary entries in both languages.
  *
  * teacher-login.html resolves its alerts through tT(key, fallback): the shared login-i18n.js catalogue first, then the page-local
- * PAGE_I18N map, then the hardcoded English fallback. The two showAlert calls for a PIN that was CORRECT but whose activation write
- * timed out offline use two keys, 'teacher.alert.activationUnconfirmed' (admin branch: "before we could confirm activation") and
- * 'teacher.alert.requestUnconfirmed' (request-approval branch: "before we could send your request"), and both carry EN + EL in
+ * PAGE_I18N map, then the hardcoded English fallback. The two alerts cover an unconfirmed activation or request.
+ * The designated administrator does not need PIN verification. In the other branch only the server can confirm acceptance.
+ * Both messages carry EN and EL entries in
  * PAGE_I18N, so a teacher on the Greek toggle does not read an alert in English on a page whose header comment says it "stays fully
  * bilingual on its own". The two branches have their own keys because the same entry would make both say the same thing and leave one
  * fallback describing text the page never shows. The pin that counts the two branches accepts either key and requires exactly two.
@@ -12,8 +12,7 @@
  * The "or" divider between the password form and the Google button carries a data-i18n attribute and uses the shared 'orDivider' key,
  * as student-login.html's divider does.
  *
- * Unchanged: tT's lookup order, the fallback strings at the call sites (they mirror the EN entries, like every other tT call on the
- * page), and the hub's own table: teacher-login.html ships its own toggle and its own table.
+ * The call-site defaults mirror the EN entries. Teacher sign-in has its own toggle and table.
  *
  * Observed by lifting PAGE_I18N and tT out of the page and calling tT under a Greek LoginI18n.
  *
@@ -89,9 +88,9 @@ test('both unconfirmed-write alerts have EN and EL entries in PAGE_I18N', () => 
     const map = loadPageI18n();
     for (const key of UNCONFIRMED) {
         assert.ok(map[key], `${key} missing from PAGE_I18N`);
-        assert.match(map[key].en, /Your PIN was correct/, `${key}.en must not blame the PIN`);
-        assert.match(map[key].el, /[Ͱ-Ͽ]/, `${key}.el must be Greek`);
-        assert.match(map[key].el, /PIN/, `${key}.el must still mention the PIN`);
+        assert.doesNotMatch(map[key].en + map[key].el, /PIN/i, 'a timeout gives no verdict on the PIN');
+        assert.match(map[key].en, /could not confirm .*check your connection and try again/);
+        assert.match(map[key].el, /Δεν μπορέσαμε να επιβεβαιώσουμε.*Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά/i);
     }
     // Two situations, two messages — not one entry copied twice.
     assert.notEqual(map[UNCONFIRMED[0]].en, map[UNCONFIRMED[1]].en);

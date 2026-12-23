@@ -1,20 +1,7 @@
 /**
- * The Scene Builder's Publish and Delete bound their Firestore writes with a timeout.
- *
- * A Firestore write promise settles on SERVER ACK, so offline it never settles. sbSaveScene and sbDeleteScene race each
- * write against the 10 s budget (hubWithTimeout / HUB_SAVE_TIMEOUT_MS, as saveSubject and the team-grade commit do), so
- * "Saving scene..." cannot stay up for the life of the tab, further Publish clicks cannot queue copies of a ~200 KB image
- * document, and a confirmed "permanent" delete always shows a status. A timeout tells the teacher the one thing that
- * decides the outcome: keep the tab open, and press Publish / Delete again once online, because the scenario wiring after
- * a timed-out first write never ran.
- *
- * Unchanged: the wording of the success paths, the order of the writes (pinned by scene-ownership-followup), and the
- * honest "could not save" branch for a write that actually REJECTS.
- *
- * Behavioural tests over the real functions, lifted from hub.html and run against a store whose writes can be told to never
- * settle, with a clock the test controls.
- *
- * Run via:  cd tests && npm run test:unit
+ * Publish and Delete each keep the scene and story in one transaction.
+ * A stalled read or commit needs a visible way to retry. The tests run
+ * the real functions with a clock the test controls.
  */
 
 import { test } from 'node:test';
@@ -30,7 +17,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
-const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
+const SAVE_FN = ['hubListStory', 'isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
 const DELETE_FN = fnOf(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const ERROR_FN = fnOf(HUB, 'hubErrorText');
@@ -97,11 +84,24 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
         clearTimeout: (id) => { timers.delete(id); },
         Promise, JSON, Object, Array, String, Number,
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 'TS' } } },
-        db: { collection: (c) => ({ doc: (id) => docRef(c, id) }) },
+        db: {
+            collection: (c) => ({ doc: (id) => docRef(c, id) }),
+            async runTransaction(change) {
+                const writes = [];
+                const result = await change({
+                    get: ref => ref.get(),
+                    set: (ref, data) => writes.push(() => ref.set(data)),
+                    delete: ref => writes.push(() => ref.delete())
+                });
+                for (const write of writes) await write();
+                return result;
+            }
+        },
         document: { getElementById: () => ({ style: {}, textContent: '' }) },
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
         SCENARIOS_DATA: { hvac: { scenarios: [scenario] } },
+        hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID, email: 'teacher@school.gr' },
         // The fallback IS the string under test: sbT resolves through
         // window.i18nT at runtime, which is not loaded in a unit realm.
@@ -136,6 +136,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    vm.runInContext(read('ar-app/js/decision-text.js'), ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${ERROR_FN}\n${saveSrc}\n${deleteSrc}`, ctx);
 
     return {
@@ -154,26 +155,14 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
 // The shipped functions with the bounds undone, reconstructed from the
 // current source so the unbounded version cannot drift into a hand-copied copy.
 // Built lazily so only the cases that need them pay for it.
-const oldSaveFn = () => {
-    const a = "await hubWithTimeout(db.collection('customScenes').doc(sceneDoc.id).set(sceneDoc), HUB_SAVE_TIMEOUT_MS);";
-    const b = "await hubWithTimeout(db.collection('customScenarios').doc(sbSaveDocId).set({";
-    const c = '}), HUB_SAVE_TIMEOUT_MS);';
-    assert.ok(SAVE_FN.includes(a) && SAVE_FN.includes(b) && SAVE_FN.includes(c),
-        'the bounded scene-builder writes must still be there to un-do');
-    return SAVE_FN
-        .replace(a, "await db.collection('customScenes').doc(sceneDoc.id).set(sceneDoc);")
-        .replace(b, "await db.collection('customScenarios').doc(sbSaveDocId).set({")
-        .replace(c, '});');
+const withoutBound = src => {
+    const start = 'await hubWithTimeout(db.runTransaction(';
+    const end = '), HUB_SAVE_TIMEOUT_MS);';
+    assert.ok(src.includes(start) && src.includes(end), 'the transaction has a timeout');
+    return src.replace(start, 'await db.runTransaction(').replace(end, ');');
 };
-const oldDeleteFn = () => {
-    const a = "await hubWithTimeout(db.collection('customScenes').doc(_targetId).delete(), HUB_SAVE_TIMEOUT_MS);";
-    const b = "await hubWithTimeout(db.collection('customScenarios').doc(customScenarioDocId(full.id)).set(full), HUB_SAVE_TIMEOUT_MS);";
-    assert.ok(DELETE_FN.includes(a) && DELETE_FN.includes(b),
-        'the bounded delete writes must still be there to un-do');
-    return DELETE_FN
-        .replace(a, "await db.collection('customScenes').doc(_targetId).delete();")
-        .replace(b, "await db.collection('customScenarios').doc(customScenarioDocId(full.id)).set(full);");
-};
+const oldSaveFn = () => withoutBound(SAVE_FN);
+const oldDeleteFn = () => withoutBound(DELETE_FN);
 
 // ── 1. premise: online, publish still lands both documents ─────────────────
 test('1. a publish that settles writes the scene AND wires the scenario', async () => {
@@ -210,12 +199,12 @@ test('3. a timed-out publish says keep the tab open and publish again', async ()
     r.fireTimers();
     await settled(done);
     const last = r.calls.status.at(-1);
-    assert.match(last.msg, /keep the tab open/i, 'the one action that persists the queued write');
-    assert.match(last.msg, /publish again/i, 'the scenario wiring after the first write never ran');
+    assert.match(last.msg, /keep the tab open/i, 'keep the unsaved work available');
+    assert.match(last.msg, /publish again/i, 'the teacher needs a way to retry');
     assert.doesNotMatch(last.msg, /could not save/i, 'the write may still land — do not call it failed');
     assert.equal(r.calls.error.length, 0, 'a timeout is a warning, not an error');
 
-    // The connection gone between the scene and its story, whose stored copy is read first.
+    // The connection drops while the story is being read.
     const s = realm();
     s.mode.hangGet = true;
     const saved = s.save();
@@ -223,14 +212,14 @@ test('3. a timed-out publish says keep the tab open and publish again', async ()
     s.fireTimers();
     await settled(saved);
     assert.match(s.calls.status.at(-1).msg, /publish again/i);
-    assert.deepEqual([...s.store.keys()], [`customScenes/cs__${UID}__${SCN}__${LOC}`]);
+    assert.deepEqual([...s.store.keys()], [], 'a failed read leaves no orphaned photo');
     assert.equal(r.calls.warn.length, 1);
 });
 
 // ── 4. a write that REJECTS still reports as a failure ─────────────────────
 test('4. a rejected write is still "Could not save"', async () => {
     const r = realm();
-    r.ctx.db = { collection: () => ({ doc: () => ({ set: () => Promise.reject(new Error('permission-denied')) }) }) };
+    r.ctx.db.runTransaction = () => Promise.reject(new Error('permission-denied'));
     await r.save();
     assert.match(r.calls.status.at(-1).msg, /^Could not save: permission-denied/);
 });
@@ -256,7 +245,7 @@ test('6. a timed-out delete says keep the tab open and delete again', async () =
     r.fireTimers();
     await settled(done);
     const last = r.calls.status.at(-1);
-    assert.match(last.msg, /not deleted yet/i);
+    assert.match(last.msg, /We could not confirm that the .* was deleted/i);
     assert.match(last.msg, /keep the tab open/i);
     assert.equal(r.ctx.sbState.existing, true, 'the editor must not paint "deleted" for a delete that has not landed');
 });

@@ -42,7 +42,7 @@ const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
 const RETIRE_FN = fnOf(HUB, 'sbRetireOwnLegacyScene');
-const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
+const SAVE_FN = ['hubListStory', 'isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
@@ -95,11 +95,24 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
         clearTimeout: (id) => { timers.delete(id); },
         Promise, JSON, Object, Array, String, Number,
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 'TS' } } },
-        db: { collection: (c) => ({ doc: (id) => docRef(c, id) }) },
+        db: {
+            collection: (c) => ({ doc: (id) => docRef(c, id) }),
+            async runTransaction(change) {
+                const writes = [];
+                const result = await change({
+                    get: ref => ref.get(),
+                    set: (ref, data) => writes.push(() => ref.set(data)),
+                    delete: ref => writes.push(() => ref.delete())
+                });
+                for (const write of writes) await write();
+                return result;
+            }
+        },
         document: { getElementById: () => ({ style: {}, textContent: '' }) },
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
         SCENARIOS_DATA: { hvac: { scenarios: [scenario] } },
+        hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID, email: 'teacher@school.gr' },
         sbT: (key, fallback) => fallback,
         sbStatus: (msg, kind) => calls.status.push({ msg, kind }),
@@ -122,6 +135,7 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    vm.runInContext(read('ar-app/js/decision-text.js'), ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${RETIRE_FN}\n${withSave ? SAVE_FN : ''}`, ctx);
 
     return {

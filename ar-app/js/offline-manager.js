@@ -81,12 +81,12 @@ const OfflineManager = {
         // rules.
         if (!document.getElementById('offline-indicator-fallback-style')) {
             let styled = false;
-            try { styled = getComputedStyle(indicator).position === 'fixed'; } catch (_) {}
+            try { styled = getComputedStyle(indicator).position === 'sticky'; } catch (_) {}
             if (!styled) {
                 const st = document.createElement('style');
                 st.id = 'offline-indicator-fallback-style';
                 st.textContent = `
-                    .offline-indicator { position: fixed; top: 0; left: 0; right: 0; background: #B3261E; color: white; padding: 8px 16px; text-align: center; font-size: 0.85rem; z-index: 9999; display: none; }
+                    .offline-indicator { position: sticky; top: 0; flex: none; grid-row: 1; pointer-events: none; background: #B3261E; color: white; padding: 8px 16px; text-align: center; font-size: 0.85rem; z-index: 9999; display: none; }
                     .offline-indicator.visible { display: block; }
                     .offline-indicator-icon { margin-right: 8px; }
                 `;
@@ -110,8 +110,9 @@ const OfflineManager = {
                 // Re-resolve the copy on every show — the banner is created
                 // once at init, and the user may have flipped EN/EL since.
                 const label = indicator.querySelector(':scope > span:not(.offline-indicator-icon)');
-                if (label) label.textContent = this._statesT('offline.banner',
-                    "You're offline. Changes will sync when connection is restored.");
+                if (label) label.textContent = window.app?._draftSaveFailed
+                    ? this._statesT('offline.unsaved', "You're offline. Keep the report open.")
+                    : this._statesT('offline.banner', "You're offline. Changes will sync when connection is restored.");
                 indicator.classList.add('visible');
                 // navigator.onLine saying false is a CLAIM, not a fact — on
                 // Windows a VPN or virtual adapter, a sleep-resume, or a
@@ -149,12 +150,20 @@ const OfflineManager = {
                 const content = writingScreen.querySelector('.writing-content') || writingScreen;
                 content.insertBefore(host, content.firstChild);
             }
+            if (window.app?._draftSaveFailed) {
+                window.MarsStates.renderStateCard(host, 'offline', {
+                    title: this._statesT('writing.autosaveError', 'Could not save — storage full'),
+                    body: this._statesT('app.draftSaveQuotaFull',
+                        'Could not save your draft — your device storage may be full. Free up some space or copy your response somewhere safe.')
+                });
+                return;
+            }
             window.MarsStates.renderStateCard(host, 'offline', {
                 eyebrow: this._statesT('state-offline.eyebrow', 'Offline · saved locally'),
                 title:   this._statesT('state-offline.title',
-                    "Your work is safe — we'll sync when you're back online"),
+                    "Your work is safe — it will sync when you are back online"),
                 body:    this._statesT('state-offline.body',
-                    "You can keep writing. We're holding your team's response on the device, and it will upload automatically the moment the connection returns.")
+                    "You can keep writing. Your team's response is held on the device, and it will upload automatically the moment the connection returns.")
             });
         } else if (host) {
             host.remove();
@@ -170,9 +179,15 @@ const OfflineManager = {
      */
     _confirmOffline() {
         if (this._offlineProbe) return this._offlineProbe;
-        this._offlineProbe = fetch('/version.json?connectivity-probe=' + Date.now(), { cache: 'no-store' })
-            .then((r) => {
-                if (r && r.ok && !this.isOnline) {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 8000);
+        const probe = fetch('/version.json?connectivity-probe=' + Date.now(), { cache: 'no-store', signal: stop.signal })
+            // School Wi-Fi can return a sign-in page with status 200.
+            .then(r => r.ok ? r.json() : null)
+            .then(data => !!(data && data.v), () => false)
+            .then(reached => {
+                if (this._offlineProbe !== probe) return;
+                if (reached && !this.isOnline) {
                     // Actually online: clear the banner and run the same
                     // recovery path a real 'online' event would have run
                     // (flushes the queued writes too).
@@ -180,10 +195,14 @@ const OfflineManager = {
                     this.updateOfflineIndicator();
                     this.onNetworkRestored();
                 }
+                return reached;
             })
-            .catch(() => { /* genuinely offline — the banner stands */ })
-            .finally(() => { this._offlineProbe = null; });
-        return this._offlineProbe;
+            .finally(() => {
+                clearTimeout(timer);
+                if (this._offlineProbe === probe) this._offlineProbe = null;
+            });
+        this._offlineProbe = probe;
+        return probe;
     },
 
     // The LoginI18n lookup (MV.i18n.makeT, js/shared/mv-core.js).
@@ -203,12 +222,14 @@ const OfflineManager = {
      */
     setupNetworkListeners() {
         window.addEventListener('online', () => {
+            this._offlineProbe = null;
             this.isOnline = true;
             this.updateOfflineIndicator();
             this.onNetworkRestored();
         });
 
         window.addEventListener('offline', () => {
+            this._offlineProbe = null;
             this.isOnline = false;
             this.updateOfflineIndicator();
             this.onNetworkLost();
@@ -223,7 +244,10 @@ const OfflineManager = {
         // event would have taken.
         const resync = () => {
             const now = navigator.onLine;
-            if (now === this.isOnline) return;
+            if (now === this.isOnline) {
+                if (!now) this._confirmOffline();
+                return;
+            }
             const apply = () => {
                 // Re-checked: the probe below is asynchronous, and a real
                 // online/offline event may have moved the state meanwhile.
@@ -232,7 +256,7 @@ const OfflineManager = {
                 this.updateOfflineIndicator();
                 if (now) this.onNetworkRestored(); else this.onNetworkLost();
             };
-            if (now) { apply(); return; }
+            if (now) { this._offlineProbe = null; apply(); return; }
             // navigator.onLine === false is the same unverified CLAIM that
             // _confirmOffline() exists for. On a machine where the probe has
             // already proved it wrong (VPN, virtual adapter, sleep-resume),
@@ -240,9 +264,7 @@ const OfflineManager = {
             // banner, network_lost, probe, network_restored, "Back online!"
             // toast — the whole cycle, on every focus, for the entire lesson.
             // Verify first; only a failed probe takes the offline path.
-            fetch('/version.json?connectivity-probe=' + Date.now(), { cache: 'no-store' })
-                .then((r) => { if (!(r && r.ok)) apply(); })
-                .catch(apply);
+            this._confirmOffline().then(reached => { if (reached === false) apply(); });
         };
         window.addEventListener('focus', resync);
         document.addEventListener('visibilitychange', () => {
@@ -297,9 +319,11 @@ const OfflineManager = {
         message.className = 'reconnected-message';
         message.setAttribute('role', 'status');
         message.setAttribute('aria-live', 'polite');
-        message.innerHTML = `
-            <span>${this._statesT('offline.reconnected', 'Back online! Your work is being synced.')}</span>
-        `;
+        const label = document.createElement('span');
+        label.textContent = window.app?._draftSaveFailed
+            ? this._statesT('offline.retrySave', 'Back online. Save your draft again.')
+            : this._statesT('offline.reconnected', 'Back online! Your work is being synced.');
+        message.appendChild(label);
         message.style.cssText = `
             position: fixed;
             bottom: 20px;

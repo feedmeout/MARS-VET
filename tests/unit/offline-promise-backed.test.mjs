@@ -95,22 +95,25 @@ test('the real queue persists to localStorage and re-sends', () => {
     assert.match(FS, /this\._enqueueOffline\(\{ type: 'event', data: event \}\);/);
 });
 
-test('the drain empties before re-saving and keeps absent owners null', async () => {
-    // Pre-existing and load-bearing: clearing after the saves would wipe an
-    // item that just failed and re-queued itself.
+test('a replay keeps later arrivals and leaves absent owners null', async () => {
     const seen = [];
     const service = {
         offlineQueue: [{ type: 'session', data: { userId: 'old' } }, { type: 'event', data: { teacherUid: 'original' } }],
+        db: {},
+        _isWriteBlocked: () => false,
         _persistOfflineQueue() {},
         _writerUid: () => 'current',
-        async saveSession(session) {
-            assert.equal(this.offlineQueue.length, 0);
+        async saveSession(session, opts) {
+            assert.equal(opts.requeue, false);
+            this.offlineQueue.push({ type: 'session', data: { sessionId: 'later' } });
             seen.push(session.teacherUid);
+            return true;
         },
-        async saveEventsBatch(events) { seen.push(events[0].teacherUid); },
+        async saveEventsBatch(events) { seen.push(events[0].teacherUid); return true; },
     };
-    await loadMethod(FS, 'processOfflineQueue', { navigator: { onLine: true } }).call(service);
+    await loadMethod(FS, 'processOfflineQueue', { navigator: { onLine: true }, EVENT_WRITE_CHUNK: 450 }).call(service);
     assert.deepEqual(seen, [null, 'original']);
+    assert.deepEqual(service.offlineQueue.map(row => row.data.sessionId), ['later']);
 });
 
 test('QUEUE_ANALYTICS is gone from both sides', () => {
@@ -140,7 +143,7 @@ test('the card\'s promise is left as written — it is true now', () => {
     // The fix turned on the persistence the promise assumed, and the queue above
     // covers the browsers where persistence cannot run. Softening the copy
     // would understate what the app now actually does.
-    assert.match(OM, /holding your team's response on the device/i);
+    assert.match(OM, /your team's response is held on the device/i);
 });
 
 test('the reconnect handler still calls it', () => {

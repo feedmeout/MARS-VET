@@ -1,4 +1,4 @@
-import { hubSource, loadFn } from './source.mjs';
+import { hubSource, loadFn, loadUmd } from './source.mjs';
 
 const hub = hubSource();
 const noop = () => {};
@@ -13,7 +13,7 @@ export function sessionBatch() {
 }
 
 export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = true, update = noop, db: override } = {}) {
-    const updates = [], messages = [], confirmsAsked = [], warnings = [], published = [];
+    const updates = [], messages = [], confirmsAsked = [], warnings = [], published = [], saved = [];
     const docs = priorClass === newClass
         ? [{ id: 'sess_prior', ref: { id: 'sess_prior' }, data: () => ({ state: 'active', classId: 'C01' }) }] : [];
     const db = override === null ? null : {
@@ -32,7 +32,9 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
         SESSION_STATES: { ACTIVE: 'active', ENDED: 'ended' }, window: { currentTeacher: { uid: 'teacher' } },
         console: { warn: m => warnings.push(m), error: m => warnings.push(m) },
         sessionAutoLockTimer: null, clearTimeout: noop, setTimeout: noop, getClasses: () => [],
-        generateSessionCode: () => 'code', localStorage: { setItem: noop },
+        generateSessionCode: () => 'code', localStorage: { setItem(key, value) {
+            if (key === 'marsvet-active-session') saved.push(JSON.parse(value));
+        } },
         mcUpdateSessionUI: noop, startSessionUpdateInterval: noop, watchClassSessionDoc: noop,
         mvConfirm: async (msg, opts) => { confirmsAsked.push({ msg, opts }); return confirms; },
         mcShowSessionMessage: (msg, kind) => messages.push({ msg, kind }),
@@ -41,5 +43,21 @@ export function startLesson({ priorClass = 'B2', newClass = 'B3', confirms = tru
     };
     scope._sessionWrite = loadFn(hub, '_sessionWrite', scope);
     const p = loadFn(hub, 'startClassSession', scope)({ className: newClass, scenarioId: 's', classId: 'C01' });
-    return { p, updates, messages, confirmsAsked, warnings, published };
+    return { p, updates, messages, confirmsAsked, warnings, published, saved };
+}
+
+// A single-device transaction reads the lesson this browser last saved.
+export function lessonControls(storage) {
+    const { AppState } = loadUmd('ar-app/js/app-state.js');
+    const change = AppState.changeLesson;
+    AppState.changeLesson = (db, session, fields) => {
+        db.runTransaction = async cb => {
+            const batch = sessionBatch();
+            const data = () => JSON.parse(storage.getItem('marsvet-active-session') || '{"state":"active"}');
+            await cb({ ...batch, get: async () => ({ exists: true, data }) });
+            await batch.commit();
+        };
+        return change(db, session, fields);
+    };
+    return AppState;
 }

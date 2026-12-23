@@ -314,10 +314,9 @@ Key behaviours, all in `ar-app/hub.html`:
   Lock before it is a pause, which Unlock ends; after it Unlock opens nothing,
   and a pause that nobody ended hands the reports in then, as End does.
   `AppState.lessonTimeIsUp(session)` answers for both teacher pages: the hub's
-  Session tab and the live dashboard's badge then say "Time is up" in place of
-  "Locked", the dashboard's Unlock goes, and the attention queue raises no
-  "Unlock now" card. Until 23 Dec 2026 both pages offered Unlock for as long as the
-  session stayed locked, and told the teacher that students could send again.
+  Session tab and the live dashboard's badge then say "Time is up", even when
+  the automatic lock is unconfirmed. Both pages keep the session for End and
+  the attention queue stops asking for action on teams.
 - **Recovery and live-follow.** `loadActiveSession()` reads the
   localStorage record (shape-checked; foreign-teacher records dropped), then
   queries `classSessions` for the teacher's newest active/locked doc —
@@ -622,7 +621,11 @@ sandbox Reset) section. Every control carries an
   `deleteFromFirebase`); role claims live in `roleRotationHistory`
   (`stripMemberFromTeamCloud`, `deleteFromFirebase`).
 - **Logged-in students → team assignment** (`MCStudentRoster`) lists
-  students through the shared `MCStudentQuery` chokepoint (below). Assigning
+  students through the shared `MCStudentQuery` chokepoint (below). A teacher can
+  paste a column of sign-in email addresses in the search box. This filters
+  the rows already visible to the teacher by exact email, ignoring case and
+  duplicate lines. It saves no list and selects nobody. **Select all waiting**
+  still skips students already placed. Assigning
   writes the student's **email into the team's `roster` array**
   (`TeamManager.addToRoster`, team-manager.js). That roster entry is what the
   student app's auto-placement reads — the student lands in the team on their
@@ -731,10 +734,10 @@ persisted. Editing is explicit-Save only, and unsaved edits survive tab switches
 language toggles and a visit to another class (`mcPpHold`). `W0` is the training session: the grid offers attendance
 and stations but no grade (the grade cell is read-only, with a note), and the
 paper standings (`_fetchPaperTeamEntries`) skip the week, since the training
-scenario is excluded from all scoring. `window.mcPpSave` batches a merged header plus
-field-path updates for **only the weeks actually touched** (`_ppDirty`), so
-concurrent tabs or colleagues editing different weeks do not clobber each other
-(`mcPpSave`).
+scenario is excluded from all scoring. `window.mcPpSave` merges the edited cells
+of the weeks in `_ppDirty` with the latest book in a transaction. Where two
+devices changed the same cell to different values, the teacher sees both and
+can confirm a replacement or leave the entries in the form.
 
 **PAPER classes — observer coding** (the `#ppo` section under the log, `mcPpo*`).
 The teacher (or an observer in the room) types in the printed set's observer sheet:
@@ -862,6 +865,10 @@ ended and a demo that starts again set `window.hubLeaving` first.
     scenes of a story are the Scene Builder's alone, so the editor's save takes
     them from the stored copy too (`takeScenes`): the story may have stood open
     in the editor while one was made or deleted.
+    Save compares the story as opened with the one it reads in the transaction.
+    If the words changed, **Keep mine** replaces that version and **Load the new
+    one** opens it on the same tab. Cancel leaves both alone. A later change
+    asks again. A new scene or save stamp alone needs no question.
     "Back to the original" (`resetScenarioChanges`) shows
     while the copy says something the delivered story does not
     (`readyStoryChanged`), and never on a story of the teacher's own. It takes
@@ -944,6 +951,20 @@ ended and a demo that starts again set `window.hubLeaving` first.
     label and prompt in the list. A point that a teacher adds to a copy of a built-in
     story comes after the others, with its label and prompt and without a number on
     the picture.
+
+    **One decision at a time.** The app tells a team where its choice led before it
+    asks the next question. A side with more than one decision box therefore says to
+    take one box at a time and to wait for the teacher, whose sheet says to read the
+    outcome out after each box (`decideTurns`, `tDecideTurns`). A story whose
+    options lead nowhere has nothing to read out, so its boxes are decided together
+    (`decideCues`).
+
+    **A teacher's own story asks for one report, at its last station**
+    (`finalReport`). Side 2 of the stations before it is the team's notes: the
+    decision, if there is one, and lines to write on, with no form, no check and no
+    signatures. The case of an own story prints both of its texts, the place
+    (`content.introduction`) and the situation (`content.scenario`), since the app
+    shows both.
 
     Every role is held in every team: the teacher's sheet says that in a team of
     three one student takes the Navigator and the Narrator (a different student
@@ -1147,7 +1168,8 @@ auto-lock, attaches listeners, mounts the attention queue into `#attn-panel`
 - **`sessions`** `where endTime == null`, plus `where teacherUid == uid` for
   non-admins. Each doc is a student's LA session; docs group into team cards keyed
   `teamName || doc id` (`updateGroup`). `_sessionBelongsToCurrentClass`
-  filters by identity first (classCode/classId), then by time with a 10-minute
+  checks the teacher and lesson code first. Where the code is missing, it uses
+  the class id, then time with a 10-minute
   clock-skew tolerance — so a lagging school tablet does not erase a present
   student and a concurrent second class does not leak in.
 - **`events`** ordered desc, limit 100, plus the teacherUid scope. Feeds the
@@ -1458,7 +1480,7 @@ Line numbers are `ar-app/hub.html` unless another file is named.
 | `customScenarios/{uid}__{id}` | editor load, hub overlay, dashboard scenario labels | editor save / reset, story publish, scene-builder wiring |
 | `customScenes/{cs__uid__…}` | scene-builder load/delete checks | scene save, delete, legacy retire |
 | `subjects/{id}` | SubjectsRegistry load | save, delete |
-| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` batch |
+| `paperProgress/{uid}__{specId}` | paper-grading load (legacy adopt); export (`fetchOwnedPaperProgress`, owner-scoped) | `mcPpSave` transaction |
 | `observer_codes/{uid}__{classId}__{teamId}__W#__S#` | Grading pane observer coding (`mcPpoLoad`); research export (owner-scoped) | `mcPpoSave` (whole-record `set`) |
 | `questionnaires`, `paper_micro_surveys` | exports only | — |
 | `pseudonymised_ids` | exports (`fetchIdCrosswalk`); the `T###` mint census reads the retired team ids (`PseudonymisedIds.highestRetiredTeamNum`) | `team_T###` at mint (`PseudonymisedIds.mintTeamId`); its `retired` mark (`PseudonymisedIds.retireTeamId`, from `TeamManager.deleteTeam` and `stripMemberFromTeamCloud`) |

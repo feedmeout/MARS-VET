@@ -110,6 +110,10 @@
     </g>
   </g>
 
+  <!-- Low window behind the plant -->
+  <rect x="54" y="393" width="192" height="150" rx="5" fill="url(#co-window)" stroke="#1d3043" stroke-width="10"/>
+  <path d="M150 393v150 M54 450h192" stroke="#1d3043" stroke-width="8"/>
+
   <!-- HOTSPOT FOCUS: WALL OF LICENCE PLAQUES (16%,30% → 192,240) -->
   <ellipse cx="192" cy="245" rx="170" ry="140" fill="url(#co-glow)"/>
   <g>

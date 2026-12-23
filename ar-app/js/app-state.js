@@ -44,6 +44,57 @@
             return start > 0 && length > 0 && (now || Date.now()) >= start + length;
         },
 
+        // A research pin or a team still in an arm keeps the delivered story.
+        // The testing class's ready team is in an arm only to have one to try:
+        // there a teacher tries a story of their own.
+        usesReadyStories: function (name, classId, owner) {
+            if (!name) return false;
+            var assigned = value => /^(AR|PAPER)_/.test(value);
+            try {
+                var pins = typeof getConditionAssignments === 'function' ? getConditionAssignments()
+                    : JSON.parse(localStorage.getItem('marsvet-condition-assignments') || '{}');
+                var pin = pins && pins[name];
+                var storedOwner = localStorage.getItem('marsvet-classes-owner-uid');
+                if ((!owner || !storedOwner || storedOwner === owner) &&
+                    assigned(typeof pin === 'string' ? pin : pin?.condition)) return true;
+            } catch (e) { /* look for a team assignment */ }
+            try {
+                if (!classId || !window.TeamManager) return false;
+                return window.TeamManager.getAllTeams(classId).some(team => team &&
+                    team.code !== (window.TeamManager.TEST_TEAM_CODE || 'MARS-1234') &&
+                    (!owner || !team.createdBy || team.createdBy === owner) && assigned(team.condition));
+            } catch (e) { return false; }
+        },
+
+        // A delayed pause or unlock must never reopen an ended lesson.
+        changeLesson: function (db, session, fields) {
+            var ref = db.collection('classSessions').doc(session.sessionId);
+            var expected = session.state;
+            var lockedAt = session.lockedAt;
+            var pauses = Number(session.pausedCount) || 0;
+            var sent = false;
+            return db.runTransaction(async function (tx) {
+                var snapshot = await tx.get(ref);
+                var live = snapshot.exists && snapshot.data();
+                // When the answer to a write is lost, Firestore runs this
+                // again: what it finds then is this very change.
+                if (sent && live && live.state === fields.state && live.endTime === fields.endTime &&
+                    (fields.state !== 'locked' || live.lockedAt === fields.lockedAt)) return;
+                // Every open page locks the lesson at its end: one of them is first.
+                if (fields.lockedReason === 'time-expired' && live && live.state === 'locked' &&
+                    AppState.lessonTimeIsUp(live)) return;
+                if (!live || live.state === 'ended' || (fields.state !== 'ended' && (
+                    live.state !== expected || live.lockedAt !== lockedAt ||
+                    (Number(live.pausedCount) || 0) !== pauses ||
+                    (fields.state === 'active' && (live.state !== 'locked' || AppState.lessonTimeIsUp(live))) ||
+                    (fields.state === 'locked' && live.state !== 'active') ||
+                    (fields.lockedReason === 'time-expired' && !AppState.lessonTimeIsUp(live))
+                ))) throw new Error('lesson-changed');
+                sent = true;
+                tx.update(ref, fields);
+            });
+        },
+
         /**
          * Set the currently selected class name.
          * No-op if the value is unchanged. Persists to localStorage and

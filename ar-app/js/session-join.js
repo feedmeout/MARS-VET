@@ -23,7 +23,7 @@
  * on-clock check.
  *
  * Stored shape (localStorage `marsvet-active-class-session`):
- *   { sessionId, classCode, scenarioId, className, teacherUid, joinedAt }
+ *   { sessionId, classCode, scenarioId, className, teacherUid, joinedAt, readyOnly? }
  *
  * `teacherUid` is the owning teacher's auth uid copied from the
  * classSessions doc. The analytics layer (la-module.js /
@@ -178,6 +178,7 @@
                 // fallback value and must not masquerade as a real uid.
                 teacherUid: (data.teacherId && data.teacherId !== 'unknown')
                     ? data.teacherId : null,
+                ...(data.readyOnly === true ? { readyOnly: true } : {}),
                 joinedAt: new Date().toISOString(),
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
@@ -277,6 +278,7 @@
                 // legacy fallback value and must not masquerade as a uid.
                 teacherUid: (data.teacherId && data.teacherId !== 'unknown')
                     ? data.teacherId : null,
+                ...(data.readyOnly === true ? { readyOnly: true } : {}),
                 joinedAt: new Date().toISOString(),
             };
             const prev = getActive();
@@ -284,6 +286,7 @@
                 prev.sessionId === session.sessionId &&
                 prev.classCode === session.classCode &&
                 prev.scenarioId === session.scenarioId &&
+                prev.readyOnly === session.readyOnly &&
                 prev.teacherUid === session.teacherUid) {
                 return;
             }

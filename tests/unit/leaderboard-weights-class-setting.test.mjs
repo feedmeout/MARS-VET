@@ -459,11 +459,11 @@ test('case 11: the teacher\'s board states the weights in force, and the CSV rec
         LB._aggregateTeamsFromSessions([run({ team: 'Plain', sessionId: 'p1' })], null, 'collaboration')
     ).concat([{ teamName: 'Paper', compositeScore: 61, rank: 2, breakdown: {}, progressDelta: null, sessionCount: 0, paper: true }]);
     const csv = (await LB.exportToCSV()).split('\n');
-    assert.equal(csv[0], 'Rank,Team Name,Composite Score,Word Count,Turn Balance,Info Sharing,Consensus Reached,'
-        + 'Hints Used,Professional Vocab Ratio,Progress Delta,Session Count,'
-        + 'Scoring Preset,Weight Word Count,Weight Turn Balance,Weight Info Sharing,Consensus Bonus');
-    assert.match(csv[1], /^1,Plain,\d+,.*,collaboration,25,30,30,15$/);
-    assert.match(csv[2], /^2,Paper,61,.*,,,,,$/, 'a paper entry has no weights to report');
+    assert.equal(csv[0], 'Rank,Team Name,Composite Score,Word Count Score (%),Turn Balance Score (%),Info Sharing Score (%),Consensus Reached,'
+        + 'Hints Used,Mean Professional Vocabulary (%),Progress Delta,Session Count,'
+        + 'Scoring Preset,Weight Word Count,Weight Turn Balance,Weight Info Sharing,Consensus Bonus,Score Basis');
+    assert.match(csv[1], /^1,Plain,\d+,.*,collaboration,25,30,30,15,Composite$/);
+    assert.match(csv[2], /^2,Paper,61,.*,,,,,Writing grade$/, 'a paper entry has no weights to report');
 });
 
 // ── the dashboard's publish ───────────────────────────────────────────────
@@ -673,8 +673,7 @@ test('case 14: the row offers three plainly named presets, lists their weights, 
         { value: 'writing', selected: false, text: 'Writing first' },
         { value: 'collaboration', selected: false, text: 'Collaboration first' },
     ]);
-    assert.equal(r.help, 'Leaderboard scoring How the team leaderboard weighs its three scored metrics, in points out '
-        + 'of 100: Standard: word count 35, turn balance 25, info sharing 25 '
+    assert.equal(r.help, 'Leaderboard scoring How the leaderboard splits 85 points between the three criteria: Standard: word count 35, turn balance 25, info sharing 25 '
         + 'Writing first: word count 45, turn balance 20, info sharing 20 '
         + 'Collaboration first: word count 25, turn balance 30, info sharing 30 '
         + 'Every option adds the same +15 for consensus. Students see the weights on their Performance Breakdown.');

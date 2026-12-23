@@ -3,22 +3,17 @@
  *
  * The page has exactly one feedback surface, `<div class="status" id="status">`, and it carries
  * role="status" aria-live="polite" aria-atomic="true". Everything written to it is audible: the
- * "N answers are missing — complete the highlighted items" prompt, the success confirmation, and
+ * count of answers to check and
  * the save-failure warning whose wording questionnaire-save-status.test.mjs pins precisely because
  * a participant must not leave believing a failed save was recorded.
  *
- * `markMissing()` flags the unanswered rows with a class whose only visual effect is a pale
- * background tint, so it also sets aria-invalid and moves focus to the first one; a blind
- * participant told that some items were "highlighted" must be able to find them.
+ * The questions and scales stay unchanged. After a submit attempt, each error has a
+ * description and the first affected control receives focus.
  *
  * The login pages have the same treatment (login-alert-announced.test.mjs), but the questionnaire
  * is covered neither by that test nor by the axe page list in tests/a11y/a11y.spec.mjs. It is a
  * T1/T2 psychometric instrument: a participant who cannot complete it is a lost wave, not a lost
  * click.
- *
- * The tint is still the only VISUAL marker, which is a use-of-colour question in its own right.
- * Adding an icon or a text label changes how a live instrument looks mid-study, which is a
- * study-design decision. Case 5 pins the precedent being matched.
  *
  * Run via:  cd tests && npm run test:unit
  */
@@ -83,8 +78,8 @@ test('case 3: clearing a previous pass removes the marker', () => {
 
 test('case 4: focus lands on the first missing item', () => {
     const { focused, items } = runMarkMissing(['Q3']);
-    assert.equal(focused, items.get('Q3'),
-        '"complete the highlighted items" must be followable, not just visible');
+    assert.equal(focused, items.get('Q3').field);
+    assert.equal(focused.getAttribute('aria-describedby'), 'error-Q3');
 });
 
 test('case 5: the login pages still show the pattern being matched', () => {
@@ -99,9 +94,20 @@ function runMarkMissing(missingCodes) {
     let focused = null;
     const mkItem = (code) => {
         const attrs = new Map();
+        const fieldAttrs = new Map();
+        const field = {
+            setAttribute: (k, v) => fieldAttrs.set(k, v),
+            getAttribute: k => fieldAttrs.get(k),
+            removeAttribute: k => fieldAttrs.delete(k),
+            focus() { focused = field; }
+        };
         const classes = new Set();
         const el = {
             code,
+            dataset: { code }, field,
+            querySelector: sel => sel === 'input, select' ? field : null,
+            querySelectorAll: () => [field],
+            appendChild(child) { this.error = child; },
             classList: {
                 add: (c) => classes.add(c),
                 remove: (c) => classes.delete(c),
@@ -124,7 +130,10 @@ function runMarkMissing(missingCodes) {
     for (const c of missingCodes) items.set(c, mkItem(c));
 
     const ctx = {
+        lang: 'en',
         document: {
+            getElementById: () => ({}),
+            createElement: () => ({}),
             querySelectorAll: (sel) => (sel === '.item.missing'
                 ? [...items.values()].filter((el) => el.classList.contains('missing'))
                 : []),

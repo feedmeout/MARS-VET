@@ -91,7 +91,7 @@ test('the hub opens as the teachers found it, beside a real session that keeps e
     await expect(page.locator('#mw-guide')).toContainText('a Tourism class in week 4 with a session running');
     await expect(page.locator('.mc-class-btn')).toHaveCount(1);
     await expect(page.locator('.mc-class-btn')).toContainText('Demo class (Tourism)');
-    await expect(page.locator('#attn-panel')).toContainText('All teams making progress');
+    await expect(page.locator('#attn-panel')).toContainText('No current alerts');
 
     await openDemoClass(page, 'Session');
     await expect(page.locator('#mc-detail-subtitle')).toContainText('Research ID: C90');
@@ -118,7 +118,7 @@ test('the alert raises Team C’s two cards, the hint reaches Team C only, and c
     await expect(page.locator('#mw-guide')).toContainText('say which team it is and send that team a hint');
     await openDemoClass(page, 'Session');
     const rail = page.locator('#attn-panel');
-    await expect(rail).toContainText('All teams making progress');
+    await expect(rail).toContainText('No current alerts');
 
     await page.click('#mw-alert');
     await expect(rail).toContainText('may be stuck');
@@ -133,7 +133,7 @@ test('the alert raises Team C’s two cards, the hint reaches Team C only, and c
     expect(hints.map((h) => [h.teamId, h.kind])).toEqual([['demo-team-C', 'location']]);
 
     await page.click('#mw-alert');
-    await expect(rail).toContainText('All teams making progress');
+    await expect(rail).toContainText('No current alerts');
     await expect(page.locator('#mw-alert')).toHaveText('Make a team need attention');
 });
 

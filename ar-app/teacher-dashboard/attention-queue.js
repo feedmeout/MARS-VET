@@ -233,10 +233,9 @@
         return session.state === 'active' || session.state === 'locked';
     }
 
-    // Locked, and the lesson's time has run out: over for every student, and
-    // Unlock would open nothing (AppState.lessonTimeIsUp). It waits for End.
+    // The clock ends the lesson even when the automatic lock is not saved.
     function timeRanOut(session, now) {
-        return !!session && session.state === 'locked' && !!window.AppState &&
+        return sessionIsLive(session) && !!window.AppState &&
             typeof window.AppState.lessonTimeIsUp === 'function' && window.AppState.lessonTimeIsUp(session, now);
     }
 
@@ -258,8 +257,8 @@
     // submissions by design (usually the auto-lock at time-up), so progress
     // signals (not-joined / team-stuck / idle-writer) are suppressed for it —
     // the one actionable card for a locked class is 'not-unlocked'.
-    function sessionIsOpen(session) {
-        return !!session && session.state === 'active';
+    function sessionIsOpen(session, now) {
+        return !!session && session.state === 'active' && !timeRanOut(session, now);
     }
 
     // Is the team in the PAPER arm? Signals derived from AR app
@@ -511,7 +510,7 @@
         // Active sessions only: once the session locks (auto-lock at
         // time-up included) nobody can meaningfully join any more, so an
         // empty slot stops being actionable.
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         var startedAt = new Date(session.startTime).getTime();
         var minutesSinceStart = Math.floor((now - startedAt) / 60000);
         if (minutesSinceStart < SESSION_START_GRACE_MIN) return [];
@@ -556,7 +555,7 @@
     function evalTeamStuck(session, teams, now) {
         // Active sessions only: a locked session cannot advance by design,
         // and the 'not-unlocked' card already owns that condition.
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         // A team is stuck when NOTHING has come from it for a while: no
         // event of any kind (a clue opened, a piece shared, a station
         // entered), no change to its Recorder's draft, no help request, no
@@ -622,7 +621,7 @@
     function evalIdleWriter(session, teams, now) {
         // Active sessions only — a locked session blocks submitting, so
         // nudging the Recorder to keep typing would contradict the lock.
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         // The Recorder's live draft (teamDrafts) updates every few seconds
         // while they type (app.js _publishDraft: a 2.5 s pause, at most 10 s
         // apart) and is overwritten with submitted:true on submission —
@@ -681,7 +680,7 @@
     // telemetry and would read as silent all lesson — an attention bias by
     // study arm. No rule loaded means no card, not a guess.
     function evalCollabDropping(session, teams, now) {
-        if (!sessionIsOpen(session)) return [];
+        if (!sessionIsOpen(session, now)) return [];
         var CTr = window.MARSVET_CollabTrend;
         if (!CTr || typeof CTr.assess !== 'function') return [];
         var sinceMs = new Date(session.startTime).getTime();
@@ -867,7 +866,7 @@
             who: session.className,
             tokens: { scenario: session.scenarioId || '', minutes: String(minsLocked) },
             agoMin: minsLocked,
-            meta: { scenarioId: session.scenarioId || '', className: session.className },
+            meta: { scenarioId: session.scenarioId || '', className: session.className, sessionId: session.sessionId, lockedAt: session.lockedAt },
         }];
     }
 
@@ -912,7 +911,7 @@
         // state, and whatever other classes' students are doing.
         state.sessionCurrent = isSessionCurrent(
             session, latestStudentSignalMs(session, teams), now);
-        if (!state.sessionCurrent) {
+        if (!state.sessionCurrent || timeRanOut(session, now)) {
             state.signals = [];
             return;
         }
@@ -989,7 +988,7 @@
         // And a third state that is not calm at all. The panel keyed
         // its empty state on the FILTERED count, so a teacher who had tapped
         // High and left it there (the control has no reset and persists for
-        // the life of the page) was told "All teams making progress - nothing
+        // the life of the page) was told "No current alerts - nothing
         // needs attention right now" while medium and low cards sat behind the
         // filter. The one surface whose job is to say who needs help was
         // actively reporting the opposite.
@@ -1010,13 +1009,13 @@
         } else if (silence === 'over') {
             title = lang === 'el' ? 'Ο χρόνος τελείωσε' : 'Time is up';
             body = lang === 'el'
-                ? 'Οι αναφορές που έγραφαν οι ομάδες στην εφαρμογή στάλθηκαν όπως ήταν. Το μάθημα κλείνει με το «Τέλος».'
-                : 'The reports the teams were writing in the app were sent as they stood. End closes the session.';
+                ? 'Η εφαρμογή προσπαθεί να στείλει τις ημιτελείς αναφορές. Ελέγξτε ποιες λάβατε και πατήστε «Τέλος» για να κλείσετε το μάθημα.'
+                : 'The app tries to send unfinished reports. Check which reports you received, then select End to close the session.';
         } else if (live) {
-            title = lang === 'el' ? 'Όλες οι ομάδες προχωρούν' : 'All teams making progress';
+            title = lang === 'el' ? 'Δεν υπάρχουν ενεργές ειδοποιήσεις' : 'No current alerts';
             body = lang === 'el'
-                ? 'Τίποτα δεν χρειάζεται την προσοχή σας αυτή τη στιγμή. Συνεχίστε να παρακολουθείτε την τάξη.'
-                : 'Nothing needs attention right now. Continue monitoring the class.';
+                ? 'Συνεχίστε να παρακολουθείτε τις ομάδες όσο δουλεύουν. Οι ειδοποιήσεις που έχετε κλείσει δεν εμφανίζονται.'
+                : 'Keep checking on the teams as they work. Dismissed alerts are hidden.';
         } else {
             title = lang === 'el' ? 'Κανένα μάθημα σε εξέλιξη' : 'No active session';
             body = lang === 'el'
@@ -1295,7 +1294,8 @@
         }
 
         if (restore) {
-            const again = state.mountEl.querySelector(restore);
+            const again = state.mountEl.querySelector(restore) ||
+                state.mountEl.querySelector('[data-attn-filter][aria-pressed="true"]');
             if (again && typeof again.focus === 'function') {
                 try { again.focus(); } catch (_) { /* focus is best-effort */ }
             }
@@ -1395,7 +1395,7 @@
         var nextTeamKey = nextId ? teamScopeKey(session) : null;
         if (nextId === state.subscribedSessionId &&
             nextTeamKey === state.subscribedTeamKey) return;
-        unsubscribeAll();
+        unsubscribeAll(state.subscribedSessionId && nextId !== state.subscribedSessionId);
         state.subscribedSessionId = nextId;
         state.subscribedTeamKey = nextTeamKey;
         if (nextId) subscribeAll();
@@ -1463,12 +1463,14 @@
      * cannot wipe an earlier one.
      */
     function subscribeByTeam(db, collection, chunks, mapDoc, onCache) {
+        var listeners = state.unsubFns;
         var slices = chunks.map(function () { return []; });
         chunks.forEach(function (chunk, i) {
             try {
                 var unsub = db.collection(collection)
                     .where('teamId', 'in', chunk)
                     .onSnapshot(function (snap) {
+                        if (listeners !== state.unsubFns) return;
                         var rows = [];
                         keepVisible(snap).forEach(function (doc) { rows.push(mapDoc(doc)); });
                         slices[i] = rows;
@@ -1828,30 +1830,12 @@
                 return;
 
             case 'unlock-now':
-                // The time ran out while the card was on screen: it goes, and
-                // the panel says so.
-                if (timeRanOut(getCurrentSession(), Date.now())) { refresh(); return; }
-                // Re-points the live session to ACTIVE so students can submit
-                // again. On hub.html, unlockClassSession() is the same global
-                // the hub's own Unlock button calls (it clears state+lockedAt
-                // locally and in classSessions/{id}); the card clears on the
-                // refresh chained after it persists. On the standalone
-                // dashboard page that global doesn't exist, so perform the
-                // same update directly against classSessions + the shared
-                // local session record.
-                //
-                // The toast must not fire synchronously, BEFORE the
-                // write is attempted. unlockClassSession resolves a boolean to
-                // key off; otherwise a
-                // teacher on the Teams sub-tab who tapped Unlock would read
-                // "Unlocked" while the class stayed frozen: the hub's honest
-                // failure line goes to #mc-session-message, inside the Session
-                // sub-tab, which is display:none from here and not in the DOM
-                // at all until that sub-tab has been rendered once. The hub
-                // returns a boolean and the handler waits for it.
+                var paused = getCurrentSession();
+                if (!paused || paused.state !== 'locked' || timeRanOut(paused, Date.now()) ||
+                    paused.sessionId !== meta.sessionId || paused.lockedAt !== meta.lockedAt) { refresh(); return; }
                 if (typeof window.unlockClassSession === 'function') {
                     try {
-                        Promise.resolve(window.unlockClassSession())
+                        Promise.resolve(window.unlockClassSession(paused))
                             .catch(function () { return false; })
                             .then(function (ok) {
                                 refresh();
@@ -1867,31 +1851,12 @@
                     } catch (_) { stubbed(actionId); }
                     return;
                 }
-                var uSession = getCurrentSession();
-                var uDb = getDb();
-                if (!uSession || !uSession.sessionId || !uDb) { stubbed(actionId); return; }
-                var lockedAtClear = null;
-                try {
-                    if (window.firebase && firebase.firestore && firebase.firestore.FieldValue) {
-                        lockedAtClear = firebase.firestore.FieldValue.delete();
-                    }
-                } catch (_) {}
-                uDb.collection('classSessions').doc(uSession.sessionId).update({
-                    state: 'active',
-                    lockedAt: lockedAtClear,
-                }).then(function () {
-                    try {
-                        uSession.state = 'active';
-                        delete uSession.lockedAt;
-                        delete uSession.lockedAtMs;
-                        localStorage.setItem('marsvet-active-session', JSON.stringify(uSession));
-                    } catch (_) {}
+                var page = window.Dashboard;
+                if (!page || !page.classSession || page.classSession.sessionId !== paused.sessionId ||
+                    page.classSession.lockedAt !== paused.lockedAt) { refresh(); return; }
+                page.unlockCurrentSession().then(function (ok) {
                     refresh();
-                    toast(lang === 'el' ? 'Ξεκλειδώθηκε' : 'Unlocked');
-                }).catch(function () {
-                    // Was stubbed(), which says the action is
-                    // unavailable. It was available; the write failed, and the
-                    // session is still locked. Say that instead.
+                    if (ok) { toast(lang === 'el' ? 'Ξεκλειδώθηκε' : 'Unlocked'); return; }
                     toast(lang === 'el'
                         ? 'ΔΕΝ ξεκλειδώθηκε — οι μαθητές ακόμη δεν μπορούν να στείλουν. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.'
                         : 'NOT unlocked — students still cannot submit. Check your connection and try again.',
@@ -1907,6 +1872,8 @@
     // ─── Firestore listeners (live caches) ────────────────────────────────
 
     function subscribeAll() {
+        // Each set of listeners has its own list, including while sign-in finishes.
+        var listeners = state.unsubFns;
         var db = getDb();
         if (!db) return;
 
@@ -1922,6 +1889,7 @@
                 .where('classCode', '==', session.classCode || '__none__')
                 .where('teacherUid', '==', authUid() || '__none__')
                 .onSnapshot(function (snap) {
+                    if (listeners !== state.unsubFns) return;
                     caches.helpRequests = [];
                     keepVisible(snap).forEach(function (doc) {
                         var d = doc.data() || {};
@@ -1953,6 +1921,7 @@
                 .where('teacherUid', '==', authUid() || '__none__')
                 .where('timestamp', '>=', new Date(sessionStartMs).toISOString())
                 .onSnapshot(function (snap) {
+                    if (listeners !== state.unsubFns) return;
                     caches.permissionErrors = [];
                     keepVisible(snap).forEach(function (doc) {
                         var d = doc.data() || {};
@@ -1996,6 +1965,10 @@
         // No teams resolved means no listener at all, not an unscoped one:
         // an empty cache is the honest answer, and an unscoped listener would
         // read the whole deployment to say the same thing.
+        // A team's report from a different story can arrive after the new lesson starts.
+        function sameStory(row) {
+            return !session.scenarioId || !row.scenarioId || row.scenarioId === session.scenarioId;
+        }
         var teamChunks = chunkTeamIds(teamIdsFor(session));
 
         // pendingSubmissions — drives idle-writer + submission-flagged.
@@ -2021,7 +1994,7 @@
                 finalizedAt: d.finalizedAt,
                 finalizedAtMs: finalizedAtMs,
             };
-        }, function (rows) { caches.submissions = rows; });
+        }, function (rows) { caches.submissions = rows.filter(sameStory); });
 
         // teamDrafts — the Recorder's live draft channel (app.js
         // _publishDraft writes { teamId, scenarioId, text, updatedAt } after
@@ -2062,7 +2035,7 @@
                 updatedAtMs: (typeof d.updatedAt === 'number') ? d.updatedAt : null,
             };
         }, function (rows) {
-            caches.teamDrafts = rows;
+            caches.teamDrafts = rows.filter(sameStory);
             state.draftsLoaded = true;
             // The live dashboard's cards read the drafts (getTeamDrafts).
             try {
@@ -2078,7 +2051,7 @@
         // query would be denied outright.
         state.eventsLoaded = false;
         waitForTeacherScope(function (scope) {
-            if (!state.mountEl) return; // unmounted while waiting
+            if (!state.mountEl || listeners !== state.unsubFns) return;
             try {
                 var sinceIso = new Date(now() - 60 * 60 * 1000).toISOString();
                 var evtQuery = db.collection('events');
@@ -2088,6 +2061,7 @@
                 var unsubEvts = evtQuery
                     .where('timestamp', '>=', sinceIso)
                     .onSnapshot(function (snap) {
+                        if (listeners !== state.unsubFns) return;
                         state.eventsLoaded = true;
                         caches.recentEvents = [];
                         var sessionTeams = {};
@@ -2098,6 +2072,7 @@
                             // students — record it (with its team, when the
                             // event names one) for client_errors attribution,
                             // BEFORE the team guard below drops team-less docs.
+                            if (d.classSessionId && session.sessionId && d.classSessionId !== session.sessionId) return;
                             if (d.sessionId) {
                                 sessionTeams[d.sessionId] = d.teamId ||
                                     (d.data && (d.data.teamId || d.data.team_id)) ||
@@ -2155,7 +2130,17 @@
 
     function now() { return Date.now(); }
 
-    function unsubscribeAll() {
+    function unsubscribeAll(clearLesson) {
+        if (clearLesson) {
+            state.signals = [];
+            state.lastTeamHydrateAt = 0;
+            caches.helpRequests = [];
+            caches.permissionErrors = [];
+            caches.recentEvents = [];
+            caches.teamDrafts = [];
+            caches.submissions = [];
+            caches.sessionTeams = {};
+        }
         state.unsubFns.forEach(function (fn) {
             try { fn(); } catch (_) {}
         });
@@ -2227,7 +2212,7 @@
                 clearInterval(state.pollHandle);
                 state.pollHandle = null;
             }
-            unsubscribeAll();
+            unsubscribeAll(true);
             if (state.mountEl) {
                 state.mountEl.removeEventListener('click', onClick);
                 state.mountEl.innerHTML = '';

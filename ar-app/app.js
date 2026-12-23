@@ -148,34 +148,41 @@ const ConsentManager = {
     },
 
     /**
-     * Remove the CURRENT student's entries from the two shared offline buffers,
-     * leaving their classmates' alone. Called by revokeConsent BEFORE the
-     * sweep (which now preserves both keys wholesale) and before the sweep
-     * deletes marsvet-participant-id, which is what the ownership test reads.
+     * Remove the student's queued work before the sweep drops their ids.
+     * Return the analytics key only if it holds other participants' rows.
      * @private
      */
     _dropOwnEntriesFromSharedQueues() {
         const mine = this._deviceResearchIds();
+        const otherParticipant = (entry) => {
+            const id = entry?.data?.participantId;
+            return mine.size > 0 && typeof id === 'string' && id.trim() !== '' && !mine.has(id.trim());
+        };
+        const service = window.FirebaseService;
+        if (service && Array.isArray(service.offlineQueue)) {
+            // Pending saves can fail during cache cleanup, before the page reloads.
+            service.keepAfterErasure = otherParticipant;
+            service.offlineQueue = service.offlineQueue.filter(otherParticipant);
+        }
         // Nothing to match on. Dropping the queues anyway would take the
         // classmates' answers with them, which the method exists to prevent.
         if (mine.size === 0) return;
-        const owns = (entry) => !!entry && typeof entry === 'object' &&
-            mine.has(entry.studentId);
-        const filter = (key) => {
+        const filter = (key, keep = (entry) => !mine.has(entry?.studentId)) => {
             try {
                 const raw = localStorage.getItem(key);
                 if (!raw) return;
                 const arr = JSON.parse(raw);
                 if (!Array.isArray(arr)) return;
-                const kept = arr.filter((entry) => !owns(entry));
-                if (kept.length === arr.length) return;
-                localStorage.setItem(key, JSON.stringify(kept));
-            } catch (e) { /* a queue we cannot parse is one we must not destroy */ }
+                const kept = arr.filter(keep);
+                if (kept.length !== arr.length) localStorage.setItem(key, JSON.stringify(kept));
+                if (kept.length) return key;
+            } catch (e) { /* only a confirmed filter can spare the analytics queue */ }
         };
         // Both queues name the field `studentId`; see _deviceResearchIds for
         // why the VALUES differ between them.
         filter('marsvet_questionnaire_queue');
         filter('marsvet-paper-micro-surveys');
+        return filter('marsvet-fb-offline-queue', otherParticipant);
     },
 
     /**
@@ -306,26 +313,11 @@ const ConsentManager = {
             // device-handover sweep for the same reason; that sweep stays separate on
             // purpose (it clears the consent record, the withdrawal sweep keeps it), so
             // the key is listed in both.
-            // Two shared buffers that hold other students' only copy.
-            //
-            // The sweep below matches ^marsvet, which takes
-            // marsvet_questionnaire_queue (a T1/T2/T3 wave submitted on dropped
-            // wifi lives ONLY here until it flushes) and
-            // marsvet-paper-micro-surveys (whose own header says "localStorage
-            // is the RECORD: if that write fails the answer does not exist
-            // anywhere"). Both are arrays spanning STUDENTS on a shared
-            // classroom tablet, so one student's "delete my data" must not destroy
-            // another student's un-transmitted S-FLCAS / WTC answers.
-            // firebase-config.js's device-handover sweep preserves the same two keys.
-            //
-            // Preserved but FILTERED, not blanket-kept: every entry carries its
-            // own author, so the withdrawing student's entries still go and their
-            // classmates' stay. marsvet-fb-offline-
-            // queue is deliberately NOT preserved: that is the withdrawing student's own
-            // analytics awaiting retry, and deleting it is the point.
-            this._dropOwnEntriesFromSharedQueues();
+            // Sign-out keeps classmates' unsent answers, sessions and events.
+            const otherAnalytics = this._dropOwnEntriesFromSharedQueues();
             const preserve = new Set([this.STORAGE_KEY, this.GUEST_MODE_KEY, 'marsvet-erasure-queue',
                 'marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys', 'marsvet_consent_sync']);
+            if (otherAnalytics) preserve.add(otherAnalytics);
             Object.keys(localStorage).forEach((k) => {
                 if (preserve.has(k)) return;
                 // Match every app-owned prefix. NOTE the bare `mvet:` family
@@ -440,16 +432,8 @@ function acceptConsent() {
         }
     }
 
-    // Hide consent screen, show landing screen
-    document.getElementById('consent-screen').classList.remove('active');
-    document.getElementById('landing-screen').classList.add('active');
-
-    // Update consent management UI
+    window.app.showScreen('landing-screen');
     updateConsentManagementUI();
-
-    // Consent granted → no longer a guest: restore the roster-placement copy
-    // and re-gate Start on a verified team.
-    if (window.app) window.app.refreshGuestLandingState();
 
     // first-time student tour. Fire it after the landing
     // screen is in the DOM and visible. maybeStartTour gates on the
@@ -680,14 +664,8 @@ async function declineConsent() {
             window.FirebaseService.guestMode = true;
         }
 
-        // Proceed to landing screen
-        document.getElementById('consent-screen').classList.remove('active');
-        document.getElementById('landing-screen').classList.add('active');
-
-        // Guest solo path: guests are untracked solo users and are never
-        // rostered, so swap the "your teacher will add you to a team" promise
-        // for honest guest copy and let Start work without a team.
-        if (window.app) window.app.refreshGuestLandingState();
+        window.app.showScreen('landing-screen');
+        updateConsentManagementUI();
     }
 }
 
@@ -877,8 +855,7 @@ function handleGrantConsent() {
     // Show consent screen. Clear the pre-paint guard set in index.html's
     // <head>, or the screen we are deliberately re-showing stays display:none.
     document.documentElement.classList.remove('consent-already-given');
-    document.getElementById('landing-screen').classList.remove('active');
-    document.getElementById('consent-screen').classList.add('active');
+    window.app.showScreen('consent-screen');
     ConsentManager.initConsentScreen();
 }
 
@@ -1930,6 +1907,17 @@ class MARSVETApp {
         } catch (e) {}
         if (liveNow) {
             this._cacheActiveSession(liveNow); // remember for offline/blip tolerance
+            const previousLesson = this._liveSession?.sessionId || window.SessionJoin?.getActive?.()?.sessionId;
+            if (previousLesson && previousLesson !== liveNow.sessionId) {
+                this._endPhaseLog('new lesson');
+                this.locationStartTime = this.sessionStartTime = null;
+                this._clearStationClock();
+            }
+            // Close under the old class link, even when the story repeats.
+            try {
+                if (window.LA?.isActive && window.LA._classSessionId !== liveNow.sessionId &&
+                    this._liveSession?.sessionId !== liveNow.sessionId) window.LA.endSession();
+            } catch (e) { /* admission still goes ahead */ }
             // Write the class-session linkage the code-entry UI wrote
             // (localStorage marsvet-active-class-session).
             // Everything that attributes research data to the owning teacher
@@ -2212,6 +2200,13 @@ class MARSVETApp {
             try {
                 const raw = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]');
                 if (Array.isArray(raw)) done = raw;
+                // Revision counts the student's weeks across roster changes.
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (!key || !key.startsWith('marsvet-completed-scenarios-')) continue;
+                    const previous = JSON.parse(localStorage.getItem(key));
+                    if (Array.isArray(previous)) done.push(...previous);
+                }
             } catch (e) { return false; }
             if (done.length === 0) return false;
             const finished = new Set(done);
@@ -3041,7 +3036,7 @@ class MARSVETApp {
         // actually on emitted no phase_complete and no location_phase_summary
         // at all. That is precisely the team the timing data is most
         // interesting for: the one that ran out of time.
-        this._endPhaseLog('session locked');
+        this._endPhaseLog('session locked', this._isPausedLock(lockedDoc));
         try { if (window.SessionTimer) window.SessionTimer.stop(); } catch (e) {}
         // A review still open (a pause: nothing is captured) is closed as
         // "keep editing" before the session page hides it: hidden, it never
@@ -3434,6 +3429,8 @@ class MARSVETApp {
             this._rosterWatchUnsub = firebase.firestore().collection('teams')
                 .where('roster', 'array-contains', email)
                 .onSnapshot(
+                    // An unchanged cached roster becomes authoritative on a metadata-only update.
+                    { includeMetadataChanges: true },
                     (snap) => this._onRosterSnapshot(snap, email),
                     (err) => {
                         // Transient failure (offline blip, auth token not yet
@@ -4333,6 +4330,8 @@ class MARSVETApp {
             if (!movedHere && !takenHere) return;
             this._cancelSubmitReview?.();
             try { this._flushDraftAutosave(); } catch (e) { /* the copy stays as last saved */ }
+            this._endPhaseLog('role changed');
+            try { window.LA?.endSession?.(); } catch (e) { /* still leave the lesson */ }
             try { if (window.SessionTimer && typeof window.SessionTimer.stop === 'function') window.SessionTimer.stop(); } catch (e) {}
             try { this._teardownLiveSession(); } catch (e) {}
             this._inLiveScenario = false;
@@ -4555,6 +4554,7 @@ class MARSVETApp {
             // pick provisionally and let the Start-button finalize retry it —
             // blocking the student on infrastructure would be worse.
             this._pendingRoleClaim = role;
+            this._claimRefused = !!(err && err.code === 'permission-denied');
             this.currentRole = role; this._roleClaimWeek = this.getCurrentWeek(); this.updateStartButton();
             return true;
         }
@@ -4568,26 +4568,23 @@ class MARSVETApp {
         if (!this._roleCoordRef && this.teamId && this.studentId && this._getDb()) {
             try { await this._initRoleCoordination(); } catch (e) { /* degrade below */ }
         }
-        if (!this._roleCoordRef && this._roleCoordWaiting) {
-            // The week not verified (_waitForRoleWeek): the role the device
-            // holds from the week's record may start; a pick held on the
-            // device since, or a role from another week, waits for the record.
-            if (this._pendingRoleClaim || Number(this._roleClaimWeek) !== this.getCurrentWeek()) {
-                this._roleToast(window.i18nT('onboard.role.waitingWeekStart',
-                    'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.'));
-                return false;
-            }
+        if (this._roleCoordRef) {
+            if (!this.currentRole) return false;
+            // Start confirms a claim without moving one held in another tab.
+            const ok = await this._claimRole(this.currentRole, false, { keepHeld: true });
+            // A failed save keeps the pick in the list. Only a role already
+            // held in this week's record can open a cached lesson offline.
+            // A save the server refuses is not a lost connection: pressing
+            // Start again would not help, so the student goes in.
+            if (!ok || !this._pendingRoleClaim || this._claimRefused
+                || this._heldClaimRole() === this.currentRole) return ok;
+        } else if (!this._roleCoordWaiting ||
+                   (!this._pendingRoleClaim && Number(this._roleClaimWeek) === this.getCurrentWeek())) {
             return !!this.currentRole;
         }
-        if (!this._roleCoordRef) return !!this.currentRole;   // no Firebase — legacy free pick
-        if (!this.currentRole) return false;   // init's retro-claim rejected the pick
-        // Start confirms the role the record holds; it never moves the claim.
-        // A tab still showing a role the student has since left in another tab
-        // (or on another device) was let in under it, and one student entered
-        // as two roles with both roles' private clues (Codex QA on 81b3c3d). A
-        // role the record holds for nobody else, with nothing held by the
-        // student, is still claimed: a pick whose save failed is retried here.
-        return this._claimRole(this.currentRole, false, { keepHeld: true });
+        this._roleToast(window.i18nT('onboard.role.waitingWeekStart',
+            'Your class cannot be reached yet, so your role cannot be checked. Press Start again when the connection is back.'));
+        return false;
     }
 
     /**
@@ -5044,6 +5041,14 @@ class MARSVETApp {
             }
         } catch (e) {}
         try { this._teardownLiveSession(); } catch (e) {}
+        try { this._teamShareUnsub?.(); } catch (e) {}
+        this._endPhaseLog?.('team changed');
+        try { window.LA?.endSession?.(); } catch (e) { /* the next team resumes on entry */ }
+        this._moveTeamReports?.(true);
+        this._liveSession = null;
+        this.currentScenario = null;
+        this._clearActiveScenario?.();
+        try { window.SessionTimer?.stop?.(); } catch (e) {}
         this.teamId = null;
         this.teamName = null;
         this.teamCode = null;
@@ -5055,12 +5060,11 @@ class MARSVETApp {
         // next team's own (teamId-keyed) override is read fresh from storage.
         this._scaffoldOverride = null;
         this._inLiveScenario = false;
+        window.ConditionSystem?.forgetOtherTeam?.(null);   // the study arm goes with the team
         try { localStorage.removeItem('marsvet-team'); } catch (e) {}
         try { localStorage.removeItem('marsvet-team-name'); } catch (e) {}
         try { localStorage.removeItem('marsvet-live-cache'); } catch (e) {}
-        // The student is off the team whose lesson ended, so that ending is no
-        // longer about them — and the team they are placed on next may be
-        // mid-lesson. Dropped alongside the cache, for the same reason.
+        // The next team may still be in class.
         this._clearLiveSessionEnded();
         this._endHandedIn();
         try {
@@ -5079,6 +5083,38 @@ class MARSVETApp {
             const em = (live && live.email) ? live.email.trim().toLowerCase() : null;
             if (em) this._armRosterWatch(em);
         } catch (e) { /* the recheck ladder re-arms when auth resolves */ }
+    }
+
+    // Keep the active copy where progress reads it. Only this team can resume it.
+    _moveTeamReports(leaving) {
+        if (!this.teamId) return;
+        if (leaving) {
+            try { this._flushDraftAutosave(); } catch (e) {}
+            try { this._cancelDraftPublish(); } catch (e) {}
+            if (this._teamDraftComing) this._teamDraftComing.words = false;
+            this._teamDraftComing = null;
+            this._pendingSubmissions?.forEach(p => p.clear());
+            this._localFallbackUndo?.forEach(p => p.strip?.dispose?.());
+            this._localFallbackUndo?.clear();
+            this.responses = {};
+            this._teamReportsSent?.clear();
+            this._teamReportsFinal?.clear();
+            this._submittedLocations?.clear();
+            this._responseTimes = null;
+            this._writingAnalyticsCommitted = null;
+        }
+        for (const key of ['marsvet-responses', 'marsvet-response-times', 'marsvet-writing-committed',
+            'marsvet-completed-scenarios']) {
+            const held = key + '-' + this.teamId;
+            try {
+                const raw = localStorage.getItem(leaving ? key : held);
+                if (!raw) continue;
+                if (leaving) localStorage.removeItem(key);
+                localStorage.setItem(leaving ? held : key, raw);
+                if (!leaving) localStorage.removeItem(held);
+                if (!leaving && key === 'marsvet-responses') this.responses = JSON.parse(raw) || {};
+            } catch (e) { /* the team copy still serves recovery */ }
+        }
     }
 
     showScreen(screenId) {
@@ -5219,7 +5255,7 @@ class MARSVETApp {
                     document.querySelectorAll('[role="dialog"][aria-modal="true"]'),
                     (dlg) => dlg.getClientRects().length > 0);
                 if (openModal) return;
-                const target = el.querySelector('h1, h2, h3') || el;
+                const target = el.querySelector(wanted === 'landing-screen' ? 'h2' : 'h1, h2, h3') || el;
                 if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
                 // preventScroll keeps the deliberate scrollTo(0, 0) above.
                 try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
@@ -5583,9 +5619,12 @@ class MARSVETApp {
     // (solo / offline fallback clock) re-opens the scene directly; otherwise
     // re-enter through the live-session gate, which drops the student back
     // into the teacher's running scenario on the shared clock.
-    _resumeSavedScenario() {
+    async _resumeSavedScenario() {
+        if (this._claimPending != null || (this._pendingRoleClaim && !(await this._finalizeRoleClaim()))) return;
         const saved = this._readActiveScenario();
         if (!saved) { this._renderResumeBanner(); return; }
+        // The scene viewer reads the saved role before the one in its address.
+        if (this.teamId && this.currentRole) this.saveTeamData();
         if (this._isSessionActive()) {
             this._whenScenarioHere(saved.scenarioId, () => {
                 try {
@@ -5619,6 +5658,7 @@ class MARSVETApp {
             this.teamName = data.teamName || '';
             this.teamCode = data.teamCode || '';
             this.teamId = data.teamId || null;
+            if (this.teamId) window.ConditionSystem?.forgetOtherTeam?.(this.teamId);
             this.teamVerified = data.teamVerified || false;
             this.isCaptain = data.isCaptain || false;
             this.currentRole = data.role || '';
@@ -6274,41 +6314,36 @@ class MARSVETApp {
     }
 
     _onPendingSubmissionAppeared(docId, data, meta) {
+        // A server timestamp is null on the writer's unconfirmed local copy.
+        if (data.recordedAt === null) return;
+        window.LA?.reportSession?.(data, true);
         // The station's report is sent, whoever sent it: its phase notices
         // stop on this device too. Display only, before any early return.
         if (typeof this._noteTeamReportSent === 'function') this._noteTeamReportSent(data, true);
         if (!window.MarsStates || typeof window.MarsStates.renderUndoStrip !== 'function') return;
-        // A doc the device already committed via the LOCAL fallback:
-        // its optimistic echo (hard-offline) or late server ack (timeout
-        // ordering) must not stack a second, transaction-driven strip over
-        // the live local one — that strip's Undo cannot transact offline and
-        // its countdown parks at 0s forever.
-        if (this._localFallbackDocIds && this._localFallbackDocIds.has(docId)) return;
+        // The local strip owns Undo. The server timestamp starts the commit
+        // timer even when no other teammate has the report open.
+        let local = this._localFallbackDocIds?.has(docId);
+        const own = this._localFallbackUndo?.get(docId);
+        if (local && own && (own.version !== data.version || data.recorderStudentId !== this.studentId)) {
+            // The new writer's report replaces this phone's local echo.
+            own.strip?.dispose?.();
+            this._localFallbackUndo.delete(docId);
+            this._localFallbackDocIds.delete(docId);
+            local = false;
+        }
+        if (local && !data.recordedAt) return;
         // Ignore echoes of the same version only.
         this._pendingSubmissions = this._pendingSubmissions || new Map();
         const previous = this._pendingSubmissions.get(docId);
         if (previous && previous.version === data.version) return;
         if (previous) previous.clear();
-        // Deadlines must not compare the RECORDER's clock against the LOCAL
-        // device's. For a LIVE arrival (fresh submit; arrival ≈ write time)
-        // schedule the full window RELATIVE to now — immune to absolute
-        // skew (a device >30s ahead would see pendingUntilMs as
-        // already past and commit instantly, destroying the team's undo
-        // window). For an initial-snapshot doc (reload mid-window) anchor to
-        // the doc's SERVER timestamp when present; the recorder's own
-        // latency-compensated echo has recordedAt still null and falls back
-        // to pendingUntilMs, which is self-consistent there (same clock).
-        const windowMs = (window.SessionLock && window.SessionLock.PENDING_WINDOW_MS) || 30000;
-        const isLive = !!(meta && meta.isLive);
-        const anchoredDeadline = (data.recordedAt && typeof data.recordedAt.toMillis === 'function')
-            ? data.recordedAt.toMillis() + windowMs
-            : data.pendingUntilMs;
-        const remainingMs = isLive
-            ? windowMs
-            : Math.max(0, (typeof anchoredDeadline === 'number' ? anchoredDeadline : Date.now()) - Date.now());
+        if (local) this._localFallbackUndo?.get(docId)?.strip?.confirm?.();
+        // Use the same time as the listener's close-tab recovery.
+        const remainingMs = meta?.remainingMs ?? window.SessionLock?.PENDING_WINDOW_MS ?? 30000;
         const stripUntil = Date.now() + remainingMs;
         const here = this._pendingDocIsForCurrentLocation(data);
-        const pending = { version: data.version };
+        const pending = { version: data.version, local };
         pending.renderStrip = () => window.MarsStates.renderUndoStrip({
             // WHOSE submission the doc holds, and whether it is MINE.
             //
@@ -6344,13 +6379,23 @@ class MARSVETApp {
         const roleKey = (this.currentRole || '').toLowerCase();
         const jitter = Object.prototype.hasOwnProperty.call(roleJitter, roleKey) ? roleJitter[roleKey] : 200;
         const delay = remainingMs + jitter;
-        pending.timer = setTimeout(() => {
+        let retryMs = 5000;
+        const commit = async () => {
             pending.timer = null;
             if (this._pendingSubmissions.get(docId) !== pending) return; // doc replaced or removed
+            if (local && !this._localFallbackDocIds?.has(docId)) return;
             if (window.SessionLock && typeof window.SessionLock.commitSubmission === 'function') {
-                window.SessionLock.commitSubmission(docId, pending.version);
+                const result = await window.SessionLock.commitSubmission(docId, pending.version);
+                // Transactions do not queue offline. An unchanged report
+                // produces no new snapshot on reconnect.
+                if (['unavailable', 'deadline-exceeded'].includes(result?.error?.code) &&
+                    this._pendingSubmissions.get(docId) === pending) {
+                    pending.timer = setTimeout(commit, retryMs);
+                    retryMs = Math.min(30000, retryMs * 2);
+                }
             }
-        }, delay);
+        };
+        pending.timer = setTimeout(commit, delay);
         pending.clear = () => {
             pending.strip?.dismiss();
             clearTimeout(pending.timer);
@@ -6360,6 +6405,8 @@ class MARSVETApp {
     }
 
     _showPendingSubmission(pending) {
+        if (pending.local) return;
+        this._cancelSubmitReview?.();
         pending.strip = pending.renderStrip();
         const ta = document.getElementById('team-response');
         if (ta) ta.dataset.prePendingValue = ta.value;
@@ -6444,10 +6491,19 @@ class MARSVETApp {
             // Recorder's device no matter who tapped Undo, so it never guarded
             // anything here.
             // Same predicate as the finalize guard, one definition.
-            if (data && data.recorderStudentId === this.studentId && data.responseText && sameLocation) {
+            //
+            // Only into an empty box. After a slow send the form is open
+            // again (_localSubmitFallback), and the server's word that the
+            // report is gone can come long after the student wrote on.
+            if (data && data.recorderStudentId === this.studentId && data.responseText && sameLocation
+                && !ta.value.trim()) {
                 ta.value = data.responseText;
+                this.lastTextLength = ta.value.length;
             }
         }
+        // While the report stood, the rules refused the draft of a team that
+        // was writing on: share what the form holds now.
+        if (sameLocation && canWrite) this._publishDraft?.();
         if (window.LA && typeof window.LA.logEvent === 'function') {
             window.LA.logEvent('writing_submission_draft_restored', {
                 pendingSubmissionId: docId,
@@ -6659,18 +6715,23 @@ class MARSVETApp {
                         recorderStudentId: data.recorderStudentId || null,
                         teamId: data.teamId || null
                     };
+                    // A teammate's clock can differ. The version is the time of Send on the writer's phone.
+                    if (data.recorderStudentId && data.recorderStudentId !== winnerStudentId && Number.isFinite(data.version)) {
+                        metrics.recorderSubmittedAtMs = data.version;
+                    }
                     // Student-typed content only, for honest vocab/word analysis
                     // (the winner may be a teammate's device whose own form is
                     // empty — the pending doc is the truth).
                     if (typeof data.userText === 'string') metrics.userText = data.userText;
-                    window.LA.trackWritingSubmission(
+                    const la = window.LA.reportSession?.(data) || window.LA;
+                    la.trackWritingSubmission(
                         data.locationIndex,
                         data.responseText || '',
                         data.wordCount || 0,
                         data.timeSpentSec || 0,
                         metrics
                     );
-                    window.LA.trackLocationConsensus(data.locationIndex, true);
+                    la.trackLocationConsensus(data.locationIndex, true);
                 } catch (err) {
                     console.warn('[App] trackWritingSubmission on finalize failed:', err);
                 }
@@ -6722,6 +6783,25 @@ class MARSVETApp {
         // Local first: it needs no network and it is what stops the student's
         // own device believing the location is finished.
         try { this._forgetReportSent(scenarioId, locationIndex); } catch (e) { /* non-fatal */ }
+
+        // The withdrawn result and its Continue belong to this station only.
+        if (this._pendingDocIsForCurrentLocation?.(data)) {
+            const result = document.getElementById('writing-result');
+            if (result) result.textContent = '';
+            const feedback = document.getElementById('feedback-section');
+            const active = document.activeElement;
+            const restore = active?.closest('.ms-review-undo, #feedback-section')
+                || (active === document.body && feedback?.firstChild);
+            if (feedback) {
+                feedback.style.display = 'none';
+                feedback.innerHTML = '';
+            }
+            if (restore) requestAnimationFrame(() => {
+                if (document.activeElement === document.body && this._pendingDocIsForCurrentLocation(data)) {
+                    document.getElementById('submit-btn')?.focus();
+                }
+            });
+        }
 
         // Un-complete the scenario the retraction just reopened. The Recorder
         // reaches showCompletion within seconds of the last submit (the 30s
@@ -6856,6 +6936,7 @@ class MARSVETApp {
     }
 
     saveTeamData() {
+        this._moveTeamReports?.(false);
         // Get team data from TeamManager
         let teamMembers = [];
         let teamMaxSize = 4;
@@ -7614,6 +7695,7 @@ class MARSVETApp {
      */
     loadConditionFromClassAssignment() {
         let matchedCondition = null;
+        if (this.teamId) window.ConditionSystem?.forgetOtherTeam?.(this.teamId);
 
         // First, check if team has a condition assigned via TeamManager
         if (window.TeamManager && this.teamId) {
@@ -7713,7 +7795,7 @@ class MARSVETApp {
                 <div style="font-size:2.2rem;margin-bottom:10px;"><span class="micon micon-printer" aria-hidden="true"></span></div>
                 <h2 style="font-size:1.15rem;margin:0 0 10px;color:#121A24;">${window.i18nT('paper.notice.title', 'Your class works on paper')}</h2>
                 <p style="color:#3E4A57;line-height:1.55;margin:0;">${window.i18nT('paper.notice.body',
-                    "Your class is in the paper condition — you don't need the app for the lessons. Follow your teacher's printed station kit.")}</p>
+                    "Your class works on paper. Use the printed station sheets from your teacher. You do not need the app for lessons.")}</p>
                 <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;">
                     <a href="student-progress.html?tab=research&paper=1" style="display:inline-block;padding:12px 20px;background:#11657D;color:#fff;border-radius:10px;text-decoration:none;font-weight:700;">${window.i18nT('paper.notice.profile', 'Open my profile')}</a>
                     <a href="student-progress.html?tab=standings&paper=1" style="display:inline-block;padding:12px 20px;background:#fff;color:#11657D;border:1.5px solid #11657D;border-radius:10px;text-decoration:none;font-weight:700;">${window.i18nT('paper.notice.rankings', 'Rankings')}</a>
@@ -7765,7 +7847,7 @@ class MARSVETApp {
     _rashomonOptions() {
         return {
             teamId: this.teamId || null,
-            sessionNumber: this.getCurrentWeek(),
+            sessionNumber: this._roleClaimWeek ?? this.getCurrentWeek(),
             teamSize: window.TeamSize
                 ? window.TeamSize.forGating(null, this.teamId)
                 : this._getTeamSize()
@@ -8333,7 +8415,10 @@ class MARSVETApp {
      * @param {string} why  for the warning only — the student is never told.
      * @private
      */
-    _endPhaseLog(why) {
+    _endPhaseLog(why, paused) {
+        // A locked class has no activity to score or coach. After a pause the
+        // same story goes on with the score it had.
+        try { window.LivingStory?.[paused ? 'pauseSession' : 'endSession']?.(); } catch (e) { /* still close the phase */ }
         if (!window.PhaseTimer || typeof window.PhaseTimer.isActive !== 'function') return;
         if (!window.PhaseTimer.isActive()) return;
         try {
@@ -8787,10 +8872,29 @@ class MARSVETApp {
     // built-in. Read-only and best-effort: on any error (no Firebase,
     // offline, guest mode) we silently keep the built-in content.
     // For a lesson that opens, its story alone, by name: the whole class asks
-    // in the same moment, and a teacher may have ten, a hundred KB each.
+    // in the same moment, and a teacher may have ten, a hundred KB each. The
+    // page's own read, for the list, never takes a lesson's story away.
     async loadCustomScenarios(lesson) {
+        const reading = {};
+        if (lesson) this._storyRead = reading;
         try {
             if (typeof SCENARIOS_DATA === 'undefined') return;
+            const restore = () => {
+                if (!this._readyStories) {
+                    this._readyStories = new Map(Object.entries(SCENARIOS_DATA).map(([key, d]) => [key, [...d.scenarios]]));
+                }
+                for (const [key, d] of Object.entries(SCENARIOS_DATA)) {
+                    const ready = this._readyStories.get(key);
+                    if (ready) d.scenarios.splice(0, Infinity, ...ready);
+                    else delete SCENARIOS_DATA[key];
+                }
+            };
+            if (window.CustomScenes?.usesReadyStories?.(lesson)) {
+                if (lesson) this._storiesFor = lesson.sessionId;
+                this._teacherCopies = [];
+                restore();
+                return;
+            }
             if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
             // Scope to the JOINED CLASS's teacher (stored by session-join.js)
             // so a student only ever sees THAT teacher's scenario copies — the
@@ -8816,25 +8920,25 @@ class MARSVETApp {
             const subjects = window.SubjectsRegistry;
             const listed = Object.values(SCENARIOS_DATA).flatMap(d => d.scenarios.map(s => s.id));
             if (subjects && read.some(s => !listed.includes(s.id) && !subjects.get(s.specialization))) await subjects.load();
+            if (lesson) {
+                if (this._storyRead !== reading) return;   // another lesson has its own key
+            } else {
+                await this._lessonStory;   // it opened meanwhile, and goes first
+                if (window.CustomScenes?.usesReadyStories?.()) return;
+            }
             if (teacher() !== ownerUid) {   // in another teacher's class by now
                 if (lesson) this._storiesFor = null;
                 return;
             }
-            // One story takes its place among those read before it.
+            // A lesson's story takes its place among those read before it, and
+            // stays as that lesson found it when the page reads the others.
+            if (lesson) this._lessonRead = { ownerUid, id: lesson.scenarioId };
+            const kept = this._lessonRead?.ownerUid === ownerUid ? this._lessonRead.id : null;
+            const before = (this._teacherCopies || []).filter(s => s.ownerUid === ownerUid);
             this._teacherCopies = lesson
-                ? (this._teacherCopies || []).filter(s => s.ownerUid === ownerUid && s.id !== lesson.scenarioId).concat(read)
-                : read;
-            // From the ready stories again: a page stays open from one lesson to
-            // the next, and a copy its teacher has taken back since, or one of
-            // another teacher's, is not to stay.
-            if (!this._readyStories) {
-                this._readyStories = new Map(Object.entries(SCENARIOS_DATA).map(([key, d]) => [key, [...d.scenarios]]));
-            }
-            for (const [key, d] of Object.entries(SCENARIOS_DATA)) {
-                const ready = this._readyStories.get(key);
-                if (ready) d.scenarios.splice(0, Infinity, ...ready);
-                else delete SCENARIOS_DATA[key];
-            }
+                ? before.filter(s => s.id !== kept).concat(read)
+                : read.filter(s => s.id !== kept).concat(before.filter(s => s.id === kept));
+            restore();
 
             let merged = 0;
             this._teacherCopies.forEach(custom => {
@@ -8884,7 +8988,7 @@ class MARSVETApp {
             // The resume banner named a teacher's story by its id until it was here.
             if (merged > 0 && document.getElementById('landing-resume-banner')) this._renderResumeBanner();
         } catch (err) {
-            if (lesson) this._storiesFor = null;   // not read: the next opening asks again
+            if (lesson && reading === this._storyRead) this._storiesFor = null;   // the next opening asks again
             console.warn('[customScenarios] overlay skipped:', err && err.message);
         }
     }
@@ -8985,7 +9089,7 @@ class MARSVETApp {
                 eyebrow: tt('state-empty.eyebrow', 'Nothing here'),
                 title:   tt('state-empty.title', 'No scenarios unlocked'),
                 body:    tt('state-empty.body',
-                    "Your teacher will unlock scenarios in class. They will appear here as soon as week 1 begins.")
+                    "Your teacher will unlock scenarios in class. They will appear here when they are available for your subject.")
             });
             return;
         }
@@ -9287,7 +9391,7 @@ class MARSVETApp {
      * A short demo card: the eyebrow, the title, one line and Play. The
      * title is the name up to its colon and the line the rest ("The VIP
      * Check-In" / "Hotel Guest Arrival Protocol"); a name with no colon gets
-     * the description's first sentence, cut to one line by the stylesheet.
+     * the description's first sentence.
      * @private
      */
     _demoCardHTML(scenario, o) {
@@ -9533,6 +9637,7 @@ class MARSVETApp {
                 // the count beside Submit follows the language too.
                 this._applyWriteInEnglishNote();
                 this._updateFillCount();
+                this._retranslateWritingGate();
             } catch (e) { /* a failed re-render must never break the toggle */ }
         }
 
@@ -9707,14 +9812,16 @@ class MARSVETApp {
     _initCasesForScenario(scenario) {
         if (!window.CASES || !this.casesEnabled || !scenario) return;
 
-        // Don't wipe collaboration tracking if the scenario is already the
-        // one CASES is tracking (e.g. re-entry into the same scene).
-        if (window.CASES.scenarioId !== scenario.id || !window.CASES.initialized) {
+        // Keep a team's sharing history on re-entry, never on a different team.
+        if (window.CASES.scenarioId !== scenario.id || this._casesTeamId !== this.teamId ||
+            this._casesWeek !== this._roleClaimWeek || !window.CASES.initialized) {
             window.CASES.initializeScenario(scenario.id, {
                 currentRole: this.currentRole,
                 teamName: this.teamName,
                 specialization: this.currentSpecialization
             });
+            this._casesTeamId = this.teamId;
+            this._casesWeek = this._roleClaimWeek;
         }
 
         // Set required info elements for each location
@@ -9860,6 +9967,9 @@ class MARSVETApp {
                 }
             } catch (e) { /* the writing page restores it when opened */ }
         }
+        // Unlock can reopen the same station. Its first duration goes to the export.
+        const continuing = this.locationStartTime && this._timedScenarioId === this.currentScenario?.id &&
+            this._timedLocationIndex === this.currentLocationIndex;
         // Track time spent at previous location. We log against
         // _timedLocationIndex (the location that was actually being timed)
         // rather than currentLocationIndex-1 — they diverge when the
@@ -9874,7 +9984,7 @@ class MARSVETApp {
         // into fragments in the exported data (see setLanguage). The rendering
         // below is unconditional — the copy really does need repainting.
         if (!this._retranslating) {
-            if (this.locationStartTime &&
+            if (!continuing && this.locationStartTime &&
                 window.LA &&
                 typeof this._timedLocationIndex === 'number' &&
                 this._timedLocationIndex >= 0) {
@@ -9889,7 +9999,7 @@ class MARSVETApp {
             if (window.PhaseTimer && window.PhaseTimer.isActive()) {
                 window.PhaseTimer.endLocation();
             }
-            this._openStationClock();
+            if (!continuing) this._openStationClock();
         }
 
         const scenario = this.currentScenario;
@@ -9917,7 +10027,7 @@ class MARSVETApp {
         this._renderTrainingGuide(scenario);
 
         // Track location visit — arrivals only, not repaints.
-        if (window.LA && !this._retranslating) {
+        if (window.LA && !this._retranslating && !continuing) {
             window.LA.trackLocationVisit(
                 this.currentLocationIndex,
                 this.getText(location.name),
@@ -9941,7 +10051,7 @@ class MARSVETApp {
 
         // Update header
         document.getElementById('location-badge').textContent =
-            window.i18nT('ar.locationBadge', 'Location {n}/{total}')
+            window.i18nT('ar.locationBadge', 'Station {n}/{total}')
                 .replace('{n}', this.currentLocationIndex + 1)
                 .replace('{total}', scenario.locations.length);
         document.getElementById('location-name').textContent = this.getText(location.name);
@@ -10749,7 +10859,9 @@ class MARSVETApp {
         const db = this._getDb();
         if (!db || !this.teamId || !this.currentScenario) return null;
         const scenarioId = this.currentScenario.id || 'scenario';
-        const locIndex = this.currentLocationIndex || 0;
+        const week = this._roleClaimWeek ?? this.getCurrentWeek();
+        const suffix = window.RashomonNarrative?.shareWeekSuffix?.(this.currentScenario, week) || '';
+        const locIndex = (this.currentLocationIndex || 0) + suffix;
         // `__` between the parts, which firestore.rules split on to bind the id
         // to its team (scene-viewer.html builds the same id). The old
         // single-underscore id let a stranger create a look-alike doc under a
@@ -10793,6 +10905,7 @@ class MARSVETApp {
                 try { this._teamShareUnsub(); } catch (e) { /* no-op */ }
                 this._teamShareUnsub = null;
             }
+            this._pendingRemoteShares = null;
             const ref = this._teamShareDocRef();
             if (!ref) return;
             this._teamShareUnsub = ref.onSnapshot((snap) => {
@@ -10817,6 +10930,7 @@ class MARSVETApp {
         const ready = rn && typeof rn.applyRemoteShare === 'function' &&
             typeof rn.isActive === 'function' && rn.isActive();
         if (!ready) {
+            this._refreshShareButton();
             clearTimeout(this._remoteShareRetryTimer);
             if ((attempt || 0) < 10) {
                 this._remoteShareRetryTimer = setTimeout(
@@ -10869,9 +10983,11 @@ class MARSVETApp {
         const btn = document.getElementById('share-info-btn-' + this.currentLocationIndex);
         if (!btn || btn.disabled) return;
         const rn = window.RashomonNarrative;
-        if (!rn || !rn.isActive() || typeof rn.isPerspectiveShared !== 'function') return;
+        const live = !!rn && rn.isActive() && typeof rn.isPerspectiveShared === 'function';
         const roles = this._getEffectiveRoles() || [];
-        if (roles.length && roles.every((r) => rn.isPerspectiveShared(r))) {
+        // A class without an arm keeps the mark in the team's record alone.
+        const shared = (r) => (live ? rn.isPerspectiveShared(r) : !!(this._pendingRemoteShares || {})[r]);
+        if (roles.length && roles.every(shared)) {
             btn.textContent = window.i18nT('panel.sharedDone', '✓ Shared!');
             btn.style.background = '#1F7A4D';
             btn.style.borderColor = '#15613B';
@@ -11467,7 +11583,10 @@ class MARSVETApp {
     _writtenInTheLesson(loc) {
         const start = Number(this._liveSession && this._liveSession.liveStartTimeMs) || Infinity;
         const scen = this.currentScenario.id;
-        return this._responseSavedAt(scen, scen + '-loc' + loc) >= start;
+        const key = scen + '-loc' + loc;
+        const at = this._responseSavedAt(scen, key);
+        const lesson = this._responseTimes?.[scen]?.[key + '__lesson'];
+        return lesson ? lesson === this._liveSession?.sessionId : at >= start;
     }
 
     /**
@@ -11601,7 +11720,11 @@ class MARSVETApp {
         const hit = this._teamDraftReads[id];
         if (hit && !now && Date.now() - hit.at < 3000) return hit.read;
         const read = db.collection('teamDrafts').doc(id).get(now ? { source: 'server' } : undefined)
-            .then((snap) => ((snap && snap.exists) ? (snap.data() || {}) : null));
+            .then((snap) => {
+                if (!snap || !snap.exists) return null;
+                const fresh = snap.metadata && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites;
+                return { ...snap.data(), fromServer: !!fresh && this._teamDraftReads[id]?.read === read };
+            });
         this._teamDraftReads[id] = { at: Date.now(), read };
         read.catch(() => { if (this._teamDraftReads[id] && this._teamDraftReads[id].read === read) delete this._teamDraftReads[id]; });
         return read;
@@ -11638,11 +11761,29 @@ class MARSVETApp {
     }
 
     /** @private */
-    _noteResponseSaved(scenarioId, key, at) {
+    _noteResponseSaved(scenarioId, key, at, stored = true, lesson = this._liveSession?.sessionId) {
         this._responseSavedAt(scenarioId, key);   // loads the map
         if (!this._responseTimes[scenarioId]) this._responseTimes[scenarioId] = {};
         this._responseTimes[scenarioId][key] = Number(at) || Date.now();
+        // A slow phone can save today's work before the teacher's start time.
+        this._responseTimes[scenarioId][key + '__lesson'] = lesson;
+        if (!stored) return;   // the older text on disk keeps its own time
         try { localStorage.setItem('marsvet-response-times', JSON.stringify(this._responseTimes)); } catch (e) { /* the memory copy serves this page */ }
+    }
+
+    // The local save and the team's acknowledgement can arrive in either order.
+    _noteSharedDraft(data, published = false) {
+        if (data.teamId !== this._teamChannelKey()) return;
+        const id = this._teamDraftIdFor(data.scenarioId, data.locationIndex);
+        if (published) {
+            if (this._teamDraftReads) delete this._teamDraftReads[id];
+            this._lastSharedDraft = data;
+        }
+        const key = data.scenarioId + '-loc' + data.locationIndex;
+        const held = this.responses?.[data.scenarioId];
+        if (!held || !this._sameAnswers(data, held[key], held[key + '__structured'])) return;
+        const at = this._responseSavedAt(data.scenarioId, key);
+        try { if (at) localStorage.setItem('marsvet-draft-shared-' + id, String(at)); } catch (e) { /* use save times */ }
     }
 
     /**
@@ -11653,9 +11794,8 @@ class MARSVETApp {
      * last edit, which then replaced the newer shared answer on reopening
      * and at End.
      *
-     * Newer is by time: the device's last save of the station's draft
-     * (_responseSavedAt) against the draft's `updatedAt`. A copy kept before
-     * save times were recorded stays the device's.
+     * A confirmed copy follows the server even when the next writer's clock
+     * runs slow. Otherwise compare save times and keep an undated local copy.
      *
      * The report the team sent comes with its answers too, to whichever
      * device writes: on another tablet, or for the teammate in the
@@ -11702,13 +11842,16 @@ class MARSVETApp {
             return { text: theirs ? '' : held[key], stash: held[key + '__structured'] || null };
         };
         const ownHas = () => { const o = own(); return this._hasRealWrittenContent(o.text, o.stash); };
-        const intoForm = (got) => (opts.intoForm && this._fillFormFromOwnCopy(at)) || got;
+        const sameTeam = () => docId === this._teamDraftIdFor(scenId, loc);
+        const intoForm = (got) => (opts.intoForm && sameTeam() && this._fillFormFromOwnCopy(at)) || got;
         // Typed into the station's form since the report opened. The form stays
         // as the student leaves for another station, until the next one opens.
         const typed = () => !!(!st && this._editedSinceOpen && this.currentScenario && this._formStation === at);
         // What the form opened with.
         const base = { ...own(), at: this._responseSavedAt(scenId, key) };
         if (ownHas() && !base.at) return Promise.resolve(false);
+        let shared = false;
+        try { shared = base.at > 0 && Number(localStorage.getItem('marsvet-draft-shared-' + docId)) === base.at; } catch (e) {}
         try {
             if (this._revisionReadOnly()) return Promise.resolve(false);
             if (this._teamChannelKey() === 'noteam') return Promise.resolve(false);
@@ -11727,7 +11870,7 @@ class MARSVETApp {
             writes = !this._collectionWithdrawn() && this._isDesignatedWriter(loc);
             return (writes || (lessonStart && !this._reportReceipt(docId))) ? this._readTeamDraft(scenId, loc) : null;
         }).then((data) => {
-            if (!data) return false;
+            if (!data || !sameTeam()) return false;
             if (data.scenarioId && data.scenarioId !== scenId) return false;
             if ((data.locationIndex ?? 0) !== loc) return false;
             const fields = Array.isArray(data.fields) ? data.fields.map((v) => String(v || '')) : null;
@@ -11771,7 +11914,8 @@ class MARSVETApp {
             // (the station page, then the report), it is taken once.
             const had = this._hasRealWrittenContent(base.text, base.stash);
             const same = had && String(base.text || '') === text;
-            const without = !same && (had ? teamAt > base.at : this._hasRealWrittenContent(text, stash));
+            const confirmed = shared && data.fromServer;
+            const without = !same && (had ? confirmed || teamAt > base.at : this._hasRealWrittenContent(text, stash));
             const draft = docId + '@' + teamAt;
             if (!this._joinedDrafts) this._joinedDrafts = new Set();
             if (typed()) {
@@ -11783,7 +11927,7 @@ class MARSVETApp {
             if (ownHas()) {
                 const ownAt = this._responseSavedAt(scenId, key);
                 if (ownAt && String(own().text || '') === text) { noteSent(); return false; }   // the same answers
-                if (!ownAt || !(teamAt > ownAt)) {                      // the device's copy is as new
+                if (!ownAt || !(teamAt > ownAt || (confirmed && ownAt === base.at))) {
                     // Typed before the draft came, and another station's form
                     // is open by now: the answers join the report as it opens
                     // again (showWritingTask).
@@ -11806,14 +11950,17 @@ class MARSVETApp {
             if (stash) this.responses[scenId][key + '__structured'] = stash;
             else delete this.responses[scenId][key + '__structured'];
             delete this.responses[scenId][key + '__userWords'];   // counted from the answers now
-            try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { /* the memory copy serves the end */ }
-            this._noteResponseSaved(scenId, key, teamAt || Date.now());
+            let stored = true;
+            try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { stored = false; }
+            this._noteResponseSaved(scenId, key, teamAt || Date.now(), stored, null);
+            if (stored && data.fromServer) this._noteSharedDraft?.(data);
             if (!sentAt && receipt) this._forgetReportSent(scenId, loc);
             noteSent();
             return true;
         }).catch(() => false).then(intoForm).then((got) => {
             // Typed into before it was known that an earlier lesson's end had
             // handed the report in: it opens again now, and the words go out.
+            if (!sameTeam()) return false;
             if (typed() && onScreen() && this._reopenReportFromEarlierLesson()) this._publishDraft();
             return got;
         });
@@ -11890,6 +12037,7 @@ class MARSVETApp {
             const ta = document.getElementById('team-response');
             if (!ta || stash || !text.trim() || ta.value.includes(text)) return false;
             ta.value = this._typedInto(text, String(base.text || ''), ta.value);
+            this.lastTextLength = ta.value.length;
         }
         if (typeof this._updateFillCount === 'function') this._updateFillCount();
         this.saveDraft(true, key);
@@ -11976,6 +12124,7 @@ class MARSVETApp {
             const ta = document.getElementById('team-response');
             if (!ta || stash || String(ta.value || '') === String(text || '')) return false;
             ta.value = String(text || '');
+            this.lastTextLength = ta.value.length;
             changed = true;
         }
         if (changed && typeof this._updateFillCount === 'function') this._updateFillCount();
@@ -12618,6 +12767,7 @@ class MARSVETApp {
         // watches the simulated Recorder fill the form in (js/demo-mode.js, 7.).
         const closed = this._reportClosed();
         const canWrite = this._isDesignatedWriter() && !closed;
+        if (!canWrite) this._cancelSubmitReview?.();
         const el = (this.currentLanguage === 'el');
         // A watcher types nothing, so nothing saves as they type: the strip's
         // "Auto-saving as you type" is the writer's line only, as the box's
@@ -12745,6 +12895,26 @@ class MARSVETApp {
         }
     }
 
+    /** Who writes, and the button beside it, in the language just chosen. */
+    _retranslateWritingGate() {
+        const btn = document.getElementById('submit-btn');
+        if (!btn || !document.getElementById('writing-screen')?.classList.contains('active')) return;
+        // An open review is in the other language: Submit opens it anew.
+        this._cancelSubmitReview?.();
+        // The writer's page stays as it is while the report is on its way:
+        // the gate would open the form and share it as a draft again.
+        const sent = btn.dataset.pending || btn.dataset.submitted;
+        if (!sent || !this._isDesignatedWriter()) {
+            document.getElementById('writing-seat-note')?.remove();
+            this._applyWritingRoleGate();
+        }
+        if (sent) {
+            btn.textContent = btn.dataset.submitted || this._pendingSubmissions?.has(this._teamDraftId())
+                ? window.i18nT('writing.submittedBtn', '✓ Submitted')
+                : window.i18nT('writing.sendingBtn', 'Sending…');
+        }
+    }
+
     // ── Live Recorder broadcast (real-time, read-only for other roles) ───────
     // The Recorder publishes their in-progress text to a deterministic
     // teamDrafts doc as they type (debounced, at most every few seconds —
@@ -12825,6 +12995,7 @@ class MARSVETApp {
         } catch (e) { /* auth unavailable */ }
         if (!email) return;   // anonymous / signed out — a roster read would be denied
         this._teamHealInFlight = true;
+        const checked = this.teamId;
         try {
             const snap = await db.collection('teams')
                 .where('roster', 'array-contains', email)
@@ -12832,7 +13003,7 @@ class MARSVETApp {
             const active = (snap && snap.docs ? snap.docs : [])
                 .map((d) => d.data() || {})
                 .filter((t) => t.isActive !== false && t.id);
-            if (!active.length) return;
+            if (!active.length || this.teamId !== checked) return;
             const codeNow = (this.teamCode || '').trim().toUpperCase();
             // Prefer the team whose code the device knows; after a re-seed
             // with a NEW code the old one matches nothing, so fall back to
@@ -12845,6 +13016,10 @@ class MARSVETApp {
             const idChanged = team.id !== this.teamId;
             const codeChanged = !!canonCode && canonCode !== codeNow;
             if (!idChanged && !codeChanged) return;
+            if (checked && this.teamVerified && idChanged && codeChanged) {
+                this._onTeamMembershipLost('removed-from-team');
+                return;
+            }
             console.warn('[Writing] Cached team state diverged from the canonical team doc:',
                 this.teamId, '→', team.id, '— adopting the canonical team.');
             this.teamId = team.id;
@@ -13150,8 +13325,9 @@ class MARSVETApp {
         // team's draft is otherwise the newer word.
         if (!opts.teamDraftChecked && !this._editedSinceOpen) {
             const at = this._draftLocationKey();
+            const team = this.teamId;
             this._teamDraftWritten().then((written) => {
-                if (written || this._draftLocationKey() !== at) return;
+                if (written || this.teamId !== team || this._draftLocationKey() !== at) return;
                 this._sendDraftNow({ teamDraftChecked: true });
             });
             return;
@@ -13162,13 +13338,17 @@ class MARSVETApp {
                 scenarioId: String((this.currentScenario && this.currentScenario.id) || ''),
                 locationIndex: this.currentLocationIndex || 0,
                 text: String(text).slice(0, 48000),
-                role: 'recorder',
+                role: this._seatHolder?.() || 'recorder',
                 updatedAt: Date.now()
             };
+            const lesson = window.MARSVET_RecorderSeat?.lessonId?.();
+            if (lesson) payload.sessionId = lesson;
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
             if (form) Object.assign(payload, form);
-            db.collection('teamDrafts').doc(this._teamDraftId()).set(payload).catch((err) => {
+            db.collection('teamDrafts').doc(this._teamDraftId()).set(payload).then(() => {
+                this._noteSharedDraft?.(payload, true);
+            }).catch((err) => {
                 // A silent write failure makes the live view look idle
                 // forever — always leave a trace.
                 console.warn('[Writing] Live draft publish failed:', err);
@@ -13373,7 +13553,13 @@ class MARSVETApp {
         // the real guard, and transient unlock states (e.g. right after an
         // Undo) must not freeze the mirror.
         if (guidedVisible && ta && ta.value !== text) {
+            // Follow the writer to the last line, unless the teammate has
+            // scrolled back to read.
+            const top = ta.scrollTop;
+            const atEnd = ta.scrollHeight - top - ta.clientHeight < 8;
             ta.value = text;
+            ta.scrollTop = atEnd ? ta.scrollHeight : top;
+            this.lastTextLength = ta.value.length;
             this._announceWatchUpdate('text');
             if (typeof this._updateFillCount === 'function') this._updateFillCount();
         }
@@ -13393,6 +13579,7 @@ class MARSVETApp {
         const guidedVisible = guided && guided.style.display !== 'none';
         if (ta && guidedVisible && !ta.value.trim()) {
             ta.value = this._lastDraftText;
+            this.lastTextLength = ta.value.length;
             try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
         }
 
@@ -13414,12 +13601,14 @@ class MARSVETApp {
         const st = document.createElement('style');
         st.id = 'mv-writing-gate-style';
         st.textContent = [
-            // The form stays VISIBLE for every role — non-Recorders just can't
-            // interact with it (readOnly/disabled are set on the inputs too,
-            // so keyboard access is blocked as well as pointer access).
+            // The form stays VISIBLE for every role, and only the writer can
+            // change it (readOnly and _guardReadOnlyChecks). A finger still
+            // scrolls a long answer: without pointer events a phone showed
+            // the teammates its first lines and no more.
             '.writing-area.wa-readonly #structured-response input,',
             '.writing-area.wa-readonly #guided-freeform textarea,',
-            '.writing-area.wa-readonly #guided-freeform input { pointer-events:none; background:#F5F7F9 !important; color:#374151; }',
+            '.writing-area.wa-readonly #guided-freeform input { background:#F5F7F9 !important; color:#374151; }',
+            '.writing-area.wa-readonly input[type="checkbox"] { pointer-events:none; }',
             '.mv-live-preview { background:#F1F6F9; border:1px solid #BFD7E0; border-left:4px solid #11657D; border-radius:10px; padding:14px 16px; margin-bottom:14px; }',
             '.mv-live-preview h4 { margin:0 0 8px; font-size:0.9rem; color:#11657D; display:flex; align-items:center; gap:8px; font-weight:700; }',
             '.mv-live-preview .mv-live-dot { width:8px; height:8px; border-radius:50%; background:#1F7A4D; flex:none; animation:mvpulse 1.6s infinite; }',
@@ -13485,6 +13674,7 @@ class MARSVETApp {
     _openStationClock() {
         const idx = this.currentLocationIndex;
         const scenarioId = (this.currentScenario && this.currentScenario.id) || null;
+        this._timedScenarioId = scenarioId;
         this._timedLocationIndex = idx;
 
         // A render before the scenario is known — the resume path does one on
@@ -13632,7 +13822,6 @@ class MARSVETApp {
         this._editedSinceOpen = false;
         this._formStation = this._draftLocationKey();   // whose form it is, on screen or left
         this.firstInputTracked = false; // Reset first input tracking
-        this.lastTextLength = 0; // For text change tracking
         this.lastProgressUpdate = Date.now(); // For periodic progress tracking
 
         // A new location = a new live-draft channel. Drop the previous
@@ -13742,6 +13931,7 @@ class MARSVETApp {
         const guidedActive = guidedEl && guidedEl.style.display !== 'none';
         if (textareaEl) {
             textareaEl.value = (savedDraft && guidedActive) ? savedDraft : '';
+            this.lastTextLength = textareaEl.value.length;
         }
 
         // ====================================================================
@@ -13894,6 +14084,8 @@ class MARSVETApp {
         }
 
         // Clear feedback section
+        const result = document.getElementById('writing-result');
+        if (result) result.textContent = '';
         const feedbackSection = document.getElementById('feedback-section');
         if (feedbackSection) {
             feedbackSection.style.display = 'none';
@@ -14436,7 +14628,15 @@ class MARSVETApp {
             const template = this.currentScaffolding?.high?.template;
             const task = this.currentScenario?.locations?.[this.currentLocationIndex]?.writingTask;
             const checklistItems = !template && task?.instruction ? '' : this.extractChecklistFromTemplate(template);
-            document.getElementById('checklist-items').innerHTML = checklistItems;
+            const list = document.getElementById('checklist-items');
+            // The same list in another language keeps what the student ticked.
+            const ticked = opts.preserveWork
+                ? [...(list.querySelectorAll?.('input:checked') || [])].map((box) => box.dataset.index) : [];
+            list.innerHTML = checklistItems;
+            for (const i of ticked) {
+                const box = list.querySelector(`input[data-index="${i}"]`);
+                if (box) box.checked = true;
+            }
             // The fade's checklistEnabled (true at both levels in the study).
             const checklistBox = document.getElementById('writing-checklist');
             if (checklistBox) checklistBox.style.display = checklistItems && (!supports || supports.checklist) ? '' : 'none';
@@ -14463,6 +14663,9 @@ class MARSVETApp {
             if (this._lastDraftData) {
                 try { this._applyDraftToReadOnlyForm(this._lastDraftData); } catch (e) { /* non-fatal */ }
             }
+        } else if (opts.preserveWork && document.getElementById('team-response')?.readOnly) {
+            // The textarea keeps the writer's lock while the template rebuilds.
+            this._setWritingSurfacesReadOnly(true);
         }
 
         if (supports) this._renderWritingSupports(supports);
@@ -14782,7 +14985,7 @@ class MARSVETApp {
                         .replace(/^[\s"'«»„“”]+|[\s"'«»„“”]+$/g, '')
                         .replace(/\s+/g, ' ')
                         .trim();
-                    const ariaLabel = labelSrc || lastLabel || ('Fill in the blank ' + (fieldOrdinal + 1));
+                    const ariaLabel = labelSrc || lastLabel || ((this.currentLanguage === 'el' ? 'Συμπλήρωσε το κενό ' : 'Fill in the blank ') + (fieldOrdinal + 1));
                     if (labelSrc) {
                         lastLabel = labelSrc;
                         preBoxLabel = labelSrc;
@@ -14856,7 +15059,7 @@ class MARSVETApp {
             '<div class="tpl-line">' + line + (i < rendered.length - 1 ? '<br>' : '') + '</div>').join('');
         // No fixed height and no scroll box of its own: the form flows in the
         // page (app-styles.css, "The report form, every class").
-        return `<div class="structured-template" role="group"${MARSVETApp._isEnglishText(template) ? ' lang="en"' : ''} aria-label="${window.i18nT('writing.templateAria', 'Fill in the team response template')}">${html}</div>`;
+        return `<div class="structured-template"${MARSVETApp._isEnglishText(template) ? ' lang="en"' : ''}>${html}</div>`;
     }
 
     /**
@@ -14937,25 +15140,34 @@ class MARSVETApp {
         const sid = ctx.scenarioId || (this.currentScenario && this.currentScenario.id) || null;
         const docId = (this.teamId && sid)
             ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
+        // The local strip replaces the shared timer. Finalize once both
+        // the write and Undo finish, in either order.
+        let confirmed = false;
+        let expired = false;
+        const seatUnconfirmed = docId && ctx.pendingWrite && window.MARSVET_RecorderSeat?.unsure?.(ctx.locationIndex);
+        const finalize = () => window.SessionLock.commitSubmission(docId, ctx.version);
+        if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.commitSubmission) {
+            ctx.pendingWrite.then(id => {
+                if (id !== docId || (ctx.teamId && this.teamId !== ctx.teamId)) return;
+                confirmed = true;
+                if (expired) finalize();
+            }, () => { /* no shared write */ });
+        }
         const commit = () => {
+            expired = true;
+            if (confirmed) { finalize(); return; }
+            // After a possible handover, only an accepted send counts.
+            if (seatUnconfirmed) return;
             if (!this._markWritingAnalyticsCommitted(ctx.key)) return;
             if (!window.LA) return;
-            // Stamp the same deterministic pendingSubmissions doc id
-            // the online path carries (teamId__scenarioId__locN, computable
-            // offline). Consumers dedupe by pendingSubmissionId and fall
-            // back to the per-event id when absent — so without the stamp
-            // the local-offline event and the finalize-path event for the
-            // SAME work could never collapse, double-counting the station.
-            const sid = (this.currentScenario && this.currentScenario.id) || null;
-            const pendingId = (this.teamId && sid)
-                ? `${this.teamId}__${sid}__loc${ctx.locationIndex}` : null;
-            window.LA.trackWritingSubmission(
+            const la = window.LA.reportSession?.(ctx) || window.LA;
+            la.trackWritingSubmission(
                 ctx.locationIndex, ctx.response, ctx.wordCount, ctx.timeSpent,
                 { userText: ctx.userText, teamId: this.teamId || null,
-                  pendingSubmissionId: pendingId,
+                  pendingSubmissionId: docId,
                   finalizedVia: 'local-offline' }
             );
-            window.LA.trackLocationConsensus(ctx.locationIndex, true);
+            la.trackLocationConsensus(ctx.locationIndex, true);
         };
         if (!window.MarsStates) {
             // No undo UI available — commit straight away rather than lose it.
@@ -15024,7 +15236,11 @@ class MARSVETApp {
                                 console.warn('[Writing] Local undo could not retract the queued submission:', err);
                             });
                     }
-                    if (sid) this._retractTeamSubmission({ scenarioId: sid, locationIndex: ctx.locationIndex });
+                    if (sid) {
+                        const station = { scenarioId: sid, locationIndex: ctx.locationIndex };
+                        this._retractTeamSubmission(station);
+                        this._noteTeamReportSent?.(station, false);
+                    }
                 } catch (e) { /* the local marker above is already cleared */ }
             },
             onExpire: commit,
@@ -15035,7 +15251,7 @@ class MARSVETApp {
         // retract the device's local fallback too: without the handle, the
         // teammate's retraction deleted the shared doc while the device's
         // local commit stood, silently diverging its analytics and truth.
-        this._localFallbackUndo.set(docId, { strip, key: ctx.key });
+        this._localFallbackUndo.set(docId, { strip, key: ctx.key, version: ctx.version });
     }
 
     _markWritingAnalyticsCommitted(key) {
@@ -15423,9 +15639,6 @@ class MARSVETApp {
             this.responses[this.currentScenario.id] = {};
         }
         this.responses[this.currentScenario.id][draftKey] = response;
-        // When this copy was saved: compared with the team draft's time
-        // (_recoverDraftFromTeam).
-        this._noteResponseSaved(this.currentScenario.id, draftKey, Date.now());
 
         // For HIGH-scaffolding structured templates also stash raw field
         // values so a reload can repopulate the actual <input>s instead of
@@ -15471,6 +15684,13 @@ class MARSVETApp {
             }
         }
 
+        this._noteResponseSaved(this.currentScenario.id, draftKey, Date.now(), writeOk);
+        const shared = this._lastSharedDraft;
+        if (writeOk && shared && draftKey === shared.scenarioId + '-loc' + shared.locationIndex) {
+            this._noteSharedDraft(shared);
+            this._lastSharedDraft = null;
+        }
+
         // An explicit Save Draft also sends the queued live broadcast, so
         // the team sees exactly what was saved. Not the silent autosave: it
         // runs a second after every keystroke and would undo the debounce.
@@ -15478,13 +15698,15 @@ class MARSVETApp {
             try { this._flushDraftPublish(); } catch (e) { /* non-fatal */ }
         }
 
-        if (silent) {
-            if (writeOk) {
-                this._flashAutosaveIndicator();
-            } else {
-                this._flashAutosaveIndicator('error');
-            }
-        } else if (writeOk) {
+        const failed = !writeOk;
+        const changed = failed !== Boolean(this._draftSaveFailed);
+        if (changed) {
+            this._draftSaveFailed = failed;
+            window.OfflineManager?.updateOfflineIndicator?.();
+        }
+        if (silent || changed) this._flashAutosaveIndicator(writeOk ? 'saved' : 'error');
+        if (silent) return;
+        if (writeOk) {
             mvToast(window.i18nT('app.draftSaved', 'Draft saved!'));
         } else {
             mvAlert(window.i18nT('app.draftSaveQuotaFull',
@@ -15592,13 +15814,6 @@ class MARSVETApp {
             // Leave the error visible for 4 s, then restore — that's
             // long enough to read but short enough that the next
             // successful save resets it.
-            this._autosaveFlashTimer = setTimeout(() => {
-                const live = document.getElementById('writing-autosave-indicator');
-                if (live) {
-                    live.textContent = this._autosaveDefaultText;
-                    live.style.color = '';
-                }
-            }, 4000);
             return;
         }
 
@@ -15632,7 +15847,8 @@ class MARSVETApp {
             labelEl.textContent = window.i18nT('writing.reportFmt', 'Report {current} of {total}')
                 .replace('{current}', current).replace('{total}', total);
         }
-        if (indicatorEl) indicatorEl.textContent = '✓ ' + window.i18nT('writing.autosaving', 'Auto-saving as you type');
+        if (this._draftSaveFailed) this._flashAutosaveIndicator('error');
+        else if (indicatorEl) indicatorEl.textContent = '✓ ' + window.i18nT('writing.autosaving', 'Auto-saving as you type');
     }
 
     // ========================================================================
@@ -15939,8 +16155,8 @@ class MARSVETApp {
                 const isAR = (snap.condition || '').indexOf('AR_') === 0;
                 const remaining = snap.total - snap.markedTotal;
                 const msg = (isAR
-                    ? window.i18nT('app.obsRemainingAR', 'You still have {n} observation(s) to mark in the AR scene before you can submit the report. Open AR View and tap each pending item.')
-                    : window.i18nT('app.obsRemainingPaper', 'You still have {n} observation(s) to confirm on the observation sheet before you can submit the report.')
+                    ? window.i18nT('app.obsRemainingAR', 'Observations left to mark: {n}. Open AR View and tap each remaining item before you send the report.')
+                    : window.i18nT('app.obsRemainingPaper', 'Observations left to confirm on the sheet: {n}. Confirm them before you send the report.')
                 ).replace('{n}', remaining);
                 mvAlert(msg);
                 return;
@@ -16092,8 +16308,8 @@ class MARSVETApp {
                 ? {
                     ok: emptyBlanks === 0,
                     label: emptyBlanks === 0
-                        ? tt('submit-review.blanks-all', 'All {total} blanks filled', { total: writingStats.totalFields })
-                        : tt('submit-review.blanks-some', '{filled} of {total} blanks filled',
+                        ? tt('submit-review.blanks-all', 'All blanks filled: {total}', { total: writingStats.totalFields })
+                        : tt('submit-review.blanks-some', 'Blanks filled: {filled} of {total}',
                             { filled: writingStats.filledFields, total: writingStats.totalFields }),
                     note: ''
                 }
@@ -16132,7 +16348,7 @@ class MARSVETApp {
                         label: rolesContributed >= totalRoles
                             ? tt('submit-review.roles-contrib', 'All {count} roles are taken in your team', { count: totalRoles })
                             : tt('submit-review.roles-partial',
-                                'Only {contributed} of {total} roles are taken in your team',
+                                'Roles taken in your team: {contributed} of {total}',
                                 { contributed: rolesContributed, total: totalRoles }),
                         note: ''
                     },
@@ -16140,7 +16356,13 @@ class MARSVETApp {
                 ]
             });
             this._cancelSubmitReview = null;
-            if (choice !== 'submit' || submitKey !== this._writingSubmitKey()) {
+            // A send this phone stopped waiting for is still its own: the form
+            // stayed open under the local strip, so what was corrected there
+            // takes the place of the first report.
+            const sentElsewhere = this._teamReportsSent?.has(submitKey)
+                && !this._localFallbackDocIds?.has(this._teamDraftId());
+            if (choice !== 'submit' || submitKey !== this._writingSubmitKey()
+                || !this._isDesignatedWriter() || sentElsewhere) {
                 // User chose Keep editing (or Esc'd) — abort silently
                 return;
             }
@@ -16280,6 +16502,7 @@ class MARSVETApp {
             if (pendingBtn) {
                 pendingBtn.disabled = true;
                 pendingBtn.dataset.pending = 'true';
+                pendingBtn.textContent = window.i18nT('writing.sendingBtn', 'Sending…');
             }
 
             const version = Date.now();
@@ -16293,6 +16516,7 @@ class MARSVETApp {
                 // and that is the case the undo strip was getting wrong on
                 // every device in the team.
                 submittedByRole: this.currentRole || '',
+                sessionId: window.MARSVET_RecorderSeat?.lessonId?.(),
                 scenarioId: this.currentScenario.id,
                 locationIndex: this.currentLocationIndex,
                 responseText: response,
@@ -16323,15 +16547,18 @@ class MARSVETApp {
             // thing it can be.
             const submitContext = {
                 version, pendingWrite,
+                teamId: this.teamId,
                 scenarioId: this.currentScenario.id,
                 key: submitKey, response, wordCount, timeSpent,
                 userText: userTextForCount,
                 locationIndex: this.currentLocationIndex,
             };
+            window.LA?.reportSession?.(submitContext, true);
             let settled = false;
             const goLocal = (why) => {
                 if (settled) return;
                 settled = true;
+                if (this.teamId !== submitContext.teamId) return;
                 console.warn('[App] pending submission not confirmed (' + why +
                     ') — committing locally so the work is not lost');
                 const here = this._pendingDocIsForCurrentLocation(submitContext);
@@ -16346,6 +16573,8 @@ class MARSVETApp {
                     const localDocId = (this.teamId && sid)
                         ? `${this.teamId}__${sid}__loc${submitContext.locationIndex}` : null;
                     if (localDocId) {
+                        const pending = this._pendingSubmissions?.get(localDocId);
+                        if (pending && pending.version !== submitContext.version) return;
                         this._localFallbackDocIds = this._localFallbackDocIds || new Set();
                         this._localFallbackDocIds.add(localDocId);
                         if (this._pendingSubmissions?.has(localDocId)) {
@@ -16466,6 +16695,8 @@ class MARSVETApp {
                     feedbackSection.innerHTML = '';
                     feedbackSection.appendChild(integrationFeedback);
                     feedbackSection.style.display = 'block';
+                    const result = document.getElementById('writing-result');
+                    if (result) result.textContent = integrationFeedback.querySelector('.integration-headline')?.textContent.trim() || '';
 
                     // Add continue button
                     const continueBtn = document.createElement('button');
@@ -17050,7 +17281,7 @@ class MARSVETApp {
                 : '';
             summaryHtml += `
                 <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #D0D7DE;">
-                    <strong>${window.i18nT('comp.locationFmt', 'Location {n}').replace('{n}', idx + 1)}: ${this.escapeHTML(this.getText(loc.name))}</strong>
+                    <strong>${window.i18nT('comp.locationFmt', 'Station {n}').replace('{n}', idx + 1)}: ${this.escapeHTML(this.getText(loc.name))}</strong>
                     <p style="margin-top: 8px; font-size: 0.9rem; color: #3E4A57; white-space: pre-line;">${body}</p>${teamNote}
                 </div>
             `;
@@ -17148,7 +17379,7 @@ class MARSVETApp {
                 scenarioId: String((this.currentScenario && this.currentScenario.id) || ''),
                 locationIndex: this.currentLocationIndex || 0,
                 text: text.slice(0, 48000),
-                role: 'recorder',
+                role: this._seatHolder?.() || 'recorder',
                 updatedAt: Date.now(),
                 submitted: true,
                 wordCount: Number(wordCount) || 0,
@@ -17157,6 +17388,8 @@ class MARSVETApp {
                 submittedAt: Date.now()
             };
             if (teamMetrics) payload.teamMetrics = teamMetrics;
+            const lesson = window.MARSVET_RecorderSeat?.lessonId?.();
+            if (lesson) payload.sessionId = lesson;
             const writerUid = this._draftWriterUid();
             if (writerUid) payload.writerUid = writerUid;
             // The blanks stay with the sent report, for the teammates' forms
@@ -17620,7 +17853,7 @@ class MARSVETApp {
 
     _casesTileKey() {
         const scen = (this.currentScenario && this.currentScenario.id) || 'noscen';
-        return 'marsvet-cases-tiles::' + scen;
+        return 'marsvet-cases-tiles::' + scen + (this.teamId ? '::' + this.teamId : '');
     }
 
     _saveCasesTileSnapshot() {
@@ -17836,10 +18069,7 @@ class MARSVETApp {
                 if (who) owners.add(String(who));
             });
             if (owners.size > 1) return true;
-            // Every teamDrafts doc the client writes is stamped role:'recorder'
-            // (_publishDraft, _finalizeTeamDraft), so the owner count above
-            // never exceeds one on a real team. Two cross-device signals that
-            // do distinguish a team from a lone student:
+            // Until the seat passes, the drafts all name the Recorder.
             //  - a submitted team draft on a device that is NOT the designated
             //    writer was written by someone else's device;
             //  - more than one role voted on / answered the team's decisions
@@ -18082,11 +18312,11 @@ class MARSVETApp {
             <div class="role-required-content">
                 <div class="role-required-icon"><span class="micon micon-user-round" aria-hidden="true"></span></div>
                 <h3 id="role-required-title">${window.i18nT('qr.roleRequired.title', 'Role Selection Required')}</h3>
-                <p>${window.i18nT('qr.roleRequired.intro', 'Before scanning a QR code, you need to:')}</p>
+                <p>${window.i18nT('qr.roleRequired.intro', 'Before you can open a scenario, you need to:')}</p>
                 <ol>
                     <li>${window.i18nT('qr.roleRequired.step1', 'Select your <strong>subject area</strong>')}</li>
                     <li>${window.i18nT('qr.roleRequired.step2', 'Choose your <strong>team role</strong>')}</li>
-                    <li>${window.i18nT('qr.roleRequired.step3', 'Enter your <strong>team name</strong>')}</li>
+                    <li>${window.i18nT('qr.roleRequired.step3', 'Wait for your teacher to <strong>add you to a team</strong>')}</li>
                 </ol>
                 <button class="primary-btn" type="button">
                     ${window.i18nT('qr.roleRequired.goToSetup', 'Go to Team Setup')}
@@ -18678,6 +18908,9 @@ function MARSVET_bootApp() {
     function start() {
         if (started) return;
         started = true;
+        // A reload opens the first screen, not the one the browser remembers
+        // the position of: "Continue" was left above the top of the screen.
+        try { history.scrollRestoration = 'manual'; } catch (e) { /* the browser's own way */ }
         MARSVET_bootApp();
     }
     function onReady() { if (document.readyState !== 'loading') start(); }

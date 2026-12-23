@@ -24,13 +24,13 @@
         // The outdoor condenser unit (centre) is the inspected equipment, not a prop.
         keepClear: [
             { x: 48, y: 118, w: 186, h: 272 },   // LIMITATIONS CHECKLIST clipboard
-            { x: 50, y: 543, w: 284, h: 200 },   // COMMISSIONING FORM laptop
+            { x: 50, y: 543, w: 284, h: 200 },   // COMMISSIONING FORM tablet
             { x: 1078, y: 548, w: 114, h: 200 }  // RECORDING phone
         ],
 
         // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): the running unit's fan turns, a
         // marker runs over the form's sign-off, the gap to the new pier is
-        // measured, the checklist's empty fields light up, the phone records.
+        // measured, the checklist's empty fields light up, the tablet plays the call.
         lively: {
             students: true,
             // The fan behind the grille (centre 630, 430; r 100), its guard as printed.
@@ -46,8 +46,8 @@
                         { x: 140, y: 229, w: 156, h: 18 }, { x: 140, y: 287, w: 156, h: 18 }, { x: 140, y: 331, w: 156, h: 18 }
                     ]
                 },
-                // Sound to the phone's left; a red dot on its RECORDING header.
-                phone_recording_excerpt: { kind: 'waves', base: 'hide', x: 1075, y: 640, dir: 180, spread: 70, r0: 8, r: 46, rec: { x: 1092, y: 571 } }
+                // The recording plays beside the transcript on the tablet.
+                phone_recording_excerpt: { kind: 'waves', base: 'hide', x: 320, y: 648, dir: 0, spread: 70, r0: 6, r: 30, rec: { x: 248, y: 648, r: 3.5 } }
             }
         },
 
@@ -74,16 +74,17 @@
                 { id: 'pier', section: '── Wall extension built AFTER', z: -360, thick: 60, shadow: true, box: { x: 820, y: 243, w: 248, h: 481 }, clues: ['wall_extension_blockage'] },
                 { id: 'unit', section: '── Outdoor split AC condenser', z: -340, thick: 50, shadow: true, box: { x: 436, y: 296, w: 388, h: 337 }, clues: ['thermal_camera_scan'] },
                 { id: 'lines', section: 'Refrigerant line pair', z: -338, thick: 6, shadow: true, box: { x: 309, y: 249, w: 139, h: 131 } },
-                { id: 'tablet', section: 'Tablet with the commissioning form', base: 754, thick: 10, shadow: true, box: { x: 56, y: 556, w: 268, h: 200 }, clues: ['tech_install_records'] },
-                { id: 'phone', section: 'Phone with the recorded complaint', base: 762, thick: 8, shadow: true, box: { x: 1071, y: 547, w: 128, h: 217 }, clues: ['phone_recording_excerpt'] }
+                { id: 'tablet', section: 'Tablet with the commissioning form', base: 754, thick: 10, shadow: true, box: { x: 56, y: 556, w: 268, h: 200 }, clues: ['tech_install_records', 'phone_recording_excerpt'] },
+                { id: 'phone', section: 'Phone with the recorded complaint', base: 762, thick: 8, shadow: true, box: { x: 1071, y: 547, w: 128, h: 217 } }
             ]
         },
 
         visuals: {
             // Signed commissioning records — the shared starting point everyone reviews.
             tech_install_records: {
-                anim: 'mark', anchor: { x: 190, y: 657 }, status: 'info', order: 1,
-                mark: { w: 134, h: 101, text: { en: 'SIGNED ✓', el: 'ΥΠΟΓΕΓΡ. ✓' }, dy: 120 }, ringOff: { x: 0, y: -144 },
+                anim: 'mark', anchor: { x: 153, y: 657 }, status: 'info', order: 1,
+                mark: { w: 84, h: 80, text: { en: 'SIGNED ✓', el: 'ΥΠΟΓΕΓΡ. ✓' }, dx: 250, dy: -187 }, ringOff: { x: -37, y: -162 },
+                dataAt: { x: 351, y: 394 },
                 reading: { en: 'SIGNED ✓', el: 'ΥΠΟΓΕΓΡ. ✓' },
                 observed: { en: 'records signed off', el: 'υπογεγραμμένα αρχεία' },
                 expected: { en: 'signed when complete', el: 'υπογραφή με την ολοκλήρωση' },
@@ -112,8 +113,8 @@
             // the unit and breaking against the new brick pier in the gap.
             wall_extension_blockage: {
                 anim: 'airflow', anchor: { x: 835, y: 430 }, status: 'beacon', order: 2, root: true,
-                mark: { r: 60, dir: 'right', text: { en: 'CLEARANCE 20cm · spec 60', el: 'ΑΠΟΣΤΑΣΗ 20cm · προδ. 60' }, dx: 0, dy: -215 },
-                ringOff: { x: -15, y: -158 },
+                mark: { r: 60, dir: 'right', text: { en: 'CLEARANCE 20cm · spec 60', el: 'ΑΠΟΣΤΑΣΗ 20cm · προδ. 60' }, dx: 30, dy: -281 },
+                ringOff: { x: 77, y: -97 }, dataAt: { x: 888, y: 613 },
                 reading: { en: 'CLEARANCE 20 cm', el: 'ΑΠΟΣΤΑΣΗ 20 cm' },
                 observed: { en: '20 cm to the wall', el: '20 cm από τον τοίχο' },
                 expected: { en: 'spec 60 cm', el: 'προδιαγρ. 60 cm' },
@@ -141,7 +142,8 @@
             // fan grille so it aligns to the unit instead of floating beside it.
             thermal_camera_scan: {
                 anim: 'thermal', anchor: { x: 630, y: 430 }, status: 'danger', order: 3,
-                mark: { r: 100, text: { en: 'EXHAUST 52°C', el: 'ΕΞΑΓΩΓΗ 52°C' }, dy: 148 }, ringOff: { x: 0, y: -156 },
+                mark: { r: 100, text: { en: 'EXHAUST 52°C', el: 'ΕΞΑΓΩΓΗ 52°C' }, dy: 148 }, ringOff: { x: 0, y: -171 },
+                dataAt: { x: 576, y: 585 },
                 reading: { en: '52°C', el: '52°C' },
                 observed: { en: 'exhaust 52°C', el: 'εξαγωγή 52°C' },
                 expected: { en: 'cooler exhaust', el: 'πιο δροσερή εξαγωγή' },
@@ -168,7 +170,8 @@
             // Blank limitation fields on the wall-hung checklist — the missing customer briefing.
             blank_limitation_fields: {
                 anim: 'mark', anchor: { x: 140, y: 245 }, status: 'info', order: 4,
-                mark: { w: 94, h: 127, text: { en: 'FIELDS BLANK', el: 'ΚΕΝΑ ΠΕΔΙΑ' }, dy: 146 }, ringOff: { x: 120, y: 0 },
+                mark: { w: 94, h: 127, text: { en: 'FIELDS BLANK', el: 'ΚΕΝΑ ΠΕΔΙΑ' }, dx: 160, dy: -152 }, ringOff: { x: 177, y: 0 },
+                dataAt: { x: 314, y: 96 },
                 reading: { en: 'FIELDS blank', el: 'ΠΕΔΙΑ κενά' },
                 observed: { en: 'limitation fields empty', el: 'κενά πεδία περιορισμών' },
                 expected: { en: 'filled in', el: 'συμπληρωμένα' },
@@ -194,8 +197,9 @@
             },
             // Customer phone recording — disputed verbal claims.
             phone_recording_excerpt: {
-                anim: 'mark', anchor: { x: 1135, y: 656 }, status: 'info', order: 5,
-                mark: { w: 66, h: 110, text: { en: 'RECORDING', el: 'ΗΧΟΓΡΑΦΗΣΗ' }, dy: -128 }, ringOff: { x: -100, y: 4 },
+                anim: 'mark', anchor: { x: 275, y: 676 }, status: 'info', order: 5,
+                mark: { w: 36, h: 48, text: { en: 'RECORDING', el: 'ΗΧΟΓΡΑΦΗΣΗ' }, dx: 320, dy: 56 }, ringOff: { x: 138, y: 5 },
+                dataAt: { x: 731, y: 737 },
                 reading: { en: 'RECORDING', el: 'ΗΧΟΓΡΑΦΗΣΗ' },
                 observed: { en: 'verbal claims, off-record', el: 'προφορικά, εκτός αρχείου' },
                 expected: { en: 'in the written record', el: 'στο γραπτό αρχείο' },

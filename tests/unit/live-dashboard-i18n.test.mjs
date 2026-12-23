@@ -156,6 +156,22 @@ test('with the layer in Greek the page writes Greek; without it, the English it 
     assert.equal(say(en, 'some_new_event'), 'some new event');
 });
 
+test('the feed names writing actions and hints without displaying their event codes', () => {
+    const en = loadDashboard('en');
+    const el = loadDashboard('el');
+    const say = (D, eventType, data) => D._normalizeActivityEvent({ eventType, data }).message;
+    assert.equal(say(en, 'writing_event', { action: 'save_draft' }), 'Writing: save draft');
+    assert.equal(say(el, 'writing_event', { action: 'save_draft' }), 'Αναφορά: αποθήκευση πρόχειρου');
+    for (const [hintType, english, greek] of [
+        ['scaffold_hint', 'writing', 'βοήθεια στο γράψιμο'],
+        ['sentence_starter', 'sentence starter', 'αρχές προτάσεων'],
+        ['word_bank', 'word bank', 'λέξεις για το γράψιμο']
+    ]) {
+        assert.equal(say(en, 'hint_usage', { hintType }), 'Used hint (' + english + ')');
+        assert.equal(say(el, 'hint_usage', { hintType }), 'Άνοιγμα βοήθειας (' + greek + ')');
+    }
+});
+
 test('a line the page already wrote is worded again after a language switch', () => {
     const ctx = { console: { log() {}, warn() {}, error() {} } };
     ctx.window = ctx;
@@ -178,9 +194,9 @@ test('a line the page already wrote is worded again after a language switch', ()
     assert.equal(ctx.__RW(line), 'Η υπόδειξη στάλθηκε — Team A');
     // A value given in both languages is read in the page's language.
     const quoted = ctx.__T('dash.do.messageSentLog', 'x', { team: 'Team A', text: { en: 'Look again', el: 'Κοιτάξτε ξανά' } });
-    assert.equal(quoted, 'Μήνυμα — Team A: «Κοιτάξτε ξανά…»');
+    assert.equal(quoted, 'Μήνυμα — Team A: «Κοιτάξτε ξανά»');
     lang = 'en';
-    assert.equal(ctx.__RW(quoted), 'Message sent to Team A: "Look again..."');
+    assert.equal(ctx.__RW(quoted), 'Message sent to Team A: "Look again"');
 });
 
 test('the words a quick action SENDS are not in the table: students get the pair, as before', () => {

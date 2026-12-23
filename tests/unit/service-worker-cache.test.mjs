@@ -24,6 +24,7 @@
  */
 
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { strict as assert } from 'node:assert';
 import { existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -175,7 +176,7 @@ function runInstall({ missingCore = [], missingOptional = [] } = {}) {
     // eslint-disable-next-line no-new-func
     const fn = new Function('caches', 'console', 'self', 'CACHE_NAME',
         'CACHE_FILES', 'OPTIONAL_CACHE_FILES', 'fetch', `${handler}`);
-    fn({ open: async () => cache },
+    fn({ has: async () => false, open: async () => cache },
         { warn: (...a) => state.warned.push(a.join(' ')), error() {}, log() {} },
         selfFake, 'marsvet-test',
         listOf('CACHE_FILES'), listOf('OPTIONAL_CACHE_FILES'), fakeFetch);
@@ -218,6 +219,48 @@ test('a missing ILLUSTRATION does not fail the install', () => {
     });
 });
 
+test('the first offline scene has the same answer order as the printed card', async () => {
+    // The async script escapes the parser check. Without it the card puts
+    // the right word first at every clue, and a script error reloads the scene.
+    const { state, fire } = runInstall();
+    fire();
+    await state.waited;
+    assert.ok(state.added.includes('/js/option-order.js'), 'no previous scene visit is needed');
+});
+
+test('a full phone keeps its working lesson and releases the failed install', async () => {
+    const stored = new Set(['complete']);
+    const held = new Set();
+    let install;
+    let partial = 0;
+    const self = {
+        addEventListener(name, fn) { if (name === 'install') install = fn; },
+        skipWaiting: () => assert.fail('an incomplete shell cannot activate'),
+    };
+    const caches = {
+        has: async name => stored.has(name),
+        open: async name => {
+            stored.add(name);
+            return {
+                async put(path) {
+                    if (++partial > 3) throw new Error('QuotaExceededError');
+                    held.add(path);
+                },
+                keys: async () => [...held],
+                delete: async path => held.delete(path),
+            };
+        },
+        delete: async name => stored.delete(name),
+    };
+    runInNewContext(SW, { self, caches, fetch: async () => new Response('asset') });
+    let ready;
+    install({ waitUntil: p => { ready = p; } });
+    await assert.rejects(ready, /QuotaExceededError/);
+    assert.ok(partial > 3);
+    assert.deepEqual([...stored], ['complete']);
+    assert.equal(held.size, 0, 'an open cache still counts towards quota');
+});
+
 test('a clean install caches both lists and activates', () => {
     const { state, fire } = runInstall();
     fire();
@@ -241,7 +284,8 @@ async function serve({ status, cached, slow = false }) {
     const start = SW.indexOf('const TIMED_OUT = Symbol');
     const end = SW.indexOf('})());', start);
     assert.notEqual(start, -1, 'the race must still be there');
-    const body = SW.slice(start, end);
+    const idle = SW.slice(SW.indexOf('function idleTimeout('), SW.indexOf('const offlineFallback ='));
+    const body = 'let onProgress;\n' + idle + SW.slice(start, end);
     assert.ok(body.length > 200, 'the extracted race must not be empty');
 
     const response = { ok: status >= 200 && status < 300, status, body: `network-${status}` };

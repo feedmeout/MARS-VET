@@ -82,6 +82,8 @@
         'student.auth.err.network':     { en: 'Network error. Check your connection.', el: 'Πρόβλημα δικτύου. Έλεγξε τη σύνδεσή σου.' },
         'student.auth.err.generic':     { en: 'Sign in failed. Please try again.', el: 'Η σύνδεση απέτυχε. Δοκίμασε ξανά.' },
 
+        'student.auth.err.guest':                  { en: 'Sign-in has not been set up here. You can still use the app as a guest.', el: 'Η σύνδεση δεν έχει ρυθμιστεί εδώ. Μπορείς να χρησιμοποιήσεις την εφαρμογή ως επισκέπτης.' },
+
         // ====== Student-specific ======
         studentTitle:           { en: 'Student Portal',                                                el: 'Πύλη Μαθητή' },
         studentTitleTab:        { en: 'MARS-VET — Student Login',                                      el: 'MARS-VET — Σύνδεση Μαθητή' },
@@ -113,13 +115,13 @@
         teacherTitle:           { en: 'Teacher Portal',                                                el: 'Πύλη εκπαιδευτικού' },
         teacherTitleTab:        { en: 'MARS-VET — Teacher Login',                                     el: 'MARS-VET — Σύνδεση εκπαιδευτικού' },
         newTeacher:             { en: 'New teacher?',                                                  el: 'Νέος εκπαιδευτικός;' },
-        areYouStudent:          { en: 'Are you a student?',                                            el: 'Είστε μαθητής;' },
+        areYouStudent:          { en: 'Are you a student?',                                            el: 'Είσαι μαθητής;' },
         studentLoginLink:       { en: 'Student Login',                                                 el: 'Σύνδεση μαθητή' },
         teacherPinLabel:        { en: 'Teacher PIN',                                                   el: 'PIN εκπαιδευτικού' },
         activateAccount:        { en: 'Activate Account',                                              el: 'Ενεργοποίηση λογαριασμού' },
         noPinHelp:              { en: "No PIN? Contact your administrator.",                  el: 'Δεν έχετε PIN; Επικοινωνήστε με τον διαχειριστή σας.' },
         useDifferentAccount:    { en: 'Use different account',                                          el: 'Χρήση διαφορετικού λογαριασμού' },
-        pinWelcome:             { en: 'Welcome! To activate your teacher account, enter the Teacher PIN provided by your administrator.', el: 'Καλωσορίσατε! Για να ενεργοποιήσετε τον λογαριασμό σας, εισάγετε το PIN που σας έδωσε ο διαχειριστής.' },
+        pinWelcome:             { en: 'Welcome! Enter the Teacher PIN provided by your administrator. If you are applying for a teacher account, the administrator will need to approve your request.', el: 'Καλωσορίσατε! Πληκτρολογήστε το PIN εκπαιδευτικών που σας έδωσε ο διαχειριστής. Αν ζητάτε λογαριασμό εκπαιδευτικού, θα χρειαστεί να εγκρίνει το αίτημά σας ο διαχειριστής.' },
         // Pending-approval screen: a non-admin teacher who entered the correct
         // PIN waits here until the administrator approves their account.
         pendingTitle:           { en: 'Waiting for approval',                                           el: 'Αναμονή έγκρισης' },
@@ -148,7 +150,7 @@
         // §1  .ms-state-empty  (no scenarios unlocked yet)
         'state-empty.eyebrow':        { en: 'Nothing here',                                        el: 'Δεν υπάρχει τίποτα ακόμη' },
         'state-empty.title':          { en: 'No scenarios unlocked',                               el: 'Κανένα σενάριο δεν έχει ξεκλειδωθεί' },
-        'state-empty.body':           { en: "Your teacher will unlock scenarios in class. They will appear here as soon as week 1 begins.", el: 'Ο/Η εκπαιδευτικός σου ξεκλειδώνει σενάρια στην τάξη. Θα εμφανιστούν εδώ μόλις ξεκινήσει η εβδομάδα 1.' },
+        'state-empty.body':           { en: "Your teacher will unlock scenarios in class. They will appear here when they are available for your subject.", el: 'Ο/Η εκπαιδευτικός σου ξεκλειδώνει σενάρια στην τάξη. Θα τα δεις εδώ μόλις γίνουν διαθέσιμα για το μάθημά σου.' },
 
         // §1  .ms-state-permission  (a browser permission was refused).
         // Nothing renders the permission card today. The AR view is a 2D scene and
@@ -161,8 +163,8 @@
 
         // §1  .ms-state-offline
         'state-offline.eyebrow':      { en: 'Offline · saved locally',                                 el: 'Εκτός σύνδεσης · αποθηκευμένο τοπικά' },
-        'state-offline.title':        { en: "Your work is safe — it will sync when you are back online", el: 'Η εργασία σου είναι ασφαλής — θα συγχρονιστεί όταν επιστρέψεις online' },
-        'state-offline.body':         { en: "You can keep writing. Your team's response is held on the device, and it will upload automatically the moment the connection returns.", el: 'Μπορείς να συνεχίσεις να γράφεις. Κρατάμε τις απαντήσεις στη συσκευή και θα ανέβουν αυτόματα μόλις επιστρέψει η σύνδεση.' },
+        'state-offline.title':        { en: "Your work is safe — it will sync when you are back online", el: 'Η εργασία σου είναι ασφαλής — θα συγχρονιστεί μόλις συνδεθείς ξανά' },
+        'state-offline.body':         { en: "You can keep writing. Your team's response is held on the device, and it will upload automatically the moment the connection returns.", el: 'Μπορείς να συνεχίσεις να γράφεις. Η απάντηση της ομάδας μένει στη συσκευή και θα σταλεί αυτόματα μόλις συνδεθείς ξανά.' },
 
         // §1  .ms-state-completed  (scenario already complete)
         'state-completed.eyebrow':    { en: 'Already complete',                                        el: 'Έχει ήδη ολοκληρωθεί' },
@@ -184,14 +186,14 @@
         // Roles taken in the team, in plain words: "role seats filled" read
         // as the form's role lines being filled (p4).
         'submit-review.roles-contrib': { en: 'All {count} roles are taken in your team',               el: 'Και οι {count} ρόλοι είναι πιασμένοι στην ομάδα σου' },
-        'submit-review.roles-partial': { en: 'Only {contributed} of {total} roles are taken in your team', el: 'Μόνο {contributed} από τους {total} ρόλους είναι πιασμένοι στην ομάδα σου' },
+        'submit-review.roles-partial': { en: 'Roles taken in your team: {contributed} of {total}', el: 'Ρόλοι που έχει καλύψει η ομάδα σου: {contributed} από {total}' },
         'submit-review.length-ok':    { en: 'Length: {count} words',                                  el: 'Μήκος: {count} λέξεις' },
         'submit-review.length-short': { en: 'Length below recommended ({count} / {target} words)',    el: 'Πιο σύντομη από όσο προτείνεται ({count} / {target} λέξεις)' },
         'submit-review.optional':     { en: 'optional',                                                el: 'προαιρετικό' },
         // A fill-in slip: its blanks instead of a word target, and a question
         // when some are still empty.
-        'submit-review.blanks-all':   { en: 'All {total} blanks filled',                              el: 'Συμπληρώθηκαν και τα {total} κενά' },
-        'submit-review.blanks-some':  { en: '{filled} of {total} blanks filled',                      el: 'Συμπληρώθηκαν {filled} από τα {total} κενά' },
+        'submit-review.blanks-all':   { en: 'All blanks filled: {total}',                              el: 'Συμπληρώθηκαν όλα τα κενά: {total}' },
+        'submit-review.blanks-some':  { en: 'Blanks filled: {filled} of {total}',                      el: 'Συμπληρωμένα κενά: {filled} από {total}' },
         'submit-review.empty-one':    { en: '1 blank is still empty. Send anyway?',                   el: '1 κενό είναι ακόμα άδειο. Τη στέλνεις έτσι;' },
         'submit-review.empty-some':   { en: '{n} blanks are still empty. Send anyway?',               el: '{n} κενά είναι ακόμα άδεια. Τη στέλνεις έτσι;' },
         'submit-review.send-anyway':  { en: 'Send anyway',                                            el: 'Στείλε την έτσι' },
@@ -234,6 +236,7 @@
         'submit-review.cancel':       { en: 'Keep editing',                                            el: 'Συνέχισε να γράφεις' },
         'submit-review.submit':       { en: 'Submit response',                                         el: 'Στείλε την αναφορά' },
         'submit-review.sent-label':   { en: 'Response sent · your team can still undo',               el: 'Η αναφορά στάλθηκε · η ομάδα μπορεί ακόμα να κάνει αναίρεση' },
+        'submit-review.unconfirmed':  { en: 'Delivery unconfirmed · you can still undo',                el: 'Η αποστολή δεν έχει επιβεβαιωθεί · μπορείς ακόμα να κάνεις αναίρεση' },
         // Role-aware strip labels. The .ms-review-undo strip
         // appears on all four teammates' devices while a submission is
         // in its 30s pending window; the Recorder sees `sent`, the other
@@ -250,7 +253,7 @@
         'submit-review.undo':         { en: 'Undo',                                                    el: 'Αναίρεση' },
         'submit-review.countdown-suffix': { en: 's',                                                   el: '\u00a0δ.' },
         'submit-review.announce-time': { en: '{seconds} seconds remaining to undo',                    el: 'απομένουν {seconds} δευτερόλεπτα για αναίρεση' },
-        'submit-review.announce-final': { en: 'Submission will be final in {seconds} seconds',         el: 'Η αποστολή γίνεται οριστική σε {seconds} δευτερόλεπτα' },
+        'submit-review.announce-final': { en: 'Seconds until submission is final: {seconds}',         el: 'Δευτερόλεπτα μέχρι την οριστική αποστολή: {seconds}' },
 
         // Submit-gate alerts: refuse a structured-template
         // submission with zero filled fields, and the plain-textarea
@@ -372,27 +375,27 @@
 
         // hvac-walk-in-cooler
         'scene.hvac-walk-in-cooler.title':            { en: 'Walk-in Cooler · Interior',                             el: 'Ψυκτικός Θάλαμος · Εσωτερικό' },
-        'scene.hvac-walk-in-cooler.caption':          { en: 'Inspect the door seal, evaporator unit, thermometer, and floor drain.', el: 'Έλεγξε το λάστιχο πόρτας, τον εξατμιστή, το θερμόμετρο και τον αποχετευτικό αύλακα.' },
+        'scene.hvac-walk-in-cooler.caption':          { en: 'Inspect the door seal, evaporator unit, thermometer, and floor drain.', el: 'Έλεγξε το λάστιχο πόρτας, τον εξατμιστή, το θερμόμετρο και το σιφόνι δαπέδου.' },
         'scene.hvac-walk-in-cooler.hotspot.1.label':  { en: 'Door gasket',                                            el: 'Λάστιχο πόρτας' },
         'scene.hvac-walk-in-cooler.hotspot.2.label':  { en: 'Evaporator unit',                                        el: 'Εξατμιστής' },
         'scene.hvac-walk-in-cooler.hotspot.3.label':  { en: 'Thermometer dial',                                       el: 'Θερμόμετρο' },
-        'scene.hvac-walk-in-cooler.hotspot.4.label':  { en: 'Floor drain',                                            el: 'Αποχετευτικός αύλακας' },
+        'scene.hvac-walk-in-cooler.hotspot.4.label':  { en: 'Floor drain',                                            el: 'Σιφόνι δαπέδου' },
 
         // hvac-condenser-rooftop
         'scene.hvac-condenser-rooftop.title':            { en: 'Condenser Unit · Rooftop',                            el: 'Μονάδα Συμπυκνωτή · Οροφή' },
-        'scene.hvac-condenser-rooftop.caption':          { en: 'Identify the fan, the service nameplate, the refrigerant lines, and the electrical disconnect.', el: 'Εντόπισε τον ανεμιστήρα, την ετικέτα σέρβις, τις γραμμές ψυκτικού και τον διακόπτη απομόνωσης.' },
+        'scene.hvac-condenser-rooftop.caption':          { en: 'Identify the fan, the service nameplate, the refrigerant lines, and the electrical disconnect.', el: 'Εντόπισε τον ανεμιστήρα, την πινακίδα τύπου, τις γραμμές ψυκτικού και τον διακόπτη απομόνωσης.' },
         'scene.hvac-condenser-rooftop.hotspot.1.label':  { en: 'Fan & grille',                                        el: 'Ανεμιστήρας & γρίλια' },
-        'scene.hvac-condenser-rooftop.hotspot.2.label':  { en: 'Service nameplate',                                   el: 'Ετικέτα σέρβις' },
+        'scene.hvac-condenser-rooftop.hotspot.2.label':  { en: 'Service nameplate',                                   el: 'Πινακίδα τύπου' },
         'scene.hvac-condenser-rooftop.hotspot.3.label':  { en: 'Refrigerant lines',                                   el: 'Γραμμές ψυκτικού' },
         'scene.hvac-condenser-rooftop.hotspot.4.label':  { en: 'Electrical disconnect',                               el: 'Διακόπτης απομόνωσης' },
 
         // hvac-service-panel
         'scene.hvac-service-panel.title':            { en: 'Service Panel · Interior',                                el: 'Πίνακας Σέρβις · Εσωτερικό' },
-        'scene.hvac-service-panel.caption':          { en: 'Locate the main breaker, the contactor, the run capacitor, and the terminal strip.', el: 'Εντόπισε τον κύριο διακόπτη, τον ηλεκτρονόμο, τον πυκνωτή και την κλέμμα ακροδεκτών.' },
-        'scene.hvac-service-panel.hotspot.1.label':  { en: 'Main breaker (40 A)',                                     el: 'Κύριος διακόπτης (40 A)' },
-        'scene.hvac-service-panel.hotspot.2.label':  { en: 'Contactor',                                                el: 'Ηλεκτρονόμος' },
+        'scene.hvac-service-panel.caption':          { en: 'Locate the main breaker, the contactor, the run capacitor, and the terminal strip.', el: 'Εντόπισε τον γενικό αυτόματο, τον ηλεκτρονόμο ισχύος, τον πυκνωτή λειτουργίας και την κλεμοσειρά.' },
+        'scene.hvac-service-panel.hotspot.1.label':  { en: 'Main breaker (40 A)',                                     el: 'Γενικός αυτόματος (40 A)' },
+        'scene.hvac-service-panel.hotspot.2.label':  { en: 'Contactor',                                                el: 'Ηλεκτρονόμος ισχύος' },
         'scene.hvac-service-panel.hotspot.3.label':  { en: 'Run capacitor',                                            el: 'Πυκνωτής λειτουργίας' },
-        'scene.hvac-service-panel.hotspot.4.label':  { en: 'Terminal strip',                                           el: 'Κλέμμα ακροδεκτών' },
+        'scene.hvac-service-panel.hotspot.4.label':  { en: 'Terminal strip',                                           el: 'Κλεμοσειρά' },
 
         // tourism-hotel-reception
         'scene.tourism-hotel-reception.title':            { en: 'Hotel Reception · Front Desk',                       el: 'Υποδοχή Ξενοδοχείου · Ρεσεψιόν' },
@@ -400,19 +403,19 @@
         'scene.tourism-hotel-reception.hotspot.1.label':  { en: 'Key cubbies',                                         el: 'Θυρίδες κλειδιών' },
         'scene.tourism-hotel-reception.hotspot.2.label':  { en: 'Reception computer',                                  el: 'Υπολογιστής υποδοχής' },
         'scene.tourism-hotel-reception.hotspot.3.label':  { en: 'Service bell',                                        el: 'Καμπανάκι' },
-        'scene.tourism-hotel-reception.hotspot.4.label':  { en: 'Brochure rack',                                       el: 'Έντυπα τουρισμού' },
+        'scene.tourism-hotel-reception.hotspot.4.label':  { en: 'Brochure rack',                                       el: 'Θήκη φυλλαδίων' },
 
         // tourism-restaurant-dining
-        'scene.tourism-restaurant-dining.title':            { en: 'Restaurant · Dining Table',                         el: 'Εστιατόριο · Τραπέζι Σερβιρίσματος' },
+        'scene.tourism-restaurant-dining.title':            { en: 'Restaurant · Dining Table',                         el: 'Εστιατόριο · Τραπέζι φαγητού' },
         'scene.tourism-restaurant-dining.caption':          { en: 'Set a table for two. Identify the place setting, glassware, centrepiece, and table number.', el: 'Στρώσε τραπέζι για δύο. Εντόπισε το σερβίτσιο, τα ποτήρια, το διακοσμητικό και τον αριθμό τραπεζιού.' },
         'scene.tourism-restaurant-dining.hotspot.1.label':  { en: 'Place setting',                                     el: 'Σερβίτσιο' },
-        'scene.tourism-restaurant-dining.hotspot.2.label':  { en: 'Wine & water glasses',                              el: 'Ποτήρι κρασιού & νερού' },
+        'scene.tourism-restaurant-dining.hotspot.2.label':  { en: 'Wine & water glasses',                              el: 'Ποτήρια κρασιού & νερού' },
         'scene.tourism-restaurant-dining.hotspot.3.label':  { en: 'Centrepiece',                                       el: 'Διακοσμητικό' },
         'scene.tourism-restaurant-dining.hotspot.4.label':  { en: 'Table number',                                      el: 'Αριθμός τραπεζιού' },
 
         // tourism-kitchen-pass
         'scene.tourism-kitchen-pass.title':            { en: 'Kitchen Pass · Service Window',                          el: 'Πάγκος Σερβιρίσματος · Κουζίνα' },
-        'scene.tourism-kitchen-pass.caption':          { en: 'Read an order ticket, plate the dish, and call it for service.', el: 'Διάβασε ένα δελτίο παραγγελίας, τοποθέτησε το πιάτο και κάλεσε για σερβίρισμα.' },
+        'scene.tourism-kitchen-pass.caption':          { en: 'Read an order ticket, plate the dish, and call it for service.', el: 'Διάβασε το δελτίο παραγγελίας, στήσε το πιάτο και ειδοποίησε ότι είναι έτοιμο για σερβίρισμα.' },
         'scene.tourism-kitchen-pass.hotspot.1.label':  { en: 'Active ticket',                                          el: 'Ενεργό δελτίο' },
         'scene.tourism-kitchen-pass.hotspot.2.label':  { en: 'Heat lamp',                                              el: 'Θερμικός λαμπτήρας' },
         'scene.tourism-kitchen-pass.hotspot.3.label':  { en: 'Main dish',                                              el: 'Κυρίως πιάτο' },
@@ -439,9 +442,9 @@
         'tour.s3.body':               { en: 'Three sizes — pick the most comfortable. It applies to the whole app.',
                                         el: 'Τρία μεγέθη — διάλεξε ό,τι σου ταιριάζει. Εφαρμόζεται σε όλη την εφαρμογή.' },
 
-        'tour.s4.title':              { en: 'Pick your subject and role',                                  el: 'Διάλεξε το μάθημα και τον ρόλο σου' },
-        'tour.s4.body':               { en: 'Your team has four roles — Navigator, Narrator, Recorder, Critic. Pick one. Your teacher will tell you the subject.',
-                                        el: 'Η ομάδα σου έχει τέσσερις ρόλους — Πλοηγός, Αφηγητής, Καταγραφέας, Κριτικός. Διάλεξε έναν. Ο/η εκπαιδευτικός θα σου πει το μάθημα.' },
+        'tour.s4.title':              { en: 'Pick your role',                                              el: 'Διάλεξε τον ρόλο σου' },
+        'tour.s4.body':               { en: 'Your team has four roles — Navigator, Narrator, Recorder, Critic. Each of you takes one. If the page asks for a subject too, your teacher will tell you which.',
+                                        el: 'Η ομάδα σου έχει τέσσερις ρόλους — Πλοηγός, Αφηγητής, Καταγραφέας, Κριτικός. Ο καθένας παίρνει έναν. Αν η σελίδα ζητήσει και μάθημα, ο/η εκπαιδευτικός θα σου πει ποιο.' },
 
         // Exit from the in-scenario (ar-screen) banner back to the list
         'ar.exitToScenarios':         { en: 'Scenarios',                                                   el: 'Σενάρια' },
@@ -478,8 +481,8 @@
         // Roster auto-placement replaced the old code-entry flow: the teacher
         // adds each student to a team and the app joins it automatically —
         // there is no team code for the student to type any more.
-        'tour.s5.body':               { en: 'Your teacher adds you to your team automatically. Once your subject and role are set, tap Start to begin. Tap Done to close the tour.',
-                                        el: 'Ο/Η εκπαιδευτικός σε βάζει αυτόματα στην ομάδα σου. Μόλις οριστούν το μάθημα και ο ρόλος σου, πάτα «Ξεκίνα». Πάτα «Τέλος» για να κλείσεις την ξενάγηση.' },
+        'tour.s5.body':               { en: 'Your teacher adds you to your team automatically. Once your role is set, tap Start to begin. Tap Done to close the tour.',
+                                        el: 'Ο/Η εκπαιδευτικός σε βάζει αυτόματα στην ομάδα σου. Μόλις οριστεί ο ρόλος σου, πάτα «Ξεκίνα». Πάτα «Τέλος» για να κλείσεις την ξενάγηση.' },
         // Guest (declined consent) variant — guests are never rostered, so
         // the "teacher adds you" promise above would be false for them.
         'tour.s5.body.guest':         { en: 'As a guest you need no team — pick a subject and a role, then tap Start to practise solo. Tap Done to close the tour.',
@@ -489,6 +492,7 @@
         'tour.replay':                { en: 'Show tutorial again',                                         el: 'Δες ξανά την ξενάγηση' },
 
         // ====== Research consent screen (index.html) ======
+        'consent.caption':            { en: 'Research consent',                                             el: 'Συναίνεση για την έρευνα' },
         // First screen a student sees — legal text plus three consent
         // checkboxes. Until the block below was added, the screen was English
         // only, even after the EL toggle on student-login was used.
@@ -686,11 +690,18 @@
         'leaderboard.loading':        { en: 'Loading...',                                                 el: 'Φόρτωση...' },
         // Leaderboard internals — Performance Breakdown, standings, summary, highlights
         // (kept in sync with the same keys in hub-i18n.js so both pages translate).
-        'leaderboard.empty.teacher':    { en: 'No session data. Students need to complete sessions, or try Demo mode.', el: 'Δεν υπάρχουν ακόμη δεδομένα συνεδρίας. Οι μαθητές πρέπει να ολοκληρώσουν συνεδρίες ή δοκιμάστε τη λειτουργία επίδειξης.' },
+        'leaderboard.empty.teacher':    { en: 'No session data. Students need to complete sessions, or try Demo mode.', el: 'Δεν υπάρχουν ακόμη δεδομένα συνεδρίας. Περιμένετε να ολοκληρώσουν οι μαθητές μια συνεδρία ή δοκιμάστε τη λειτουργία επίδειξης.' },
         'leaderboard.stat.avgScore':    { en: 'Avg Score', el: 'Μέσος βαθμός' },
         'leaderboard.stat.topScore':    { en: 'Top Score', el: 'Καλύτερος βαθμός' },
         'leaderboard.stat.healthy':     { en: 'Healthy', el: 'Καλά' },
         'leaderboard.stat.warning':     { en: 'Warning', el: 'Προσοχή' },
+        'leaderboard.notScored': { en: 'Not scored', el: 'Δεν βαθμολογείται' },
+        'leaderboard.scoring.shared': { en: 'For teams with a shared brief, the points for sharing go to word count and turn balance in proportion to their weights.',
+            el: 'Όταν όλα τα μέλη της ομάδας παίρνουν τις ίδιες πληροφορίες, οι μονάδες για το μοίρασμα κατανέμονται αναλογικά στον αριθμό λέξεων και στην ισότιμη συμμετοχή.' },
+        'leaderboard.writing': { en: 'Writing', el: 'Γραπτό' },
+        'leaderboard.participation': { en: 'Participation', el: 'Συμμετοχή' },
+        'leaderboard.paperScoring': { en: 'The average and top score include only teams with writing grades. Participation counts attendance and stations completed.',
+            el: 'Ο μέσος και ο καλύτερος βαθμός αφορούν μόνο τις ομάδες με βαθμολογημένα γραπτά. Η συμμετοχή υπολογίζεται από τις παρουσίες και τους σταθμούς που ολοκληρώθηκαν.' },
         'leaderboard.pending': { en: 'Pending', el: 'Σε αναμονή' },
         'leaderboard.pending.rec': { en: 'No result yet: the team is scored once it sends its first report or finishes the scenario.', el: 'Δεν υπάρχει ακόμα αποτέλεσμα: η ομάδα βαθμολογείται όταν στείλει την πρώτη της αναφορά ή ολοκληρώσει το σενάριο.' },
         'leaderboard.stat.critical':    { en: 'Critical', el: 'Σοβαρό' },
@@ -700,6 +711,7 @@
         'leaderboard.demo.modeLabel':   { en: 'Demo Mode', el: 'Λειτουργία επίδειξης' },
         'leaderboard.demo.refresh':     { en: 'Refresh', el: 'Ανανέωση' },
         'leaderboard.demo.exit':        { en: 'Exit Demo', el: 'Έξοδος' },
+        'leaderboard.demo.oneTeam':  { en: '{n} team', el: '{n} ομάδα' },
         'leaderboard.demo.teamsCount':  { en: '{n} teams', el: '{n} ομάδες' },
         'leaderboard.demo.noData':      { en: 'No data to show', el: 'Δεν υπάρχουν δεδομένα ακόμη' },
         'leaderboard.demo.enable':      { en: 'Demo', el: 'Επίδειξη' },
@@ -746,8 +758,8 @@
         // Above the teacher's table while runs are still loading on the local
         // device (the read bound in analytics/firebase-service.js).
         // The Greek has been checked by a native speaker.
-        'leaderboard.loading.runs':     { en: 'Still loading {n} earlier team sessions on your device: they are not in the scores or the Done column yet, and load a few lessons at a time each time the hub is opened.',
-                                          el: 'Φορτώνονται ακόμη {n} παλαιότερες συνεδρίες ομάδων σε αυτή τη συσκευή: δεν περιλαμβάνονται ακόμη σε αυτούς τους βαθμούς ούτε στη στήλη «Ολοκλ.», και φορτώνονται σταδιακά, λίγα μαθήματα σε κάθε άνοιγμα του κόμβου.' },
+        'leaderboard.loading.runs':     { en: 'Earlier team sessions still to load: {n}. Scores and the Done column exclude them for now. Each time you open the hub, a few more lessons load on your device.',
+                                          el: 'Παλαιότερες συνεδρίες ομάδων σε αναμονή: {n}. Δεν υπολογίζονται ακόμη στους βαθμούς ή στη στήλη «Ολοκλ.». Κάθε φορά που ανοίγετε τον χώρο εκπαιδευτικού φορτώνονται λίγα ακόμη μαθήματα στη συσκευή σας.' },
         'leaderboard.health.okRec':     { en: 'The team is performing well. No action needed.', el: 'Αυτή η ομάδα τα πάει καλά. Δεν χρειάζεται ενέργεια.' },
         'leaderboard.trend.fromLast':   { en: 'from last session', el: 'από την προηγούμενη συνεδρία' },
         'leaderboard.enc.up':           { en: 'Great improvement! Keep it up!', el: 'Μεγάλη βελτίωση! Συνεχίστε έτσι!' },
@@ -772,7 +784,7 @@
         'leaderboard.metric.infoSharing':{ en: 'Info Sharing', el: 'Μοίρασμα πληροφοριών' },
         'leaderboard.metric.consensus': { en: 'Consensus', el: 'Συναίνεση' },
         'leaderboard.extra.heading':    { en: 'Additional signals (not scored)', el: 'Πρόσθετα σήματα (χωρίς βαθμολογία)' },
-        'leaderboard.extra.ttfi':       { en: 'Time to first input', el: 'Χρόνος μέχρι την πρώτη συμμετοχή' },
+        'leaderboard.extra.ttfi':       { en: 'Time to first input', el: 'Χρόνος μέχρι την πρώτη καταχώριση κειμένου' },
         'leaderboard.extra.ttfiNote':   { en: 'Faster = ready to engage sooner', el: 'Πιο γρήγορα = έτοιμοι να συμμετάσχουν νωρίτερα' },
         'leaderboard.extra.hints':      { en: 'Hints used', el: 'Υποδείξεις που χρησιμοποιήθηκαν' },
         'leaderboard.extra.hintsNote':  { en: 'Using hints is a learning behaviour, not a penalty', el: 'Η χρήση υποδείξεων είναι μαθησιακή συμπεριφορά, όχι ποινή' },
@@ -818,11 +830,11 @@
         'leaderboard.summary.newAchievements':{ en: 'New Achievements!', el: 'Νέα επιτεύγματα!' },
         'leaderboard.summary.highlights':{ en: 'Team Highlights', el: 'Σημεία ομάδας' },
         'leaderboard.summary.continue': { en: 'Continue', el: 'Συνέχεια' },
-        'leaderboard.hl.teamwork':      { en: 'Excellent teamwork - everyone contributed equally!', el: 'Εξαιρετική ομαδικότητα - όλοι συνέβαλαν εξίσου!' },
+        'leaderboard.hl.teamwork':      { en: 'Great teamwork! You shared the work well.', el: 'Μπράβο! Μοιραστήκατε καλά τη δουλειά.' },
         'leaderboard.hl.sharing':       { en: 'Great information sharing between team members!', el: 'Εξαιρετικό μοίρασμα πληροφοριών μεταξύ των μελών!' },
         'leaderboard.hl.decision':      { en: 'Strong decision-making as a team!', el: 'Δυνατή λήψη αποφάσεων ως ομάδα!' },
         'leaderboard.hl.tipRoles':      { en: 'Tip: Try rotating roles next time for more balanced participation.', el: 'Συμβουλή: Δοκιμάστε να εναλλάσσετε ρόλους την επόμενη φορά για πιο ισορροπημένη συμμετοχή.' },
-        'leaderboard.hl.tipShare':      { en: 'Tip: Remember to share your unique information with teammates!', el: 'Συμβουλή: Θυμηθείτε να μοιραστείτε τις μοναδικές σας πληροφορίες με τους συμπαίκτες!' },
+        'leaderboard.hl.tipShare':      { en: 'Tip: Tell your teammates what you found!', el: 'Συμβουλή: Πείτε στην ομάδα τι βρήκατε!' },
         'leaderboard.hl.default':       { en: 'Good session! Keep practicing together.', el: 'Καλή συνεδρία! Συνεχίστε να εξασκείστε μαζί.' },
         // AR experience screen (index.html) — panel headers, nav, week label,
         // camera controls. The labels were static English until now; wiring them via
@@ -857,8 +869,8 @@
         'consent.withdraw.delete':      { en: 'Delete my data', el: 'Διαγραφή των δεδομένων μου' },
         'consent.withdraw.keep':        { en: 'Keep my data', el: 'Διατήρηση των δεδομένων μου' },
         // Observation submit-gate alert (app.js submitWritingTask).
-        'app.obsRemainingAR':           { en: 'You still have {n} observation(s) to mark in the AR scene before you can submit the report. Open AR View and tap each pending item.', el: 'Έχεις ακόμη {n} παρατήρηση(εις) να σημειώσεις στη σκηνή AR πριν στείλεις την αναφορά. Άνοιξε την Προβολή AR και πάτα όσα στοιχεία μένουν.' },
-        'app.obsRemainingPaper':        { en: 'You still have {n} observation(s) to confirm on the observation sheet before you can submit the report.', el: 'Έχεις ακόμη {n} παρατήρηση(εις) να επιβεβαιώσεις στο φύλλο παρατήρησης πριν στείλεις την αναφορά.' },
+        'app.obsRemainingAR':           { en: 'Observations left to mark: {n}. Open AR View and tap each remaining item before you send the report.', el: 'Παρατηρήσεις που απομένουν: {n}. Άνοιξε την Προβολή AR και πάτησε κάθε σημείο που απομένει πριν στείλεις την αναφορά.' },
+        'app.obsRemainingPaper':        { en: 'Observations left to confirm on the sheet: {n}. Confirm them before you send the report.', el: 'Παρατηρήσεις προς επιβεβαίωση στο φύλλο παρατήρησης: {n}. Επιβεβαίωσέ τες πριν στείλεις την αναφορά.' },
         // The duration suffixes, so a formatter does not have to inline
         // a Latin letter into a Greek row. 'δ' is already the project's
         // student-tier seconds abbreviation (see decision.discussTimer just
@@ -875,6 +887,7 @@
         // collaborative-writing gate copy. scene-viewer.html carries a local
         // shim of the decision.* keys (it does not load login-i18n.js).
         'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+        'decision.tellSender': { en: 'Show the {role} your choice. Your phone does not send it because you are not taking part in the research.', el: 'Δείξε την απάντησή σου στον {role}. Το κινητό σου δεν στέλνει την πρότασή σου γιατί δεν συμμετέχεις στην έρευνα.' },
         'decision.you': { en: 'You', el: 'Εσύ' },
         'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
         'decision.answeredByRecorder':  { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
@@ -888,14 +901,15 @@
         'progress.feedbackImpact.needs_work':{ en: 'Limited impact — keep developing your skills.', el: 'Περιορισμένη επίδραση — συνέχισε να αναπτύσσεις τις δεξιότητές σου.' },
         // Student-login notices / errors (student-login.html).
         'auth.resetEmailSent':          { en: 'Password reset email sent! Check your inbox.', el: 'Στάλθηκε email επαναφοράς κωδικού! Έλεγξε τα εισερχόμενά σου.' },
-        'auth.err.popupBlocked':        { en: 'Popup blocked by browser. Please allow popups and retry.', el: 'Το αναδυόμενο παράθυρο αποκλείστηκε από τον browser. Επίτρεψε τα αναδυόμενα και προσπάθησε ξανά.' },
+        'auth.err.popupBlocked':        { en: 'Popup blocked by browser. Please allow popups and retry.', el: 'Το αναδυόμενο παράθυρο αποκλείστηκε από το πρόγραμμα περιήγησης. Επίτρεψε τα αναδυόμενα και προσπάθησε ξανά.' },
         'auth.err.accountExistsDiffCred': { en: 'An account with the same email already exists with a different sign-in method.', el: 'Υπάρχει ήδη λογαριασμός με αυτό το email μέσω διαφορετικής μεθόδου σύνδεσης.' },
         'auth.err.googleGeneric':       { en: 'Google login failed.', el: 'Η σύνδεση με Google απέτυχε.' },
         // The label while the Google popup is opening.
         'auth.googleBusy':              { en: 'Opening Google…', el: 'Άνοιγμα Google…' },
-        'studentLogin.teacherNotice':   { en: "You're signed in as a teacher", el: 'Είσαι συνδεδεμένος ως εκπαιδευτικός' },
-        'studentLogin.goToHub':         { en: 'Go to your hub', el: 'Μετάβαση στον πίνακά σου' },
-        'studentLogin.signOutToStudent':{ en: 'Sign out to use the student app', el: 'Αποσυνδέσου για να χρησιμοποιήσεις την εφαρμογή μαθητή' },
+        'studentLogin.teacherNotice':   { en: "You're signed in as a teacher", el: 'Έχετε συνδεθεί ως εκπαιδευτικός' },
+        'studentLogin.goToHub':         { en: 'Go to your hub', el: 'Μετάβαση στον πίνακά σας' },
+        'studentLogin.signOutToStudent':{ en: 'Sign out to use the student app', el: 'Αποσυνδεθείτε για να χρησιμοποιήσετε την εφαρμογή μαθητή' },
+        'studentLogin.storage':         { en: 'Allow MARS-VET to save data and check that you have free space. Then try again.', el: 'Επίτρεψε στη σελίδα να αποθηκεύει δεδομένα και έλεγξε αν έχεις ελεύθερο χώρο. Μετά ξαναδοκίμασε.' },
 
         // Misc student-facing strings rendered from JS (app.js, decision-system.js,
         // team-manager-ui.js — all loaded alongside window.i18nT on index.html).
@@ -911,14 +925,16 @@
         'team.copied':                { en: 'Copied!',                                                     el: 'Αντιγράφηκε!' },
 
         // Achievement names + descriptions (6 badges in the grid)
+        'progress.achv.earned': { en: 'Earned', el: 'Το κέρδισες' },
+        'progress.achv.locked': { en: 'Not yet earned', el: 'Δεν το έχεις κερδίσει ακόμα' },
         'progress.achv.firstSteps.name': { en: 'First Steps',                                             el: 'Πρώτα Βήματα' },
         'progress.achv.firstSteps.desc': { en: 'Complete your first scenario',                            el: 'Ολοκλήρωσε το πρώτο σου σενάριο' },
         'progress.achv.teamPlayer.name': { en: 'Team Player',                                             el: 'Παίκτης Ομάδας' },
         'progress.achv.teamPlayer.desc': { en: 'Share info with all roles',                               el: 'Μοιράσου πληροφορίες με όλους τους ρόλους' },
-        'progress.achv.wordSmith.name': { en: 'Word Smith',                                               el: 'Δεξιοτέχνης των Λέξεων' },
+        'progress.achv.wordSmith.name': { en: 'Wordsmith',                                               el: 'Δεξιοτέχνης των Λέξεων' },
         'progress.achv.wordSmith.desc': { en: 'Write 500+ words total',                                   el: 'Γράψε 500+ λέξεις συνολικά' },
         'progress.achv.onTarget.name': { en: 'On Target',                                                 el: 'Στον Στόχο' },
-        'progress.achv.onTarget.desc': { en: 'Score A on an assessment',                                  el: 'Πάρε άριστα σε μια αξιολόγηση' },
+        'progress.achv.onTarget.desc': { en: 'Get an A on an assessment',                                  el: 'Πάρε άριστα σε μια αξιολόγηση' },
         'progress.achv.vocabMaster.name': { en: 'Vocabulary Master',                                      el: 'Δάσκαλος του Λεξιλογίου' },
         'progress.achv.vocabMaster.desc': { en: 'Use 10 professional terms',                              el: 'Χρησιμοποίησε 10 επαγγελματικούς όρους' },
         'progress.achv.risingStar.name': { en: 'Rising Star',                                             el: 'Ανερχόμενο Αστέρι' },
@@ -967,7 +983,7 @@
         'onboard.role.label':         { en: 'Select Your Role:',                                          el: 'Επίλεξε τον ρόλο σου:' },
         'onboard.role.placeholder':   { en: '-- Choose Role --',                                          el: '-- Επίλεξε ρόλο --' },
         'onboard.role.navigator':     { en: 'Navigator - Guides the team through locations',           el: 'Πλοηγός - Οδηγεί την ομάδα στους σταθμούς' },
-        'onboard.role.narrator':      { en: 'Narrator - Reads content aloud to team',                  el: 'Αφηγητής - Διαβάζει το περιεχόμενο φωναχτά στην ομάδα' },
+        'onboard.role.narrator':      { en: 'Narrator - Reads aloud to the team',                  el: 'Αφηγητής - Διαβάζει το περιεχόμενο φωναχτά στην ομάδα' },
         'onboard.role.recorder':      { en: 'Recorder - Documents team responses',                     el: 'Καταγραφέας - Γράφει τις απαντήσεις της ομάδας' },
         'onboard.role.critic':        { en: 'Critic - Questions and improves ideas',                   el: 'Κριτικός - Ελέγχει τις ιδέες και τις κάνει καλύτερες' },
         // Role-picker rotation states (app.js _applyRoleAvailability /
@@ -1054,7 +1070,7 @@
         'scenarios.play':             { en: 'Play',                                                       el: 'Παίξε' },
         'scenarios.trainingLine':     { en: 'A practice round: learn how the app works.',                 el: 'Γύρος εξάσκησης: μάθε πώς δουλεύει η εφαρμογή.' },
         'writing.backToLocation':     { en: 'Back to Station',                                            el: 'Πίσω στον σταθμό' },
-        'writing.backToLocation.aria':{ en: 'Back to station screen',                                     el: 'Πίσω στην οθόνη σταθμού' },
+        'writing.backToLocation.aria':{ en: 'Back to station screen',                                     el: 'Πίσω στον σταθμό' },
         'writing.title':              { en: 'Writing Task',                                               el: 'Εργασία γραφής' },
         'writing.autosaving':         { en: 'Auto-saving as you type',                                    el: 'Αποθηκεύεται μόνο του όσο γράφεις' },
         'writing.submitBtn':          { en: 'Submit Response',                                            el: 'Στείλε την αναφορά' },
@@ -1165,9 +1181,9 @@
                                           el: 'Τώρα: «{phase}», περίπου {n} λεπ. Ο χρόνος είναι οδηγός, όχι κλείδωμα.' },
         'phaseTimer.dismiss':         { en: 'Dismiss the timing notice',                                  el: 'Απόκρυψη της ειδοποίησης χρόνου' },
         // Teacher-lock modal (submissions blocked after the session ends).
-        'sessionLock.title':          { en: 'Session Ended',                                              el: 'Η συνεδρία έληξε' },
-        'sessionLock.lockedBy':       { en: 'The session has been locked by your teacher.',               el: 'Ο/Η εκπαιδευτικός κλείδωσε αυτή τη συνεδρία.' },
-        'sessionLock.noSubmissions':  { en: 'Submissions are no longer accepted.',                        el: 'Δεν γίνονται πλέον δεκτές υποβολές.' },
+        'sessionLock.title':          { en: 'Submissions unavailable',                                              el: 'Δεν γίνονται δεκτές υποβολές' },
+        'sessionLock.lockedBy':       { en: 'Your teacher has locked the session or the session has ended.',               el: 'Ο/Η εκπαιδευτικός σου κλείδωσε το μάθημα ή το μάθημα έχει λήξει.' },
+        'sessionLock.noSubmissions':  { en: 'You cannot send a report right now.',                        el: 'Δεν μπορείς να στείλεις αναφορά τώρα.' },
         'sessionLock.lockedAt':       { en: 'Locked at:',                                                 el: 'Κλειδώθηκε στις:' },
         'sessionLock.contactTeacher': { en: 'If you need to submit, please contact your teacher.',        el: 'Αν χρειάζεται να υποβάλεις κάτι, μίλησε με τον/την εκπαιδευτικό σου.' },
         'sessionLock.understood':     { en: 'Understood',                                                 el: 'Κατανοητό' },
@@ -1191,6 +1207,7 @@
         'team-code.err.captainFailed': { en: 'Could not create your team. Check your connection and try again.',
                                           el: 'Δεν ήταν δυνατή η δημιουργία της ομάδας σου. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.' },
         'writing.submittedBtn':       { en: '✓ Submitted',                                                 el: '✓ Στάλθηκε' },
+        'writing.sendingBtn':         { en: 'Sending…',                                                     el: 'Γίνεται αποστολή…' },
         'writing.autosaved':          { en: '✓ Saved',                                                     el: '✓ Αποθηκεύτηκε' },
         // An Undo can land after the Recorder already reached the
         // completion screen; the retraction reopens the scenario and says so.
@@ -1214,6 +1231,8 @@
         'offline.banner':             { en: "You're offline. Changes will sync when connection is restored.",
                                           el: 'Είσαι εκτός σύνδεσης. Οι αλλαγές θα συγχρονιστούν όταν επανέλθει η σύνδεση.' },
         'offline.reconnected':        { en: 'Back online! Your work is being synced.',                     el: 'Επανασύνδεση! Η εργασία σου συγχρονίζεται.' },
+        'offline.unsaved':            { en: "You're offline. Keep the report open.",                       el: 'Είσαι εκτός σύνδεσης. Κράτησε ανοιχτή την αναφορά.' },
+        'offline.retrySave':          { en: 'Back online. Save your draft again.',                         el: 'Η σύνδεση επανήλθε. Αποθήκευσε ξανά το πρόχειρό σου.' },
         'update.available':           { en: 'A new version is available!',                                 el: 'Υπάρχει νέα έκδοση!' },
         'update.now':                 { en: 'Update Now',                                                  el: 'Ενημέρωση τώρα' },
         // The worker auto-activates, so by the time the prompt appears
@@ -1248,7 +1267,7 @@
         'writing.timer.failed':       { en: 'Your response could NOT be sent. Tell your teacher before you continue.',
                                           el: 'Η απάντησή σου ΔΕΝ εστάλη. Ενημέρωσε τον καθηγητή σου πριν συνεχίσεις.' },
         'writing.timer.unknown':      { en: 'We could not confirm your response was sent. Tell your teacher before you continue.',
-                                          el: 'Δεν μπορέσαμε να επιβεβαιώσουμε την αποστολή. Ενημέρωσε τον καθηγητή σου.' },
+                                          el: 'Δεν μπορέσαμε να επιβεβαιώσουμε ότι στάλθηκε η απάντησή σου. Ενημέρωσε τον καθηγητή σου πριν συνεχίσεις.' },
         'writing.timer.dismiss':      { en: 'OK',                                                              el: 'Εντάξει' },
         'writing.timer.autosaved':    { en: 'Your work has been saved automatically.',                     el: 'Η δουλειά σου αποθηκεύτηκε αυτόματα.' },
         // Team-join result messages (js/team-manager.js TM_T)
@@ -1279,10 +1298,8 @@
         // now reuses the visible "AR View" / "Προβολή AR" (see the writing-task
         // note below), and names no camera: the view is a 2D scene.
         'a11y.arView':                { en: 'Open AR View',                                                el: 'Άνοιγμα Προβολής AR' },
-        // The spoken label must MATCH the visible one or voice control cannot
-        // activate the button by what is on screen — which is the whole point.
-        // ar.nav.writingTask renders "Άσκηση γραφής", so the label says the same.
-        'a11y.writingTask':           { en: 'Open writing task',                                           el: 'Άνοιγμα εργασίας γραφής' },
+        // Voice control needs the words as displayed.
+        'a11y.writingTask':           { en: 'Open writing task',                                           el: 'Εργασία γραφής' },
         'a11y.needHelp':              { en: 'Need help?',                                                  el: 'Χρειάζεσαι βοήθεια;' },
         'a11y.profile':               { en: 'Your profile',                                                el: 'Το προφίλ σου' },
         'a11y.progressSections':      { en: 'Progress sections',                                           el: 'Ενότητες προόδου' },
@@ -1300,8 +1317,8 @@
         // Paper-arm notice: paper classes work from the printed kits and
         // never use the app (app.js maybeShowPaperNotice).
         'paper.notice.title':         { en: 'Your class works on paper',                                   el: 'Αυτή η τάξη εργάζεται σε έντυπο υλικό' },
-        'paper.notice.body':          { en: "Your class is in the paper condition — you don't need the app for the lessons. Follow your teacher's printed station kit.",
-                                          el: 'Η τάξη σου είναι στη συνθήκη έντυπου υλικού — δεν χρειάζεσαι την εφαρμογή σε αυτά τα μαθήματα. Ακολούθησε το τυπωμένο κιτ σταθμών του/της εκπαιδευτικού.' },
+        'paper.notice.body':          { en: "Your class works on paper. Use the printed station sheets from your teacher. You do not need the app for lessons.",
+                                          el: 'Η τάξη σου δουλεύει με έντυπο υλικό. Δεν χρειάζεσαι την εφαρμογή στο μάθημα. Χρησιμοποίησε τα φύλλα σταθμών που σου δίνει ο/η εκπαιδευτικός.' },
         'paper.notice.survey':        { en: 'Open the research questionnaire',                              el: 'Άνοιξε το ερωτηματολόγιο έρευνας' },
         'paper.notice.surveyHint':    { en: 'Only when your teacher asks.',
                                           el: 'Μόνο όταν το ζητήσει ο/η εκπαιδευτικός.' },
@@ -1341,12 +1358,12 @@
         // person who can fix it: the alternative was being placed in whichever
         // class Firestore listed first, with no message at all.
         'roster.multiClass':          { en: 'You are on the roster for more than one class, so we cannot tell which team to put you in. Ask your teacher to remove you from the class you are not in — you will join automatically once they do.',
-                                          el: 'Είσαι στη λίστα περισσότερων από μίας τάξης, οπότε δεν μπορούμε να καταλάβουμε σε ποια ομάδα να σε βάλουμε. Ζήτησε από τον/την εκπαιδευτικό σου να σε αφαιρέσει από την τάξη στην οποία δεν ανήκεις — θα μπεις αυτόματα μόλις το κάνει.' },
+                                          el: 'Είσαι στη λίστα μαθητών σε περισσότερες από μία τάξεις, οπότε δεν μπορούμε να καταλάβουμε σε ποια ομάδα να σε βάλουμε. Ζήτησε από τον/την εκπαιδευτικό σου να σε αφαιρέσει από την τάξη στην οποία δεν ανήκεις — θα μπεις αυτόματα μόλις το κάνει.' },
         // The teacher asked for N teams and got fewer, because the
         // T### range is full. Creating a team the research export cannot see
         // is the alternative, so the message has to be sayable in both languages.
-        'team.createdPartial':        { en: 'Created {n} of {requested} teams. The team ID range is full — delete unused teams, then try again.',
-                                          el: 'Δημιουργήθηκαν {n} από {requested} ομάδες. Το εύρος αναγνωριστικών ομάδας είναι πλήρες — πρέπει πρώτα να διαγραφούν ομάδες που δεν χρησιμοποιούνται.' },
+        'team.createdPartial':        { en: 'Teams created: {n} of {requested}. There are no team IDs left. Please delete unused teams and try again.',
+                                          el: 'Νέες ομάδες: {n} από {requested}. Δεν υπάρχουν διαθέσιμοι κωδικοί ομάδας. Διαγράψτε ομάδες που δεν χρησιμοποιούνται και δοκιμάστε ξανά.' },
         // Research questionnaire tab on the student progress page
         'progress.research.title':    { en: 'Research Questionnaires',                                      el: 'Ερωτηματολόγια Έρευνας' },
         'progress.research.body':     { en: 'Fill each one in when your teacher asks.',
@@ -1534,8 +1551,11 @@
         'writing.demoNote':           { en: 'Demo: you write for the team.',                              el: 'Δοκιμή: γράφεις εσύ για την ομάδα.' },
     };
 
+    let pageLanguage;
     function getLanguage() {
-        const stored = localStorage.getItem(STORAGE_KEY);
+        if (pageLanguage) return pageLanguage;
+        let stored;
+        try { stored = localStorage.getItem(STORAGE_KEY); } catch (e) { /* site data blocked */ }
         if (stored === 'el' || stored === 'en') return stored;
         // The teacher sign-in page marks <html data-mv-teacher-page> and loads
         // the teacher layer (js/i18n-core.js): with nothing stored it follows
@@ -1553,7 +1573,10 @@
 
     function setLanguage(lang) {
         if (lang !== 'en' && lang !== 'el') return;
-        localStorage.setItem(STORAGE_KEY, lang);
+        try {
+            localStorage.setItem(STORAGE_KEY, lang);
+            pageLanguage = null;
+        } catch (e) { pageLanguage = lang; }
         applyLoginLanguage(lang);
         document.documentElement.lang = lang;
         document.dispatchEvent(new CustomEvent('marsvet-language-changed', { detail: { lang } }));

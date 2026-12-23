@@ -20,7 +20,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { loadMethod, repoSource } from './source.mjs';
+import { loadMethod, loadUmd, repoSource } from './source.mjs';
 
 const DEC = repoSource('ar-app/js/decision-system.js');
 const roleMovedAway = loadMethod(DEC, '_roleMovedAway');
@@ -34,19 +34,29 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
         collection: (c) => ({ doc: (id) => refOf(c + '/' + id) }),
         runTransaction: async (fn) => {
             const fail = failures[n++];
-            if (fail) {
+            if (fail && !fail.lost) {
                 if (fail.land) Object.assign(docs, fail.land);
                 throw fail.error;
             }
-            const out = await fn({
-                get: async (r) => ({ exists: !!docs[r.path], data: () => docs[r.path] }),
-                set: (r, p) => writes.push([r.path, p]),
-            });
-            for (const [path, p] of writes.splice(0)) docs[path] = { ...(docs[path] || {}), ...p };
-            return out;
+            const run = async () => {
+                const out = await fn({
+                    get: async (r) => ({ exists: !!docs[r.path], data: () => docs[r.path] }),
+                    set: (r, p) => writes.push([r.path, p]),
+                });
+                for (const [path, p] of writes.splice(0)) docs[path] = { ...(docs[path] || {}), ...p };
+                return out;
+            };
+            const out = await run();
+            if (!fail) return out;
+            // Saved, but the reply never came: Firestore runs it again, or
+            // gives the error to the page.
+            if (fail.land) Object.assign(docs, fail.land);
+            if (fail.lost === 'again') return run();
+            throw fail.error;
         },
     };
-    const window = { MARSVET_SESSION_OVER: sessionOver };
+    const seat = loadUmd(['ar-app/js/recorder-seat.js']).MARSVET_RecorderSeat;
+    const window = { MARSVET_SESSION_OVER: sessionOver, MARSVET_RecorderSeat: { docId: seat.docId, lessonId: () => 'sess-1' } };
     const DecisionSystem = {
         _liveLessonRef: () => (lesson ? refOf('classSessions/sess-1') : null),
         _roleClaimRef: () => (roleDoc ? { ref: refOf('roleRotationHistory/T001_w2'), studentId: 'S001' } : null),
@@ -59,6 +69,7 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
         teamId: 'T001', scenarioId: 'tourism-02', locationIndex: 0, currentRole: 'recorder',
         currentDecision: { id: 'dp_primary_failure' },
         _getDb: () => db,
+        _heldRoles() { return [this.currentRole]; },
         _teamDecisionDocId: (id) => `T001__tourism-02__${id}`,
     };
     d.claim = loadMethod(DEC, '_claimOfficialAnswer', { setTimeout: fast, window, DecisionSystem });
@@ -67,6 +78,39 @@ function scripted({ docs = {}, failures = [], lesson = null, roleDoc = null, ses
 
 const DOC = 'teamDecisions/T001__tourism-02__dp_primary_failure';
 const err = (code) => Object.assign(new Error(code), { code });
+
+test('a waiting answer follows the seat at its own station even if the class role stays the same', async () => {
+    const r = scripted({
+        lesson: 'active', roleDoc: { recorder: 'S001' },
+        failures: [{ error: err('unavailable'), land: {
+            'teamSeats/T001__tourism-02__sess-1': { seats: { '0': { role: 'critic' } } }
+        } }]
+    });
+    r.d.locationIndex = 1;
+    const out = await r.d.claim({ id: 'old' }, { locationIndex: 0 });
+    assert.equal(out.stopped, 'seat');
+    assert.equal(r.docs[DOC], undefined);
+    assert.equal((await r.d.claim({ id: 'new' })).written, true);
+});
+
+test('a paired successor can send and an existing answer still wins after a handover', async () => {
+    const r = scripted({ lesson: 'active', docs: {
+        'teamSeats/T001__tourism-02__sess-1': { seats: { '0': { role: 'narrator' } } }
+    } });
+    r.d.currentRole = 'navigator';
+    r.d._heldRoles = () => ['navigator', 'narrator'];
+    assert.equal((await r.d.claim({ id: 'heir' })).written, true);
+    r.d.currentRole = 'recorder';
+    r.d._heldRoles = () => ['recorder'];
+    assert.equal((await r.d.claim({ id: 'old' })).data.optionId, 'heir');
+});
+
+test('a live lesson refuses the former Recorder after removal, even when no teammate has answered', async () => {
+    const r = scripted({ lesson: 'active', failures: Array.from({ length: 3 }, () => ({ error: err('permission-denied') })) });
+    const out = await r.d.claim({ id: 'opt_av_failure' });
+    assert.equal(out.stopped, 'denied');
+    assert.equal(r.docs[DOC], undefined);
+});
 
 test('a commit refused because the other tab\'s answer landed: the team\'s answer is taken, nothing written', async () => {
     const r = scripted({ failures: [{ error: err('permission-denied'), land: { [DOC]: { decisionId: 'dp_primary_failure', optionId: 'opt_av_failure' } } }] });
@@ -90,6 +134,24 @@ test('the connection back after the other tab answered: the waiting answer finds
     const out = await r.d.claim({ id: 'opt_communication_breakdown' });
     assert.equal(out.taken, true);
     assert.equal(r.docs[DOC].optionId, 'opt_av_failure');
+});
+
+test('an answer that was saved but whose reply got lost is still this phone\'s own', async () => {
+    for (const lost of ['again', 'error']) {
+        const r = scripted({ lesson: 'active', failures: [{ lost, error: err('unavailable') }] });
+        assert.deepEqual(await r.d.claim({ id: 'opt_av_failure' }), { written: true });
+        assert.equal(r.docs[DOC].optionId, 'opt_av_failure');
+        // Also when the teacher locked the class right after it was saved.
+        const locked = scripted({ lesson: 'active', failures: [{ lost, error: err('unavailable'),
+            land: { 'classSessions/sess-1': { state: 'locked' } } }] });
+        assert.deepEqual(await locked.d.claim({ id: 'opt_av_failure' }), { written: true });
+    }
+});
+
+test('the same option from another tab, before anything was sent here, is still the other tab\'s', async () => {
+    const r = scripted({ failures: [{ error: err('unavailable'), land: { [DOC]: {
+        decisionId: 'dp_primary_failure', optionId: 'opt_av_failure', submittedByRole: 'recorder', updatedAt: 5 } } }] });
+    assert.equal((await r.d.claim({ id: 'opt_av_failure' })).taken, true);
 });
 
 test('the lesson locked or ended by the time the answer reaches the record: nothing is sent', async () => {
@@ -186,6 +248,9 @@ function resumer({ rec, claimOut = { written: true }, role = 'recorder', lessonN
         _logResumedAnswer: (r, dec, opt) => logged.push([r.confirmedAt, dec.id, opt.id]),
     };
     const DecisionSystem = { PENDING_ANSWER_KEY: 'marsvet-pending-team-answer' };
+    d._pendingAnswers = loadMethod(DEC, '_pendingAnswers', { localStorage, DecisionSystem });
+    d._keepPendingAnswers = loadMethod(DEC, '_keepPendingAnswers', { localStorage, DecisionSystem });
+    d._savePendingAnswer = loadMethod(DEC, '_savePendingAnswer', { localStorage, DecisionSystem });
     d._clearPendingAnswer = loadMethod(DEC, '_clearPendingAnswer', { localStorage, DecisionSystem });
     d.resume = loadMethod(DEC, '_resumePendingAnswer', { localStorage, DecisionSystem });
     return { d, store, logged, claims };
@@ -193,6 +258,31 @@ function resumer({ rec, claimOut = { written: true }, role = 'recorder', lessonN
 
 const REC = { v: 1, teamId: 'T001', scenarioId: 'tourism-02', locationIndex: 0, decisionId: 'dp_primary_failure',
     optionId: 'opt_av_failure', role: 'recorder', confirmedAt: 1000, triggered: 400, votes: { navigator: 'opt_x' }, lesson: 'sess-1' };
+
+test('a reload keeps the first confirmation at each station', async () => {
+    const r = resumer({ rec: REC });
+    const d = r.d;
+    d.currentDecision = d.decisionPoints.dp_primary_failure;
+    d._savePendingAnswer({ id: 'opt_x' }, 1500, 0);
+    d.currentDecision = d.decisionPoints.next = { id: 'next', options: [{ id: 'second' }] };
+    d.locationIndex = 1;
+    d._savePendingAnswer({ id: 'second' }, 2000, 0);
+    await d.resume();
+    assert.deepEqual(r.claims, [['opt_av_failure', 'dp_primary_failure', 0], ['second', 'next', 1]]);
+    assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure'], [2000, 'next', 'second']]);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+});
+
+test('finishing an earlier answer leaves the one confirmed in another tab during the wait', async () => {
+    const r = resumer({ rec: REC });
+    const first = r.d.resume();
+    r.d.currentDecision = r.d.decisionPoints.next = { id: 'next', options: [{ id: 'second' }] };
+    r.d.locationIndex = 1;
+    r.d._savePendingAnswer({ id: 'second' }, 2000, 0);
+    await first;
+    await r.d.resume();
+    assert.deepEqual(r.logged, [[1000, 'dp_primary_failure', 'opt_av_failure'], [2000, 'next', 'second']]);
+});
 
 test('a reload in the same lesson: the waiting answer goes through the same checks and is logged once, as of its Confirm', async () => {
     const r = resumer({ rec: REC });
@@ -220,6 +310,17 @@ test('another lesson, or none running: the waiting answer is stale and dropped, 
     }
 });
 
+test('an answer the teacher added to the question waits until their story has come', async () => {
+    const r = resumer({ rec: { ...REC, optionId: 'opt_added' } });
+    await r.d.resume();
+    assert.deepEqual(r.claims, []);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), true, 'the page starts with the ready story');
+    r.d.decisionPoints.dp_primary_failure.options.push({ id: 'opt_added' });
+    await r.d.resume();
+    assert.deepEqual(r.claims, [['opt_added', 'dp_primary_failure', 0]]);
+    assert.equal(r.store.has('marsvet-pending-team-answer'), false);
+});
+
 test('a page of another role or team waits it out: nothing sent, the answer kept for its own page', async () => {
     const r = resumer({ rec: REC, role: 'navigator' });
     await r.d.resume();
@@ -233,7 +334,7 @@ test('the answer is kept while it waits, and let go on any outcome on the page',
     // Saved at the Confirm, before the claim (44e6407: saved at the first
     // failed try, it waited out the database's own retries, and a reload in
     // that time lost it), and let go after it, whatever it gave.
-    assert.match(body, /this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);\s*const claim = \(typeof this\._claimOfficialAnswer === 'function'\)[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(\);/);
+    assert.match(body, /waiting = this\._savePendingAnswer\(option, confirmedAt, pausesSeen\);\s*const claim = \(typeof this\._claimOfficialAnswer === 'function'\)[\s\S]*\}\) : null;\s*this\._clearPendingAnswer\(waiting\);/);
     assert.ok(!/onWait: \(\) => \{[^}]*_savePendingAnswer/.test(body), 'not first at the wait');
     assert.match(methodBodyOf('setTeamContext'), /if \(this\.teamId\) this\._resumePendingAnswer\(\);/);
 });

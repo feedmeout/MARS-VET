@@ -176,7 +176,7 @@ const DOC = { scenarioId: 'tourism-02', locationIndex: 0, text: 'A: worn and tor
 
 function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = DOC, writer = true, sent = false, onPage = false,
     formValues = ['', ''], edited = false, loc = 0, station = null, role = 'recorder', receipt = false, form = 'structured', lessonStart = 1000,
-    byHand = false, withdrawn = false, seatRead = null, groups = [], freeText = '', openedAgain = false, reopens = false } = {}) {
+    byHand = false, withdrawn = false, seatRead = null, groups = [], freeText = '', openedAgain = false, reopens = false, fromCache = false } = {}) {
     let reads = 0;
     const store = new Map();
     if (ownAt) store.set('marsvet-response-times', JSON.stringify({ 'tourism-02': { 'tourism-02-loc0': ownAt } }));
@@ -201,7 +201,7 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
     if (ownStash) responses['tourism-02']['tourism-02-loc0__structured'] = ownStash;
     if (ownWords !== undefined) responses['tourism-02']['tourism-02-loc0__userWords'] = ownWords;
     const db = {
-        collection: () => ({ doc: () => ({ get: () => { reads++; return Promise.resolve({ exists: !!teamDoc, data: () => teamDoc }); } }) }),
+        collection: () => ({ doc: () => ({ get: () => { reads++; return Promise.resolve({ exists: !!teamDoc, data: () => teamDoc, metadata: { fromCache } }); } }) }),
     };
     const app = {
         currentScenario: station ? null : { id: 'tourism-02', locations: [{}, {}] },
@@ -250,10 +250,78 @@ function recovery({ own = null, ownStash = null, ownAt = 0, ownWords, teamDoc = 
         keys({ inputs, boxes, box });
         return read;
     };
-    return { app, reads: () => reads, store, inputs, boxes, box, did, typing };
+    return { app, reads: () => reads, store, inputs, boxes, box, did, typing, scope };
 }
 
 const STASH = (fields) => ({ fields, checks: [], fieldCount: fields.length, checkCount: 0 });
+
+// The first device's clock is three minutes fast. The second device
+// corrects a shared field before the writer returns to the first one.
+for (const timing of ['before', 'after']) {
+    test('a correction on the slower phone survives an acknowledgement ' + timing + ' autosave', async () => {
+        const values = ['first', '6'];
+        const s = sender({ values, edited: true });
+        const r = recovery({ formValues: values });
+        const app = r.app;
+        const save = loadMethod(APP, 'saveDraft', { ...r.scope, Date: { now: () => 181000 } });
+        app._flashAutosaveIndicator = () => {};
+        app._sameAnswers = loadMethod(APP, '_sameAnswers');
+        if (APP.includes('    _noteSharedDraft(')) app._noteSharedDraft = loadMethod(APP, '_noteSharedDraft', r.scope);
+        s.app._noteSharedDraft = (...args) => app._noteSharedDraft?.(...args);
+        if (timing === 'after') save.call(app, true);
+        s.app._sendDraftNow();
+        await settle();
+        if (timing === 'before') save.call(app, true);
+
+        const reopen = (more = {}) => {
+            const page = recovery({ own: 'A: first B: 6', ownAt: 181000, ownStash: STASH(values),
+                onPage: true, formValues: values, ...more });
+            for (const [k, v] of r.store) page.store.set(k, v);
+            return page;
+        };
+        const cached = reopen({ fromCache: true });
+        assert.equal(await cached.app._recoverDraftFromTeam(), false, 'a cache read cannot replace the local copy');
+        const back = reopen();
+        assert.equal(await back.app._recoverDraftFromTeam({ intoForm: true }), true);
+        assert.deepEqual(back.inputs.map(i => i.value), DOC.fields);
+        const typing = reopen();
+        await typing.typing(({ inputs }) => { inputs[1].value = '8'; });
+        assert.deepEqual(typing.inputs.map(i => i.value), ['worn and torn', '8']);
+        r.inputs[0].value = 'still offline';
+        loadMethod(APP, 'saveDraft', { ...r.scope, Date: { now: () => 182000 } }).call(app, true);
+        const offline = reopen({ own: 'A: still offline B: 6', ownStash: STASH(['still offline', '6']) });
+        assert.equal(await offline.app._recoverDraftFromTeam(), false, 'a later local edit has no acknowledgement');
+    });
+}
+
+// Blur sends the answer before the one-second autosave. A larger draft
+// can exceed quota while the small timestamp still fits.
+for (const source of ['typing', 'team recovery']) {
+    test(source + ' keeps the time of the stored text when the replacement does not fit', async () => {
+        const key = 'tourism-02-loc0';
+        const old = 'A: first B: 6';
+        const r = recovery({ own: old, ownAt: 1000, formValues: DOC.fields });
+        r.store.set('marsvet-responses', JSON.stringify(r.app.responses));
+        r.scope.localStorage.setItem = (k, v) => {
+            if (k === 'marsvet-responses') throw new Error('quota');
+            r.store.set(k, v);
+        };
+        if (source === 'typing') {
+            r.app._flashAutosaveIndicator = status => { assert.equal(status, 'error'); };
+            const save = loadMethod(APP, 'saveDraft', { ...r.scope, console: { warn() {} }, Date: { now: () => 3000 } });
+            save.call(r.app, true);
+        } else {
+            assert.equal(await r.app._recoverDraftFromTeam(), true);
+        }
+        assert.equal(r.app.responses['tourism-02'][key], DOC.text);
+        assert.ok(r.app._responseSavedAt('tourism-02', key) >= DOC.updatedAt);
+        const own = JSON.parse(r.store.get('marsvet-responses'))['tourism-02'][key];
+        const ownAt = JSON.parse(r.store.get('marsvet-response-times'))['tourism-02'][key];
+        const reload = recovery({ own, ownAt });
+        assert.equal(await reload.app._recoverDraftFromTeam(), true);
+        assert.equal(reload.app.responses['tourism-02'][key], DOC.text);
+    });
+}
 
 test('2. the device\'s own copy is as new as the team\'s: nothing changes', async () => {
     const r = recovery({ own: 'A: mine B: 7', ownStash: STASH(['mine', '7']), ownAt: 5000 });
@@ -705,7 +773,7 @@ test('2. the phone saves its copy as the page hides or unloads, not a second lat
     const wired = methodBody(APP, '_ensureDraftInputWired');
     assert.match(wired, /if \(document\.visibilityState === 'hidden'\) \{ this\._flushDraftAutosave\(\); this\._flushDraftPublish\(\); \}/);
     assert.match(wired, /addEventListener\('pagehide', \(\) => \{ this\._flushDraftAutosave\(\); this\._flushDraftPublish\(\); \}\)/);
-    assert.match(methodBody(APP, 'saveDraft'), /this\._noteResponseSaved\(this\.currentScenario\.id, draftKey, Date\.now\(\)\);/);
+    assert.match(methodBody(APP, 'saveDraft'), /this\._noteResponseSaved\(this\.currentScenario\.id, draftKey, Date\.now\(\), writeOk\);/);
 });
 
 test('2. the writing page asks on opening, and the station page once per station', () => {

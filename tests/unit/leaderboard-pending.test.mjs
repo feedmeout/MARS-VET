@@ -108,7 +108,7 @@ test('the CSV leaves a pending team\'s score cells empty', async () => {
     const csv = await LS.exportToCSV();
     const lines = csv.split('\n');
     assert.match(lines[1], /^1,Falcons,72,/);
-    assert.equal(lines[2], ',Owls,,,,,,,,,0,,,,,');
+    assert.equal(lines[2], ',Owls,,,,,,,,,0,,,,,,');
 });
 
 test('Pending is in both languages wherever the board is shown', () => {

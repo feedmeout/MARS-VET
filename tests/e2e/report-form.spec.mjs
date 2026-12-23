@@ -181,6 +181,184 @@ test.describe('on a phone', () => {
     });
 });
 
+test('station words and their translations have separate languages', async ({ page }) => {
+    await openWriting(page);
+    await page.locator('#writing-screen .back-btn').click();
+    const word = page.locator('#ar-screen .vocab-word').first();
+    await word.press('Enter');
+    await expect(page.locator('.vocab-popover .translation')).toHaveAttribute('lang', 'el');
+    await page.keyboard.press('Escape');
+    await page.locator('#language-toggle-btn [data-lang="el"]').click();
+    const chip = page.locator('#ar-screen .bv3-chip').first();
+    await chip.press('Enter');
+    await expect(chip).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.bv3-def-term')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.bv3-def-text')).toHaveAttribute('lang', 'el');
+});
+
+test('Greek instructions and verdicts surround English report text', async ({ page }) => {
+    await openWriting(page, 'recorder', 'el');
+    const language = locator => locator.evaluate(el => el.closest('[lang]').lang);
+    const group = page.getByRole('group', { name: /Συμπλήρωσε το πρότυπο/ });
+    expect(await language(group)).toBe('el');
+    const field = group.locator('input.template-field').nth(2);
+    expect(await language(field)).toBe('en');
+    await field.fill('four');
+    await page.click('#submit-btn');
+    await page.click('[data-ms-submit]');
+    await expect(page.locator('.blank-label').first()).toBeVisible();
+    expect(await language(page.locator('.blank-label span').first())).toBe('en');
+    expect(await language(page.locator('.blank-status').first())).toBe('el');
+    await expect(page.locator('.blank-expected [lang="en"]').first()).toHaveText('teamwork-required');
+});
+
+test('a language switch on the page keeps the ticks and turns the button, the banner and the sent mark', async ({ page }) => {
+    await openWriting(page);
+    // A press while the page still glides to a new part lands beside the button.
+    const to = async (lang) => {
+        await page.waitForFunction(() => new Promise((done) => {
+            const from = scrollY;
+            setTimeout(() => done(scrollY === from), 150);
+        }));
+        await page.locator(`#language-toggle-btn .mv-lang-opt[data-lang="${lang}"]`).click();
+    };
+    const submit = page.locator('#submit-btn');
+    // The answer page without a form, with its checklist.
+    await page.evaluate(() => window.app.switchScaffoldLevel('low'));
+    const ticks = page.locator('#checklist-items input[type="checkbox"]');
+    await ticks.nth(1).check();
+    await page.locator('#team-response').fill('The gauge reads six bar.');
+    await expect(submit).toHaveText('Submit Response');
+    await to('el');
+    await expect(submit).toHaveText('Στείλε την αναφορά');
+    await expect(ticks.nth(1)).toBeChecked();
+    await expect(ticks.nth(0)).not.toBeChecked();
+    await expect(page.locator('#team-response')).toHaveValue('The gauge reads six bar.');
+    // An open review closes with the switch; Submit opens it in the new language.
+    const review = page.locator('.ms-submit-review');
+    await submit.click();
+    await expect(review.locator('h3')).toBeFocused();
+    await expect(review.locator('h3')).toBeInViewport();
+    await to('en');
+    await expect(review).toHaveCount(0);
+    await expect(submit).toHaveText('Submit Response');
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(review.locator('.eyebrow')).toHaveText('Review before sending');
+    // Sent: the page stays locked, whatever the language.
+    await review.locator('[data-ms-submit]').click();
+    await expect(submit).toHaveText('✓ Submitted');
+    await to('el');
+    await expect(submit).toHaveText('✓ Στάλθηκε');
+    await expect(submit).toBeDisabled();
+    await expect(page.locator('#team-response')).toHaveJSProperty('readOnly', true);
+});
+
+test('a teammate scrolls through a long answer and is told in their language who writes', async ({ page }) => {
+    await openWriting(page);
+    await page.evaluate(() => {
+        const app = window.app;
+        app.switchScaffoldLevel('low');
+        app._isDesignatedWriter = () => false;
+        app._applyWritingRoleGate();
+        app._unsubscribeTeamDraft();   // the demo's Recorder would write over the lines
+        const box = document.getElementById('team-response');
+        box.value = Array.from({ length: 60 }, (_, i) => 'Line ' + (i + 1) + '.').join('\n');
+        box.scrollTop = 0;
+    });
+    const box = page.locator('#team-response');
+    await expect(page.locator('#writing-role-gate')).toContainText('is writing');
+    await box.scrollIntoViewIfNeeded();
+    await box.hover();
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
+    await expect(box).toHaveJSProperty('readOnly', true);
+    await page.locator('#language-toggle-btn .mv-lang-opt[data-lang="el"]').click();
+    await expect(page.locator('#writing-role-gate')).toContainText('γράφει');
+    await expect(page.locator('#submit-btn')).toHaveText('Συνέχεια');
+});
+
+test('at double text size a Greek review exposes the checklist and both actions', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openWriting(page, 'recorder', 'el');
+    await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+    await page.locator('#structured-response input.template-field').nth(2).fill('4');
+    for (const viewport of [{ width: 320, height: 640 }, { width: 720, height: 320 }]) {
+        await page.setViewportSize(viewport);
+        await page.click('#submit-btn');
+        const review = page.locator('.ms-submit-review');
+        await expect(review).toBeVisible();
+        const layout = await review.evaluate(el => ({
+            hidden: el.scrollHeight - el.clientHeight,
+            checklist: el.querySelector('ul').clientHeight
+        }));
+        expect(layout.hidden).toBeLessThanOrEqual(1);
+        expect(layout.checklist).toBeGreaterThan(70);
+        for (const action of ['cancel', 'submit']) {
+            const button = review.locator('[data-ms-' + action + ']');
+            await button.scrollIntoViewIfNeeded();
+            await expect(button).toBeInViewport({ ratio: 0.99 });
+            await button.click({ trial: true });
+        }
+        await page.keyboard.press('Escape');
+    }
+});
+
+test('the review starts at the question and returns to Submit after either way back', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openWriting(page, 'recorder', 'el');
+    await page.locator('#structured-response input.template-field').nth(2).fill('4');
+    const submit = page.locator('#submit-btn');
+    const review = page.locator('.ms-submit-review');
+    for (const key of ['Escape', 'Enter']) {
+        await submit.press('Enter');
+        await expect(review.locator('h3')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(review).toBeVisible();
+        await page.keyboard.press('Tab');
+        if (await review.locator('.ms-review-checklist').evaluate(el => el === document.activeElement)) {
+            await page.keyboard.press('Tab');
+        }
+        await expect(review.locator('[data-ms-cancel]')).toBeFocused();
+        await page.keyboard.press(key);
+        await expect(review).toHaveCount(0);
+        await expect(submit).toBeFocused();
+    }
+});
+
+test('Undo returns to the draft without a stale result or Continue', async ({ page }) => {
+    await openWriting(page);
+    const field = page.locator('#structured-response input.template-field').nth(2);
+    const submit = page.locator('#submit-btn');
+    await field.fill('4');
+    await submit.press('Enter');
+    await page.locator('[data-ms-submit]').press('Enter');
+    await expect(page.locator('#feedback-section')).toBeVisible();
+    await page.locator('[data-ms-undo]').press('Enter');
+    await expect(field).toBeEditable();
+    await expect(field).toHaveValue('4');
+    await expect(page.locator('#feedback-section')).toBeHidden();
+    await expect(submit).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#scaffolding-section summary')).toBeFocused();
+});
+
+test('the result announces its headline without reading every answer or skipping Undo', async ({ page }) => {
+    await openWriting(page, 'recorder', 'el');
+    const status = page.locator('#writing-screen [role="status"]').filter({ hasText: 'Έλεγχος αναφοράς' });
+    await page.locator('#structured-response input.template-field').nth(2).fill('4');
+    await page.locator('#submit-btn').press('Enter');
+    await page.locator('[data-ms-submit]').press('Enter');
+    const headline = page.locator('.integration-headline');
+    await expect(headline).toBeVisible();
+    await expect(status).toHaveText(await headline.innerText());
+    await expect(page.locator('[data-ms-undo]')).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[data-ms-undo]')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveCount(0);
+});
+
 test('empty blanks are asked about, the review names no role, and the result says what it measured', async ({ page }) => {
     await openWriting(page);
     const fields = page.locator('#structured-response input.template-field');
@@ -193,7 +371,7 @@ test('empty blanks are asked about, the review names no role, and the result say
     await expect(review.locator('h3')).toHaveText('8 blanks are still empty. Send anyway?');
     await expect(review.locator('.eyebrow')).toHaveText('Review before sending');
     await expect(review).not.toContainText('Recorder');
-    await expect(review).toContainText('2 of 10 blanks filled');
+    await expect(review).toContainText('Blanks filled: 2 of 10');
     await expect(review).not.toContainText('/ 80 words');
     await review.getByRole('button', { name: 'Keep editing' }).click();
     await expect(review).toHaveCount(0);

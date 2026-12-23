@@ -22,7 +22,7 @@
 
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { repoSource, fn as fnOf } from './source.mjs';
+import { repoSource, fn as fnOf, loadMethod } from './source.mjs';
 
 const read = (rel) => repoSource(rel);
 const AQ = read('ar-app/teacher-dashboard/attention-queue.js');
@@ -52,7 +52,7 @@ function doc(id, data) {
  * throws inside the handler and would be swallowed by the module's own
  * try/catch, leaving an empty cache that looks exactly like a passing filter.
  */
-function runSubscribeAll(docsByCollection, { window: win = { MarsErasure: loadFilter() } } = {}) {
+function runSubscribeAll(docsByCollection, { window: win = { MarsErasure: loadFilter() }, lesson = {} } = {}) {
     const caches = {
         helpRequests: [], permissionErrors: [], recentEvents: [],
         submissions: [], teamDrafts: [],
@@ -96,7 +96,7 @@ function runSubscribeAll(docsByCollection, { window: win = { MarsErasure: loadFi
         () => {},
         () => Date.parse('2026-05-01T10:30:00.000Z'),
         () => db,
-        () => ({ classCode: 'CLS1', startTime: '2026-05-01T10:00:00.000Z' }),
+        () => ({ ...lesson, classCode: 'CLS1', startTime: '2026-05-01T10:00:00.000Z' }),
         () => ['team_a'],
         (cb) => cb({ uid: 'teacher_1', isAdmin: false })
     );
@@ -244,4 +244,29 @@ test('both host pages load the filter before this module', () => {
         assert.ok(filterAt < queueAt,
             `${page} must load the filter before attention-queue.js`);
     }
+});
+
+test('a late report from an earlier story counts on neither the rail nor the new lesson’s progress', () => {
+    const startTime = '2026-05-01T10:00:00.000Z';
+    const lesson = { startTime, scenarioId: 's2', sessionId: 'live' };
+    const after = Date.parse(startTime) + 60000;
+    const late = { teamId: 'team_a', scenarioId: 's1', locationIndex: 0,
+        updatedAt: after, submitted: true, text: 'Previous report', status: 'final', wordCount: 20 };
+    const now = { teamId: 'team_a', scenarioId: 's2', locationIndex: 0, text: 'New draft', updatedAt: after };
+    const { caches, errors } = runSubscribeAll({
+        teamDrafts: [doc('old', late), doc('draft', now)],
+        pendingSubmissions: [doc('late', late)],
+        events: [doc('old', { ...late, classSessionId: 'earlier' }), doc('event', { ...now, classSessionId: 'live' })]
+    }, { lesson });
+    assert.deepEqual(errors, []);
+    const source = read('ar-app/teacher-dashboard/dashboard.js');
+    const feed = { teamKeys: ['team_a'], drafts: caches.teamDrafts };
+    const win = { AttentionQueue: { getTeamDrafts: () => feed } };
+    const dashboard = { classSession: lesson, STATIONS_PER_SESSION: 2, _realTeamId: () => 'team_a',
+        _teamLessonDrafts: loadMethod(source, '_teamLessonDrafts', { window: win }) };
+    const team = { id: 'Team A', hasProgress: true };
+    assert.equal(loadMethod(source, '_displayProgress').call(dashboard, team), 0);
+    assert.deepEqual(caches.teamDrafts.map(d => d.id), ['draft']);
+    assert.equal(caches.submissions.length, 0);
+    assert.equal(caches.recentEvents.length, 1);
 });

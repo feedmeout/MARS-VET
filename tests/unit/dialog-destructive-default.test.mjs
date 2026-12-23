@@ -35,6 +35,19 @@ test('a destructive dialog opens with Cancel focused', () => {
     assert.equal(document.activeElement, card().querySelector('[data-act="cancel"]'));
 });
 
+test('loading a replacement needs an explicit choice, never Escape or the initial focus', async () => {
+    const { card, mvConfirm, document } = loadCards();
+    const choose = () => mvConfirm('Changed', { danger: true, okText: 'Keep mine', otherText: 'Load <new>' });
+    const first = choose();
+    assert.equal(document.activeElement, card().querySelector('[data-act="cancel"]'));
+    assert.match(card().innerHTML, /Load &lt;new&gt;/);
+    document.fire('keydown', { key: 'Escape' });
+    assert.equal(await first, false);
+    const second = choose();
+    card().querySelector('[data-act="other"]').fire('click');
+    assert.equal(await second, null);
+});
+
 test('prompts focus their input and ordinary dialogs focus OK', async () => {
     const { card, mvConfirm, mvPrompt, document } = loadCards();
     const confirm = mvConfirm('Continue?');

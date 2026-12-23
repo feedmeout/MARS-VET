@@ -121,6 +121,17 @@ test('a finished erasure loses the pair once the window has passed, on the reque
     ], 'only the pair goes: the request id, dates, counts and status stay');
 });
 
+test('unlink also drops a document path left in an earlier failure message', async () => {
+    const { audits, requests } = seed();
+    requests.old = { status: 'done', namedAccount: true, lastError: 'students/uid-1', errorMessage: 'users/uid-1' };
+    const h = unlinkHarness(audits, requests);
+    await h.run();
+    const change = h.writes.find((w) => w.path === 'deletionRequests/old');
+    assert.equal(change.data.lastError, DEL);
+    assert.equal(change.data.errorMessage, DEL);
+    assert.equal(change.data.namedAccount, true);
+});
+
 test('an erasure inside its window, still cancellable, undated or already unlinked is left alone', async () => {
     const { audits, requests } = seed();
     const h = unlinkHarness(audits, requests);
@@ -148,15 +159,18 @@ test('every page of erasureAudit is read', async () => {
 
 // ---- purgeExpired -------------------------------------------------------------
 
-function purgeHarness({ authUid = 'uid-7', dryRun = false } = {}) {
+function purgeHarness({ authUid = 'uid-7', dryRun = false, failSecond = false } = {}) {
     const writes = [];
+    const reports = [];
     const data = { pseudonym: 'S007', authUid, status: 'marked' };
     const reqDoc = {
         id: 'req7',
         get: (k) => data[k],
         ref: { update: async (u) => { writes.push({ path: 'deletionRequests/req7', data: u }); } },
     };
-    const query = { where: () => query, limit: () => query, get: async () => ({ empty: false, size: 1, docs: [reqDoc] }) };
+    const docs = [reqDoc];
+    if (failSecond) docs.push({ ...reqDoc, id: 'req8', get: (k) => k === 'authUid' ? 'uid-8' : data[k] });
+    const query = { where: () => query, limit: () => query, get: async () => ({ empty: false, size: docs.length, docs }) };
     const db = {
         collection: (name) => (name === 'deletionRequests' ? query : {
             doc: (id) => ({ set: async (u, opts) => { writes.push({ path: `${name}/${id}`, data: u, opts }); } }),
@@ -165,17 +179,27 @@ function purgeHarness({ authUid = 'uid-7', dryRun = false } = {}) {
     const none = async () => ({});
     const params = ['db', 'FieldValue', 'dryRun', 'console', 'auth', 'redactTeamMembership', 'redactPaperProgress',
         'redactRoleRotation', 'redactFinalizedBy', 'redactTeamShares', 'scrubDeletedStudentTombstone',
-        'purgeByRequestId', 'deleteAuthAccount', 'markRequest', 'redactReportField', 'unmarkRequest'];
+        'purgeByRequestId', 'deleteAuthAccount', 'markRequest', 'redactReportField', 'unmarkRequest', 'reportPurged'];
     const fn = new Function(...params, `return (async () => {${bodyOf('async function purgeExpired() {')}})();`);
     const run = () => fn(db, FieldValue, dryRun, quiet, {}, none, none, none, none, none, none,
-        async () => ({ events: 2 }), async () => (authUid ? 'deleted' : 'no-account'),
-        async () => true, async () => 0, none);
-    return { run, writes };
+        async () => ({ events: 2 }), async ({ authUid: uid }) => {
+            if (uid === 'uid-8') throw new Error('account service unavailable');
+            return uid ? 'deleted' : 'no-account';
+        }, async () => true, async () => 0, none, (n) => reports.push(n));
+    return { run, writes, reports };
 }
+
+test('a later account deletion failure still reports the completed erasure for backup cleanup', async () => {
+    const h = purgeHarness({ failSecond: true });
+    await assert.rejects(h.run(), /account service unavailable/);
+    assert.deepEqual(h.writes.filter((w) => w.data.status === 'done').map((w) => w.path), ['deletionRequests/req7']);
+    assert.deepEqual(h.reports, [1]);
+});
 
 test('the purge drops the pair from the request it marks done, and keeps it in erasureAudit', async () => {
     const h = purgeHarness();
     assert.equal(await h.run(), 1, 'it returns the number of erasures it completed');
+    assert.deepEqual(h.reports, [1]);
     const audit = h.writes.find((w) => w.path === 'erasureAudit/req7');
     assert.equal(audit.data.phase, 'purged');
     assert.ok(!Object.values(audit.data).includes(DEL), 'the backups still need the pair a while');
@@ -194,13 +218,14 @@ test('a request that named no account records that, and a dry run completes noth
     const dry = purgeHarness({ dryRun: true });
     assert.equal(await dry.run(), 0);
     assert.deepEqual(dry.writes, []);
+    assert.deepEqual(dry.reports, [0]);
 });
 
 // ---- the purge mode ---------------------------------------------------------
 
 test('the purge mode reports what it completed, then unlinks', () => {
     const main = bodyOf('async function main() {');
-    assert.match(main, /else if \(doPurge\) \{\s*reportPurged\(await purgeExpired\(\)\);\s*await unlinkFinishedErasures\(\);\s*\}/);
+    assert.match(main, /else if \(doPurge\) \{\s*await purgeExpired\(\);\s*await unlinkFinishedErasures\(\);\s*\}/);
     const reportPurged = new Function('process', 'appendFileSync', 'n', bodyOf('function reportPurged(n) {'));
     const lines = [];
     const append = (file, text) => lines.push([file, text]);

@@ -181,7 +181,7 @@
                 temp_display_warning: [720, 266, 720, 232],
                 frost_on_evaporator: [378, 120, 378, 232],
                 defrost_timer_fault: [985, 332, 985, 296],
-                door_propping_evidence: [844, 632, 842, 684],
+                door_propping_evidence: [76, 688, 142, 730],
                 worn_door_gasket: [150, 628, 196, 666]
             },
             'condenser_unit': {
@@ -204,7 +204,7 @@
                 silent_compressor: [585, 476, 585, 520],
                 error_code_e07: [350, 355, 304, 355],
                 burnt_contactor: [990, 292, 964, 372],
-                low_oil_sight_glass: [722, 240, 672, 290],
+                low_oil_sight_glass: [843, 639, 743, 638],
                 maintenance_log_overdue: [1076, 288, 1076, 336]
             }
         },
@@ -214,21 +214,21 @@
                 wall_extension_blockage: [936, 376, 854, 352],
                 thermal_camera_scan: [505, 668, 562, 616],
                 blank_limitation_fields: [260, 245, 226, 245],
-                phone_recording_excerpt: [1035, 660, 1077, 660]
+                phone_recording_excerpt: [400, 660, 310, 660]
             },
             'customer_view': {
                 customer_temp_diary: [497, 610, 448, 610],
-                salesperson_email_promise: [850, 659, 938, 642],
-                neighbor_heat_testimony: [1155, 522, 1155, 456],
-                consumer_law_printout: [500, 352, 583, 352],
-                service_call_history: [198, 428, 141, 428]
+                salesperson_email_promise: [198, 445, 139, 445],
+                neighbor_heat_testimony: [916, 295, 916, 224],
+                consumer_law_printout: [855, 584, 928, 584],
+                service_call_history: [515, 350, 590, 350]
             }
         },
         'hvac-refrigeration-04': {
             'outdoor_unit_area': {
                 hvac04_odu1_ready: [220, 290, 220, 352],
                 hvac04_odu2_breaker_wait: [767, 440, 685, 425],
-                hvac04_odu3_bend_hazard: [906, 380, 904, 340],
+                hvac04_odu3_bend_hazard: [952, 395, 918, 348],
                 hvac04_materials_low: [592, 668, 536, 672]
             },
             'indoor_units_area': {

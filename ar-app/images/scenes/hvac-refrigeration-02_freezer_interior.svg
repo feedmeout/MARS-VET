@@ -45,6 +45,9 @@
     <line x1="360" y1="230" x2="360" y2="690"/>
     <line x1="840" y1="230" x2="840" y2="690"/>
   </g>
+  <rect id="freezer-door" x="840" y="258" width="270" height="432" fill="#222b32" stroke="#68727b" stroke-width="8"/>
+  <path d="M845 262 L1093 271 V677 L845 686Z" fill="url(#fi-wall)" stroke="#737f87" stroke-width="3"/>
+  <path d="M828 326h34 M828 607h34 M1070 443v67" stroke="#3b4853" stroke-width="14" stroke-linecap="round"/>
   <!-- Floor -->
   <rect y="690" width="1200" height="110" fill="url(#fi-floor)"/>
   <line x1="0" y1="690" x2="1200" y2="690" stroke="#1a1d20" stroke-width="3"/>
@@ -169,7 +172,7 @@
     <!-- tub 1 (ICE CREAM) -->
     <g>
       <ellipse cx="64" cy="217" rx="44" ry="4" fill="#efe6d2" opacity="0.55"/>
-      <rect x="22" y="156" width="84" height="60" rx="3" fill="#e9dcc4"/>
+      <path d="M22 156 Q12 186 22 216 H106 Q116 186 106 156Z" fill="#e9dcc4"/>
       <rect x="22" y="156" width="14" height="60" fill="#000" opacity="0.13"/>
       <rect x="92" y="156" width="14" height="60" fill="#000" opacity="0.15"/>
       <rect x="44" y="156" width="15" height="60" fill="#fff" opacity="0.2"/>
@@ -185,7 +188,7 @@
     <!-- tub 2 (GELATO) -->
     <g>
       <ellipse cx="159" cy="217" rx="42" ry="4" fill="#e7d3c0" opacity="0.5"/>
-      <rect x="118" y="160" width="82" height="56" rx="3" fill="#e7d3c0"/>
+      <path d="M118 160 Q108 188 118 216 H200 Q210 188 200 160Z" fill="#e7d3c0"/>
       <rect x="118" y="160" width="14" height="56" fill="#000" opacity="0.13"/>
       <rect x="186" y="160" width="14" height="56" fill="#000" opacity="0.15"/>
       <rect x="140" y="160" width="14" height="56" fill="#fff" opacity="0.18"/>

@@ -34,8 +34,8 @@
         // below, which can show an alert at script-evaluation time.
         const PAGE_I18N = {
             'teacher.alert.cloudNotConfigured': {
-                en: 'Cloud sign-in is not configured for the current deployment. Contact the administrator.',
-                el: 'Η σύνδεση με τον διακομιστή δεν έχει ρυθμιστεί σε αυτή την εγκατάσταση. Επικοινωνήστε με τον διαχειριστή.',
+                en: 'Teacher sign-in has not been set up here. Please contact the administrator.',
+                el: 'Δεν έχει ρυθμιστεί η σύνδεση εκπαιδευτικών εδώ. Επικοινωνήστε με τον διαχειριστή.',
             },
             // Shown when the activation check itself could not run, so
             // the PIN screen the teacher is looking at may be wrong about them.
@@ -59,7 +59,7 @@
             // teacher deserves the same answer.
             'teacher.alert.popupBlocked': {
                 en: 'Your browser blocked the Google sign-in window. Allow popups for the site and try again.',
-                el: 'Ο browser σας απέκλεισε το παράθυρο σύνδεσης Google. Επιτρέψτε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκιμάστε ξανά.',
+                el: 'Το πρόγραμμα περιήγησής σας απέκλεισε το παράθυρο σύνδεσης Google. Επιτρέψτε τα αναδυόμενα παράθυρα για αυτόν τον ιστότοπο και δοκιμάστε ξανά.',
             },
             'teacher.alert.accountExistsDiffCred': {
                 en: 'An account with the same email already exists with a different sign-in method.',
@@ -108,12 +108,12 @@
             // An activation/request write that timed out offline is
             // queued, not failed; each PIN branch says which write it was.
             'teacher.alert.activationUnconfirmed': {
-                en: 'Your connection dropped before we could confirm activation. Your PIN was correct — reconnect and try again.',
-                el: 'Η σύνδεση διακόπηκε πριν επιβεβαιωθεί η ενεργοποίηση. Το PIN σας ήταν σωστό — επανασυνδεθείτε και δοκιμάστε ξανά.',
+                en: 'We could not confirm activation. Please check your connection and try again.',
+                el: 'Δεν μπορέσαμε να επιβεβαιώσουμε την ενεργοποίηση. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
             },
             'teacher.alert.requestUnconfirmed': {
-                en: 'Your connection dropped before we could send your request. Your PIN was correct — reconnect and try again.',
-                el: 'Η σύνδεση διακόπηκε πριν σταλεί το αίτημά σας. Το PIN σας ήταν σωστό — επανασυνδεθείτε και δοκιμάστε ξανά.',
+                en: 'We could not confirm your request. Please check your connection and try again.',
+                el: 'Δεν μπορέσαμε να επιβεβαιώσουμε την αποστολή του αιτήματός σας. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
             },
             // The confirm-your-e-mail screen (an e-mail/password account).
             'teacher.verify.note': {
@@ -192,13 +192,10 @@
                 if (!document.body) return;
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
-                // pointer-events:none — informational strip; as a fixed top
-                // overlay it would swallow every tap beneath it (on phone
-                // widths it covers the language toggle).
-                bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;'
+                // Keep the language switch visible below a multi-line notice.
+                bar.style.cssText = 'width:100%;max-width:420px;margin-bottom:12px;'
                     + 'background:#FCF6F5;border-bottom:1px solid #F3D2CE;color:#96201A;'
                     + 'padding:12px 16px;text-align:center;line-height:1.5;'
-                    + 'pointer-events:none;'
                     + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
                 const strong = document.createElement('strong');
                 const span = document.createElement('span');
@@ -216,11 +213,13 @@
                 document.addEventListener('marsvet-language-changed', say);
                 bar.appendChild(strong);
                 bar.appendChild(span);
-                document.body.appendChild(bar);
+                document.body.style.flexDirection = 'column';
+                document.body.prepend(bar);
             } catch (e) { /* nothing further is possible here */ }
         }
 
-        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps);
+        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps
+            && typeof firebase.auth === 'function' && typeof firebase.firestore === 'function');
         if (window.IS_FIREBASE_CONFIGURED && !SDK_READY) {
             showConnectionUnavailable();
         }
@@ -370,8 +369,13 @@
                 }
             });
         } else {
+            showMissingSignIn();
+        }
+
+        function showMissingSignIn() {
+            if (window.IS_FIREBASE_CONFIGURED) return;  // the connection notice is already visible
             showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+                'Teacher sign-in has not been set up here. Please contact the administrator.'), 'error');
         }
 
         // Live-approve: while a teacher waits on the pending screen, watch
@@ -512,9 +516,17 @@
 
         // UI Functions
         function showScreen(screenId) {
+            clearTimeout(handlePasswordReset.returnTimer);
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
+            const screen = document.getElementById(screenId);
+            screen.classList.add('active');
             hideAlert();
+            // Let the link finish navigating and the welcome text settle.
+            requestAnimationFrame(() => {
+                if (!screen.classList.contains('active')) return;
+                const start = screen.querySelector('input, h2, #verify-text');
+                if (start) start.focus();
+            });
         }
 
         function showAlert(message, type) {
@@ -589,18 +601,20 @@
         // Handle Password Reset
         async function handlePasswordReset(event) {
             event.preventDefault();
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             const email = document.getElementById('reset-email').value.trim();
 
+            clearTimeout(handlePasswordReset.returnTimer);
             setLoading('reset-btn', true);
 
             try {
+                auth.languageCode = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
                 await auth.sendPasswordResetEmail(email);
+                if (!document.getElementById('reset-screen')?.classList.contains('active')) return;
                 showAlert(tT('teacher.alert.resetSent',
                     'Password reset email sent! Check your inbox.'), 'success');
-                setTimeout(() => {
+                handlePasswordReset.returnTimer = setTimeout(() => {
                     showScreen('login-screen');
                 }, 3000);
             } catch (error) {
@@ -721,8 +735,7 @@
         // Handle Login
         async function handleLogin(event) {
             event.preventDefault();
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
@@ -734,7 +747,7 @@
                 // Auth state change will handle redirect
             } catch (error) {
                 console.error('Login error:', error);
-                showAlert(authErrorMessage(error.code, 'auth.err.generic', 'Login failed. Please try again.'), 'error');
+                showAlert(authErrorMessage(error.code, 'auth.err.generic', 'Sign in failed. Please try again.'), 'error');
             } finally {
                 setLoading('login-btn', false);
             }
@@ -743,8 +756,7 @@
         // Handle Registration
         async function handleRegister(event) {
             event.preventDefault();
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             const name = document.getElementById('register-name').value.trim();
             const email = document.getElementById('register-email').value.trim();
@@ -774,8 +786,7 @@
 
         // Handle Google Login
         async function handleGoogleLogin() {
-            if (!auth) return showAlert(tT('teacher.alert.cloudNotConfigured',
-                'Cloud sign-in is not configured for the current deployment. Contact the administrator.'), 'error');
+            if (!auth) return showMissingSignIn();
 
             // The button needs a busy state. signInWithPopup can take a
             // second to put a window on screen, and a teacher who sees
@@ -931,8 +942,7 @@
                     const success = await activateTeacher(currentUser.uid, profile);
                     if (success === WRITE_UNCONFIRMED) {
                         showAlert(tT('teacher.alert.activationUnconfirmed',
-                            'Your connection dropped before we could confirm activation. '
-                            + 'Your PIN was correct — reconnect and try again.'), 'error');
+                            'We could not confirm activation. Please check your connection and try again.'), 'error');
                     } else if (success) {
                         showAlert(tT('teacher.alert.activated', 'Account activated! Redirecting...'), 'success');
                         setTimeout(() => { window.location.replace('hub.html'); }, 1000);
@@ -953,8 +963,7 @@
                             'That PIN was not accepted. Check it with your administrator, who also has to have set one.'), 'error');
                     } else if (requested === WRITE_UNCONFIRMED) {
                         showAlert(tT('teacher.alert.requestUnconfirmed',
-                            'Your connection dropped before we could send your request. '
-                            + 'Your PIN was correct — reconnect and try again.'), 'error');
+                            'We could not confirm your request. Please check your connection and try again.'), 'error');
                     } else if (requested) {
                         showScreen('pending-screen');
                         watchActivation(currentUser.uid);   // live-redirect on approval — no F5
@@ -972,6 +981,10 @@
 
         // Logout
         async function handleLogout() {
+            if (_activationUnsub) { try { _activationUnsub(); } catch (_) {} _activationUnsub = null; }
+            document.querySelectorAll('form').forEach(form => form.reset());
+            const note = document.getElementById('verify-text');
+            if (note) note.textContent = '';
             if (auth) {
                 await auth.signOut();
             }

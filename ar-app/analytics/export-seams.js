@@ -477,7 +477,7 @@
         affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
         summary: 'From 7 December 2026 (owner\'s decision) the app hands the Recorder\'s seat on by itself. The ' +
             'Recorder\'s phone checks in every 30 seconds while the scenario is on its screen, at any station ' +
-            '(teamSeats, one record per team and scenario). When the Recorder has not checked in for 90 seconds by ' +
+            '(teamSeats, one record per team and scenario in a lesson). When the Recorder has not checked in for 90 seconds by ' +
             'the server\'s clock, or never checked in and the scenario opened 90 seconds before, a teammate at the ' +
             'station who follows the record (the last one to stand in, else the Critic, the Narrator, the Navigator) ' +
             'writes the report and sends the decisions for the rest of that station, and a Recorder whose phone ' +
@@ -1793,7 +1793,9 @@
             'set says over the form that the report is written in English, as the app does; before, it did not. (8) The ' +
             'teacher\'s sheet has, on its front, the words expected in the blanks of the report form, those the ' +
             'hub shows in Grading, and on its back the answers to the checks, the key details and, for each option ' +
-            'of a decision, what it leads to, to read out when every team has chosen. Before, the set had none ' +
+            'of a decision, what it leads to, to read out when every team has chosen. Where a sheet has more ' +
+            'than one decision, the team takes one box at a time and hears the outcome before the next, as in ' +
+            'the app. Before, the set had none ' +
             'of it, so a paper team never heard what its choice led to, which the app tells an AR team after the ' +
             'vote. (9) An observer has one sheet for all teams, where each team had its own; the codes are the ' +
             'same.',
@@ -1849,6 +1851,1355 @@
         },
         notFolded: 'No correction is applied. A blank is graded with the words of the day it is graded, so a report ' +
             'that said "depleted", 10:45, "olio" or 15 October before the change is right when it is graded again.'
+    }, {
+        id: 'REPORT-DECIMAL-TOLERANCE',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Decimal tolerances include their endpoints. On the pipe run, 27.2 and 27.8 bar count, as does 4.1 ' +
+            'kg at the condensing unit. Subtraction could put these readings just outside the accepted band.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 2 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check the pressure and refrigerant blanks of hvac-refrigeration-x1 against their saved report ' +
+            'text.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-READINGS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Numeric report blanks check the signed reading, both ends of a range and any recognised unit or ' +
+            'denominator. A labelled quantity takes precedence over an incidental number such as a room or ' +
+            'time. A bare number still works. An interval needs both ends.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 3 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Look for a sign, unit, interval, scale or multiple numbers in the saved answer. The indoor unit ' +
+            'form uses eight rooms per floor.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-NUMERIC-TOKENS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A numeric keyword matches a complete number. For example, 09:45 no longer supplies the 45-minute ' +
+            'delay in tourism-02. Clock and date spellings with leading zeroes are accepted, including 19/05 ' +
+            'for the review deadline.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 4 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check answers containing times, dates, fractions, decimals or a minus sign against the authored ' +
+            'alternatives.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-WRITTEN-COUNTS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A count spelt out in English or Greek can earn the same mark as its digits on the form. This ' +
+            'affects blanks such as the number of nights, service interval and rolls of insulation.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 5 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check for a written count in the saved text of a numeric blank.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-KEYBOARDS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'An exact alternative can also be entered with Greek capitals that look Latin, a nonbreaking hyphen' +
+            ' or a subscript 2. This only adds matches after the ordinary bilingual check fails.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 6 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Compare the submitted characters to the corresponding Latin spelling, especially HOT, MA-45 and ' +
+            'N2.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-EQUIVALENT-WORDING',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The key accepts lower edge as the bottom of the gasket and 3ος όροφος as Floor 3. Other wordings ' +
+            'keep the same marks.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 7 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Confirm the wording in the submitted text. The device also needs the matching refrigeration ' +
+            'catalogue.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'CLASS-RANK-TIES',
+        metric: 'Class standings and leaderboard CSV Rank',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Teams with equal scores on the same basis share a rank. The following rank counts all teams ahead ' +
+            'of it. Provisional paper teams stay below graded teams.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'On an earlier board two tied scores in the same group have consecutive ranks. In a new CSV the ' +
+            'ranks match.',
+        columns: {
+            raw: 'Rank',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-PENDING-TEAMS',
+        metric: 'Class board rank and score, class average and top score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Teams with no scored run have no place or percentage. When all teams are pending there is' +
+            ' no class average or top score.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Check the pending flag in the published snapshot. A measured zero still has a place. Pending rows ' +
+            'have empty score cells in the CSV.',
+        columns: {
+            raw: 'classLeaderboards.teams[].rank',
+            corrected: null,
+            flag: 'classLeaderboards.teams[].pending'
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-FIRST-RESULT',
+        metric: 'Leaderboard Progress Delta and previousScore',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A first result has no trend. A previous zero is retained, and a zero change requires two real ' +
+            'results.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Read Session Count before interpreting a zero Progress Delta in a prior leaderboard CSV. It is now' +
+            ' empty with one session.',
+        columns: {
+            raw: 'Progress Delta',
+            corrected: null,
+            flag: 'Session Count'
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-SHARED-WEIGHTS',
+        metric: 'Leaderboard Info Sharing and effective weights',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'For a shared brief the breakdown and CSV omit the unavailable sharing score and give the effective' +
+            ' weights, rounded to two decimal places. The composite is unchanged.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'For a shared brief Weight Info Sharing is now zero with an empty Info Sharing cell. Older files ' +
+            'give the full preset with an apparent sharing score of zero.',
+        columns: {
+            raw: 'Info Sharing',
+            corrected: 'Weight Word Count, Weight Turn Balance, Weight Info Sharing',
+            flag: 'infoSharingMeasurable'
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-FIRST-INPUT',
+        metric: 'Leaderboard time to first input',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The result card now shows the mean recorded latency in seconds across team inputs, excluding ' +
+            'missing times. Older pooled team cards showed a dash even when timed events existed.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Compare breakdown.timeToFirstInput with the time_to_first_input events after de-duplication by ' +
+            'event id. A missing measurement now stores null.',
+        columns: {
+            raw: 'classLeaderboards.teams[].breakdown.timeToFirstInput',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'PAPER-GRADE-SCALE',
+        metric: 'Paper standings score and rank',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'A grade with a denominator contributes its percentage to the team mean. For example, 8/10 ' +
+            'contributes 80. A bare number remains a mark out of 100. Invalid marks do not count as grades.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Use the saved paper_progress writing_grade values to recompute each team mean without training. ' +
+            'Earlier boards used the numerator. The original writing_grade text is kept.',
+        columns: {
+            raw: 'paper_progress.writing_grade',
+            corrected: 'classLeaderboards.teams[].compositeScore',
+            flag: 'provisional'
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-PAPER-PARTICIPATION',
+        metric: 'Leaderboard average and top score, health and CSV Score Basis',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'An ungraded paper team has a participation percentage. It ranks below grades and stays out of the ' +
+            'class mean and maximum. Paper teams have no app-only metrics or health assessment.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Use Score Basis to separate Writing grade and Participation from Composite. An earlier CSV lacks ' +
+            'this flag. Use the paper progress grid for the original grades and ticks.',
+        columns: {
+            raw: 'Composite Score',
+            corrected: null,
+            flag: 'Score Basis'
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-CSV-SCORES',
+        metric: 'Leaderboard CSV component scores',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The three component score headers now say Score (%). The mean professional vocabulary column is a ' +
+            'percentage. Column positions and units stay the same.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Headers Word Count, Turn Balance and Info Sharing identify the earlier file. The value 50 in Word ' +
+            'Count means a score of 50%, corresponding to about 85 words.',
+        columns: {
+            raw: 'Word Count, Turn Balance, Info Sharing, Professional Vocab Ratio',
+            corrected: 'Word Count Score (%), Turn Balance Score (%), Info Sharing Score (%), Mean Professional Vocabulary' +
+            ' (%)',
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-VOCAB-COVERAGE',
+        metric: 'Leaderboard mean professional vocabulary',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The mean includes final reports with a recorded ratio, including zero. A completed run with no ' +
+            'writing event now has an empty vocabulary cell.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Check for a final writing_submission with professionalVocabRatio at each station. Previously a ' +
+            'missing ratio lowered the mean and a missing set of reports showed zero.',
+        columns: {
+            raw: 'Mean Professional Vocabulary (%)',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-LOCAL-STANDINGS',
+        metric: 'Weekly team position and local word and impact totals',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The weekly view and locally completed results follow the current team and class when a student ' +
+            'changes teams and keeps the same display name.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Compare the teacher, class and team stamps on local sessions. A row identifying a different team ' +
+            'is excluded. Legacy sessions without stamps still use the name.',
+        columns: {
+            raw: 'local leaderboard and growth',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'MATCH-ONLY-UNIQUE-RENAMED-CLASS',
+        metric: 'Student weekly standing after a class rename',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'If the linked name is absent and several classes contain the same team name, no class rank is ' +
+            'inferred. The first matching class used to win.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Look for a stale class name and multiple matching team names among the teacher snapshots. Reload ' +
+            'after the class link is updated.',
+        columns: {
+            raw: 'rank, compositeScore',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'CLASS-GRADEBOOK-TEAMS',
+        metric: 'Team count, completion and grades on the dashboard and gradebook CSV',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Teams with the same display name have separate rows. Manual grades follow the roster id. A name ' +
+            'alone needs a unique match.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'In the session data look for a teamName shared by several teamIds or classes. A new gradebook ' +
+            'includes the available class and team id in its Team cell.',
+        columns: {
+            raw: 'Team, Completion %, Final Grade (1-20), Teacher Grade',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'TEAM-PROGRESS-STORIES',
+        metric: 'Team Progress, submitted stations and completion status',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Count a station once in each story on the row. A completed story no longer fills a new one.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Check teams with multiple scenarioIds. The denominator is the number of attempted stories times ' +
+            'the number of stations per story.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'LIVE-TEAM-MEMBER',
+        metric: 'Active Teams and team status',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Count a team when the same member session is both open and recent. A closed phone cannot keep an ' +
+            'abandoned run online.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Compare endTime, lastActivityAt and the latest event separately on each session for the team.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'TEAM-STORY-RESOLUTION',
+        metric: 'Narrative Arc Progression, Resolution bar',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Each team contributes one finish per story regardless of how many phones record completion. The ' +
+            'station bars already count team reports.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Find scenario_completion in multiple sessions of the same team and scenario. Count each pair once ' +
+            'for the graph.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'LAST-REPORT-VOCAB',
+        metric: 'Professional terms, vocabulary ratio, type-token ratio and writing quality',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The dashboard uses the last hand-in of each team report. A continuation replaces the terms and ' +
+            'ratios of the earlier copy.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Group writing_submission by team, story and locationIndex and keep the latest timestamp. ' +
+            'Vocabulary interactions still count on both days.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'GRADE-REPLAY-COPIES',
+        metric: 'Grade shown beside a writing submission',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A grade attached to any stored copy of a replayed event is shown against the single hand-in. An ' +
+            'ungraded copy used to hide it.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Match gradingDecisions ids to all writing_submission document ids for the same eventId. The ' +
+            'original decision is unchanged.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'UNREAD-GRADEBOOK',
+        metric: 'Completion and calculated grade while session history is incomplete',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A team with unread activity shows incomplete data in place of a progress figure and calculated ' +
+            'grade. The teacher grade remains visible in the CSV.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Look for eventsComplete false in the raw session download or Incomplete data in Grade Level. ' +
+            'Reopen the dashboard until earlier activity loads and export again.',
+        columns: {
+            raw: 'Submissions, Completion %, Writing Score, Engagement Score, Final Grade (1-20)',
+            corrected: null,
+            flag: 'eventsComplete, Grade Level'
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'UNMEASURED-DASHBOARD',
+        metric: 'Time and word means, completion, vocabulary, role and support rates',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'An average or share without observations displays a dash or a chart gap. A report without a ' +
+            'writing time leaves the time denominator alone. Measured zeros count.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Check for no eligible team, report, duration, support or role event. For the chart check ' +
+            'timeSpentSeconds on each final report.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'FIRST-INPUT-ZERO',
+        metric: 'stations.time_to_first_input_sec',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A first input rounded to zero seconds exports as 0. With only milliseconds recorded, the station ' +
+            'uses tenths of a second as in learning_analytics.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Match the first time_to_first_input event per session and location. A 0 in ' +
+            'data.timeToFirstInputSec or a millisecond-only value formerly left this station cell empty.',
+        columns: {
+            raw: 'time_to_first_input_sec',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'STATION-RETURN-TIME',
+        metric: 'stations.station_duration_sec, station_end_time and dashboard average station minutes',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The duration covers all timed visits to the station within its session, without counting ' +
+            'overlapping intervals twice. The last timed exit supplies the end. A zero-second span has an end.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'For a session and locationIndex, recover each interval from the timestamp and data.durationSeconds' +
+            ' of location_duration. Compare the union with the first interval.',
+        columns: {
+            raw: 'station_duration_sec, station_end_time',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'UNMEASURED-LONGITUDINAL',
+        metric: 'analysis_longitudinal sharing totals, hints, consensus and double-count flag',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'An entry with no AR station has null AR counts and flags. Zero and false require an observed AR ' +
+            'station.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Check medium and the presence of station rows for the session. For older files an empty word_count' +
+            ' with 0 shares and FALSE consensus is a candidate for re-export.',
+        columns: {
+            raw: 'info_sharing_events, hints_used, consensus_reached',
+            corrected: 'info_sharing_events_deduped',
+            flag: 'info_sharing_double_counted'
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'PAPER-WEEK-ARM',
+        metric: 'analysis_longitudinal.condition, medium, mechanism',
+        affectedConditions: ['PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC'],
+        summary: 'A kiosk week can recover its assigned paper arm through the explicit questionnaire link in any ' +
+            'wave. The kiosk code stays in the row.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry and compare the kiosk student_id with questionnaires.paper_student_id under ' +
+            'the same teacher. Earlier exports can show UNKNOWN despite a unique match. Unlinked or conflicting' +
+            ' matches remain unknown.',
+        columns: {
+            raw: 'questionnaires.paper_student_id',
+            corrected: 'analysis_longitudinal.condition',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'ATTENDANCE-CLASS-WEEKS',
+        metric: 'analysis_main.sessions_attended, sessions_expected, attendance_rate',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Session attendance counts distinct weeks for the class on the latest session in both counts. With ' +
+            'no class ID the teacher fallback applies even when the lesson has a join code.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. Earlier exports can exceed 1 for a pupil attending two classes and can count ' +
+            'only one expected week when a live join code stands in for a class. Paper register counts are ' +
+            'unchanged.',
+        columns: {
+            raw: 'sessions.week_number',
+            corrected: 'analysis_main.attendance_rate',
+            flag: 'attendance_source'
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'ATHENS-STUDY-DAYS',
+        metric: 'Study membership, study_overlap, sessions.session_date and session_log.date',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Study boundaries, overlap days and lesson dates follow Europe/Athens, including the summer offset.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry and Europe/Athens in the study cut. Compare the source startTime or timestamp ' +
+            'with local midnight. Earlier study cuts depended on the exporting device zone and the session ' +
+            'dates used UTC. Original ISO times are unchanged.',
+        columns: {
+            raw: 'sessions.startTime',
+            corrected: 'session_date, date',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'SURVEY-INSTANT',
+        metric: 'pretest_surveys, posttest_surveys, delayed_posttest_surveys and paper_micro_surveys timestamp',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Survey timestamps retain the submission time and milliseconds for all three waves and paper ' +
+            'stations.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Earlier research tables hold only a calendar date. A full timestamp includes T and a UTC time with' +
+            ' Z. The raw questionnaires and micro-surveys already retain those instants.',
+        columns: {
+            raw: 'timestamp',
+            corrected: 'timestamp',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'SESSION-ISSUE-STATUS',
+        metric: 'sessions.technical_issues',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Without a recorded observation the technical_issues cell is empty. Explicit true and false ' +
+            'responses remain distinct.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On earlier exports check the session technicalIssues field before ' +
+            'interpreting false. Missing data used to produce the same value as a negative response.',
+        columns: {
+            raw: 'sessions.technicalIssues',
+            corrected: 'sessions.technical_issues',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'DASHBOARD-EMPTY-STUDY',
+        metric: 'Dashboard learning_analytics, rashomon_sharing, session_log',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Dashboard downloads filter local rows for demo data and study days before exporting, even when no ' +
+            'real remote rows exist.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. Earlier dashboard files from devices with only sample data or no merged ' +
+            'results may include local rows outside the selected study or sample rows. Re-export from the ' +
+            'research panel.',
+        columns: {
+            raw: 'la_sessions',
+            corrected: 'session_log.date',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'EVENT-ORDER-STATION',
+        metric: 'learning_analytics.time_to_first_input and word_count',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Session tables use event time within a session to select the first input and the last report when ' +
+            'a station reopens.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On earlier hub downloads with multiple input or writing events for one ' +
+            'station, compare the earliest time_to_first_input and latest writing_submission by timestamp. ' +
+            'Document order could select a different event.',
+        columns: {
+            raw: 'events.timestamp',
+            corrected: 'time_to_first_input, word_count',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'REPORT-CREDIT-LESSON',
+        metric: 'Recorder credit for writing_submission, word count, writing and vocabulary averages',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A session with a conflicting team, class or live lesson code cannot receive credit for the report.' +
+            ' Without a matching session the existing fallback keeps it on the committing device.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On older exports compare the credited session with the team in ' +
+            'writing_submission.data and the class and live code on the committing session. A previous run of ' +
+            'the same story could receive the report.',
+        columns: {
+            raw: 'writing_submission.data.recorderStudentId',
+            corrected: 'stations.word_count, learning_analytics.word_count',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'STATION-TEAM-DECISION',
+        metric: 'stations and learning_analytics consensus_reached and consensus_source, ' +
+            'analysis_longitudinal.consensus_reached',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A measured team decision reaches each observed member at the same live station, including the ' +
+            'writer. A report alone no longer overrides a recorded split on a different phone.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On older exports compare decision_made by teacher, class, live lesson, team, ' +
+            'story and station. Only the confirming device logged it, so other rows could show none or ' +
+            'submission_fallback. Counts of raw decisions are unchanged.',
+        columns: {
+            raw: 'decision_made.data.consensusReached',
+            corrected: 'consensus_reached',
+            flag: 'consensus_source'
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'STATION-TEAM-BALANCE',
+        metric: 'turn_balance in stations, learning_analytics and analysis_longitudinal, ' +
+            'analysis_main.avg_turn_balance',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The four-role turn balance at an identified live station includes contributions across the team ' +
+            'phones. A team value repeats on the participating station rows.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On earlier exports equal contributions on four devices can read 0.25 per ' +
+            'device instead of 1. Group observed turns by teacher, class, lesson, team, story and station. ' +
+            'Without a reliable live group the local evidence remains.',
+        columns: {
+            raw: 'role-tagged contribution events',
+            corrected: 'turn_balance',
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'UNREAD-ATTENDANCE',
+        metric: 'session_log.attended',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A session with no loaded events and an incomplete dashboard read has blank attendance. An observed' +
+            ' event still establishes attendance.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On older dashboard downloads, false can include sessions awaiting their first' +
+            ' events. Compare with the full hub export. The dashboard window warning still applies.',
+        columns: {
+            raw: 'eventsComplete',
+            corrected: 'session_log.attended',
+            flag: 'exportMetadata.truncated'
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'SIMULTANEOUS-TEAM-SHARES',
+        metric: 'rashomon_sharing row count',
+        affectedConditions: ['AR_ASYMMETRIC'],
+        summary: 'A share by another team with the same role, station and millisecond retains its own row. Replay ' +
+            'copies still count once.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Look for this entry. On older exports compare rashomon_sharing events with identical ' +
+            'sharing_timestamp, role_shared and location_index across distinct teams. Only the first team could' +
+            ' appear.',
+        columns: {
+            raw: 'rashomon_sharing.team_id',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'DASHBOARD-ROLE-VIEWS',
+        metric: 'How often each role opened its information (earlier title: Role-Specific Info Access)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The chart shows the share of role card views. A share press no longer adds two more views.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the dashboard reloads and the teacher exports again.',
+        detection: 'Group cases_exclusive_info_viewed by role. Falling back to cases_info_sharing or rashomon_sharing ' +
+            'also counts sharing as access.',
+        columns: {
+            raw: 'cases_exclusive_info_viewed',
+            corrected: 'role share of views',
+            flag: null
+        },
+        notFolded: 'Saved events, teacher marks and research outcome tables stay as recorded.'
+    }, {
+        id: 'BOARD-VOCABULARY-HELP',
+        metric: 'Class standings and CSV, Hints Used',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The board includes requests for vocabulary help in Hints Used, with the same four actions as the ' +
+            'station export. This does not affect scores.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Applies when the board is recomputed. A cached weekly snapshot can still show the earlier result.',
+        detection: 'Include each hint_usage plus vocabulary_interaction with action tap, view, audio_play or ' +
+            'definition_expand. Earlier boards counted only hint_usage.',
+        columns: {
+            raw: 'hint_usage and vocabulary_interaction',
+            corrected: 'Hints Used',
+            flag: null
+        },
+        notFolded: 'Original events, saved marks and research outcome tables are unchanged.'
+    }, {
+        id: 'REPORT-CALENDAR-DATE',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The same day and month on a service record or deadline count with an optional year, including a ' +
+            'dotted date such as 15.3.2025.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 8 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check the date blanks and the exact day and month. A year after the month does not change those ' +
+            'two fields.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-CLOCK-NOTATION',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Clock blanks recognise the hour and minute in 23h15, 23 15 and 09.00.00 as well as a ' +
+            'colon-separated time.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 9 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check the arrival, courtesy call and alarm times against the report. The hour and minute must ' +
+            'match the key.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-NUMBER-GROUPS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Amounts with a space as the thousands separator count alongside the listed comma form. Room ' +
+            'labels, 24/7 service and slash-separated Celsius readings keep their meaning.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 10 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Compare the original text to the listed numeric alternatives. A grouped amount still needs the ' +
+            'entire number.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-MIXED-MASS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The refrigerant blank recognises a charge written as kilograms plus grams, including Greek and ' +
+            'English words for the units.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 11 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check the mass in hvac-refrigeration-x1 against the saved report. The same tolerance applies to 4 ' +
+            'kg and 200 g as to 4.2 kg.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-TIME-LABELS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Both pressure readings can be given together with the time before or after each value. The ' +
+            'requested clock label selects the pressure.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 12 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check the pressure log at 08:00 and 09:00. A dotted clock can also precede a labelled temperature.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-READING-DIFFERENCE',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A temperature or pressure can be accompanied by how far it is above or below normal. The ' +
+            'difference no longer substitutes for the measured reading.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 13 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Inspect answers that give both a reading and a difference such as 2 °C above normal. The dash ' +
+            'before a stated difference does not start a range.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'TRAINING-WEEK-ZERO',
+        metric: 'session_number, week_number, scaffolding_level, attendance, manipulation_check',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A training mission started after the class advances exports as week 0 with high support. Its ' +
+            'telemetry stays separate from a later lesson in the same class week.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Find week0- scenario ids whose recorded class week is positive. Rebuild derived tables from the ' +
+            'session documents. The extension scenarios still use the class week.',
+        columns: {
+            raw: 'sessions.weekNumber',
+            corrected: 'week_number and session_number',
+            flag: 'sessions.scenarioId'
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'SESSION-DECISION-FIRST',
+        metric: 'analysis_longitudinal.consensus_reached',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A hand-in at a station without a vote cannot override measured disagreement elsewhere in that ' +
+            'session. The report fallback applies when there are no measured decisions.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'The change applies to new exports, including rows from earlier lessons.',
+        detection: 'Group stations by session_id. If any row has consensus_source decision_events, check for agreement' +
+            ' among those rows alone. Otherwise keep the submission fallback.',
+        columns: {
+            raw: 'stations.consensus_reached',
+            corrected: 'analysis_longitudinal.consensus_reached',
+            flag: 'stations.consensus_source'
+        },
+        notFolded: 'Source documents stay as written. Re-export earlier periods for comparisons.'
+    }, {
+        id: 'REPORT-STAFFING-PERCENT',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The two Tourism 02 staffing answers accept the thirty percent cut written in words or as a ' +
+            'negative change.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 14 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check the cause and briefing blanks in the second station for a signed percentage or a written ' +
+            'amount. Other keys keep their own sign.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-MEASUREMENT-AM-PM',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A clock such as 6 pm no longer supplies the temperature or pressure. The log can distinguish its ' +
+            'two measurements in twelve-hour notation.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 15 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Inspect readings with AM, PM, π.μ. or μ.μ. and two-reading pressure logs.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-REFERENCE-NUMBERS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The reading can follow the test or booking reference, a numbered room, a device label or a date. ' +
+            'An alarm code alone cannot supply the temperature.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 16 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Inspect reports that include identifiers such as TR-114 or E07. Compare the quantity with the ' +
+            'evidence in the identified record.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-TARGET-READING',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A labelled target before an actual reading does not supply the measured value. An explicit wrong ' +
+            'unit before the comparison remains wrong.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 17 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Look at answers quoting a set point as well as a current reading, in particular both temperatures ' +
+            'from the freezer display.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-MEASUREMENT-SCALE',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Measurements on the form also accept equivalent metric scales for pipe length and pressure. The ' +
+            'vacuum reading distinguishes Torr and millitorr.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 18 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Compare the magnitude and unit together, for example 2200 kPa for 22 bar or 0.92 Torr for 920 ' +
+            'microns. Thousands groups apply to the smaller units.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-DEGREE-KEYBOARDS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A letter o or ο or a small ring between a digit and F or C carries the same scale as a degree ' +
+            'sign.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 19 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Look for entries such as 6oF or 6οF in a Celsius blank. Bare numbers and ordinary phrases such as ' +
+            '6 of 8 are unaffected.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-WRITTEN-SCALES',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The room counts out of eight and the rating out of ten read both parts in words or digits. An ' +
+            'explicit wrong denominator after the word rooms no longer earns credit.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 20 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Inspect the two floor summaries and the tourism extension rating. Compare both parts of the ' +
+            'reported count with the scale printed on the form.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-NUMBER-SEPARATORS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A minus directly after a word keeps its sign. A dash after a room label or between two clock times' +
+            ' can introduce the room number or final time.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 21 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Look at answers such as Temp−29°C, Room no. –507 and time intervals ending at the reported clock ' +
+            'time.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-ELAPSED-MINUTES',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The shift report and four fact blanks accept the delay of forty-five minutes in words. A stated ' +
+            'delay such as 00:45 can supply elapsed minutes.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion ' +
+            'of 22 or higher identifies the new check. Lower versions use the earlier check. An absent version ' +
+            'is unmarked, normally an older page. A load mixing cached files cannot be dated reliably. ' +
+            'Check whether the student reported how late the service ran or gave the time it started. The time ' +
+            '09:45 alone cannot supply 45 minutes.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-EVERYDAY-ANSWERS',
+        metric: 'structured report factualCorrect and score',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'Forms of a right answer that students write every day now count: an article inside a phrase ("reject the ' +
+            'heat" for "reject heat", in both languages); an amount without its separator (22000 for 22,000); days ' +
+            'for nights where a blank asks for the length of a stay; several numbers of the key written side by side ' +
+            '(rooms 301/302); a reading that starts a list with a dash ("- 22 bar" is 22 bar, only a temperature can ' +
+            'be below zero); and a word after a reading that begins like "to". No wrong answer of the comparison with ' +
+            'the check before became right.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new matcher. The grading pane checks earlier reports again.',
+        detection: 'In cases_info_integration_validation with data.graded = answers, data.answerMatchVersion of 23 or higher ' +
+            'identifies the new check. The changed keys of REPORT-KEYS-REVIEWED went live with it.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded.'
+    }, {
+        id: 'REPORT-KEYS-REVIEWED',
+        metric: 'structured report factualCorrect and score of the built-in scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'The key of every blank was compared with what the station\'s texts, finding cards and pictures say, in ' +
+            'both languages. More than a hundred blanks accept more words for the same right answer. Some answers ' +
+            'that the evidence does not support no longer count (station, then the number of the blank): ' +
+            'hvac-refrigeration-01 st. 2 blank 12: 3 months, not 3 to 4. 02 st. 1: blank 4, 8 °C and no longer 7 to ' +
+            '9; blank 11, a bare 17. 03 st. 1 blank 12: 24 °C, not 18. 04 st. 1: blank 4, 8:00, not 9:30 or 10; blank ' +
+            '10, not 40 or full. 04 st. 2 blank 23: rooms 304 to 308 or the third floor, not 301 to 303; blanks 4 and ' +
+            '7 show "/8" after the gap. x1 st. 1: blanks 3 and 4, exactly 30 bar at 08:00 and 27.5 bar at 09:00; ' +
+            'blank 7, dark or flaking scale left by brazing without nitrogen, for which oxide stays right. x1 st. 2 ' +
+            'blank 1: exactly 920 microns. tourism-01 st. 1 blank 14: not breakfast. 03 st. 2 blank 11: theft counts ' +
+            'only where the answer says that there was none. 04 st. 1 blank 7: the airport transfer invoice of 4,700, ' +
+            'not the other amounts of the page; st. 2 blank 5: not 205. 05 st. 1 blank 12: 22,000, not 1,000. x1 st. ' +
+            '1 blank 7: not 350.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new catalogue. The grading pane checks earlier reports again. A ' +
+            'teacher\'s own copy of a scenario saved before the change keeps the key it was saved with.',
+        detection: 'data.answerMatchVersion of 23 or higher in cases_info_integration_validation: the keys and that version ' +
+            'of the check went live together, in a week without lessons. Compare the saved report text with the ' +
+            'blanks above.',
+        columns: {
+            raw: 'cases_info_integration_validation.data.factualCorrect',
+            corrected: null,
+            flag: 'cases_info_integration_validation.data.answerMatchVersion'
+        },
+        notFolded: 'Stored validation scores and teacher grades stay as recorded. The raw answers are in the report text, so ' +
+            'both periods can be graded again with one key.'
+    }, {
+        id: 'STORY-WORDS-REVIEWED',
+        metric: 'what a student reads in some prompts, hints, finding cards, character lines and outcomes of the built-in ' +
+            'scenarios',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'A second reading of the built-in scenarios, after STORY-FACTS. Tasks, stations, clues, roles, the number ' +
+            'of options and the right choice of every decision are the same. A prompt names the place where the ' +
+            'picture shows the thing (hvac-refrigeration-02: the puddle is on the floor; 03: the blank fields are on ' +
+            'the checklist on the wall), a hint asks for what the station shows (tourism-01: the cost difference and ' +
+            'who pays it), and a text no longer says more than the evidence does. Facts that changed: ' +
+            'hvac-refrigeration-01, the condenser is identified as dirty, not cleaned; 03, Sofia never saw the limits ' +
+            'in writing, where she said that nobody gave her anything in writing although the email is; 04, ODU-3 has ' +
+            'its power but not its communication wiring; 05, the smaller valve is a risk of hunting and bearing ' +
+            'damage, not a certainty; x1, the span without clips is 4.5 m, not 3. tourism-02, the guest Wi-Fi card. ' +
+            '04, the invoice becomes harder to verify after 3 October, not impossible; the lift part is ordered by ' +
+            'the end of October; the contracts are for meat, wine and HVAC. 05, six parties, not six guests. 06, the ' +
+            'chefs beyond the kitchen\'s capacity cook at partner restaurants, without a number that did not add up. ' +
+            'x1, the breakfast attendant was moved, and the guest is still owed €46.00. The names of two stations and ' +
+            'several Greek sentences read better.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date. A teacher\'s own copy of a scenario saved before the change keeps ' +
+            'its texts.',
+        detection: 'No event of its own: date the rows by the deploy date. No class had a lesson between STORY-FACTS and ' +
+            'this change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'SCENE-PICTURES-REVIEWED',
+        metric: 'what an AR student sees and taps at seventeen built-in stations, and with it the time to a finding and the ' +
+            'first call on it; the picture of ten of them on the printed set',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'Pictures and tap points were compared with the clue that they carry. Redrawn in part: Week 0, the office ' +
+            '(a window beside the plant) and the counter (a velvet cushion under the stamp), as their prompts say; ' +
+            'hvac-refrigeration-01, the cooler (the water is at the door) and the condenser (the dial reads 22 bar); ' +
+            '02, the freezer (its door, and round tubs for the ice cream); 03, the technician\'s view (the call\'s ' +
+            'transcript is on the tablet, where a phone had it) and the customer\'s view (the email is on the phone, ' +
+            'the law on the desk and the call log on the wall; before, the log was on the phone, the law on the wall ' +
+            'and the email on the laptop, so that prompt and picture disagreed; the neighbour\'s point is at the ' +
+            'statement, no longer a heat map on the window); 05, the restaurant cooler (the needle stands at 0.5 ' +
+            'bar); 06, the electrical room (the bars of the schedule show 3½ days); tourism-x1, the office (the ' +
+            'whiteboard no longer shows "Refund today · voucher to the GM", the right choice of the decision that ' +
+            'follows). Only points and labels moved, off the readings that they covered: 02 compressor (the oil point ' +
+            'is at the glass on the crankcase), 04 outdoor and indoor units, 05 repair, 06 server room. In ' +
+            'hvac-refrigeration-x1 an open point draws what its words name (the foam on tee J4 and on the flare nut, ' +
+            'the dark scale on joint J7, the gap in sleeve W2); before, the screen showed a red drop, bright copper ' +
+            'and a filled sleeve. The clues, their order, their calls and their words are the same.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'In the AR arms each device changes when it loads the new bundle after deployment; in the paper arms the ' +
+            'boundary is the teacher\'s print date. A camera finds a station card printed before the change less ' +
+            'surely where the picture was redrawn: print those cards again.',
+        detection: 'No event of its own: date the rows by the deploy date. Compare times to a finding and first calls at ' +
+            'these stations within one side of that date.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'EDIT-LENGTH-RESTORED',
+        metric: 'text_change events and possible_paste_events',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'An edit of the free answer is measured from the text that is already in the box. Before, the length ' +
+            'started at 0 each time the writing page opened, so the first key in a saved or inherited answer of more ' +
+            'than 50 characters was logged as a rapid addition of the whole text, with possiblePaste, and a first ' +
+            'deletion was missed.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'In a session, the first text_change of a station with changeType rapid_addition whose charsAdded is ' +
+            'about the length of the text that the team draft already held, with no paste behind it.',
+        columns: {
+            raw: 'text_change.data.possiblePaste',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. Leave the rows that detection finds out of counts of pasted text.'
+    }, {
+        id: 'PAUSE-ONE-VISIT',
+        metric: 'location_visit and location_duration counts, living_story_health',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A teacher\'s pause no longer splits a visit. Before, Unlock opened the same station again: a ' +
+            'location_duration up to that moment and a second location_visit were logged. Now there is one visit and ' +
+            'one duration, which includes the pause, as the two did together. In the role-divided arm the team\'s ' +
+            'collaboration score stops at the pause and goes on afterwards from where it was, and the pause is not ' +
+            'idle time; before, it started again at its first value. A lesson that closes unfinished, a change of ' +
+            'team and a new lesson end the score and the clock of the one before.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Two location_visit events of one session and locationIndex with a location_duration of the same station ' +
+            'right before the second, at the time of an Unlock.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied. STATION-RETURN-TIME adds the visits of a station up, so its durations compare ' +
+            'across the date.'
+    }, {
+        id: 'REPORT-LESSON-KEPT',
+        metric: 'the session that holds writing_submission and its location_consensus, and Recorder credit',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A report that becomes final after its lesson is logged in the session in which it was sent, where it ' +
+            'went to whichever session was open by then. When a teammate\'s device makes the report final, the event ' +
+            'carries the time of Send on the writer\'s phone, recorderSubmittedAtMs, and the credit goes by that time ' +
+            'and not by the teammate\'s clock. A report sent offline is made final on the writer\'s phone once the ' +
+            'server has it. When the seat may have passed to a teammate during a long silence, the report is recorded ' +
+            'only if the server accepts it.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'writing_submission.data.recorderSubmittedAtMs is there only after the change, and only when a teammate ' +
+            'made the report final. Before it, compare the timestamp of a writing_submission with the end of its ' +
+            'session.',
+        columns: {
+            raw: 'writing_submission.data.recorderSubmittedAtMs',
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'Source documents stay as written. REPORT-CREDIT-LESSON covers the credit in the exports.'
+    }, {
+        id: 'DECISION-SENDER-SEATS',
+        metric: 'decision_made and decision_vote: who sends, and the consensus and votes that go with it',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'While teammates were still joining, a phone could take the team for smaller than it is and give the ' +
+            'sending of the decision to another role. The sender now follows the seats that the teacher assigned. ' +
+            'Agreement is measured from the suggestions that the Recorder saw at Confirm; before, one that arrived ' +
+            'while the answer was on its way counted too. Every answer confirmed without a connection is kept until ' +
+            'it is sent; before, only the last one was. The first vote of a student is stored with previousVote null; ' +
+            'before, the missing value could keep the event off the server until the page was loaded again.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'No event of its own: date the rows by the deploy date. A decision_vote with previousVote null and ' +
+            'isVoteChange false was written after the change.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied.'
+    }, {
+        id: 'SESSION-ONE-TEAM',
+        metric: 'sessions and their events: which team, lesson and role a session belongs to',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'An analytics session closes when its student enters another lesson, moves to another team or finds the ' +
+            'role taken on another device, and a session of one team is never resumed for another. Before, a moved ' +
+            'student could go on in the old session, and the earlier reports in it then counted for the new team. ' +
+            'Events that wait for a connection stay on the device while uploads are paused or fail; before, a ' +
+            'reconnect could drop some.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'Events whose teamId differs from the teamId of their session were written before the change. More ' +
+            'sessions with fewer events each are to be expected after it when students move.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'SHARES-PER-WEEK',
+        metric: 'teamShares and the shares that a student sees and logs (cases_info_sharing, rashomon_sharing)',
+        affectedConditions: ['AR_ASYMMETRIC'],
+        summary: 'What a team has shared at a station belongs to that team, story and week. Before, a phone that changed ' +
+            'team or played the same story in another week showed the earlier shares as done: "Mark shared with my ' +
+            'team" was already ticked and nothing was logged. A story that runs outside its own week has a sharing ' +
+            'record of its own, whose name ends in _w and the week.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'teamShares documents whose id ends in _w and a number were written after the change. Before it, look for ' +
+            'a second run of a story in which a role logged no share although its teammates did.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied: a share that was not logged cannot be recovered.'
+    }, {
+        id: 'ARM-OF-OWN-TEAM',
+        metric: 'the study condition of a student who changed team (sessions.condition, research_condition and the events of the session)',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'PAPER_ASYMMETRIC', 'PAPER_SYMMETRIC', 'not_assigned'],
+        summary: 'The study condition that a phone keeps belongs to the team it came from and goes with it. Before, a student ' +
+            'moved from a team in a study condition to a class without one kept the old condition: the sessions and events ' +
+            'of the new team carried it, and after a paper class the phone went on opening the paper page. A phone whose ' +
+            'paper class was corrected to the app now returns to the app by itself.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A session that carries a condition while its team record has none was written before the change; the team ' +
+            'record is right.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
+    }, {
+        id: 'DECISION-LOST-REPLY',
+        metric: 'decision_made (one per team decision) when the connection breaks at the moment of the answer',
+        affectedConditions: ['AR_ASYMMETRIC', 'AR_SYMMETRIC', 'not_assigned'],
+        summary: 'A team answer that was saved, but whose reply was lost on the way, is recognised by the sending phone as its ' +
+            'own and logged like any other. Before, the phone took it for a teammate\'s: teamDecisions held the answer and ' +
+            'no decision_made was logged for it.',
+        fixCommittedUtc: '2026-12-23',
+        boundaryIsApproximate: true,
+        boundaryNote: 'Each device changes when it loads the new bundle after deployment.',
+        detection: 'A teamDecisions document with an optionId and no decision_made for its team and decisionId was written before ' +
+            'the change, or by a team whose sending phone never uploaded its events.',
+        columns: {
+            raw: null,
+            corrected: null,
+            flag: null
+        },
+        notFolded: 'No correction is applied to stored records.'
     }],
     };
     }

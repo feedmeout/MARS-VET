@@ -1,11 +1,11 @@
 /**
- * The paper arm's progress log (mcPpSave) bounds `batch.commit()` and shows an
+ * The paper arm's progress log (mcPpSave) bounds `commit()` and shows an
  * in-flight status.
  *
- *     await batch.commit();
+ *     await commit();
  *     status.textContent = 'Saved.';
  *
- * A Firestore write promise settles on SERVER ACK; offline it never settles. An
+ * A Firestore transaction can take time to settle on a poor connection. An
  * unbounded commit would produce nothing (not "Saved.", not "Save failed") for as
  * long as the tab stayed open, and the logged grades are the paper arm's only
  * per-student outcome measure. The team-grade commit is pinned
@@ -55,18 +55,21 @@ function realm({ commit, source = SAVE_FN }) {
         firebase: { auth: () => ({ currentUser: { uid: 'teacher-uid-1' } }) },
         db: {
             collection: (c) => ({ doc: (id) => ({ _path: `${c}/${id}` }) }),
-            batch: () => ({
-                set: (ref, data) => calls.sets.push({ path: ref._path, data }),
-                update: (ref, data) => calls.updates.push({ path: ref._path, data }),
-                commit
-            })
+            runTransaction: async work => {
+                const result = await work({
+                    get: async () => ({ exists: false }),
+                    set: (ref, data) => calls.sets.push({ path: ref._path, data })
+                });
+                await commit();
+                return result;
+            }
         }
     };
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n` +
-        `let _ppDoc = { classId: 'C01', className: 'Α1', students: ['S001'], weeks: { 1: { S001: { attended: true } } } };\n` +
-        `let _ppDocId = 'teacher-uid-1__C01';\nlet _ppDirty = new Map([[1, 1]]);\n${source}`, ctx);
+        `let _ppDoc = { classId: 'C01', className: 'Α1', students: ['S001'], savedWeeks: {}, weeks: { 1: { S001: { attended: true } } } };\n` +
+        `let _ppWeek = 1; function mcPpPaintGrid() {} let _ppDocId = 'teacher-uid-1__C01';\nlet _ppDirty = new Map([[1, 1]]);\n${source}`, ctx);
     return {
         calls, timers, status,
         unsaved: () => vm.runInContext('[..._ppDirty.keys()]', ctx).join(),
@@ -79,11 +82,11 @@ function realm({ commit, source = SAVE_FN }) {
 // The shipped function with the bound removed, rebuilt from the CURRENT source
 // (lazily, so only the case that needs it is affected).
 const oldSaveFn = () => {
-    const bounded = 'await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);';
+    const bounded = 'await hubWithTimeout(commit(), HUB_SAVE_TIMEOUT_MS);';
     const saving = /\s*if \(status\) status\.textContent = hubT\('hub\.pp\.saving'[^\n]*\n/;
     assert.ok(SAVE_FN.includes(bounded), 'the bounded commit must still be there to un-do');
     assert.match(SAVE_FN, saving, 'the in-flight status must still be there to un-do');
-    return SAVE_FN.replace(bounded, 'await batch.commit();').replace(saving, '\n');
+    return SAVE_FN.replace(bounded, 'await commit();').replace(saving, '\n');
 };
 
 test('1. OLD: an unsettled commit gave no feedback at all, ever', async () => {
@@ -139,6 +142,7 @@ test('a week counts as saved only when its save came through, and not what was t
     const meanwhile = realm({ commit: async () => { meanwhile.type(1); meanwhile.type(2); } });
     await meanwhile.run();
     assert.equal(meanwhile.unsaved(), '1,2');
+    assert.match(meanwhile.status.textContent, /not saved/i);
 
     const refused = realm({ commit: () => Promise.reject(new Error('refused')) });
     await refused.run();

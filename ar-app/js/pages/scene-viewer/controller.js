@@ -41,18 +41,31 @@
                     } catch (e) {}
                     window.location.replace('student-progress.html?tab=research&paper=1');
                 };
-                var check = function () {
-                    firebase.firestore().collection('teams').doc(teamId).get().then(function (doc) {
+                var check = function (user) {
+                    var ref = firebase.firestore().collection('teams').doc(teamId);
+                    var inspect = function (doc) {
                         var cond = doc && doc.exists && (doc.data() || {}).condition;
                         if (cond === 'PAPER_ASYMMETRIC' || cond === 'PAPER_SYMMETRIC') eject(cond);
-                    }).catch(function () { /* offline / not rostered — the sync guard already ran */ });
+                    };
+                    // A change to the roster can revoke access while Confirm is open.
+                    var live = MV.json.parseStored('marsvet-live-cache', null);
+                    if (user && user.emailVerified && live && live.endMs > Date.now()) {
+                        ref.onSnapshot(inspect, function (err) {
+                            if (err && err.code === 'permission-denied') {
+                                window.MARSVET_SESSION_OVER = true;
+                                window.location.replace('index.html');
+                            }
+                        });
+                    } else {
+                        ref.get().then(inspect).catch(function () { /* the sync guard already ran */ });
+                    }
                 };
                 if (firebase.auth) {
                     // Wait for the persisted session to restore first — an
                     // unauthenticated team read is always denied by rules.
-                    var off = firebase.auth().onAuthStateChanged(function () {
+                    var off = firebase.auth().onAuthStateChanged(function (user) {
                         try { off(); } catch (e) {}
-                        check();
+                        check(user);
                     });
                 } else {
                     check();
@@ -193,15 +206,16 @@
                 a11yZoomIn: 'Zoom in',
                 a11yZoomOut: 'Zoom out',
                 a11yZoomReset: 'Reset zoom',
+                panLeft: 'Pan left', panRight: 'Pan right', panUp: 'Pan up', panDown: 'Pan down',
                 back: 'Back',
                 talk: 'Talk',
-                // The bar's More and the two rows of its menu.
                 more: 'More',
+                motion: 'Reduce motion',
                 characters: 'Characters',
                 info: 'Station Info',
                 decide: 'Decide',
                 decisionOpensThere: 'The next decision opens at that station.',
-                decisionMissedThere: 'A decision there is still to make.',
+                decisionMissedThere: 'Your team still has a decision to make there.',
                 decisionOpenThere: 'The decision you opened there is still open.',
                 goToStation: 'Go to Station {n}',
                 done: 'Done',
@@ -237,6 +251,7 @@
                 change: 'change',
                 findNudge: 'Look again — compare it to the expected value.',
                 findPrefill: 'Use these findings when you write your report.',
+                findRetry: 'Findings not saved. Free up space and tap to retry.',
                 findLocked: 'Log every finding to unlock the report.',
                 findReport: 'Begin inspection report',
                 findClues: 'Clues',
@@ -259,6 +274,7 @@
                 // The same chip at a decision: the student's own suggestion,
                 // as its card closes, and the answer the team sent.
                 suggestChip: 'You suggested {opt} to the {role}',
+                unsentChoice: '{opt} was not sent',
                 // The team's answer the Recorder confirmed before a reload,
                 // sent once the team's record could be reached.
                 sentChip: 'Your answer {opt}, confirmed earlier, was sent to the team',
@@ -275,9 +291,12 @@
                 a11yZoomIn: 'Μεγέθυνση',
                 a11yZoomOut: 'Σμίκρυνση',
                 a11yZoomReset: 'Επαναφορά ζουμ',
+                panLeft: 'Μετακίνηση αριστερά', panRight: 'Μετακίνηση δεξιά',
+                panUp: 'Μετακίνηση πάνω', panDown: 'Μετακίνηση κάτω',
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
                 more: 'Περισσότερα',
+                motion: 'Περιορισμός κίνησης',
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
@@ -313,6 +332,7 @@
                 change: 'αλλαγή',
                 findNudge: 'Κοίτα ξανά — σύγκρινε με το κανονικό.',
                 findPrefill: 'Η αναφορά σου θα στηριχθεί σε αυτά τα ευρήματα.',
+                findRetry: 'Τα ευρήματα δεν αποθηκεύτηκαν. Ελευθέρωσε χώρο και πάτησε εδώ για νέα προσπάθεια.',
                 findLocked: 'Κατάγραψε όλα τα ευρήματα για να ξεκλειδώσεις την αναφορά.',
                 findReport: 'Ξεκίνα την αναφορά ελέγχου',
                 findClues: 'Στοιχεία',
@@ -331,6 +351,7 @@
                 shareRole_recorder: 'Ο Καταγραφέας',
                 shareRole_critic: 'Ο Κριτικός',
                 suggestChip: 'Πρότεινες το {opt} στον {role}',
+                unsentChoice: 'Το {opt} δεν στάλθηκε',
                 sentChip: 'Η απάντησή σου {opt}, που επιβεβαίωσες νωρίτερα, στάλθηκε στην ομάδα',
                 suggestUnsent: 'Πες στον {role} την απάντησή σου, το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα.',
                 suggestUnsentSelf: 'Η απάντησή σου είναι το {opt}. Δεν συμμετέχεις στην έρευνα, οπότε η συσκευή σου δεν στέλνει τίποτα: την απάντηση της ομάδας τη στέλνει ένα μέλος της ομάδας σου που συμμετέχει.',
@@ -358,6 +379,7 @@
             // official team answer; teammates suggest an option and watch the
             // Recorder's answer land live. Keys mirror login-i18n.js.
             'decision.gateNote': { en: 'Suggest an answer. The {role} sends it.', el: 'Πρότεινε μια απάντηση. Τη στέλνει ο {role}.' },
+            'decision.tellSender': { en: 'Show the {role} your choice. Your phone does not send it because you are not taking part in the research.', el: 'Δείξε την απάντησή σου στον {role}. Το κινητό σου δεν στέλνει την πρότασή σου γιατί δεν συμμετέχεις στην έρευνα.' },
             'decision.you': { en: 'You', el: 'Εσύ' },
             'decision.discussHold': { en: 'Discuss first. You can send when all have suggested.', el: 'Πρώτα συζήτησε με την ομάδα. Μπορείς να στείλεις όταν προτείνουν όλοι.' },
             'decision.answeredByRecorder': { en: 'Answered by your Recorder.', el: 'Απάντησε ο Καταγραφέας της ομάδας σου.' },
@@ -427,6 +449,10 @@
             aria('zoom-in', t('a11yZoomIn'));
             aria('zoom-out', t('a11yZoomOut'));
             aria('zoom-reset', t('a11yZoomReset'));
+            document.querySelectorAll('[data-pan]').forEach(function (b) {
+                b.title = t('pan' + b.dataset.pan);
+                b.setAttribute('aria-label', b.title);
+            });
             // The zoom trio is glyph-only, so its `title` is a VISIBLE tooltip
             // and has to move with the label.
             ['zoom-in', 'zoom-out', 'zoom-reset'].forEach(function (id) {
@@ -450,8 +476,11 @@
             if (titleEl && (titleEl.textContent === 'Loading...' || titleEl.textContent === UI_STRINGS.en.loading || titleEl.textContent === UI_STRINGS.el.loading)) {
                 titleEl.textContent = t('loading');
             }
+            var zoom = document.getElementById('zoom-indicator');
+            if (zoom) zoom.textContent = zoomLabel();
             set('lbl-talk', t('talk'));
             set('lbl-more', t('more'));
+            set('lbl-motion', t('motion'));
             set('lbl-characters', t('characters'));
             set('lbl-info', t('info'));
             set('info-panel-title', t('locationInfo'));
@@ -1155,6 +1184,7 @@
             var wrongCall = null;       // index of a wrong judgement option just tried on the active clue (null = none)
             var locKey = null;
             var storeKey = null;
+            var saveFailed = false;
             var booted = false;
             var subscribed = false;
 
@@ -1170,7 +1200,7 @@
                     q: $('fd-q'), opts: $('fd-opts'), logged: $('fd-logged'), nudge: $('fd-nudge'),
                     build: $('fd-build'),
                     clueHead: $('fd-clue-head'), back: $('fd-back'), backLbl: $('fd-back-lbl'), step: $('fd-step'),
-                    go: $('fd-go'), goLbl: $('fd-go-lbl'),
+                    go: $('fd-go'), goLbl: $('fd-go-lbl'), retry: $('fd-retry'),
                     report: $('fd-report'), reportLabel: $('fd-report-label'), prefill: $('fd-prefill'), reportNotes: $('fd-report-notes'),
                     spare: $('fd-spare')
                 };
@@ -1180,6 +1210,11 @@
                 booted = true;
                 if (els.back) els.back.addEventListener('click', toPicker);
                 if (els.go) els.go.addEventListener('click', onGo);
+                if (els.retry) els.retry.addEventListener('click', function () {
+                    if (window.ARHotspots) window.ARHotspots.retrySave?.();
+                    persistVerdicts(window.ARHotspots && window.ARHotspots.getObservationState());
+                    render();
+                });
                 // The panel fits itself again when its room changes: a resize
                 // or turn, a guide line arriving in its slot, late fonts.
                 try {
@@ -1216,6 +1251,7 @@
                     callOk = {}; wrongCall = null; wrongPick = null;
                     locKey = key;
                     storeKey = 'marsvet:findings:' + key;
+                    saveFailed = false;
                     // Guest = fresh each attempt: drop any saved findings for the
                     // scene so the report draft starts empty (matching the cleared
                     // tap marks). A logged-in student resumes. Only on a real scene
@@ -1414,7 +1450,8 @@
                         location: currentLocation, role: currentRole || '',
                         updatedAt: Date.now(), findings: findings
                     }));
-                } catch (e) { /* storage unavailable — non-fatal */ }
+                    saveFailed = false;
+                } catch (e) { saveFailed = true; }
             }
 
             // Record the verdict + mark the clue observed (once). Reached only
@@ -1435,6 +1472,7 @@
             // stay in lockstep). The student then makes the call again.
             function changeVerdict() {
                 if (active == null) return;
+                var had = focusInCard();
                 delete verdicts[active];
                 // Back to step one: the observation is the judgement AND the
                 // finding, so re-opening it re-asks both.
@@ -1443,6 +1481,7 @@
                 if (isMarked(snap, active)) toggleHotspot(active);      // unmark
                 persistVerdicts(window.ARHotspots && window.ARHotspots.getObservationState());
                 render();
+                if (had) refocus('.fd-opt, .fd-word');
             }
 
             // Finding Builder — step two of the card. A clue's `note` drives an
@@ -1473,7 +1512,7 @@
                 els.build.setAttribute('aria-labelledby', 'fd-build-h');
                 var gl = document.createElement('div'); gl.className = 'fd-gloss';
                 if (judged) {
-                    var glb = document.createElement('b'); glb.textContent = task(note.term);
+                    var glb = document.createElement('b'); glb.lang = 'en'; glb.textContent = task(note.term);
                     gl.appendChild(glb); gl.appendChild(document.createTextNode(' — ' + pick(note.gloss)));
                 } else {
                     gl.appendChild(document.createTextNode(
@@ -1517,13 +1556,12 @@
                         var wo = (note.options || [])[wrongPick] || {};
                         var why = wo.why ? pick(wo.why) : '';
                         var h = document.createElement('div'); h.className = 'fd-bhint show'; h.id = 'fd-bhint';
-                        if (why) {
-                            h.textContent = '✗ ' + task(wo.word) + ' — ' + why;
-                        } else {
-                            h.textContent = (currentLang === 'el'
-                                ? '✗ «' + task(wo.word) + '» δεν ταιριάζει εδώ. Ψάξε τη λέξη που σημαίνει «' + pick(note.gloss) + '».'
-                                : '✗ “' + task(wo.word) + '” doesn’t fit here. Look for the word that means “' + pick(note.gloss) + '”.');
-                        }
+                        var word = document.createElement('span'); word.lang = 'en'; word.textContent = task(wo.word);
+                        h.textContent = why ? '✗ ' : (currentLang === 'el' ? '✗ «' : '✗ “');
+                        h.appendChild(word);
+                        h.appendChild(document.createTextNode(why ? ' — ' + why : (currentLang === 'el'
+                            ? '» δεν ταιριάζει εδώ. Ψάξε τη λέξη που σημαίνει «' + pick(note.gloss) + '».'
+                            : '” doesn’t fit here. Look for the word that means “' + pick(note.gloss) + '”.')));
                         els.build.appendChild(h);
                     }
                 } else {
@@ -1709,6 +1747,7 @@
                     row.className = 'fd-row ' + (text ? 'done' : 'pending') + (it.id === active && !text ? ' active' : '');
                     var rn = document.createElement('span'); rn.className = 'fd-rn'; rn.textContent = (n + 1) + '.';
                     var rt = document.createElement('span'); rt.className = 'fd-rtext'; rt.textContent = text || ' ';
+                    if (text && meta[it.id] && meta[it.id].note) rt.lang = 'en';
                     row.appendChild(rn); row.appendChild(rt); rows.appendChild(row);
                 });
                 els.reportNotes.appendChild(rows);
@@ -1771,8 +1810,10 @@
             function onGo() {
                 if (active == null) return;
                 if (!Object.prototype.hasOwnProperty.call(verdicts, active)) return;
+                var had = focusInCard();
                 var next = nextRequiredUnjudged(active);
                 if (next) focus(next); else toPicker();
+                if (had && next) refocus('.fd-opt, .fd-word');
                 // Camera view: open the next clue on the card too, so the
                 // zoom shows the clue the card asks about (and closes the
                 // last one when every clue is judged). A no-op elsewhere.
@@ -1897,6 +1938,11 @@
                 // the numbered ring the student just tapped.
                 var items = orderedItems(snap);
                 var ready = !!(snap && snap.complete && snap.total > 0);
+                if (els.retry) {
+                    var retry = saveFailed || !!(snap && snap.saveFailed);
+                    els.retry.classList.toggle('show', retry);
+                    els.retry.textContent = retry ? t('findRetry') : '';
+                }
 
                 // ── IDLE / picker — nothing focused (the scene's markers are the picker)
                 if (active == null) {
@@ -2014,6 +2060,7 @@
                         }
                     }
                     // Nothing to act on (the idle line): the panel from its top.
+                    if (shown(els.retry) && (!target || target === els.go || target === els.report)) target = els.retry;
                     if (!shown(target)) { if (active == null) band.scrollTop = 0; return; }
                     if (!shown(prompt)) prompt = null;
                     if (!prompt || !shown(lead)) lead = null;
@@ -2302,7 +2349,10 @@
             var b = document.getElementById('more-btn');
             if (!m || !b) return;
             var band = document.getElementById('inspection-findings');
+            var zoom = document.getElementById('zoom-ctrl');
+            var scene = document.getElementById('scene-container');
             if (open) {
+                if (zoom && scene && !scene.classList.contains('cam-on')) m.appendChild(zoom);
                 m.style.left = Math.max(0, b.offsetLeft) + 'px';
                 m.hidden = false;
                 if (band) band.classList.add('has-menu');
@@ -2313,6 +2363,7 @@
                 var at = window.MV && MV.html.opener ? MV.html.opener() : document.activeElement;
                 var inside = !!(at && m.contains(at));
                 m.hidden = true;
+                if (zoom && scene && m.contains(zoom)) scene.appendChild(zoom);
                 if (band) band.classList.remove('has-menu');
                 b.setAttribute('aria-expanded', 'false');
                 if (inside && typeof b.focus === 'function') b.focus();
@@ -2325,6 +2376,17 @@
             else if (which === 'characters') window.toggleAgentsPanel();
         };
         (function wireMoreMenu() {
+            var motion = document.getElementById('reduce-motion');
+            var media = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+            function applyMotion() {
+                document.body.classList.toggle('scene-still', motion.checked);
+                if (window.AROverlay && window.AROverlay.refreshMotion) window.AROverlay.refreshMotion();
+            }
+            if (motion) {
+                motion.addEventListener('change', applyMotion);
+                if (media && media.addEventListener) media.addEventListener('change', applyMotion);
+                else if (media && media.addListener) media.addListener(applyMotion);
+            }
             // Capture: an overlay ring stops its click from bubbling, and a
             // tap on the scene still closes the menu.
             document.addEventListener('click', function (e) {
@@ -2529,8 +2591,15 @@
         var shareChipTimer = null;
         var shareReplaying = false;
         var SHARE_CHIP_MS = 5000;
-        /** One line over the station's name for a few seconds (a share, a decision); the latest one shows. */
-        function showHeadChip(text) {
+        /**
+         * One line over the station's name for a few seconds (a share, a
+         * decision); the latest one shows. `own`: it answers the student's own
+         * press. With large text the page scrolls and the header can be out of
+         * view, so it is brought back, after the closing panel has given the
+         * focus back (that moves the page too). News from a teammate moves
+         * nobody's page.
+         */
+        function showHeadChip(text, summary, own) {
             var host = document.getElementById('ar-head-mid');
             if (!host) return;
             var chip = document.getElementById('sv-share-chip');
@@ -2543,19 +2612,29 @@
                 host.appendChild(chip);
             }
             chip.textContent = '';
+            chip.lang = currentLang;
             var ic = document.createElement('span');
-            ic.className = 'micon micon-check';
+            ic.className = summary ? 'micon micon-info' : 'micon micon-check';
             ic.setAttribute('aria-hidden', 'true');
             chip.appendChild(ic);
             var span = document.createElement('span');
             span.textContent = text;
             chip.appendChild(span);
+            if (summary) {
+                span.className = 'sr-only';
+                var short = document.createElement('span');
+                short.setAttribute('aria-hidden', 'true');
+                short.textContent = summary;
+                chip.appendChild(short);
+            }
             chip.classList.add('show');
             host.classList.add('is-sharing');
+            if (own) setTimeout(function () { chip.scrollIntoView({ block: 'nearest' }); }, 0);
             if (shareChipTimer) clearTimeout(shareChipTimer);
             shareChipTimer = setTimeout(function () {
                 shareChipTimer = null;
                 chip.classList.remove('show');
+                chip.textContent = '';
                 host.classList.remove('is-sharing');
             }, SHARE_CHIP_MS);
         }
@@ -2614,16 +2693,24 @@
                 if (v == null) return '';
                 return (typeof v === 'object') ? (v[currentLang] || v.en || '') : v;
             };
-            // The character's Greek name where the scenario gives one
-            // (nameEl), the form its Greek story uses.
-            var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || 'Character');
-            var role = localized(char.role);
-            // One line in the character's own words (a greeting, a bio and the
-            // facts would run to 60 words and
-            // more). The header already names them. A character without a
-            // line (a teacher-made scenario) says what they know.
-            var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
-            var pieces = [said];
+            // Language changes repaint this line without opening another visit.
+            function paintGreeting(instant) {
+                var name = (currentLang === 'el' && char.nameEl) ? char.nameEl : (char.name || (currentLang === 'el' ? 'Χαρακτήρας' : 'Character'));
+                var role = localized(char.role);
+                var said = localized(char.line) || localized(char.keyInfo) || localized(char.description);
+                var pieces = [said];
+                var avatarGlyph = (typeof ds.resolveAvatarGlyph === 'function')
+                    ? ds.resolveAvatarGlyph(char.avatar) : '\u{1F9D1}';
+                if (ds.avatarElement) ds.avatarElement.textContent = avatarGlyph;
+                if (ds.nameElement) ds.nameElement.textContent = name;
+                if (ds.roleElement) ds.roleElement.textContent = role;
+                if (instant) ds.showInstantMessage(pieces.join('\n\n'));
+                else {
+                    ds.show();
+                    ds.displayDialogue(pieces.join('\n\n'));
+                }
+                ds.refreshCharacter = paintGreeting;
+            }
             try {
                 var LAx = window.LA;
                 if (LAx && typeof LAx.logEvent === 'function') {
@@ -2639,13 +2726,7 @@
                 }
             } catch (e) { /* telemetry never blocks the line */ }
             try {
-                var avatarGlyph = (typeof ds.resolveAvatarGlyph === 'function')
-                    ? ds.resolveAvatarGlyph(char.avatar) : '\u{1F9D1}';
-                if (ds.avatarElement) ds.avatarElement.textContent = avatarGlyph;
-                if (ds.nameElement) ds.nameElement.textContent = name;
-                if (ds.roleElement) ds.roleElement.textContent = role;
-                ds.show();
-                ds.displayDialogue(pieces.join('\n\n'));
+                paintGreeting(false);
                 return true;
             } catch (err) {
                 console.warn('[SceneViewer] Character greeting failed:', err);
@@ -2763,9 +2844,9 @@
                         var card = document.createElement('div');
                         card.style.cssText = 'background: #EDF1F5; border-radius: 6px; padding: 12px; margin-bottom: 8px; border-left: 4px solid ' + color + '; cursor: pointer; transition: transform 0.15s;';
                         card.innerHTML =
-                            '<div style="display: flex; align-items: center; gap: 10px;">' +
+                            '<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">' +
                                 '<span style="font-size: 1.6em; flex-shrink: 0;">' + escC(avatar) + '</span>' +
-                                '<div style="flex: 1; min-width: 0; overflow-wrap: anywhere;">' +
+                                '<div style="flex: 1 1 4em; min-width: 0; overflow-wrap: anywhere;">' +
                                     '<div style="font-weight: 600; font-size: 0.95em; color: #121A24;">' + escC(name) + '</div>' +
                                     '<div style="font-size: 0.8em; color: #3E4A57;">' + escC(role) + '</div>' +
                                 '</div>' +
@@ -2834,7 +2915,7 @@
 
         window.triggerDecisionPoint = function() {
             var ds = window.decisionSystem;
-            if (!ds) return;
+            if (!ds || ds.loadingStory) return;
             var target = decideTarget();
             if (target.kind === 'reopen') {
                 // Back to the one that was left, through the engine: reopen()
@@ -2938,6 +3019,11 @@
             var labelEl = document.getElementById('lbl-decide');
             if (!labelEl) return;
             var btn = labelEl.closest('.control-btn');
+            if (window.decisionSystem && window.decisionSystem.loadingStory) {
+                if (btn) { btn.style.pointerEvents = 'none'; btn.setAttribute('aria-disabled', 'true'); }
+                labelEl.textContent = t('loading');
+                return;
+            }
             var left = decisionLeftOpen();
             // With the card closed, the button's words say what is news: the
             // team's answer is in, or the Recorder is away and this student
@@ -3038,7 +3124,8 @@
             window.minimizeDecision();
             var self = d.sent === false && d.toSelf === true;
             showHeadChip(t(self ? 'suggestUnsentSelf' : (d.sent === false ? 'suggestUnsent' : 'suggestChip')).replace('{opt}', d.letter || '')
-                .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')));
+                .replace('{role}', window.decisionSystem._roleLabel(d.toRole || 'recorder', 'acc')),
+                d.sent === false ? t('unsentChoice').replace('{opt}', d.letter || '') : '', true);
         });
 
         /**
@@ -3089,6 +3176,7 @@
         (function () {
             placeDecidePage();
             window.addEventListener('resize', placeDecidePage);
+            window.addEventListener('scroll', placeDecidePage, { passive: true });
             window.addEventListener('orientationchange', placeDecidePage);
             try {
                 var head = document.querySelector('.ar-header');
@@ -3292,7 +3380,8 @@
                 if (!shareTeamId || !currentScenario || typeof firebase === 'undefined' ||
                     !firebase.firestore || !firebase.apps || !firebase.apps.length) return;
                 // Same id as app.js _teamShareDocRef: `__` between the parts.
-                var shareDocId = shareTeamId + '__' + currentScenario.id + '__loc' + currentLocation;
+                var suffix = window.RashomonNarrative?.shareWeekSuffix?.() || '';
+                var shareDocId = shareTeamId + '__' + currentScenario.id + '__loc' + currentLocation + suffix;
                 // What the record holds when the view opens was shared
                 // before the student came in: it is applied as a replay,
                 // with no chip (showShareChip). That is the first snapshot,
@@ -3361,15 +3450,11 @@
             if (window.decisionSystem) {
                 var decisions = Array.isArray(currentScenario.decisionPoints)
                     ? currentScenario.decisionPoints : [];
-                window.decisionSystem.init(decisions);
-                // A teacher-authored scenario published with no quizzes
-                // must not inherit the constructor's built-in HVAC fallback
-                // set: students in (say) a tourism story were quizzed about
-                // walk-in-cooler evaporator coils. Built-in scenarios keep
-                // the fallback (the legacy camera viewer relies on it).
-                if (!decisions.length && String(currentScenario.id || '').indexOf('custom-') === 0) {
+                // A teacher can remove every question. Leave no ready questions behind.
+                if (currentScenario.ownerUid || String(currentScenario.id || '').indexOf('custom-') === 0) {
                     window.decisionSystem.decisionPoints = {};
                 }
+                window.decisionSystem.init(decisions);
                 // Propagate the page language so the Decide UI (question, options,
                 // feedback) renders the scenario's authored Greek, not the 'en' default.
                 if (typeof window.decisionSystem.setLanguage === 'function') window.decisionSystem.setLanguage(currentLang);
@@ -3451,6 +3536,7 @@
                 // caller had ever passed it. The scene viewer does not load app.js,
                 // so read the same key getCurrentWeek() reads.
                 var rashomonWeek = parseInt(localStorage.getItem('marsvet-current-week') || '1', 10);
+                if (teamBlob && Number.isInteger(teamBlob.roleWeek)) rashomonWeek = teamBlob.roleWeek;
                 window.RashomonNarrative.init(currentScenario, currentRole, currentLocation,
                     { teamId: gateTeamId, teamSize: rashomonTeamSize,
                       sessionNumber: isFinite(rashomonWeek) ? rashomonWeek : null });
@@ -3534,9 +3620,14 @@
             wrapperEl.style.transform = 'scale(' + scale + ') translate(' + translateX + 'px, ' + translateY + 'px)';
         }
 
+        function zoomLabel() {
+            var level = scale.toFixed(1);
+            return (currentLang === 'el' ? level.replace('.', ',') : level) + 'x';
+        }
+
         function showZoomLevel() {
             if (zoomIndicator) {
-                zoomIndicator.textContent = scale.toFixed(1) + 'x';
+                zoomIndicator.textContent = zoomLabel();
                 zoomIndicator.classList.add('visible');
                 clearTimeout(zoomTimeout);
                 zoomTimeout = setTimeout(function() {
@@ -3562,7 +3653,25 @@
             translateX = 0;
             translateY = 0;
             applyTransform();
+            syncZoomButtons();
         }
+
+        function panScene(dx, dy) {
+            translateX += dx / scale;
+            translateY += dy / scale;
+            clampTranslation();
+            applyTransform();
+        }
+
+        // Transformed clues can take keyboard focus beyond the clipped picture.
+        wrapperEl.addEventListener('focusin', function (e) {
+            if (scale <= 1 || !e.target.matches('.arov-hotspot, .scene-hotspot')) return;
+            var clue = e.target.getBoundingClientRect();
+            var x = clue.left + clue.width / 2, y = clue.top + clue.height / 2;
+            if (e.target.contains(document.elementFromPoint(x, y))) return;
+            var view = wrapperEl.parentNode.getBoundingClientRect();
+            panScene(view.left + view.width / 2 - x, view.top + view.height / 2 - y);
+        });
 
         function getTouchDist(t1, t2) {
             var dx = t1.clientX - t2.clientX;
@@ -3623,6 +3732,7 @@
                 var dist = getTouchDist(e.touches[0], e.touches[1]);
                 scale = pinchStartScale * (dist / pinchStartDist);
                 scale = Math.max(minScale, Math.min(maxScale, scale));
+                syncZoomButtons();
                 clampTranslation();
                 applyTransform();
                 showZoomLevel();
@@ -3663,8 +3773,13 @@
         function syncZoomButtons() {
             var zi = document.getElementById('zoom-in');
             var zo = document.getElementById('zoom-out');
+            var focused = document.activeElement;
             if (zi) zi.disabled = scale >= maxScale - 0.001;
             if (zo) zo.disabled = scale <= minScale + 0.001;
+            document.querySelectorAll('[data-pan]').forEach(function (b) { b.disabled = scale <= minScale; });
+            if (focused && focused.disabled && (focused === zi || focused === zo)) {
+                document.getElementById('zoom-reset').focus();
+            }
         }
         // Brighten the (normally dimmed) zoom controls for a moment whenever the
         // student is actually zooming, then let them fade back so they stay out
@@ -3691,9 +3806,18 @@
             var zr = document.getElementById('zoom-reset');
             if (zi) zi.addEventListener('click', function () { zoomBy(0.5); });
             if (zo) zo.addEventListener('click', function () { zoomBy(-0.5); });
-            if (zr) zr.addEventListener('click', function () { resetZoom(); showZoomLevel(); syncZoomButtons(); });
+            if (zr) zr.addEventListener('click', function () { resetZoom(); showZoomLevel(); });
+            document.querySelectorAll('[data-pan]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var d = b.dataset.pan;
+                    var x = d === 'Left' ? 1 : d === 'Right' ? -1 : 0;
+                    var y = d === 'Up' ? 1 : d === 'Down' ? -1 : 0;
+                    panScene(x * wrapperEl.offsetWidth / 3, y * wrapperEl.offsetHeight / 3);
+                });
+            });
             var sc = document.getElementById('scene-container');
             if (sc) sc.addEventListener('dblclick', function (e) {
+                if (e.target.closest('button')) return;
                 e.preventDefault();
                 if (scale > 1.01) { resetZoom(); }
                 else { scale = 2.2; clampTranslation(); applyTransform(); }
@@ -3723,10 +3847,13 @@
                     var link = JSON.parse(localStorage.getItem('marsvet-active-class-session') || 'null');
                     ownerUid = (link && link.teacherUid) || null;
                 } catch (_) { /* no class link */ }
-                if (!ownerUid) return Promise.resolve();
-                return firebase.firestore().collection('customScenarios')
-                    .where('ownerUid', '==', ownerUid).get()
-                    .then(function (snap) {
+                if (!ownerUid || window.CustomScenes.usesReadyStories()) return Promise.resolve();
+                var read = firebase.firestore().collection('customScenarios')
+                    .where('ownerUid', '==', ownerUid).get();
+                // Only the first answer counts. Wait for the teacher's key.
+                var ds = window.decisionSystem;
+                if (ds) { ds.loadingStory = true; updateDecideButtonState(); }
+                return read.then(function (snap) {
                         snap.forEach(function (docSnap) {
                             var custom = docSnap.data();
                             if (!custom || !custom.id || !Array.isArray(custom.locations)) return;
@@ -3762,6 +3889,8 @@
                     })
                     .catch(function (err) {
                         console.warn('[SceneViewer] customScenarios overlay skipped:', err && err.message);
+                    }).finally(function () {
+                        if (ds) { ds.loadingStory = false; updateDecideButtonState(); }
                     });
             } catch (err) {
                 console.warn('[SceneViewer] customScenarios overlay skipped:', err && err.message);

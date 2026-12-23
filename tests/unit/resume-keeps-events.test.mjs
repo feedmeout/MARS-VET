@@ -1,5 +1,5 @@
 /**
- * Fails against the unmodified tree: 3 of 9.
+ * Fails against the unmodified tree: 4 of 13.
  * Resuming a session keeps the previous page's events.
  *
  * startSession() reuses the sessionId from the tab's resume record so the AR round trip continues ONE
@@ -32,7 +32,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { withMV } from './source.mjs';
+import { appSource, loadMethod, withMV } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -81,6 +81,63 @@ const blobOf = (ls, id) => JSON.parse(ls.getItem(`la_session_${id}`));
 /** Event types as a host-realm array (VM arrays fail deepEqual by prototype). */
 const types = (events) => Array.from(events, (e) => e.eventType);
 
+test('a different report version or student never inherits a delayed report session', () => {
+    const ls = store(), ss = store();
+    ls.setItem('marsvet-team', JSON.stringify({ teamId: 'T' }));
+    const old = pageLoad(ls, ss);
+    old.startSession('Team A', 'recorder', 'first');
+    const data = { teamId: 'T', scenarioId: 'first', locationIndex: 0, version: 123 };
+    old.reportSession(data, true);
+    old.endSession();
+    const other = pageLoad(ls, ss);
+    other.startSession('Team A', 'recorder', 'second');
+    assert.equal(other.reportSession({ ...data, version: 124 }), other);
+    other.participantId = 'S002';
+    assert.equal(other.reportSession(data), other);
+});
+
+// The teacher can start another story before Undo runs out. The grading
+// screen takes the story from the event's session, even on a later page.
+for (const path of ['same tab', 'reload', 'local timeout']) {
+    test('a delayed report stays in the lesson that sent it: ' + path, () => {
+        const ls = store(), ss = store();
+        const begin = (la, story, id) => {
+            ls.setItem('marsvet-active-class-session', JSON.stringify({ sessionId: id, teacherUid: 'teacher' }));
+            ls.setItem('marsvet-team', JSON.stringify({ teamId: 'T' }));
+            return la.startSession('Team A', 'recorder', story);
+        };
+        const window = { LA: pageLoad(ls, ss), MarsStates: { renderUndoStrip() {} } };
+        const app = { studentId: 'S001', teamId: 'T', _pendingDocIsForCurrentLocation: () => false };
+        const scope = { window, localStorage: ls, setTimeout: () => 1, clearTimeout() {} };
+        for (const name of ['_onPendingSubmissionAppeared', '_onPendingSubmissionFinalized',
+            '_markWritingAnalyticsCommitted', '_persistWritingCommitted', '_localSubmitFallback']) {
+            app[name] = loadMethod(appSource(), name, scope);
+        }
+        const data = { teamId: 'T', scenarioId: 'first', locationIndex: 0, version: 123,
+            finalizedBy: 'S001', responseText: 'my report', wordCount: 2 };
+        const doc = 'T__first__loc0';
+        const first = begin(window.LA, 'first', 'class1');
+        app._onPendingSubmissionAppeared(doc, data);
+        window.LA.endSession();
+        if (path === 'reload') window.LA = pageLoad(ls, ss);
+        const next = begin(window.LA, 'second', 'class2');
+        if (path === 'local timeout') {
+            window.MarsStates.showUndoWindow = opts => opts.onExpire();
+            app._localSubmitFallback({ ...data, key: 'first:0', response: data.responseText });
+        } else {
+            app._onPendingSubmissionFinalized(doc, data);
+        }
+        const old = blobOf(ls, first);
+        assert.deepEqual(types(old.events).slice(-2), ['writing_submission', 'location_consensus']);
+        assert.ok(old.events.every(e => e.sessionId === first && e.classSessionId === 'class1'));
+        assert.ok(old.session.endTime);
+        assert.equal(window.LA.sessionId, next);
+        assert.equal(window.LA.isActive, true);
+        assert.deepEqual(types(window.LA.events), ['session_start']);
+        assert.deepEqual(types(blobOf(ls, next).events), ['session_start']);
+    });
+}
+
 function walkPageOne(ls, ss) {
     const la = pageLoad(ls, ss);
     const id = la.startSession('Team A', 'recorder', 'hvac-refrigeration-01');
@@ -121,6 +178,23 @@ test('a different class session or teacher starts a new lesson, even in the same
         la._persistSessionDoc();
         assert.notEqual(pageLoad(ls, ss).startSession('Team A', 'recorder', 'hvac-refrigeration-01'), id);
     }
+});
+
+test('a submitted report stays with the first roster team when the Recorder joins a second one', () => {
+    const ls = store(), ss = store();
+    ls.setItem('marsvet-active-class-session', '{"sessionId":"lesson","teacherUid":"teacher"}');
+    ls.setItem('marsvet-team', '{"teamId":"T001"}');
+    const { la, id } = walkPageOne(ls, ss);
+    la.endSession();
+    ls.setItem('marsvet-team', '{"teamId":"T002"}');
+    const next = pageLoad(ls, ss);
+    const second = next.startSession('Team B', 'recorder', 'hvac-refrigeration-01');
+    // Grading and the station export read the team from the session.
+    assert.equal(blobOf(ls, id).session.teamId, 'T001');
+    assert.equal(blobOf(ls, second).session.teamId, 'T002');
+    assert.notEqual(id, second);
+    assert.equal(next.getWordCountForLocation(0), 0);
+    assert.equal(pageLoad(ls, ss).startSession('Team B', 'navigator', 'hvac-refrigeration-01'), second);
 });
 
 test('the first save after resume retains scaffolding across team and role changes', () => {

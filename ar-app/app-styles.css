@@ -116,7 +116,7 @@ body {
 
 /* Accessibility: visually hidden but exposed to assistive technology.
    Used for screen-reader-only transcripts, labels, and live regions. */
-.sr-only {
+.sr-only:not(:focus) {
     position: absolute !important;
     width: 1px !important;
     height: 1px !important;
@@ -260,6 +260,17 @@ body {
     border-radius: 8px;
     font-size: 1rem;
     transition: border-color 0.2s;
+}
+
+/* Let the selected role and its pairing wrap before the arrow. */
+.role-selection select {
+    -webkit-appearance: none;
+    appearance: none;
+    white-space: normal;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+    background-position: right 6px center;
+    background-repeat: no-repeat;
 }
 
 .role-selection select:focus, .team-input input:focus {
@@ -2634,10 +2645,9 @@ details.vocab-panel:not([open]) > summary .expand-icon { transform: rotate(-90de
    ========================================== */
 
 .offline-indicator {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: 0;
-    right: 0;
+    pointer-events: none;
     background: #B3261E;
     color: white;
     padding: 8px 16px;
@@ -4425,8 +4435,7 @@ h1,
     box-shadow: 0 1px 2px rgba(11, 16, 24, 0.04);
 }
 .consent-icon { display: none; }
-.consent-header::before {
-    content: "Research consent";
+.consent-caption {
     display: block;
     font-family: var(--font-condensed);
     font-size: 0.78rem;
@@ -5434,8 +5443,12 @@ h1,
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 48px);
-    max-height: calc(100dvh - 48px);
+    max-height: max(17rem, calc(100vh - 48px));
+    max-height: max(17rem, calc(100dvh - 48px));
+}
+/* A wrapped question and stacked actions need room at large text sizes. */
+@media (max-width: 552px) {
+    .ms-submit-review { max-height: none; }
 }
 
 .ms-submit-review > header {
@@ -7400,9 +7413,7 @@ details.symc-fold > summary.symc-kick-tasks {
 .scenario-card.demo-card h3 { font-size: 1.05rem; margin: 2px 0 0; }
 .scenario-card.demo-card .scenario-line {
     margin: 2px 0 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
 }
 .scenario-card.demo-card > .scenario-play {
     grid-column: 2;
@@ -7434,6 +7445,10 @@ details.symc-fold > summary.symc-kick-tasks {
 }
 .scenario-card.demo-start > .scene-thumb > img { object-fit: cover; }
 .scenario-card.demo-start > .scenario-play { grid-row: 2 / span 3; }
+@media (max-width: 480px) {
+    .scenario-card.demo-card > .scenario-play { grid-row-end: span 2; }
+    .scenario-card.demo-card .scenario-line { grid-column: 1 / -1; }
+}
 .scenario-card.demo-start .scenario-eyebrow { color: var(--accent); }
 .scenario-card.demo-start h3 { font-size: 1.2rem; }
 

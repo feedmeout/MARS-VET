@@ -368,6 +368,20 @@ test('a team emptied through the hub keeps its number after it is deleted', asyn
     assert.equal(registry(cloud, 'T004').retired, true, 'marked by the strip, before the delete');
 });
 
+test('a removal whose reply got lost still counts as one', async () => {
+    const cloud = makeCloud();
+    const db = cloud.dbAs(TEACHER), run = db.runTransaction;
+    cloud.dbAs = () => db;
+    const a = browser(cloud);
+    await createTeams(a.TM, 2);
+    joinFromPhone(cloud, 'T002');
+    db.runTransaction = async (fn) => { await run(fn); return run(fn); };   // Firestore asks again
+    const res = await a.TM.stripMemberFromTeamCloud('T002', 's1@school.gr');
+    assert.equal(res.changed, true);
+    assert.equal(registry(cloud, 'T002').retired, true);
+    assert.equal((await a.TM.stripMemberFromTeamCloud('T002', 's1@school.gr')).changed, false, 'nobody left to take off');
+});
+
 test("a removal from a team that stays costs no other team's number", async () => {
     // The strip's mark sits on a live team, below the never-played teams
     // deleted above it, so those are still reclaimed.

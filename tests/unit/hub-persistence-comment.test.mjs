@@ -50,7 +50,7 @@ test('the premise — the hub loads a script that enables persistence', () => {
 test('the team-grade commit no longer reasons from "no persistence"', () => {
     const at = HUB.indexOf('async function gradeTeamReport(');
     assert.notEqual(at, -1, 'gradeTeamReport moved — re-point this test');
-    const commitAt = HUB.indexOf('await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);', at);
+    const commitAt = HUB.indexOf('await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);', at);
     assert.notEqual(commitAt, -1, 'the bounded commit is gone');
     const rationale = HUB.slice(at, commitAt);
     assert.ok(!/no page in the hub enables IndexedDB/.test(rationale),

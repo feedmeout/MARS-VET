@@ -386,6 +386,28 @@ test('one opened again and left for another station is handed in by the end too,
     })) assert.ok(!endsAway(given).some((d) => d.startsWith('sent')), why);
 });
 
+test('End finds a report left at station 2 even when the writer’s phone is three minutes slow', () => {
+    const store = new Map();
+    const localStorage = { getItem: k => store.get(k), setItem: (k, v) => store.set(k, v) };
+    const open = (id, start) => {
+        const app = {
+            currentScenario: { id: 'hvac-01', locations: [{}, {}] }, currentLocationIndex: 0,
+            _liveSession: { sessionId: id, liveStartTimeMs: start },
+            _teamDraftIdFor: () => LOC0, _openedAgainHere: () => false, _stationReportSent: () => false
+        };
+        for (const m of ['_responseSavedAt', '_noteResponseSaved', '_writtenInTheLesson', '_reportsLeftOpen']) {
+            app[m] = loadMethod(APP, m, { localStorage });
+        }
+        return app;
+    };
+    const start = 1000000;
+    const writer = open('today', start);
+    writer._noteResponseSaved('hvac-01', 'hvac-01-loc1', start + 60000 - 180000);
+    assert.deepEqual(open('today', start)._reportsLeftOpen(), [1]);
+    writer._noteResponseSaved('hvac-01', 'hvac-01-loc1', start + 60000 + 180000);
+    assert.deepEqual(open('next', start + 120000)._reportsLeftOpen(), []);
+});
+
 test('the end hands the station\'s report to the app, which knows whether to ask first', () => {
     const did = [];
     const app = { _endPhaseLog: () => did.push('phases') };
@@ -653,7 +675,7 @@ test('the standings count each station\'s newest report, and its own score', () 
 });
 
 test('so do the teacher\'s figures, team by team', () => {
-    const newest = loadFn(DASHBOARD, 'newestReports');
+    const newest = loadFn(DASHBOARD, 'newestReports', { dashboardTeamKey: loadFn(DASHBOARD, 'dashboardTeamKey') });
     const session = (over, ...events) => ({ session: { teamName: 'Team 1', className: 'A1', teamId: 'T1', scenarioId: 'hvac-01', ...over }, events });
     const words = (all) => [...newest(all)].map((e) => e.data.wordCount).sort((a, b) => a - b);
     const old = handedIn(0, 40, '2026-12-01T09:40:00Z');
@@ -663,8 +685,8 @@ test('so do the teacher\'s figures, team by team', () => {
     assert.deepEqual(words([session({}, old), session({ scenarioId: 'hvac-02' }, now)]), [40, 55], 'another scenario');
     assert.deepEqual(words([session({}, old), session({ teamId: 'T2', className: 'A2' }, now)]), [40, 55], 'another class\'s Team 1');
     assert.deepEqual(words([session({ teamId: null }, old), session({ teamId: null, className: 'A2' }, now)]), [40, 55]);
-    // Words written, the two charts and the grade read it.
-    assert.equal(DASHBOARD.split('newestReports(').length - 1, 5);
+    // Words written, both charts, vocabulary and the grade read it.
+    assert.equal(DASHBOARD.split('newestReports(').length - 1, 6);
 });
 
 // ── The lesson's end moves nobody on ───────────────────────────────────────

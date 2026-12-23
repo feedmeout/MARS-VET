@@ -24,7 +24,7 @@
  * IndexedDB cache, a write made offline lives only in the SDK's volatile
  * in-memory mutation queue: a reload, a tab close, or a mobile background-eviction
  * (routine on a phone mid-class) discards it permanently, while offline-manager
- * tells the student "we're holding your team's response on the device, and it will
+ * tells the student "we're your team's response is held on the device, and it will
  * upload automatically the moment the connection returns".
  *
  * Run via:  cd tests && npm run test:unit
@@ -214,5 +214,5 @@ test('the compat SDK really is what index.html loads — the premise', () => {
 
 test('the offline promise the app makes is now backed by something', () => {
     // The copy the row falsified. It stays as written — it is true now.
-    assert.match(OM, /holding your team's response on the device|offline\.saved/i);
+    assert.match(OM, /your team's response is held on the device|offline\.saved/i);
 });

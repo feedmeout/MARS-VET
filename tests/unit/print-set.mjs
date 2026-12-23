@@ -56,6 +56,7 @@ function page() {
     for (const f of readdirSync(scenes).filter((x) => x.endsWith('.js'))) run(readFileSync(resolve(scenes, f), 'utf8'), f);
     const HUB = hubSource();
     run(`
+        const hubReadyStories = new Map(Object.values(SCENARIOS_DATA).flatMap(d => d.scenarios.map(s => [s.id, s])));
         function hubT(key, fallback) { return fallback; }
         function mvAlert(text) { alerts.push(text); }
         function cmEnsureStyle() {}

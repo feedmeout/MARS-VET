@@ -75,10 +75,11 @@ body {
     top: var(--mv-demo-bar-h, 0px);
     left: 0;
     right: 0;
-    height: var(--header-height);
+    min-height: var(--header-height);
     background: var(--primary);
     color: white;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     padding: 0 24px;
@@ -98,6 +99,9 @@ body {
 
 .header-title {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     align-items: center;
     gap: 14px;
 }
@@ -111,9 +115,8 @@ body {
     font-size: 0.8rem;
     font-weight: 600;
     text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
     border-radius: 4px;
 }
 
@@ -168,7 +171,7 @@ body {
 
 .status-dot.connecting {
     background: #f6e05e;
-    animation: blink 1s infinite;
+    animation: blink 1s 3;
 }
 
 @keyframes blink {
@@ -178,9 +181,13 @@ body {
 
 .header-right {
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     align-items: center;
     gap: 12px;
 }
+
+.session-overview { display: contents; }
 
 .session-info {
     display: flex;
@@ -203,6 +210,8 @@ body {
 /* Session Code Display */
 .session-code-display {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     gap: 10px;
     background: rgba(255, 255, 255, 0.15);
@@ -214,6 +223,11 @@ body {
 .session-code-label {
     font-size: 0.8rem;
     opacity: 0.9;
+}
+
+.session-code-display.unknown .session-code-label,
+.session-code-display.unknown .session-code {
+    display: none;
 }
 
 .session-code {
@@ -239,12 +253,6 @@ body {
 .session-status.locked {
     background: var(--danger);
     color: white;
-    animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
 }
 
 /* ==================== BUTTONS ==================== */
@@ -370,6 +378,7 @@ body {
 
 .alert-bar.active {
     --alert-bar-height: 48px;
+    height: auto;
 }
 
 /* The 48px override above is scoped to the bar's own subtree — the sibling
@@ -383,10 +392,12 @@ body {
 
 .alert-bar-inner {
     display: flex;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     align-items: center;
-    gap: 12px;
-    padding: 0 24px;
-    height: 48px;
+    gap: 6px 12px;
+    padding: 6px 24px;
+    min-height: var(--alert-bar-height);
     animation: slideIn 0.3s ease;
 }
 
@@ -446,7 +457,7 @@ body {
 /* ==================== KPI ROW ==================== */
 .kpi-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -477,7 +488,7 @@ body {
 }
 
 .kpi-card.warning.active {
-    animation: alertPulse 2s infinite;
+    animation: alertPulse 2s 2;
 }
 
 @keyframes alertPulse {
@@ -492,6 +503,8 @@ body {
 
 .kpi-content {
     flex: 1;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .kpi-value {
@@ -531,6 +544,9 @@ body {
 
 .section-header {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    overflow-wrap: anywhere;
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
@@ -541,6 +557,10 @@ body {
     font-size: 1.1rem;
     font-weight: 600;
     color: var(--text);
+}
+
+.section-actions, .section-actions select {
+    max-width: 100%;
 }
 
 .section-actions select {
@@ -829,9 +849,14 @@ body {
 /* Group Details */
 .group-details-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    overflow-wrap: anywhere;
     gap: 12px;
     margin-bottom: 16px;
+}
+
+.group-details-grid .detail-item:first-child {
+    grid-column: 1 / -1;
 }
 
 .detail-item {
@@ -861,6 +886,7 @@ body {
 
 .role-item {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 10px;
@@ -913,6 +939,7 @@ body {
 
 .scaffold-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 
@@ -1086,6 +1113,29 @@ body {
     padding: 20px;
 }
 
+.lesson-answers {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.lesson-answers summary {
+    padding: 12px 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#lesson-answer-list {
+    white-space: pre-line;
+    line-height: 1.5;
+}
+
+.spatial-scroll {
+    overflow: auto;
+    padding: 6px;
+    margin: -6px;
+}
+
 .spatial-map {
     position: relative;
     background: #EDF1F5;
@@ -1094,6 +1144,7 @@ body {
        Cap at 300px so the desktop layout is unchanged, but let mobile
        collapse via the @media block below. */
     height: 300px;
+    min-height: 200px;
     max-height: 40vh;
     border: 2px dashed var(--border);
 }
@@ -1249,6 +1300,7 @@ body {
     font-size: 0.75rem;
     color: var(--text-light);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     margin-top: 2px;
@@ -1258,22 +1310,17 @@ body {
     color: var(--text-muted);
 }
 
-/* The team and the time keep their width; a long station title gives way
-   and ends in "…" (its full text is the span's title attribute). */
+/* Station names also have to work without hover. */
 .activity-item .activity-content {
     min-width: 0;
 }
 
 .activity-meta > span {
-    flex: none;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
-.activity-meta > .activity-station {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.activity-meta > .activity-time {
+    white-space: nowrap;
 }
 
 /* ==================== EMPTY STATES ==================== */
@@ -1346,6 +1393,7 @@ body {
 }
 
 .modal-close {
+    flex-shrink: 0;
     width: 32px;
     height: 32px;
     border: none;
@@ -1410,13 +1458,14 @@ body {
 }
 
 .quick-messages {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 16px;
 }
 
 .quick-message-btn {
+    flex: 1 1 45%;
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -1449,9 +1498,7 @@ body {
 }
 
 @media (max-width: 768px) {
-    .kpi-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .kpi-row { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 
     .details-section {
         grid-template-columns: 1fr;
@@ -1469,10 +1516,6 @@ body {
        (a red lock, a flag, a megaphone, a download) meant nothing to the
        user-test teachers, and axe flagged them as unnamed. The row wraps
        instead (the 600 px block below). */
-
-    .session-info {
-        display: none;
-    }
 
     /* The spatial map at 300px tall is overwhelming on a phone — drop
        the floor so it scales to the viewport's lower bound instead. */
@@ -1552,8 +1595,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     .session-code { font-size: 1.05rem; letter-spacing: 1px; }
 }
 
-.btn-label,
-.dashboard-header h1 {
+.btn-label {
     white-space: nowrap;
 }
 
@@ -1620,6 +1662,20 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     html[lang="el"] .session-code {
         display: none;
     }
+}
+
+/* A wrapped header flows above the alerts and teams. */
+@media (min-width: 1101px) {
+    .dashboard-header:not(.wrapped) ~ .dashboard-main :focus {
+        scroll-margin-top: calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h, 0px) + 10px);
+    }
+
+    .dashboard-header.wrapped {
+        position: static;
+        margin-top: var(--mv-demo-bar-h, 0px);
+    }
+    .dashboard-header.wrapped ~ .alert-bar { position: static; }
+    .dashboard-header.wrapped ~ .dashboard-main { margin-top: 0; }
 }
 
 /* ==================== 2 DEC USER TEST: FEEDBACK, TEAM PANEL, PHONE ====================
@@ -1700,14 +1756,15 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
 .team-panel[data-chosen="team"] .team-panel-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 2px 4px;
-    scroll-margin-top: calc(var(--header-height) + 16px);
+    scroll-margin-top: calc(var(--header-height) + var(--alert-bar-height) + var(--mv-demo-bar-h, 0px) + 16px);
 }
 
 .team-panel-head h2 {
-    flex: 1;
+    flex: 1 1 3em;
     min-width: 0;
     margin: 0;
     font-size: 1.2rem;
@@ -1722,10 +1779,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     display: none;
 }
 
-.team-panel[data-chosen="team"] .team-panel-head { order: 0; }
-.team-panel[data-chosen="team"] .team-actions { order: 1; }
-.team-panel[data-chosen="team"] .team-details { order: 2; }
-.team-panel[data-chosen="team"] .team-analytics { order: 3; }
+.team-panel[data-chosen="none"] .team-details { order: -1; }
 
 .team-panel .detail-card {
     scroll-margin-top: calc(var(--header-height) + 16px);
@@ -1840,7 +1894,6 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
-    white-space: nowrap;
 }
 
 .role-status.active {
@@ -1865,6 +1918,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 /* --- After End: the summary ------------------------------------------- */
 .end-summary {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 16px;
     background: var(--card);
@@ -1879,6 +1933,11 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
 
 .end-summary[hidden] {
     display: none;
+}
+
+.end-summary-body {
+    flex: 1 1 12rem;
+    overflow-wrap: anywhere;
 }
 
 .end-summary-icon {
@@ -2080,10 +2139,9 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
         letter-spacing: 1px;
     }
 
-    /* Four figures in one short row, not four full-width cards filling the
-       first screen. */
+    /* A second row leaves room for enlarged figures and labels. */
     .kpi-row {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(4.25rem, 1fr));
         gap: 6px;
         margin-bottom: 12px;
     }
@@ -2143,6 +2201,8 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     .section-header {
         padding: 12px 14px;
     }
+
+    .section-actions select { padding: 8px; }
 
     .section-header h2 {
         font-size: 1rem;
@@ -2239,9 +2299,7 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     .back-link {
         grid-column: 1 / 4;
         grid-row: 1;
-        max-width: 100%;
-        white-space: normal;
-        overflow: visible;
+        max-width: calc(100vw - max(134px, 5.5rem));
     }
     .dashboard-header .mv-lang-switch {
         grid-column: 4;
@@ -2253,12 +2311,17 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
         grid-row: 2;
         gap: 10px;
     }
-    .session-code-display {
+    .session-overview {
         grid-column: 1 / -1;
         grid-row: 3;
-        justify-self: start;
-        margin: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: space-between;
     }
+    .session-info { margin: 0; }
+    .session-info #session-time { font-size: 0.875rem; }
     .header-right .btn {
         flex-direction: column;
         justify-content: center;
@@ -2280,6 +2343,12 @@ body.mv-research-mode .mv-ordinary-only { display: none !important; }
     .header-right .btn-label {
         white-space: normal;
     }
+}
+@media (max-width: 22em) {
+    .header-right .btn { grid-column: span 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* Running text is justified (full justification where possible): the activity feed's lines, the map's

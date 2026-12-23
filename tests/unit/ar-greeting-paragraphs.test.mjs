@@ -150,7 +150,7 @@ test('the completed message is written whole, so it renders the same', () => {
     // skipTyping / _finishTyping assigns _fullText in one go. Both paths land
     // in the same element, so the CSS covers the typed and the skipped case —
     // and both use textContent, so neither path can inject markup.
-    const f = code(body(DLG, '_finishTyping()'));
+    const f = code(body(DLG, '_finishTyping() {'));
     assert.match(f, /this\.textElement\.textContent = this\._fullText/);
 });
 

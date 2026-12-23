@@ -38,6 +38,8 @@ function gradePipeline(stationsPerSession) {
     const parts = [
         fnOf(TD, 'calculateGreekGrade'),
         fnOf(TD, 'wordCountForSubmission'),
+        fnOf(TD, 'dashboardTeamKey'),
+        fnOf(TD, 'teamCodeWhereNeeded'),
         fnOf(TD, 'newestReports'),
         fnOf(TD, 'stationsPerScenario'),
         fnOf(TD, 'isStudentAction'),

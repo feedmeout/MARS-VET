@@ -496,7 +496,7 @@ test('the scene viewer loads it before the camera mode, the service worker keeps
     const c = sv.indexOf('<script src="js/camera-mode.js"></script>');
     assert.ok(l > 0 && d > l && c > d, 'ar-lively.js, ar-depth.js, camera-mode.js in that order');
     assert.match(read('ar-app/sw.js'), /'\/js\/ar-depth\.js',/);
-    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-depth">\s*<option value="on">On: drawn from the card&#8217;s art<\/option>\s*<option value="live">[^<]+<\/option>\s*<option value="off">[^<]+<\/option>/);
+    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-depth">\s*<option value="on" data-el="Ναι, από την εικόνα της κάρτας">On: drawn from the card&#8217;s art<\/option>\s*<option value="live" data-el="Ναι, από την κάμερα \(δοκιμή\)">[^<]+<\/option>\s*<option value="off" data-el="Όχι, επίπεδη κάρτα">[^<]+<\/option>/);
     const js = read('ar-app/js/camera-demo.js');
     assert.match(js, /pref\('camera-demo-depth', 'on'\)/, 'on in the demo unless turned off');
     assert.match(js, /if \(depth !== 'off' && depth !== 'live'\) depth = 'on';/, 'a stored \'drawn\' is the drawn room, now the demo\'s own');

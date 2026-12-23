@@ -1362,6 +1362,225 @@ async function liveAt(p, scenarioId, index) {
 }
 const faultsById = (p) => Object.fromEntries(p.S.faults.map((f) => [f.id, f]));
 
+// The camera centres a reading on this point in the card's 1200 by 800 space.
+function readingCentre(f) {
+    const style = (f.dom.data || f.dom.gauge).style;
+    return { x: parseFloat(style.left) * 12, y: parseFloat(style.top) * 8 };
+}
+
+test('the freezer readings leave the alarm log, shelves and meltwater visible', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-02', 0);
+    const f = faultsById(p);
+    const temp = readingCentre(f.freezer_temp_critical);
+    const dry = readingCentre(f.dry_evaporator_coils);
+    const stock = readingCentre(f.thawed_inventory_damage);
+    const water = readingCentre(f.floor_water_evidence);
+    const log = readingCentre(f.alarm_timeline_placard);
+    assert.ok(temp.y - 46 > 230, 'below the display and the whole-card button');
+    assert.ok(dry.y + 38 < 142, 'above the evaporator');
+    assert.ok(stock.x > 770 && stock.y < 630, 'away from the pool');
+    assert.ok(water.y - 40 > 705 && water.y + 40 < 800);
+    assert.ok(log.x > 240 && log.y - 52 > 444, 'comparison fits below the log');
+});
+
+test('the E07 time and K2 stay clear of the numbers and the maintenance record', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-02', 1);
+    const f = faultsById(p);
+    const code = readingCentre(f.error_code_e07);
+    const k2 = readingCentre(f.burnt_contactor);
+    const log = readingCentre(f.maintenance_log_overdue);
+    const oil = readingCentre(f.low_oil_sight_glass);
+    const amps = readingCentre(f.silent_compressor);
+    assert.ok(code.x > 280 && code.y + 55 < 320, 'open comparison above the display');
+    assert.ok(k2.y + 90 < log.y && log.x < 970, 'separate readings inside the right edge');
+    assert.ok(oil.x - 175 > 750 && oil.y > 690, 'clear of the drop');
+    assert.ok(amps.x + 210 < 730 && Math.abs(amps.x - oil.x) > 400, 'clear of the low oil reading');
+});
+
+test('the technician comparisons fit beside the form and leave the measured gap visible', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-03', 0);
+    const f = faultsById(p);
+    const form = readingCentre(f.tech_install_records);
+    const gap = readingCentre(f.wall_extension_blockage);
+    const heat = readingCentre(f.thermal_camera_scan);
+    const checklist = readingCentre(f.blank_limitation_fields);
+    const call = readingCentre(f.phone_recording_excerpt);
+    assert.ok(form.x > 330 && form.y < 510 && checklist.x > 265, 'the longer comparisons fit at the left');
+    assert.ok(gap.y - 56 > 549 && gap.x - heat.x > 290, 'measuring ticks and exhaust temperature both visible');
+    assert.ok(call.x < 790 && call.x - 212 > 320, 'beside the tablet');
+});
+
+test('the customer readings fit and reveal the diary, promise and statement', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-03', 1);
+    const f = faultsById(p);
+    const diary = readingCentre(f.customer_temp_diary);
+    const mail = readingCentre(f.salesperson_email_promise);
+    const note = readingCentre(f.neighbor_heat_testimony);
+    const law = readingCentre(f.consumer_law_printout);
+    const calls = readingCentre(f.service_call_history);
+    assert.ok(diary.y > 705 && diary.y < 755);
+    assert.ok(mail.x > 280 && mail.x < 400 && mail.y + 52 < 290);
+    assert.ok(note.x < 640 && note.y + 52 < 160);
+    assert.ok(law.x < 950 && law.y - 52 > 676);
+    assert.ok(calls.x > 500 && calls.x < 800 && calls.y - 50 > 445);
+});
+
+test('the rooftop comparisons fit above the first two units and beside the materials', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-04', 0);
+    const f = faultsById(p);
+    const first = readingCentre(f.hvac04_odu1_ready);
+    const second = readingCentre(f.hvac04_odu2_breaker_wait);
+    const stock = readingCentre(f.hvac04_materials_low);
+    assert.ok(first.x > 285 && first.x < 385 && first.y + 60 < 230);
+    assert.ok(second.x > 480 && second.x < 655 && second.y + 60 < 350);
+    assert.ok(stock.x > 790 && stock.y - 60 > 580 && stock.y + 60 < 757);
+});
+
+test('the hotel room comparisons fit between the doors, directory, tray and toolbox', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-04', 1);
+    const f = faultsById(p);
+    const drain = readingCentre(f.hvac04_room105_drain);
+    const fittings = readingCentre(f.hvac04_room207_parts);
+    const sign = readingCentre(f.hvac04_floor3_available);
+    const tools = readingCentre(f.hvac04_tools_location);
+    assert.ok(drain.x > 310 && drain.x < 495 && drain.y + 60 < 575);
+    assert.ok(fittings.x < 695 && fittings.y - 60 > 322 && fittings.y < 400);
+    assert.ok(sign.x < 955 && sign.y - 60 > 398);
+    assert.ok(tools.x > 460 && tools.x < 690 && tools.y < 680);
+});
+
+test('the restaurant references switch language and the comparisons leave both valve cards clear', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-05', 0);
+    const f = faultsById(p);
+    const dial = f.hvac05_suction_pressure_low;
+    const temp = f.hvac05_temp_climbing;
+    const chip = (item) => item.dom.gauge.querySelector('.chip').innerHTML;
+    assert.equal(chip(dial), 'NORMAL<br>2–3 bar');
+    assert.equal(chip(temp), 'TARGET<br>0–4°C');
+    p.win.AROverlay.setLang('el');
+    assert.equal(chip(dial), 'ΦΥΣΙΟΛ.<br>2–3 bar');
+    assert.equal(chip(temp), 'ΣΤΟΧΟΣ<br>0–4°C');
+    const spare = readingCentre(f.hvac05_substitute_valve_van);
+    const marks = readingCentre(f.hvac05_previous_repair_marks);
+    assert.ok(spare.x < 934 && spare.y > 702);
+    assert.ok(marks.x < 805 && marks.y > 432 && marks.y < 565);
+    assert.ok(readingCentre(dial).y > 710 && readingCentre(dial).y < 755);
+    assert.ok(readingCentre(temp).y + 60 < 180);
+});
+
+test('the repair temperatures and contract fit in Greek without covering the report number', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-05', 1);
+    const f = faultsById(p);
+    const hot = readingCentre(f.hvac05_compressor_strain);
+    const job = readingCentre(f.hvac05_catering_contract);
+    const blank = readingCentre(f.hvac05_service_report_blank);
+    const product = f.hvac05_product_temp_12c;
+    p.win.AROverlay.setLang('el');
+    assert.equal(product.dom.gauge.querySelector('.chip').innerHTML, 'ΑΣΦΑΛΕΣ<br>< 4°C');
+    assert.ok(hot.x < 920 && hot.y < 430);
+    assert.ok(job.x > 269 && job.x < 425 && job.y > 685);
+    assert.ok(blank.y < 443 && Math.abs(blank.x - hot.x) > 283);
+});
+
+test('the server room readings leave the estimate, the temperature and both placards in view', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-06', 0);
+    const f = faultsById(p);
+    const flow = readingCentre(f.hvac06_cable_tray_crossing);
+    const map = readingCentre(f.hvac06_cfd_thermal_data);
+    const cost = readingCentre(f.hvac06_electrical_cost_sheet);
+    const load = readingCentre(f.hvac06_ceiling_load_rating);
+    const clause = readingCentre(f.hvac06_pue_penalty_clause);
+    assert.ok(flow.y > 400 && flow.y < 555);
+    assert.ok(map.y + 62 < 510);
+    assert.ok(cost.y + 55 < 560 && cost.x < 935);
+    assert.ok(load.y > 285 && load.x < 941);
+    assert.ok(clause.y > 285 && clause.x > 279);
+});
+
+test('the electrical room comparisons leave the pipe, Gantt chart and PUE screen visible', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-06', 1);
+    const f = faultsById(p);
+    const pipe = readingCentre(f.hvac06_pipe_route_conflict);
+    const duct = readingCentre(f.hvac06_duct_modification_results);
+    const gantt = readingCentre(f.hvac06_parallel_schedule);
+    const pue = readingCentre(f.hvac06_hybrid_pue_projection);
+    assert.ok(pipe.y > 386 && pipe.y < 512);
+    assert.ok(duct.x < 924 && duct.y + 48 < 550);
+    assert.ok(gantt.y > 285 && gantt.y + 65 < duct.y);
+    assert.ok(pue.x > 260 && pue.y > 285);
+});
+
+test('the hidden report button takes no space beside the condenser intake', async () => {
+    const p = page({ role: 'critic' });
+    await liveAt(p, 'hvac-refrigeration-01', 1);
+    assert.equal(p.S.suppressCallout, true);
+    assert.equal(p.S.dom.cta.style.display, 'none');
+});
+
+test('the pressure reference switches language with the other readings', async () => {
+    const p = page();
+    await liveAt(p, 'hvac-refrigeration-01', 1);
+    const chip = faultsById(p).elevated_high_pressure.dom.gauge.querySelector('.chip');
+    p.win.AROverlay.setLang('el');
+    assert.equal(chip.innerHTML, 'ΦΥΣΙΟΛ.<br>16–18 bar');
+    p.win.AROverlay.setLang('en');
+    assert.equal(chip.innerHTML, 'NORMAL<br>16–18 bar');
+});
+
+test('the condenser labels clear the dial, the intake and the service stamp', async () => {
+    const p = page({ role: 'critic', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-01', 1);
+    const f = faultsById(p);
+    const gauge = readingCentre(f.elevated_high_pressure);
+    const fins = readingCentre(f.dirty_condenser_coils);
+    const intake = readingCentre(f.blocked_air_intake);
+    const service = readingCentre(f.service_history_gap);
+    assert.ok(gauge.y - 46 > 603 && gauge.x + 230 < 940, 'the phone readout clears the dial');
+    assert.ok(Math.abs(fins.y - gauge.y) > 84, 'the fins label leaves the pressure legible');
+    assert.ok(intake.y < 680 && Math.abs(intake.y - fins.y) > 74, 'the intake comparison fits above the grille');
+    const compressor = readingCentre(f.laboured_compressor);
+    assert.ok(compressor.y < 552 && intake.y + 74 < compressor.y);
+    assert.ok(service.y < 745 && service.x + 185 < 940, 'room to the left of the stamped record');
+});
+
+test('the cooler comparisons leave the threshold and its ripple visible', async () => {
+    const p = page({ role: 'narrator', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-01', 0);
+    const { door_propping_evidence: water, worn_door_gasket: seal } = faultsById(p);
+    assert.ok(readingCentre(water).x - 200 > water.anchor.x + 60);
+    assert.ok(readingCentre(seal).y + 60 < 550, 'clear of both door numbers');
+});
+
+test('the office readings clear the two rows of licences and the watering log', async () => {
+    const p = page({ role: 'recorder', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'week0-ministry-01', 0);
+    const { licence_wall: wall, ministry_plant: plant } = faultsById(p);
+    const frame = readingCentre(wall), water = readingCentre(plant);
+    assert.ok(frame.y + 48 < 128, 'the open reading clears the top of the board');
+    assert.ok(frame.x >= 275 && water.x >= 230, 'room to the left for the Greek comparison');
+    assert.ok(water.y - 40 > 700 && water.y + 40 < 800, 'the reading fits below the log');
+});
+
+test('the bell and ticket readings fit beside the sign and dispenser', async () => {
+    const p = page({ role: 'narrator', condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'week0-ministry-01', 1);
+    const label = readingCentre(faultsById(p).complaints_bell);
+    assert.ok(label.y + 48 < 204, 'the sign starts at y 204');
+    assert.ok(label.x >= 340, 'the comparison clears the left edge');
+    const ticket = readingCentre(faultsById(p).queue_dispenser);
+    assert.ok(ticket.x + 242 < 1200, 'the Greek comparison clears the right edge');
+});
+
 test('lively clues: the condenser card\'s parts move for a student and in a camera-demo tab', async () => {
     const student = page({ host: 'ar-vet.web.app', role: 'critic', condition: 'AR_SYMMETRIC' });
     await liveAt(student, 'hvac-refrigeration-01', 1);

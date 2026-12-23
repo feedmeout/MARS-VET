@@ -60,6 +60,12 @@ const sharingRows = (logged) => logged.filter((r) => r.type === 'info_sharing');
 const press = (C, role, locationIndex) =>
     C.trackInfoSharing(role, 'described_it', `exclusive_${role}`, locationIndex);
 
+const between = (src, head, end) => {
+    const at = src.indexOf(head);
+    assert.notEqual(at, -1, head);
+    return src.slice(at + head.length, src.indexOf(end, at));
+};
+
 test('leaving a location and coming back does not count a second time', () => {
     // The finding, as a student actually produces it: share at station 2, walk
     // to station 3, walk back, press the (re-enabled) button again.
@@ -151,16 +157,26 @@ test('interdependence is untouched by a revisit', () => {
 });
 
 test('the UI is NOT what prevents this — the guard is load-bearing', () => {
-    // app.js re-creates the share button ENABLED on every station render, and
-    // the only thing that repaints it as done bails out unless Rashomon is
-    // active — i.e. the AR_ASYMMETRIC arm only. In the control arm a revisit
-    // is freely re-pressable, so removing the dedupe would reopen the revisit double-count there
-    // with nothing else standing in the way.
-    const at = APP.indexOf('_refreshShareButton() {');
-    assert.notEqual(at, -1, '_refreshShareButton must still exist');
-    const body = APP.slice(at, at + 700);
-    assert.match(body, /if \(!rn \|\| !rn\.isActive\(\)/,
-        'the repaint is gated on Rashomon being active — the asymmetric arm only');
+    // app.js re-creates the share button ENABLED on every station render. It
+    // is repainted as done from the Rashomon engine or, in a class without an
+    // arm, from the team's record. Until that record arrives, or where it
+    // never does (offline, no team), a revisit is freely re-pressable, so
+    // removing the dedupe would reopen the revisit double-count.
+    const button = () => ({ disabled: false, style: {} });
+    const refresh = (engine, record) => {
+        const btn = button();
+        new Function('document', 'window', 'return function () {' + between(APP, '    _refreshShareButton() {', '\n    }\n') + '}')(
+            { getElementById: () => btn },
+            { RashomonNarrative: engine, i18nT: (k, f) => f }
+        ).call({ currentLocationIndex: 0, _getEffectiveRoles: () => ['critic', 'recorder'], _pendingRemoteShares: record });
+        return btn.disabled;
+    };
+    const engine = (roles) => ({ isActive: () => true, isPerspectiveShared: (r) => roles.includes(r) });
+    assert.equal(refresh(engine(['critic', 'recorder']), null), true);
+    assert.equal(refresh(engine(['critic']), { recorder: {} }), false, 'the engine speaks where it runs');
+    assert.equal(refresh({ isActive: () => false }, { critic: {}, recorder: {} }), true, 'the team record speaks where it does not');
+    assert.equal(refresh({ isActive: () => false }, { critic: {} }), false, 'both roles of a pair');
+    assert.equal(refresh(null, null), false, 'no record yet');
     assert.match(APP, /the button is re-created in its default state on every station render/,
         'and the re-enable on revisit is the documented behaviour, not an accident');
 });

@@ -25,7 +25,7 @@
  */
 
 import { test } from 'node:test';
-import { sessionBatch } from './session-start.mjs';
+import { sessionBatch, lessonControls } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -114,6 +114,7 @@ function loadDashboard() {
         Date, JSON, Math, Number, Object, Array, Promise, String, Set, Map, isFinite, parseInt,
         _alerts: [], _popups: [],
     };
+    win.AppState = lessonControls(localStorage);
     ctx.globalThis = ctx;
     win.document = ctx.document;
     vm.runInNewContext(DASH, withMV(ctx));
@@ -206,7 +207,7 @@ test('case 2b: after the lesson\'s time the page offers no Unlock, and a late pr
     // Every phone goes by the lesson's own clock (js/app-state.js
     // lessonTimeIsUp): an Unlock after it was announced and opened nothing.
     const { D, win, ctx } = await started();
-    vm.runInNewContext(read('ar-app/js/app-state.js'), { window: win, Date, Number });
+    assert.ok(win.AppState.lessonTimeIsUp);
     const shown = (id) => ctx.document.getElementById(id);
     await D.lockCurrentSession();
     assert.equal(shown('session-status-badge').textContent, 'Locked');
@@ -243,6 +244,50 @@ test('case 2c: a page that has lost the platform says so, and judges no team', a
     win.MARSVET_Connection.offlineSince = null;
     D.updateConnectionStatus('online');
     assert.equal(word.textContent, 'Connected');
+});
+
+test('opening an unconfirmed Start from the hub keeps End available without announcing Active', async () => {
+    const { D, ctx, localStorage } = await started();
+    const session = { ...D.classSession, startUnconfirmed: true };
+    localStorage.setItem('marsvet-active-session', JSON.stringify(session));
+    D._adoptLocalSessionRecord();
+    const badge = ctx.document.getElementById('session-status-badge');
+    assert.match(badge.textContent, /unconfirmed/i);
+    assert.notEqual(ctx.document.getElementById('end-session-btn').style.display, 'none');
+    delete session.startUnconfirmed;
+    localStorage.setItem('marsvet-active-session', JSON.stringify(session));
+    D._adoptLocalSessionRecord();
+    assert.equal(badge.textContent, 'Active');
+});
+
+test('the live dashboard waits for confirmation before displaying the end summary', async () => {
+    const { D, localStorage } = await started();
+    const session = D.classSession;
+    let listener, metadata;
+    const ref = {
+        onSnapshot(opts, next) {
+            listener = typeof opts === 'function' ? opts : next;
+            metadata = opts.includeMetadataChanges;
+            return () => {};
+        },
+    };
+    D.db = { collection: () => ({ doc: () => ref }) };
+    D._refreshTeamsListenerScope = () => {};
+    let summaries = 0;
+    D._showEndSummary = () => { summaries++; };
+    D._watchClassSessionDoc();
+    const emit = (state, pending) => listener({
+        id: session.sessionId, exists: true, data: () => ({ ...session, state }),
+        metadata: { hasPendingWrites: pending, fromCache: false },
+    });
+    emit('locked', true);
+    assert.equal(D.classSession.state, 'active');
+    emit('ended', true);
+    assert.equal(mirror(localStorage)?.state, 'active');
+    assert.equal(summaries, 0);
+    if (metadata) emit('ended', false);
+    assert.equal(D.classSession, null);
+    assert.equal(summaries, 1);
 });
 
 test('case 3: a rejected End keeps the handle to the still-live session', async () => {
@@ -295,18 +340,26 @@ test('case 5: an offline Lock settles within the deadline instead of hanging', a
     assert.match(D.activityLog[D.activityLog.length - 1].message, /NOT locked/);
 });
 
-test('case 6: a rejected auto-lock leaves the session ACTIVE and says so', async () => {
-    // Same shape at the time-is-up path, which announced "students are
-    // locked out" over a doc that had not changed.
-    const { D, localStorage } = await started();
+test('a failed auto-lock leaves the record active but the students’ time is up', async () => {
+    const { D, win, ctx, localStorage } = await started();
+    vm.runInNewContext(read('ar-app/js/app-state.js'), { window: win, Date, Number });
+    D.classSession.liveStartTimeMs = Date.now() - D.classSession.durationMs;
     D.db = fakeDb('reject');
+    D.classSession.liveStartTimeMs = Date.now() - D.classSession.durationMs - 1000;
+    D._persistLocalSessionRecord();
     await D._autoLockExpiredSession();
     assert.equal(D.classSession.state, 'active');
     assert.equal(mirror(localStorage).state, 'active');
     const last = D.activityLog[D.activityLog.length - 1];
     assert.equal(last.type, 'alert');
-    assert.match(last.message, /NOT locked/);
-    assert.ok(!feed(D).some((m) => /students are locked out/.test(m)));
+    assert.match(last.message, /lock.*not confirmed/i);
+    assert.match(last.message, /time is up.*phones.*stop/i);
+    assert.equal(ctx.document.getElementById('session-status-badge').textContent, 'Time is up');
+    assert.equal(ctx.document.getElementById('lock-session-btn').style.display, 'none');
+    assert.equal(ctx.document.getElementById('end-session-btn').style.display, 'inline-flex');
+    await D.endCurrentSession();
+    assert.match(feed(D).at(-1), /press End again/i);
+    assert.doesNotMatch(feed(D).join(' '), /can still|students are locked out/i);
 });
 
 test('case 7: the bounded helper exists and reports rather than assumes', () => {

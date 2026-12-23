@@ -132,6 +132,60 @@ function page({ role = 'navigator', lang = 'en' } = {}) {
     return { ds, els, open, chip, seat, answer, label: () => els['lbl-decide'].textContent, said: () => els['decide-state'].textContent };
 }
 
+test('a change of suggestion after Confirm cannot turn a split into unanimity', async () => {
+    const { ds } = page({ role: 'recorder' });
+    let receive;
+    ds.teamSize = 2;
+    ds._renderSuggestionSummary = () => {};
+    ds._getDb = () => ({ collection: () => ({ doc: () => ({ onSnapshot(fn) { receive = fn; } }) }) });
+    ds._subscribeTeamDecision('dp1');
+    const suggest = navigator => receive({ exists: true, data: () => ({ decisionId: 'dp1', suggestions: { navigator } }) });
+    suggest('a');
+    ds.optionsElement = node('options');
+    ds._styledConfirm = async () => true;
+    ds._claimOfficialAnswer = async () => {
+        suggest('b');
+        return { written: true };
+    };
+    await ds.selectOption(OPTIONS[1], node('chosen'));
+    const verdict = ds.decisionHistory[0];
+    assert.equal(verdict.selectedOption, 'b');
+    assert.equal(verdict.votingPattern.navigator, 'a');
+    assert.equal(verdict.consensusReached, false);
+    assert.equal(verdict.isUnanimous, false);
+});
+
+test('Continue takes the focus from the locked answer, never from something in use', () => {
+    const { ds, els } = page();
+    const next = els['decision-continue-btn'] = Object.assign(node('decision-continue-btn'), { offsetWidth: 100 });
+    let focused = 0;
+    next.focus = () => { focused++; };
+    ds._bringIntoView = () => {};
+    const document = ds.constructor.constructor('return document')();
+    for (const [at, moved] of [[document.body = node('body'), 1], [{ disabled: true }, 2], [{ disabled: false }, 2]]) {
+        document.activeElement = at;
+        ds._revealContinue();
+        assert.equal(focused, moved);
+    }
+});
+
+test('an answer stopped because a teammate answers now says that it was not sent', async () => {
+    for (const [lang, said] of [['en', /not sent/], ['el', /δεν στάλθηκε/]]) {
+        const { ds, els, seat } = page({ role: 'recorder', lang });
+        const box = node('box');
+        els['decision-gate-styles'] = node('');
+        ds._discussHold = false;
+        box.insertBefore = (note) => { els[note.id] = note; note.children.forEach((c) => { if (c.id) els[c.id] = c; }); note.remove = () => { delete els[note.id]; }; };
+        ds.optionsElement = Object.assign(node('options'), { parentNode: box });
+        ds._styledConfirm = async () => true;
+        ds._claimOfficialAnswer = async () => { seat('critic'); return { stopped: 'seat' }; };
+        await ds.selectOption(OPTIONS[1], node('chosen'));
+        assert.equal(ds.answerSelected, false);
+        assert.match(els['decision-gate-note'].textContent, said);
+        assert.match(els['decision-gate-note'].textContent, lang === 'en' ? /Critic/ : /Κριτικ/, 'and who sends it');
+    }
+});
+
 test('a suggestion closes the card, says what was suggested and to whom, and leaves the decision open', () => {
     const p = page();
     p.ds.suggestOption(OPTIONS[0], null);

@@ -332,7 +332,7 @@ test('the hub\'s Admin export cuts its tables to the chosen study and lists the 
     assert.match(csv('study_overlap_'), /S001,formative-evaluation;classroom-evaluation-1,2027-01-20,2027-03-10/);
     assert.equal(h.registers[0].study.id, 'formative-evaluation');
     assert.equal(h.registers[0].files.length, 8);
-    assert.match(h.alerts[0], /— 8 CSV files and the register/);
+    assert.match(h.alerts[0], /CSV files: 8, plus the register/);
 
     await h.ctx.exportDataJSON();
     const bundle = h.downloads.filter(([n]) => n === 'bundle').pop()[1];
@@ -350,7 +350,7 @@ test('on All dates with no studies the hub exports as before: seven files, nothi
     assert.ok(!h.downloads.some(([n]) => /^study_overlap_/.test(n)));
     assert.equal(h.registers[0].files.length, 7);
     assert.equal(h.registers[0].study, null);
-    assert.match(h.alerts[0], /— 7 CSV files and the register/);
+    assert.match(h.alerts[0], /CSV files: 7, plus the register/);
 });
 
 // ─── 4. The panels ─────────────────────────────────────────────────────────

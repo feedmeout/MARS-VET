@@ -227,7 +227,10 @@ function lift(src, signature, from = 0) {
 const IDLE_CONST = AQ.match(/var IDLE_WRITER_THRESHOLD_MIN = \d+;/);
 assert.ok(IDLE_CONST, 'the idle-writer threshold moved');
 const evaluators = new Function('caches', 'Date', 'Math', [
-    lift(AQ, 'function sessionIsOpen(session) {'),
+    'var window = {};',
+    lift(AQ, 'function sessionIsLive(session) {'),
+    lift(AQ, 'function timeRanOut(session, now) {'),
+    lift(AQ, 'function sessionIsOpen(session, now) {'),
     lift(AQ, 'function isPaperArmTeam(team) {'),
     IDLE_CONST[0],
     lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
@@ -238,7 +241,7 @@ const eventsMapper = (() => {
     const start = AQ.indexOf('caches.recentEvents = [];');
     const end = AQ.indexOf('refresh();', start);
     assert.ok(start !== -1 && end > start, 'the events listener mapping moved');
-    return new Function('snap', 'caches', 'keepVisible', AQ.slice(start, end));
+    return new Function('snap', 'caches', 'keepVisible', 'session', AQ.slice(start, end));
 })();
 const draftMapper = (() => {
     const at = AQ.indexOf("subscribeByTeam(db, 'teamDrafts'");
@@ -253,10 +256,10 @@ function cards(store, state, now) {
     const since = new Date(now - 60 * MIN).toISOString();
     const docs = Object.entries(store.events).filter(([, d]) => d.timestamp >= since)
         .map(([id, d]) => ({ id, data: () => d, get: (k) => d[k] }));
-    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs);
+    const session = { ...store.classSessions[state.sessionId], sessionId: state.sessionId };
+    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs, session);
     caches.teamDrafts = Object.entries(store.teamDrafts).map(([id, d]) => draftMapper({ id, data: () => d }));
     const ev = evaluators(caches, Date, Math);
-    const session = { ...store.classSessions[state.sessionId], sessionId: state.sessionId };
     const teams = Object.values(store.teams);
     return [...ev.evalTeamStuck(session, teams, now), ...ev.evalIdleWriter(session, teams, now)].map((c) => c.id).sort();
 }

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { repoSource, loadFn, loadMethod } from './source.mjs';
+import { repoSource, loadFn, loadMethod, loadUmd } from './source.mjs';
 
 const hub = repoSource('ar-app/js/pages/hub/controller.js');
 const dashboard = repoSource('ar-app/teacher-dashboard/dashboard.js');
@@ -29,7 +29,10 @@ function classes(run) {
         collection: () => ({ doc: () => ref }),
         runTransaction: run || (async f => f({
             get: async () => ({ exists: true, data: () => ({ classes: remote }) }),
-            set: (r, data) => writes.push(data)
+            set: (r, data) => {
+                writes.push(data);
+                remote.splice(0, remote.length, ...data.classes);
+            }
         }))
     };
     const AppState = { getSelectedClassName: () => 'New' };
@@ -40,6 +43,7 @@ function classes(run) {
         mcRenderClassList: noop, mcRenderDetailHeader: noop, currentSession: null,
         mcValidCefrLevel: () => true, getClasses: () => [{ name: 'New', specId: 'C01' }]
     };
+    scope.mcSameClassName = loadFn(hub, 'mcSameClassName', {});
     scope.saveClasses = loadFn(hub, 'saveClasses', scope);
     return { scope, writes, messages, remote };
 }
@@ -56,15 +60,23 @@ test('R2-MV-03: renaming an unstamped cloud class replaces its previous name', a
     assert.deepEqual(writes[0].classes.map(c => [c.name, c.specId]), [['New', 'C01'], ['Other', 'C02']]);
 });
 
-test('MV-X-17: creating and deleting stop on refusal and continue after a sync timeout', async () => {
+test('two class names that read alike are one name', () => {
+    const same = loadFn(hub, 'mcSameClassName', {});
+    assert.equal(same('Β Τουρισμού', 'Β  τουρισμού '), true);
+    assert.equal(same('Β Τουρισμού', 'Β2 Τουρισμού'), false);
+    assert.equal(same('', undefined), false);
+});
+
+test('MV-X-17: creating and deleting stop on refusal and continue on a late confirmation', async () => {
     for (const create of [true, false]) {
         for (const timeout of [false, true]) {
-            const { scope, messages } = classes(timeout ? pending : async () => { throw new Error('denied'); });
+            let finish;
+            const { scope, messages } = classes(timeout ? () => new Promise(resolve => { finish = resolve; }) : async () => { throw new Error('denied'); });
             const selected = [], status = {};
             scope.AppState.setSelectedClass = name => selected.push(name);
             const ids = { 'mc-v2-new-name': { value: 'Created' }, 'mc-new-class-status': status };
             const pins = { New: {} };
-            await loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
+            const saving = loadFn(hub, create ? 'mcV2SubmitCreateClass' : 'mcSettingsDeleteClass', {
                 ...scope, mvConfirm: async () => true, mcValidDeliberationSeconds: () => true,
                 mcV2GetSelectedRadio: name => (name === 'mc-v2-track' ? 'tourism' : ''),
                 mcV2CloseCreateClassModal: noop, mcV2ApplyMode: noop, mcV2RenderClassScreen: noop,
@@ -72,6 +84,15 @@ test('MV-X-17: creating and deleting stop on refusal and continue after a sync t
                 document: { getElementById: id => ids[id], querySelectorAll: () => [] }, setTimeout: noop,
                 mcActiveSubtab: '', mcTabChosen: false
             })();
+            if (timeout) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+                assert.match(messages[0], /syncing/i);
+                assert.deepEqual(selected, []);
+                assert.ok('New' in pins);
+                assert.equal(status.textContent, undefined);
+                finish();
+            }
+            await saving;
             assert.match(messages[0], timeout ? /syncing/i : /could not/i);
             assert.deepEqual(selected, timeout ? [create ? 'Created' : null] : []);
             if (!create) assert.equal('New' in pins, !timeout);
@@ -109,24 +130,31 @@ test('MV-X-07 merges a renamed class by id and removes only the deleted class', 
     assert.deepEqual(writes[1].classes.map(c => c.name), ['Other']);
 });
 
-test('MV-X-07 falls back to the local list only when offline', async () => {
+test('MV-X-07 an offline browser cannot queue a replacement of the whole class list', async () => {
     let calls = 0;
     const { scope, writes } = classes(async () => { calls++; throw Object.assign(new Error('offline'), { code: 'unavailable' }); });
     const list = scope.getClasses();
-    await scope.saveClasses(list, list[0]);
+    assert.equal(await scope.saveClasses(list, list[0]), false);
     assert.equal(calls, 1);
-    assert.equal(writes[0].classes[0].ownerUid, uid);
+    assert.deepEqual(writes, []);
 });
 
 test('MV-X-17 week and CEFR wait for the write and distinguish timeout from refusal', async () => {
     for (const [name, value] of [['mcSettingsUpdateWeek', '3'], ['mcSettingsUpdateCefrLevel', 'A2']]) {
-        for (const [run, copy] of [[pending, /syncing/i], [async () => { throw new Error('denied'); }, /could not/i]]) {
-            const { scope, writes, messages } = classes(run);
+        for (const slow of [true, false]) {
+            let refuse;
+            const { scope, writes, messages } = classes(slow ? () => new Promise((_res, reject) => { refuse = reject; }) : async () => { throw new Error('denied'); });
             const result = loadFn(hub, name, scope)(value);
             assert.deepEqual(messages, []);
+            if (slow) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+                assert.equal(messages.length, 1);
+                assert.match(messages[0], /syncing/i);
+                refuse(new Error('denied'));
+            }
             await result;
-            assert.equal(messages.length, 1);
-            assert.match(messages[0], copy);
+            assert.equal(messages.length, slow ? 2 : 1);
+            assert.match(messages[messages.length - 1], /could not/i);
             assert.equal(writes.length, 0);
         }
     }
@@ -146,7 +174,7 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
         loadFn(hub, 'mcOpenPrintForClass', {
             AppState, window: { AppState }, hubT: t, mcClassRecord: () => ({}), mcShownClassName: name => name, SESSION_STATES: { ENDED: 'ended' },
             currentSession: { className: 'K', scenarioId: 'story' }, getConditionAssignments: () => ({ K: { condition } }),
-            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name }), switchMaterialsTab: id => { section = id; }
+            document, pmShowPreset: loadFn(hub, 'pmShowPreset', { document, hubT: t, mcShownClassName: name => name }), switchMaterialsTab: id => { section = id; }, pmPrintChanged: noop
         })();
         assert.equal(section, 'qr-section');
         assert.equal(select.value, 'story');
@@ -155,17 +183,18 @@ test('MV-X-16 AR and ordinary classes open the camera cards with the lesson sele
 });
 
 const scenarios = { sector: { scenarios: [{ id: 'custom-mine', week: 2 }, { id: 'story', week: 2 }] } };
-test('MV-X-05 AR classes cannot select a teacher story, including a remembered choice', () => {
+test('MV-X-05 study classes cannot select a teacher story, including a remembered choice', () => {
     for (const condition of ['AR_SYMMETRIC', 'AR_ASYMMETRIC', 'PAPER_SYMMETRIC', null]) {
         const select = node();
         loadFn(hub, 'mcV2FillScenarioSelect', {
-            mcClassRecord: () => ({ week: 2 }), mcClassSubjectId: () => 'sector', window: {},
-            getConditionAssignments: () => ({ K: { condition } }), mcClassPinnedCondition: () => condition,
+            mcClassRecord: () => ({ week: 2 }), mcClassSubjectId: () => 'sector',
+            window: loadUmd('ar-app/js/app-state.js', { localStorage: storage(), getConditionAssignments: () => ({ K: { condition } }) }),
+            hubReadyStories: new Map([['story', { id: 'story', week: 2 }]]),
             SCENARIOS_DATA: scenarios, hubT: t, scenarioLibraryLabel: () => false,
             document: { createElement: node, getElementById: noop }, _mcScenarioChoice: { K: { id: 'custom-mine', week: 2 } }
         })(select, 'K');
         const choices = select.children.flatMap(group => group.children.map(o => o.value));
-        assert.deepEqual(choices, condition?.startsWith('AR_') ? ['story'] : ['custom-mine', 'story']);
+        assert.deepEqual(choices, condition ? ['story'] : ['custom-mine', 'story']);
         assert.equal(select.value, choices[0]);
     }
 });
@@ -210,7 +239,7 @@ test('MV-X-18 a bare grade retains the suggested or previous /100 scale, explici
 
 test('MV-X-18 a bare school grade requires confirmation before any write', async () => {
     const r = await mark('17,5', {}, false);
-    assert.match(r.questions[0], /Saved as 17.5\/20/);
+    assert.match(r.questions[0], /Would you like to save the grade as 17\.5\/20\?/);
     assert.deepEqual(r.grades, []);
     assert.equal((await mark('20')).grades[0].grade, '20/20');
     assert.deepEqual((await mark('21')).questions, []);
@@ -251,7 +280,7 @@ async function feedback(data) {
                 return data.map(d => ({ data: () => ({ graded: true, scenarioId: 's', ...d }) }));
             }
         }) }) }) },
-        tProg: t, escHtml: String, scenarioTitleForId: String, loadTeacherStories: noop, setTimeout: noop,
+        tProg: t, escHtml: String, scenarioTitleForId: String, loadTeacherStories: noop, signInRestored: noop, setTimeout: noop,
         updateAchievements: noop, renderChapters: noop, updateCompetencies: noop
     };
     scope.renderFeedback = loadFn(progress, 'renderFeedback', scope);
@@ -347,8 +376,9 @@ test('MV-C-24 dashboard publishes the replacement and ends the previous lesson i
     const { db, commits, direct } = sessions();
     const d = { db, teacherScope: user, _resolveTeacherClass: () => ({ name: 'K' }), _resolveScenarioForClass: () => 's',
         _resolveClassId: () => 'C01', _generateClassCode: noop, _withTimeout: p => p,
-        _sessionWrite: async f => { await f(); return false; }, updateSessionLockUI: noop, addActivityItem: noop };
-    await loadMethod(dashboard, 'startNewSession').call(d);
+        _sessionWrite: async f => { await f(); return false; }, updateSessionLockUI: noop, addActivityItem: noop,
+        _toastLastFailure: noop };
+    await loadMethod(dashboard, 'startNewSession', { window: {} }).call(d);
     assert.deepEqual(direct, []);
     assert.equal(commits.length, 1);
     assert.equal(commits[0][0], 'old');

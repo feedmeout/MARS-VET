@@ -51,7 +51,7 @@ const tick = () => new Promise((r) => setImmediate(r));
  *   - the clock is ours, so "10 seconds passed" is a decision the test makes
  *     instead of something it waits for.
  */
-function realm({ commit, source = GRADE_FN }) {
+function realm({ commit, source = GRADE_FN, waitForPendingWrites }) {
     const calls = { toast: [], alert: [], refresh: 0, warn: [], error: [], keys: [], sets: [] };
     const timers = new Map();
     let nextTimer = 1;
@@ -79,6 +79,7 @@ function realm({ commit, source = GRADE_FN }) {
             auth: () => ({ currentUser: { uid: 'teacher-uid-1' } }),
         },
         db: {
+            waitForPendingWrites,
             collection: (c) => ({ doc: (id) => ({ _path: `${c}/${id}` }) }),
             batch: () => ({
                 set: (ref, data) => calls.sets.push({ path: ref._path, data }),
@@ -86,7 +87,9 @@ function realm({ commit, source = GRADE_FN }) {
             }),
         },
     };
+    const button = { disabled: false };
     ctx.window = {
+        document: { querySelector: () => button },
         _mcGradingGroups: {
             g1: { teamName: 'Team Alpha', eventIds: ['e1', 'e2', 'e3'], suggested: '82' },
         },
@@ -96,6 +99,7 @@ function realm({ commit, source = GRADE_FN }) {
     vm.runInContext(`${HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0]}\n${TIMEOUT_FN}\n${source}`, ctx);
 
     return {
+        button,
         calls,
         timers,
         fireTimers() {
@@ -123,9 +127,9 @@ test('an unsettled Firestore write is a permanent stall, not a slow one', async 
 // and it fails loudly if the code is reworded, where a hand-copied variant
 // would quietly test a fossil.
 const OLD_GRADE_FN = (() => {
-    const bounded = 'await hubWithTimeout(batch.commit(), HUB_SAVE_TIMEOUT_MS);';
+    const bounded = 'await hubWithTimeout(write, HUB_SAVE_TIMEOUT_MS);';
     assert.ok(GRADE_FN.includes(bounded), 'the bounded commit must still be there to un-do');
-    return GRADE_FN.replace(bounded, 'await batch.commit();');
+    return GRADE_FN.replace(bounded, 'await write;');
 })();
 
 test('the OLD code did nothing whatsoever, forever — the finding', async () => {
@@ -177,7 +181,7 @@ test('the offline message names the action that saves the grade', async () => {
 
     const { msg, opts } = r.calls.alert[0];
     assert.match(msg, /keep the tab open/i, 'the one action that persists the write');
-    assert.match(msg, /close the tab now the grade is lost/i, 'and the cost of not doing it');
+    assert.match(msg, /If you close it now, you may lose the grade\./i, 'and the cost of not doing it');
     assert.ok(opts && opts.title, 'it needs a title — this is a decision, not a notice');
 });
 
@@ -201,6 +205,22 @@ test('a timed-out grade does NOT refresh the list', async () => {
     r.fireTimers();
     await done;
     assert.equal(r.calls.refresh, 0);
+});
+
+test('a late acknowledgement refreshes the grade without submitting it again', async () => {
+    let ack;
+    const pending = new Promise(resolve => { ack = resolve; });
+    const r = realm({ commit: () => pending, waitForPendingWrites: () => pending });
+    const done = r.run();
+    await tick();
+    r.fireTimers();
+    await done;
+    assert.equal(r.calls.refresh, 0);
+    assert.equal(r.button.disabled, true, 'the same card must not offer a second grade');
+    ack();
+    await tick();
+    assert.equal(r.calls.refresh, 1);
+    assert.equal(r.calls.sets.length, 3);
 });
 
 test('a successful commit still toasts and refreshes', async () => {
@@ -231,6 +251,7 @@ test('a real Firestore error still gets the failure message, not the offline one
     assert.ok(!/keep the tab open/i.test(r.calls.alert[0].msg));
     assert.equal(r.calls.error.length, 1, 'and it is still logged as an error');
     assert.equal(r.calls.refresh, 0);
+    assert.equal(r.button.disabled, false, 'a rejected grade can be retried');
 });
 
 test('the grade is still fanned out atomically to every contributor', async () => {
@@ -260,7 +281,7 @@ test('no unbounded commit remains in the grading path', () => {
     // The scan that stops it coming back.
     assert.ok(!/await batch\.commit\(\);/.test(GRADE_FN),
         'the team-grade commit must go through hubWithTimeout');
-    assert.match(GRADE_FN, /await hubWithTimeout\(batch\.commit\(\), HUB_SAVE_TIMEOUT_MS\)/);
+    assert.match(GRADE_FN, /write = batch\.commit\(\);\s*await hubWithTimeout\(write, HUB_SAVE_TIMEOUT_MS\)/);
 });
 
 test('both failure messages exist in Greek', () => {

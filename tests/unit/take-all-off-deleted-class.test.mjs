@@ -105,7 +105,7 @@ test('one confirmation names every student on the deleted class\'s teams, then t
     });
     await roster.takeAllOff();
     assert.equal(log.confirms.length, 1, 'one dialog, not one per student');
-    assert.match(log.confirms[0].m, /^Take 3 students off the teams of a class that is not in your list/);
+    assert.match(log.confirms[0].m, /^Students in teams outside your class list: 3\..*Remove the students from those teams/);
     assert.match(log.confirms[0].m, /Student A <sa@x\.org> · Team Athena\nStudent B <sb@x\.org> · Team Athena\nStudent C <sc@x\.org> · Team Hermes/);
     assert.equal(log.confirms[0].o.okText, 'Take all off');
     assert.deepEqual(log.stripped, [['T7', 'sa@x.org'], ['T7', 'sb@x.org'], ['T8', 'sc@x.org']],

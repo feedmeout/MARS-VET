@@ -47,7 +47,30 @@
 
     var note = document.getElementById('cd-note');
     var SC = window.StationCards;
-    var ROLES = [['navigator', 'Navigator'], ['narrator', 'Narrator'], ['recorder', 'Recorder'], ['critic', 'Critic']];
+    var params = new URLSearchParams(location.search);
+    var browserLang = typeof navigator !== 'undefined' && /^el\b/i.test(navigator.language) ? 'el' : 'en';
+    var requested = params.get('lang');
+    var lang = ['en', 'el'].includes(requested) ? requested
+        : pref('camera-demo-lang', pref('marsvet-demo-lang', browserLang));
+    function word(en, el) { return lang === 'el' ? el : en; }
+    // The hub supplies a print-language selector. Cards here follow the page.
+    window.pmPrintLang = function () { return lang; };
+    if (document.documentElement) document.documentElement.lang = lang;
+    if (lang === 'el' && document.querySelectorAll) {
+        document.querySelectorAll('[data-el]').forEach(function (node) {
+            var text = node.getAttribute('data-el');
+            // Labels and summaries have a live control or counter after the
+            // text. Only the fixed instructions contain inline emphasis.
+            if (node.querySelector('b, em')) node.innerHTML = text;
+            else node.firstChild.nodeValue = text;
+        });
+    }
+    var ROLES = [
+        ['navigator', word('Navigator', 'Πλοηγός')],
+        ['narrator', word('Narrator', 'Αφηγητής')],
+        ['recorder', word('Recorder', 'Καταγραφέας')],
+        ['critic', word('Critic', 'Κριτικός')]
+    ];
     // The station the page leads with: HVAC & Refrigeration, Week 1, station 1
     // (the walk-in cooler), opened as the Critic, the role that sees four of
     // its five clues when each role sees its own.
@@ -66,16 +89,15 @@
         sessionStorage.setItem('marsvet-camera-demo', '1');
         sessionStorage.removeItem('marsvet-demo-walkthrough');
     } catch (e) {
-        note.textContent = 'The browser blocks the storage the demo needs. Open the page in an ordinary (not private) window.';
+        note.textContent = word('The browser blocks the storage the demo needs. Open the page in an ordinary (not private) window.',
+            'Ο περιηγητής εμποδίζει την αποθήκευση. Άνοιξε τη σελίδα σε κανονικό παράθυρο, εκτός ιδιωτικής περιήγησης.');
         return;
     }
 
     function pref(key, fallback) { try { return sessionStorage.getItem(key) || fallback; } catch (e) { return fallback; } }
     function setPref(key, v) { try { sessionStorage.setItem(key, v); } catch (e) { /* the default stays */ } }
-    var params = new URLSearchParams(location.search);
-    if (['en', 'el'].includes(params.get('lang'))) setPref('camera-demo-lang', params.get('lang'));
+    setPref('camera-demo-lang', lang);
     if (['AR_ASYMMETRIC', 'AR_SYMMETRIC'].includes(params.get('condition'))) setPref('camera-demo-arm', params.get('condition'));
-    var lang = pref('camera-demo-lang', 'en');
     var arm = pref('camera-demo-arm', 'AR_ASYMMETRIC');
     // The camera view's steady view (js/camera-mode.js), on unless the viewer
     // turns it off to compare with the view as it was.
@@ -111,7 +133,7 @@
     }
     var changed = [arm !== 'AR_ASYMMETRIC', steady === 'off', lively === 'off', depth !== 'on'].filter(Boolean).length;
     var advN = document.getElementById('cd-adv-n');
-    if (advN && changed) advN.textContent = changed === 1 ? '· 1 setting changed' : '· ' + changed + ' settings changed';
+    if (advN && changed) advN.textContent = changed === 1 ? word('· 1 setting changed', '· 1 αλλαγή') : '· ' + changed + word(' settings changed', ' αλλαγές');
     function reloadSetting(key, value) {
         setPref(key, value);
         var param = key === 'camera-demo-lang' ? 'lang' : key === 'camera-demo-arm' ? 'condition' : null;
@@ -213,8 +235,8 @@
                 if (k && k.indexOf('demo-cam:') === 0) gone.push(k);
             }
             gone.forEach(function (k) { localStorage.removeItem(k); });
-            resetNote.textContent = 'The demo starts again from the beginning.';
-        } catch (e) { resetNote.textContent = 'The browser would not clear the demo.'; }
+            resetNote.textContent = word('The demo starts again from the beginning.', 'Η δοκιμή ξεκινά από την αρχή.');
+        } catch (e) { resetNote.textContent = word('The browser would not clear the demo.', 'Το πρόγραμμα περιήγησης δεν μπόρεσε να διαγράψει τα δεδομένα της δοκιμής.'); }
     });
 
     // ── addresses ───────────────────────────────────────────────────────
@@ -285,12 +307,15 @@
 
     // "Week 1", "Training" or "Library", as the hub's scenario lists name a
     // scenario's place in the course.
+    function inLibrary(s) {
+        return typeof window.isExtensionScenario === 'function' && window.isExtensionScenario(s);
+    }
     function weekLabel(s) {
         if (!s) return '';
-        if (typeof window.isExtensionScenario === 'function' && window.isExtensionScenario(s)) return 'Library';
-        if (s.week === 0 || s.week === '0' || s.practice === true) return 'Training';
+        if (inLibrary(s)) return word('Library', 'Βιβλιοθήκη');
+        if (s.week === 0 || s.week === '0' || s.practice === true) return word('Training', 'Εκπαίδευση');
         var w = Number(s.week);
-        return w > 0 ? 'Week ' + w : '';
+        return w > 0 ? word('Week ', 'Εβδ. ') + w : '';
     }
     function scenarioTitle(s) {
         var w = weekLabel(s), n = pickName(s && s.name) || (s && s.id) || '';
@@ -304,15 +329,17 @@
     function groups() {
         var data = window.SCENARIOS_DATA || {};
         var out = [], seen = {};
-        var training = { name: 'Training', items: [], training: true };
-        var rank = function (s) { var w = weekLabel(s); return w === 'Library' ? 99 : (Number(s.week) || 0); };
+        var training = { name: word('Training', 'Εκπαίδευση'), items: [], training: true };
+        var rank = function (s) { return inLibrary(s) ? 99 : (Number(s.week) || 0); };
         Object.keys(data).forEach(function (key) {
             var name = pickName(data[key] && data[key].name) || key;
+            if (key === 'hvac-refrigeration') name = word('HVAC & Refrigeration', 'Θέρμανση, Ψύξη & Κλιματισμός');
+            if (key === 'tourism') name = word('Tourism & Hospitality', 'Τουρισμός & Φιλοξενία');
             var g = { name: name, items: [] };
             ((data[key] && data[key].scenarios) || []).forEach(function (s) {
                 if (!s || !s.id || seen[s.id]) return;
                 seen[s.id] = true;
-                if (weekLabel(s) === 'Training') { training.items.push(s); return; }
+                if (s.week === 0 || s.week === '0' || s.practice === true) { training.items.push(s); return; }
                 subjectOf[s.id] = name;
                 g.items.push(s);
             });
@@ -335,14 +362,14 @@
         var img = el('img');
         img.src = t.art; img.alt = ''; img.loading = 'lazy';
         var right = el('div');
-        var title = 'Station ' + (t.locationIndex + 1);
+        var title = word('Station ', 'Σταθμός ') + (t.locationIndex + 1);
         var place = locationName(scenario, t.locationIndex);
         var head = el('div', 'st-t', place ? title + ' · ' + place : title);
-        if (lively === 'on' && LIVELY_STATIONS[t.key]) head.appendChild(el('span', 'lv', 'Lively'));
+        if (lively === 'on' && LIVELY_STATIONS[t.key]) head.appendChild(el('span', 'lv', word('Lively', 'Κίνηση')));
         if (depth !== 'off' && DEPTH_STATIONS[t.key]) head.appendChild(el('span', 'd3', '3D'));
         right.appendChild(head);
         right.appendChild(roleButtons(t, back));
-        right.appendChild(link('card-link', 'Show card', demoUrl('card', t.key), back));
+        right.appendChild(link('card-link', word('Show card', 'Κάρτα'), demoUrl('card', t.key), back));
         row.appendChild(img); row.appendChild(right);
         return row;
     }
@@ -353,7 +380,8 @@
         var win = null;
         try { win = window.open('', '_blank'); } catch (e) { win = null; }
         if (!win) {
-            note.textContent = 'The browser blocked the print window. Allow pop-ups for the page, then press Print cards again.';
+            note.textContent = word('The browser blocked the print window. Allow pop-ups for the page, then press Print cards again.',
+                'Η εκτύπωση αποκλείστηκε. Επίτρεψε τα αναδυόμενα παράθυρα και πάτα ξανά «Εκτύπωση».');
             showNote(false);
             return;
         }
@@ -364,7 +392,7 @@
         built.ready.then(function () { return SC.printSheets(win, area); })
             .catch(function () {
                 try { win.close(); } catch (e) { /* gone */ }
-                note.textContent = 'The cards could not be prepared.';
+                note.textContent = word('The cards could not be prepared.', 'Δεν ήταν δυνατή η προετοιμασία των καρτών.');
                 showNote(false);
             });
     }
@@ -377,8 +405,10 @@
     function deviceNote(box) {
         var phone = false;
         try { phone = window.matchMedia('(pointer: coarse)').matches; } catch (e) { phone = false; }
-        if (phone) box.textContent = 'On a phone, “Open here” starts the camera: point it at the card, shown on another screen or printed.';
-        else box.textContent = 'The camera mode needs a phone. On a computer, “Open here” shows the station as a picture on the screen instead, with the same clues to tap; if the computer has a webcam, the station asks for it first.';
+        if (phone) box.textContent = word('On a phone, “Open here” starts the camera: point it at the card, shown on another screen or printed.',
+            'Στο κινητό, το «Άνοιγμα» ανοίγει την κάμερα. Στρέψε τη στην κάρτα, τυπωμένη ή σε άλλη οθόνη.');
+        else box.textContent = word('The camera mode needs a phone. On a computer, “Open here” shows the station as a picture on the screen instead, with the same clues to tap; if the computer has a webcam, the station asks for it first.',
+            'Για τη λειτουργία κάμερας χρειάζεσαι κινητό. Στον υπολογιστή, πάτα «Άνοιγμα» για να δεις την εικόνα με τα ίδια στοιχεία. Αν έχεις κάμερα, η εφαρμογή θα ζητήσει πρώτα άδεια χρήσης της.');
         box.hidden = false;
     }
 
@@ -387,7 +417,7 @@
         document.getElementById('top').hidden = true;
         document.getElementById('cd-main').hidden = true;
         var card = el('div', 'card');
-        var back = el('a', 'back', '← Back');
+        var back = el('a', 'back', word('← Back', '← Πίσω'));
         back.href = window.CameraARConfig.demoReturn() || 'camera-demo.html';
         var art = el('img', 'art');
         art.src = t.art; art.alt = '';
@@ -397,10 +427,11 @@
         c.setAttribute('aria-label', window.CameraARConfig.copy(lang, 'cardsQrAlt').replace('{n}', t.locationIndex + 1));
         side.appendChild(c);
         side.appendChild(link('card-link', lang === 'el' ? 'Άνοιξε αυτόν τον σταθμό' : 'Open this station', demoUrl('station', t.key)));
-        side.appendChild(el('strong', null, 'Station ' + (t.locationIndex + 1)));
-        side.appendChild(el('div', null, SC.scenarioName(scenario)));
+        side.appendChild(el('strong', null, word('Station ', 'Σταθμός ') + (t.locationIndex + 1)));
+        side.appendChild(el('div', null, SC.scenarioName(scenario, lang)));
         var how = el('p', 'how-card');
-        how.textContent = 'Scan the QR code with a phone, then point the phone’s camera at the picture.';
+        how.textContent = word('Scan the QR code with a phone, then point the phone’s camera at the picture.',
+            'Σάρωσε τον κωδικό QR με το κινητό και μετά στρέψε την κάμερα στην εικόνα.');
         side.appendChild(how);
         card.appendChild(back); card.appendChild(art); card.appendChild(side);
         document.body.appendChild(card);
@@ -417,11 +448,13 @@
         var back = 'camera-demo.html?station=' + t.key;
         one.appendChild(el('h2', null, scenarioTitle(scenario)));
         var how = el('p', 'one-how');
-        if (arm === 'AR_SYMMETRIC') how.textContent = 'Choose a role, then point the phone’s camera at the card: the clues appear on it. Every role sees every clue.';
-        else how.textContent = 'Choose a role, then point the phone’s camera at the card: the clues appear on it. Each role sees its own clues.';
+        if (arm === 'AR_SYMMETRIC') how.textContent = word('Choose a role, then point the phone’s camera at the card: the clues appear on it. Every role sees every clue.',
+            'Διάλεξε ρόλο και στρέψε την κάμερα στην κάρτα. Όλα τα μέλη της ομάδας βλέπουν όλα τα στοιχεία.');
+        else how.textContent = word('Choose a role, then point the phone’s camera at the card: the clues appear on it. Each role sees its own clues.',
+            'Διάλεξε ρόλο και στρέψε την κάμερα στην κάρτα. Κάθε ρόλος βλέπει τα δικά του στοιχεία.');
         one.appendChild(how);
         one.appendChild(stationRow(t, scenario, back));
-        one.appendChild(link('card-link', '← All stations', 'camera-demo.html#cd-all'));
+        one.appendChild(link('card-link', word('← All stations', '← Σταθμοί'), 'camera-demo.html#cd-all'));
         one.hidden = false;
     }
 
@@ -430,14 +463,14 @@
         var box = document.getElementById('cd-feat-box');
         var back = 'camera-demo.html#cd-feat';
         var img = el('img', 'feat-art');
-        img.src = t.art; img.alt = 'The station card: ' + locationName(scenario, t.locationIndex);
+        img.src = t.art; img.alt = word('The station card: ', 'Κάρτα σταθμού: ') + locationName(scenario, t.locationIndex);
         var body = el('div', 'feat-body');
-        body.appendChild(el('p', 'feat-kicker', [subjectOf[scenario.id], weekLabel(scenario), 'Station ' + (t.locationIndex + 1)].filter(Boolean).join(' · ')));
+        body.appendChild(el('p', 'feat-kicker', [subjectOf[scenario.id], weekLabel(scenario), word('Station ', 'Σταθμός ') + (t.locationIndex + 1)].filter(Boolean).join(' · ')));
         body.appendChild(el('p', 'feat-title', locationName(scenario, t.locationIndex)));
         body.appendChild(el('p', 'feat-scn', pickName(scenario.name)));
         var acts = el('div', 'feat-actions');
-        acts.appendChild(link('btn primary', 'Show card', demoUrl('card', t.key), back));
-        var open = link('btn', 'Open here', stationHref(t, FEATURED_ROLE), back);
+        acts.appendChild(link('btn primary', word('Show card', 'Κάρτα'), demoUrl('card', t.key), back));
+        var open = link('btn', word('Open here', 'Άνοιγμα'), stationHref(t, FEATURED_ROLE), back);
         open.id = 'cd-open-here';
         acts.appendChild(open);
         body.appendChild(acts);
@@ -446,8 +479,10 @@
         dev.hidden = true;
         body.appendChild(dev);
         var roles = el('p', 'feat-roles');
-        if (arm === 'AR_SYMMETRIC') roles.textContent = 'Opens as the Critic, one of the team’s four roles; every role sees every clue. Open the station as another role:';
-        else roles.textContent = 'Opens as the Critic, one of the team’s four roles; each role sees its own clues. Open the station as another role:';
+        if (arm === 'AR_SYMMETRIC') roles.textContent = word('Opens as the Critic, one of the team’s four roles; every role sees every clue. Open the station as another role:',
+            'Μπαίνεις ως Κριτικός, ένας από τους τέσσερις ρόλους της ομάδας. Όλοι βλέπουν όλα τα στοιχεία. Μπορείς να μπεις και με άλλον ρόλο.');
+        else roles.textContent = word('Opens as the Critic, one of the team’s four roles; each role sees its own clues. Open the station as another role:',
+            'Μπαίνεις ως Κριτικός, ένας από τους τέσσερις ρόλους της ομάδας. Κάθε ρόλος βλέπει τα δικά του στοιχεία. Μπορείς να μπεις και με άλλον ρόλο.');
         body.appendChild(roles);
         var chips = el('div', 'chips');
         ROLES.forEach(function (r) {
@@ -473,7 +508,7 @@
                 var head = el('div', 'scn-h');
                 // Under "Training" the heading needs no "Training ·" of its own.
                 head.appendChild(el('h4', null, g.training ? pickName(s.name) : scenarioTitle(s)));
-                var print = el('button', null, 'Print cards');
+                var print = el('button', null, word('Print cards', 'Εκτύπωση'));
                 print.type = 'button';
                 print.addEventListener('click', function () { printCards(s, sts); });
                 head.appendChild(print);
@@ -485,7 +520,7 @@
             list.appendChild(el('h3', 'grp-h', g.name));
             sections.forEach(function (b) { list.appendChild(b); });
         });
-        document.getElementById('cd-all-n').textContent = '(' + scenarios + ' scenarios, ' + stations + ' stations)';
+        document.getElementById('cd-all-n').textContent = '(' + scenarios + word(' scenarios, ', ' σενάρια, ') + stations + word(' stations)', ' σταθμοί)');
     }
 
     // Back from a station or a card: the part of the page it was opened
@@ -499,14 +534,14 @@
         try { target.scrollIntoView({ block: /^st-/.test(id) ? 'center' : 'nearest' }); } catch (e) { /* stays at the top */ }
     }
 
-    if (!SC || !window.CameraARConfig) { note.textContent = 'The demo could not load. Reload the page.'; return; }
+    if (!SC || !window.CameraARConfig) { note.textContent = word('The demo could not load. Reload the page.', 'Η δοκιμή δεν άνοιξε. Ανανέωσε τη σελίδα.'); return; }
 
     // A station's report, written in the student app, ends here
     // (app.js _leaveCameraDemoReport); its note says the report was sent.
     var said = pref('camera-demo-said', '');
     if (said) { try { sessionStorage.removeItem('camera-demo-said'); } catch (e) { /* shown once more at most */ } }
     if (said === 'report-sent') {
-        note.textContent = 'Report sent. In class, the team goes on to the next station.';
+        note.textContent = word('Report sent. In class, the team goes on to the next station.', 'Η αναφορά στάλθηκε. Στην τάξη η ομάδα προχωρά στον επόμενο σταθμό.');
         showNote(true);
     }
 
@@ -532,7 +567,8 @@
             reveal();
         }
     }).catch(function () {
-        note.textContent = 'The list of stations could not load. Check the connection, then reload the page.';
+        note.textContent = word('The list of stations could not load. Check the connection, then reload the page.',
+            'Η λίστα σταθμών δεν άνοιξε. Έλεγξε τη σύνδεση και ανανέωσε τη σελίδα.');
         showNote(false);
     });
 })();

@@ -322,6 +322,42 @@ test('the card\'s option order: through window.MarsOptionOrder when the page has
         'option-order.js is the camera session\'s, when present');
 });
 
+test('the printed cooler line reaches the water on the floor under the door', () => {
+    const art = read('ar-app/images/scenes/hvac-refrigeration-01_walk_in_cooler.svg');
+    const pool = art.match(/translate\((\d+),(\d+)\)">\s*<path d="M20 30 Q50 20/);
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-01'].walk_in_cooler.door_propping_evidence;
+    assert.ok(pool && +pool[1] >= 80 && +pool[1] + 240 <= 340 && +pool[2] + 22 > 700);
+    assert.ok(x > +pool[1] + 20 && x < +pool[1] + 240 && y > +pool[2] + 24 && y < +pool[2] + 42);
+});
+
+test('the printed oil line ends on the rim of the crankcase sight glass', () => {
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-02'].compressor_unit.low_oil_sight_glass;
+    const d = Math.hypot(x - 730, y - 638);
+    assert.ok(d >= 11 && d <= 15);
+});
+
+test('the call line on paper ends beside the transcript on the tablet', () => {
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-03'].technician_view.phone_recording_excerpt;
+    assert.ok(x > 300 && x <= 320 && y > 640 && y < 720);
+});
+
+test('the rooftop line meets the pipe just beyond the kink without its dot covering the bend', () => {
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-04'].outdoor_unit_area.hvac04_odu3_bend_hazard;
+    assert.ok(x > 912 && x < 938 && y >= 344 && y <= 351);
+});
+
+test('the customer paper lines reach the phone, testimony, law and printed calls', () => {
+    const sites = CJ.PAPER_PLACES['hvac-refrigeration-03'].customer_view;
+    function reaches(id, left, top, right, bottom) {
+        const [, , x, y] = sites[id];
+        assert.ok(x >= left && x <= right && y >= top && y <= bottom, id);
+    }
+    reaches('salesperson_email_promise', 38, 410, 142, 480);
+    reaches('neighbor_heat_testimony', 905, 159, 945, 234);
+    reaches('consumer_law_printout', 924, 563, 1086, 611);
+    reaches('service_call_history', 588, 310, 722, 395);
+});
+
 test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
     const overlay = read('ar-app/js/ar-overlay.js');
     assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);

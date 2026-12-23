@@ -41,6 +41,48 @@ async function openTeams(page, cls) {
     await expect(page.locator('#mc-student-roster-container .mcsr-row').first()).toBeVisible({ timeout: 20_000 });
 }
 
+test('opening a class names it, brings focus to its heading and keeps the selected class in the list', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await enterAsTeacher(page);
+    const tourism = page.locator('.mc-class-btn', { hasText: TOURISM });
+    await tourism.press('Enter');
+    const title = page.locator('#mc-detail-title');
+    await expect(title).toHaveText(/Tourism/);
+    await expect(title).toBeFocused();
+    await expect(title).toBeInViewport();
+    await expect(tourism).toHaveAttribute('aria-current', 'true');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#mc-class-tabs [role="tab"][aria-selected="true"]')).toBeFocused();
+    const hvac = page.locator('.mc-class-btn', { hasText: HVAC });
+    await hvac.focus();
+    await page.evaluate(() => mcRenderClassList());
+    await expect(hvac).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText(/HVAC/);
+    await expect(title).toBeFocused();
+    await expect(tourism).not.toHaveAttribute('aria-current', 'true');
+});
+
+test('section tabs keep focus when a class opens its team, session, grading or settings panel', async ({ page }) => {
+    await enterAsTeacher(page);
+    await page.locator('.mc-class-btn', { hasText: TOURISM }).press('Enter');
+    const tab = name => page.locator(`#mc-class-tabs [data-tab="${name}"]`);
+    await tab('session').press('Enter');
+    await expect(tab('session')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#mc-open-live-dashboard-btn')).toBeFocused();
+    await tab('session').focus();
+    for (const [key, name] of [['ArrowRight', 'grading'], ['End', 'settings'], ['ArrowRight', 'teams'], ['ArrowLeft', 'settings'], ['Home', 'teams']]) {
+        await page.keyboard.press(key);
+        await expect(tab(name)).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(tab(name)).toBeFocused();
+        await expect(tab(name)).toHaveAttribute('aria-selected', 'true');
+        await expect(tab(name)).toHaveAttribute('aria-controls', 'mc-sub-' + name);
+        await expect(page.locator('#mc-sub-' + name)).toHaveAccessibleName(await tab(name).innerText());
+    }
+});
+
 test('on a phone a student row is about 60 px, with the team menu beside the name', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await enterAsTeacher(page);
@@ -57,6 +99,30 @@ test('on a phone a student row is about 60 px, with the team menu beside the nam
     // The "joined" badge rides on the e-mail line, and nothing scrolls sideways.
     await expect(row.locator('.mcsr-mail .mcsr-joined')).toHaveText('joined');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('a pasted email column only filters existing accounts and Select all still takes waiting students only', async ({ page }) => {
+    await enterAsTeacher(page);
+    await openTeams(page, TOURISM);
+    const roster = page.locator('#mc-student-roster-container');
+    const search = roster.getByPlaceholder('Search name or email');
+    const rows = roster.locator('.mcsr-row:visible');
+    const ticks = roster.locator('.mcsr-tick:checked');
+    await search.fill(' StudentL@classroom.local\nstudentl@classroom.local\n\nstudentn@classroom.local\nstudentb@classroom.local\nl@classroom.local');
+    await expect(rows).toHaveCount(3);
+    await expect(roster.getByRole('status').filter({ hasText: '3 of 4' })).toBeVisible();
+    await expect(ticks).toHaveCount(0);
+    await roster.getByLabel('Select all waiting').check();
+    expect(await ticks.evaluateAll(els => els.map(e => e.dataset.email).sort()))
+        .toEqual(['studentl@classroom.local', 'studentn@classroom.local']);
+    await roster.getByLabel('Select all waiting').uncheck();
+    await search.fill('Paper Name Sample\nstudentn@classroom.local');
+    await expect(rows).toHaveCount(0);
+    await expect(roster.getByRole('status').filter({ hasText: 'only email addresses' })).toBeVisible();
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]).includes('Paper Name Sample'))).toBe(false);
+    await search.fill('Student N');
+    await expect(rows).toHaveCount(1);
+    await expect(rows).toContainText('studentn@classroom.local');
 });
 
 test('team sizes read "Team of 4", "Team of 3", "Pair"', async ({ page }) => {

@@ -178,7 +178,7 @@ test('the shared set does not print the divided set\'s instructions over it', ()
     // has a twin, chosen where it is used.
     const body = code(HUB), words = labels();
     for (const [own, twin] of [['doDictate', 'symDictate'], ['q2', 'symQ2'], ['tGetsCards', 'symGetsSame'], ['tCut', 'symNoCut'], ['tWho', 'symWho']]) {
-        assert.match(body, new RegExp("symmetric \\? '" + twin + "' : '" + own + "'"), own + ' has no shared twin at its use site');
+        assert.match(body, new RegExp("symmetric \\? [^\n]{0,60}'" + twin + "'\\)? : '" + own + "'"), own + ' has no shared twin at its use site');
         for (const { lang, shared, divided, where } of PAIRS) {
             const [a, b] = [shared, divided].map((set) => set.map((s) => s.text).join(' '));
             const [mine, other] = [textOf(words[twin][lang]), textOf(words[own][lang])];
@@ -204,7 +204,7 @@ test('the two hub texts that were false now say what is true', () => {
     // every kit printed to date.
     assert.ok(!/used for both Paper \+ Asymmetric and Paper \+ Symmetric/.test(HUB),
         'the pane no longer claims one kit serves both');
-    assert.match(HUB, /Set Mechanism to .Symmetric. in Print Materials before you/,
+    assert.match(HUB, /Set\s+Mechanism to “Shared \(symmetric\)” in Print Materials before you/,
         'the Help card names the control the teacher must set');
     // In Greek it names the control by its Greek name («Τι βλέπει κάθε μαθητής»,
     // option «Τα ίδια για όλους»), since the hub is in Greek too now.

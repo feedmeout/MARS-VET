@@ -8,10 +8,8 @@
  * the page does not reason from the opposite:
  *   - the sign-in gate's comment must not say "this page enables no Firestore
  *     persistence, so the read simply rejects when offline";
- *   - the subject-save timeout note must not say "no page in the hub enables
- *     IndexedDB persistence, so closing the tab discards the queued write";
- *   - the hub.subj.err.saveTimeout copy says the subject "may be lost" (English and
- *     Greek, fallback and table in step), not that it is lost, which may not occur.
+ *   - the hub.subj.err.saveTimeout copy says what to do and claims no loss: the
+ *     subject is saved in a transaction, so nothing of it waits in a queue.
  * Case 5 pins the premise itself (the enablePersistence call and the script tag
  * that loads it), so the comments cannot outlive the behaviour they describe.
  *
@@ -52,25 +50,15 @@ test('case 2: the sign-in gate\'s comment says what the page does', () => {
     assert.match(comment, /can simply reject when offline/, 'the read can still reject — that part was true');
 });
 
-test('case 3: the subject-save timeout note reasons from the real side effect', () => {
-    const at = HUB.indexOf("console.warn('[subjects] save timed out:', id);");
-    assert.notEqual(at, -1, 'the subject-save timeout branch moved');
-    const note = unwrap(HUB.slice(HUB.lastIndexOf("if (err && err.message === 'timeout') {", at), at));
-    assert.match(note, /firebase-service\.js asks for IndexedDB persistence/);
-    assert.match(note, /refuses it once a read has started Firestore/);
-    assert.match(note, /closing the tab may discard it/, 'may — not "discards"');
-});
-
-test('case 4: the subject copy no longer asserts a loss that may not occur', () => {
+test('case 4: the subject copy says what to do and claims no loss', () => {
     const fb = /subjT\('hub\.subj\.err\.saveTimeout', '((?:\\.|[^'\\])*)'\)/.exec(HUB);
     assert.ok(fb, 'the subject timeout copy must still go through subjT');
-    assert.match(fb[1], /the subject may be lost\.$/);
+    assert.match(fb[1], /still unconfirmed.*try again/);
+    assert.doesNotMatch(fb[1], /lost|discard/);
     const at = I18N.indexOf("'hub.subj.err.saveTimeout':");
     assert.notEqual(at, -1);
-    const entry = I18N.slice(at, at + 900);
-    const en = /en: '((?:\\.|[^'\\])*)'/.exec(entry);
+    const en = /en: '((?:\\.|[^'\\])*)'/.exec(I18N.slice(at, at + 900));
     assert.equal(en && en[1], fb[1], 'table English is the fallback, byte for byte');
-    assert.match(entry, /el: '[^']*μπορεί να χαθεί/, 'and the Greek says "may be lost" too');
 });
 
 test('case 5 (premise): firebase-service.js asks for persistence, and the hub loads it', () => {

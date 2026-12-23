@@ -141,7 +141,7 @@ function loadFresh(opts = {}) {
     ctx.globalThis = ctx;
     vm.runInNewContext(pseudoCode, ctx);
     vm.runInNewContext(teamCode, ctx);
-    return { TeamManager: win.TeamManager, PseudonymisedIds: win.PseudonymisedIds, cloud, calls, store };
+    return { TeamManager: win.TeamManager, PseudonymisedIds: win.PseudonymisedIds, cloud, calls, store, win };
 }
 
 test('fresh device: hydrate then create — existing cloud teams are never overwritten', async () => {
@@ -223,6 +223,23 @@ test('refresh failure keeps the local cache (offline-safe)', async () => {
     assert.equal(TeamManager.getAllTeams('C01').map((t) => t.id).join(','), 'T001');
 });
 
+test('Start cannot count an empty offline query as a class with no teams', async () => {
+    const { TeamManager } = loadFresh({
+        localTeams: [{ id: 'T001', classId: 'C01', createdBy: TEACHER, isActive: true, members: [] }],
+    });
+    const query = {
+        where() { return this; },
+        async get(opts) {
+            if (opts && opts.source === 'server') throw new Error('unavailable');
+            return { docs: [], metadata: { fromCache: true } };
+        },
+    };
+    TeamManager._getDb = () => ({ collection: () => query });
+    const res = await TeamManager.refreshClassTeamsFromCloud('C01');
+    assert.equal(res.ok, false, 'Start cannot tell how many teams there are');
+    assert.equal(TeamManager.getAllTeams('C01').map((t) => t.id).join(','), 'T001');
+});
+
 test('syncTeamCounterFromCloud advances past the GLOBAL max across classes', async () => {
     // T007 is a colleague's team in another class: its doc is not this
     // teacher's to list, but every mint registers its T### in
@@ -243,4 +260,14 @@ test('PseudonymisedIds.bumpTeamCounterTo is monotonic', () => {
     PseudonymisedIds.bumpTeamCounterTo(3);        // must not lower it
     PseudonymisedIds.bumpTeamCounterTo('nope');   // garbage ignored
     assert.equal(PseudonymisedIds.mintTeamId('C01'), 'T006');
+});
+
+test('a new team whose reply got lost is saved once, under its first number', async () => {
+    const r = loadFresh();
+    const run = r.win.db.runTransaction;
+    r.win.db.runTransaction = async (f) => { await run(f); return run(f); };   // Firestore asks again
+    const made = r.TeamManager.createTeam({ classId: 'C01' });
+    assert.equal(await made.synced, true);
+    assert.deepEqual(r.cloud.map((t) => t.id), ['T001']);
+    assert.equal(r.TeamManager.getTeamByCode(made.code).id, 'T001');
 });

@@ -987,7 +987,8 @@
     }
 
     // ── base augmentation: hide it where the lively one takes its place ─────
-    var KEEP = { hotspot: true, data: true, gauge: true, val: true };
+    // (its `art` is the item's own look, not a mark on it: it stays).
+    var KEEP = { hotspot: true, data: true, gauge: true, val: true, art: true };
     function hideNode(n) {
         if (!n || typeof n !== 'object') return;
         if (Array.isArray(n)) { n.forEach(function (x) { hideNode(x && (x.g || x.el) ? (x.g || x.el) : x); }); return; }

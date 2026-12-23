@@ -66,7 +66,7 @@ async function mark({ failOn = null, failUsers = false, authUid = 'uid-1', dryRu
         ref: { update: async (data) => { requestUpdates.push(data); } },
     };
     const markWhere = async (collection) => {
-        if (collection === failOn) throw new Error('transient index error');
+        if (collection === failOn) throw Object.assign(new Error('transient index error'), { code: 14 });
         return 3;
     };
     // markRequest walks UID_KEYED through one parameterised marker now
@@ -75,7 +75,7 @@ async function mark({ failOn = null, failUsers = false, authUid = 'uid-1', dryRu
     // still the real one.
     const UID_KEYED = ['users', 'students'];
     const markUidDoc = async (collection) => {
-        if (failUsers && collection === 'users') throw new Error('users write denied');
+        if (failUsers && collection === 'users') throw Object.assign(new Error('users write denied'), { code: 7 });
         return 1;
     };
     const FieldValue = {
@@ -147,11 +147,11 @@ test('and the failure is recorded where an operator will see it', async () => {
     assert.ok(audit, 'an audit row must still be written');
     assert.equal(audit.data.phase, 'mark-failed');
     assert.equal(audit.data.failures.length, 1);
-    assert.match(audit.data.failures[0], /^events: transient index error/);
+    assert.equal(audit.data.failures[0], 'events: code 14');
     assert.equal(audit.opts.merge, true, 'merged, so a retry does not lose the history');
 
     const req = r.requestUpdates[0];
-    assert.match(req.lastError, /events: transient index error/);
+    assert.equal(req.lastError, 'events: code 14');
     assert.deepEqual(req.attempts, { __increment: 1 }, 'and the attempt is counted');
 });
 
@@ -171,7 +171,7 @@ test('a users-doc failure counts too', async () => {
     const r = await mark({ failUsers: true });
     assert.equal(r.advanced, false);
     const audit = r.auditWrites.find(w => w.name === 'erasureAudit');
-    assert.match(audit.data.failures.join(''), /^users: users write denied/);
+    assert.equal(audit.data.failures.join(''), 'users: code 7');
 });
 
 test('a request with no authUid and no matching claim still marks the pseudonym', async () => {

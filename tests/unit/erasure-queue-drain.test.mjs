@@ -48,7 +48,7 @@ function preserveSet() {
 
 // Load data-erasure.js for real. `addFails` makes every Firestore write throw,
 // which is what a rules denial looks like from the client.
-function loadErasure({ storage = {}, addFails = false, hasFirestore = true, currentUser = null } = {}) {
+function loadErasure({ storage = {}, addFails = false, hasFirestore = true, currentUser = null, beforeAdd } = {}) {
     const store = new Map(Object.entries(storage));
     const writes = [];
     const signIns = [];
@@ -67,6 +67,7 @@ function loadErasure({ storage = {}, addFails = false, hasFirestore = true, curr
     const firestore = () => ({
         collection: (name) => ({
             add: async (payload) => {
+                if (beforeAdd) await beforeAdd(payload);
                 if (addFails) throw new Error('PERMISSION_DENIED');
                 writes.push({ collection: name, payload });
                 return { id: 'req-' + writes.length };
@@ -131,6 +132,30 @@ test('drainQueue files what was queued and empties it', async () => {
     assert.equal(e.writes[0].payload.pseudonym, 'S001');
     assert.equal(e.writes[0].payload.source, 'client-drain-queue');
     assert.equal(e.queue().length, 0, 'the queue must be emptied');
+});
+
+test('a late acknowledgement keeps a withdrawal queued while the first one was sending', async () => {
+    let release;
+    const pending = new Promise(resolve => { release = resolve; });
+    const e = loadErasure({
+        currentUser: { uid: 'uid-2' },
+        storage: { [QUEUE_KEY]: JSON.stringify([{ pseudonym: 'S001', queuedAt: 'earlier' }]) },
+        beforeAdd(row) {
+            if (row.source === 'client-revoke-consent') throw new Error('offline');
+            return pending;
+        },
+    });
+    const sending = e.api.drainQueue();
+    const saved = await e.api.fileRequest({ pseudonym: 'S002', authUid: 'uid-2' });
+    assert.equal(saved.queued, true);
+    const later = e.queue()[1];
+    assert.equal(later.pseudonym, 'S002');
+    release();
+    await sending;
+    assert.deepEqual(e.queue(), [later]);
+    await e.api.drainQueue();
+    assert.deepEqual(e.writes.map(w => w.payload.pseudonym), ['S001', 'S002']);
+    assert.equal(e.queue().length, 0);
 });
 
 test('a still-failing drain keeps the item for the next attempt', async () => {

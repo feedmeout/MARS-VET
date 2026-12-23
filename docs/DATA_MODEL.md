@@ -41,7 +41,7 @@ Shared helpers at the top of `firestore.rules`:
 | `strUnder(data, field, max)` | 159 | null-tolerant string cap — `data.get(f,'').size()` errors on a present-but-null field and denies the whole write |
 | `ownerUidOk(data)` | 170 | the survey owner stamp: `teacherUid` absent, or a string of 1–128 characters |
 | `ownsResponseOrAdmin()` | 182 | survey read: the activated teacher named in `teacherUid`, or an admin; unstamped is admin-only |
-| `isValidPendingSubmission()` | 198 | the 14-field literal the Recorder writes |
+| `isValidPendingSubmission()` | 198 | the 14-field literal the Recorder writes, plus the lesson's `sessionId` |
 | `isValidTeamDraft()` | 233 | key-locked draft shape incl. `retractedAt` and a key-locked `teamMetrics` |
 | `isValidTeamDecision()` | 277 | key-locked decision shape (validates the merged result) |
 
@@ -383,6 +383,7 @@ The teacher-side live lesson: class code, scenario, shared clock, lock state.
 | `classCode` | string `MARS-XXXX` | the join code the teacher projects |
 | `className` | string | raw class name |
 | `classId` | string `C##` \| null | pseudonymised classroom id (C00 = Default Class sandbox) — the student's subscribe key |
+| `readyOnly` | optional boolean | A study lesson uses the original story. The class link carries this flag so the viewer can select the original before the team loads. |
 | `scenarioId` | string | scenario chosen: the week's, or a library extension scenario (`tourism-x1`, `hvac-refrigeration-x1`, outside the six-week sequence) the teacher picked |
 | `teacherId` | string uid \| `'unknown'` | owner; rules bind writes to it. Students copy it out as `teacherUid`, treating `'unknown'` as null |
 | `startTime` | ISO string | start |
@@ -490,7 +491,8 @@ The transactional 30 s team-undo window.
 - **Path**: `pendingSubmissions/{teamId}__{scenarioId}__loc{N}` —
   `_pendingDocIdFor` (`ar-app/js/session-lock.js`), so resubmits are idempotent.
 - **Writers** (student devices, possibly anonymous): Recorder confirm →
-  `writePendingSubmission` does a full `.set()` of the exact 14-field shape and refuses
+  `writePendingSubmission` does a full `.set()` of the exact 14-field shape, plus the
+  running lesson's `sessionId`, and refuses
   when consent is withdrawn; any teammate's Undo → a transactional **delete**
   (`undoSubmission`, which refuses a non-`pending` doc); the first device past the
   deadline → a commit transaction `update({status:'final', finalizedAt:
@@ -507,7 +509,9 @@ The transactional 30 s team-undo window.
   legacy channel any signed-in person may use), and the data's `teamId` must be the doc
   id's. Teachers read; a `get` checks the id's team, a `list` must filter by `teamId`.
   `create` must satisfy `isValidPendingSubmission()` **and**
-  `status == 'pending'`; `update` is either a full valid re-submit while the current doc
+  `status == 'pending'`, and a report that names its lesson must come from the role in
+  that lesson's seat record for the station (`currentReportWriter()`), so a send queued
+  before a handover cannot replace the new writer's; `update` is either a full valid re-submit while the current doc
   is **not** `final` (a finalised report can never be rewritten) or a control flip whose
   diff `hasOnly(['status','finalizedAt','finalizedBy'])` **and lands on** `'final'`;
   `delete` only while the stored `status` is not `'final'` (or the doc does not exist) —
@@ -518,6 +522,7 @@ The transactional 30 s team-undo window.
 | `teamId` | string | team channel (rules cap 256) |
 | `recorderStudentId` | string \| null \| deleted | submitter's id, removed at purge |
 | `submittedByRole` | string \| null | which **role** pressed Submit (lower-cased, ≤ 40 chars) |
+| `sessionId` | string, optional | the running lesson (`classSessions` id) |
 | `scenarioId` | string | scenario |
 | `locationIndex` | number | station index |
 | `responseText` | string | full rendered report (rules cap 50 000) |
@@ -538,8 +543,8 @@ The transactional 30 s team-undo window.
   `marsvetTeamChannelKey(teamId, teamCode)` → the teamId, else `'code_' + CODE`, else
   `'noteam'` (`ar-app/app.js` `marsvetTeamChannelKey`; id built in `_teamDraftIdFor`).
 - **Writers** (student devices): the Recorder's live typing → debounced `.set({teamId,
-  scenarioId, locationIndex, text, role:'recorder', updatedAt, fields?, checks?,
-  fieldCount?, checkCount?})` (`_publishDraft`; `fields`/`checks` mirror the
+  scenarioId, locationIndex, text, role:'recorder', updatedAt, sessionId?, fields?,
+  checks?, fieldCount?, checkCount?})` (`_publishDraft`; `fields`/`checks` mirror the
   structured template per input). On a successful submit the acting writer overwrites
   with the finalized shape adding `submitted:true, wordCount, integrationScore,
   submittedByRole, submittedAt, teamMetrics?` (`_syncTeamSubmission`) and keeping the
@@ -596,9 +601,10 @@ The transactional 30 s team-undo window.
 
 ### teamSeats
 
-- **Path**: `teamSeats/{teamId}__{scenarioId}` — `MARSVET_RecorderSeat.docId`
-  (`ar-app/js/recorder-seat.js`), one per team and scenario, from 7 Dec 2026 (seam
-  `RECORDER-SEAT`). Only a device with a team id takes part, and a device whose
+- **Path**: `teamSeats/{teamId}__{scenarioId}__{sessionId}` — `MARSVET_RecorderSeat.docId`
+  (`ar-app/js/recorder-seat.js`), one per team and scenario in a lesson (seam
+  `RECORDER-SEAT`). Without a lesson link the path ends at `{scenarioId}`.
+  Only a device with a team id takes part, and a device whose
   student is not in the research only reads it (`watchOnly`, seam
   `RECORDER-NOT-IN-RESEARCH`): no check-in, beat or seat.
 - **Fields**: `teamId`, `scenarioId`, `firstAt` (the scenario's first check-in),
@@ -848,8 +854,10 @@ The transactional 30 s team-undo window.
 
 - **Path**: `teacherClasses/{teacherUid}` — one doc per teacher; replaces the
   single-tenant `settings/classes`.
-- **Writer**: the hub's `saveClasses` — `set({classes: <stamped>, ownerUid, updatedAt})`;
-  a one-time legacy migration adds `migratedFromLegacy: true`. `classes` entries are
+- **Writer**: the hub's `saveClasses` writes `{classes, nextClassroomNum, ownerUid, updatedAt}`
+  in one transaction. The optional `nextClassroomNum` starts above the teacher's
+  existing C01–C89 ids and never decreases, even on deletion. The sandbox and
+  demo ids do not count. A one-time legacy migration adds `migratedFromLegacy: true`. `classes` entries are
   class objects `{name, week, isDefault?, specId (C##; Default Class pinned to C00),
   ownerUid, deliberationSeconds?, infoMode?, leaderboardWeights?, cefrLevel?, …}`.
   - `deliberationSeconds` (optional, integer 10–60): the class's discussion window
@@ -1035,11 +1043,11 @@ The transactional 30 s team-undo window.
 - **Path**: `paperProgress/{teacherUid}__{classId}` — owner-keyed. Legacy bare
   `{classId}` docs are adopted into the owned id on first load and never written again
   (`ar-app/hub.html` loader).
-- **Writer**: the hub Grading pane for PAPER classes, in a batch: a header
-  `set({classId, className, teacherUid, students: [S###…], updatedAt}, {merge:true})`
-  plus per-dirty-week field-path `update({'weeks.W#': {…}})`, so only edited weeks are
-  written (hub.html paper-progress save — `set()` treats dotted keys as literal names, `update()`
-  as paths).
+- **Writer**: in the Grading pane, `mcPpSave` reads the current book and merges
+  the header and edited weeks in one transaction. Each edited week keeps a row for
+  every student, including absences. Changes to different cells survive. If a
+  saved value and the teacher's entry both differ from the value originally
+  shown, the teacher confirms a replacement before the transaction retries.
 - **Readers**: the hub loader (`doc.get`), `leaderboard-system._fetchPaperTeamEntries`
   (`where('teacherUid','==',uid)`), the hub research export `fetchOwnedPaperProgress`,
   and `analytics/research-analytics-export.js`.
@@ -1166,7 +1174,8 @@ coded", never 0.
   admin-only); `create` by a signed-in caller (anonymous included), key-locked
   `hasOnly(['id','stationId','studentId','timestamp','selfSharedInfo','speakingAmount',
   'teamDiscussed','teacherUid'])` with string caps and `ownerUidOk`, two booleans and a
-  `speakingAmount` integer 1–5 (the form's radio buttons).
+  `speakingAmount` integer 1–5 (the form's radio buttons). A signed-in kiosk can
+  repeat the identical answer at its own document id after a lost acknowledgement.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -1596,7 +1605,7 @@ sweep over `marsvet-`, `marsvet_`, `marsvet:`, `mvet:`, `mvet_`, `mvet-`, `mars-
 
 | Key | Contents | Written by |
 |---|---|---|
-| `marsvet-active-class-session` | `{sessionId, classCode, scenarioId, className, teacherUid, joinedAt}` — the class-session link every `teacherUid` stamp resolves from (a kiosk answer tries `marsvet-classes-owner-uid` first) | `ar-app/js/session-join.js` |
+| `marsvet-active-class-session` | `{sessionId, classCode, scenarioId, className, teacherUid, joinedAt, readyOnly?}` — the class-session link every `teacherUid` stamp resolves from (a kiosk answer tries `marsvet-classes-owner-uid` first) | `ar-app/js/session-join.js` |
 | `marsvet-team` | team blob `{teamId, teamCode, classId, …}`, read by la-module, leaderboard and questionnaire | `ar-app/app.js` `saveTeamData` |
 | `marsvet-team-name` | team display name | `app.js` |
 | `marsvet-team-composition` | member map read by `TeamComposition.init()`; its only writer (`registerMember`) has no caller in the app, so the key is never written | `js/team-composition.js` |

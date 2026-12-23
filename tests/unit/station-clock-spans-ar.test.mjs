@@ -29,7 +29,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { appSource, method } from './source.mjs';
+import { appSource, loadMethod, method } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..', '..');
@@ -38,7 +38,7 @@ const APP = appSource();
 const KEY = 'marsvet-station-clock';
 
 /** An app carrying the four real clock methods over a stubbed localStorage. */
-function shell({ stored = null, scenarioId = 'hvac-refrigeration-01', locationIndex = 0 } = {}) {
+function shell({ stored = null, scenarioId = 'hvac-refrigeration-01', locationIndex = 0, clock = Date } = {}) {
     const store = new Map();
     if (stored) store.set(KEY, JSON.stringify(stored));
     const ctx = {
@@ -47,7 +47,7 @@ function shell({ stored = null, scenarioId = 'hvac-refrigeration-01', locationIn
             setItem: (k, v) => store.set(k, String(v)),
             removeItem: (k) => store.delete(k),
         },
-        JSON, Date, Math, Object, console: { warn() {}, log() {} },
+        JSON, Date: clock, Math, Object, console: { warn() {}, log() {} },
         MV_STATION_CLOCK_KEY: KEY,
         MV_STATION_CLOCK_MAX_AGE_MS: 4 * 60 * 60 * 1000,
     };
@@ -171,6 +171,37 @@ test('closing the station clears the record', () => {
                                 scenarioId: 'hvac-refrigeration-01' } });
     s.app._clearStationClock();
     assert.equal(s.stored(), null);
+});
+
+test('resuming a paused lesson leaves one visit and the full duration for the next arrival', () => {
+    let now = 100000;
+    const { app } = shell({ clock: { now: () => now } });
+    const events = [];
+    const window = {
+        LA: {
+            trackLocationVisit: i => events.push(['visit', i]),
+            trackLocationDuration: (i, seconds) => events.push(['duration', i, seconds])
+        },
+        i18nT: (_, fallback) => fallback
+    };
+    const document = { getElementById: () => ({ style: {} }) };
+    const location = { content: {} };
+    app.currentScenario.locations = [location, location];
+    Object.assign(app, {
+        renderCurrentLocation: loadMethod(APP, 'renderCurrentLocation', { window, document }),
+        _persistActiveScenario() {}, _armTeamShareSync() {}, _enterSeat() {}, _renderTrainingGuide() {},
+        _renderLocationScene() {}, getText() {}, _wrapVocabTargets() {}, renderKeyInformation() {},
+        renderInfoOverlay() {}, renderVocabulary() {}, _refreshLocationNav() {}, _renderLocationDots() {},
+        showRoleActions() {}
+    });
+    app.renderCurrentLocation();
+    now += 15000;
+    app.renderCurrentLocation(); // The teacher resumes, still at station 1.
+    assert.deepEqual(events, [['visit', 0]]);
+    now += 30000;
+    app.currentLocationIndex = 1;
+    app.renderCurrentLocation();
+    assert.deepEqual(events, [['visit', 0], ['duration', 0, 45], ['visit', 1]]);
 });
 
 // ── the wiring ───────────────────────────────────────────────────────────────

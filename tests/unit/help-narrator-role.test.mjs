@@ -63,7 +63,7 @@ test('case 1: the Help row says what the role definition says', () => {
 test('case 2: in Greek it is the student\'s own role-picker wording', () => {
     const help = entry(HUB_I18N, 'hub.help.role.narrator.d');
     const picker = entry(LOGIN, 'onboard.role.narrator');
-    assert.equal(picker.en, 'Narrator - Reads content aloud to team');
+    assert.equal(picker.en, 'Narrator - Reads aloud to the team');
     assert.equal(help.el, picker.el.split(' - ')[1]);
     assert.equal(help.el, 'Διαβάζει το περιεχόμενο φωναχτά στην ομάδα');
 });

@@ -110,6 +110,28 @@ test('a report a teammate\'s device committed goes to the Recorder\'s session it
     assert.equal(EVENTS[2].sessionId, 'sess_nav', 'the read events are not changed');
 });
 
+test('the Recorder sends 30 seconds after joining, the phone that commits runs three minutes slow', () => {
+    const rc = creditRealm();
+    const event = report({ timestamp: '2027-03-02T09:03:00Z' },
+        { recorderSubmittedAtMs: Date.parse('2027-03-02T09:05:30Z') });
+    const latest = [SESSIONS[0], SESSIONS[2]];
+    for (const sessions of [latest, SESSIONS]) {
+        const [credited] = rc.creditTeamReports([event], sessions);
+        assert.equal(credited.sessionId, 'sess_rec_b');
+        assert.equal(credited.participantId, 'S001');
+        assert.equal(credited.timestamp, event.timestamp);
+    }
+});
+
+test('a later session on the same story starts before the fast teammate logs the report', () => {
+    const rc = creditRealm();
+    const event = report({ timestamp: '2027-03-02T10:31:00Z' },
+        { recorderSubmittedAtMs: Date.parse('2027-03-02T10:27:30Z') });
+    const records = SESSIONS.map(session => ({ session, events: session === SESSIONS[0] ? [event] : [] }));
+    const result = rc.creditTeamReportRecords(records);
+    assert.equal(result.find(r => r.events.length).session.sessionId, 'sess_rec_b');
+});
+
 test('a report stays where it was logged when there is nothing to credit it to', () => {
     const RC = creditRealm();
     const stays = (ev, sessions = SESSIONS) => RC.creditTeamReports([ev], sessions)[0] === ev;

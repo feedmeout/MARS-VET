@@ -63,7 +63,8 @@
             ((data[subject] && data[subject].scenarios) || []).forEach(function (s) {
                 if (!s || !s.id || seen[s.id]) return;
                 seen[s.id] = true;
-                out.push(s);
+                var story = global.mcStoryForClass ? global.mcStoryForClass(s) : s;
+                if (story) out.push(story);
             });
         });
         return out;

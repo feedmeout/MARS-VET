@@ -96,6 +96,23 @@ test('a session without scenario_completion does NOT count as evidence', async (
     assert.equal(teams.length, 0);
 });
 
+test('Undo after the completion screen takes the story and its draft words out of Progress', () => {
+    const story = 'hvac-refrigeration-01';
+    const { LB, store } = loadLeaderboardWithStore({
+        la_sessions: ['s1'],
+        la_session_s1: sessionBlob({ sessionId: 's1', scenarioId: story, words: 4 }),
+        'marsvet-responses': { [story]: { [story + '-loc1']: 'two more' } },
+        'marsvet-completed-scenarios': [story]
+    });
+    assert.equal(LB.getLocalSessionMetrics(TEAM).length, 1);
+    // The Recorder can be away for Undo. Only the local completion list changes on return.
+    store.set('marsvet-completed-scenarios', '[]');
+    assert.equal(LB.getLocalSessionMetrics(TEAM).length, 0);
+    assert.equal(LB.hasTeamData(TEAM), false);
+    store.set('marsvet-completed-scenarios', JSON.stringify([story]));
+    assert.equal(LB.getLocalSessionMetrics(TEAM).length, 1);
+});
+
 test('per-session metrics read the persisted submission evidence', () => {
     const LB = loadLeaderboard({
         la_sessions: ['s1'],

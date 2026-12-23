@@ -29,6 +29,20 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 
 const PAGES = ['ar-app/student-login.html', 'ar-app/teacher-login.html'];
 
+test('both portals identify personal fields and distinguish the current password from a new one', () => {
+    const purpose = {
+        'login-email': 'username', 'login-password': 'current-password', 'reset-email': 'email',
+        'register-name': 'name', 'register-email': 'email', 'register-password': 'new-password',
+    };
+    for (const page of PAGES) {
+        const fields = read(page).match(/<input\b[^>]*>/g);
+        for (const [id, token] of Object.entries(purpose)) {
+            const field = fields.find(f => f.includes(`id="${id}"`));
+            assert.ok(field.includes(`autocomplete="${token}"`), page + ' ' + id);
+        }
+    }
+});
+
 /** Every <label> on a page, with its `for` if it has one. */
 function labels(src) {
     return [...src.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/g)].map(m => ({

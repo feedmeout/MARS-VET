@@ -5,11 +5,8 @@
  *
  * The customer's side of the documentation dispute (companion to technician_view):
  * the apartment overheats because the undersized / airflow-choked AC can't cope, and
- * the customer has built a consumer-protection case. The single physical heat element
- * is the apartment getting hot (window: 36°C outside, the flat won't cool) → `thermal`.
- * The rest are DOCUMENTS (diary, salesperson email, consumer-law printout, call log) —
- * genuine paper evidence, so the AR scan-reticle `mark` is the correct treatment
- * (animating an email/printout as heat/leak/etc. would be wrong, not "more effort").
+ * the customer has built a consumer-protection case. The five documents
+ * include the neighbour's statement beside the outdoor thermometer.
  *
  * `salesperson_email_promise` is the root — the binding written promise the legal
  * claim turns on. Anchors derived from the neutral target art (1200×800).
@@ -23,15 +20,13 @@
 
         // Background-art props the CTA/ring/chip placement passes must not
         // bury (scene coords, 1200×800).
-        // Living-room evidence: documents, devices and the NEIGHBOUR STATEMENT note
-        // (a non-fault prop) — exactly the "card covers the memo" case keepClear fixes.
         keepClear: [
-            { x: 33, y: 358, w: 120, h: 184 },   // CALL LOG phone (left stool)
-            { x: 280, y: 573, w: 184, h: 92 },   // TEMP DIARY note (coffee table)
-            { x: 563, y: 258, w: 194, h: 196 },  // GR CONSUMER LAW printout
-            { x: 793, y: 163, w: 152, h: 92 },   // NEIGHBOUR STATEMENT sticky note
-            { x: 963, y: 175, w: 230, h: 282 },  // window + OUTDOOR 36°C readout
-            { x: 883, y: 593, w: 238, h: 100 }   // EMAIL — SALESPERSON laptop
+            { x: 33, y: 358, w: 120, h: 202 },   // email on the phone
+            { x: 335, y: 575, w: 120, h: 80 },   // temperature diary
+            { x: 585, y: 259, w: 140, h: 192 },  // call log
+            { x: 790, y: 156, w: 155, h: 80 },   // neighbour's statement
+            { x: 963, y: 175, w: 230, h: 282 },  // window and outdoor thermometer
+            { x: 920, y: 507, w: 176, h: 174 }   // law printout on the desk
         ],
 
         // Lively clues (js/ar-lively.js; every station, seam LIVELY-ALL): a marker runs over the diary's
@@ -48,23 +43,27 @@
                         { x: 383, y: 624, w: 80, h: 10 }, { x: 383, y: 634, w: 80, h: 10 }
                     ]
                 },
-                // The email's three lines of promise, on the laptop.
+                // The three lines of the promise on the phone.
                 salesperson_email_promise: {
                     kind: 'highlight', base: 'hide', items: [
-                        { x: 990, y: 631, w: 92, h: 11 }, { x: 986.5, y: 643, w: 85, h: 11 }, { x: 984, y: 655, w: 82, h: 11 }
+                        { x: 79, y: 443, w: 65, h: 8 }, { x: 76, y: 451, w: 60, h: 8 }, { x: 75, y: 460, w: 58, h: 8 }
                     ]
                 },
-                // The two articles' headings (the printout is turned -2 degrees).
+                neighbor_heat_testimony: {
+                    kind: 'highlight', base: 'hide', items: [{ x: 848, y: 191, w: 103, h: 11, rotate: -4 }]
+                },
+                // Both articles and the fitness clause on the desk.
                 consumer_law_printout: {
                     kind: 'highlight', base: 'hide', items: [
-                        { x: 614, y: 310, w: 54, h: 12, rotate: -2 }, { x: 616.5, y: 388, w: 53, h: 12, rotate: -2 }
+                        { x: 958, y: 555, w: 54, h: 12, rotate: -2 }, { x: 970, y: 583, w: 76, h: 11, rotate: -2 },
+                        { x: 960.5, y: 633, w: 53, h: 12, rotate: -2 }
                     ]
                 },
-                // The call log's five "no reply" lines (the phone at 38, 358; lines 13 apart).
+                // The five unanswered calls on the printout.
                 service_call_history: {
                     kind: 'count', base: 'hide', badgeSide: 'left', items: [
-                        { x: 81, y: 419, w: 64, h: 7 }, { x: 81, y: 432, w: 64, h: 7 }, { x: 81, y: 445, w: 64, h: 7 },
-                        { x: 81, y: 458, w: 64, h: 7 }, { x: 81, y: 471, w: 64, h: 7 }
+                        { x: 646, y: 323, w: 64, h: 7 }, { x: 646, y: 336, w: 64, h: 7 }, { x: 646, y: 349, w: 64, h: 7 },
+                        { x: 646, y: 362, w: 64, h: 7 }, { x: 646, y: 375, w: 64, h: 7 }
                     ]
                 }
             }
@@ -90,24 +89,26 @@
             hole: { x: 995, y: 160, w: 190, h: 292, r: 0 },
             parts: [
                 { id: 'outside', section: '── Right window', children: [2, 3, 4, 5, 6], z: -900, behind: true, pad: 170, box: { x: 997, y: 162, w: 186, h: 288 } },
-                { id: 'glass', section: '── Right window', children: [7, 8], z: -430, box: { x: 993, y: 158, w: 201, h: 298 }, clues: ['neighbor_heat_testimony'] },
+                { id: 'glass', section: '── Right window', children: [7, 8], z: -430, box: { x: 993, y: 158, w: 201, h: 298 } },
                 { id: 'picture', section: 'Framed picture', z: -416, thick: 8, shadow: true, box: { x: 297, y: 203, w: 129, h: 102 } },
-                { id: 'testimony', section: 'Neighbour written testimony', z: -414, shadow: true, box: { x: 786, y: 156, w: 162, h: 81 } },
-                { id: 'printout', section: 'Consumer law printout', z: -412, shadow: true, box: { x: 576, y: 262, w: 173, h: 174 }, clues: ['consumer_law_printout'] },
+                { id: 'testimony', section: 'Neighbour written testimony', z: -414, shadow: true, box: { x: 786, y: 156, w: 162, h: 81 }, clues: ['neighbor_heat_testimony'] },
+                { id: 'calls', section: 'Call log printout', z: -412, shadow: true, box: { x: 585, y: 258, w: 140, h: 193 }, clues: ['service_call_history'] },
                 { id: 'ac', section: 'Indoor split AC on wall', z: -388, thick: 40, shadow: true, box: { x: 536, y: 176, w: 248, h: 68 } },
                 { id: 'sofa', section: '── Sofa + coffee table', base: 682, thick: 70, shadow: true, box: { x: 139, y: 475, w: 417, h: 209 } },
                 { id: 'plant', section: 'Potted plant between sofa and desk', base: 690, thick: 20, shadow: true, box: { x: 533, y: 490, w: 136, h: 193 } },
-                { id: 'side', section: '── Side table with the customer', base: 700, thick: 16, shadow: true, box: { x: 19, y: 355, w: 164, h: 347 }, clues: ['service_call_history'] },
+                { id: 'side', section: '── Side table with the customer', base: 700, thick: 16, shadow: true, box: { x: 19, y: 355, w: 164, h: 347 }, clues: ['salesperson_email_promise'] },
                 { id: 'table', section: 'Coffee table with the temperature diary', base: 720, thick: 24, shadow: true, box: { x: 293, y: 577, w: 206, h: 145 }, clues: ['customer_temp_diary'] },
-                { id: 'desk', section: '── Desk with the laptop', base: 782, thick: 20, shadow: true, box: { x: 885, y: 581, w: 234, h: 203 }, clues: ['salesperson_email_promise'] }
+                { id: 'desk', section: '── Desk with the laptop', base: 782, thick: 20, shadow: true, box: { x: 885, y: 581, w: 234, h: 203 } },
+                { id: 'printout', section: 'Consumer law printout', base: 786, shadow: true, box: { x: 919, y: 506, w: 176, h: 174 }, clues: ['consumer_law_printout'] }
             ]
         },
 
         visuals: {
             // Daily temperature diary propped on the coffee table — the customer's own record.
             customer_temp_diary: {
-                anim: 'mark', anchor: { x: 396, y: 650 }, status: 'info', order: 1,
-                mark: { w: 104, h: 74, text: { en: 'TEMP DIARY', el: 'ΗΜΕΡΟΛ. ΘΕΡΜΟΚΡ.' }, dy: -96 }, ringOff: { x: 180, y: -4 },
+                anim: 'mark', anchor: { x: 395, y: 615 }, status: 'info', order: 1,
+                mark: { w: 58, h: 38, text: { en: 'TEMP DIARY', el: 'ΗΜΕΡΟΛ. ΘΕΡΜΟΚΡ.' }, dy: 119 }, ringOff: { x: -145, y: 0 },
+                dataAt: { x: 405, y: 737 },
                 reading: { en: 'TEMP DIARY', el: 'ΗΜΕΡΟΛ. ΘΕΡΜΟΚΡ.' },
                 observed: { en: 'daily highs logged', el: 'καταγρ. καθημ. μέγιστα' },
                 expected: { en: 'within comfort range', el: 'εντός άνεσης' },
@@ -133,8 +134,9 @@
             },
             // Salesperson's written "will perfectly cool your 45 m²" email — the ROOT (binding promise).
             salesperson_email_promise: {
-                anim: 'mark', anchor: { x: 1002, y: 683 }, status: 'beacon', order: 2, root: true,
-                mark: { w: 118, h: 103, text: { en: 'BINDING PROMISE', el: 'ΓΡΑΠΤΗ ΔΕΣΜΕΥΣΗ' }, dy: -122 }, ringOff: { x: -152, y: -24 },
+                anim: 'mark', anchor: { x: 90, y: 445 }, status: 'beacon', order: 2, root: true,
+                mark: { w: 48, h: 36, text: { en: 'BINDING PROMISE', el: 'ΓΡΑΠΤΗ ΔΕΣΜΕΥΣΗ' }, dx: 179, dy: -134 }, ringOff: { x: 149, y: 0 },
+                dataAt: { x: 295, y: 208 },
                 reading: { en: 'PROMISE in writing', el: 'ΥΠΟΣΧΕΣΗ γραπτή' },
                 observed: { en: 'written cooling promise', el: 'γραπτή υπόσχεση ψύξης' },
                 expected: { en: 'matches what was sold', el: 'συμφωνεί με την πώληση' },
@@ -158,11 +160,11 @@
                     ]
                 }
             },
-            // Apartment heat — the summer city pours through the window glass → thermal heat-map
-            // centred on the window; readout chip rests on the sill, clear of the OUT module.
+            // The statement hangs beside the window showing the outside temperature.
             neighbor_heat_testimony: {
-                anim: 'thermal', anchor: { x: 1090, y: 306 }, status: 'danger', order: 3,
-                mark: { r: 120, text: { en: 'OUTDOOR 36°C · FLAT HOT', el: 'ΕΞΩ 36°C · ΜΕΣΑ ΖΕΣΤΗ' }, dy: 172 }, ringOff: { x: -156, y: 0 },
+                anim: 'mark', anchor: { x: 866, y: 197 }, status: 'danger', order: 3,
+                mark: { w: 78, h: 34, rotate: -4, text: { en: 'OUTDOOR 36°C · FLAT HOT', el: 'ΕΞΩ 36°C · ΜΕΣΑ ΖΕΣΤΗ' }, dx: -133, dy: -100 }, ringOff: { x: 0, y: 135 },
+                dataAt: { x: 447, y: 98 },
                 reading: { en: '36°C outside', el: '36°C έξω' },
                 observed: { en: 'flat stays hot', el: 'το διαμέρισμα ζεσταίνεται' },
                 expected: { en: 'cools to setpoint', el: 'ψύχεται ως τη ρύθμιση' },
@@ -186,11 +188,11 @@
                     ]
                 }
             },
-            // Greek consumer-law printout pinned below the AC — the legal basis. Chip below
-            // the sheet (never on its text), ring on the clear wall to its right.
+            // The printout rests on the desk.
             consumer_law_printout: {
-                anim: 'mark', anchor: { x: 660, y: 352 }, status: 'info', order: 4,
-                mark: { w: 86, h: 86, text: { en: 'ART. 534 / 540', el: 'ΑΡΘ. 534 / 540' }, dy: 112, rotate: -2 }, ringOff: { x: -160, y: 0 },
+                anim: 'mark', anchor: { x: 1007, y: 594 }, status: 'info', order: 4,
+                mark: { w: 86, h: 86, text: { en: 'ART. 534 / 540', el: 'ΑΡΘ. 534 / 540' }, dy: 150, rotate: -2 }, ringOff: { x: -185, y: 0 },
+                dataAt: { x: 869, y: 740 },
                 reading: { en: 'ART. 534 / 540', el: 'ΑΡΘ. 534 / 540' },
                 observed: { en: 'consumer-law articles cited', el: 'άρθρα προστ. καταναλωτή' },
                 expected: { en: 'legal basis on file', el: 'νομική βάση στο αρχείο' },
@@ -214,10 +216,11 @@
                     ]
                 }
             },
-            // Five unanswered service calls on the phone propped on the side table.
+            // Five unanswered service calls below the AC.
             service_call_history: {
-                anim: 'mark', anchor: { x: 101, y: 529 }, status: 'info', order: 5,
-                mark: { w: 83, h: 175, text: { en: '5 UNANSWERED', el: '5 ΑΝΑΠΑΝΤΗΤΕΣ' }, dy: -194 }, ringOff: { x: 98, y: -42 },
+                anim: 'mark', anchor: { x: 655, y: 355 }, status: 'info', order: 5,
+                mark: { w: 70, h: 96, text: { en: '5 UNANSWERED', el: '5 ΑΝΑΠΑΝΤΗΤΕΣ' }, dy: 158 }, ringOff: { x: -167, y: 0 },
+                dataAt: { x: 651, y: 516 },
                 reading: { en: '5 UNANSWERED', el: '5 ΑΝΑΠΑΝΤΗΤΕΣ' },
                 observed: { en: '5 calls, no reply', el: '5 κλήσεις, καμία απάντ.' },
                 expected: { en: 'calls answered', el: 'απαντημένες κλήσεις' },

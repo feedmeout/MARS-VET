@@ -124,7 +124,7 @@ test('the confirm names the scope, in both languages', () => {
     }
     const at = I18N.indexOf("'hub.mc.settings.condChangeConfirm'");
     const entry = I18N.slice(at, at + 900);
-    assert.match(entry, /\{n\} team\(s\)/, 'the teacher must be told how many teams move');
+    assert.match(entry, /Teams that will change condition: \{n\}/, 'the teacher must be told how many teams move');
     assert.match(entry, /\{to\}/, 'and which arm they move to');
 });
 

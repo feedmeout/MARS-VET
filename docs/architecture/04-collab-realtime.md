@@ -800,8 +800,12 @@ team's report and sends the team's answer at a decision. Until that day a
 teammate could take the seat with a link ("No Recorder in your team? …"); now the
 app hands it on by itself, and nothing on the screen asks the team to.
 
-- **The record.** One document per team and scenario,
-  `teamSeats/{team}__{scenarioId}`: `firstAt` (the scenario's first check-in),
+- **The record.** One document per team and scenario in a lesson,
+  `teamSeats/{team}__{scenarioId}__{sessionId}`. The station, report and AR view
+  read the same lesson ID from `marsvet-active-class-session`. Without a lesson
+  link the key ends at `{scenarioId}`. A pause keeps the record and a new lesson
+  starts one without changing the report or the old seat. Each document holds
+  `firstAt` (the scenario's first check-in),
   `beats.<role>` (each role's last check-in) and `seats.<station>` (the station's
   seat, once it has passed). The rules make every time the server's own.
 - **Check-ins.** Every device checks in when it opens a station page
@@ -1174,6 +1178,11 @@ the symmetric sharing gate reads. On top of that, per surface:
   it, the average, top score and health counts leave it out, and the CSV
   leaves its score cells empty. Before, it read 0% with a Warning.
 
+**CSV units.** The word count, balance and sharing columns hold the displayed
+component scores from 0 to 100. For example, 85 words in the 20 to 150 word
+band score 50%. The vocabulary column is the mean percentage across final
+station reports. Progress Delta is measured in percentage points.
+
 **What is recorded.** Every scored record carries `weights: {preset, wordCount,
 turnBalance, infoSharing, consensusBonus}` in whole points
 (`weightsRecord`), and `processTeamsForLeaderboard` copies the latest record's
@@ -1208,7 +1217,10 @@ where `total` is the preset's three weights (exactly the 0.85 the line used
 to hold, for the default) — with all three present the rescale is the identity.
 Without it the symmetric arm's composite was structurally capped at 75. A
 symmetric team is in a research arm and so always uses the default; the
-formula holds for any preset all the same.
+formula holds for any preset all the same. The breakdown and leaderboard
+CSV show the effective weights to two decimal places. For a shared brief the
+sharing score is blank in the CSV and its effective weight is zero. Stored
+`weights` still identify the preset before rescaling.
 
 `infoSharingMeasurable` is `_shareButtonShown(condition, events)`: false for
 the AR_SYMMETRIC arm, and false for any run whose `station_content_delivered`
@@ -1223,7 +1235,8 @@ LA-summary path (`normalizeMetrics`) all ask the same function.
 
 `compareStandings(a, b)` is the single comparator both the publisher
 and the student merge use: `provisional` (attendance-only paper entries) always
-rank below graded entries regardless of raw score.
+rank below graded entries regardless of raw score. Equal scores in the same
+category share a rank (1, 1, 3). The student window still uses adjacent rows.
 
 ### Data sources (`getAllTeams`)
 
@@ -1258,7 +1271,12 @@ throttled by `PUBLISH_THROTTLE_MS`
 (5 min), `demo_`-prefixed sessions filtered out, and paper-arm teams
 overlaid from the hub's `paperProgress` log (`_fetchPaperTeamEntries`;
 the `W0` training week is skipped, as `isPracticeScenario` skips the AR arm's)
-so an all-paper class still gets a snapshot. Document id `{teacherUid}__{class}`
+so an all-paper class still gets a snapshot. The mean uses percentage marks.
+For example, `8/10` contributes 80. A mark with no denominator is out of
+100. A missing or invalid mark stays out of the mean. The leaderboard CSV
+appends `Score Basis` (Composite, Writing grade or Participation). Paper teams
+have no app-only breakdown or health verdict. Participation counts attendance
+and station boxes and stays out of the class mean and top score. Document id `{teacherUid}__{class}`
 so teachers never clobber each other. `fetchPublishedClassTeams` reads
 it back scoped: student context matches by own-team presence; teacher context
 only among the owning teacher's documents, never cross-teacher by class name.
@@ -1302,7 +1320,7 @@ only among the owning teacher's documents, never cross-teacher by class name.
 | Team shares | `teamShares/{team}_{scen}_loc{N}` doc | `_armTeamShareSync` from `renderCurrentLocation`, re-keyed per station | previous station's unsub |
 | Team draft mirror | `teamDrafts/{draftId}` doc | `_subscribeTeamDraft`; re-pointed by the team-channel heal | `_unsubscribeTeamDraft` |
 | Team decision | `teamDecisions/{team}__{scen}__{decision}` doc | `decision-system.js _subscribeTeamDecision`, per decision | `_unsubscribeTeamDecision` |
-| Recorder's seat | `teamSeats/{team}__{scen}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new scenario, the scenario's screens left, page unload) |
+| Recorder's seat | `teamSeats/{team}__{scen}__{sessionId}` doc | `recorder-seat.js enter` with `listen`, from `app.js _enterSeat` (`showWritingTask`; the station page checks in without following) | `enter` without `listen`; `leave` (a new lesson or scenario, the scenario's screens left, page unload) |
 | Submit backstop | `classSessions/{adopted sessionId}` doc | `session-lock.js setupSessionListener`; re-pointed by `adoptSession` | replaced on re-subscribe |
 | Resume banner | `classSessions/{sessionId}` doc | `session-resume.js` init / `adoptSession` | Leave/Continue action; doc deleted |
 
@@ -1312,7 +1330,7 @@ Exactly one `onSnapshot` in the page itself — `teamShares/{...}`, re-keyed per
 station — plus the `classSessions/{linked sessionId}` watch inside
 `ar-app/js/ar-session-guard.js` and its localStorage clock poll, the
 `teamDecisions` follow inside `decision-system.js`, and the `teamSeats` follow
-inside `recorder-seat.js` (`enterSeat`, one record per scenario, from 7 Dec 2026). No
+inside `recorder-seat.js` (`enterSeat`, one record per scenario in a lesson). No
 roster, team or role listeners; the page reads the `marsvet-team` blob.
 
 ### Teacher hub (`ar-app/hub.html`)

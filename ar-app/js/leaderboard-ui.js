@@ -192,11 +192,10 @@ const LeaderboardUI = {
                 const name = this._esc(isMine
                     ? (team.teamName || team.teamId || '')
                     : anon[(others++) % anon.length]);
-                const score = Math.round(Number(team.compositeScore) || 0);
                 return `<div class="lb8-rank-row ${isMine ? 'lb8-rank-row--you' : ''}">
-                        <span class="lb8-rank-num">#${rank}</span>
+                        <span class="lb8-rank-num">${team.pending ? '–' : '#' + rank}</span>
                         <span class="lb8-rank-name">${name}${isMine ? this._t('leaderboard.you', ' (You)') : ''}</span>
-                        <span class="lb8-rank-score">${score}%</span>
+                        <span class="lb8-rank-score">${this._scoreLabel(team)}</span>
                     </div>`;
             }).join('');
             const range = this._t('leaderboard.standing.range', '(Teams {start}-{end} of {total})')
@@ -207,8 +206,16 @@ const LeaderboardUI = {
             </div>`;
         } catch (e) {
             console.error('[LeaderboardUI] renderClassStandings error:', e);
-            container.innerHTML = this._renderError(this._t('leaderboard.error.dashboard', 'Failed to load standings'));
+            container.innerHTML = this._renderError(this._t('leaderboard.error.dashboard', 'Failed to load dashboard'));
         }
+    },
+
+    _scoreLabel(team) {
+        if (team.pending) return this._t('leaderboard.pending', 'Pending');
+        const pct = Math.round(Number(team.compositeScore) || 0) + '%';
+        if (!team.paper) return pct;
+        return (team.provisional ? this._t('leaderboard.participation', 'Participation')
+            : this._t('leaderboard.writing', 'Writing')) + ' ' + pct;
     },
 
     _buildStudentView(data, achievements, prefs, options) {
@@ -231,6 +238,9 @@ const LeaderboardUI = {
 
         return `
             <div class="lb8-student">
+                ${currentTeam.pending ? this._renderEmpty(currentTeam.localAhead
+                    ? this._t('leaderboard.notYetCounted', 'Your newest work is not in the standings yet — your teacher publishes them after the lesson.')
+                    : this._t('leaderboard.pending', 'Pending')) : `
                 <!-- Score card -->
                 <div class="lb8-score-card">
                     <div class="lb8-score-ring">
@@ -245,12 +255,14 @@ const LeaderboardUI = {
                         </div>
                     </div>
                     <div class="lb8-score-info">
+                        ${currentTeam.sessionCount > 1 && delta != null ? `
                         <div class="lb8-trend lb8-trend--${trend.class}">
                             ${trend.symbol} ${delta >= 0 ? '+' : ''}${delta}% ${this._t('leaderboard.trend.fromLast', 'from last session')}
                         </div>
                         <div class="lb8-encouragement">
                             ${delta > 0 ? this._t('leaderboard.enc.up', 'Great improvement! Keep it up!') : delta < -5 ? this._t('leaderboard.enc.down', 'Every team has challenges. Focus on collaboration!') : this._t('leaderboard.enc.flat', 'Consistent performance! Push even higher!')}
                         </div>
+                        ` : ''}
                         <div class="lb8-done-stat" title="${this._t('leaderboard.done.title', 'Inspection experiences your team has completed')}">${this._t((currentTeam.sessionCount === 1) ? 'leaderboard.done.one' : 'leaderboard.done.other', (currentTeam.sessionCount === 1) ? '✓ {n} experience completed' : '✓ {n} experiences completed').replace('{n}', currentTeam.sessionCount || 0)}</div>
                         ${currentTeam.localAhead ? `
                         <div class="lb8-not-yet-counted">
@@ -268,7 +280,9 @@ const LeaderboardUI = {
                     <div class="lb8-metrics">
                         ${this._metricRow(this._t('leaderboard.metric.wordCount', 'Word Count'), currentTeam.breakdown?.wordCount, chips.wordCount)}
                         ${this._metricRow(this._t('leaderboard.metric.turnBalance', 'Turn Balance'), currentTeam.breakdown?.turnBalance, chips.turnBalance)}
-                        ${this._metricRow(this._t('leaderboard.metric.infoSharing', 'Info Sharing'), currentTeam.breakdown?.infoSharing, chips.infoSharing)}
+                        ${currentTeam.breakdown?.infoSharingMeasurable === false
+                            ? this._metricRawRow(this._t('leaderboard.metric.infoSharing', 'Info Sharing'), this._t('leaderboard.notScored', 'Not scored'))
+                            : this._metricRow(this._t('leaderboard.metric.infoSharing', 'Info Sharing'), currentTeam.breakdown?.infoSharing, chips.infoSharing)}
                         ${/* Consensus is a FLAT +15 bonus in the engine
                             (LeaderboardSystem.METRICS_WEIGHTS.consensusBonus),
                             not a weighted 15% component — the chip must say so. */''}
@@ -284,18 +298,19 @@ const LeaderboardUI = {
                     </div>
                 </div>
 
+                `}
                 <!-- Rankings (togglable) -->
                 ${prefs.showLeaderboard ? `
                     <div class="lb8-card">
                         <h4 class="lb8-card-title">${sampleOnly ? this._t('paper.standings.title', 'Class standings') : this._t('leaderboard.standing.title', 'Your Standing')} <span class="lb8-muted">${this._t('leaderboard.standing.range', '(Teams {start}-{end} of {total})').replace('{start}', visibleRange.start).replace('{end}', visibleRange.end).replace('{total}', totalTeams)}</span></h4>
                         <div class="lb8-rankings">
                             ${[{ ...currentTeam, displayName: currentTeam.teamName, isCurrentTeam: true }, ...adjacentTeams]
-                                .sort((a, b) => a.rank - b.rank)
+                                .sort((a, b) => (a.rank || Infinity) - (b.rank || Infinity))
                                 .map(team => `
                                     <div class="lb8-rank-row ${team.isCurrentTeam ? 'lb8-rank-row--you' : ''}">
-                                        <span class="lb8-rank-num">#${team.rank}</span>
+                                        <span class="lb8-rank-num">${team.pending ? '–' : '#' + team.rank}</span>
                                         <span class="lb8-rank-name">${this._esc(team.displayName)}${markYou(team) ? this._t('leaderboard.you', ' (You)') : ''}</span>
-                                        <span class="lb8-rank-score">${team.compositeScore}%</span>
+                                        <span class="lb8-rank-score">${this._scoreLabel(team)}</span>
                                     </div>
                                 `).join('')}
                         </div>
@@ -337,12 +352,13 @@ const LeaderboardUI = {
         const pts = (n) => Number.isInteger(n) && n >= 0 && n <= 100;
         const r = team && team.weights;
         const ok = r && pts(r.wordCount) && pts(r.turnBalance) && pts(r.infoSharing) && pts(r.consensusBonus);
-        const w = ok ? r : {
+        const recorded = ok ? r : {
             wordCount: Math.round(d.wordCount * 100),
             turnBalance: Math.round(d.turnBalance * 100),
             infoSharing: Math.round(d.infoSharing * 100),
             consensusBonus: d.consensusBonus
         };
+        const w = LeaderboardSystem.effectiveWeights(recorded, team?.breakdown);
         return {
             wordCount: w.wordCount + '%',
             turnBalance: w.turnBalance + '%',
@@ -371,6 +387,9 @@ const LeaderboardUI = {
      * its publish's) is a research team.
      */
     _scoringLine(teams, demoModeEnabled) {
+        if (teams?.length && teams.every(t => t.paper)) {
+            return this._t('leaderboard.paperScoring', 'The average and top score include only teams with writing grades. Participation counts attendance and stations completed.');
+        }
         const preset = demoModeEnabled ? 'default'
             : (LeaderboardSystem.presetId(LeaderboardSystem.classPreset) || 'default');
         const w = LeaderboardSystem.weightsRecord(preset);
@@ -399,6 +418,10 @@ const LeaderboardUI = {
         const armed = known.some(t => t.weights.preset === 'default' && boardPreset(t) !== 'default');
 
         let out = this._esc(line);
+        if ((teams || []).some(t => t.breakdown?.infoSharingMeasurable === false)) {
+            out += ' ' + this._esc(this._t('leaderboard.scoring.shared',
+                'For teams with a shared brief, the points for sharing go to word count and turn balance in proportion to their weights.'));
+        }
         if (older) {
             out += ' ' + this._esc(this._t('leaderboard.scoring.published',
                 'Standings last published with {published}; the next publish uses {preset}.')
@@ -529,8 +552,9 @@ const LeaderboardUI = {
         // A team with no finished run yet (LeaderboardSystem: pending) has no
         // score: it counts in none of the figures below, and its row says
         // so, rather than 0% and a health verdict.
-        const scored = teams.filter(t => t.pending !== true);
-        const healthyCount = scored.length - criticalAlerts.length - warningAlerts.length;
+        const scored = teams.filter(t => t.pending !== true && !t.provisional);
+        const assessed = scored.filter(t => !t.paper);
+        const healthyCount = assessed.length - criticalAlerts.length - warningAlerts.length;
         const avgScore = scored.length > 0 ? Math.round(scored.reduce((s, t) => s + t.compositeScore, 0) / scored.length) : 0;
         const topScore = scored.length > 0 ? Math.max(...scored.map(t => t.compositeScore || 0)) : 0;
         const loadingRuns = teams.reduce((n, t) => n + (t.loadingRuns || 0), 0);
@@ -550,7 +574,7 @@ const LeaderboardUI = {
                         ? `<span class="lb8-demo-label lb8-demo-label--on">${this._t('leaderboard.demo.modeLabel', 'Demo Mode')}</span>
                            <button class="lb8-btn-text" data-on-click="LeaderboardUI.refreshMockData()">${this._t('leaderboard.demo.refresh', 'Refresh')}</button>
                            ${platformDemo ? '' : `<button class="lb8-btn-text lb8-btn-text--danger" data-on-click="LeaderboardUI.disableDemoMode()">${this._t('leaderboard.demo.exit', 'Exit Demo')}</button>`}`
-                        : `<span class="lb8-demo-label">${teams.length > 0 ? this._t('leaderboard.demo.teamsCount', '{n} teams').replace('{n}', teams.length) : this._t('leaderboard.demo.noData', 'No data to show')}</span>
+                        : `<span class="lb8-demo-label">${teams.length > 0 ? (teams.length === 1 ? this._t('leaderboard.demo.oneTeam', '{n} team') : this._t('leaderboard.demo.teamsCount', '{n} teams')).replace('{n}', teams.length) : this._t('leaderboard.demo.noData', 'No data to show')}</span>
                            <button class="lb8-btn-text" data-on-click="LeaderboardUI.enableDemoMode()">${this._t('leaderboard.demo.enable', 'Demo')}</button>`
                     }
                     ${teams.length > 0 ? `<button class="lb8-btn-text" data-on-click="LeaderboardUI.exportCSV()">${this._t('leaderboard.demo.exportCsv', 'Export CSV')}</button>` : ''}
@@ -565,7 +589,7 @@ const LeaderboardUI = {
                      scored or counted Done yet (LeaderboardSystem.
                      _aggregateTeamsFromSessions); say so, rather than let the
                      Done column look short. -->
-                ${loadingRuns > 0 ? `<p class="lb8-scoring" role="status">${this._t('leaderboard.loading.runs', 'Still loading {n} earlier team sessions on your device: they are not in the scores or the Done column yet, and load a few lessons at a time each time the hub is opened.').replace('{n}', loadingRuns)}</p>` : ''}
+                ${loadingRuns > 0 ? `<p class="lb8-scoring" role="status">${this._t('leaderboard.loading.runs', 'Earlier team sessions still to load: {n}. Scores and the Done column exclude them for now. Each time you open the hub, a few more lessons load on your device.').replace('{n}', loadingRuns)}</p>` : ''}
 
                 ${teams.length === 0 ? `
                     <div class="lb8-empty-box">
@@ -577,23 +601,23 @@ const LeaderboardUI = {
                          still reads at a glance. -->
                     <div class="lb8-quick-stats">
                         <div class="lb8-qstat lb8-qstat--blue">
-                            <span class="lb8-qstat-num">${avgScore}%</span>
+                            <span class="lb8-qstat-num">${scored.length ? avgScore + '%' : '–'}</span>
                             <span class="lb8-qstat-label">${this._t('leaderboard.stat.avgScore', 'Avg Score')}</span>
                         </div>
                         <div class="lb8-qstat lb8-qstat--purple">
-                            <span class="lb8-qstat-num">${topScore}%</span>
+                            <span class="lb8-qstat-num">${scored.length ? topScore + '%' : '–'}</span>
                             <span class="lb8-qstat-label">${this._t('leaderboard.stat.topScore', 'Top Score')}</span>
                         </div>
                         <div class="lb8-qstat lb8-qstat--green">
-                            <span class="lb8-qstat-num">${healthyCount}</span>
+                            <span class="lb8-qstat-num">${assessed.length ? healthyCount : '–'}</span>
                             <span class="lb8-qstat-label">${this._t('leaderboard.stat.healthy', 'Healthy')}</span>
                         </div>
                         <div class="lb8-qstat lb8-qstat--amber">
-                            <span class="lb8-qstat-num">${warningAlerts.length}</span>
+                            <span class="lb8-qstat-num">${assessed.length ? warningAlerts.length : '–'}</span>
                             <span class="lb8-qstat-label">${this._t('leaderboard.stat.warning', 'Warning')}</span>
                         </div>
                         <div class="lb8-qstat lb8-qstat--red">
-                            <span class="lb8-qstat-num">${criticalAlerts.length}</span>
+                            <span class="lb8-qstat-num">${assessed.length ? criticalAlerts.length : '–'}</span>
                             <span class="lb8-qstat-label">${this._t('leaderboard.stat.critical', 'Critical')}</span>
                         </div>
                     </div>
@@ -619,6 +643,13 @@ const LeaderboardUI = {
                             <tbody>
                                 ${teams.map(team => {
                                     if (team.pending === true) return this._pendingTeacherRow(team);
+                                    if (team.paper) return `
+                                        <tr class="lb8-row">
+                                            <td class="lb8-td-rank">${team.rank}</td>
+                                            <td class="lb8-td-name">${this._esc(team.teamName)}</td>
+                                            <td>${this._scoreLabel(team)}</td>
+                                            <td colspan="6">–</td>
+                                        </tr>`;
                                     const trend = LeaderboardSystem.getTrendIndicator(team.progressDelta);
                                     const alert = alerts.find(a => a.teamId === team.teamId);
                                     const health = alert ? alert.alertLevel : 'ok';
@@ -646,8 +677,10 @@ const LeaderboardUI = {
                                             <td class="lb8-td-done">${team.sessionCount || 0}</td>
                                             <td><span class="lb8-mini-bar lb8-mini-bar--indigo"><span class="lb8-mini-fill lb8-mini-fill--indigo" style="width:${wc}%"></span></span> ${wc}%</td>
                                             <td><span class="lb8-mini-bar lb8-mini-bar--green"><span class="lb8-mini-fill lb8-mini-fill--green" style="width:${tb}%"></span></span> ${tb}%</td>
-                                            <td><span class="lb8-mini-bar lb8-mini-bar--purple"><span class="lb8-mini-fill lb8-mini-fill--purple" style="width:${is}%"></span></span> ${is}%</td>
-                                            <td><span class="lb8-trend-chip lb8-trend-chip--${trend.class}">${trend.symbol} ${sign}${delta}%</span></td>
+                                            <td>${team.breakdown.infoSharingMeasurable === false
+                                                ? this._t('leaderboard.notScored', 'Not scored')
+                                                : `<span class="lb8-mini-bar lb8-mini-bar--purple"><span class="lb8-mini-fill lb8-mini-fill--purple" style="width:${is}%"></span></span> ${is}%`}</td>
+                                            <td>${team.sessionCount > 1 && delta != null ? `<span class="lb8-trend-chip lb8-trend-chip--${trend.class}">${trend.symbol} ${sign}${delta}%</span>` : '–'}</td>
                                             <td>
                                                 <span class="lb8-health-badge lb8-health-badge--${health}">
                                                     <span class="lb8-health-dot"></span>
@@ -904,7 +937,7 @@ const LeaderboardUI = {
     _generateHighlights(metrics) {
         const highlights = [];
         if (metrics.breakdown.turnBalance >= 80)
-            highlights.push(`<div class="lb-highlight good">${this._t('leaderboard.hl.teamwork', 'Excellent teamwork - everyone contributed equally!')}</div>`);
+            highlights.push(`<div class="lb-highlight good">${this._t('leaderboard.hl.teamwork', 'Great teamwork! You shared the work well.')}</div>`);
         if (metrics.breakdown.infoSharing >= 80)
             highlights.push(`<div class="lb-highlight good">${this._t('leaderboard.hl.sharing', 'Great information sharing between team members!')}</div>`);
         if (metrics.breakdown.consensusReached)
@@ -912,7 +945,7 @@ const LeaderboardUI = {
         if (metrics.breakdown.turnBalance < 60)
             highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipRoles', 'Tip: Try rotating roles next time for more balanced participation.')}</div>`);
         if (metrics.breakdown.infoSharing < 60)
-            highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipShare', 'Tip: Remember to share your unique information with teammates!')}</div>`);
+            highlights.push(`<div class="lb-highlight tip">${this._t('leaderboard.hl.tipShare', 'Tip: Tell your teammates what you found!')}</div>`);
         return highlights.join('') || `<div class="lb-highlight good">${this._t('leaderboard.hl.default', 'Good session! Keep practicing together.')}</div>`;
     },
 

@@ -40,6 +40,293 @@ const SCENES = (() => {
 const story = (id) => Object.values(DATA).flatMap((e) => e.scenarios || []).find((s) => s.id === id);
 const scene = (id, loc) => SCENES[id][loc];
 const picture = (id, loc) => read(story(id).locations[loc].sceneImage);
+
+function ring(v) {
+    const off = v.ringOff || { x: 0, y: 0 };
+    return { x: v.anchor.x + off.x, y: v.anchor.y + off.y };
+}
+
+const cooler = scene('hvac-refrigeration-01', 0);
+
+test('the freezer floor reaches the door and both ice-cream tubs bulge', () => {
+    const room = scene('hvac-refrigeration-02', 0);
+    const pool = room.depth.parts.find((part) => part.id === 'puddle').box;
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-02', 0)]) {
+        const door = /<rect id="freezer-door" x="(\d+)" y="(\d+)" width="\d+" height="(\d+)"/.exec(art);
+        assert.ok(door && Math.abs(+door[1] - pool.x - pool.w) < 70);
+        assert.equal(+door[2] + +door[3], room.depth.wall.y);
+        for (const colour of ['#e9dcc4', '#e7d3c0']) {
+            const tub = art.split('\n').find((line) => line.includes('<path') && line.includes('fill="' + colour + '"'));
+            assert.ok(tub, 'the tub has curved sides');
+            const [left, , l, , , , right, r] = tub.split('"')[1].match(/\d+/g).map(Number);
+            assert.ok(l < left && r > right, 'both sides bow out');
+        }
+    }
+});
+
+test('the freezer inventory number clears the thermometer and sits beside the tubs', () => {
+    const v = scene('hvac-refrigeration-02', 0).visuals;
+    const stock = ring(v.thawed_inventory_damage);
+    const temp = ring(v.freezer_temp_critical);
+    const coil = ring(v.dry_evaporator_coils);
+    const water = ring(v.floor_water_evidence);
+    assert.ok(Math.hypot(stock.x - temp.x, stock.y - temp.y) > 160, 'separate phone tap targets');
+    assert.ok(stock.x - 46 > 740 && stock.x + 46 < 840 && stock.y > 394 && stock.y < 500);
+    assert.ok(coil.x - 62 > 454 && temp.x - coil.x > 160);
+    const log = ring(v.alarm_timeline_placard);
+    assert.ok(log.x + 62 < 176 && log.y + 62 < 273, 'above the log and left of the coil');
+    assert.ok(water.x - 46 > 786 && Math.abs(water.y - 683) < 30, 'beside the water at the door');
+    const { anchor, mark } = v.floor_water_evidence;
+    assert.ok(anchor.y - mark.h > 630 && anchor.y + mark.h > 705, 'reticle surrounds the pool below the meat');
+});
+
+test('the oil drop starts at the crankcase sight glass under the lockout tag', () => {
+    const room = scene('hvac-refrigeration-02', 1);
+    const oil = room.visuals.low_oil_sight_glass;
+    const owner = room.depth.parts.find((part) => (part.clues || []).includes('low_oil_sight_glass'));
+    assert.equal(owner.id, 'compressor');
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-02', 1)]) {
+        const glass = /Main compressor[\s\S]*?translate\((\d+),(\d+)\)[\s\S]*?oil sight glass on crankcase[\s\S]*?<circle cx="(\d+)" cy="(\d+)"/.exec(art);
+        assert.equal(oil.anchor.x, +glass[1] + +glass[3]);
+        assert.equal(oil.anchor.y, +glass[2] + +glass[4]);
+    }
+    assert.ok(ring(oil).x - 62 > 772 && ring(oil).y > 606, 'number beside the glass, off the tag');
+    assert.ok(oil.anchor.x + oil.mark.dx > 900 && oil.anchor.y + oil.mark.dy > 700);
+});
+
+test('the machinery room numbers clear the code, K2 and the service label', () => {
+    const { error_code_e07: code, burnt_contactor: k2, maintenance_log_overdue: log } = scene('hvac-refrigeration-02', 1).visuals;
+    assert.ok(code.anchor.y + code.mark.dy + 32 < 320 && ring(code).x - 62 > 316);
+    assert.ok(k2.anchor.y + k2.mark.dy + 95 < ring(k2).y && ring(k2).y + 62 < 320);
+    const label = log.anchor.y + log.mark.dy;
+    assert.ok(label - 32 > 484 && ring(log).y - 46 > label + 20);
+});
+
+test('the call excerpt is on the tablet alongside the signed record', () => {
+    const room = scene('hvac-refrigeration-03', 0);
+    const rec = room.visuals.phone_recording_excerpt;
+    const wave = room.lively.visuals.phone_recording_excerpt;
+    const tablet = room.depth.parts.find((part) => part.id === 'tablet');
+    assert.ok(tablet.clues.includes('phone_recording_excerpt'));
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-03', 0)]) {
+        const panel = art.slice(art.indexOf('COMMISSIONING FORM'), art.indexOf('LIMITATIONS CHECKLIST'));
+        assert.match(panel, /id="call-excerpt"/);
+    }
+    const paper = picture('hvac-refrigeration-03', 0);
+    assert.match(paper.slice(paper.indexOf('COMMISSIONING FORM'), paper.indexOf('LIMITATIONS CHECKLIST')), /perfect cooling[\s\S]*within capacity/);
+    assert.ok(rec.anchor.x - rec.mark.w > 235 && rec.anchor.x + rec.mark.w < 320);
+    assert.ok(wave.rec.x > 240 && wave.rec.x < 310 && wave.rec.y > 630 && wave.rec.y < 720);
+    assert.ok(wave.x >= 318 && wave.dir === 0 && wave.x + wave.r < ring(rec).x - 46);
+    const signed = room.visuals.tech_install_records;
+    assert.ok(signed.anchor.x + signed.mark.w < rec.anchor.x - rec.mark.w);
+    assert.ok(ring(signed).y + 62 < 560 && ring(signed).x < 230);
+});
+
+test('the prompt of a document names the thing that holds it on the picture', () => {
+    // Words and pictures were once corrected towards each other, and passed.
+    const named = {
+        'hvac-refrigeration-02': { compressor_unit: { low_oil_sight_glass: ['crankcase', 'κάρτερ'] } },
+        'hvac-refrigeration-03': {
+            technician_view: { tech_install_records: ['tablet', 'tablet'], phone_recording_excerpt: ['tablet', 'tablet'], blank_limitation_fields: ['wall', 'τοίχο'] },
+            customer_view: { customer_temp_diary: ['coffee table', 'τραπεζάκι'], salesperson_email_promise: ['phone', 'κινητό'],
+                consumer_law_printout: ['desk', 'γραφείο'], service_call_history: ['printout', 'εκτύπωση'] }
+        }
+    };
+    for (const [id, stations] of Object.entries(named)) {
+        const { locations } = story(id);
+        for (const [station, clues] of Object.entries(stations)) {
+            const { hotspots } = locations.find((l) => l.id === station).content;
+            for (const [clue, [en, el]] of Object.entries(clues)) {
+                const { observationPrompt } = hotspots.find((h) => h.id === clue);
+                assert.ok(observationPrompt.en.includes(en), clue + ': ' + observationPrompt.en);
+                assert.ok(observationPrompt.el.includes(el), clue + ': ' + observationPrompt.el);
+            }
+        }
+    }
+});
+
+test('the customer evidence belongs to the device or sheet that the card names', () => {
+    const room = scene('hvac-refrigeration-03', 1);
+    const owners = { customer_temp_diary: 'table', salesperson_email_promise: 'side', neighbor_heat_testimony: 'testimony',
+        consumer_law_printout: 'printout', service_call_history: 'calls' };
+    for (const [clue, id] of Object.entries(owners)) {
+        const part = room.depth.parts.find((p) => p.id === id);
+        assert.ok(part && part.clues.includes(clue), clue);
+    }
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-03', 1)]) {
+        const phone = art.slice(art.indexOf('translate(38,358)'), art.indexOf('Desk with the laptop'));
+        assert.match(phone, /EMAIL — SALESPERSON[\s\S]*perfectly cool your/);
+        assert.doesNotMatch(phone, /CALL LOG/);
+        const law = /Consumer law printout[^>]+>\s*<g transform="translate\((\d+),(\d+)\)"/.exec(art);
+        assert.ok(law && +law[1] >= 888 && +law[1] + 160 < 1116 && Math.abs(+law[2] + 160 - 676) < 3);
+        assert.equal((art.match(/no reply<\/text>/g) || []).length, 5);
+    }
+});
+
+test('the diary number and frame sit with the four entries, and the five counts follow the printout', () => {
+    const room = scene('hvac-refrigeration-03', 1);
+    const diary = room.visuals.customer_temp_diary;
+    assert.ok(ring(diary).x + 62 < 340 && ring(diary).y > 580 && ring(diary).y < 652);
+    assert.ok(diary.anchor.y + diary.mark.h <= 660 && diary.anchor.y - diary.mark.h <= 580);
+    const live = room.lively.visuals;
+    assert.deepEqual(Array.from(live.service_call_history.items, (line) => [line.x, line.y]),
+        [323, 336, 349, 362, 375].map((y) => [646, y]));
+    for (const line of live.salesperson_email_promise.items) assert.ok(line.x < 140 && line.y > 420 && line.y < 480);
+    assert.ok(live.consumer_law_printout.items.some((line) => Math.abs(line.y - 585) < 5 && line.x > 930), 'fitness clause');
+    assert.ok(live.neighbor_heat_testimony.items[0].x > 790 && live.neighbor_heat_testimony.items[0].x < 940);
+});
+
+test('the rooftop reticles match the empty breaker and the bend, with the stock number above the cylinder', () => {
+    const roof = scene('hvac-refrigeration-04', 0);
+    for (const id of ['hvac04_odu2_breaker_wait', 'hvac04_odu3_bend_hazard']) {
+        const { anchor, mark } = roof.visuals[id];
+        const slot = roof.lively.visuals[id];
+        assert.ok(Math.abs(anchor.x - slot.x - slot.w / 2) <= 5, id);
+        assert.ok(anchor.y - mark.h <= slot.y && anchor.y + mark.h >= slot.y + slot.h, id);
+        assert.ok(mark.w >= slot.w / 2 && mark.w < 50 && mark.h < 45, id);
+    }
+    const bend = ring(roof.visuals.hvac04_odu3_bend_hazard);
+    assert.ok(bend.x - 64 > 948 && bend.x < 1090 && bend.y < 330 && bend.y > 260);
+    const stock = ring(roof.visuals.hvac04_materials_low);
+    assert.ok(stock.x > 375 && stock.x < 430 && stock.y > 500 && stock.y + 64 < 608);
+});
+
+test('the hotel drip lands inside the tray and the tool and door numbers leave the evidence clear', () => {
+    const v = scene('hvac-refrigeration-04', 1).visuals;
+    const tray = v.hvac04_room105_drain;
+    assert.ok(tray.anchor.y + tray.mark.fall * tray.mark.dir >= 664 && tray.anchor.y + tray.mark.fall * tray.mark.dir <= 669);
+    assert.ok(ring(tray).x - 64 > 270 && ring(tray).x < 430);
+    const fittings = ring(v.hvac04_room207_parts);
+    assert.ok(fittings.y + 64 < 280 && fittings.y > 190 && fittings.x - 64 > 814 && fittings.x < 930);
+    const floor = ring(v.hvac04_floor3_available);
+    assert.ok(floor.y - 64 > 400 && floor.y < 525 && floor.x > 950);
+    const tools = v.hvac04_tools_location;
+    assert.ok(tools.anchor.x + tools.mark.dx > 360 && tools.anchor.y + tools.mark.dy > 704);
+});
+
+test('the valve number stays by the body and the restaurant instruments leave their scales and targets visible', () => {
+    const v = scene('hvac-refrigeration-05', 0).visuals;
+    const valve = ring(v.hvac05_tev_stuck_closed);
+    const dial = ring(v.hvac05_suction_pressure_low);
+    const panel = ring(v.hvac05_temp_climbing);
+    assert.ok(valve.x + 64 < 465 && valve.x > 340 && valve.y > 260 && valve.y < 365);
+    assert.ok(dial.x > 160 && dial.x < 275 && dial.y + 64 < 410);
+    assert.ok(valve.x - dial.x > 136);
+    assert.ok(panel.x > 790 && panel.x + 64 < 940 && panel.y > 185 && panel.y < 285);
+});
+
+test('the repair numbers identify the monitor, hot compressor, form and contract separately', () => {
+    const v = scene('hvac-refrigeration-05', 1).visuals;
+    const product = ring(v.hvac05_product_temp_12c);
+    const motor = ring(v.hvac05_compressor_strain);
+    const form = ring(v.hvac05_service_report_blank);
+    const contract = ring(v.hvac05_catering_contract);
+    const flag = v.hvac05_inspector_prior_flag;
+    const touch = 40 * 1200 / (390 * 0.94);
+    assert.ok(Math.max(Math.abs(product.x - motor.x), Math.abs(product.y - motor.y)) > touch, 'separate 40 px tap areas');
+    assert.ok(product.x < 720 && product.x > 640 && product.y > 190 && product.y < 325);
+    assert.ok(motor.x > 750 && motor.x < 848 && motor.y > 450 && motor.y < 600);
+    assert.ok(form.x > 445 && form.x < 715 && form.y + 64 < 580 && form.y > 439);
+    assert.ok(contract.x > 75 && contract.x < 220 && contract.y + 64 < 500);
+    assert.ok(flag.anchor.y + flag.mark.dy < 150);
+});
+
+test('the server room numbers distinguish the two ceiling notices from the tray', () => {
+    const v = scene('hvac-refrigeration-06', 0).visuals;
+    const map = v.hvac06_cfd_thermal_data;
+    assert.ok(map.anchor.y + map.mark.r < 705 && map.anchor.y + map.mark.dy > 745);
+    for (const notice of [v.hvac06_pue_penalty_clause, v.hvac06_ceiling_load_rating]) {
+        const pos = ring(notice);
+        assert.ok(pos.y + 62 < 195 && Math.abs(600 - pos.x) < 225);
+        assert.ok(notice.anchor.y + notice.mark.dy > 260, 'show the penalty and the load above the labels');
+    }
+});
+
+test('the electrical room keeps the heat map inside the monitor and the budget visible', () => {
+    const v = scene('hvac-refrigeration-06', 1).visuals;
+    const screen = v.hvac06_duct_modification_results;
+    const water = v.hvac06_pipe_route_conflict;
+    const mail = v.hvac06_budget_cap_email;
+    const radius = screen.mark.r * 1.06;
+    assert.ok(screen.anchor.y - radius > 567 && screen.anchor.y + radius < 680);
+    assert.ok(mail.anchor.y + mail.mark.dy < 510 && ring(mail).y < 480);
+    assert.ok(water.anchor.y + water.mark.dy > 388);
+    assert.ok(ring(v.hvac06_hybrid_pue_projection).x - 62 > 310);
+    assert.ok(ring(v.hvac06_parallel_schedule).x + 62 < 850);
+});
+
+test('the electrical room day scale, bars and live measure agree on 3.5 days', () => {
+    const id = 'hvac-refrigeration-06';
+    const entry = scene(id, 1);
+    const line = entry.lively.visuals.hvac06_parallel_schedule;
+    for (const art of [read(entry.targetImg), picture(id, 1)]) {
+        const chart = art.split('PARALLEL SCHEDULE')[1].split('<!-- Main switchgear')[0];
+        const ticks = [...chart.matchAll(/<line x1="(\d+)" y1="26"/g)].map((m) => Number(m[1]));
+        const day = ticks[1] - ticks[0];
+        const bars = [...chart.matchAll(/<rect x="(\d+)" y="\d+" width="(\d+)" height="8"/g)];
+        assert.equal(Number(bars[0][2]), day, 'raise the ducts in one day');
+        assert.equal(bars.reduce((sum, m) => sum + Number(m[2]), 0), 5 * day, 'five days in sequence');
+        assert.equal(line.x1, 860 + ticks[0]);
+        assert.equal(line.x2, 860 + Math.max(...bars.map((m) => Number(m[1]) + Number(m[2]))));
+        assert.equal(line.x2 - line.x1, 3.5 * day);
+    }
+});
+
+test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
+    const items = scene('hvac-refrigeration-01', 1).visuals;
+    const inlet = ring(items.blocked_air_intake);
+    const record = ring(items.service_history_gap);
+    const pressure = ring(items.elevated_high_pressure);
+    const drum = ring(items.laboured_compressor);
+    const card = items.service_history_gap;
+    assert.ok(drum.x + 62 < 158 && drum.y > 646 && drum.y < 710);
+    assert.ok(card.anchor.x + card.mark.dx + 200 < 940 && card.anchor.y + card.mark.dy < 765);
+    assert.ok(inlet.x - 62 > 337 && inlet.x < 480 && inlet.y + 62 < 680);
+    assert.ok(record.x > 940 && record.x < 1120 && record.y + 62 < 667);
+    assert.ok(pressure.x > 800 && pressure.x < 920 && pressure.y + 62 < 507);
+});
+
+test('the thermometer number clears the display above the cartons on a phone', () => {
+    const display = cooler.depth.parts.find((p) => p.id === 'display').box;
+    const n = ring(cooler.visuals.temp_display_warning);
+    assert.ok(n.x > display.x && n.x < display.x + display.w && n.y + 62 < display.y);
+});
+
+test('the cooler puddle and its ripple sit at the foot of the door', () => {
+    const door = cooler.depth.parts.find((p) => p.id === 'door').box;
+    const a = cooler.visuals.door_propping_evidence.anchor;
+    const ripple = cooler.lively.visuals.door_propping_evidence;
+    assert.ok(a.x - 60 >= door.x && a.x + 60 <= door.x + door.w && a.y >= cooler.depth.wall.y);
+    assert.deepEqual([ripple.x, ripple.y], [a.x, a.y + 22], 'centre of the water ellipse');
+});
+
+test('neither door number hides the cracked section of the cooler seal', () => {
+    const seal = ring(cooler.visuals.worn_door_gasket);
+    const water = ring(cooler.visuals.door_propping_evidence);
+    assert.ok(seal.y + 62 < 660 && water.x + 62 < 180, 'the crack starts at (180, 660)');
+    assert.ok(Math.hypot(water.x - seal.x, water.y - seal.y) > 125);
+});
+
+test('the Ministry plant stands by a window and the licence number stays off the glass', () => {
+    const id = 'week0-ministry-01', office = scene(id, 0);
+    const plant = office.depth.parts.find((p) => p.id === 'plant').box;
+    const frame = ring(office.visuals.licence_wall);
+    const clipboard = ring(office.visuals.inspectors_clipboard);
+    assert.ok(Math.hypot(frame.x - clipboard.x, frame.y - clipboard.y) > 40 * 1200 / 390, 'separate phone targets');
+    for (const art of [picture(id, 0), read(office.targetImg)]) {
+        const panes = [...art.matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"[^>]*fill="url\(#co-window\)"/g)];
+        assert.ok(panes.some((m) => {
+            const [x, y, w, h] = m.slice(1).map(Number);
+            const pot = office.visuals.ministry_plant.anchor.x;
+            return x < pot && x + w > pot && y <= plant.y && y + h >= plant.y;
+        }), 'the window is behind the leaves');
+        for (const m of panes) {
+            const [x, y, w, h] = m.slice(1).map(Number);
+            assert.ok(frame.x + 48 < x || frame.x - 48 > x + w || frame.y + 48 < y || frame.y - 48 > y + h);
+        }
+    }
+});
+
 /** Every text of a story that somebody reads: not its ids, and not the words a blank accepts. */
 const words = (node, key = '') => typeof node === 'string' ? [node]
     : !node || typeof node !== 'object' || key === 'accept' ? []
@@ -95,7 +382,43 @@ test('Week 0: the motto the report asks for is on the Greek card as the picture 
     assert.match(el.narrativePerspectives.narrator.scene.el, /«Four voices, one story\.»/);
 });
 
+test('an open point of the extension draws what its words name, as the printed picture has it', () => {
+    // The picture on the screen is the neutral one: bright copper, a filled sleeve,
+    // a dry joint. Opened with a frame only, joint J7 stood there bright under the
+    // question "Oxidised or clean?".
+    const shapes = (list) => list.flatMap(([tag, attrs, inner]) => [[tag, attrs], ...(inner ? shapes(inner) : [])]);
+    for (const [loc, id] of [[0, 'x1_leaking_tee_j4'], [0, 'x1_oxidised_joint_j7'], [0, 'x1_open_wall_sleeve'], [1, 'x1_flare_weeping']]) {
+        const v = scene('hvac-refrigeration-x1', loc).visuals[id];
+        assert.ok(Array.isArray(v.art) && v.art.length, id + ' has a drawing of its own');
+        const paper = picture('hvac-refrigeration-x1', loc), screen = read(scene('hvac-refrigeration-x1', loc).targetImg);
+        let onlyOnPaper = 0;
+        for (const [tag, a] of shapes(v.art)) {
+            if (tag === 'g') continue;
+            const start = '<' + tag + ' ' + (tag === 'path' ? 'd="' + a.d + '"'
+                : tag === 'rect' ? `x="${a.x}" y="${a.y}" width="${a.width}" height="${a.height}"`
+                    : `cx="${a.cx}" cy="${a.cy}"`);
+            assert.ok(paper.includes(start), id + ': the printed picture has ' + start);
+            if (!screen.includes(start)) onlyOnPaper += 1;
+        }
+        assert.ok(onlyOnPaper || id === 'x1_open_wall_sleeve', id + ': the neutral picture leaves it out');
+    }
+    // What drips off a joint under leak spray is foam, not the alert's red, and no
+    // pool of water hangs on the wall under a joint at the ceiling.
+    for (const v of [scene('hvac-refrigeration-x1', 0).visuals.x1_leaking_tee_j4, scene('hvac-refrigeration-x1', 1).visuals.x1_flare_weeping]) {
+        assert.equal(v.mark.pool, false);
+        assert.ok(v.mark.color);
+    }
+    assert.equal(scene('hvac-refrigeration-x1', 0).visuals.x1_open_wall_sleeve.anim, 'gasket');
+});
+
 test('a picture shows what its card says', () => {
+    // The cushion lies under the stamp's block at y 445.
+    const ministry = 'week0-ministry-01';
+    for (const art of [picture(ministry, 1), read(scene(ministry, 1).targetImg)]) {
+        const counter = art.split('<!-- THE COUNTER -->')[1].split('<!-- CLERK')[0];
+        const pad = counter.match(/<path d="M(\d+) 445 .*? (\d+) 445 /);
+        assert.ok(pad && +pad[1] < 312 - 27 && +pad[2] > 312 + 27, 'the counter shows the cushion on both sides of the block');
+    }
     // The log on the freezer wall runs from the last normal reading to the alarm.
     assert.match(picture('hvac-refrigeration-02', 0), /21:45 to 02:47/);
     // A unit that waits for its pressure test does not run.

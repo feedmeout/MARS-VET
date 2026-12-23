@@ -134,7 +134,7 @@
        data-on-focus="this.style.cssText='position:fixed;left:10px;top:10px;z-index:10000;background:#fff;color: #121A24;padding:8px 14px;border:2px solid #121A24;border-radius:6px;font-weight:600;'"
        data-on-blur="this.style.cssText='position:absolute;left:-9999px;top:auto;'" data-i18n="a11y.skipToMain">Skip to main content</a>
 
-    <div id="app" role="main">
+    <div id="app" role="main" tabindex="-1">
         <!-- Research Consent Screen -->
         <div id="consent-screen" class="screen active">
             <!-- Language toggle at the top of the consent screen so
@@ -147,6 +147,7 @@
             <div class="consent-container">
                 <div class="consent-header">
                     <div class="consent-icon"><span class="micon micon-clipboard-list" aria-hidden="true"></span></div>
+                    <span class="consent-caption" aria-hidden="true" data-i18n="consent.caption">Research consent</span>
                     <h1 data-i18n="consent.heading">Research Study Consent</h1>
                     <p class="consent-subtitle" data-i18n="consent.subtitle">MARS-VET Learning Analytics Study</p>
                 </div>
@@ -276,7 +277,7 @@
                         <select id="role-select">
                             <option value="" data-i18n="onboard.role.placeholder">-- Choose Role --</option>
                             <option value="navigator" data-i18n="onboard.role.navigator">Navigator - Guides the team through locations</option>
-                            <option value="narrator" data-i18n="onboard.role.narrator">Narrator - Reads content aloud to team</option>
+                            <option value="narrator" data-i18n="onboard.role.narrator">Narrator - Reads aloud to the team</option>
                             <option value="recorder" data-i18n="onboard.role.recorder">Recorder - Documents team responses</option>
                             <option value="critic" data-i18n="onboard.role.critic">Critic - Questions and improves ideas</option>
                         </select>
@@ -436,7 +437,7 @@
                     <!-- The separate trophy button was removed: the leaderboard
                          lives as a tab INSIDE the progress page, so a second
                          entry point one icon away was redundant. -->
-                    <button id="progress-btn" class="secondary-btn" data-on-click="window.location.href='student-progress.html'" aria-label="Progress and leaderboard" data-i18n-aria-label="scenarios.progress.aria" title="Progress &amp; leaderboard" data-i18n-title="scenarios.progress.aria" style="padding-left:11px; padding-right:11px;"><span class="micon micon-chart-column" aria-hidden="true"></span></button>
+                    <button id="progress-btn" class="secondary-btn" data-on-click="window.location.href='student-progress.html'" aria-label="Progress and leaderboard" data-i18n-aria-label="scenarios.progress.aria" title="Progress and leaderboard" data-i18n-title="scenarios.progress.aria" style="padding-left:11px; padding-right:11px;"><span class="micon micon-chart-column" aria-hidden="true"></span></button>
                     <button id="me-btn" class="secondary-btn" data-on-click="openMePanel()" aria-label="Your profile" data-i18n-aria-label="a11y.profile" title="Your profile" data-i18n-title="a11y.profile" style="padding-left:11px; padding-right:11px;"><span class="micon micon-user-round" aria-hidden="true"></span></button>
                     <div class="lang-toggle-slot"></div>
                 </div>
@@ -671,7 +672,7 @@
                  into a narrower box, and on a 360px phone the toggle ended up
                  12px past the header's own right edge. -->
             <div class="header header--has-lang" role="banner">
-                <button class="back-btn" data-on-click="showScreen('ar-screen')" aria-label="Back to location screen" data-i18n-aria-label="writing.backToLocation.aria"><span aria-hidden="true">←</span> <span data-i18n="writing.backToLocation">Back to Station</span></button>
+                <button class="back-btn" data-on-click="showScreen('ar-screen')" aria-label="Back to station screen" data-i18n-aria-label="writing.backToLocation.aria"><span aria-hidden="true">←</span> <span data-i18n="writing.backToLocation">Back to Station</span></button>
                 <h2 data-i18n="writing.title">Writing Task</h2>
                 <div class="header-center session-timer-slot"></div>
                 <div class="header-actions">
@@ -720,7 +721,7 @@
                 <!-- Smart Writing Area - adapts based on scaffolding level -->
                 <div class="writing-area">
                     <!-- Full Support: Structured fill-in-the-blank template -->
-                    <div id="structured-response" class="structured-response">
+                    <div id="structured-response" class="structured-response" role="group" aria-label="Fill in the team response template" data-i18n-aria-label="writing.templateAria">
                         <!-- Template fields populated by JavaScript based on task type -->
                     </div>
 
@@ -744,6 +745,7 @@
                 <div id="writing-actions" class="writing-actions">
                     <div id="writing-status" class="writing-status">
                         <span id="writing-fill-count" class="writing-fill-count"></span>
+                        <span id="writing-result" class="sr-only" role="status" aria-atomic="true"></span>
                     </div>
                     <!--
                         Save Draft was a manual no-op once autosave landed.
@@ -1052,8 +1054,8 @@
         asset fetch, a wedged service worker, a script error — show a recovery
         bar so the student is never stranded on a blank/loading screen and never
         needs DevTools. app.js sets window.__marsvetAlive once it initialises;
-        on a healthy load the watchdog never fires. "Reset & reload" clears the service
-        worker, caches and storage (the manual fix, one tap).
+        on a healthy load the watchdog never fires. "Reset & reload" clears the
+        worker and cached files. Drafts and pending uploads stay on the phone.
     -->
     <script src="js/pages/index/loading-notice.js"></script>
 </body>

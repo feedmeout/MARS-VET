@@ -67,8 +67,6 @@
     <!-- The «ΕΛ | EN» language switch (lang-switch.css draws it). -->
     <script src="js/lang-switch.js"></script>
     <script src="scenarios-shared.js"></script>
-    <script src="scenarios-hvac.js"></script>
-    <script src="scenarios-tourism.js"></script>
     <!-- Firestore (compat) — three uses here: (1) read-only overlay of
          teacher-published customScenarios over the static bundles so
          registry-subject scenarios open in the scene viewer too; (2) the
@@ -126,12 +124,12 @@
          picture; the object pool reads the joined picture. -->
     <script src="js/object-pool.js"></script>
     <script src="js/scene-3d.js"></script>
-    <!-- The fixed shuffled order of a clue's answer options (the findings card).
-         async: it may not be in sw.js's precache list, and an uncached script
-         must never hold the parser; the card reads it when a clue opens and
-         keeps the authored order until it has loaded. -->
+    <!-- The findings card reads the fixed answer order when a clue opens. -->
     <script src="js/option-order.js" async></script>
-    <!-- AR scene configs (self-register into window.AR_SCENES; add one per scene) -->
+    <!-- Each built-in story uses one catalogue and both of its stations. -->
+    <template id="scene-files">
+    <script src="scenarios-hvac.js"></script>
+    <script src="scenarios-tourism.js"></script>
     <script src="js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js"></script>
     <script src="js/ar-scenes/hvac-refrigeration-01_condenser_unit.js"></script>
     <script src="js/ar-scenes/hvac-refrigeration-02_freezer_interior.js"></script>
@@ -162,6 +160,8 @@
     <script src="js/ar-scenes/tourism-x1_tourism_x1_loc2.js"></script>
     <script src="js/ar-scenes/week0-ministry-01_calibration_office.js"></script>
     <script src="js/ar-scenes/week0-ministry-01_licensing_counter.js"></script>
+    </template>
+    <script src="js/pages/scene-viewer/scene-files.js"></script>
     <!-- Camera AR mode, behind its switch (off on the live app): the switch
          and its copy, then the mode itself. MindAR loads only when a station
          starts the camera. -->
@@ -298,12 +298,15 @@
            (1rem) on a narrow phone, up to 1.125rem on wider screens, times the
            text-size control. Small type below holds a 0.75rem (12px) floor. */
         html { font-size: calc(clamp(1rem, 0.94rem + 0.3vw, 1.125rem) * var(--font-scale, 1)); }
+        html { overscroll-behavior: none; }
 
         * { box-sizing: border-box; }
 
         body {
             font-family: 'Commissioner', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            overflow: hidden;
+            /* Scrolls only when large text needs it; never pulls to reload. */
+            overflow-y: auto;
+            overscroll-behavior: none;
             margin: 0;
             padding: 0;
             touch-action: manipulation;
@@ -407,11 +410,7 @@
         .zoom-ctrl button:active { transform: scale(0.94); }
         .zoom-ctrl button:disabled { opacity: 0.4; cursor: default; }
         .zoom-ctrl button:focus-visible { outline: 2px solid #5FCB99; outline-offset: 2px; }
-        /* On touch devices the native two-finger pinch IS the zoom, so the
-           buttons are redundant there — and spam-tapping them can trip the
-           browser's own double-tap page-zoom (which then sticks). Show the
-           buttons only where there is no pinch (mouse/desktop, where the wheel
-           gesture is otherwise invisible); phones and tablets pinch instead. */
+        /* More holds the controls off the picture on touch screens. */
         @media (hover: none) and (pointer: coarse) {
             .zoom-ctrl { display: none; }
         }
@@ -550,6 +549,7 @@
             padding-top: max(6px, env(safe-area-inset-top));
             background: rgba(0,0,0,0.85);
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 12px;
@@ -557,14 +557,13 @@
             z-index: 100;
         }
 
-        /* The middle: "Station 1/2 · Findings 0/3" over the station's name,
-           which wraps to two lines at most. The «ΕΛ | EN» switch is two 44 px
-           options, and the middle gives way to it: at 390 px a long Greek
-           name made the page 9 px wider than the screen. */
-        .ar-head-mid { position: relative; flex: 1 1 auto; min-width: 0; }
+        /* "Station 1/2 · Findings 0/3" over the station's name, between Back
+           and «ΕΛ | EN». In one row on a phone; with large text the language
+           switch goes below, so that nothing is cut off. */
+        .ar-head-mid { position: relative; flex: 1 1 7rem; min-width: 0; overflow-wrap: anywhere; }
         .ar-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; margin: 0 0 1px; font-size: 0.75rem; line-height: 1.35; color: #C9D3DE; }
         .ar-meta-sep { color: #6B7787; }
-        .ar-header .obs-count { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+        .ar-header .obs-count { display: inline-flex; align-items: center; gap: 3px; }
         .ar-header .obs-count .micon { display: none; font-size: 0.875rem; }
         /* Every finding logged: the count turns green, with a tick. */
         .ar-header .obs-count.complete { color: #5FCB99; font-weight: 700; }
@@ -576,10 +575,14 @@
             margin: 0;
             min-width: 0;
             overflow-wrap: anywhere;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
+        }
+        /* Two lines at most, so that the scene and the clue keep their room.
+           Larger text is never cut off: the student's text-size control, or
+           the browser's own text size, which the em here follows. */
+        @media (min-width: 22em) and (min-height: 30em) {
+            html:not([data-font-scale="1.25"]):not([data-font-scale="1.5"]) .ar-header h1 {
+                display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+            }
         }
         @media (max-width: 420px) {
             .ar-header { padding-left: 12px; padding-right: 12px; gap: 8px; }
@@ -652,7 +655,7 @@
             font-size: 1.2rem;
             line-height: 1;
         }
-        .control-btn > span:last-child, #lbl-decide { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .control-btn > span:last-child, #lbl-decide { max-width: 100%; overflow-wrap: anywhere; }
 
         .control-btn:active {
             background: rgba(255,255,255,0.3);
@@ -688,7 +691,7 @@
             background: #F2B544; box-shadow: 0 0 0 2px #0D5DC1;
         }
 
-        /* More's menu: two rows over the bar, from the More button's left
+        /* More's menu sits over the bar, from the More button's left
            edge (setMoreMenu places it). Each row opens its panel as its own
            button did, and the menu closes; a tap outside it or Escape
            closes it too. While it is open, what is under the scene hides in
@@ -701,6 +704,9 @@
             bottom: calc(100% + 6px);
             min-width: 220px;
             max-width: calc(100vw - 24px);
+            max-height: 70vh;
+            overflow-y: auto;
+            overflow-wrap: anywhere;
             padding: 6px;
             border-radius: 12px;
             background: #16203a;
@@ -711,11 +717,12 @@
             gap: 2px;
         }
         .more-menu[hidden] { display: none; }
-        .more-menu button {
+        .more-menu .scene-motion, .more-menu button {
             display: flex;
             align-items: center;
             gap: 10px;
             min-height: 44px;
+            flex: none;
             padding: 8px 12px;
             border: 0;
             border-radius: 8px;
@@ -728,9 +735,20 @@
             text-align: left;
             cursor: pointer;
         }
-        .more-menu button:hover { background: rgba(255,255,255,0.1); }
+        .more-menu button:hover, .more-menu .scene-motion:hover { background: rgba(255,255,255,0.1); }
+        .scene-motion input { flex: none; width: 18px; height: 18px; margin: 0; }
+        .scene-motion input:focus-visible { outline: 2px solid #5FCB99; outline-offset: 3px; }
+        .scene-still .cs-layer *, .scene-still .cs-nudge { animation: none !important; transition: none !important; }
+        @media (prefers-reduced-motion: reduce) { .more-menu .scene-motion { display: none; } }
         .more-menu button:focus-visible { outline: 2px solid #5FCB99; outline-offset: -2px; }
         .more-menu .micon { flex: none; font-size: 1.125rem; color: #EDB664; }
+        .zoom-pan { display: none; }
+        .more-menu .zoom-ctrl {
+            position: static; display: grid; grid-template-columns: repeat(3, 1fr);
+            opacity: 1; border-top: 1px solid #3a4a6a; padding-top: 5px;
+        }
+        .more-menu .zoom-pan { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); }
+        .more-menu .zoom-ctrl button { width: 100%; padding: 0; justify-content: center; font-size: 1.125rem; }
 
         /* ── Zoom indicator ── */
         .zoom-indicator {
@@ -789,7 +807,7 @@
         .info-panel-header .dialogue-close { background: #E4EAF0; color: #121A24; }
         .info-panel-header .dialogue-close:hover { background: #D0D7DE; }
         .info-panel-icon { font-size: 1.5rem; }
-        .info-panel-title { font-weight: 600; font-size: 1.1rem; color: var(--text); }
+        .info-panel-title { font-weight: 600; font-size: 1.1rem; color: var(--text); overflow-wrap: anywhere; }
         .info-panel-content {
             font-size: 1.05rem; line-height: 1.6; color: var(--text);
             max-width: 640px; margin-inline: auto; box-sizing: border-box; padding: 16px 20px 24px;
@@ -811,10 +829,11 @@
                overlap the name/role next to it. */
             overflow: hidden; flex-shrink: 0;
         }
-        .npc-info { flex: 1; min-width: 0; }
+        .npc-info { flex: 1; min-width: 0; overflow-wrap: anywhere; }
         .npc-name { font-weight: 600; font-size: 1rem; }
         .npc-role { font-size: 0.75rem; opacity: 0.9; }
         .dialogue-close {
+            flex: none;
             background: rgba(255,255,255,0.2); border: none; color: white;
             width: 30px; height: 30px; border-radius: 50%; font-size: 1.2rem;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -834,6 +853,7 @@
            the typewriter types with innerHTML = text.substring(0, i + 1) — it
            would slice a tag down the middle and render "<b" on its way past. */
         .dialogue-text { font-size: 1.05rem; line-height: 1.6; color: var(--text); min-height: 60px; white-space: pre-line; }
+        #dialogue-skip:not(:focus) { position: absolute; width: 1px; height: 1px; clip: rect(0,0,0,0); padding: 0; border: 0; overflow: hidden; }
         .dialogue-options { max-width: 640px; margin-inline: auto; box-sizing: border-box; padding: 0 20px 20px; display: flex; flex-direction: column; gap: 8px; }
         .dialogue-option {
             background: #F7F9FB; border: 2px solid var(--border);
@@ -880,8 +900,9 @@
             background: #F7F9FB; border: 2px solid var(--border);
             border-radius: 6px; padding: 14px 16px; text-align: left;
             font-size: 0.95rem; color: var(--text); cursor: pointer;
-            transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+            transition: all 0.2s; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
         }
+        .decision-option .option-text { flex: 1 1 6rem; min-width: 0; overflow-wrap: anywhere; }
         .decision-option:hover { border-color: var(--primary-text); background: #E4EEF3; }
         .decision-option .option-letter {
             background: var(--primary); color: white;
@@ -890,7 +911,11 @@
             font-weight: 600; font-size: 0.85rem; flex-shrink: 0;
         }
         .decision-option.selected { border-color: var(--secondary); background: #EFF7F1; }
-        .decision-option.selected .option-letter { background: var(--secondary); }
+        .decision-option.selected .option-letter { background: var(--secondary); position: relative; }
+        .decision-option.selected .option-letter::before {
+            content: ''; position: absolute; left: -12px;
+            border: 6px solid transparent; border-left-color: var(--primary);
+        }
         .decision-feedback {
             padding: 16px 20px; background: #F7F9FB;
             border-top: 1px solid var(--border); display: none;
@@ -927,7 +952,7 @@
                than in portrait). Compact them hard so the scene fills the
                viewport — landscape is the better orientation for the 3:2 scenes. */
             .ar-header { padding: 2px 12px; }
-            .ar-header h1 { font-size: 0.9rem; -webkit-line-clamp: 1; }
+            .ar-header h1 { font-size: 0.9rem; }
             .back-btn { padding: 4px 10px; }
             .bottom-controls { padding: 2px 10px; padding-bottom: max(2px, env(safe-area-inset-bottom)); gap: 6px; }
             .control-btn { flex-direction: row; gap: 6px; padding: 3px 9px; }
@@ -974,18 +999,18 @@
            on an iPhone the fill-the-gap card went up under the guide's open
            line, its top out of sight. */
         #inspection-findings {
-            display: flex; flex-direction: column; min-height: 0; width: 100%;
+            display: flex; flex-direction: column; min-height: 180px; width: 100%;
             overflow-y: auto; overscroll-behavior: contain;
             background: linear-gradient(180deg, #0f1421 0%, #0c0f18 100%);
             border-top: 1px solid #0a0d14;
             padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         }
-        @media (orientation: portrait) {
+        @media (orientation: portrait), (max-width: 499px) {
             .scene-container { flex: 0 0 auto; }
             .scene-image-wrapper { width: 100%; height: auto; max-height: none; }
             #inspection-findings { flex: 1 1 auto; }
         }
-        @media (orientation: landscape) {
+        @media (orientation: landscape) and (min-width: 500px) {
             .scene-container { flex: 1 1 0; }
             .scene-image-wrapper { height: 100%; width: auto; max-width: 100%; max-height: 100%; }
             #inspection-findings { flex: 1 1 0; }
@@ -997,11 +1022,11 @@
            view had this layout already (body.cam-active); the screen view
            has it too now. The panel is the only place a clue is judged and
            the report reached, so it is never hidden; it scrolls. */
-        @media (orientation: landscape) and (max-height: 520px) {
+        @media (orientation: landscape) and (max-height: 520px) and (min-width: 500px) {
             body {
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
-                grid-template-rows: auto auto minmax(0, 1fr) auto;
+                grid-template-rows: auto auto minmax(180px, 1fr) auto;
             }
             body > * { grid-column: 1 / -1; }
             body > #marsvet-demo-ribbon { grid-row: 1; }
@@ -1066,7 +1091,7 @@
 
         /* focused clue — the judgment card */
         .fd-card { flex: 0 0 auto; min-height: 0; display: none; flex-direction: column; border: 1px solid #222b40; border-radius: 14px; background: rgba(255,255,255,.015); padding: 10px 14px 10px; }
-        .fd-card.show { display: flex; }
+        .fd-card.show { display: flex; overflow-wrap: anywhere; }
         /* The "fill in" / vocab-type pill was pure chrome that pushed the
            actual fill-the-gap task below the fold on phones — the activity is
            self-evident from the sentence + word bank, so it's hidden. */
@@ -1079,7 +1104,8 @@
         /* the question — Newsreader serif */
         .fd-q { margin-top: 2px; font-family: 'Newsreader', Georgia, serif; font-size: 1rem; line-height: 1.3; font-weight: 600; color: #fbfaf6; }
         /* the two plausible calls (anomaly option first; correctness never shown) */
-        .fd-opts { display: none; gap: 10px; margin-top: 11px; }
+        .fd-opts { display: none; flex-wrap: wrap; gap: 10px; margin-top: 11px; }
+        .fd-opt, .fd-word { max-width: 100%; overflow-wrap: break-word; }
         .fd-opts.show { display: flex; }
         .fd-opt { flex: 1; min-height: 54px; border-radius: 12px; border: 1.5px solid #344056; background: #1a2233; color: #e7e9f0; font-family: 'Commissioner', sans-serif; font-weight: 700; font-size: 0.875rem; cursor: pointer; padding: 8px 10px; line-height: 1.2; transition: border-color .16s var(--fd-ease), background .16s var(--fd-ease); }
         .fd-opt:hover { border-color: var(--fd-beacon-500); background: #202a3e; }
@@ -1102,7 +1128,8 @@
         /* report CTA — surfaces only when every clue is judged */
         .fd-report { flex: none; padding-top: 7px; }
         .fd-report button {
-            width: 100%; height: 46px; border-radius: 13px; border: none; cursor: pointer;
+            width: 100%; min-height: 46px; padding: 4px 0; overflow-wrap: anywhere;
+            border-radius: 13px; border: none; cursor: pointer;
             font-family: 'Commissioner', sans-serif; font-weight: 800; font-size: 0.9375rem;
             background: var(--fd-beacon-500); color: var(--fd-ink-900); align-items: center; justify-content: center; gap: 9px;
             display: none; pointer-events: none;   /* collapsed until the gate opens — no reserved void */
@@ -1133,6 +1160,7 @@
         .fd-word:hover { border-color: var(--fd-beacon-500); background: #202a3e; }
         .fd-word.wrong { border-color: #e0564f; color: #f0a39e; background: rgba(224,86,79,.10); }
         .fd-built-done { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.8125rem; color: #9aa3b8; }
+        .fd-built-done:lang(el), .fd-verdict:lang(el) { -webkit-hyphens: auto; hyphens: auto; }
         .fd-built-done .micon { color: var(--fd-ok); font-size: 1.0625rem; flex: none; }
         .fd-built-done .fd-change { margin-left: auto; }
         .fd-bhint { display: none; margin-top: 7px; font-size: 0.78125rem; line-height: 1.4; color: var(--fd-beacon-300); font-style: italic; }
@@ -1259,17 +1287,19 @@
            ("The Critic shared their piece (3 of 4)"). */
         #inspection-findings { position: relative; }
         .sv-share-chip { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); z-index: 7; display: flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 32px; padding: 4px 8px; border-radius: 8px; background: #16281e; border: 1px solid #2f6b47; color: #dff3e6; font: 600 0.75rem/1.25 'Commissioner', system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); pointer-events: none; opacity: 0; transition: opacity .2s ease; }
-        .sv-share-chip span:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-        .sv-share-chip.show { opacity: 1; }
+        .ar-head-mid.is-sharing { display: grid; grid-template-columns: minmax(0, 1fr); }
+        .ar-head-mid.is-sharing .ar-meta { grid-area: 1 / 1; }
+        .ar-head-mid.is-sharing h1 { grid-area: 2 / 1; }
+        .sv-share-chip.show {
+            position: relative; top: auto; transform: none; opacity: 1;
+            grid-area: 1 / 1 / 3 / 2; align-self: center;
+        }
         /* While it shows, the station line and name under it step aside. */
         .ar-head-mid.is-sharing > :not(.sv-share-chip) { visibility: hidden; }
         .sv-share-chip .micon { color: #5FCB99; flex: none; }
         @media (prefers-reduced-motion: reduce) { .sv-share-chip { transition: none; } }
 
-        /* Touch targets: 44 px on a phone or tablet (zoom, "Next",
-           Back and a panel's close were under that). The zoom
-           buttons show on a touch screen only where it can also hover. The
-           bar's buttons and More's rows are 44 px tall everywhere. */
+        /* Keep the controls at least 44 px on touch screens. */
         @media (pointer: coarse) {
             .zoom-ctrl button { width: 44px; height: 44px; }
             .back-btn { min-height: 44px; }
@@ -1290,6 +1320,7 @@
                 <span class="obs-count" id="obs-count"><span class="micon micon-check" aria-hidden="true"></span><span id="obs-count-text">Findings</span></span>
             </p>
             <h1 id="location-title">Loading...</h1>
+            <div class="sv-share-chip" id="sv-share-chip" role="status" aria-live="polite"></div>
         </div>
         <div class="mv-lang-switch mv-lang-switch--dark" id="lang-toggle" role="group" aria-label="Language"><button type="button" class="mv-lang-opt" data-lang="el" lang="el" aria-label="Ελληνικά" aria-pressed="false" data-on-click="toggleLanguage('el')">ΕΛ</button><button type="button" class="mv-lang-opt" data-lang="en" lang="en" aria-label="English" aria-pressed="true" data-on-click="toggleLanguage('en')">EN</button></div>
     </div>
@@ -1305,6 +1336,12 @@
             <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
             <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
             <button id="zoom-reset" type="button" aria-label="Reset zoom" title="Reset zoom">⤢</button>
+            <div class="zoom-pan">
+                <button type="button" data-pan="Left" aria-label="Pan left">←</button>
+                <button type="button" data-pan="Up" aria-label="Pan up">↑</button>
+                <button type="button" data-pan="Down" aria-label="Pan down">↓</button>
+                <button type="button" data-pan="Right" aria-label="Pan right">→</button>
+            </div>
         </div>
     </div>
 
@@ -1365,6 +1402,7 @@
                     </div>
                 </div>
                 <!-- Always-present "Location report" sheet — rows fill in as findings are logged -->
+                <button class="fd-go" id="fd-retry" type="button" aria-live="polite"></button>
                 <div class="fd-report-notes" id="fd-report-notes"></div>
             </div>
         </div>
@@ -1410,7 +1448,8 @@
             <button class="dialogue-close" data-on-click="closeDialogue()" aria-label="Close">×</button>
         </div>
         <div class="dialogue-body">
-            <div class="dialogue-text" id="dialogue-text"></div>
+            <button type="button" class="dialogue-option" id="dialogue-skip" hidden></button>
+            <div class="dialogue-text" id="dialogue-text" tabindex="-1" aria-live="polite" aria-atomic="true"></div>
         </div>
         <div class="dialogue-options" id="dialogue-options"></div>
     </div>
@@ -1445,7 +1484,7 @@
         <div class="decision-feedback" id="decision-feedback">
             <p class="feedback-text" id="feedback-text"></p>
             <p class="feedback-points" id="feedback-points"></p>
-            <button class="decision-continue-btn" id="decision-continue-btn" data-on-click="continueAfterDecision()">Continue</button>
+            <button class="decision-continue-btn" id="decision-continue-btn" aria-describedby="feedback-text feedback-points" data-on-click="continueAfterDecision()">Continue</button>
         </div>
     </div>
 
@@ -1482,6 +1521,7 @@
         <div class="more-menu" id="more-menu" role="group" aria-labelledby="lbl-more" hidden>
             <button type="button" data-on-click="openFromMore('info')"><span class="micon micon-info" aria-hidden="true"></span><span id="lbl-info">Station Info</span></button>
             <button type="button" data-on-click="openFromMore('characters')"><span class="micon micon-users" aria-hidden="true"></span><span id="lbl-characters">Characters</span></button>
+            <label class="scene-motion"><input type="checkbox" id="reduce-motion"><span id="lbl-motion">Reduce motion</span></label>
         </div>
     </div>
 

@@ -180,7 +180,7 @@ test('5. the printed report sheet carries the same list, at both levels', () => 
     const panelAt = GEN.indexOf('${taskStarters.length ?');
     assert.ok(panelAt > 0, 'the report sheet has the panel');
     const panel = GEN.slice(panelAt + 2, GEN.indexOf("''}", panelAt) + 2);
-    const sheet = new Function('MV', 'window', 'cardLang', 'task',
+    const sheet = new Function('MV', 'window', 'cardLang', 'task', 'notesOnly',
         `${esc}
         const tl = ${liftConstExpression(GEN, 'tl')};
         const L = (k) => k;
@@ -199,4 +199,5 @@ test('5. the printed report sheet carries the same list, at both levels', () => 
     // The panel does not depend on the level: the kit prints it for the form and for the lines.
     assert.doesNotMatch(liftConstExpression(GEN, 'taskStarters'), /scaffoldLevel/);
     assert.equal(sheet(MV, {}, 'en', reply), '', 'no lists on the page, no panel');
+    assert.equal(sheet(MV, W, 'en', reply, true), '', 'a station with team notes only has no panel');
 });

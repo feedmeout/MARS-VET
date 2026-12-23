@@ -85,8 +85,41 @@ function page({ collaboration = true } = {}) {
         querySelectorAll: (sel) => (sel === 'input.template-field' ? blanks : []),
     };
     form.querySelector = (sel) => (sel === '.structured-template' ? template : null);
-    return { app, els, form, turns, timers };
+    return { app, els, form, turns, timers, window };
 }
+
+test('one character after a restored report is not a paste, but a new long addition still counts', () => {
+    const { app, els, form, window } = page();
+    const text = 'The temperature is too high. Please check the fan and the door seal.';
+    app.responses = { s: { 's-loc0': text } };
+    form.style.display = 'none';
+    app.showWritingTask();
+    const changes = [];
+    window.LA = { trackTextChange: (_, type, data) => changes.push([type, data.charsAdded]) };
+    const ta = els['team-response'];
+    assert.equal(ta.value, text);
+    ta.value += 'x';
+    ta.listeners.input();
+    assert.deepEqual(changes, []);
+    ta.value += 'y'.repeat(60);
+    ta.listeners.input();
+    assert.deepEqual(changes, [['rapid_addition', 60]]);
+});
+
+test('the first edit after a teammate’s report arrives starts from its length', () => {
+    const { app, els, form, window } = page();
+    form.style.display = 'none';
+    app.showWritingTask();
+    app._isDesignatedWriter = () => false;
+    app._announceWatchUpdate = () => {};
+    const ta = els['team-response'];
+    app._applyDraftToReadOnlyForm({ text: 'a'.repeat(75), locationIndex: 0 });
+    assert.equal(ta.value.length, 75);
+    app._isDesignatedWriter = () => true;
+    window.LA = { trackTextChange: assert.fail };
+    ta.value += 'x';
+    ta.listeners.input();
+});
 
 test('typing in the structured template is a typing turn, with the words typed into the blanks', () => {
     const { app, els, form, turns } = page();

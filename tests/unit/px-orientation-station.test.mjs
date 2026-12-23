@@ -292,7 +292,9 @@ const evaluators = new Function('caches', 'window', 'Date', 'Math', [
     lift(AQ, 'function L(obj) {'),
     lift(AQ, 'function currentLang() {'),
     lift(AQ, 'function contentText(v) {'),
-    lift(AQ, 'function sessionIsOpen(session) {'),
+    lift(AQ, 'function sessionIsLive(session) {'),
+    lift(AQ, 'function timeRanOut(session, now) {'),
+    lift(AQ, 'function sessionIsOpen(session, now) {'),
     lift(AQ, 'function isPaperArmTeam(team) {'),
     lift(AQ, 'function evalNotJoined(session, teams, now) {'),
     lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
@@ -323,7 +325,7 @@ const eventsMapper = (() => {
     const start = AQ.indexOf('caches.recentEvents = [];');
     const end = AQ.indexOf('refresh();', start);
     assert.ok(start !== -1 && end > start, 'the events listener mapping moved');
-    return new Function('snap', 'caches', 'keepVisible', AQ.slice(start, end));
+    return new Function('snap', 'caches', 'keepVisible', 'session', AQ.slice(start, end));
 })();
 const mapperFor = (collection) => {
     const at = AQ.indexOf(`subscribeByTeam(db, '${collection}'`);
@@ -338,7 +340,7 @@ const teams = fx.SIM_TEAM_LETTERS.map((l) => fx.simTeamDoc(s, l, '2026-05-01T09:
 function cards(st, session, now) {
     const caches = { recentEvents: [], teamDrafts: [], submissions: [], helpRequests: [], permissionErrors: [], sessionTeams: {} };
     const docs = st.inCollection('events').map(({ id, d }) => ({ id, data: () => d, get: (k) => d[k] }));
-    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs);
+    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs, session);
     caches.teamDrafts = st.inCollection('teamDrafts').map(({ id, d }) => draftMapper({ id, data: () => d }));
     caches.submissions = st.inCollection('pendingSubmissions').map(({ id, d }) => pendingMapper({ id, data: () => d }));
     return evaluators(caches, railWindow, Date, Math).flatMap((fn) => fn(session, teams, now)).map((c) => c.id).sort();

@@ -7,7 +7,7 @@
         // so the auth handler can tell a sign-in made here from a session
         // that was already open on the device.
         let signInStarted = false;
-
+        let teacherOnDevice = false;
         // The sign-in SDK is served from a CDN. When that load is blocked or
         // fails — a school firewall, a content blocker, a dropped connection —
         // the global is simply absent, and reading `.apps` off it threw a
@@ -23,36 +23,37 @@
         function showConnectionUnavailable() {
             try {
                 if (!document.body) return;
-                const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
-                    && window.LoginI18n.getLanguage() === 'el');
-                const title = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
-                                 : 'Cannot reach the sign-in service';
-                const body = el
-                    ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Έλεγξε τη σύνδεσή σου ή το δίκτυο του σχολείου και ανανέωσε τη σελίδα.'
-                    : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.';
                 const bar = document.createElement('div');
                 bar.setAttribute('role', 'alert');
-                // pointer-events:none — the strip is informational (no
-                // controls inside), but as a fixed top overlay it would swallow
-                // every tap beneath it. On phone widths that covered the
-                // language toggle: exactly when sign-in is down, a Greek
-                // student could not switch languages to read why.
-                bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;'
+                // Keep the language switch visible below a multi-line notice.
+                bar.style.cssText = 'width:100%;max-width:420px;margin-bottom:12px;'
                     + 'background:#FCF6F5;border-bottom:1px solid #F3D2CE;color:#96201A;'
                     + 'padding:12px 16px;text-align:center;line-height:1.5;'
-                    + 'pointer-events:none;'
                     + 'font-family:system-ui,-apple-system,sans-serif;font-size:0.9rem;';
                 const strong = document.createElement('strong');
-                strong.textContent = title;
                 const span = document.createElement('span');
-                span.textContent = ' ' + body;
+                const say = () => {
+                    const el = (window.LoginI18n && typeof window.LoginI18n.getLanguage === 'function'
+                        && window.LoginI18n.getLanguage() === 'el');
+                    const title = el ? 'Δεν είναι δυνατή η σύνδεση αυτή τη στιγμή'
+                                     : 'Cannot reach the sign-in service';
+                    const body = el
+                        ? 'Η σελίδα δεν μπόρεσε να φορτώσει όσα χρειάζεται για τη σύνδεση. Έλεγξε τη σύνδεσή σου ή το δίκτυο του σχολείου και ανανέωσε τη σελίδα.'
+                        : 'The page could not load what it needs to sign you in. Check your connection or your school network, then refresh the page.';
+                    strong.textContent = title;
+                    span.textContent = ' ' + body;
+                };
+                say();
+                document.addEventListener('marsvet-language-changed', say);
                 bar.appendChild(strong);
                 bar.appendChild(span);
-                document.body.appendChild(bar);
+                document.body.style.flexDirection = 'column';
+                document.body.prepend(bar);
             } catch (e) { /* nothing further is possible here */ }
         }
 
-        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps);
+        const SDK_READY = (typeof firebase !== 'undefined' && !!firebase && !!firebase.apps
+            && typeof firebase.auth === 'function' && typeof firebase.firestore === 'function');
         if (window.IS_FIREBASE_CONFIGURED && !SDK_READY) {
             showConnectionUnavailable();
         }
@@ -103,6 +104,26 @@
             const fb = MV.fb.ensure({ appCheck: true, onMissingConfig: 'throw' });
             auth = fb.auth;
             db = fb.db;
+
+            // Use typing time for the largest setup files. The next page still revalidates them.
+            let hinted = false;
+            function prefetchSetup() {
+                if (hinted || navigator.onLine === false || navigator.connection?.saveData) return;
+                try {
+                    if (navigator.serviceWorker?.controller) return;
+                    hinted = true;
+                    for (const file of ['app.js', 'scenarios-hvac.js', 'scenarios-tourism.js']) {
+                        const link = document.createElement('link');
+                        link.rel = 'prefetch';
+                        link.as = 'script';
+                        link.href = file;
+                        document.head.appendChild(link);
+                    }
+                } catch (_) { /* Optional on restricted browsers. */ }
+            }
+            document.addEventListener('input', event => {
+                if (/^(login|register)-(email|password)$/.test(event.target.id)) prefetchSetup();
+            });
 
             // Check auth state
             auth.onAuthStateChanged(async (user) => {
@@ -195,6 +216,7 @@
                     // collection). Upsert with merge so we never clobber an existing
                     // createdAt / progress, and refresh lastSeen so recency shows.
                     if (!user.isAnonymous && user.email) {
+                        prefetchSetup();
                         // Claim the device for the account here too: a
                         // persisted session can reach the app without passing
                         // through goToApp()'s Welcome screen, and that path
@@ -285,15 +307,23 @@
                     showWelcome(user.displayName || user.email, isNew);
                 }
             });
-        } else {
-            showAlert('Firebase not configured. You can still use the app as a guest.', 'info');
+        } else if (!window.IS_FIREBASE_CONFIGURED) {
+            showAlert(joinI18n('student.auth.err.guest', 'Sign-in has not been set up here. You can still use the app as a guest.'), 'info');
         }
 
         // UI Functions
         function showScreen(screenId) {
+            clearTimeout(handlePasswordReset.returnTimer);
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
+            const screen = document.getElementById(screenId);
+            screen.classList.add('active');
             hideAlert();
+            // Let the link finish navigating and the welcome text settle.
+            requestAnimationFrame(() => {
+                if (!screen.classList.contains('active')) return;
+                const start = screen.querySelector('input, h2');
+                if (start) start.focus();
+            });
         }
 
         // First-time vs returning greeting. The EN/EL toggle re-stamps every
@@ -383,6 +413,19 @@
             if (note && note.classList.contains('show')) checkEmailVerified(true);
         });
 
+        document.addEventListener('marsvet-language-changed', () => {
+            const note = document.getElementById('verify-email-note');
+            if (note && note.classList.contains('show')) renderVerifyNote();
+            const alert = document.getElementById('alert');
+            if (!alert || !alert.classList.contains('show')) return;
+            if (document.getElementById('teacher-signout-link')) {
+                showTeacherNotice(auth?.currentUser?.email || '');
+                return;
+            }
+            const key = joinI18n.saidFrom?.get(alert.textContent);
+            if (key) alert.textContent = joinI18n(key, alert.textContent);
+        });
+
         function showAlert(message, type) {
             const alert = document.getElementById('alert');
             alert.textContent = message;
@@ -393,11 +436,21 @@
             document.getElementById('alert').className = 'alert';
         }
 
+        // Match the hub's sign-out sweep. Student handovers keep these caches.
+        function clearTeacherState() {
+            try { sessionStorage.removeItem('marsvet-teacher-entered'); } catch (_) {}
+            for (const key of ['marsvet-admin', 'marsvet-classes', 'marsvet-classes-owner-uid',
+                'marsvet-selected-class', 'marsvet-condition-assignments', 'marsvet_teams']) {
+                try { localStorage.removeItem(key); } catch (_) {}
+            }
+        }
+
         // A teacher is signed in on the browser. Instead of hijacking the
         // student login (no forced redirect to the hub), show a
         // dismissible notice: a student on a shared device can sign the teacher
         // out and log in, and the teacher can still reach their hub.
         function showTeacherNotice(email) {
+            teacherOnDevice = true;
             const alertEl = document.getElementById('alert');
             if (!alertEl) return;
             const safeEmail = String(email || '').replace(/[<>&"']/g, '');
@@ -412,6 +465,8 @@
             if (link) link.onclick = async function (e) {
                 e.preventDefault();
                 try { if (auth) await auth.signOut(); } catch (_) {}
+                clearTeacherState();
+                try { await window.MARSVET_clearFirestoreCache(); } catch (_) {}
                 location.reload();
             };
         }
@@ -423,7 +478,11 @@
         function joinI18n(key, fallback) {
             const lang = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
             const entry = window.LoginI18n && window.LoginI18n.map && window.LoginI18n.map[key];
-            return (entry && entry[lang]) || fallback;
+            const words = (entry && entry[lang]) || fallback;
+            // Keep the key of each message, as on the teacher sign-in page.
+            if (!joinI18n.saidFrom) joinI18n.saidFrom = new Map();
+            joinI18n.saidFrom.set(words, key);
+            return words;
         }
 
         // (handleJoinSession was removed: the class-session-code entry path
@@ -470,12 +529,15 @@
 
             const email = document.getElementById('reset-email').value.trim();
 
+            clearTimeout(handlePasswordReset.returnTimer);
             setLoading('reset-btn', true);
 
             try {
+                auth.languageCode = (window.LoginI18n && window.LoginI18n.getLanguage()) || 'en';
                 await auth.sendPasswordResetEmail(email);
+                if (!document.getElementById('reset-screen')?.classList.contains('active')) return;
                 showAlert(joinI18n('auth.resetEmailSent', 'Password reset email sent! Check your inbox.'), 'success');
-                setTimeout(() => {
+                handlePasswordReset.returnTimer = setTimeout(() => {
                     showScreen('login-screen');
                 }, 3000);
             } catch (error) {
@@ -506,7 +568,7 @@
             } catch (error) {
                 signInStarted = false;
                 console.error('Login error:', error);
-                showAlert(authErrorMessage(error.code, 'student.auth.err.generic', 'Login failed. Please try again.'), 'error');
+                showAlert(authErrorMessage(error.code, 'student.auth.err.generic', 'Sign in failed. Please try again.'), 'error');
             } finally {
                 setLoading('login-btn', false);
             }
@@ -676,7 +738,7 @@
                 const teacherDoc = await db.collection('teachers').doc(result.user.uid).get();
                 if (teacherDoc.exists && teacherDoc.data().activated) {
                     await auth.signOut();
-                    showAlert(joinI18n('auth.err.teacherForStudent', 'Your Google account is registered as a teacher. Please use the Teacher Login.'), 'error');
+                    showAlert(joinI18n('auth.err.teacherForStudent', 'Your Google account is registered as a teacher. Use the Teacher Login instead.'), 'error');
                     return;
                 }
 
@@ -746,6 +808,12 @@
         // markup is gone, so the handler was dead code referencing missing
         // DOM nodes. Guests use continueAsGuest below.)
 
+        function showStorageError() {
+            showAlert(joinI18n('studentLogin.storage',
+                'Allow MARS-VET to save data and check that you have free space. Then try again.'), 'error');
+            document.getElementById('alert').scrollIntoView({ block: 'nearest' });
+        }
+
         // Continue as guest
         async function continueAsGuest() {
             // Clear any lingering account first, so "guest" is a true fresh
@@ -753,12 +821,15 @@
             // signed in on a shared device — otherwise the app would auto-place
             // and log analytics under the wrong UID.
             try { if (auth) await auth.signOut(); } catch (_) {}
+            if (auth && teacherOnDevice) clearTeacherState();
             // Same reason as handleLogout: the previous occupant's device-local
             // team/pseudonym/progress must not follow them into the guest
             // session. Sweep before recording the guest decision.
             try { if (window.MARSVET_clearStudentState) window.MARSVET_clearStudentState(); } catch (_) {}
-            try { window.MARSVET_setGuestMode(); } catch (_) {}
-            sessionStorage.setItem('marsvet-entered', '1');
+            try {
+                window.MARSVET_setGuestMode();
+                sessionStorage.setItem('marsvet-entered', '1');
+            } catch (_) { return showStorageError(); }
             // clearStudentState sweeps localStorage; Firestore's IndexedDB
             // cache is a different store and kept the previous occupant's team
             // drafts. Safe here because continueAsGuest() navigates away: the clear
@@ -785,7 +856,9 @@
             // The app identifies the student from firebase.auth().currentUser
             // and the marsvet-* localStorage state; only the entry flag is
             // handed over here.
-            sessionStorage.setItem('marsvet-entered', '1');
+            try {
+                sessionStorage.setItem('marsvet-entered', '1');
+            } catch (_) { return showStorageError(); }
             window.location.replace('index.html');   // see continueAsGuest
         }
 

@@ -298,7 +298,7 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     const timeUp = sessionFixture(now, { state: 'locked', ...cases['locked by the clock'] });
     const { api, win } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(timeUp) }, teams: [teamFixture()] });
     const text = draw(api);
-    assert.match(text(), /Time is up The reports the teams were writing in the app were sent as they stood\. End closes the session\. The session time is up/);
+    assert.match(text(), /Time is up The app tries to send unfinished reports\. Check which reports you received, then select End to close the session\. The session time is up/);
     assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 
     // The card was on screen when the time ran out: the press writes nothing.
@@ -306,6 +306,14 @@ test('after the lesson\'s time there is nothing to unlock, and the panel says so
     win.unlockClassSession = () => { asked++; return true; };
     api._test.handleAction('unlock-now', {});
     assert.equal(asked, 0);
+});
+
+test('when the lock is not saved the panel still goes by the clock', () => {
+    const expired = sessionFixture(Date.now(), { startTime: new Date(Date.now() - 45 * MIN).toISOString() });
+    const { api } = loadQueue({ storage: { 'marsvet-active-session': JSON.stringify(expired) }, teams: [teamFixture()] });
+    const text = draw(api);
+    assert.match(text(), /Time is up/);
+    assert.doesNotMatch(text(), /making progress|Unlock|Live/);
 });
 
 test('without a connection no team is judged, and a card can still be put away', () => {
@@ -316,7 +324,7 @@ test('without a connection no team is judged, and a card can still be put away',
     api._state.eventsLoaded = true;
     api._caches.recentEvents.push({ teamId: 'team_1', eventType: 'hotspot_tap', timestamp: new Date(now - 2 * MIN).toISOString() });
     const text = draw(api);
-    assert.match(text(), /All teams making progress/, 'precondition: a team at work');
+    assert.match(text(), /No current alerts/, 'precondition: a team at work');
 
     // Seven silent minutes later: the rule would name the team as stuck.
     api._caches.recentEvents[0].timestamp = new Date(now - 9 * MIN).toISOString();
@@ -579,4 +587,36 @@ test('formatAgo renders hours past 60 minutes', () => {
     assert.equal(api._test.formatAgo(825, 'en'), '13 h 45 min');
     assert.equal(api._test.formatAgo(120, 'en'), '2 h');
     assert.equal(api._test.formatAgo(825, 'el'), '13 ώ. 45 λεπ.');
+});
+
+test('a switch clears a help note even when the next class is offline or still loading', () => {
+    for (const offline of [false, true]) {
+        const now = Date.now();
+        const { api, win } = loadQueue({ teams: [teamFixture()] });
+        const listeners = {};
+        win.MarsErasure = { keep: docs => docs };
+        win.MARSVET_TEACHER_SCOPE = { uid: 'teacher' };
+        win.db = { collection: name => ({
+            where() { return this; },
+            onSnapshot(fn) { listeners[name] = fn; return () => {}; }
+        }) };
+        win.currentSession = sessionFixture(now);
+        const text = draw(api);
+        const old = { ...listeners };
+        const help = note => ({ docs: [{ id: 'help', data: () => ({ teamId: 'team_1', note, createdAt: new Date(now).toISOString() }) }] });
+        old['help-requests'](help('First note'));
+        assert.match(text(), /First note/);
+        if (offline) win.MARSVET_Connection = { offlineSince: now - MIN };
+        win.currentSession = sessionFixture(now, { sessionId: 'next', classCode: 'MARS-NEW2', className: 'Second class' });
+        api.refresh();
+        assert.doesNotMatch(text(), /First note/);
+        assert.equal(api._caches.helpRequests.length, 0);
+        win.MARSVET_Connection = null;
+        listeners['help-requests'](help('Second note'));
+        old['help-requests'](help('Late reply'));
+        assert.match(text(), /Second note/);
+        assert.doesNotMatch(text(), /Late reply/);
+        old.teamDrafts({ docs: [{ id: 'earlier', data: () => ({ teamId: 'team_1', updatedAt: now }) }] });
+        assert.equal(api.getTeamDrafts(), null, 'the current report feed has yet to arrive');
+    }
 });

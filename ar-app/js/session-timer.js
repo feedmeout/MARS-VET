@@ -745,7 +745,7 @@ const SessionTimer = {
                 <div class="session-locked-content">
                     <h2 id="session-screen-heading">⏰ ${this._t('Session Complete', 'Η συνεδρία ολοκληρώθηκε')}</h2>
                     <p>${this._t('Your session has ended.', 'Το μάθημά σου τελείωσε.')}</p>
-                    <p>${this._t('All your work has been automatically saved.', 'Όλη η δουλειά σου αποθηκεύτηκε αυτόματα.')}</p>
+                    <p>${this._t('Choose “See my work” to check which reports were saved. If a report is missing, tell your teacher.', 'Πάτησε «Δες την εργασία μου» για να ελέγξεις ποιες αναφορές αποθηκεύτηκαν. Αν λείπει κάποια, ενημέρωσε τον εκπαιδευτικό σου.')}</p>
                     <p style="margin-top: 20px; font-weight: 500;">${this._t("Please wait for your teacher's instructions.", 'Περίμενε τις οδηγίες του/της εκπαιδευτικού σου.')}</p>
                     <button class="secondary-btn" style="margin-top: 18px;"
                         data-on-click="window.open('student-progress.html','_blank')">

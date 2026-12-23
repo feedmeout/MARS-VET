@@ -91,6 +91,18 @@ function loadRC() {
 
 // ── 1. the erasure holds ────────────────────────────────────────────────────
 
+test('a full device cannot interrupt the first input before draft autosave', () => {
+    const { RC, ctx } = loadRC();
+    RC.init('recorder');
+    const events = [];
+    ctx.window.LA = { isActive: true, logEvent: type => events.push(type) };
+    ctx.localStorage.setItem = () => { throw new Error('quota'); };
+    assert.equal(RC.setRole('recorder'), true);
+    assert.equal(RC.logAction('type_response', { locationIndex: 0 }), true);
+    assert.equal(RC.actionLog.length, 1);
+    assert.deepEqual(events, ['role_action']);
+});
+
 test('a wiped action log is NOT written back by the next setRole()', () => {
     const { RC, store, ctx } = loadRC();
     RC.init('recorder');

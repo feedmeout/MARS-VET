@@ -118,7 +118,7 @@ const PAGE = [
     constDecl('CONDITION_LABEL_KEYS'),
     ...['mcConditionLabel', 'getConditionAssignments', 'saveConditionAssignments', 'mcClassPinnedCondition',
         'mcReconcileClassCondition', 'mcValidDeliberationSeconds', 'mcSettingsAssignCondition',
-        'mcSettingsRenameClass', 'mcSettingsDeleteClass', 'mcV2SubmitCreateClass', 'handleLogout'].map(fn),
+        'mcSameClassName', 'mcSettingsRenameClass', 'mcSettingsDeleteClass', 'mcV2SubmitCreateClass', 'handleLogout'].map(fn),
     'globalThis.__signIn = async function (user) {\n' + gateCallback() + '\n};',
 ].join('\n');
 

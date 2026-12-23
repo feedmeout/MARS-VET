@@ -368,7 +368,7 @@ class LearningAnalytics {
      * The id is therefore held in sessionStorage for the life of the TAB,
      * which is the closest thing the browser has to "the current lesson on the
      * current device": it survives navigation and reload, and dies when the tab does.
-     * The participant, scenario, class session and teacher must all match.
+     * The participant, roster team, scenario, class session and teacher must match.
      */
     _resumableSession(scenarioId) {
         try {
@@ -379,6 +379,9 @@ class LearningAnalytics {
             // A different student on a shared device must never inherit a
             // session — that would file their work under someone else's id.
             if (rec.participantId !== this.participantId) return null;
+            // Reusing the id moves every earlier report to the new team in grading.
+            const team = rec.teamId && this.getOwningTeamId();
+            if (team && team !== rec.teamId) return null;
             // A different scenario is a different lesson.
             if (String(rec.scenarioId || '') !== String(scenarioId || '')) return null;
             if ((rec.classSessionId ?? null) !== (this._classSessionId ?? null) ||
@@ -399,6 +402,7 @@ class LearningAnalytics {
                 sessionId: this.sessionId,
                 startTime: this.sessionData ? this.sessionData.startTime : null,
                 participantId: this.participantId,
+                teamId: this.sessionData && this.sessionData.teamId,
                 classSessionId: this._classSessionId,
                 teacherUid: this._teacherUid,
                 scenarioId: scenarioId === undefined
@@ -1395,6 +1399,40 @@ class LearningAnalytics {
             wordCount,
             timestamp: new Date().toISOString()
         });
+    }
+
+    // Undo can outlast the lesson. Remember the session on first sight of
+    // this version; append there without reopening it on the dashboard.
+    reportSession(data, remember = false) {
+        if (!this.isActive || !data || data.version == null || !data.teamId) return this;
+        const key = `la_report_${data.teamId}__${data.scenarioId}__loc${data.locationIndex}`;
+        const saved = safeParseStored(key, null);
+        if (!saved || saved.version !== data.version) {
+            if (remember && this.sessionData?.teamId === data.teamId && this.sessionData.scenarioId === data.scenarioId) {
+                try {
+                    localStorage.setItem(key, JSON.stringify({
+                        sessionId: this.sessionId, classSessionId: this._classSessionId, version: data.version
+                    }));
+                } catch (_) { /* storage full */ }
+            }
+            return this;
+        }
+        if (remember || saved.sessionId === this.sessionId) return this;
+        // Two stations can finish together. Their acknowledgments save one list.
+        const last = this._pastReport?.sessionData;
+        if (last && last.sessionId === saved.sessionId && last.participantId === this.participantId &&
+            last.teamId === data.teamId && last.scenarioId === data.scenarioId) return this._pastReport;
+        const old = safeParseStored('la_session_' + saved.sessionId, null);
+        const s = old?.session;
+        if (!s || s.sessionId !== saved.sessionId || s.participantId !== this.participantId ||
+            s.teamId !== data.teamId || s.scenarioId !== data.scenarioId || !Array.isArray(old.events)) return this;
+        const report = Object.assign(Object.create(this), {
+            sessionId: s.sessionId, sessionData: s, events: old.events,
+            getActiveClassSessionId: () => saved.classSessionId
+        });
+        report._reopenRetiredSession();
+        this._pastReport = report;
+        return report;
     }
 
     /**

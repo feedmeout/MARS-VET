@@ -8,6 +8,11 @@
  * (sw.js leaves it alone). A question without an answer is asked once more
  * before the page says that the connection is gone.
  *
+ * A school's network can also let the site through and hold back the live
+ * updates. The live lesson page listens to its lesson, and tells feed() whether
+ * what it has comes from the server or only from this device's memory. Twenty
+ * seconds of memory alone count as a connection that is gone.
+ *
  * window.MARSVET_Connection.offlineSince is null, or the time of the last
  * answer, and backAt the time the connection last came back. Every change is
  * announced with the `marsvet-connection` event on document: the live lesson
@@ -19,9 +24,11 @@
     var ASK_EVERY_MS = 30 * 1000;
     var ANSWER_WITHIN_MS = 8 * 1000;
     var ASK_AGAIN_MS = 2 * 1000;
-    var connection = window.MARSVET_Connection = { offlineSince: null, backAt: 0, check: check };
+    var FEED_SILENT_MS = 20 * 1000;
+    var connection = window.MARSVET_Connection = { offlineSince: null, backAt: 0, check: check, feed: feed };
     var lastAnswer = Date.now();
     var newest = 0;
+    var siteLost = null, feedLost = null, feedTimer = null;
 
     /** The site answers. A page of the school's network in its place (a sign-in page) does not count. */
     function ask() {
@@ -42,12 +49,32 @@
         }).then(function (reached) {
             if (mine !== newest) return;
             if (reached) lastAnswer = Date.now();
-            var since = reached ? null : (connection.offlineSince || lastAnswer);
-            if (since === connection.offlineSince) return;
-            connection.offlineSince = since;
-            if (!since) connection.backAt = Date.now();
-            document.dispatchEvent(new CustomEvent('marsvet-connection'));
+            siteLost = reached ? null : (siteLost || lastAnswer);
+            settle();
         });
+    }
+
+    /** The lesson's own record: live from the server, or (false) from this device's memory. */
+    function feed(live) {
+        if (live) {
+            clearTimeout(feedTimer);
+            feedTimer = feedLost = null;
+            settle();
+        } else if (!feedTimer && !feedLost) {
+            var since = Date.now();
+            feedTimer = setTimeout(function () { feedTimer = null; feedLost = since; settle(); }, FEED_SILENT_MS);
+        }
+    }
+
+    /** Gone from the first of the two on; back when both are. */
+    function settle() {
+        var since = siteLost && feedLost ? Math.min(siteLost, feedLost) : (siteLost || feedLost);
+        if (since === connection.offlineSince) return;
+        var told = connection.offlineSince;
+        connection.offlineSince = since;
+        if (!since) connection.backAt = Date.now();
+        else if (told) return;   // still gone: nothing new to say
+        document.dispatchEvent(new CustomEvent('marsvet-connection'));
     }
 
     ['online', 'offline', 'focus'].forEach(function (signal) { window.addEventListener(signal, check); });

@@ -257,13 +257,20 @@ async function markRequest(reqDoc) {
     // failed, which a single try/catch around the loop would lose — but a
     // failure now stops the advance.
     const failures = [];
+    // Error messages can include the document path and its account id.
+    const recordFailure = (collection, err) => {
+        const code = err && err.code;
+        const reason = Number.isInteger(code) && code >= 0 && code <= 16 ? `code ${code}` : 'failed';
+        counts[collection] = `ERROR: ${reason}`;
+        failures.push(`${collection}: ${reason}`);
+    };
     if (!refreshing && !authUid && FINAL_ID.test(pseudonym)) {
         try {
             const claims = await db.collection('studentIdClaims').where('pseudoId', '==', pseudonym).limit(2).get();
             if (claims.size === 1) authUid = claims.docs[0].id;
             else console.warn(`  request ${requestId}: ${claims.empty ? 'no claim' : 'multiple claims'}, skipping uid marks`);
         } catch (err) {
-            failures.push(`studentIdClaims: ${err.message}`);
+            recordFailure('studentIdClaims', err);
         }
     }
     const paper = /^P_/.test(pseudonym) ? { teachers: new Set(), batches: [] } : null;
@@ -272,9 +279,7 @@ async function markRequest(reqDoc) {
             try {
                 counts[collection] = await markWhere(collection, keyField, pseudonym, requestId, paper);
             } catch (err) {
-                console.error(`  mark failure on ${collection}:`, err.message);
-                counts[collection] = `ERROR: ${err.message}`;
-                failures.push(`${collection}: ${err.message}`);
+                recordFailure(collection, err);
             }
         }
     }
@@ -296,8 +301,7 @@ async function markRequest(reqDoc) {
             try {
                 await batch.commit();
             } catch (err) {
-                counts[collection] = `ERROR: ${err.message}`;
-                failures.push(`${collection}: ${err.message}`);
+                recordFailure(collection, err);
             }
         }
     }
@@ -306,9 +310,7 @@ async function markRequest(reqDoc) {
             try {
                 counts[collection] = await markUidDoc(collection, authUid, requestId);
             } catch (err) {
-                console.error(`  mark failure on ${collection}:`, err.message);
-                counts[collection] = `ERROR: ${err.message}`;
-                failures.push(`${collection}: ${err.message}`);
+                recordFailure(collection, err);
             }
         }
     }
@@ -390,50 +392,60 @@ async function purgeExpired() {
         .where('status', '==', 'marked')
         .where('purgeAfter', '<=', now)
         .limit(50).get();
-    if (snap.empty) { console.log('[purge] no requests past their grace window.'); return 0; }
-    console.log(`[purge] ${snap.size} request(s) past grace window.`);
+    if (snap.empty) console.log('[purge] no requests past their grace window.');
+    else console.log(`[purge] ${snap.size} request(s) past grace window.`);
     let done = 0;
-    for (const reqDoc of snap.docs) {
-        console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] PURGE ${reqDoc.id}`);
-        if (!await markRequest(reqDoc)) continue;
-        // The redactions first, by pseudonym/uid rather than by tag:
-        // none of the redacted docs are ever marked (they are shared or map-keyed —
-        // see each redactor), so purgeByRequestId cannot find them.
-        const teams = await redactTeamMembership(reqDoc.get('pseudonym'));
-        const paper = await redactPaperProgress(reqDoc.get('pseudonym'));
-        const rotation = await redactRoleRotation(reqDoc.get('pseudonym'));
-        const finalized = await redactFinalizedBy(reqDoc.get('pseudonym'), reqDoc.get('authUid'));
-        const recorderStudentIdRedacted = await redactReportField('pendingSubmissions', 'recorderStudentId', reqDoc.get('pseudonym'), reqDoc.get('authUid'));
-        const writerUidRedacted = await redactReportField('teamDrafts', 'writerUid', reqDoc.get('authUid'));
-        await unmarkRequest(reqDoc.id, ['pendingSubmissions']);
-        const shares = await redactTeamShares(reqDoc.get('pseudonym'));
-        const tombstone = await scrubDeletedStudentTombstone(reqDoc.get('authUid'));
-        const counts = await purgeByRequestId(reqDoc.id);
-        Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone, { recorderStudentIdRedacted, writerUidRedacted });
-        // Last, the learner's sign-in account, which keeps an e-mail address
-        // and a display name. An error here is thrown before the request is
-        // marked done, so the next run retries it.
-        counts.authAccount = await deleteAuthAccount({
-            auth, db, authUid: reqDoc.get('authUid'), dryRun,
-        });
-        console.log('  purged:', JSON.stringify(counts));
-        if (!dryRun) {
-            await db.collection('erasureAudit').doc(reqDoc.id).set({
-                phase: 'purged', purgeCounts: counts,
-                purgedAt: FieldValue.serverTimestamp(),
-            }, { merge: true });
-            // The request needs the pair no longer. erasureAudit keeps it a
-            // while for the backups (unlinkFinishedErasures).
-            await reqDoc.ref.update({
-                status: 'done',
-                processedAt: FieldValue.serverTimestamp(),
-                processedBy: 'process-deletion-requests.mjs',
-                pseudonym: FieldValue.delete(),
-                authUid: FieldValue.delete(),
-                namedAccount: !!reqDoc.get('authUid'),
+    try {
+        for (const reqDoc of snap.docs) {
+            console.log(`[${dryRun ? 'DRY-RUN' : 'LIVE'}] PURGE ${reqDoc.id}`);
+            if (!await markRequest(reqDoc)) continue;
+            // The redactions first, by pseudonym/uid rather than by tag:
+            // none of the redacted docs are ever marked (they are shared or map-keyed —
+            // see each redactor), so purgeByRequestId cannot find them.
+            const teams = await redactTeamMembership(reqDoc.get('pseudonym'));
+            const paper = await redactPaperProgress(reqDoc.get('pseudonym'));
+            const rotation = await redactRoleRotation(reqDoc.get('pseudonym'));
+            const finalized = await redactFinalizedBy(reqDoc.get('pseudonym'), reqDoc.get('authUid'));
+            const recorderStudentIdRedacted = await redactReportField('pendingSubmissions', 'recorderStudentId', reqDoc.get('pseudonym'), reqDoc.get('authUid'));
+            const writerUidRedacted = await redactReportField('teamDrafts', 'writerUid', reqDoc.get('authUid'));
+            await unmarkRequest(reqDoc.id, ['pendingSubmissions']);
+            const shares = await redactTeamShares(reqDoc.get('pseudonym'));
+            const tombstone = await scrubDeletedStudentTombstone(reqDoc.get('authUid'));
+            const counts = await purgeByRequestId(reqDoc.id);
+            // A shared device can upload another participant's queued work.
+            counts.eventUploadersRedacted = await redactReportField('events', 'userId', reqDoc.get('authUid'));
+            counts.sessionUploadersRedacted = await redactReportField('sessions', 'userId', reqDoc.get('authUid'));
+            Object.assign(counts, teams, paper, rotation, finalized, shares, tombstone, { recorderStudentIdRedacted, writerUidRedacted });
+            // Last, the learner's sign-in account, which keeps an e-mail address
+            // and a display name. An error here is thrown before the request is
+            // marked done, so the next run retries it.
+            counts.authAccount = await deleteAuthAccount({
+                auth, db, authUid: reqDoc.get('authUid'), dryRun,
             });
-            done++;
+            console.log('  purged:', JSON.stringify(counts));
+            if (!dryRun) {
+                await db.collection('erasureAudit').doc(reqDoc.id).set({
+                    phase: 'purged', purgeCounts: counts,
+                    purgedAt: FieldValue.serverTimestamp(),
+                }, { merge: true });
+                // The request needs the pair no longer. erasureAudit keeps it a
+                // while for the backups (unlinkFinishedErasures).
+                await reqDoc.ref.update({
+                    status: 'done',
+                    processedAt: FieldValue.serverTimestamp(),
+                    processedBy: 'process-deletion-requests.mjs',
+                    lastError: FieldValue.delete(),
+                    errorMessage: FieldValue.delete(),
+                    pseudonym: FieldValue.delete(),
+                    authUid: FieldValue.delete(),
+                    namedAccount: !!reqDoc.get('authUid'),
+                });
+                done++;
+            }
         }
+    } finally {
+        // Completed requests need backup cleanup even if a later request fails.
+        reportPurged(done);
     }
     return done;
 }
@@ -474,8 +486,11 @@ async function unlinkFinishedErasures() {
             if (dryRun) continue;
             const reqRef = db.collection('deletionRequests').doc(doc.id);
             const req = await reqRef.get();
-            if (req.exists && (req.get('pseudonym') != null || req.get('authUid') != null)) {
+            if (req.exists && (req.get('pseudonym') != null || req.get('authUid') != null ||
+                req.get('lastError') || req.get('errorMessage'))) {
                 await reqRef.update({
+                    ...(req.get('lastError') ? { lastError: FieldValue.delete() } : {}),
+                    ...(req.get('errorMessage') ? { errorMessage: FieldValue.delete() } : {}),
                     pseudonym: FieldValue.delete(),
                     authUid: FieldValue.delete(),
                     namedAccount: !!(req.get('authUid') || a.authUid),
@@ -547,14 +562,14 @@ function reportPurged(n) {
  * `captainId` holds the first joiner's pseudonym too. It is handed on, and
  * the freed seat reopened, by the rule a teacher's removal of the student
  * follows (TeamManager.stripMemberFromTeamCloud), so the team works as before.
- * A T### team id is then retired as that removal retires it.
+ * The registry keeps the T### while reports still use it.
  */
 async function redactTeamMembership(pseudonym) {
     if (!pseudonym) {
         return { teamsRedacted: 0, membersRemoved: 0, rosterEntriesRemoved: 0, captainsCleared: 0, teamIdsRetired: 0 };
     }
     let teamsRedacted = 0, membersRemoved = 0, rosterEntriesRemoved = 0, captainsCleared = 0;
-    const freed = [];
+    let teamIdsRetired = 0;
     let cursor = null;
 
     for (;;) {
@@ -592,18 +607,17 @@ async function redactTeamMembership(pseudonym) {
                 captainsCleared++;
             }
 
+            // A retry can find the seat only until this update removes it.
+            teamIdsRetired += await retireTeamId(doc.id);
             if (!dryRun) await doc.ref.update(update);
             teamsRedacted++;
             membersRemoved += leaving.length;
             rosterEntriesRemoved += roster ? roster.length - keptRoster.length : 0;
-            freed.push(doc.id);
         }
 
         cursor = snap.docs[snap.docs.length - 1];
         if (snap.size < 200) break;
     }
-    let teamIdsRetired = 0;
-    for (const teamId of freed) teamIdsRetired += await retireTeamId(teamId);
     return { teamsRedacted, membersRemoved, rosterEntriesRemoved, captainsCleared, teamIdsRetired };
 }
 
@@ -893,8 +907,8 @@ async function autoReview() {
         let reason = null;
         try {
             reason = await ownershipOf(reqDoc.data());
-        } catch (err) {
-            console.error(`  request ${reqDoc.id}: ownership check failed:`, err.message || err);
+        } catch {
+            console.error(`  request ${reqDoc.id}: ownership check failed`);
             held++;
             continue;
         }
@@ -908,8 +922,8 @@ async function autoReview() {
             // Only if nobody decided meanwhile: an admin's reject in the hub
             // must not be overwritten by a run that read the request earlier.
             await reqDoc.ref.update(update, { lastUpdateTime: reqDoc.updateTime });
-        } catch (err) {
-            console.error(`  request ${reqDoc.id}: left as it is (changed during the run):`, err.message || err);
+        } catch {
+            console.error(`  request ${reqDoc.id}: review update failed`);
         }
     }
     console.log(`[review] ${approved} approved automatically, ${held} left for an admin` +
@@ -930,13 +944,13 @@ async function markApproved() {
     for (const reqDoc of snap.docs) {
         try {
             await markRequest(reqDoc);
-        } catch (err) {
-            console.error(`  request ${reqDoc.id} failed:`, err);
+        } catch {
+            console.error(`  MARK INCOMPLETE for ${reqDoc.id} — leaving it approved for retry`);
             if (!dryRun) {
+                // A failed acknowledgement can follow a successful mark. Keep its status.
                 await reqDoc.ref.update({
-                    status: 'failed',
-                    processedAt: FieldValue.serverTimestamp(),
-                    errorMessage: String(err.message || err),
+                    lastAttemptAt: FieldValue.serverTimestamp(),
+                    attempts: FieldValue.increment(1),
                 });
             }
         }
@@ -975,7 +989,7 @@ async function main() {
     console.log(`[erasure] grace window = ${GRACE_DAYS} day(s)${dryRun ? ' (DRY-RUN)' : ''}`);
     if (cancelId) { await cancelRequest(cancelId); }
     else if (doPurge) {
-        reportPurged(await purgeExpired());
+        await purgeExpired();
         await unlinkFinishedErasures();
     }
     else if (doCheckReview) {
@@ -986,6 +1000,6 @@ async function main() {
 }
 
 main().catch((err) => {
-    console.error(err);
+    console.error('[erasure] processing failed', Number.isInteger(err && err.code) ? err.code : '');
     process.exit(1);
 });

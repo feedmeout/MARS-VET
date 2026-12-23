@@ -12,13 +12,13 @@
  * Run via:  cd tests && npm run test:unit
  */
 import { test } from 'node:test';
-import { sessionBatch } from './session-start.mjs';
+import { sessionBatch, lessonControls } from './session-start.mjs';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { readSource } from './page-source.mjs';
-import { withMV } from './source.mjs';
+import { withMV, loadUmd } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(here, '..', '..', 'ar-app', 'teacher-dashboard', 'dashboard.js');
@@ -129,6 +129,7 @@ function loadDashboard({ requestedIds } = {}) {
         _alerts: [],
         _timers: [],
     };
+    win.AppState = lessonControls(localStorage);
     ctx.globalThis = ctx;
     vm.runInNewContext(code, withMV(ctx));
     return { D: win.Dashboard, win, ctx, localStorage };
@@ -371,4 +372,213 @@ test('the live page names the stations as the teacher’s own copy of the scenar
     await new Promise((r) => setImmediate(r));
     D.renderSpatialMarkers();
     assert.equal(asked.filter((a) => a.endsWith('custom-late')).length, 3);
+});
+
+test('the live answer sheet follows the saved copy, study class, reset and end, even with late replies', () => {
+    const { D, win, ctx } = loadDashboard();
+    seedClassState(win);
+    win.MARSVET_DecisionText = loadUmd('ar-app/js/decision-text.js').MARSVET_DecisionText;
+    const story = win.SCENARIOS_DATA['hvac-refrigeration'].scenarios[0];
+    const q = { id: 'check', location: 'a', prompt: { en: 'Which?' }, correctAnswer: 'a',
+        options: [{ id: 'a', label: { en: 'Six' } }, { id: 'b', label: { en: 'Eight' } }],
+        feedbackByOptionId: { a: { en: 'Take six.' }, b: { en: 'Check the number.' } } };
+    story.decisionPoints = [q];
+    const own = structuredClone(story);
+    own.locations[0].name.en = 'My station';
+    own.decisionPoints[0].correctAnswer = 'b';
+    own.decisionPoints[0].feedbackByOptionId = { b: { en: 'Use <8> & compare.', el: 'Δες την ένδειξη.' } };
+    const els = {};
+    ctx.document.getElementById = id => (els[id] ||= stubElement());
+    const key = ctx.document.getElementById('lesson-answer-list');
+    const panel = ctx.document.getElementById('lesson-answers');
+    const doc = (data, metadata) => ({ exists: !!data, data: () => data, metadata });
+    const reads = [];
+    D.db = { collection: () => ({ doc: () => ({
+        get: () => { throw new Error('an open lesson follows changes'); },
+        onSnapshot(...args) {
+            const watch = { emit: args.find(f => typeof f === 'function') };
+            reads.push(watch);
+            return () => { watch.closed = true; };
+        }
+    }) }) };
+    function lesson(sessionId, readyOnly = false) {
+        D.classSession = { teacherId: 'teacher', sessionId, scenarioId: story.id, state: 'active', readyOnly };
+        D.renderSpatialMarkers();
+    }
+    lesson('first');
+    assert.doesNotMatch(key.textContent, /Take six/);
+    assert.equal(reads.length, 1);
+    reads[0].emit(doc(null, { fromCache: true }));
+    assert.doesNotMatch(key.textContent, /Take six/);
+    reads[0].emit(doc(own));
+    assert.equal(panel.hidden, false);
+    assert.match(key.textContent, /My station[\s\S]*Six\nTake six\.[\s\S]*Eight.*Correct answer\nUse <8> & compare/);
+    assert.equal(key.innerHTML, '');
+    win.MarsI18n = { lang: () => 'el' };
+    D.renderSpatialMarkers();
+    assert.match(key.textContent, /Δες την ένδειξη/);
+    panel.open = true;
+    lesson('study', true);
+    assert.equal(panel.open, false, 'keep answers private on a class change');
+    assert.ok(reads[0].closed);
+    reads[0].emit(doc(own));
+    D.renderSpatialMarkers();
+    assert.equal(reads.length, 1);
+    assert.match(key.textContent, /Six.*Correct answer\nTake six/);
+    assert.doesNotMatch(els['spatial-markers'].innerHTML, /My station/);
+    lesson('second');
+    assert.equal(reads.length, 2);
+    reads[1].emit(doc(own));
+    reads[0].emit(doc(null));
+    assert.match(key.textContent, /Δες την ένδειξη/);
+    reads[1].emit(doc(null));
+    assert.match(key.textContent, /Six.*Correct answer\nTake six/);
+    D._clearClassSession();
+    assert.ok(reads[1].closed);
+    assert.ok(panel.hidden);
+    assert.equal(key.textContent, '');
+});
+
+function liveCards() {
+    const { D, ctx, win, localStorage } = loadDashboard();
+    const seen = {}, fields = {};
+    const field = id => fields[id] || (fields[id] = stubElement());
+    ctx.document.getElementById = field;
+    win.MarsErasure = { isErasing: doc => doc.data()._erasurePending };
+    D.teacherScope = { uid: 'teacher' };
+    D.db = {
+        collection(name) {
+            return {
+                where() { return this; }, orderBy() { return this; }, limit() { return this; },
+                doc() { return this; },
+                onSnapshot(...args) {
+                    const watch = { emit: args.find(a => typeof a === 'function') };
+                    seen[name] = watch;
+                    return () => { watch.closed = true; };
+                }
+            };
+        }
+    };
+    D.checkGroupAlerts = D.renderGroupCard = D.renderGroups = D.updateSpatialVisualization = () => {};
+    D._showTeamPanel = D.renderSpatialMarkers = D.updateSessionLockUI = D.renderActivityFeed = () => {};
+    D.addActivityItem = event => D.activityLog.push(event);
+    D.classSession = { sessionId: 'live', teacherId: 'teacher', state: 'active', classCode: 'MARS-NEW1',
+        classId: 'C01', className: 'Class A', startTime: new Date().toISOString(), durationMs: 45 * MIN };
+    D.setupRealtimeListeners();
+    const send = (target, id, fields, type = 'added') => {
+        const feed = typeof target === 'string' ? seen[target] : target;
+        feed.emit({ docChanges: () => [{ type, doc: { id, data: () => fields } }] });
+    };
+    const student = { teamName: 'Team Unity', teamId: 'T001', classId: 'C01', teacherUid: 'teacher',
+        classCode: 'MARS-NEW1', startTime: D.classSession.startTime, currentLocationIndex: 0, progressPercentage: 50 };
+    return { D, win, field, seen, localStorage, send, student };
+}
+
+test('the previous lesson in the same class cannot fill the new lesson with old cards and scores', () => {
+    const { D, field, send, student } = liveCards();
+    const earlier = { ...student, classCode: 'MARS-OLD1', progressPercentage: 100 };
+    send('sessions', 'earlier', earlier);
+    assert.deepEqual(Object.keys(D.groups), []);
+    assert.equal(field('kpi-avg-progress').textContent, '—');
+    send('sessions', 'here', student);
+    send('sessions', 'earlier', earlier, 'modified');
+    assert.equal(field('kpi-avg-progress').textContent, '50%');
+    assert.equal(D.groups[student.teamName].sessions.length, 1);
+    send('sessions', 'earlier', earlier, 'removed');
+    assert.equal(field('kpi-active-groups').textContent, 1);
+});
+
+test('a session from a different class never removes the team with the same name', () => {
+    const { D, field, send, student } = liveCards();
+    send('sessions', 'here', student);
+    D.selectedGroupId = student.teamName;
+    for (const change of ['added', 'modified', 'removed']) {
+        send('sessions', 'elsewhere', { ...student, classCode: 'MARS-ELSE', classId: 'C02', teamId: 'T002' }, change);
+        assert.equal(D.selectedGroupId, student.teamName);
+        assert.equal(field('kpi-active-groups').textContent, 1);
+        assert.equal(D.groups[student.teamName].sessions[0].id, 'here');
+    }
+});
+
+test('in a live lesson, the wider admin feed cannot mix in another teacher’s C01', () => {
+    const { D, send, student } = liveCards();
+    D.teacherScope.isAdmin = true;
+    D.setupRealtimeListeners();
+    send('sessions', 'other', { ...student, teacherUid: 'colleague', classCode: null });
+    assert.deepEqual(Object.keys(D.groups), []);
+    send('sessions', 'legacy', { ...student, classCode: null });
+    assert.equal(D.groups[student.teamName].sessions.length, 1);
+});
+
+test('adopting a different lesson clears the selection, cards, reports and activity, including another turn of the same class', () => {
+    for (const classId of ['C01', 'C02']) {
+        const { D, field, localStorage, send, student } = liveCards();
+        send('sessions', 'here', student);
+        send('events', 'report', { sessionId: 'here', classSessionId: 'live', timestamp: Date.now(),
+            eventType: 'writing_submission', data: { wordCount: 34, role: 'recorder' } });
+        D.selectedGroupId = student.teamName;
+        D.alerts.push({ groupId: student.teamName, resolved: false });
+        D._hintsSent[student.teamName] = 2;
+        assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 34);
+        const pause = { ...D.classSession, state: 'locked' };
+        localStorage.setItem('marsvet-active-session', JSON.stringify(pause));
+        D._adoptLocalSessionRecord();
+        assert.equal(D.selectedGroupId, student.teamName, 'a pause keeps the lesson');
+        const next = { ...D.classSession, classId, state: 'active', sessionId: 'later', classCode: 'MARS-NEW2' };
+        localStorage.setItem('marsvet-active-session', JSON.stringify(next));
+        D._adoptLocalSessionRecord();
+        assert.deepEqual(Object.keys(D.groups), []);
+        assert.equal(D.selectedGroupId, null);
+        assert.equal(D.alerts.length, 0);
+        assert.equal(D.activityLog.length, 0);
+        assert.equal(D._teamEvents.length, 0);
+        assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 0);
+        assert.equal(D._hintsSent[student.teamName], undefined);
+        assert.equal(field('kpi-active-groups').textContent, 0);
+        assert.equal(JSON.parse(localStorage.getItem('marsvet-active-session')).sessionId, 'later');
+    }
+});
+
+test('the new live feeds replay members already in the second lesson and ignore late callbacks', () => {
+    const { D, seen, localStorage, send, student } = liveCards();
+    const earlier = { ...seen };
+    const next = { ...D.classSession, classId: 'C02', sessionId: 'later', classCode: 'MARS-NEW2' };
+    const joined = { ...student, classId: next.classId, classCode: next.classCode };
+    send('sessions', 'joined', joined);
+    assert.deepEqual(Object.keys(D.groups), []);
+    localStorage.setItem('marsvet-active-session', JSON.stringify(next));
+    D._adoptLocalSessionRecord();
+    assert.ok(earlier.sessions.closed && earlier.events.closed && earlier.teams.closed);
+    send('sessions', 'joined', joined);
+    send('events', 'report', { sessionId: 'joined', classSessionId: 'later', timestamp: Date.now(),
+        eventType: 'writing_submission', data: { wordCount: 19 } });
+    send(earlier.teams, 'old', { name: student.teamName, createdBy: 'teacher', classId: 'C01' });
+    send(earlier.sessions, 'joined', joined, 'removed');
+    send(earlier.events, 'late', { sessionId: 'joined', timestamp: Date.now(),
+        eventType: 'writing_submission', data: { wordCount: 45 } });
+    const team = D.groups[student.teamName];
+    assert.equal(team.sessions.length, 1);
+    assert.equal(team.teamData, undefined);
+    assert.equal(D._teamEventStats(student.teamName).wordsSubmitted, 19);
+});
+
+test('sending the only report in a one-station story gives 100% as soon as the story arrives', () => {
+    const { D, win, field, seen, send, student } = liveCards();
+    const id = 'custom-plant-room';
+    D.classSession.scenarioId = id;
+    const draft = { teamKey: student.teamId, scenarioId: id, locationIndex: 0, submitted: true, updatedAtMs: Date.now() };
+    win.AttentionQueue = { getTeamDrafts: () => ({ teamKeys: [student.teamId], drafts: [draft] }) };
+    D._askOwnStory(id);
+    send('sessions', 'here', student);
+    let card;
+    D.renderGroupCard = name => { card = D.createGroupCardHTML(name); };
+    seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'loc_2', order: 1 }] }) });
+    assert.equal(field('kpi-avg-progress').textContent, '100%');
+    assert.match(card, /Station 1\/1/);
+    assert.match(card, /100%/);
+    D.updateGroupDetails(student.teamName);
+    assert.match(field('group-details-body').innerHTML, /Station 1\/1/);
+    seen.customScenarios.emit({ exists: true, data: () => ({ id, locations: [{ id: 'a' }, { id: 'b' }] }) });
+    assert.equal(field('kpi-avg-progress').textContent, '50%');
+    assert.match(card, /Station 1\/2/);
 });

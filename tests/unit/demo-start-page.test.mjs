@@ -183,7 +183,7 @@ test('the choice reaches the student demo, never a real key', () => {
 
 test('the role-divided note and the consent text', () => {
     const T = table();
-    assert.match(T.en.fine2, /role-divided version used in the study: each student sees only their own part/);
+    assert.match(T.en.fine2, /each role sees shared evidence and some clues that only that role can see, as in the study/);
     assert.match(DEMO, /<button type="button" class="linklike" id="consent-open" data-t="consentLink">What students agree to<\/button>/);
     assert.match(DEMO, /fetch\('index\.html'\)/);
     assert.match(DEMO, /doc\.getElementById\('consent-screen'\)/);

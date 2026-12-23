@@ -93,6 +93,14 @@ test('no numbered ring is authored over a keep-clear box', () => {
     assert.deepEqual(bad, [], `rings authored over keep-clear art:\n${bad.join('\n')}`);
 });
 
+test('the rooftop stock ring fits between the cabinets on a 390 px phone', () => {
+    const { cfg } = configs.find(({ cfg }) => cfg.visuals.hvac04_materials_low);
+    const v = cfg.visuals.hvac04_materials_low;
+    const r = 20 * 1200 / 390;
+    const box = { x: v.anchor.x + v.ringOff.x - r, y: v.anchor.y + v.ringOff.y - r, w: 2 * r, h: 2 * r };
+    for (const z of cfg.keepClear) assert.equal(overlap(box, z), 0);
+});
+
 test('no numbered ring is authored in the report-CTA bottom band', () => {
     const bad = [];
     for (const { scenarioId, cfg } of configs) {

@@ -58,7 +58,10 @@ function lift(src, signature, from = 0) {
 const IDLE_CONST = AQ.match(/var IDLE_WRITER_THRESHOLD_MIN = \d+;/);
 assert.ok(IDLE_CONST, 'the idle-writer threshold moved');
 const evaluators = new Function('caches', 'Date', 'Math', [
-    lift(AQ, 'function sessionIsOpen(session) {'),
+    'var window = {};',
+    lift(AQ, 'function sessionIsLive(session) {'),
+    lift(AQ, 'function timeRanOut(session, now) {'),
+    lift(AQ, 'function sessionIsOpen(session, now) {'),
     lift(AQ, 'function isPaperArmTeam(team) {'),
     IDLE_CONST[0],
     lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
@@ -71,7 +74,7 @@ const eventsMapper = (() => {
     const start = AQ.indexOf('caches.recentEvents = [];');
     const end = AQ.indexOf('refresh();', start);
     assert.ok(start !== -1 && end > start, 'the events listener mapping moved');
-    return new Function('snap', 'caches', 'keepVisible', AQ.slice(start, end));
+    return new Function('snap', 'caches', 'keepVisible', 'session', AQ.slice(start, end));
 })();
 // The teamDrafts row mapper passed to subscribeByTeam.
 const draftMapper = (() => {
@@ -107,7 +110,7 @@ function store() {
 function verdict(st, session, now) {
     const caches = { recentEvents: [], teamDrafts: [] };
     const docs = [...st.events.entries()].map(([id, d]) => ({ id, data: () => d, get: (k) => d[k] }));
-    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs);
+    eventsMapper({ docs, forEach: (fn) => docs.forEach(fn) }, caches, (snap) => snap.docs, session);
     caches.teamDrafts = [...st.drafts.entries()].map(([id, d]) => draftMapper({ id, data: () => d }));
     const ev = evaluators(caches, Date, Math);
     return [...ev.evalTeamStuck(session, teams, now), ...ev.evalIdleWriter(session, teams, now)]

@@ -112,6 +112,18 @@ const ConditionSystem = {
     },
 
     /**
+     * An arm belongs to the team it was set for. On a phone whose student is
+     * in another team now, or in none (no `teamId`), it goes: the next team's
+     * record brings its own, and a class without one is an ordinary class.
+     */
+    forgetOtherTeam(teamId) {
+        const stored = this.getStoredCondition();
+        if (teamId && (!stored || !stored.teamId || stored.teamId === teamId)) return;
+        this.currentCondition = null;
+        try { localStorage.removeItem(this.STORAGE_KEY); } catch (e) { /* nothing was kept */ }
+    },
+
+    /**
      * Get the current condition
      * @returns {string|null} 'AR_ASYMMETRIC', 'AR_SYMMETRIC', or null if not set
      */

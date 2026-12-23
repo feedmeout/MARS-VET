@@ -23,7 +23,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#121A24">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title data-i18n="studentTitleTab">MARS-VET - Student Login</title>
+    <title data-i18n="studentTitleTab">MARS-VET — Student Login</title>
     <link rel="stylesheet" href="icons.css">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -166,6 +166,7 @@
 
         .alert {
             padding: 12px 15px;
+            overflow-wrap: break-word;
             border-radius: 4px;
             margin-bottom: 20px;
             display: none;
@@ -290,7 +291,7 @@
 
         /* Create-account / forgot-password — tidy inline links, not big boxes. */
         .login-links { text-align: center; margin: 16px 0 2px; font-size: 0.9rem; }
-        .login-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+        .login-links a { display: inline-block; min-height: 24px; padding: 4px 0; color: var(--accent); text-decoration: none; font-weight: 600; }
         .login-links a:hover { text-decoration: underline; }
         .login-links .sep { color: #C6CBD1; margin: 0 10px; }
 
@@ -370,12 +371,12 @@
                 <form data-on-submit="handleLogin(event)">
                     <div class="form-group">
                         <label for="login-email" data-i18n="emailLabel">Email Address</label>
-                        <input type="email" id="login-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                        <input type="email" id="login-email" autocomplete="username" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 16px;">
                         <label for="login-password" data-i18n="passwordLabel">Password</label>
-                        <input type="password" id="login-password" data-i18n-placeholder="student.passwordPlaceholder" placeholder="Your password" required>
+                        <input type="password" id="login-password" autocomplete="current-password" data-i18n-placeholder="student.passwordPlaceholder" placeholder="Your password" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="login-btn" data-i18n="signInBtn">Sign In</button>
@@ -411,14 +412,14 @@
 
             <!-- Screen 4: Password Reset -->
             <div id="reset-screen" class="screen">
-                <div style="background: #D8E6ED; border-left: 4px solid var(--primary); padding: 15px; margin-bottom: 20px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #1F4A55;" data-i18n="student.resetWelcome">
+                <div style="background: #D8E6ED; border-left: 4px solid var(--primary); padding: 15px; margin-bottom: 20px; border-radius: 0 8px 8px 0; font-size: 0.9rem; color: #1F4A55;" id="resetWelcome" data-i18n="student.resetWelcome">
                     Enter your email and we will send you a reset link.
                 </div>
 
                 <form data-on-submit="handlePasswordReset(event)">
                     <div class="form-group">
                         <label for="reset-email" data-i18n="emailLabel">Email Address</label>
-                        <input type="email" id="reset-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                        <input type="email" id="reset-email" autocomplete="email" aria-describedby="resetWelcome" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="reset-btn" data-i18n="sendResetLink">Send Reset Link</button>
@@ -434,17 +435,17 @@
                 <form data-on-submit="handleRegister(event)">
                     <div class="form-group">
                         <label for="register-name" data-i18n="fullNameLabel">Full Name</label>
-                        <input type="text" id="register-name" data-i18n-placeholder="student.fullNamePlaceholder" placeholder="Your name" required>
+                        <input type="text" id="register-name" autocomplete="name" data-i18n-placeholder="student.fullNamePlaceholder" placeholder="Your name" required>
                     </div>
 
                     <div class="form-group">
                         <label for="register-email" data-i18n="emailLabel">Email Address</label>
-                        <input type="email" id="register-email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
+                        <input type="email" id="register-email" autocomplete="email" data-i18n-placeholder="emailPlaceholder" placeholder="your@email.com" required>
                     </div>
 
                     <div class="form-group">
                         <label for="register-password" data-i18n="passwordLabel">Password</label>
-                        <input type="password" id="register-password" data-i18n-placeholder="passwordMin" placeholder="Min. 6 characters" required minlength="6">
+                        <input type="password" id="register-password" autocomplete="new-password" data-i18n-placeholder="passwordMin" placeholder="Min. 6 characters" required minlength="6">
                     </div>
 
                     <button type="submit" class="btn btn-primary" id="register-btn" data-i18n="createAccountBtn">Create Account</button>
@@ -460,7 +461,7 @@
             <div id="welcome-screen" class="screen">
                 <div style="text-align: center; padding: 20px 0;">
                     <div style="font-size: 3rem; margin-bottom: 15px;"><span class="micon micon-party-popper" aria-hidden="true"></span></div>
-                    <h2 style="margin-bottom: 10px;" data-i18n="welcomeBack">Welcome back!</h2>
+                    <h2 tabindex="-1" style="margin-bottom: 10px;" data-i18n="welcomeBack">Welcome back!</h2>
                     <p id="welcome-name" style="color: var(--text-light); margin-bottom: 20px;"></p>
 
                     <!-- Shown to an e-mail/password account whose address is not
@@ -532,8 +533,6 @@
     <script src="js/fb/fb-init.js"></script>
     <script src="js/error-reporting.js"></script>
     <script src="js/login-i18n.js"></script>
-    <script src="js/session-join.js"></script>
-    <script src="js/ms-states.js"></script>
     <script src="js/guest-mode.js"></script>
 
     <script src="js/pages/student-login/login.js"></script>

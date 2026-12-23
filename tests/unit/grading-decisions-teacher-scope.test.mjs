@@ -114,7 +114,10 @@ function fakeDb(store, caller) {
             const docs = store[name] || {};
             if (name === 'gradingDecisions' && !decisionsAllowed(caller, filters, docs)) throw denied();
             const rows = Object.entries(docs).filter(([id, d]) => filters.every((f) => matches(id, d, f)));
-            return { docs: rows.map(([id, d]) => ({ id, exists: true, data: () => d })) };
+            return { docs: rows.map(([id, d]) => ({
+                id, exists: true, data: () => d,
+                metadata: { hasPendingWrites: name === 'gradingDecisions' && id === caller.pending },
+            })) };
         },
     });
     return { reads, collection: (name) => query(name, []) };
@@ -209,6 +212,15 @@ test('a teacher\'s Grading tab loads, with the graded report under its grade', a
     assert.ok(!/10\/100/.test(r.pending + r.graded), 'a colleague\'s decision never reaches the pane');
 });
 
+test('refreshing offline keeps a locally echoed grade out of Graded until it lands', async () => {
+    const r = await runGradingTab({ uid: A, isAdmin: false, pending: 'evt_1' });
+    assert.deepEqual(r.errors, []);
+    assert.doesNotMatch(r.graded, /Team 1|85\/100/);
+    assert.match(r.pending, /Team 1/);
+    assert.match(r.pending, /Grade not confirmed/);
+    assert.equal((r.pending.match(/Grade team report/g) || []).length, 1, 'only Team 2 can be graded');
+});
+
 test('and it asks for the teacher\'s own decisions, the shape the rule accepts', async () => {
     const r = await runGradingTab({ uid: A, isAdmin: false });
     assert.equal(r.decisionReads.length, 1, 'one decisions read per load');
@@ -263,9 +275,9 @@ async function runDashboard(signature, caller, extra = {}) {
 test('a teacher\'s gradebook export keeps their hand-entered grades', async () => {
     const { result: byTeam, db } = await runDashboard(
         'async function fetchManualTeamGrades() {', { uid: A, isAdmin: false });
-    assert.ok(byTeam.has('Team 1'), 'the read was refused and the grade lost');
-    assert.equal(byTeam.get('Team 1').grade, '85/100', 'only the teacher\'s own grade');
-    assert.equal(byTeam.get('Team 1').conflict, false, 'a colleague\'s "Team 1" is not merged in');
+    assert.ok(byTeam.has('id:team_1'), 'the read was refused and the grade lost');
+    assert.equal(byTeam.get('id:team_1').grade, '85/100', 'only the teacher\'s own grade');
+    assert.equal(byTeam.get('id:team_1').conflict, false, 'a colleague\'s "Team 1" is not merged in');
     assert.ok(!byTeam.has('Team 9'), 'an unstamped decision is the admin\'s to see, not a teacher\'s');
     const reads = db.reads.filter((r) => r.name === 'gradingDecisions');
     assert.deepEqual(reads.map((r) => r.filters), [[{ field: 'teacherUid', op: '==', value: A }]]);
@@ -276,8 +288,8 @@ test('an admin\'s export is unchanged: their own decisions and the legacy ones',
     // client-side filter still drops a colleague's decisions.
     const { result: byTeam, db } = await runDashboard(
         'async function fetchManualTeamGrades() {', { uid: ADMIN, isAdmin: true });
-    assert.deepEqual([...byTeam.keys()].sort(), ['Team 1', 'Team 9']);
-    assert.equal(byTeam.get('Team 1').grade, '85/100');
+    assert.deepEqual([...byTeam.keys()].sort(), ['Team 9', 'id:team_1']);
+    assert.equal(byTeam.get('id:team_1').grade, '85/100');
     assert.equal(byTeam.get('Team 9').grade, '70/100', 'legacy decisions stay in the admin\'s export');
     const reads = db.reads.filter((r) => r.name === 'gradingDecisions');
     assert.deepEqual(reads.map((r) => r.filters), [[]], 'unscoped, as before');

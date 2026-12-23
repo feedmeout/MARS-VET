@@ -139,6 +139,7 @@
             '.arov-on .scene-hotspot[data-arov-ring]{display:none!important}',
             '.arov-vec{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
             '.arov-vec *{vector-effect:non-scaling-stroke}',
+            '.arov-vec .arov-art,.arov-vec .arov-art *{vector-effect:none}',
             '.arov-wash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse at 50% 45%,rgba(13,93,193,0.30),rgba(13,93,193,0) 70%)}',
             '.arov-spot{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease}',
             // Type floor for the labels drawn ON the scene: 11px. The clamps
@@ -244,7 +245,7 @@
                 + '.arov-guide .bub{padding-right:40px}'
                 + '.arov-guide .x{top:-6px;right:-6px;width:44px;height:44px;background:radial-gradient(circle,rgba(247,249,251,.14) 0 8px,transparent 8.5px)}'
                 + '}',
-            '.arov-reduced .arov-rotor,.arov-reduced .arov-shimmer,.arov-reduced .arov-hotspot.is-active .ring,.arov-reduced .arov-gauge.is-hot .v,.arov-reduced .arov-cta.is-on button{animation:none!important}',
+            '.arov-reduced .arov-rotor,.arov-reduced .arov-shimmer,.arov-reduced .arov-hotspot .ring,.arov-reduced .arov-gauge.is-hot .v,.arov-reduced .arov-cta.is-on button{animation:none!important}',
             // Camera frame (js/camera-mode.js): the root is laid out in a fixed
             // 600x400 frame and then mapped onto the tracked card. Its text
             // takes the sizes the screen view reaches at 600 px and wider (the
@@ -312,7 +313,7 @@
             var v = VISUALS[h.id];
             return {
                 id: h.id, n: 0, anim: v.anim, anchor: v.anchor, status: v.status, root: !!v.root, fan: v.fan || null,
-                ringOff: v.ringOff || { x: 0, y: 0 }, readout: v.readout || null, mark: v.mark || null,
+                ringOff: v.ringOff || { x: 0, y: 0 }, readout: v.readout || null, mark: v.mark || null, art: v.art || null,
                 label: h.label || { en: h.id, el: h.id },
                 diag: h.expectedDiagnosis || { en: '', el: '' },
                 prompt: h.observationPrompt || { en: '', el: '' },
@@ -336,6 +337,10 @@
     // ── DOM ─────────────────────────────────────────────────────────────────
     function build() {
         var root = el('div', 'arov-root'); S.root = root;
+        var logged = S.dom.logged = root.appendChild(el('span'));
+        logged.hidden = true;
+        logged.id = 'arov-logged';
+        logged.textContent = S.lang === 'el' ? 'Καταγράφηκε' : 'Logged';
         S.dom.spot = root.appendChild(el('div', 'arov-spot'));
         S.dom.wash = root.appendChild(el('div', 'arov-wash'));
 
@@ -395,6 +400,7 @@
         root.appendChild(guide); S.dom.guide = guide;
 
         var cta = el('div', 'arov-cta');
+        if (S.suppressCallout) cta.style.display = 'none';   // The viewer reserves no space for this button.
         cta.innerHTML = '<button></button>';
         // Populate now (like the collab nudge below) so the button has its real box at
         // fit()-time, when deconflictTags() measures it to lift mark chips off it (mobile).
@@ -417,15 +423,30 @@
         return root;
     }
 
+    // One node of a clue's `art`: [tag, attributes, [children]].
+    function artNode(a) {
+        var n = svg(a[0], a[1]);
+        (a[2] || []).forEach(function (c) { n.appendChild(artNode(c)); });
+        return n;
+    }
     function buildFaultVisual(f, vec, root) {
         var a = f.anchor;
         f.dom = {};
+        // What the neutral picture leaves out and the clue's own words name (foam
+        // on a joint, a gap left open): drawn on the item itself, under its marks,
+        // while the clue is open. In scene units, as on the printed picture.
+        if (f.art) {
+            f.dom.art = svg('g', { 'class': 'arov-art', opacity: '0' });
+            f.art.forEach(function (n) { f.dom.art.appendChild(artNode(n)); });
+            vec.appendChild(f.dom.art);
+        }
         if (f.anim === 'gauge') {
             // readout is parameterised so the same gauge serves any out-of-range instrument
             // (temperature, pressure, …); defaults reproduce the Walk-in Cooler thermometer.
             var rd = f.readout || { from: 4, to: 6, unit: '°C', decimals: 1 };
             var dec = rd.decimals != null ? rd.decimals : 1;
-            var g = el('div', 'arov-gauge'); g.style.left = px(a.x); g.style.top = py(a.y);
+            var at = VISUALS[f.id].dataAt || a;
+            var g = el('div', 'arov-gauge'); g.style.left = px(at.x); g.style.top = py(at.y);
             var gv = el('div', 'v'); gv.textContent = rd.from.toFixed(dec) + (rd.unit || '');
             // Chip accepts a bilingual {en,el} object — the sibling
             // readouts localise but the TARGET chip rendered English in Greek
@@ -583,11 +604,13 @@
         } else if (f.anim === 'leak') {
             // Fluid leak / low level: a drip that forms and falls on a loop into a growing pool
             // (oil/refrigerant/water leak, low sight-glass). mark.fall = drop distance, dir 1=down.
+            // mark.color = what drips, where it is not the alert's colour (leak spray's foam);
+            // mark.pool false = it falls away, onto nothing that the picture shows.
             var lc = STATUS[f.status] || STATUS.info, ldir = (f.mark && f.mark.dir) || 1, lfall = (f.mark && f.mark.fall) || 46;
             var lg = svg('g', { opacity: '0' }); f.dom.leak = lg; f.dom.leakFall = lfall; f.dom.leakDir = ldir;
-            f.dom.leakPool = svg('ellipse', { cx: a.x, cy: a.y + lfall * ldir, rx: 8, ry: 4, fill: lc.line, opacity: '0.55' });
+            f.dom.leakPool = svg('ellipse', { cx: a.x, cy: a.y + lfall * ldir, rx: 8, ry: 4, fill: lc.line, opacity: (f.mark && f.mark.pool === false) ? '0' : '0.55' });
             lg.appendChild(f.dom.leakPool);
-            f.dom.leakDrip = svg('circle', { cx: a.x, cy: a.y, r: 5, fill: lc.fg, filter: 'drop-shadow(0 0 3px rgba(111,208,222,.8))' });
+            f.dom.leakDrip = svg('circle', { cx: a.x, cy: a.y, r: 5, fill: (f.mark && f.mark.color) || lc.fg, filter: 'drop-shadow(0 0 3px rgba(111,208,222,.8))' });
             lg.appendChild(f.dom.leakDrip);
             vec.appendChild(lg);
             if (f.mark && f.mark.text) {
@@ -750,7 +773,12 @@
             b.style.transform = 'translate(-50%,-50%) scale(' + Math.max(0, e) + ')';
             b.classList.toggle('is-active', !!active && active.id === f.id);
             b.classList.toggle('is-pinned', S.pinned === f.id);
-            b.classList.toggle('is-logged', !!S.logged[f.id]);
+            var logged = !!S.logged[f.id];
+            if (logged !== b.classList.contains('is-logged')) {
+                b.classList.toggle('is-logged', logged);
+                if (logged) b.setAttribute('aria-describedby', 'arov-logged');
+                else b.removeAttribute('aria-describedby');
+            }
             b.classList.toggle('is-beacon', beacon === f);
         });
 
@@ -819,6 +847,7 @@
         if (S.pinned !== f.id && (t < f.t0 - 0.2 || t >= f.t1 + LINGER)) { t = f.t0 - 1; reduced = false; }
         var a = f.anchor, lt = t - f.t0, shown = reduced || t >= f.t0 - 0.2;
         if (S.lively) S.lively.fault(f, shown ? (reduced ? 1 : appearK(lt, 0.5)) : 0);
+        if (f.dom.art) f.dom.art.setAttribute('opacity', shown ? (reduced ? 1 : appearK(lt, 0.5)) : 0);
         if (f.anim === 'gauge') {
             if (!shown) { f.dom.gauge.style.opacity = 0; return; }
             var ent = reduced ? 1 : appearK(lt, 0.4), climb = reduced ? 1 : clamp(lt / 1.8, 0, 1);
@@ -1592,6 +1621,9 @@
             // A clue with a fan readout of its own (the evaporator's "420 RPM"):
             // the reading goes under that readout, not over it.
             if (f.fan && f.dom.rpm) { x = f.fan.x; y = f.fan.y + 140; }
+            // Some clues need room for evidence outside the reticle.
+            var at = VISUALS[f.id].dataAt;
+            if (at) { x = at.x; y = at.y; }
             d.style.left = px(x); d.style.top = py(Math.max(24, Math.min(SCENE.height - 24, y)));
             var col = STATUS[f.status] || STATUS.info;
             d.style.borderLeftColor = col.fg;
@@ -2224,6 +2256,7 @@
         // built once with textContent; an already-active scene isn't rebuilt
         // on a language flip, so re-resolve from each tag's stored source).
         if (S.root) {
+            S.dom.logged.textContent = S.lang === 'el' ? 'Καταγράφηκε' : 'Logged';
             var tags = S.root.querySelectorAll('.arov-tag');
             for (var i = 0; i < tags.length; i++) {
                 var o = tags[i]._i18n;
@@ -2266,7 +2299,23 @@
         }
         if (S.active) render(S.pinned ? midOf(byId(S.pinned)) : S.t);
     }
-    function prefersReduced() { try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+    function prefersReduced() {
+        if (document.body && document.body.classList && document.body.classList.contains('scene-still')) return true;
+        try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    }
+
+    function refreshMotion() {
+        var reduced = prefersReduced();
+        if (!S.active || S.reduced === reduced) return;
+        pause();
+        S.reduced = reduced;
+        S.root.classList.toggle('arov-reduced', reduced);
+        // Keep the open clue and skip the scan when motion resumes.
+        S.settled = true; S.introDone = true;
+        S.t = S.duration - REPORT + 0.6;
+        render(S.pinned ? midOf(byId(S.pinned)) : S.t);
+        if (!S.awaitLock) resume();
+    }
     function logEvent(name, data) { try { if (global.LA && typeof global.LA.logEvent === 'function') global.LA.logEvent(name, data); } catch (e) { } }
 
     // Register a scene config at runtime (teacher-authored scenes are
@@ -2281,6 +2330,7 @@
     }
 
     global.AROverlay = {
+        refreshMotion: refreshMotion,
         maybeActivate: maybeActivate, deactivate: deactivate, setLang: setLang, isGated: isGated, _sceneFor: sceneFor,
         registerScene: registerScene,
         // Camera frame (js/camera-mode.js). Inert unless the active scene was

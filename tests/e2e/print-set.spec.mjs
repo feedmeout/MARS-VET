@@ -267,11 +267,21 @@ test('a teacher\'s own story keeps to four sides, however much is written in it,
             writingTask: { instruction: long(1, 'Write'), scaffolding: { high: { hints: [long(1, 'Hint')], template: Array.from({ length: 12 * n }, (e, i) => `Line ${i + 1}: ______________________`).join('\n') } } },
         })),
     });
-    await show(page, story('custom-short', 1));
+    const short = story('custom-short', 1);
+    short.decisionPoints[0].options.push('Use part ' + 'HVAC'.repeat(55));
+    await show(page, short);
     expect(await sides(page)).toHaveLength(10);
     expect(await faults(page)).toEqual([]);
     await expect(page.locator('#cards-print-note')).toContainText('Each team gets 4 sheets of A4');
     await expect(page.locator('#cards-print-note')).not.toContainText(TROUBLE);
+
+    const key = story('custom-key', 1);
+    key.locations.pop();
+    key.decisionPoints[0].options = ['Stop', 'Check', 'Call', 'Run'].map((text) => ({ text, consequence: long(60, text) }));
+    await show(page, key);
+    expect(await sides(page)).toHaveLength(6);
+    expect(await faults(page)).toEqual([expect.stringMatching(/teacher back: letters of/)]);
+    await expect(page.locator('#cards-print-note')).toContainText('Small letters (teacher sheet)');
 
     for (const version of VERSIONS) {
         await show(page, story('custom-long', 5), 'en', version);
@@ -281,6 +291,29 @@ test('a teacher\'s own story keeps to four sides, however much is written in it,
         await expect(page.locator('#cards-print-note')).toContainText('Small letters (station 1, 2): the text is long.');
     }
     expect(pdfPages(await page.pdf({ preferCSSPageSize: true })).pages).toBe(10);
+});
+
+test('six numbers on a photo leave the readings and one another clear, even at the edge', async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'one browser is enough');
+    await openPrint(page);
+    const points = [[0, 0], [1, 0.3], [100, 100], [50, 50], [50, 51], [51, 50]];
+    await page.evaluate((coords) => {
+        const hotspots = coords.map(([x, y], i) => ({ n: i + 1, x, y, label: 'Valve ' + (i + 1) }));
+        const image = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"/>');
+        window.CustomScenes = { readForLocation: async () => ({ image, hotspots }) };
+    }, points);
+    await show(page, { id: 'custom-pump', name: 'Pump', week: 1, locations: [{ id: 'a', name: 'Room', customSceneId: 'p' }] });
+    expect(await faults(page)).toEqual([]);
+    const scene = page.locator('#physical-cards-output .cm-scene');
+    await expect(scene.locator('.cm-scene-dot')).toHaveText(['1', '2', '3', '4', '5', '6']);
+    await expect(scene.locator('.is-line')).toHaveCount(6);
+    expect(await scene.evaluate((s, coords) => {
+        const img = s.getBoundingClientRect();
+        const dots = [...s.querySelectorAll('.cm-scene-dot')].map(d => d.getBoundingClientRect());
+        return dots.every((d, i) => dots.every((other, j) => i === j || Math.hypot(d.left - other.left, d.top - other.top) > d.width)
+            && coords.every(([x, y]) => Math.hypot(d.left + d.width / 2 - img.left - x * img.width / 100,
+                d.top + d.height / 2 - img.top - y * img.height / 100) > d.width));
+    }, points)).toBe(true);
 });
 
 test('a picture that does not come: no set, for no team can work without it, and a word about it', async ({ page }, info) => {

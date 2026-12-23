@@ -204,6 +204,22 @@ test('the magnifier reads the clue\'s own words, in either language, in two line
     assert.deepEqual(plain(loupeLines('just words')), ['just words', '']);
 });
 
+test('the suction gauge shows half a bar on paper and in the room, with no second reading in the picture', () => {
+    const room = SCENES.find((entry) => entry.visuals.hvac05_suction_pressure_low);
+    const sp = room.lively.visuals.hvac05_suction_pressure_low;
+    const { dialAngle, dialValue } = L._logic;
+    const value = room.visuals.hvac05_suction_pressure_low.readout.to;
+    assert.equal(value, 0.5);
+    assert.equal(dialValue(sp, 8, true), value);
+    const kit = read('ar-app/' + room.targetImg.replace('_target.svg', '.svg'));
+    const needle = /<line x1="0" y1="0" x2="(-?\d+)" y2="(-?[\d.]+)"\/>/.exec(kit);
+    assert.ok(needle);
+    const angle = 360 + Math.atan2(+needle[2], +needle[1]) * 180 / Math.PI;
+    assert.ok(Math.abs(angle - dialAngle(sp, value)) < 0.5);
+    const target = read('ar-app/' + room.targetImg);
+    assert.doesNotMatch(target, /<line x1="0" y1="0" x2="-?\d+" y2="-?[\d.]+"\/>/);
+});
+
 test('the dial: zero bottom left, 15 at the top, stopped at its pins; 22 bar points into the red zone', () => {
     const sp = CONDENSER.lively.visuals.elevated_high_pressure;
     const { dialAngle } = L._logic;
@@ -215,6 +231,11 @@ test('the dial: zero bottom left, 15 at the top, stopped at its pins; 22 bar poi
     // The printed red zone runs from the tick at 315 degrees (20 bar) to the end.
     const a = dialAngle(sp, 22);
     assert.ok(a > 315 && a < 405, 'in the red: ' + a);
+    for (const file of [CONDENSER.targetImg, CONDENSER.targetImg.replace('_target.svg', '.svg')]) {
+        const needle = read('ar-app/' + file).match(/<line x1="60" y1="55" x2="([\d.]+)" y2="([\d.]+)" stroke="#c0392b"/);
+        const angle = 360 + Math.atan2(+needle[2] - 55, +needle[1] - 60) * 180 / Math.PI;
+        assert.ok(Math.abs(angle - a) < 1, file + ' points to 22 bar');
+    }
 });
 
 test('the needle swings from the normal reading to 22 bar with a small overshoot, then flutters around it', () => {
@@ -428,7 +449,7 @@ test('the scene viewer loads it after the overlay, the service worker keeps it, 
     const l = sv.indexOf('<script src="js/ar-lively.js"></script>');
     assert.ok(o > 0 && l > o, 'scene-viewer.html loads js/ar-lively.js after js/ar-overlay.js');
     assert.match(read('ar-app/sw.js'), /'\/js\/ar-lively\.js',/);
-    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-lively">\s*<option value="on">[^<]+<\/option>\s*<option value="off">[^<]+<\/option>/);
+    assert.match(read('ar-app/camera-demo.html'), /<select id="cd-lively">\s*<option value="on" data-el="Ναι, κινούμενα στοιχεία">[^<]+<\/option>\s*<option value="off" data-el="Όχι, στατικά στοιχεία">[^<]+<\/option>/);
     const js = read('ar-app/js/camera-demo.js');
     assert.match(js, /pref\('camera-demo-lively', 'on'\)/, 'on in the demo unless turned off');
     assert.match(js, /if \(lively === 'off'\) p\.set\('lively', 'off'\);/, 'off reaches the station\'s address');

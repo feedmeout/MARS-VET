@@ -119,7 +119,7 @@
             // Everyone: the calibration checklist — count the signature boxes.
             inspectors_clipboard: {
                 anim: 'mark', anchor: { x: 585, y: 452 }, status: 'info', order: 1,
-                mark: { w: 132, h: 92 }, ringOff: { x: -105, y: -122 },
+                mark: { w: 132, h: 92 }, ringOff: { x: -25, y: -122 },
                 reading: { en: '4 boxes', el: '4 κουτάκια' },
                 observed: { en: 'four signature boxes', el: 'τέσσερα κουτάκια υπογραφής' },
                 expected: { en: 'one per role', el: 'ένα ανά ρόλο' },
@@ -173,7 +173,7 @@
             // Narrator: the wall of plaques with one empty frame.
             licence_wall: {
                 anim: 'mark', anchor: { x: 195, y: 266 }, status: 'beacon', order: 3,
-                mark: { w: 90, h: 68 }, ringOff: { x: 0, y: 158 },
+                mark: { w: 90, h: 68 }, ringOff: { x: 208, y: 0 }, dataAt: { x: 284, y: 68 },
                 reading: { en: '1 empty frame', el: '1 άδεια κορνίζα' },
                 observed: { en: 'one frame is empty', el: 'μία κορνίζα είναι άδεια' },
                 expected: { en: 'all frames filled', el: 'όλες οι κορνίζες γεμάτες' },
@@ -200,7 +200,7 @@
             // Recorder: the suspiciously healthy plant and its log.
             ministry_plant: {
                 anim: 'mark', anchor: { x: 150, y: 650 }, status: 'info', order: 4,
-                mark: { w: 120, h: 100 }, ringOff: { x: 150, y: -105 },
+                mark: { w: 120, h: 100 }, ringOff: { x: 150, y: -105 }, dataAt: { x: 246, y: 750 },
                 reading: { en: '4 caretakers', el: '4 φροντιστές' },
                 observed: { en: 'four different signatures', el: 'τέσσερις διαφορετικές υπογραφές' },
                 expected: { en: 'one caretaker', el: 'ένας φροντιστής' },

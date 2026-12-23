@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
-import { appSource, fn, loadUmd } from './source.mjs';
+import { appSource, fn, loadUmd, repoSource } from './source.mjs';
 
 const queue = 'marsvet-erasure-queue';
 const participant = 'marsvet-participant-id';
@@ -97,4 +97,89 @@ test('a confirmed request plus a durable retry still allows the wipe', async () 
     assert.equal(localStorage[participant], undefined);
     assert.equal(JSON.parse(localStorage[queue])[0].pseudonym, 'S007');
     assert.deepEqual(steps, ['session', 'cache', ctx.LoginI18n.map['app.consentWithdrawn'].en, 'reload']);
+});
+
+test('a withdrawal on a shared device keeps the previous student’s offline session and events', async () => {
+    const { ctx, localStorage, steps } = device({ offline: 'missing', blocked: null });
+    const key = 'marsvet-fb-offline-queue';
+    const config = repoSource('ar-app/firebase-config.js');
+    vm.runInContext(config.slice(config.indexOf('window.MARSVET_clearStudentState ='),
+        config.indexOf('window.MARSVET_claimDeviceFor =')), ctx);
+    Object.defineProperty(localStorage, 'length', { get: () => Object.keys(localStorage).length });
+    localStorage.key = (i) => Object.keys(localStorage)[i];
+    vm.runInContext(repoSource('ar-app/analytics/firebase-service.js'), ctx);
+    const service = ctx.FirebaseService;
+    localStorage[participant] = 'S004';
+    await service.saveSession({ sessionId: 's4', participantId: 'S004' });
+    await service.saveEvent({ eventId: 'e4', sessionId: 's4', participantId: 'S004' });
+    const earlier = JSON.parse(localStorage[key]);
+    assert.equal(earlier.length, 2);
+    ctx.MARSVET_clearStudentState();
+    assert.equal(localStorage[participant], undefined);
+    assert.deepEqual(JSON.parse(localStorage[key]), earlier);
+
+    localStorage[participant] = 'S007';
+    await service.saveSession({ sessionId: 's7', participantId: 'S007' });
+    await service.saveEvent({ eventId: 'e7', sessionId: 's7', participantId: 'S007-temp' });
+    assert.equal(JSON.parse(localStorage[key]).length, 4);
+    await ctx.handleRevokeConsent();
+    assert.equal(steps[steps.length - 1], 'reload');
+    assert.deepEqual(JSON.parse(localStorage[key] || '[]'), earlier);
+    assert.deepEqual(JSON.parse(JSON.stringify(service.offlineQueue)), earlier);
+});
+
+test('withdrawal clears a queue containing only this student’s rows or rows with no participant', async () => {
+    const { ctx, localStorage } = device({ offline: 'missing', blocked: null });
+    const key = 'marsvet-fb-offline-queue';
+    vm.runInContext(repoSource('ar-app/analytics/firebase-service.js'), ctx);
+    await ctx.FirebaseService.saveEvent({ eventId: 'e7', participantId: 'S007' });
+    await ctx.FirebaseService.saveSession({ sessionId: 's7' });
+    await ctx.handleRevokeConsent();
+    assert.equal(localStorage[key], undefined);
+    assert.equal(ctx.FirebaseService.offlineQueue.length, 0);
+});
+
+test('a failed filter write never preserves a mixed queue with the withdrawing student’s work', async () => {
+    const key = 'marsvet-fb-offline-queue';
+    const { ctx, localStorage } = device({ offline: 'missing', blocked: key });
+    const earlier = { type: 'session', data: { sessionId: 's4', participantId: 'S004' } };
+    const mine = { type: 'event', data: { eventId: 'e7', participantId: 'S007' } };
+    localStorage[key] = JSON.stringify([earlier, mine]);
+    ctx.FirebaseService.offlineQueue = [earlier, mine];
+    await ctx.handleRevokeConsent();
+    assert.equal(localStorage[key], undefined);
+    assert.deepEqual(ctx.FirebaseService.offlineQueue, [earlier]);
+});
+
+test('a late write failure during cache cleanup cannot put the deleted writing back in the queue', async () => {
+    const { ctx, localStorage, steps } = device({ blocked: null });
+    vm.runInContext(repoSource('ar-app/analytics/firebase-service.js'), ctx);
+    const service = ctx.FirebaseService;
+    const key = 'marsvet-fb-offline-queue';
+    await service.saveEvent({ eventId: 'earlier', participantId: 'S004' });
+    let rejectUpload;
+    const pending = new Promise((resolve, reject) => { rejectUpload = reject; });
+    const started = [];
+    service.db = {
+        collection: () => ({
+            add: (data) => { started.push(data.eventId); return pending; },
+            doc: () => ({ set: (data) => { started.push(data.sessionId); return pending; } }),
+        }),
+    };
+    const event = service.saveEvent({ eventId: 'mine', participantId: 'S007', data: { text: 'My report' } });
+    const session = service.saveSession({ sessionId: 's7', participantId: 'S007-temp' });
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(started.sort(), ['mine', 's7']);
+    ctx.MARSVET_clearFirestoreCache = async () => {
+        steps.push(localStorage[participant] === undefined ? 'swept' : 'unswept');
+        rejectUpload(new Error('unavailable'));
+        await Promise.all([event, session]);
+    };
+    await ctx.handleRevokeConsent();
+    assert.ok(steps.includes('swept'));
+    assert.equal(steps[steps.length - 1], 'reload');
+    assert.deepEqual(JSON.parse(localStorage[key]).map((e) => e.data.eventId), ['earlier']);
+    assert.equal(service.offlineQueue.length, 1);
+    service._enqueueOffline({ type: 'event', data: { eventId: 'other', participantId: 'S003' } });
+    assert.deepEqual(JSON.parse(localStorage[key]).map((e) => e.data.eventId), ['earlier', 'other']);
 });

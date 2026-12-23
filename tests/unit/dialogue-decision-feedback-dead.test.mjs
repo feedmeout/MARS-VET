@@ -151,7 +151,7 @@ test('case 4: the built-in fallback set carries no map either, and showFeedback 
     for (const dp of Object.values(ds.decisionPoints)) {
         assert.equal('feedbackByOptionId' in dp, false, `${dp.id} carries feedbackByOptionId`);
     }
-    const at = DEC.indexOf('showFeedback(option) {');
+    const at = DEC.indexOf('showFeedback(option, translateOnly = false) {');
     assert.notEqual(at, -1, 'showFeedback moved');
     const fn = DEC.slice(at, DEC.indexOf('\n    }\n', at));
     assert.match(fn, /this\.getText\(option\.npcResponse\)/,

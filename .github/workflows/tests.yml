@@ -251,8 +251,9 @@ jobs:
     # The same runner image as e2e-smoke, for the same Playwright reason.
     runs-on: ubuntu-24.04
     # A wedged emulator must not hold the deploy gate for the six-hour default.
-    # Room for the CI retries (playwright.config.mjs) of the longest test.
-    timeout-minutes: 30
+    # A clean run takes about 21 minutes. The rest is room for the CI retries
+    # (playwright.config.mjs) of the longest test.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 

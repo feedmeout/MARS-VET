@@ -188,7 +188,7 @@ test('a partial broadcast says how many it reached', () => {
 test('a full broadcast still reads as a success', () => {
     const src = member('async sendBroadcast()');
     assert.match(src, /} else if \(ok === total\) \{/);
-    assert.match(src, /Broadcast sent to all \$\{teams\(total\)\}/);
+    assert.match(src, /Broadcast sent to \$\{teams\(total\)\}/);
 });
 
 test('broadcasting to NO groups is not a success either', () => {
@@ -269,7 +269,7 @@ test('a failed send KEEPS the typed message', () => {
     // The textarea is not cleared unconditionally: a failed write must leave
     // the teacher something to retry from.
     const src = member('async sendGroupMessage()');
-    assert.match(src, /if \(sent\) textarea\.value = '';/);
+    assert.match(src, /if \(sent && textarea\.value\.trim\(\) === message\) textarea\.value = '';/);
     assert.ok(!/^\s*textarea\.value = '';/m.test(src), 'no unconditional clear may remain');
 });
 

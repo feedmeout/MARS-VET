@@ -29,7 +29,7 @@ import vm from 'node:vm';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSource } from './page-source.mjs';
-import { appSource, method, methodBody } from './source.mjs';
+import { appSource, loadMethod, method, methodBody } from './source.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readSource(resolve(here, '..', '..', rel), 'utf8');
@@ -60,6 +60,8 @@ function harness({ refId, week, onGet = () => {} }) {
     vm.runInContext('var app = {\n'
         + method(APP, '_claimRole') + ',\n'
         + method(APP, '_claimRoleNow') + ',\n'
+        + method(APP, '_finalizeRoleClaim') + ',\n'
+        + method(APP, '_resumeSavedScenario') + ',\n'
         + method(APP, '_heldClaimRole') + ',\n'
         + method(APP, '_backToHeldRole') + ',\n'
         + method(APP, '_claimDocWeek') + ',\n'
@@ -231,6 +233,42 @@ test('Start still claims a role the record holds for nobody, with nothing held (
     assert.equal(h.store.T001_w2.roles.critic, 'A');
 });
 
+test('Start and Continue cannot open a cached lesson on a new pick that still fails to save', async () => {
+    let offline = true;
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: () => { if (offline) throw new Error('offline'); } });
+    const app = h.app;
+    let entered = false;
+    app._readActiveScenario = () => ({ scenarioId: 'one' });
+    app._isSessionActive = () => false;
+    app.enterAfterTeamSetup = () => { entered = true; };
+    const notices = [];
+    app._roleToast = key => notices.push(key);
+    await app._claimRole('recorder');
+    assert.equal(app._pendingRoleClaim, 'recorder');
+    h.store.T001_w2 = { week: 2, roles: { recorder: 'B' } };
+    assert.equal(await app._finalizeRoleClaim(), false);
+    await app._resumeSavedScenario();
+    assert.equal(entered, false);
+    assert.deepEqual(notices, ['onboard.role.waitingWeekStart', 'onboard.role.waitingWeekStart']);
+    offline = false;
+    assert.equal(await app._finalizeRoleClaim(), false);
+    assert.equal(app.currentRole, '');
+    assert.equal(h.store.T001_w2.roles.recorder, 'B');
+});
+
+test('a save the server refuses does not keep the student out at Start', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: () => { throw Object.assign(new Error('refused'), { code: 'permission-denied' }); } });
+    h.app.currentRole = 'recorder';
+    assert.equal(await h.app._finalizeRoleClaim(), true);
+});
+
+test('Start can reopen the role already held in the cached record during an outage', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2, onGet: () => { throw new Error('offline'); } });
+    h.app.currentRole = 'recorder';
+    h.app._roleClaims = { recorder: 'A' };
+    assert.equal(await h.app._finalizeRoleClaim(), true);
+});
+
 test('a choice in the picker still moves the claim', async () => {
     const h = harness({ refId: 'T001_w2', week: 2 });
     h.store.T001_w2 = { week: 2, roles: { recorder: 'A' } };
@@ -238,6 +276,26 @@ test('a choice in the picker still moves the claim', async () => {
     h.app.currentRole = 'recorder';
     assert.equal(await h.app._claimRole('navigator'), true);
     assert.deepEqual(JSON.parse(JSON.stringify(h.store.T001_w2.roles)), { navigator: 'A' });
+});
+
+test('Continue takes a new role through to the scene viewer, which reads the saved team first', async () => {
+    const h = harness({ refId: 'T001_w2', week: 2 });
+    h.store.T001_w2 = { week: 2, roles: { recorder: 'A' } };
+    const app = h.app;
+    app.currentRole = 'recorder';
+    app._roleClaims = { recorder: 'A' };
+    let team = { teamId: app.teamId, role: 'recorder', roleWeek: 2 };
+    const localStorage = { setItem(k, v) { if (k === 'marsvet-team') team = JSON.parse(v); } };
+    app.saveTeamData = loadMethod(APP, 'saveTeamData', { localStorage, window: {} });
+    app.loadConditionFromClassAssignment = () => {};
+    app._readActiveScenario = () => ({ scenarioId: 'one' });
+    app._isSessionActive = () => false;
+    let atEntry;
+    app.enterAfterTeamSetup = () => { atEntry = team; };
+    assert.equal(await app._claimRole('navigator'), true);
+    await app._resumeSavedScenario();
+    assert.equal(atEntry.role, 'navigator');
+    assert.equal(atEntry.roleWeek, 2);
 });
 
 test('a clear and a pick 70 ms apart: the release still on its way yields to the pick, which stays in the record', async () => {

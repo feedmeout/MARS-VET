@@ -146,7 +146,7 @@ const TeamManagerUI = {
                     </svg>
                 </div>
                 <h3>${this._t('team.empty.noClass', 'No class selected')}</h3>
-                <p>${this._t('team.empty.noClass.sub', 'Pick a class on the left to manage its teams.')}</p>
+                <p>${this._t('team.empty.noClass.sub', 'Pick a class to manage its teams.')}</p>
             </div>
         `;
     },
@@ -164,7 +164,7 @@ const TeamManagerUI = {
                     </svg>
                 </div>
                 <h3>${this._t('team.empty.noTeams', 'No teams')}</h3>
-                <p>${this._t('team.empty.noTeams.sub', 'Create teams, then assign your logged-in students to them above — no codes needed.')}</p>
+                <p>${this._t('team.empty.noTeams.sub', 'Create teams, then assign your logged-in students to them below — no codes needed.')}</p>
                 <div class="tm8-quick-create">
                     <div class="tm8-create-row">
                         <label>
@@ -220,7 +220,7 @@ const TeamManagerUI = {
                     <button class="tm8-btn tm8-btn--create-sm" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="TeamManagerUI.createTeams(this.dataset.classId)">${this._t('team.btn.addTeams', '+ Add Teams')}</button>
                 </div>
                 <div class="tm8-toolbar-actions">
-                    <button class="tm8-btn tm8-btn--ghost" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="TeamManagerUI.exportTeams(this.dataset.classId)" title="${this._t('team.btn.export', 'Export CSV')}">${this._t('team.btn.export', 'Export')}</button>
+                    <button class="tm8-btn tm8-btn--ghost" data-class-id="${TeamManagerUI._esc(classId)}" data-on-click="TeamManagerUI.exportTeams(this.dataset.classId)" title="${this._t('team.btn.export', 'Export')}">${this._t('team.btn.export', 'Export')}</button>
                     <!-- "Delete All" sat in red beside Export, one slip from
                          every team of the class. It sits in its own menu now,
                          and still asks before it deletes. -->
@@ -518,7 +518,7 @@ const TeamManagerUI = {
 
         this.showConfirmDialog(
             this._t('team.confirm.deleteAllTitle', 'Delete All Teams?'),
-            this._t('team.confirm.deleteAllMsg', 'You are about to permanently delete <strong>all {n} teams</strong> and remove all members.').replace('{n}', teams.length),
+            this._t('team.confirm.deleteAllMsg', 'You are about to permanently delete <strong>every team ({n} total)</strong> and remove all members.').replace('{n}', teams.length),
             async () => {
                 // Same honesty as the single delete: count the cloud deletes
                 // that actually landed.
@@ -528,7 +528,7 @@ const TeamManagerUI = {
                 const lost = results.filter(ok => ok === false).length;
                 if (lost > 0) {
                     mvAlert(this._t('team.deleteAllUnsynced',
-                        "Couldn't delete {n} team(s) online — they still exist for their students. Check your connection and try again.")
+                        "We could not delete all the teams online. Teams still visible to students: {n}. Check your connection and try again.")
                         .replace('{n}', lost));
                     try {
                         if (typeof TeamManager.refreshClassTeamsFromCloud === 'function') {
@@ -538,7 +538,7 @@ const TeamManagerUI = {
                     } catch (_) { /* the next Teams-tab refresh reconciles */ }
                 }
             },
-            this._t('team.confirm.deleteAllBtn', 'Delete All {n} Teams').replace('{n}', teams.length),
+            this._t('team.confirm.deleteAllBtn', 'Delete all ({n})').replace('{n}', teams.length),
             document.querySelector('.tm8-more summary')
         );
     },
@@ -598,8 +598,8 @@ const TeamManagerUI = {
                     'Your sign-in has not finished loading. Wait a moment, then try again.'));
             } else if (teams.length < count) {
                 mvAlert(this._t('team.createdPartial',
-                    'Created {n} of {requested} teams. The team ID range is full — ' +
-                    'delete unused teams, then try again.')
+                    'Teams created: {n} of {requested}. There are no team IDs left. Please delete unused ' +
+                    'teams and try again.')
                     .replace('{n}', teams.length).replace('{requested}', count));
             } else if (teams.length === 1) {
                 // One team (the form's default): not "Created 1 teams … in them".
@@ -731,11 +731,11 @@ const TeamManagerUI = {
         if (typeof window !== 'undefined' && window.__mcConditionsHydrated !== true) {
             return '<select id="tm-condition" class="tm8-select" disabled '
                 + 'title="' + this._t('team.cond.loadingTitle',
-                    'Loading the class\'s research condition…') + '">'
+                    'Loading the class’s research condition…') + '">'
                 + '<option value="">' + this._t('team.cond.loading', 'Loading condition…') + '</option>'
                 + '</select>';
         }
-        return '<select id="tm-condition" class="tm8-select" title="' + this._t('team.label.condition', 'Research condition') + '">'
+        return '<select id="tm-condition" class="tm8-select" title="' + this._t('team.label.condition', 'Condition') + '">'
             + '<option value="">' + this._t('team.cond.none', 'No Condition') + '</option>'
             + '<option value="AR_ASYMMETRIC">' + this._t('team.cond.asym', 'Asymmetric') + '</option>'
             + '<option value="AR_SYMMETRIC">' + this._t('team.cond.sym', 'Symmetric') + '</option>'

@@ -155,8 +155,17 @@ class RashomonNarrative {
      * Check whether the Rashomon narrative engine is active.
      * @returns {boolean}
      */
-    isActive() {
-        return this._active;
+    isActive(scenarioId, teamId, week) {
+        return this._active && (!scenarioId ||
+            (this._scenarioData?.id === scenarioId && this._teamId === (teamId || null) &&
+             (week == null || this._sessionNumber === week)));
+    }
+
+    // Keep the usual record in the story's own week. A repeat needs a new
+    // one because the team can only add to the roles already shared.
+    shareWeekSuffix(scenario = this._scenarioData, week = this._sessionNumber) {
+        return !window.MARSVET_DEMO_SIMULATED_TEAM && Number.isInteger(scenario?.week) &&
+            Number.isInteger(week) && week !== scenario.week ? '_w' + week : '';
     }
 
     /**
@@ -472,6 +481,7 @@ class RashomonNarrative {
             const raw = JSON.parse(localStorage.getItem('marsvet-rashomon-shared') || 'null');
             const scenarioId = this._scenarioData && this._scenarioData.id;
             if (!raw || !scenarioId || raw.scenarioId !== scenarioId) return null;
+            if ((raw.teamId || null) !== this._teamId) return null;
             if (raw.week !== (this._sessionNumber == null ? null : this._sessionNumber)) return null;
             return (raw.shares && typeof raw.shares === 'object') ? raw : null;
         } catch (e) { return null; }
@@ -502,6 +512,7 @@ class RashomonNarrative {
             if (!scenarioId) return;
             const led = this._shareLedger() || {
                 scenarioId,
+                teamId: this._teamId,
                 week: (this._sessionNumber == null ? null : this._sessionNumber),
                 shares: {}
             };

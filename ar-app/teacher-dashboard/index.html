@@ -97,16 +97,16 @@
         <div class="header-right">
             <!-- Class session code: the hub's MARS-XXXX classSessions code
                  students join with (one session model — see dashboard.js) -->
-            <div class="session-code-display" id="session-code-display" style="display: none;">
-                <span class="session-code-label" data-i18n="dash.code.label">Session Code:</span>
-                <span class="session-code" id="session-code-value">------</span>
-                <span class="session-status" id="session-status-badge" data-i18n="dash.status.active">Active</span>
-            </div>
-
-            <!-- Elapsed time of the live class session; em-dash when none -->
-            <div class="session-info">
-                <span id="session-time">—</span>
-                <span class="session-label" data-i18n="dash.time.label">Session Time</span>
+            <div class="session-overview">
+                <div class="session-code-display" id="session-code-display" style="display: none;">
+                    <span class="session-code-label" data-i18n="dash.code.label">Session Code:</span>
+                    <span class="session-code" id="session-code-value">------</span>
+                    <span class="session-status" id="session-status-badge" tabindex="-1" role="status"></span>
+                </div>
+                <div class="session-info">
+                    <span id="session-time">—</span>
+                    <span class="session-label" data-i18n="dash.time.label">Session Time</span>
+                </div>
             </div>
 
             <!-- Session Control Buttons. Every one keeps its words on a phone
@@ -267,19 +267,6 @@
                         </button>
                     </div>
 
-                    <!-- Selected Group Details -->
-                    <div class="detail-card team-details" id="group-details-card">
-                        <div class="detail-header">
-                            <h3 data-i18n="dash.details.title">Team details</h3>
-                            <span class="detail-badge" id="selected-group-name" data-i18n="dash.details.none">None chosen</span>
-                        </div>
-                        <div class="detail-body" id="group-details-body">
-                            <div class="empty-state small">
-                                <div class="empty-text" data-i18n="dash.details.choose">Choose a team to see how it is doing and to send it a hint or a message.</div>
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Intervention Controls: what the teacher sends to the
                          chosen team. Each quick action shows the words it
                          sends before it is pressed (dashboard.js
@@ -357,6 +344,19 @@
                                 <div class="scaffold-info" data-i18n="dash.scaffold.note">
                                     Note: Scaffolding is automatically set based on week number
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Group Details -->
+                    <div class="detail-card team-details" id="group-details-card">
+                        <div class="detail-header">
+                            <h3 data-i18n="dash.details.title">Team details</h3>
+                            <span class="detail-badge" id="selected-group-name" data-i18n="dash.details.none">None chosen</span>
+                        </div>
+                        <div class="detail-body" id="group-details-body">
+                            <div class="empty-state small">
+                                <div class="empty-text" data-i18n="dash.details.choose">Choose a team to see how it is doing and to send it a hint or a message.</div>
                             </div>
                         </div>
                     </div>
@@ -439,14 +439,11 @@
                     </div>
                 </div>
                 <div class="spatial-container" id="spatial-container">
-                    <div class="spatial-map" id="spatial-map">
-                        <!-- Station markers, rendered by
-                             Dashboard.renderSpatialMarkers from the ACTIVE
-                             scenario's location names (generic "Station N"
-                             labels when no scenario is resolvable) -->
-                        <div id="spatial-markers"></div>
-                        <!-- Group positions will be overlaid dynamically -->
-                        <div class="group-positions" id="group-positions"></div>
+                    <div class="spatial-scroll">
+                        <div class="spatial-map" id="spatial-map">
+                            <div id="spatial-markers"></div>
+                            <div class="group-positions" id="group-positions"></div>
+                        </div>
                     </div>
                     <!-- The teams on the map by name, in their colours
                          (dashboard.js renderSpatialLegend); "Team slot 1-4"
@@ -457,6 +454,10 @@
                     <p class="spatial-help" data-i18n="dash.map.help">
                         Each dot is a team, at the station it reported last. Select a dot to see the team.
                     </p>
+                    <details id="lesson-answers" class="lesson-answers" hidden>
+                        <summary data-i18n="dash.map.answers">Questions and answers</summary>
+                        <div id="lesson-answer-list"></div>
+                    </details>
                 </div>
             </section>
 
@@ -632,6 +633,7 @@
     <script src="../js/connection-watch.js"></script>
     <script src="../js/i18n-core.js"></script>
     <script src="dashboard-i18n.js"></script>
+    <script src="../js/decision-text.js"></script>
     <script src="dashboard.js"></script>
 
     <!-- teacher attention queue. Lucide provides the per-signal icons

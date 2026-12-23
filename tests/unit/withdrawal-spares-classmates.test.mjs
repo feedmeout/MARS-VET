@@ -255,13 +255,12 @@ test('and the filter runs BEFORE the sweep', () => {
     assert.ok(iDrop < iSweep, 'the identity it matches on is gone once the sweep has run');
 });
 
-test('this device analytics queue is still deleted', () => {
-    // marsvet-fb-offline-queue is the withdrawing student's OWN analytics
-    // awaiting retry. Preserving it too would have been the easy mistake.
+test('the sweep never preserves the analytics queue unconditionally', () => {
+    // Only the filtered rows of other participants survive a withdrawal.
     const at = APP.indexOf('const preserve = new Set([');
     const set = APP.slice(at, APP.indexOf('])', at));
     assert.ok(!set.includes('marsvet-fb-offline-queue'),
-        'deleting that queue is the point of a withdrawal');
+        'the unfiltered queue can hold the withdrawing student’s work');
 });
 
 // ── the two writers now ask ─────────────────────────────────────────────────

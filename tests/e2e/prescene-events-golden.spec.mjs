@@ -189,7 +189,9 @@ async function takeStep(page) {
         try {
             const store = JSON.parse(localStorage.getItem('__fakefs') || '{}').teamShares || {};
             const sid = app && app.currentScenario && app.currentScenario.id;
-            const doc = store[(app && app.teamId) + '__' + sid + '__loc' + idx];
+            // A story played outside its own week has its week in the record's name.
+            const id = (app && app.teamId) + '__' + sid + '__loc' + idx;
+            const doc = store[Object.keys(store).find((k) => k === id || k.startsWith(id + '_w'))];
             if (doc && doc.shares) {
                 teamShares = Object.keys(doc.shares).sort().map((r) => r + ':' + doc.shares[r].method);
             }

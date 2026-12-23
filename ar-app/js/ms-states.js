@@ -266,7 +266,7 @@
             modal.innerHTML = `
                 <header>
                     <span class="eyebrow">${escapeHtml(t('submit-review.eyebrow', 'Review before sending'))}</span>
-                    <h3 id="${titleId}">${escapeHtml(options.title || t('submit-review.title', "Submit your team's response?"))}</h3>
+                    <h3 id="${titleId}" tabindex="-1">${escapeHtml(options.title || t('submit-review.title', "Submit your team's response?"))}</h3>
                 </header>
                 <ul class="ms-review-checklist">${checklist}</ul>
                 ${meta ? `<div class="ms-review-meta">${meta}</div>` : ''}
@@ -292,10 +292,11 @@
                 document.removeEventListener('input', onEdit);
                 document.removeEventListener('keydown', onKeyDown);
                 takeOut(modal);
-                if (restoreFocus && previouslyFocused && typeof previouslyFocused.focus === 'function') {
-                    try { previouslyFocused.focus(); } catch (_) { /* noop */ }
-                }
                 resolve(result);
+                // Submit stays disabled until the caller finishes cancelling.
+                if (restoreFocus && result === 'cancel') requestAnimationFrame(() => {
+                    if (document.activeElement === document.body) previouslyFocused?.focus();
+                });
             };
 
             options.onOpen?.(() => close('cancel', false));
@@ -303,7 +304,10 @@
             modal.querySelector('[data-ms-cancel]').addEventListener('click', () => close('cancel'));
 
             requestAnimationFrame(() => {
-                modal.querySelector('[data-ms-submit]')?.focus();
+                if (!modal.isConnected) return;
+                const list = modal.querySelector('.ms-review-checklist');
+                if (list.scrollHeight > list.clientHeight) list.tabIndex = 0;
+                modal.querySelector('h3').focus();
                 modal.scrollIntoView({ block: 'nearest' });
             });
         });
@@ -331,8 +335,9 @@
         announce.className = 'sr-only';
         announce.style.cssText = 'position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden;';
 
+        const label = t('submit-review.unconfirmed', 'Delivery unconfirmed · you can still undo').split(' · ');
         strip.innerHTML = `
-            <span class="label"><strong>${escapeHtml(t('submit-review.sent-label', 'Response sent · your team can still undo').split(' · ')[0])}</strong> · ${escapeHtml(t('submit-review.sent-label', 'Response sent · your team can still undo').split(' · ')[1] || '')}</span>
+            <span class="label"><strong>${escapeHtml(label[0])}</strong> · ${escapeHtml(label[1] || '')}</span>
             <span class="countdown" data-ms-countdown>${seconds}${escapeHtml(t('submit-review.countdown-suffix', 's'))}</span>
             <button type="button" data-ms-undo>${escapeHtml(t('submit-review.undo', 'Undo'))}</button>
         `;
@@ -352,12 +357,11 @@
         }
         requestAnimationFrame(tickBar);
 
+        strip.confirm = () => {
+            strip.querySelector('.label').textContent = t('submit-review.sent-label', 'Response sent · your team can still undo');
+        };
         const announceTime = (s) => {
-            const key = s <= 5 ? 'submit-review.announce-final' : 'submit-review.announce-time';
-            const fallback = s <= 5
-                ? `Submission will be final in ${s} seconds`
-                : `${s} seconds remaining to undo`;
-            announce.textContent = formatStr(t(key, fallback), { seconds: s });
+            announce.textContent = formatStr(t('submit-review.announce-time', '{seconds} seconds remaining to undo'), { seconds: s });
         };
 
         // The window runs until it expires, is undone or is disposed, on
@@ -520,7 +524,7 @@
         const announceTime = (s) => {
             const key = s <= 5 ? 'submit-review.announce-final' : 'submit-review.announce-time';
             const fallback = s <= 5
-                ? `Submission will be final in ${s} seconds`
+                ? `Seconds until submission is final: ${s}`
                 : `${s} seconds remaining to undo`;
             announce.textContent = formatStr(t(key, fallback), { seconds: s });
         };
@@ -646,7 +650,7 @@
             </svg>
             <p class="eyebrow">${escapeHtml(t('completion.eyebrow', 'Scenario complete'))}</p>
             <h2>${escapeHtml(opts.title || '')}</h2>
-            <p class="subtitle">${escapeHtml(formatStr(t('completion.summary', '{locations} locations · {minutes} minutes · {vocab} vocabulary words'),
+            <p class="subtitle">${escapeHtml(formatStr(t('completion.summary', '{locations} · {minutes} · {vocab}'),
                 { locations: opts.locations ?? '', minutes: opts.minutes ?? '', vocab: opts.vocab ?? '' }))}</p>
             ${roles ? `<ul class="ms-completion-roles">${roles}</ul>` : ''}
             ${opts.route && opts.route.length ? `

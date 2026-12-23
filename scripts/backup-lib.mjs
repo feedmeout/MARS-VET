@@ -13,8 +13,8 @@
  *   backup.json                  plain: format, project, scrypt salt and a
  *                                check value; no data, no passphrase
  *   state.enc                    the cursor, the sets and the event chunks
- *   events/<seq>.jsonl.enc       `events`, read once in full and then by
- *                                server time; shared by every set
+ *   events/<seq>.jsonl.enc       shared event chunks, with account fields
+ *                                in events/identity-<seq>.jsonl.enc
  *   sets/<id>/research/*.enc     every other collection, read in full per set
  *   sets/<id>/identity/*.enc     names, e-mails, account uids and the
  *                                pseudonym <-> account link (IDENTITY below),
@@ -65,10 +65,17 @@ export const OVERLAP_MS = 5 * 60 * 1000;
  */
 export const IDENTITY_COLLECTIONS = [
     'students', 'deletedStudents', 'users', 'studentIdClaims', 'teachers',
-    'pseudonymised_ids', 'deletionRequests', 'erasureAudit',
+    'pseudonymised_ids', 'deletionRequests', 'erasureAudit', 'consentRecords', 'teacherConditions',
 ];
 /** Collections split field by field: these fields go to identity/, the rest to research/. */
-export const IDENTITY_FIELDS = { teams: ['members', 'roster'] };
+export const IDENTITY_FIELDS = {
+    teams: ['members', 'roster'],
+    sessions: ['userId'],
+    events: ['userId', 'assignedBy'],
+    teamDrafts: ['writerUid'],
+    gradingDecisions: ['gradedBy'],
+    classSessions: ['teacherEmail'],
+};
 /**
  * Not backed up. secureSettings holds the teacher-activation PIN's hash, a
  * secret a restore has no use for: set it again with set-teacher-pin.mjs.
@@ -251,12 +258,19 @@ export const docIdOf = (path) => String(path).split('/')[1];
 /** One document -> its research record and/or its identity record. */
 export function splitRecord(rec) {
     const coll = collectionOf(rec.p);
-    if (IDENTITY_COLLECTIONS.includes(coll)) return { identity: rec, research: null };
+    if (IDENTITY_COLLECTIONS.includes(coll) || rec.p === 'settings/conditionAssignments') {
+        return { identity: rec, research: null };
+    }
     const fields = rec.p.split('/').length === 2 ? IDENTITY_FIELDS[coll] : null;
     if (!fields || !rec.d || typeof rec.d !== 'object') return { research: rec, identity: null };
     const research = {};
     const identity = {};
     for (const [k, v] of Object.entries(rec.d)) (fields.includes(k) ? identity : research)[k] = v;
+    // Both halves need the same erasure keys when processed in separate files.
+    if ((coll === 'sessions' || coll === EVENTS) && Object.keys(identity).length) {
+        if (rec.d.participantId) identity.participantId = rec.d.participantId;
+        if (rec.d._erasureRequestId) identity._erasureRequestId = rec.d._erasureRequestId;
+    }
     return {
         research: { p: rec.p, d: research },
         identity: Object.keys(identity).length ? { p: rec.p, d: identity, merge: true } : null,
@@ -317,11 +331,19 @@ export function eraseRecord(rec, erasures) {
     // The erasure's own records keep what shows it was done, not the pair
     // (unlinkFinishedErasures in process-deletion-requests.mjs). The backup
     // reads the pair from Firestore, never from its own copies.
-    if ((coll === 'deletionRequests' || coll === 'erasureAudit') && ids.has(parts[1])
-        && (d.pseudonym != null || d.authUid != null)) {
-        copy();
-        if (typeof d.namedAccount !== 'boolean') d.namedAccount = !!d.authUid;
-        delete d.pseudonym; delete d.authUid;
+    if ((coll === 'deletionRequests' || coll === 'erasureAudit') && ids.has(parts[1])) {
+        if (d.pseudonym != null || d.authUid != null) {
+            copy();
+            if (typeof d.namedAccount !== 'boolean') d.namedAccount = !!d.authUid;
+            delete d.pseudonym; delete d.authUid;
+        }
+        if (d.lastError || d.errorMessage || d.failures) {
+            copy();
+            delete d.lastError; delete d.errorMessage; delete d.failures;
+        }
+        for (const [k, v] of Object.entries(d.counts || {})) {
+            if (typeof v === 'string') { copy(); delete d.counts[k]; }
+        }
     }
     if (coll === 'paperProgress') {
         const holds = (s) => (s && typeof s === 'object') ? pseudos.has(s.id) : pseudos.has(s);
@@ -340,6 +362,7 @@ export function eraseRecord(rec, erasures) {
     if (coll === 'teamShares' && d.shares && typeof d.shares === 'object') {
         for (const r of Object.keys(d.shares)) if (d.shares[r] && pseudos.has(d.shares[r].by)) { copy(); delete d.shares[r]; }
     }
+    if ((coll === 'sessions' || coll === EVENTS) && uids.has(d.userId)) { copy(); delete d.userId; }
     if (coll === 'teamDrafts' && uids.has(d.writerUid)) { copy(); delete d.writerUid; }
     if (coll === 'pendingSubmissions') {
         for (const field of ['recorderStudentId', 'finalizedBy']) {
@@ -488,6 +511,21 @@ export function setsToPrune(sets, keepDays, now = Date.now()) {
 
 // ---- walking the files a backup holds --------------------------------------
 
+// Check every set, including one paused at the read limit.
+export function requireIdentityFiles(state, out, identityRoot) {
+    if (state.identitySeparate && !identityRoot) {
+        throw new BackupError('Pass --identity-out for this backup. Δώστε τον φάκελο στοιχείων ταυτότητας με --identity-out.');
+    }
+    const roots = identityRoot ? [out, identityRoot] : [out];
+    const parts = [...state.sets, state.current].filter(Boolean).flatMap((set) => set.files.identity);
+    for (const chunk of state.events.chunks) if (chunk.identityFile) parts.push(chunk.identityFile);
+    for (const part of parts) {
+        if (!roots.some((root) => existsSync(join(root, part)) && statSync(join(root, part)).isFile())) {
+            throw new BackupError(`Missing identity file ${part}. Check --identity-out. Λείπει αρχείο στοιχείων ταυτότητας. Ελέγξτε τον φάκελο --identity-out.`);
+        }
+    }
+}
+
 /** Every sealed data file: [{ root, file }], events and both trees of every set. */
 export function dataFiles(out, identityRoot) {
     const files = [];
@@ -501,7 +539,10 @@ export function dataFiles(out, identityRoot) {
     };
     walk(out, join(out, 'events'));
     walk(out, join(out, 'sets'));
-    if (identityRoot !== out) walk(identityRoot, join(identityRoot, 'sets'));
+    if (identityRoot !== out) {
+        walk(identityRoot, join(identityRoot, 'sets'));
+        walk(identityRoot, join(identityRoot, 'events'));
+    }
     return files;
 }
 
@@ -540,20 +581,26 @@ export function collectSet(key, out, identityRoot, set, state, { identity = true
     const docs = new Map();
     const merges = new Map();
     const take = (root, file) => {
-        for (const r of readRecords(key, root, file)) {
+        for (const row of readRecords(key, root, file)) {
+            const r = identity ? row : splitRecord(row).research;
+            if (!r) continue;
             if (r.merge) merges.set(r.p, { ...(merges.get(r.p) || {}), ...r.d });
             else docs.set(r.p, r.d);
         }
     };
-    for (const c of state.events.chunks.filter((c) => c.seq <= set.eventsThroughSeq)) take(out, join(out, c.file));
+    const takeIdentity = (f) => {
+        const root = existsSync(join(identityRoot, f)) ? identityRoot : out;
+        if (!existsSync(join(root, f))) throw new BackupError(`identity file ${f} is missing under ${identityRoot}`);
+        take(root, join(root, f));
+    };
+    for (const c of state.events.chunks.filter((c) => c.seq <= set.eventsThroughSeq)) {
+        take(out, join(out, c.file));
+        if (identity && c.identityFile) takeIdentity(c.identityFile);
+    }
     for (const f of set.files.research) take(out, join(out, f));
     if (identity) {
-        for (const f of set.files.identity) {
-            const file = join(identityRoot, f);
-            if (!existsSync(file)) throw new BackupError(`identity file ${f} is missing under ${identityRoot}`);
-            take(identityRoot, file);
-        }
-        for (const [p, d] of merges) docs.set(p, { ...(docs.get(p) || {}), ...d });
+        for (const f of set.files.identity) takeIdentity(f);
+        for (const [p, d] of merges) if (docs.has(p)) docs.set(p, { ...docs.get(p), ...d });
     }
     return docs;
 }

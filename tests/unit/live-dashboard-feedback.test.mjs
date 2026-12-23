@@ -27,6 +27,7 @@
  * Run via:  cd tests && npm run test:unit
  */
 
+import { lessonControls } from './session-start.mjs';
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
 import { resolve, dirname } from 'node:path';
@@ -114,6 +115,7 @@ function loadDashboard({ narrow = false } = {}) {
         Date, JSON, Math, Number, Object, Array, Promise, String, Set, Map, isFinite, parseInt,
         _alerts: [], _confirms: [],
     };
+    win.AppState = lessonControls(localStorage);
     ctx.globalThis = ctx;
     win.document = ctx.document; // as in a browser: MV.html.opener reads window.document
     vm.runInNewContext(DASH, withMV(ctx));
@@ -252,8 +254,34 @@ test('case 5: Message all says how many teams it reached, before and after', asy
     el('broadcast-message').value = 'Five minutes left.';
     await D.sendBroadcast();
     await tick();
-    assert.equal(toast(el), 'Message sent to all 2 teams');
+    assert.equal(toast(el), 'Message sent to 2 teams');
     assert.equal(D.db.writes.filter((w) => w.col === 'hints').length, 2);
+});
+
+test('the feed quotes a message, with dots only where the rest is left out', async () => {
+    const { D, el } = loadDashboard();
+    D.db = fakeDb('ok');
+    withTeams(D);
+    D.openModal = () => {};
+    D.closeModal = () => {};
+    D.selectedGroupId = 'Team A';
+    const lines = [];
+    D.addActivityItem = (item) => lines.push(item.message);
+    const long = 'Read the service card again and write down the two readings.';
+    await D.sendMessageToGroup('Team A', 'Who has the list?', 'hint');
+    await D.sendMessageToGroup('Team A', long, 'hint');
+    assert.equal(lines[0], 'Message sent to Team A: "Who has the list?"');
+    assert.equal(lines[1], 'Message sent to Team A: "Read the service card again and write down the two…"');
+    lines.length = 0;
+    for (const words of ['Five minutes left.', long]) {
+        D.broadcastMessage();
+        el('broadcast-message').value = words;
+        await D.sendBroadcast();
+        await tick();
+    }
+    const all = lines.filter((line) => line.startsWith('Broadcast'));
+    assert.deepEqual(all, ['Broadcast sent to 2 teams: "Five minutes left."',
+        'Broadcast sent to 2 teams: "Read the service card again and write down the two…"']);
 });
 
 test('case 6: Encourage shows its next words, and moves on to the next after a send', async () => {
@@ -485,4 +513,100 @@ test('case 19: the feed and the team figures keep to the lesson on screen (#1068
     // With no lesson on screen, nothing is left out.
     D.classSession = null;
     assert.equal(D._eventInLesson(events.tourism), true);
+});
+
+test('typing the next message during a send keeps the new words in all three boxes', async () => {
+    for (const [field, method] of [['group-message', 'sendGroupMessage'], ['modal-group-message', 'sendModalGroupMessage'],
+        ['broadcast-message', 'sendBroadcast']]) {
+        const { D, el } = loadDashboard();
+        withTeams(D);
+        D.selectedGroupId = 'Team A';
+        const closed = [];
+        D.closeModal = id => closed.push(id);
+        const sent = [];
+        D.sendMessageToGroup = async (group, message) => { sent.push(message); return true; };
+        el(field).value = 'First';
+        const writing = D[method]();
+        el(field).value = 'Next';
+        await writing;
+        assert.ok(sent.length && sent.every(text => text === 'First'));
+        assert.equal(el(field).value, 'Next', field);
+        assert.deepEqual(closed, []);
+    }
+});
+
+test('a team that leaves the page for a moment finds the words typed for it again', () => {
+    for (const field of ['group-message', 'modal-group-message']) {
+        const { D, el } = loadDashboard();
+        withTeams(D);
+        D.selectGroup('Team A');
+        el(field).value = 'Look at the gauge again.';
+        D._clearSelection();
+        assert.equal(el(field).value, '');
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Look at the gauge again.');
+
+        D._clearSelection();
+        el(field).value = 'Typed with no team chosen';
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Typed with no team chosen', 'new words are never replaced');
+    }
+});
+
+test('a message that did not go waits for its team, and another team starts with its own box', async () => {
+    for (const [field, method] of [['group-message', 'sendGroupMessage'], ['modal-group-message', 'sendModalGroupMessage']]) {
+        const { D, el } = loadDashboard();
+        withTeams(D);
+        D.openModal = D.closeModal = () => {};
+        el(field).value = 'Typed before a team was chosen';
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Typed before a team was chosen', 'it is for the team chosen next');
+
+        el(field).value = 'Look at the gauge again.';
+        D.sendMessageToGroup = async () => false;
+        await D[method]();
+        assert.equal(el(field).value, 'Look at the gauge again.', 'there to try again');
+        D.selectGroup('Team B');
+        assert.equal(el(field).value, '', 'Team B does not get the words for Team A');
+        el(field).value = 'Well done.';
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'Look at the gauge again.');
+
+        // Sent at last, while the teacher has gone on to Team B.
+        let arrive;
+        D.sendMessageToGroup = () => new Promise((resolve) => { arrive = resolve; });
+        const going = D[method]();
+        D.selectGroup('Team B');
+        assert.equal(el(field).value, 'Well done.');
+        arrive(true);
+        await going;
+        assert.equal(el(field).value, 'Well done.', 'the words for Team B stay');
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, '', 'what went does not wait any more');
+
+        // A team that leaves takes its words out of the box.
+        el(field).value = 'One moment.';
+        D._clearSelection();
+        assert.equal(el(field).value, '');
+        D.selectGroup('Team A');
+        assert.equal(el(field).value, 'One moment.', 'and finds them again');
+    }
+});
+
+test('a broadcast that reached nobody leaves the words to retry when reopened', async () => {
+    for (const empty of [true, false]) {
+        const { D, el } = loadDashboard();
+        if (!empty) withTeams(D);
+        D.db = fakeDb('reject');
+        D.openModal = D.closeModal = () => {};
+        el('broadcast-message').value = 'Check the pressure first.';
+        await D.sendBroadcast();
+        D.broadcastMessage();
+        assert.equal(el('broadcast-message').value, 'Check the pressure first.');
+        if (empty) withTeams(D);
+        D.db = fakeDb('ok');
+        await D.sendBroadcast();
+        assert.equal(el('broadcast-message').value, '');
+        assert.equal(D.db.writes.length, 2);
+    }
 });

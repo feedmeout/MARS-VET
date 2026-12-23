@@ -205,8 +205,8 @@
                 note: {
                     term: { en: 'applied', el: 'ζητηθεί' },
                     gloss: { en: 'formally requested', el: 'υποβλήθηκε επίσημη αίτηση' },
-                    pre: { en: 'The late-night noise-extension permit has not been ', el: 'Η άδεια παράτασης θορύβου δεν έχει ' },
-                    post: { en: ' for, leaving a 23:00 cut-off in force.', el: ', οπότε ισχύει λήξη στις 23:00.' },
+                    pre: { en: 'The late-night noise-extension permit has not been ', el: 'Η άδεια παράτασης δεν έχει ' },
+                    post: { en: ' for, leaving a 23:00 cut-off in force.', el: ' από το ξενοδοχείο. Όριο 23:00.' },
                     hint: { en: 'Not formally requested — the permit has not been ___ for.', el: 'Δεν έγινε επίσημη αίτηση — η άδεια δεν έχει ___.' },
                     options: [
                         { word: { en: 'applied', el: 'ζητηθεί' }, ok: true },

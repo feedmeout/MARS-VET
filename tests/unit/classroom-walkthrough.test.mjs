@@ -332,7 +332,7 @@ test('MV-WALK-03: a decision opens only at its own station, in both directions, 
     ctx.continueAfterDecision();
     // The missed one: the button is the way back, and says so.
     assert.equal(label(), 'Go to Station 1');
-    assert.match(cue.textContent, /Station 1[\s\S]*still to make/);
+    assert.match(cue.textContent, /Station 1[\s\S]*still has a decision to make/);
     assert.equal(btn['aria-disabled'], undefined);
     ctx.triggerDecisionPoint();
     assert.deepEqual(opened, ['a', 'b'], 'nothing opens at station 2');

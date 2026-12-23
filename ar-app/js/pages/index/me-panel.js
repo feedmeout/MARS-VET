@@ -60,7 +60,8 @@
                 var done = []; try { done = JSON.parse(localStorage.getItem('marsvet-completed-scenarios') || '[]'); } catch (_) {}
                 var week = (app && typeof app.getCurrentWeek === 'function') ? app.getCurrentWeek() : null;
                 var weekStr = (week != null && week < 900) ? (t('Week ', 'Εβδομάδα ') + week) : t('Testing sandbox', 'Δοκιμαστικό περιβάλλον');
-                var progress = done.length + ' ' + t('scenarios completed', 'σενάρια ολοκληρωμένα');
+                var progress = done.length + ' ' + (done.length === 1
+                    ? t('scenario completed', 'σενάριο ολοκληρωμένο') : t('scenarios completed', 'σενάρια ολοκληρωμένα'));
                 applyMeLang();
                 var body = document.getElementById('me-body');
                 if (body) body.innerHTML =

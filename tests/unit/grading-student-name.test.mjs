@@ -52,14 +52,23 @@ test('a study class keeps the pseudonym', () => {
     assert.equal(namer({ teams: [team({ condition: 'PAPER_SYMMETRIC' })], students })('S903', 'T005', 'HVAC 2B'), 'S903', 'a team carrying an arm');
 });
 
+test('the Grading card names the student who sent the report, not the phone that recorded it', () => {
+    const sentBy = /sentBy: (.*),\n/.exec(HUB)[1];
+    const who = new Function('e', 'hubT', 'return ' + sentBy);
+    const t = (key, text) => text;
+    assert.equal(who({ participantId: 'S904', data: { recorderStudentId: 'S903' } }, t), 'S903');
+    assert.equal(who({ participantId: 'S904', data: {} }, t), 'S904', 'an older report carries the phone alone');
+    assert.equal(who({}, t), 'Unknown');
+});
+
 test('the Grading card uses it, and reads the teams and the student list when no Teams tab has', () => {
-    assert.match(HUB, /const contributors = \[\.\.\.new Set\(g\.subs\.map\(s => mcGradingStudentName\(s\.who, s\.teamId, selected\)\)\.filter\(Boolean\)\)\];/);
+    assert.match(HUB, /const contributors = \[\.\.\.new Set\(g\.subs\.map\(s => mcGradingStudentName\(s\.sentBy, s\.teamId, selected\)\)\.filter\(Boolean\)\)\];/);
     // Once per class, outside a study, and only while a submitter is shown by
     // a pseudonym; drawn again only when a name came in (a card the teacher
     // reads is not redrawn for nothing).
-    assert.match(HUB, /const _unnamed = enriched\.filter\(s => s && s\.who && s\.who !== _unknown\s*&& mcGradingStudentName\(s\.who, s\.teamId, selected\) === s\.who\);/);
+    assert.match(HUB, /const _unnamed = enriched\.filter\(s => s && s\.sentBy && s\.sentBy !== _unknown\s*&& mcGradingStudentName\(s\.sentBy, s\.teamId, selected\) === s\.sentBy\);/);
     assert.match(HUB, /if \(!_asked\[selected\] && !_pins\[selected\] && _unnamed\.length\) \{/);
     assert.match(HUB, /jobs\.push\(MCStudentRoster\._load\(\)\);/);
     assert.match(HUB, /jobs\.push\(TeamManager\.refreshClassTeamsFromCloud\(_spec\)\);/);
-    assert.match(HUB, /const named = _unnamed\.some\(s => mcGradingStudentName\(s\.who, s\.teamId, selected\) !== s\.who\);\s*if \(named && still === selected && mcActiveSubtab === 'grading' && !_stale\(\)\) mcLoadPendingSubmissions\(\{ reuseReads: true \}\);/);
+    assert.match(HUB, /const named = _unnamed\.some\(s => mcGradingStudentName\(s\.sentBy, s\.teamId, selected\) !== s\.sentBy\);\s*if \(named && still === selected && mcActiveSubtab === 'grading' && !_stale\(\)\) mcLoadPendingSubmissions\(\{ reuseReads: true \}\);/);
 });

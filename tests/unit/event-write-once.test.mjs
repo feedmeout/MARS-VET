@@ -216,7 +216,7 @@ test('every Rashomon init passes the identity', () => {
 test('the shell helper names the team and the week', () => {
     const b = body(code(APP), '_rashomonOptions() {');
     assert.match(b, /teamId: this\.teamId \|\| null/);
-    assert.match(b, /sessionNumber: this\.getCurrentWeek\(\)/);
+    assert.match(b, /sessionNumber: this\._roleClaimWeek \?\? this\.getCurrentWeek\(\)/);
 });
 
 test('the AR page reads the same week key the shell does', () => {

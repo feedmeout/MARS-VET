@@ -67,7 +67,10 @@ const session = { state: 'active', startTime: new Date(SESSION_START).toISOStrin
 
 function notJoined(teams) {
     const src = [
-        lift(AQ, 'function sessionIsOpen(session) {'),
+        'var window = {};',
+        lift(AQ, 'function sessionIsLive(session) {'),
+        lift(AQ, 'function timeRanOut(session, now) {'),
+        lift(AQ, 'function sessionIsOpen(session, now) {'),
         'var SESSION_START_GRACE_MIN = 5;',
         lift(AQ, 'function evalNotJoined(session, teams, now) {'),
     ].join('\n');
@@ -77,7 +80,10 @@ function notJoined(teams) {
 
 function teamStuck(teams, events) {
     const src = [
-        lift(AQ, 'function sessionIsOpen(session) {'),
+        'var window = {};',
+        lift(AQ, 'function sessionIsLive(session) {'),
+        lift(AQ, 'function timeRanOut(session, now) {'),
+        lift(AQ, 'function sessionIsOpen(session, now) {'),
         lift(AQ, 'function isPaperArmTeam(team) {'),
         lift(AQ, 'function evalTeamStuck(session, teams, now) {'),
     ].join('\n');
@@ -215,7 +221,7 @@ test('a filter that hides every card says so, instead of "all clear"', () => {
     assert.match(empty, /Καμία ειδοποίηση σε αυτό το φίλτρο/, 'EL too — Greek teachers');
     // The all-clear wording must now be unreachable while anything is hidden.
     const allClear = empty.slice(empty.indexOf('} else if (live) {'));
-    assert.match(allClear, /Nothing needs attention right now/,
+    assert.match(allClear, /No current alerts/,
         'the genuine all-clear is still there, one branch further down');
 });
 

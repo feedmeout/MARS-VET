@@ -367,6 +367,9 @@ const TeamManager = {
             // believed it joined while the cloud doc excluded them, their
             // seat read as free, and nothing ever re-added them). The
             // transaction recomputes against the exact snapshot it replaces.
+            // Firestore runs it again when the answer to a write is lost, and
+            // finds the student gone: `done` is what that write took out.
+            let done = null;
             const txr = await db.runTransaction(async (tx) => {
                 const snap = await tx.get(ref);
                 if (!snap.exists) return { changed: false, gone: [] };   // gone is gone
@@ -377,7 +380,7 @@ const TeamManager = {
                 const gone = members.filter((m) => m && String(m.email || '').trim().toLowerCase() === e);
                 const keep = members.filter((m) => !(m && String(m.email || '').trim().toLowerCase() === e));
                 if (keepRoster.length === roster.length && keep.length === members.length) {
-                    return { changed: false, gone: [] };
+                    return done || { changed: false, gone: [] };
                 }
                 const upd = { roster: keepRoster, members: keep, updatedAt: new Date().toISOString() };
                 if (t.isFull && (!t.maxSize || keep.length < t.maxSize)) upd.isFull = false;
@@ -388,7 +391,7 @@ const TeamManager = {
                     if (!keep.length) { upd.isConfigured = false; upd.maxSize = null; }
                 }
                 tx.update(ref, upd);
-                return { changed: true, gone };
+                return done = { changed: true, gone };
             });
             if (!txr.changed) return { success: true, changed: false };
             const gone = txr.gone;
@@ -1418,7 +1421,10 @@ const TeamManager = {
                     const ref = db.collection('teams').doc(team.id);
                     const saved = await db.runTransaction(async tx => {
                         try {
-                            if ((await tx.get(ref)).exists) return false;
+                            // Its own code there: this very team, saved by a
+                            // write whose answer got lost.
+                            const there = await tx.get(ref);
+                            if (there.exists) return there.data?.().code === team.code;
                         } catch (err) {
                             if (err.code === 'permission-denied') return false;
                             throw err;
@@ -1738,7 +1744,8 @@ const TeamManager = {
             // Owner-scoped in the query (firestore.rules), and still filtered
             // below: the predicate is the one the dashboard and the
             // leaderboard apply too.
-            const snapshot = { docs: await this._ownedTeamDocs(db, (q) => q.where('classId', '==', classId)) };
+            // An empty offline query cannot replace the roster or tell Start there are no teams.
+            const snapshot = { docs: await this._ownedTeamDocs(db, (q) => q.where('classId', '==', classId), { source: 'server' }) };
             // Keep only teams the SIGNED-IN teacher owns (or legacy/unowned
             // docs). Class pseudo-ids are device-local and collide across
             // teachers (C01 for everyone's first class; C00 for every

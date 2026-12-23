@@ -32,7 +32,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
-const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fn(HUB, name)).join('\n');
+const SAVE_FN = ['hubListStory', 'isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fn(HUB, name)).join('\n');
 const DELETE_FN = fn(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fn(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
@@ -47,14 +47,52 @@ const READY_DETAIL = { en: 'Only the Recorder reads the log', el: 'Μόνο ο �
 /** The real sbSaveScene / sbDeleteScene over an in-memory document store. */
 function realm() {
     const store = new Map(), did = [];
+    const mode = {};
     const docRef = (c, id) => {
         const path = `${c}/${id}`;
         return {
-            get: async () => ({ id, exists: store.has(path), data: () => JSON.parse(JSON.stringify(store.get(path))) }),
-            set: async (data) => { store.set(path, JSON.parse(JSON.stringify(data))); },
+            path,
+            get: async () => {
+                if (mode.unreadable === path) throw new Error('unavailable');
+                const prior = store.get(path);
+                const data = prior && JSON.parse(JSON.stringify(prior));
+                if (c === 'customScenarios' && mode.edit) {
+                    mode.edit();
+                    delete mode.edit;
+                }
+                return { id, exists: !!data, data: () => data };
+            },
+            set: async (data) => {
+                if (mode.refuse === c) throw new Error('permission-denied');
+                store.set(path, JSON.parse(JSON.stringify(data)));
+            },
             delete: async () => { store.delete(path); }
         };
     };
+    async function runTransaction(change) {
+        const writes = [], reads = new Map();
+        const result = await change({
+            get(ref) {
+                assert.equal(writes.length, 0, 'all reads precede writes');
+                reads.set(ref.path, JSON.stringify(store.get(ref.path)));
+                return ref.get();
+            },
+            set(ref, data) { writes.push(() => ref.set(data)); },
+            delete(ref) { writes.push(() => ref.delete()); }
+        });
+        for (const [path, before] of reads) {
+            if (JSON.stringify(store.get(path)) !== before) return runTransaction(change);
+        }
+        const original = new Map(store);
+        try {
+            for (const write of writes) await write();
+        } catch (e) {
+            store.clear();
+            original.forEach((value, key) => store.set(key, value));
+            throw e;
+        }
+        return result;
+    }
     const scenario = {
         id: SCN, specialization: 'hvac',
         locations: [{ id: LOC, content: {
@@ -67,7 +105,7 @@ function realm() {
         console: { warn() {}, error() {}, log() {} },
         setTimeout, clearTimeout, Promise, JSON, Object, Array, String, Number,
         firebase: { firestore: { FieldValue: { serverTimestamp: () => 'TS' } } },
-        db: { collection: (c) => ({ doc: (id) => docRef(c, id) }) },
+        db: { runTransaction, collection: (c) => ({ doc: (id) => docRef(c, id) }) },
         document: { getElementById: () => ({ style: {}, textContent: '' }) },
         sbState: { scenarioId: SCN, locationId: LOC, existing: false, image: 'x', hotspots: [] },
         SB_ROLES: ['navigator', 'narrator', 'recorder', 'critic'],
@@ -75,7 +113,7 @@ function realm() {
         hubReadyStories: new Map([[SCN, scenario]]),
         currentTeacher: { uid: UID },
         sbT: (key, fallback) => fallback,
-        sbStatus: () => {}, sbError: () => {}, sbValidate: () => [], sbRefreshEditor: () => {},
+        hubErrorText: err => err.message, sbStatus: (text, kind) => { mode.status = { text, kind }; }, sbError: () => {}, sbValidate: () => [], sbRefreshEditor: () => {},
         mvConfirm: async () => true,
         populateScenarioDropdown: () => {},
         populateCardsScenarioDropdown: () => did.push('list'), pmPrintChanged: () => did.push('printed set'),
@@ -101,12 +139,13 @@ function realm() {
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    vm.runInContext(read('ar-app/js/decision-text.js'), ctx);
     const { clearCache } = ctx.CustomScenes;
     ctx.CustomScenes.clearCache = () => { did.push('scenes forgotten'); clearCache(); };
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${SAVE_FN}\n${DELETE_FN}`, ctx);
     const loc = () => store.get(`customScenarios/${UID}__${SCN}`).locations[0];
     const ids = () => (loc().content.hotspots || []).map((h) => h.id);
-    return { ctx, store, loc, ids, did, save: () => ctx.sbSaveScene(), del: () => ctx.sbDeleteScene() };
+    return { ctx, store, mode, loc, ids, did, save: () => ctx.sbSaveScene(), del: () => ctx.sbDeleteScene() };
 }
 
 // ── 1. publish keeps the built-ins beside the scene ────────────────────────
@@ -231,7 +270,7 @@ test('8. another station picked while a scene is published or deleted is left al
     pick(t.ctx, 'another-story');
     await out;
     assert.equal(t.loc().customSceneId, SCENE_ID);
-    t.ctx.sbState = { ...t.ctx.sbState, scenarioId: SCN, locationId: LOC, existing: true };
+    t.ctx.sbState = { ...t.ctx.sbState, scenarioId: SCN, locationId: LOC, existing: true, publishedAt: true };
     const gone = t.del();
     pick(t.ctx, 'another-story');
     await gone;
@@ -260,4 +299,203 @@ test('9. the printed set follows a published and a deleted scene, read anew', as
     r.ctx.sbState.existing = true;
     await r.del();
     assert.deepEqual(r.did, ['scenes forgotten', 'list', 'printed set'], 'deleted');
+});
+
+for (const action of ['save', 'del']) {
+    test(action + ' keeps the picture with its points when the story write is refused', async () => {
+        const r = realm();
+        await r.save();
+        const before = JSON.stringify([...r.store]);
+        const build = r.ctx.sbBuildSceneDoc;
+        r.ctx.sbBuildSceneDoc = () => ({ ...build(), image: 'changed photo' });
+        r.mode.refuse = 'customScenarios';
+        await r[action]();
+        assert.equal(r.mode.status.kind, 'error');
+        assert.equal(JSON.stringify([...r.store]), before, action);
+        assert.equal(r.ctx.sbState.existing, true);
+    });
+
+    test(action + ' keeps a new answer key written while the picture is being changed', async () => {
+        const r = realm();
+        await r.save();
+        const key = () => r.store.get(`customScenarios/${UID}__${SCN}`);
+        r.mode.edit = () => { key().locations[0].decisionPoints = [{ id: 'check', correctAnswer: 'b' }]; };
+        await r[action]();
+        assert.equal(r.mode.status.kind, 'success');
+        assert.equal(key().locations[0].decisionPoints?.[0].correctAnswer, 'b', action);
+        assert.equal(r.loc().customSceneId, action === 'save' ? SCENE_ID : undefined);
+    });
+}
+
+test('a failed ownership read cannot delete a legacy photo and leave the published one in place', async () => {
+    const r = realm();
+    await r.save();
+    const legacy = `customScenes/cs__${SCN}__${LOC}`;
+    r.store.set(legacy, { image: 'earlier', createdBy: UID });
+    r.mode.unreadable = 'customScenes/' + SCENE_ID;
+    await r.del();
+    assert.equal(r.mode.status.kind, 'error');
+    assert.equal(r.store.get(legacy).image, 'earlier');
+    assert.equal(r.ctx.sbState.existing, true);
+    assert.equal(r.loc().customSceneId, SCENE_ID);
+});
+
+test('publishing a first picture after another tab resets the story cannot bring back the discarded answers', async () => {
+    const r = realm();
+    const ready = r.ctx.hubReadyStories.get(SCN);
+    ready.decisionPoints = [{ id: 'check', correctAnswer: 'a', options: [{ id: 'a' }, { id: 'b' }] }];
+    const stale = JSON.parse(JSON.stringify(ready));
+    stale.decisionPoints[0].correctAnswer = 'b';
+    r.ctx.SCENARIOS_DATA.hvac.scenarios[0] = stale;
+    await r.save();
+    const copy = r.store.get(`customScenarios/${UID}__${SCN}`);
+    assert.equal(copy.decisionPoints[0].correctAnswer, 'a');
+    assert.equal(r.loc().customSceneId, SCENE_ID);
+    assert.equal(r.ctx.SCENARIOS_DATA.hvac.scenarios[0].decisionPoints[0].correctAnswer, 'a');
+});
+
+for (const action of ['save', 'del']) {
+    test(action + ' on an older copy keeps the inherited answer and comments in the print list', async () => {
+        const r = realm();
+        const ready = r.ctx.hubReadyStories.get(SCN);
+        ready.decisionPoints = [{
+            id: 'check', correctAnswer: 'a', options: [{ id: 'a' }, { id: 'b' }],
+            feedbackByOptionId: { a: { en: 'See the log', el: 'Δες το βιβλίο' } }
+        }];
+        await r.save();
+        const old = r.store.get(`customScenarios/${UID}__${SCN}`).decisionPoints[0];
+        delete old.correctAnswer;
+        delete old.feedbackByOptionId;
+        await r[action]();
+        const shown = r.ctx.SCENARIOS_DATA.hvac.scenarios[0].decisionPoints[0];
+        assert.equal(shown.correctAnswer, 'a');
+        assert.equal(shown.feedbackByOptionId.a.el, 'Δες το βιβλίο');
+        assert.equal(r.mode.status.kind, 'success');
+    });
+}
+
+test('Publish asks before replacing another device’s newer picture, even on a second simultaneous edit', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID, asked = [];
+    await r.save();
+    const update = stamp => r.store.set(path, { ...r.store.get(path), image: 'other ' + stamp, updatedAt: stamp });
+    update('two');
+    r.ctx.mvConfirm = async message => {
+        asked.push(message);
+        if (asked.length === 1) { update('three'); return true; }
+        return false;
+    };
+    await r.save();
+    assert.equal(asked.length, 2);
+    assert.match(asked[0], /changed elsewhere/i);
+    assert.equal(r.store.get(path).image, 'other three');
+    assert.notEqual(r.mode.status.kind, 'success');
+    r.ctx.mvConfirm = async () => true;
+    await r.save();
+    assert.match(r.store.get(path).image, /^data:/);
+    assert.equal(r.mode.status.kind, 'success');
+});
+
+test('first publish from an empty station cannot silently replace a new photo from another device', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID;
+    r.store.set(path, { updatedAt: 'new', image: 'the new photo' });
+    r.ctx.mvConfirm = async () => false;
+    await r.save();
+    assert.equal(r.store.get(path).image, 'the new photo');
+    assert.equal(r.ctx.sbState.existing, false);
+});
+
+test('a picture replaced while the Delete question is open stays attached to the story', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID;
+    await r.save();
+    r.ctx.mvConfirm = async () => {
+        r.store.set(path, { ...r.store.get(path), updatedAt: 'two', image: 'the new photo' });
+        return true;
+    };
+    await r.del();
+    assert.equal(r.store.get(path)?.image, 'the new photo');
+    assert.equal(r.loc().customSceneId, SCENE_ID);
+    assert.equal(r.mode.status.kind, 'error');
+    assert.match(r.mode.status.text, /reopen/i);
+});
+
+test('typing after Publish leaves the newer scene unsaved and says which version was saved', async () => {
+    const r = realm();
+    r.ctx.sbContent = () => r.ctx.sbState.image;
+    r.mode.edit = () => { r.ctx.sbState.image = 'next'; };
+    await r.save();
+    assert.equal(r.ctx.sbState.kept, 'x');
+    assert.equal(r.ctx.sbState.image, 'next');
+    assert.match(r.mode.status.text, /publish again/i);
+});
+
+test('a picture chosen after confirming Delete stays on screen as an unsaved draft', async () => {
+    const r = realm();
+    r.ctx.sbContent = () => r.ctx.sbState.image;
+    await r.save();
+    r.mode.edit = () => { r.ctx.sbState.image = 'next'; };
+    await r.del();
+    assert.equal(r.ctx.sbState.existing, false);
+    assert.equal(r.ctx.sbState.image, 'next');
+    assert.notEqual(r.ctx.sbState.kept, 'next');
+    assert.match(r.mode.status.text, /publish/i);
+});
+
+for (const action of ['save', 'del']) {
+    test(action + ' does not report a success or a failure on the next station', async () => {
+        for (const refuse of [false, 'customScenarios']) {
+            const r = realm();
+            await r.save();
+            r.mode.refuse = refuse;
+            r.mode.edit = () => {
+                r.ctx.sbState = { scenarioId: SCN, locationId: 'other' };
+                r.mode.status = { text: 'loading next station' };
+            };
+            await r[action]();
+            assert.equal(r.mode.status.text, 'loading next station');
+        }
+    });
+}
+
+test('repeated Publish clicks while the picture is saving only send one write', async () => {
+    const r = realm();
+    let attempts = 0;
+    const commit = r.ctx.db.runTransaction;
+    r.ctx.db.runTransaction = change => { attempts++; return commit(change); };
+    await Promise.all([r.save(), r.save()]);
+    assert.equal(attempts, 1);
+    assert.equal(r.mode.status.kind, 'success');
+    await r.save();
+    assert.equal(attempts, 2, 'Publish is available after confirmation');
+});
+
+test('a scene saved or deleted by this page is no change elsewhere, though its answer was lost or late', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID, asked = [];
+    let stamp = 0;
+    const build = r.ctx.sbBuildSceneDoc;
+    r.ctx.sbBuildSceneDoc = () => ({ ...build(), updatedAt: 'stamp ' + ++stamp });
+    r.ctx.mvConfirm = async message => { asked.push(message); return true; };
+    const run = r.ctx.db.runTransaction;
+    const twice = async change => { await run(change); return run(change); };
+    const late = async change => { await run(change); throw new Error('timeout'); };
+
+    r.ctx.db.runTransaction = twice;
+    await r.save();
+    assert.equal(r.mode.status.kind, 'success');
+    r.ctx.db.runTransaction = late;
+    await r.save();
+    assert.equal(r.mode.status.kind, 'error');
+    r.ctx.db.runTransaction = run;
+    await r.save();
+    assert.equal(r.mode.status.kind, 'success');
+    assert.deepEqual(asked, []);
+
+    r.ctx.db.runTransaction = late;
+    await r.save();
+    r.ctx.db.runTransaction = twice;
+    await r.del();
+    assert.equal(asked.length, 1, 'only the question whether to delete');
+    assert.equal(r.mode.status.kind, 'success');
+    assert.equal(r.store.has(path), false);
+    assert.equal(r.loc().customSceneId, undefined);
+    assert.deepEqual(r.ids(), BUILTIN_IDS);
 });

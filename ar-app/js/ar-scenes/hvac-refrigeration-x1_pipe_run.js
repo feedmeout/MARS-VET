@@ -108,7 +108,16 @@
             // Tee J4 on the liquid line — leak-detection foam drips off the joint.
             x1_leaking_tee_j4: {
                 anim: 'leak', anchor: { x: 880, y: 266 }, status: 'danger', order: 2, root: true,
-                mark: { fall: 30 }, ringOff: { x: 0, y: -112 },
+                mark: { fall: 30, color: '#dff0f6', pool: false }, ringOff: { x: 0, y: -112 },
+                // The foam on the joint, as on the printed picture.
+                art: [
+                    ['ellipse', { cx: 880, cy: 262, rx: 19, ry: 13, fill: '#eef7fa', stroke: '#9fc7d6', 'stroke-width': 1.5, opacity: 0.95 }],
+                    ['g', { fill: '#ffffff', stroke: '#8fbdcd', 'stroke-width': 1.2 }, [
+                        ['circle', { cx: 870, cy: 255, r: 5 }], ['circle', { cx: 883, cy: 251, r: 6 }], ['circle', { cx: 893, cy: 259, r: 4.5 }],
+                        ['circle', { cx: 875, cy: 268, r: 4 }], ['circle', { cx: 889, cy: 270, r: 5 }], ['circle', { cx: 898, cy: 250, r: 3 }],
+                        ['circle', { cx: 862, cy: 263, r: 3 }]
+                    ]]
+                ],
                 reading: { en: 'FOAM at J4', el: 'ΑΦΡΟΣ στο J4' },
                 observed: { en: 'foam growing', el: 'αφρός που μεγαλώνει' },
                 expected: { en: 'clear film', el: 'διάφανη μεμβράνη' },
@@ -124,7 +133,7 @@
                     gloss: { en: 'forming small pockets of gas inside a liquid', el: 'βγάζει μικρές φυσαλίδες αερίου μέσα σε υγρό' },
                     pre: { en: 'The leak-detection spray on tee J4 is ', el: 'Το σπρέι ανίχνευσης διαρροών στο ταφ J4 ' },
                     post: { en: ' steadily on the liquid line.', el: ' συνεχώς πάνω στη γραμμή υγρού.' },
-                    hint: { en: 'Gas escaping through a soapy film makes it ___.', el: 'Το αέριο που διαφεύγει μέσα από σαπουνάδα την κάνει να ___.' },
+                    hint: { en: 'Gas escapes, so the soapy film is ___.', el: 'Το αέριο που διαφεύγει μέσα από σαπουνάδα την κάνει να ___.' },
                     options: [
                         { word: { en: 'bubbling', el: 'αφρίζει' }, ok: true },
                         { word: { en: 'sweating', el: 'ιδρώνει' }, ok: false, why: { en: 'a sweating pipe collects water drops from damp air — but the pipes are not cold.', el: 'το «ιδρώνει» σημαίνει μαζεύει σταγόνες νερού από τον υγρό αέρα — όμως οι σωλήνες δεν είναι κρύοι.' } },
@@ -136,6 +145,22 @@
             x1_oxidised_joint_j7: {
                 anim: 'mark', anchor: { x: 240, y: 230 }, status: 'danger', order: 3,
                 mark: { w: 30, h: 22, text: { en: 'J7 · SUCTION', el: 'J7 · ΑΝΑΡΡΟΦΗΣΗ' } }, ringOff: { x: -72, y: 84 },
+                // The dark, flaking scale round the joint, as on the printed picture.
+                art: [
+                    ['rect', { x: 222, y: 222, width: 36, height: 16, fill: '#4a3427' }],
+                    ['rect', { x: 222, y: 222, width: 36, height: 4, fill: '#6a4c38' }],
+                    ['rect', { x: 232, y: 219, width: 16, height: 22, rx: 3, fill: '#2b2420', stroke: '#15110e', 'stroke-width': 1.5 }],
+                    ['g', { fill: '#1a1512' }, [
+                        ['ellipse', { cx: 240, cy: 230, rx: 17, ry: 9, opacity: 0.55 }], ['ellipse', { cx: 228, cy: 228, rx: 5, ry: 3 }],
+                        ['ellipse', { cx: 253, cy: 233, rx: 4, ry: 3 }], ['ellipse', { cx: 237, cy: 236, rx: 6, ry: 2.5 }]
+                    ]],
+                    ['g', { fill: '#7a6656', opacity: 0.9 }, [
+                        ['path', { d: 'M225 224 l4 -3 l3 4 z' }], ['path', { d: 'M246 223 l5 1 l-2 4 z' }], ['path', { d: 'M250 235 l5 2 l-4 3 z' }]
+                    ]],
+                    ['g', { fill: '#0e0c0a', opacity: 0.8 }, [
+                        ['circle', { cx: 214, cy: 224, r: 2 }], ['circle', { cx: 265, cy: 234, r: 2.2 }], ['circle', { cx: 242, cy: 244, r: 1.8 }]
+                    ]]
+                ],
                 reading: { en: 'J7 dark scale', el: 'J7 σκούρα επικάθιση' },
                 observed: { en: 'black, flaking copper', el: 'μαύρος χαλκός που ξεφλουδίζει' },
                 expected: { en: 'bright, clean joint', el: 'λαμπερή, καθαρή σύνδεση' },
@@ -151,7 +176,7 @@
                     gloss: { en: 'changed to a darker, unusual colour', el: 'πάρει σκούρο, σχεδόν μαύρο χρώμα' },
                     pre: { en: 'The copper around joint J7 is ', el: 'Ο χαλκός γύρω από τη συγκόλληση J7 έχει ' },
                     post: { en: ' and flaking, unlike the clean joints beside it.', el: ' και ξεφλουδίζει, σε αντίθεση με τις διπλανές.' },
-                    hint: { en: 'Bright copper elsewhere, dark copper at J7 — the joint is ___.', el: 'Λαμπερός χαλκός παντού, σκούρος στη J7 — ο χαλκός έχει ___.' },
+                    hint: { en: 'Bright copper elsewhere, dark copper at J7 — the joint is ___.', el: 'Λαμπερός χαλκός αλλού, σκούρος στη J7 — ο χαλκός έχει ___.' },
                     options: [
                         { word: { en: 'discoloured', el: 'μαυρίσει' }, ok: true },
                         { word: { en: 'dented', el: 'βουλιάξει' }, ok: false, why: { en: 'dented means pushed in by a knock — but the pipe at J7 is still round.', el: 'το «βουλιάξει» σημαίνει ότι πατήθηκε από χτύπημα — όμως ο σωλήνας στη J7 μένει στρογγυλός.' } },
@@ -159,24 +184,24 @@
                     ]
                 }
             },
-            // The 3 m span between the clips at 350 and 800 — a region read on the sag.
+            // The 4.5 m span between the clips at 350 and 800 — a region read on the sag.
             x1_unsupported_span: {
                 anim: 'mark', anchor: { x: 575, y: 262 }, status: 'beacon', order: 4,
-                mark: { w: 210, h: 40, text: { en: 'SPAN 3 M', el: 'ΑΝΟΙΓΜΑ 3 M' } }, ringOff: { x: 0, y: 92 },
-                reading: { en: 'SPAN 3 m', el: 'ΑΝΟΙΓΜΑ 3 m' },
-                observed: { en: 'no clips for 3 m', el: 'χωρίς στηρίγματα για 3 m' },
+                mark: { w: 210, h: 40, text: { en: 'SPAN 4.5 M', el: 'ΑΝΟΙΓΜΑ 4,5 M' } }, ringOff: { x: 0, y: 92 },
+                reading: { en: 'SPAN 4.5 m', el: 'ΑΝΟΙΓΜΑ 4,5 m' },
+                observed: { en: 'no clips for 4.5 m', el: 'χωρίς στηρίγματα για 4,5 m' },
                 expected: { en: 'clip every 1.5 m', el: 'στήριγμα ανά 1,5 m' },
                 judge: {
                     q: { en: 'Support of the pipe run between the clips?', el: 'Στήριξη του δικτύου ανάμεσα στα στηρίγματα;' },
                     opts: [
                         { label: { en: 'Unsupported', el: 'Χωρίς στήριξη' }, ok: true },
-                        { label: { en: 'Supported', el: 'Στηριγμένο' }, ok: false, why: { en: '“Supported” would mean clips every 1.5 m — but a 3 m span has none.', el: 'το «Στηριγμένο» θα σήμαινε στηρίγματα ανά 1,5 m — όμως ένα άνοιγμα 3 m δεν έχει κανένα.' } }
+                        { label: { en: 'Supported', el: 'Στηριγμένο' }, ok: false, why: { en: '“Supported” would mean clips every 1.5 m — but a 4.5 m span has none.', el: 'το «Στηριγμένο» θα σήμαινε στηρίγματα ανά 1,5 m — όμως ένα άνοιγμα 4,5 m δεν έχει κανένα.' } }
                     ]
                 },
                 note: {
                     term: { en: 'sagging', el: 'κάνουν κοιλιά' },
                     gloss: { en: 'bending down in the middle under their own weight', el: 'λυγίζουν προς τα κάτω στη μέση από το βάρος τους' },
-                    pre: { en: 'With no clips over 3 m, the pipes are ', el: 'Χωρίς στηρίγματα σε άνοιγμα 3 m, οι σωλήνες ' },
+                    pre: { en: 'With no clips over 4.5 m, the pipes are ', el: 'Χωρίς στηρίγματα σε άνοιγμα 4,5 m, οι σωλήνες ' },
                     post: { en: ' in the middle.', el: ' στη μέση.' },
                     hint: { en: 'Nothing holds the middle of the run up — the pipes are ___.', el: 'Τίποτα δεν κρατά τη μέση του δικτύου — οι σωλήνες ___.' },
                     options: [
@@ -188,8 +213,15 @@
             },
             // Wall sleeve W2 — corridor air through the open gap around the pipes.
             x1_open_wall_sleeve: {
-                anim: 'infil', anchor: { x: 962, y: 296 }, status: 'info', order: 5,
+                anim: 'gasket', anchor: { x: 962, y: 296 }, status: 'info', order: 5,
                 ringOff: { x: 0, y: 100 },
+                // The gap inside the sleeve, with the pipes through it, as on the printed picture.
+                art: [
+                    ['rect', { x: 940, y: 210, width: 44, height: 76, rx: 2, fill: '#1c2126' }],
+                    ['path', { d: 'M944 214 L952 282', stroke: '#46505a', 'stroke-width': 2, opacity: 0.6 }],
+                    ['rect', { x: 940, y: 223, width: 22, height: 14, fill: '#c47c4a' }],
+                    ['rect', { x: 940, y: 257, width: 22, height: 10, fill: '#a85f33' }]
+                ],
                 reading: { en: 'GAP at W2', el: 'ΚΕΝΟ στο W2' },
                 observed: { en: 'open gap round pipes', el: 'ανοιχτό κενό γύρω από τους σωλήνες' },
                 expected: { en: 'filled on both faces', el: 'γεμισμένο και στις δύο πλευρές' },

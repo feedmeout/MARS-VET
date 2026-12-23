@@ -11,10 +11,10 @@
       "locationId": "condenser_unit",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-01_condenser_unit_target.svg",
-      "artSha256": "8791709b0cdffafc46282b9f32b99e7edfbac4d56cedb162e48bec9303a9497b",
+      "artSha256": "8a1e300f2c18297b0edc7cadad4a5aa3d59f1046b6e105f9d2e34a09f17b7b61",
       "mind": "assets/mind/hvac-refrigeration-01_condenser_unit.mind",
-      "mindSha256": "b6c8c12ced6e027ab91cd2baa5d6f5ab45d824d005dc71b194e65fdefceb444d",
-      "bytes": 342492,
+      "mindSha256": "ce7eda0fbfead67f9c7385d4080ae17f14935424ea7fada04f2c5845fd4bf3f1",
+      "bytes": 341195,
       "features": {
         "fullScale": 190,
         "allScales": 1205,
@@ -56,14 +56,14 @@
       "locationId": "freezer_interior",
       "locationIndex": 0,
       "art": "images/scenes/hvac-refrigeration-02_freezer_interior_target.svg",
-      "artSha256": "b9e19e100389fd2ca0be1fe1b484bed384faad39ff0017c1dbba77c220b11c61",
+      "artSha256": "47d3f29824630819cc81d498f5971356df13ac4543c3a65575c4d732e10c8241",
       "mind": "assets/mind/hvac-refrigeration-02_freezer_interior.mind",
-      "mindSha256": "65b7b6ba5eaf17a0465b8faa973a92c330eab23998c1540cb1268fff20c5ca48",
-      "bytes": 335328,
+      "mindSha256": "c9c13507de65c36c693624da9546f1115794ecc24020a7c15b1f7ff5440c5783",
+      "bytes": 386308,
       "features": {
-        "fullScale": 185,
-        "allScales": 1171,
-        "tracking": 40
+        "fullScale": 218,
+        "allScales": 1446,
+        "tracking": 50
       }
     },
     "hvac-refrigeration-03_customer_view": {
@@ -71,14 +71,14 @@
       "locationId": "customer_view",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-03_customer_view_target.svg",
-      "artSha256": "096173bbc90f63abe9156c7354ea77d435377ccbd822917697106590904b717b",
+      "artSha256": "4bd424a5ba4d7d2d9b87c3ba75d1acb761c9867f736dff7190b4e549847c039b",
       "mind": "assets/mind/hvac-refrigeration-03_customer_view.mind",
-      "mindSha256": "2da5579a8db8ff3fece6af86ca23998f5d214a0ae649f5f1e99f38f1e9ea06d4",
-      "bytes": 448262,
+      "mindSha256": "fddc704d07e5f0c6a688244c5ed2245f949701dd4f6e2496becc1eebc5677e03",
+      "bytes": 450248,
       "features": {
-        "fullScale": 255,
-        "allScales": 1798,
-        "tracking": 58
+        "fullScale": 262,
+        "allScales": 1811,
+        "tracking": 57
       }
     },
     "hvac-refrigeration-03_technician_view": {
@@ -86,14 +86,14 @@
       "locationId": "technician_view",
       "locationIndex": 0,
       "art": "images/scenes/hvac-refrigeration-03_technician_view_target.svg",
-      "artSha256": "5eb935e8eaef9bccbbb59d19c798de25ea5fd15eafed2843cc169aedba0e70f7",
+      "artSha256": "886077cbe0883934c5860a3962d26768ffd0c9ce44335e561784beff89d2f6a2",
       "mind": "assets/mind/hvac-refrigeration-03_technician_view.mind",
-      "mindSha256": "537398a1ba104bc5089fb37d89185ec671ef727eb121fced5179d39e90acafba",
-      "bytes": 468925,
+      "mindSha256": "e685608c3c21cc5f23c6593fffc19f7e2f7ae2d88ce6c5b21baa8a6a6a4a628c",
+      "bytes": 473230,
       "features": {
-        "fullScale": 298,
-        "allScales": 1889,
-        "tracking": 56
+        "fullScale": 297,
+        "allScales": 1916,
+        "tracking": 59
       }
     },
     "hvac-refrigeration-04_indoor_units_area": {
@@ -146,14 +146,14 @@
       "locationId": "walk-in-cooler",
       "locationIndex": 0,
       "art": "images/scenes/hvac-refrigeration-05_walk-in-cooler_target.svg",
-      "artSha256": "8c4d515df9e5eb4e31112d599a243e533bae893e341657b52d35ad6cd9dd53a1",
+      "artSha256": "0b3c7e31cd2c9918a7a09f3c9b38ef8abd07c0ae94fb14723487559da82bf847",
       "mind": "assets/mind/hvac-refrigeration-05_walk-in-cooler.mind",
-      "mindSha256": "be77d2958ba794f515093ff55dd3234b9395e4bf7cf7e4a519ad5e9f8021f918",
-      "bytes": 440290,
+      "mindSha256": "adcd529bc9736e05963afea5782dbe0bd907258543808e4e4f38d18d1fb255b9",
+      "bytes": 438617,
       "features": {
         "fullScale": 275,
-        "allScales": 1737,
-        "tracking": 62
+        "allScales": 1731,
+        "tracking": 63
       }
     },
     "hvac-refrigeration-06_electrical-room": {
@@ -161,14 +161,14 @@
       "locationId": "electrical-room",
       "locationIndex": 1,
       "art": "images/scenes/hvac-refrigeration-06_electrical-room_target.svg",
-      "artSha256": "f1ab10b8d6a357c0677867e67635e4276cb4e7c74ab8960066c5678ab1082326",
+      "artSha256": "131590de3f7607c40f65f68ddf04df1a8fab1ec8051692e3458b001e5e7707e2",
       "mind": "assets/mind/hvac-refrigeration-06_electrical-room.mind",
-      "mindSha256": "fc76a4b66d2fc57bf42f3fefa40795add0fc83c0f85d6095ca657d994562a96e",
-      "bytes": 491520,
+      "mindSha256": "1cac915dcb9c34553d4565e43220bb74567fd2889a5631f5bb259b0bf11627e7",
+      "bytes": 497511,
       "features": {
-        "fullScale": 358,
-        "allScales": 2032,
-        "tracking": 67
+        "fullScale": 360,
+        "allScales": 2064,
+        "tracking": 63
       }
     },
     "hvac-refrigeration-06_server-room": {
@@ -416,14 +416,14 @@
       "locationId": "tourism_x1_loc2",
       "locationIndex": 1,
       "art": "images/scenes/tourism-x1_tourism_x1_loc2_target.svg",
-      "artSha256": "d9cb3a5680ea51a98ea0a875e5fbb258f748081d26f200a4149eca439079bcb1",
+      "artSha256": "132dd70471b9394836d0975c847b952837b075ab96da47b1fc6e3c5eb3c6a2dd",
       "mind": "assets/mind/tourism-x1_tourism_x1_loc2.mind",
-      "mindSha256": "8f3cff20bbf3d34ccefdddac12dc8d4331a88afd826897a4e83046d4c92a97b4",
-      "bytes": 498988,
+      "mindSha256": "90ca5dbc9a283d304e8ff4cd0cc2085394cf6383bbe8f16723cc44fedb20f5f4",
+      "bytes": 497849,
       "features": {
         "fullScale": 336,
-        "allScales": 2060,
-        "tracking": 50
+        "allScales": 2053,
+        "tracking": 51
       }
     },
     "week0-ministry-01_calibration_office": {
@@ -431,14 +431,14 @@
       "locationId": "calibration_office",
       "locationIndex": 0,
       "art": "images/scenes/week0-ministry-01_calibration_office_target.svg",
-      "artSha256": "500c759a362729d8ab86b9a5baf442f03c0ba946fe76dc7adb325abcf0ed7d77",
+      "artSha256": "30414970d8c622fd30bb2030a8f01942f07a6698ee3cb4da8439c6b6bbb5b041",
       "mind": "assets/mind/week0-ministry-01_calibration_office.mind",
-      "mindSha256": "6c459cffe770d8fee8464ead0ec11ee54b9f5e12ea64828473b131b7f8107273",
-      "bytes": 492147,
+      "mindSha256": "b620e6c82b00edf87544178ec604b7916543bbbb34fcf941119b65c59aef17ed",
+      "bytes": 507759,
       "features": {
-        "fullScale": 294,
-        "allScales": 2001,
-        "tracking": 68
+        "fullScale": 306,
+        "allScales": 2098,
+        "tracking": 74
       }
     },
     "week0-ministry-01_licensing_counter": {
@@ -446,14 +446,14 @@
       "locationId": "licensing_counter",
       "locationIndex": 1,
       "art": "images/scenes/week0-ministry-01_licensing_counter_target.svg",
-      "artSha256": "c73ff7c7b68d3f13c198b81f32f9fb8ec74f96654a781eb5f28b17af99ad0edd",
+      "artSha256": "d1644bd5ca763b87477a92260c0f344ee9393b8e369d91a0eb82b07e387e17f5",
       "mind": "assets/mind/week0-ministry-01_licensing_counter.mind",
-      "mindSha256": "7f0a33cf5f39dfa6a49f5cba0f7a6e9ea7756166a9d9f3c2935ccb1760a2154c",
-      "bytes": 386076,
+      "mindSha256": "24e1ab2f87f0da98b1ca99b2d9a143012d702069b0d59df4669560fefd13a0ff",
+      "bytes": 386056,
       "features": {
         "fullScale": 241,
         "allScales": 1437,
-        "tracking": 59
+        "tracking": 60
       }
     }
   }

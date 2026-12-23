@@ -138,7 +138,7 @@
                 observed: { en: 'room handed over 15:50', el: 'παράδοση δωματίου 15:50' },
                 expected: { en: 'ready by 15:00', el: 'έτοιμο ως τις 15:00' },
                 judge: {
-                    q: { en: 'Room ready at check-in time?', el: 'Δωμάτιο έτοιμο στην ώρα check-in;' },
+                    q: { en: 'Room released on time?', el: 'Παράδοση στην ώρα του check-in;' },
                     opts: [
                         { label: { en: 'No · 50 min late', el: 'Όχι · 50 λεπτά αργότερα' }, ok: true },
                         { label: { en: 'Yes · ready at 15:00', el: 'Ναι · έτοιμο στις 15:00' }, ok: false, why: { en: '“Yes · ready at 15:00” would mean no wait — but the record shows handover at 15:50.', el: 'το «Ναι · έτοιμο στις 15:00» θα σήμαινε καμία αναμονή — όμως η εγγραφή δείχνει παράδοση στις 15:50.' } }
@@ -202,7 +202,7 @@
                     term: { en: 'restocked', el: 'ανεφοδιάστηκε' },
                     gloss: { en: 'given new supplies of food', el: 'πήρε νέα αποθέματα φαγητού' },
                     pre: { en: 'After 09:05 the buffet was not ', el: 'Μετά τις 09:05 ο μπουφές δεν ' },
-                    post: { en: ' before breakfast closed at 10:30.', el: ' πριν κλείσει το πρωινό στις 10:30.' },
+                    post: { en: ' with food before the 10:30 close.', el: ' με φαγητό ως τη λήξη στις 10:30.' },
                     hint: { en: 'Given new supplies of food — after 09:05 the buffet was not ___.', el: 'Πήρε νέα αποθέματα φαγητού — μετά τις 09:05 ο μπουφές δεν ___.' },
                     options: [
                         { word: { en: 'restocked', el: 'ανεφοδιάστηκε' }, ok: true },
@@ -219,7 +219,7 @@
                 observed: { en: 'docket signed Rm 350', el: 'δελτίο: Δωμ. 350' },
                 expected: { en: 'only Room 305 charges', el: 'μόνο χρεώσεις του 305' },
                 judge: {
-                    q: { en: 'Whose dinner is the €46?', el: 'Ποιανού δείπνο είναι τα €46;' },
+                    q: { en: 'Whose €46 dinner was it?', el: 'Τίνος ήταν το δείπνο (€46);' },
                     opts: [
                         { label: { en: 'Room 350 · not hers', el: 'Δωμάτιο 350 · όχι δικό της' }, ok: true },
                         { label: { en: 'Room 305 · hers', el: 'Δωμάτιο 305 · δικό της' }, ok: false, why: { en: '“Room 305 · hers” would mean she signed for it — but the docket says Room 350.', el: 'το «Δωμάτιο 305 · δικό της» θα σήμαινε ότι το υπέγραψε εκείνη — όμως το δελτίο γράφει 350.' } }

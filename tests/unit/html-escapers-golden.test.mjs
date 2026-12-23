@@ -76,7 +76,7 @@ const ESCAPERS = {
     'hub mcRenderSettingsSubtab safeSelected (inline)': () => inline(fn(HUB, 'mcRenderSettingsSubtab'), 'selected',
         (n, t) => n.type === 'CallExpression' && /^String\(selected\)\s*(\.replace\([^()]*\)\s*)+$/.test(t)),
     'hub mcRenderPaperProgress esc': () => loadFn(HUB, 'esc', S, { in: 'mcRenderPaperProgress' }),
-    'hub mcPpoInit esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpoInit' }),
+    'hub mcPpoInit esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpoFillTeams' }),
     'hub mcPpoPaintFields esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpoPaintFields' }),
     'hub mcPpPaintGrid esc': () => loadFn(HUB, 'esc', S, { in: 'mcPpPaintGrid' }),
     'hub mcRenderAnswerMirror esc': () => loadFn(HUB, 'esc', S, { in: 'mcRenderAnswerMirror' }),

@@ -678,17 +678,16 @@ Eleven, implemented in both `buildFaultVisual()` and `renderFault()`:
 `gauge`, `ice`, `timer`, `infil`, `gasket`, `mark`, `thermal`, `electrical`,
 `leak`, `vibration`, `airflow`.
 
-Usage across the 26 shipped configs: `mark` ×100, `thermal` ×6, `gauge` ×5,
-`electrical` ×4, `leak` ×2, `infil` ×2, `airflow` ×2, `timer` ×1, `ice` ×1,
-`gasket` ×1 (124 in total, one per hotspot). `vibration` is implemented but used
-by no shipped config.
+Usage across the 30 shipped configs: `mark` ×115, `gauge` ×7, `thermal` ×5,
+`electrical` ×4, `leak` ×4, `infil` ×2, `airflow` ×2, `gasket` ×2, `timer` ×1,
+`ice` ×1, `vibration` ×1 (144 in total, one per hotspot).
 
 `CustomScenes.ANIM_TYPES` (`ar-app/js/custom-scenes.js`) admits only
 `mark`, `thermal`, `electrical`, `leak`, `vibration`, `airflow` to teacher
 authoring — `gauge`, `ice`, `timer`, `infil` and `gasket` are excluded. Its
-comment calls the excluded set Walk-in-Cooler-specific; `ice`, `timer` and
-`gasket` do appear only in `js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js`,
-but `gauge` and `infil` are also used by other HVAC configs.
+comment calls the excluded set Walk-in-Cooler-specific; `ice` and `timer` do
+appear only in `js/ar-scenes/hvac-refrigeration-01_walk_in_cooler.js`, but
+`gauge`, `infil` and `gasket` are also used by other HVAC configs.
 
 `setLang(lang)` re-resolves bilingual in-world tags in place (`.arov-tag`
 `textContent` from a stored `_i18n` object, `.arov-gauge .chip` via `innerHTML`
@@ -1514,8 +1513,9 @@ var entry = {
       root: true,                // optional — root-cause fault
       ringOff: { x, y },         // optional ring offset from the anchor
       fan: { x, y },             // optional, 'ice' primitive
+      art: [[tag, attrs, [children]], ...],          // optional; the item's own look while the clue is open
       readout: { from, to, unit, decimals, chip },   // 'gauge'
-      mark: { r, w, h, dx, dy, rotate, text, dir, fall },  // primitive-specific; text is {en,el}
+      mark: { r, w, h, dx, dy, rotate, text, dir, fall, color, pool },  // primitive-specific; text is {en,el}
       reading:  {en,el},         // Findings band: the value shown
       observed: {en,el},         // Findings band: observed side of the contrast
       expected: {en,el},         // Findings band: expected side

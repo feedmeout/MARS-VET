@@ -38,7 +38,7 @@ function makeManager({ fetchResult }) {
     const body = method(OM, '_confirmOffline');
     const calls = { restored: 0, indicator: 0 };
     const fetch = () => (fetchResult === 'ok'
-        ? Promise.resolve({ ok: true, status: 200 })
+        ? Promise.resolve({ ok: true, status: 200, json: async () => ({ v: 'one' }) })
         : fetchResult === 'http-error'
             ? Promise.resolve({ ok: false, status: 503 })
             : Promise.reject(new TypeError('network down')));

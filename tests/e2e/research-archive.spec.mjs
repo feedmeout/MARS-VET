@@ -173,7 +173,7 @@ test('the owner sees the study as a card, opens a table, and downloads the origi
 
     await stage.locator('.ra-table-btn[data-sub="tasks"]').click();
     const view = stage.locator('.ra-table-view');
-    await expect(view.locator('.ra-check')).toHaveText('✓ Verified: the 3 rows match the original data file.');
+    await expect(view.locator('.ra-check')).toHaveText('✓ Rows verified against the original file: 3.');
     await expect(view.locator('.ra-table-head')).not.toContainText('data/');
     await expect(view.locator('th')).toHaveText(['pid', 'task', 'code', 'time_s', 'help_requests', 'observer_notes']);
     await expect(view.locator('th', { hasText: 'code' }).first()).toHaveAttribute('title', 'Task outcome — C0 = done; C1 = done with help; NC = not done');
@@ -206,7 +206,7 @@ test('a changed row is reported, not passed', async ({ context, page }) => {
     await stage.locator('.ra-table-btn[data-sub="tasks"]').click();
     await expect(stage.locator('.ra-check')).toHaveText('⚠ The rows have changed since the import: check the data before using them.');
     await stage.locator('.ra-table-btn[data-sub="participants"]').click();
-    await expect(stage.locator('.ra-check')).toHaveText('✓ Verified: the 2 rows match the original data file.');
+    await expect(stage.locator('.ra-check')).toHaveText('✓ Rows verified against the original file: 2.');
 });
 
 test('Arrange studies lays the programme out, saves it in the rules\' shape, and keeps it', async ({ context, page }) => {

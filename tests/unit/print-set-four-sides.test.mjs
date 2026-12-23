@@ -106,7 +106,7 @@ test('a story of the teacher\'s own keeps the rule, whatever it lacks: one stati
     // A story of the teacher's own may have no week: the set prints none.
     const set = await printSet({ id: 'custom-1', name: 'My story', locations: [bare('a')] }, {});
     assert.equal(all(sheetOf(set, 'case', 1).html, 'cm-title')[0], 'KitchenMy story');
-    assert.equal(textOf(cardOf(set, 1, 'critic').front).startsWith('🔍 CriticStation 1'), true);
+    assert.equal(textOf(cardOf(set, 1, 'critic').front).startsWith('🔍 CriticStation 1 · My story'), true);
 });
 
 test('each side says where it belongs, and each sheet carries its language', () => {
@@ -117,6 +117,12 @@ test('each side says where it belongs, and each sheet carries its language', () 
             const foot = all(s.html, 'cm-foot')[0];
             const [n, what] = side[`${s.kind} ${s.face}`.trim()] || [];
             if (!n) { assert.equal(foot, LABEL.sideTeacher[lang], where); continue; }
+            if (s.kind === 'cards') {
+                const heads = all(s.html, 'cm-role');
+                const line = `${LABEL.station[lang]} ${s.station} · ${tl(scenario.name, lang).split(': ')[0]}`;
+                assert.equal(heads.length, 4, where);
+                for (const head of heads) assert.ok(head.endsWith(line), `${where} ${s.face}: ${head}`);
+            }
             // The report's side says to decide where there is something to decide.
             const decide = s.kind === 'report' && decisionsAt(scenario, scenario.locations[s.station - 1], s.station - 1).length;
             assert.equal(foot, `${LABEL.side[lang].replace('{s}', s.station).replace('{n}', n)} · ${LABEL[decide ? 'sideDecide' : what][lang]}`, where);
@@ -126,9 +132,12 @@ test('each side says where it belongs, and each sheet carries its language', () 
 
 test('the case tells the four steps, with the app\'s shares of the station\'s time', () => {
     for (const { scenario, lang, mechanism, set, where } of SETS) {
+        const times = [];
         scenario.locations.forEach((loc, i) => {
-            const at = `${where} station ${i + 1}`, minutes = Math.round((scenario.estimatedDuration || 40) / scenario.locations.length);
-            const steps = all(sheetOf(set, 'case', i + 1).html, 'cm-step');
+            const at = `${where} station ${i + 1}`, page = sheetOf(set, 'case', i + 1);
+            const minutes = Number(/⏱ (\d+)/.exec(all(page.html, 'cm-place')[0])[1]);
+            times.push(minutes);
+            const steps = all(page.html, 'cm-step');
             const names = ['step1', mechanism === 'SYMMETRIC' ? 'stepCompare' : 'step2', 'step3', 'step4'].map((k) => LABEL[k][lang]);
             const mins = steps.map((s) => Number(/ (\d+)′/.exec(s)[1]));
             assert.deepEqual(steps.map((s) => s.slice(0, s.indexOf('′') + 1)), names.map((name, k) => `${LABEL.step[lang]} ${k + 1}: ${name} ${mins[k]}′`), at);
@@ -141,6 +150,12 @@ test('the case tells the four steps, with the app\'s shares of the station\'s ti
             assert.equal(steps[2].includes(LABEL.doDecide[lang]), decide, at);
             assert.equal(steps[3].includes(LABEL.doTurn[lang]), !decide, at);
         });
+        assert.equal(times.reduce((a, b) => a + b), scenario.estimatedDuration, where);
+        const teacher = sheetOf(set, 'teacher', 0, 'front').text;
+        if (scenario.estimatedDuration === 45) {
+            assert.deepEqual(times, [23, 22], where);
+            times.forEach((m, i) => assert.ok(teacher.includes(`${LABEL.station[lang]} ${i + 1} · ${m} ${LABEL.min[lang]}`), where));
+        }
     }
 });
 
@@ -304,9 +319,9 @@ test('every decision stands on the report of its station, over the task, with it
                 assert.deepEqual(letters, 'ABCDEFGH'.slice(0, letters.length).split(''), at);
                 decisions++;
             }
-            // One choice, or one in each box: before the hints to the writing,
+            // One choice, or one box at a time: before the hints to the writing,
             // which speak of the outcome.
-            for (const [key, n] of [['decideCue', boxes.length === 1], ['decideCues', boxes.length > 1]]) assert.equal(s.text.includes(LABEL[key][lang]), n, `${at}: ${key}`);
+            for (const [key, n] of [['decideCue', boxes.length === 1], ['decideTurns', boxes.length > 1]]) assert.equal(s.text.includes(LABEL[key][lang]), n, `${at}: ${key}`);
             if (boxes.length) assert.ok(s.html.lastIndexOf('class="cm-decision"') < s.html.indexOf('class="cm-task"'), `${at}: before the writing`);
         }
         for (const s of set.filter((x) => x.kind !== 'report')) assert.doesNotMatch(s.html, /cm-decision/, `${where}: once`);
@@ -338,6 +353,42 @@ test('a team keeps a station\'s report for the next one and hands them all in at
     assert.deepEqual(says(sheetOf(one, 'report', 1), 'en'), ['ruleSign']);
 });
 
+test('a teacher\'s story with one report, at its last station, has notes before it and one report to sign', async () => {
+    const story = { id: 'custom-shift', name: 'Shift', week: 1, locations: [
+        { id: 'lab', name: 'Lab', writingTask: null, content: { introduction: 'The safe range is 2 to 3 bar.', scenario: 'The gauge reads 6 bar.' } },
+        { id: 'office', name: 'Office', writingTask: { instruction: 'Give your advice.' } }
+    ], decisionPoints: [
+        { location: 'lab', question: 'What next?', options: ['Stop', 'Check'] },
+        { location: 'office', question: 'Who writes?', options: ['You', 'We'] },
+        { location: 'office', question: 'Who reads?', options: ['You', 'We'] }
+    ] };
+    for (const lang of LANGS) {
+        for (const mechanism of MECHANISMS) {
+            const set = await printSet(story, { lang, mechanism });
+            const [first, notes] = set, report = set[5], teacher = set.at(-1);
+            assert.ok(first.text.includes('The safe range is 2 to 3 bar. The gauge reads 6 bar.'), 'both texts of the station');
+            assert.ok(all(first.html, 'cm-step')[3].includes(LABEL.doNotes[lang]));
+            assert.ok(notes.text.includes('What next?'));
+            assert.ok(notes.text.includes(LABEL.ruleNotes[lang]));
+            assert.doesNotMatch(notes.html, /class="cm-sig"/);
+            assert.match(notes.html, /<div class="cm-lines is-form"><\/div>/);
+            assert.equal(all(report.html, 'cm-sig').length, 4);
+            assert.ok(report.text.includes(LABEL.ruleSign[lang]));
+            // Nothing is read out where the teacher gave no outcomes.
+            assert.ok(report.text.includes(LABEL.decideCues[lang]));
+            assert.ok(teacher.text.includes(textOf(LABEL.tGetsNotes[lang])));
+            assert.ok(!teacher.text.includes(LABEL.tDecideTurns[lang]));
+        }
+    }
+});
+
+test('the teacher reads the outcome out after each box where a station has more than one', () => {
+    for (const { scenario, lang, set, where } of SETS) {
+        const more = scenario.locations.some((l, i) => decisionsAt(scenario, l, i).length > 1);
+        assert.equal(set.some((s) => s.kind === 'teacher' && s.text.includes(LABEL.tDecideTurns[lang])), more, where);
+    }
+});
+
 test('a Greek report side says that the report is written in English, once, as the app does over its form', async () => {
     for (const { lang, set, where } of SETS) {
         for (const s of set.filter((x) => x.kind === 'report')) {
@@ -351,6 +402,10 @@ test('a Greek report side says that the report is written in English, once, as t
     own.locations[0].writingTask.scaffolding.high.template = 'ΑΝΑΦΟΡΑ\n\nΤι βρήκαμε: _______________';
     const set = await printSet(own, { lang: 'el' });
     assert.deepEqual([1, 2].map((k) => sheetOf(set, 'report', k).text.includes(LABEL.writeEnglish.el)), [false, true]);
+    // The form can stand alone, without a separate task sentence.
+    const writingTask = { scaffolding: { high: { template: 'Report\nReading: __________' } } };
+    const form = await printSet({ id: 'custom-form', week: 1, locations: [{ id: 'a', name: 'Lab', writingTask }] }, { lang: 'el' });
+    assert.ok(sheetOf(form, 'report', 1).text.includes(LABEL.writeEnglish.el));
 });
 
 test('the teacher\'s sheet has every answer to the checks and the decisions on its back, and none on its front', () => {
@@ -418,6 +473,29 @@ test('the teacher\'s sheet says what each blank of the form expects, in the word
         });
     }
     assert.ok(rows > 700, 'blanks: ' + rows);
+});
+
+test('the short report key keeps the night manager’s extension from the Narrator', () => {
+    for (const { scenario, set, where } of SETS.filter(s => s.scenario.id === 'tourism-01')) {
+        const row = formKey(scenario.locations[0]).rows.find(r => r.label === 'Contact the guest must receive');
+        assert.ok(row.expected.includes('501'), where);
+        assert.match(sheetOf(set, 'teacher', 0, 'front').html, /Contact the guest must receive<\/td><td>[^<]*\b501\b/, where);
+    }
+});
+
+test('repeated report blanks show enough examples for the sequence and the timeline', () => {
+    for (const { scenario, set, where } of SETS) {
+        const key = sheetOf(set, 'teacher', 0, 'front').html;
+        if (scenario.id === 'tourism-02') {
+            const failures = [...key.matchAll(/Failure \d<\/td><td>([^<]+)/g)].map(m => m[1]);
+            assert.equal(new Set(failures).size, 4, where);
+            assert.match(failures.join(' '), /Athena/, where);
+        }
+        if (scenario.id === 'tourism-03') {
+            assert.match(key, /Next confirmed fact<\/td><td>[^<]*11:15[^<]*13:45/, where);
+            assert.match(key, /Latest confirmed fact<\/td><td>[^<]*14:00[^<]*17:00/, where);
+        }
+    }
 });
 
 test('the teacher\'s sheet tells how to print this very set', () => {
@@ -498,6 +576,25 @@ test('the right choice is the one the app counts, and a station\'s own decisions
     }
 });
 
+test('a teacher sees which choices have no outcome, even when none has one', async () => {
+    for (const lang of LANGS) {
+        const options = ['Stop', 'Restart', 'Check', 'Replace'].map((text, i) => ({ id: 'opt' + i, text }));
+        const story = { id: 'custom-pump', name: 'Pump', week: 1, locations: [{ id: 'a', name: 'Room' }],
+            decisionPoints: [{ id: 'd', question: 'What next?', options }] };
+        const open = await printSet(story, { lang });
+        assert.equal(open.length, 5);
+        assert.ok(open[4].text.includes(LABEL.tOpen[lang]));
+        assert.ok(!open[4].text.includes(LABEL.tDecide[lang]));
+        options[2].isOptimal = true;
+        options[2].consequence = 'You find the fault.';
+        const set = await printSet(story, { lang });
+        assert.equal(set.length, 6);
+        assert.ok(set[4].text.includes(LABEL.tDecide[lang]));
+        assert.ok(set[5].text.includes('✓ C. Check — You find the fault. D. ' + LABEL.tNoOutcome[lang]));
+        assert.equal(set[1].text, open[1].text);
+    }
+});
+
 test('a photo scene: a numbered dot for each point, and a private point only on its roles\' cards, with its word', async () => {
     const scenario = {
         id: 'custom-3', name: 'Kitchen', week: 1, locations: [{ id: 'k', name: 'Kitchen', customSceneId: 'x',
@@ -515,6 +612,14 @@ test('a photo scene: a numbered dot for each point, and a private point only on 
     for (const role of ['navigator', 'narrator', 'recorder']) assert.doesNotMatch(cardOf(set, 1, role).text, /hidden valve|A part that opens/);
     const same = await printSet(scenario, { customScenes, mechanism: 'SYMMETRIC' });
     assert.match(sheetOf(same, 'case', 1).text, /The hidden valve — Is it shut\? valve — A part that opens and closes\./, 'the same for all: on the case');
+    for (const lang of LANGS) {
+        const shared = await printSet(scenario, { customScenes, lang, mechanism: 'SYMMETRIC' });
+        const steps = all(shared[0].html, 'cm-step').join(' ');
+        assert.ok(steps.includes(LABEL.doRoles[lang]) && !steps.includes(LABEL.doShareOut[lang]));
+        assert.ok(steps.includes(LABEL.doTell[lang]));
+        assert.ok(!shared[2].text.includes(LABEL.sharedTitle[lang]), 'only roles are on sheet two');
+        assert.ok(!shared[4].text.includes(LABEL.tDecide[lang]), 'no decision');
+    }
 });
 
 test('what a teacher types prints as typed: no tag of theirs reaches a sheet', async () => {
@@ -622,7 +727,8 @@ test('a set waits for its pictures; one that does not come stops it, as any othe
         return [run({ querySelectorAll: () => images }), () => late()];
     };
     assert.equal(await wait([])[0], true, 'no picture to wait for');
-    assert.equal(await wait([{ complete: true }])[0], true, 'read before');
+    assert.equal(await wait([{ complete: true, naturalWidth: 400 }])[0], true, 'read before');
+    assert.equal(await wait([{ complete: true, naturalWidth: 0 }])[0], false, 'already broken');
     const two = [{ complete: false }, { complete: false }];
     const [both] = wait(two);
     two.forEach((img) => img.onload());

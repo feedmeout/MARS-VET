@@ -641,6 +641,15 @@
             const t = el.getAttribute('data-' + lang);
             if (t) el.textContent = t;
         });
+        // A locked select cuts off the wave and cannot open to show it.
+        if (teacherWave) {
+            const sel = document.getElementById('timepoint');
+            const assigned = document.getElementById('assigned-wave');
+            assigned.textContent = sel.selectedOptions[0].textContent;
+            assigned.hidden = false;
+            sel.hidden = true;
+            document.getElementById('wave-label').htmlFor = assigned.id;
+        }
         // Placeholders too — the class-code example stayed Greek in English.
         document.querySelectorAll('[data-en-placeholder]').forEach(el => {
             const p = el.getAttribute('data-' + lang + '-placeholder');
@@ -657,9 +666,11 @@
     function toggleLang(target) {
         // The option already in use changes nothing.
         if ((target === 'en' || target === 'el') && target === lang) return;
+        const checking = document.querySelector('.item.missing');
         lang = (target === 'en' || target === 'el') ? target : (lang === 'el' ? 'en' : 'el');
         localStorage.setItem('marsvet_language', lang);
         applyLang();
+        if (checking) markMissing(collect().missing, false);
     }
 
     // ── Collect + validate ──────────────────────────────────────────────
@@ -699,31 +710,45 @@
         return { doc, missing };
     }
 
-    function markMissing(missing) {
-        // "the highlighted items" were highlighted by a pale background
-        // tint and nothing else: no aria-invalid, no text, and focus never
-        // moved. A screen-reader participant was told answers were missing and
-        // had no way to find them; a low-vision one had a tint to hunt for.
-        // Mark them programmatically and put the caret on the first, so
-        // "complete the highlighted items" is an instruction that can be
-        // followed rather than a description of a colour.
+    function markMissing(missing, focusFirst = true) {
+        const status = document.getElementById('status');
+        status.className = 'status err';
+        status.textContent = !missing.length ? '' : (lang === 'el'
+            ? 'Έλεγξε τις σημειωμένες απαντήσεις (' + missing.length + ').'
+            : 'Check the marked answers (' + missing.length + ').');
         document.querySelectorAll('.item.missing').forEach(el => {
+            if (missing.includes(el.dataset.code)) return;
             el.classList.remove('missing');
             el.removeAttribute('aria-invalid');
+            el.querySelector('.item-error')?.remove();
+            el.querySelectorAll('input, select').forEach(control => {
+                control.removeAttribute('aria-invalid');
+                control.removeAttribute('aria-describedby');
+            });
         });
         missing.forEach((code) => {
             const el = document.querySelector('.item[data-code="' + code + '"]');
-            if (el) {
-                el.classList.add('missing');
-                el.setAttribute('aria-invalid', 'true');
-            }
+            if (!el || el.classList.contains('missing')) return;
+            el.classList.add('missing');
+            el.setAttribute('aria-invalid', 'true');
+            const field = el.querySelector('input, select');
+            const error = document.createElement('div');
+            error.id = 'error-' + code;
+            error.className = 'item-error';
+            error.textContent = field.type === 'number'
+                ? (lang === 'el' ? 'Γράψε έναν αριθμό από ' + field.min + ' έως ' + field.max + '.'
+                    : 'Enter a number from ' + field.min + ' to ' + field.max + '.')
+                : (lang === 'el' ? 'Διάλεξε απάντηση.' : 'Choose an answer.');
+            el.appendChild(error);
+            el.querySelectorAll('input, select').forEach(control => {
+                control.setAttribute('aria-invalid', 'true');
+                control.setAttribute('aria-describedby', error.id);
+            });
         });
         const first = document.querySelector('.item.missing');
-        if (first) {
-            first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            // Focusable only as a landing target; it stays out of the tab order.
-            if (!first.hasAttribute('tabindex')) first.setAttribute('tabindex', '-1');
-            try { first.focus({ preventScroll: true }); } catch (_) { /* best-effort */ }
+        if (focusFirst && first) {
+            first.scrollIntoView({ block: 'center' });
+            first.querySelector('input, select').focus({ preventScroll: true });
         }
     }
 
@@ -957,10 +982,6 @@
         }
         const { doc, missing } = collect();
         if (missing.length) {
-            status.className = 'status err';
-            status.textContent = (lang === 'el'
-                ? 'Λείπουν ' + missing.length + ' απαντήσεις — συμπλήρωσε τα σημειωμένα σημεία.'
-                : missing.length + ' answers are missing — complete the highlighted items.');
             markMissing(missing);
             return;
         }
@@ -1098,6 +1119,7 @@
         document.getElementById('done-msg-queued').style.display = queued ? '' : 'none';
         document.getElementById('done-card').style.display = 'block';
         doneShowing = true;   // renderForm() must not paint over the card
+        document.getElementById(queued ? 'done-msg-queued' : 'done-msg-sent').focus();
     }
 
     function resetForNextStudent() {
@@ -1121,6 +1143,7 @@
         document.getElementById('status').textContent = '';
         renderForm();
         window.scrollTo({ top: 0 });
+        document.querySelector('#setup-card h2').focus({ preventScroll: true });
     }
 
     // ── Init: wave from ?t=1|2|3, re-render on wave change ─────────────
@@ -1213,7 +1236,12 @@
             // that mean "a student is working", not on the identity boxes,
             // which are outside #form-host and may be filled in before a
             // student legitimately resumes their own draft.
-            const onAnswer = () => { hideDraftOffer(); stashAnswers(); saveDraft(); };
+            const onAnswer = (event) => {
+                hideDraftOffer();
+                stashAnswers();
+                saveDraft();
+                if (event.target.closest('.item.missing')) markMissing(collect().missing, false);
+            };
             host.addEventListener('change', onAnswer);
             host.addEventListener('input', onAnswer);
         }

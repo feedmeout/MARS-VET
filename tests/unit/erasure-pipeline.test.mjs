@@ -1,8 +1,8 @@
 // Fails against the unmodified tree: 11 of 14.
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { repoSource } from './source.mjs';
-import { eraseRecord } from '../../scripts/backup-lib.mjs';
+import { loadMethod, repoSource } from './source.mjs';
+import { eraseRecord, splitRecord } from '../../scripts/backup-lib.mjs';
 import { deleteAuthAccount } from '../../scripts/erasure-auth-account.mjs';
 
 const source = repoSource('scripts/process-deletion-requests.mjs');
@@ -10,7 +10,7 @@ const body = source.slice(source.indexOf('const CASCADE ='), source.indexOf('asy
 const removed = Symbol('delete');
 const FieldValue = { delete: () => removed, serverTimestamp: () => 'now', increment: () => 1 };
 
-function processor(request, docs, dryRun = false) {
+function processor(request, docs, dryRun = false, beforeWrite = () => {}) {
     const logs = [];
     const deleted = [];
     const log = (...args) => logs.push(args.join(' '));
@@ -25,6 +25,7 @@ function processor(request, docs, dryRun = false) {
                         id, ref, exists: !!rows[id], data: () => ({ ...rows[id] }), get: (k) => rows[id]?.[k],
                     }),
                     update(data) {
+                        beforeWrite(name, id, data);
                         assert.ok(rows[id]);
                         for (const [k, v] of Object.entries(data)) {
                             if (v === removed) delete rows[id][k];
@@ -66,17 +67,99 @@ function processor(request, docs, dryRun = false) {
             };
         },
     };
-    const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS',
-        body + '\nreturn { markRequest, purgeExpired, cancelRequest };');
+    const load = new Function('db', 'FieldValue', 'auth', 'deleteAuthAccount', 'dryRun', 'console', 'GRACE_DAYS', 'process',
+        body + '\nreturn { markRequest, markApproved, purgeExpired, cancelRequest };');
     const api = load(db, FieldValue, { deleteUser: (uid) => deleted.push(uid) }, deleteAuthAccount, dryRun,
-        { log, warn: log, error: log }, 7);
+        { log, warn: log, error: log }, 7, { env: {} });
     return {
         req, deleted, logs,
+        run: () => api.markApproved(),
         mark: async () => api.markRequest(await db.collection('deletionRequests').doc('req').get()),
         purge: () => { req.purgeAfter = new Date(0); return api.purgeExpired(); },
         cancel: () => api.cancelRequest('req'),
     };
 }
+
+for (const target of ['erasureAudit', 'deletionRequests']) {
+    test('an interrupted ' + target + ' write lets the next daily run finish marking', async () => {
+        const docs = { students: { account: { name: 'Student' } }, events: { e: { participantId: 'S007' } } };
+        let interrupted = false;
+        const h = processor({ pseudonym: 'S007', authUid: 'account' }, docs, false, (name) => {
+            if (name === target && !interrupted) {
+                interrupted = true;
+                throw new Error('unavailable');
+            }
+        });
+        await h.run();
+        assert.ok(interrupted);
+        assert.equal(h.req.status, 'approved');
+        assert.equal(h.req.attempts, 1);
+        assert.ok(!h.req.purgeAfter);
+        assert.equal(docs.events.e._erasurePending, true);
+        await h.run();
+        assert.equal(h.req.status, 'marked');
+        assert.ok(h.req.purgeAfter > new Date());
+        assert.equal(docs.erasureAudit.req.phase, 'marked');
+        await h.purge();
+        assert.equal(h.req.status, 'done');
+        assert.deepEqual(docs.events, {});
+        assert.deepEqual(docs.students, {});
+    });
+}
+
+// An empty team is reclaimable on deletion. Its shared report keeps the id.
+for (const target of ['pseudonymised_ids', 'teams']) {
+    test('a purge interrupted at ' + target + ' still retires the last member’s team id', async () => {
+        const docs = {
+            pseudonymised_ids: { team_T004: { entityType: 'team', pseudoId: 'T004', internalId: 'T004' } },
+            teams: { T004: { members: [{ id: 'S007' }], roster: [], captainId: 'S007' } },
+            teamDrafts: { t: { teamId: 'T004', text: 'report' } },
+        };
+        let interrupted = false;
+        const h = processor({ pseudonym: 'S007' }, docs, false, (name) => {
+            if (name === target && !interrupted) {
+                interrupted = true;
+                throw new Error('unavailable');
+            }
+        });
+        await h.run();
+        await assert.rejects(h.purge(), /unavailable/);
+        assert.equal(h.req.status, 'marked');
+        await h.purge();
+        assert.equal(h.req.status, 'done');
+        const hadMembers = loadMethod(repoSource('ar-app/js/team-manager.js'), '_teamHadMembers');
+        assert.equal(hadMembers(docs.teams.T004), false);
+        assert.equal(docs.teamDrafts.t.teamId, 'T004');
+        assert.equal(docs.pseudonymised_ids.team_T004.retired, true);
+    });
+}
+
+test('a student removed during marking leaves a code and collection without a document path', async () => {
+    const docs = { students: { account: { name: 'Student' } } };
+    const detail = '5 NOT_FOUND: no entity to update: path < Element { type: "students" name: "account" } >';
+    const h = processor({ pseudonym: 'S007', authUid: 'account' }, docs, false, (name) => {
+        if (name !== 'students') return;
+        delete docs.students.account;
+        throw Object.assign(new Error(detail), { code: 5 });
+    });
+    await h.run();
+    const audit = docs.erasureAudit.req;
+    assert.doesNotMatch(h.logs.join(' '), /account|S007/);
+    assert.equal(h.req.lastError, 'students: code 5');
+    assert.deepEqual(audit.failures, ['students: code 5']);
+    assert.equal(audit.counts.students, 'ERROR: code 5');
+    h.req.lastError = detail;
+    await h.run();
+    await h.purge();
+    assert.equal(h.req.status, 'done');
+    assert.equal(h.req.lastError, undefined);
+    const old = eraseRecord({ p: 'erasureAudit/req', d: audit }, [{ requestId: 'req', authUid: 'account' }]);
+    assert.equal(old.d.failures, undefined);
+    assert.ok(!('students' in old.d.counts));
+    const req = eraseRecord({ p: 'deletionRequests/req', d: { status: 'done', lastError: detail } },
+        [{ requestId: 'req' }]);
+    assert.deepEqual(req.d, { status: 'done' });
+});
 
 test('one claim supplies the missing uid for marking, purge and the audit', async () => {
     const docs = {
@@ -109,6 +192,34 @@ for (const n of [0, 2]) {
         assert.equal(docs.events.e._erasureRequestId, 'req');
         assert.match(h.logs.join(' '), n ? /multiple|more than one/i : /no claim|no account/i);
         assert.doesNotMatch(h.logs.join(' '), /S007|acctA|acctB/);
+    });
+}
+
+// A shared tablet replays a queued row under the current account and keeps
+// the original participant. The two students can withdraw independently.
+for (const collection of ['events', 'sessions']) {
+    test(collection + ' keep a classmate’s replay but forget the withdrawing uploader', async () => {
+        const replay = { participantId: 'S002', userId: 'u1', teacherUid: 'teacher' };
+        const other = { participantId: 'S003', userId: 'u3' };
+        const docs = { [collection]: {
+            replay: { ...replay }, other: { ...other }, own: { participantId: 'S001', userId: 'u1' },
+        } };
+        const h = processor({ pseudonym: 'S001', authUid: 'u1' }, docs);
+        await h.mark();
+        assert.deepEqual(docs[collection].replay, replay);
+        await h.purge();
+        assert.equal(h.req.status, 'done');
+        assert.deepEqual(docs[collection], { replay: { participantId: 'S002', teacherUid: 'teacher' }, other });
+    });
+
+    test(collection + ' backups forget an uploader on both full and split records', () => {
+        const row = { p: collection + '/replay', d: { participantId: 'S002', userId: 'u1' } };
+        const erasures = [{ requestId: 'req', authUid: 'u1', pseudonym: 'S001' }];
+        const { research, identity } = splitRecord(row);
+        assert.deepEqual(eraseRecord(row, erasures), research);
+        assert.deepEqual(eraseRecord(identity, erasures).d, { participantId: 'S002' });
+        assert.equal(eraseRecord(research, erasures), research);
+        assert.equal(eraseRecord(identity, [{ requestId: 'other', pseudonym: 'S002' }]), null);
     });
 }
 

@@ -125,6 +125,17 @@ test('hub: the notice warns against starting a lesson', () => {
 for (const page of PAGES) {
     const src = read(page);
 
+    test(`${page}: the sign-in notice covers a partial download`, () => {
+        // The app, authentication and database scripts arrive separately.
+        const probe = src.match(/const SDK_READY = [^;]*;/)[0];
+        const ready = new Function('firebase', probe + 'return SDK_READY;');
+        const services = { apps: [], auth() {}, firestore() {} };
+        assert.equal(ready(services), true);
+        for (const missing of ['auth', 'firestore']) {
+            assert.equal(ready({ ...services, [missing]: undefined }), false, missing);
+        }
+    });
+
     test(`${page}: the SDK is probed before it is used`, () => {
         assert.match(src, /typeof firebase !== 'undefined'/,
             'must not assume the CDN script arrived');

@@ -199,8 +199,8 @@ function marsvetDownloadDiscontinuityRegister(opts = {}) {
         // when they hold every date.
         study: {
             id: opts.study.id, label: opts.study.label, from: opts.study.from, to: opts.study.to,
-            cut: 'Only the records dated on the study\'s days, read as calendar days in the exporting ' +
-                'browser\'s time zone: sessions (startTime), events (timestamp), the questionnaires and ' +
+            cut: 'Only the records dated on the study\'s days, read as calendar days in ' +
+                'Europe/Athens: sessions (startTime), events (timestamp), the questionnaires and ' +
                 'the paper micro-surveys (timestamp), and every table built from them. The tables with no ' +
                 'date of their own (schools, teachers, classes, teams, paper_progress, observer_codes, ' +
                 'id_crosswalk) hold every date.'
@@ -2294,7 +2294,11 @@ class DataExportManager {
         if (Array.isArray(injectedSessions)) {
             return this._creditTeamReportRecords(injectedSessions.map(rec => ({
                 session: (rec && rec.session) || {},
-                events: this._dedupeByEventId((rec && rec.events) || []),
+                eventsComplete: rec && rec.eventsComplete,
+                // Firestore document order says nothing about first input or last submission.
+                events: this._dedupeByEventId((rec && rec.events) || []).sort((a, b) =>
+                    String(a.timestamp || '').localeCompare(String(b.timestamp || '')) ||
+                    String(a.eventId || '').localeCompare(String(b.eventId || ''))),
                 _sessionId: (rec && rec.session &&
                     (rec.session.sessionId || rec.session.id)) || null
             })));
@@ -2357,7 +2361,9 @@ class DataExportManager {
         }
 
         const pushIfNew = (entry, sessionData) => {
+            const team = entry.team_id || sessionData.teamId || null;
             const isDuplicate = records.some(r =>
+                r.team_id === team &&
                 r.sharing_timestamp === entry.sharing_timestamp &&
                 r.role_shared === entry.role_shared &&
                 r.location_index === entry.location_index
@@ -2367,7 +2373,7 @@ class DataExportManager {
             // pseudonymiseTeamId() uniformly to every record (live + stored),
             // so hashing here would double-pseudonymise stored records.
             records.push({
-                team_id: entry.team_id || sessionData.teamId || null,
+                team_id: team,
                 // != null, not ||: week 0 (the training scenario) is a real week.
                 session_number: entry.session_number != null ? entry.session_number : (sessionData.sessionNumber != null ? sessionData.sessionNumber : null),
                 location_index: entry.location_index != null ? entry.location_index : null,
@@ -2553,7 +2559,10 @@ class DataExportManager {
         }
 
         // Gather from stored (localStorage) or injected (Firestore) sessions
-        this._resolveSessionRecords(injectedSessions).forEach(rec => {
+        const resolved = this._resolveSessionRecords(injectedSessions);
+        const teamStation = window.MARSVET_ReportCredit?.teamStations?.(
+            resolved.map(r => r.session), resolved.flatMap(r => r.events));
+        resolved.forEach(rec => {
             const sessionData = rec.session || {};
             const events = rec.events || [];
 
@@ -2567,7 +2576,7 @@ class DataExportManager {
 
             [...locationIndices].sort((a, b) => a - b).forEach(locIdx => {
                 records.push(this._assembleLocationMetricsFromEvents(
-                    events, sessionData, locIdx
+                    events, sessionData, locIdx, teamStation
                 ));
             });
         });
@@ -2582,7 +2591,7 @@ class DataExportManager {
      * Assemble 6 core metrics from a raw events array for a specific location.
      * Used for stored sessions where LearningAnalytics instance is not live.
      */
-    _assembleLocationMetricsFromEvents(events, sessionData, locationIndex) {
+    _assembleLocationMetricsFromEvents(events, sessionData, locationIndex, teamStation) {
         // word_count: last writing_submission at the location
         const submissions = events.filter(e =>
             e.eventType === 'writing_submission' && e.data?.locationIndex === locationIndex
@@ -2628,10 +2637,9 @@ class DataExportManager {
             'cases_collaborative_contribution', 'cases_info_sharing', 'decision_vote',
             'cases_turn_taking', 'collaborative_action', 'writing_submission', 'writing_event'
         ];
-        const contributionEvents = events.filter(e => {
-            const loc = e.data?.locationIndex;
-            return loc === locationIndex && CONTRIBUTION_TYPES.indexOf(e.eventType) !== -1;
-        });
+        const local = events.filter(e => e.data?.locationIndex === locationIndex);
+        const teamEvents = teamStation ? teamStation(local) : local;
+        const contributionEvents = teamEvents.filter(e => CONTRIBUTION_TYPES.indexOf(e.eventType) !== -1);
         // null, not 0, when nothing role-tagged happened: an empty CSV cell
         // reads as missing to the analysis, where a 0 reads as maximal
         // inequality that was never observed. Same rule as
@@ -2669,11 +2677,7 @@ class DataExportManager {
 
         // consensus_reached — from the DECISION stream, not the
         // submission-shaped `location_consensus` marker.
-        const consensusLocEvents = events.filter(e =>
-            e.data?.locationIndex === locationIndex
-        );
-        const consensus = MARSVET_consensusForLocation(
-            consensusLocEvents, submissions.length > 0);
+        const consensus = MARSVET_consensusForLocation(teamEvents, submissions.length > 0);
         const consensusReached = consensus.reached;
 
         // hints_used: hint_usage + vocabulary_interaction taps
@@ -2798,6 +2802,10 @@ class DataExportManager {
         const records = [];
         const useInjected = Array.isArray(injectedSessions);
 
+        const day = (t) => window.MARSVET_StudyWindows
+            ? window.MARSVET_StudyWindows.dayOf(t) || null
+            : new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Athens' });
+
         // Collect from live session (skip for injected teacher-side datasets)
         if (!useInjected && window.LA && window.LA.isActive && window.LA.sessionData) {
             const sd = window.LA.sessionData;
@@ -2807,9 +2815,7 @@ class DataExportManager {
             records.push({
                 student_id: this.pseudonymiseId(window.LA.participantId) || '',
                 session_number: weekNumber,
-                date: sd.startTime
-                    ? new Date(sd.startTime).toISOString().split('T')[0]
-                    : new Date().toISOString().split('T')[0],
+                date: day(sd.startTime || Date.now()),
                 attended: true,
                 ar_technical_issue: sessionFlags.ar_technical_issue,
                 used_backup_paper: sessionFlags.used_backup_paper,
@@ -2835,9 +2841,9 @@ class DataExportManager {
             // Determine date from session start or first event
             let sessionDate = null;
             if (sd.startTime) {
-                sessionDate = new Date(sd.startTime).toISOString().split('T')[0];
+                sessionDate = day(sd.startTime);
             } else if (events.length > 0) {
-                sessionDate = new Date(events[0].timestamp).toISOString().split('T')[0];
+                sessionDate = day(events[0].timestamp);
             }
 
             records.push({
@@ -2846,7 +2852,7 @@ class DataExportManager {
                 // derived from, and the key rashomon_sharing rows carry.
                 session_number: weekNumber,
                 date: sessionDate,
-                attended: hasEvents,
+                attended: !hasEvents && rec.eventsComplete === false ? null : hasEvents,
                 ar_technical_issue: sessionFlags.ar_technical_issue,
                 used_backup_paper: sessionFlags.used_backup_paper,
                 scaffolding_level: this._getScaffoldingLevel(weekNumber),
@@ -2997,6 +3003,7 @@ class DataExportManager {
      */
     _weekFromSession(sd) {
         if (!sd) return null;
+        if (/^week0-/.test(sd.scenarioId)) return 0;
         if (typeof sd.weekNumber === 'number' && isFinite(sd.weekNumber)) return sd.weekNumber;
         if (typeof sd.sessionNumber === 'number' && isFinite(sd.sessionNumber)) return sd.sessionNumber;
         const id = sd.scenarioId;

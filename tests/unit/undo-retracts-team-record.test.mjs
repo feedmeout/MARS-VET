@@ -197,6 +197,13 @@ test('no Firebase still clears the local marker', () => {
 // Wiring, and the two facts the fix depends on.
 // ---------------------------------------------------------------------------
 
+test('a late Undo can clear the submitted flag only while the matching submission is absent', () => {
+    const rules = readFileSync(resolve(repo, 'firestore.rules'), 'utf8');
+    const drafts = rules.slice(rules.indexOf('match /teamDrafts/{draftId}'), rules.indexOf('match /teamDecisions/'));
+    const update = code(drafts).match(/allow update: if [^;]+;/)?.[0] || '';
+    assert.match(update, /!resource\.data\.get\('submitted', false\)\s*\|\|\s*request\.resource\.data\.get\('submitted', false\)\s*\|\|\s*!exists\(\/databases\/\$\(database\)\/documents\/pendingSubmissions\/\$\(draftId\)\)/);
+});
+
 test('the Undo handler calls it, before anything can return early', () => {
     const h = code(method(APP, '_onPendingSubmissionRemoved'));
     assert.match(h, /this\._retractTeamSubmission\(data\);/);

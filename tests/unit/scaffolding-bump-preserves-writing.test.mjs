@@ -355,6 +355,21 @@ test('LOW is still LOW', () => {
     assert.equal(s.state().freeformVisible, true);
 });
 
+test('switching languages keeps a sent form locked until the team undoes it', () => {
+    const s = screen({ surface: 'structured', fields: ['sent', 'words'], checks: [true] });
+    // Send locks both surfaces. A translation rebuilds only the structured one.
+    s.els['team-response'].readOnly = true;
+    s.app._lastDraftData = { text: 'earlier words' };
+    s.run('high', { preserveWork: true });
+    assert.equal(s.app._lockedReadOnly, true);
+    assert.equal(s.app._mirrored, undefined, 'the writer keeps the sent text');
+    assert.deepEqual(s.state().fields, ['sent', 'words']);
+    s.app._lockedReadOnly = false;
+    s.els['team-response'].readOnly = false;
+    s.run('high', { preserveWork: true });
+    assert.equal(s.app._lockedReadOnly, false, 'after Undo the writer can edit again');
+});
+
 test('a watcher is still re-locked and re-mirrored after the render', () => {
     // The pre-existing contract at the end of the method. Preserving must not
     // hand a non-writer an editable form.
