@@ -4800,17 +4800,19 @@
             }
         });
 
-        // The shared entry must still be the one the teacher saw.
+        // The shared entry must still be the one the teacher saw, or say what
+        // this save says already: the answer to it got lost, or came too late.
         async function writeSubject(id, previous, next) {
             const ref = db.collection('subjects').doc(id);
-            const version = s => s && JSON.stringify([s.createdBy, s.createdAt, s.updatedAt,
+            const words = s => s && JSON.stringify([s.createdBy,
                 s.name?.en, s.name?.el, s.shortCode, s.trackColor, s.active]);
+            const version = s => s && JSON.stringify([words(s), s.createdAt, s.updatedAt]);
             const conflict = await hubWithTimeout(db.runTransaction(async tx => {
                 const snap = await tx.get(ref);
                 const stored = snap.exists ? { ...snap.data(), id } : null;
-                if (version(stored) !== version(previous)) return { stored };
+                if (version(stored) !== version(previous) && words(stored) !== words(next)) return { stored };
                 if (next) tx.set(ref, next);
-                else tx.delete(ref);
+                else if (stored) tx.delete(ref);
                 return null;
             }), HUB_SAVE_TIMEOUT_MS);
             if (!conflict) return;
@@ -6471,10 +6473,12 @@
                 const storyRef = db.collection('customScenarios').doc(sbSaveDocId);
                 const sceneRef = db.collection('customScenes').doc(sceneDoc.id);
                 let expected = saving.publishedAt || null;
+                // What this page sent itself, confirmed or not, is no change elsewhere.
+                const sent = saving.sent || (saving.sent = new Set());
                 const publish = async tx => {
                     const photo = await tx.get(sceneRef);
                     const current = photo.exists ? photo.data().updatedAt || true : null;
-                    if (current !== expected) return { conflict: current };
+                    if (current !== expected && !sent.has(current)) return { conflict: current };
                     const stored = await tx.get(storyRef);
                     // Reset removes the copy. A list in another tab can still hold it.
                     const scenario = stored.exists ? stored.data() : hubReadyStories.get(saving.scenarioId);
@@ -6510,6 +6514,7 @@
                         }
                     });
                     if (Object.keys(persp).length) loc.content.narrativePerspectives = persp;
+                    sent.add(sceneDoc.updatedAt);
                     tx.set(sceneRef, sceneDoc);
                     tx.set(storyRef, {
                         ...full, ownerUid: sbOwnerUid, updatedBy: sbOwnerUid,
@@ -6640,7 +6645,12 @@
                 const result = await hubWithTimeout(db.runTransaction(async tx => {
                     const _ownedSnap = await tx.get(db.collection('customScenes').doc(sceneId));
                     const current = _ownedSnap.exists ? _ownedSnap.data().updatedAt || true : null;
-                    if (current !== (deleting.publishedAt || null)) {
+                    // Gone already, for one when the answer to this very delete got lost.
+                    if (!current && deleting.publishedAt) {
+                        const left = await tx.get(storyRef);
+                        return { full: left.exists ? left.data() : null, owned: true };
+                    }
+                    if (current !== (deleting.publishedAt || null) && !deleting.sent?.has(current)) {
                         throw new Error(sbT('hub.sb.err.changed', 'The scene changed elsewhere. Reopen the station to check the picture before deleting it.'));
                     }
                     const _targetId = (_ownedSnap && _ownedSnap.exists)
@@ -14512,6 +14522,7 @@
         let currentEditScenario = null;
         let editLoad = 0;
         let editBase = null;
+        const editSent = new WeakMap();   // open story -> what its last save sent, confirmed or not
         const editWrites = new Set();
         let editedContent = {};
         let currentWritingLocationIndex = 0;
@@ -16140,13 +16151,17 @@
                     const snap = await tx.get(doc);
                     const stored = snap.exists ? snap.data() : null;
                     checkSceneStations(reset ? hubReadyStories.get(id) : draft, stored);
+                    // Our own save is no change elsewhere, also when its answer got lost.
+                    const sent = editSent.get(editing);
+                    const own = stored && sent ? !storyDiffers(stored, sent) : stored === sent;
                     const changed = stored && expected ? storyDiffers(stored, expected)
                         : stored !== expected && (!hubReadyStories.has(id) || readyStoryChanged(stored || expected));
-                    if (changed) return { snap, conflict: stored };
+                    if (changed && !own) return { snap, conflict: stored };
                     const story = reset ? readyStoryWithScenes({ ...stored, id })
                         : takeScenes(JSON.parse(JSON.stringify(draft)), stored);
                     const remove = reset && !story.locations.some(loc => loc.customSceneId);
-                    if (remove) tx.delete(doc);
+                    editSent.set(editing, remove ? null : story);
+                    if (remove) { if (stored) tx.delete(doc); }
                     else tx.set(doc, {
                         ...story, ownerUid, updatedBy: ownerUid,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -17882,7 +17897,8 @@
                             const existing = await tx.get(ref);
                             const stored = existing.exists ? existing.data() : null;
                             checkSceneStations(scenario, stored);
-                            if (stored && !(agreed && !storyDiffers(stored, agreed)) &&
+                            // The same words are there when the answer to this very save got lost.
+                            if (stored && !(agreed && !storyDiffers(stored, agreed)) && storyDiffers(stored, scenario) &&
                                 (getText(stored.name) !== story.meta.title || storyDiffers(stored, before))) return stored;
                             tx.set(ref, {
                                 ...takeScenes(scenario, stored),

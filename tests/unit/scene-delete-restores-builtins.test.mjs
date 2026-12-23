@@ -467,3 +467,35 @@ test('repeated Publish clicks while the picture is saving only send one write', 
     await r.save();
     assert.equal(attempts, 2, 'Publish is available after confirmation');
 });
+
+test('a scene saved or deleted by this page is no change elsewhere, though its answer was lost or late', async () => {
+    const r = realm(), path = 'customScenes/' + SCENE_ID, asked = [];
+    let stamp = 0;
+    const build = r.ctx.sbBuildSceneDoc;
+    r.ctx.sbBuildSceneDoc = () => ({ ...build(), updatedAt: 'stamp ' + ++stamp });
+    r.ctx.mvConfirm = async message => { asked.push(message); return true; };
+    const run = r.ctx.db.runTransaction;
+    const twice = async change => { await run(change); return run(change); };
+    const late = async change => { await run(change); throw new Error('timeout'); };
+
+    r.ctx.db.runTransaction = twice;
+    await r.save();
+    assert.equal(r.mode.status.kind, 'success');
+    r.ctx.db.runTransaction = late;
+    await r.save();
+    assert.equal(r.mode.status.kind, 'error');
+    r.ctx.db.runTransaction = run;
+    await r.save();
+    assert.equal(r.mode.status.kind, 'success');
+    assert.deepEqual(asked, []);
+
+    r.ctx.db.runTransaction = late;
+    await r.save();
+    r.ctx.db.runTransaction = twice;
+    await r.del();
+    assert.equal(asked.length, 1, 'only the question whether to delete');
+    assert.equal(r.mode.status.kind, 'success');
+    assert.equal(r.store.has(path), false);
+    assert.equal(r.loc().customSceneId, undefined);
+    assert.deepEqual(r.ids(), BUILTIN_IDS);
+});

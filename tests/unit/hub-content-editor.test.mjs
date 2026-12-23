@@ -1335,3 +1335,29 @@ test('changing a reading twice checks the value the teacher just set, even when 
         assert.equal(ed.prompts.length, 1);
     }
 });
+
+test('a story saved or reset from this form is no change elsewhere, though its answer was lost or late', async () => {
+    const ready = readyQuestions();
+    const { ctx, field, copy, prompts } = await editor(ready, undefined, [ready]);
+    const run = ctx.fakeDb.runTransaction.bind(ctx.fakeDb);
+    const twice = async work => { await run(work); return run(work); };
+    const late = async work => { await run(work); throw new Error('timeout'); };
+    const save = async (name, how) => {
+        ctx.fakeDb.runTransaction = how;
+        field('edit-name-en').value = name;
+        ctx.hubNoteChange(typed('edit-name-en'));
+        await ctx.saveScenarioToFirebase();
+        assert.equal(copy().name.en, name);
+        assert.equal(leaves(ctx), how !== late, name);
+    };
+    await save('One', twice);
+    await save('Two', late);
+    await save('Three', run);
+    await save('Four', late);
+    assert.deepEqual(prompts, []);
+
+    ctx.fakeDb.runTransaction = twice;
+    await ctx.resetScenarioChanges();
+    assert.equal(copy(), undefined);
+    assert.equal(prompts.length, 1, 'only the question whether to go back');
+});

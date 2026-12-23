@@ -208,3 +208,42 @@ test('opening another subject respects a teacher who decides to keep unsaved wor
     await ctx.saveSubject();
     assert.equal(ctx.hubUnsaved().length, 0);
 });
+
+test('a subject save or delete whose answer was lost is known as this hub\u2019s own', async () => {
+    const twice = db => {
+        const run = db.runTransaction;
+        db.runTransaction = async work => { await run(work); return run(work); };
+    };
+    const made = subjectsPage();
+    twice(made.db);
+    made.ctx.openSubjectEditor();
+    made.enter('Lab');
+    await made.ctx.saveSubject();
+    assert.equal(made.field('subject-editor').style.display, 'none');
+    assert.equal(made.data.get('subj-lab').name.en, 'Lab');
+
+    const gone = subjectsPage([subject('subj-lab')]);
+    twice(gone.db);
+    await gone.ctx.deleteSubject('subj-lab');
+    assert.equal(gone.data.size, 0);
+    assert.equal(gone.ctx.SubjectsRegistry.get('subj-lab'), null);
+    assert.match(gone.field('subjects-status').textContent, /deleted\.$/);
+});
+
+test('Save pressed again after an unconfirmed save finds its own words, and the next change is no conflict', async () => {
+    const { ctx, data, field, enter, db } = subjectsPage([subject('subj-lab')]);
+    const run = db.runTransaction;
+    db.runTransaction = async work => { await run(work); throw new Error('timeout'); };
+    ctx.openSubjectEditor('subj-lab');
+    enter('Workshop');
+    await ctx.saveSubject();
+    assert.match(field('subject-editor-error').textContent, /unconfirmed/);
+    db.runTransaction = run;
+    await ctx.saveSubject();
+    assert.equal(field('subject-editor').style.display, 'none');
+    ctx.openSubjectEditor('subj-lab');
+    enter('Workshop 2');
+    await ctx.saveSubject();
+    assert.equal(field('subject-editor').style.display, 'none');
+    assert.equal(data.get('subj-lab').name.en, 'Workshop 2');
+});

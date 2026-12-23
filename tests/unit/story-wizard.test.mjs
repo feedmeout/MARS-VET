@@ -730,3 +730,15 @@ test('two Publish clicks share one pending write and one offer to make its scene
     assert.equal(held.offers.length, 1);
     assert.equal(hub.hubUnsaved().length, 0);
 });
+
+test('a story published once is no older version to replace, though the answer was lost on the way', async () => {
+    const { hub, field, docs, prompts } = wizard();
+    const run = hub.store.runTransaction;
+    hub.offerStoryScene = () => {};
+    hub.store.runTransaction = async work => { await run(work); return run(work); };
+    await hub.publishStory();
+    field('story-title').value = 'Cold room, second edition';
+    await hub.publishStory();
+    assert.equal([...docs.values()][0].name.en, 'Cold room, second edition');
+    assert.equal(prompts.length, 1, 'the new title is asked about once');
+});
