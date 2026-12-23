@@ -1012,6 +1012,8 @@
                                      el: 'Διαλέξτε ειδικότητα από τη λίστα (ή χρησιμοποιήστε το «+ Δημιουργία νέας ειδικότητας…») πριν από τη δημοσίευση.' },
         'hub.ce.pub.earlier':     { en: 'Published “{title}”. Publish again to include your latest changes.',
                                      el: 'Η ιστορία «{title}» δημοσιεύτηκε. Πατήστε ξανά «Δημοσίευση» για να συμπεριλάβετε τις τελευταίες αλλαγές σας.' },
+        'hub.ce.pub.unconfirmed': { en: 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.',
+                                     el: 'Η δημοσίευση δεν έχει επιβεβαιωθεί. Κρατήστε την καρτέλα ανοιχτή και πατήστε ξανά «Δημοσίευση» μόλις επανέλθει η σύνδεση.' },
         'hub.ce.pub.fail':        { en: 'Could not publish “{title}”.', el: 'Δεν ήταν δυνατή η δημοσίευση της ιστορίας «{title}».' },
         'hub.ce.pub.done':        { en: 'Students get it when they join a lesson in a class that teaches the subject. Next comes its scene, the picture they explore.',
                                      el: 'Οι μαθητές τη βλέπουν όταν μπουν σε μάθημα τάξης με την ίδια ειδικότητα. Σειρά έχει η σκηνή της, η εικόνα που εξερευνούν.' },

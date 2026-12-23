@@ -319,9 +319,9 @@ test('every decision stands on the report of its station, over the task, with it
                 assert.deepEqual(letters, 'ABCDEFGH'.slice(0, letters.length).split(''), at);
                 decisions++;
             }
-            // One choice, or one in each box: before the hints to the writing,
+            // One choice, or one box at a time: before the hints to the writing,
             // which speak of the outcome.
-            for (const [key, n] of [['decideCue', boxes.length === 1], ['decideCues', boxes.length > 1]]) assert.equal(s.text.includes(LABEL[key][lang]), n, `${at}: ${key}`);
+            for (const [key, n] of [['decideCue', boxes.length === 1], ['decideTurns', boxes.length > 1]]) assert.equal(s.text.includes(LABEL[key][lang]), n, `${at}: ${key}`);
             if (boxes.length) assert.ok(s.html.lastIndexOf('class="cm-decision"') < s.html.indexOf('class="cm-task"'), `${at}: before the writing`);
         }
         for (const s of set.filter((x) => x.kind !== 'report')) assert.doesNotMatch(s.html, /cm-decision/, `${where}: once`);
@@ -351,6 +351,42 @@ test('a team keeps a station\'s report for the next one and hands them all in at
     }
     const one = await printSet({ id: 'custom-1', name: 'My story', locations: [{ id: 'a', name: 'Kitchen' }] }, {});
     assert.deepEqual(says(sheetOf(one, 'report', 1), 'en'), ['ruleSign']);
+});
+
+test('a teacher\'s story with one report, at its last station, has notes before it and one report to sign', async () => {
+    const story = { id: 'custom-shift', name: 'Shift', week: 1, locations: [
+        { id: 'lab', name: 'Lab', writingTask: null, content: { introduction: 'The safe range is 2 to 3 bar.', scenario: 'The gauge reads 6 bar.' } },
+        { id: 'office', name: 'Office', writingTask: { instruction: 'Give your advice.' } }
+    ], decisionPoints: [
+        { location: 'lab', question: 'What next?', options: ['Stop', 'Check'] },
+        { location: 'office', question: 'Who writes?', options: ['You', 'We'] },
+        { location: 'office', question: 'Who reads?', options: ['You', 'We'] }
+    ] };
+    for (const lang of LANGS) {
+        for (const mechanism of MECHANISMS) {
+            const set = await printSet(story, { lang, mechanism });
+            const [first, notes] = set, report = set[5], teacher = set.at(-1);
+            assert.ok(first.text.includes('The safe range is 2 to 3 bar. The gauge reads 6 bar.'), 'both texts of the station');
+            assert.ok(all(first.html, 'cm-step')[3].includes(LABEL.doNotes[lang]));
+            assert.ok(notes.text.includes('What next?'));
+            assert.ok(notes.text.includes(LABEL.ruleNotes[lang]));
+            assert.doesNotMatch(notes.html, /class="cm-sig"/);
+            assert.match(notes.html, /<div class="cm-lines is-form"><\/div>/);
+            assert.equal(all(report.html, 'cm-sig').length, 4);
+            assert.ok(report.text.includes(LABEL.ruleSign[lang]));
+            // Nothing is read out where the teacher gave no outcomes.
+            assert.ok(report.text.includes(LABEL.decideCues[lang]));
+            assert.ok(teacher.text.includes(textOf(LABEL.tGetsNotes[lang])));
+            assert.ok(!teacher.text.includes(LABEL.tDecideTurns[lang]));
+        }
+    }
+});
+
+test('the teacher reads the outcome out after each box where a station has more than one', () => {
+    for (const { scenario, lang, set, where } of SETS) {
+        const more = scenario.locations.some((l, i) => decisionsAt(scenario, l, i).length > 1);
+        assert.equal(set.some((s) => s.kind === 'teacher' && s.text.includes(LABEL.tDecideTurns[lang])), more, where);
+    }
 });
 
 test('a Greek report side says that the report is written in English, once, as the app does over its form', async () => {

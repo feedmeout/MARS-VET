@@ -2210,7 +2210,7 @@
             step1:       { en: 'Check', el: 'Έλεγχος' },
             doCover:     { en: 'Cover the upside-down answers.', el: 'Σκεπάστε τις ανάποδες απαντήσεις.' },
             doCard:      { en: 'Each reads their card.', el: 'Ο καθένας διαβάζει την κάρτα του.' },
-            doCardSides: { en: 'Each reads both sides of their card.', el: 'Ο καθένας διαβάζει και τις δύο όψεις της κάρτας του.' },
+            doCardSides: { en: 'Each reads their card and turns it over if it says so.', el: 'Ο καθένας διαβάζει την κάρτα του και τη γυρίζει αν το λέει.' },
             doShareOut:  { en: 'Share out the four roles. The Narrator reads the evidence on the second sheet aloud.', el: 'Μοιράστε τους τέσσερις ρόλους. Ο Αφηγητής διαβάζει δυνατά τα στοιχεία από το δεύτερο φύλλο.' },
             doRoles:     { en: 'Share out the roles on sheet 2. The Narrator reads the case aloud.', el: 'Μοιράστε τους ρόλους του δεύτερου φύλλου. Ο Αφηγητής διαβάζει δυνατά την υπόθεση.' },
             doLook:      { en: 'Look at the picture.', el: 'Κοιτάξτε την εικόνα.' },
@@ -2226,6 +2226,8 @@
             doDecide:    { en: 'Then turn this sheet over and decide.', el: 'Μετά γυρίστε αυτό το φύλλο και αποφασίστε.' },
             step4:       { en: 'Report', el: 'Αναφορά' },
             doTurn:      { en: 'Turn this sheet over.', el: 'Γυρίστε αυτό το φύλλο.' },
+            // A teacher's own story has one report, at its last station.
+            doNotes:     { en: 'Write down what you need for the report.', el: 'Σημειώστε όσα χρειάζεστε για την αναφορά.' },
             doDictate:   { en: 'Each role dictates from its card, the Recorder writes.', el: 'Κάθε ρόλος υπαγορεύει από την κάρτα του, ο Καταγραφέας γράφει.' },
             symDictate:  { en: 'The team dictates with the second sheet in front of it, the Recorder writes.', el: 'Η ομάδα υπαγορεύει με το δεύτερο φύλλο μπροστά της, ο Καταγραφέας γράφει.' },
             doTell:      { en: 'Tell the Recorder what to write.', el: 'Πείτε στον Καταγραφέα τι να γράψει.' },
@@ -2253,6 +2255,8 @@
             decisions:   { en: 'Decisions', el: 'Αποφάσεις' },
             decideCue:   { en: 'Discuss the evidence and circle your team’s choice before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε την επιλογή της ομάδας σας πριν διαβάσετε παρακάτω.' },
             decideCues:  { en: 'Discuss the evidence and circle one choice in each box before you read on.', el: 'Συζητήστε τα στοιχεία και κυκλώστε μία επιλογή σε κάθε πλαίσιο πριν διαβάσετε παρακάτω.' },
+            // The app tells a team where its choice led before the next vote.
+            decideTurns: { en: 'One box at a time: discuss the evidence, circle one choice and wait for your teacher before the next box.', el: 'Ένα πλαίσιο τη φορά: συζητήστε τα στοιχεία, κυκλώστε μία επιλογή και περιμένετε τον/την εκπαιδευτικό σας πριν από το επόμενο.' },
             yourTask:    { en: 'Your task', el: 'Η εργασία σας' },
             // The app's note over an English form in the Greek app (app.js
             // _applyWriteInEnglishNote), on the Greek sheets alone.
@@ -2268,6 +2272,7 @@
             q3:          { en: 'Can someone else use this report without asking you anything?', el: 'Μπορεί κάποιος άλλος να δουλέψει με την αναφορά χωρίς να σας ρωτήσει τίποτα;' },
             // The next report asks for facts of this station's sheet.
             ruleKeep:    { en: 'Everyone signs. Keep this sheet: you need it at the next station.', el: 'Υπογράφουν όλοι. Κρατήστε αυτό το φύλλο: το χρειάζεστε στον επόμενο σταθμό.' },
+            ruleNotes:   { en: 'Keep this sheet: you need it for the report.', el: 'Κρατήστε αυτό το φύλλο: το χρειάζεστε για την αναφορά.' },
             ruleAll:     { en: 'Everyone signs. Give your teacher the reports of all the stations.', el: 'Υπογράφουν όλοι. Δώστε στον/στην εκπαιδευτικό σας τις αναφορές όλων των σταθμών.' },
             ruleSign:    { en: 'Everyone signs. Give the sheet to your teacher.', el: 'Υπογράφουν όλοι. Δώστε το φύλλο στον/στην εκπαιδευτικό σας.' },
             // ── The role cards ──
@@ -2309,13 +2314,14 @@
             tGetsH:      { en: 'What each team gets at each station', el: 'Τι παίρνει κάθε ομάδα σε κάθε σταθμό' },
             tGetsCase:   { en: '<b>Sheet 1, front: the case.</b> The situation, the four steps, the picture and the points to check.', el: '<b>Φύλλο 1, μπροστά: η υπόθεση.</b> Η κατάσταση, τα τέσσερα βήματα, η εικόνα και τα σημεία που ελέγχουν.' },
             tGetsReport: { en: '<b>Sheet 1, back: the team report.</b> The decision, the writing task and the signatures. This is the sheet you collect.', el: '<b>Φύλλο 1, πίσω: η αναφορά της ομάδας.</b> Η απόφαση, η εργασία γραφής και οι υπογραφές. Αυτό το φύλλο το μαζεύετε.' },
+            tGetsNotes:  { en: '<b>Sheet 1, back: the team’s notes.</b> At the last station it is the team report: the team writes it, signs it and gives it to you.', el: '<b>Φύλλο 1, πίσω: οι σημειώσεις της ομάδας.</b> Στον τελευταίο σταθμό είναι η αναφορά της ομάδας: τη γράφει, την υπογράφει και σας τη δίνει.' },
             tGetsCards:  { en: '<b>Sheet 2: four role cards.</b> Each role has evidence that the others do not have, so they need each other.', el: '<b>Φύλλο 2: τέσσερις κάρτες ρόλων.</b> Κάθε ρόλος έχει στοιχεία που δεν έχουν οι άλλοι, οπότε χρειάζονται ο ένας τον άλλον.' },
             symGetsSame: { en: '<b>Sheet 2: the evidence and the checks.</b> Everyone reads the same evidence. The sheet stays on the table.', el: '<b>Φύλλο 2: τα στοιχεία και οι έλεγχοι.</b> Όλοι διαβάζουν τα ίδια στοιχεία. Το φύλλο μένει στο τραπέζι.' },
             symGetsRoles: { en: '<b>Sheet 2: the four roles.</b> It says what each role does. The sheet stays on the table.', el: '<b>Φύλλο 2: οι τέσσερις ρόλοι.</b> Λέει τι κάνει κάθε ρόλος. Το φύλλο μένει στο τραπέζι.' },
             tPrintH:     { en: 'Print', el: 'Εκτύπωση' },
             tPrint:      { en: 'Print pages 1 to {n} once for each team, on both sides of the paper, flipped on the long edge. Print this sheet once, for you.', el: 'Τυπώστε τις σελίδες 1 έως {n} μία φορά για κάθε ομάδα, και στις δύο όψεις του χαρτιού, με αναστροφή στη μεγάλη πλευρά. Αυτό το φύλλο τυπώστε το μία φορά, για εσάς.' },
             tPrintTry:   { en: 'Try pages 3 and 4 first: the back of each card must show the same role as its front.', el: 'Δοκιμάστε πρώτα με τις σελίδες 3 και 4: η πίσω όψη κάθε κάρτας πρέπει να έχει τον ίδιο ρόλο με την μπροστινή.' },
-            tPrintOne:   { en: 'If the printer prints on one side only, print the odd pages ({o}), put the paper back in and print the even pages ({e}).', el: 'Αν ο εκτυπωτής τυπώνει μόνο στη μία όψη, τυπώστε τις μονές σελίδες ({o}), βάλτε ξανά το χαρτί και τυπώστε τις ζυγές ({e}).' },
+            tPrintOne:   { en: 'If the printer prints on one side only, print the odd pages ({o}), put the paper back in so that page 2 goes behind page 1, and print the even pages ({e}).', el: 'Αν ο εκτυπωτής τυπώνει μόνο στη μία όψη, τυπώστε τις μονές σελίδες ({o}), βάλτε ξανά το χαρτί ώστε η σελίδα 2 να βγει πίσω από την 1 και τυπώστε τις ζυγές ({e}).' },
             tPrepareH:   { en: 'Prepare', el: 'Προετοιμασία' },
             tCut:        { en: 'Cut the second sheet of each station into four along the dashed lines. Each piece is one role’s card, with a front and a back.', el: 'Κόψτε το δεύτερο φύλλο κάθε σταθμού στα τέσσερα, στις διακεκομμένες γραμμές. Κάθε κομμάτι είναι η κάρτα ενός ρόλου, με δύο όψεις.' },
             symNoCut:    { en: 'There is nothing to cut.', el: 'Δεν κόβετε τίποτα.' },
@@ -2331,11 +2337,12 @@
             tTimes:      { en: 'Follow the step times on each case.', el: 'Ακολουθήστε τους χρόνους των βημάτων σε κάθε υπόθεση.' },
             tDecideAt:   { en: 'There is a decision only at station {s}.', el: 'Απόφαση υπάρχει μόνο στον σταθμό {s}.' },
             tDecide:     { en: 'The students’ sheets do not say where each choice leads. As soon as every team has decided, read it out: it is on the back of this sheet.', el: 'Τα φύλλα των μαθητών δεν λένε πού οδηγεί κάθε επιλογή. Μόλις αποφασίσουν όλες οι ομάδες, διαβάστε το: είναι στην πίσω όψη αυτού του φύλλου.' },
+            tDecideTurns:{ en: 'Where a sheet has more than one box, read it out after each box.', el: 'Όπου ένα φύλλο έχει περισσότερα από ένα πλαίσια, διαβάστε το μετά από κάθε πλαίσιο.' },
             tNext:       { en: 'At the next station each team takes the next two sheets.', el: 'Στον επόμενο σταθμό κάθε ομάδα παίρνει τα επόμενα δύο φύλλα.' },
             tCollect:    { en: 'At the end, collect the signed reports.', el: 'Στο τέλος μαζέψτε τις υπογεγραμμένες αναφορές.' },
             // What the app's Grading shows next to a report, for one on paper.
             tReportH:    { en: 'The report: what to expect in the blanks', el: 'Η αναφορά: τι περιμένουμε στα κενά' },
-            tReport:     { en: 'The main word or number of each answer. Other wording with the same meaning is right too. Check a blank that is not listed against the sheets. Where no page gives the fact, “not stated” is right.', el: 'Η βασική λέξη ή ο βασικός αριθμός κάθε απάντησης. Δεκτή είναι και άλλη διατύπωση με το ίδιο νόημα. Όσα κενά δεν είναι στη λίστα τα ελέγχετε με τα φύλλα. Αν κάτι δεν το λέει καμία σελίδα, δεκτό είναι και το «not stated».' },
+            tReport:     { en: 'The main word or number of each answer. Other wording with the same meaning is right too. Check a blank that is not listed against the sheets. Where no page gives the fact, “not stated” is right, even for a blank on the list.', el: 'Η βασική λέξη ή ο βασικός αριθμός κάθε απάντησης. Δεκτή είναι και άλλη διατύπωση με το ίδιο νόημα. Όσα κενά δεν είναι στη λίστα τα ελέγχετε με τα φύλλα. Αν κάτι δεν το λέει καμία σελίδα, δεκτό είναι και το «not stated», ακόμη και σε κενό της λίστας.' },
             tFreeH:      { en: 'The report: what to look for', el: 'Η αναφορά: τι να προσέξετε' },
             tFree:       { en: 'Look in the report for the key details and the findings on the back of this sheet.', el: 'Δείτε αν η αναφορά έχει τα βασικά στοιχεία και τα ευρήματα που γράφει η πίσω όψη αυτού του φύλλου.' },
             tNotes:      { en: 'Notes', el: 'Σημειώσεις' },
@@ -2780,6 +2787,10 @@
             const skin = spec.indexOf('hvac') !== -1 ? 'workOrder'
                 : spec.indexOf('tourism') !== -1 ? 'shiftFile' : 'caseFile';
             const stationCount = scenario.locations.length || 1;
+            // The story editor asks for one report, at the last station.
+            const finalReport = stationCount > 1 && !!scenario.locations[stationCount - 1].writingTask
+                && scenario.locations.slice(0, -1).every(loc => !loc.writingTask);
+            const ownStory = String(scenario.id || '').indexOf('custom-') === 0;
             // The first stations take any minutes left over.
             const duration = Math.round(scenario.estimatedDuration || 40);
             const times = scenario.locations.map((loc, i) => Math.floor(duration / stationCount) + (i < duration % stationCount ? 1 : 0));
@@ -2845,6 +2856,7 @@
             const answerKeys = [];
             const blankKeys = [];
             const decideAt = [];
+            let decideTurns = false;
             let jobsOnlyAt = 0;
             const plans = [];
 
@@ -3085,6 +3097,7 @@
                         leads: changed ? tl(comment) : tlx(o.consequence || o.consequences || comment)
                     };
                 }).filter(o => o.text);
+                const outcomes = locDecisions.some(dp => optionsOf(dp).some(o => o.right || o.leads));
                 // On the report's side, before the writing, as in the app: the
                 // team shares first, then decides, then writes.
                 const decisionsHtml = locDecisions.map(dp => {
@@ -3105,7 +3118,9 @@
                     return `<div class="cm-decision"><p>${q}</p>${opts ? `<ol class="cm-opts">${opts}</ol>` : ''}</div>`;
                 }).filter(Boolean);
 
-                const brief = tlx(content.scenario) || tlx(content.introduction) || '';
+                // An own story describes the place and the situation in two fields.
+                const brief = (ownStory ? [tlx(content.introduction), tlx(content.scenario)].filter(Boolean).join(' ')
+                    : tlx(content.scenario) || tlx(content.introduction)) || '';
                 const judged = items.filter(it => it.judge);
                 // What the team does here, step by step, in the sentences this
                 // station has something for.
@@ -3118,6 +3133,7 @@
                 if (jobsOnly) jobsOnlyAt++;
                 const firstRead = symmetric ? (jobsOnly ? 'doRoles' : 'doShareOut') : judged.some(it => it.roles) ? 'doCardSides' : 'doCard';
                 const minutes = times[i];
+                const notesOnly = finalReport && !location.writingTask;
                 // In 20 minutes: 4 to check, 7 to share, 4 to decide, 5 to write.
                 const stepMins = [0.2, 0.35, 0.2].map(f => Math.max(1, Math.round(minutes * f)));
                 stepMins.push(Math.max(1, minutes - stepMins[0] - stepMins[1] - stepMins[2]));
@@ -3125,7 +3141,7 @@
                     [L('step1'), words(judged.length && 'doCover', firstRead, sceneSrc && 'doLook', judged.length && 'doTick')],
                     [L(compare ? 'stepCompare' : 'step2'), words(compare ? 'doCompare' : 'doRound', evidenceHtml.includes('cm-learned') && 'doLearned')],
                     [L('step3'), words('doGaps', items.length && 'doEvery', decisionsHtml.length && 'doDecide')],
-                    [L('step4'), words(!decisionsHtml.length && 'doTurn', jobsOnly ? 'doTell' : symmetric ? 'symDictate' : 'doDictate')]
+                    [L(notesOnly ? 'teamNotes' : 'step4'), words(!decisionsHtml.length && 'doTurn', notesOnly ? 'doNotes' : jobsOnly ? 'doTell' : symmetric ? 'symDictate' : 'doDictate')]
                 ];
                 plans.push(steps.map(([name], k) => `<li><b>${name}</b> ${stepMins[k]}′</li>`).join(''));
                 const place = `<div class="cm-place"><b>${L('station')} ${i + 1}/${stationCount}</b>⏱ ${together(`${minutes} ${L('min')}`)}</div>`;
@@ -3184,7 +3200,7 @@
                 // The sentence starters the app offers for the task's genre at
                 // every level (scenarios-shared.js getSentenceStartersForTask).
                 // English, the report's language: marked so on a Greek kit.
-                const taskStarters = (typeof window.getSentenceStartersForTask === 'function')
+                const taskStarters = (!notesOnly && typeof window.getSentenceStartersForTask === 'function')
                     ? window.getSentenceStartersForTask(task) : [];
                 // The station's words, for the whole team at the moment it
                 // writes: the app's word list is open to every student too. A
@@ -3199,8 +3215,8 @@
                 const keyDetails = briefs.filter(m => m.keyDetail);
 
                 const reportSheet = sheet('report', i + 1, '', `
-                    ${topbar(L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
-                    ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L(decisionsHtml.length > 1 ? 'decideCues' : 'decideCue')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
+                    ${topbar(notesOnly ? upper(L('teamNotes')) : L('teamReport'), tl(location.name), scenarioLine, `<div class="cm-write"><p>${L('team')} <span class="cm-blank"></span></p><p>${L('date')} <span class="cm-blank"></span></p></div>`)}
+                    ${decisionsHtml.length ? `<h4 class="cm-h2 is-decision">⚖ ${L('step')} 3: ${L(decisionsHtml.length > 1 ? 'decisions' : 'decision')}<span>${L(decisionsHtml.length < 2 ? 'decideCue' : outcomes ? 'decideTurns' : 'decideCues')}</span></h4><div class="cm-decisions">${decisionsHtml.join('')}</div>` : ''}
                     ${taskInstruction || aimLine || inEnglish ? `<p class="cm-task"><b>${L('step')} 4: ${L('yourTask')}.</b> ${taskInstruction}${aimLine ? `<br>${aimLine}` : ''}${inEnglish}</p>` : ''}
                     <div class="cm-report-grid">
                         <div>${formHtml}</div>
@@ -3210,11 +3226,11 @@
                             ${wordsHtml ? `<div class="cm-panel"><h4>${L('words')}</h4>${wordsHtml}</div>` : ''}
                         </div>
                     </div>
-                    <p class="cm-quality"><b>${L('quality')}</b> ${[items.length && 'q1', keyDetails.length && (symmetric ? 'symQ2' : 'q2'), 'q3'].filter(Boolean)
-                        .map(q => `<span>☐ ${L(q)}</span>`).join(' ')}<br>${L(stationCount < 2 ? 'ruleSign' : i + 1 < stationCount ? 'ruleKeep' : 'ruleAll')}</p>
+                    ${notesOnly ? `<p class="cm-quality">${L('ruleNotes')}</p>` : `<p class="cm-quality"><b>${L('quality')}</b> ${[items.length && 'q1', keyDetails.length && (symmetric ? 'symQ2' : 'q2'), 'q3'].filter(Boolean)
+                        .map(q => `<span>☐ ${L(q)}</span>`).join(' ')}<br>${L(stationCount < 2 || finalReport ? 'ruleSign' : i + 1 < stationCount ? 'ruleKeep' : 'ruleAll')}</p>
                     <div class="cm-signrow">${CM_ROLE_ORDER.map(r =>
-                        `<div class="cm-sig"><div class="cm-sigline"></div>${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}</div>`).join('')}</div>`,
-                sideFoot(i + 1, 2, decisionsHtml.length ? 'sideDecide' : 'sideReport'));
+                        `<div class="cm-sig"><div class="cm-sigline"></div>${CM_ROLE_META[r].icon} ${upper(tl(CM_ROLE_META[r].label))}</div>`).join('')}</div>`}`,
+                sideFoot(i + 1, 2, notesOnly ? 'sideNotes' : decisionsHtml.length ? 'sideDecide' : 'sideReport'));
                 papers.push({ station: i + 1, no: 1, sheets: [caseSheet, reportSheet] });
 
                 // ── Sides 3 and 4: the second sheet ──
@@ -3360,6 +3376,7 @@
                     <div class="cm-key-choice"><p><b>⚖ ${tlx(dp.question || dp.title || dp.name || dp.prompt)}</b>${optionsOf(dp).some(o => o.right) ? '' : ` ${L('tOpen')}`}</p>
                     ${optionsOf(dp).map(o => `<p>${o.right ? `✓&nbsp;<b>${o.letter}. ${o.text}</b> —` : `<b>${o.letter}.</b>`} ${o.leads || L('tNoOutcome')}</p>`).join('')}</div>`).join('');
                 if (decisionsHtml.length) decideAt.push(i + 1);
+                if (decisionsHtml.length > 1 && outcomes) decideTurns = true;
                 // The words that the hub's Grading shows next to a report
                 // (js/answer-key.js), for a report on paper: a line for each
                 // blank of the form that has a right answer. The blank goes by
@@ -3416,14 +3433,14 @@
                 : times.map((m, i) => `<p><b>${L('station')} ${i + 1}</b> · ${together(`${m} ${L('min')}`)}</p>`).join('') + told('tTimes');
             const teacherSheets = [sheet('teacher', 0, 'front', `
                 ${scenarioTop(L('tTitle'))}
-                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', 'tGetsReport', symmetric ? (jobsOnlyAt === stationCount ? 'symGetsRoles' : 'symGetsSame') : 'tGetsCards')}</div></div>
+                <div class="cm-panel"><h4>${L('tGetsH')}</h4><div class="cm-gets">${told('tGetsCase', finalReport ? 'tGetsNotes' : 'tGetsReport', symmetric ? (jobsOnlyAt === stationCount ? 'symGetsRoles' : 'symGetsSame') : 'tGetsCards')}</div></div>
                 <div class="cm-guide">
                     <div class="cm-panel"><h4>1. ${L('tPrintH')}</h4>${told('tPrint', !symmetric && 'tPrintTry', 'tPrintOne')
                         .replace('{n}', stationCount * 4).replace('{o}', every(1)).replace('{e}', every(2))}</div>
                     <div class="cm-panel"><h4>2. ${L('tPrepareH')}</h4>${told(symmetric ? 'symNoCut' : 'tCut', some('checksKey') && 'tSeat')}</div>
                     <div class="cm-panel"><h4>3. ${L('tWhoH')}</h4>${told(symmetric ? 'symWho' : 'tWho', !symmetric && 'tFew')}</div>
                     <div class="cm-panel"><h4>4. ${L('tLessonH')}</h4>${plan}
-                        ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', decideAt.length && (some('decisionsKey') ? 'tDecide' : 'tOpen'), stationCount > 1 && 'tNext', 'tCollect')
+                        ${told(decideAt.length && decideAt.length < stationCount && 'tDecideAt', decideAt.length && (some('decisionsKey') ? 'tDecide' : 'tOpen'), decideTurns && 'tDecideTurns', stationCount > 1 && 'tNext', 'tCollect')
                             .replace('{s}', decideAt.join(', '))}</div>
                 </div>
                 ${blankKeys.length ? `<div class="cm-panel"><h4>${L('tReportH')}</h4><p>${L('tReport')}</p><div class="cm-expect">${blankKeys.join('')}</div></div>`
@@ -6599,7 +6616,7 @@
             const sceneId = CustomScenes.docIdFor(scenarioId, locationId, _sbOwner);
             deleting.writing = true;
             try {
-                if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'Cloud not configured — scenes cannot be published from the hub.'));
+                if (!db) throw new Error(sbT('hub.sb.err.noCloud', 'You cannot publish scenes from here because online storage has not been set up. Please contact the administrator.'));
                 const sbUnwireDocId = customScenarioDocId(scenarioId);
                 if (!_sbOwner || !sbUnwireDocId) throw new Error(sbT('hub.common.err.signedOut', 'you are signed out. Sign in and try again.'));
                 const storyRef = db.collection('customScenarios').doc(sbUnwireDocId);
@@ -17878,7 +17895,7 @@
             } catch (err) {
                 console.error('[publishStory] failed:', err);
                 if (err?.message === 'timeout') {
-                    mvAlert(story.meta.title + ' — ' + hubT('hub.sb.err.saveTimeout', 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.'));
+                    mvAlert(story.meta.title + ' — ' + hubT('hub.ce.pub.unconfirmed', 'Publication is still unconfirmed. Keep the tab open and press Publish again when you are back online.'));
                 } else {
                     mvAlert(hubT('hub.ce.pub.fail', 'Could not publish “{title}”.').replace('{title}', () => story.meta.title) + ' ' + hubErrorText(err));
                 }
