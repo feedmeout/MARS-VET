@@ -17,7 +17,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
-const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
+const SAVE_FN = ['hubListStory', 'isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
 const DELETE_FN = fnOf(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const ERROR_FN = fnOf(HUB, 'hubErrorText');
@@ -136,6 +136,7 @@ function realm({ hang = false, saveSrc = SAVE_FN, deleteSrc = DELETE_FN } = {}) 
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    vm.runInContext(read('ar-app/js/decision-text.js'), ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${ERROR_FN}\n${saveSrc}\n${deleteSrc}`, ctx);
 
     return {

@@ -42,7 +42,7 @@ const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
 const RETIRE_FN = fnOf(HUB, 'sbRetireOwnLegacyScene');
-const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
+const SAVE_FN = ['hubListStory', 'isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fnOf(HUB, name)).join('\n');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
 
@@ -135,6 +135,7 @@ function realm({ hangGet = false, hangDelete = false, legacyDoc = { createdBy: U
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    vm.runInContext(read('ar-app/js/decision-text.js'), ctx);
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${RETIRE_FN}\n${withSave ? SAVE_FN : ''}`, ctx);
 
     return {

@@ -1425,7 +1425,7 @@
         // in every bucket, for the Week 0 story sits in all of them.
         function hubListStory(story) {
             if (typeof SCENARIOS_DATA === 'undefined') return;
-            const copy = JSON.parse(JSON.stringify(story));
+            const copy = JSON.parse(JSON.stringify(MARSVET_DecisionText.withAnswers(story, hubReadyStories.get(story.id))));
             for (const { scenarios } of Object.values(SCENARIOS_DATA)) {
                 const idx = (scenarios || []).findIndex(s => s && s.id === copy.id);
                 if (idx !== -1) scenarios[idx] = copy;
@@ -6432,16 +6432,8 @@
                 }), HUB_SAVE_TIMEOUT_MS);
                 await sbRetireOwnLegacyScene(sbOwnerUid, saving);
 
-                // Mirror into the hub's SCENARIOS_DATA so print materials
-                // pick the scene up without a reload. A set on the screen is
-                // made again: another picture leaves the story's text as it is.
                 CustomScenes.clearCache();
-                for (const specData of Object.values(SCENARIOS_DATA)) {
-                    const idx = (specData.scenarios || []).findIndex(s => s.id === full.id);
-                    if (idx !== -1) { specData.scenarios[idx] = full; }
-                }
-                populateScenarioDropdown();
-                populateCardsScenarioDropdown();
+                hubListStory(full);
                 pmPrintChanged();
 
                 saving.existing = true;
@@ -6567,15 +6559,8 @@
                     return { owned: _targetId === sceneId };
                 }), HUB_SAVE_TIMEOUT_MS);
                 if (result.owned) await sbRetireOwnLegacyScene(_sbOwner, deleting);
-                if (result.full) {
-                    for (const specData of Object.values(SCENARIOS_DATA)) {
-                        const idx = (specData.scenarios || []).findIndex(s => s.id === result.full.id);
-                        if (idx !== -1) { specData.scenarios[idx] = result.full; }
-                    }
-                }
                 CustomScenes.clearCache();
-                populateScenarioDropdown();
-                populateCardsScenarioDropdown();
+                if (result.full) hubListStory(result.full);
                 pmPrintChanged();
                 if (sbState === deleting) {
                     sbState.existing = false;

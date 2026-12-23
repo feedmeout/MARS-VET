@@ -32,7 +32,7 @@ const read = (rel) => readSource(resolve(repo, rel), 'utf8');
 const HUB = hubSource();
 const CUSTOM_SCENES = read('ar-app/js/custom-scenes.js');
 
-const SAVE_FN = ['isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fn(HUB, name)).join('\n');
+const SAVE_FN = ['hubListStory', 'isSceneHotspot', 'dropSceneKeyDetail', 'sbSaveScene'].map((name) => fn(HUB, name)).join('\n');
 const DELETE_FN = fn(HUB, 'sbDeleteScene');
 const TIMEOUT_FN = fn(HUB, 'hubWithTimeout');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
@@ -139,6 +139,7 @@ function realm() {
     ctx.window = ctx;
     vm.createContext(ctx);
     vm.runInContext(CUSTOM_SCENES, ctx, { filename: 'custom-scenes.js' });
+    vm.runInContext(read('ar-app/js/decision-text.js'), ctx);
     const { clearCache } = ctx.CustomScenes;
     ctx.CustomScenes.clearCache = () => { did.push('scenes forgotten'); clearCache(); };
     vm.runInContext(`${BUDGET}\n${TIMEOUT_FN}\n${SAVE_FN}\n${DELETE_FN}`, ctx);
@@ -352,3 +353,23 @@ test('publishing a first picture after another tab resets the story cannot bring
     assert.equal(r.loc().customSceneId, SCENE_ID);
     assert.equal(r.ctx.SCENARIOS_DATA.hvac.scenarios[0].decisionPoints[0].correctAnswer, 'a');
 });
+
+for (const action of ['save', 'del']) {
+    test(action + ' on an older copy keeps the inherited answer and comments in the print list', async () => {
+        const r = realm();
+        const ready = r.ctx.hubReadyStories.get(SCN);
+        ready.decisionPoints = [{
+            id: 'check', correctAnswer: 'a', options: [{ id: 'a' }, { id: 'b' }],
+            feedbackByOptionId: { a: { en: 'See the log', el: 'Δες το βιβλίο' } }
+        }];
+        await r.save();
+        const old = r.store.get(`customScenarios/${UID}__${SCN}`).decisionPoints[0];
+        delete old.correctAnswer;
+        delete old.feedbackByOptionId;
+        await r[action]();
+        const shown = r.ctx.SCENARIOS_DATA.hvac.scenarios[0].decisionPoints[0];
+        assert.equal(shown.correctAnswer, 'a');
+        assert.equal(shown.feedbackByOptionId.a.el, 'Δες το βιβλίο');
+        assert.equal(r.mode.status.kind, 'success');
+    });
+}
