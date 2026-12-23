@@ -1,5 +1,5 @@
 /**
- * AR scene config — Tourism · Scenario 03 · Location 0 · The Morning (Discovery and Initial Response).
+ * AR scene config — Tourism · Scenario 03 · Location 0 · Discovery and Initial Response.
  *
  * Self-registers into window.AR_SCENES. See docs/AR_SCENE_PLAYBOOK.md.
  *

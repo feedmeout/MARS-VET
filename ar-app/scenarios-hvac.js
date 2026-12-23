@@ -2074,8 +2074,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     null,
                     null,
                     {"num":{"value":6,"tol":0.5},"unit":"°C","hint":{"en":"Re-read the temperature display panel in the scene — record the current reading, not the target.","el":"Ξαναδείτε τον πίνακα ένδειξης θερμοκρασίας στη σκηνή — καταγράψτε την τρέχουσα ένδειξη, όχι τον στόχο."}},
-                    {"accept":{"en":["ice","iced","icy","frost","frozen"],"el":["παγο","παγωμ","παγετ"]},"hint":{"en":"Look again at the evaporator coils overlay — what has built up on them?","el":"Κοιτάξτε ξανά την επισήμανση για τα πηνία εξατμιστή — τι έχει συσσωρευτεί πάνω τους;"}},
-                    {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"]},"hint":{"en":"The evaporator panel reports the fan speed — is it running normally?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — λειτουργεί κανονικά;"}},
+                    {"accept":{"en":["ice","iced","icy","frost","frozen"],"el":["παγο","παγωμ","παγετ","παχν"]},"hint":{"en":"Look again at the evaporator coils overlay — what has built up on them?","el":"Κοιτάξτε ξανά την επισήμανση για τα πηνία εξατμιστή — τι έχει συσσωρευτεί πάνω τους;"}},
+                    {"accept":{"en":["reduced","slow","weak","low","not working properly","below normal"],"el":["μειωμεν","αργ","χαμηλ","αδυναμ"]},"hint":{"en":"The evaporator panel reports the fan speed — what does it say?","el":"Ο πίνακας εξατμιστή αναφέρει την ταχύτητα του ανεμιστήρα — τι γράφει;"}},
                     {"accept":{"en":["worn","cracked","damaged","degraded","torn","perish","split","not flush"],"el":["φθαρμ","φθορ","ραγισμ","σκασμ","χαλασμ","σκισ","αποσαθρ","χαλαρ"]},"hint":{"en":"Check the door seal overlay — what condition is the gasket in?","el":"Ελέγξτε την επισήμανση του λάστιχου πόρτας — σε τι κατάσταση είναι;"}},
                     {"accept":{"en":["bottom","lower edge"],"el":["κατω"]},"hint":{"en":"Which edge of the door gasket shows the damage? Re-check the door seal hotspot.","el":"Ποια άκρη του λάστιχου πόρτας παρουσιάζει τη φθορά; Ξαναελέγξτε το σχετικό σημείο."}},
                     null,
@@ -2553,8 +2553,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["dirty","dusty","covered in dust","covered with dust","covered in dirt","clogged","full of dust","fouled"],"el":["βρωμικ","βρομικ","σκον","φραγμεν","λερωμεν","βουλωμένα"]},"hint":{"en":"Look again at the condition of the condenser coils in the scene.","el":"Κοιτάξτε ξανά την κατάσταση των πηνίων του συμπυκνωτή στη σκηνή."}},
                     {"accept":{"en":["leaves","dirt","debris","mulch","yes","blocked","obstruct","restricted"],"el":["φυλλα","βρωμια","υπολειμμα","ναι","φλοιος","φραγμεν","εμποδ","περιορισμεν","φλοιό","ακαθαρσίες"]},"hint":{"en":"Inspect the bottom air intake of the unit — what is blocking it?","el":"Επιθεωρήστε την κάτω εισαγωγή αέρα της μονάδας — τι την εμποδίζει;"}},
                     {"num":{"value":22,"tol":1},"unit":"bar","hint":{"en":"Read the high-pressure gauge in the scene again and compare it with the normal range.","el":"Διαβάστε ξανά το μανόμετρο υψηλής πίεσης στη σκηνή και συγκρίνετε την ένδειξη με το κανονικό εύρος."}},
-                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
-                    {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
+                    {"accept":{"en":["reject heat","release heat","release the heat","get rid of heat","expel heat","remove heat","release enough heat","cool"],"el":["αποβαλ","απορριψ","απορριπτ","θερμοτητα","ζεστη","κρυωσ"]},"hint":{"en":"What job do the outdoor coils do with the heat from inside the cooler?","el":"Τι κάνουν τα εξωτερικά πηνία με τη θερμότητα από το εσωτερικό του θαλάμου;"}},
+                    {"accept":{"en":["work harder","overwork","work too hard","strain","labor","labour","run constantly","work much harder","run longer","work longer","run more","work more","non-stop","nonstop","all the time"],"el":["πιο σκληρα","σκληροτερα","υπερλειτουργ","καταπον","υπερκοπωσ","συνεχεια","με κοπο","κοπιαζ","περισσοτερ","ασταματητα","ζορι"]},"hint":{"en":"What happens to the compressor when the pressure stays too high?","el":"Τι παθαίνει ο συμπιεστής όταν η πίεση παραμένει πολύ υψηλή;"}},
                     null,
                     null,
                     null,
@@ -2585,8 +2585,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               "el": "Τα βρώμικα πηνία συμπυκνωτή προκαλούν αυξημένη υψηλή πίεση (22 bar έναντι κανονικής 16-18 bar), κάνοντας τον συμπιεστή να δουλεύει σκληρότερα. Η βλάβη στο εξωτερικό συνδέεται με το πρόβλημα ψύξης στο εσωτερικό - το σύστημα δεν μπορεί να αποβάλει αρκετή θερμότητα προς τα έξω."
             },
             "transitionHook": {
-              "en": "You have cleaned the condenser and identified two root causes: dirty condenser (outdoor) and worn door gasket (indoor). Now complete the professional documentation to present your findings and recommendations to the owner.",
-              "el": "Καθαρίσατε τον συμπυκνωτή και εντοπίσατε δύο βασικές αιτίες: βρώμικο συμπυκνωτή (εξωτερικά) και φθαρμένο λάστιχο πόρτας (εσωτερικά). Τώρα ολοκληρώστε την επαγγελματική τεκμηρίωση για να παρουσιάσετε τα ευρήματα και τις συστάσεις σας στην ιδιοκτήτρια."
+              "en": "You have identified two root causes: a dirty condenser (outdoor) and a worn door gasket (indoor). Now complete the professional documentation to present your findings and recommendations to the owner.",
+              "el": "Εντοπίσατε δύο βασικές αιτίες: βρώμικο συμπυκνωτή (εξωτερικά) και φθαρμένο λάστιχο πόρτας (εσωτερικά). Τώρα ολοκληρώστε την επαγγελματική τεκμηρίωση για να παρουσιάσετε τα ευρήματα και τις συστάσεις σας στην ιδιοκτήτρια."
             },
             "timelineOrder": [
               "navigator",
