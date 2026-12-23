@@ -15021,6 +15021,7 @@ class MARSVETApp {
         // the write and Undo finish, in either order.
         let confirmed = false;
         let expired = false;
+        const seatUnconfirmed = docId && ctx.pendingWrite && window.MARSVET_RecorderSeat?.unsure?.(ctx.locationIndex);
         const finalize = () => window.SessionLock.commitSubmission(docId, ctx.version);
         if (docId && ctx.pendingWrite && ctx.version != null && window.SessionLock?.commitSubmission) {
             ctx.pendingWrite.then(id => {
@@ -15032,6 +15033,8 @@ class MARSVETApp {
         const commit = () => {
             expired = true;
             if (confirmed) { finalize(); return; }
+            // After a possible handover, only an accepted send counts.
+            if (seatUnconfirmed) return;
             if (!this._markWritingAnalyticsCommitted(ctx.key)) return;
             if (!window.LA) return;
             const la = window.LA.reportSession?.(ctx) || window.LA;

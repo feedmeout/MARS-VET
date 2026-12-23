@@ -51,7 +51,7 @@ const LOCK = read('ar-app/js/session-lock.js');
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** A device with the real fallback + marker methods composed on. */
-function recorder({ hasUndoUI = true } = {}) {
+function recorder({ hasUndoUI = true, unsure = false } = {}) {
     const tracked = [];
     const logged = [];
     const commits = [];
@@ -62,6 +62,7 @@ function recorder({ hasUndoUI = true } = {}) {
         currentLocationIndex: 1,
     };
     const window_ = {
+        MARSVET_RecorderSeat: { unsure: station => unsure && station === 1 },
         SessionLock: { commitSubmission: async (id, version) => commits.push([id, version]) },
         LA: {
             trackWritingSubmission: (...a) => tracked.push({ fn: 'submission', a }),
@@ -196,6 +197,22 @@ for (const late of [false, true]) {
         assert.equal(r.s._markWritingAnalyticsCommitted(CTX.key), !late, 'a confirmed write leaves credit to the winner');
     });
 }
+
+test('after a long silence the shared record decides whose report counts', async () => {
+    for (const accepted of [true, false]) {
+        const r = recorder({ unsure: true });
+        const id = 'T007__hvac-refrigeration-01__loc1';
+        let confirm;
+        const pendingWrite = new Promise(resolve => { confirm = resolve; });
+        r.s._localSubmitFallback({ ...CTX, pendingWrite, version: 123 });
+        r.expire();
+        assert.deepEqual(r.tracked, [], 'the Critic may have taken over');
+        confirm(accepted ? id : null);
+        await pendingWrite;
+        assert.deepEqual(r.commits, accepted ? [[id, 123]] : []);
+        assert.equal(r.s._markWritingAnalyticsCommitted(CTX.key), true, 'the winning report can still be counted');
+    }
+});
 
 test('a local Undo never starts a final transaction on reconnect', async () => {
     const r = recorder();
