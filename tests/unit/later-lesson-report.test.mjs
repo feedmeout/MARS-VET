@@ -386,6 +386,28 @@ test('one opened again and left for another station is handed in by the end too,
     })) assert.ok(!endsAway(given).some((d) => d.startsWith('sent')), why);
 });
 
+test('End finds a report left at station 2 even when the writer’s phone is three minutes slow', () => {
+    const store = new Map();
+    const localStorage = { getItem: k => store.get(k), setItem: (k, v) => store.set(k, v) };
+    const open = (id, start) => {
+        const app = {
+            currentScenario: { id: 'hvac-01', locations: [{}, {}] }, currentLocationIndex: 0,
+            _liveSession: { sessionId: id, liveStartTimeMs: start },
+            _teamDraftIdFor: () => LOC0, _openedAgainHere: () => false, _stationReportSent: () => false
+        };
+        for (const m of ['_responseSavedAt', '_noteResponseSaved', '_writtenInTheLesson', '_reportsLeftOpen']) {
+            app[m] = loadMethod(APP, m, { localStorage });
+        }
+        return app;
+    };
+    const start = 1000000;
+    const writer = open('today', start);
+    writer._noteResponseSaved('hvac-01', 'hvac-01-loc1', start + 60000 - 180000);
+    assert.deepEqual(open('today', start)._reportsLeftOpen(), [1]);
+    writer._noteResponseSaved('hvac-01', 'hvac-01-loc1', start + 60000 + 180000);
+    assert.deepEqual(open('next', start + 120000)._reportsLeftOpen(), []);
+});
+
 test('the end hands the station\'s report to the app, which knows whether to ask first', () => {
     const did = [];
     const app = { _endPhaseLog: () => did.push('phases') };

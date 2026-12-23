@@ -11548,7 +11548,10 @@ class MARSVETApp {
     _writtenInTheLesson(loc) {
         const start = Number(this._liveSession && this._liveSession.liveStartTimeMs) || Infinity;
         const scen = this.currentScenario.id;
-        return this._responseSavedAt(scen, scen + '-loc' + loc) >= start;
+        const key = scen + '-loc' + loc;
+        const at = this._responseSavedAt(scen, key);
+        const lesson = this._responseTimes?.[scen]?.[key + '__lesson'];
+        return lesson ? lesson === this._liveSession?.sessionId : at >= start;
     }
 
     /**
@@ -11723,10 +11726,12 @@ class MARSVETApp {
     }
 
     /** @private */
-    _noteResponseSaved(scenarioId, key, at, stored = true) {
+    _noteResponseSaved(scenarioId, key, at, stored = true, lesson = this._liveSession?.sessionId) {
         this._responseSavedAt(scenarioId, key);   // loads the map
         if (!this._responseTimes[scenarioId]) this._responseTimes[scenarioId] = {};
         this._responseTimes[scenarioId][key] = Number(at) || Date.now();
+        // A slow phone can save today's work before the teacher's start time.
+        this._responseTimes[scenarioId][key + '__lesson'] = lesson;
         if (!stored) return;   // the older text on disk keeps its own time
         try { localStorage.setItem('marsvet-response-times', JSON.stringify(this._responseTimes)); } catch (e) { /* the memory copy serves this page */ }
     }
@@ -11912,7 +11917,7 @@ class MARSVETApp {
             delete this.responses[scenId][key + '__userWords'];   // counted from the answers now
             let stored = true;
             try { localStorage.setItem('marsvet-responses', JSON.stringify(this.responses)); } catch (e) { stored = false; }
-            this._noteResponseSaved(scenId, key, teamAt || Date.now(), stored);
+            this._noteResponseSaved(scenId, key, teamAt || Date.now(), stored, null);
             if (stored && data.fromServer) this._noteSharedDraft?.(data);
             if (!sentAt && receipt) this._forgetReportSent(scenId, loc);
             noteSent();
