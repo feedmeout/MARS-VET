@@ -368,7 +368,8 @@ test('MV-C-24 dashboard publishes the replacement and ends the previous lesson i
     const { db, commits, direct } = sessions();
     const d = { db, teacherScope: user, _resolveTeacherClass: () => ({ name: 'K' }), _resolveScenarioForClass: () => 's',
         _resolveClassId: () => 'C01', _generateClassCode: noop, _withTimeout: p => p,
-        _sessionWrite: async f => { await f(); return false; }, updateSessionLockUI: noop, addActivityItem: noop };
+        _sessionWrite: async f => { await f(); return false; }, updateSessionLockUI: noop, addActivityItem: noop,
+        _toastLastFailure: noop };
     await loadMethod(dashboard, 'startNewSession', { window: {} }).call(d);
     assert.deepEqual(direct, []);
     assert.equal(commits.length, 1);

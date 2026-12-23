@@ -166,11 +166,12 @@ test('the only phone on the report finalizes an offline send after acknowledgeme
     app.currentRole = 'recorder';
     app._localFallbackDocIds = new Set([id]);
     let confirmed = 0;
-    app._localFallbackUndo = new Map([[id, { strip: { confirm() { confirmed++; } } }]]);
+    app.studentId = 'S1';
+    app._localFallbackUndo = new Map([[id, { version: 7, strip: { confirm() { confirmed++; } } }]]);
     app._onPendingSubmissionAppeared(id, { version: 7, recordedAt: null }, { isLive: true });
     assert.equal(confirmed, 0);
     assert.equal(timers.length, 0, 'local echo cannot start a server transaction');
-    const ack = { version: 7, recordedAt: { toMillis: () => Date.now() } };
+    const ack = { version: 7, recorderStudentId: 'S1', recordedAt: { toMillis: () => Date.now() } };
     app._onPendingSubmissionAppeared(id, ack, { isLive: true });
     app._onPendingSubmissionAppeared(id, ack, { isLive: true });
     assert.equal(timers.length, 1, 'no second phone is needed');

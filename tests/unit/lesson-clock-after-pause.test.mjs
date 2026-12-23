@@ -16,7 +16,7 @@ function panel() {
         autoLockAfterMinutes: 45, durationMs: 90 * minute };
     const elements = {};
     const byId = id => {
-        if (!elements[id]) elements[id] = { style: {}, contains: () => false };
+        if (!elements[id]) elements[id] = { style: {}, classList: { add: noop, remove: noop }, contains: () => false };
         return elements[id];
     };
     let emit;
