@@ -4401,6 +4401,14 @@ const Dashboard = {
         const SPACING = 32;
         const LIFT = 52;
 
+        // Keep each row of teams inside its station's share of a scrollable map.
+        const map = document.getElementById('spatial-map');
+        if (map && map.style) {
+            const count = this._stationLabels ? this._stationLabels.length : this.STATIONS_PER_SESSION;
+            const widths = Object.keys(atSlot).map(k => atSlot[k].length * SPACING * 100 / this._markerLabelWidth(Number(k), count));
+            map.style.minWidth = Math.ceil(Math.max(0, ...widths)) + 4 + 'px';
+        }
+
         let html = '';
         groups.forEach((group) => {
             // Same slots as the station markers so dots land on stations.

@@ -439,14 +439,11 @@
                     </div>
                 </div>
                 <div class="spatial-container" id="spatial-container">
-                    <div class="spatial-map" id="spatial-map">
-                        <!-- Station markers, rendered by
-                             Dashboard.renderSpatialMarkers from the ACTIVE
-                             scenario's location names (generic "Station N"
-                             labels when no scenario is resolvable) -->
-                        <div id="spatial-markers"></div>
-                        <!-- Group positions will be overlaid dynamically -->
-                        <div class="group-positions" id="group-positions"></div>
+                    <div class="spatial-scroll">
+                        <div class="spatial-map" id="spatial-map">
+                            <div id="spatial-markers"></div>
+                            <div class="group-positions" id="group-positions"></div>
+                        </div>
                     </div>
                     <!-- The teams on the map by name, in their colours
                          (dashboard.js renderSpatialLegend); "Team slot 1-4"

@@ -52,6 +52,30 @@ async function openDashboard(page) {
     await expect(page.locator('.group-card')).toHaveCount(4, { timeout: 15000 });
 }
 
+test('all seven teams at one station can be reached on the map of a small phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openDashboard(page);
+    await page.evaluate(() => {
+        const session = Dashboard.groups['Team B'].sessions[0];
+        for (const letter of 'ABCDEFG') {
+            Dashboard.updateGroup({ ...session, teamName: 'Team ' + letter, id: letter, currentLocationIndex: 0 }, true);
+        }
+        Dashboard.updateSpatialVisualization();
+    });
+    const markers = page.locator('#group-positions .group-position');
+    await expect(markers).toHaveCount(7);
+    for (const [width, height] of [[320, 640], [568, 320]]) {
+        await page.setViewportSize({ width, height });
+        await page.locator('#show-trails').focus();
+        for (const marker of await markers.all()) {
+            await page.keyboard.press('Tab');
+            await expect(marker).toBeFocused();
+            await expect(marker).toBeInViewport({ ratio: 1 });
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+});
+
 test('movement trails identify each team and its stations without relying on coloured dots', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openDashboard(page);

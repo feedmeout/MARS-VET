@@ -1125,6 +1125,12 @@ body {
     line-height: 1.5;
 }
 
+.spatial-scroll {
+    overflow: auto;
+    padding: 6px;
+    margin: -6px;
+}
+
 .spatial-map {
     position: relative;
     background: #EDF1F5;
@@ -1133,6 +1139,7 @@ body {
        Cap at 300px so the desktop layout is unchanged, but let mobile
        collapse via the @media block below. */
     height: 300px;
+    min-height: 200px;
     max-height: 40vh;
     border: 2px dashed var(--border);
 }
