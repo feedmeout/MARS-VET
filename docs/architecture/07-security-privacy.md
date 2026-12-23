@@ -622,14 +622,14 @@ button is chosen.
    If any request lacks both server confirmation and a saved retry, the sweep
    stops here. `handleRevokeConsent` keeps Firestore persistence and the retry
    button available and asks the student to try again online.
-5. Still under `clearData` — `_dropOwnEntriesFromSharedQueues()` removes the student's own rows from
-   `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys` — two arrays
-   that span students on a shared classroom tablet and hold the **only** copy of
-   an untransmitted answer. Filtered by author, never blanket-cleared.
-6. Still under `clearData` — sweeps localStorage by prefix —
-   `/^marsvet|^mars-vet|^mvet[:_-]|^la[_-]/i` — preserving exactly five keys:
-   the consent record, the guest flag, `marsvet-erasure-queue`, and the two
-   shared queues. Then `sessionStorage.clear()`.
+5. With `clearData`, `_dropOwnEntriesFromSharedQueues()` removes the student's
+   answers from `marsvet_questionnaire_queue` and `marsvet-paper-micro-surveys`.
+   It also filters `marsvet-fb-offline-queue` in memory and on disk. Sign-out
+   keeps unsent sessions and events, so the queue can span several students.
+   The filter keeps only rows with a different participant ID.
+6. The localStorage sweep keeps the consent record and its sync marker, the
+   guest flag, `marsvet-erasure-queue`, the two answer queues and any filtered
+   analytics queue with classmates' work. It then clears sessionStorage.
 7. Calls `RoleCompliance.clearState()`, because a module
    holding an in-memory copy writes it straight back on the next save.
 

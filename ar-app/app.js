@@ -148,34 +148,39 @@ const ConsentManager = {
     },
 
     /**
-     * Remove the CURRENT student's entries from the two shared offline buffers,
-     * leaving their classmates' alone. Called by revokeConsent BEFORE the
-     * sweep (which now preserves both keys wholesale) and before the sweep
-     * deletes marsvet-participant-id, which is what the ownership test reads.
+     * Remove the student's queued work before the sweep drops their ids.
+     * Return the analytics key only if it holds other participants' rows.
      * @private
      */
     _dropOwnEntriesFromSharedQueues() {
         const mine = this._deviceResearchIds();
+        const otherParticipant = (entry) => {
+            const id = entry?.data?.participantId;
+            return mine.size > 0 && typeof id === 'string' && id.trim() !== '' && !mine.has(id.trim());
+        };
+        const service = window.FirebaseService;
+        if (service && Array.isArray(service.offlineQueue)) {
+            service.offlineQueue = service.offlineQueue.filter(otherParticipant);
+        }
         // Nothing to match on. Dropping the queues anyway would take the
         // classmates' answers with them, which the method exists to prevent.
         if (mine.size === 0) return;
-        const owns = (entry) => !!entry && typeof entry === 'object' &&
-            mine.has(entry.studentId);
-        const filter = (key) => {
+        const filter = (key, keep = (entry) => !mine.has(entry?.studentId)) => {
             try {
                 const raw = localStorage.getItem(key);
                 if (!raw) return;
                 const arr = JSON.parse(raw);
                 if (!Array.isArray(arr)) return;
-                const kept = arr.filter((entry) => !owns(entry));
-                if (kept.length === arr.length) return;
-                localStorage.setItem(key, JSON.stringify(kept));
-            } catch (e) { /* a queue we cannot parse is one we must not destroy */ }
+                const kept = arr.filter(keep);
+                if (kept.length !== arr.length) localStorage.setItem(key, JSON.stringify(kept));
+                if (kept.length) return key;
+            } catch (e) { /* only a confirmed filter can spare the analytics queue */ }
         };
         // Both queues name the field `studentId`; see _deviceResearchIds for
         // why the VALUES differ between them.
         filter('marsvet_questionnaire_queue');
         filter('marsvet-paper-micro-surveys');
+        return filter('marsvet-fb-offline-queue', otherParticipant);
     },
 
     /**
@@ -306,26 +311,11 @@ const ConsentManager = {
             // device-handover sweep for the same reason; that sweep stays separate on
             // purpose (it clears the consent record, the withdrawal sweep keeps it), so
             // the key is listed in both.
-            // Two shared buffers that hold other students' only copy.
-            //
-            // The sweep below matches ^marsvet, which takes
-            // marsvet_questionnaire_queue (a T1/T2/T3 wave submitted on dropped
-            // wifi lives ONLY here until it flushes) and
-            // marsvet-paper-micro-surveys (whose own header says "localStorage
-            // is the RECORD: if that write fails the answer does not exist
-            // anywhere"). Both are arrays spanning STUDENTS on a shared
-            // classroom tablet, so one student's "delete my data" must not destroy
-            // another student's un-transmitted S-FLCAS / WTC answers.
-            // firebase-config.js's device-handover sweep preserves the same two keys.
-            //
-            // Preserved but FILTERED, not blanket-kept: every entry carries its
-            // own author, so the withdrawing student's entries still go and their
-            // classmates' stay. marsvet-fb-offline-
-            // queue is deliberately NOT preserved: that is the withdrawing student's own
-            // analytics awaiting retry, and deleting it is the point.
-            this._dropOwnEntriesFromSharedQueues();
+            // Sign-out keeps classmates' unsent answers, sessions and events.
+            const otherAnalytics = this._dropOwnEntriesFromSharedQueues();
             const preserve = new Set([this.STORAGE_KEY, this.GUEST_MODE_KEY, 'marsvet-erasure-queue',
                 'marsvet_questionnaire_queue', 'marsvet-paper-micro-surveys', 'marsvet_consent_sync']);
+            if (otherAnalytics) preserve.add(otherAnalytics);
             Object.keys(localStorage).forEach((k) => {
                 if (preserve.has(k)) return;
                 // Match every app-owned prefix. NOTE the bare `mvet:` family
