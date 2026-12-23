@@ -4607,8 +4607,8 @@ const SCENARIOS_DATA = {
               "el": "Αποκαλύπτει ότι ο πωλητής υποσχέθηκε ότι η μονάδα θα ήταν 'τέλεια' χωρίς σωστή αξιολόγηση, και ότι δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος."
             },
             "line": {
-              "en": "The salesperson said it would be perfect. Nobody gave me anything in writing.",
-              "el": "Ο πωλητής είπε ότι θα ήταν τέλεια. Κανείς δεν μου έδωσε τίποτα γραπτώς."
+              "en": "The salesperson said it would be perfect. I never saw the limits in writing.",
+              "el": "Ο πωλητής είπε ότι θα ήταν τέλεια. Δεν είδα ποτέ τα όρια γραπτώς."
             },
             "avatar": "customer_female"
           },
@@ -4885,8 +4885,8 @@ const SCENARIOS_DATA = {
                     "el": "Κενά τμήματα τεκμηρίωσης"
                   },
                   "observationPrompt": {
-                    "en": "Scroll to the bottom of the commissioning form. Mark the sections that were left blank by the technician.",
-                    "el": "Κάντε κύλιση στο κάτω μέρος του πρωτοκόλλου. Σημειώστε τις ενότητες που άφησε κενές ο τεχνικός."
+                    "en": "Find the checklist on the wall. Mark the sections that were left blank by the technician.",
+                    "el": "Βρείτε τη λίστα ελέγχου στον τοίχο. Σημειώστε τις ενότητες που άφησε κενές ο τεχνικός."
                   },
                   "position": { "x": 0.5, "y": 0.2, "z": 0.3 },
                   "sceneX": 12,
@@ -4908,8 +4908,8 @@ const SCENARIOS_DATA = {
                     "el": "Ηχογραφημένη τηλεφωνική καταγγελία"
                   },
                   "observationPrompt": {
-                    "en": "Find the phone recording transcript on the technician's tablet. Mark it to capture the key exchange about system limitations.",
-                    "el": "Βρείτε στο tablet του τεχνικού τη μεταγραφή της ηχογραφημένης κλήσης. Σημειώστε την για να καταγράψετε τη βασική στιχομυθία για τους περιορισμούς του συστήματος."
+                    "en": "Find the recorded call on the phone. Mark it to capture the key exchange about system limitations.",
+                    "el": "Βρείτε στο κινητό την ηχογραφημένη κλήση. Σημειώστε την για να καταγράψετε τη βασική στιχομυθία για τους περιορισμούς του συστήματος."
                   },
                   "position": { "x": -0.2, "y": 0.8, "z": 0.4 },
                   "sceneX": 95,
@@ -5187,7 +5187,7 @@ const SCENARIOS_DATA = {
                   "example": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nGiorgos Petrou, the installation technician, provided the following account:\n\nWHAT GIORGOS CLAIMS HAPPENED:\nGiorgos stated that he had installed a ceiling unit in a bakery on 2 June. He explained that the ovens added a lot of heat. He claimed that the unit was the right size for the shop.\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\nThe test results show that the shop cooled to 22 °C with the ovens off.\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\nGiorgos did not measure the shop before the installation.\n\nKEY QUESTION FOR RESOLUTION:\nGiorgos believes the problem is the oven heat, not the unit.",
                   "template": "TECHNICIAN'S PERSPECTIVE SUMMARY\n\nAndreas Vlachos, the installation technician, provided the following account:\n\nWHAT ANDREAS CLAIMS HAPPENED:\n\nRegarding the installation:\n• Andreas stated that he installed the unit on _______________\n• He explained that the apartment was _______________\n• According to Andreas, he informed the customer that _______________\n\nRegarding the limitations:\n• The technician claimed that _______________\n• He pointed out that the outdoor unit location _______________\n• Andreas mentioned that the window insulation _______________\n\nRegarding the follow-up visit:\n• According to his account, when he returned _______________\n• He reported that the system was _______________\n• Andreas said that he observed _______________\n• He stated that he advised the customer to _______________\n\nEVIDENCE SUPPORTING HIS ACCOUNT:\n• Installation records show _______________\n• Test results indicate _______________\n• Customer signature confirms _______________\n\nGAPS OR LIMITATIONS IN HIS ACCOUNT:\n• Andreas did not document _______________\n• There is no written record of _______________\n• His account does not address _______________\n\nKEY QUESTION FOR RESOLUTION:\nAndreas believes the problem is _______________, not _______________",
                   "answers": [
-                    {"accept":{"en":["march 15","15 march","15/3","3/15","15.3"],"el":["15 μαρτιου","μαρτιου","15/3","15.3"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
+                    {"accept":{"en":["march 15","15 march","15/3","3/15","15.3","2024-03-15"],"el":["15 μαρτιου","μαρτιου","15/3","15.3"]},"hint":{"en":"The installation record panel shows the date.","el":"Ο πίνακας αρχείων εγκατάστασης δείχνει την ημερομηνία."}},
                     {"accept":{"en":["45","south"],"el":["45","νοτι"]},"hint":{"en":"The site survey notes the room size and the window orientation.","el":"Οι σημειώσεις αυτοψίας αναφέρουν το μέγεθος του χώρου και τον προσανατολισμό των παραθύρων."}},
                     {"accept":{"en":["limit","hottest days","hot days","capacity","struggle"],"el":["ορι","περιορισμ","ζεστες","καυσωνα","δυσκολ"]},"hint":{"en":"What verbal warning does Andreas claim he gave about performance?","el":"Ποια προφορική προειδοποίηση ισχυρίζεται ο Ανδρέας ότι έδωσε για την απόδοση;"}},
                     {"accept":{"en":["working correctly","within its capacity","capacity","limit","correctly","normal"],"el":["σωστα","κανονικα","ορι","εντος","δυναμικοτητ"]},"hint":{"en":"What does Andreas say about how the unit performs?","el":"Τι λέει ο Ανδρέας για το πώς αποδίδει η μονάδα;"}},
@@ -5198,12 +5198,12 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["windows open","open windows","windows were open","window","18"],"el":["παραθυρ","ανοιχτ","18"]},"hint":{"en":"What did Andreas observe in the apartment during the follow-up visit?","el":"Τι παρατήρησε ο Ανδρέας στο διαμέρισμα κατά την επανεπίσκεψη;"}},
                     {"accept":{"en":["close"],"el":["κλεισ","κλειστ"]},"hint":{"en":"What advice did he give the customer about the windows?","el":"Τι συμβουλή έδωσε στην πελάτισσα για τα παράθυρα;"}},
                     {"accept":{"en":["32","24","40","signed"],"el":["32","24","40","υπεγραψε","υπογραφ","υπογεγρ"]},"hint":{"en":"The installation record includes the cooling test figures and the signature.","el":"Το αρχείο εγκατάστασης περιλαμβάνει τις τιμές της δοκιμής ψύξης και την υπογραφή."}},
-                    {"accept":{"en":["pass","passed","within","spec","18","normal"],"el":["περασε","εντος","προδιαγραφ","18","κανονικ"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
+                    {"accept":{"en":["pass","passed","within","spec","24","normal"],"el":["περασε","εντος","προδιαγραφ","24","κανονικ"]},"hint":{"en":"Did the commissioning tests meet the manufacturer specification?","el":"Πληρούσαν οι δοκιμές θέσης σε λειτουργία τις προδιαγραφές του κατασκευαστή;"}},
                     {"accept":{"en":["signed","signature","acceptance","accepted","completion","agreed"],"el":["υπεγραψε","υπογραφ","αποδοχ","αποδεχτηκε","ολοκληρωσ"]},"hint":{"en":"What does the customer's signature on the commissioning form confirm?","el":"Τι επιβεβαιώνει η υπογραφή της πελάτισσας στο πρωτόκολλο θέσης σε λειτουργία;"}},
-                    {"accept":{"en":["warning","limitation","verbal"],"el":["προειδοποι","περιορισμ","προφορικ"]},"hint":{"en":"Which sections of the commissioning form were left blank?","el":"Ποια τμήματα του πρωτοκόλλου θέσης σε λειτουργία έμειναν κενά;"}},
-                    {"accept":{"en":["verbal","warning","limitation","agreement","recommended"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ"]},"hint":{"en":"What exists only in Andreas's personal notes, with no written record?","el":"Τι υπάρχει μόνο στις προσωπικές σημειώσεις του Ανδρέα, χωρίς γραπτό αρχείο;"}},
-                    {"accept":{"en":["salesperson","sales","promise"],"el":["πωλητ","υποσχεσ"]},"hint":{"en":"Whose promises to the customer are missing from Andreas's account?","el":"Ποιανού οι υποσχέσεις προς την πελάτισσα λείπουν από την εκδοχή του Ανδρέα;"}},
-                    {"accept":{"en":["expectation","usage","capacity","undersized","customer","communication"],"el":["προσδοκ","χρησ","ορι","δυναμικοτητ","πελατ","επικοινων"]},"hint":{"en":"In Andreas's view, where does the real problem come from?","el":"Κατά τον Ανδρέα, από πού προέρχεται το πραγματικό πρόβλημα;"}},
+                    {"accept":{"en":["warning","limitation","verbal","capacity limits","additional measures","expected warm-day temp"],"el":["προειδοποι","περιορισμ","προφορικ","πρόσθετα μέτρα"]},"hint":{"en":"Which fields on the checklist were left blank?","el":"Ποια πεδία της λίστας ελέγχου έμειναν κενά;"}},
+                    {"accept":{"en":["verbal","warning","limitation","agreement","recommended","capacity limits","additional measures","expected warm-day temp"],"el":["προφορικ","προειδοποι","περιορισμ","συμφων","συστασ","πρόσθετα μέτρα"]},"hint":{"en":"What did Andreas say without writing it down?","el":"Τι είπε ο Ανδρέας χωρίς να το καταγράψει;"}},
+                    {"accept":{"en":["salesperson","sales","promise"],"el":["πωλητ","υποσχεσ"]},"hint":{"en":"Whose promises to the customer are missing from the signed form?","el":"Ποιανού οι υποσχέσεις λείπουν από το υπογεγραμμένο έντυπο;"}},
+                    {"accept":{"en":["expectation","usage","capacity","undersized","customer","communication","the salesperson promised more"],"el":["προσδοκ","χρησ","ορι","δυναμικοτητ","πελατ","επικοινων","ο πωλητής υποσχέθηκε περισσότερα"]},"hint":{"en":"In Andreas's view, where does the real problem come from?","el":"Κατά τον Ανδρέα, από πού προέρχεται το πραγματικό πρόβλημα;"}},
                     {"accept":{"en":["installation","equipment","fault","unit","defect","his work","technical"],"el":["εγκαταστασ","εξοπλισμ","βλαβ","ελαττωμ","μοναδ","τεχνικ"]},"hint":{"en":"And what does he insist the problem is NOT?","el":"Και τι επιμένει ότι ΔΕΝ είναι το πρόβλημα;"}}
                   ],
                   "hints": [
@@ -5221,8 +5221,8 @@ const SCENARIOS_DATA = {
               }
             },
             "keyDiscovery": {
-              "en": "The technician followed proper procedures and the system works correctly, but he failed to document his verbal warnings about limitations - creating a 'he said, she said' situation.",
-              "el": "Ο τεχνικός ακολούθησε τις σωστές διαδικασίες και το σύστημα λειτουργεί σωστά, αλλά δεν κατέγραψε τις προφορικές του προειδοποιήσεις για τους περιορισμούς, κι έτσι ο λόγος του ενός στέκεται απέναντι στον λόγο της άλλης."
+              "en": "The system passed its test, but the technician failed to document his verbal warnings about limitations - creating a 'he said, she said' situation.",
+              "el": "Το σύστημα πέρασε τη δοκιμή, αλλά ο τεχνικός δεν κατέγραψε τις προφορικές του προειδοποιήσεις για τους περιορισμούς, κι έτσι ο λόγος του ενός στέκεται απέναντι στον λόγο της άλλης."
             },
             "transitionHook": {
               "en": "Now that you understand the technician's perspective, it is time to hear the customer's side of the story. How will her experience compare to what Andreas described?",
@@ -5303,8 +5303,8 @@ const SCENARIOS_DATA = {
                     "el": "Ζητήματα Επικοινωνίας"
                   },
                   "content": {
-                    "en": "Salesperson said: 'Perfect'\nTechnician said: 'Hot days'\nCustomer heard: Normal use OK\nResult: Expectation mismatch\nWritten info: None provided",
-                    "el": "Πωλητής είπε: 'Τέλειο'\nΤεχνικός είπε: 'Ζεστές μέρες'\nΤι κατάλαβε η πελάτισσα: Κανονική χρήση ΟΚ\nΑποτέλεσμα: Αναντιστοιχία προσδοκιών\nΓραπτές πληροφορίες: Καμία"
+                    "en": "Salesperson said: 'Perfect'\nTechnician said: 'Hot days'\nCustomer heard: Normal use OK\nResult: Expectation mismatch\nWritten warning: None",
+                    "el": "Πωλητής είπε: 'Τέλειο'\nΤεχνικός είπε: 'Ζεστές μέρες'\nΤι κατάλαβε η πελάτισσα: Κανονική χρήση ΟΚ\nΑποτέλεσμα: Αναντιστοιχία προσδοκιών\nΓραπτή προειδοποίηση: Όχι"
                   },
                   "position": {
                     "x": 0.5,
@@ -5331,8 +5331,8 @@ const SCENARIOS_DATA = {
                   "visualStyle": "warning",
                   "roleVisibility": ["navigator", "narrator", "recorder", "critic"],
                   "expectedDiagnosis": {
-                    "en": "Diary shows apartment reaching 28-30°C on days above 35°C outside despite AC running continuously. Pattern confirms system cannot cope on hot days.",
-                    "el": "Το ημερολόγιο δείχνει το διαμέρισμα να φτάνει τους 28-30°C σε μέρες με εξωτερική θερμοκρασία πάνω από 35°C, παρά τη συνεχή λειτουργία του AC. Το μοτίβο επιβεβαιώνει ότι το σύστημα δεν επαρκεί τις ζεστές μέρες."
+                    "en": "Diary shows apartment reaching 28-30°C at or above 35°C outside despite AC running continuously. Pattern confirms system cannot cope on hot days.",
+                    "el": "Το ημερολόγιο δείχνει το διαμέρισμα να φτάνει τους 28-30°C με εξωτερική θερμοκρασία 35°C και άνω, παρά τη συνεχή λειτουργία του AC. Το μοτίβο επιβεβαιώνει ότι το σύστημα δεν επαρκεί τις ζεστές μέρες."
                   },
                   "reportFieldKey": "customer_temperature_evidence",
                   "required": true,
@@ -5345,8 +5345,8 @@ const SCENARIOS_DATA = {
                     "el": "Γραπτή υπόσχεση πωλητή"
                   },
                   "observationPrompt": {
-                    "en": "Open the email on Sofia's phone showing the salesperson's message. Mark the specific promise about cooling capacity.",
-                    "el": "Ανοίξτε στο κινητό της Σοφίας το email με το μήνυμα του πωλητή. Σημειώστε τη συγκεκριμένη υπόσχεση για την ψυκτική ισχύ."
+                    "en": "Find the salesperson's email on Sofia's laptop. Mark the specific promise about cooling capacity.",
+                    "el": "Ανοίξτε στο λάπτοπ της Σοφίας το email του πωλητή. Σημειώστε τη συγκεκριμένη υπόσχεση για την ψυκτική ισχύ."
                   },
                   "position": { "x": -0.3, "y": 0.5, "z": 0.4 },
                   "sceneX": 84,
@@ -5368,8 +5368,8 @@ const SCENARIOS_DATA = {
                     "el": "Άρθρο προστασίας καταναλωτή"
                   },
                   "observationPrompt": {
-                    "en": "Review the printed consumer law excerpt on the desk. Mark the clause about product fitness for purpose.",
-                    "el": "Δείτε πάνω στο γραφείο το τυπωμένο απόσπασμα από τον νόμο για την προστασία του καταναλωτή. Σημειώστε τη διάταξη για την καταλληλότητα του προϊόντος για τον σκοπό του."
+                    "en": "Review the printed consumer law excerpt on the wall. Mark the clause about product fitness for purpose.",
+                    "el": "Δείτε στον τοίχο το τυπωμένο απόσπασμα από τον νόμο για την προστασία του καταναλωτή. Σημειώστε τη διάταξη για την καταλληλότητα του προϊόντος για τον σκοπό του."
                   },
                   "position": { "x": 0.6, "y": 0.4, "z": 0.3 },
                   "sceneX": 55,
@@ -5391,8 +5391,8 @@ const SCENARIOS_DATA = {
                     "el": "Πέντε αναπάντητες κλήσεις σέρβις"
                   },
                   "observationPrompt": {
-                    "en": "Check the call log printout showing Sofia's attempts to get help. Mark the pattern of responses from CoolTech.",
-                    "el": "Ελέγξτε την εκτύπωση του αρχείου κλήσεων με τις προσπάθειες της Σοφίας να βρει βοήθεια. Σημειώστε το μοτίβο στις απαντήσεις της CoolTech."
+                    "en": "Check the phone’s call log showing Sofia's attempts to get help. Mark the pattern of responses from CoolTech.",
+                    "el": "Ελέγξτε το αρχείο κλήσεων στο κινητό με τις προσπάθειες της Σοφίας να βρει βοήθεια. Σημειώστε το μοτίβο στις απαντήσεις της CoolTech."
                   },
                   "position": { "x": -0.5, "y": 0.2, "z": 0.3 },
                   "sceneX": 8,
@@ -5696,20 +5696,20 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["cool","cooling","comfortable"],"el":["δροσερ","ψυξ","κρυο","ανετ"]},"hint":{"en":"What experience did Sofia expect on hot days?","el":"Τι εμπειρία περίμενε η Σοφία τις ζεστές μέρες;"}},
                     {"accept":{"en":["hot days","hottest days","limitation","struggle"],"el":["ζεστες","καυσωνα","περιορισμ","δυσκολ"]},"hint":{"en":"What topic does she remember the technician mentioning?","el":"Ποιο θέμα θυμάται ότι ανέφερε ο τεχνικός;"}},
                     {"accept":{"en":["normal"],"el":["κανονικ","φυσιολογικ"]},"hint":{"en":"The communication panel shows what the customer understood.","el":"Ο πίνακας επικοινωνίας δείχνει τι κατάλαβε η πελάτισσα."}},
-                    {"accept":{"en":["limitation","writing","written","filter","maintenance"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
+                    {"accept":{"en":["limitation","writing","written","filter","maintenance","capacity limits"],"el":["περιορισμ","γραπτ","φιλτρο","συντηρησ"]},"hint":{"en":"What information was never given to her in writing?","el":"Ποια πληροφορία δεν της δόθηκε ποτέ γραπτώς;"}},
                     {"accept":{"en":["28","29","30","hot","stayed high"],"el":["28","29","30","ζεστ","υψηλ"]},"hint":{"en":"Her temperature diary shows what the apartment reached on hot days.","el":"Το ημερολόγιο θερμοκρασίας δείχνει πού έφτανε το διαμέρισμα τις ζεστές μέρες."}},
-                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
+                    {"accept":{"en":["working correctly","working fine","correctly","five","5 calls","no one","nothing","no reply","unanswered","unacknowledged","none of them answered"],"el":["σωστα","κανονικα","πεντε","5","κανεις","τιποτα","καμία απάντηση","αναπάντητες","χωρίς ανταπόκριση","καμία δεν απαντήθηκε","λειτουργεί καλά"]},"hint":{"en":"What answer did she get each time she called for help?","el":"Τι απάντηση έπαιρνε κάθε φορά που τηλεφωνούσε για βοήθεια;"}},
                     {"accept":{"en":["blame","dismiss","ignored","did not listen","not believe"],"el":["κατηγορ","αδιαφορ","απερριψε","αγνοησ","δεν την ακουσε","δεν την πιστεψε"]},"hint":{"en":"How did the technician's responses make her feel? Check the experience panel.","el":"Πώς την έκαναν να νιώθει οι απαντήσεις του τεχνικού; Δείτε τον πίνακα εμπειρίας."}},
                     null,
                     {"accept":{"en":["test","signed","signature","pass","installation","32","24"],"el":["δοκιμ","υπεγραψε","υπογραφ","περασε","εγκαταστασ","32","24"]},"hint":{"en":"What do the installation records objectively confirm?","el":"Τι επιβεβαιώνουν αντικειμενικά τα αρχεία εγκατάστασης;"}},
-                    {"accept":{"en":["verbal","explained","limitation","mentioned"],"el":["προφορικ","εξηγησ","περιορισμ","αναφερ"]},"hint":{"en":"What does Andreas claim he told her during installation?","el":"Τι ισχυρίζεται ο Ανδρέας ότι της είπε κατά την εγκατάσταση;"}},
-                    {"accept":{"en":["never"],"el":["ποτε","δεν της ειπε","δεν το ειπε"]},"hint":{"en":"What is Sofia's exact objection to that claim?","el":"Ποια είναι η ακριβής αντίρρηση της Σοφίας σε αυτόν τον ισχυρισμό;"}},
+                    {"accept":{"en":["verbal","explained","limitation","mentioned","warned","hot days"],"el":["προφορικ","εξηγησ","περιορισμ","αναφερ","προειδοποίησε","ζεστές μέρες"]},"hint":{"en":"What does Andreas claim he told her during installation?","el":"Τι ισχυρίζεται ο Ανδρέας ότι της είπε κατά την εγκατάσταση;"}},
+                    {"accept":{"en":["never","normal use OK","no written information about system limitations"],"el":["ποτε","δεν της ειπε","δεν το ειπε","κανονική χρήση ΟΚ","δεν έλαβε γραπτές πληροφορίες για τους περιορισμούς του συστήματος"]},"hint":{"en":"What is Sofia's exact objection to that claim?","el":"Ποια είναι η ακριβής αντίρρηση της Σοφίας σε αυτόν τον ισχυρισμό;"}},
                     {"accept":{"en":["working","capacity","correctly","normal"],"el":["λειτουργ","ορι","σωστα","κανονικ","δυναμικοτητ"]},"hint":{"en":"What did the technician state about the system's performance?","el":"Τι δήλωσε ο τεχνικός για την απόδοση του συστήματος;"}},
                     {"accept":{"en":["28","29","30","hot","heat","high"],"el":["28","29","30","ζεστ","μεγιστ"]},"hint":{"en":"And what did the customer actually experience at home?","el":"Και τι βίωνε στην πραγματικότητα η πελάτισσα στο σπίτι;"}},
                     {"accept":{"en":["perfect"],"el":["τελει"]},"hint":{"en":"What exact promise did the salesperson make?","el":"Ποια ακριβώς υπόσχεση έδωσε ο πωλητής;"}},
                     {"accept":{"en":["cool","perfect","whole apartment","entire"],"el":["δροσερ","τελει","ολο το διαμερισμα","ολοκληρ","ψυξ"]},"hint":{"en":"What expectation did that promise create for the whole apartment?","el":"Ποια προσδοκία δημιούργησε αυτή η υπόσχεση για όλο το διαμέρισμα;"}},
-                    {"accept":{"en":["refund","money back","fix","repair","replace"],"el":["επιστροφ","χρηματα","επισκευ","αντικαταστασ","να φτιαχτει","λυση"]},"hint":{"en":"What outcome is Sofia asking for? Check the experience panel.","el":"Τι ζητά η Σοφία ως λύση; Δείτε τον πίνακα εμπειρίας."}},
-                    {"accept":{"en":["1,800","1800","1.800","does not work","doesn't work","not work","promised","misled"],"el":["1.800","1800","δεν λειτουργει","δεν δουλευει","υποσχεθηκ","παραπλαν"]},"hint":{"en":"What is her core belief about what she paid for?","el":"Ποια είναι η βασική της πεποίθηση για αυτό που πλήρωσε;"}}
+                    {"accept":{"en":["refund","money back","fix","repair","replace","proper solution"],"el":["επιστροφ","χρηματα","επισκευ","αντικαταστασ","να φτιαχτει","λυση","διόρθωση"]},"hint":{"en":"What outcome is Sofia asking for? Check the experience panel.","el":"Τι ζητά η Σοφία ως λύση; Δείτε τον πίνακα εμπειρίας."}},
+                    {"accept":{"en":["1,800","1800","1.800","does not work","doesn't work","not work","promised","misled","never worked properly","felt cheated"],"el":["1.800","1800","δεν λειτουργει","δεν δουλευει","υποσχεθηκ","παραπλαν","δεν λειτούργησε ποτέ σωστά","εξαπατημένη"]},"hint":{"en":"What is her core belief about what she paid for?","el":"Ποια είναι η βασική της πεποίθηση για αυτό που πλήρωσε;"}}
                   ],
                   "hints": [
                     {"en": "Use reported speech verbs appropriate for the customer: said, explained, felt, believed", "el": "Χρησιμοποιήστε ρήματα πλάγιου λόγου κατάλληλα για την πελάτισσα: είπε, εξήγησε, ένιωσε, πίστευε"},
