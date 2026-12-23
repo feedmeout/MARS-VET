@@ -121,7 +121,7 @@
                 observed: { en: 'spray foaming', el: 'το σπρέι αφρίζει' },
                 expected: { en: 'no bubbles', el: 'καμία φυσαλίδα' },
                 judge: {
-                    q: { en: 'Liquid-valve flare joint under the spray?', el: 'Φλαντζωτή σύνδεση της βάνας υγρού με το σπρέι;' },
+                    q: { en: 'Liquid-valve flare joint under the spray?', el: 'Σύνδεση με ρακόρ στη βάνα υγρού μετά το σπρέι;' },
                     opts: [
                         { label: { en: 'Leaking', el: 'Διαρρέει' }, ok: true },
                         { label: { en: 'Tight', el: 'Στεγανή' }, ok: false, why: { en: '“Tight” would mean a flat, clear film on the nut — but bubbles keep forming.', el: 'το «Στεγανή» θα σήμαινε διάφανη μεμβράνη σπρέι στο ρακόρ — όμως συνεχίζουν να βγαίνουν φυσαλίδες.' } }

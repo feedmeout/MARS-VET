@@ -10824,7 +10824,8 @@ const SCENARIOS_DATA = {
                           "nitrogen",
                           "OFN",
                           "oxygen-free nitrogen",
-                          "N2"
+                          "N2",
+                          "N₂"
                         ],
                         "el": [
                           "αζωτ"
@@ -10839,7 +10840,7 @@ const SCENARIOS_DATA = {
                       "num": {
                         "at": "08:00",
                         "value": 30,
-                        "tol": 0.5
+                        "tol": 0
                       },
                       "unit": "bar",
                       "hint": {
@@ -10851,7 +10852,7 @@ const SCENARIOS_DATA = {
                       "num": {
                         "at": "09:00",
                         "value": 27.5,
-                        "tol": 0.3
+                        "tol": 0
                       },
                       "unit": "bar",
                       "hint": {
@@ -10883,7 +10884,8 @@ const SCENARIOS_DATA = {
                           "leak detection",
                           "bubble",
                           "soap",
-                          "foam"
+                          "foam",
+                          "bubbling"
                         ],
                         "el": [
                           "σπρει",
@@ -10906,13 +10908,20 @@ const SCENARIOS_DATA = {
                           "scale",
                           "black",
                           "discoloured",
-                          "discolored"
+                          "discolored",
+                          "dark",
+                          "flaking",
+                          "without nitrogen",
+                          "without a nitrogen purge"
                         ],
                         "el": [
                           "οξειδ",
                           "μαυρ",
                           "επικαθισ",
-                          "σκουρ"
+                          "σκουρ",
+                          "ξεφλουδίζει",
+                          "χωρίς άζωτο",
+                          "χωρίς ροή αζώτου"
                         ]
                       },
                       "hint": {
@@ -10928,7 +10937,10 @@ const SCENARIOS_DATA = {
                           "unsupported",
                           "sag",
                           "not fitted",
-                          "two clips"
+                          "two clips",
+                          "no pipe clips",
+                          "no support",
+                          "sagging"
                         ],
                         "el": [
                           "λειπ",
@@ -10936,7 +10948,8 @@ const SCENARIOS_DATA = {
                           "χωρις στηριγ",
                           "κοιλια",
                           "δεν τοποθετ",
-                          "κρεμ"
+                          "κρεμ",
+                          "δεν έχουν στήριξη"
                         ]
                       },
                       "hint": {
@@ -11516,13 +11529,13 @@ const SCENARIOS_DATA = {
               },
               "scaffolding": {
                 "high": {
-                  "example": "COMMISSIONING STATUS\nCold room CR-1\n\nDear Ms Alexiou,\n\nWe commissioned your new flower cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: 380 microns (limit: 500 microns)\n• No leaks found.\n• Superheat 11 K, above the 5 to 8 K target.\n\nWHAT IT MEANS FOR YOU:\nThe system is tight and dry, but the expansion valve needs a small adjustment before we sign the sheet.\n\nOUR PLAN:\n1. Adjust the valve tomorrow at 09:00.\n2. Record the superheat again, sign the commissioning sheet and fix the F-gas label.\n\nThe cold room will be at +4 °C by: Wednesday, 12:00\n\nKind regards,\nKostas Raptis, CoolTech Services",
+                  "example": "COMMISSIONING STATUS\nCold room CR-1\n\nDear Ms Alexiou,\n\nWe tested your new flower cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: 380 microns (limit: 500 microns)\n• No leaks found.\n• Superheat 11 K, above the 5 to 8 K target.\n\nWHAT IT MEANS FOR YOU:\nThe system is tight and dry, but the expansion valve needs a small adjustment before we sign the sheet.\n\nOUR PLAN:\n1. Adjust the valve tomorrow at 09:00.\n2. Record the superheat again, sign the commissioning sheet and fix the F-gas label.\n\nThe cold room will be at +4 °C by: Wednesday, 12:00\n\nKind regards,\nKostas Raptis, CoolTech Services",
                   "template": "COMMISSIONING STATUS\nCold room CR-2\n\nDear Mr Petridis,\n\nWe started the evacuation and commissioning of your new cold room today.\n\nWHAT WE FOUND:\n• Vacuum 10 minutes after isolation: ___ microns (limit: 500 microns)\n• Leak found at: _______________\n• Refrigerant cylinder standing: _______________\n• Unit mounting: _______________\n\nWHAT IT MEANS FOR YOU:\nWe cannot charge the system until _______________.\n\nOUR PLAN:\n1. Make the joint again and repeat the evacuation on: _______________\n2. Charge ___ kg of R-448A as _______________\n3. Fit anti-vibration mounts under the unit\n4. Complete the commissioning sheet and fix the F-gas label\n\nThe cold room will be at +2 °C by: _______________\n\nKind regards,\n_______________\nCoolTech Services",
                   "answers": [
                     {
                       "num": {
                         "value": 920,
-                        "tol": 30
+                        "tol": 0
                       },
                       "unit": "microns",
                       "hint": {
@@ -11559,12 +11572,19 @@ const SCENARIOS_DATA = {
                           "upright",
                           "vertical",
                           "on its base",
-                          "standing up"
+                          "standing up",
+                          "base down",
+                          "valve up",
+                          "valve on top",
+                          "top pointing up"
                         ],
                         "el": [
                           "ορθι",
                           "καθετ",
-                          "στη βαση"
+                          "στη βαση",
+                          "βάση κάτω",
+                          "βάνα πάνω",
+                          "με την κορυφή προς τα πάνω"
                         ]
                       },
                       "hint": {
@@ -11582,7 +11602,9 @@ const SCENARIOS_DATA = {
                           "straight",
                           "bolted",
                           "without mounts",
-                          "on concrete"
+                          "on concrete",
+                          "no rubber pads",
+                          "no pads"
                         ],
                         "el": [
                           "ακαμπτ",
@@ -11590,7 +11612,9 @@ const SCENARIOS_DATA = {
                           "κατευθειαν",
                           "απευθειας",
                           "βιδωμεν",
-                          "στο τσιμεντο"
+                          "στο τσιμεντο",
+                          "χωρίς λαστιχένια πέλματα",
+                          "δεν έχει πέλματα"
                         ]
                       },
                       "hint": {

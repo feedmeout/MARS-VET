@@ -124,7 +124,7 @@
                     gloss: { en: 'forming small pockets of gas inside a liquid', el: 'βγάζει μικρές φυσαλίδες αερίου μέσα σε υγρό' },
                     pre: { en: 'The leak-detection spray on tee J4 is ', el: 'Το σπρέι ανίχνευσης διαρροών στο ταφ J4 ' },
                     post: { en: ' steadily on the liquid line.', el: ' συνεχώς πάνω στη γραμμή υγρού.' },
-                    hint: { en: 'Gas escaping through a soapy film makes it ___.', el: 'Το αέριο που διαφεύγει μέσα από σαπουνάδα την κάνει να ___.' },
+                    hint: { en: 'Gas escapes, so the soapy film is ___.', el: 'Το αέριο που διαφεύγει μέσα από σαπουνάδα την κάνει να ___.' },
                     options: [
                         { word: { en: 'bubbling', el: 'αφρίζει' }, ok: true },
                         { word: { en: 'sweating', el: 'ιδρώνει' }, ok: false, why: { en: 'a sweating pipe collects water drops from damp air — but the pipes are not cold.', el: 'το «ιδρώνει» σημαίνει μαζεύει σταγόνες νερού από τον υγρό αέρα — όμως οι σωλήνες δεν είναι κρύοι.' } },
