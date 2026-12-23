@@ -74,6 +74,7 @@
         customs: readCache(),   // custom subject docs (never the builtins)
         loaded: false,          // true once a live Firestore load succeeded
         loadPromise: null,
+        changedDuringLoad: null,
         listeners: new Set()
     };
 
@@ -138,16 +139,22 @@
     function load() {
         if (STATE.loadPromise) return STATE.loadPromise;
         if (!firestoreReady()) return Promise.resolve(list({ includeInactive: true }));
+        var changed = STATE.changedDuringLoad = new Set();
         STATE.loadPromise = firebase.firestore().collection('subjects').get()
             .then(function (snap) {
-                var customs = [];
+                // Local confirmations take priority over an earlier read.
+                // An offline query can also omit subjects the device knows.
+                var cached = snap.metadata && snap.metadata.fromCache;
+                if (cached) STATE.customs.forEach(function (s) { changed.add(s.id); });
+                var customs = STATE.customs.filter(function (s) { return changed.has(s.id); });
                 snap.forEach(function (doc) {
+                    if (changed.has(doc.id)) return;
                     var data = doc.data() || {};
                     data.id = doc.id;
                     if (isValidSubject(data) && !isBuiltinId(data.id)) customs.push(data);
                 });
                 STATE.customs = customs;
-                STATE.loaded = true;
+                if (!cached) STATE.loaded = true;
                 writeCache(customs);
                 notify();
                 return list({ includeInactive: true });
@@ -156,7 +163,7 @@
                 console.warn('[SubjectsRegistry] load skipped:', err && err.message);
                 return list({ includeInactive: true });
             })
-            .finally(function () { STATE.loadPromise = null; });
+            .finally(function () { STATE.loadPromise = null; STATE.changedDuringLoad = null; });
         return STATE.loadPromise;
     }
 
@@ -168,6 +175,7 @@
      */
     function upsertCached(subject) {
         if (!isValidSubject(subject) || isBuiltinId(subject.id)) return false;
+        if (STATE.changedDuringLoad) STATE.changedDuringLoad.add(subject.id);
         var idx = STATE.customs.findIndex(function (s) { return s.id === subject.id; });
         if (idx === -1) STATE.customs.push(subject);
         else STATE.customs[idx] = subject;
@@ -177,6 +185,7 @@
     }
 
     function removeCached(id) {
+        if (STATE.changedDuringLoad) STATE.changedDuringLoad.add(id);
         var before = STATE.customs.length;
         STATE.customs = STATE.customs.filter(function (s) { return s.id !== id; });
         if (STATE.customs.length !== before) {
