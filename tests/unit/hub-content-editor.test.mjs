@@ -1311,3 +1311,27 @@ test('opening a story moved to a new subject on another device removes the old s
     assert.equal(ctx.SCENARIOS_DATA.subject.scenarios.length, 0);
     assert.equal(ctx.subjectStories('newSubject')[0].name.en, 'Moved');
 });
+
+test('changing a reading twice checks the value the teacher just set, even when returning to the original', async () => {
+    for (const last of ['9°C', '6°C']) {
+        const ready = cooler();
+        const ed = await editor(ready, undefined, [ready]);
+        const { change, set } = roleCheck(ed);
+        change('recorder', '6°C', '8°C');
+        set(2, 'value', '8');
+        assert.equal(ed.field('edit-check-note-2').textContent, '');
+        ed.ctx.switchRoleInfoLocation(1);
+        ed.ctx.switchRoleInfoLocation(0);
+        const warning = change('recorder', '8°C', last);
+        assert.match(warning, /Actual temperature[\s\S]*still expects 8 °C/);
+        ed.ctx.mvConfirm = async msg => { ed.prompts.push(msg); return false; };
+        await ed.ctx.saveScenarioToFirebase();
+        assert.equal(ed.copy(), undefined);
+        assert.match(ed.prompts[0], /blank 3.*8 °C/);
+        set(2, 'value', last[0]);
+        assert.equal(ed.field('edit-check-note-2').textContent, '');
+        const saved = await ed.save();
+        assert.equal(saved.locations[0].writingTask.scaffolding.high.answers[2].num.value, Number(last[0]));
+        assert.equal(ed.prompts.length, 1);
+    }
+});

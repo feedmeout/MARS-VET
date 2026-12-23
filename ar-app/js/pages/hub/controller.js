@@ -15427,7 +15427,7 @@
             }
         }
 
-        function changedRoleTexts(loc, station) {
+        function changedRoleTexts(loc, station, whenCorrected) {
             const ready = hubReadyStories.get(currentEditScenario.id)?.locations?.find(l => l.id === loc.id);
             const changes = [];
             for (const role of ['navigator', 'narrator', 'recorder', 'critic']) {
@@ -15435,7 +15435,7 @@
                 const now = loc.content?.roleExclusiveInfo?.[role];
                 for (const lang of ['en', 'el']) {
                     const text = lang === 'en' && entered ? entered.value : now?.[lang] || '';
-                    for (const original of [editRoleOriginals.get(loc), ready?.content?.roleExclusiveInfo]) {
+                    for (const original of [editRoleOriginals.get(loc), ready?.content?.roleExclusiveInfo, whenCorrected]) {
                         const old = original?.[role]?.[lang];
                         if (old && old !== text) changes.push([old, text]);
                     }
@@ -15471,7 +15471,7 @@
                 const draft = editExpectedValues.get(spec);
                 const parts = spec.num ? { value: spec.num.value } : spec.range ? { min: spec.range.min, max: spec.range.max }
                     : { en: (spec.accept.en || []).join('\n'), el: (spec.accept.el || []).join('\n') };
-                const fields = { ...parts, ...draft };
+                const fields = { ...parts, ...draft?.fields };
                 const number = s => /^[+-]?\d+(?:[.,]\d+)?$/.test(String(s).trim()) ? Number(String(s).replace(',', '.')) : NaN;
                 const lines = s => s.split('\n').map(line => line.trim()).filter(Boolean);
                 const answer = spec.num ? { num: { ...spec.num, value: number(fields.value) } }
@@ -15479,7 +15479,8 @@
                     : { accept: { ...spec.accept, en: lines(fields.en), el: lines(fields.el) } };
                 const candidates = answer.num ? [answer.num.value] : answer.range ? [answer.range.min, answer.range.max]
                     : window.MARSVET_AnswerMatch.acceptAlternatives(answer);
-                const stale = candidates.filter(v => changes.some(([old, text]) => roleHasValue(old, v) && !roleHasValue(text, v)));
+                const compare = draft ? changedRoleTexts(loc, station, draft.roles) : changes;
+                const stale = candidates.filter(v => compare.some(([old, text]) => roleHasValue(old, v) && !roleHasValue(text, v)));
                 if (!stale.length && !draft) return;
                 const title = hubT('hub.ee.check.blank', 'Station {s}, blank {n} · {label}')
                     .replace('{s}', station + 1).replace('{n}', index + 1).replace('{label}', labels[index]);
@@ -15525,7 +15526,12 @@
         function updateEditExpected(index, part, value) {
             const loc = currentEditScenario.locations[currentRoleInfoLocationIndex];
             const spec = loc.writingTask.scaffolding.high.answers[index];
-            editExpectedValues.set(spec, { ...editExpectedValues.get(spec), [part]: value });
+            // The role can change again before Save.
+            saveCurrentRoleInfoToMemory();
+            editExpectedValues.set(spec, {
+                fields: { ...editExpectedValues.get(spec)?.fields, [part]: value },
+                roles: JSON.parse(JSON.stringify(loc.content.roleExclusiveInfo))
+            });
             const row = editRoleChecks(currentRoleInfoLocationIndex).find(r => r.index === index);
             document.getElementById('edit-check-note-' + index).textContent = row.error || row.warning;
         }
