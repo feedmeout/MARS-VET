@@ -230,7 +230,7 @@
                     hint: { en: 'It officially applies the yearly charge — the clause ___ it.', el: 'Επιβάλλει επίσημα την ετήσια χρέωση — η ρήτρα την ___.' },
                     options: [
                         { word: { en: 'imposes', el: 'επιβάλλει' }, ok: true },
-                        { word: { en: 'waives', el: 'παραιτείται' }, ok: false, why: { en: 'to waive a charge is to drop it — but the clause applies a €168k/yr charge.', el: 'το «παραιτείται» σημαίνει αίρει τη χρέωση — όμως η ρήτρα εφαρμόζει χρέωση €168k/έτος.' } },
+                        { word: { en: 'waives', el: 'καταργεί' }, ok: false, why: { en: 'to waive a charge is to drop it — but the clause applies a €168k/yr charge.', el: 'το «καταργεί» σημαίνει αίρει τη χρέωση — όμως η ρήτρα εφαρμόζει χρέωση €168k/έτος.' } },
                         { word: { en: 'refunds', el: 'επιστρέφει' }, ok: false, why: { en: 'to refund is to pay money back — but the clause charges €168k/yr.', el: 'το «επιστρέφει» σημαίνει δίνει πίσω χρήματα — όμως η ρήτρα χρεώνει €168k/έτος.' } }
                     ]
                 }

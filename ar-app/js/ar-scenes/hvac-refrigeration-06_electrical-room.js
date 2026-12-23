@@ -155,7 +155,7 @@
                     term: { en: 'recovers', el: 'ανακτά' },
                     gloss: { en: 'regains, gets back part of', el: 'ανακτά, κερδίζει πίσω ένα μέρος' },
                     pre: { en: 'The revised duct option ', el: 'Η αναθεωρημένη επιλογή αεραγωγού ' },
-                    post: { en: ' 85% of the design airflow, short of full flow.', el: ' το 85% της ροής σχεδιασμού, κάτω από το πλήρες.' },
+                    post: { en: ' 85% of the design airflow, short of full flow.', el: ' το 85% της ροής σχεδιασμού, κάτω από το 100%.' },
                     hint: { en: 'It regains 85% of the airflow — the option ___ it.', el: 'Κερδίζει πίσω το 85% της ροής — η επιλογή το ___.' },
                     options: [
                         { word: { en: 'recovers', el: 'ανακτά' }, ok: true },

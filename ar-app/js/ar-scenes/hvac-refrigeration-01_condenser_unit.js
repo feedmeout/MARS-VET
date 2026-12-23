@@ -187,7 +187,7 @@
                 judge: {
                     q: { en: 'Compressor load?', el: 'Φορτίο συμπιεστή;' },
                     opts: [
-                        { label: { en: 'Labouring', el: 'Καταπονημένος' }, ok: true },
+                        { label: { en: 'Labouring', el: 'Υψηλό' }, ok: true },
                         { label: { en: 'Normal', el: 'Κανονικό' }, ok: false, why: { en: '“Normal” would mean a steady, even load — but the compressor is under a heavy load.', el: 'το «Κανονικό» θα σήμαινε σταθερό, ομαλό φορτίο — όμως ο συμπιεστής δουλεύει με κόπο κάτω από βαρύ φορτίο.' } }
                     ]
                 },

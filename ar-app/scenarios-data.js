@@ -3757,12 +3757,12 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
                     {"accept":{"en":["closed","store closed","closing"],"el":["εκλεισε","κλειστ","κλεισιμο"]},"hint":{"en":"What happened at the store at 10:00 PM according to the timeline?","el":"Τι έγινε στο κατάστημα στις 10:00 μ.μ. σύμφωνα με το χρονολόγιο;"}},
                     {"accept":{"en":["alarm","high temp"],"el":["συναγερμ"]},"hint":{"en":"The timeline shows which event was triggered at 2:47 AM.","el":"Το χρονολόγιο δείχνει ποιο συμβάν ενεργοποιήθηκε στις 2:47 π.μ."}},
-                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυφ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
+                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
                     null,
                     null,
                     null,
                     null,
-                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε ψυκτικό"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
+                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
                     {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
                     {"accept":{"en":["compressor","machinery room","machine room","plant room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
@@ -4423,7 +4423,7 @@ const SCENARIOS_DATA = {
                 "el": "Ο πραγματογνώμονας Κώστας γνέφει. 'Ταιριάζει με τα στοιχεία — τα ξερά πηνία εξατμιστή σου λένε ότι το ψυκτικό σταμάτησε να κυκλοφορεί, κάτι που δείχνει κατευθείαν προς τον συμπιεστή. Πάμε να το επιβεβαιώσουμε στο μηχανοστάσιο· θέλω την ακριβή μορφή αστοχίας τεκμηριωμένη πριν γράψουμε λέξη στην απαίτηση.'"
               },
               "opt_power_failure": {
-                "en": "Adjuster Kostas frowns. 'Then why are the evaporator fans still humming when we walked in? If there had been a power cut, those would have been dead silent. Your hypothesis has to survive the evidence on site — that one does not.'",
+                "en": "Adjuster Kostas frowns. 'Then why were the evaporator fans still humming when we walked in? If there had been a power cut, those would have been dead silent. Your hypothesis has to survive the evidence on site — that one does not.'",
                 "el": "Ο πραγματογνώμονας Κώστας συνοφρυώνεται. 'Τότε γιατί οι ανεμιστήρες εξατμιστή ακόμα βούιζαν όταν μπήκαμε; Αν είχε γίνει διακοπή ρεύματος, θα ήταν εντελώς βουβοί. Η υπόθεσή σου πρέπει να αντέχει στα στοιχεία του χώρου — αυτή δεν αντέχει.'"
               },
               "opt_door_seal": {
@@ -4587,7 +4587,7 @@ const SCENARIOS_DATA = {
             },
             "type": "client",
             "description": {
-              "en": "A working professional who paid €1,800 for a new split AC installation. She feels the system has never cooled her apartment properly despite multiple calls to the company. She is lost trust in CoolTech and wants either a full refund or a proper solution.",
+              "en": "A working professional who paid €1,800 for a new split AC installation. She feels the system has never cooled her apartment properly despite multiple calls to the company. She has lost trust in CoolTech and wants either a full refund or a proper solution.",
               "el": "Μια εργαζόμενη επαγγελματίας που πλήρωσε 1.800 € για νέα εγκατάσταση split AC. Αισθάνεται ότι το σύστημα δεν έχει ψύξει ποτέ σωστά το διαμέρισμά της παρά τις πολλές κλήσεις στην εταιρεία. Έχει χάσει την εμπιστοσύνη της στη CoolTech και θέλει είτε πλήρη επιστροφή χρημάτων είτε μια σωστή λύση."
             },
             "personality": {
@@ -5914,7 +5914,7 @@ const SCENARIOS_DATA = {
                 "el": "Η διαμεσολαβήτρια Ειρήνη αναστενάζει. 'Η Σοφία φεύγει με μια επιταγή και το ίδιο ζεστό διαμέρισμα. Το επόμενο καλοκαίρι μας αφήνει κριτική ενός αστεριού και το λέει σε κάθε γείτονα. Η επιστροφή τακτοποιεί τα λογιστικά αλλά όχι το πρόβλημα — θα συνεχίσει να μισεί τη μονάδα που εγκαταστήσαμε.'"
               },
               "technical_upgrade": {
-                "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. Shared costs acknowledges our half of the fault, and the technical upgrade — extra capacity, zoning, whatever the assessment calls for — means her apartment finally cools. That is a resolution that holds up a year from now.'",
+                "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. Shared costs acknowledge our half of the fault, and the technical upgrade — extra capacity, zoning, whatever the assessment calls for — means her apartment finally cools. That is a resolution that holds up a year from now.'",
                 "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. 'Τώρα διορθώνουμε την πραγματική καταγγελία. Το μοιρασμένο κόστος αναγνωρίζει τη δική μας πλευρά του σφάλματος, και η τεχνική αναβάθμιση — επιπλέον ισχύς, ζωνοποίηση, ό,τι ζητά η αξιολόγηση — σημαίνει ότι το διαμέρισμά της επιτέλους ψύχεται. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.'"
               },
               "service_package": {
@@ -7382,7 +7382,7 @@ const SCENARIOS_DATA = {
             },
             "type": "technician",
             "description": {
-              "en": "15 years experience with CoolTech Services. Known for quick thinking under pressure. Faces a critical decision: attempt an immediate repair or wait for proper parts.",
+              "en": "15 years' experience with CoolTech Services. Known for quick thinking under pressure. Faces a critical decision: attempt an immediate repair or wait for proper parts.",
               "el": "15 χρόνια εμπειρίας στην CoolTech Services. Γνωστός για τη γρήγορη σκέψη υπό πίεση. Αντιμετωπίζει κρίσιμη απόφαση: άμεση επισκευή ή αναμονή για σωστά ανταλλακτικά."
             },
             "personality": {
@@ -7962,7 +7962,7 @@ const SCENARIOS_DATA = {
               {
                 "term": "capillary tube",
                 "cefr": "B2",
-                "definition": {"en": "Fixed restriction device used as simple expansion method", "el": "Σταθερή διάταξη περιορισμού που χρησιμοποιείται ως απλή μέθοδος εκτόνωσης"},
+                "definition": {"en": "Fixed restriction device used for simple expansion", "el": "Σταθερή διάταξη περιορισμού που χρησιμοποιείται ως απλή μέθοδος εκτόνωσης"},
                 "greekTranslation": "τριχοειδής σωλήνας"
               }
             ],
@@ -8584,7 +8584,7 @@ const SCENARIOS_DATA = {
             },
             "feedbackByOptionId": {
               "option-transparent": {
-                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period lets me write this up as a managed incident instead of a violation.'",
+                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period let me write this up as a managed incident instead of a violation.'",
                 "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το πινακάκι της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
               },
               "option-confident": {
@@ -8714,7 +8714,7 @@ const SCENARIOS_DATA = {
             },
             "type": "specialist",
             "description": {
-              "en": "Senior HVAC engineer from CoolTech Services with 12 years experience in data center cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
+              "en": "Senior HVAC engineer from CoolTech Services with 12 years' experience in data center cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
               "el": "Ανώτερος μηχανικός HVAC από την CoolTech Services με 12 χρόνια εμπειρίας σε ψύξη κέντρων δεδομένων. Υπεύθυνος για την εγκατάσταση συστήματος ψύξης ακριβείας. Μεθοδικός και προσανατολισμένος στη λεπτομέρεια."
             },
             "personality": {
@@ -8748,7 +8748,7 @@ const SCENARIOS_DATA = {
             },
             "type": "specialist",
             "description": {
-              "en": "Lead electrician from PowerGrid Systems, specializing in data center power distribution. 10 years experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
+              "en": "Lead electrician from PowerGrid Systems, specializing in data center power distribution. 10 years' experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
               "el": "Επικεφαλής ηλεκτρολόγος από την PowerGrid Systems, εξειδικευμένη σε διανομή ισχύος κέντρων δεδομένων. 10 χρόνια εμπειρίας. Μιλάει ευθέως και εκτιμά την αποδοτικότητα. Μερικές φορές συγκρούεται με άλλες ειδικότητες για το πρόγραμμα των εργασιών."
             },
             "personality": {
@@ -8761,7 +8761,7 @@ const SCENARIOS_DATA = {
             },
             "obstacle": {
               "en": "HVAC airflow requirements restrict the most efficient cable routing paths, forcing expensive rerouting that affects budget and timeline.",
-              "el": "Οι απαιτήσεις ροής αέρα HVAC περιορίζουν τις πιο αποδοτικές διαδρομές καλωδίων, αναγκάζοντας ακριβή αναδρομολόγηση που επηρεάζει τον προϋπολογισμό και το χρονοδιάγραμμα."
+              "el": "Οι απαιτήσεις ροής αέρα HVAC περιορίζουν τις πιο αποδοτικές διαδρομές καλωδίων, επιβάλλοντας ακριβή αναδρομολόγηση που επηρεάζει τον προϋπολογισμό και το χρονοδιάγραμμα."
             },
             "keyInfo": {
               "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m of cable, but requires coordination with fire suppression systems.",
@@ -9876,7 +9876,7 @@ const SCENARIOS_DATA = {
               },
               "ceiling-plenum-route": {
                 "en": "Project manager Christos frowns at the schedule. 'Twelve extra metres is nothing, but the fire suppression team needs a design review and we do not have a slot for that this week. Good solution, wrong moment — we would burn our contingency on waiting for approvals. Pitch it if we can afford the float.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
+                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα δεν είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
               },
               "split-cable-routes": {
                 "en": "Project manager Christos weighs it up. 'Splitting the runs compromises both systems a little — the CRAC loses a couple of percent on cooling efficiency and Maria's crew manages two routes instead of one. It works, but it is the answer you pick when neither of the clean options is feasible, not on day one.'",
@@ -9947,7 +9947,7 @@ const SCENARIOS_DATA = {
               },
               "hybrid-approach": {
                 "en": "Client technical director Ioanna considers the number. 'Eighteen thousand to split the difference means we are paying for half a reroute and still committing to monitoring on the protected section. You are buying the cost of both solutions and the benefits of neither in full. Pick a lane.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σκέφτεται τον αριθμό. «Δεκαοκτώ χιλιάδες για να μοιράσουμε τη διαφορά σημαίνει ότι πληρώνουμε για μισή αναδρομολόγηση και ταυτόχρονα δεσμευόμαστε σε παρακολούθηση στο προστατευμένο τμήμα. Αγοράζεις το κόστος και των δύο λύσεων και τα οφέλη καμιάς πλήρως. Επίλεξε κατεύθυνση.»"
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σκέφτεται τον αριθμό. «Δεκαοκτώ χιλιάδες για να μοιράσουμε τη διαφορά σημαίνει ότι πληρώνουμε για μισή αναδρομολόγηση και ταυτόχρονα δεσμευόμαστε σε παρακολούθηση στο προστατευμένο τμήμα. Πληρώνεις και τις δύο λύσεις, αλλά δεν ωφελείσαι πλήρως από καμία. Επίλεξε κατεύθυνση.»"
               }
             }
           },
@@ -10504,8 +10504,8 @@ const SCENARIOS_DATA = {
                 {
                   "id": "x1_unsupported_span",
                   "label": {
-                    "en": "3 m span with no pipe clips",
-                    "el": "Άνοιγμα 3 m χωρίς στηρίγματα"
+                    "en": "4.5 m span with no pipe clips",
+                    "el": "Άνοιγμα 4,5 m χωρίς στηρίγματα"
                   },
                   "observationPrompt": {
                     "en": "Follow the run along the wall. Mark the section where the pipes have no support.",
@@ -10524,8 +10524,8 @@ const SCENARIOS_DATA = {
                     "critic"
                   ],
                   "expectedDiagnosis": {
-                    "en": "Two clips shown on drawing M-03 were never fitted. The 3 m unsupported span strains the joints and will vibrate when the system runs.",
-                    "el": "Δύο στηρίγματα του σχεδίου M-03 δεν τοποθετήθηκαν ποτέ. Το άνοιγμα 3 m χωρίς στήριξη καταπονεί τις συνδέσεις και θα έχει κραδασμούς όταν λειτουργεί το σύστημα."
+                    "en": "Two clips shown on drawing M-03 were never fitted. The 4.5 m unsupported span strains the joints and will vibrate when the system runs.",
+                    "el": "Δύο στηρίγματα του σχεδίου M-03 δεν τοποθετήθηκαν ποτέ. Το άνοιγμα 4,5 m χωρίς στήριξη καταπονεί τις συνδέσεις και θα έχει κραδασμούς όταν λειτουργεί το σύστημα."
                   },
                   "reportFieldKey": "pipe_supports",
                   "required": true,
@@ -10902,9 +10902,7 @@ const SCENARIOS_DATA = {
                     {
                       "accept": {
                         "en": [
-                          "oxidised",
-                          "oxidized",
-                          "oxide",
+                          "oxid",
                           "scale",
                           "black",
                           "discoloured",
@@ -10953,8 +10951,8 @@ const SCENARIOS_DATA = {
                         ]
                       },
                       "hint": {
-                        "en": "Count the clips against drawing M-03: is the run supported every 1.5 m?",
-                        "el": "Μετρήστε τα στηρίγματα με βάση το σχέδιο M-03: στηρίζεται το δίκτυο ανά 1,5 m;"
+                        "en": "Look at the long span between two clips: is the run supported every 1.5 m, as on drawing M-03?",
+                        "el": "Δείτε το μεγάλο άνοιγμα ανάμεσα σε δύο στηρίγματα: στηρίζεται το δίκτυο ανά 1,5 m, όπως στο σχέδιο M-03;"
                       }
                     },
                     {
@@ -11244,8 +11242,8 @@ const SCENARIOS_DATA = {
                     "el": "Ελλιπές φύλλο θέσης σε λειτουργία"
                   },
                   "observationPrompt": {
-                    "en": "Read the commissioning sheet on the wall. Mark it and note which fields are still empty.",
-                    "el": "Διαβάστε το φύλλο θέσης σε λειτουργία στον τοίχο. Σημειώστε το και καταγράψτε ποια πεδία είναι ακόμη κενά."
+                    "en": "Read the commissioning sheet on the wall. Mark it and note how many fields are still empty.",
+                    "el": "Διαβάστε το φύλλο θέσης σε λειτουργία στον τοίχο. Σημειώστε το και καταγράψτε πόσα πεδία είναι ακόμη κενά."
                   },
                   "position": {
                     "x": -1.1,
@@ -15206,7 +15204,7 @@ const SCENARIOS_DATA = {
                     null,
                     null,
                     {"accept":{"en":["aegean finance","finance group","conference client","client","Kanellou"],"el":["aegean finance","πελατ","ομιλος"]},"hint":{"en":"Which client organisation booked the conference? Check the contract record.","el":"Ποιος πελάτης έκανε την κράτηση του συνεδρίου; Δείτε το αρχείο συμβολαίου."}},
-                    {"accept":{"en":["projector","coffee","heat","technology","wi-fi","wifi","food","28°C"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
+                    {"accept":{"en":["projector","coffee","heat","hot","technology","wi-fi","wifi","food","28°C"],"el":["προβολε","καφ","ζεστ","τεχνολογ","wi-fi","φαγητ"]},"hint":{"en":"The complaint lists several failures — technology, food service, room climate.","el":"Το παράπονο απαριθμεί αρκετές αστοχίες — τεχνολογία, εστίαση, θερμοκρασία αίθουσας."}},
                     null,
                     {"accept":{"en":["contract","18,500","18.500","18500","booking","premium"],"el":["συμβολαι","18.500","18,500","18500","κρατησ"]},"hint":{"en":"Record 1: what the client was promised, at what price — check the booking record.","el":"Αρχείο 1: τι υποσχέθηκαν στον πελάτη και σε ποια τιμή — δείτε το αρχείο κράτησης."}},
                     {"accept":{"en":["shift report","coffee","45","f&b","food","10:45","10.45"],"el":["βαρδι","καφ","45","εστιασ","10:45","10.45"]},"hint":{"en":"Record 2: what does the F&B shift report show about the morning service?","el":"Αρχείο 2: τι δείχνει η αναφορά βάρδιας εστίασης για το πρωινό σέρβις;"}},
@@ -15215,7 +15213,7 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","10:45","10.45","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","09:15","9:15","σε κληση","εφεδρ"]},"hint":{"en":"State another concrete verified fact from a different record.","el":"Καταγράψτε άλλο ένα συγκεκριμένο επιβεβαιωμένο γεγονός από διαφορετικό αρχείο."}},
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","09:15","9:15","backup","satisfaction","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","εφεδρικ","ικανοποιησ","σε κληση","εφεδρ"]},"hint":{"en":"A third verified fact — every role holds a different record.","el":"Ένα τρίτο επιβεβαιωμένο γεγονός — κάθε ρόλος κρατά διαφορετικό αρχείο."}},
                     {"accept":{"en":["coffee","projector","28","2.1","2,1","45","av","wi-fi","wifi","staff","unaware","substitut","on-call","on call"],"el":["καφ","προβολε","28","2,1","2.1","45","τεχνικ","wi-fi","προσωπικ","αντικαταστασ","σε κληση","εφεδρ"]},"hint":{"en":"A fourth verified fact — did every role contribute one?","el":"Ένα τέταρτο επιβεβαιωμένο γεγονός — συνεισέφερε κάθε ρόλος από ένα;"}},
-                    {"accept":{"en":["projector","coffee","heat","temperature","technology","food","confirmed","28°C","Wi-Fi"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
+                    {"accept":{"en":["projector","coffee","heat","hot","temperature","technology","food","confirmed","28°C","Wi-Fi"],"el":["προβολε","καφ","ζεστ","θερμοκρασ","τεχνολογ","φαγητ","επιβεβαιω"]},"hint":{"en":"Which of the client's complaints do the records directly confirm?","el":"Ποια από τα παράπονα του πελάτη επιβεβαιώνουν άμεσα τα αρχεία;"}},
                     {"accept":{"en":["staff","unaware","wi-fi","wifi","briefing","schedule"],"el":["προσωπικ","δεν γνωριζ","wi-fi","ενημερωσ","προγραμμα"]},"hint":{"en":"One complaint is not yet explained by the records — which one?","el":"Ένα παράπονο δεν εξηγείται ακόμη από τα αρχεία — ποιο;"}},
                     {"accept":{"en":["communication","handover","late","order","coordination","preparation","wrong mailbox"],"el":["επικοινων","παραδοση βαρδιας","καθυστερ","παραγγελ","συντονισμ","προετοιμασ","λάθος θυρίδα"]},"hint":{"en":"Look at what the failures have in common — how did instructions travel between departments?","el":"Δείτε τι κοινό έχουν οι αστοχίες — πώς μεταφέρονταν οι οδηγίες μεταξύ των τμημάτων;"}},
                     {"accept":{"en":["elena","coordinator","banquet","operations","technician","kitchen"],"el":["ελενα","συντονιστ","banquet","κουζιν","τεχνικ","επιχειρησ"]},"hint":{"en":"Who was closest to the failures and should be interviewed next?","el":"Ποιος ήταν πιο κοντά στις αστοχίες και πρέπει να κληθεί στη συνέχεια για συνέντευξη;"}},
@@ -15413,8 +15411,8 @@ const SCENARIOS_DATA = {
                   "term": "formal complaint",
                   "cefr": "B1",
                   "definition": {
-                    "en": "A written and official statement of dissatisfaction filed with management by a guest.",
-                    "el": "Επίσημη γραπτή δήλωση δυσαρέσκειας που υποβάλλει ένας φιλοξενούμενος στη διοίκηση."
+                    "en": "An official statement of dissatisfaction that a guest makes to management.",
+                    "el": "Επίσημη δήλωση δυσαρέσκειας που κάνει ένας πελάτης στη διοίκηση."
                   },
                   "example": "Use \"formal complaint\" in a professional hospitality context."
                 },
@@ -15628,11 +15626,11 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","chairs","setup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","καρεκλ","προετοιμασ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 1, in time order — start with what was already wrong before 09:00.","el":"Αστοχία 1, με χρονική σειρά — ξεκινήστε με ό,τι ήταν ήδη λάθος πριν τις 09:00."}},
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","09:15","9:15","10:45","10.45","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","09:15","9:15","δικτυο επισκεπτ"]},"hint":{"en":"Failure 2 — what broke down next, and at what time?","el":"Αστοχία 2 — τι απέτυχε στη συνέχεια, και ποια ώρα;"}},
                     {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","backup","ssid","guest network","mbps"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","εφεδρικ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 3 — check the records the other roles hold.","el":"Αστοχία 3 — δείτε τα αρχεία που κρατούν οι άλλοι ρόλοι."}},
-                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps","frozen imported shrimp","logged the complaints as general feedback"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
-                    {"accept":{"en":["budget","30","staff","cut","under-resourc","resources"],"el":["προυπολογισμ","περικοπ","30","προσωπικ","πορους"]},"hint":{"en":"A management decision six weeks earlier sits behind most failures — check the confidential documents.","el":"Μια διοικητική απόφαση έξι εβδομάδες νωρίτερα κρύβεται πίσω από τις περισσότερες αστοχίες — δείτε τα εμπιστευτικά έγγραφα."}},
-                    {"accept":{"en":["handover","briefing","email","dismissed","mailbox","no answer","told no one"],"el":["παραδοσ","ενημερωσ","email","αγνοηθηκ","απορριφθηκ","γραμματοκιβωτ","λάθος θυρίδα"]},"hint":{"en":"How did messages between departments actually fail? One paper ended up in the wrong place.","el":"Πώς ακριβώς απέτυχαν τα μηνύματα μεταξύ τμημάτων; Ένα χαρτί κατέληξε σε λάθος θέση."}},
-                    {"accept":{"en":["setup order","order","escalation","procedure","log","process","system"],"el":["παραγγελ","κλιμακωσ","διαδικασ","καταγραφ","συστημα","εντολή στησίματος"]},"hint":{"en":"Which step delayed the setup order for the banquet team?","el":"Ποιο βήμα καθυστέρησε την εντολή στησίματος για το τμήμα δεξιώσεων;"}},
-                    {"accept":{"en":["budget","30","briefing","briefed","staff","handover"],"el":["περικοπ","30","ενημερωσ","προσωπικ","παραδοσ","δεν ενημερώθηκε ποτέ"]},"hint":{"en":"The front desk knew nothing about the conference — why? And how was the events team resourced?","el":"Η ρεσεψιόν δεν γνώριζε τίποτα για το συνέδριο — γιατί; Και με τι πόρους δούλευε το τμήμα εκδηλώσεων;"}},
+                    {"accept":{"en":["coffee","projector","wi-fi","wifi","breakout","athena","heating","air conditioning","staff","briefing","ssid","guest network","mbps","shrimp","general feedback"],"el":["καφ","προβολε","wi-fi","αιθουσ","athena","θερμανσ","κλιματισμ","προσωπικ","ενημερωσ","δικτυο επισκεπτ","γαριδ","γενικα σχολια"]},"hint":{"en":"Failure 4 — four different departments each failed once.","el":"Αστοχία 4 — τέσσερα διαφορετικά τμήματα απέτυχαν από μία φορά."}},
+                    {"accept":{"en":["budget","30","staff","cut","cuts","under-resourc","resources"],"el":["προυπολογισμ","περικοπ","30","προσωπικ","πορους"]},"hint":{"en":"A management decision six weeks earlier sits behind most failures — check the confidential documents.","el":"Μια διοικητική απόφαση έξι εβδομάδες νωρίτερα κρύβεται πίσω από τις περισσότερες αστοχίες — δείτε τα εμπιστευτικά έγγραφα."}},
+                    {"accept":{"en":["handover","briefing","email","dismissed","mailbox","no answer","told no one"],"el":["παραδοσ","ενημερωσ","email","αγνοηθηκ","απορριφθηκ","γραμματοκιβωτ","θυριδ"]},"hint":{"en":"How did messages between departments actually fail? One paper ended up in the wrong place.","el":"Πώς ακριβώς απέτυχαν τα μηνύματα μεταξύ τμημάτων; Ένα χαρτί κατέληξε σε λάθος θέση."}},
+                    {"accept":{"en":["setup order","order","escalation","procedure","log","process","system"],"el":["παραγγελ","κλιμακωσ","διαδικασ","καταγραφ","συστημα","στησιμ"]},"hint":{"en":"Which step delayed the setup order for the banquet team?","el":"Ποιο βήμα καθυστέρησε την εντολή στησίματος για το τμήμα δεξιώσεων;"}},
+                    {"accept":{"en":["budget","30","briefing","briefed","staff","handover"],"el":["περικοπ","30","ενημερωσ","προσωπικ","παραδοσ","δεν ενημερωθηκ"]},"hint":{"en":"The front desk knew nothing about the conference — why? And how was the events team resourced?","el":"Η ρεσεψιόν δεν γνώριζε τίποτα για το συνέδριο — γιατί; Και με τι πόρους δούλευε το τμήμα εκδηλώσεων;"}},
                     {"accept":{"en":["handover","briefing","communication","silo","not informed","never briefed"],"el":["παραδοσ","ενημερωσ","επικοινων","δεν ενημερωθηκ"]},"hint":{"en":"What single gap kept each department from seeing the whole picture?","el":"Ποιο κενό εμπόδιζε κάθε τμήμα να δει τη συνολική εικόνα;"}},
                     {"accept":{"en":["elena","warning","dismissed","operations manager","email","under-resourc"],"el":["ελενα","προειδοποιησ","απορριφθηκ","αγνοηθηκ","email"]},"hint":{"en":"Someone warned management in writing before the event — who, and what happened to the warning?","el":"Κάποιος προειδοποίησε γραπτώς τη διοίκηση πριν την εκδήλωση — ποιος, και τι απέγινε η προειδοποίηση;"}},
                     null,
@@ -17081,9 +17079,9 @@ const SCENARIOS_DATA = {
                     {"accept":{"en":["note","safe","technical assistance","cctv","keycard","key card","11:15","11:20","footage","call","lobby","excursion","sailing","combination","camera","lift","11:12","cam-09","firmware","technical dep"],"el":["σημειωμα","χρηματοκιβωτ","τεχνικη βοηθεια","cctv","καρτ","11:15","11:20","κληση","βιντεο","εκδρομ","συνδυασμ","καμερ","ασανσερ","11:12","cam-09","firmware"]},"hint":{"en":"Key evidence 4 — what finally opened, and what was inside?","el":"Βασικό στοιχείο 4 — τι άνοιξε τελικά, και τι υπήρχε μέσα;"}},
                     null,
                     {"accept":{"en":["baxter","husband","safe","mr","James"],"el":["baxter","συζυγος","χρηματοκιβωτ","ο κυριος"]},"hint":{"en":"Follow the new safe combination — who set it, and why did that person move the items?","el":"Ακολουθήστε τον νέο συνδυασμό του χρηματοκιβωτίου — ποιος τον όρισε, και γιατί μετακίνησε τα αντικείμενα;"}},
-                    {"accept":{"en":["note","signal","phone","message","excursion","receptionist","told nobody","call","under the activity schedule"],"el":["σημειωμα","σημα","τηλεφων","μηνυμα","εκδρομ","υποδοχ","ρεσεψιον","σε κανεναν","κάτω από το πρόγραμμα δραστηριοτήτων"]},"hint":{"en":"Two messages never reached the wife — one written, one by phone. What blocked each?","el":"Δύο μηνύματα δεν έφτασαν ποτέ στη σύζυγο — ένα γραπτό, ένα τηλεφωνικό. Τι εμπόδισε το καθένα;"}},
+                    {"accept":{"en":["note","signal","phone","message","excursion","receptionist","told nobody","call","schedule"],"el":["σημειωμα","σημα","τηλεφων","μηνυμα","εκδρομ","υποδοχ","ρεσεψιον","σε κανεναν","προγραμμα"]},"hint":{"en":"Two messages never reached the wife — one written, one by phone. What blocked each?","el":"Δύο μηνύματα δεν έφτασαν ποτέ στη σύζυγο — ένα γραπτό, ένα τηλεφωνικό. Τι εμπόδισε το καθένα;"}},
                     {"accept":{"en":["no theft","not at fault","no fault","no","innocent","not responsible","partly","partial"],"el":["οχι","δεν ευθυνεται","καμια κλοπη","δεν εφταιγε","αθω","εν μερει","μερικως"]},"hint":{"en":"The final security review reaches a clear answer — support it with the evidence.","el":"Ο τελικός έλεγχος ασφαλείας καταλήγει σε σαφή απάντηση — στηρίξτε τη με τα στοιχεία."}},
-                    {"accept":{"en":["safe","husband","misunderstanding","no theft","note"],"el":["χρηματοκιβωτ","συζυγ","παρεξηγησ","κλοπη","σημειωμα"]},"hint":{"en":"What was the guest told about where the items had been all along?","el":"Τι ειπώθηκε στην πελάτισσα για το πού βρίσκονταν τα αντικείμενα όλη την ώρα;"}},
+                    {"accept":{"en":["safe","husband","misunderstanding","no theft","note"],"el":["χρηματοκιβωτ","συζυγ","παρεξηγησ","καμια κλοπη","δεν εγινε κλοπη","δεν υπηρξε κλοπη","σημειωμα"]},"hint":{"en":"What was the guest told about where the items had been all along?","el":"Τι ειπώθηκε στην πελάτισσα για το πού βρίσκονταν τα αντικείμενα όλη την ώρα;"}},
                     null,
                     null,
                     null,
@@ -18047,11 +18045,11 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["active","dropping","volume","slowing","good order","summer session","still on summer","not rolled","Summer system live"],"el":["ενεργ","μειων","πεφτ","καλη","καλοκαιρ","καλοκ.","θεριν"]},"hint":{"en":"The department panel summarises the system state and the booking volume trend.","el":"Ο πίνακας τμήματος συνοψίζει την κατάσταση του συστήματος και την τάση των κρατήσεων."}},
+                    {"accept":{"en":["active","dropping","volume","slowing","good order","summer session","still on summer","not rolled","summer system","drop"],"el":["ενεργ","μειων","μειωθ","πεφτ","καλη","καλοκαιρ","καλοκ.","θεριν"]},"hint":{"en":"The department panel summarises the system state and the booking volume trend.","el":"Ο πίνακας τμήματος συνοψίζει την κατάσταση του συστήματος και την τάση των κρατήσεων."}},
                     {"accept":{"en":["loyalty","vip","training","arrivals"],"el":["πιστοτητ","vip","loyalty","εκπαιδευσ","αφιξε"]},"hint":{"en":"Which guest records are flagged as ready to hand to the winter crew?","el":"Ποια αρχεία πελατών επισημαίνονται ως έτοιμα για παράδοση στη χειμερινή ομάδα;"}},
                     {"accept":{"en":["wedding","18 october","october 18","retreat","loyalty","45","14","corp","free suite upgrade"],"el":["γαμ","18 οκτωβριου","retreat","εταιρικ","45","14","εταιρ","δωρεάν αναβάθμιση σε σουίτα"]},"hint":{"en":"Two group bookings and a set of unresolved member issues sit in the system — name one.","el":"Δύο ομαδικές κρατήσεις και μια σειρά ανεπίλυτων θεμάτων μελών βρίσκονται στο σύστημα — αναφέρετε ένα."}},
-                    {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor","Nikos must sign"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ","Νίκος πρέπει να υπογράψει"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβάσεις, εκπαίδευση, επιστροφές;"}},
-                    {"accept":{"en":["8,400","8.400","8400","invoice","florist","transfer","4,700","2,500","1,200"],"el":["8.400","8,400","8400","τιμολογι","ανθοπωλ","4.700","2.500","1.200"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
+                    {"accept":{"en":["contract","training","complaint","uniform","staff","three","3 of","auditor","nikos","sign"],"el":["συμβολαι","εκπαιδευσ","παραπον","στολ","προσωπικ","τρεις","νυχτεριν","συμβασ","νικο","υπογρα"]},"hint":{"en":"What staffing gaps does the handover documentation show — contracts, training, returns?","el":"Ποια κενά προσωπικού δείχνει η τεκμηρίωση παράδοσης — συμβάσεις, εκπαίδευση, επιστροφές;"}},
+                    {"accept":{"en":["4,700","4.700","4700","invoice","transfer"],"el":["4.700","4,700","4700","τιμολογι","μεταφορ"]},"hint":{"en":"Which invoice is disputed, and for how much?","el":"Ποιο τιμολόγιο αμφισβητείται και για πόσα;"}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"Pick a hard date from the records — wedding or retreat.","el":"Διαλέξτε μια δεσμευτική ημερομηνία από τα αρχεία — γάμος ή εταιρικό ταξίδι."}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","30/9","18/10","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A second dated obligation the winter team must not miss.","el":"Μια δεύτερη χρονολογημένη υποχρέωση που δεν πρέπει να χάσει η χειμερινή ομάδα."}},
                     {"accept":{"en":["30 september","september 30","18 october","october 18","15 november","1 november","15-17","30/9","18/10","mid-october","october","18 oct","15 nov","15–17","5 october","october 5","5/10","end of october","3 october","october 3","3 oct","3/10","30 Sept"],"el":["30 σεπτεμβριου","18 οκτωβριου","15 νοεμβριου","1 νοεμβριου","15-17","οκτωβρι","νοεμβρι","18 οκτ","15 νοε","15–17","5 οκτωβριου","τελος οκτωβριου","τελη οκτωβριου","3 οκτωβριου","3 οκτ"]},"hint":{"en":"A third dated obligation — check every role's records.","el":"Μια τρίτη χρονολογημένη υποχρέωση — δείτε τα αρχεία όλων των ρόλων."}},
@@ -18624,7 +18622,7 @@ const SCENARIOS_DATA = {
                 },
                 "consequence": {
                   "en": "While financially significant, this dispute can potentially be resolved through documentation review even after the summer manager leaves — other deadlines are more irreversible",
-                  "el": "Αν και σημαντικό οικονομικά, αυτή η διαφωνία μπορεί ενδεχομένως να επιλυθεί μέσω ελέγχου εγγράφων ακόμα και μετά την αναχώρηση του θερινού διευθυντή — άλλες προθεσμίες είναι λιγότερο αναστρέψιμες"
+                  "el": "Αν και σημαντική οικονομικά, αυτή η διαφωνία μπορεί ενδεχομένως να επιλυθεί μέσω ελέγχου εγγράφων ακόμα και μετά την αναχώρηση του θερινού διευθυντή — άλλες προθεσμίες είναι λιγότερο αναστρέψιμες"
                 },
                 "isOptimal": false
               }
@@ -19245,7 +19243,7 @@ const SCENARIOS_DATA = {
                   "term": "double-booking",
                   "cefr": "B1",
                   "definition": {
-                    "en": "A situation where a hotel reserves the same room to two different guests for the same dates.",
+                    "en": "A situation where a hotel reserves the same room for two different guests for the same dates.",
                     "el": "Περίπτωση κατά την οποία ένα δωμάτιο έχει κρατηθεί για δύο διαφορετικούς πελάτες στις ίδιες ημερομηνίες."
                   },
                   "example": "Use \"double-booking\" in a professional hospitality context."
@@ -19881,10 +19879,10 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","no lift","bad reviews"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","δεν έχει ασανσέρ"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
+                    {"accept":{"en":["partner","walk","2 rooms","two rooms","negative review","only 2","poseidon","2 of 3","short by","lift","elevator","bad reviews"],"el":["συνεργαζομεν","μεταφορ","2 δωματια","δυο δωματια","αρνητικ","poseidon","2 απο 3","ελλειμμα","ασανσερ"]},"hint":{"en":"Option A changed this evening — how many rooms can the partner hotel offer?","el":"Η Επιλογή Α άλλαξε απόψε — πόσα δωμάτια μπορεί να διαθέσει το συνεργαζόμενο ξενοδοχείο;"}},
                     {"accept":{"en":["upgrade","suite","displaced","corporate","22,000","22.000","3,400","3.400"],"el":["αναβαθμισ","σουιτ","μετακιν","μεταφερ","μεταφορ","εταιρικ","22.000","3.400"]},"hint":{"en":"Option B offers suites — at whose expense, and what contract is at risk?","el":"Η επιλογή Β δίνει σουίτες. Ποιοι ζημιώνονται και ποιο συμβόλαιο κινδυνεύει;"}},
                     {"accept":{"en":["villa","refund","30 min","30 λεπτ","12","booking","insurance","4,600","4.600"],"el":["βιλα","επιστροφ","30","12","booking","ασφαλ","4.600"]},"hint":{"en":"Option C's villa has a distance problem and a platform-policy problem — name one.","el":"Η βίλα της Επιλογής Γ έχει πρόβλημα απόστασης και πρόβλημα πολιτικής πλατφόρμας — αναφέρετε ένα."}},
-                    {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","cannot use stairs","€252"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","δεν ανεβαίνει σκάλες"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
+                    {"accept":{"en":["mobility","proposed","proposal","booking.com","instagram","15,000","15.000","anniversary","stairs","252"],"el":["κινητικ","προταση","booking","instagram","15.000","επετει","σκαλ","252"]},"hint":{"en":"A newly revealed personal fact changes the plan — check the guest-impact update.","el":"Ένα νέο προσωπικό στοιχείο αλλάζει το σχέδιο — δείτε την ενημέρωση επιπτώσεων πελατών."}},
                     {"accept":{"en":["insurance","only option a","option a","notification","1 kilometre","1 km","written","1km","4 stars"],"el":["ασφαλ","επιλογη α","ειδοποιησ","1 χιλιομετρ","1 χλμ","γραπτ","4 αστέρων"]},"hint":{"en":"What do the insurer and the regulations each require? The Critic holds both.","el":"Τι απαιτούν ο ασφαλιστής και οι κανονισμοί; Ο Κριτικός γνωρίζει και τα δύο."}},
                     {"accept":{"en":["viral","50,000","50.000","azure","journalist","competitor","news","35%"],"el":["viral","50.000","50,000","azure","δημοσιογραφ","ανταγωνιστ","ειδησε"]},"hint":{"en":"A competitor's recent incident changes the media stakes — what happened there?","el":"Ένα πρόσφατο περιστατικό ανταγωνιστή αλλάζει το διακύβευμα δημοσιότητας — τι συνέβη εκεί;"}},
                     null,
@@ -21099,8 +21097,8 @@ const SCENARIOS_DATA = {
                   "term": "exclusive use",
                   "cefr": "B2",
                   "definition": {
-                    "en": "The arrangement that the hotel and venue belong only to the festival during that time.",
-                    "el": "Η ρύθμιση σύμφωνα με την οποία το ξενοδοχείο και ο χώρος ανήκουν μόνο στο φεστιβάλ για εκείνο το διάστημα."
+                    "en": "An arrangement that lets only one group use a place during a set time.",
+                    "el": "Ρύθμιση που επιτρέπει μόνο σε μία ομάδα να χρησιμοποιεί έναν χώρο για ορισμένο διάστημα."
                   },
                   "example": "Use \"exclusive use\" in a professional hospitality context."
                 },
@@ -21319,8 +21317,8 @@ const SCENARIOS_DATA = {
                   "answers": [
                     null,
                     null,
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","VIP meet-and-greet"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","συνάντηση με τους VIP"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
-                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local","private dining room"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ","ιδιωτική τραπεζαρία"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","vip"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","vip"]},"hint":{"en":"Problem 1 and its agreed fix — start with the rooftop filming compromise.","el":"Πρόβλημα 1 και η συμφωνημένη λύση — ξεκινήστε από τον συμβιβασμό για τα γυρίσματα στην ταράτσα."}},
+                    {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","local","dining room"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","τοπικ","τραπεζαρι"]},"hint":{"en":"Problem 2 and its fix — how was the kitchen-capacity gap closed?","el":"Πρόβλημα 2 και η λύση του — πώς καλύφθηκε το κενό δυναμικότητας της κουζίνας;"}},
                     {"accept":{"en":["90 minutes","90","8 chefs","8","garden","satellite","induction","generator","entrance","shuttle","papadaki","separate","toast","staging","voucher"],"el":["90 λεπτ","90","8","κηπο","δορυφορικ","επαγωγικ","γεννητρι","εισοδο","λεωφορει","papadaki","παπαδακ","ξεχωριστ","προποσ","κουπον"]},"hint":{"en":"Problem 3 and its fix — power, permits or placement.","el":"Πρόβλημα 3 και η λύση του — ρεύμα, άδειες ή τοποθέτηση σημάτων."}},
                     {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","meet-and-greet","vip","entrance","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","vip","εισοδο","naxos"]},"hint":{"en":"Name a concession: who accepted less, and what did they receive in exchange?","el":"Κατονομάστε έναν συμβιβασμό: ποιος δέχτηκε λιγότερα, και τι έλαβε ως αντάλλαγμα;"}},
                     {"accept":{"en":["dupont","90","8","fontaine","olio","sponsor","gala","entrance","staging","influencer","day pass","naxos"],"el":["dupont","90","8","fontaine","olio","χορηγ","γκαλα","εισοδο","influencer","naxos"]},"hint":{"en":"A second trade-off — check the marketing team's compromise.","el":"Ένας δεύτερος συμβιβασμός — δείτε την πρόταση της ομάδας μάρκετινγκ."}},

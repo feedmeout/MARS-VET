@@ -151,7 +151,7 @@
                     gloss: { en: 'changed to a darker, unusual colour', el: 'πάρει σκούρο, σχεδόν μαύρο χρώμα' },
                     pre: { en: 'The copper around joint J7 is ', el: 'Ο χαλκός γύρω από τη συγκόλληση J7 έχει ' },
                     post: { en: ' and flaking, unlike the clean joints beside it.', el: ' και ξεφλουδίζει, σε αντίθεση με τις διπλανές.' },
-                    hint: { en: 'Bright copper elsewhere, dark copper at J7 — the joint is ___.', el: 'Λαμπερός χαλκός παντού, σκούρος στη J7 — ο χαλκός έχει ___.' },
+                    hint: { en: 'Bright copper elsewhere, dark copper at J7 — the joint is ___.', el: 'Λαμπερός χαλκός αλλού, σκούρος στη J7 — ο χαλκός έχει ___.' },
                     options: [
                         { word: { en: 'discoloured', el: 'μαυρίσει' }, ok: true },
                         { word: { en: 'dented', el: 'βουλιάξει' }, ok: false, why: { en: 'dented means pushed in by a knock — but the pipe at J7 is still round.', el: 'το «βουλιάξει» σημαίνει ότι πατήθηκε από χτύπημα — όμως ο σωλήνας στη J7 μένει στρογγυλός.' } },
@@ -159,24 +159,24 @@
                     ]
                 }
             },
-            // The 3 m span between the clips at 350 and 800 — a region read on the sag.
+            // The 4.5 m span between the clips at 350 and 800 — a region read on the sag.
             x1_unsupported_span: {
                 anim: 'mark', anchor: { x: 575, y: 262 }, status: 'beacon', order: 4,
-                mark: { w: 210, h: 40, text: { en: 'SPAN 3 M', el: 'ΑΝΟΙΓΜΑ 3 M' } }, ringOff: { x: 0, y: 92 },
-                reading: { en: 'SPAN 3 m', el: 'ΑΝΟΙΓΜΑ 3 m' },
-                observed: { en: 'no clips for 3 m', el: 'χωρίς στηρίγματα για 3 m' },
+                mark: { w: 210, h: 40, text: { en: 'SPAN 4.5 M', el: 'ΑΝΟΙΓΜΑ 4,5 M' } }, ringOff: { x: 0, y: 92 },
+                reading: { en: 'SPAN 4.5 m', el: 'ΑΝΟΙΓΜΑ 4,5 m' },
+                observed: { en: 'no clips for 4.5 m', el: 'χωρίς στηρίγματα για 4,5 m' },
                 expected: { en: 'clip every 1.5 m', el: 'στήριγμα ανά 1,5 m' },
                 judge: {
                     q: { en: 'Support of the pipe run between the clips?', el: 'Στήριξη του δικτύου ανάμεσα στα στηρίγματα;' },
                     opts: [
                         { label: { en: 'Unsupported', el: 'Χωρίς στήριξη' }, ok: true },
-                        { label: { en: 'Supported', el: 'Στηριγμένο' }, ok: false, why: { en: '“Supported” would mean clips every 1.5 m — but a 3 m span has none.', el: 'το «Στηριγμένο» θα σήμαινε στηρίγματα ανά 1,5 m — όμως ένα άνοιγμα 3 m δεν έχει κανένα.' } }
+                        { label: { en: 'Supported', el: 'Στηριγμένο' }, ok: false, why: { en: '“Supported” would mean clips every 1.5 m — but a 4.5 m span has none.', el: 'το «Στηριγμένο» θα σήμαινε στηρίγματα ανά 1,5 m — όμως ένα άνοιγμα 4,5 m δεν έχει κανένα.' } }
                     ]
                 },
                 note: {
                     term: { en: 'sagging', el: 'κάνουν κοιλιά' },
                     gloss: { en: 'bending down in the middle under their own weight', el: 'λυγίζουν προς τα κάτω στη μέση από το βάρος τους' },
-                    pre: { en: 'With no clips over 3 m, the pipes are ', el: 'Χωρίς στηρίγματα σε άνοιγμα 3 m, οι σωλήνες ' },
+                    pre: { en: 'With no clips over 4.5 m, the pipes are ', el: 'Χωρίς στηρίγματα σε άνοιγμα 4,5 m, οι σωλήνες ' },
                     post: { en: ' in the middle.', el: ' στη μέση.' },
                     hint: { en: 'Nothing holds the middle of the run up — the pipes are ___.', el: 'Τίποτα δεν κρατά τη μέση του δικτύου — οι σωλήνες ___.' },
                     options: [

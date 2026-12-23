@@ -3471,12 +3471,12 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {"accept":{"en":["-17","normal","last normal"],"el":["-17","κανονικ","φυσιολογικ"]},"hint":{"en":"The timeline placard shows what was logged at 9:45 PM.","el":"Η πινακίδα χρονολογίου δείχνει τι καταγράφηκε στις 9:45 μ.μ."}},
                     {"accept":{"en":["closed","store closed","closing"],"el":["εκλεισε","κλειστ","κλεισιμο"]},"hint":{"en":"What happened at the store at 10:00 PM according to the timeline?","el":"Τι έγινε στο κατάστημα στις 10:00 μ.μ. σύμφωνα με το χρονολόγιο;"}},
                     {"accept":{"en":["alarm","high temp"],"el":["συναγερμ"]},"hint":{"en":"The timeline shows which event was triggered at 2:47 AM.","el":"Το χρονολόγιο δείχνει ποιο συμβάν ενεργοποιήθηκε στις 2:47 π.μ."}},
-                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυφ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
+                    {"accept":{"en":["discovered","found","discovery"],"el":["ανακαλυ","εντοπισ","βρεθηκε","βρηκαν","βρήκε"]},"hint":{"en":"What happened at 6:00 AM according to the timeline evidence?","el":"Τι έγινε στις 6:00 π.μ. σύμφωνα με τα στοιχεία του χρονολογίου;"}},
                     null,
                     null,
                     null,
                     null,
-                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε ψυκτικό"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
+                    {"accept":{"en":["stopped","failed","no refrigerant","not running","quit","shut down","compressor failure"],"el":["σταματησ","χαλασ","επαψε","αστοχ","δεν λειτουργουσε","δεν κυκλοφορουσε","δεν έρεε"]},"hint":{"en":"Dry coils prove something about the refrigerant flow — what had the compressor done?","el":"Τα στεγνά πηνία αποδεικνύουν κάτι για τη ροή του ψυκτικού — τι είχε κάνει ο συμπιεστής;"}},
                     {"accept":{"en":["thaw","refreeze","refroze","refrozen","melted","partial","temperature cycling"],"el":["ξεπαγωσ","ξαναπαγωσ","λιωσ","ελιωσ","μερικ"]},"hint":{"en":"What does bulging packaging tell you about what happened to the ice cream before it was found?","el":"Τι δείχνει η φουσκωμένη συσκευασία για το τι έπαθε το παγωτό πριν βρεθεί;"}},
                     {"accept":{"en":["compressor","machinery room","machine room","plant room"],"el":["συμπιεστ","μηχανοστασ"]},"hint":{"en":"Where does senior engineer Dimitris suggest looking for the cause?","el":"Πού προτείνει ο ανώτερος μηχανικός Δημήτρης να αναζητήσετε την αιτία;"}}
                   ],
@@ -4137,7 +4137,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "el": "Ο πραγματογνώμονας Κώστας γνέφει. 'Ταιριάζει με τα στοιχεία — τα ξερά πηνία εξατμιστή σου λένε ότι το ψυκτικό σταμάτησε να κυκλοφορεί, κάτι που δείχνει κατευθείαν προς τον συμπιεστή. Πάμε να το επιβεβαιώσουμε στο μηχανοστάσιο· θέλω την ακριβή μορφή αστοχίας τεκμηριωμένη πριν γράψουμε λέξη στην απαίτηση.'"
               },
               "opt_power_failure": {
-                "en": "Adjuster Kostas frowns. 'Then why are the evaporator fans still humming when we walked in? If there had been a power cut, those would have been dead silent. Your hypothesis has to survive the evidence on site — that one does not.'",
+                "en": "Adjuster Kostas frowns. 'Then why were the evaporator fans still humming when we walked in? If there had been a power cut, those would have been dead silent. Your hypothesis has to survive the evidence on site — that one does not.'",
                 "el": "Ο πραγματογνώμονας Κώστας συνοφρυώνεται. 'Τότε γιατί οι ανεμιστήρες εξατμιστή ακόμα βούιζαν όταν μπήκαμε; Αν είχε γίνει διακοπή ρεύματος, θα ήταν εντελώς βουβοί. Η υπόθεσή σου πρέπει να αντέχει στα στοιχεία του χώρου — αυτή δεν αντέχει.'"
               },
               "opt_door_seal": {
@@ -4301,7 +4301,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "client",
             "description": {
-              "en": "A working professional who paid €1,800 for a new split AC installation. She feels the system has never cooled her apartment properly despite multiple calls to the company. She is lost trust in CoolTech and wants either a full refund or a proper solution.",
+              "en": "A working professional who paid €1,800 for a new split AC installation. She feels the system has never cooled her apartment properly despite multiple calls to the company. She has lost trust in CoolTech and wants either a full refund or a proper solution.",
               "el": "Μια εργαζόμενη επαγγελματίας που πλήρωσε 1.800 € για νέα εγκατάσταση split AC. Αισθάνεται ότι το σύστημα δεν έχει ψύξει ποτέ σωστά το διαμέρισμά της παρά τις πολλές κλήσεις στην εταιρεία. Έχει χάσει την εμπιστοσύνη της στη CoolTech και θέλει είτε πλήρη επιστροφή χρημάτων είτε μια σωστή λύση."
             },
             "personality": {
@@ -5628,7 +5628,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 "el": "Η διαμεσολαβήτρια Ειρήνη αναστενάζει. 'Η Σοφία φεύγει με μια επιταγή και το ίδιο ζεστό διαμέρισμα. Το επόμενο καλοκαίρι μας αφήνει κριτική ενός αστεριού και το λέει σε κάθε γείτονα. Η επιστροφή τακτοποιεί τα λογιστικά αλλά όχι το πρόβλημα — θα συνεχίσει να μισεί τη μονάδα που εγκαταστήσαμε.'"
               },
               "technical_upgrade": {
-                "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. Shared costs acknowledges our half of the fault, and the technical upgrade — extra capacity, zoning, whatever the assessment calls for — means her apartment finally cools. That is a resolution that holds up a year from now.'",
+                "en": "Mediator Eirini nods firmly. 'Now we are fixing the actual complaint. Shared costs acknowledge our half of the fault, and the technical upgrade — extra capacity, zoning, whatever the assessment calls for — means her apartment finally cools. That is a resolution that holds up a year from now.'",
                 "el": "Η διαμεσολαβήτρια Ειρήνη γνέφει αποφασιστικά. 'Τώρα διορθώνουμε την πραγματική καταγγελία. Το μοιρασμένο κόστος αναγνωρίζει τη δική μας πλευρά του σφάλματος, και η τεχνική αναβάθμιση — επιπλέον ισχύς, ζωνοποίηση, ό,τι ζητά η αξιολόγηση — σημαίνει ότι το διαμέρισμά της επιτέλους ψύχεται. Αυτή είναι λύση που κρατάει και έναν χρόνο μετά.'"
               },
               "service_package": {
@@ -7096,7 +7096,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "technician",
             "description": {
-              "en": "15 years experience with CoolTech Services. Known for quick thinking under pressure. Faces a critical decision: attempt an immediate repair or wait for proper parts.",
+              "en": "15 years' experience with CoolTech Services. Known for quick thinking under pressure. Faces a critical decision: attempt an immediate repair or wait for proper parts.",
               "el": "15 χρόνια εμπειρίας στην CoolTech Services. Γνωστός για τη γρήγορη σκέψη υπό πίεση. Αντιμετωπίζει κρίσιμη απόφαση: άμεση επισκευή ή αναμονή για σωστά ανταλλακτικά."
             },
             "personality": {
@@ -7676,7 +7676,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               {
                 "term": "capillary tube",
                 "cefr": "B2",
-                "definition": {"en": "Fixed restriction device used as simple expansion method", "el": "Σταθερή διάταξη περιορισμού που χρησιμοποιείται ως απλή μέθοδος εκτόνωσης"},
+                "definition": {"en": "Fixed restriction device used for simple expansion", "el": "Σταθερή διάταξη περιορισμού που χρησιμοποιείται ως απλή μέθοδος εκτόνωσης"},
                 "greekTranslation": "τριχοειδής σωλήνας"
               }
             ],
@@ -8298,7 +8298,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "feedbackByOptionId": {
               "option-transparent": {
-                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period lets me write this up as a managed incident instead of a violation.'",
+                "en": "Inspector Vasia lowers her clipboard slightly. 'I appreciate the straight answer. The repair's non-standard and I will note it, but an honest timeline on the replacement valve and a temperature log during the interim period let me write this up as a managed incident instead of a violation.'",
                 "el": "Η επιθεωρήτρια Βάσια κατεβάζει λίγο το πινακάκι της. «Εκτιμώ την ευθεία απάντηση. Η επισκευή δεν είναι η τυπική και θα το σημειώσω. Όμως με ένα ειλικρινές χρονοδιάγραμμα για τη νέα βαλβίδα και ένα ημερολόγιο θερμοκρασίας ως τότε, μπορώ να το γράψω ως διαχειρισμένο περιστατικό και όχι ως παράβαση.»"
               },
               "option-confident": {
@@ -8428,7 +8428,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "specialist",
             "description": {
-              "en": "Senior HVAC engineer from CoolTech Services with 12 years experience in data center cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
+              "en": "Senior HVAC engineer from CoolTech Services with 12 years' experience in data center cooling. Responsible for the precision cooling system installation. Methodical and detail-oriented.",
               "el": "Ανώτερος μηχανικός HVAC από την CoolTech Services με 12 χρόνια εμπειρίας σε ψύξη κέντρων δεδομένων. Υπεύθυνος για την εγκατάσταση συστήματος ψύξης ακριβείας. Μεθοδικός και προσανατολισμένος στη λεπτομέρεια."
             },
             "personality": {
@@ -8462,7 +8462,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "type": "specialist",
             "description": {
-              "en": "Lead electrician from PowerGrid Systems, specializing in data center power distribution. 10 years experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
+              "en": "Lead electrician from PowerGrid Systems, specializing in data center power distribution. 10 years' experience. Direct communicator who values efficiency. Sometimes clashes with other trades over scheduling.",
               "el": "Επικεφαλής ηλεκτρολόγος από την PowerGrid Systems, εξειδικευμένη σε διανομή ισχύος κέντρων δεδομένων. 10 χρόνια εμπειρίας. Μιλάει ευθέως και εκτιμά την αποδοτικότητα. Μερικές φορές συγκρούεται με άλλες ειδικότητες για το πρόγραμμα των εργασιών."
             },
             "personality": {
@@ -8475,7 +8475,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
             },
             "obstacle": {
               "en": "HVAC airflow requirements restrict the most efficient cable routing paths, forcing expensive rerouting that affects budget and timeline.",
-              "el": "Οι απαιτήσεις ροής αέρα HVAC περιορίζουν τις πιο αποδοτικές διαδρομές καλωδίων, αναγκάζοντας ακριβή αναδρομολόγηση που επηρεάζει τον προϋπολογισμό και το χρονοδιάγραμμα."
+              "el": "Οι απαιτήσεις ροής αέρα HVAC περιορίζουν τις πιο αποδοτικές διαδρομές καλωδίων, επιβάλλοντας ακριβή αναδρομολόγηση που επηρεάζει τον προϋπολογισμό και το χρονοδιάγραμμα."
             },
             "keyInfo": {
               "en": "A secondary cable tray route exists through the ceiling plenum that adds only 12m of cable, but requires coordination with fire suppression systems.",
@@ -9590,7 +9590,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "ceiling-plenum-route": {
                 "en": "Project manager Christos frowns at the schedule. 'Twelve extra metres is nothing, but the fire suppression team needs a design review and we do not have a slot for that this week. Good solution, wrong moment — we would burn our contingency on waiting for approvals. Pitch it if we can afford the float.'",
-                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
+                "el": "Ο υπεύθυνος έργου Χρήστος κοιτάζει συνοφρυωμένος το χρονοδιάγραμμα. «Δώδεκα επιπλέον μέτρα δεν είναι τίποτα, αλλά η ομάδα πυρόσβεσης χρειάζεται επανεξέταση σχεδιασμού και δεν έχουμε κενό για αυτό αυτή την εβδομάδα. Καλή λύση, λάθος στιγμή — θα κάψουμε το αποθεματικό περιμένοντας εγκρίσεις. Πρότεινέ το αν μας επιτρέπει το περιθώριο.»"
               },
               "split-cable-routes": {
                 "en": "Project manager Christos weighs it up. 'Splitting the runs compromises both systems a little — the CRAC loses a couple of percent on cooling efficiency and Maria's crew manages two routes instead of one. It works, but it is the answer you pick when neither of the clean options is feasible, not on day one.'",
@@ -9661,7 +9661,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
               },
               "hybrid-approach": {
                 "en": "Client technical director Ioanna considers the number. 'Eighteen thousand to split the difference means we are paying for half a reroute and still committing to monitoring on the protected section. You are buying the cost of both solutions and the benefits of neither in full. Pick a lane.'",
-                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σκέφτεται τον αριθμό. «Δεκαοκτώ χιλιάδες για να μοιράσουμε τη διαφορά σημαίνει ότι πληρώνουμε για μισή αναδρομολόγηση και ταυτόχρονα δεσμευόμαστε σε παρακολούθηση στο προστατευμένο τμήμα. Αγοράζεις το κόστος και των δύο λύσεων και τα οφέλη καμιάς πλήρως. Επίλεξε κατεύθυνση.»"
+                "el": "Η τεχνική διευθύντρια πελάτη Ιωάννα σκέφτεται τον αριθμό. «Δεκαοκτώ χιλιάδες για να μοιράσουμε τη διαφορά σημαίνει ότι πληρώνουμε για μισή αναδρομολόγηση και ταυτόχρονα δεσμευόμαστε σε παρακολούθηση στο προστατευμένο τμήμα. Πληρώνεις και τις δύο λύσεις, αλλά δεν ωφελείσαι πλήρως από καμία. Επίλεξε κατεύθυνση.»"
               }
             }
           },
@@ -10218,8 +10218,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                 {
                   "id": "x1_unsupported_span",
                   "label": {
-                    "en": "3 m span with no pipe clips",
-                    "el": "Άνοιγμα 3 m χωρίς στηρίγματα"
+                    "en": "4.5 m span with no pipe clips",
+                    "el": "Άνοιγμα 4,5 m χωρίς στηρίγματα"
                   },
                   "observationPrompt": {
                     "en": "Follow the run along the wall. Mark the section where the pipes have no support.",
@@ -10238,8 +10238,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "critic"
                   ],
                   "expectedDiagnosis": {
-                    "en": "Two clips shown on drawing M-03 were never fitted. The 3 m unsupported span strains the joints and will vibrate when the system runs.",
-                    "el": "Δύο στηρίγματα του σχεδίου M-03 δεν τοποθετήθηκαν ποτέ. Το άνοιγμα 3 m χωρίς στήριξη καταπονεί τις συνδέσεις και θα έχει κραδασμούς όταν λειτουργεί το σύστημα."
+                    "en": "Two clips shown on drawing M-03 were never fitted. The 4.5 m unsupported span strains the joints and will vibrate when the system runs.",
+                    "el": "Δύο στηρίγματα του σχεδίου M-03 δεν τοποθετήθηκαν ποτέ. Το άνοιγμα 4,5 m χωρίς στήριξη καταπονεί τις συνδέσεις και θα έχει κραδασμούς όταν λειτουργεί το σύστημα."
                   },
                   "reportFieldKey": "pipe_supports",
                   "required": true,
@@ -10616,9 +10616,7 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     {
                       "accept": {
                         "en": [
-                          "oxidised",
-                          "oxidized",
-                          "oxide",
+                          "oxid",
                           "scale",
                           "black",
                           "discoloured",
@@ -10667,8 +10665,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                         ]
                       },
                       "hint": {
-                        "en": "Count the clips against drawing M-03: is the run supported every 1.5 m?",
-                        "el": "Μετρήστε τα στηρίγματα με βάση το σχέδιο M-03: στηρίζεται το δίκτυο ανά 1,5 m;"
+                        "en": "Look at the long span between two clips: is the run supported every 1.5 m, as on drawing M-03?",
+                        "el": "Δείτε το μεγάλο άνοιγμα ανάμεσα σε δύο στηρίγματα: στηρίζεται το δίκτυο ανά 1,5 m, όπως στο σχέδιο M-03;"
                       }
                     },
                     {
@@ -10958,8 +10956,8 @@ window.SCENARIOS_DATA["hvac-refrigeration"] = {
                     "el": "Ελλιπές φύλλο θέσης σε λειτουργία"
                   },
                   "observationPrompt": {
-                    "en": "Read the commissioning sheet on the wall. Mark it and note which fields are still empty.",
-                    "el": "Διαβάστε το φύλλο θέσης σε λειτουργία στον τοίχο. Σημειώστε το και καταγράψτε ποια πεδία είναι ακόμη κενά."
+                    "en": "Read the commissioning sheet on the wall. Mark it and note how many fields are still empty.",
+                    "el": "Διαβάστε το φύλλο θέσης σε λειτουργία στον τοίχο. Σημειώστε το και καταγράψτε πόσα πεδία είναι ακόμη κενά."
                   },
                   "position": {
                     "x": -1.1,
