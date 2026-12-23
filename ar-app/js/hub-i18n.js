@@ -988,6 +988,8 @@
         'hub.tbe.up':              { en: 'Move up',                                                                el: 'Μετακίνηση πάνω' },
         'hub.tbe.down':            { en: 'Move down',                                                              el: 'Μετακίνηση κάτω' },
         'hub.tbe.remove':          { en: 'Remove',                                                                 el: 'Αφαίρεση' },
+        'hub.ce.pub.emptyStation': { en: 'Station {n} has a question or media but no scene. Add the scene or move the item to another station.',
+                                     el: 'Στον σταθμό {n} έχετε βάλει ερώτηση ή υλικό, αλλά δεν έχετε γράψει τη σκηνή. Συμπληρώστε τη σκηνή ή μεταφέρετε την ερώτηση ή το υλικό σε άλλον σταθμό.' },
         'hub.ce.pub.needScene':    { en: 'Add at least one scene (“Scenes” tab) before publishing.',                     el: 'Προσθέστε τουλάχιστον μία σκηνή (καρτέλα «Σκηνές») πριν από τη δημοσίευση.' },
         'hub.ce.pub.needBlank':    { en: 'For full writing help, add a template with at least one ___ blank in the “Challenges” tab.',
                                      el: 'Για πλήρη βοήθεια στο γράψιμο, προσθέστε στην καρτέλα «Προκλήσεις» ένα πρότυπο με τουλάχιστον ένα κενό ___.' },

@@ -17563,11 +17563,9 @@
 
             const splitHints = (raw) => String(raw || '').split(',').map(h => h.trim()).filter(Boolean);
 
-            // The wizard's Step 3 ships two scene cards in the markup — a
-            // one-station story legitimately leaves the second untouched.
-            // Skip scenes with no content at all so the student app doesn't
-            // get blank locations.
-            const scenes = story.scenes.filter(s =>
+            // Questions, media and saved pictures use the card number, even
+            // when the second card is the only one with a station.
+            const scenes = story.scenes.map((scene, i) => ({ ...scene, number: i + 1 })).filter(s =>
                 (s.location || '').trim() || (s.description || '').trim() || (s.narrative || '').trim());
 
             return {
@@ -17604,7 +17602,7 @@
                         location: 'loc_' + (dp.location || 1)
                     })),
                 locations: scenes.map((scene, idx) => ({
-                    id: `loc_${idx + 1}`,
+                    id: `loc_${scene.number}`,
                     order: idx + 1,
                     name: { en: scene.location, el: '' },
                     characterId: scene.characterId || null,
@@ -17619,7 +17617,7 @@
                         // Consumers treat null and missing the same.
                         roleExclusiveInfo: Object.keys(roleExclusiveInfo).length ? roleExclusiveInfo : null
                     },
-                    arObjects: story.media.filter(m => m.scene === idx + 1).map(m => ({
+                    arObjects: story.media.filter(m => m.scene === scene.number).map(m => ({
                         type: m.type,
                         url: m.url,
                         caption: { en: m.caption, el: '' }
@@ -17652,9 +17650,20 @@
         }
 
         // Export story as JSON
+        function storyStationsMatch(story, scenario) {
+            const assigned = story.media.map(m => m.scene).concat(story.collaboration.decisionPoints
+                .filter(dp => dp.question.trim()).map(dp => dp.location || 1));
+            const missing = assigned.find(n => !scenario.locations.some(loc => loc.id === 'loc_' + n));
+            if (!missing) return true;
+            mvAlert(hubT('hub.ce.pub.emptyStation', 'Station {n} has a question or media but no scene. Add the scene or move the item to another station.').replace('{n}', missing));
+            goToStep(3);
+            return false;
+        }
+
         function exportStoryJSON() {
             const story = collectStoryData();
             const scenario = storyToScenario(story);
+            if (!storyStationsMatch(story, scenario)) return;
 
             const json = JSON.stringify(scenario, null, 2);
             const blob = new Blob([json], { type: 'application/json' });
@@ -17715,6 +17724,7 @@
             }
 
             const scenario = storyToScenario(story);
+            if (!storyStationsMatch(story, scenario)) return;
 
             const publishingState = storyWizardState();
             let published = false;

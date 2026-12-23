@@ -438,3 +438,45 @@ test('the published story card shows the notice for wizard stories and clears it
     await hub.loadScenarioForEdit();
     assert.equal(field('edit-story-english-only').hidden, true);
 });
+
+test('the second card keeps its own media and questions when it is the only filled station', async () => {
+    const { hub, media, scenes, decisions, docs } = wizard();
+    scenes[0].querySelector('.scene-location').value = '';
+    scenes[1].querySelector('.scene-location').value = 'Plant room';
+    hub.addMediaItem(2);
+    media(2).lastElementChild.querySelector('.media-url').value = 'https://example.org/dial.jpg';
+    hub.addDecisionPoint();
+    decisions.lastElementChild.querySelector('.decision-location').value = '2';
+    decisions.lastElementChild.querySelector('.decision-question').value = 'Is the dial red?';
+    decisions.lastElementChild.querySelector('.decision-options').value = 'Yes, No';
+    await hub.publishStory();
+    const [story] = docs.values();
+    assert.equal(story.locations.length, 1);
+    assert.equal(story.locations[0].arObjects[0]?.url, 'https://example.org/dial.jpg');
+    assert.equal(story.locations[0].id, story.decisionPoints[0].location);
+    assert.equal(story.locations[0].id, 'loc_2');
+    assert.equal(story.locations[0].order, 1);
+    assert.ok(story.locations[0].writingTask);
+});
+
+for (const item of ['media', 'question']) {
+    test('before publishing, point out ' + item + ' assigned to an empty station', async () => {
+        const { hub, media, scenes, decisions, docs, alerts, field } = wizard();
+        if (item === 'media') {
+            hub.addMediaItem(2);
+            media(2).lastElementChild.querySelector('.media-url').value = 'https://example.org/dial.jpg';
+        } else {
+            hub.addDecisionPoint();
+            decisions.lastElementChild.querySelector('.decision-location').value = '2';
+            decisions.lastElementChild.querySelector('.decision-question').value = 'Is the dial red?';
+            decisions.lastElementChild.querySelector('.decision-options').value = 'Yes, No';
+        }
+        await hub.publishStory();
+        assert.equal(docs.size, 0);
+        assert.match(alerts[0], /station 2/i);
+        assert.equal(field('step-3').style.display, 'block');
+        scenes[1].querySelector('.scene-location').value = 'Plant room';
+        await hub.publishStory();
+        assert.equal(docs.size, 1);
+    });
+}
