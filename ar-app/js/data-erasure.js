@@ -180,13 +180,14 @@
         if (queue.length === 0) return;
         const user = await ensureAuthForWrite();
         const db = window.firebase.firestore();
-        const remaining = [];
+        const finished = new Set();
         for (const item of queue) {
             const namedUid = ownAuthUid(item.authUid, user);
             if (!item.pseudonym && !namedUid) {
                 // Only an account from an earlier session, which this session
                 // may not name: a request with nothing on it erases nothing.
                 console.warn('[DataErasure] dropping a queued request that names only another session');
+                finished.add(JSON.stringify(item));
                 continue;
             }
             try {
@@ -198,12 +199,15 @@
                     status: 'pending',
                     source: 'client-drain-queue',
                 });
+                finished.add(JSON.stringify(item));
             } catch (err) {
                 console.warn('[DataErasure] queue drain failed for one item, will retry:', err.message);
-                remaining.push(item);
             }
         }
-        writeQueue(remaining);
+        // Another withdrawal can join the queue while a write is in flight.
+        const current = readQueue();
+        const remaining = current.filter(item => !finished.has(JSON.stringify(item)));
+        if (remaining.length !== current.length) writeQueue(remaining);
     }
 
     // Arm the drain the same way error-reporting.js arms its flush on the host
