@@ -330,6 +330,12 @@ test('the printed cooler line reaches the water on the floor under the door', ()
     assert.ok(x > +pool[1] + 20 && x < +pool[1] + 240 && y > +pool[2] + 24 && y < +pool[2] + 42);
 });
 
+test('the printed oil line ends on the rim of the crankcase sight glass', () => {
+    const [, , x, y] = CJ.PAPER_PLACES['hvac-refrigeration-02'].compressor_unit.low_oil_sight_glass;
+    const d = Math.hypot(x - 730, y - 638);
+    assert.ok(d >= 11 && d <= 15);
+});
+
 test('placeOf: every built-in clue has its number beside its object, and a line to it, in the order of the rings', () => {
     const overlay = read('ar-app/js/ar-overlay.js');
     assert.match(overlay, /\.sort\(function \(a, b\) \{ return VISUALS\[a\.id\]\.order - VISUALS\[b\.id\]\.order; \}\);\s*list\.forEach\(function \(f, i\) \{ f\.n = i \+ 1;/);

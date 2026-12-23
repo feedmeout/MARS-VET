@@ -1384,6 +1384,21 @@ test('the freezer readings leave the alarm log, shelves and meltwater visible', 
     assert.ok(log.x > 240 && log.y - 52 > 444, 'comparison fits below the log');
 });
 
+test('the E07 time and K2 stay clear of the numbers and the maintenance record', async () => {
+    const p = page({ condition: 'AR_SYMMETRIC' });
+    await liveAt(p, 'hvac-refrigeration-02', 1);
+    const f = faultsById(p);
+    const code = readingCentre(f.error_code_e07);
+    const k2 = readingCentre(f.burnt_contactor);
+    const log = readingCentre(f.maintenance_log_overdue);
+    const oil = readingCentre(f.low_oil_sight_glass);
+    const amps = readingCentre(f.silent_compressor);
+    assert.ok(code.x > 280 && code.y + 55 < 320, 'open comparison above the display');
+    assert.ok(k2.y + 90 < log.y && log.x < 970, 'separate readings inside the right edge');
+    assert.ok(oil.x - 175 > 750 && oil.y > 690, 'clear of the drop');
+    assert.ok(amps.x + 210 < 730 && Math.abs(amps.x - oil.x) > 400, 'clear of the low oil reading');
+});
+
 test('the hidden report button takes no space beside the condenser intake', async () => {
     const p = page({ role: 'critic' });
     await liveAt(p, 'hvac-refrigeration-01', 1);

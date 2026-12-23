@@ -70,8 +70,8 @@
                 { id: 'control', section: 'Control panel', z: -390, thick: 22, shadow: true, box: { x: 166, y: 316, w: 148, h: 168 }, clues: ['error_code_e07'] },
                 { id: 'log', section: 'Maintenance log', z: -386, shadow: true, box: { x: 992, y: 336, w: 168, h: 148 }, clues: ['maintenance_log_overdue'] },
                 { id: 'lines', section: 'Refrigerant lines dropping', z: -330, thick: 10, shadow: true, box: { x: 523, y: 151, w: 163, h: 168 } },
-                { id: 'separator', section: 'Oil-separator / motor assembly', z: -300, thick: 40, shadow: true, box: { x: 531, y: 278, w: 246, h: 160 }, clues: ['low_oil_sight_glass'] },
-                { id: 'compressor', section: 'Main compressor', base: 702, thick: 56, shadow: true, box: { x: 375, y: 506, w: 420, h: 198 }, clues: ['silent_compressor'] },
+                { id: 'separator', section: 'Oil-separator / motor assembly', z: -300, thick: 40, shadow: true, box: { x: 531, y: 278, w: 246, h: 160 } },
+                { id: 'compressor', section: 'Main compressor', base: 702, thick: 56, shadow: true, box: { x: 375, y: 506, w: 420, h: 198 }, clues: ['silent_compressor', 'low_oil_sight_glass'] },
                 { id: 'tag', section: 'Lockout tag', base: 702, box: { x: 717, y: 518, w: 56, h: 95 } }
             ]
         },
@@ -81,6 +81,7 @@
             silent_compressor: {
                 anim: 'mark', anchor: { x: 585, y: 606 }, status: 'danger', order: 1,
                 mark: { w: 212, h: 100, text: { en: '0 A · STOPPED', el: '0 A · ΣΕ ΣΤΑΣΗ' }, dy: 150 }, ringOff: { x: 0, y: -130 },
+                dataAt: { x: 493, y: 738 },
                 reading: { en: '0 A · stopped', el: '0 A · σταματημένος' },
                 observed: { en: 'drawing 0 A', el: 'τραβά 0 A' },
                 expected: { en: 'running under load', el: 'σε λειτουργία υπό φορτίο' },
@@ -107,7 +108,8 @@
             // Control-panel overload error E07 at 00:23.
             error_code_e07: {
                 anim: 'mark', anchor: { x: 240, y: 355 }, status: 'danger', order: 2,
-                mark: { w: 64, h: 29, text: { en: 'E07 · 00:23', el: 'E07 · 00:23' }, dy: 0 }, ringOff: { x: 110, y: 0 },
+                mark: { w: 64, h: 29, text: { en: 'E07 · 00:23', el: 'E07 · 00:23' }, dy: -108 }, ringOff: { x: 161, y: 0 },
+                dataAt: { x: 313, y: 236 },
                 reading: { en: 'E07 · 00:23', el: 'E07 · 00:23' },
                 observed: { en: 'overload trip logged', el: 'καταγρ. πτώση υπερφόρτισης' },
                 expected: { en: 'no fault code', el: 'χωρίς κωδικό βλάβης' },
@@ -135,7 +137,8 @@
             burnt_contactor: {
                 // Tight on contactor K2 (64x94 component) - the old square spilled onto K1.
                 anim: 'electrical', anchor: { x: 938, y: 417 }, status: 'danger', order: 3,
-                mark: { w: 36, h: 51, text: { en: 'K2 BURNT', el: 'K2 ΚΑΜΕΝΟ' }, dy: -104 }, ringOff: { x: -82, y: -123 },
+                mark: { w: 36, h: 51, text: { en: 'K2 BURNT', el: 'K2 ΚΑΜΕΝΟ' }, dy: -289 }, ringOff: { x: -27, y: -167 },
+                dataAt: { x: 817, y: 171 },
                 reading: { en: 'K2 burnt', el: 'K2 καμένο' },
                 observed: { en: 'contacts charred', el: 'απανθρακωμένες επαφές' },
                 expected: { en: 'clean contacts', el: 'καθαρές επαφές' },
@@ -161,8 +164,9 @@
             },
             // Low oil in the sight glass — the ROOT cause → leak (oil dripping into a pool).
             low_oil_sight_glass: {
-                anim: 'leak', anchor: { x: 660, y: 304 }, status: 'beacon', order: 4, root: true,
-                mark: { r: 40, text: { en: 'OIL LOW', el: 'ΛΑΔΙ ΧΑΜΗΛΟ' }, dy: -58, fall: 72, dir: 1 }, ringOff: { x: -86, y: -70 },
+                anim: 'leak', anchor: { x: 730, y: 638 }, status: 'beacon', order: 4, root: true,
+                mark: { r: 40, text: { en: 'OIL LOW', el: 'ΛΑΔΙ ΧΑΜΗΛΟ' }, dx: 248, dy: 90, fall: 72, dir: 1 }, ringOff: { x: 128, y: 8 },
+                dataAt: { x: 970, y: 747 },
                 reading: { en: 'OIL low', el: 'ΛΑΔΙ χαμηλό' },
                 observed: { en: 'below sight glass', el: 'κάτω από το δείκτη' },
                 expected: { en: 'oil at the mark', el: 'λάδι στη στάθμη' },
@@ -189,7 +193,8 @@
             // Maintenance log — last service 14 months ago, oil change never done.
             maintenance_log_overdue: {
                 anim: 'mark', anchor: { x: 1076, y: 410 }, status: 'info', order: 5,
-                mark: { w: 84, h: 74, text: { en: 'OVERDUE · 8 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 8 Μ.' }, dx: 20, dy: 96 }, ringOff: { x: 0, y: -118 },
+                mark: { w: 84, h: 74, text: { en: 'OVERDUE · 8 MO', el: 'ΕΚΠΡΟΘΕΣΜΟ · 8 Μ.' }, dx: -98, dy: 116 }, ringOff: { x: 0, y: 184 },
+                dataAt: { x: 963, y: 514 },
                 reading: { en: 'OVERDUE 8 mo', el: 'ΕΚΠΡΟΘΕΣΜΟ 8 μ.' },
                 observed: { en: 'last one 14 mo ago', el: 'τελ. πριν 14 μήνες' },
                 expected: { en: 'on schedule', el: 'στην ώρα του' },

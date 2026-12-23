@@ -204,7 +204,7 @@
                 silent_compressor: [585, 476, 585, 520],
                 error_code_e07: [350, 355, 304, 355],
                 burnt_contactor: [990, 292, 964, 372],
-                low_oil_sight_glass: [722, 240, 672, 290],
+                low_oil_sight_glass: [843, 639, 743, 638],
                 maintenance_log_overdue: [1076, 288, 1076, 336]
             }
         },

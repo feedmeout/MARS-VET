@@ -80,6 +80,28 @@ test('the freezer inventory number clears the thermometer and sits beside the tu
     assert.ok(anchor.y - mark.h > 630 && anchor.y + mark.h > 705, 'reticle surrounds the pool below the meat');
 });
 
+test('the oil drop starts at the crankcase sight glass under the lockout tag', () => {
+    const room = scene('hvac-refrigeration-02', 1);
+    const oil = room.visuals.low_oil_sight_glass;
+    const owner = room.depth.parts.find((part) => (part.clues || []).includes('low_oil_sight_glass'));
+    assert.equal(owner.id, 'compressor');
+    for (const art of [read(room.targetImg), picture('hvac-refrigeration-02', 1)]) {
+        const glass = /Main compressor[\s\S]*?translate\((\d+),(\d+)\)[\s\S]*?oil sight glass on crankcase[\s\S]*?<circle cx="(\d+)" cy="(\d+)"/.exec(art);
+        assert.equal(oil.anchor.x, +glass[1] + +glass[3]);
+        assert.equal(oil.anchor.y, +glass[2] + +glass[4]);
+    }
+    assert.ok(ring(oil).x - 62 > 772 && ring(oil).y > 606, 'number beside the glass, off the tag');
+    assert.ok(oil.anchor.x + oil.mark.dx > 900 && oil.anchor.y + oil.mark.dy > 700);
+});
+
+test('the machinery room numbers clear the code, K2 and the service label', () => {
+    const { error_code_e07: code, burnt_contactor: k2, maintenance_log_overdue: log } = scene('hvac-refrigeration-02', 1).visuals;
+    assert.ok(code.anchor.y + code.mark.dy + 32 < 320 && ring(code).x - 62 > 316);
+    assert.ok(k2.anchor.y + k2.mark.dy + 95 < ring(k2).y && ring(k2).y + 62 < 320);
+    const label = log.anchor.y + log.mark.dy;
+    assert.ok(label - 32 > 484 && ring(log).y - 46 > label + 20);
+});
+
 test('the condenser numbers point to the intake and the record clear of the compressor and dial', () => {
     const items = scene('hvac-refrigeration-01', 1).visuals;
     const inlet = ring(items.blocked_air_intake);
