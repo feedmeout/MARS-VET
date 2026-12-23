@@ -1793,7 +1793,9 @@
             'set says over the form that the report is written in English, as the app does; before, it did not. (8) The ' +
             'teacher\'s sheet has, on its front, the words expected in the blanks of the report form, those the ' +
             'hub shows in Grading, and on its back the answers to the checks, the key details and, for each option ' +
-            'of a decision, what it leads to, to read out when every team has chosen. Before, the set had none ' +
+            'of a decision, what it leads to, to read out when every team has chosen. Where a sheet has more ' +
+            'than one decision, the team takes one box at a time and hears the outcome before the next, as in ' +
+            'the app. Before, the set had none ' +
             'of it, so a paper team never heard what its choice led to, which the app tells an AR team after the ' +
             'vote. (9) An observer has one sheet for all teams, where each team had its own; the codes are the ' +
             'same.',

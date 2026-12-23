@@ -4908,8 +4908,8 @@ const SCENARIOS_DATA = {
                     "el": "Ηχογραφημένη τηλεφωνική καταγγελία"
                   },
                   "observationPrompt": {
-                    "en": "Find the recorded call on the phone. Mark it to capture the key exchange about system limitations.",
-                    "el": "Βρείτε στο κινητό την ηχογραφημένη κλήση. Σημειώστε την για να καταγράψετε τη βασική στιχομυθία για τους περιορισμούς του συστήματος."
+                    "en": "Find the phone recording transcript on the technician's tablet. Mark it to capture the key exchange about system limitations.",
+                    "el": "Βρείτε στο tablet του τεχνικού τη μεταγραφή της ηχογραφημένης κλήσης. Σημειώστε την για να καταγράψετε τη βασική στιχομυθία για τους περιορισμούς του συστήματος."
                   },
                   "position": { "x": -0.2, "y": 0.8, "z": 0.4 },
                   "sceneX": 95,
@@ -5345,8 +5345,8 @@ const SCENARIOS_DATA = {
                     "el": "Γραπτή υπόσχεση πωλητή"
                   },
                   "observationPrompt": {
-                    "en": "Find the salesperson's email on Sofia's laptop. Mark the specific promise about cooling capacity.",
-                    "el": "Ανοίξτε στο λάπτοπ της Σοφίας το email του πωλητή. Σημειώστε τη συγκεκριμένη υπόσχεση για την ψυκτική ισχύ."
+                    "en": "Open the email on Sofia's phone showing the salesperson's message. Mark the specific promise about cooling capacity.",
+                    "el": "Ανοίξτε στο κινητό της Σοφίας το email με το μήνυμα του πωλητή. Σημειώστε τη συγκεκριμένη υπόσχεση για την ψυκτική ισχύ."
                   },
                   "position": { "x": -0.3, "y": 0.5, "z": 0.4 },
                   "sceneX": 84,
@@ -5368,8 +5368,8 @@ const SCENARIOS_DATA = {
                     "el": "Άρθρο προστασίας καταναλωτή"
                   },
                   "observationPrompt": {
-                    "en": "Review the printed consumer law excerpt on the wall. Mark the clause about product fitness for purpose.",
-                    "el": "Δείτε στον τοίχο το τυπωμένο απόσπασμα από τον νόμο για την προστασία του καταναλωτή. Σημειώστε τη διάταξη για την καταλληλότητα του προϊόντος για τον σκοπό του."
+                    "en": "Review the printed consumer law excerpt on the desk. Mark the clause about product fitness for purpose.",
+                    "el": "Δείτε πάνω στο γραφείο το τυπωμένο απόσπασμα από τον νόμο για την προστασία του καταναλωτή. Σημειώστε τη διάταξη για την καταλληλότητα του προϊόντος για τον σκοπό του."
                   },
                   "position": { "x": 0.6, "y": 0.4, "z": 0.3 },
                   "sceneX": 55,
@@ -5391,8 +5391,8 @@ const SCENARIOS_DATA = {
                     "el": "Πέντε αναπάντητες κλήσεις σέρβις"
                   },
                   "observationPrompt": {
-                    "en": "Check the phone’s call log showing Sofia's attempts to get help. Mark the pattern of responses from CoolTech.",
-                    "el": "Ελέγξτε το αρχείο κλήσεων στο κινητό με τις προσπάθειες της Σοφίας να βρει βοήθεια. Σημειώστε το μοτίβο στις απαντήσεις της CoolTech."
+                    "en": "Check the call log printout showing Sofia's attempts to get help. Mark the pattern of responses from CoolTech.",
+                    "el": "Ελέγξτε την εκτύπωση του αρχείου κλήσεων με τις προσπάθειες της Σοφίας να βρει βοήθεια. Σημειώστε το μοτίβο στις απαντήσεις της CoolTech."
                   },
                   "position": { "x": -0.5, "y": 0.2, "z": 0.3 },
                   "sceneX": 8,

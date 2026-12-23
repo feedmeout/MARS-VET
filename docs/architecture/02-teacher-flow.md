@@ -952,6 +952,20 @@ ended and a demo that starts again set `window.hubLeaving` first.
     story comes after the others, with its label and prompt and without a number on
     the picture.
 
+    **One decision at a time.** The app tells a team where its choice led before it
+    asks the next question. A side with more than one decision box therefore says to
+    take one box at a time and to wait for the teacher, whose sheet says to read the
+    outcome out after each box (`decideTurns`, `tDecideTurns`). A story whose
+    options lead nowhere has nothing to read out, so its boxes are decided together
+    (`decideCues`).
+
+    **A teacher's own story asks for one report, at its last station**
+    (`finalReport`). Side 2 of the stations before it is the team's notes: the
+    decision, if there is one, and lines to write on, with no form, no check and no
+    signatures. The case of an own story prints both of its texts, the place
+    (`content.introduction`) and the situation (`content.scenario`), since the app
+    shows both.
+
     Every role is held in every team: the teacher's sheet says that in a team of
     three one student takes the Navigator and the Narrator (a different student
     each week), and in a team of two the other takes the Recorder and the Critic

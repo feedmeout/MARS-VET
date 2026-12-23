@@ -122,6 +122,24 @@ test('the call excerpt is on the tablet alongside the signed record', () => {
     assert.ok(ring(signed).y + 62 < 560 && ring(signed).x < 230);
 });
 
+test('the prompt of a document names the thing that holds it on the picture', () => {
+    // Words and pictures were once corrected towards each other, and passed.
+    const named = {
+        technician_view: { tech_install_records: ['tablet', 'tablet'], phone_recording_excerpt: ['tablet', 'tablet'], blank_limitation_fields: ['wall', 'τοίχο'] },
+        customer_view: { customer_temp_diary: ['coffee table', 'τραπεζάκι'], salesperson_email_promise: ['phone', 'κινητό'],
+            consumer_law_printout: ['desk', 'γραφείο'], service_call_history: ['printout', 'εκτύπωση'] }
+    };
+    const locations = story('hvac-refrigeration-03').locations;
+    for (const [id, clues] of Object.entries(named)) {
+        const { hotspots } = locations.find((l) => l.id === id).content;
+        for (const [clue, [en, el]] of Object.entries(clues)) {
+            const { observationPrompt } = hotspots.find((h) => h.id === clue);
+            assert.ok(observationPrompt.en.includes(en), clue + ': ' + observationPrompt.en);
+            assert.ok(observationPrompt.el.includes(el), clue + ': ' + observationPrompt.el);
+        }
+    }
+});
+
 test('the customer evidence belongs to the device or sheet that the card names', () => {
     const room = scene('hvac-refrigeration-03', 1);
     const owners = { customer_temp_diary: 'table', salesperson_email_promise: 'side', neighbor_heat_testimony: 'testimony',
