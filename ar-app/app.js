@@ -14593,6 +14593,9 @@ class MARSVETApp {
             if (this._lastDraftData) {
                 try { this._applyDraftToReadOnlyForm(this._lastDraftData); } catch (e) { /* non-fatal */ }
             }
+        } else if (opts.preserveWork && document.getElementById('team-response')?.readOnly) {
+            // The textarea keeps the writer's lock while the template rebuilds.
+            this._setWritingSurfacesReadOnly(true);
         }
 
         if (supports) this._renderWritingSupports(supports);
