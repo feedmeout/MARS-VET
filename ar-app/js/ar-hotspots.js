@@ -60,6 +60,7 @@
         STATE.currentLocationKey = key;
         STATE.hotspots = Array.isArray(hotspots) ? hotspots.slice() : [];
         STATE.tapped = new Map();
+        STATE.saveFailed = false;
         STATE.tapOrder = 0;
         STATE.role = role || 'navigator';
         STATE.condition = condition || 'AR_ASYM';
@@ -163,7 +164,8 @@
                 }];
             });
             obsStore().setItem(tappedStorageKey(), JSON.stringify(payload));
-        } catch (_) { /* quota / disabled storage: ignore */ }
+            STATE.saveFailed = false;
+        } catch (_) { STATE.saveFailed = true; }
     }
     function restoreTappedFromStorage() {
         try {
@@ -549,6 +551,7 @@
             // locationKey, for every writing submission in the study.
             // Callers that RECORD anything must check `loaded` first.
             loaded: !!STATE.currentLocationKey,
+            saveFailed: STATE.saveFailed,
             role: STATE.role,
             condition: STATE.condition,
             total: visible.length,
@@ -601,6 +604,7 @@
         STATE.currentLocationKey = null;
         STATE.hotspots = [];
         STATE.tapped = new Map();
+        STATE.saveFailed = false;
         STATE.tapOrder = 0;
         STATE.locationStartedAt = null;
         notify();
@@ -691,6 +695,7 @@
         obsStore,
         isGuest: isGuestIdentity,
         getObservationState,
+        retrySave() { if (STATE.saveFailed) persistTappedToStorage(); },
         getTapLog,
         isObservationComplete,
         subscribe,

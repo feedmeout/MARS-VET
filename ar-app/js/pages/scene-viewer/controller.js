@@ -251,6 +251,7 @@
                 change: 'change',
                 findNudge: 'Look again — compare it to the expected value.',
                 findPrefill: 'Use these findings when you write your report.',
+                findRetry: 'Findings not saved. Free up space and tap to retry.',
                 findLocked: 'Log every finding to unlock the report.',
                 findReport: 'Begin inspection report',
                 findClues: 'Clues',
@@ -329,6 +330,7 @@
                 change: 'αλλαγή',
                 findNudge: 'Κοίτα ξανά — σύγκρινε με το κανονικό.',
                 findPrefill: 'Η αναφορά σου θα στηριχθεί σε αυτά τα ευρήματα.',
+                findRetry: 'Τα ευρήματα δεν αποθηκεύτηκαν. Ελευθέρωσε χώρο και πάτησε εδώ για νέα προσπάθεια.',
                 findLocked: 'Κατάγραψε όλα τα ευρήματα για να ξεκλειδώσεις την αναφορά.',
                 findReport: 'Ξεκίνα την αναφορά ελέγχου',
                 findClues: 'Στοιχεία',
@@ -1177,6 +1179,7 @@
             var wrongCall = null;       // index of a wrong judgement option just tried on the active clue (null = none)
             var locKey = null;
             var storeKey = null;
+            var saveFailed = false;
             var booted = false;
             var subscribed = false;
 
@@ -1192,7 +1195,7 @@
                     q: $('fd-q'), opts: $('fd-opts'), logged: $('fd-logged'), nudge: $('fd-nudge'),
                     build: $('fd-build'),
                     clueHead: $('fd-clue-head'), back: $('fd-back'), backLbl: $('fd-back-lbl'), step: $('fd-step'),
-                    go: $('fd-go'), goLbl: $('fd-go-lbl'),
+                    go: $('fd-go'), goLbl: $('fd-go-lbl'), retry: $('fd-retry'),
                     report: $('fd-report'), reportLabel: $('fd-report-label'), prefill: $('fd-prefill'), reportNotes: $('fd-report-notes'),
                     spare: $('fd-spare')
                 };
@@ -1202,6 +1205,11 @@
                 booted = true;
                 if (els.back) els.back.addEventListener('click', toPicker);
                 if (els.go) els.go.addEventListener('click', onGo);
+                if (els.retry) els.retry.addEventListener('click', function () {
+                    if (window.ARHotspots) window.ARHotspots.retrySave?.();
+                    persistVerdicts(window.ARHotspots && window.ARHotspots.getObservationState());
+                    render();
+                });
                 // The panel fits itself again when its room changes: a resize
                 // or turn, a guide line arriving in its slot, late fonts.
                 try {
@@ -1238,6 +1246,7 @@
                     callOk = {}; wrongCall = null; wrongPick = null;
                     locKey = key;
                     storeKey = 'marsvet:findings:' + key;
+                    saveFailed = false;
                     // Guest = fresh each attempt: drop any saved findings for the
                     // scene so the report draft starts empty (matching the cleared
                     // tap marks). A logged-in student resumes. Only on a real scene
@@ -1436,7 +1445,8 @@
                         location: currentLocation, role: currentRole || '',
                         updatedAt: Date.now(), findings: findings
                     }));
-                } catch (e) { /* storage unavailable — non-fatal */ }
+                    saveFailed = false;
+                } catch (e) { saveFailed = true; }
             }
 
             // Record the verdict + mark the clue observed (once). Reached only
@@ -1923,6 +1933,11 @@
                 // the numbered ring the student just tapped.
                 var items = orderedItems(snap);
                 var ready = !!(snap && snap.complete && snap.total > 0);
+                if (els.retry) {
+                    var retry = saveFailed || !!(snap && snap.saveFailed);
+                    els.retry.classList.toggle('show', retry);
+                    els.retry.textContent = retry ? t('findRetry') : '';
+                }
 
                 // ── IDLE / picker — nothing focused (the scene's markers are the picker)
                 if (active == null) {
@@ -2040,6 +2055,7 @@
                         }
                     }
                     // Nothing to act on (the idle line): the panel from its top.
+                    if (shown(els.retry) && (!target || target === els.go || target === els.report)) target = els.retry;
                     if (!shown(target)) { if (active == null) band.scrollTop = 0; return; }
                     if (!shown(prompt)) prompt = null;
                     if (!prompt || !shown(lead)) lead = null;
