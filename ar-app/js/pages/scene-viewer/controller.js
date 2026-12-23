@@ -209,8 +209,8 @@
                 panLeft: 'Pan left', panRight: 'Pan right', panUp: 'Pan up', panDown: 'Pan down',
                 back: 'Back',
                 talk: 'Talk',
-                // The bar's More and the two rows of its menu.
                 more: 'More',
+                motion: 'Reduce motion',
                 characters: 'Characters',
                 info: 'Station Info',
                 decide: 'Decide',
@@ -295,6 +295,7 @@
                 back: 'Πίσω',
                 talk: 'Συνομιλία',
                 more: 'Περισσότερα',
+                motion: 'Περιορισμός κίνησης',
                 characters: 'Χαρακτήρες',
                 info: 'Πληροφορίες σταθμού',
                 decide: 'Απόφαση',
@@ -476,6 +477,7 @@
             if (zoom) zoom.textContent = zoomLabel();
             set('lbl-talk', t('talk'));
             set('lbl-more', t('more'));
+            set('lbl-motion', t('motion'));
             set('lbl-characters', t('characters'));
             set('lbl-info', t('info'));
             set('info-panel-title', t('locationInfo'));
@@ -2371,6 +2373,17 @@
             else if (which === 'characters') window.toggleAgentsPanel();
         };
         (function wireMoreMenu() {
+            var motion = document.getElementById('reduce-motion');
+            var media = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+            function applyMotion() {
+                document.body.classList.toggle('scene-still', motion.checked);
+                if (window.AROverlay && window.AROverlay.refreshMotion) window.AROverlay.refreshMotion();
+            }
+            if (motion) {
+                motion.addEventListener('change', applyMotion);
+                if (media && media.addEventListener) media.addEventListener('change', applyMotion);
+                else if (media && media.addListener) media.addListener(applyMotion);
+            }
             // Capture: an overlay ring stops its click from bubbling, and a
             // tap on the scene still closes the menu.
             document.addEventListener('click', function (e) {

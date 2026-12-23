@@ -244,7 +244,7 @@
                 + '.arov-guide .bub{padding-right:40px}'
                 + '.arov-guide .x{top:-6px;right:-6px;width:44px;height:44px;background:radial-gradient(circle,rgba(247,249,251,.14) 0 8px,transparent 8.5px)}'
                 + '}',
-            '.arov-reduced .arov-rotor,.arov-reduced .arov-shimmer,.arov-reduced .arov-hotspot.is-active .ring,.arov-reduced .arov-gauge.is-hot .v,.arov-reduced .arov-cta.is-on button{animation:none!important}',
+            '.arov-reduced .arov-rotor,.arov-reduced .arov-shimmer,.arov-reduced .arov-hotspot .ring,.arov-reduced .arov-gauge.is-hot .v,.arov-reduced .arov-cta.is-on button{animation:none!important}',
             // Camera frame (js/camera-mode.js): the root is laid out in a fixed
             // 600x400 frame and then mapped onto the tracked card. Its text
             // takes the sizes the screen view reaches at 600 px and wider (the
@@ -2281,7 +2281,23 @@
         }
         if (S.active) render(S.pinned ? midOf(byId(S.pinned)) : S.t);
     }
-    function prefersReduced() { try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+    function prefersReduced() {
+        if (document.body && document.body.classList && document.body.classList.contains('scene-still')) return true;
+        try { return global.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    }
+
+    function refreshMotion() {
+        var reduced = prefersReduced();
+        if (!S.active || S.reduced === reduced) return;
+        pause();
+        S.reduced = reduced;
+        S.root.classList.toggle('arov-reduced', reduced);
+        // Keep the open clue and skip the scan when motion resumes.
+        S.settled = true; S.introDone = true;
+        S.t = S.duration - REPORT + 0.6;
+        render(S.pinned ? midOf(byId(S.pinned)) : S.t);
+        if (!S.awaitLock) resume();
+    }
     function logEvent(name, data) { try { if (global.LA && typeof global.LA.logEvent === 'function') global.LA.logEvent(name, data); } catch (e) { } }
 
     // Register a scene config at runtime (teacher-authored scenes are
@@ -2296,6 +2312,7 @@
     }
 
     global.AROverlay = {
+        refreshMotion: refreshMotion,
         maybeActivate: maybeActivate, deactivate: deactivate, setLang: setLang, isGated: isGated, _sceneFor: sceneFor,
         registerScene: registerScene,
         // Camera frame (js/camera-mode.js). Inert unless the active scene was

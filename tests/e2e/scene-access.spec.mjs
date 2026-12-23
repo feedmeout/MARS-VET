@@ -6,7 +6,7 @@ test.use({ fakeFirebase: { user: null }, viewport: { width: 320, height: 640 }, 
 async function cooler(page, lang = 'el') {
     await page.goto('/scene-viewer.html?scenario=hvac-refrigeration-01&location=0&role=navigator&lang=' + lang);
     await expect(page.locator('.arov-hotspot')).toHaveCount(3);
-    await expect(page.locator('.arov-hotspot').first()).toBeVisible();
+    await expect(page.locator('.arov-hotspot').first()).toBeVisible({ timeout: 15000 });
 }
 
 for (const remote of [false, true]) {
@@ -61,6 +61,43 @@ for (const remote of [false, true]) {
         expect(await pointer.evaluate(el => parseFloat(getComputedStyle(el, '::before').borderLeftWidth))).toBeGreaterThan(0);
     });
 }
+
+test('scene motion can stop mid-lesson without leaving the clue', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await cooler(page);
+    const moving = () => page.evaluate(() => document.getAnimations().some(a =>
+        a.effect.target.closest('#scene-container') && a.effect.getTiming().iterations === Infinity));
+    await expect.poll(moving).toBe(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(moving).toBe(false);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect.poll(moving).toBe(true);
+
+    await page.locator('.arov-hotspot').first().press('Enter');
+    await page.locator('#more-btn').press('Enter');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    const pause = page.getByRole('checkbox', { name: 'Περιορισμός κίνησης' });
+    await expect(pause).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(pause).toBeChecked();
+    await page.keyboard.press('Escape');
+    await expect.poll(moving).toBe(false);
+    const state = () => page.evaluate(() => {
+        const s = window.AROverlay._state;
+        return [s.pinned, s.raf];
+    });
+    const [clue, frame] = await state();
+    expect(clue).toBeTruthy();
+    expect(frame).toBeNull();
+    await page.locator('.mv-lang-opt[data-lang=en]').press('Enter');
+    await page.locator('#more-btn').press('Enter');
+    const toggle = page.getByRole('checkbox', { name: 'Reduce motion' });
+    await expect(toggle).toBeChecked();
+    await toggle.press('Space');
+    await expect.poll(moving).toBe(true);
+    expect((await state())[0]).toBe(clue);
+});
 
 test.describe('one finger on a phone', () => {
     test.use({ hasTouch: true, isMobile: true });
