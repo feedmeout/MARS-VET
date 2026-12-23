@@ -3141,7 +3141,7 @@ const Dashboard = {
         } finally {
             done();
         }
-        if (sent) textarea.value = '';
+        if (sent && textarea.value.trim() === message) textarea.value = '';
         if (sent) this._afterSend('group-send-btn', T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         else this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));
     },
@@ -3174,7 +3174,8 @@ const Dashboard = {
      */
     async sendBroadcast() {
         const type = document.getElementById('broadcast-type').value;
-        const message = document.getElementById('broadcast-message').value.trim();
+        const box = document.getElementById('broadcast-message');
+        const message = box.value.trim();
         const playSound = document.getElementById('broadcast-sound').checked;
         const T = (typeof dashT === 'function') ? dashT : (k, f) => f;
 
@@ -3233,8 +3234,9 @@ const Dashboard = {
 
         // The modal closes either way: leaving it open on a partial failure
         // invites a second full broadcast to the groups that already got it.
+        if (box.value.trim() !== message) return;
         this.closeModal('broadcast-modal');
-        document.getElementById('broadcast-message').value = '';
+        if (ok) box.value = '';
     },
 
     /**
@@ -3409,10 +3411,11 @@ const Dashboard = {
         } finally {
             done();
         }
-        this.closeModal('group-message-modal');
-        // The words stay for a retry when the message did not go.
+        if (box.value.trim() === message) {
+            this.closeModal('group-message-modal');
+            if (sent) box.value = '';
+        }
         if (sent) {
-            box.value = '';
             this._toast(T('dash.do.messageSent', `Message sent to ${groupId}`, { team: groupId }));
         } else {
             this._toastLastFailure(T('dash.do.messageFailed', `The message did not reach ${groupId}. Check your connection and try again.`, { team: groupId }));

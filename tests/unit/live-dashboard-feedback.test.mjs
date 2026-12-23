@@ -488,3 +488,41 @@ test('case 19: the feed and the team figures keep to the lesson on screen (#1068
     D.classSession = null;
     assert.equal(D._eventInLesson(events.tourism), true);
 });
+
+test('typing the next message during a send keeps the new words in all three boxes', async () => {
+    for (const [field, method] of [['group-message', 'sendGroupMessage'], ['modal-group-message', 'sendModalGroupMessage'],
+        ['broadcast-message', 'sendBroadcast']]) {
+        const { D, el } = loadDashboard();
+        withTeams(D);
+        D.selectedGroupId = 'Team A';
+        const closed = [];
+        D.closeModal = id => closed.push(id);
+        const sent = [];
+        D.sendMessageToGroup = async (group, message) => { sent.push(message); return true; };
+        el(field).value = 'First';
+        const writing = D[method]();
+        el(field).value = 'Next';
+        await writing;
+        assert.ok(sent.length && sent.every(text => text === 'First'));
+        assert.equal(el(field).value, 'Next', field);
+        assert.deepEqual(closed, []);
+    }
+});
+
+test('a broadcast that reached nobody leaves the words to retry when reopened', async () => {
+    for (const empty of [true, false]) {
+        const { D, el } = loadDashboard();
+        if (!empty) withTeams(D);
+        D.db = fakeDb('reject');
+        D.openModal = D.closeModal = () => {};
+        el('broadcast-message').value = 'Check the pressure first.';
+        await D.sendBroadcast();
+        D.broadcastMessage();
+        assert.equal(el('broadcast-message').value, 'Check the pressure first.');
+        if (empty) withTeams(D);
+        D.db = fakeDb('ok');
+        await D.sendBroadcast();
+        assert.equal(el('broadcast-message').value, '');
+        assert.equal(D.db.writes.length, 2);
+    }
+});

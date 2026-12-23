@@ -6490,7 +6490,7 @@
                     if (sbState !== saving) return;
                     const replace = await mvConfirm(sbT('hub.sb.replace',
                         'The scene changed elsewhere. Replace the latest picture and points with yours?'), {
-                        danger: true, okText: sbT('hub.ee.replace', 'Replace'), cancelText: sbT('hub.common.cancel', 'Cancel')
+                        danger: true, okText: sbT('hub.pp.replace', 'Replace'), cancelText: sbT('hub.common.cancel', 'Cancel')
                     });
                     if (sbState !== saving) return;
                     if (!replace) { sbStatus(''); return; }
@@ -17614,7 +17614,7 @@
                 const latest = previous ? JSON.stringify(previous) : null;
                 if (latest !== expected) {
                     if (!await mvConfirm(hubT('hub.ce.draftChanged', 'The draft changed in another tab. Replace the saved draft with your version?'),
-                        { danger: true, okText: hubT('hub.ee.replace', 'Replace'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
+                        { danger: true, okText: hubT('hub.pp.replace', 'Replace'), cancelText: hubT('hub.common.cancel', 'Cancel') })) return;
                     if (ownerUid !== customScenarioOwnerUid() || storyDraftId !== story.id) return;
                     expected = latest;
                     continue;
