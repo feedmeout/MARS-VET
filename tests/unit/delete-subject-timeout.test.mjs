@@ -24,7 +24,7 @@ import { hubSource, fn as fnOf } from './source.mjs';
 
 const HUB = hubSource();
 
-const DELETE_FN = fnOf(HUB, 'deleteSubject');
+const DELETE_FN = fnOf(HUB, 'writeSubject') + '\n' + fnOf(HUB, 'deleteSubject');
 const TIMEOUT_FN = fnOf(HUB, 'hubWithTimeout');
 const ERROR_FN = fnOf(HUB, 'hubErrorText');
 const BUDGET = HUB.match(/const HUB_SAVE_TIMEOUT_MS = \d+;/)[0];
@@ -57,7 +57,18 @@ function realm({ del, source = DELETE_FN }) {
         renderSubjectsManager: () => { calls.rendered++; },
         populateSpecializationDropdown: () => {},
         subjectsStatus: (msg, kind) => calls.status.push({ msg, kind }),
-        db: { collection: () => ({ doc: () => ({ delete: del }) }) }
+        db: {
+            collection: () => ({ doc: id => ({ id, delete: del }) }),
+            async runTransaction(work) {
+                let pending;
+                const result = await work({
+                    get: async ref => ({ exists: true, data: () => ctx.SubjectsRegistry.get(ref.id) }),
+                    delete: ref => { pending = ref.delete(); }
+                });
+                await pending;
+                return result;
+            }
+        }
     };
     ctx.window = ctx;
     vm.createContext(ctx);
@@ -72,9 +83,10 @@ function realm({ del, source = DELETE_FN }) {
 // Rebuilt from the CURRENT source, lazily, so only the case that needs it
 // fails without the guard.
 const oldDeleteFn = () => {
-    const bounded = "if (db) await hubWithTimeout(db.collection('subjects').doc(id).delete(), HUB_SAVE_TIMEOUT_MS);";
-    assert.ok(DELETE_FN.includes(bounded), 'the bounded delete must still be there to un-do');
-    return DELETE_FN.replace(bounded, "if (db) await db.collection('subjects').doc(id).delete();");
+    const bounded = 'await hubWithTimeout(db.runTransaction(';
+    const end = '}), HUB_SAVE_TIMEOUT_MS);';
+    assert.ok(DELETE_FN.includes(bounded) && DELETE_FN.includes(end), 'the delete transaction has a timeout');
+    return DELETE_FN.replace(bounded, 'await db.runTransaction(').replace(end, '});');
 };
 
 test('1. OLD: an unsettled delete produced no status and no timer', async () => {
@@ -94,7 +106,7 @@ test('2. a timed-out delete says keep the tab open and leaves the subject in pla
     r.fireTimers();
     await settled(done);
     const last = r.calls.status.at(-1);
-    assert.match(last.msg, /We could not confirm that the .* was deleted/i);
+    assert.match(last.msg, /deletion is still unconfirmed/i);
     assert.match(last.msg, /keep the tab open/i);
     assert.deepEqual(r.calls.removed, [], 'the cache must not paint a delete that has not landed');
     assert.equal(r.calls.rendered, 0);

@@ -4403,6 +4403,7 @@
         // stays demonstrable offline.
 
         let subjectEditingId = null; // null = creating a new subject
+        let subjectForm = null;
 
         function subjT(key, fallback) {
             return (typeof window.i18nT === 'function') ? window.i18nT(key, fallback) : fallback;
@@ -4702,9 +4703,10 @@
             const errEl = document.getElementById('subject-editor-error');
             if (!editor) return;
 
-            subjectEditingId = id || null;
             const existing = id ? SubjectsRegistry.get(id) : null;
             if (id && (!existing || existing.builtin)) return; // built-ins are locked
+            subjectEditingId = id || null;
+            subjectForm = { existing };
 
             document.getElementById('subject-name-en').value = existing ? (existing.name.en || '') : '';
             document.getElementById('subject-name-el').value = existing ? (existing.name.el || '') : '';
@@ -4729,6 +4731,7 @@
             const editor = document.getElementById('subject-editor');
             if (editor) editor.style.display = 'none';
             subjectEditingId = null;
+            subjectForm = null;
         }
         window.closeSubjectEditor = closeSubjectEditor;
 
@@ -4745,6 +4748,28 @@
                 code.addEventListener('input', () => { code.dataset.touched = '1'; });
             }
         });
+
+        // The shared entry must still be the one the teacher saw.
+        async function writeSubject(id, previous, next) {
+            const ref = db.collection('subjects').doc(id);
+            const version = s => s && JSON.stringify([s.createdBy, s.createdAt, s.updatedAt,
+                s.name?.en, s.name?.el, s.shortCode, s.trackColor, s.active]);
+            const conflict = await hubWithTimeout(db.runTransaction(async tx => {
+                const snap = await tx.get(ref);
+                const stored = snap.exists ? { ...snap.data(), id } : null;
+                if (version(stored) !== version(previous)) return { stored };
+                if (next) tx.set(ref, next);
+                else tx.delete(ref);
+                return null;
+            }), HUB_SAVE_TIMEOUT_MS);
+            if (!conflict) return;
+            if (conflict.stored) SubjectsRegistry.upsertCached(conflict.stored);
+            else SubjectsRegistry.removeCached(id);
+            renderSubjectsManager();
+            populateSpecializationDropdown();
+            if (!previous) throw new Error(subjT('hub.subj.err.exists', 'A subject with the same name already exists.'));
+            throw new Error(subjT('hub.subj.err.changed', 'This subject changed or was deleted elsewhere. Check the latest list and reopen the subject.'));
+        }
 
         async function saveSubject() {
             if (!window.SubjectsRegistry) return;
@@ -4813,7 +4838,7 @@
                 return;
             }
 
-            const existing = subjectEditingId ? SubjectsRegistry.get(subjectEditingId) : null;
+            const existing = subjectForm?.existing || null;
             const isNew = !existing;
             const subject = {
                 id,
@@ -4828,13 +4853,7 @@
             };
 
             try {
-                if (db) {
-                    // Bounded like the team-grade commit. Offline, a
-                    // Firestore write promise never settles, so the await
-                    // would stall forever: no error, no status, and every extra
-                    // click on Save would queue another write.
-                    await hubWithTimeout(db.collection('subjects').doc(id).set(subject), HUB_SAVE_TIMEOUT_MS);
-                }
+                if (db) await writeSubject(id, existing, subject);
                 SubjectsRegistry.upsertCached(subject);
                 closeSubjectEditor();
                 renderSubjectsManager();
@@ -4847,16 +4866,9 @@
                 if (isNew) document.querySelector(`#subjects-list button[data-subject-action="next"][data-subject-id="${CSS.escape(id)}"]`)?.focus();
             } catch (err) {
                 if (err && err.message === 'timeout') {
-                    // Deliberately NOT "could not save" — the write may still
-                    // land, and keeping the tab open is what guarantees it.
-                    // (analytics/firebase-service.js asks for IndexedDB
-                    // persistence, but the SDK refuses it once a read has
-                    // started Firestore — the gate's teachers read races it —
-                    // so the queued write may live only in memory and closing
-                    // the tab may discard it.)
                     console.warn('[subjects] save timed out:', id);
                     if (errEl) {
-                        errEl.textContent = subjT('hub.subj.err.saveTimeout', 'Not saved yet — the connection is not responding. Keep the tab open and it will finish saving once you are back online; if you close the tab now the subject may be lost.');
+                        errEl.textContent = subjT('hub.subj.err.saveTimeout', 'Save still unconfirmed. Keep the tab open and try again when you are back online.');
                         errEl.style.display = 'block';
                     }
                     return;
@@ -6664,9 +6676,7 @@
             if (!await mvConfirm(warn, { title: subjT('hub.subj.deleteTitle', 'Delete subject?'), okText: subjT('hub.subj.deleteOk', 'Delete'), danger: true })) return;
 
             try {
-                // Bounded like saveSubject: offline, the delete promise never
-                // settles, so the await would stall with no status at all.
-                if (db) await hubWithTimeout(db.collection('subjects').doc(id).delete(), HUB_SAVE_TIMEOUT_MS);
+                if (db) await writeSubject(id, subject, null);
                 SubjectsRegistry.removeCached(id);
                 renderSubjectsManager();
                 populateSpecializationDropdown();
@@ -6674,9 +6684,9 @@
                 setTimeout(() => subjectsStatus(''), 4000);
             } catch (err) {
                 if (err && err.message === 'timeout') {
-                    // The queued delete may still land while the tab stays open.
+                    // The delete may still land. The list shows it once the connection is back.
                     console.warn('[subjects] delete timed out:', id);
-                    subjectsStatus(subjT('hub.subj.err.deleteTimeout', 'We could not confirm that the subject was deleted. Keep the tab open so deletion can finish when you reconnect. Closing it now may interrupt the process.'), 'error');
+                    subjectsStatus(subjT('hub.subj.err.deleteTimeout', 'Deletion is still unconfirmed. Keep the tab open and check the subject list when you are back online.'), 'error');
                     return;
                 }
                 console.error('[subjects] delete failed:', err);

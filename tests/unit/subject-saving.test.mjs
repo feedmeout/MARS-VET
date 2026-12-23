@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadUmd } from './source.mjs';
+import vm from 'node:vm';
+import { loadUmd, MV_CORE } from './source.mjs';
 
 const file = 'ar-app/js/subjects-registry.js';
 const subject = (id, name = id) => ({
@@ -59,4 +60,97 @@ test('an incomplete offline subject list keeps the last confirmed choices on the
     reply([]);
     await again;
     assert.equal(subjects.get(lab.id), null);
+});
+
+function subjectsPage(initial = []) {
+    const noop = () => {};
+    const fields = {};
+    const field = id => fields[id] || (fields[id] = { style: {}, dataset: {}, value: '', focus: noop });
+    const data = new Map(initial.map(row => [row.id, { ...row }]));
+    const db = {
+        collection: () => ({ doc: id => ({
+            get: async () => ({ exists: data.has(id), data: () => ({ ...data.get(id) }) }),
+            set: async value => data.set(id, JSON.parse(JSON.stringify(value))),
+            delete: async () => data.delete(id)
+        }) }),
+        async runTransaction(work) {
+            let write;
+            const result = await work({
+                get: ref => ref.get(), set: (ref, value) => { write = () => ref.set(value); },
+                delete: ref => { write = () => ref.delete(); }
+            });
+            if (write) await write();
+            return result;
+        }
+    };
+    const ctx = loadUmd([MV_CORE, file, 'ar-app/js/pages/hub/controller.js'], {
+        document: { readyState: 'loading', addEventListener: noop, getElementById: field, querySelectorAll: () => [],
+            querySelector: key => key.includes('subject-color') ? { value: '#1F7A4D' } : null },
+        currentTeacher: { uid: 'teacher' }, CSS: { escape: id => id }, mvConfirm: async () => true,
+        setTimeout: noop, clearTimeout: noop, console: { warn: noop, error: noop, log: noop },
+        localStorage: { getItem: key => key === cache ? JSON.stringify(initial) : null, setItem: noop }, store: db
+    });
+    vm.runInContext('db = store', ctx);
+    ctx.renderSubjectsManager = ctx.populateSpecializationDropdown = ctx.renderSubjectColorSwatches = noop;
+    const enter = name => {
+        field('subject-name-en').value = name;
+        field('subject-name-el').value = 'ΕΛ ' + name;
+        field('subject-short-code').value = 'EN';
+    };
+    return { ctx, data, field, enter, db };
+}
+
+test('creating a shared subject on an old list cannot overwrite a colleague’s subject with the same id', async () => {
+    const { ctx, data, field, enter } = subjectsPage();
+    ctx.openSubjectEditor();
+    enter('Lab');
+    data.set('subj-lab', { ...subject('subj-lab', 'Lab'), createdBy: 'colleague', shortCode: 'ZZ' });
+    await ctx.saveSubject();
+    assert.equal(data.get('subj-lab').createdBy, 'colleague');
+    assert.equal(data.get('subj-lab').shortCode, 'ZZ');
+    assert.match(field('subject-editor-error').textContent, /already exists/i);
+    assert.equal(field('subject-editor').style.display, 'block');
+    assert.equal(ctx.SubjectsRegistry.get('subj-lab').shortCode, 'ZZ');
+});
+
+test('saving from an old subject form neither revives a deleted subject nor undoes another teacher’s change', async () => {
+    for (const removed of [false, true]) {
+        const { ctx, data, field, enter } = subjectsPage([subject('subj-lab')]);
+        ctx.openSubjectEditor('subj-lab');
+        enter('Workshop');
+        if (removed) data.delete('subj-lab');
+        else {
+            const newer = { ...subject('subj-lab'), active: false, updatedAt: 'two' };
+            data.set('subj-lab', newer);
+            ctx.SubjectsRegistry.upsertCached(newer);
+        }
+        await ctx.saveSubject();
+        assert.equal(data.get('subj-lab')?.name.en, removed ? undefined : 'subj-lab');
+        assert.equal(field('subject-editor').style.display, 'block');
+        assert.match(field('subject-editor-error').textContent, /changed|deleted/i);
+        assert.equal(field('subject-name-en').value, 'Workshop');
+    }
+});
+
+test('the delete confirmation for a subject cannot delete its replacement', async () => {
+    const { ctx, data, field } = subjectsPage([subject('subj-lab')]);
+    ctx.mvConfirm = async () => {
+        data.set('subj-lab', { ...subject('subj-lab', 'Workshop'), updatedAt: 'two' });
+        return true;
+    };
+    await ctx.deleteSubject('subj-lab');
+    assert.equal(data.get('subj-lab')?.name.en, 'Workshop');
+    assert.equal(ctx.SubjectsRegistry.get('subj-lab')?.name.en, 'Workshop');
+    assert.match(field('subjects-status').textContent, /changed/i);
+});
+
+test('teachers can still edit and delete another teacher’s unchanged shared subject', async () => {
+    const { ctx, data, enter } = subjectsPage([{ ...subject('subj-lab'), createdBy: 'colleague' }]);
+    ctx.openSubjectEditor('subj-lab');
+    enter('Shared workshop');
+    await ctx.saveSubject();
+    assert.equal(data.get('subj-lab').name.en, 'Shared workshop');
+    assert.equal(data.get('subj-lab').createdBy, 'colleague');
+    await ctx.deleteSubject('subj-lab');
+    assert.equal(data.size, 0);
 });
